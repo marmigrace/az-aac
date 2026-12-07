@@ -1,0 +1,16 @@
+# Claude Code local settings
+.claude/settings.local.json
+
+# Terraform working data and state
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
+
+# Local tooling and editor files
+.DS_Store
+.idea/
+.vscode/
+__pycache__/
+.pytest_cache/
