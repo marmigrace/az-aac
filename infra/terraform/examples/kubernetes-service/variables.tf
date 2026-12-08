@@ -84,10 +84,23 @@ variable "defender_workspace_id" {
 
 variable "diagnostic_settings" {
   type = map(object({
-    name                  = optional(string)
-    log_groups            = optional(set(string), ["allLogs"])
-    metric_categories     = optional(set(string), ["AllMetrics"])
-    workspace_resource_id = optional(string)
+    name = optional(string)
+    log_categories = optional(set(string), [
+      "cloud-controller-manager",
+      "cluster-autoscaler",
+      "csi-azuredisk-controller",
+      "csi-azurefile-controller",
+      "csi-snapshot-controller",
+      "guard",
+      "kube-apiserver",
+      "kube-audit-admin",
+      "kube-controller-manager",
+      "kube-scheduler",
+    ])
+    log_groups                  = optional(set(string), [])
+    metric_categories           = optional(set(string), ["AllMetrics"])
+    workspace_resource_id       = optional(string)
+    storage_account_resource_id = optional(string)
   }))
   default  = {}
   nullable = false

@@ -14,6 +14,38 @@ network resources, diagnostic settings, policies, or other modules.
 | Local admin, anonymous pull | Off | Same as the Azure default |
 | Trusted services bypass | None | Differs from the Azure default; see the effect on image import below |
 
+## Deleting or replacing the registry
+
+**Deleting the registry deletes its images.** Changing `name`, `location` or
+`resource_group_name` replaces it.
+
+The module sets `prevent_destroy`, so Terraform rejects a plan that destroys or
+replaces the registry. The trade-off:
+
+- `terraform destroy` fails for this registry, including throwaway test
+  registries. To delete it on purpose, export the images you need, remove the
+  `prevent_destroy` line in a reviewed change, then plan again.
+- It does not apply if you remove the module block from your configuration:
+  Terraform then plans to destroy the registry. It also does not stop deletion
+  in the portal, CLI or API.
+
+Add a `CanNotDelete`
+[management lock](https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources)
+on the registry. This module has no lock input, so create the lock separately.
+[Image locks do not replace it](https://learn.microsoft.com/azure/container-registry/container-registry-image-lock).
+
+### Zone redundancy
+
+The module ignores changes to `zone_redundancy_enabled`. Microsoft states that
+[zone redundancy is on by default](https://learn.microsoft.com/azure/container-registry/zone-redundancy)
+in supported regions, although the API might still show `Disabled` while the
+display is updated. In AzureRM 4.81.0 the argument defaults to `false` and a
+change forces replacement, so without this a later `Enabled` reading would
+plan to replace the registry. The trade-off: Terraform neither reports nor
+changes this setting after creation. Check it in Azure if you need evidence.
+The replacement risk is inferred from provider source; no plan has been run
+against Azure.
+
 ## Interface
 
 | Input | Type | Meaning |

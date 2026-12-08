@@ -48,12 +48,14 @@ variable "sku" {
 }
 
 variable "capacity" {
-  description = "Throughput units (Standard) or processing units (Premium)."
+  description = "Throughput units (Standard: 1 to 40) or processing units (Premium: 1, 2, 4, 6, 8, 10, 12 or 16)."
   type        = number
   nullable    = false
   validation {
-    condition     = var.capacity == floor(var.capacity) && var.capacity >= 1 && var.capacity <= (var.sku == "Premium" ? 16 : 40)
-    error_message = "Use a whole number: 1 to 40 for Standard, 1 to 16 for Premium."
+    condition = var.sku == "Premium" ? contains([1, 2, 4, 6, 8, 10, 12, 16], var.capacity) : (
+      var.capacity == floor(var.capacity) && var.capacity >= 1 && var.capacity <= 40
+    )
+    error_message = "Use a whole number from 1 to 40 for Standard, or 1, 2, 4, 6, 8, 10, 12 or 16 for Premium."
   }
 }
 

@@ -5,6 +5,10 @@ cross-domain composition. It creates no private endpoint, DNS, roles or policy
 assignments. See the [module](../../modules/containers/container-registry/README.md)
 and [partial guardrail controls](../../../policy-as-code/ACR.md).
 
+**This registry cannot be removed with `terraform destroy`** (`prevent_destroy`).
+Read [deleting or replacing the registry](../../modules/containers/container-registry/README.md#deleting-or-replacing-the-registry)
+first, and add a delete lock.
+
 ## Before use
 
 Use Terraform 1.7+ and the locked `azurerm` 4.x provider. Supply the five

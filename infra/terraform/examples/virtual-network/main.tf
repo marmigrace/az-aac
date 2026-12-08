@@ -6,8 +6,9 @@ terraform {
       version = "~> 2.12"
     }
     azurerm = {
-      source  = "hashicorp/azurerm"
-      version = ">= 4.0, < 5.0"
+      source = "hashicorp/azurerm"
+      # 4.11 added target_resource_id on the flow log.
+      version = ">= 4.11, < 5.0"
     }
   }
 }
