@@ -21,6 +21,8 @@ and [VNet policy notes](../../../../policy-as-code/VNet.md).
 | `subnets` | No | Per subnet: `name`, `address_prefixes`, `network_security_group_id`, optional `route_table_id`, `nat_gateway_id`, `delegation`. A security group is required except on Azure reserved subnets. Default outbound access is off. |
 | `diagnostic_settings` | No | Sends logs and metrics to a workspace or storage account you supply. |
 | `lock` | No | `CanNotDelete` only. |
+| `encryption_enforcement` | No | `AllowUnencrypted` or `DropUnencrypted`; off when null. Only some VM sizes encrypt, and `DropUnencrypted` needs a registered feature: check [VNet encryption](https://learn.microsoft.com/azure/virtual-network/virtual-network-encryption-overview). |
+| `ddos_protection_plan_id` | No | Existing DDoS protection plan; the plan has its own charge. |
 | `enable_telemetry` | No | Defaults to `false`; the Microsoft module defaults to `true`. |
 
 Outputs: `id`, `name`, `parent_id`, `location`, `address_space`, `subnet_ids`.

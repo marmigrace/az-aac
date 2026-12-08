@@ -135,3 +135,23 @@ variable "enable_telemetry" {
   default     = false
   nullable    = false
 }
+
+variable "encryption_enforcement" {
+  description = "Virtual network encryption mode, or null for none. DropUnencrypted needs a registered subscription feature."
+  type        = string
+  default     = null
+  validation {
+    condition     = var.encryption_enforcement == null ? true : contains(["AllowUnencrypted", "DropUnencrypted"], var.encryption_enforcement)
+    error_message = "Use AllowUnencrypted, DropUnencrypted or null."
+  }
+}
+
+variable "ddos_protection_plan_id" {
+  description = "Resource ID of an existing DDoS protection plan, or null for none."
+  type        = string
+  default     = null
+  validation {
+    condition     = var.ddos_protection_plan_id == null ? true : can(regex("/providers/Microsoft.Network/ddosProtectionPlans/[^/ ]+$", var.ddos_protection_plan_id))
+    error_message = "Provide the resource ID of a DDoS protection plan, or null."
+  }
+}

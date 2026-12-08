@@ -173,7 +173,7 @@ are linked for context, opened and checked 2026-12-08.
 
 | Pillar | Requirements, decisions and evidence | Trade-off or gap and service guidance |
 | --- | --- | --- |
-| Reliability | PG-REQ-003, PG-DEC-003; restore evidence absent. | Failure scenarios, tier and region support need primary-source and recovery verification; higher protection costs more. No PostgreSQL service guide identified. |
+| Reliability | PG-REQ-003, PG-DEC-003; restore evidence absent. | Failure scenarios, tier and region support need primary-source and recovery verification; higher protection costs more. See the [recommendation table](../../recommendations/postgresql.md). |
 | Security | PG-REQ-002, PG-DEC-002; GR-001/002. | Network, identity and key dependencies add complexity; threat review and tests absent. |
 | Cost Optimization | PG-REQ-004, PG-DEC-004; GR-003. | Usage, allocation and tier prices unverified; lower cost can constrain capacity. |
 | Operational Excellence | PG-REQ-005/006, PG-DEC-005. | Runbooks, alerting, maintenance and ownership missing; shared operations add coordination. |
@@ -249,7 +249,7 @@ source verification or Azure validation was run; revision unrecorded.
 ## Related artefacts and sources
 
 - [Database selection guide](../../tech-select-guide/technology-selection-guide-databases.md); its service assertions need independent verification.
-- [Private PostgreSQL pattern](../../patterns/data/private-postgresql-flexible-server.md): planned, with no Terraform, controls or tests. [Service guides](../../service-guides/README.md); no PostgreSQL guide identified.
+- [Private PostgreSQL pattern](../../patterns/data/private-postgresql-flexible-server.md): planned, with no Terraform, controls or tests. [Service guides](../../service-guides/README.md); Microsoft's [PostgreSQL service guide](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/postgresql) is answered row by row in the [recommendation table](../../recommendations/postgresql.md).
 - [ADR catalogue](../../adrs/README.md); [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) Recommended; [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md).
 - Workload compositions and deployment evidence: not identified.
 - [PostgreSQL overview](https://learn.microsoft.com/en-us/azure/postgresql/overview): checked during authoring 2026-12-08, scope above.

@@ -11,6 +11,11 @@ approved least-privilege identity.
 The root creates one network security group with Azure's default rules and
 attaches it to every subnet that can take one.
 
+Supply `flow_log` to record traffic with a
+[virtual network flow log](https://learn.microsoft.com/azure/network-watcher/vnet-flow-logs-overview).
+It needs an existing Network Watcher and storage account, and a Log Analytics
+workspace if you want traffic analytics. Both have charges.
+
 Terraform 1.9+, AzAPI 2.x and AzureRM 4.x are required; the root lockfile records the
 tested provider selection. Initialising without backend configuration uses
 local state. **Do not deploy with that default**: first configure an approved

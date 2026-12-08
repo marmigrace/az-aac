@@ -50,3 +50,30 @@ module "virtual_network" {
     }
   }
 }
+
+# Virtual network flow log in an existing Network Watcher. Off unless supplied.
+resource "azurerm_network_watcher_flow_log" "this" {
+  count                = var.flow_log == null ? 0 : 1
+  name                 = "${var.name}-flowlog"
+  network_watcher_name = var.flow_log.network_watcher_name
+  resource_group_name  = var.flow_log.network_watcher_resource_group_name
+  target_resource_id   = module.virtual_network.id
+  storage_account_id   = var.flow_log.storage_account_id
+  enabled              = true
+  tags                 = var.tags
+
+  retention_policy {
+    enabled = true
+    days    = var.flow_log.retention_days
+  }
+
+  dynamic "traffic_analytics" {
+    for_each = var.flow_log.workspace == null ? [] : [var.flow_log.workspace]
+    content {
+      enabled               = true
+      workspace_id          = traffic_analytics.value.workspace_id
+      workspace_region      = traffic_analytics.value.region
+      workspace_resource_id = traffic_analytics.value.resource_id
+    }
+  }
+}

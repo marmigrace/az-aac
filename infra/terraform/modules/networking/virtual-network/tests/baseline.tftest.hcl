@@ -315,3 +315,40 @@ run "subnet_outbound_path_and_delegation" {
     error_message = "Route table, NAT gateway and delegation must reach the subnet."
   }
 }
+
+run "encryption_and_ddos_off_by_default" {
+  command = plan
+  assert {
+    condition     = var.encryption_enforcement == null && var.ddos_protection_plan_id == null
+    error_message = "Encryption and a DDoS plan are choices the operator makes."
+  }
+}
+
+run "encryption_and_ddos" {
+  command = plan
+  variables {
+    encryption_enforcement  = "AllowUnencrypted"
+    ddos_protection_plan_id = "/subscriptions/mock-subscription/resourceGroups/example/providers/Microsoft.Network/ddosProtectionPlans/example"
+  }
+  assert {
+    condition = (
+      module.virtual_network.resource.body.properties.encryption.enabled == true &&
+      module.virtual_network.resource.body.properties.encryption.enforcement == "AllowUnencrypted" &&
+      module.virtual_network.resource.body.properties.ddosProtectionPlan.id == var.ddos_protection_plan_id &&
+      module.virtual_network.resource.body.properties.enableDdosProtection == true
+    )
+    error_message = "Encryption and the DDoS plan must reach the virtual network."
+  }
+}
+
+run "bad_encryption_mode" {
+  command = plan
+  variables { encryption_enforcement = "Off" }
+  expect_failures = [var.encryption_enforcement]
+}
+
+run "bad_ddos_plan_id" {
+  command = plan
+  variables { ddos_protection_plan_id = "example" }
+  expect_failures = [var.ddos_protection_plan_id]
+}

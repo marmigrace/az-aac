@@ -45,3 +45,32 @@ run "module_wiring" {
     error_message = "Root must build the parent ID, one NSG and the subnets."
   }
 }
+
+run "no_flow_log_by_default" {
+  command = plan
+  assert {
+    condition     = length(azurerm_network_watcher_flow_log.this) == 0
+    error_message = "A flow log needs a storage account the operator chooses."
+  }
+}
+
+run "flow_log" {
+  command = apply
+  variables {
+    flow_log = {
+      network_watcher_name                = "example-watcher"
+      network_watcher_resource_group_name = "example-watcher-rg"
+      storage_account_id                  = "/subscriptions/mock-subscription/resourceGroups/example/providers/Microsoft.Storage/storageAccounts/example"
+      retention_days                      = 30
+    }
+  }
+  assert {
+    condition = (
+      azurerm_network_watcher_flow_log.this[0].target_resource_id == output.id &&
+      azurerm_network_watcher_flow_log.this[0].enabled == true &&
+      azurerm_network_watcher_flow_log.this[0].retention_policy[0].days == 30 &&
+      length(azurerm_network_watcher_flow_log.this[0].traffic_analytics) == 0
+    )
+    error_message = "The flow log must target this network with the chosen retention."
+  }
+}
