@@ -304,11 +304,11 @@ recommendations:
   pillar: operational-excellence
   section: configuration
   summary: Set a custom maintenance window for service updates.
-  answer: in-code
+  answer: you-do-it
   evidence:
-  - infra/terraform/modules/data/postgresql-flexible-server/main.tf
+  - architecture/patterns/data/private-postgresql-flexible-server.md
   - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
-  note: Partial. A custom window defaults to Sunday 00:00. That is a placeholder choice; set the day and time your workload can accept.
+  note: maintenance_window defaults to null, which keeps Azure's system-managed schedule. Microsoft says to use a custom schedule for production, so set one your workload can accept.
 - id: PSQL-MS-040
   pillar: operational-excellence
   section: configuration

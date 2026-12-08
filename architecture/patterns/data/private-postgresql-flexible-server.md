@@ -161,6 +161,7 @@ zone ID.
 | Geo-redundant backup | Boolean; default false | Paired regions only; set only at creation | Regional recovery requirement |
 | Encryption key mode | Not an input of the module | Set only at creation | Key governance requirement |
 | Microsoft Entra administrator | Object; required, principal type defaults to `Group` | User, group, service principal or managed identity | Administrative access |
+| Maintenance window (`maintenance_window`) | Object; default null, which keeps Azure's [system-managed schedule](https://learn.microsoft.com/azure/postgresql/configure-maintain/concepts-maintenance) | Day, start hour and minute in UTC | Microsoft says to use a custom schedule for production |
 
 ## Implementation variants
 
@@ -178,7 +179,7 @@ zone ID.
 | Reliability | Clients must retry transient failures. [Point-in-time restore](https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore) creates a new server. Recovery targets are a gap. |
 | Security | Azure [requires TLS by default and supports TLS 1.2 and 1.3](https://learn.microsoft.com/en-us/azure/postgresql/security/security-tls), but `require_secure_transport` can be turned off. Clients should verify the certificate and host name; Microsoft notes this may not be possible with some private DNS setups. |
 | Cost Optimization | The [standby is billed at the same rate as the primary](https://learn.microsoft.com/en-us/azure/reliability/reliability-azure-database-postgresql); backup storage beyond the included amount and private networking can add cost. No estimate exists. |
-| Operational Excellence | Choose a maintenance window and rehearse failover and restore. |
+| Operational Excellence | For production, set a custom [maintenance window](https://learn.microsoft.com/azure/postgresql/configure-maintain/concepts-maintenance), as Microsoft says to. The module defaults to the system-managed schedule, and the single-service root does not pass a window. Rehearse failover and restore. |
 | Performance Efficiency | Synchronous replication can add commit latency. Demand and limits are a gap. |
 | Identity | Prefer managed identities. The module turns password authentication off with no input to turn it on; check client compatibility before using it. |
 | Network | The module creates the private endpoint and its DNS zone group, not the subnet, DNS zone, zone links or routes. |

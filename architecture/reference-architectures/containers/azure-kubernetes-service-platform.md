@@ -65,8 +65,8 @@ In tables below, bare three-digit numbers denote AKS-REQ identifiers.
 
 | Requirement | Source and acceptance | Response and pattern | Validation / owner |
 | --- | --- | --- | --- |
-| AKS-REQ-001 | Reusable service and consumer interface, SRC-001; eligibility and versions TBD. | AKS-DEC-001; contract; [private AKS pattern](../../patterns/containers/private-aks.md), guidance; the [module](../../../infra/terraform/modules/containers/kubernetes-service/README.md) builds a non-Automatic variant, with no automated policy checks. | Consumer interface and compatibility tests unverified; platform owner. |
-| AKS-REQ-002 | Controlled network paths, SRC-002; approved flows and exceptions TBD. | AKS-DEC-002; GR-001; VNet pattern may contribute; [private AKS pattern](../../patterns/containers/private-aks.md), guidance; the [module](../../../infra/terraform/modules/containers/kubernetes-service/README.md) builds a non-Automatic variant, with no automated policy checks. | Positive and negative access, egress and DNS tests unverified; network owner. |
+| AKS-REQ-001 | Reusable service and consumer interface, SRC-001; eligibility and versions TBD. | AKS-DEC-001; contract; [private AKS pattern](../../patterns/containers/private-aks.md), guidance, AKS Standard mode; its [module](../../../infra/terraform/modules/containers/kubernetes-service/README.md) has no automated policy checks. | Consumer interface and compatibility tests unverified; platform owner. |
+| AKS-REQ-002 | Controlled network paths, SRC-002; approved flows and exceptions TBD. | AKS-DEC-002; GR-001; VNet pattern may contribute; [private AKS pattern](../../patterns/containers/private-aks.md), guidance, AKS Standard mode; its [module](../../../infra/terraform/modules/containers/kubernetes-service/README.md) has no automated policy checks. | Positive and negative access, egress and DNS tests unverified; network owner. |
 | AKS-REQ-003 | Protect data and identities, SRC-002; TLS, key and access criteria TBD. | AKS-DEC-003; GR-002; identity and security patterns unverified. | Verify encryption, transport, roles and denied access; security and identity owners. |
 | AKS-REQ-004 | Apply cost metadata to taggable resources, SRC-002; approved values TBD. | AKS-DEC-004; GR-003. | Inspect effective tags and reconcile costs; governance owner. |
 | AKS-REQ-005 | Recoverable service and operations, SRC-001; SLO, RTO, RPO and retention TBD. | AKS-DEC-005; operating model. | Recovery exercise and operational acceptance missing; operations owner. |
@@ -205,13 +205,13 @@ Compare Standard if a verified Automatic limitation blocks an essential
 control, and Container Apps if Kubernetes-facing operations are unnecessary.
 The [WAF assessment](#well-architected-framework-and-evidence), threat
 table and operating model below apply to this variant, but each must be
-revalidated for the chosen mode. A guidance-level
-[private AKS Automatic pattern](../../patterns/containers/private-aks.md)
-exists. The AKS Terraform module does not build Automatic. No Automatic-specific
-deployment root, Checkov check, OPA policy/test or Azure Policy coverage was
-identified;
-the lifecycle gaps below remain open. No mode-specific control or environment
-test has been run.
+revalidated for the chosen mode. No Automatic pattern exists. The
+[private AKS pattern](../../patterns/containers/private-aks.md) and its Terraform
+module build an AKS Standard mode cluster (`Base` SKU, `Standard` tier), and the
+pattern records this as a deviation from AKS-DEC-001's starting point. No
+Automatic-specific deployment root, Checkov check, OPA policy/test or Azure
+Policy coverage was identified; the lifecycle gaps below remain open. No
+mode-specific control or environment test has been run.
 
 **Automatic gates and open items:** platform and consumers must establish
 compatibility and a service contract; evidence owner must check
@@ -242,7 +242,7 @@ review.
 
 | Requirements | Pattern / readiness | Fit and gap |
 | --- | --- | --- |
-| 001–006 | [Private AKS](../../patterns/containers/private-aks.md), guidance; the [module](../../../infra/terraform/modules/containers/kubernetes-service/README.md) builds a non-Automatic variant, with no automated policy checks. | Platform owner and engineering to agree the variant; no deployment readiness. |
+| 001–006 | [Private AKS](../../patterns/containers/private-aks.md), guidance; AKS Standard mode, as built by the [module](../../../infra/terraform/modules/containers/kubernetes-service/README.md), with no automated policy checks. | Deviates from the Automatic starting point; platform owner to accept or assess Automatic. No deployment readiness. |
 | 002–004 | [Virtual Network](../../patterns/networking/virtual-network.md), planned; no verified entrypoint. | Assess only if a VNet is needed; it does not establish routing, DNS or isolation. Network owner must confirm implementation status and integration. |
 | 007; 002–003 | [Private ACR](../../patterns/containers/private-acr.md), planned, not verified end-to-end. | Optional external registry, not AKS implementation; endpoint, DNS, identity and release inputs remain external. Its fixed import bypass and CMK limitations require review. |
 
@@ -278,10 +278,11 @@ remain unverified.
 
 An [AKS module](../../../infra/terraform/modules/containers/kubernetes-service/README.md)
 and [single-service root](../../../infra/terraform/examples/kubernetes-service/README.md)
-exist; no Terragrunt unit does. They build a private cluster with its own node
-pools, not AKS Automatic, and have mock-provider tests only. Nothing has been
-deployed and no automated policy checks exist, so maturity stays guidance. State
-and backend ownership are unverified. Engineering must define and test these. Cross-domain composition belongs only in the
+exist; no Terragrunt unit does. They build the private AKS Standard mode cluster
+that the pattern describes, with its own system and user node pools, and have
+mock-provider tests only. Nothing has been deployed and no automated policy
+checks exist, so maturity stays guidance. State and backend ownership are
+unverified. Engineering must define and test these. Cross-domain composition belongs only in the
 [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md),
 currently a scaffold. External [ACR root](../../../infra/terraform/examples/container-registry/README.md)
 is registry-only, not an AKS entrypoint. Its protected state and dependencies
@@ -289,7 +290,7 @@ are the registry operator's responsibility.
 
 | Requirements | Pattern / component / entrypoint | Inputs, evidence and owner |
 | --- | --- | --- |
-| 001–006 | [Private AKS pattern](../../patterns/containers/private-aks.md), guidance; AKS module and single-service root, not Automatic, without automated policy checks. | Operator supplies region, network, outbound path, identity, administrator groups, VM sizes and tags. Mode decision and protected backend TBD; engineering owner. |
+| 001–006 | [Private AKS pattern](../../patterns/containers/private-aks.md), guidance; AKS Standard mode module and single-service root, without automated policy checks. | Operator supplies region, network, outbound path, identity, administrator groups, VM sizes and tags. Mode decision and protected backend TBD; engineering owner. |
 | 002–004 | Optional planned VNet pattern; no verified entrypoint. | Address management and external network dependencies TBD; network/engineering owners must resolve pattern and control-note status before use. |
 | 007 | Optional planned private ACR pattern and registry-only root above. | Existing resource group, name, location and tags; network and identity external. Local reports are in the pattern, tested revision missing; no runtime integration evidence. |
 
@@ -339,7 +340,7 @@ does not prove live enforcement or operational acceptance.
 | AKS-OPEN-001 | 001, AKS-DEC-001 | Confirm consumers, mode compatibility, region, limits and versions using current primary sources. | Platform and evidence-verifier | Review and source dates missing; open. |
 | AKS-OPEN-002 | 002–003, AKS-DEC-002/003 | Decide Day-0 API access, network, egress, identity, TLS and key responsibilities. | Network and security owners | Approved flows and tests missing; open. |
 | AKS-OPEN-003 | 004–006, AKS-DEC-004/005 | Agree targets, capacity, costs, support, recovery and ownership. | Platform/operations/governance | Agreement and exercises missing; open. |
-| AKS-OPEN-004 | 001–007 | Agree the runtime pattern and mode, align the entrypoint with it, and add lifecycle controls and a security assessment. | Engineering/security | Tests, threat model and acceptance missing; open. |
+| AKS-OPEN-004 | 001–007 | Agree whether to accept the pattern's AKS Standard mode or design Automatic, and add lifecycle controls and a security assessment. | Engineering/security | Tests, threat model and acceptance missing; open. |
 | AKS-OPEN-005 | 007, AKS-DEC-006 | Verify registry path, identity, digest and provenance integration. | Release/registry owners | Integration evidence missing; open. |
 
 ## Related artefacts and sources

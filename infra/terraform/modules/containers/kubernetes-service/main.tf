@@ -29,10 +29,15 @@ locals {
     outbound_type       = var.outbound_type
   }
 
+  auto_upgrade_profile = {
+    upgrade_channel         = "stable"
+    node_os_upgrade_channel = "NodeImage"
+  }
+
   pool_defaults = {
     enable_auto_scaling   = true
     enable_node_public_ip = false
-    os_sku                = "AzureLinux"
+    os_sku                = "Ubuntu"
     vnet_subnet_id        = var.node_subnet_id
     availability_zones    = var.availability_zones
   }
@@ -93,10 +98,7 @@ module "cluster" {
   default_agent_pool = local.system_pool
   agent_pools        = { user = local.user_pool }
 
-  auto_upgrade_profile = {
-    upgrade_channel         = "patch"
-    node_os_upgrade_channel = "NodeImage"
-  }
+  auto_upgrade_profile = local.auto_upgrade_profile
 
   addon_profile_azure_policy = { enabled = true }
   addon_profile_key_vault_secrets_provider = {

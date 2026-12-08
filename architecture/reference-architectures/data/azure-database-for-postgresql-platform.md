@@ -176,7 +176,7 @@ are linked for context, opened and checked 2026-12-08.
 | Reliability | PG-REQ-003, PG-DEC-003; restore evidence absent. | Failure scenarios, tier and region support need primary-source and recovery verification; higher protection costs more. See the [recommendation table](../../recommendations/postgresql.md). |
 | Security | PG-REQ-002, PG-DEC-002; GR-001/002. | Network, identity and key dependencies add complexity; threat review and tests absent. |
 | Cost Optimization | PG-REQ-004, PG-DEC-004; GR-003. | Usage, allocation and tier prices unverified; lower cost can constrain capacity. |
-| Operational Excellence | PG-REQ-005/006, PG-DEC-005. | Runbooks, alerting, maintenance and ownership missing; shared operations add coordination. |
+| Operational Excellence | PG-REQ-005/006, PG-DEC-005. | Runbooks, alerting, maintenance and ownership missing; shared operations add coordination. The module keeps Azure's [system-managed maintenance schedule](https://learn.microsoft.com/azure/postgresql/configure-maintain/concepts-maintenance) by default; Microsoft says to use a custom schedule for production, so operators set one. |
 | Performance Efficiency | PG-REQ-004, PG-DEC-004. | Workload concurrency, limits and load tests missing; extra capacity may increase cost. |
 
 ## Operating model and consumer lifecycle

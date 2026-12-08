@@ -10,9 +10,17 @@ with a private DNS zone, Microsoft Entra authentication only. The Microsoft
 module's own default firewall rule allows every IPv4 address, so do not remove
 these settings. Telemetry is off.
 
-**Defaults you can change:** zone-redundant high availability, 7 days of backup
-retention, no geo-redundant backup (set at creation only), maintenance Sunday
-00:00. Burstable sizes are rejected.
+## Defaults to check
+
+| Setting | Default | Basis |
+| --- | --- | --- |
+| Maintenance window | Not set: Azure chooses it | [Azure system-managed schedule](https://learn.microsoft.com/azure/postgresql/configure-maintain/concepts-maintenance). Microsoft says to use a custom window for production |
+| High availability | Zone redundant | [Recommendation table](../../../../../architecture/recommendations/postgresql.md). Has a cost |
+| Backup retention | 7 days | Azure default; 7 to 35 allowed |
+| Geo-redundant backup | Off | Azure default. Can only be set when the server is created |
+| Diagnostics, lock | Off | Turn on when you supply a workspace or want the lock |
+
+Burstable sizes are rejected because they have no high availability.
 
 **You supply:** resource group, subnet, private DNS zone, Entra administrator,
 size, version, storage and tags. It creates no databases, server parameters,

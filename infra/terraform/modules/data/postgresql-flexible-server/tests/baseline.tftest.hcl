@@ -41,6 +41,10 @@ run "secure_defaults" {
     condition     = var.enable_telemetry == false && var.backup_retention_days == 7 && var.geo_redundant_backup_enabled == false
     error_message = "Telemetry is off and backup settings are explicit."
   }
+  assert {
+    condition     = var.maintenance_window == null
+    error_message = "Azure's system-managed maintenance schedule is the default."
+  }
 }
 
 run "no_high_availability" {

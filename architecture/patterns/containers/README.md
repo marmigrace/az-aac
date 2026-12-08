@@ -5,7 +5,7 @@ Scope: container image registry and promotion capabilities.
 | Pattern | Maturity | Scope |
 | --- | --- | --- |
 | [Private Azure Container Registry golden component](private-acr.md) | Buildable; not verified end-to-end | Module and single-service root exist; connectivity and promotion are external dependencies |
-| [Private Azure Kubernetes Service cluster baseline](private-aks.md) | Guidance; Terraform module and root exist, no policy checks | The pattern recommends AKS Automatic but the module builds a Base SKU cluster; network, DNS, egress and registry are external dependencies |
+| [Private Azure Kubernetes Service cluster baseline](private-aks.md) | Guidance; Terraform module and root exist, no policy checks | Base SKU, Standard tier cluster with system and user node pools, a documented deviation from AKS Automatic; network, DNS, egress and registry are external dependencies |
 
 The [domain register](../../capabilities/azure-domain-register.yaml) records
 that the ACR component path exists; the
