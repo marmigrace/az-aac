@@ -47,3 +47,23 @@ run "module_wiring" {
     error_message = "The root must build the parent ID."
   }
 }
+
+run "diagnostic_categories_and_storage_are_kept" {
+  command = plan
+  variables {
+    diagnostic_settings = {
+      example = {
+        log_categories              = ["guard"]
+        log_groups                  = []
+        storage_account_resource_id = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.Storage/storageAccounts/stexampletest001"
+      }
+    }
+  }
+  assert {
+    condition = (
+      var.diagnostic_settings["example"].log_categories == toset(["guard"]) &&
+      var.diagnostic_settings["example"].storage_account_resource_id != null
+    )
+    error_message = "The chosen categories and storage account must not be dropped."
+  }
+}

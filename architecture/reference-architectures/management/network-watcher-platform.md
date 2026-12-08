@@ -210,7 +210,7 @@ connection monitor workspace for Arc endpoints must be in the endpoint's region
 | NW-D3 | NW-REQ-004–005 | Use connection monitor for agreed critical paths and diagnostic tools for incidents. Continuous tests need agents, owners and alert routing. | Recommended; [CM] | TBD |
 | NW-D4 | NW-REQ-003 | Restrict who can run packet capture and read captures and flow logs. Tighter access may slow troubleshooting. | Recommended; [RB] | TBD |
 | NW-D5 | NW-REQ-002–003 | Use dedicated flow log storage per region, separate from capture storage where captures need shared key access. More accounts to operate. | Recommended; [PC], [VFL] | TBD |
-| NW-D6 | NW-REQ-006 | Migrate NSG flow logs to virtual network flow logs. Disable the old log first to avoid duplicate records, accepting a possible gap. | Recommended; [MIG], [VFL] | TBD |
+| NW-D6 | NW-REQ-006 | Migrate NSG flow logs to virtual network flow logs. Disable the old log first to avoid duplicate records, accepting a possible gap. Check the migration script's limits first, because its changes cannot be reverted. | Recommended; [MIG], [VFL] | TBD |
 
 No ADR records a Network Watcher decision.
 
@@ -254,6 +254,9 @@ Gateway deployments [FAQ].
 - The default resource group is `NetworkWatcherRG`. The name and group can be
   customised with PowerShell, the Azure CLI (group only) or REST [FAQ].
 - The resource and its child resources cannot be moved across regions [FAQ].
+- Instance names differ by how they were created: the portal uses
+  `NetworkWatcher_{region}` and the Azure CLI `{region}-watcher` [EN]. Check the
+  actual name before importing or referencing one.
 - **Inference:** an instance may already exist before a Terraform run, so plan
   to import it or reference it. A `terraform destroy` that owns the instance
   would delete everything under it. **Recommended:** keep the instance in
@@ -407,8 +410,15 @@ and collect them by an approved route.
 - NSG flow logs retire on 30 September 2027. New ones can no longer be created.
   Existing flow log resources are deleted after that date; stored records
   remain [OV], [MIG].
+- After the retirement date, traffic analytics enabled for NSG flow logs is no
+  longer supported [MIG].
+- The migration script does not support environments with PaaS solutions where
+  NSG flow logs are in your subscription but the target resources are in other
+  subscriptions. Once you accept its changes, you cannot revert them [MIG].
 - **Recommended:** inventory NSG flow logs now, and move any consumers, queries
-  and retention rules that depend on them.
+  and retention rules that depend on them. Review the script's proposed changes
+  before accepting, migrate unsupported cases by hand, and confirm that records
+  and analytics arrive afterwards so no logging gap goes unnoticed.
 - Agent version `1.4.4064.1` was the latest listed; automatic upgrade can take
   up to 30 days. The supported operating system list still includes
   distributions past end of life, so it is not a support statement from the

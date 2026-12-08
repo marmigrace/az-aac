@@ -96,3 +96,30 @@ run "reject_blank_location" {
   }
   expect_failures = [var.location]
 }
+
+run "new_registry_leaves_zone_redundancy_to_azure" {
+  command = plan
+  assert {
+    condition     = azurerm_container_registry.this.zone_redundancy_enabled != true
+    error_message = "The module does not set zone redundancy on a new registry."
+  }
+}
+
+# The next two runs share state (state_key needs Terraform 1.11 or later). The
+# first stands in for an existing registry that Azure reports as zone redundant.
+run "existing_registry_reports_zone_redundancy" {
+  command   = apply
+  state_key = "existing_registry"
+  module {
+    source = "./tests/zone-redundant-registry"
+  }
+}
+
+run "zone_redundancy_drift_is_ignored" {
+  command   = plan
+  state_key = "existing_registry"
+  assert {
+    condition     = azurerm_container_registry.this.zone_redundancy_enabled == true
+    error_message = "Zone redundancy drift must not change, and so replace, the registry."
+  }
+}

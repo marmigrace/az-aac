@@ -64,6 +64,9 @@ stated.
 | FND-SRC-002 | [Domain register](../../capabilities/azure-domain-register.yaml), version 1; [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Repository source of truth; applicability assessed below |
 | FND-SRC-003 | [Microsoft Foundry overview](https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry) | Checked during authoring 2026-12-08: models, agents and project management; not independent verifier review |
 | FND-SRC-004 | [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md), dated 2026-12-07; [AI pattern index](../../patterns/ai/README.md) | ADR Recommended, not accepted; AI patterns not documented or deployable |
+| FND-SRC-005 | [Model deployment types](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types) | Checked 2026-12-08: processing location by deployment type, and restriction with Azure Policy |
+| FND-SRC-006 | [Model retirements](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirements) | Checked 2026-12-08: retired model errors and upgrades at retirement |
+| FND-SRC-007 | [Provisioned throughput](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/provisioned-throughput); [recover or purge deleted resources](https://learn.microsoft.com/en-us/azure/ai-services/recover-purge-resources) | Checked 2026-12-08: provisioned billing while deployed and after resource deletion |
 
 | Requirement ID and source | Acceptance | Design, decision and pattern | Validation and evidence |
 | --- | --- | --- | --- |
@@ -116,6 +119,26 @@ Baseline and target deployments are unknown; this is a logical recommendation on
 
 Requirement suffixes in this and later tables refer to FND-REQ IDs.
 
+### Model deployment, retirement and agent model
+
+- Choosing a region does not by itself control where prompts are processed.
+  Data at rest stays in the geography, but inference may not: Global deployment
+  types may process in any Azure region (FND-SRC-005). Microsoft suggests
+  starting with Global Standard for most workloads. This design does not adopt
+  that as a default: the data owner must choose the permitted deployment types
+  before a model is deployed. Restrict the others with Azure Policy, as
+  FND-SRC-005 describes. No such assignment exists here.
+- Requests to a retired model fail with `410 Gone`. Microsoft automatically
+  upgrades standard deployments when a model version retires; provisioned
+  deployments are not upgraded (FND-SRC-006). Record each model's retirement
+  date in the service contract, choose `versionUpgradeOption` for each
+  deployment and plan manual migration for provisioned ones. For example,
+  gpt-4o `2024-05-13` retires on 14 January 2027.
+- Base new work on Foundry projects and Responses API agents. Microsoft focuses
+  new investment on Foundry projects in the new portal, and maps the Assistants
+  API to the Responses API and hubs to the Foundry resource (FND-SRC-003). The
+  Assistants API retirement date is **unverified**.
+
 ### Enterprise integration
 
 | Area | Dependency and responsibilities | Evidence or gap |
@@ -155,7 +178,7 @@ recommendations, not verified mitigation.
 | Risk / assets and boundary | Requirements and controls | Mitigation / owner | Verification and residual risk |
 | --- | --- | --- | --- |
 | FND-T01: unauthorised access to projects and model interfaces | 002–003; GR-001/002 | Separate identities and roles, restrict paths; identity and network owners | Positive and negative access tests missing; privilege and configuration risk unaccepted |
-| FND-T02: sensitive prompts, outputs or logs cross privacy/residency boundaries | 003; GR-002 | Classify data, assess retention, region and logging before use; data owner | Data-flow and provider terms review missing; residency and privacy unaccepted |
+| FND-T02: sensitive prompts, outputs or logs cross privacy/residency boundaries | 003; GR-002 | Classify data, assess retention, region, deployment type and logging before use; data owner | Data-flow and provider terms review missing; residency and privacy unaccepted |
 | FND-T03: unsafe model output, prompt injection or agent tool misuse | 001–003; no specific guardrail identified | Consumer evaluates outputs and tool permissions; security reviews egress and human oversight | Adversarial evaluation missing; model safety and external/public content remain risks |
 | FND-T04: shared capacity exhaustion or dependency failure | 005–006; no specific guardrail identified | Allocate capacity and plan incident/recovery with owners | Quota, load and recovery evidence missing; availability risk unaccepted |
 
@@ -191,9 +214,9 @@ before recommendation; no independent review is claimed.
 | --- | --- | --- |
 | Onboarding | Verify prerequisites, access, capacity and contract | Classify inputs, request roles, validate supported interface; agreement and runbook missing |
 | Operations | Monitor availability, quota, cost, abuse and dependencies; route incidents and recovery | Consumer owns application safety and incidents; monitoring owner supplies signals. Targets and runbooks TBD |
-| Change and transition | Assess model, API and dependency version changes, communicate and plan staged rollout | Consumer tests compatibility; migration, rollback triggers and approvals TBD. If rollback is unavailable, agree recovery path first |
+| Change and transition | Assess model, API and dependency version changes and model retirement dates, communicate and plan staged rollout | Consumer tests compatibility; migration, rollback triggers and approvals TBD. If rollback is unavailable, agree recovery path first |
 | Exceptions and deprecation | Record scope, risk, compensating controls, approver, review/expiry and notice | Risk owner accepts explicitly; schedule and approval evidence missing |
-| Offboarding | Revoke access and retire platform allocations after authorisation | Consumer and data owner decide retention, export and disposal; evidence missing |
+| Offboarding | Revoke access. After authorisation, delete model deployments first, then the resource, then purge if authorised; purge is irreversible. Provisioned deployments bill from creation to deletion, even when idle, and continue to bill on a deleted resource until it is purged. Review reservations separately (FND-SRC-007). | Consumer and data owner decide retention, export and disposal; evidence missing |
 
 ## Deployment and guardrails
 

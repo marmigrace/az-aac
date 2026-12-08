@@ -19,6 +19,8 @@ other_sources:
 - https://learn.microsoft.com/en-us/azure/key-vault/general/backup
 - https://learn.microsoft.com/en-us/azure/key-vault/general/autorotation
 - https://learn.microsoft.com/en-us/azure/key-vault/general/alert
+- https://learn.microsoft.com/en-us/azure/key-vault/keys/secure-keys
+- https://learn.microsoft.com/en-us/azure/key-vault/secrets/secure-secrets
 recommendations:
 - id: KV-MS-001
   pillar: reliability
@@ -48,7 +50,7 @@ recommendations:
   evidence:
   - architecture/patterns/security/private-key-vault.md
   - architecture/runbooks/key-vault.md
-  note: Not designed. Brazil South, Brazil Southeast, West US 3 and unpaired regions have no Microsoft cross-region replication.
+  note: Not designed. Brazil South, Brazil Southeast, West US 3 and unpaired regions have no Microsoft cross-region replication. After a Microsoft-managed failover the vault is read-only and supports only limited actions.
   requirements:
   - KV-REQ-012
 - id: KV-MS-004
@@ -286,3 +288,9 @@ recommendations:
   answer: you-do-it
   evidence:
   - architecture/patterns/security/private-key-vault.md
+- id: KV-MS-030
+  pillar: security
+  section: configuration
+  summary: Use a network security perimeter to define a logical network isolation boundary for PaaS resources.
+  answer: not-covered
+  note: No perimeter is designed. The private Key Vault pattern records that SecuredByPerimeter mode overrides the trusted services bypass.

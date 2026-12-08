@@ -1,0 +1,33 @@
+flowchart TB
+  deploy["Recommended: reviewed pipeline and protected state"]
+  subgraph primary["Primary region (adopter input)"]
+    subgraph vnet["Virtual network (external)"]
+      clients["External: compute in the same zone"]
+      subgraph subnet["Dedicated file system subnet"]
+        fs["Recommended: file system, one zone, LRS disks"]
+      end
+      endpoint["Optional: private endpoint for Blob"]
+      egress["External: required outbound access"]
+    end
+    blob["Optional: dedicated Blob Storage account"]
+    vault["Optional: Key Vault, public access enabled"]
+    workspace["External: Log Analytics workspace"]
+  end
+  subgraph secondary["Recovery region (adopter input)"]
+    newfs["Optional: new file system, created during recovery"]
+    newpath["Recommended: network path and DNS to the Blob account"]
+    newvault["Optional: Key Vault in this region"]
+  end
+
+  deploy -->|"deploys"| fs
+  clients -->|"TCP 988 and 1019-1023"| fs
+  fs -->|"TCP 988 and 1019-1023"| clients
+  fs -->|"import and export"| endpoint
+  endpoint -.->|"private link to"| blob
+  fs -->|"import and export without private endpoint"| blob
+  fs -->|"platform dependencies"| egress
+  fs -.->|"encryption key"| vault
+  fs -.->|"diagnostic settings"| workspace
+  newfs -->|"import"| newpath
+  newpath -.->|"reaches the same account"| blob
+  newfs -.->|"encryption key"| newvault

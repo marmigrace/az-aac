@@ -47,7 +47,9 @@ current size before you apply, and reject any plan that replaces the server.
 **You supply:** resource group, subnet, private DNS zone, Entra administrator,
 size, version, storage and tags. It creates no databases, alerts or policy
 assignments, and sets only the two TLS server parameters.
-`diagnostic_settings` and `lock` are optional. Both parameters are
+`diagnostic_settings` and `lock` are optional. A diagnostic entry defaults to
+`allLogs`, which has a charge; to pick categories, set `log_categories` and
+`log_groups = []`. Both TLS parameters are
 [dynamic](https://learn.microsoft.com/azure/postgresql/server-parameters/param-tls),
 so changing them needs no restart.
 

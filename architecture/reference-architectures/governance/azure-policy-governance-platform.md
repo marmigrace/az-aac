@@ -56,7 +56,8 @@ owner agreement.
 | POL-SRC-001 | [Programme](../../../TODO.md) and task request | Programme agreed for delivery 2026-12-08; request is not a versioned requirements record. |
 | POL-SRC-002 | [Domain register](../../capabilities/azure-domain-register.yaml) v1; [governance patterns](../../patterns/governance/README.md) | Planned module paths; no governance pattern. |
 | POL-SRC-003 | [Guardrails GR-001, GR-002 and GR-003](../../guardrails/) | Repository requirements; service and resource applicability must be assessed. |
-| POL-SRC-004 | [Azure Policy overview](https://learn.microsoft.com/en-us/azure/governance/policy/overview) | Checked during authoring on 2026-12-08; definitions, assignments and compliance. No independent verifier review. |
+| POL-SRC-004 | [Azure Policy overview](https://learn.microsoft.com/en-us/azure/governance/policy/overview) | Checked during authoring on 2026-12-08; definitions, assignments, compliance, deny inheritance and definition updates. No independent verifier review. |
+| POL-SRC-005 | [Azure Blueprints overview](https://learn.microsoft.com/en-us/azure/governance/blueprints/overview) | Checked 2026-12-08 for the retirement date. |
 
 | Requirement | Source and design response | Acceptance and validation gap |
 | --- | --- | --- |
@@ -147,6 +148,22 @@ and review or expiry; no exception is approved here.
 | Delegated scope-specific controls | POL-REQ-001/005, POL-DEC-001 | Supports distinct ownership; risks duplication and inconsistent coverage. |
 | Manual review only | POL-REQ-001/005, POL-DEC-005 | Useful for unsupported or narrow controls; weaker repeatability and slower feedback, not a substitute for agreed automated controls. |
 
+Two behaviours limit these variants (POL-SRC-004):
+
+- Azure Policy is an explicit deny system. An assignment at a child scope cannot
+  relax a deny inherited from a parent. To vary it, exclude or exempt the child
+  management group or subscription at the parent assignment, and record that as
+  an exception.
+- Assignments always use the latest state of their definition or initiative.
+  Editing a definition affects every assignment of it at once. Recommended: trial
+  a change as a separate definition on a limited scope before editing one in use.
+
+Azure Blueprints
+[retires on 31 January 2027](https://learn.microsoft.com/en-us/azure/governance/blueprints/overview)
+(POL-SRC-005). Estates that assign policy through it must export and migrate
+first; follow the dated steps in
+[Azure Blueprints migration](../management/arm-bicep-deployment-platform.md#azure-blueprints-migration).
+
 ## Security and threat model
 
 No threat model or risk acceptance is evidenced. Security owner to assess
@@ -206,7 +223,9 @@ and test them. All POL-REQ-001–005 depend on this gap.
 
 Guardrails are conditional on resources and paths actually in scope; mapping
 them to a policy platform does not mean each Azure Policy service endpoint
-supports configurable networking or encryption. Existing examples below are
+supports configurable networking or encryption. The table shows ACR and VNet
+examples only. The [coverage register](../../guardrails/coverage.yaml) also
+records AKS, PostgreSQL flexible server and Event Hubs controls. All are
 partial, resource-specific and not controls for this recommended service.
 
 | Requirement and guardrail | Checkov | OPA and unit tests | Azure Policy definition and assignment | Coverage and owner |

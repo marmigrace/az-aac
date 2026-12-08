@@ -86,6 +86,12 @@ and [GR-002](../guardrails/GR-002-encryption-and-tls.md).
   availability, capacity, change, and incident ownership.
 - Private endpoints add DNS, routing, and lifecycle work; incorrect DNS can
   prevent clients reaching the intended endpoint.
+- A linked private DNS zone can break access to other resources of the same
+  service type. If such a resource is reached publicly but has private endpoints
+  elsewhere, the zone can answer `NXDOMAIN`
+  ([private endpoint DNS](https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns)).
+  Check this before linking a zone, and assess the Fallback to Internet option
+  case by case.
 - Service-specific support and public-network controls vary and must be checked
   before selection.
 

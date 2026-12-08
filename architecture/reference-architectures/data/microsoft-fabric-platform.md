@@ -50,6 +50,15 @@ access. FB-T2: deletion or unrecoverable SaaS artefacts (S-REQ-003); data
 owners to verify export and recovery. Threat model, test evidence, residual
 risk and acceptance missing.
 
+**Data-loss warning** (FB-D3,
+[Fabric reliability](https://learn.microsoft.com/en-us/fabric/security/reliability-fabric)):
+
+- Disaster recovery replication is opt-in for each capacity, and does not cover
+  data stored outside OneLake.
+- After a disaster, notebooks cannot be opened and their code content is not
+  saved. Keep notebook code in source control.
+- KQL database data is stored outside OneLake. Protect it separately.
+
 ## WAF and operations
 
 Reliability: test recovery of each artefact and external dependency (FB-D3);
@@ -71,8 +80,10 @@ separately. Gates, deployment and operational acceptance remain open.
 
 FB-SRC-001: [What is Microsoft Fabric?](https://learn.microsoft.com/en-us/fabric/fundamentals/microsoft-fabric-overview)
 is a primary provider source for FB-D1 and S-REQ-001, opened and checked
-2026-12-08. Product behaviour,
-licensing, residency, access, recovery, capacity and Terraform/provider
-support are unverified. FB-OPEN-001: tenant, data and security owners assess
+2026-12-08. FB-SRC-002:
+[Reliability in Fabric](https://learn.microsoft.com/en-us/fabric/security/reliability-fabric),
+checked 2026-12-08, supports the data-loss warning above. Other product
+behaviour, licensing, residency, access, recovery, capacity and
+Terraform/provider support are unverified. FB-OPEN-001: tenant, data and security owners assess
 SaaS boundary and control equivalents. FB-OPEN-002: finance and operations
 agree capacity and support model. Both open; no approval or review evidence.

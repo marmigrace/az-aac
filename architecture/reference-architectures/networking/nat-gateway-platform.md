@@ -210,7 +210,7 @@ designed (NAT-OPEN-003).
 
 | Decision ID | Requirement IDs | Choice, rationale and trade-off | Status and evidence | Owner |
 | --- | --- | --- | --- | --- |
-| NAT-DEC-001 | NAT-REQ-001–002 | Make subnets private and give outbound access only to those that need it. More explicit work per subnet. | Recommended; [secure NAT Gateway](https://learn.microsoft.com/en-us/azure/nat-gateway/secure-nat-gateway). | TBD |
+| NAT-DEC-001 | NAT-REQ-001–002 | Make subnets private and give outbound access only to those that need it. Configure that access before changing an existing subnet; see [private subnets](#private-subnets). More explicit work per subnet. | Recommended; [secure NAT Gateway](https://learn.microsoft.com/en-us/azure/nat-gateway/secure-nat-gateway). | TBD |
 | NAT-DEC-002 | NAT-REQ-002 | Where central inspection is required, route through the firewall and attach NAT to the firewall subnet; otherwise attach to workload subnets. Central egress adds cost, latency and a shared dependency. | Recommended; [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) is Recommended and does not decide egress. | TBD |
 | NAT-DEC-003 | NAT-REQ-003, 006 | Size addresses from measured demand and use a public IP prefix for allow-listing. Fix connection handling before adding addresses. | Recommended; demand unmeasured. | TBD |
 | NAT-DEC-004 | NAT-REQ-004 | Prefer StandardV2 where the region and workload support it. Newer SKU with known issues and no in-place upgrade. | Recommended, following Microsoft; adopter confirms. | TBD |
@@ -315,7 +315,17 @@ From
 - tools that specify older API versions, which can include Terraform, continue
   to set `defaultOutboundAccess` as null, so set it explicitly and check the
   module's API version;
-- existing VMs need to be stopped and deallocated after their subnet changes.
+- for an existing subnet that is not private, plan and configure explicit
+  outbound connectivity **before** changing it to private;
+- existing VMs need to be stopped and deallocated after their subnet changes;
+- some services do not work on a VM in a private subnet without explicit
+  outbound access, for example Windows Activation and Windows Update;
+- configured routes with next hop type `Internet` break in a private subnet.
+
+The NAT Gateway overview says such a route still uses an attached gateway
+([precedence](#topology-routing-and-precedence)). How the two statements
+combine was not checked. Inventory these routes and test them before changing a
+subnet.
 
 The repository
 [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md)

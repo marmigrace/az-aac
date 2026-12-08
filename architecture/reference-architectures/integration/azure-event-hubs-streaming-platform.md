@@ -86,7 +86,7 @@ requirements, conditional on their scope, not evidence of enforcement.
 
 | Record | Version, provenance and source of truth | Related IDs and owner action |
 | --- | --- | --- |
-| Requirements and EH-DEC-001–005 | This design v0.1, derived from EH-S01–04; enterprise authority unverified | EH-REQ-001–005; service owner to agree criteria and decision rights. |
+| Requirements and EH-DEC-001–005 | This design v0.2, derived from EH-S01–04; enterprise authority unverified | EH-REQ-001–005; service owner to agree criteria and decision rights. |
 | Pattern and component | EH-S04 register v1 and pattern index; [`infra/terraform/modules/integration/event-hubs/`](../../../infra/terraform/modules/integration/event-hubs/README.md) exists and is not versioned | EH-REQ-001–005; engineering to agree a revision. |
 | Guardrails and controls | EH-S02 repository files; working-tree revision unverified; [control inventory](../../../infra/policy-as-code/README.md) | EH-REQ-002, 004–005; policy owner to establish applicable coverage. |
 | Deployment, tests and evidence | [Single-service root](../../../infra/terraform/examples/event-hubs/README.md) and mock-provider tests exist; no tested revision or Azure results; [landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold | EH-REQ-001–005; engineering and operations to supply evidence. |
@@ -123,14 +123,17 @@ Documented product behaviour that shapes this design:
 - Ordering applies only within a partition, so consumers must not assume order
   across an event hub (EH-S06).
 - Tiers differ in partitions, retention, consumer groups and features. Basic has
-  no private endpoints. Standard partition counts are fixed at creation, and
-  Premium and Dedicated counts can only increase (EH-S07, EH-S08).
+  no private endpoints. Basic and Standard partition counts are fixed at
+  creation, and Premium and Dedicated counts can only increase (EH-S07, EH-S08).
 - Consumers read by position within the retention period. For AMQP, checkpoints
   are the consumer's job (EH-S07).
 - Zone redundancy is automatic in supported regions, although other Microsoft
-  pages limit the tiers. Regional recovery is manual: geo-replication
+  pages limit the tiers. In the Dedicated tier, zones are supported only with at
+  least three capacity units. Regional recovery is manual: geo-replication
   (Premium and Dedicated) copies events, while metadata geo-disaster recovery
-  does not (EH-S06).
+  does not. With asynchronous replication, a forced promotion can lose data that
+  cannot be recovered; synchronous replication does not carry that loss
+  (EH-S06).
 
 None of this is verified in a deployment, and it is not a service guarantee for
 consumers. Delivery expectations, client protocol compatibility and the chosen

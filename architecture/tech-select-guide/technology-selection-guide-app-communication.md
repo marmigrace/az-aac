@@ -18,7 +18,7 @@ Match communication services to the channel, interaction pattern, and delivery r
 | In scope | Out of scope |
 | --- | --- |
 | Azure SignalR Service | Staff email and Microsoft Teams, which are Microsoft 365 services |
-| New builds and migrations | Azure Communication Services, which [retires as a standalone offering](https://learn.microsoft.com/en-us/azure/communication-services/acs-retirement-and-breaking-changes-guide) on 30 September 2028. Some capabilities remain only with Teams-aligned services. This guide's rule is no new workloads, in line with Microsoft's recommendation; it is not a product block |
+| New builds and migrations | Azure Communication Services, which [retires as a standalone offering](https://learn.microsoft.com/en-us/azure/communication-services/acs-retirement-and-breaking-changes-guide) on 30 September 2028. Some capabilities remain only with Teams-aligned services. This guide's rule is no new workloads; it is not a product block. A Microsoft recommendation against onboarding new solutions was found only for ACS Email, so applying it to all of ACS is this guide's choice |
 | | Detailed design for a chosen technology is covered by its [Reference Architecture](../reference-architectures/integration/azure-application-communication-platform.md) and Cloud Patterns. |
 
 ## 2. Selection Guidance
@@ -66,6 +66,9 @@ No candidate is listed for voice or video. Notification Hubs [does not officiall
 | --- | --- | --- | --- |
 | SignalR Service | WebSockets, with fallbacks, to connected clients | Server to client. Client-to-server messaging depends on service mode. In Serverless mode it requires an upstream endpoint, which Microsoft currently documents as public preview. Verify the selected mode and release status before relying on this path. Microsoft Learn: <https://learn.microsoft.com/en-us/azure/azure-signalr/concept-service-mode> and <https://learn.microsoft.com/en-us/azure/azure-signalr/signalr-resource-faq> | Dashboards, notifications and live status in an app |
 
+This guide does not compare cost or billing drivers. Assess them for each
+candidate before selecting.
+
 ## 4. Applicability
 
 ### 4.1 Selection Validation
@@ -88,3 +91,4 @@ These are illustrations.
 | Reference | What it supports |
 | --- | --- |
 | [What is Azure SignalR Service?](https://learn.microsoft.com/azure/azure-signalr/signalr-overview) | SignalR Service features |
+| [Azure Communication Services retirement guide](https://learn.microsoft.com/en-us/azure/communication-services/acs-retirement-and-breaking-changes-guide) | Retirement date and the ACS Email migration advice |

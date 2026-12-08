@@ -13,6 +13,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 ACR = "azurerm_container_registry"
 PROVIDER = "registry.terraform.io/hashicorp/azurerm"
+AZAPI_TYPES = ("azapi_resource", "azapi_update_resource")
+AZAPI_ACR = "microsoft.containerregistry/registries"
 CHECKS = {"CKV_AAC_ACR_001", "CKV_AAC_ACR_002", "CKV_AAC_ACR_003"}
 IDENT = r"[A-Za-z_][A-Za-z0-9_-]*"
 INDEX = r'\[(?:0|[1-9][0-9]*|"(?:[^"\\\x00-\x1f]|\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4}))*")\]'
@@ -80,6 +82,12 @@ def validate_plan(plan, expected):
             ), "invalid planned resource identity")
             require(resource["address"] not in seen, "duplicate planned resource address")
             seen.add(resource["address"])
+            if resource["mode"] == "managed" and resource["type"] in AZAPI_TYPES:
+                # Neither engine checks an azapi registry, so a pass would mislead.
+                values = resource.get("values")
+                kind = values.get("type") if isinstance(values, dict) else None
+                require(isinstance(kind, str) and kind.split("@")[0].lower() != AZAPI_ACR,
+                        f"azapi registry or unknown azapi type cannot be checked: {resource['address']}")
             if resource.get("type") != ACR:
                 continue
             if resource["mode"] == "data":

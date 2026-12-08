@@ -1,0 +1,28 @@
+flowchart TB
+  deploy["Recommended: reviewed pipeline and protected state"]
+  subgraph primary["Primary region (adopter input)"]
+    account["Recommended: NetApp account and capacity pool"]
+    subgraph vnet["Virtual network (external)"]
+      clients["External: client compute"]
+      subgraph delegated["Subnet delegated to Microsoft.NetApp/volumes"]
+        volume["Recommended: volume; Optional: zone placement"]
+        zonecopy["Optional: replica volume in a second zone"]
+      end
+    end
+    vault["Recommended: backup vault"]
+    ad["External: domain controllers and DNS"]
+  end
+  subgraph secondary["Secondary region (adopter input)"]
+    remote["Optional: replica volume in a delegated subnet"]
+    ad2["External: domain controllers and DNS"]
+  end
+
+  deploy -->|"deploys"| account
+  deploy -->|"deploys"| volume
+  clients -->|"mount"| volume
+  account -.->|"provides capacity"| volume
+  volume -->|"cross-zone replication"| zonecopy
+  volume -->|"cross-region replication"| remote
+  volume -->|"backup"| vault
+  volume -.->|"SMB, dual protocol and Kerberos"| ad
+  remote -.->|"SMB, dual protocol and Kerberos"| ad2

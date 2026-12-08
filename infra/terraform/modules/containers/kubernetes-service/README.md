@@ -18,6 +18,57 @@ role assignment, backup or policy assignment.
 
 `defender_workspace_id`, `diagnostic_settings` and `lock` are optional and off.
 
+## Changes that cause an outage
+
+Read every plan. These follow from the pinned module and AzAPI 2.14.0 source and
+from Microsoft guidance. None has been tried against Azure.
+
+- **`user_node_pool.vm_size`** replaces the user pool, and the old pool is
+  **deleted first**. Workloads have nowhere to run until the new pool is ready.
+  To avoid that, add a temporary user pool outside Terraform
+  (`az aks nodepool add`) with the same subnet, zones and enough capacity, move
+  the workloads to it (cordon and drain the old pool), apply the change, move
+  them back, then delete the temporary pool. Check quota and subnet space first.
+  The Microsoft module's `create_agentpools_before_destroy` option is not
+  offered here.
+- **`system_node_pool.vm_size`** is sent as an update to the existing system
+  pool. Do not expect Azure to accept it: plan a
+  [system pool migration](https://learn.microsoft.com/azure/aks/use-system-pools).
+- **`node_subnet_id`**: treat a change as a cluster rebuild and do not apply it
+  to a running cluster. The Microsoft module lists the system pool subnet as a
+  replacement trigger but also ignores that pool list after creation, so expect
+  in-place updates that Azure may reject, not a clean replacement.
+- **`outbound_type`**: Microsoft states that changing it
+  [disrupts connectivity, changes the egress IP address and causes downtime](https://learn.microsoft.com/azure/aks/egress-outboundtype).
+  `managedNATGateway` is rejected because it is for AKS-managed virtual
+  networks and this module always uses your subnet.
+
+## Diagnostic logs and cost
+
+Resource logs have a charge. Microsoft warns that
+[AKS logs, particularly `kube-audit`, can cost a lot](https://learn.microsoft.com/azure/aks/monitor-aks).
+A `diagnostic_settings` entry therefore selects these categories by default:
+`cloud-controller-manager`, `cluster-autoscaler`, `csi-azuredisk-controller`,
+`csi-azurefile-controller`, `csi-snapshot-controller`, `guard`,
+`kube-apiserver`, `kube-audit-admin`, `kube-controller-manager` and
+`kube-scheduler`. The selection is this module's choice.
+
+`kube-audit-admin` leaves out `get` and `list` events. If you need them, add
+`kube-audit` to `log_categories`. To collect everything, set
+`log_categories = []` and `log_groups = ["allLogs"]`.
+
+**Upgrading:** earlier versions defaulted to `allLogs`. The next apply of an
+existing entry that relied on that default stops collecting `kube-audit`.
+
+## Turning Defender off
+
+Setting `defender_workspace_id` back to `null` might not turn Defender off,
+because the Microsoft module leaves null properties out of the request, and
+charges could continue (not tested). Turn it off yourself with
+`az aks update --disable-defender`, then check the cluster. Follow
+[Remove Defender for Containers](https://learn.microsoft.com/azure/defender-for-cloud/defender-for-containers-remove?tabs=aks),
+including the subscription plan setting.
+
 ## Defaults to check
 
 | Setting | Default | Basis |
@@ -25,7 +76,7 @@ role assignment, backup or policy assignment.
 | Node OS | Ubuntu | [AKS default](https://learn.microsoft.com/azure/aks/node-images#default-node-images) |
 | Pricing tier | Standard | [Recommendation table](../../../../../architecture/recommendations/aks.md): use a tier with an uptime SLA |
 | Availability zones | 1, 2, 3 | Recommendation table; use an empty list in a region without zones |
-| Minimum system nodes | 3 | [Microsoft recommends three](https://learn.microsoft.com/azure/aks/use-system-pools) |
+| Minimum system nodes | 3, and no lower value is accepted | [Microsoft recommends three](https://learn.microsoft.com/azure/aks/use-system-pools) |
 | Minimum user nodes | 2 | Value used by the [AKS baseline architecture](https://learn.microsoft.com/azure/architecture/reference-architectures/containers/aks/baseline-aks#node-and-pod-scalability) |
 | Maximum nodes | 5 per pool | No Microsoft default. A starting value: set your own |
 | Cluster upgrade channel | `stable` | [Microsoft recommends stable or regular for production](https://learn.microsoft.com/azure/architecture/operator-guides/aks/aks-upgrade-practices#enroll-clusters-in-automatic-upgrade-release-channels). Set a maintenance window |

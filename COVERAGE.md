@@ -4,7 +4,7 @@ Generated from [architecture/resource-coverage.yaml](architecture/resource-cover
 
 ✓ present, ○ outline only, – none. Present does not mean complete, reviewed or approved. `partial` policy checks are listed in [guardrail coverage](architecture/guardrails/coverage.yaml). Recommendations is the Microsoft service guide and Well-Architected mapping. Ownership and approval are the adopting organisation's, so they are not tracked here.
 
-**73 resources:** 52 full, 21 outline and 0 missing reference architectures, 8 patterns, 6 Terraform modules, 5 with policy checks, 6 recommendation tables, 5 runbooks, 0 tested in Azure.
+**73 resources:** 58 full, 15 outline and 0 missing reference architectures, 8 patterns, 6 Terraform modules, 5 with policy checks, 6 recommendation tables, 5 runbooks, 0 tested in Azure.
 
 ## Networking
 
@@ -46,15 +46,15 @@ Generated from [architecture/resource-coverage.yaml](architecture/resource-cover
 | Managed Redis | ○ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
 | SQL Server enabled by Arc | ○ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
 | Database Migration Service | ○ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
-| Data Lake Storage | ○ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
+| Data Lake Storage | ✓ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
 | Data Explorer | ○ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
 | Databricks | ○ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
 | Fabric | ○ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
-| Managed Disks | ○ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
-| Elastic SAN | ○ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
-| Container Storage | ○ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
-| NetApp Files | ○ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
-| Managed Lustre | ○ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
+| Managed Disks | ✓ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
+| Elastic SAN | ✓ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
+| Container Storage | ✓ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
+| NetApp Files | ✓ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
+| Managed Lustre | ✓ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
 
 ## Compute
 

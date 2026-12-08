@@ -42,7 +42,7 @@ Vault, so the application also needs permission to read the vault
 | AC-D3 | Choose a tier with [soft delete](https://learn.microsoft.com/azure/azure-app-configuration/concept-soft-delete) (Standard or Premium) for production and decide on purge protection, which cannot be disabled once enabled. Retention is set only at creation. |
 | AC-D4 | Consider geo-replication and replica-aware providers. A single private endpoint reaches all replicas but might not keep connectivity in a regional outage, so assess one per replica and the DNS changes. |
 | AC-D5 | Release configuration through source control and immutable snapshots with progressive exposure, keeping a last-known-good snapshot for rollback. |
-| AC-D6 | Keep secrets in Key Vault. For client applications, use a separate store with non-sensitive values only, because end users can see them. |
+| AC-D6 | Keep secrets in Key Vault. For client applications, use a separate store with non-sensitive values only, because end users can see them. Never put access keys or connection strings in client code: that [exposes the store's access key to the public](https://learn.microsoft.com/en-us/azure/azure-app-configuration/howto-best-practices). Microsoft recommends Azure Front Door integration or a proxy; the release status of the Front Door option is **unverified**. |
 
 AC-T1: a bad value or feature flag breaks every consumer; test staged release
 and rollback (AC-D5). AC-T2: a leaked access key or an over-broad role exposes

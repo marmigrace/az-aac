@@ -76,7 +76,7 @@ machine-readable traceability model are unverified; repository owner to confirm.
 | --- | --- | --- | --- | --- |
 | NSI-REQ-001–005, NSI-DEC-001–004 | Design 0.1 | This document; programme and guardrails above; approval record unknown. | Requirements, decisions and lifecycle tables. | Network security owner to confirm. |
 | ADR-0001 | 2026-12-07 | [ADR](../../adrs/0001-hub-spoke-private-link-networking.md), Recommended; does not select a firewall. | NSI-DEC-001–002. | Architecture owner; acceptance missing. |
-| VNet pattern and component | Pattern 0.1; working revision unknown. | [Pattern](../../patterns/networking/virtual-network.md) says planned; [module](../../../infra/terraform/modules/networking/virtual-network/README.md) and [root](../../../infra/terraform/examples/virtual-network/README.md) exist. | NSI-REQ-001; status conflict, no inspection integration. | Repository/engineering owners reconcile and record tested revision. |
+| VNet pattern and component | Pattern 0.1; working revision unknown. | [Pattern](../../patterns/networking/virtual-network.md), buildable; [module](../../../infra/terraform/modules/networking/virtual-network/README.md) and [root](../../../infra/terraform/examples/virtual-network/README.md) exist. | NSI-REQ-001; no inspection integration. | Repository/engineering owners record tested revision. |
 | GR-001–003 | Guardrail files; revision unknown. | Intent is in NSI-SRC-002; [VNet control notes](../../../infra/policy-as-code/VNet.md) are partial and separate. | NSI-REQ-002–003, 005. | Policy owner to record applicable scope and evidence. |
 
 ## Platform architecture
@@ -135,8 +135,12 @@ central inspection (NSI-DEC-002). Microsoft's overview states:
   cannot remove them, but higher-priority rules can override them.
 - Service tags and application security groups reduce explicit address lists.
 - Azure Virtual Network Manager security admin rules are evaluated before NSG
-  rules.
-- NSG flow logs retire on 30 September 2027; use virtual network flow logs
+  rules. An "Always allow" admin rule sends traffic straight to the resource,
+  bypassing conflicting NSG rules, including denies. Include admin rules in
+  every flow review.
+- NSG flow logs retire on 30 September 2027. New NSG flow logs can no longer be
+  created, and after retirement Azure deletes existing NSG flow log resources.
+  Use virtual network flow logs
   (see [Network Watcher](../management/network-watcher-platform.md)).
 
 Recommended: define rules from the approved flow matrix, deny what is not
@@ -188,7 +192,7 @@ risk acceptance was identified; security owner to lead one.
 
 | Requirement ID | Pattern and readiness | Platform role and fit | Dependencies, parameters, variant or gap |
 | --- | --- | --- | --- |
-| NSI-REQ-001–002 | [VNet pattern](../../patterns/networking/virtual-network.md), marked planned despite existing source. | One VNet dependency only; no rules, routes or inspection. | Address capacity and external controls; reconcile status. |
+| NSI-REQ-001–002 | [VNet pattern](../../patterns/networking/virtual-network.md), buildable. | One VNet and its listed subnets only; creates no rules, routes or inspection. | Address capacity, supplied security groups and external controls. |
 | NSI-REQ-001–005 | No firewall, route integration or inspection pattern identified; [security patterns](../../patterns/security/README.md) have none deployable. | Platform owns path and operating integration. | Engineering/security owners define component, variants, tests and lifecycle. |
 
 ## Well-Architected Framework and evidence
@@ -218,7 +222,7 @@ limited product claims above; the following choices are local recommendations.
 
 | Requirement ID | Pattern and component | Deployment root or Terragrunt entrypoint | Inputs, dependencies and version | Validation evidence, status and owner |
 | --- | --- | --- | --- | --- |
-| NSI-REQ-001, 005 | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md), network dependency only. | [Single-service root](../../../infra/terraform/examples/virtual-network/README.md); no Terragrunt unit identified. | Existing resource group, approved address allocation and tags; Terraform 1.7+, AzureRM 4.x per root; tested revision unknown. | Source exists; no tests run here; engineering owner. |
+| NSI-REQ-001, 005 | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md), network dependency only. | [Single-service root](../../../infra/terraform/examples/virtual-network/README.md); no Terragrunt unit identified. | Existing resource group, approved address allocation and tags; Terraform 1.9+, AzAPI 2.x and AzureRM 4.x per root; tested revision unknown. | Source exists; no tests run here; engineering owner. |
 | NSI-REQ-001–005 | Firewall, route, policy and telemetry integration components not established. | [Landing-zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md), not deployable. | Approved scope, flow matrix and protected backend; state owner, locking, backup and recovery TBD. | No integration deployment or evidence; engineering/operations owners. |
 
 Cross-domain composition belongs only in the reference landing zone; modules

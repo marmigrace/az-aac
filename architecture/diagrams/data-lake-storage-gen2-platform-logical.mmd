@@ -1,0 +1,24 @@
+flowchart LR
+  producers["External: ingestion sources and pipelines"]
+  analytics["External: analytics compute"]
+  operators["External: operators and deployment pipeline"]
+  entra["External: Microsoft Entra ID groups"]
+  subgraph lake["Trust boundary: lake storage account"]
+    dfs["Recommended: Data Lake (dfs) endpoint"]
+    blob["Recommended: Blob endpoint"]
+    fs["Recommended: containers, directories and ACLs"]
+  end
+  backup["Optional: Azure Backup vaulted backup"]
+  restore["Optional: alternate restore account"]
+  logs["External: Log Analytics and alerts"]
+
+  producers -->|"write"| dfs
+  analytics -->|"read and write, ABFS"| dfs
+  producers -->|"Blob API"| blob
+  operators -->|"manage account, roles and ACLs"| lake
+  entra -.->|"identity and group membership"| lake
+  dfs -->|"access"| fs
+  blob -->|"access"| fs
+  backup -->|"copy block blobs"| fs
+  backup -->|"restore"| restore
+  lake -.->|"resource logs and metrics"| logs

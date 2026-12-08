@@ -1,0 +1,2541 @@
+# Pages the repository relies on. sources/README.md says how this register is kept.
+# Only a person who has read a page moves it from candidates to sources.
+source_domains:
+  - azure.github.io
+  - azure.microsoft.com
+  - developer.hashicorp.com
+  - docs.github.com
+  - learn.microsoft.com
+  - registry.terraform.io
+sources: []
+candidates:
+  - url: "https://azure.github.io/Azure-Verified-Modules"
+    cited_in:
+      - AGENTS.md
+      - infra/terraform/modules/README.md
+  - url: "https://azure.github.io/Azure-Verified-Modules/indexes/terraform/tf-resource-modules"
+    cited_in:
+      - architecture/reference-architectures/ai/azure-ai-services-platform.md
+      - architecture/reference-architectures/compute/azure-arc-enabled-servers-platform.md
+      - architecture/reference-architectures/compute/azure-devtest-labs-platform.md
+      - architecture/reference-architectures/compute/azure-vm-image-builder-platform.md
+      - architecture/reference-architectures/integration/azure-app-configuration-platform.md
+      - architecture/reference-architectures/management/azure-automation-platform.md
+      - architecture/reference-architectures/management/azure-chaos-studio-platform.md
+      - architecture/reference-architectures/management/azure-portal-dashboards-platform.md
+      - architecture/reference-architectures/management/database-watcher-platform.md
+      - architecture/reference-architectures/management/network-watcher-platform.md
+  - url: "https://developer.hashicorp.com/terraform/internals/json-format"
+    cited_in:
+      - infra/terraform/examples/container-registry/README.md
+  - url: "https://developer.hashicorp.com/terraform/language/backend"
+    cited_in:
+      - infra/terraform/examples/container-registry/README.md
+      - infra/terraform/examples/virtual-network/README.md
+  - url: "https://developer.hashicorp.com/terraform/language/backend/azurerm"
+    cited_in:
+      - architecture/adrs/README.md
+      - infra/terraform/examples/container-registry/README.md
+  - url: "https://developer.hashicorp.com/terraform/language/state/backends"
+    cited_in:
+      - infra/terraform/examples/container-registry/README.md
+  - url: "https://docs.github.com/en/actions/concepts/security/artifact-attestations"
+    cited_in:
+      - infra/terraform/examples/container-registry/README.md
+  - url: "https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts"
+    cited_in:
+      - infra/terraform/examples/container-registry/README.md
+  - url: "https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments"
+    cited_in:
+      - infra/terraform/examples/container-registry/README.md
+  - url: "https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/using-artifact-attestations-to-establish-provenance-for-builds"
+    cited_in:
+      - infra/terraform/examples/container-registry/README.md
+  - url: "https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions"
+    cited_in:
+      - docs/standards/authoring-standards.md
+  - url: "https://docs.github.com/en/copilot/reference/custom-agents-configuration"
+    cited_in:
+      - docs/standards/authoring-standards.md
+  - url: "https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility"
+    cited_in:
+      - architecture/reference-architectures/containers/github-container-registry-platform.md
+  - url: "https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry"
+    cited_in:
+      - architecture/reference-architectures/containers/github-container-registry-platform.md
+  - url: "https://docs.github.com/packages/working-with-a-github-packages-registry/working-with-the-container-registry"
+    cited_in:
+      - architecture/tech-select-guide/technology-selection-guide-container-registry.md
+  - url: "https://learn.microsoft.com/azure"
+    cited_in:
+      - docs/standards/authoring-standards.md
+  - url: "https://learn.microsoft.com/azure/active-directory-b2c/faq"
+    cited_in:
+      - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+  - url: "https://learn.microsoft.com/azure/ai-services/cognitive-services-custom-subdomains"
+    cited_in:
+      - architecture/reference-architectures/ai/azure-ai-services-platform.md
+  - url: "https://learn.microsoft.com/azure/ai-services/cognitive-services-virtual-networks"
+    cited_in:
+      - architecture/reference-architectures/ai/azure-ai-services-platform.md
+  - url: "https://learn.microsoft.com/azure/ai-services/custom-vision-service/overview"
+    cited_in:
+      - architecture/reference-architectures/ai/azure-ai-services-platform.md
+  - url: "https://learn.microsoft.com/azure/ai-services/disable-local-auth"
+    cited_in:
+      - architecture/reference-architectures/ai/azure-ai-services-platform.md
+  - url: "https://learn.microsoft.com/azure/ai-services/recover-purge-resources"
+    cited_in:
+      - architecture/reference-architectures/ai/azure-ai-services-platform.md
+      - architecture/reference-architectures/ai/microsoft-foundry-platform.md
+  - url: "https://learn.microsoft.com/azure/ai-services/what-are-ai-services"
+    cited_in:
+      - architecture/reference-architectures/ai/azure-ai-services-platform.md
+  - url: "https://learn.microsoft.com/azure/aks/app-routing"
+    cited_in:
+      - architecture/patterns/containers/private-aks.md
+      - architecture/recommendations/aks.md
+      - architecture/recommendations/aks.yaml
+      - architecture/reference-architectures/containers/azure-kubernetes-service-platform.md
+  - url: "https://learn.microsoft.com/azure/aks/auto-upgrade-node-os-image"
+    cited_in:
+      - infra/terraform/modules/containers/kubernetes-service/README.md
+  - url: "https://learn.microsoft.com/azure/aks/automatic/quick-automatic-private-custom-network"
+    cited_in:
+      - architecture/patterns/containers/private-aks.md
+  - url: "https://learn.microsoft.com/azure/aks/best-practices-storage-nvme"
+    cited_in:
+      - architecture/reference-architectures/data/azure-container-storage-platform.md
+  - url: "https://learn.microsoft.com/azure/aks/concepts-storage"
+    cited_in:
+      - architecture/reference-architectures/data/azure-container-storage-platform.md
+  - url: "https://learn.microsoft.com/azure/aks/egress-outboundtype"
+    cited_in:
+      - architecture/patterns/containers/private-aks.md
+      - infra/terraform/modules/containers/kubernetes-service/README.md
+  - url: "https://learn.microsoft.com/azure/aks/image-cleaner"
+    cited_in:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  - url: "https://learn.microsoft.com/azure/aks/image-integrity"
+    cited_in:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  - url: "https://learn.microsoft.com/azure/aks/intro-aks-automatic"
+    cited_in:
+      - architecture/patterns/containers/private-aks.md
+      - architecture/reference-architectures/containers/azure-kubernetes-service-platform.md
+  - url: "https://learn.microsoft.com/azure/aks/monitor-aks"
+    cited_in:
+      - infra/terraform/modules/containers/kubernetes-service/README.md
+  - url: "https://learn.microsoft.com/azure/aks/node-images"
+    cited_in:
+      - architecture/patterns/containers/private-aks.md
+      - infra/terraform/modules/containers/kubernetes-service/README.md
+  - url: "https://learn.microsoft.com/azure/aks/private-clusters"
+    cited_in:
+      - architecture/patterns/containers/private-aks.md
+  - url: "https://learn.microsoft.com/azure/aks/use-system-pools"
+    cited_in:
+      - infra/terraform/modules/containers/kubernetes-service/README.md
+  - url: "https://learn.microsoft.com/azure/aks/use-tags"
+    cited_in:
+      - infra/policy-as-code/AKS.md
+  - url: "https://learn.microsoft.com/azure/aks/what-is-aks"
+    cited_in:
+      - architecture/reference-architectures/containers/azure-kubernetes-service-platform.md
+  - url: "https://learn.microsoft.com/azure/api-center/overview"
+    cited_in:
+      - architecture/reference-architectures/integration/azure-api-center-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-integration.md
+  - url: "https://learn.microsoft.com/azure/api-center/register-discover-mcp-server"
+    cited_in:
+      - architecture/reference-architectures/integration/azure-api-center-platform.md
+  - url: "https://learn.microsoft.com/azure/api-management/api-management-key-concepts"
+    cited_in:
+      - architecture/reference-architectures/ai/azure-ai-gateway-platform.md
+      - architecture/reference-architectures/integration/azure-api-management-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-integration.md
+  - url: "https://learn.microsoft.com/azure/api-management/breaking-changes/analytics-dashboard-retirement-march-2027"
+    cited_in:
+      - architecture/reference-architectures/ai/azure-ai-gateway-platform.md
+      - architecture/reference-architectures/integration/azure-api-management-platform.md
+  - url: "https://learn.microsoft.com/azure/api-management/breaking-changes/trusted-service-connectivity-retirement-march-2026"
+    cited_in:
+      - architecture/reference-architectures/integration/azure-api-management-platform.md
+  - url: "https://learn.microsoft.com/azure/api-management/genai-gateway-capabilities"
+    cited_in:
+      - architecture/reference-architectures/ai/azure-ai-gateway-platform.md
+      - architecture/reference-architectures/integration/azure-api-management-platform.md
+  - url: "https://learn.microsoft.com/azure/api-management/llm-token-limit-policy"
+    cited_in:
+      - architecture/reference-architectures/ai/azure-ai-gateway-platform.md
+  - url: "https://learn.microsoft.com/azure/app-service/configure-custom-container"
+    cited_in:
+      - architecture/reference-architectures/compute/azure-app-service-platform.md
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  - url: "https://learn.microsoft.com/azure/app-service/deploy-staging-slots"
+    cited_in:
+      - architecture/tech-select-guide/technology-selection-guide-compute.md
+  - url: "https://learn.microsoft.com/azure/app-service/overview"
+    cited_in:
+      - architecture/reference-architectures/compute/azure-app-service-platform.md
+  - url: "https://learn.microsoft.com/azure/app-service/overview-hosting-plans"
+    cited_in:
+      - architecture/reference-architectures/compute/azure-app-service-platform.md
+  - url: "https://learn.microsoft.com/azure/application-gateway/overview"
+    cited_in:
+      - architecture/reference-architectures/networking/regional-traffic-management-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-networking.md
+  - url: "https://learn.microsoft.com/azure/application-gateway/tcp-tls-proxy-overview"
+    cited_in:
+      - architecture/reference-architectures/networking/regional-traffic-management-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-networking.md
+  - url: "https://learn.microsoft.com/azure/architecture/guide/choose-azure-container-service"
+    cited_in:
+      - architecture/tech-select-guide/technology-selection-guide-compute.md
+  - url: "https://learn.microsoft.com/azure/architecture/guide/technology-choices/compute-decision-tree"
+    cited_in:
+      - architecture/recommendations/aks.md
+      - architecture/recommendations/aks.yaml
+      - architecture/tech-select-guide/technology-selection-guide-compute.md
+  - url: "https://learn.microsoft.com/azure/architecture/guide/technology-choices/data-stores-getting-started"
+    cited_in:
+      - architecture/tech-select-guide/technology-selection-guide-databases.md
+  - url: "https://learn.microsoft.com/azure/architecture/guide/technology-choices/load-balancing-overview"
+    cited_in:
+      - architecture/tech-select-guide/technology-selection-guide-networking.md
+  - url: "https://learn.microsoft.com/azure/architecture/guide/technology-choices/storage-options"
+    cited_in:
+      - architecture/tech-select-guide/technology-selection-guide-storage.md
+  - url: "https://learn.microsoft.com/azure/architecture/icons"
+    cited_in:
+      - icons/README.md
+  - url: "https://learn.microsoft.com/azure/architecture/networking/architecture/hub-spoke"
+    cited_in:
+      - architecture/adrs/0001-hub-spoke-private-link-networking.md
+      - architecture/guardrails/GR-001-network-isolation.md
+      - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
+      - architecture/reference-architectures/networking/hub-spoke-platform.md
+  - url: "https://learn.microsoft.com/azure/architecture/networking/architecture/hub-spoke-virtual-wan-architecture"
+    cited_in:
+      - architecture/reference-architectures/networking/ddos-protection-platform.md
+      - architecture/reference-architectures/networking/virtual-wan-platform.md
+  - url: "https://learn.microsoft.com/azure/architecture/operator-guides/aks/aks-upgrade-practices"
+    cited_in:
+      - architecture/patterns/containers/private-aks.md
+      - infra/terraform/modules/containers/kubernetes-service/README.md
+  - url: "https://learn.microsoft.com/azure/architecture/patterns/quarantine"
+    cited_in:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  - url: "https://learn.microsoft.com/azure/architecture/reference-architectures/containers/aks/baseline-aks"
+    cited_in:
+      - infra/terraform/modules/containers/kubernetes-service/README.md
+  - url: "https://learn.microsoft.com/azure/automation/automation-disaster-recovery"
+    cited_in:
+      - architecture/reference-architectures/management/azure-automation-platform.md
+  - url: "https://learn.microsoft.com/azure/automation/automation-dsc-overview"
+    cited_in:
+      - architecture/reference-architectures/management/azure-automation-platform.md
+  - url: "https://learn.microsoft.com/azure/automation/automation-hybrid-runbook-worker"
+    cited_in:
+      - architecture/reference-architectures/management/azure-automation-platform.md
+  - url: "https://learn.microsoft.com/azure/automation/automation-manage-send-joblogs-log-analytics"
+    cited_in:
+      - architecture/reference-architectures/management/azure-automation-platform.md
+  - url: "https://learn.microsoft.com/azure/automation/automation-managing-data"
+    cited_in:
+      - architecture/reference-architectures/management/azure-automation-platform.md
+  - url: "https://learn.microsoft.com/azure/automation/automation-network-configuration"
+    cited_in:
+      - architecture/reference-architectures/management/azure-automation-platform.md
+  - url: "https://learn.microsoft.com/azure/automation/automation-role-based-access-control"
+    cited_in:
+      - architecture/reference-architectures/management/azure-automation-platform.md
+  - url: "https://learn.microsoft.com/azure/automation/automation-runbook-execution"
+    cited_in:
+      - architecture/reference-architectures/management/azure-automation-platform.md
+  - url: "https://learn.microsoft.com/azure/automation/automation-runbook-types"
+    cited_in:
+      - architecture/reference-architectures/management/azure-automation-platform.md
+  - url: "https://learn.microsoft.com/azure/automation/automation-runtime-retirement-policy"
+    cited_in:
+      - architecture/reference-architectures/management/azure-automation-platform.md
+  - url: "https://learn.microsoft.com/azure/automation/automation-secure-asset-encryption"
+    cited_in:
+      - architecture/reference-architectures/management/azure-automation-platform.md
+  - url: "https://learn.microsoft.com/azure/automation/automation-security-guidelines"
+    cited_in:
+      - architecture/reference-architectures/management/azure-automation-platform.md
+  - url: "https://learn.microsoft.com/azure/automation/automation-security-overview"
+    cited_in:
+      - architecture/reference-architectures/management/azure-automation-platform.md
+  - url: "https://learn.microsoft.com/azure/automation/automation-webhooks"
+    cited_in:
+      - architecture/reference-architectures/management/azure-automation-platform.md
+  - url: "https://learn.microsoft.com/azure/automation/extension-based-hybrid-runbook-worker-install"
+    cited_in:
+      - architecture/reference-architectures/management/azure-automation-platform.md
+  - url: "https://learn.microsoft.com/azure/automation/how-to/private-link-security"
+    cited_in:
+      - architecture/reference-architectures/management/azure-automation-platform.md
+  - url: "https://learn.microsoft.com/azure/automation/overview"
+    cited_in:
+      - architecture/reference-architectures/management/azure-automation-platform.md
+  - url: "https://learn.microsoft.com/azure/automation/policy-reference"
+    cited_in:
+      - architecture/reference-architectures/management/azure-automation-platform.md
+  - url: "https://learn.microsoft.com/azure/automation/source-control-integration"
+    cited_in:
+      - architecture/reference-architectures/management/azure-automation-platform.md
+  - url: "https://learn.microsoft.com/azure/automation/whats-new"
+    cited_in:
+      - architecture/reference-architectures/management/azure-automation-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-app-configuration/concept-private-endpoint"
+    cited_in:
+      - architecture/reference-architectures/integration/azure-app-configuration-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-app-configuration/concept-soft-delete"
+    cited_in:
+      - architecture/reference-architectures/integration/azure-app-configuration-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-app-configuration/howto-best-practices"
+    cited_in:
+      - architecture/reference-architectures/integration/azure-app-configuration-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-app-configuration/howto-disable-access-key-authentication"
+    cited_in:
+      - architecture/reference-architectures/integration/azure-app-configuration-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-app-configuration/overview"
+    cited_in:
+      - architecture/reference-architectures/integration/azure-app-configuration-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-arc/servers/overview"
+    cited_in:
+      - architecture/reference-architectures/compute/azure-arc-enabled-servers-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-arc/servers/private-link-security"
+    cited_in:
+      - architecture/reference-architectures/compute/azure-arc-enabled-servers-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-arc/servers/security-overview"
+    cited_in:
+      - architecture/reference-architectures/compute/azure-arc-enabled-servers-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-cache-for-redis/cache-whats-new"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-redis-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-cache-for-redis/retirement-faq"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-redis-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-functions/dotnet-isolated-process-guide"
+    cited_in:
+      - architecture/reference-architectures/compute/azure-functions-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-functions/functions-deployment-slots"
+    cited_in:
+      - architecture/tech-select-guide/technology-selection-guide-compute.md
+  - url: "https://learn.microsoft.com/azure/azure-functions/functions-overview"
+    cited_in:
+      - architecture/reference-architectures/compute/azure-functions-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-compute.md
+  - url: "https://learn.microsoft.com/azure/azure-functions/functions-scale"
+    cited_in:
+      - architecture/reference-architectures/compute/azure-functions-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-compute.md
+  - url: "https://learn.microsoft.com/azure/azure-managed-lustre/amlfs-overview"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-lustre-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-managed-lustre/amlfs-prerequisites"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-lustre-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-managed-lustre/amlfs-region-recovery"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-lustre-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-managed-lustre/blob-integration"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-lustre-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-managed-lustre/client-install"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-lustre-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-managed-lustre/client-install-plan"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-lustre-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-managed-lustre/configure-network-security-group"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-lustre-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-managed-lustre/create-aml-file-system-terraform"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-lustre-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-managed-lustre/create-file-system-portal"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-lustre-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-managed-lustre/customer-managed-encryption-keys"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-lustre-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-managed-lustre/expand-file-system-portal"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-lustre-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-managed-lustre/export-data"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-lustre-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-managed-lustre/import-data"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-lustre-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-managed-lustre/monitor-file-system"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-lustre-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-managed-lustre/root-squash-configure-settings"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-lustre-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-managed-lustre/use-container-storage-interface-driver-dynamic-provisioning"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-lustre-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-managed-lustre/use-csi-driver-kubernetes"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-lustre-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-managed-lustre/vnet-encryption"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-lustre-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-overview"
+    cited_in:
+      - architecture/patterns/management/central-monitoring.md
+  - url: "https://learn.microsoft.com/azure/azure-monitor/app/app-insights-overview"
+    cited_in:
+      - architecture/reference-architectures/management/azure-monitor-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-monitor/data-collection/diagnostic-settings"
+    cited_in:
+      - architecture/patterns/integration/private-event-hubs.md
+      - architecture/patterns/management/central-monitoring.md
+      - architecture/runbooks/event-hubs.md
+  - url: "https://learn.microsoft.com/azure/azure-monitor/fundamentals/overview"
+    cited_in:
+      - architecture/reference-architectures/management/azure-monitor-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-monitor/logs/daily-cap"
+    cited_in:
+      - architecture/patterns/management/central-monitoring.md
+  - url: "https://learn.microsoft.com/azure/azure-monitor/logs/data-collector-api"
+    cited_in:
+      - architecture/reference-architectures/management/azure-monitor-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure"
+    cited_in:
+      - architecture/patterns/management/central-monitoring.md
+  - url: "https://learn.microsoft.com/azure/azure-monitor/logs/private-link-security"
+    cited_in:
+      - architecture/patterns/management/central-monitoring.md
+  - url: "https://learn.microsoft.com/azure/azure-monitor/logs/workspace-design"
+    cited_in:
+      - architecture/patterns/management/central-monitoring.md
+  - url: "https://learn.microsoft.com/azure/azure-monitor/metrics/analyze-metrics"
+    cited_in:
+      - architecture/reference-architectures/management/azure-portal-dashboards-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-monitor/visualize/best-practices-visualize"
+    cited_in:
+      - architecture/reference-architectures/management/azure-portal-dashboards-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-monitor/visualize/tutorial-logs-dashboards"
+    cited_in:
+      - architecture/reference-architectures/management/azure-portal-dashboards-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-monitor/visualize/visualize-grafana-overview"
+    cited_in:
+      - architecture/reference-architectures/management/azure-portal-dashboards-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-netapp-files/azure-netapp-files-cost-model"
+    cited_in:
+      - architecture/reference-architectures/data/azure-netapp-files-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-netapp-files/azure-netapp-files-create-volumes"
+    cited_in:
+      - architecture/reference-architectures/data/azure-netapp-files-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-netapp-files/azure-netapp-files-delegate-subnet"
+    cited_in:
+      - architecture/reference-architectures/data/azure-netapp-files-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-netapp-files/azure-netapp-files-introduction"
+    cited_in:
+      - architecture/reference-architectures/data/azure-netapp-files-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-storage.md
+  - url: "https://learn.microsoft.com/azure/azure-netapp-files/azure-netapp-files-metrics"
+    cited_in:
+      - architecture/reference-architectures/data/azure-netapp-files-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-netapp-files/azure-netapp-files-network-topologies"
+    cited_in:
+      - architecture/reference-architectures/data/azure-netapp-files-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-netapp-files/azure-netapp-files-resource-limits"
+    cited_in:
+      - architecture/reference-architectures/data/azure-netapp-files-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-netapp-files/azure-netapp-files-service-levels"
+    cited_in:
+      - architecture/reference-architectures/data/azure-netapp-files-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-netapp-files/azure-netapp-files-set-up-capacity-pool"
+    cited_in:
+      - architecture/reference-architectures/data/azure-netapp-files-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-netapp-files/azure-netapp-files-understand-storage-hierarchy"
+    cited_in:
+      - architecture/reference-architectures/data/azure-netapp-files-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-netapp-files/backup-introduction"
+    cited_in:
+      - architecture/reference-architectures/data/azure-netapp-files-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-netapp-files/configure-customer-managed-keys"
+    cited_in:
+      - architecture/reference-architectures/data/azure-netapp-files-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-netapp-files/configure-kerberos-encryption"
+    cited_in:
+      - architecture/reference-architectures/data/azure-netapp-files-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-netapp-files/cool-access-introduction"
+    cited_in:
+      - architecture/reference-architectures/data/azure-netapp-files-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-netapp-files/create-active-directory-connections"
+    cited_in:
+      - architecture/reference-architectures/data/azure-netapp-files-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-netapp-files/dual-protocol-permission-behaviors"
+    cited_in:
+      - architecture/reference-architectures/data/azure-netapp-files-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-storage.md
+  - url: "https://learn.microsoft.com/azure/azure-netapp-files/manage-availability-zone-volume-placement"
+    cited_in:
+      - architecture/reference-architectures/data/azure-netapp-files-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-netapp-files/monitor-azure-netapp-files"
+    cited_in:
+      - architecture/reference-architectures/data/azure-netapp-files-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-netapp-files/replication-requirements"
+    cited_in:
+      - architecture/reference-architectures/data/azure-netapp-files-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-netapp-files/restore-single-file-backup"
+    cited_in:
+      - architecture/reference-architectures/data/azure-netapp-files-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-netapp-files/snapshots-introduction"
+    cited_in:
+      - architecture/reference-architectures/data/azure-netapp-files-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-netapp-files/snapshots-revert-volume"
+    cited_in:
+      - architecture/reference-architectures/data/azure-netapp-files-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-netapp-files/understand-data-encryption"
+    cited_in:
+      - architecture/reference-architectures/data/azure-netapp-files-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-netapp-files/volume-delete"
+    cited_in:
+      - architecture/reference-architectures/data/azure-netapp-files-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-netapp-files/whats-new"
+    cited_in:
+      - architecture/reference-architectures/data/azure-netapp-files-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-portal/azure-portal-dashboard-share-access"
+    cited_in:
+      - architecture/reference-architectures/management/azure-portal-dashboards-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-portal/azure-portal-dashboards"
+    cited_in:
+      - architecture/reference-architectures/management/azure-portal-dashboards-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-portal/azure-portal-dashboards-create-programmatically"
+    cited_in:
+      - architecture/reference-architectures/management/azure-portal-dashboards-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-portal/azure-portal-dashboards-structure"
+    cited_in:
+      - architecture/reference-architectures/management/azure-portal-dashboards-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-portal/azure-portal-markdown-tile"
+    cited_in:
+      - architecture/reference-architectures/management/azure-portal-dashboards-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-portal/azure-portal-safelist-urls"
+    cited_in:
+      - architecture/reference-architectures/management/azure-portal-dashboards-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-portal/policy-reference"
+    cited_in:
+      - architecture/reference-architectures/management/azure-portal-dashboards-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-resource-manager/bicep/deploy-what-if"
+    cited_in:
+      - architecture/reference-architectures/management/arm-bicep-deployment-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-resource-manager/bicep/deployment-stacks"
+    cited_in:
+      - architecture/reference-architectures/management/arm-bicep-deployment-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-resource-manager/bicep/deployment-stacks-known-issues"
+    cited_in:
+      - architecture/reference-architectures/management/arm-bicep-deployment-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-resource-manager/bicep/deployment-stacks-what-if"
+    cited_in:
+      - architecture/reference-architectures/management/arm-bicep-deployment-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-resource-manager/bicep/overview"
+    cited_in:
+      - architecture/reference-architectures/management/arm-bicep-deployment-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-resource-manager/bicep/scenarios-secrets"
+    cited_in:
+      - architecture/reference-architectures/management/arm-bicep-deployment-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-resource-manager/management/azure-subscription-service-limits"
+    cited_in:
+      - architecture/patterns/security/private-key-vault.md
+      - architecture/reference-architectures/management/arm-bicep-deployment-platform.md
+      - architecture/reference-architectures/management/azure-automation-platform.md
+      - architecture/reference-architectures/networking/virtual-wan-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-resource-manager/management/create-private-link-access-portal"
+    cited_in:
+      - architecture/reference-architectures/management/arm-bicep-deployment-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-resource-manager/management/delete-resource-group"
+    cited_in:
+      - architecture/runbooks/event-hubs.md
+  - url: "https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources"
+    cited_in:
+      - architecture/reference-architectures/data/azure-elastic-san-platform.md
+      - architecture/reference-architectures/data/azure-managed-disks-platform.md
+      - architecture/runbooks/event-hubs.md
+      - infra/terraform/modules/containers/container-registry/README.md
+  - url: "https://learn.microsoft.com/azure/azure-resource-manager/management/monitor-resource-manager"
+    cited_in:
+      - architecture/reference-architectures/management/arm-bicep-deployment-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-resource-manager/management/overview"
+    cited_in:
+      - architecture/reference-architectures/management/arm-bicep-deployment-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-resource-manager/management/request-limits-and-throttling"
+    cited_in:
+      - architecture/reference-architectures/management/arm-bicep-deployment-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-resource-manager/management/resource-name-rules"
+    cited_in:
+      - architecture/naming-convention.md
+  - url: "https://learn.microsoft.com/azure/azure-resource-manager/management/tag-resources"
+    cited_in:
+      - architecture/guardrails/GR-003-mandatory-finops-tags.md
+      - architecture/patterns/networking/virtual-network.md
+      - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
+      - infra/policy-as-code/VNet.md
+  - url: "https://learn.microsoft.com/azure/azure-resource-manager/templates/deploy-what-if"
+    cited_in:
+      - architecture/reference-architectures/management/arm-bicep-deployment-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-resource-manager/templates/deployment-modes"
+    cited_in:
+      - architecture/reference-architectures/management/arm-bicep-deployment-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-resource-manager/templates/key-vault-parameter"
+    cited_in:
+      - architecture/reference-architectures/management/arm-bicep-deployment-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-resource-manager/templates/overview"
+    cited_in:
+      - architecture/reference-architectures/management/arm-bicep-deployment-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-resource-manager/templates/rollback-on-error"
+    cited_in:
+      - architecture/reference-architectures/management/arm-bicep-deployment-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-resource-manager/templates/template-specs"
+    cited_in:
+      - architecture/reference-architectures/management/arm-bicep-deployment-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-signalr/concept-service-mode"
+    cited_in:
+      - architecture/reference-architectures/integration/azure-application-communication-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-app-communication.md
+  - url: "https://learn.microsoft.com/azure/azure-signalr/signalr-overview"
+    cited_in:
+      - architecture/reference-architectures/integration/azure-application-communication-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-app-communication.md
+  - url: "https://learn.microsoft.com/azure/azure-signalr/signalr-resource-faq"
+    cited_in:
+      - architecture/tech-select-guide/technology-selection-guide-app-communication.md
+  - url: "https://learn.microsoft.com/azure/azure-sql/azure-sql-iaas-vs-paas-what-is-overview"
+    cited_in:
+      - architecture/reference-architectures/data/azure-sql-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-sql/database-watcher-alerts"
+    cited_in:
+      - architecture/reference-architectures/management/database-watcher-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-sql/database-watcher-faq"
+    cited_in:
+      - architecture/reference-architectures/management/database-watcher-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-sql/database-watcher-manage"
+    cited_in:
+      - architecture/reference-architectures/management/database-watcher-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-sql/database-watcher-overview"
+    cited_in:
+      - architecture/reference-architectures/management/database-watcher-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-sql/database/recovery-using-backups"
+    cited_in:
+      - architecture/reference-architectures/data/azure-sql-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-sql/database/service-tier-hyperscale"
+    cited_in:
+      - architecture/reference-architectures/data/azure-sql-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-databases.md
+  - url: "https://learn.microsoft.com/azure/azure-sql/managed-instance/connectivity-architecture-overview"
+    cited_in:
+      - architecture/reference-architectures/data/azure-sql-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-sql/managed-instance/failover-group-standby-replica-how-to-configure"
+    cited_in:
+      - architecture/tech-select-guide/technology-selection-guide-databases.md
+  - url: "https://learn.microsoft.com/azure/azure-sql/managed-instance/high-availability-sla-local-zone-redundancy"
+    cited_in:
+      - architecture/tech-select-guide/technology-selection-guide-databases.md
+  - url: "https://learn.microsoft.com/azure/azure-sql/managed-instance/instance-stop-start-how-to"
+    cited_in:
+      - architecture/tech-select-guide/technology-selection-guide-databases.md
+  - url: "https://learn.microsoft.com/azure/azure-sql/managed-instance/job-automation-managed-instance"
+    cited_in:
+      - architecture/reference-architectures/data/azure-sql-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-databases.md
+  - url: "https://learn.microsoft.com/azure/azure-sql/managed-instance/private-endpoint-overview"
+    cited_in:
+      - architecture/tech-select-guide/technology-selection-guide-databases.md
+  - url: "https://learn.microsoft.com/azure/azure-sql/managed-instance/sql-managed-instance-paas-overview"
+    cited_in:
+      - architecture/reference-architectures/data/azure-database-migration-service-platform.md
+      - architecture/reference-architectures/data/azure-sql-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-databases.md
+  - url: "https://learn.microsoft.com/azure/azure-sql/managed-instance/transact-sql-tsql-differences-sql-server"
+    cited_in:
+      - architecture/reference-architectures/data/azure-sql-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-databases.md
+  - url: "https://learn.microsoft.com/azure/azure-sql/managed-instance/update-policy"
+    cited_in:
+      - architecture/reference-architectures/data/azure-sql-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-sql/virtual-machines/windows/performance-guidelines-best-practices-storage"
+    cited_in:
+      - architecture/reference-architectures/data/database-engines-on-azure-vms-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-sql/virtual-machines/windows/sql-server-on-azure-vm-iaas-what-is-overview"
+    cited_in:
+      - architecture/reference-architectures/data/database-engines-on-azure-vms-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-web-pubsub/overview"
+    cited_in:
+      - architecture/reference-architectures/integration/azure-application-communication-platform.md
+  - url: "https://learn.microsoft.com/azure/backup/azure-data-lake-storage-backup-overview"
+    cited_in:
+      - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
+  - url: "https://learn.microsoft.com/azure/backup/azure-data-lake-storage-backup-support-matrix"
+    cited_in:
+      - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
+  - url: "https://learn.microsoft.com/azure/backup/azure-elastic-san-backup-overview"
+    cited_in:
+      - architecture/reference-architectures/data/azure-elastic-san-platform.md
+  - url: "https://learn.microsoft.com/azure/backup/azure-elastic-san-backup-support-matrix"
+    cited_in:
+      - architecture/reference-architectures/data/azure-elastic-san-platform.md
+  - url: "https://learn.microsoft.com/azure/backup/azure-kubernetes-service-cluster-backup-support-matrix"
+    cited_in:
+      - architecture/reference-architectures/data/azure-container-storage-platform.md
+      - architecture/reference-architectures/data/azure-managed-disks-platform.md
+  - url: "https://learn.microsoft.com/azure/backup/backup-azure-database-postgresql-flex-overview"
+    cited_in:
+      - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-databases.md
+  - url: "https://learn.microsoft.com/azure/backup/backup-azure-database-postgresql-flex-support-matrix"
+    cited_in:
+      - architecture/recommendations/postgresql.md
+      - architecture/recommendations/postgresql.yaml
+      - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-databases.md
+  - url: "https://learn.microsoft.com/azure/backup/disk-backup-support-matrix"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-disks-platform.md
+  - url: "https://learn.microsoft.com/azure/backup/guidance-best-practices"
+    cited_in:
+      - architecture/reference-architectures/management/azure-backup-platform.md
+  - url: "https://learn.microsoft.com/azure/backup/secure-by-default"
+    cited_in:
+      - architecture/reference-architectures/management/azure-backup-platform.md
+  - url: "https://learn.microsoft.com/azure/bastion/bastion-connect-vm-rdp-windows"
+    cited_in:
+      - architecture/reference-architectures/networking/azure-bastion-platform.md
+  - url: "https://learn.microsoft.com/azure/bastion/bastion-entra-id-authentication"
+    cited_in:
+      - architecture/reference-architectures/networking/azure-bastion-platform.md
+  - url: "https://learn.microsoft.com/azure/bastion/bastion-faq"
+    cited_in:
+      - architecture/reference-architectures/networking/azure-bastion-platform.md
+      - architecture/reference-architectures/networking/virtual-wan-platform.md
+  - url: "https://learn.microsoft.com/azure/bastion/bastion-nsg"
+    cited_in:
+      - architecture/reference-architectures/networking/azure-bastion-platform.md
+      - infra/terraform/examples/virtual-network/README.md
+  - url: "https://learn.microsoft.com/azure/bastion/bastion-overview"
+    cited_in:
+      - architecture/reference-architectures/networking/azure-bastion-platform.md
+  - url: "https://learn.microsoft.com/azure/bastion/bastion-sku-comparison"
+    cited_in:
+      - architecture/reference-architectures/networking/azure-bastion-platform.md
+  - url: "https://learn.microsoft.com/azure/bastion/configuration-settings"
+    cited_in:
+      - architecture/reference-architectures/networking/azure-bastion-platform.md
+  - url: "https://learn.microsoft.com/azure/bastion/configure-host-scaling"
+    cited_in:
+      - architecture/reference-architectures/networking/azure-bastion-platform.md
+  - url: "https://learn.microsoft.com/azure/bastion/cost-optimization"
+    cited_in:
+      - architecture/reference-architectures/networking/azure-bastion-platform.md
+  - url: "https://learn.microsoft.com/azure/bastion/design-architecture"
+    cited_in:
+      - architecture/reference-architectures/networking/azure-bastion-platform.md
+  - url: "https://learn.microsoft.com/azure/bastion/monitor-bastion"
+    cited_in:
+      - architecture/reference-architectures/networking/azure-bastion-platform.md
+  - url: "https://learn.microsoft.com/azure/bastion/monitor-bastion-reference"
+    cited_in:
+      - architecture/reference-architectures/networking/azure-bastion-platform.md
+  - url: "https://learn.microsoft.com/azure/bastion/private-only-deployment"
+    cited_in:
+      - architecture/reference-architectures/networking/azure-bastion-platform.md
+  - url: "https://learn.microsoft.com/azure/bastion/quickstart-host-portal"
+    cited_in:
+      - architecture/reference-architectures/networking/azure-bastion-platform.md
+  - url: "https://learn.microsoft.com/azure/bastion/secure-bastion"
+    cited_in:
+      - architecture/reference-architectures/networking/azure-bastion-platform.md
+  - url: "https://learn.microsoft.com/azure/bastion/session-monitoring"
+    cited_in:
+      - architecture/reference-architectures/networking/azure-bastion-platform.md
+  - url: "https://learn.microsoft.com/azure/bastion/session-recording"
+    cited_in:
+      - architecture/reference-architectures/networking/azure-bastion-platform.md
+  - url: "https://learn.microsoft.com/azure/bastion/vnet-peering"
+    cited_in:
+      - architecture/reference-architectures/networking/azure-bastion-platform.md
+  - url: "https://learn.microsoft.com/azure/bastion/whats-new"
+    cited_in:
+      - architecture/reference-architectures/networking/azure-bastion-platform.md
+  - url: "https://learn.microsoft.com/azure/batch/batch-technical-overview"
+    cited_in:
+      - architecture/reference-architectures/compute/azure-batch-platform.md
+  - url: "https://learn.microsoft.com/azure/batch/security-best-practices"
+    cited_in:
+      - architecture/reference-architectures/compute/azure-batch-platform.md
+  - url: "https://learn.microsoft.com/azure/chaos-studio/chaos-studio-migrate-from-classic"
+    cited_in:
+      - architecture/reference-architectures/management/azure-chaos-studio-platform.md
+  - url: "https://learn.microsoft.com/azure/chaos-studio/chaos-studio-overview"
+    cited_in:
+      - architecture/reference-architectures/management/azure-chaos-studio-platform.md
+  - url: "https://learn.microsoft.com/azure/chaos-studio/chaos-studio-region-availability"
+    cited_in:
+      - architecture/reference-architectures/management/azure-chaos-studio-platform.md
+  - url: "https://learn.microsoft.com/azure/chaos-studio/chaos-studio-scenario-reports"
+    cited_in:
+      - architecture/reference-architectures/management/azure-chaos-studio-platform.md
+  - url: "https://learn.microsoft.com/azure/chaos-studio/chaos-studio-scenarios"
+    cited_in:
+      - architecture/reference-architectures/management/azure-chaos-studio-platform.md
+  - url: "https://learn.microsoft.com/azure/chaos-studio/chaos-studio-service-limits"
+    cited_in:
+      - architecture/reference-architectures/management/azure-chaos-studio-platform.md
+  - url: "https://learn.microsoft.com/azure/chaos-studio/chaos-studio-workspace-permissions"
+    cited_in:
+      - architecture/reference-architectures/management/azure-chaos-studio-platform.md
+  - url: "https://learn.microsoft.com/azure/chaos-studio/chaos-studio-workspaces-least-privilege-roles"
+    cited_in:
+      - architecture/reference-architectures/management/azure-chaos-studio-platform.md
+  - url: "https://learn.microsoft.com/azure/chaos-studio/chaos-studio-workspaces-limitations"
+    cited_in:
+      - architecture/reference-architectures/management/azure-chaos-studio-platform.md
+  - url: "https://learn.microsoft.com/azure/chaos-studio/chaos-studio-workspaces-overview"
+    cited_in:
+      - architecture/reference-architectures/management/azure-chaos-studio-platform.md
+  - url: "https://learn.microsoft.com/azure/chaos-studio/chaos-studio-workspaces-supported-resources"
+    cited_in:
+      - architecture/reference-architectures/management/azure-chaos-studio-platform.md
+  - url: "https://learn.microsoft.com/azure/chaos-studio/chaos-studio-workspaces-vs-experiments"
+    cited_in:
+      - architecture/reference-architectures/management/azure-chaos-studio-platform.md
+  - url: "https://learn.microsoft.com/azure/chaos-studio/troubleshoot-workspaces-scenarios"
+    cited_in:
+      - architecture/reference-architectures/management/azure-chaos-studio-platform.md
+  - url: "https://learn.microsoft.com/azure/cloud-adoption-framework/ready/azure-best-practices/define-an-azure-network-topology"
+    cited_in:
+      - architecture/reference-architectures/networking/virtual-wan-platform.md
+  - url: "https://learn.microsoft.com/azure/cloud-adoption-framework/ready/azure-best-practices/resource-abbreviations"
+    cited_in:
+      - architecture/naming-convention.md
+  - url: "https://learn.microsoft.com/azure/cloud-adoption-framework/ready/azure-best-practices/resource-naming"
+    cited_in:
+      - architecture/naming-convention.md
+  - url: "https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone"
+    cited_in:
+      - .claude/skills/azure-technology-reference-architecture/SKILL.md
+  - url: "https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/design-area/resource-org-management-groups"
+    cited_in:
+      - architecture/reference-architectures/governance/management-groups-subscriptions-platform.md
+  - url: "https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/design-area/resource-org-subscriptions"
+    cited_in:
+      - architecture/reference-architectures/governance/management-groups-subscriptions-platform.md
+  - url: "https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/design-area/subscription-vending"
+    cited_in:
+      - architecture/reference-architectures/governance/management-groups-subscriptions-platform.md
+  - url: "https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/design-areas"
+    cited_in:
+      - architecture/adrs/README.md
+  - url: "https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/implementation-options"
+    cited_in:
+      - architecture/reference-architectures/management/arm-bicep-deployment-platform.md
+  - url: "https://learn.microsoft.com/azure/communication-services/acs-retirement-and-breaking-changes-guide"
+    cited_in:
+      - architecture/tech-select-guide/technology-selection-guide-app-communication.md
+  - url: "https://learn.microsoft.com/azure/communication-services/overview"
+    cited_in:
+      - architecture/tech-select-guide/technology-selection-guide-app-communication.md
+  - url: "https://learn.microsoft.com/azure/container-apps/networking"
+    cited_in:
+      - architecture/reference-architectures/containers/azure-container-apps-platform.md
+  - url: "https://learn.microsoft.com/azure/container-apps/overview"
+    cited_in:
+      - architecture/reference-architectures/containers/azure-container-apps-platform.md
+  - url: "https://learn.microsoft.com/azure/container-apps/scale-app"
+    cited_in:
+      - architecture/reference-architectures/containers/azure-container-apps-platform.md
+  - url: "https://learn.microsoft.com/azure/container-apps/troubleshoot-image-pull-failures"
+    cited_in:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  - url: "https://learn.microsoft.com/azure/container-instances/container-instances-overview"
+    cited_in:
+      - architecture/reference-architectures/containers/azure-container-instances-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-compute.md
+  - url: "https://learn.microsoft.com/azure/container-registry/container-registry-authentication"
+    cited_in:
+      - architecture/patterns/containers/private-acr.md
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+      - architecture/reference-architectures/containers/private-acr-image-release.md
+      - architecture/service-guides/containers/azure-container-registry.md
+      - infra/policy-as-code/ACR.md
+      - infra/terraform/modules/containers/container-registry/README.md
+  - url: "https://learn.microsoft.com/azure/container-registry/container-registry-best-practices"
+    cited_in:
+      - architecture/recommendations/acr.md
+      - architecture/recommendations/acr.yaml
+  - url: "https://learn.microsoft.com/azure/container-registry/container-registry-content-trust-deprecation"
+    cited_in:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  - url: "https://learn.microsoft.com/azure/container-registry/container-registry-customer-managed-keys"
+    cited_in:
+      - infra/policy-as-code/ACR.md
+      - infra/terraform/modules/containers/container-registry/README.md
+  - url: "https://learn.microsoft.com/azure/container-registry/container-registry-delete"
+    cited_in:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  - url: "https://learn.microsoft.com/azure/container-registry/container-registry-disable-authentication-as-arm"
+    cited_in:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  - url: "https://learn.microsoft.com/azure/container-registry/container-registry-faq"
+    cited_in:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  - url: "https://learn.microsoft.com/azure/container-registry/container-registry-image-lock"
+    cited_in:
+      - architecture/adrs/0002-immutable-container-promotion-acr.md
+      - architecture/patterns/containers/private-acr.md
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+      - architecture/reference-architectures/containers/private-acr-image-release.md
+      - architecture/runbooks/acr.md
+      - architecture/service-guides/containers/azure-container-registry.md
+      - infra/terraform/modules/containers/container-registry/README.md
+  - url: "https://learn.microsoft.com/azure/container-registry/container-registry-image-tag-version"
+    cited_in:
+      - architecture/adrs/0002-immutable-container-promotion-acr.md
+      - architecture/patterns/containers/private-acr.md
+      - architecture/recommendations/acr.md
+      - architecture/recommendations/acr.yaml
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+      - architecture/service-guides/containers/azure-container-registry.md
+  - url: "https://learn.microsoft.com/azure/container-registry/container-registry-import-images"
+    cited_in:
+      - architecture/adrs/0002-immutable-container-promotion-acr.md
+      - architecture/patterns/containers/private-acr.md
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+      - architecture/reference-architectures/containers/private-acr-image-release.md
+      - architecture/service-guides/containers/azure-container-registry.md
+      - infra/policy-as-code/ACR.md
+      - infra/terraform/modules/containers/container-registry/README.md
+  - url: "https://learn.microsoft.com/azure/container-registry/container-registry-intro"
+    cited_in:
+      - architecture/patterns/containers/private-acr.md
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+      - architecture/reference-architectures/containers/private-acr-image-release.md
+      - architecture/service-guides/containers/azure-container-registry.md
+      - architecture/tech-select-guide/technology-selection-guide-container-registry.md
+  - url: "https://learn.microsoft.com/azure/container-registry/container-registry-manage-artifact"
+    cited_in:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  - url: "https://learn.microsoft.com/azure/container-registry/container-registry-private-endpoints"
+    cited_in:
+      - architecture/patterns/containers/private-acr.md
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+      - architecture/reference-architectures/containers/private-acr-image-release.md
+      - architecture/runbooks/acr.md
+      - architecture/service-guides/containers/azure-container-registry.md
+      - architecture/workload-designs/acr-sample.md
+  - url: "https://learn.microsoft.com/azure/container-registry/container-registry-private-link"
+    cited_in:
+      - infra/terraform/modules/containers/container-registry/README.md
+  - url: "https://learn.microsoft.com/azure/container-registry/container-registry-rbac-abac-repository-permissions"
+    cited_in:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  - url: "https://learn.microsoft.com/azure/container-registry/container-registry-rbac-built-in-roles-overview"
+    cited_in:
+      - architecture/adrs/0002-immutable-container-promotion-acr.md
+      - architecture/patterns/containers/private-acr.md
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+      - architecture/runbooks/acr.md
+      - architecture/service-guides/containers/azure-container-registry.md
+  - url: "https://learn.microsoft.com/azure/container-registry/container-registry-retention-policy"
+    cited_in:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  - url: "https://learn.microsoft.com/azure/container-registry/container-registry-skus"
+    cited_in:
+      - architecture/patterns/containers/private-acr.md
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+      - architecture/service-guides/containers/azure-container-registry.md
+  - url: "https://learn.microsoft.com/azure/container-registry/container-registry-soft-delete-policy"
+    cited_in:
+      - architecture/recommendations/acr.md
+      - architecture/recommendations/acr.yaml
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+      - architecture/runbooks/acr.md
+  - url: "https://learn.microsoft.com/azure/container-registry/container-registry-tasks-base-images"
+    cited_in:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  - url: "https://learn.microsoft.com/azure/container-registry/container-registry-tutorial-sign-build-push"
+    cited_in:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  - url: "https://learn.microsoft.com/azure/container-registry/container-registry-tutorial-verify-with-ratify-aks"
+    cited_in:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  - url: "https://learn.microsoft.com/azure/container-registry/data-loss-prevention"
+    cited_in:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  - url: "https://learn.microsoft.com/azure/container-registry/policy-reference"
+    cited_in:
+      - infra/policy-as-code/ACR.md
+  - url: "https://learn.microsoft.com/azure/container-registry/secure-container-registry"
+    cited_in:
+      - architecture/recommendations/acr.md
+      - architecture/recommendations/acr.yaml
+      - architecture/waf/README.md
+  - url: "https://learn.microsoft.com/azure/container-registry/tasks-agent-pools"
+    cited_in:
+      - architecture/workload-designs/acr-sample.md
+  - url: "https://learn.microsoft.com/azure/container-registry/tutorial-customer-managed-keys"
+    cited_in:
+      - architecture/patterns/containers/private-acr.md
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+      - architecture/reference-architectures/containers/private-acr-image-release.md
+      - architecture/service-guides/containers/azure-container-registry.md
+  - url: "https://learn.microsoft.com/azure/container-registry/zone-redundancy"
+    cited_in:
+      - infra/terraform/modules/containers/container-registry/README.md
+  - url: "https://learn.microsoft.com/azure/cost-management-billing/cost-management-billing-overview"
+    cited_in:
+      - architecture/reference-architectures/governance/azure-cost-management-allocation-platform.md
+      - architecture/reference-architectures/governance/management-groups-subscriptions-platform.md
+  - url: "https://learn.microsoft.com/azure/cost-management-billing/costs/allocate-costs"
+    cited_in:
+      - architecture/guardrails/GR-003-mandatory-finops-tags.md
+      - architecture/reference-architectures/governance/azure-cost-management-allocation-platform.md
+      - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
+      - architecture/service-guides/containers/azure-container-registry.md
+  - url: "https://learn.microsoft.com/azure/cost-management-billing/costs/tutorial-acm-create-budgets"
+    cited_in:
+      - architecture/reference-architectures/governance/azure-cost-management-allocation-platform.md
+  - url: "https://learn.microsoft.com/azure/cost-management-billing/costs/understand-cost-mgt-data"
+    cited_in:
+      - architecture/guardrails/GR-003-mandatory-finops-tags.md
+      - architecture/reference-architectures/governance/azure-cost-management-allocation-platform.md
+  - url: "https://learn.microsoft.com/azure/cost-management-billing/manage/cancel-azure-subscription"
+    cited_in:
+      - architecture/reference-architectures/governance/management-groups-subscriptions-platform.md
+  - url: "https://learn.microsoft.com/azure/data-explorer/auto-stop-clusters"
+    cited_in:
+      - architecture/reference-architectures/data/azure-data-explorer-platform.md
+  - url: "https://learn.microsoft.com/azure/data-explorer/data-explorer-overview"
+    cited_in:
+      - architecture/reference-architectures/data/azure-data-explorer-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-analytics.md
+  - url: "https://learn.microsoft.com/azure/data-explorer/security-network-migrate-vnet-to-private-endpoint"
+    cited_in:
+      - architecture/reference-architectures/data/azure-data-explorer-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-analytics.md
+  - url: "https://learn.microsoft.com/azure/data-factory/concepts-integration-runtime"
+    cited_in:
+      - architecture/reference-architectures/integration/azure-workflow-data-movement-platform.md
+  - url: "https://learn.microsoft.com/azure/data-factory/introduction"
+    cited_in:
+      - architecture/reference-architectures/integration/azure-workflow-data-movement-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-integration.md
+  - url: "https://learn.microsoft.com/azure/databricks/admin/account-settings/standard-tier"
+    cited_in:
+      - architecture/reference-architectures/data/azure-databricks-platform.md
+  - url: "https://learn.microsoft.com/azure/databricks/getting-started/high-level-architecture"
+    cited_in:
+      - architecture/reference-architectures/data/azure-databricks-platform.md
+  - url: "https://learn.microsoft.com/azure/databricks/introduction"
+    cited_in:
+      - architecture/reference-architectures/data/azure-databricks-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-analytics.md
+  - url: "https://learn.microsoft.com/azure/ddos-protection/alerts"
+    cited_in:
+      - architecture/reference-architectures/networking/ddos-protection-platform.md
+  - url: "https://learn.microsoft.com/azure/ddos-protection/ddos-custom-policy-overview"
+    cited_in:
+      - architecture/reference-architectures/networking/ddos-protection-platform.md
+  - url: "https://learn.microsoft.com/azure/ddos-protection/ddos-faq"
+    cited_in:
+      - architecture/reference-architectures/networking/ddos-protection-platform.md
+  - url: "https://learn.microsoft.com/azure/ddos-protection/ddos-protection-features"
+    cited_in:
+      - architecture/reference-architectures/networking/ddos-protection-platform.md
+  - url: "https://learn.microsoft.com/azure/ddos-protection/ddos-protection-overview"
+    cited_in:
+      - architecture/reference-architectures/networking/ddos-protection-platform.md
+  - url: "https://learn.microsoft.com/azure/ddos-protection/ddos-protection-reference-architectures"
+    cited_in:
+      - architecture/reference-architectures/networking/ddos-protection-platform.md
+  - url: "https://learn.microsoft.com/azure/ddos-protection/ddos-protection-sku-comparison"
+    cited_in:
+      - architecture/reference-architectures/networking/ddos-protection-platform.md
+  - url: "https://learn.microsoft.com/azure/ddos-protection/ddos-rapid-response"
+    cited_in:
+      - architecture/reference-architectures/networking/ddos-protection-platform.md
+  - url: "https://learn.microsoft.com/azure/ddos-protection/ddos-response-strategy"
+    cited_in:
+      - architecture/reference-architectures/networking/ddos-protection-platform.md
+  - url: "https://learn.microsoft.com/azure/ddos-protection/ddos-view-diagnostic-logs"
+    cited_in:
+      - architecture/reference-architectures/networking/ddos-protection-platform.md
+  - url: "https://learn.microsoft.com/azure/ddos-protection/fundamental-best-practices"
+    cited_in:
+      - architecture/reference-architectures/networking/ddos-protection-platform.md
+  - url: "https://learn.microsoft.com/azure/ddos-protection/manage-ddos-protection"
+    cited_in:
+      - architecture/reference-architectures/networking/ddos-protection-platform.md
+  - url: "https://learn.microsoft.com/azure/ddos-protection/manage-permissions"
+    cited_in:
+      - architecture/reference-architectures/networking/ddos-protection-platform.md
+  - url: "https://learn.microsoft.com/azure/ddos-protection/monitor-ddos-protection"
+    cited_in:
+      - architecture/reference-architectures/networking/ddos-protection-platform.md
+  - url: "https://learn.microsoft.com/azure/ddos-protection/monitor-ddos-protection-reference"
+    cited_in:
+      - architecture/reference-architectures/networking/ddos-protection-platform.md
+  - url: "https://learn.microsoft.com/azure/ddos-protection/policy-reference"
+    cited_in:
+      - architecture/reference-architectures/networking/ddos-protection-platform.md
+  - url: "https://learn.microsoft.com/azure/ddos-protection/secure-ddos-protection"
+    cited_in:
+      - architecture/reference-architectures/networking/ddos-protection-platform.md
+  - url: "https://learn.microsoft.com/azure/ddos-protection/test-through-simulations"
+    cited_in:
+      - architecture/reference-architectures/networking/ddos-protection-platform.md
+  - url: "https://learn.microsoft.com/azure/defender-for-cloud/connect-azure-subscription"
+    cited_in:
+      - architecture/reference-architectures/security/cloud-security-posture-threat-protection-platform.md
+  - url: "https://learn.microsoft.com/azure/defender-for-cloud/defender-for-cloud-introduction"
+    cited_in:
+      - architecture/reference-architectures/security/cloud-security-posture-threat-protection-platform.md
+  - url: "https://learn.microsoft.com/azure/defender-for-cloud/defender-for-containers-remove"
+    cited_in:
+      - infra/terraform/modules/containers/kubernetes-service/README.md
+  - url: "https://learn.microsoft.com/azure/defender-for-cloud/defender-for-key-vault-introduction"
+    cited_in:
+      - architecture/patterns/security/private-key-vault.md
+      - architecture/runbooks/key-vault.md
+  - url: "https://learn.microsoft.com/azure/deployment-environments/deployment-environments-retirement-guide"
+    cited_in:
+      - architecture/reference-architectures/compute/azure-devtest-labs-platform.md
+  - url: "https://learn.microsoft.com/azure/dev-box/dev-box-retirement-guide"
+    cited_in:
+      - architecture/reference-architectures/compute/azure-devtest-labs-platform.md
+  - url: "https://learn.microsoft.com/azure/developer/github/connect-from-azure-openid-connect"
+    cited_in:
+      - infra/terraform/examples/container-registry/README.md
+  - url: "https://learn.microsoft.com/azure/developer/terraform/comparing-terraform-and-bicep"
+    cited_in:
+      - architecture/reference-architectures/management/arm-bicep-deployment-platform.md
+  - url: "https://learn.microsoft.com/azure/developer/terraform/store-state-in-azure-storage"
+    cited_in:
+      - infra/terraform/examples/container-registry/README.md
+  - url: "https://learn.microsoft.com/azure/devtest-labs/devtest-lab-overview"
+    cited_in:
+      - architecture/reference-architectures/compute/azure-devtest-labs-platform.md
+  - url: "https://learn.microsoft.com/azure/devtest-labs/devtest-lab-standard-load-balancer"
+    cited_in:
+      - architecture/reference-architectures/compute/azure-devtest-labs-platform.md
+  - url: "https://learn.microsoft.com/azure/dms/dms-overview"
+    cited_in:
+      - architecture/reference-architectures/data/azure-database-migration-service-platform.md
+  - url: "https://learn.microsoft.com/azure/dms/how-to-migrate-ssis-packages-managed-instance"
+    cited_in:
+      - architecture/reference-architectures/data/azure-database-migration-service-platform.md
+  - url: "https://learn.microsoft.com/azure/dms/resource-scenario-status"
+    cited_in:
+      - architecture/reference-architectures/data/azure-database-migration-service-platform.md
+  - url: "https://learn.microsoft.com/azure/dns/dns-private-resolver-overview"
+    cited_in:
+      - architecture/reference-architectures/networking/private-service-connectivity-platform.md
+  - url: "https://learn.microsoft.com/azure/event-grid/choose-right-tier"
+    cited_in:
+      - architecture/patterns/integration/event-grid-event-distribution.md
+  - url: "https://learn.microsoft.com/azure/event-grid/concepts-event-grid-namespaces"
+    cited_in:
+      - architecture/tech-select-guide/technology-selection-guide-integration.md
+  - url: "https://learn.microsoft.com/azure/event-grid/configure-private-endpoints"
+    cited_in:
+      - architecture/patterns/integration/event-grid-event-distribution.md
+  - url: "https://learn.microsoft.com/azure/event-grid/consume-private-endpoints"
+    cited_in:
+      - architecture/patterns/integration/event-grid-event-distribution.md
+  - url: "https://learn.microsoft.com/azure/event-grid/dead-letter-event-subscriptions-namespace-topics"
+    cited_in:
+      - architecture/patterns/integration/event-grid-event-distribution.md
+      - architecture/reference-architectures/integration/azure-event-grid-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-integration.md
+  - url: "https://learn.microsoft.com/azure/event-grid/delivery-and-retry"
+    cited_in:
+      - architecture/patterns/integration/event-grid-event-distribution.md
+      - architecture/reference-architectures/integration/azure-event-grid-platform.md
+  - url: "https://learn.microsoft.com/azure/event-grid/event-schema-key-vault"
+    cited_in:
+      - architecture/runbooks/key-vault.md
+  - url: "https://learn.microsoft.com/azure/event-grid/managed-service-identity"
+    cited_in:
+      - architecture/patterns/integration/event-grid-event-distribution.md
+  - url: "https://learn.microsoft.com/azure/event-grid/overview"
+    cited_in:
+      - architecture/reference-architectures/integration/azure-event-grid-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-integration.md
+  - url: "https://learn.microsoft.com/azure/event-grid/pull-delivery-overview"
+    cited_in:
+      - architecture/patterns/integration/event-grid-event-distribution.md
+  - url: "https://learn.microsoft.com/azure/event-hubs/authenticate-shared-access-signature"
+    cited_in:
+      - architecture/patterns/integration/private-event-hubs.md
+      - architecture/reference-architectures/integration/azure-event-hubs-streaming-platform.md
+      - infra/terraform/modules/integration/event-hubs/README.md
+  - url: "https://learn.microsoft.com/azure/event-hubs/authorize-access-azure-active-directory"
+    cited_in:
+      - architecture/patterns/integration/private-event-hubs.md
+      - architecture/reference-architectures/integration/azure-event-hubs-streaming-platform.md
+      - infra/terraform/modules/integration/event-hubs/README.md
+  - url: "https://learn.microsoft.com/azure/event-hubs/compare-tiers"
+    cited_in:
+      - architecture/tech-select-guide/technology-selection-guide-integration.md
+  - url: "https://learn.microsoft.com/azure/event-hubs/configure-customer-managed-key"
+    cited_in:
+      - architecture/patterns/integration/private-event-hubs.md
+  - url: "https://learn.microsoft.com/azure/event-hubs/configure-geo-disaster-recovery"
+    cited_in:
+      - architecture/runbooks/event-hubs.md
+  - url: "https://learn.microsoft.com/azure/event-hubs/dynamically-add-partitions"
+    cited_in:
+      - architecture/recommendations/event-hubs.md
+      - architecture/recommendations/event-hubs.yaml
+      - architecture/runbooks/event-hubs.md
+  - url: "https://learn.microsoft.com/azure/event-hubs/event-hubs-about"
+    cited_in:
+      - architecture/reference-architectures/integration/azure-event-hubs-streaming-platform.md
+  - url: "https://learn.microsoft.com/azure/event-hubs/event-hubs-auto-inflate"
+    cited_in:
+      - architecture/recommendations/event-hubs.md
+      - architecture/recommendations/event-hubs.yaml
+      - architecture/runbooks/event-hubs.md
+      - infra/terraform/modules/integration/event-hubs/README.md
+  - url: "https://learn.microsoft.com/azure/event-hubs/event-hubs-capture-overview"
+    cited_in:
+      - architecture/tech-select-guide/technology-selection-guide-integration.md
+  - url: "https://learn.microsoft.com/azure/event-hubs/event-hubs-faq"
+    cited_in:
+      - architecture/runbooks/event-hubs.md
+  - url: "https://learn.microsoft.com/azure/event-hubs/event-hubs-features"
+    cited_in:
+      - architecture/reference-architectures/integration/azure-event-hubs-streaming-platform.md
+      - architecture/runbooks/event-hubs.md
+      - infra/terraform/modules/integration/event-hubs/README.md
+  - url: "https://learn.microsoft.com/azure/event-hubs/event-hubs-geo-dr"
+    cited_in:
+      - architecture/patterns/integration/private-event-hubs.md
+      - architecture/reference-architectures/integration/azure-event-hubs-streaming-platform.md
+      - architecture/runbooks/event-hubs.md
+  - url: "https://learn.microsoft.com/azure/event-hubs/event-hubs-ip-filtering"
+    cited_in:
+      - infra/terraform/modules/integration/event-hubs/README.md
+  - url: "https://learn.microsoft.com/azure/event-hubs/event-hubs-messaging-exceptions"
+    cited_in:
+      - architecture/runbooks/event-hubs.md
+  - url: "https://learn.microsoft.com/azure/event-hubs/event-hubs-quotas"
+    cited_in:
+      - architecture/patterns/integration/private-event-hubs.md
+      - architecture/recommendations/event-hubs.md
+      - architecture/recommendations/event-hubs.yaml
+      - architecture/reference-architectures/integration/azure-event-hubs-streaming-platform.md
+      - infra/terraform/modules/integration/event-hubs/README.md
+  - url: "https://learn.microsoft.com/azure/event-hubs/event-hubs-scalability"
+    cited_in:
+      - architecture/patterns/integration/private-event-hubs.md
+      - architecture/reference-architectures/integration/azure-event-hubs-streaming-platform.md
+      - architecture/runbooks/event-hubs.md
+      - infra/terraform/modules/integration/event-hubs/README.md
+  - url: "https://learn.microsoft.com/azure/event-hubs/exceptions-dotnet"
+    cited_in:
+      - architecture/runbooks/event-hubs.md
+  - url: "https://learn.microsoft.com/azure/event-hubs/geo-replication"
+    cited_in:
+      - architecture/patterns/integration/private-event-hubs.md
+      - architecture/recommendations/event-hubs.md
+      - architecture/recommendations/event-hubs.yaml
+      - architecture/reference-architectures/integration/azure-event-hubs-streaming-platform.md
+      - architecture/runbooks/event-hubs.md
+  - url: "https://learn.microsoft.com/azure/event-hubs/monitor-event-hubs"
+    cited_in:
+      - architecture/runbooks/event-hubs.md
+  - url: "https://learn.microsoft.com/azure/event-hubs/monitor-event-hubs-reference"
+    cited_in:
+      - architecture/recommendations/event-hubs.md
+      - architecture/recommendations/event-hubs.yaml
+      - architecture/runbooks/event-hubs.md
+  - url: "https://learn.microsoft.com/azure/event-hubs/policy-reference"
+    cited_in:
+      - architecture/patterns/integration/private-event-hubs.md
+      - architecture/reference-architectures/integration/azure-event-hubs-streaming-platform.md
+  - url: "https://learn.microsoft.com/azure/event-hubs/private-link-service"
+    cited_in:
+      - architecture/patterns/integration/private-event-hubs.md
+      - architecture/reference-architectures/integration/azure-event-hubs-streaming-platform.md
+      - infra/terraform/modules/integration/event-hubs/README.md
+  - url: "https://learn.microsoft.com/azure/event-hubs/sdks"
+    cited_in:
+      - architecture/reference-architectures/integration/azure-event-hubs-streaming-platform.md
+  - url: "https://learn.microsoft.com/azure/event-hubs/transport-layer-security-configure-minimum-version"
+    cited_in:
+      - architecture/patterns/integration/private-event-hubs.md
+      - infra/terraform/modules/integration/event-hubs/README.md
+  - url: "https://learn.microsoft.com/azure/event-hubs/use-geo-replication"
+    cited_in:
+      - architecture/runbooks/event-hubs.md
+  - url: "https://learn.microsoft.com/azure/expressroute/expressroute-about-encryption"
+    cited_in:
+      - architecture/reference-architectures/networking/hybrid-connectivity-platform.md
+  - url: "https://learn.microsoft.com/azure/expressroute/expressroute-introduction"
+    cited_in:
+      - architecture/reference-architectures/networking/hybrid-connectivity-platform.md
+  - url: "https://learn.microsoft.com/azure/firewall/firewall-faq"
+    cited_in:
+      - infra/policy-as-code/VNet.md
+  - url: "https://learn.microsoft.com/azure/firewall/integrate-with-nat-gateway"
+    cited_in:
+      - architecture/reference-architectures/networking/nat-gateway-platform.md
+  - url: "https://learn.microsoft.com/azure/firewall/overview"
+    cited_in:
+      - architecture/reference-architectures/networking/network-security-inspection-platform.md
+  - url: "https://learn.microsoft.com/azure/foundry/foundry-models/concepts/deployment-types"
+    cited_in:
+      - architecture/reference-architectures/ai/azure-ai-gateway-platform.md
+      - architecture/reference-architectures/ai/microsoft-foundry-platform.md
+  - url: "https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirements"
+    cited_in:
+      - architecture/reference-architectures/ai/azure-ai-gateway-platform.md
+      - architecture/reference-architectures/ai/microsoft-foundry-platform.md
+  - url: "https://learn.microsoft.com/azure/foundry/openai/concepts/provisioned-throughput"
+    cited_in:
+      - architecture/reference-architectures/ai/azure-ai-services-platform.md
+      - architecture/reference-architectures/ai/microsoft-foundry-platform.md
+  - url: "https://learn.microsoft.com/azure/foundry/what-is-foundry"
+    cited_in:
+      - architecture/reference-architectures/ai/microsoft-foundry-platform.md
+  - url: "https://learn.microsoft.com/azure/frontdoor/classic-retirement-faq"
+    cited_in:
+      - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
+  - url: "https://learn.microsoft.com/azure/frontdoor/front-door-overview"
+    cited_in:
+      - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
+  - url: "https://learn.microsoft.com/azure/frontdoor/private-link"
+    cited_in:
+      - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
+  - url: "https://learn.microsoft.com/azure/governance/blueprints/blueprint-retirement"
+    cited_in:
+      - architecture/reference-architectures/management/arm-bicep-deployment-platform.md
+  - url: "https://learn.microsoft.com/azure/governance/blueprints/overview"
+    cited_in:
+      - architecture/reference-architectures/governance/azure-policy-governance-platform.md
+      - architecture/reference-architectures/governance/management-groups-subscriptions-platform.md
+      - architecture/reference-architectures/management/arm-bicep-deployment-platform.md
+  - url: "https://learn.microsoft.com/azure/governance/management-groups/how-to/protect-resource-hierarchy"
+    cited_in:
+      - architecture/reference-architectures/governance/management-groups-subscriptions-platform.md
+  - url: "https://learn.microsoft.com/azure/governance/management-groups/overview"
+    cited_in:
+      - architecture/reference-architectures/governance/management-groups-subscriptions-platform.md
+  - url: "https://learn.microsoft.com/azure/governance/policy/concepts/definition-structure-policy-rule"
+    cited_in:
+      - infra/policy-as-code/ACR.md
+      - infra/policy-as-code/VNet.md
+  - url: "https://learn.microsoft.com/azure/governance/policy/overview"
+    cited_in:
+      - architecture/adrs/README.md
+      - architecture/reference-architectures/governance/azure-policy-governance-platform.md
+  - url: "https://learn.microsoft.com/azure/key-vault/general/access-control-default"
+    cited_in:
+      - architecture/patterns/security/private-key-vault.md
+      - architecture/reference-architectures/security/secrets-key-management-platform.md
+      - architecture/runbooks/key-vault.md
+  - url: "https://learn.microsoft.com/azure/key-vault/general/alert"
+    cited_in:
+      - architecture/recommendations/key-vault.md
+      - architecture/recommendations/key-vault.yaml
+      - architecture/runbooks/key-vault.md
+  - url: "https://learn.microsoft.com/azure/key-vault/general/autorotation"
+    cited_in:
+      - architecture/recommendations/key-vault.md
+      - architecture/recommendations/key-vault.yaml
+      - architecture/runbooks/key-vault.md
+  - url: "https://learn.microsoft.com/azure/key-vault/general/backup"
+    cited_in:
+      - architecture/patterns/security/private-key-vault.md
+      - architecture/recommendations/key-vault.md
+      - architecture/recommendations/key-vault.yaml
+      - architecture/runbooks/key-vault.md
+  - url: "https://learn.microsoft.com/azure/key-vault/general/event-grid-overview"
+    cited_in:
+      - architecture/runbooks/key-vault.md
+  - url: "https://learn.microsoft.com/azure/key-vault/general/key-vault-recovery"
+    cited_in:
+      - architecture/reference-architectures/security/secrets-key-management-platform.md
+      - architecture/runbooks/key-vault.md
+      - infra/terraform/modules/security/key-vault/README.md
+  - url: "https://learn.microsoft.com/azure/key-vault/general/logging"
+    cited_in:
+      - architecture/runbooks/key-vault.md
+  - url: "https://learn.microsoft.com/azure/key-vault/general/migrate-api-version"
+    cited_in:
+      - architecture/patterns/security/private-key-vault.md
+      - architecture/reference-architectures/security/secrets-key-management-platform.md
+      - architecture/runbooks/key-vault.md
+  - url: "https://learn.microsoft.com/azure/key-vault/general/monitor-key-vault-reference"
+    cited_in:
+      - architecture/runbooks/key-vault.md
+  - url: "https://learn.microsoft.com/azure/key-vault/general/move-subscription"
+    cited_in:
+      - architecture/runbooks/key-vault.md
+  - url: "https://learn.microsoft.com/azure/key-vault/general/network-security"
+    cited_in:
+      - architecture/patterns/security/private-key-vault.md
+      - architecture/reference-architectures/security/secrets-key-management-platform.md
+      - infra/terraform/modules/security/key-vault/README.md
+  - url: "https://learn.microsoft.com/azure/key-vault/general/overview-throttling"
+    cited_in:
+      - architecture/patterns/security/private-key-vault.md
+      - architecture/recommendations/key-vault.md
+      - architecture/recommendations/key-vault.yaml
+      - architecture/runbooks/key-vault.md
+  - url: "https://learn.microsoft.com/azure/key-vault/general/private-link-service"
+    cited_in:
+      - architecture/patterns/security/private-key-vault.md
+  - url: "https://learn.microsoft.com/azure/key-vault/general/rbac-access-policy"
+    cited_in:
+      - architecture/reference-architectures/networking/azure-bastion-platform.md
+  - url: "https://learn.microsoft.com/azure/key-vault/general/rbac-guide"
+    cited_in:
+      - architecture/patterns/security/private-key-vault.md
+      - architecture/recommendations/key-vault.md
+      - architecture/recommendations/key-vault.yaml
+      - infra/terraform/modules/security/key-vault/README.md
+  - url: "https://learn.microsoft.com/azure/key-vault/general/secure-key-vault"
+    cited_in:
+      - architecture/patterns/security/private-key-vault.md
+      - architecture/recommendations/key-vault.md
+      - architecture/recommendations/key-vault.yaml
+      - architecture/reference-architectures/security/secrets-key-management-platform.md
+      - infra/terraform/modules/security/key-vault/README.md
+  - url: "https://learn.microsoft.com/azure/key-vault/general/service-limits"
+    cited_in:
+      - architecture/patterns/security/private-key-vault.md
+      - architecture/recommendations/key-vault.md
+      - architecture/recommendations/key-vault.yaml
+      - architecture/reference-architectures/security/secrets-key-management-platform.md
+      - architecture/runbooks/key-vault.md
+  - url: "https://learn.microsoft.com/azure/key-vault/general/soft-delete-overview"
+    cited_in:
+      - architecture/patterns/security/private-key-vault.md
+      - architecture/reference-architectures/security/secrets-key-management-platform.md
+      - architecture/runbooks/key-vault.md
+      - infra/terraform/modules/security/key-vault/README.md
+  - url: "https://learn.microsoft.com/azure/key-vault/general/troubleshooting-access-issues"
+    cited_in:
+      - architecture/runbooks/key-vault.md
+  - url: "https://learn.microsoft.com/azure/key-vault/general/whats-new"
+    cited_in:
+      - architecture/patterns/security/private-key-vault.md
+  - url: "https://learn.microsoft.com/azure/key-vault/keys/secure-keys"
+    cited_in:
+      - architecture/recommendations/key-vault.md
+      - architecture/recommendations/key-vault.yaml
+  - url: "https://learn.microsoft.com/azure/key-vault/policy-reference"
+    cited_in:
+      - architecture/patterns/security/private-key-vault.md
+  - url: "https://learn.microsoft.com/azure/key-vault/secrets/about-secrets"
+    cited_in:
+      - architecture/patterns/security/private-key-vault.md
+      - architecture/reference-architectures/security/secrets-key-management-platform.md
+      - architecture/runbooks/key-vault.md
+  - url: "https://learn.microsoft.com/azure/key-vault/secrets/secure-secrets"
+    cited_in:
+      - architecture/patterns/security/private-key-vault.md
+      - architecture/recommendations/key-vault.md
+      - architecture/recommendations/key-vault.yaml
+      - architecture/runbooks/key-vault.md
+  - url: "https://learn.microsoft.com/azure/lab-services/retirement-guide"
+    cited_in:
+      - architecture/reference-architectures/compute/azure-devtest-labs-platform.md
+  - url: "https://learn.microsoft.com/azure/load-balancer/load-balancer-overview"
+    cited_in:
+      - architecture/reference-architectures/networking/regional-traffic-management-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-networking.md
+  - url: "https://learn.microsoft.com/azure/logic-apps/single-tenant-overview-compare"
+    cited_in:
+      - architecture/reference-architectures/integration/azure-workflow-data-movement-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-integration.md
+  - url: "https://learn.microsoft.com/azure/mysql/concepts-version-policy"
+    cited_in:
+      - architecture/reference-architectures/data/azure-database-for-mysql-platform.md
+  - url: "https://learn.microsoft.com/azure/mysql/flexible-server/concepts-backup-restore"
+    cited_in:
+      - architecture/reference-architectures/data/azure-database-for-mysql-platform.md
+  - url: "https://learn.microsoft.com/azure/mysql/flexible-server/concepts-high-availability"
+    cited_in:
+      - architecture/reference-architectures/data/azure-database-for-mysql-platform.md
+  - url: "https://learn.microsoft.com/azure/mysql/flexible-server/concepts-networking"
+    cited_in:
+      - architecture/reference-architectures/data/azure-database-for-mysql-platform.md
+  - url: "https://learn.microsoft.com/azure/mysql/flexible-server/overview"
+    cited_in:
+      - architecture/reference-architectures/data/azure-database-for-mysql-platform.md
+  - url: "https://learn.microsoft.com/azure/mysql/security/security-entra-authentication"
+    cited_in:
+      - architecture/reference-architectures/data/azure-database-for-mysql-platform.md
+  - url: "https://learn.microsoft.com/azure/nat-gateway/manage-nat-gateway"
+    cited_in:
+      - architecture/reference-architectures/networking/nat-gateway-platform.md
+  - url: "https://learn.microsoft.com/azure/nat-gateway/nat-gateway-design"
+    cited_in:
+      - architecture/reference-architectures/networking/nat-gateway-platform.md
+  - url: "https://learn.microsoft.com/azure/nat-gateway/nat-gateway-flow-logs"
+    cited_in:
+      - architecture/reference-architectures/networking/nat-gateway-platform.md
+  - url: "https://learn.microsoft.com/azure/nat-gateway/nat-gateway-resource"
+    cited_in:
+      - architecture/reference-architectures/networking/nat-gateway-platform.md
+  - url: "https://learn.microsoft.com/azure/nat-gateway/nat-metrics"
+    cited_in:
+      - architecture/reference-architectures/networking/nat-gateway-platform.md
+  - url: "https://learn.microsoft.com/azure/nat-gateway/nat-overview"
+    cited_in:
+      - architecture/reference-architectures/networking/nat-gateway-platform.md
+  - url: "https://learn.microsoft.com/azure/nat-gateway/nat-sku"
+    cited_in:
+      - architecture/reference-architectures/networking/nat-gateway-platform.md
+  - url: "https://learn.microsoft.com/azure/nat-gateway/resource-health"
+    cited_in:
+      - architecture/reference-architectures/networking/nat-gateway-platform.md
+  - url: "https://learn.microsoft.com/azure/nat-gateway/secure-nat-gateway"
+    cited_in:
+      - architecture/reference-architectures/networking/nat-gateway-platform.md
+  - url: "https://learn.microsoft.com/azure/network-watcher/connection-monitor-overview"
+    cited_in:
+      - architecture/reference-architectures/management/network-watcher-platform.md
+  - url: "https://learn.microsoft.com/azure/network-watcher/frequently-asked-questions"
+    cited_in:
+      - architecture/reference-architectures/management/network-watcher-platform.md
+  - url: "https://learn.microsoft.com/azure/network-watcher/network-watcher-agent-manage"
+    cited_in:
+      - architecture/reference-architectures/management/network-watcher-platform.md
+  - url: "https://learn.microsoft.com/azure/network-watcher/network-watcher-create"
+    cited_in:
+      - architecture/reference-architectures/management/network-watcher-platform.md
+  - url: "https://learn.microsoft.com/azure/network-watcher/network-watcher-overview"
+    cited_in:
+      - architecture/reference-architectures/management/network-watcher-platform.md
+  - url: "https://learn.microsoft.com/azure/network-watcher/nsg-flow-logs-migrate"
+    cited_in:
+      - architecture/reference-architectures/management/network-watcher-platform.md
+  - url: "https://learn.microsoft.com/azure/network-watcher/nsg-flow-logs-overview"
+    cited_in:
+      - architecture/reference-architectures/networking/azure-bastion-platform.md
+  - url: "https://learn.microsoft.com/azure/network-watcher/packet-capture-overview"
+    cited_in:
+      - architecture/reference-architectures/management/network-watcher-platform.md
+  - url: "https://learn.microsoft.com/azure/network-watcher/rbac-permissions"
+    cited_in:
+      - architecture/reference-architectures/management/network-watcher-platform.md
+  - url: "https://learn.microsoft.com/azure/network-watcher/traffic-analytics"
+    cited_in:
+      - architecture/reference-architectures/management/network-watcher-platform.md
+  - url: "https://learn.microsoft.com/azure/network-watcher/vnet-flow-logs-manage"
+    cited_in:
+      - architecture/reference-architectures/management/network-watcher-platform.md
+  - url: "https://learn.microsoft.com/azure/network-watcher/vnet-flow-logs-overview"
+    cited_in:
+      - architecture/reference-architectures/management/network-watcher-platform.md
+      - infra/terraform/examples/virtual-network/README.md
+  - url: "https://learn.microsoft.com/azure/network-watcher/vnet-flow-logs-policy"
+    cited_in:
+      - architecture/reference-architectures/management/network-watcher-platform.md
+  - url: "https://learn.microsoft.com/azure/networking/policy-reference"
+    cited_in:
+      - architecture/reference-architectures/networking/azure-bastion-platform.md
+      - architecture/reference-architectures/networking/nat-gateway-platform.md
+      - architecture/reference-architectures/networking/virtual-wan-platform.md
+  - url: "https://learn.microsoft.com/azure/notification-hubs/notification-hubs-gcm-to-fcm"
+    cited_in:
+      - architecture/reference-architectures/integration/azure-application-communication-platform.md
+  - url: "https://learn.microsoft.com/azure/notification-hubs/notification-hubs-push-notification-overview"
+    cited_in:
+      - architecture/reference-architectures/integration/azure-application-communication-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-app-communication.md
+  - url: "https://learn.microsoft.com/azure/oracle/oracle-db/faq-oracle-database-azure"
+    cited_in:
+      - architecture/reference-architectures/data/database-engines-on-azure-vms-platform.md
+      - architecture/reference-architectures/data/oracle-database-at-azure-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-databases.md
+  - url: "https://learn.microsoft.com/azure/postgresql/backup-restore/concepts-backup-restore"
+    cited_in:
+      - architecture/adrs/0003-private-entra-only-postgresql-baseline.md
+      - architecture/patterns/data/private-postgresql-flexible-server.md
+      - architecture/runbooks/postgresql.md
+      - architecture/tech-select-guide/technology-selection-guide-databases.md
+  - url: "https://learn.microsoft.com/azure/postgresql/backup-restore/how-to-restore-deleted-server"
+    cited_in:
+      - architecture/patterns/data/private-postgresql-flexible-server.md
+      - architecture/runbooks/postgresql.md
+  - url: "https://learn.microsoft.com/azure/postgresql/compute-storage/concepts-storage"
+    cited_in:
+      - infra/terraform/modules/data/postgresql-flexible-server/README.md
+  - url: "https://learn.microsoft.com/azure/postgresql/configure-maintain/concepts-maintenance"
+    cited_in:
+      - architecture/patterns/data/private-postgresql-flexible-server.md
+      - architecture/recommendations/postgresql.md
+      - architecture/recommendations/postgresql.yaml
+      - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
+      - infra/terraform/modules/data/postgresql-flexible-server/README.md
+  - url: "https://learn.microsoft.com/azure/postgresql/configure-maintain/concepts-version-policy"
+    cited_in:
+      - architecture/patterns/data/private-postgresql-flexible-server.md
+      - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
+      - infra/terraform/modules/data/postgresql-flexible-server/README.md
+  - url: "https://learn.microsoft.com/azure/postgresql/configure-maintain/extended-support"
+    cited_in:
+      - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
+      - infra/terraform/modules/data/postgresql-flexible-server/README.md
+  - url: "https://learn.microsoft.com/azure/postgresql/configure-maintain/how-to-cost-optimization"
+    cited_in:
+      - architecture/tech-select-guide/technology-selection-guide-databases.md
+  - url: "https://learn.microsoft.com/azure/postgresql/elastic-clusters/concepts-elastic-clusters"
+    cited_in:
+      - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-databases.md
+  - url: "https://learn.microsoft.com/azure/postgresql/high-availability/how-to-configure-high-availability"
+    cited_in:
+      - architecture/runbooks/postgresql.md
+  - url: "https://learn.microsoft.com/azure/postgresql/network/concepts-networking-private-link"
+    cited_in:
+      - architecture/adrs/0003-private-entra-only-postgresql-baseline.md
+      - architecture/patterns/data/private-postgresql-flexible-server.md
+      - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-databases.md
+  - url: "https://learn.microsoft.com/azure/postgresql/overview"
+    cited_in:
+      - architecture/adrs/0003-private-entra-only-postgresql-baseline.md
+      - architecture/patterns/data/private-postgresql-flexible-server.md
+      - architecture/recommendations/postgresql.md
+      - architecture/recommendations/postgresql.yaml
+      - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
+      - architecture/runbooks/postgresql.md
+      - architecture/tech-select-guide/technology-selection-guide-databases.md
+      - infra/terraform/modules/data/postgresql-flexible-server/README.md
+  - url: "https://learn.microsoft.com/azure/postgresql/read-replica/concepts-read-replicas"
+    cited_in:
+      - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-databases.md
+  - url: "https://learn.microsoft.com/azure/postgresql/security/security-data-encryption"
+    cited_in:
+      - architecture/adrs/0003-private-entra-only-postgresql-baseline.md
+      - architecture/patterns/data/private-postgresql-flexible-server.md
+  - url: "https://learn.microsoft.com/azure/postgresql/security/security-defender-for-cloud"
+    cited_in:
+      - architecture/recommendations/postgresql.md
+      - architecture/recommendations/postgresql.yaml
+  - url: "https://learn.microsoft.com/azure/postgresql/security/security-entra-concepts"
+    cited_in:
+      - architecture/adrs/0003-private-entra-only-postgresql-baseline.md
+      - architecture/patterns/data/private-postgresql-flexible-server.md
+      - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
+  - url: "https://learn.microsoft.com/azure/postgresql/security/security-tls"
+    cited_in:
+      - architecture/patterns/data/private-postgresql-flexible-server.md
+      - architecture/runbooks/postgresql.md
+      - infra/policy-as-code/PostgreSQL.md
+      - infra/terraform/modules/data/postgresql-flexible-server/README.md
+  - url: "https://learn.microsoft.com/azure/postgresql/server-parameters/param-tls"
+    cited_in:
+      - infra/terraform/modules/data/postgresql-flexible-server/README.md
+  - url: "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
+    cited_in:
+      - architecture/adrs/0001-hub-spoke-private-link-networking.md
+      - architecture/guardrails/GR-001-network-isolation.md
+      - architecture/patterns/containers/private-acr.md
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+      - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
+      - architecture/reference-architectures/networking/private-service-connectivity-platform.md
+      - infra/terraform/modules/security/key-vault/README.md
+  - url: "https://learn.microsoft.com/azure/private-link/private-endpoint-dns-integration"
+    cited_in:
+      - architecture/reference-architectures/networking/private-service-connectivity-platform.md
+  - url: "https://learn.microsoft.com/azure/private-link/private-link-overview"
+    cited_in:
+      - architecture/adrs/0001-hub-spoke-private-link-networking.md
+      - architecture/guardrails/GR-001-network-isolation.md
+      - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
+  - url: "https://learn.microsoft.com/azure/redis/architecture"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-redis-platform.md
+  - url: "https://learn.microsoft.com/azure/redis/entra-for-authentication"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-redis-platform.md
+  - url: "https://learn.microsoft.com/azure/redis/how-to-persistence"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-redis-platform.md
+  - url: "https://learn.microsoft.com/azure/redis/how-to-scale"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-redis-platform.md
+  - url: "https://learn.microsoft.com/azure/redis/migrate/migrate-basic-standard-premium-overview"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-redis-platform.md
+  - url: "https://learn.microsoft.com/azure/redis/overview"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-redis-platform.md
+  - url: "https://learn.microsoft.com/azure/redis/private-link"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-redis-platform.md
+  - url: "https://learn.microsoft.com/azure/reliability/reliability-automation"
+    cited_in:
+      - architecture/reference-architectures/management/azure-automation-platform.md
+  - url: "https://learn.microsoft.com/azure/reliability/reliability-azure-database-postgresql"
+    cited_in:
+      - architecture/adrs/0003-private-entra-only-postgresql-baseline.md
+      - architecture/patterns/data/private-postgresql-flexible-server.md
+      - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
+  - url: "https://learn.microsoft.com/azure/reliability/reliability-bastion"
+    cited_in:
+      - architecture/reference-architectures/networking/azure-bastion-platform.md
+  - url: "https://learn.microsoft.com/azure/reliability/reliability-chaos-studio"
+    cited_in:
+      - architecture/reference-architectures/management/azure-chaos-studio-platform.md
+  - url: "https://learn.microsoft.com/azure/reliability/reliability-container-registry"
+    cited_in:
+      - architecture/recommendations/acr.md
+      - architecture/recommendations/acr.yaml
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  - url: "https://learn.microsoft.com/azure/reliability/reliability-ddos-protection"
+    cited_in:
+      - architecture/reference-architectures/networking/ddos-protection-platform.md
+  - url: "https://learn.microsoft.com/azure/reliability/reliability-elastic-san"
+    cited_in:
+      - architecture/reference-architectures/data/azure-elastic-san-platform.md
+  - url: "https://learn.microsoft.com/azure/reliability/reliability-event-hubs"
+    cited_in:
+      - architecture/patterns/integration/private-event-hubs.md
+      - architecture/recommendations/event-hubs.md
+      - architecture/recommendations/event-hubs.yaml
+      - architecture/reference-architectures/integration/azure-event-hubs-streaming-platform.md
+      - architecture/runbooks/event-hubs.md
+  - url: "https://learn.microsoft.com/azure/reliability/reliability-firewall"
+    cited_in:
+      - architecture/reference-architectures/networking/virtual-wan-platform.md
+  - url: "https://learn.microsoft.com/azure/reliability/reliability-foundry-iq"
+    cited_in:
+      - architecture/reference-architectures/ai/azure-ai-search-platform.md
+  - url: "https://learn.microsoft.com/azure/reliability/reliability-key-vault"
+    cited_in:
+      - architecture/patterns/security/private-key-vault.md
+      - architecture/recommendations/key-vault.md
+      - architecture/recommendations/key-vault.yaml
+      - architecture/reference-architectures/security/secrets-key-management-platform.md
+      - architecture/runbooks/key-vault.md
+  - url: "https://learn.microsoft.com/azure/reliability/reliability-managed-redis"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-redis-platform.md
+  - url: "https://learn.microsoft.com/azure/reliability/reliability-nat-gateway"
+    cited_in:
+      - architecture/reference-architectures/networking/nat-gateway-platform.md
+  - url: "https://learn.microsoft.com/azure/reliability/reliability-netapp-files"
+    cited_in:
+      - architecture/reference-architectures/data/azure-netapp-files-platform.md
+  - url: "https://learn.microsoft.com/azure/reliability/reliability-resource-manager"
+    cited_in:
+      - architecture/reference-architectures/management/arm-bicep-deployment-platform.md
+  - url: "https://learn.microsoft.com/azure/role-based-access-control/best-practices"
+    cited_in:
+      - infra/terraform/examples/container-registry/README.md
+  - url: "https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/storage"
+    cited_in:
+      - architecture/reference-architectures/data/azure-elastic-san-platform.md
+  - url: "https://learn.microsoft.com/azure/role-based-access-control/troubleshooting"
+    cited_in:
+      - architecture/patterns/security/private-key-vault.md
+      - architecture/runbooks/key-vault.md
+  - url: "https://learn.microsoft.com/azure/route-server/route-server-faq"
+    cited_in:
+      - infra/policy-as-code/VNet.md
+  - url: "https://learn.microsoft.com/azure/search/search-sku-tier"
+    cited_in:
+      - architecture/reference-architectures/ai/azure-ai-search-platform.md
+  - url: "https://learn.microsoft.com/azure/search/search-what-is-azure-search"
+    cited_in:
+      - architecture/reference-architectures/ai/azure-ai-search-platform.md
+  - url: "https://learn.microsoft.com/azure/security/container-secure-supply-chain/articles/container-secure-supply-chain-implementation/acquire-overview"
+    cited_in:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  - url: "https://learn.microsoft.com/azure/security/container-secure-supply-chain/articles/container-secure-supply-chain-implementation/build-overview"
+    cited_in:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  - url: "https://learn.microsoft.com/azure/security/container-secure-supply-chain/articles/container-secure-supply-chain-implementation/catalog-overview"
+    cited_in:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  - url: "https://learn.microsoft.com/azure/security/fundamentals/encryption-overview"
+    cited_in:
+      - architecture/guardrails/GR-002-encryption-and-tls.md
+      - architecture/patterns/networking/virtual-network.md
+      - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
+  - url: "https://learn.microsoft.com/azure/service-bus-messaging/compare-messaging-services"
+    cited_in:
+      - architecture/tech-select-guide/technology-selection-guide-integration.md
+  - url: "https://learn.microsoft.com/azure/service-bus-messaging/duplicate-detection"
+    cited_in:
+      - architecture/tech-select-guide/technology-selection-guide-integration.md
+  - url: "https://learn.microsoft.com/azure/service-bus-messaging/message-expiration"
+    cited_in:
+      - architecture/reference-architectures/integration/azure-service-bus-messaging-platform.md
+  - url: "https://learn.microsoft.com/azure/service-bus-messaging/service-bus-messaging-overview"
+    cited_in:
+      - architecture/reference-architectures/integration/azure-service-bus-messaging-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-integration.md
+  - url: "https://learn.microsoft.com/azure/service-bus-messaging/service-bus-performance-improvements"
+    cited_in:
+      - architecture/reference-architectures/integration/azure-service-bus-messaging-platform.md
+  - url: "https://learn.microsoft.com/azure/service-bus-messaging/service-bus-premium-messaging"
+    cited_in:
+      - architecture/tech-select-guide/technology-selection-guide-integration.md
+  - url: "https://learn.microsoft.com/azure/site-recovery/site-recovery-overview"
+    cited_in:
+      - architecture/reference-architectures/management/azure-site-recovery-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/blobs/access-tiers-overview"
+    cited_in:
+      - architecture/tech-select-guide/technology-selection-guide-storage.md
+  - url: "https://learn.microsoft.com/azure/storage/blobs/authorize-access-azure-active-directory"
+    cited_in:
+      - infra/terraform/examples/container-registry/README.md
+  - url: "https://learn.microsoft.com/azure/storage/blobs/data-lake-storage-access-control"
+    cited_in:
+      - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/blobs/data-lake-storage-access-control-model"
+    cited_in:
+      - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/blobs/data-lake-storage-best-practices"
+    cited_in:
+      - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/blobs/data-lake-storage-introduction"
+    cited_in:
+      - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/blobs/data-lake-storage-known-issues"
+    cited_in:
+      - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/blobs/data-protection-overview"
+    cited_in:
+      - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/blobs/immutable-storage-overview"
+    cited_in:
+      - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/blobs/lifecycle-management-overview"
+    cited_in:
+      - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/blobs/monitor-blob-storage"
+    cited_in:
+      - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/blobs/soft-delete-blob-overview"
+    cited_in:
+      - architecture/reference-architectures/data/azure-blob-storage-platform.md
+      - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/blobs/storage-blobs-introduction"
+    cited_in:
+      - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-storage.md
+  - url: "https://learn.microsoft.com/azure/storage/blobs/storage-blobs-overview"
+    cited_in:
+      - architecture/reference-architectures/data/azure-blob-storage-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/blobs/storage-feature-support-in-storage-accounts"
+    cited_in:
+      - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/blobs/upgrade-to-data-lake-storage-gen2"
+    cited_in:
+      - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/common/general-purpose-version-1-account-migration-overview"
+    cited_in:
+      - architecture/reference-architectures/data/azure-blob-storage-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/common/scalability-targets-standard-account"
+    cited_in:
+      - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/common/storage-disaster-recovery-guidance"
+    cited_in:
+      - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/common/storage-private-endpoints"
+    cited_in:
+      - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/common/storage-redundancy"
+    cited_in:
+      - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-storage.md
+  - url: "https://learn.microsoft.com/azure/storage/common/storage-service-encryption"
+    cited_in:
+      - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/common/transport-layer-security-configure-migrate-to-tls2"
+    cited_in:
+      - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/common/transport-layer-security-configure-minimum-version"
+    cited_in:
+      - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/container-storage/configure-encryption-for-elastic-san"
+    cited_in:
+      - architecture/reference-architectures/data/azure-container-storage-platform.md
+      - architecture/reference-architectures/data/azure-elastic-san-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/container-storage/container-storage-faq"
+    cited_in:
+      - architecture/reference-architectures/data/azure-container-storage-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/container-storage/container-storage-introduction"
+    cited_in:
+      - architecture/reference-architectures/data/azure-container-storage-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/container-storage/container-storage-introduction-version-1"
+    cited_in:
+      - architecture/reference-architectures/data/azure-container-storage-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/container-storage/enable-monitoring"
+    cited_in:
+      - architecture/reference-architectures/data/azure-container-storage-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/container-storage/enable-multi-zone-redundancy"
+    cited_in:
+      - architecture/reference-architectures/data/azure-container-storage-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/container-storage/install-container-storage-aks"
+    cited_in:
+      - architecture/reference-architectures/data/azure-container-storage-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/container-storage/remove-container-storage"
+    cited_in:
+      - architecture/reference-architectures/data/azure-container-storage-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/container-storage/remove-container-storage-version-1"
+    cited_in:
+      - architecture/reference-architectures/data/azure-container-storage-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/container-storage/resize-volume"
+    cited_in:
+      - architecture/reference-architectures/data/azure-container-storage-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/container-storage/use-container-storage-with-elastic-san"
+    cited_in:
+      - architecture/reference-architectures/data/azure-container-storage-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/container-storage/use-container-storage-with-local-disk"
+    cited_in:
+      - architecture/reference-architectures/data/azure-container-storage-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/container-storage/volume-snapshot-restore"
+    cited_in:
+      - architecture/reference-architectures/data/azure-container-storage-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/elastic-san/elastic-san-best-practices"
+    cited_in:
+      - architecture/reference-architectures/data/azure-elastic-san-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/elastic-san/elastic-san-configure-private-endpoints"
+    cited_in:
+      - architecture/reference-architectures/data/azure-elastic-san-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/elastic-san/elastic-san-connect-aks"
+    cited_in:
+      - architecture/reference-architectures/data/azure-elastic-san-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/elastic-san/elastic-san-connect-linux"
+    cited_in:
+      - architecture/reference-architectures/data/azure-elastic-san-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/elastic-san/elastic-san-create"
+    cited_in:
+      - architecture/reference-architectures/data/azure-elastic-san-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/elastic-san/elastic-san-delete"
+    cited_in:
+      - architecture/reference-architectures/data/azure-elastic-san-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/elastic-san/elastic-san-encryption-manage-customer-keys"
+    cited_in:
+      - architecture/reference-architectures/data/azure-elastic-san-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/elastic-san/elastic-san-expand"
+    cited_in:
+      - architecture/reference-architectures/data/azure-elastic-san-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/elastic-san/elastic-san-introduction"
+    cited_in:
+      - architecture/reference-architectures/data/azure-elastic-san-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/elastic-san/elastic-san-metrics"
+    cited_in:
+      - architecture/reference-architectures/data/azure-elastic-san-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/elastic-san/elastic-san-networking-concepts"
+    cited_in:
+      - architecture/reference-architectures/data/azure-elastic-san-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/elastic-san/elastic-san-planning"
+    cited_in:
+      - architecture/reference-architectures/data/azure-elastic-san-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/elastic-san/elastic-san-scale-targets"
+    cited_in:
+      - architecture/reference-architectures/data/azure-elastic-san-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/elastic-san/elastic-san-shared-volumes"
+    cited_in:
+      - architecture/reference-architectures/data/azure-elastic-san-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/elastic-san/elastic-san-snapshots"
+    cited_in:
+      - architecture/reference-architectures/data/azure-elastic-san-platform.md
+  - url: "https://learn.microsoft.com/azure/storage/files/files-nfs-protocol"
+    cited_in:
+      - architecture/reference-architectures/data/azure-files-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-storage.md
+  - url: "https://learn.microsoft.com/azure/storage/files/files-smb-protocol"
+    cited_in:
+      - architecture/tech-select-guide/technology-selection-guide-storage.md
+  - url: "https://learn.microsoft.com/azure/storage/files/storage-files-introduction"
+    cited_in:
+      - architecture/reference-architectures/data/azure-files-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-storage.md
+  - url: "https://learn.microsoft.com/azure/storage/files/storage-files-scale-targets"
+    cited_in:
+      - architecture/tech-select-guide/technology-selection-guide-storage.md
+  - url: "https://learn.microsoft.com/azure/storage/files/understanding-billing"
+    cited_in:
+      - architecture/tech-select-guide/technology-selection-guide-storage.md
+  - url: "https://learn.microsoft.com/azure/templates/microsoft.keyvault/vaults"
+    cited_in:
+      - infra/terraform/modules/security/key-vault/README.md
+  - url: "https://learn.microsoft.com/azure/templates/microsoft.network/virtualnetworks"
+    cited_in:
+      - infra/policy-as-code/VNet.md
+  - url: "https://learn.microsoft.com/azure/traffic-manager/traffic-manager-how-it-works"
+    cited_in:
+      - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
+  - url: "https://learn.microsoft.com/azure/traffic-manager/traffic-manager-overview"
+    cited_in:
+      - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-desktop/overview"
+    cited_in:
+      - architecture/reference-architectures/compute/azure-virtual-desktop-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-machine-scale-sets/overview"
+    cited_in:
+      - architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-automatic-upgrade"
+    cited_in:
+      - architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-orchestration-modes"
+    cited_in:
+      - architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-machines/availability-set-overview"
+    cited_in:
+      - architecture/tech-select-guide/technology-selection-guide-compute.md
+  - url: "https://learn.microsoft.com/azure/virtual-machines/backup-and-disaster-recovery-for-azure-iaas-disks"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-disks-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-machines/delete"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-disks-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-machines/disk-encryption"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-disks-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-machines/disk-encryption-migrate"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-disks-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-machines/disk-encryption-overview"
+    cited_in:
+      - architecture/reference-architectures/compute/azure-virtual-machine-platform.md
+      - architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
+      - architecture/reference-architectures/data/azure-managed-disks-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-storage.md
+  - url: "https://learn.microsoft.com/azure/virtual-machines/disks-convert-types"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-disks-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-machines/disks-deploy-premium-v2"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-disks-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-machines/disks-enable-customer-managed-keys-portal"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-disks-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-machines/disks-enable-host-based-encryption-portal"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-disks-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-machines/disks-enable-performance"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-disks-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-machines/disks-enable-private-links-for-import-export-portal"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-disks-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-machines/disks-hdd-os-retirement"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-disks-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-machines/disks-incremental-snapshots"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-disks-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-machines/disks-instant-access-snapshots"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-disks-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-machines/disks-metrics"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-disks-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-machines/disks-redundancy"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-disks-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-machines/disks-restrict-import-export-overview"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-disks-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-machines/disks-secure-upload-download"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-disks-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-machines/disks-shared"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-disks-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-machines/disks-types"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-disks-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-storage.md
+  - url: "https://learn.microsoft.com/azure/virtual-machines/disks-whats-new"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-disks-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-machines/image-builder-overview"
+    cited_in:
+      - architecture/reference-architectures/compute/azure-vm-image-builder-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-machines/linux/expand-disks"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-disks-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-networking"
+    cited_in:
+      - architecture/reference-architectures/compute/azure-vm-image-builder-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-machines/managed-disks-overview"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-disks-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-storage.md
+  - url: "https://learn.microsoft.com/azure/virtual-machines/overview"
+    cited_in:
+      - architecture/reference-architectures/compute/azure-virtual-machine-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-machines/unmanaged-disks-deprecation"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-disks-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-machines/workloads/oracle/oracle-reference-architecture"
+    cited_in:
+      - architecture/reference-architectures/data/database-engines-on-azure-vms-platform.md
+      - architecture/reference-architectures/data/oracle-database-at-azure-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-databases.md
+  - url: "https://learn.microsoft.com/azure/virtual-network/ip-services/default-outbound-access"
+    cited_in:
+      - architecture/patterns/networking/virtual-network.md
+      - architecture/reference-architectures/compute/azure-virtual-machine-platform.md
+      - architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
+      - architecture/reference-architectures/management/azure-chaos-studio-platform.md
+      - architecture/reference-architectures/management/network-watcher-platform.md
+      - architecture/reference-architectures/networking/nat-gateway-platform.md
+      - architecture/runbooks/virtual-network.md
+      - architecture/workload-designs/virtual-network-sample.md
+      - infra/policy-as-code/VNet.md
+      - infra/terraform/examples/virtual-network/README.md
+      - infra/terraform/modules/networking/virtual-network/README.md
+  - url: "https://learn.microsoft.com/azure/virtual-network/ip-services/public-ip-basic-upgrade-guidance"
+    cited_in:
+      - architecture/reference-architectures/networking/ddos-protection-platform.md
+      - architecture/reference-architectures/networking/hybrid-connectivity-platform.md
+      - architecture/reference-architectures/networking/nat-gateway-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview"
+    cited_in:
+      - architecture/patterns/networking/virtual-network.md
+      - architecture/reference-architectures/networking/network-security-inspection-platform.md
+      - architecture/runbooks/virtual-network.md
+  - url: "https://learn.microsoft.com/azure/virtual-network/virtual-network-encryption-overview"
+    cited_in:
+      - infra/policy-as-code/VNet.md
+      - infra/terraform/modules/networking/virtual-network/README.md
+  - url: "https://learn.microsoft.com/azure/virtual-network/virtual-network-peering-overview"
+    cited_in:
+      - architecture/patterns/networking/virtual-network.md
+      - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
+  - url: "https://learn.microsoft.com/azure/virtual-network/virtual-networks-overview"
+    cited_in:
+      - architecture/patterns/networking/virtual-network.md
+  - url: "https://learn.microsoft.com/azure/virtual-network/virtual-networks-udr-overview"
+    cited_in:
+      - architecture/patterns/networking/virtual-network.md
+      - architecture/runbooks/virtual-network.md
+  - url: "https://learn.microsoft.com/azure/virtual-wan/customer-controlled-maintenance"
+    cited_in:
+      - architecture/reference-architectures/networking/virtual-wan-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-wan/disaster-recovery-design"
+    cited_in:
+      - architecture/reference-architectures/networking/virtual-wan-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-wan/gateway-settings"
+    cited_in:
+      - architecture/reference-architectures/networking/virtual-wan-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-wan/how-to-routing-policies"
+    cited_in:
+      - architecture/reference-architectures/networking/virtual-wan-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-wan/howto-private-link"
+    cited_in:
+      - architecture/reference-architectures/networking/virtual-wan-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-wan/hub-settings"
+    cited_in:
+      - architecture/reference-architectures/networking/virtual-wan-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-wan/monitor-virtual-wan"
+    cited_in:
+      - architecture/reference-architectures/networking/virtual-wan-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-wan/monitor-virtual-wan-reference"
+    cited_in:
+      - architecture/reference-architectures/networking/virtual-wan-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-wan/pricing-concepts"
+    cited_in:
+      - architecture/reference-architectures/networking/virtual-wan-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-wan/roles-permissions"
+    cited_in:
+      - architecture/reference-architectures/networking/virtual-wan-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-wan/secure-virtual-wan"
+    cited_in:
+      - architecture/reference-architectures/networking/virtual-wan-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-wan/virtual-wan-about"
+    cited_in:
+      - architecture/reference-architectures/networking/virtual-wan-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-wan/virtual-wan-expressroute-about"
+    cited_in:
+      - architecture/reference-architectures/networking/virtual-wan-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-wan/virtual-wan-faq"
+    cited_in:
+      - architecture/reference-architectures/networking/virtual-wan-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-wan/vpn-over-expressroute"
+    cited_in:
+      - architecture/reference-architectures/networking/virtual-wan-platform.md
+  - url: "https://learn.microsoft.com/azure/virtual-wan/whats-new"
+    cited_in:
+      - architecture/reference-architectures/networking/virtual-wan-platform.md
+  - url: "https://learn.microsoft.com/azure/vpn-gateway/vpn-gateway-about-vpn-gateway-settings"
+    cited_in:
+      - infra/policy-as-code/VNet.md
+  - url: "https://learn.microsoft.com/azure/vpn-gateway/vpn-gateway-about-vpngateways"
+    cited_in:
+      - architecture/reference-architectures/networking/hybrid-connectivity-platform.md
+  - url: "https://learn.microsoft.com/azure/vpn-gateway/whats-new"
+    cited_in:
+      - architecture/reference-architectures/networking/hybrid-connectivity-platform.md
+  - url: "https://learn.microsoft.com/azure/web-application-firewall/afds/afds-overview"
+    cited_in:
+      - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
+  - url: "https://learn.microsoft.com/azure/web-application-firewall/ag/ag-overview"
+    cited_in:
+      - architecture/reference-architectures/networking/regional-traffic-management-platform.md
+  - url: "https://learn.microsoft.com/azure/well-architected"
+    cited_in:
+      - docs/standards/authoring-standards.md
+  - url: "https://learn.microsoft.com/azure/well-architected/architect-role/architecture-decision-record"
+    cited_in:
+      - architecture/adrs/README.md
+  - url: "https://learn.microsoft.com/azure/well-architected/architect-role/design-diagrams"
+    cited_in:
+      - architecture/diagrams/README.md
+  - url: "https://learn.microsoft.com/azure/well-architected/cost-optimization"
+    cited_in:
+      - architecture/adrs/README.md
+  - url: "https://learn.microsoft.com/azure/well-architected/cost-optimization/checklist"
+    cited_in:
+      - architecture/waf/README.md
+  - url: "https://learn.microsoft.com/azure/well-architected/cost-optimization/collect-review-cost-data"
+    cited_in:
+      - architecture/waf/acr.yaml
+      - architecture/waf/vnet.yaml
+  - url: "https://learn.microsoft.com/azure/well-architected/cost-optimization/cost-model"
+    cited_in:
+      - architecture/waf/acr.yaml
+  - url: "https://learn.microsoft.com/azure/well-architected/cost-optimization/optimize-data-costs"
+    cited_in:
+      - architecture/waf/acr.yaml
+  - url: "https://learn.microsoft.com/azure/well-architected/operational-excellence/checklist"
+    cited_in:
+      - architecture/waf/README.md
+  - url: "https://learn.microsoft.com/azure/well-architected/operational-excellence/formalize-operations-tasks"
+    cited_in:
+      - architecture/waf/acr.yaml
+      - architecture/waf/vnet.yaml
+  - url: "https://learn.microsoft.com/azure/well-architected/operational-excellence/infrastructure-as-code-design"
+    cited_in:
+      - architecture/reference-architectures/management/arm-bicep-deployment-platform.md
+      - architecture/waf/vnet.yaml
+  - url: "https://learn.microsoft.com/azure/well-architected/operational-excellence/observability"
+    cited_in:
+      - architecture/waf/vnet.yaml
+  - url: "https://learn.microsoft.com/azure/well-architected/operational-excellence/safe-deployments"
+    cited_in:
+      - architecture/waf/acr.yaml
+  - url: "https://learn.microsoft.com/azure/well-architected/operational-excellence/tools-processes"
+    cited_in:
+      - architecture/waf/acr.yaml
+  - url: "https://learn.microsoft.com/azure/well-architected/operational-excellence/workload-supply-chain"
+    cited_in:
+      - architecture/waf/acr.yaml
+  - url: "https://learn.microsoft.com/azure/well-architected/performance-efficiency/capacity-planning"
+    cited_in:
+      - architecture/waf/acr.yaml
+      - architecture/waf/vnet.yaml
+  - url: "https://learn.microsoft.com/azure/well-architected/performance-efficiency/checklist"
+    cited_in:
+      - architecture/waf/README.md
+  - url: "https://learn.microsoft.com/azure/well-architected/performance-efficiency/performance-targets"
+    cited_in:
+      - architecture/waf/acr.yaml
+  - url: "https://learn.microsoft.com/azure/well-architected/performance-efficiency/select-services"
+    cited_in:
+      - architecture/waf/acr.yaml
+  - url: "https://learn.microsoft.com/azure/well-architected/pillars"
+    cited_in:
+      - .claude/skills/azure-technology-reference-architecture/SKILL.md
+      - architecture/patterns/networking/virtual-network.md
+      - architecture/reference-architectures/ai/azure-ai-gateway-platform.md
+      - architecture/reference-architectures/ai/azure-ai-search-platform.md
+      - architecture/reference-architectures/ai/microsoft-foundry-platform.md
+      - architecture/reference-architectures/compute/azure-virtual-desktop-platform.md
+      - architecture/reference-architectures/compute/azure-virtual-machine-platform.md
+      - architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
+      - architecture/reference-architectures/containers/azure-container-apps-platform.md
+      - architecture/reference-architectures/containers/azure-container-instances-platform.md
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+      - architecture/reference-architectures/containers/azure-kubernetes-service-platform.md
+      - architecture/reference-architectures/containers/private-acr-image-release.md
+      - architecture/reference-architectures/data/azure-blob-storage-platform.md
+      - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
+      - architecture/reference-architectures/data/azure-files-platform.md
+      - architecture/reference-architectures/data/azure-sql-platform.md
+      - architecture/reference-architectures/data/selection-platform-common.md
+      - architecture/reference-architectures/governance/azure-cost-management-allocation-platform.md
+      - architecture/reference-architectures/governance/azure-policy-governance-platform.md
+      - architecture/reference-architectures/integration/azure-api-management-platform.md
+      - architecture/reference-architectures/integration/azure-event-hubs-streaming-platform.md
+      - architecture/reference-architectures/integration/azure-service-bus-messaging-platform.md
+      - architecture/reference-architectures/management/azure-backup-platform.md
+      - architecture/reference-architectures/management/azure-monitor-platform.md
+      - architecture/reference-architectures/management/azure-site-recovery-platform.md
+      - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
+      - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
+      - architecture/reference-architectures/networking/hybrid-connectivity-platform.md
+      - architecture/reference-architectures/networking/network-security-inspection-platform.md
+      - architecture/reference-architectures/security/cloud-security-posture-threat-protection-platform.md
+      - architecture/service-guides/containers/azure-container-registry.md
+  - url: "https://learn.microsoft.com/azure/well-architected/reliability/checklist"
+    cited_in:
+      - architecture/waf/README.md
+  - url: "https://learn.microsoft.com/azure/well-architected/reliability/disaster-recovery"
+    cited_in:
+      - architecture/waf/acr.yaml
+      - architecture/waf/vnet.yaml
+  - url: "https://learn.microsoft.com/azure/well-architected/reliability/identify-flows"
+    cited_in:
+      - architecture/waf/vnet.yaml
+  - url: "https://learn.microsoft.com/azure/well-architected/reliability/metrics"
+    cited_in:
+      - architecture/waf/acr.yaml
+  - url: "https://learn.microsoft.com/azure/well-architected/reliability/monitoring"
+    cited_in:
+      - architecture/waf/vnet.yaml
+  - url: "https://learn.microsoft.com/azure/well-architected/security/application-secrets"
+    cited_in:
+      - architecture/patterns/security/private-key-vault.md
+      - architecture/recommendations/key-vault.md
+      - architecture/recommendations/key-vault.yaml
+      - architecture/reference-architectures/security/secrets-key-management-platform.md
+  - url: "https://learn.microsoft.com/azure/well-architected/security/checklist"
+    cited_in:
+      - architecture/waf/README.md
+  - url: "https://learn.microsoft.com/azure/well-architected/security/data-classification"
+    cited_in:
+      - architecture/waf/acr.yaml
+      - architecture/waf/vnet.yaml
+  - url: "https://learn.microsoft.com/azure/well-architected/security/encryption"
+    cited_in:
+      - architecture/waf/acr.yaml
+      - architecture/waf/vnet.yaml
+  - url: "https://learn.microsoft.com/azure/well-architected/security/establish-baseline"
+    cited_in:
+      - architecture/waf/vnet.yaml
+  - url: "https://learn.microsoft.com/azure/well-architected/security/harden-resources"
+    cited_in:
+      - architecture/waf/acr.yaml
+      - architecture/waf/vnet.yaml
+  - url: "https://learn.microsoft.com/azure/well-architected/security/identity-access"
+    cited_in:
+      - architecture/adrs/README.md
+      - architecture/reference-architectures/security/platform-identity-access.md
+      - architecture/waf/acr.yaml
+  - url: "https://learn.microsoft.com/azure/well-architected/security/networking"
+    cited_in:
+      - architecture/waf/acr.yaml
+      - architecture/waf/vnet.yaml
+  - url: "https://learn.microsoft.com/azure/well-architected/security/secure-development-lifecycle"
+    cited_in:
+      - architecture/waf/acr.yaml
+  - url: "https://learn.microsoft.com/azure/well-architected/security/segmentation"
+    cited_in:
+      - architecture/waf/vnet.yaml
+  - url: "https://learn.microsoft.com/azure/well-architected/security/test"
+    cited_in:
+      - architecture/waf/vnet.yaml
+  - url: "https://learn.microsoft.com/azure/well-architected/service-guides"
+    cited_in:
+      - architecture/reference-architectures/data/azure-container-storage-platform.md
+      - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
+      - architecture/reference-architectures/data/azure-elastic-san-platform.md
+      - architecture/reference-architectures/data/azure-managed-lustre-platform.md
+      - architecture/reference-architectures/management/azure-automation-platform.md
+      - architecture/reference-architectures/management/azure-chaos-studio-platform.md
+      - architecture/reference-architectures/management/network-watcher-platform.md
+      - architecture/reference-architectures/networking/azure-bastion-platform.md
+      - architecture/reference-architectures/networking/ddos-protection-platform.md
+      - architecture/reference-architectures/networking/nat-gateway-platform.md
+      - architecture/waf/README.md
+  - url: "https://learn.microsoft.com/azure/well-architected/service-guides/azure-blob-storage"
+    cited_in:
+      - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
+  - url: "https://learn.microsoft.com/azure/well-architected/service-guides/azure-disk-storage"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-disks-platform.md
+  - url: "https://learn.microsoft.com/azure/well-architected/service-guides/azure-event-hubs"
+    cited_in:
+      - architecture/recommendations/event-hubs.md
+      - architecture/recommendations/event-hubs.yaml
+      - architecture/reference-architectures/integration/azure-event-hubs-streaming-platform.md
+  - url: "https://learn.microsoft.com/azure/well-architected/service-guides/azure-kubernetes-service"
+    cited_in:
+      - architecture/patterns/containers/private-aks.md
+      - architecture/recommendations/aks.md
+      - architecture/recommendations/aks.yaml
+      - architecture/tech-select-guide/technology-selection-guide-compute.md
+  - url: "https://learn.microsoft.com/azure/well-architected/service-guides/azure-netapp-files"
+    cited_in:
+      - architecture/reference-architectures/data/azure-netapp-files-platform.md
+  - url: "https://learn.microsoft.com/azure/well-architected/service-guides/azure-virtual-wan"
+    cited_in:
+      - architecture/reference-architectures/networking/ddos-protection-platform.md
+      - architecture/reference-architectures/networking/virtual-wan-platform.md
+  - url: "https://learn.microsoft.com/azure/well-architected/service-guides/postgresql"
+    cited_in:
+      - architecture/recommendations/postgresql.md
+      - architecture/recommendations/postgresql.yaml
+      - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
+  - url: "https://learn.microsoft.com/azure/well-architected/service-guides/virtual-network"
+    cited_in:
+      - architecture/recommendations/vnet.md
+      - architecture/recommendations/vnet.yaml
+      - architecture/reference-architectures/networking/nat-gateway-platform.md
+      - architecture/waf/README.md
+      - architecture/waf/vnet.yaml
+      - docs/superpowers/specs/2026-12-08-microsoft-anchor-design.md
+  - url: "https://learn.microsoft.com/cli/azure/eventhubs/georecovery-alias"
+    cited_in:
+      - architecture/runbooks/event-hubs.md
+  - url: "https://learn.microsoft.com/cli/azure/keyvault"
+    cited_in:
+      - infra/terraform/modules/security/key-vault/README.md
+  - url: "https://learn.microsoft.com/data-migration/sql-server/self-hosted-integration-runtime"
+    cited_in:
+      - architecture/reference-architectures/data/azure-database-migration-service-platform.md
+  - url: "https://learn.microsoft.com/entra/architecture/architecture-icons"
+    cited_in:
+      - icons/README.md
+  - url: "https://learn.microsoft.com/entra/external-id/customers/concept-choose-authentication-approach"
+    cited_in:
+      - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+  - url: "https://learn.microsoft.com/entra/external-id/customers/concept-security-customers"
+    cited_in:
+      - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+  - url: "https://learn.microsoft.com/entra/external-id/customers/concept-supported-features-customers"
+    cited_in:
+      - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+  - url: "https://learn.microsoft.com/entra/external-id/customers/how-to-create-external-tenant-portal"
+    cited_in:
+      - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+  - url: "https://learn.microsoft.com/entra/external-id/customers/overview-customers-ciam"
+    cited_in:
+      - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+  - url: "https://learn.microsoft.com/entra/external-id/customers/plan-your-migration-from-b2c-to-external-id"
+    cited_in:
+      - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+  - url: "https://learn.microsoft.com/entra/external-id/customers/reference-service-limits"
+    cited_in:
+      - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+  - url: "https://learn.microsoft.com/entra/external-id/external-identities-overview"
+    cited_in:
+      - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+  - url: "https://learn.microsoft.com/entra/external-id/external-identities-pricing"
+    cited_in:
+      - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+  - url: "https://learn.microsoft.com/entra/identity/authentication/concept-mandatory-multifactor-authentication"
+    cited_in:
+      - architecture/reference-architectures/security/platform-identity-access.md
+  - url: "https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/overview"
+    cited_in:
+      - architecture/adrs/README.md
+      - architecture/guardrails/GR-002-encryption-and-tls.md
+      - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
+      - architecture/reference-architectures/security/platform-identity-access.md
+  - url: "https://learn.microsoft.com/entra/workload-id/workload-identity-federation-create-trust-user-assigned-managed-identity"
+    cited_in:
+      - infra/tests/azure/README.md
+  - url: "https://learn.microsoft.com/fabric/database/hub/add-sql"
+    cited_in:
+      - architecture/reference-architectures/management/database-watcher-platform.md
+  - url: "https://learn.microsoft.com/fabric/database/hub/microsoft-sql-query-performance-monitoring-telemetry"
+    cited_in:
+      - architecture/reference-architectures/management/database-watcher-platform.md
+  - url: "https://learn.microsoft.com/fabric/database/hub/monitor-sql"
+    cited_in:
+      - architecture/reference-architectures/management/database-watcher-platform.md
+  - url: "https://learn.microsoft.com/fabric/database/hub/overview"
+    cited_in:
+      - architecture/reference-architectures/management/database-watcher-platform.md
+  - url: "https://learn.microsoft.com/fabric/fundamentals/microsoft-fabric-overview"
+    cited_in:
+      - architecture/reference-architectures/data/microsoft-fabric-platform.md
+  - url: "https://learn.microsoft.com/fabric/security/reliability-fabric"
+    cited_in:
+      - architecture/reference-architectures/data/microsoft-fabric-platform.md
+  - url: "https://learn.microsoft.com/power-platform/admin/environments-overview"
+    cited_in:
+      - architecture/reference-architectures/integration/power-platform-azure-integration-platform.md
+  - url: "https://learn.microsoft.com/power-platform/admin/vnet-support-overview"
+    cited_in:
+      - architecture/reference-architectures/integration/power-platform-azure-integration-platform.md
+  - url: "https://learn.microsoft.com/power-platform/admin/vnet-support-setup-configure"
+    cited_in:
+      - architecture/reference-architectures/integration/power-platform-azure-integration-platform.md
+  - url: "https://learn.microsoft.com/power-platform/admin/wp-data-loss-prevention"
+    cited_in:
+      - architecture/reference-architectures/integration/power-platform-azure-integration-platform.md
+  - url: "https://learn.microsoft.com/powershell/module/az.eventhub/set-azeventhubgeodrconfigurationfailover"
+    cited_in:
+      - architecture/runbooks/event-hubs.md
+  - url: "https://learn.microsoft.com/powershell/scripting/install/powershell-support-lifecycle"
+    cited_in:
+      - architecture/reference-architectures/management/azure-automation-platform.md
+  - url: "https://learn.microsoft.com/previous-versions/remote-desktop-client/whats-new-windows"
+    cited_in:
+      - architecture/reference-architectures/compute/azure-virtual-desktop-platform.md
+  - url: "https://learn.microsoft.com/rest/api/eventhub/disaster-recovery-configs/fail-over"
+    cited_in:
+      - architecture/runbooks/event-hubs.md
+  - url: "https://learn.microsoft.com/security/benchmark/azure/baselines/key-vault-security-baseline"
+    cited_in:
+      - architecture/runbooks/key-vault.md
+  - url: "https://learn.microsoft.com/sql/sql-server/azure-arc/configure-least-privilege"
+    cited_in:
+      - architecture/reference-architectures/data/sql-server-enabled-by-azure-arc-platform.md
+  - url: "https://learn.microsoft.com/sql/sql-server/azure-arc/migration-overview"
+    cited_in:
+      - architecture/reference-architectures/data/azure-database-migration-service-platform.md
+      - architecture/reference-architectures/data/sql-server-enabled-by-azure-arc-platform.md
+  - url: "https://learn.microsoft.com/sql/sql-server/azure-arc/migration-sql-database-prepare"
+    cited_in:
+      - architecture/reference-architectures/data/azure-database-migration-service-platform.md
+  - url: "https://learn.microsoft.com/sql/sql-server/azure-arc/overview"
+    cited_in:
+      - architecture/reference-architectures/data/sql-server-enabled-by-azure-arc-platform.md
+  - url: "https://learn.microsoft.com/sql/sql-server/end-of-support/sql-server-end-of-support-overview"
+    cited_in:
+      - architecture/reference-architectures/data/database-engines-on-azure-vms-platform.md
+  - url: "https://learn.microsoft.com/troubleshoot/azure/azure-kubernetes/connectivity/cannot-pull-image-from-acr-to-aks-cluster"
+    cited_in:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  - url: "https://learn.microsoft.com/troubleshoot/azure/nat-gateway/troubleshoot-nat-connectivity"
+    cited_in:
+      - architecture/reference-architectures/networking/nat-gateway-platform.md
+  - url: "https://registry.terraform.io/modules/Azure/avm-res-cache-redis/azurerm/latest"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-redis-platform.md
+  - url: "https://registry.terraform.io/modules/Azure/avm-res-cache-redisenterprise/azurerm/latest"
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-redis-platform.md
+  - url: "https://registry.terraform.io/modules/Azure/avm-res-containerservice-managedcluster/azurerm/0.9.0"
+    cited_in:
+      - infra/terraform/modules/containers/kubernetes-service/README.md
+  - url: "https://registry.terraform.io/modules/Azure/avm-res-dbformysql-flexibleserver/azurerm/latest"
+    cited_in:
+      - architecture/reference-architectures/data/azure-database-for-mysql-platform.md
+  - url: "https://registry.terraform.io/modules/Azure/avm-res-dbforpostgresql-flexibleserver/azurerm/0.3.0"
+    cited_in:
+      - infra/terraform/modules/data/postgresql-flexible-server/README.md
+  - url: "https://registry.terraform.io/modules/Azure/avm-res-eventhub-namespace/azurerm/0.2.0"
+    cited_in:
+      - infra/terraform/modules/integration/event-hubs/README.md
+  - url: "https://registry.terraform.io/modules/Azure/avm-res-keyvault-vault/azurerm/0.13.2"
+    cited_in:
+      - infra/terraform/modules/security/key-vault/README.md
+  - url: "https://registry.terraform.io/modules/Azure/avm-res-network-virtualnetwork/azurerm/0.23.0"
+    cited_in:
+      - infra/terraform/modules/networking/virtual-network/README.md
+  - url: "https://registry.terraform.io/modules/Azure/avm-res-sql-managedinstance/azurerm/latest"
+    cited_in:
+      - architecture/reference-architectures/data/azure-sql-platform.md
+  - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/postgresql_flexible_server"
+    cited_in:
+      - infra/terraform/modules/data/postgresql-flexible-server/README.md

@@ -154,8 +154,13 @@ model and residual-risk acceptance are missing; security owner to lead.
 | --- | --- | --- | --- |
 | SQL-RISK-001: unauthorised or cross-consumer access | SQL-REQ-002; GR-001/002 | Separate privileges and isolation boundaries; platform and security. | Allowed/denied access and isolation tests absent; compromised identities and configuration drift remain, owner and acceptance unverified. |
 | SQL-RISK-002: interception or credential exposure | SQL-REQ-002; GR-002 | Approved encrypted transport, supported identity and managed secret fallback; identity and security. | Client/TLS and credential rotation tests absent; unsupported clients and stolen credentials remain, acceptance unverified. |
-| SQL-RISK-003: deletion, corruption or key loss | SQL-REQ-003; GR-002 | Agree protection, key ownership and independent recovery procedure; platform and data owner. | Restore and key recovery tests absent; data loss remains, risk owner and acceptance unverified. |
+| SQL-RISK-003: deletion, corruption or key loss | SQL-REQ-003; GR-002 | Put a delete lock on each SQL Database logical server and set long-term retention (see below); agree protection, key ownership and independent recovery procedure; platform and data owner. | Restore and key recovery tests absent; data loss remains, risk owner and acceptance unverified. |
 | SQL-RISK-004: shared capacity exhaustion | SQL-REQ-004/005; GR-003 for cost metadata only | Define isolation, capacity alerts and budgets; platform and finance. | Load and incident tests absent; contention and unexpected cost remain, acceptance unverified. |
+
+**Warning:** deleting a SQL Database logical server also deletes all its
+databases and their point-in-time restore backups. Neither the server nor those
+databases can be restored from them. Long-term retention backups survive
+([recovery using backups](https://learn.microsoft.com/en-us/azure/azure-sql/database/recovery-using-backups)).
 
 ## Pattern selection
 
@@ -188,7 +193,7 @@ Responsibilities are recommended, not accepted.
 | Operations | Monitor health, access, capacity, cost and incidents; coordinate maintenance, key lifecycle and restore. | Own data, application alerts and recovery validation; enterprise teams support dependencies. | Runbooks, escalation and recovery exercises missing. |
 | Change and transition | Assess engine, API, client, feature and dependency compatibility; plan migration, communication, rollback triggers and control changes. | Test workload, data transfer and cutover; agree recovery point. | Baseline and migration plan missing; destructive or incompatible changes may require restore rather than rollback. |
 | Exceptions and deprecation | Record scope, rationale, risk, compensating controls, approver and review/expiry; recommend notice and retirement process. | Risk owner accepts explicitly; consumer plans migration. | No exception approval or schedule evidenced. |
-| Offboarding | Revoke access and retire only after authorised retention, export and disposal review. | Data owner confirms export, retention, deletion and obligations. | Procedure and evidence unverified. |
+| Offboarding | Revoke access and retire only after authorised retention, export and disposal review. Before deleting a logical server, confirm the long-term retention backups you need exist. | Data owner confirms export, retention, deletion and obligations. | Procedure and evidence unverified. |
 
 ## Deployment and guardrails
 
@@ -253,6 +258,8 @@ source verification or Azure validation was run; revision unrecorded.
 - Workload compositions and deployment evidence: not identified.
 - [Azure SQL overview](https://learn.microsoft.com/en-us/azure/azure-sql/azure-sql-iaas-vs-paas-what-is-overview?view=azuresql): checked during authoring 2026-12-08, scope above.
 - Selected variant sources, opened and checked 2026-12-08: [Managed Instance overview](https://learn.microsoft.com/azure/azure-sql/managed-instance/sql-managed-instance-paas-overview), [T-SQL differences](https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/transact-sql-tsql-differences-sql-server), [job automation](https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/job-automation-managed-instance), [Hyperscale](https://learn.microsoft.com/en-us/azure/azure-sql/database/service-tier-hyperscale).
+- [SQL-SRC-005] — [Recovery using backups](https://learn.microsoft.com/en-us/azure/azure-sql/database/recovery-using-backups): effect of deleting a logical server.
+- [SQL-SRC-006] — [Managed Instance update policy](https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/update-policy): restore targets and defaults.
 
 ## Selected variants: Managed Instance and SQL Database Hyperscale
 
@@ -266,15 +273,19 @@ remain unverified. Confirm current service and region support before design.
 | Variant | Service-specific design and boundaries |
 | --- | --- |
 | Managed Instance | Inventory SQL Server compatibility, database dependencies and SQL Agent job steps; test each required step, including PowerShell because Microsoft pages conflict on PowerShell job steps ([T-SQL differences](https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/transact-sql-tsql-differences-sql-server), [job automation](https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/job-automation-managed-instance)). Plan VNet/subnet, DNS, routing, management dependencies and client connectivity as a distinct instance topology rather than assuming SQL Database private-endpoint behaviour. Compare service tiers for availability, readable secondary, backup retention and recovery; test restore and failover. Microsoft operates the managed service; platform configures the instance and access, consumer owns jobs, data and compatibility tests. [Overview](https://learn.microsoft.com/azure/azure-sql/managed-instance/sql-managed-instance-paas-overview). |
-| SQL Database Hyperscale | Assess the Hyperscale tier when storage or scale needs justify an exception; it is a SQL Database variant, not a Managed Instance tier. Microsoft calls Hyperscale the recommended and default tier for new OLTP and HTAP workloads. Treating it as an exception is therefore a recommended repository deviation that needs an owner rationale; none is recorded. Evaluate compute, page-server/log architecture (detail unverified), replicas, backup/restore and failover choices against workload consistency, write throughput, recovery and cost. Validate migration paths and limitations before committing; compare Managed Instance compatibility, jobs and cross-database dependencies. Platform configures database, networking and protection; consumer owns schema, transactions and testing. [Hyperscale overview](https://learn.microsoft.com/en-us/azure/azure-sql/database/service-tier-hyperscale). |
+| SQL Database Hyperscale | Assess the Hyperscale tier when storage or scale needs justify an exception; it is a SQL Database variant, not a Managed Instance tier. Microsoft calls Hyperscale the recommended and default tier for new OLTP and HTAP workloads. Treating it as an exception is therefore a recommended repository deviation that needs an owner rationale; none is recorded. Evaluate compute, page-server/log architecture (detail unverified), replicas, backup/restore and failover choices against workload consistency, write throughput, recovery and cost. Treat the move to Hyperscale as one-way: only a database previously migrated to Hyperscale can reverse migrate, to General Purpose, within 45 days of the original migration. A Hyperscale database cannot be restored as a non-Hyperscale database. Validate migration paths and other limitations before committing; compare Managed Instance compatibility, jobs and cross-database dependencies. Platform configures database, networking and protection; consumer owns schema, transactions and testing. [Hyperscale overview](https://learn.microsoft.com/en-us/azure/azure-sql/database/service-tier-hyperscale). |
 
 SQL-DEC-006, SQL-REQ-001–004: select only after vendor compatibility,
 feature inventory, network-mode, region, licensing, failover and restore
 tests. Hyperscale may solve a capacity need at the cost of a different
 compatibility and operations boundary; extra replicas and capacity add cost.
-No variant or exception is accepted. The citations above were opened and
-checked 2026-12-08: apart from the Hyperscale positioning and the PowerShell
-page conflict, treat product claims as **unverified** and request
+No variant or exception is accepted. Cost warning: existing Hyperscale single
+databases with provisioned compute can use Azure Hybrid Benefit on compute only
+until December 2026 ([Hyperscale overview](https://learn.microsoft.com/en-us/azure/azure-sql/database/service-tier-hyperscale));
+budget for the change. The citations above were opened and checked 2026-12-08:
+apart from the Hyperscale positioning, reversal limits and Azure Hybrid Benefit
+date, and the PowerShell page conflict, treat product claims in this section as
+**unverified** and request
 evidence-verifier review under SQL-OPEN-002, including current restrictions
 and migration/restore behaviour.
 
@@ -310,8 +321,23 @@ They narrow the unverified statement above for these points only.
 - **Tiers and availability:** General Purpose and Business Critical. Local
   redundancy is the default; zone redundancy must be enabled. Plan failover
   groups or geo-restore for regional recovery.
-- **Exit:** native backups restore only to Managed Instance, or to SQL Server
-  2022 or 2025 according to the instance update policy.
+- **Exit:** do not assume a way back to SQL Server. It depends on the instance
+  update policy and the encryption key choice.
+  - Native backups restore only to Managed Instance, or to SQL Server 2022 or
+    2025 under the matching
+    [update policy](https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/update-policy).
+    The Always-up-to-date policy removes restore to SQL Server 2022 and 2025,
+    and cannot be reversed.
+  - The default policy differs by tool and API version. Set the policy
+    explicitly in deployment templates.
+  - `BACKUP DATABASE ... WITH COPY_ONLY` cannot run on a database encrypted
+    with service-managed transparent data encryption (TDE)
+    ([T-SQL differences](https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/transact-sql-tsql-differences-sql-server)).
+    If you need a native-backup exit, we recommend customer-managed TDE keys or
+    another tested export path.
+  - Microsoft pages conflict: the T-SQL differences page names SQL Server 2022
+    only, unlike the overview. Test a restore to your target before relying on
+    it, especially SQL Server 2025.
 
 Terraform: an Azure Verified Module,
 [avm-res-sql-managedinstance](https://registry.terraform.io/modules/Azure/avm-res-sql-managedinstance/azurerm/latest),

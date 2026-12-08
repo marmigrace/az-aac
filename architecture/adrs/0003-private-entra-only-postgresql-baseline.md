@@ -38,12 +38,14 @@ For the flexible server baseline, the repository recommends:
 1. A private endpoint with public network access off and no firewall rules.
 2. Microsoft Entra authentication only.
 3. Zone-redundant high availability for production, where the region and
-   capacity allow it.
+   capacity allow it. High availability needs the General Purpose or Memory
+   Optimized compute tier.
 4. Service-managed encryption keys unless a documented requirement calls for
    customer-managed keys. This is decided at creation.
 5. Geo-redundant backup decided before creation from the regional recovery
-   requirement. It can only be set at creation. The module default is off,
-   which is not a recommendation to leave it off.
+   requirement. It can only be set at creation, and is configurable in Azure
+   regions that have a pair. The module default is off, which is not a
+   recommendation to leave it off.
 
 These are repository recommendations, not Microsoft requirements. Microsoft
 describes [Private Link](https://learn.microsoft.com/en-us/azure/postgresql/network/concepts-networking-private-link)

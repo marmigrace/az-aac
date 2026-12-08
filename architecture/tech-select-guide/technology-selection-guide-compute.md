@@ -41,10 +41,14 @@ starting candidate, confirmed by the
    can't run on App Service? **Azure Virtual Machines**, with scale sets where
    it must autoscale.
 3. Is full container orchestration needed, with a recorded justification the
-   accountable architecture role accepts? **AKS Automatic**.
+   accountable architecture role accepts?
+   - Yes, and you need to own and tune platform decisions, such as Windows node
+     pools, long-term support or bring-your-own CNI: **AKS Standard**.
+   - Yes, otherwise: **AKS Automatic**.
 4. Is it event-driven code with short-lived processes? **Azure Functions**.
-5. Is it a single container or container group whose runtime, networking and
-   scaling needs fit ACI? **Azure Container Instances**.
+5. Is it a single container or container group, not a long-running web
+   application or API, whose runtime, networking and scaling needs fit ACI?
+   **Azure Container Instances**.
 6. Can it run as an application or container on App Service? **Azure App
    Service**.
 7. None of these: architecture review (candidates include Azure Container Apps).
@@ -56,8 +60,16 @@ starting candidate, confirmed by the
 | Full control of the operating system, or an off-the-shelf vendor product that can't run on App Service | Azure Virtual Machines |
 | Event-driven code with short-lived processes | Azure Functions |
 | Full container orchestration, with a justification the accountable architecture role accepts | AKS Automatic |
-| A single container or container group whose runtime, networking and scaling needs fit ACI | Azure Container Instances |
+| Full container orchestration where you must own platform decisions, such as Windows node pools, long-term support or bring-your-own CNI | AKS Standard |
+| A single container or container group, not a long-running web application or API, whose runtime, networking and scaling needs fit ACI | Azure Container Instances |
 | None of the above fits, such as batch or high-performance computing | An architecture review. Candidates include Azure Batch and Azure Container Apps |
+
+The AKS Standard triggers come from the
+[AKS Well-Architected guide](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service).
+The [private AKS pattern](../patterns/containers/private-aks.md) builds Standard
+mode as a documented deviation from Microsoft's AKS Automatic recommendation. It
+covers Linux pools only, and has no input for long-term support or
+bring-your-own CNI, so those need a separate design.
 
 ## 3. Technology Options
 
@@ -67,6 +79,13 @@ starting candidate, confirmed by the
 | --- | --- | --- | --- |
 | Azure Functions | PaaS | Event-driven, serverless code, run on the App Service technology (unverified) | [Microsoft Learn](https://learn.microsoft.com/azure/azure-functions/functions-overview) |
 | Azure Container Instances | PaaS | Containers with no orchestration | [Microsoft Learn](https://learn.microsoft.com/azure/container-instances/container-instances-overview) |
+| Azure App Service | PaaS | Applications and containers on a managed platform | not assessed |
+| Azure Virtual Machines | IaaS | Full control of the operating system | not assessed |
+| AKS Automatic | not assessed | Kubernetes where Azure manages setup, node provisioning, scaling and patching | not assessed |
+| AKS Standard | not assessed | Kubernetes where you own and tune more platform decisions | [Microsoft Learn](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service) |
+
+This guide does not compare cost or billing drivers. Assess them for each
+candidate before selecting.
 
 ### 3.2 Basic Features
 
@@ -76,6 +95,7 @@ starting candidate, confirmed by the
 | Virtual Machines | Agnostic | Agnostic | One VM can run the workload. Higher SLA eligibility depends on a documented topology with two or more VMs, using availability zones, Flexible virtual machine scale sets or availability sets. Check the topology conditions. Microsoft Learn: <https://learn.microsoft.com/en-us/azure/virtual-machines/availability-set-overview> | Stateless or stateful | Agnostic |
 | Functions | Functions, containers | Serverless on the Flex Consumption plan. The Consumption plan is [legacy](https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale) | Serverless on the Flex Consumption plan | Stateless, or stateful with durable functions | Not applicable |
 | Container Instances | Containers | No dedicated instances | No dedicated nodes | Stateless | Agnostic |
+| AKS (Automatic and Standard) | Containers | Many workloads per cluster | Microsoft pages differ. The [AKS guide](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service) gives at least three system and two user nodes; the [compute decision tree](https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/compute-decision-tree) gives three per user pool. Plan for three in each | not assessed | not assessed |
 
 ### 3.3 Operations and Support
 
@@ -85,6 +105,7 @@ starting candidate, confirmed by the
 | Virtual Machines | Operating system administration, networking, security patching | High. Full infrastructure management | No built-in support |
 | Functions | Event-driven programming, serverless patterns | Very low | Deployment slots. App Service requires Standard, Premium or Isolated plans. Functions support depends on hosting plan; Flex Consumption has no deployment slots. Microsoft Learn: <https://learn.microsoft.com/en-us/azure/app-service/deploy-staging-slots> and <https://learn.microsoft.com/en-us/azure/azure-functions/functions-deployment-slots> |
 | Container Instances | Container basics | Very low. No orchestration | Not applicable |
+| AKS (Automatic and Standard) | Kubernetes | not assessed. Standard leaves more to you than Automatic | not assessed |
 
 ### 3.4 Scale and Other Criteria
 
@@ -98,7 +119,7 @@ starting candidate, confirmed by the
 
 ### 3.5 Container Options
 
-Where the workload runs in containers, more control means more operational effort. [Microsoft's container service guide](https://learn.microsoft.com/en-us/azure/architecture/guide/choose-azure-container-service) compares Container Apps, AKS and Web App for Containers. The tables below show only Web App for Containers and AKS Automatic. The guide doesn't cover Container Instances, whose values are in the tables above.
+Where the workload runs in containers, more control means more operational effort. [Microsoft's container service guide](https://learn.microsoft.com/en-us/azure/architecture/guide/choose-azure-container-service) compares Container Apps, AKS and Web App for Containers. The tables below show only Web App for Containers and AKS Automatic; AKS Standard is not assessed here. The guide doesn't cover Container Instances, whose values are in the tables above.
 
 | Technology | Control and ease of use | Hosting model |
 | --- | --- | --- |
@@ -137,3 +158,4 @@ Where the workload runs in containers, more control means more operational effor
 | --- | --- |
 | [Choose an Azure compute service](https://learn.microsoft.com/azure/architecture/guide/technology-choices/compute-decision-tree) | Decision tree logic and comparison values |
 | [Choose an Azure container service](https://learn.microsoft.com/azure/architecture/guide/choose-azure-container-service) | Container control and ease of use, hosting model and shared considerations |
+| [AKS Well-Architected guide](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service) | When to choose AKS Standard, and minimum node counts |

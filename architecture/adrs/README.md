@@ -49,7 +49,8 @@ people and authority are TBD.
      platform owner.
    - **Confirm:** Who owns hierarchy and subscription vending? Which boundaries
      and exceptions are required, and who pays for shared services?
-   - **Source:** [Landing-zone design areas](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/design-areas).
+   - **Context only:** [Landing-zone design areas](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/design-areas)
+     lists topics to consider; the default above is a repository recommendation.
 2. **Identity and privileged access**
    - **Default and scope:** For platform administrators and workload identities,
      use individual accountability, least privilege and time-bounded privileged
@@ -107,7 +108,8 @@ people and authority are TBD.
      service operations and recovery owners.
    - **Confirm:** Who sets and funds targets and accepts residual risk? Which
      dependency failures and exercise intervals matter?
-   - **Source:** [Landing-zone design areas](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/design-areas).
+   - **Context only:** [Landing-zone design areas](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/design-areas)
+     lists topics to consider; the default above is a repository recommendation.
 6. **Observability and incident ownership**
    - **Default and scope:** For platform services and their consumer
      interfaces, use a shared telemetry baseline, actionable alerts, clear
@@ -119,7 +121,8 @@ people and authority are TBD.
      incident response owners.
    - **Confirm:** Who owns alert routing, telemetry access and retention? What
      support hours and incident evidence are needed?
-   - **Source:** [Landing-zone design areas](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/design-areas).
+   - **Context only:** [Landing-zone design areas](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/design-areas)
+     lists topics to consider; the default above is a repository recommendation.
 7. **Secrets, keys and data protection**
    - **Default and scope:** For platform-managed secrets, keys and sensitive
      data, inventory and assign ownership, limit access and document rotation,
@@ -145,7 +148,8 @@ people and authority are TBD.
      deployment and service operations owners.
    - **Confirm:** Who approves normal and emergency changes? What evidence,
      drift handling and rollback criteria are required?
-   - **Source:** [Landing-zone design areas](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/design-areas).
+   - **Context only:** [Landing-zone design areas](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/design-areas)
+     lists topics to consider; the default above is a repository recommendation.
 9. **Cost allocation and capacity governance**
    - **Default and scope:** For platform and shared services, agree ownership
      tags, budgets, cost review and capacity forecasts, including allocation

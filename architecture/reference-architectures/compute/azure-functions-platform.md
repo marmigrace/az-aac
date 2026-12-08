@@ -32,7 +32,7 @@ baseline, target and demand are unknown.
 | Element | Recommended interface or gap |
 | --- | --- |
 | Consumers and interfaces | Authorised teams deploy function apps and configure approved triggers and bindings through agreed interfaces. Clients, API versions and eligibility TBD. |
-| Variants and prerequisites | Candidate hosting plans and supported runtimes, including container hosting where appropriate, require compatibility checks. Recommended default for new serverless apps: the Flex Consumption plan, as Microsoft recommends (FN-SRC-004). The Consumption plan is legacy. Linux Consumption is excluded: it is retiring on 30 September 2028, and the source's table also describes it as retired. Consumers provide event source, runtime, identity, dependency, capacity and recovery needs. No variant is agreed. |
+| Variants and prerequisites | Candidate hosting plans and supported runtimes, including container hosting where appropriate, require compatibility checks. Recommended default for new serverless apps: the Flex Consumption plan, as Microsoft recommends (FN-SRC-004). The Consumption plan is legacy. Linux Consumption is excluded: it is retiring on 30 September 2028, and the source's table also describes it as retired. Flex Consumption supports Linux only and has no deployment slots (FN-SRC-004), so Windows or .NET Framework apps need another plan. Also excluded: the .NET in-process model, whose support ended on 10 November 2026 (FN-SRC-005); move such apps to the isolated worker model. Consumers provide event source, runtime, identity, dependency, capacity and recovery needs. No variant is agreed. |
 | Expectations | Support hours, availability, latency, throughput, RPO/RTO and execution targets TBD; no SLO agreed. |
 | Ownership | Platform recommends hosting, deployment access and platform telemetry. Consumer owns code, trigger semantics, event handling and application recovery; source, storage and provider responsibilities must be agreed. |
 
@@ -85,7 +85,7 @@ configuration-specific; consumer and source owners must verify them.
 
 | Decision | Recommendation and trade-off | Status |
 | --- | --- | --- |
-| FN-DEC-001 | Default new serverless apps to Flex Consumption (FN-SRC-004); confirm plan and runtime through trigger and dependency compatibility review, and record why another plan is needed. Simpler operations may restrict control. | Recommended; platform owner unconfirmed. |
+| FN-DEC-001 | Default new serverless apps to Flex Consumption (FN-SRC-004); confirm plan and runtime through trigger and dependency compatibility review, and record why another plan is needed. Flex is Linux only and without deployment slots, so plan release rollback another way. Simpler operations may restrict control. | Recommended; platform owner unconfirmed. |
 | FN-DEC-002 | Specify identity and path per trigger and downstream service; controls and plan-dependent connectivity require validation. | Recommended; security/network owners. |
 | FN-DEC-003 | Agree retry, idempotency, replay and state recovery with the event and consumer owners; retries may increase downstream load. | Recommended; operations/consumer owners. |
 | FN-DEC-004 | Measure scale, cold-start and cost for representative demand; provisioned capacity or different plans can change spend and latency. | Recommended; platform/FinOps owners. |
@@ -93,7 +93,7 @@ configuration-specific; consumer and source owners must verify them.
 Landing-zone, governance, identity, DNS, monitoring, event and data services
 are externally supplied, not implemented here. No Functions pattern or
 component identified in [compute patterns](../../patterns/compute/README.md);
-if images are used, assess the planned
+if images are used, assess the buildable, not verified in Azure,
 [private ACR pattern](../../patterns/containers/private-acr.md) separately.
 
 ## Security and Well-Architected assessment
@@ -153,3 +153,9 @@ FN-OPEN-003: security/policy owners assess threats and controls.
 FN-OPEN-004: engineering/operations provide diagrams, implementation,
 recovery and test evidence. All open; review dates unverified. No checks,
 cloud deployment or approval recorded.
+
+## Additional sources
+
+- [FN-SRC-004] — [Hosting options](https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale)
+- [FN-SRC-005] — [.NET isolated worker guide](https://learn.microsoft.com/en-us/azure/azure-functions/dotnet-isolated-process-guide)
+  (evidence review 2026-12-08, for the in-process end of support date).

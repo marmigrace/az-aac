@@ -43,6 +43,9 @@ mark them as such instead of choosing them.
   directly to the relevant source, check that it supports the claim, and
   distinguish verified behaviour from design recommendations. Mark claims
   unverified when their sources cannot be checked.
+- Ground product claims in the [source register](sources/README.md): reuse a
+  registered page where one fits, and add any new page as a candidate. Only a
+  person approves a source.
 - Do not invent references, requirements, decisions, approvals, or evidence.
 - State assumptions, limitations, and operational responsibilities. Do not
   imply an example is production-ready without documenting what operators must

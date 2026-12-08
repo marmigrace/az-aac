@@ -41,18 +41,19 @@ machine-readable traceability model was identified.
 
 | Stable ID and source | Need and design response | Acceptance and validation owner |
 | --- | --- | --- |
-| S-REQ-001; S-SRC-001/002 | Define consumers, interface, variants and boundary; see each design's contract and D1. | Platform and consumer agree support matrix and test interface; no evidence. |
-| S-REQ-002; S-SRC-002/003 | Define access, network, encryption and trust flows; D2, threat and control tables. | Security and network test allowed and denied access, transport and paths; no evidence. |
-| S-REQ-003; S-SRC-001/002 | Define failure, protection and recovery; D3 and operations. | Data and service owners agree RPO/RTO, retention and restore test; no evidence. |
-| S-REQ-004; S-SRC-001/003 | Address capacity, performance and cost attribution; D4 and WAF. | Platform and finance agree workload profile, limits and allocation; no evidence. |
+| S-REQ-001; S-SRC-001/002 | Define consumers, interface, variants and boundary; see each design's contract and decisions. | Platform and consumer agree support matrix and test interface; no evidence. |
+| S-REQ-002; S-SRC-002/003 | Define access, network, encryption and trust flows; decisions, threat and control tables. | Security and network test allowed and denied access, transport and paths; no evidence. |
+| S-REQ-003; S-SRC-001/002 | Define failure, protection and recovery; decisions and operations. | Data and service owners agree RPO/RTO, retention and restore test; no evidence. |
+| S-REQ-004; S-SRC-001/003 | Address capacity, performance and cost attribution; decisions and WAF. | Platform and finance agree workload profile, limits and allocation; no evidence. |
 | S-REQ-005; S-SRC-002 | Define operations, change and consumer lifecycle; operations below and per design. | Operations and consumers agree support and runbooks; no evidence. |
 | S-REQ-006; S-SRC-002/003 | Trace pattern, implementation and control lifecycle before promotion; deployment table below. | Engineering and security establish versions, tests and assignment evidence; none supplied. |
 
-Individual D1–D4 identifiers are local to the respective design, not ADRs.
-The [ADR catalogue](../../adrs/README.md) contains ADR-0001, Recommended, for
+Decision identifiers (D1, D2 and so on) are local to the respective design, not
+ADRs. Their numbers do not map one-to-one to S-REQ IDs; use the requirement IDs
+each decision states. The [ADR catalogue](../../adrs/README.md) contains ADR-0001, Recommended, for
 hub-spoke and private connectivity; it does not approve any of these designs.
 Sources linked in individual designs are primary product references, opened and
-checked 2026-12-08. Unless a states a point from that check, product
+checked 2026-12-08. Unless a design states a point from that check, product
 behaviour, interface, SKU, region, limit, recovery and compatibility
 assertions remain **unverified**; the platform owner should request
 evidence-verifier review. No approval is implied by a link. The

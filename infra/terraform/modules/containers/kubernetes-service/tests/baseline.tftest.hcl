@@ -85,6 +85,18 @@ run "bad_outbound" {
   expect_failures = [var.outbound_type]
 }
 
+run "managed_nat_gateway_rejected" {
+  command = plan
+  variables { outbound_type = "managedNATGateway" }
+  expect_failures = [var.outbound_type]
+}
+
+run "two_system_nodes" {
+  command = plan
+  variables { system_node_pool = { vm_size = "example-size", min_count = 2 } }
+  expect_failures = [var.system_node_pool]
+}
+
 run "bad_subnet" {
   command = plan
   variables { node_subnet_id = "example" }
@@ -101,4 +113,34 @@ run "missing_tag" {
   command = plan
   variables { tags = { owner = "team" } }
   expect_failures = [var.tags]
+}
+
+run "diagnostics_leave_out_kube_audit_by_default" {
+  command = plan
+  variables {
+    diagnostic_settings = {
+      example = { workspace_resource_id = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.OperationalInsights/workspaces/log-example-test-example-region-001" }
+    }
+  }
+  assert {
+    condition = (
+      contains(var.diagnostic_settings["example"].log_categories, "kube-audit-admin") &&
+      !contains(var.diagnostic_settings["example"].log_categories, "kube-audit") &&
+      length(var.diagnostic_settings["example"].log_groups) == 0
+    )
+    error_message = "The default must select categories without kube-audit."
+  }
+}
+
+run "diagnostics_categories_and_groups_rejected" {
+  command = plan
+  variables {
+    diagnostic_settings = {
+      example = {
+        log_groups            = ["allLogs"]
+        workspace_resource_id = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.OperationalInsights/workspaces/log-example-test-example-region-001"
+      }
+    }
+  }
+  expect_failures = [var.diagnostic_settings]
 }

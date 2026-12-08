@@ -55,9 +55,14 @@ GH-SRC-004: primary GitHub
 Both GitHub pages were opened and checked 2026-12-08. They state a 10 GB limit
 per layer, a 10 minute upload timeout and private default visibility, and that
 a package made public cannot be made private again. Treat any change to public
-visibility as irreversible and require explicit approval before it. Behaviour,
-permissions, supported authentication and other limits are **unverified** and
-untested. Request context is not a versioned requirements record.
+visibility as irreversible and require explicit approval before it. GH-SRC-003
+also states that GitHub Packages authentication supports only a personal access
+token (classic); a GitHub Actions workflow can use `GITHUB_TOKEN`. Inference,
+not a quoted statement: Azure runtimes cannot pull private packages with a
+managed identity, so they would hold a long-lived, broadly scoped token. Plan
+its storage, rotation and revocation, or prefer ACR for Azure runtimes. Other
+behaviour, permissions and limits are **unverified** and untested. Request
+context is not a versioned requirements record.
 
 | Requirement and source | Response | Acceptance and evidence gap |
 | --- | --- | --- |
@@ -83,9 +88,8 @@ Release owners record provenance and an image digest; authorised clients pull
 over an approved external network path. Package administration, build
 credentials and runtime credentials are distinct trust paths. Telemetry and
 cost records cross provider and operations boundaries. Public exposure,
-private network connectivity, logging, identity federation, authentication
-types, package immutability and recovery capabilities must be verified, not
-assumed. This is not an Azure Private Link design.
+private network connectivity, logging, identity federation, package
+immutability and recovery capabilities must be verified, not assumed. This is not an Azure Private Link design.
 
 | Component | Role and dependency |
 | --- | --- |
@@ -97,7 +101,7 @@ assumed. This is not an Azure Private Link design.
 | Decision | Recommendation and trade-off | Status |
 | --- | --- | --- |
 | GH-DEC-001 | Assess GitHub-native registry for suitable consumers against ACR; a SaaS dependency may simplify development integration but changes trust and network boundaries. | Recommended; registry architect unconfirmed. |
-| GH-DEC-002 | Restrict package administration, publish and pull separately where supported; verify credential type, visibility and provider assurances. | Recommended; security/identity owners. |
+| GH-DEC-002 | Restrict package administration, publish and pull separately where supported; govern the classic token that clients outside GitHub Actions need, and verify visibility and provider assurances. | Recommended; security/identity owners. |
 | GH-DEC-003 | Record provenance and digest and validate the selected image on pull where supported; tags alone are not recommended as release evidence. | Recommended; release owner. |
 | GH-DEC-004 | Agree retention, recovery, pull demand and cost allocation before onboarding; resilient copies add governance and operational overhead. | Recommended; operations/FinOps owners. |
 

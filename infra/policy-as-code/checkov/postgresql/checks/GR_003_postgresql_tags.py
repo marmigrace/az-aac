@@ -6,12 +6,19 @@ REQUIRED = ("cost_centre", "owner", "environment", "data_classification")
 # Unicode White_Space, matching Terraform trimspace/Go strings.TrimSpace.
 WHITESPACE = "\t\n\v\f\r \x85\xa0                　"
 
+# Checkov's marker for unknown values when EVAL_TF_PLAN_AFTER_UNKNOWN is set.
+UNKNOWN_MARKER = "true_after_unknown"
+
 
 def unwrap(value):
     """Checkov wraps plan and HCL values in single-element lists."""
     while isinstance(value, list) and len(value) == 1:
         value = value[0]
     return value
+
+
+def known(value):
+    return isinstance(value, str) and "${" not in value and value != UNKNOWN_MARKER
 
 
 def other_target(conf):
@@ -26,7 +33,7 @@ def other_target(conf):
         names = [names] if isinstance(names, str) else names
         if not isinstance(names, list) or not names:
             return False
-        if not all(isinstance(n, str) and "${" not in n and n.lower() != "postgresqlserver" for n in names):
+        if not all(known(n) and n.lower() != "postgresqlserver" for n in names):
             return False
     return True
 
@@ -45,7 +52,7 @@ class GR003PostgresqlTags(BaseResourceCheck):
             return CheckResult.UNKNOWN
         tags = unwrap(conf.get("tags"))
         if isinstance(tags, dict) and all(
-            isinstance(tags.get(k), str) and tags[k].strip(WHITESPACE) and "${" not in tags[k] for k in REQUIRED
+            known(tags.get(k)) and tags[k].strip(WHITESPACE) for k in REQUIRED
         ):
             return CheckResult.PASSED
         return CheckResult.FAILED

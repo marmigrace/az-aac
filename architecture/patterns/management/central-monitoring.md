@@ -27,7 +27,7 @@ incident processes. Platform context is in the
 | Requirement and source | Recommended decision | Alternative or trade-off |
 | --- | --- | --- |
 | Fewest workspaces that meet needs | [Start with one workspace](https://learn.microsoft.com/azure/azure-monitor/logs/workspace-design); split for a recorded reason | Tenant, region, ownership, billing, retention, access or resilience can justify more. |
-| Resource logs are collected | [Diagnostic settings per resource](https://learn.microsoft.com/azure/azure-monitor/platform/diagnostic-settings); they are not collected by default | More categories cost more. |
+| Resource logs are collected | [Diagnostic settings per resource](https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings); they are not collected by default | More categories cost more. |
 | Controlled access, [GR-002](../../guardrails/GR-002-encryption-and-tls.md) | Role-based access, with resource-context or table-level access as needed | Workspace-wide read exposes all data. |
 | Private access, [GR-001](../../guardrails/GR-001-network-isolation.md) | Assess an [Azure Monitor Private Link Scope](https://learn.microsoft.com/azure/azure-monitor/logs/private-link-security) | DNS changes affect other monitoring clients on the same network. Not decided. |
 | Cost metadata, [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Require its four tag keys on taggable resources | Operators supply approved values. |
@@ -44,7 +44,7 @@ alert ownership and cost allocation.
 | Data that must not share a boundary | Residency, ownership or tenant rules conflict | Separate workspaces |
 | SIEM design | Security operations needs its own decisions and pricing assessment | A security design |
 | Long-term archive as the only purpose | A workspace is priced and designed for querying | Assess storage export |
-| Using a daily cap to control routine cost | Collection stops when it is reached | Collect less and filter at ingestion |
+| Using a daily cap to control routine cost | Collection of all billable data, including security data, stops when it is reached | Collect less and filter at ingestion |
 
 ### Use cases
 
@@ -115,7 +115,7 @@ link scope is an optional path.
 ## Assumptions, dependencies and constraints
 
 Platform metrics and the activity log are
-[collected automatically](https://learn.microsoft.com/azure/azure-monitor/platform/diagnostic-settings); a diagnostic setting
+[collected automatically](https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings); a diagnostic setting
 sends them elsewhere. A resource can have up to five diagnostic settings.
 Most resources can send only to a workspace in the
 [same tenant](https://learn.microsoft.com/azure/azure-monitor/logs/workspace-design).
@@ -166,7 +166,7 @@ No outputs exist in code. A change to the baseline above needs architecture revi
 
 | Domain | Consideration, trade-off or gap |
 | --- | --- |
-| Reliability | A [daily cap stops collection](https://learn.microsoft.com/azure/azure-monitor/logs/daily-cap) and can blind alerts. |
+| Reliability | A [daily cap stops collection](https://learn.microsoft.com/en-us/azure/azure-monitor/logs/daily-cap) of all billable data types, security data included, and can blind alerts and security monitoring. Data collected above the cap is still billed, so the cap is not a hard cost limit. |
 | Security | Logs can hold sensitive data; control access and avoid collecting secrets. |
 | Cost Optimization | Collect only needed categories; filter with transformations; set [retention per table](https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure). |
 | Operational Excellence | Every alert needs an owner and response; review noise. |
@@ -226,7 +226,7 @@ No runbook exists (gap).
 - [Management patterns](README.md)
 - Microsoft Learn, opened 2026-12-08 and not verified in a deployment:
   [Workspace design](https://learn.microsoft.com/azure/azure-monitor/logs/workspace-design),
-  [Diagnostic settings](https://learn.microsoft.com/azure/azure-monitor/platform/diagnostic-settings),
+  [Diagnostic settings](https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings),
   [Data retention](https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure),
   [Daily cap](https://learn.microsoft.com/azure/azure-monitor/logs/daily-cap),
   [Alerts overview](https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-overview),

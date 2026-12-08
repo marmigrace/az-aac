@@ -80,9 +80,24 @@ enterprise dependencies, routes, placement and ownership are not evidenced.
 | DBVM-DEC-004 | 004 | Size CPU, memory, disk latency/IOPS and storage growth using measured workload; include VM, storage, backup, standby and licences. Verify Oracle per-vCPU position before resizing, as the guide requires; licensing owner must confirm contractual terms rather than assuming a universal formula. |
 | DBVM-DEC-005 | 005 | Coordinate OS, engine and application patch windows, dependency order, rollback and restore. Database team owns engine service, jobs, capacity and integrity; compute team owns OS and VM health. Product and vendor responsibilities require agreement. |
 
+**SQL Server support lifecycle** (DBVM-DEC-001): extended support for SQL
+Server 2016 ends in 2026
+([end of support](https://learn.microsoft.com/en-us/sql/sql-server/end-of-support/sql-server-end-of-support-overview)).
+Require a supported version, or a funded Extended Security Updates plan, for SQL
+Server 2016 and earlier.
+
+**Data-loss warning for SQL Server on Azure VMs** (DBVM-DEC-001/003/004): set
+host caching on log disks to `None`. `Read-only` or `Read/Write` caching on a
+log disk risks breaking ACID durability. Do not put user database files,
+transaction log files or anything you must keep on the temporary disk
+([SQL Server VM storage best practices](https://learn.microsoft.com/en-us/azure/azure-sql/virtual-machines/windows/performance-guidelines-best-practices-storage)).
+We also recommend keeping Oracle data and log files off the temporary disk; the
+cited page covers SQL Server only.
+
 The linked Microsoft Learn sources were opened and checked 2026-12-08. Apart
-from the cited RAC support position, product behaviour and support claims are
-**unverified**. Ask the evidence-verifier to check them, especially supported HA, edition, licence,
+from the cited RAC support position, SQL Server 2016 end of support and SQL
+Server storage guidance, product
+behaviour and support claims are **unverified**. Ask the evidence-verifier to check them, especially supported HA, edition, licence,
 image and region combinations, and obtain written vendor certification.
 Managed SQL alternatives may reduce OS and engine operations but must pass
 compatibility checks; a VM is not automatically cheaper or supported.

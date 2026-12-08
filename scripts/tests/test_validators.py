@@ -67,3 +67,29 @@ def test_requirement_states_one_outcome():
     assert wording_errors({"id": "A-REQ-001", "statement": "It shall log."}) == []
     joined = {"id": "A-REQ-002", "statement": "It shall log and shall alert."}
     assert wording_errors(joined) == ["A-REQ-002 joins outcomes; use one 'shall' each"]
+
+
+def test_public_safety_flags_camel_case_and_identity_ids():
+    from check_public_safety import findings
+
+    guid = "1b2c3d4e-1111-2222-3333-444455556666"
+    lines = [
+        f'"tenantId": "{guid}"',
+        f'"subscriptionId": "{guid}"',
+        f'object_id = "{guid}"',
+        f'client_id = "{guid}"',
+        f'"principalId": "{guid}"',
+        f'admin_group_object_ids = ["{guid}"]',
+        f"--assignee-object-id {guid}",
+    ]
+    kind = "subscription or tenant identifier"
+    assert findings("\n".join(lines)) == [(n, kind) for n in range(1, len(lines) + 1)]
+
+
+def test_public_safety_flags_private_addresses_only():
+    from check_public_safety import findings
+
+    private = "10.20.30.40\n172.16.0.1\n172.31.255.254\n192.168.1.0/24"
+    assert findings(private) == [(n, "private IP address") for n in range(1, 5)]
+    public = "192.0.2.10\n172.32.0.1\n8.8.8.8\nversion 10.1.2\n210.20.30.40"
+    assert findings(public) == []
