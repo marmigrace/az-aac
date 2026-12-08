@@ -88,6 +88,7 @@ provide any required DNS configuration through an agreed separate mechanism.
 | `parent_id` | `string`; resource group ID | Select an existing resource group; the module does not create it. |
 | `subnets` | `map(object)`; optional; security group required except on reserved subnets | Supply prefixes inside the address space, security groups and any outbound path. |
 | `diagnostic_settings`, `lock`, `enable_telemetry` | Optional; telemetry defaults to `false` | Supply the log destination; decide on a delete lock. |
+| `encryption_enforcement`, `ddos_protection_plan_id` | Optional; both off | Decide from requirements and cost; check VM size support for encryption. |
 | `location` | `string`; non-blank, no surrounding whitespace | Select an approved region consistent with the resource group and design. |
 | `address_space` | `list(string)`; non-empty, canonical non-overlapping IPv4 CIDRs; IPv6 unsupported | Reserve approved ranges, confirm capacity and avoid overlap with all connected and planned networks. Do not commit environment-specific addresses. |
 | `tags` | `map(string)`; require non-blank `cost_centre`, `owner`, `environment`, `data_classification`; permit additional approved keys | Provide approved, non-sensitive values; review effective tags and cost allocation. Presence validation alone cannot prove value quality. |

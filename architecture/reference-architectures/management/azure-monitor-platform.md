@@ -138,6 +138,26 @@ interoperability, supported network controls and limits are unverified.
 | Governance | Governance owner agrees scopes, tag values, policy and exceptions; platform maintains configuration. | Assignments, exception approval and coverage unverified. |
 | Monitoring | Platform owner monitors collection and alert delivery; consumer owns workload signals and response; incident service owner owns external routing. | Recipients, support and retention agreement missing. |
 
+## Application Insights
+
+[Application Insights](https://learn.microsoft.com/azure/azure-monitor/app/app-insights-overview)
+is the application performance monitoring feature of Azure Monitor. Microsoft
+states:
+
+- Supported server-side scenarios use OpenTelemetry. Browser apps use the
+  Application Insights JavaScript SDK, which does not use OpenTelemetry.
+- Applications are configured with the resource's connection string. Some
+  platforms offer automatic instrumentation.
+- Experiences include application map, live metrics, failure and performance
+  views, availability tests and alerts.
+- Firewalls must allow telemetry to reach the ingestion endpoints.
+
+Recommended: consumers own instrumentation, sampling and what their signals
+mean; the platform owner agrees resource and workspace layout, access,
+retention and cost allocation (MON-REQ-001 to 004). Keep secrets and
+unnecessary personal data out of telemetry. Language, hosting and preview
+support must be checked for each workload; none is verified here.
+
 ## Technical design and decisions
 
 All decisions are recommendations with no accountable decision-maker or acceptance

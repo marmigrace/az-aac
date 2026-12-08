@@ -1,0 +1,395 @@
+# Microsoft recommendations for Container Registry and this repository's answer.
+# Edit this file, then run: python scripts/check_recommendations.py --write
+version: 1
+service: Container Registry
+source_url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-best-practices
+service_guide: false
+other_sources:
+- https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry
+- https://learn.microsoft.com/en-us/azure/reliability/reliability-container-registry
+- https://learn.microsoft.com/en-us/azure/container-registry/container-registry-image-tag-version
+sources_checked: '2026-12-08'
+review_by: '2027-06-08'
+requirement_register: architecture/requirements/acr.yaml
+recommendations:
+- id: ACR-MS-001
+  pillar: reliability
+  section: configuration
+  summary: Use the Premium tier for production and size the tier for your performance needs.
+  answer: in-code
+  evidence:
+  - infra/terraform/modules/containers/container-registry/main.tf
+  - infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl
+  note: The module fixes Premium. Nothing sizes or load-tests it against your demand.
+- id: ACR-MS-002
+  pillar: reliability
+  section: configuration
+  summary: Create the registry in a region that supports availability zones.
+  answer: you-do-it
+  evidence:
+  - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  note: Describes zone behaviour; the region is your input and nothing checks it for zone support.
+- id: ACR-MS-003
+  pillar: reliability
+  section: configuration
+  summary: Geo-replicate the registry when you deploy to several regions or need to survive a regional outage.
+  answer: not-covered
+  note: The module creates no replicas. The service guide only says to assess any replication design.
+- id: ACR-MS-004
+  pillar: reliability
+  section: configuration
+  summary: Have clients retry registry operations with exponential backoff and handle failover.
+  answer: you-do-it
+  evidence:
+  - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  note: Advice covers throttling and scale-out only; no client code is supplied.
+- id: ACR-MS-005
+  pillar: reliability
+  section: configuration
+  summary: Set up Service Health alerts and watch registry availability metrics.
+  answer: not-covered
+  note: No alerts or metrics are configured or named.
+- id: ACR-MS-006
+  pillar: reliability
+  section: configuration
+  summary: Test client failover by temporarily turning off routing to a replica.
+  answer: not-covered
+  note: There are no replicas and no failover test.
+- id: ACR-MS-007
+  pillar: reliability
+  section: configuration
+  summary: Keep copies of critical images in external storage or another registry.
+  answer: you-do-it
+  evidence:
+  - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  note: No copy route is built, and the restore source is undecided.
+- id: ACR-MS-008
+  pillar: reliability
+  section: configuration
+  summary: Turn on soft delete to recover deleted artefacts, noting it is a preview without geo-replication support.
+  answer: you-do-it
+  evidence:
+  - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  - architecture/patterns/containers/private-acr.md
+  note: The module does not set it; the choice is yours.
+- id: ACR-MS-009
+  pillar: security
+  section: configuration
+  summary: Keep anonymous pull disabled unless the registry is meant to be public.
+  answer: in-code
+  evidence:
+  - infra/terraform/modules/containers/container-registry/main.tf
+  - infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl
+  note: Fixed in the module. No Checkov, OPA or Azure Policy check covers it.
+  requirements:
+  - ACR-REQ-020
+- id: ACR-MS-010
+  pillar: security
+  section: configuration
+  summary: Keep the admin account disabled.
+  answer: in-code
+  evidence:
+  - infra/terraform/modules/containers/container-registry/main.tf
+  - infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl
+  - infra/policy-as-code/checkov/acr/GR_002_acr_admin.py
+  - infra/policy-as-code/opa/acr/GR_002.rego
+  - infra/policy-as-code/azure-policy/acr/GR-002-acr-admin.json
+  note: The Azure Policy definition is not assigned and has an unresolved review finding.
+  requirements:
+  - ACR-REQ-009
+- id: ACR-MS-011
+  pillar: security
+  section: configuration
+  summary: Accept only ACR-scoped Microsoft Entra tokens, after testing client compatibility.
+  answer: you-do-it
+  evidence:
+  - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  note: The module does not set this policy.
+- id: ACR-MS-012
+  pillar: security
+  section: configuration
+  summary: Connect to the registry through a private endpoint.
+  answer: you-do-it
+  evidence:
+  - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  - architecture/patterns/containers/private-acr.md
+  note: The module creates a Premium registry but no endpoint or private DNS.
+  requirements:
+  - ACR-REQ-002
+  - ACR-REQ-012
+- id: ACR-MS-013
+  pillar: security
+  section: configuration
+  summary: Disable public network access once private connectivity is in place.
+  answer: in-code
+  evidence:
+  - infra/terraform/modules/containers/container-registry/main.tf
+  - infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl
+  - infra/policy-as-code/checkov/acr/GR_001_acr_public_access.py
+  - infra/policy-as-code/opa/acr/GR_001.rego
+  - infra/policy-as-code/azure-policy/acr/GR-001-acr-public-access.json
+  note: Disabled from creation. The Azure Policy definition is not assigned.
+  requirements:
+  - ACR-REQ-008
+- id: ACR-MS-014
+  pillar: security
+  section: configuration
+  summary: Where public access is needed, allow only known IP ranges.
+  answer: not-covered
+  note: The module disables public access and has no IP rule input; no IP rule guidance is given.
+- id: ACR-MS-015
+  pillar: security
+  section: configuration
+  summary: Let only the trusted Azure services you use bypass network rules.
+  answer: in-code
+  evidence:
+  - infra/terraform/modules/containers/container-registry/main.tf
+  - infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl
+  note: The module allows no trusted services. No policy check covers this setting.
+- id: ACR-MS-016
+  pillar: security
+  section: configuration
+  summary: Keep the network-rule bypass for ACR Tasks off unless a task needs it.
+  answer: not-covered
+  note: The module does not set the Tasks bypass policy, and it is not discussed.
+- id: ACR-MS-017
+  pillar: security
+  section: configuration
+  summary: Allow the registry endpoint and each regional data endpoint through client firewall rules.
+  answer: you-do-it
+  evidence:
+  - architecture/runbooks/acr.md
+  - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  note: Covers private paths and DNS for both endpoints; no outbound firewall rules are given.
+- id: ACR-MS-018
+  pillar: security
+  section: configuration
+  summary: Authenticate people and programs with Microsoft Entra ID, not shared credentials.
+  answer: you-do-it
+  evidence:
+  - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  - architecture/service-guides/containers/azure-container-registry.md
+  note: Disabling the admin account helps, but configures no identities and does not block repository tokens.
+- id: ACR-MS-019
+  pillar: security
+  section: configuration
+  summary: Use managed identities for Azure-hosted workloads.
+  answer: you-do-it
+  evidence:
+  - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  - architecture/guardrails/GR-002-encryption-and-tls.md
+  note: The module creates no identities.
+- id: ACR-MS-020
+  pillar: security
+  section: configuration
+  summary: Give each identity the narrowest built-in role, keeping push, pull and management access apart.
+  answer: you-do-it
+  evidence:
+  - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  - architecture/runbooks/acr.md
+  note: No role assignments are created or tested.
+  requirements:
+  - ACR-REQ-014
+- id: ACR-MS-021
+  pillar: security
+  section: configuration
+  summary: Limit identities to named repositories with Entra attribute-based access control.
+  answer: you-do-it
+  evidence:
+  - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  note: The module does not set the role assignment mode.
+- id: ACR-MS-022
+  pillar: security
+  section: configuration
+  summary: Create a custom role only when built-in roles are too broad.
+  answer: not-covered
+  note: Custom roles are not discussed.
+- id: ACR-MS-023
+  pillar: security
+  section: configuration
+  summary: Give clients that cannot use Entra ID repository-scoped tokens.
+  answer: not-covered
+  note: Repository-scoped tokens and scope maps are not described.
+- id: ACR-MS-024
+  pillar: security
+  section: configuration
+  summary: Give automation that cannot use a managed identity a service principal with only the roles it needs.
+  answer: you-do-it
+  evidence:
+  - architecture/guardrails/GR-002-encryption-and-tls.md
+  note: General fallback rule for credentials; no registry role or service principal is set up.
+- id: ACR-MS-025
+  pillar: security
+  section: configuration
+  summary: Use a customer-managed key where you must control the encryption key.
+  answer: you-do-it
+  evidence:
+  - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  - architecture/service-guides/containers/azure-container-registry.md
+  note: The module has no key support, and the key must be set when the registry is created.
+  requirements:
+  - ACR-REQ-003
+- id: ACR-MS-026
+  pillar: security
+  section: configuration
+  summary: Sign and verify images with Notary Project rather than Docker Content Trust.
+  answer: you-do-it
+  evidence:
+  - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  note: No signing or verification is built.
+- id: ACR-MS-027
+  pillar: security
+  section: configuration
+  summary: Accept only signatures from a trusted certificate authority before deployment.
+  answer: you-do-it
+  evidence:
+  - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  note: Covers verification at deployment; certificate authority trust policy is not covered.
+- id: ACR-MS-028
+  pillar: security
+  section: configuration
+  summary: Disable artefact export on network-restricted registries.
+  answer: you-do-it
+  evidence:
+  - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  note: The module does not set the export policy; check promotion and backup routes first.
+- id: ACR-MS-029
+  pillar: security
+  section: configuration
+  summary: Scan registry images for vulnerabilities with Microsoft Defender for Containers.
+  answer: you-do-it
+  evidence:
+  - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  - architecture/runbooks/acr.md
+  note: The private baseline blocks Defender for Cloud; you must choose and test a scanning route.
+- id: ACR-MS-030
+  pillar: security
+  section: configuration
+  summary: Protect the identities and storage used to import, export or transfer images.
+  answer: you-do-it
+  evidence:
+  - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  - architecture/reference-architectures/containers/private-acr-image-release.md
+  note: Mentioned only as something to test for a copy path that is not built.
+- id: ACR-MS-031
+  pillar: security
+  section: configuration
+  summary: Assign built-in Azure Policy definitions to audit or enforce registry settings.
+  answer: you-do-it
+  evidence:
+  - infra/policy-as-code/ACR.md
+  note: Custom definitions cover public access, admin account and tags only; none is assigned.
+- id: ACR-MS-032
+  pillar: security
+  section: configuration
+  summary: Map built-in policy controls to your regulatory compliance standards.
+  answer: not-covered
+  note: No compliance mapping is given.
+- id: ACR-MS-033
+  pillar: security
+  section: configuration
+  summary: Put a resource lock on the registry to prevent accidental deletion.
+  answer: not-covered
+  note: No resource lock is created or described. Image locks are a different control.
+- id: ACR-MS-034
+  pillar: security
+  section: configuration
+  summary: Tag registries with owner, environment and data classification.
+  answer: in-code
+  evidence:
+  - infra/terraform/modules/containers/container-registry/variables.tf
+  - infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl
+  - infra/policy-as-code/checkov/acr/GR_003_acr_tags.py
+  - infra/policy-as-code/opa/acr/GR_003.rego
+  - infra/policy-as-code/azure-policy/acr/GR-003-acr-tags.json
+  note: Checks presence, not approved values. The Azure Policy definition is not assigned.
+  requirements:
+  - ACR-REQ-004
+- id: ACR-MS-035
+  pillar: cost-optimization
+  section: configuration
+  summary: Check registry usage and regularly delete unused and untagged content.
+  answer: you-do-it
+  evidence:
+  - architecture/runbooks/acr.md
+  - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  note: No purge or retention is configured. Do not remove manifests still pulled by digest.
+- id: ACR-MS-036
+  pillar: operational-excellence
+  section: configuration
+  summary: Group repositories into namespaces when teams share a registry.
+  answer: not-covered
+  note: Repository naming is left to you, with no namespace guidance.
+- id: ACR-MS-037
+  pillar: operational-excellence
+  section: configuration
+  summary: Keep the registry in its own resource group.
+  answer: not-covered
+  note: The module takes any existing resource group.
+- id: ACR-MS-038
+  pillar: operational-excellence
+  section: configuration
+  summary: Use stable tags to maintain base images, not for deployments.
+  answer: you-do-it
+  evidence:
+  - architecture/adrs/0002-immutable-container-promotion-acr.md
+  note: Says not to rely on tags for releases; no stable tag scheme for base images is given.
+- id: ACR-MS-039
+  pillar: operational-excellence
+  section: configuration
+  summary: Give every deployment image a unique tag.
+  answer: you-do-it
+  evidence:
+  - architecture/reference-architectures/containers/azure-container-registry-platform.md
+  - architecture/adrs/0002-immutable-container-promotion-acr.md
+  note: No tag scheme is set; the repository prefers deploying by digest.
+- id: ACR-MS-040
+  pillar: operational-excellence
+  section: configuration
+  summary: Lock deployed images so they cannot be overwritten or deleted.
+  answer: you-do-it
+  evidence:
+  - architecture/runbooks/acr.md
+  - architecture/adrs/0002-immutable-container-promotion-acr.md
+  note: Manual step; locks can be reversed.
+  requirements:
+  - ACR-REQ-010
+- id: ACR-MS-041
+  pillar: operational-excellence
+  section: configuration
+  summary: Send registry resource logs and metrics to a Log Analytics workspace.
+  answer: you-do-it
+  evidence:
+  - architecture/service-guides/containers/azure-container-registry.md
+  - architecture/runbooks/acr.md
+  note: Says to define diagnostic collection; no diagnostic setting or workspace is configured.
+- id: ACR-MS-042
+  pillar: operational-excellence
+  section: configuration
+  summary: Audit sign-ins with the registry login events table.
+  answer: not-covered
+  note: The table is not named. The runbook only lists failed authentication as a signal to define.
+- id: ACR-MS-043
+  pillar: operational-excellence
+  section: configuration
+  summary: Audit push, pull, untag and delete operations with the repository events table.
+  answer: not-covered
+  note: The table and these audits are not described.
+- id: ACR-MS-044
+  pillar: performance-efficiency
+  section: configuration
+  summary: Create the registry in the same region as the hosts that pull from it.
+  answer: not-covered
+  note: The region is your input; no placement advice is given.
+- id: ACR-MS-045
+  pillar: performance-efficiency
+  section: configuration
+  summary: Keep images small, for example with multi-stage builds and lighter base images.
+  answer: not-covered
+  note: Image build practice is not covered.
+- id: ACR-MS-046
+  pillar: performance-efficiency
+  section: configuration
+  summary: Balance the number of image layers.
+  answer: not-covered
+  note: Image build practice is not covered.

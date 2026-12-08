@@ -40,3 +40,19 @@ variable "subnets" {
   default  = {}
   nullable = false
 }
+
+variable "flow_log" {
+  description = "Virtual network flow log, or null for none. Add workspace for traffic analytics."
+  type = object({
+    network_watcher_name                = string
+    network_watcher_resource_group_name = string
+    storage_account_id                  = string
+    retention_days                      = number
+    workspace = optional(object({
+      workspace_id = string
+      region       = string
+      resource_id  = string
+    }))
+  })
+  default = null
+}

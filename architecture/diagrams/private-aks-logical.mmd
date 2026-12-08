@@ -1,15 +1,17 @@
 flowchart LR
   operators["External: operators and release agents<br/>on a connected private network"]
-  dns["External: custom private DNS zone"]
+  dns["AKS default: private DNS zone<br/>in the node resource group"]
 
   subgraph vnet["Trust boundary: virtual network (external)"]
-    api["Not in code: API server endpoint<br/>delegated API server subnet"]
-    system["Not in code: managed system node subnet"]
-    nodes["Not in code: user node subnet<br/>workload pods"]
+    api["AKS default: private endpoint<br/>for the API server"]
+    subgraph subnet["External: node subnet"]
+      system["In code: system node pool"]
+      user["In code: user node pool<br/>workload pods"]
+    end
   end
 
   subgraph managed["Trust boundary: AKS-managed"]
-    control["Not in code: AKS Automatic control plane<br/>and managed system node pools"]
+    control["In code: private cluster control plane"]
   end
 
   egress["External: firewall or network virtual appliance"]
@@ -20,10 +22,9 @@ flowchart LR
   operators -->|"resolve API name"| dns
   operators -->|"manage over TCP 443"| api
   operators -->|"authenticate"| entra
-  control -->|"project API server endpoint"| api
-  control -->|"operate system nodes"| system
+  api -->|"Private Link connection"| control
   system -->|"call API"| api
-  nodes -->|"call API"| api
-  nodes -->|"pull images over private endpoint"| acr
-  nodes -->|"outbound via user-defined route"| egress
-  nodes -->|"send signals"| monitor
+  user -->|"call API"| api
+  user -->|"pull images over private path"| acr
+  subnet -->|"outbound via user-defined route"| egress
+  subnet -->|"send signals"| monitor

@@ -1,0 +1,115 @@
+{
+ "format_version": "1.2",
+ "terraform_version": "1.17.3",
+ "planned_values": {
+  "root_module": {
+   "child_modules": [
+    {
+     "address": "module.postgresql",
+     "child_modules": [
+      {
+       "address": "module.postgresql.module.server",
+       "resources": [
+        {
+         "address": "module.postgresql.module.server.azurerm_postgresql_flexible_server.this",
+         "mode": "managed",
+         "type": "azurerm_postgresql_flexible_server",
+         "name": "this",
+         "provider_name": "registry.terraform.io/hashicorp/azurerm",
+         "values": {
+          "name": "example-postgresql"
+         }
+        },
+        {
+         "address": "module.postgresql.module.server.azurerm_postgresql_flexible_server_configuration.this[\"require_secure_transport\"]",
+         "mode": "managed",
+         "type": "azurerm_postgresql_flexible_server_configuration",
+         "name": "this",
+         "provider_name": "registry.terraform.io/hashicorp/azurerm",
+         "values": {
+          "name": "require_secure_transport"
+         }
+        },
+        {
+         "address": "module.postgresql.module.server.azurerm_postgresql_flexible_server_configuration.this[\"ssl_min_protocol_version\"]",
+         "mode": "managed",
+         "type": "azurerm_postgresql_flexible_server_configuration",
+         "name": "this",
+         "provider_name": "registry.terraform.io/hashicorp/azurerm",
+         "values": {
+          "name": "ssl_min_protocol_version"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "resource_changes": [
+  {
+   "address": "module.postgresql.module.server.azurerm_postgresql_flexible_server.this",
+   "mode": "managed",
+   "type": "azurerm_postgresql_flexible_server",
+   "name": "this",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "module_address": "module.postgresql.module.server",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "name": "example-postgresql"
+    },
+    "after_unknown": {
+     "public_network_access_enabled": true,
+     "tags": true
+    }
+   }
+  },
+  {
+   "address": "module.postgresql.module.server.azurerm_postgresql_flexible_server_configuration.this[\"require_secure_transport\"]",
+   "mode": "managed",
+   "type": "azurerm_postgresql_flexible_server_configuration",
+   "name": "this",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "module_address": "module.postgresql.module.server",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "name": "require_secure_transport"
+    },
+    "after_unknown": {
+     "server_id": true,
+     "value": true
+    }
+   }
+  },
+  {
+   "address": "module.postgresql.module.server.azurerm_postgresql_flexible_server_configuration.this[\"ssl_min_protocol_version\"]",
+   "mode": "managed",
+   "type": "azurerm_postgresql_flexible_server_configuration",
+   "name": "this",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "module_address": "module.postgresql.module.server",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "name": "ssl_min_protocol_version"
+    },
+    "after_unknown": {
+     "server_id": true,
+     "value": true
+    }
+   }
+  }
+ ]
+}

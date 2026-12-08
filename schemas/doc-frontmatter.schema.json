@@ -11,7 +11,8 @@
         "selection-guide",
         "guardrail",
         "runbook",
-        "workload-design"
+        "workload-design",
+        "recommendations"
       ]
     },
     "sources_checked": {

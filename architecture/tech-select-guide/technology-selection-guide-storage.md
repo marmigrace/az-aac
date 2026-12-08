@@ -31,14 +31,31 @@ Where more than one option fits, the one with less operational overhead comes fi
 
 ### 2.2 Decision Tree
 
-Use the criteria and validation checks below to identify a candidate. Verify it against workload requirements and authoritative product documentation.
+Apply to each storage need. Stop at the first yes. The result is a starting
+candidate; confirm it with the [selection validation](#41-selection-validation)
+checks.
+
+1. Is pooled SAN storage over iSCSI, a parallel file system for
+   high-performance computing, or fully managed persistent volumes for AKS
+   needed? Architecture review (candidates: Elastic SAN, Managed Lustre,
+   Container Storage).
+2. Is it block storage for a virtual machine's operating system or data disks?
+   **Azure managed disks**.
+3. Is it unstructured object data? **Azure Blob Storage**, with Data Lake
+   Storage Gen2 where analytics needs a hierarchical file system.
+4. Is it a file share?
+   - With high throughput and low latency needs, a migration from an
+     on-premises NetApp system, or SMB and NFS access to the same data:
+     **Azure NetApp Files**.
+   - Otherwise: **Azure Files**.
+5. None of these: architecture review.
 
 ### 2.3 Alternatives and Exceptions
 
 | What the defaults can't provide | Use instead |
 | --- | --- |
 | File shares that need high throughput and low latency, a migration from an on-premises NetApp system, or SMB and NFS clients accessing the same data on one volume | Azure NetApp Files |
-| None of the above fits, such as pooled SAN storage over iSCSI, a parallel file system for high-performance computing or fully managed persistent volumes for AKS | A architecture review. Candidates include Azure Elastic SAN, Azure Managed Lustre and Azure Container Storage |
+| None of the above fits, such as pooled SAN storage over iSCSI, a parallel file system for high-performance computing or fully managed persistent volumes for AKS | An architecture review. Candidates include Azure Elastic SAN, Azure Managed Lustre and Azure Container Storage |
 
 ## 3. Technology Options
 

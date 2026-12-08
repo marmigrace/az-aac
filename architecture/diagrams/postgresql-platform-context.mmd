@@ -1,0 +1,22 @@
+flowchart LR
+  consumers["External: workload applications"]
+  operators["External: platform operators"]
+
+  subgraph platform["PostgreSQL platform responsibility"]
+    server["In code: flexible server, public access off"]
+  end
+
+  subgraph shared["Shared services (external)"]
+    entra["External: Microsoft Entra ID"]
+    network["External: network and private DNS"]
+    monitor["External: monitoring and incident response"]
+    arm["External: Azure management plane"]
+  end
+
+  consumers -->|"PostgreSQL over TLS, private path"| server
+  consumers -->|"request token"| entra
+  consumers -->|"resolve name"| network
+  operators -->|"change configuration"| arm
+  arm -->|"manage"| server
+  operators -->|"administer database over private path"| server
+  server -->|"logs and metrics, when configured"| monitor

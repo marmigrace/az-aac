@@ -1,0 +1,46 @@
+{
+  "properties": {
+    "displayName": "GR-002 PostgreSQL flexible server TLS parameters",
+    "description": "Checks require_secure_transport and ssl_min_protocol_version values when evaluated; not encryption at rest or client TLS verification.",
+    "mode": "All",
+    "metadata": {
+      "category": "PostgreSQL",
+      "guardrail": "GR-002"
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "metadata": { "displayName": "Effect" },
+        "allowedValues": ["Audit", "Deny", "Disabled"],
+        "defaultValue": "Audit"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          { "field": "type", "equals": "Microsoft.DBforPostgreSQL/flexibleServers/configurations" },
+          {
+            "anyOf": [
+              {
+                "allOf": [
+                  { "field": "name", "equals": "require_secure_transport" },
+                  { "field": "Microsoft.DBforPostgreSQL/flexibleServers/configurations/value", "notEquals": "ON" }
+                ]
+              },
+              {
+                "allOf": [
+                  { "field": "name", "equals": "ssl_min_protocol_version" },
+                  {
+                    "field": "Microsoft.DBforPostgreSQL/flexibleServers/configurations/value",
+                    "notIn": ["TLSV1.2", "TLSV1.3"]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "then": { "effect": "[parameters('effect')]" }
+    }
+  }
+}
