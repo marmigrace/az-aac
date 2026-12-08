@@ -1,0 +1,23 @@
+flowchart TB
+  deploy["Recommended: reviewed pipeline and protected state"]
+  subgraph sub["Subscription (adopter input)"]
+    subgraph region["Supported Azure region (adopter input)"]
+      aks["External: AKS cluster"]
+      subgraph vnet["Virtual network (external)"]
+        nodes["External: Linux x86-64 node pools, optional local NVMe"]
+        pe["Recommended: private endpoint for the volume group"]
+      end
+      ext["Recommended: Azure Container Storage cluster extension"]
+      subgraph rg["Recommended, test first: separate resource group, not the AKS node resource group"]
+        san["Option: pre-provisioned Elastic SAN and volume group"]
+      end
+    end
+  end
+  egress["External: required outbound endpoints"]
+
+  deploy -->|"deploys"| ext
+  ext -->|"runs on"| nodes
+  aks -->|"manages"| nodes
+  nodes -->|"iSCSI"| pe
+  pe -->|"private link"| san
+  nodes -->|"approved egress"| egress

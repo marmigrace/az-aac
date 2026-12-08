@@ -1,0 +1,31 @@
+flowchart TB
+  deploy["Recommended: reviewed pipeline and protected state"]
+  client["External: approved disk import or export client"]
+  subgraph sub["Subscription (adopter input)"]
+    subgraph region["Primary region (adopter input)"]
+      vm["External: virtual machine, zonal where the design needs it"]
+      disks["Recommended: LRS or ZRS managed disks"]
+      access["Optional: disk access resource, same subscription and region"]
+      des["Recommended where required: disk encryption set"]
+      backup["External: Backup vault"]
+      snaps["Recommended: incremental snapshots"]
+      subgraph vnet["Virtual network (external)"]
+        pe["Optional: private endpoint for disk import and export"]
+      end
+    end
+  end
+  subgraph second["Recovery region (adopter input)"]
+    copy["Optional: copied snapshots"]
+    replica["Optional: disks replicated by Site Recovery"]
+  end
+
+  deploy -->|"deploys and configures"| disks
+  vm -->|"attaches"| disks
+  disks -.->|"uses"| des
+  backup -->|"schedules"| snaps
+  disks -->|"snapshot"| snaps
+  snaps -->|"cross-region copy"| copy
+  disks -->|"Site Recovery replication"| replica
+  client -->|"import or export"| pe
+  pe -->|"private link"| access
+  access -.->|"controls export of"| disks

@@ -5,7 +5,7 @@ sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
 
-# Oracle Database@Azure platform
+# Oracle AI Database@Azure platform
 
 ## Document information
 
@@ -37,6 +37,15 @@ continuity decisions remain with consumers.
 | Variants and prerequisites | Assess available Database@Azure offerings, region, capacity, Oracle and Azure accounts, tenancy, commercial subscription and network integration. Consumer supplies vendor certification, edition, feature, scale, data residency and recovery needs. Availability and release status must be verified. |
 | Expectations | SLO, support hours, capacity, RPO/RTO, retention and onboarding lead time are unverified; no service commitment exists. |
 | Ownership | Platform recommends Azure integration and service configuration; Oracle and Microsoft provider duties and support escalation must be confirmed contractually. Consumer owns data, schema, application and recovery acceptance; enterprise provides identity, connectivity, DNS, policy and monitoring. No hand-off is accepted. |
+
+Check these before selecting the service
+([Microsoft FAQ](https://learn.microsoft.com/en-us/azure/oracle/oracle-db/faq-oracle-database-azure)):
+
+- It does not support Outsourcer Channel Agreements (OCAs) or Cloud Solution
+  Providers (CSPs).
+- Azure credits (ACO) cannot be used to buy it, so budget separately.
+- Managed backups go to Oracle Cloud Infrastructure (OCI) object storage.
+  Confirm that this meets your data residency requirements.
 
 ## Requirements and traceability
 
@@ -79,8 +88,9 @@ and ownership need agreement.
 | ODA-DEC-005 | 005 | Define change windows, database and infrastructure patch ownership, monitoring, joint incident escalation and reversible migration/cutover. Provider dependencies and split support can increase coordination and recovery time. |
 
 The linked Microsoft Learn sources were opened and checked 2026-12-08. Apart
-from the cited product name and RAC support position, product, provider,
-support and feature assertions above are **unverified**. Request
+from the cited product name, RAC support position, purchasing limits and managed
+backup destination, product, provider, support and feature assertions above are
+**unverified**. Request
 evidence-verifier review of primary Microsoft and Oracle sources, current
 offering, networking, availability, supported regions and lifecycle; obtain
 written commercial and vendor support evidence. No selection is approved.

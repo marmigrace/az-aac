@@ -1,81 +1,615 @@
 ---
 type: reference-architecture
 maturity: guidance
-outline: true
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
 
 # Azure Container Storage platform reference architecture
 
-## Status, scope and contract
+## Document information
 
-Outline design 0.1, not a full reference design; 2026-12-08; data/storage domain with containers, compute, network
-and security dependencies; owner and review unverified.
-[Shared baseline](selection-platform-common.md) supplies S-REQ-001–006,
-provenance, operational lifecycle, control gaps and open gates. This is the
-storage guide's exception candidate for AKS persistent volumes, not an AKS
-platform, container release pattern or application design.
-
-Consumers supply AKS cluster, supported node configuration, workload
-persistence, topology, I/O and recovery needs. Candidate interfaces include
-Kubernetes storage classes, persistent volume claims and provisioned
-volumes. The current Azure Container Storage version, 2.x, supports only local
-NVMe and Azure Elastic SAN, configured through a StorageClass; storage pools
-are a version 1 concept. Version 2 does not support Azure Disks (CS-SRC-001).
-AKS version compatibility and other constraints are unverified. Storage
-platform recommends StorageClass and storage configuration;
-cluster owner controls Kubernetes, consumer owns application consistency and
-data; backing storage and recovery have separate owners. Support,
-availability, region and objectives unagreed; baseline/target unknown.
-
-## Topology, flows and decisions
-
-**Diagram placeholder:** workload namespace and pod, Kubernetes control
-plane, storage provisioner and StorageClass, backing storage, operators and recovery
-boundaries; label claim, provisioning, volume I/O and management flows. No
-figure exists. A consumer requests a claim within a cluster boundary; storage
-provisioning crosses into a separate backing-resource management boundary;
-pod I/O reaches the attached volume via the supported path. Kubernetes
-permissions, cloud management privileges and data access are different
-trust decisions. No underlying storage type or isolation is presumed.
-
-| ID and requirements | Recommended choice and trade-off; no decision accepted |
+| Field | Value |
 | --- | --- |
-| CS-D1; S-REQ-001 | Compare local NVMe and Elastic SAN variants with other AKS persistent-volume approaches; shared provisioning may simplify operations but ties consumers to cluster and storage compatibility. |
-| CS-D2; S-REQ-002 | Separate namespace claims, cluster administration, cloud resource access and backing-data controls; validate encryption and actual network paths per backing variant. |
-| CS-D3; S-REQ-003 | Establish backup, application consistency, zone behaviour and recovery of claims and underlying data; pod rescheduling is not a restore. Local NVMe defaults to generic ephemeral volumes, whose data is not kept after pod deletion, and has no snapshots or replication; Elastic SAN supports both (CS-SRC-001). |
-| CS-D4; S-REQ-004/005/006 | Benchmark workload I/O and contention; monitor capacity and unbound claims. Shared backing storage can obscure workload costs. |
+| Maturity | Guidance; draft, not deployed |
+| Version | 0.2; replaces outline 0.1 |
+| Domain | Data (storage); containers, compute, networking, security and management dependencies |
+| Owner | Container or storage platform owner recommended; appointment unverified |
+| Last reviewed | 2026-12-08; sources checked on that date during research for this document; no design review |
 
-CS-T1: cross-namespace or privileged provisioner abuse (S-REQ-002,
-GR-001/002); cluster and security owners test grants and data paths. CS-T2:
-orphaned or lost persistent data (S-REQ-003); storage and workload owners
-test restore and lifecycle behaviour. Threat model, tests, residual-risk
-owner and acceptance absent.
+Statements marked **Microsoft recommends** are Microsoft advice. Statements
+marked **Recommended** are this repository's design choices. Statements marked
+**Inference** are reasoned from sources that do not say it directly. Other cited
+statements describe documented product behaviour, which has not been tested in
+Azure. Keys such as [C-INTRO] are listed under
+[sources](#related-artefacts-and-sources). This design covers version 2.x on
+Azure Kubernetes Service (AKS).
 
-## WAF and operations
+## Data loss and deployment risks
 
-Reliability: test claim, node and backing-storage failures (CS-D3); recovery
-targets unknown. Security: assess Kubernetes and cloud boundaries separately
-(CS-D2); added controls increase operational work. Cost Optimization: allocate
-backing-resource costs (CS-D4); allocation unagreed. Operational
-Excellence: coordinate cluster upgrades, provisioner health and storage
-incidents (CS-D1/3/4); version matrix and runbooks absent. Performance
-Efficiency: benchmark actual I/O and contention (CS-D4); no measured results.
+Read these before designing or changing anything.
 
-Onboard with supported cluster, claim and restore tests; monitor backing capacity
-and provisioning; test upgrades and rollback with backing-data compatibility;
-remove claims and retain or dispose data only with authority. Shared baseline
-records no established option-specific pattern, deployment root, control
-evidence or gate acceptance.
+- **Local NVMe data is lost when the VM is stopped or deallocated** [C-NVME], or
+  redeployed [C-AKSS]. Even persistent volumes marked to accept this lose data if
+  the node is deleted or the pod moves to another node [C-NVME]. **Inference:**
+  node image or Kubernetes upgrades, scale-in and cluster stop remove or
+  deallocate nodes, so they lose this data too.
+- **AKS Backup skips these volumes.** Azure Container Storage persistent volumes
+  are not supported, and unsupported volumes are skipped automatically
+  [C-AKSB].
+- **Moving from 1.x to 2.x is destructive.** Version 1.x must be removed
+  [C-INST], and deleting its extension deletes existing storage pools [V1-REM].
+  Pools backed by Azure Disks have no 2.x equivalent [C-INTRO]. Migrate data
+  first.
+- **Default StorageClasses use `reclaimPolicy: Delete`** [C-ESAN], [C-NVME].
+  **Inference:** deleting a claim deletes the Elastic SAN volume, and its
+  [snapshots go with it](azure-elastic-san-platform.md#data-loss-and-deployment-risks).
+  Exact driver behaviour is unverified.
+- **Deleting the cluster deletes its persistent volumes**, and AKS normally
+  deletes the managed node resource group [C-REM]. The pre-provisioned steps
+  create the SAN in that group [C-ESAN]. **Inference:** that SAN is deleted with
+  the cluster. Dynamic provisioning does not say where it creates the SAN; treat
+  it as inside that group, where `Retain` does not protect it from cluster
+  deletion.
+- **Back up or export data before uninstalling.** Then delete all claims and
+  persistent volumes [C-REM]. With the default `Delete` policy, deleting them
+  can destroy the data.
+- **The Elastic SAN endpoint type cannot be changed** after the volume group is
+  created [C-ESAN]. The default is service endpoints.
+- **A single local NVMe disk used for an ephemeral OS disk leaves no capacity**
+  for Container Storage [C-NVME]. The OS disk type cannot change after the node
+  is created [C-BPN]. Unless managed disks are requested for the OS, AKS uses an
+  ephemeral OS disk where the node pool configuration allows [C-AKSS].
+  **Recommended:** request a managed OS disk explicitly when local NVMe holds
+  data.
+- **A restrictive egress firewall can break installation or runtime** unless the
+  documented endpoints are allowed [C-FAQ].
+- **Do not copy the published private endpoint role command.** It names
+  `Network Contributorr` and has a malformed scope [C-ESAN].
+- **Do not copy the published static volume manifest unchanged** [C-ESAN].
+  **Inference** from reading the YAML, not run: the unquoted
+  `volumeHandle: #{rg}#{san}#{vg}#{vol}` parses as a comment.
 
-## Sources and open items
+## Problem
 
-CS-SRC-001: [Azure Container Storage overview](https://learn.microsoft.com/en-us/azure/storage/container-storage/container-storage-introduction)
-is a primary source for CS-D1, CS-D3 and S-REQ-001, opened and checked
-2026-12-08. Microsoft lists limited region availability. AKS versions,
-network, encryption, recovery behaviour beyond the points above, specific
-regions and provider support remain unverified.
-CS-OPEN-001: cluster, storage and data owners verify supported variants and
-recovery. CS-OPEN-002: engineering and security establish deployment,
-control coverage and upgrade responsibilities. Both open; evidence absent.
+Stateful workloads on AKS need volumes that are created on request, perform as
+expected and survive the failures the application cannot. Without a shared
+design, teams treat node-local storage as durable, assume cluster backup covers
+every volume and lose data when a claim, node or cluster is removed.
+
+## Drivers
+
+| Driver | Source | Status |
+| --- | --- | --- |
+| AKS persistent volumes as a storage guide exception candidate | [Storage selection guide](../../tech-select-guide/technology-selection-guide-storage.md); S-REQ-001 | Recommended for review only; not a default |
+| Documented, controlled network paths | [GR-001](../../guardrails/GR-001-network-isolation.md) | Repository guardrail |
+| Encryption and authenticated access | [GR-002](../../guardrails/GR-002-encryption-and-tls.md) | Repository guardrail; gaps |
+| Cost attribution | [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Repository guardrail |
+
+## Benefits
+
+Expected, not measured:
+
+- workload teams request volumes with Kubernetes claims;
+- the platform offers a small set of reviewed StorageClasses;
+- durability limits are explicit before a workload stores data.
+
+## Scope
+
+### Applicability
+
+Azure Container Storage is persistent volume orchestration for Kubernetes
+[C-INTRO]. For persistent volume backing storage, version 2.x supports local
+NVMe and Azure Elastic SAN, selected through a StorageClass. It does not support
+Azure Disks [C-INTRO]. Version 2.x also manages distributed accelerator for
+cloud storage (DACS), in preview [C-INTRO]. Storage pools belong to version 1
+[V1].
+
+It does not fit where:
+
+- a read-write-many volume is needed; use the Azure Files or Blob CSI driver
+  [C-FAQ];
+- nodes run Windows, or persistent volume node pools are not x86-64 [C-FAQ];
+- local NVMe is the only option and the application neither tolerates data loss
+  nor replicates its own data [C-INTRO];
+- encryption in transit is mandatory for Elastic SAN volumes (**Inference**;
+  see [Elastic SAN](azure-elastic-san-platform.md)).
+
+Region, targets, retention, exception authority and owners are adopter inputs.
+
+### Inclusions
+
+The cluster extension, StorageClasses, the two persistent volume variants,
+their network, identity, encryption, snapshot, monitoring and lifecycle
+dependencies.
+
+### Exclusions
+
+The AKS platform (see
+[AKS](../containers/azure-kubernetes-service-platform.md)), application data
+replication, application consistency, release process, other CSI drivers,
+self-managed Kubernetes and DACS. **Recommended:** keep DACS out of production
+while it is in preview. Its cached data is ephemeral [C-FAQ], and it formats and
+mounts local NVMe disks on labelled cache nodes [C-INST]. Label only nodes whose
+disks no other storage component claims [C-INST]; formatting a disk in use would
+lose data.
+
+### Backlog
+
+Not designed. Priority and dates are TBD; none is a commitment.
+
+| Backlog item | Related IDs | Owner |
+| --- | --- | --- |
+| Backup method for Container Storage volumes | CS-D3, CS-OPEN-001 | Recovery and storage roles, TBD |
+| Terraform component, upgrade policy and controls | CS-OPEN-002 | Engineering and security roles, TBD |
+| StorageClass standard and namespace access | CS-D2, CS-OPEN-003 | Cluster role, TBD |
+| Threat model | CS-T1–T3, CS-OPEN-004 | Security role, TBD |
+
+### Platform service contract
+
+| Contract element | Recommended scope, expectation or gap | Owner and evidence |
+| --- | --- | --- |
+| Consumers and interfaces | AKS workload teams use StorageClasses, persistent volume claims and, for Elastic SAN, volume snapshots. No read-write-many. | Platform and consumers; unagreed |
+| Variants and prerequisites | Consumer supplies durability need, size, I/O, zone, classification and recovery needs. Offered classes TBD. | Consumer owners; unverified |
+| Service expectations | Microsoft gives no SLA for the orchestrator; the backing storage has its own [C-FAQ]. Platform targets TBD. | Platform owner; unverified |
+| Ownership and boundaries | Storage platform sets classes and backing storage; cluster owner runs Kubernetes and the extension; consumer owns data and consistency; recovery owner provides backup. | Split unverified |
+
+## Requirements and traceability
+
+The requirement IDs come from the
+[shared baseline](selection-platform-common.md). The table adds Container
+Storage criteria; no separate requirement register exists for it.
+
+| Requirement ID | Container Storage need | Target or acceptance criteria | Decisions | Validation and evidence |
+| --- | --- | --- | --- | --- |
+| S-REQ-001 | Supported variants, nodes and region | Support matrix agreed | CS-D1 | Install and claim test missing |
+| S-REQ-002 | Claim, cluster, cloud and data access separated | Allowed and denied access tested | CS-D2 | Tests missing |
+| S-REQ-003 | Durability, backup and recovery per class | Recovery objectives TBD; restore tested | CS-D3, D5 | Restore evidence missing |
+| S-REQ-004 | Capacity, performance and cost | Workload profile and allocation TBD | CS-D4 | Benchmark missing |
+| S-REQ-005 | Install, upgrade and removal | Upgrade and removal runbooks agreed | CS-D6 | Runbooks missing |
+| S-REQ-006 | Implementation and control traceability | Tested revision recorded | CS-D6 | No component or controls |
+
+| Source ID | Source | Verification status |
+| --- | --- | --- |
+| CS-SRC-001 | Azure Container Storage overview, [C-INTRO] | Checked 2026-12-08 |
+
+No ADR, pattern or machine-readable traceability model covers Container Storage.
+This document is the only record of the CS decisions and threats.
+
+## Diagrams
+
+Both views are recommendations, not evidence of deployment. Version 0.2,
+2026-12-08; owner TBD. Not rendered or visually reviewed; generic shapes.
+"Recommended" is proposed here, "Option" is one of two backing choices and
+"External" is owned elsewhere. A solid arrow is data or configuration flow; a
+dotted arrow is a signal. Related: [decisions](#variants-and-key-decisions) and
+the [ADR catalogue](../../adrs/README.md).
+
+### Context and logical view
+
+**Container Storage platform, context and logical view.**
+[Source](../../diagrams/container-storage-platform-logical.mmd).
+
+```mermaid
+flowchart LR
+  consumer["External: workload deployer"]
+  operator["External: cluster operator or pipeline"]
+  subgraph cluster["Trust boundary: AKS cluster"]
+    api["External: Kubernetes API server"]
+    pod["External: pod and application"]
+    driver["Recommended: Azure Container Storage extension and CSI driver"]
+    nvme["Option: local NVMe on the node, data not durable"]
+  end
+  subgraph cloud["Trust boundary: Azure management and backing storage"]
+    san["Option: Elastic SAN volume group and volumes"]
+  end
+  alerts["External: Prometheus, alerts and incident response"]
+
+  consumer -->|"persistent volume claim"| api
+  operator -->|"install, StorageClass and upgrades"| api
+  api -->|"claim to provision"| driver
+  driver -->|"provision with kubelet identity"| san
+  driver -->|"provision on node"| nvme
+  pod -->|"volume I/O over iSCSI"| san
+  pod -->|"local volume I/O"| nvme
+  driver -.->|"metrics"| alerts
+```
+
+Text description: a workload requests a claim. The driver provisions either a
+volume on the node's local NVMe or an Elastic SAN volume. Provisioning in Azure
+uses the kubelet identity, which crosses from the cluster boundary into the
+Azure management boundary.
+
+### Deployment view
+
+**Container Storage platform, deployment view.**
+[Source](../../diagrams/container-storage-platform-deployment.mmd).
+
+```mermaid
+flowchart TB
+  deploy["Recommended: reviewed pipeline and protected state"]
+  subgraph sub["Subscription (adopter input)"]
+    subgraph region["Supported Azure region (adopter input)"]
+      aks["External: AKS cluster"]
+      subgraph vnet["Virtual network (external)"]
+        nodes["External: Linux x86-64 node pools, optional local NVMe"]
+        pe["Recommended: private endpoint for the volume group"]
+      end
+      ext["Recommended: Azure Container Storage cluster extension"]
+      subgraph rg["Recommended, test first: separate resource group, not the AKS node resource group"]
+        san["Option: pre-provisioned Elastic SAN and volume group"]
+      end
+    end
+  end
+  egress["External: required outbound endpoints"]
+
+  deploy -->|"deploys"| ext
+  ext -->|"runs on"| nodes
+  aks -->|"manages"| nodes
+  nodes -->|"iSCSI"| pe
+  pe -->|"private link"| san
+  nodes -->|"approved egress"| egress
+```
+
+Text description: the extension runs on the cluster's Linux nodes. A SAN that
+must outlive the cluster sits in its own resource group, a layout with no
+documented same-subscription walkthrough (see CS-D5). Nodes reach it through a
+private endpoint and need approved outbound access for the extension.
+
+## Variants and key decisions
+
+| Decision ID | Requirement IDs | Choice, rationale and trade-off | Status and evidence | Owner |
+| --- | --- | --- | --- | --- |
+| CS-D1 | S-REQ-001 | Use Elastic SAN for data that must survive node loss; use local NVMe only for rebuildable or application-replicated data. Elastic SAN adds network, identity and cost design. | Recommended; [C-INTRO] | TBD |
+| CS-D2 | S-REQ-002 | Publish reviewed StorageClasses with private endpoints, and scope cloud role assignments to the resource group. More setup than the defaults. | Recommended; [C-ESAN] | TBD |
+| CS-D3 | S-REQ-003 | Require a stated recovery method per workload that does not depend on AKS Backup; pod rescheduling is not a restore. | Recommended; [C-AKSB], [C-SNAP] | TBD |
+| CS-D4 | S-REQ-004 | Benchmark workload I/O, monitor capacity and unbound claims, and allocate backing costs. Shared storage can hide who spends. | Recommended | TBD |
+| CS-D5 | S-REQ-003 | For durable data, use `Retain` for volumes and snapshots, and keep a pre-provisioned SAN outside the node resource group. Retained resources need manual clean-up and cost. | Recommended; **Inference** from [C-ESAN], [C-REM], [C-SNAP] | TBD |
+| CS-D6 | S-REQ-005, 006 | Treat the extension as a managed, self-updating component with a test cluster and maintenance plan. Version control is limited. | Recommended; [C-INST], [C-FAQ] | TBD |
+
+CS-D5 is not a documented walkthrough within one subscription. The
+pre-provisioned steps create the SAN in the managed resource group, the portal
+role steps assign the operator role on the infrastructure resource group, and
+the `resourceGroup` StorageClass parameter appears only in the cross-subscription
+example [C-ESAN]. For a separate group, set `resourceGroup`, grant roles there
+and test. A static persistent volume with an explicit volume handle is the other
+documented shape [C-ESAN].
+
+### Alternatives and variants
+
+| Alternative or variant | Requirement and decision IDs | When it fits | Impact and reason |
+| --- | --- | --- | --- |
+| Local NVMe, generic ephemeral volume | CS-D1 | Caches and scratch data | Fast; data not kept after pod deletion [C-INTRO] |
+| Local NVMe, persistent claim | CS-D1 | Applications that replicate data | Still lost on node delete or pod move [C-NVME] |
+| Elastic SAN, dynamic provisioning | CS-D1, D5 | Platform lets the driver create storage | Needs subscription-level assigner rights; check where resources are created and their lifecycle |
+| Elastic SAN, pre-provisioned or static volume | CS-D1, D5 | Platform controls SAN lifecycle and network | More manual setup [C-ESAN] |
+| Azure Files or Blob CSI | CS-D1 | Read-write-many | Outside this design |
+| Other AKS persistent volume approaches | CS-D1 | Azure Disks or other needs | Not assessed here |
+
+No exception is approved. An exception needs scope, rationale, risk,
+compensating controls, accountable approver, review or expiry and evidence.
+
+## Platform design
+
+### Variants and limits
+
+| Capability [C-INTRO] | Local NVMe | Elastic SAN |
+| --- | --- | --- |
+| Ephemeral volumes | Yes | No |
+| Snapshots and replication | No | Yes |
+| Volume expansion | Yes | Yes |
+| Encryption listed | Not applicable | Encrypted at rest |
+
+- A persistent claim on local NVMe needs the annotation
+  `localdisk.csi.acstor.io/accept-ephemeral-storage: "true"` [C-NVME]. It was
+  renamed in 2.x from `acstor.azure.com/accept-ephemeral-storage` [C-NVME].
+- Local NVMe volumes are striped across all local disks; this cannot be
+  disabled. An ephemeral volume is bounded by one node's disk capacity
+  [C-NVME].
+- Clusters with fewer than three nodes are allowed [C-NVME].
+- **Microsoft recommends** VM sizes with two or more NVMe disks and a managed OS
+  disk [C-NVME].
+- Only Ubuntu and Azure Linux nodes are supported. Persistent volume drivers
+  support AMD64 (x86-64) node pools [C-FAQ].
+- **Inference:** Elastic SAN volumes inherit
+  [Elastic SAN limits](azure-elastic-san-platform.md#capacity-tiers-and-limits),
+  including the lack of encryption in transit.
+- The default SAN created for Elastic SAN is 1 TiB; `initialStorageTiB`
+  overrides it [C-ESAN].
+
+### Region availability
+
+The service is offered in a subset of regions [C-INTRO]: South Africa North,
+Australia East, East Asia, Japan East, Korea Central, Southeast Asia, Central
+India, France Central, Germany West Central, North Europe, West Europe, UK
+South, Sweden Central, Switzerland North, UAE North, East US, East US 2, West
+US, West US 2, West US 3, Central US, North Central US, South Central US, West
+Central US, Canada Central, Canada East and Brazil South. The region must also
+offer Elastic SAN for that variant. Recheck before use.
+
+### Installation and versions
+
+- Prerequisites include Azure CLI 2.83.0 or later and registering
+  `Microsoft.ElasticSan`; Terraform also needs
+  `Microsoft.KubernetesConfiguration` [C-INST].
+- Install can add only the installer, deferring drivers, or enable
+  `ephemeralDisk` or `elasticSan`. The default StorageClasses are `local-csi`
+  and `azuresan-csi` [C-INST].
+- With Terraform, use `azurerm_kubernetes_cluster_extension` with
+  `extension_type = "microsoft.azurecontainerstoragev2"`; the name must be
+  `acstor` for Azure CLI compatibility [C-INST].
+- Version control sources disagree: the CLI path allows pinning a major version,
+  while the Terraform path says it updates itself and manual version selection
+  is not supported [C-INST]. The FAQ also discusses turning automatic upgrade
+  off [C-FAQ]. This limits exact version pinning.
+- Automatic upgrade is marked recommended and may cause temporary I/O latency
+  [C-FAQ].
+- Do not copy the FAQ's manual update command; it uses `--version 1.1.0`
+  [C-FAQ].
+- No minimum AKS version was found on the install page; compatibility is
+  unverified.
+
+### Network
+
+- Elastic SAN access defaults to service endpoints. Private endpoints need
+  `networkEndpointType: "privateEndpoint"` [C-ESAN]. The choice is permanent for
+  the volume group.
+- Elastic SAN guidance prefers private endpoints
+  ([Elastic SAN network](azure-elastic-san-platform.md#network)).
+- With several node pool subnets, include every subnet ID in the volume group's
+  network rules [C-ESAN].
+- The subnet example uses `Microsoft.Storage` [C-ESAN], while Elastic SAN
+  guidance says new deployments use `Microsoft.Storage.Global`. Follow the
+  Elastic SAN guidance and test.
+- The egress list includes `mcr.microsoft.com`, `management.azure.com`,
+  `login.microsoftonline.com`, `packages.microsoft.com`,
+  `linuxgeneva-microsoft.azurecr.io` and others [C-FAQ]. Take the full list from
+  the page. It contains East US 2 hosts; whether it applies to other regions is
+  unverified.
+
+### Identity and access
+
+- Dynamic Elastic SAN provisioning needs the Azure Container Storage Operator
+  role on the AKS kubelet identity. The person assigning it needs Azure
+  Container Storage Owner or Contributor on the subscription [C-ESAN].
+- The CLI example scopes the role to the subscription, but it can be narrowed to
+  a resource group [C-ESAN].
+- Private endpoints need Network Contributor for the kubelet identity on the AKS
+  managed resource group [C-ESAN].
+- A SAN in another subscription is supported; the kubelet identity needs
+  Contributor or Azure Container Storage Operator on the target resource group
+  [C-ESAN]. **Recommended:** use the narrower operator role.
+- **Inference:** the kubelet identity is shared by the node, so grant it as
+  narrowly as possible.
+- Kubernetes role-based access for StorageClasses and claims was not checked.
+  **Recommended:** only platform operators change classes; namespaces create
+  claims within quotas.
+
+### Encryption
+
+- Elastic SAN volumes are encrypted at rest with a platform key by default
+  [C-ENC].
+- Customer-managed keys need Container Storage 2.1.0 or later, a key vault with
+  soft delete and purge protection, and a user-assigned identity with get,
+  `wrapKey` and `unwrapKey`. Set `encryption.keyvaulturi`, `encryption.keyname`
+  and `encryption.identity` on the StorageClass [C-ENC].
+- The steps create that identity in the AKS managed resource group [C-ENC].
+  **Inference:** cluster deletion removes it, so a retained SAN could lose key
+  access. **Recommended:** for data that must outlive the cluster, keep the key
+  identity outside that group and test it.
+- **Microsoft recommends** Azure role-based access control over key vault access
+  policies [C-ENC]. Do not copy `--retention-days 7` without deciding retention.
+- For local NVMe, the encryption entry is not applicable [C-INTRO].
+  **Inference:** do not claim this service encrypts local NVMe data. Encryption
+  at host for AKS nodes is unverified.
+
+### Zones and regions
+
+- With LRS in a zonal region and no zone set, volumes default to zone 1. Cross
+  zone attachment is not blocked; set `allowedTopologies` to keep pods and
+  storage together [C-ZONE].
+- For ZRS, set `skuName: Premium_ZRS`; if `zones` is set, list all three
+  [C-ZONE].
+- When ZRS is newly enabled in a region, you might need to register the
+  subscription feature flag
+  `Microsoft.ElasticSan/EnableElasticSANTargetDeployment` so SAN targets can be
+  deployed [C-ZONE].
+- In regions without zones, omit the `zones` parameter to avoid validation
+  failures [C-ZONE].
+- No Container Storage cross-region recovery guidance was found, and Elastic SAN
+  is [single-region](azure-elastic-san-platform.md#data-loss-and-deployment-risks).
+
+### Backup and recovery
+
+- Volume snapshots work with Elastic SAN only, not local ephemeral disks. A
+  restore creates a new claim [C-SNAP].
+- The example snapshot class uses `deletionPolicy: Delete` [C-SNAP], and Elastic
+  SAN snapshots do not survive their volume. A snapshot is not a backup.
+- AKS Backup does not cover these volumes. Microsoft says you can back them up
+  separately using dedicated Azure Backup solutions, but links only Blob backup
+  and names none for these volumes [C-AKSB].
+- Whether Azure Backup for Elastic SAN supports volumes that Container Storage
+  creates is unverified (CS-OPEN-001). Do not assume it.
+- **Inference:** local NVMe recovery must come from application replication or
+  an external backup.
+
+**Recommended:** until a supported backup is proven, require application-level
+backup for any data that matters.
+
+### Scaling and performance
+
+- Volumes expand without downtime and cannot shrink [C-RES]. Check
+  `allowVolumeExpansion` on the StorageClass first; sources differ.
+- Expanding the SAN through Container Storage is not currently supported; resize
+  it in Azure [C-ESAN].
+- Local NVMe capacity grows by adding nodes [C-NVME].
+- Benchmark with the intended node size, StorageClass and number of workloads.
+
+### Monitoring
+
+- Use Azure Monitor managed Prometheus with the `acstor-metrics-exporter`
+  target; it includes disk I/O, `disk_errors_total` and
+  `disk_readonly_status_gauge`. There is no default Managed Grafana dashboard
+  [C-MON].
+- Check local NVMe free capacity with
+  `kubectl get csistoragecapacities.storage.k8s.io -n kube-system` [C-NVME].
+- **Inference:** alert on pending claims from Kubernetes state metrics, and on
+  SAN capacity from
+  [Elastic SAN metrics](azure-elastic-san-platform.md#monitoring).
+
+### Cost drivers
+
+- Node VMs, including sizes chosen for local NVMe.
+- Elastic SAN base and additional capacity, which snapshots also consume.
+- Whether Container Storage itself carries a charge is unverified. The FAQ's
+  statement of no software fee applies to DACS only [C-FAQ].
+
+### Source conflicts and unchecked items
+
+| Topic | Conflict or gap | Treatment here |
+| --- | --- | --- |
+| Supported clusters | [C-INTRO] includes self-managed Kubernetes; [C-FAQ] says AKS only | Scope to AKS |
+| Version pinning | CLI and Terraform paths differ [C-INST] | Assume automatic updates |
+| Service endpoint name | [C-ESAN] differs from Elastic SAN guidance | Use the global endpoint and test |
+| Published samples | Broken role command and static volume manifest [C-ESAN]; stale version [C-FAQ] | Do not copy |
+| Volume expansion | [C-INST] sample output shows `azuresan-csi` with `ALLOWVOLUMEEXPANSION false`; [C-ESAN] shows `true` | Check before relying on resize |
+| Not checked | AKS and Kubernetes versions, AKS upgrade behaviour with persistent volumes, Network Contributor scope with your own virtual network, Azure Policy built-ins, pricing, module coverage | Verify before use |
+
+### Building blocks and interfaces
+
+| Building block | Platform role and requirement IDs | Interface or dependency | Owner and evidence |
+| --- | --- | --- | --- |
+| Cluster extension and CSI driver | Provisioning; S-REQ-001, 005 | AKS, egress, version updates | Cluster owner; no component |
+| StorageClass | Offered variant and policy; S-REQ-001–003 | Kubernetes API | Storage owner; unverified |
+| Local NVMe | Node-local volumes; S-REQ-004 | Node VM size | Cluster owner; unverified |
+| Elastic SAN | Durable volumes; S-REQ-003, 004 | [Elastic SAN platform](azure-elastic-san-platform.md) | Storage owner; unverified |
+
+### Enterprise integration
+
+| Integration area | Interface, dependency and scope | Responsibilities | Evidence or gap |
+| --- | --- | --- | --- |
+| Landing zone | Provider registration, region, resource groups, state | Enterprise supplies scope; platform installs | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold |
+| Identity | Kubelet identity roles, user-assigned key identity | Identity team assigns; platform reviews | Untested |
+| Networking | Private endpoint, DNS, node subnets, egress | Network owner supplies | Untested |
+| Governance | StorageClass policy, tags, exceptions | Governance and security decide | No assignment |
+| Monitoring | Prometheus, alerts, incident routing | Operations supplies; consumers monitor applications | No alerts mapped |
+
+## Security and threat model
+
+Assets are volume data, snapshots, keys, StorageClasses and the kubelet
+identity. Trust boundaries are namespace to cluster administration, cluster to
+Azure management, and node to backing storage. Kubernetes permissions, Azure
+management rights and data access are separate decisions. No formal threat model
+or risk acceptance exists.
+
+| Threat or risk ID | Requirement and guardrail | Mitigation and owner | Tests and evidence | Residual risk |
+| --- | --- | --- | --- | --- |
+| CS-T1: cross-namespace access or abuse of the privileged provisioner or node identity | S-REQ-002; GR-001, GR-002 | Restricted class and cluster rights, narrow roles, private endpoints; cluster and security | Denied access tests missing | Node compromise can use kubelet rights; TBD |
+| CS-T2: orphaned or lost persistent data | S-REQ-003 | `Retain`, separate resource group, external backup; storage and workload owners | Delete and restore tests missing | Backup method unproven; TBD |
+| CS-T3: upgrade or egress change disrupts storage | S-REQ-005 | Test cluster, egress review, health alerts; cluster owner | Upgrade rehearsal missing | Automatic updates limit control; TBD |
+
+## Patterns
+
+| Pattern and readiness | Design parts used | Requirement IDs | Dependencies and gap |
+| --- | --- | --- | --- |
+| [Private AKS](../../patterns/containers/private-aks.md) | Cluster hosting the extension | S-REQ-001 | Persistent storage is not designed in that pattern |
+| No Container Storage pattern exists | All of [platform design](#platform-design) | S-REQ-001–006 | Engineering owner to define |
+
+## Well-Architected Framework and evidence
+
+The Microsoft
+[service guide catalogue](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/)
+lists no Container Storage guide (checked 2026-12-08). It lists an AKS guide,
+which was not reviewed. This table is this repository's synthesis, not a
+certification.
+
+| Pillar | IDs | Design response | Trade-off or gap |
+| --- | --- | --- | --- |
+| Reliability | S-REQ-003; CS-D1, D3, D5 | Match variant to durability; external recovery | No orchestrator SLA; backup unproven |
+| Security | S-REQ-002; CS-D2 | Private access, narrow roles | No transport encryption on Elastic SAN; no threat model |
+| Cost Optimization | S-REQ-004; CS-D4 | Allocate node and SAN cost | Pricing unchecked |
+| Operational Excellence | S-REQ-005; CS-D6 | Managed upgrades, ordered removal | No component or runbooks |
+| Performance Efficiency | S-REQ-004; CS-D1, D4 | Local NVMe for suitable workloads; benchmark | No measurements |
+
+## Operating model and consumer lifecycle
+
+| Activity | Platform responsibility | Consumer or dependency responsibility | Evidence or action |
+| --- | --- | --- | --- |
+| Onboarding | Confirm region, nodes and class; test claim and restore | State durability and recovery needs; accept ephemeral limits | No runbook |
+| Operations | Watch driver health, capacity and claims | Back up and verify application data | Thresholds TBD |
+| Change and transition | Test node pool changes and extension updates; plan 1.x data migration | Drain safely; confirm replication before node changes | Rollback of an update is unverified |
+| Exceptions and deprecation | Review encryption and network exceptions | Risk owner accepts | None approved |
+| Offboarding | Back up or export, delete claims and volumes, then uninstall; remove retained resources with authority | Data owner confirms export and retention | No runbook |
+
+No retirement notice for version 1.x was seen on its overview page [V1].
+
+## Deployment and guardrails
+
+This repository has no Container Storage module, pattern, deployment root or
+Terragrunt unit. Azure Verified Module coverage was not checked.
+
+| Requirement and guardrail | Checkov, OPA and Azure Policy coverage | Gap and owner |
+| --- | --- | --- |
+| S-REQ-002, [GR-001](../../guardrails/GR-001-network-isolation.md) | None | Endpoint type in StorageClass and volume group; network and policy owners |
+| S-REQ-002, [GR-002](../../guardrails/GR-002-encryption-and-tls.md) | None | Transport gap, local NVMe encryption; security and policy owners |
+| S-REQ-004, [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | None | Tags on driver-created resources unverified; governance owner |
+
+## Promotion gates and acceptance
+
+Recommended gates, not an agreed governance model.
+
+| Gate | Evidence needed | Reviewers and outcome |
+| --- | --- | --- |
+| Review readiness | Selection rationale, requirements and open items | Architecture owner; open |
+| Architecture approval | Variant rules, recovery method, GR-002 decision and threat model | Architecture, security and operations; open |
+| Deployable | Component, controls, tests and runbooks at a recorded revision | Engineering, security and operations; open |
+| Environment verification | Authorised claim, node loss, delete and restore tests | Environment owners; no deployment performed |
+
+## Validation checklist
+
+- [ ] Confirm region, AKS version, node size and operating system.
+- [ ] Check StorageClass reclaim policy, endpoint type and zone settings.
+- [ ] Delete a test node and claim, then restore the data.
+- [ ] Test denied access and the egress rules.
+- [ ] Rehearse an extension update and ordered removal.
+- [ ] Render and review the diagrams.
+
+## Open items
+
+| Item ID | Related IDs | Gap or risk | Owner | Status |
+| --- | --- | --- | --- | --- |
+| CS-OPEN-001 | CS-D1, D3 | Supported variants and recovery unverified, including Azure Backup for Elastic SAN support | Cluster, storage and data owners | Open |
+| CS-OPEN-002 | CS-D6, S-REQ-006 | No deployment, control coverage or upgrade responsibilities; version compatibility unknown | Engineering and security owners | Open |
+| CS-OPEN-003 | CS-D2, D5 | StorageClass standard, reclaim behaviour and Kubernetes access not tested | Cluster owner | Open |
+| CS-OPEN-004 | CS-T1–T3 | No threat model, GR-002 decision or risk acceptance | Security owner | Open |
+
+## Related artefacts and sources
+
+- Reference architectures:
+  [AKS](../containers/azure-kubernetes-service-platform.md),
+  [Elastic SAN](azure-elastic-san-platform.md),
+  [managed disks](azure-managed-disks-platform.md).
+- Pattern: [private AKS](../../patterns/containers/private-aks.md).
+- Selection guide:
+  [storage](../../tech-select-guide/technology-selection-guide-storage.md).
+- Guardrails: GR-001, GR-002 and GR-003 above.
+- Service guide and ADR: none for Container Storage.
+
+Microsoft Learn sources, checked 2026-12-08:
+
+- [C-INTRO] — [Azure Container Storage overview](https://learn.microsoft.com/en-us/azure/storage/container-storage/container-storage-introduction)
+- [C-INST] — [Install on AKS](https://learn.microsoft.com/en-us/azure/storage/container-storage/install-container-storage-aks)
+- [C-NVME] — [Use local disks](https://learn.microsoft.com/en-us/azure/storage/container-storage/use-container-storage-with-local-disk)
+- [C-ESAN] — [Use Elastic SAN](https://learn.microsoft.com/en-us/azure/storage/container-storage/use-container-storage-with-elastic-san)
+- [C-SNAP] — [Volume snapshot and restore](https://learn.microsoft.com/en-us/azure/storage/container-storage/volume-snapshot-restore)
+- [C-ENC] — [Configure encryption for Elastic SAN](https://learn.microsoft.com/en-us/azure/storage/container-storage/configure-encryption-for-elastic-san)
+- [C-ZONE] — [Multi-zone redundancy](https://learn.microsoft.com/en-us/azure/storage/container-storage/enable-multi-zone-redundancy)
+- [C-RES] — [Resize volumes](https://learn.microsoft.com/en-us/azure/storage/container-storage/resize-volume)
+- [C-FAQ] — [Frequently asked questions](https://learn.microsoft.com/en-us/azure/storage/container-storage/container-storage-faq)
+- [C-REM] — [Remove Container Storage](https://learn.microsoft.com/en-us/azure/storage/container-storage/remove-container-storage)
+- [C-MON] — [Enable monitoring](https://learn.microsoft.com/en-us/azure/storage/container-storage/enable-monitoring)
+- [V1] — [Version 1 overview](https://learn.microsoft.com/en-us/azure/storage/container-storage/container-storage-introduction-version-1)
+- [V1-REM] — [Remove version 1](https://learn.microsoft.com/en-us/azure/storage/container-storage/remove-container-storage-version-1)
+- [C-AKSB] — [AKS Backup support matrix](https://learn.microsoft.com/en-us/azure/backup/azure-kubernetes-service-cluster-backup-support-matrix)
+- [C-BPN] — [AKS best practices for NVMe storage](https://learn.microsoft.com/en-us/azure/aks/best-practices-storage-nvme)
+- [C-AKSS] — [AKS storage concepts](https://learn.microsoft.com/en-us/azure/aks/concepts-storage)

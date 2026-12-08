@@ -1,0 +1,26 @@
+flowchart LR
+  clients["External: NFS and SMB clients"]
+  operators["External: operators and deployment pipeline"]
+  ad["External: Active Directory, LDAP and DNS"]
+  subgraph platform["Trust boundary: shared file platform"]
+    account["Recommended: NetApp account"]
+    pool["Recommended: capacity pool"]
+    volume["Recommended: volumes with export policy or ACLs"]
+    snaps["Recommended: snapshots"]
+  end
+  backup["Recommended: backup vault, same region"]
+  replica["Optional: replica volume, another zone or region"]
+  keys["Optional: customer-managed key in Key Vault"]
+  logs["External: Azure Monitor and alerts"]
+
+  clients -->|"mount: NFS or SMB"| volume
+  operators -->|"manage through Azure RBAC"| account
+  account -->|"contains"| pool
+  pool -->|"contains"| volume
+  volume -->|"point-in-time copy"| snaps
+  snaps -->|"vaulted backup"| backup
+  volume -->|"asynchronous replication"| replica
+  account -.->|"AD connection"| ad
+  clients -.->|"authenticate and resolve"| ad
+  account -.->|"encrypt and decrypt"| keys
+  platform -.->|"metrics and logs"| logs

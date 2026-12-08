@@ -96,8 +96,23 @@ different from an NFS design; validate each. Account, share and permission
 boundaries must be designed explicitly rather than assumed to isolate
 consumers. No element is asserted deployed.
 
-A second resource model, `Microsoft.FileShares`, is for NFS only. Check its
-feature, tooling and control support separately; this does not assess it.
+A second resource model, `Microsoft.FileShares`, is for NFS only. Microsoft
+recommends it for new NFS deployments
+([NFS file shares](https://learn.microsoft.com/en-us/azure/storage/files/files-nfs-protocol)).
+Check its feature, tooling and control support separately; this does not assess
+it.
+
+**NFS access and data-loss warnings**
+([NFS file shares](https://learn.microsoft.com/en-us/azure/storage/files/files-nfs-protocol)):
+
+- NFS shares have no user-based authentication. Network access rules
+  authenticate clients, so treat any client on an allowed network path as
+  admitted. Design isolation per share or account and use root squash.
+- Azure file share backup is not supported for NFS. Use a separate, tested copy
+  or backup method.
+- NFS shares do not support geo-redundant (GRS) or geo-zone-redundant (GZRS)
+  storage.
+- Soft delete applies to classic file shares only.
 
 ### Components, standards and interfaces
 
@@ -125,8 +140,8 @@ These are recommendations, not accepted decisions or Microsoft requirements.
 | ID | Requirements | Choice, alternatives and trade-off | Status and owner |
 | --- | --- | --- | --- |
 | F-DEC-001 | F-REQ-001 | Offer only individually validated SMB or NFS variants; protocol choice depends on client, identity and feature needs. Other file services or object storage may fit better. | Recommended; platform architect, authority unverified. |
-| F-DEC-002 | F-REQ-002 | Apply GR-001/002 with protocol-appropriate encrypted transport and authorisation; private path where supported, with controlled exceptions. A restricted network alone does not authorise a client. | Recommended; security and network owners unverified. ADR-0001 is Recommended. |
-| F-DEC-003 | F-REQ-003 | Select share protection and recovery for agreed scenarios and protocol; redundancy alone is not a tested restore. More protection can add cost and constraints. | Recommended; service and data protection owners unverified. |
+| F-DEC-002 | F-REQ-002 | Apply GR-001/002 with protocol-appropriate encrypted transport and authorisation; private path where supported, with controlled exceptions. For SMB, a restricted network alone does not authorise a client. For NFS, the network rules are the access control (see NFS warnings above). | Recommended; security and network owners unverified. ADR-0001 is Recommended. |
+| F-DEC-003 | F-REQ-003 | Select share protection and recovery for agreed scenarios and protocol; redundancy alone is not a tested restore. NFS has no Azure file share backup or geo-redundant storage, so it needs a separate tested copy. More protection can add cost and constraints. | Recommended; service and data protection owners unverified. |
 | F-DEC-004 | F-REQ-004 | Select account, share performance and billing variants after profiling clients and validating compatibility; capacity and performance may increase cost. | Recommended; platform and finance owners unverified. |
 | F-DEC-005 | F-REQ-005/006 | Establish ownership, lifecycle and evidence before promotion; defer implementation to engineering. | Recommended; operations and engineering owners unverified. |
 
@@ -135,7 +150,7 @@ These are recommendations, not accepted decisions or Microsoft requirements.
 | Option | IDs | Fit and trade-off |
 | --- | --- | --- |
 | SMB share candidate | F-REQ-001/002, F-DEC-001/002 | For a compatible SMB client and identity arrangement; validate protocol, permissions, encryption and supported features before offering. |
-| NFS share candidate | F-REQ-001/002, F-DEC-001/002 | For a compatible NFS client; validate identity mapping, network, encrypted transport and feature support separately. Do not assume SMB controls transfer unchanged. |
+| NFS share candidate | F-REQ-001/002, F-DEC-001/002 | For a compatible NFS client; network rules authenticate clients. Validate identity mapping, network, encrypted transport and feature support separately. Do not assume SMB controls transfer unchanged. |
 | Other file or object platform | F-REQ-001, F-DEC-001 | Evaluate where required semantics, dual-protocol behaviour or client support cannot be established; see storage selection guide. |
 | Private or controlled public path | F-REQ-002, F-DEC-002 | Private is the GR-001 default where supported; public requires approved exception, compensating controls, owner and review date. Validate each protocol and client path. |
 | Protection and performance variants | F-REQ-003/004, F-DEC-003/004 | Candidates only; region, protocol, account, backup and feature combinations require independent validation before support is offered. |
@@ -149,7 +164,7 @@ threat model and risk acceptance are missing; security owner to lead review.
 
 | Risk | Requirements and controls | Recommended mitigation and owner | Test and residual risk |
 | --- | --- | --- | --- |
-| F-RISK-001: unauthorised share or file access | F-REQ-002; GR-001/002 | Design protocol-specific authorisation, least privilege and network restrictions; security, platform and consumer. | Test authorised and denied clients and permissions; evidence absent. Identity mapping or configuration errors remain; acceptance unverified. |
+| F-RISK-001: unauthorised share or file access | F-REQ-002; GR-001/002 | Design protocol-specific authorisation, least privilege and network restrictions; for NFS, isolate by share or account, restrict network paths and use root squash; security, platform and consumer. | Test authorised and denied clients and permissions; evidence absent. Identity mapping or configuration errors remain; acceptance unverified. |
 | F-RISK-002: interception or credential exposure | F-REQ-002; GR-002 | Verify approved encrypted transport and supported credential handling for each client/protocol; security and identity. | End-to-end protocol tests absent. Incompatible clients and credential theft remain; risk owner and acceptance unverified. |
 | F-RISK-003: deletion, corruption or unavailable key | F-REQ-003; GR-002 | Agree share protection, key ownership and recovery; platform and data owner. | Restore and key recovery tests absent; data loss remains; risk owner and acceptance unverified. |
 | F-RISK-004: cross-consumer impact or capacity exhaustion | F-REQ-004/005; GR-003 | Agree isolation, capacity monitoring and allocation; platform and finance. | Load and incident tests absent; shared contention remains; acceptance unverified. |
