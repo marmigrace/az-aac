@@ -39,6 +39,11 @@ supports private endpoints or configurable public network access.
 - Use private endpoints for supported Azure services by default. Integrate and
   test private DNS resolution for intended clients; do not assume that
   creating an endpoint alone establishes end-to-end name resolution or access.
+  Before linking a private DNS zone, check for resources of the same service
+  type that clients reach publicly but that have private endpoints elsewhere:
+  the zone can answer `NXDOMAIN` for them
+  ([private endpoint DNS](https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns)).
+  Assess the Fallback to Internet option case by case.
 - Keep public network access disabled by default where the service supports
   that setting. Document and approve exceptions, including unsupported
   services and justified public access, with compensating controls and a
@@ -70,7 +75,8 @@ requirements.
 
 ## Related artefacts and sources
 
-- Capability register: `networking`, `containers`, `security`, and `governance`.
+- Capability register: all domains; apply according to service capability and
+  workload network paths.
 - ADR: [ADR-0001: Hub-spoke and Private Link networking](../adrs/0001-hub-spoke-private-link-networking.md).
 - Microsoft Learn: [Hub-spoke network topology in Azure](https://learn.microsoft.com/azure/architecture/networking/architecture/hub-spoke).
 - Microsoft Learn: [What is Azure Private Link?](https://learn.microsoft.com/azure/private-link/private-link-overview).

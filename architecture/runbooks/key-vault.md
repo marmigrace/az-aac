@@ -49,7 +49,9 @@ Generic roles; no person or team is assigned.
   creating one, allow
   [up to 90 minutes](https://learn.microsoft.com/en-us/azure/key-vault/general/migrate-api-version)
   for logs.
-- Recovery rights agreed in advance (see the recovery sections).
+- Recovery rights agreed in advance (see the recovery sections). Rights for
+  soft-deleted vaults are needed
+  [at subscription level](https://learn.microsoft.com/en-us/azure/key-vault/general/key-vault-recovery).
 - A network path to the private endpoint for data operations.
 - Management tools on supported versions. Control-plane API versions before
   `2026-02-01`
@@ -163,8 +165,10 @@ throttling pages conflict with that page.
 
 [Recovery guide](https://learn.microsoft.com/en-us/azure/key-vault/general/key-vault-recovery).
 Recovering needs `Key Vault Contributor`; listing deleted vaults needs
-`Microsoft.KeyVault/locations/deletedVaults/read`. It works only within the
-retention period.
+`Microsoft.KeyVault/locations/deletedVaults/read`. Microsoft states that
+permissions for soft-deleted vaults are needed **at subscription level**, so a
+role on the resource group is not enough. Confirm who holds them before an
+incident. Recovery works only within the retention period.
 
 1. Get approval. Do not purge anything. A new vault cannot take the name while
    the old one is soft-deleted.

@@ -34,8 +34,11 @@ evidence of control coverage or deployment readiness. The
 [VNet module](../../infra/terraform/modules/networking/virtual-network/README.md)
 also exists. Each pattern's front matter `maturity` records one level:
 `guidance` (written from Microsoft guidance, with `sources_checked`),
-`buildable` (Terraform, entrypoint and automated controls exist) or `verified`
-(tested in Azure, with `verified_on` and `evidence`). Buildable does not mean
+`buildable` (Terraform, entrypoint, automated controls and a
+[requirement register](../requirements/README.md) exist) or `verified`
+(tested in Azure, with `verified_on` and `evidence`). AKS, Event Hubs and
+PostgreSQL stay `guidance` because they have no requirement register; Key Vault
+has a register but no policy controls. Buildable does not mean
 tested in Azure or that control coverage is complete. Even a verified pattern
 requires environment-specific validation and operational ownership.
 

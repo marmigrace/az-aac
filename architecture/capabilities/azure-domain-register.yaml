@@ -20,6 +20,7 @@ domains:
       planned.
     adrs: []
     guardrails:
+      - GR-001
       - GR-002
       - GR-003
     terraform_modules:
@@ -58,6 +59,7 @@ domains:
       architecture/guardrails/coverage.yaml for controls.
     adrs: []
     guardrails:
+      - GR-001
       - GR-002
       - GR-003
     terraform_modules:
@@ -67,6 +69,7 @@ domains:
       Managed AI service capabilities. The module path is planned.
     adrs: []
     guardrails:
+      - GR-001
       - GR-002
       - GR-003
     terraform_modules:
@@ -89,6 +92,7 @@ domains:
       planned.
     adrs: []
     guardrails:
+      - GR-001
       - GR-002
       - GR-003
     terraform_modules:

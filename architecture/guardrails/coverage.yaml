@@ -6,7 +6,7 @@ services:
     GR-001:
       status: partial
       checks: Private cluster and node public IPs disabled.
-      gaps: Public FQDN, DNS, egress, network policies and reachability. Azure definition checks the private cluster only.
+      gaps: Public FQDN, DNS, egress, network policies and reachability. Azure definition checks the private cluster only. azurerm_kubernetes_cluster, its node pools and azapi_resource_action are not matched. Checkov can pass a plan with unknown inline node pools; OPA fails it.
       checkov: infra/policy-as-code/checkov/aks/checks/GR_001_aks_network.py
       opa: infra/policy-as-code/opa/aks/GR_001.rego
       opa_test: infra/policy-as-code/opa/aks/GR_001_test.rego
@@ -17,7 +17,7 @@ services:
     GR-003:
       status: partial
       checks: Required tag keys with non-blank values on the cluster and node pools.
-      gaps: Approved values and other resources. Azure definition checks the cluster only and does not reject whitespace.
+      gaps: Approved values and other resources. Azure definition checks the cluster only and does not reject whitespace. azurerm_kubernetes_cluster, its node pools and azapi_resource_action are not matched. Checkov can pass a plan with unknown inline node pools; OPA fails it.
       checkov: infra/policy-as-code/checkov/aks/checks/GR_003_aks_tags.py
       opa: infra/policy-as-code/opa/aks/GR_003.rego
       opa_test: infra/policy-as-code/opa/aks/GR_003_test.rego
@@ -26,7 +26,7 @@ services:
     GR-001:
       status: partial
       checks: Public network access disabled and no firewall rules.
-      gaps: Private endpoint existence, DNS, routing and reachability.
+      gaps: Private endpoint existence, DNS, routing and reachability. Servers and changes declared with azapi or other tools are not matched.
       checkov: infra/policy-as-code/checkov/postgresql/checks/GR_001_postgresql_public_access.py
       opa: infra/policy-as-code/opa/postgresql/GR_001.rego
       opa_test: infra/policy-as-code/opa/postgresql/GR_001_test.rego
@@ -34,7 +34,7 @@ services:
     GR-002:
       status: partial
       checks: Secure transport required and minimum TLS 1.2.
-      gaps: Encryption at rest, ciphers and client verification. Only OPA fails a missing parameter; Azure evaluation of existing parameters is unverified.
+      gaps: Encryption at rest, ciphers and client verification. Only OPA fails a missing parameter; Azure evaluation of existing parameters is unverified. Servers and changes declared with azapi or other tools are not matched. A parameter whose unknown server_id points outside the module still counts. Checkov misses a parameter name taken from a resource output; OPA fails it.
       checkov: infra/policy-as-code/checkov/postgresql/checks/GR_002_postgresql_tls.py
       opa: infra/policy-as-code/opa/postgresql/GR_002.rego
       opa_test: infra/policy-as-code/opa/postgresql/GR_002_test.rego
@@ -42,7 +42,7 @@ services:
     GR-003:
       status: partial
       checks: Required tag keys with non-blank values on the server and its private endpoint.
-      gaps: Approved values and other resources. Azure definition does not reject whitespace or cover manual endpoint connections.
+      gaps: Approved values and other resources. Azure definition does not reject whitespace or cover manual endpoint connections. Resources declared with azapi or other tools are not matched.
       checkov: infra/policy-as-code/checkov/postgresql/checks/GR_003_postgresql_tags.py
       opa: infra/policy-as-code/opa/postgresql/GR_003.rego
       opa_test: infra/policy-as-code/opa/postgresql/GR_003_test.rego
@@ -51,7 +51,7 @@ services:
     GR-001:
       status: partial
       checks: Public network access disabled and network rules deny by default.
-      gaps: Private endpoint existence, DNS, trusted-services bypass, IP and VNet rules, routing and reachability. Azure defaultAction alias is unverified.
+      gaps: Private endpoint existence, DNS, trusted-services bypass, IP and VNet rules, routing and reachability. Azure defaultAction alias is unverified. Namespaces and changes declared with azapi or other tools are not matched.
       checkov: infra/policy-as-code/checkov/event-hubs/checks/GR_001_event_hubs_network.py
       opa: infra/policy-as-code/opa/event-hubs/GR_001.rego
       opa_test: infra/policy-as-code/opa/event-hubs/GR_001_test.rego
@@ -59,7 +59,7 @@ services:
     GR-002:
       status: partial
       checks: Minimum TLS 1.2, local authentication disabled and no shared access authorization rules.
-      gaps: Encryption at rest, customer-managed keys, ciphers, client TLS and role assignments.
+      gaps: Encryption at rest, customer-managed keys, ciphers, client TLS and role assignments. Namespaces and changes declared with azapi or other tools are not matched.
       checkov: infra/policy-as-code/checkov/event-hubs/checks/GR_002_event_hubs_tls.py
       opa: infra/policy-as-code/opa/event-hubs/GR_002.rego
       opa_test: infra/policy-as-code/opa/event-hubs/GR_002_test.rego
@@ -67,7 +67,7 @@ services:
     GR-003:
       status: partial
       checks: Required tag keys with non-blank values on the namespace and its private endpoint.
-      gaps: Approved values and other resources. Azure definition does not reject whitespace or cover manual endpoint connections.
+      gaps: Approved values and other resources. Azure definition does not reject whitespace or cover manual endpoint connections. Resources declared with azapi or other tools are not matched.
       checkov: infra/policy-as-code/checkov/event-hubs/checks/GR_003_event_hubs_tags.py
       opa: infra/policy-as-code/opa/event-hubs/GR_003.rego
       opa_test: infra/policy-as-code/opa/event-hubs/GR_003_test.rego
@@ -76,7 +76,7 @@ services:
     GR-001:
       status: partial
       checks: Public network access disabled.
-      gaps: Private endpoint, DNS, routing and reachability.
+      gaps: Private endpoint, DNS, routing and reachability. Registries declared with azapi or other tools are not matched by Checkov or OPA; only the plan scanner rejects azapi_resource and azapi_update_resource registries.
       checkov: infra/policy-as-code/checkov/acr/GR_001_acr_public_access.py
       opa: infra/policy-as-code/opa/acr/GR_001.rego
       opa_test: infra/policy-as-code/opa/acr/acr_test.rego
@@ -84,7 +84,7 @@ services:
     GR-002:
       status: partial
       checks: Local admin account disabled. This is not an encryption or TLS check.
-      gaps: No automated encryption or TLS check.
+      gaps: No automated encryption or TLS check. Registries declared with azapi or other tools are not matched by Checkov or OPA; only the plan scanner rejects azapi_resource and azapi_update_resource registries.
       checkov: infra/policy-as-code/checkov/acr/GR_002_acr_admin.py
       opa: infra/policy-as-code/opa/acr/GR_002.rego
       opa_test: infra/policy-as-code/opa/acr/acr_test.rego
@@ -92,7 +92,7 @@ services:
     GR-003:
       status: partial
       checks: Four required tag keys with non-blank values.
-      gaps: Approved values and content; Azure definition does not reject whitespace.
+      gaps: Approved values and content; Azure definition does not reject whitespace. Registries declared with azapi or other tools are not matched by Checkov or OPA; only the plan scanner rejects azapi_resource and azapi_update_resource registries.
       checkov: infra/policy-as-code/checkov/acr/GR_003_acr_tags.py
       opa: infra/policy-as-code/opa/acr/GR_003.rego
       opa_test: infra/policy-as-code/opa/acr/acr_test.rego
@@ -101,7 +101,7 @@ services:
     GR-001:
       status: partial
       checks: Subnet NSG association and default outbound access disabled, for azapi subnets and inline VNet subnets.
-      gaps: NSG rules, routes, flows, reachability and azurerm subnets.
+      gaps: NSG rules, routes, flows, reachability, azurerm subnets and azapi_resource_action. Checkov can pass a plan with one unknown inline subnet; OPA fails it.
       checkov: infra/policy-as-code/checkov/vnet/checks/GR_001_vnet_subnets.py
       opa: infra/policy-as-code/opa/vnet/GR_001.rego
       opa_test: infra/policy-as-code/opa/vnet/GR_001_test.rego
@@ -111,8 +111,8 @@ services:
       gaps: No automated encryption or TLS check.
     GR-003:
       status: partial
-      checks: Required tag keys on the virtual network.
-      gaps: Approved values and other resources.
+      checks: Required tag keys with non-blank values on the virtual network.
+      gaps: Approved values and other resources. Azure definition does not reject whitespace. azapi_resource_action is not matched.
       checkov: infra/policy-as-code/checkov/vnet/checks/GR_003_vnet_tags.py
       opa: infra/policy-as-code/opa/vnet/GR_003.rego
       opa_test: infra/policy-as-code/opa/vnet/GR_003_test.rego

@@ -31,6 +31,16 @@ The baseline blocks trusted services, including Defender for Cloud, and
 `az acr build` does not work without a dedicated agent pool or a firewall
 option
 ([private endpoints](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-private-endpoints)).
+Neither suits this baseline by default:
+
+- [Dedicated agent pools](https://learn.microsoft.com/en-us/azure/container-registry/tasks-agent-pools)
+  are in preview, available only in some regions and billed on pool allocation.
+- The firewall option allows the public IPv4 ranges of the regional registry
+  service tag. The module disables public network access, so this option is
+  incompatible with the baseline and would weaken it.
+
+Recommended: build on a self-hosted build agent with line of sight to the
+private endpoint.
 
 ### Inputs
 

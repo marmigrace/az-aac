@@ -93,8 +93,11 @@ rendered image exists and neither view has been visually checked.
 
 The logical view shows one virtual WAN with hubs in two regions. Spokes,
 branches, ExpressRoute circuits and users connect to a hub. Hubs connect to
-each other. A secured hub sends selected traffic to a firewall or NVA. The
-deployment view shows resource placement and the proposed deployment path.
+each other. A secured hub sends selected traffic to a firewall or NVA. Both
+hubs are drawn with an optional firewall because inter-hub inspection needs
+routing intent on all hubs. A spoke that hosts Bastion behind a secured hub
+has `0.0.0.0/0` propagation disabled. The deployment view shows resource
+placement and the proposed deployment path.
 
 Behaviour:
 
@@ -177,6 +180,12 @@ Two limits restrict mixing models between hubs:
 
 Routing intent behaviour:
 
+- Enabling routing intent affects which prefixes are advertised to on-premises
+  ([V-RI]). Review on-premises route filters and test advertisements before and
+  after the change.
+- Where some hubs have no routing intent, their connections must propagate to
+  the `defaultRouteTable` of each hub that has it. Otherwise connections on the
+  secured hub cannot send packets to the non-secured hub ([V-RI]).
 - A hub has at most two routing policies, each with one next hop ([V-ARCH]).
 - The private traffic policy matches only RFC 1918 ranges by default. Add other
   private ranges explicitly ([V-ARCH]).
@@ -236,7 +245,9 @@ Documented limits as checked; confirm them again before design.
 
 Scaling behaviour: the hub router autoscales on spoke VMs and processed data,
 but not instantly; it can take up to 25 minutes. Set the minimum units to match
-the workload, because autoscale never goes below it ([V-HUB]). Changing
+the workload, because autoscale never goes below it ([V-HUB]). Router
+autoscaling can also affect connectivity to private endpoints ([V-HUB]).
+Changing
 ExpressRoute gateway scale units can cause TCP reconnects and affect private
 endpoints ([V-FAQ]), so Microsoft recommends scaling ahead of demand ([V-PL]).
 For user VPN gateway changes, plan for downtime ([V-FAQ]). Treat gateway sizing

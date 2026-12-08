@@ -64,8 +64,10 @@ APM-S IDs; acceptance criteria are unverified unless specified.
 | APM-S01 | [Programme](../../../TODO.md), agreed for delivery 2026-12-08, and task request | Scope only; approval record and versioned service requirements not supplied. |
 | APM-S02 | [Domain register](../../capabilities/azure-domain-register.yaml) v1; [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Repository files read 2026-12-08; applicability below. |
 | APM-S03 | [API Management key concepts](https://learn.microsoft.com/en-us/azure/api-management/api-management-key-concepts) | Opened and checked 2026-12-08 for APIM platform scope. No tier, policy or security claim verified by this citation. |
-| APM-S04 | [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md); [integration patterns](../../patterns/integration/README.md) | ADR Recommended; no integration patterns documented or deployable. |
+| APM-S04 | [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md); [integration patterns](../../patterns/integration/README.md) | ADR Recommended; no pattern for this service; none deployable. |
 | APM-S05 | [AI gateway capabilities](https://learn.microsoft.com/en-us/azure/api-management/genai-gateway-capabilities) | Opened and checked 2026-12-08; AI gateway is not a separate offering and availability varies by tier. |
+| APM-S06 | [Trusted service connectivity retirement](https://learn.microsoft.com/en-us/azure/api-management/breaking-changes/trusted-service-connectivity-retirement-march-2026) | Checked 2026-12-08; gateway trusted service access ended after 15 March 2026. |
+| APM-S07 | [Analytics dashboard retirement](https://learn.microsoft.com/en-us/azure/api-management/breaking-changes/analytics-dashboard-retirement-march-2027) | Checked 2026-12-08; retirement on 15 March 2027 for classic tiers. |
 
 | Requirement ID | Need and source | Acceptance | Design and pattern | Validation and evidence |
 | --- | --- | --- | --- | --- |
@@ -137,7 +139,7 @@ Neither establishes APIM feature support. Verify actual methods and versions.
 | Decision ID | Requirements | Recommendation, rationale and trade-off | Status / owner |
 | --- | --- | --- | --- |
 | APM-D01 | R01, R04 | Shared API governance with separately versioned consumer and backend contracts; isolation per trust or service need may instead be preferable. Sharing reduces duplication but increases blast radius. | Recommended; platform owner unassigned. |
-| APM-D02 | R02 | Document flows, separate caller, operator and backend permissions, use encrypted transport and prefer supported managed identities. Apply GR-001 defaults conditionally; assess public exposure through approved exception. Private paths add DNS and operations dependencies. | Recommended; security and network owners. ADR-0001 is Recommended. |
+| APM-D02 | R02 | Document flows, separate caller, operator and backend permissions, use encrypted transport and prefer supported managed identities. Apply GR-001 defaults conditionally; assess public exposure through approved exception. Private paths add DNS and operations dependencies. Give the gateway network line of sight to each backend through a private endpoint, network rule or network security perimeter. Do not rely on trusted service firewall bypass: after 15 March 2026 it no longer works from the gateway to Storage, Key Vault, Service Bus, Event Hubs or Container Registry (APM-S06). | Recommended; security and network owners. ADR-0001 is Recommended. |
 | APM-D03 | R01, R03, R05 | Version and review configuration; plan dependency failure, recovery and rollback before onboarding. Central change control improves consistency but slows releases. | Recommended; operations owner. |
 | APM-D04 | R04–R05 | Meter and monitor demand, errors, capacity and cost; assess request admission and isolation per consumer. Limits can protect shared capacity but can reject legitimate calls. | Recommended; platform and FinOps owners. |
 
@@ -181,7 +183,7 @@ boundaries. Mitigations are recommendations, not verified APIM behaviour.
 
 | Requirements | Pattern and readiness | Fit, dependencies and gap |
 | --- | --- | --- |
-| R01–R05 | [Integration pattern index](../../patterns/integration/README.md): none documented or deployable | No APIM golden component or supported variants; engineering to establish parameters, dependencies and controls. |
+| R01–R05 | [Integration pattern index](../../patterns/integration/README.md): no pattern for this service; none deployable | No APIM golden component or supported variants; engineering to establish parameters, dependencies and controls. |
 | R02 | [VNet pattern](../../patterns/networking/virtual-network.md): planned | Optional network building block only; not an APIM pattern or proof of isolation. |
 
 ## Well-Architected Framework and evidence
@@ -207,7 +209,7 @@ selection; no independent review is claimed.
 | Activity | Recommended platform responsibility | Consumer or dependency responsibility | Evidence / action |
 | --- | --- | --- | --- |
 | Onboarding | Review API contract, access, capacity, controls and support boundary. | Supply owner, backend, classification, expected traffic and compatibility tests. | Eligibility and acceptance unverified. |
-| Operations | Monitor errors, capacity, policy changes, certificates and costs; coordinate incident, recovery and provider escalation. | Backend and consumer owners monitor their services and respond to shared incidents. | Alerts, retention, runbooks and objectives TBD. |
+| Operations | Monitor errors, capacity, policy changes, certificates and costs; coordinate incident, recovery and provider escalation. | Backend and consumer owners monitor their services and respond to shared incidents. | Alerts, retention, runbooks and objectives TBD. On classic tiers, plan Azure Monitor workbooks: the built-in analytics dashboard and reports retire on 15 March 2027 (APM-S07). |
 | Change and transition | Assess API, policy and dependency versions; stage changes, communicate and agree rollback triggers. | Test compatibility, cutover and recovery. | Migration plan and approval missing; if rollback cannot restore state, agree forward recovery. |
 | Exceptions and deprecation | Record scope, risk, compensating controls, approver, expiry and review; agree notice and retirement plan. | Risk owner accepts explicitly; consumers migrate. | No exception or notice period approved. |
 | Offboarding | Revoke access, remove configuration and retire resources after authorised retention review. | Confirm dependencies and data disposal authorisation. | Runbook and evidence missing. |

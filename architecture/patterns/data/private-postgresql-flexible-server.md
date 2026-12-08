@@ -125,7 +125,7 @@ been visually reviewed against the diagram standard.
 
 | Field | Value |
 | --- | --- |
-| Implementation status | Module and single-service root exist. Maturity stays guidance: nothing is deployed, and control coverage is as the [coverage register](../../guardrails/coverage.yaml) records |
+| Implementation status | Module and single-service root exist. Maturity stays guidance: no [requirement register](../README.md) exists. Nothing is deployed, and control coverage is as the [coverage register](../../guardrails/coverage.yaml) records |
 | Terraform component | [`infra/terraform/modules/data/postgresql-flexible-server/`](../../../infra/terraform/modules/data/postgresql-flexible-server/README.md) |
 | Version or revision | Wraps the Azure Verified Module `avm-res-dbforpostgresql-flexibleserver` 0.3.0; the module itself is not versioned |
 | Preconfigured baseline | In code: tagged private endpoint, public access off, no firewall rules, Microsoft Entra authentication only, required tags, `require_secure_transport` on, minimum TLS 1.2 by default, PostgreSQL 15 or later, zone-redundant high availability by default (can be changed). Encryption uses service-managed keys |
@@ -150,7 +150,7 @@ is authoritative for names, types and validation.
 | Input | Type and default | Constraint | Operator reason |
 | --- | --- | --- | --- |
 | Name, location, resource group, tags | Strings and map; required | GR-003 tag keys | Identify, place and attribute the server |
-| PostgreSQL version | String; required | 15 or later; check the [version policy](https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-version-policy). PostgreSQL 14 standard support ends 31 January 2027 | Workload compatibility |
+| PostgreSQL version | String; required | 15 or later; check the [version policy](https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-version-policy). PostgreSQL 14 standard support ends 31 January 2027. PostgreSQL 15, the module minimum, ends 11 November 2027. The data platform owner (adopter to appoint) plans the upgrade | Workload compatibility |
 | Compute size and storage | String and number; required | Not Burstable | Capacity from load testing |
 | Storage autogrow (`storage_autogrow_enabled`) | Boolean; default false | Alert on storage use either way. After growth, raise `storage_mb` to match before the next apply: the module warns that a smaller value replaces the server | Avoid a full server |
 | Minimum TLS version (`ssl_min_protocol_version`) | String; default `TLSv1.2` | `TLSv1.2` or `TLSv1.3` | Client support |
@@ -183,7 +183,7 @@ is authoritative for names, types and validation.
 | Performance Efficiency | Synchronous replication can add commit latency. Demand and limits are a gap. |
 | Identity | Prefer managed identities. The module turns password authentication off with no input to turn it on; check client compatibility before using it. |
 | Network | The module creates the private endpoint and its DNS zone group, not the subnet, DNS zone, zone links or routes. |
-| Data | [Encryption at rest is always on](https://learn.microsoft.com/en-us/azure/postgresql/security/security-data-encryption). Microsoft documents a [best-effort restore of a deleted server for 5 days](https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/how-to-restore-deleted-server); other Microsoft Learn pages conflict with this. Do not plan recovery around it. Use a delete lock. |
+| Data | [Encryption at rest is always on](https://learn.microsoft.com/en-us/azure/postgresql/security/security-data-encryption). Microsoft documents a [best-effort restore of a deleted server for 5 days](https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/how-to-restore-deleted-server); other Microsoft Learn pages conflict with this. Do not plan recovery around it. **Deleting a server deletes all its backups.** Use a delete lock. Microsoft also lists [backup immutability](https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore) as a preview that cannot be reversed; this pattern has not assessed or enabled it. |
 | Operations | A [restore runbook](../../runbooks/postgresql.md) exists, untested. Other procedures are open items in the reference architecture. |
 
 ## Requirement inheritance
@@ -259,5 +259,7 @@ restore a server.
   [TLS](https://learn.microsoft.com/en-us/azure/postgresql/security/security-tls),
   [encryption at rest](https://learn.microsoft.com/en-us/azure/postgresql/security/security-data-encryption),
   [Microsoft Entra authentication](https://learn.microsoft.com/en-us/azure/postgresql/security/security-entra-concepts),
-  [backup and restore](https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore).
+  [backup and restore](https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore),
+  [service overview and region limits](https://learn.microsoft.com/en-us/azure/postgresql/overview),
+  [version policy](https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-version-policy).
   Behaviour has not been verified in an Azure environment.

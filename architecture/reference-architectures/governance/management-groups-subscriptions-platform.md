@@ -82,8 +82,19 @@ as data sovereignty or quota scale (MG-SRC-002).
 | Request | Collect owner, purpose, environment, budget, classification and connectivity; apply the organisation's approval. |
 | Provision | Create or reuse a subscription, place it, assign groups and workload identities, tags, budget and network. Programmatic creation needs a supporting commercial agreement. |
 | Operate | Review access, policy compliance, quota and cost; enable Service Health alerts. Budgets alert but do not cap spend. |
-| Move | Assess policy and role changes first. A custom role assignment can block a move if its definition is out of scope at the destination (MG-SRC-001). |
-| Retire | Confirm data retention and dependencies, then move to Decommissioned and cancel under authorised change. |
+| Move | Assess policy and role changes first. A custom role assignment can block a move if its definition is out of scope at the destination (MG-SRC-001). A move also takes all the subscription's historical cost with it, which changes management group cost history ([MG-SRC-007]). Warn finance before a move. |
+| Retire | Export required data and confirm retention and dependencies first, then move to Decommissioned and cancel under authorised change. Cancellation deletes data; see the warning below. |
+
+**Warning: cancelling a subscription leads to permanent data deletion
+([MG-SRC-006]).** Microsoft waits 30 to 90 days before permanently deleting
+data. The Cloud Adoption Framework page (MG-SRC-004) instead gives 30 to 60
+days for Decommissioned subscriptions. Do not rely on either window: export and
+check everything you need, and confirm deletion timing, before cancelling.
+
+Azure Blueprints [retires on 31 January 2027](https://learn.microsoft.com/en-us/azure/governance/blueprints/overview)
+([MG-SRC-008]). Estates that use it to set up subscriptions must export and
+migrate first; follow
+[Azure Blueprints migration](../management/arm-bicep-deployment-platform.md#azure-blueprints-migration).
 
 ## Threats, WAF and operations
 
@@ -122,6 +133,10 @@ MG-SRC-001 to MG-SRC-005 are the Microsoft Learn links above, opened and
 checked 2026-12-08. The module indexes are Azure project sources on GitHub, not
 Microsoft Learn. Current estate, licensing for Privileged Identity Management
 and sovereign cloud differences are **unverified**.
+
+- [MG-SRC-006] — [Cancel your Azure subscription](https://learn.microsoft.com/en-us/azure/cost-management-billing/manage/cancel-azure-subscription), checked 2026-12-08.
+- [MG-SRC-007] — [Cost Management and Billing overview](https://learn.microsoft.com/en-us/azure/cost-management-billing/cost-management-billing-overview), checked 2026-12-08.
+- [MG-SRC-008] — [Azure Blueprints overview](https://learn.microsoft.com/en-us/azure/governance/blueprints/overview), checked 2026-12-08.
 
 MG-OPEN-001: governance and platform owners confirm hierarchy, names and
 default placement. MG-OPEN-002: billing owners confirm the agreement and who

@@ -13,10 +13,10 @@ deployed to Azure. VNet work is partial and not verified end to end.
 ## Scope
 
 Operation of one virtual network built from the
-[VNet pattern](../patterns/networking/virtual-network.md). Subnets, NSGs,
-routes, peering, gateways, outbound resources, private endpoints and DNS are
-managed separately. Requirements are in the
-[VNet register](../requirements/vnet.yaml).
+[VNet pattern](../patterns/networking/virtual-network.md). The component manages
+the VNet and the subnets you list. NSGs and their rules, route tables, peering,
+gateways, outbound resources, private endpoints and DNS are managed separately.
+Requirements are in the [VNet register](../requirements/vnet.yaml).
 
 ## Roles
 
@@ -58,8 +58,19 @@ Generic roles; no person or team is assigned.
 
 ### Add or change a subnet or connection
 
-Subnets are inputs to the component; other connections are outside it. Before a
-change:
+Subnets are inputs to the component; other connections are outside it.
+
+**Warning: the module turns default outbound access off unless you set it
+otherwise. Applying it to an existing subnet can break connectivity.** According
+to [default outbound access](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access):
+
+- Existing virtual machines must be stopped and deallocated before a change to a
+  subnet's private setting, in either direction, takes effect on their network
+  interfaces. Plan the outage.
+- Configured routes with next hop type `Internet` break in a private subnet.
+
+Before changing an existing subnet, list its virtual machines and routes, and
+have the replacement outbound method working. Before a change:
 
 1. Record the approved flows and both directions of routing.
 2. Choose an explicit outbound method for any subnet that needs one. For API
@@ -118,5 +129,5 @@ reviews, exceptions and incident notes. Protect state, plans and outputs.
 
 All of this runbook, including deployment, address changes, outbound design,
 flow testing, monitoring, recovery and rollback. No Azure Policy assignment or
-backend initialisation has occurred. Terraform provider behaviour for
-`default_outbound_access_enabled` is unverified.
+backend initialisation has occurred. How Azure applies the module's
+`default_outbound_access_enabled` setting is unverified.

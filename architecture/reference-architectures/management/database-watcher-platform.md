@@ -313,7 +313,7 @@ Prerequisites:
   `MS_EnablePerformanceMonitoringPreview` on each user database. Enable Managed
   Instance with a script in `master` [DW-SRC-006].
 - Check the Fabric tenant setting "Users can access the Database hub (preview)"
-  (Database Hub pages, [DW-SRC-005] to [DW-SRC-008]).
+  [DW-SRC-008].
 
 Unchecked: private connectivity or behaviour with public network access
 disabled, service level, audit and resilience of Database Hub collection. No

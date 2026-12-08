@@ -131,6 +131,17 @@ topology, ingress, egress rules, regional layout and the management path remain
 unresolved, as do all of these for Automatic. A private endpoint is not assumed
 to be available for every AKS path.
 
+**Do not use NGINX ingress from the application routing add-on.** Microsoft
+provided critical security patches for those resources only through November
+2026, which has passed (AKS-SRC-005). The same page says not to use the managed
+NGINX ingress controller as a security boundary between tenants sharing a
+cluster. Recommended: use Gateway API or another supported ingress, and migrate
+existing NGINX ingress now. For AKS Automatic, Gateway API through the
+application routing add-on applies to new clusters starting on AKS 1.36
+(AKS-AUTO-SRC-002). The AKS overview still lists managed NGINX for Automatic
+(SRC-004); because the pages disagree, check what each cluster runs and plan
+migration for Automatic clusters created before 1.36.
+
 ### Components, standards and interfaces
 
 | Building block | Role and requirement | Interface / dependency | Owner and evidence |
@@ -377,5 +388,9 @@ does not prove live enforcement or operational acceptance.
 - [ADR catalogue](../../adrs/README.md); ADR-0001 and ADR-0002 are Recommended.
 - [AKS overview](https://learn.microsoft.com/en-us/azure/aks/what-is-aks),
   opened and checked 2026-12-08 as stated in SRC-004.
+- [AKS-AUTO-SRC-002] — [AKS Automatic overview](https://learn.microsoft.com/en-us/azure/aks/intro-aks-automatic)
+- [AKS-SRC-005] — [Application routing add-on](https://learn.microsoft.com/en-us/azure/aks/app-routing),
+  used for the NGINX support date and tenancy warning (evidence review
+  2026-12-08).
 - No workload composition, Azure deployment, independent security review or
   independent evidence-verifier review is claimed for this design.

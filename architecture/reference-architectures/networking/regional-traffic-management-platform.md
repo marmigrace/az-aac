@@ -27,7 +27,7 @@ Workload owners retain application authentication and backend design.
 | Contract element | Recommendation and gaps |
 | --- | --- |
 | Consumers and interfaces | Workload teams request regional listeners, backend pools and health checks; clients use the agreed HTTP(S) or TCP/UDP interface. API versions and eligible consumers are unagreed. |
-| Variants and inputs | Application Gateway WAF v2 for HTTP(S); Standard Load Balancer for TCP/UDP. Supply region, ports, exposure, backend ownership, health path, certificate, capacity and recovery needs. Verify SKU, zones, protocol and region support. |
+| Variants and inputs | Application Gateway WAF v2 for HTTP(S); Standard Load Balancer for TCP/UDP. Application Gateway needs its own subnet; Standard Load Balancer needs network security group rules that allow the traffic. Supply region, subnets, ports, exposure, backend ownership, health path, certificate, capacity and recovery needs. Verify SKU, zones, protocol and region support. |
 | Expectations | Availability, latency, throughput, support hours and recovery targets are unverified; no service commitment is made. |
 | Responsibilities | Network platform recommends configuration and monitoring; consumer operates backends and supplies health semantics; security, DNS, certificate and landing-zone teams supply dependencies. Actual owners and escalation are unagreed. |
 
@@ -71,8 +71,8 @@ No actual topology or integration is evidenced.
 
 | ID | Choice and service-specific design; sources opened and checked 2026-12-08, behaviour untested |
 | --- | --- |
-| RT-DEC-001 | Recommend Application Gateway WAF v2 for HTTP(S): plan listeners, host/path rules, backend HTTP settings, probes, TLS termination and, where required, re-encryption. Associate a WAF policy and tune rules using logs and controlled tests before enforcement. WAF does not protect the gateway's TCP/TLS proxy; it is not a UDP load balancer. Confirm the [gateway overview](https://learn.microsoft.com/azure/application-gateway/overview), [WAF overview](https://learn.microsoft.com/azure/web-application-firewall/ag/ag-overview) and [TCP/TLS proxy](https://learn.microsoft.com/en-us/azure/application-gateway/tcp-tls-proxy-overview). |
-| RT-DEC-001 | Recommend Standard Load Balancer for regional Layer 4 TCP/UDP, using frontend, rule, backend pool and health probe. It does not terminate TLS or provide a web firewall; applications must protect their own protocol and credentials. Validate probe protocol, backend return path, outbound connectivity and zone design separately; do not assume an inbound rule supplies outbound access. See [Load Balancer overview](https://learn.microsoft.com/azure/load-balancer/load-balancer-overview). |
+| RT-DEC-001 | Recommend Application Gateway WAF v2 for HTTP(S): plan listeners, host/path rules, backend HTTP settings, probes, TLS termination and, where required, re-encryption. Associate a WAF policy and tune rules using logs and controlled tests before enforcement. WAF does not protect the gateway's TCP/TLS proxy; it is not a UDP load balancer. The gateway requires its own subnet, which cannot contain other resource types. Confirm the [gateway overview](https://learn.microsoft.com/azure/application-gateway/overview), [WAF overview](https://learn.microsoft.com/azure/web-application-firewall/ag/ag-overview) and [TCP/TLS proxy](https://learn.microsoft.com/en-us/azure/application-gateway/tcp-tls-proxy-overview). |
+| RT-DEC-001 | Recommend Standard Load Balancer for regional Layer 4 TCP/UDP, using frontend, rule, backend pool and health probe. It is closed to inbound connections by default: allow the required traffic with a network security group on the backend subnet or network interface, because traffic is blocked where neither has one. It does not terminate TLS or provide a web firewall; applications must protect their own protocol and credentials. Validate probe protocol, backend return path, outbound connectivity and zone design separately; do not assume an inbound rule supplies outbound access. See [Load Balancer overview](https://learn.microsoft.com/azure/load-balancer/load-balancer-overview). |
 | RT-DEC-002 | Choose internal or justified public frontend, document allowed paths and restrict direct backend bypass. GR-001 private-endpoint default applies only where supported; public exposure or unsupported controls need documented approval, compensating controls and expiry. GR-002 applies to client and backend paths; pass-through does not remove backend TLS responsibility. Network and security owners to verify. |
 | RT-DEC-003 | Select zone and capacity options against regional availability; test probe failure, backend drain, scale and recovery. WAF inspection, additional instances and logs add cost; health probes cannot detect every application failure. Consumer defines meaningful health and operations owns response. |
 
@@ -106,7 +106,7 @@ trust boundaries. Security must complete a formal threat model.
 
 ## Pattern, deployment and guardrail gaps
 
-The [VNet pattern](../../patterns/networking/virtual-network.md) is a planned
+The [VNet pattern](../../patterns/networking/virtual-network.md) is a buildable
 network dependency, not an ingress implementation. No regional gateway or
 load-balancer golden pattern, runnable entrypoint, state owner, version or
 test evidence has been established here. The

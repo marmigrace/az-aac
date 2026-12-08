@@ -40,7 +40,7 @@ and storage account remain until the template is deleted.
 | ID | Recommended choice and trade-off; no decision accepted |
 | --- | --- |
 | IB-D1 | Use a user-assigned identity limited to the image, storage and network actions it needs. A separate identity on the build VM can fetch secrets without giving the service direct access. |
-| IB-D2 | Bring both the build VM and container instance subnets. Microsoft [recommends this topology](https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-networking) for most scenarios; the network must be in the service region, and you operate egress and rules. |
+| IB-D2 | Bring both the build VM and container instance subnets. Microsoft [recommends this topology](https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-networking) for most scenarios; delegate the container instance subnet to `Microsoft.ContainerInstance/containerGroups`, keep the network in the service region, and operate egress and rules. |
 | IB-D3 | Reach firewalled artefact storage by allowing the delegated container instance subnet. IP allow-listing of service addresses is not supported. |
 | IB-D4 | Publish versioned images to Compute Gallery and keep template definitions in source control. The template resource is immutable and cannot be moved. |
 | IB-D5 | Rebuild on a defined schedule from patched sources, test before release and define how consumers move off old versions. |
@@ -91,3 +91,5 @@ Verify actual resources before relying on either (IB-OPEN-001). Region support,
 quota, Windows networking behaviour and gallery replication limits are
 **unverified**. IB-OPEN-002: engineering assesses the module, state boundary
 and control coverage.
+
+- [IB-SRC-001] — [VM Image Builder networking](https://learn.microsoft.com/en-us/azure/virtual-machines/linux/image-builder-networking)

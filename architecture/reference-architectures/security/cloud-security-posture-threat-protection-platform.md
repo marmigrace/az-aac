@@ -65,6 +65,7 @@ traceability model are unverified.
 | CSP-SRC-002 | [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md). | Repository guardrail intent; revision unrecorded. |
 | CSP-SRC-003 | [ADR catalogue](../../adrs/README.md) and [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md), dated 2026-12-07. | Catalogue candidates and network ADR Recommended; no posture or protection ADR accepted. |
 | CSP-SRC-004 | [Microsoft Defender for Cloud introduction](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-cloud-introduction). | Checked during authoring 2026-12-08 for CSPM and workload protection; no independent evidence-verifier review. Specific plan, coverage, availability, network and security behaviour unverified here. |
+| CSP-SRC-005 | [Connect your Azure subscriptions to Defender for Cloud](https://learn.microsoft.com/en-us/azure/defender-for-cloud/connect-azure-subscription). | Checked 2026-12-08 for free foundational CSPM, charging triggers and plan scope. |
 
 | Requirement ID | Requirement and source | Target or acceptance | Design and pattern | Validation and evidence |
 | --- | --- | --- | --- | --- |
@@ -124,6 +125,10 @@ coverage, permissions and delivery paths must be verified per resource.
 
 ## Technical design and decisions
 
+Microsoft states that Defender for Cloud is expanding to the Defender portal
+and lists DevSecOps among its core components (CSP-SRC-004). DevSecOps is not
+designed here; confirm which portal operators and responders will use.
+
 All choices are recommended. A consequential posture/protection decision needs
 owner review and potentially an ADR; neither the catalogue nor ADR-0001 is
 acceptance of it. Exceptions need scope, risk, compensating controls,
@@ -131,9 +136,21 @@ accountable approval and review or expiry. None is approved here.
 
 | Decision ID | Requirements | Choice, rationale and trade-off | Status and evidence | Recommended owner |
 | --- | --- | --- | --- | --- |
-| CSP-DEC-001 | CSP-REQ-001–002, 005 | Start assessment with Defender for Cloud for CSPM and workload protection, based on CSP-SRC-004; assess scope and coverage separately for each. A shared service may simplify oversight but concentrates cost and operating dependency. | Recommended; no plan or selection accepted. | Security architect. |
+| CSP-DEC-001 | CSP-REQ-001–002, 005 | Start assessment with Defender for Cloud for CSPM and workload protection, based on CSP-SRC-004; assess scope and coverage separately for each. Begin with free foundational CSPM and enable paid plans only after cost approval (CSP-SRC-005). A shared service may simplify oversight but concentrates cost and operating dependency. | Recommended; no plan or selection accepted. | Security architect. |
 | CSP-DEC-002 | CSP-REQ-001–002, 004 | Reconcile assessed resources with inventory and assign finding and alert owners; separate detection, policy enforcement, remediation and acceptance. Completeness and triage create ongoing work. | Recommended; no coverage or workflow evidence. | Security operations/governance. |
 | CSP-DEC-003 | CSP-REQ-003–005 | Protect access and evidence, agree service recovery, capacity and cost allocation before onboarding. Central telemetry aids response but increases data and service dependencies. | Recommended; GR-001–003 where applicable; settings unverified. | Security/identity/operations/FinOps. |
+
+**Cost warning: enabling Defender plans starts charges (CSP-SRC-005).**
+
+- Foundational CSPM is free.
+- Paid plans start charging after the 30-day trial, based on the plans enabled.
+- Malware scanning in Defender for Storage is not part of the free trial and is
+  charged from the first day.
+- A plan enabled on a subscription protects, and can bill for, the other
+  resources in that subscription, not only the ones you had in mind. The billing
+  effect is an inference from that scope; check current pricing.
+
+Agree the plans, scope, budget and cost owner before enabling them.
 
 ### Alternatives and variants
 
@@ -176,7 +193,7 @@ verification.
 | --- | --- | --- | --- |
 | Reliability | CSP-REQ-002, 004; CSP-DEC-003. | Alert delivery and response dependencies, recovery and freshness untested. | CSP-SRC-004; availability behaviour unverified. |
 | Security | CSP-REQ-001–004; CSP-DEC-001–003; GR-001/002. | Broader visibility versus access and privacy risk; detection is not complete coverage. | CSP-SRC-004; plan-specific controls unverified. |
-| Cost Optimization | CSP-REQ-005; CSP-DEC-003; GR-003. | Protection scope, telemetry and operations costs require inventory and budgets. | Plan and pricing unverified. |
+| Cost Optimization | CSP-REQ-005; CSP-DEC-003; GR-003. | Protection scope, telemetry and operations costs require inventory and budgets. Paid plans charge after the trial; some features charge from the first day. | CSP-SRC-005; pricing amounts unverified. |
 | Operational Excellence | CSP-REQ-002, 004; CSP-DEC-002–003. | Central triage needs ownership, response capacity and remediation handoffs. | Runbooks and response targets missing. |
 | Performance Efficiency | CSP-REQ-001–002, 005; CSP-DEC-001–003. | Assessment freshness, volume and integrations require measurement. | Product limits and performance unverified. |
 
@@ -188,7 +205,7 @@ verification.
 | Operations | Reconcile coverage, monitor health and alerts, triage, track remediation, capacity, cost and recovery. | Resource owners investigate and remediate; incident responders coordinate incidents. | Cadence, retention, response targets and exercises missing. |
 | Change and transition | Assess scope, feature, interface, version, cost and control changes; stage, communicate and set rollback triggers. | Test affected integrations and migrate ownership. | Baseline and compatibility plan missing; if evidence or configuration cannot be restored, stop and escalate. |
 | Exceptions and deprecation | Track risk, compensation, approval and expiry; communicate retirement and support period. | Risk owner accepts exceptions; consumers migrate and close findings. | Approval and notice period unverified. |
-| Offboarding | Remove authorised scope access and integrations; retain or dispose of findings under agreed policy. | Confirm ownership transfer, remaining coverage and authorisation. | Retention and disposal evidence missing. |
+| Offboarding | Remove authorised scope access and integrations; retain or dispose of findings under agreed policy. Confirm that plan charges have stopped. | Confirm ownership transfer, remaining coverage and authorisation. | Retention and disposal evidence missing. |
 
 ## Deployment and guardrails
 
@@ -254,4 +271,5 @@ during authoring.
 - [Security patterns](../../patterns/security/README.md), [ADR catalogue](../../adrs/README.md), [domain register](../../capabilities/azure-domain-register.yaml); no posture-specific pattern or accepted ADR identified.
 - [Microsoft Defender for Cloud introduction](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-cloud-introduction), CSP-SRC-004.
 - [Azure Well-Architected Framework pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars); framework reference, opened and checked 2026-12-08.
+- [CSP-SRC-005] — [Connect your Azure subscriptions to Defender for Cloud](https://learn.microsoft.com/en-us/azure/defender-for-cloud/connect-azure-subscription), checked 2026-12-08.
 - Workload compositions consuming this platform: none identified.

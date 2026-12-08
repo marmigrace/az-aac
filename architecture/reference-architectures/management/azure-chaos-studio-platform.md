@@ -271,16 +271,21 @@ restore step. Some actions have a parameter, such as `RestoreOnStop`, that
 controls what happens at stop [ACT]. A Cancelable failover is therefore not
 necessarily restored; check the parameters of each action.
 
-**Some actions destroy data or capacity** [ACT]:
+**Some actions destroy data or capacity, or leave state changed** [ACT]:
 
 - SQL failover has a `ForceAllowDataLoss` parameter: "`true` uses a forced
   failover, which can lose data";
 - Delete instances removes random scale set instances;
-- Flush database is used by both cache stampede templates.
+- Flush database is used by both cache stampede templates;
+- SQL Force unlink (Discrete) removes linked databases from a geo-replication
+  group;
+- Storage Planned failover is Discrete, so it is not undone;
+- Change subscription state and Change topic state are Discrete and do not
+  restore the original state.
 
-**Recommended:** require explicit approval for each destructive action, keep
-`ForceAllowDataLoss` false and run these only where the data and instances can
-be lost or rebuilt.
+**Recommended:** require explicit approval for each of these actions, keep
+`ForceAllowDataLoss` false, write the restore step for each Discrete action, and
+run these only where the data and instances can be lost or rebuilt.
 
 ### Regions
 
@@ -515,7 +520,8 @@ Recommended gates, not an agreed governance model.
 - [ ] Recheck Scenario, action, region and preview status.
 - [ ] Test denied start and review effective identity roles.
 - [ ] Confirm agent targets have a managed identity and both network paths.
-- [ ] Approve each destructive action and confirm `ForceAllowDataLoss` is false.
+- [ ] Approve each destructive or non-restoring action and confirm
+      `ForceAllowDataLoss` is false.
 - [ ] Rehearse cancel, restore and recovery without the Workspace.
 - [ ] Check every action status against health signals.
 - [ ] Render and review the diagrams.

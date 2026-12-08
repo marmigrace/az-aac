@@ -83,6 +83,13 @@ update behaviour rather than assume support. Clients cross ingress; app
 outbound traffic crosses a separate network boundary to external services.
 Telemetry and secrets cross separately owned management boundaries.
 
+Two prerequisites apply to pulls from Azure Container Registry (AS-SRC-004).
+The registry must allow ARM audience tokens, or image pulls fail; check this
+before applying the registry hardening discussed in the
+[ACR platform](../containers/azure-container-registry-platform.md). A
+network-protected registry also needs the pull routed through the virtual
+network with the `vnetImagePullEnabled` site setting.
+
 | Component | Role and dependency |
 | --- | --- |
 | App and plan | Hosting and shared capacity, AS-REQ-001/004; plan tier, OS and runtime/version matrix unverified. |
@@ -102,8 +109,8 @@ are external dependencies. Ownership, supported versions and integration
 evidence are unagreed. Existing baseline and implemented topology are unknown.
 No App Service pattern or golden component was identified in the
 [compute patterns](../../patterns/compute/README.md); the
-[private ACR pattern](../../patterns/containers/private-acr.md) is planned
-and applies only if that registry is selected.
+[private ACR pattern](../../patterns/containers/private-acr.md) is buildable,
+not verified in Azure, and applies only if that registry is selected.
 
 ## Security and Well-Architected assessment
 
@@ -164,3 +171,7 @@ AS-OPEN-003: security/network and policy owners assess threats and control
 coverage. AS-OPEN-004: engineering/operations provide implementation,
 diagrams, recovery and test evidence. All open; dates and reviewers unverified.
 No checks, deployment or approval are recorded in this design.
+
+## Additional sources
+
+- [AS-SRC-004] — [Configure a custom container](https://learn.microsoft.com/en-us/azure/app-service/configure-custom-container)

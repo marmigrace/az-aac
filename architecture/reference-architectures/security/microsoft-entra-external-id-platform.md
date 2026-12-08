@@ -39,10 +39,12 @@ for the adopting organisation.
 Microsoft states that Azure AD B2C has not been
 [available for new customers to buy since 1 May 2025](https://learn.microsoft.com/en-us/azure/active-directory-b2c/faq#azure-ad-b2c-end-of-sale)
 (EID-SRC-002). Existing customers can continue to use it, Microsoft says it
-will support it until at least May 2030, and the P2 tier was set to end on
-15 March 2026. External ID is the
+will support it until at least May 2030. The P2 tier has been retired in Azure
+AD B2C tenants. External ID is the
 [next-generation CIAM service](https://learn.microsoft.com/en-us/entra/external-id/customers/overview-customers-ciam),
-where new features are built (EID-SRC-003).
+where new features are built (EID-SRC-003). The same page gave
+31 August 2026 as the retirement date for External ID User Insights dashboards;
+do not plan on them.
 
 What this means:
 
@@ -71,7 +73,7 @@ extension APIs, and the application and its tokens.
 | EID-D2 | Start with Microsoft-hosted sign-in. [Embedded native or Bring Your Own UX](https://learn.microsoft.com/en-us/entra/external-id/customers/concept-choose-authentication-approach) gives more control, but your team then maintains screens or a website. Bring Your Own UX and Native Authentication API V2 are in preview (EID-SRC-005). |
 | EID-D3 | Choose the tenant country or region before creation; it [cannot be changed later](https://learn.microsoft.com/en-us/entra/external-id/customers/how-to-create-external-tenant-portal). The Go-Local data residency add-on is offered for Australia and Japan at extra cost (EID-SRC-006, EID-SRC-007). |
 | EID-D4 | Require multifactor authentication, prefer passkeys where the chosen approach supports them, and add a web application firewall on a custom domain and sign-up fraud protection according to risk. More friction and integrations are the trade-off. |
-| EID-D5 | Send sign-in and audit logs to Azure Monitor, and assign alert owners. |
+| EID-D5 | Send sign-in and audit logs to Azure Monitor, and assign alert owners. Azure Monitor for external tenants and sign-up logs are in **preview** (EID-SRC-009). Until that is acceptable, review logs in the tenant and agree who does it and how often; retention and export there are unverified. |
 
 Microsoft's
 [security guidance for external tenants](https://learn.microsoft.com/en-us/entra/external-id/customers/concept-security-customers)

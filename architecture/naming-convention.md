@@ -27,8 +27,17 @@ The component order is this repository's choice; Microsoft's examples vary by
 resource. Workload, environment and region are your inputs. Leave out a part
 only when a length limit forces it, region first.
 
+Key vault names are limited to 3 to 24 characters, so the full format does not
+fit: `kv-orders-test-australiaeast-001` is 32 characters. Leave out the region,
+for example `kv-orders-test-001`.
+
 Storage accounts and container registries cannot use hyphens: write the same
-parts together, for example `storderstest001` or `crorderstest001`.
+parts together. A registry name can keep the region, for example
+`crorderstestaustraliaeast001`. A storage account name cannot, for example
+`storderstest001`.
+
+Key vault, container registry and storage account names must be globally unique,
+so a name that follows this format can already be taken.
 
 Never put personal or confidential information in a name or tag. Check each
 resource's

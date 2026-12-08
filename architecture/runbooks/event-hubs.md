@@ -88,11 +88,19 @@ Do not use the deprecated upper-case metrics, such as `INMSGS`.
 5. Compare the oldest unprocessed event with the retention period, and tell the
    data owner if events could expire first. Changing retention
    [also applies to existing events](https://learn.microsoft.com/azure/event-hubs/event-hubs-features),
-   so do not shorten it during an incident.
+   so do not shorten it during an incident. If you lengthen it outside
+   Terraform, set `message_retention_days` to match before the next apply.
+   Otherwise the apply restores the old value, and events can expire (the effect
+   on existing events was not rechecked in the latest review).
 6. Add partitions only on Premium or Dedicated, and only with approval. The
    count cannot be reduced, and
    [adding partitions changes how keys map to partitions](https://learn.microsoft.com/azure/event-hubs/dynamically-add-partitions).
-   Restart event processor instances afterwards.
+   Restart event processor instances afterwards. Then raise `partition_count` in
+   Terraform to match before the next apply. The count
+   [can be increased but not decreased](https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-scalability),
+   and the
+   [AzureRM 4.12.0 provider rejects a decrease](https://raw.githubusercontent.com/hashicorp/terraform-provider-azurerm/v4.12.0/internal/services/eventhub/eventhub_resource.go),
+   so later applies fail until the code matches.
 7. Expect reprocessing after a restart; processing must be idempotent.
 
 ## Throttling
@@ -126,9 +134,10 @@ Do not use the deprecated upper-case metrics, such as `INMSGS`.
 Event Hubs is
 [zone redundant automatically in supported regions](https://learn.microsoft.com/azure/reliability/reliability-event-hubs),
 with no failover step. Expect possible short interruption, keep clients
-retrying and verify send and receive. Dedicated needs at least three capacity
-units. Other Microsoft pages limit zone redundancy to Premium and Dedicated,
-and an old namespace might not have it; confirm yours before you need it.
+retrying and verify send and receive. Microsoft states that
+[all service tiers support zone redundancy](https://learn.microsoft.com/en-us/azure/reliability/reliability-event-hubs).
+Dedicated needs at least three capacity units. Confirm that your namespace has
+it before you need it.
 
 ## Regional failover: geo-replication
 
@@ -140,6 +149,17 @@ Before an incident, the secondary region needs its own private endpoint, DNS,
 checkpoint store and compute. Use current SDKs: geo-replication changes the
 AMQP checkpoint format, and a forced promotion before a new-format checkpoint
 exists risks data loss.
+
+**Secondary region outage with synchronous replication:**
+[the primary cannot complete writes while any secondary region is
+unavailable](https://learn.microsoft.com/en-us/azure/reliability/reliability-event-hubs).
+Promotion is not the fix for this case. Microsoft's remedy is to remove the
+unavailable secondary.
+**Warning: removing a secondary deletes its data and your regional protection
+until you add one again. Get approval from the data owner first.** Check that
+sends succeed, and plan who adds the secondary again.
+
+Steps to promote a secondary when the primary is affected:
 
 1. Decide. Microsoft's example trigger is lost connectivity for longer than 15
    to 20 minutes; your trigger is your input.
@@ -171,6 +191,12 @@ and [configuring it](https://learn.microsoft.com/azure/event-hubs/configure-geo-
 Before an incident, clients use the alias, and the secondary has capacity, role
 assignments, private endpoints, DNS and any registered schemas. Pairing checks
 that private endpoints exist, not that they work, so test them.
+
+**Create every private endpoint on the primary before pairing.** While a pairing
+exists,
+[creating a private endpoint on the primary namespace fails](https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-geo-dr).
+This also affects a `terraform apply` that creates or replaces the primary's
+private endpoint.
 
 1. Confirm that events not yet consumed will not be on the secondary. Get
    approval from the data owner and approver.
@@ -224,7 +250,7 @@ That is a lack of documentation, not proof. Plan on rebuilding.
 2. Assume events are lost and old checkpoints are invalid (our inference). Tell
    the data owner and consumer owners.
 3. Delete leftover
-   [diagnostic settings](https://learn.microsoft.com/azure/azure-monitor/platform/diagnostic-settings)
+   [diagnostic settings](https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings)
    before recreating, or they can apply to the new resource.
 4. Recreate from infrastructure as code. Reusing the name in another
    subscription needs a
@@ -233,7 +259,9 @@ That is a lack of documentation, not proof. Plan on rebuilding.
 5. Check each item. This list is ours, not a Microsoft procedure: namespace
    settings, event hubs, partitions, retention, consumer groups, schemas, SAS
    rules (new keys), managed identity, role assignments, private endpoint and
-   DNS, network rules, diagnostics, Capture, geo pairing and alerts.
+   DNS, network rules, diagnostics, Capture, geo pairing and alerts. Create the
+   private endpoint before any geo-disaster recovery pairing: creating one on a
+   paired primary fails.
 6. Reset consumer checkpoints, then test send, receive and expected denial.
 
 Captured files remain only as far as the storage account kept them. We have not

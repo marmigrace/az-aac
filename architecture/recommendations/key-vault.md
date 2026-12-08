@@ -20,9 +20,11 @@ Also used: <https://learn.microsoft.com/en-us/azure/key-vault/general/rbac-guide
 Also used: <https://learn.microsoft.com/en-us/azure/key-vault/general/backup>.
 Also used: <https://learn.microsoft.com/en-us/azure/key-vault/general/autorotation>.
 Also used: <https://learn.microsoft.com/en-us/azure/key-vault/general/alert>.
+Also used: <https://learn.microsoft.com/en-us/azure/key-vault/keys/secure-keys>.
+Also used: <https://learn.microsoft.com/en-us/azure/key-vault/secrets/secure-secrets>.
 Summaries are in our words; read the source before relying on a row.
 
-29 recommendations: 4 in code, 23 for you to do, 2 not covered.
+30 recommendations: 4 in code, 23 for you to do, 3 not covered.
 
 **In code** means code or a check here does it, at least in part: read the note.
 **You do it** means we give guidance or a runbook step only.
@@ -33,7 +35,7 @@ Summaries are in our words; read the source before relying on a row.
 | --- | --- | --- | --- |
 | KV-MS-001 | Use the Standard or Premium tier. | In code | [variables.tf](../../infra/terraform/modules/security/key-vault/variables.tf). The module accepts only standard or premium, defaulting to standard; not deployed. The pillar grouping on this page is this repository's, not Microsoft's. |
 | KV-MS-002 | Turn on soft delete and purge protection to stop accidental or malicious deletion. | In code | [main.tf](../../infra/terraform/modules/security/key-vault/main.tf), [variables.tf](../../infra/terraform/modules/security/key-vault/variables.tf). Soft delete is on; purge protection is on by default and irreversible. Retention defaults to 90 days and cannot be changed after creation. Not deployed. |
-| KV-MS-003 | For critical workloads, consider a multiregion strategy. | You do it | [private-key-vault.md](../../architecture/patterns/security/private-key-vault.md), [key-vault.md](../../architecture/runbooks/key-vault.md). Not designed. Brazil South, Brazil Southeast, West US 3 and unpaired regions have no Microsoft cross-region replication. |
+| KV-MS-003 | For critical workloads, consider a multiregion strategy. | You do it | [private-key-vault.md](../../architecture/patterns/security/private-key-vault.md), [key-vault.md](../../architecture/runbooks/key-vault.md). Not designed. Brazil South, Brazil Southeast, West US 3 and unpaired regions have no Microsoft cross-region replication. After a Microsoft-managed failover the vault is read-only and supports only limited actions. |
 | KV-MS-004 | Retry with exponential backoff and cache secrets in memory where possible. | You do it | [private-key-vault.md](../../architecture/patterns/security/private-key-vault.md), [key-vault.md](../../architecture/runbooks/key-vault.md). Client behaviour is the consumer's. |
 | KV-MS-005 | Use a separate vault for each security or availability domain. | You do it | [private-key-vault.md](../../architecture/patterns/security/private-key-vault.md). The pattern recommends one vault per application, region and environment. |
 | KV-MS-006 | Test restores regularly and include secret recovery in disaster recovery plans. | You do it | [key-vault.md](../../architecture/runbooks/key-vault.md). Recovery steps are written; none has been tested. |
@@ -57,6 +59,7 @@ Summaries are in our words; read the source before relying on a row.
 | KV-MS-019 | Do not store configuration or customer data in the vault. | You do it | [private-key-vault.md](../../architecture/patterns/security/private-key-vault.md) |
 | KV-MS-020 | Store certificates as certificate objects, not as secrets. | You do it | [private-key-vault.md](../../architecture/patterns/security/private-key-vault.md) |
 | KV-MS-021 | Restrict backup and restore permissions and alert on their use. | You do it | [key-vault.md](../../architecture/runbooks/key-vault.md). No role design or alert exists. A backup copy cannot be revoked. |
+| KV-MS-030 | Use a network security perimeter to define a logical network isolation boundary for PaaS resources. | Not covered | No perimeter is designed. The private Key Vault pattern records that SecuredByPerimeter mode overrides the trusted services bypass. |
 
 ## Cost Optimization
 
