@@ -16,6 +16,13 @@ Names follow the [naming convention](../../../architecture/naming-convention.md)
 3. Give the identity **Storage Blob Data Contributor** on the storage account and
    **Contributor** on each test resource group. Give it nothing at subscription
    scope. Register the resource providers yourself.
+   The Event Hubs test also needs:
+   - the group `rg-aactest-evh-test-ci`, tagged `created-by=aac-event-hubs-test`
+     plus the standard tags, made in advance because the identity cannot
+     create groups
+   - a custom role with `Microsoft.Authorization/locks/read`, `write` and
+     `delete`, assigned to the identity on that group only. Contributor cannot
+     create or remove the delete lock the pattern requires.
 4. Add a
    [federated credential](https://learn.microsoft.com/entra/workload-id/workload-identity-federation-create-trust-user-assigned-managed-identity)
    for your repository's `main` branch.
