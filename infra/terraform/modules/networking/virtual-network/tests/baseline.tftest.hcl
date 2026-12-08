@@ -1,4 +1,8 @@
 # IDs are placeholders. The mock provider makes no Azure calls.
+#
+# A run named for a requirement (VNET_STD_002_...) proves it. It reads the
+# planned virtual network or subnets from the Azure Verified Module outputs, or,
+# for an input rule, expects the input to be rejected.
 mock_provider "azapi" {
   mock_resource "azapi_resource" {
     defaults = {
@@ -42,13 +46,18 @@ run "baseline" {
   }
 }
 
-run "subnets" {
+run "VNET_STD_002_nsg_on_every_subnet" {
   command = plan
   variables {
     subnets = {
       app = {
         name                      = "snet-app-test-example-region-001"
         address_prefixes          = ["192.0.2.0/27"]
+        network_security_group_id = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.Network/networkSecurityGroups/nsg-example-test-example-region-001"
+      }
+      bastion = {
+        name                      = "AzureBastionSubnet"
+        address_prefixes          = ["192.0.2.96/27"]
         network_security_group_id = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.Network/networkSecurityGroups/nsg-example-test-example-region-001"
       }
       gateway = {
@@ -70,20 +79,41 @@ run "subnets" {
     }
   }
   assert {
-    condition = (
-      module.virtual_network.subnets["app"].resource.body.properties.networkSecurityGroup.id == var.subnets["app"].network_security_group_id &&
-      module.virtual_network.subnets["gateway"].resource.body.properties.networkSecurityGroup == null &&
-      alltrue([for s in module.virtual_network.subnets : s.resource.body.properties.defaultOutboundAccess == false])
-    )
-    error_message = "Subnets must carry the NSG and disable default outbound access."
+    condition     = alltrue([for key in ["app", "bastion"] : module.virtual_network.subnets[key].resource.body.properties.networkSecurityGroup.id == var.subnets[key].network_security_group_id])
+    error_message = "VNET-STD-002: every subnet that is not exempt must carry its network security group."
   }
   assert {
-    condition     = length(output.subnet_ids) == 5
+    condition     = alltrue([for key in ["gateway", "firewall", "firewall_management", "route_server"] : module.virtual_network.subnets[key].resource.body.properties.networkSecurityGroup == null])
+    error_message = "VNET-STD-002: the four exempt subnets take no network security group."
+  }
+  assert {
+    condition     = length(output.subnet_ids) == 6
     error_message = "Every subnet ID must be exposed by key."
   }
 }
 
-run "default_outbound_opt_in" {
+run "VNET_STD_003_default_outbound_off" {
+  command = plan
+  variables {
+    subnets = {
+      app = {
+        name                      = "snet-app-test-example-region-001"
+        address_prefixes          = ["192.0.2.0/27"]
+        network_security_group_id = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.Network/networkSecurityGroups/nsg-example-test-example-region-001"
+      }
+      gateway = {
+        name             = "GatewaySubnet"
+        address_prefixes = ["192.0.2.32/27"]
+      }
+    }
+  }
+  assert {
+    condition     = length(module.virtual_network.subnets) == 2 && alltrue([for s in module.virtual_network.subnets : s.resource.body.properties.defaultOutboundAccess == false])
+    error_message = "VNET-STD-003: default outbound access must be off on every subnet."
+  }
+}
+
+run "VNET_STD_003_exception_reaches_subnet" {
   command = plan
   variables {
     subnets = {
@@ -123,13 +153,21 @@ run "mock_id" {
   }
 }
 
+run "VNET_STD_005_virtual_network_tagged" {
+  command = plan
+  assert {
+    condition     = alltrue([for key in ["cost_centre", "owner", "environment", "data_classification"] : try(length(trimspace(module.virtual_network.resource.tags[key])) > 0, false)])
+    error_message = "VNET-STD-005: the virtual network needs non-blank cost_centre, owner, environment and data_classification tags."
+  }
+}
+
 run "read_only_lock_rejected" {
   command = plan
   variables { lock = { kind = "ReadOnly" } }
   expect_failures = [var.lock]
 }
 
-run "subnet_without_nsg" {
+run "VNET_STD_002_subnet_without_nsg_rejected" {
   command = plan
   variables {
     subnets = { app = { name = "snet-app-test-example-region-001", address_prefixes = ["192.0.2.0/27"] } }
@@ -137,7 +175,7 @@ run "subnet_without_nsg" {
   expect_failures = [var.subnets]
 }
 
-run "bastion_subnet_needs_nsg" {
+run "VNET_STD_002_bastion_without_nsg_rejected" {
   command = plan
   variables {
     subnets = { bastion = { name = "AzureBastionSubnet", address_prefixes = ["192.0.2.0/26"] } }
@@ -159,7 +197,7 @@ run "reserved_subnet_rejects_nsg" {
   expect_failures = [var.subnets]
 }
 
-run "nsg_id_wrong_type" {
+run "VNET_STD_002_wrong_nsg_id_type_rejected" {
   command = plan
   variables {
     subnets = { app = { name = "snet-app-test-example-region-001", address_prefixes = ["192.0.2.0/27"], network_security_group_id = "example" } }
@@ -260,13 +298,13 @@ run "duplicate" {
   expect_failures = [var.address_space]
 }
 
-run "missing_tag" {
+run "VNET_STD_005_missing_tag_rejected" {
   command = plan
   variables { tags = { owner = "team" } }
   expect_failures = [var.tags]
 }
 
-run "blank_tag" {
+run "VNET_STD_005_blank_tag_rejected" {
   command = plan
   variables {
     tags = {
@@ -279,7 +317,7 @@ run "blank_tag" {
   expect_failures = [var.tags]
 }
 
-run "null_tag" {
+run "VNET_STD_005_null_tag_rejected" {
   command = plan
   variables {
     tags = {

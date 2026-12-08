@@ -24,7 +24,7 @@ are **TBD**.
 | [Terraform example root](../../infra/terraform/examples/container-registry/README.md) | Deploys the registry module only | Repository example |
 | Private endpoint, DNS, routes | Build and runtime paths; addresses TBD | Network owner, not implemented |
 | Identities and roles | Separate push and pull identities | Identity owner, not implemented |
-| Build agent and scanning | A client with line of sight; method TBD | Build and security owners |
+| Build agent and scanning | A client with line of sight; Defender for Cloud CLI scan before release, not implemented | Build and security owners |
 | Release | Records digest and provenance, deploys by digest | Release owner, not implemented |
 
 The baseline blocks trusted services, including Defender for Cloud, and
@@ -102,7 +102,7 @@ Operate it using the [ACR runbook](../runbooks/acr.md).
 
 - Runtime, region, targets, budget and owners.
 - Private endpoint, DNS and identity implementation.
-- Build agent and image scanning method under the private baseline.
+- Build agent, and the image scan pipeline and severity threshold.
 - The [GR-002 Azure Policy finding](../patterns/containers/private-acr.md#guardrail-lifecycle-mapping)
   before any assignment.
 - Minimum TLS version, which is unverified.

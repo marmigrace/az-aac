@@ -88,9 +88,9 @@ musts:
     replaces: [ACR-REQ-004]
   - id: ACR-STD-009
     waf: ["SE:10"]
-    must: "Turn on Microsoft Defender for Containers to scan images."
+    must: "Scan each image with the Microsoft Defender for Cloud CLI in the build pipeline before release, and block release on findings above a severity the security owner sets (repository choice)."
     unless: "A non-production environment, where the security owner accepts the risk."
-    source: "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-containers-introduction"
+    source: "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-cli-overview"
     set_by: null
     checked_by: null
 # Requirements that are not one of the musts above. A shall and a must are the same
@@ -106,7 +106,7 @@ also_required:
   - id: ACR-REQ-003
     waf: ["SE:07"]
     statement: "Registry data must be encrypted at rest to an approved baseline."
-    gap: "No test checks encryption at rest. The GR-002 ACR checks cover the admin account only (see ACR-REQ-009). The runbook has no encryption step."
+    gap: "No test checks encryption at rest. The GR-002 ACR checks cover the admin account only (see ACR-REQ-009). The runbook's encryption steps are untested."
   - id: ACR-REQ-005
     waf: ["SE:02", "OE:06"]
     statement: "The release process must record the image digest and provenance of each release."
@@ -174,9 +174,7 @@ also_required:
   - id: ACR-REQ-018
     waf: ["RE:09"]
     statement: "The registry service must have a tested recovery procedure."
-    proven_by:
-      - architecture/runbooks/acr.md
-    gap: "No recovery test or exercise exists."
+    gap: "No recovery design, procedure or test exists."
   - id: ACR-REQ-019
     waf: ["CO:02", "CO:03"]
     statement: "Registry cost must stay within the agreed budget."
@@ -461,7 +459,7 @@ microsoft:
     evidence:
     - architecture/reference-architectures/containers/azure-container-registry-platform.md
     - architecture/runbooks/acr.md
-    note: The private baseline blocks Defender for Cloud; you must choose and test a scanning route.
+    note: The private baseline blocks Defender for Cloud from the registry. ACR-STD-009 scans with the Defender for Cloud CLI in the build pipeline instead; no pipeline is supplied or tested, and rescanning of released images is not shown.
   - id: ACR-MS-030
     pillar: security
     section: configuration

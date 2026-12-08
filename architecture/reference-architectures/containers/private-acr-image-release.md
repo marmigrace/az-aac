@@ -35,7 +35,7 @@ production-ready, and nothing has been deployed to Azure.
 Before you create the registry, decide:
 
 1. how you build and push images over a private path.
-2. how you scan images and what result blocks a release.
+2. which pipeline scans images and which severity blocks a release.
 3. whether you need a customer-managed encryption key (CMK).
 4. whether you need to copy images between registries.
 
@@ -130,14 +130,14 @@ security owners. No option is supplied or tested here.
 | [ACR Tasks dedicated agent pool](https://learn.microsoft.com/en-us/azure/container-registry/tasks-agent-pools) | You want Azure to maintain the build machines | **Preview**, under supplemental terms of use. Premium only, Linux nodes only and limited to listed regions. Billed on pool allocation. |
 | Firewall opening for hosted `az acr build` | Not part of this baseline | IP rules apply to the public endpoint, and disabling it [overrides them](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-access-selected-networks). This needs public access limited to selected IP ranges, an authorised change, and a GR-001 assessment and exception. No opening is approved. |
 
-**Scanning is an open decision.** The standard line
-[ACR-STD-009](../../standards/container-registry.md) requires Microsoft Defender
-for Containers to scan images. Its only listed exception is a non-production
-environment where the security owner accepts the risk. This baseline blocks
-Defender for Cloud from the registry. The security owner must resolve this
-before release, either by an authorised bypass change or by a recorded exception
-with another scanner. Neither is approved or tested. The release owner and
-security owner also set which scan result blocks approval.
+**Scan in the build pipeline.** The standard line
+[ACR-STD-009](../../standards/container-registry.md) requires a Microsoft
+Defender for Cloud CLI scan of each image before release. Findings above a
+severity the security owner sets block release. Its only listed exception is a
+non-production environment where the security owner accepts the risk. No
+pipeline is supplied or tested. See the
+[runbook](../../runbooks/acr.md#release-an-image) and the
+[open points](azure-container-registry-platform.md#effects-of-the-private-baseline).
 
 ### Components and pattern
 
@@ -240,7 +240,7 @@ This is a preliminary workload assessment, not evidence of compliance.
 | Pillar | Intended approach | Gap |
 | --- | --- | --- |
 | Reliability | Define and exercise recovery of required images and access paths. | Targets and recovery design TBD. |
-| Security | Private access, least privilege and digest-based release. | External dependencies and control evidence unverified. Scanning undecided. |
+| Security | Private access, least privilege and digest-based release. | External dependencies and control evidence unverified. Scan pipeline not built. Rescanning of released images not shown. |
 | Cost Optimization | Mandatory tags and reviewed Premium capacity. | Budget and cost attribution TBD. |
 | Operational Excellence | Named release and platform responsibilities. | Monitoring, runbook testing and staffing TBD. The [runbook](../../runbooks/acr.md) is untested. |
 | Performance Efficiency | Validate concurrent pulls and network paths. | Workload load and test results TBD. |
@@ -309,8 +309,8 @@ Before you create the registry:
 - [ ] Choose the registry name, region, resource group and approved tag values.
 - [ ] Choose the build client with private line of sight, and record any preview
       or exception it needs.
-- [ ] Choose the scanning tool and release gate, and record how ACR-STD-009 is
-      met or excepted.
+- [ ] Set the scan severity that blocks release, and plan the Defender for Cloud
+      CLI scan in the pipeline, or record the ACR-STD-009 exception.
 - [ ] If images must be copied, decide whether to seek an authorised change to
       the fixed import bypass, or test a controlled-copy alternative and its
       prerequisites. Record the security decision.

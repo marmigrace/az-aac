@@ -114,9 +114,7 @@ also_required:
   - id: VNET-REQ-010
     waf: ["OE:07", "RE:10"]
     statement: "The network owner must maintain a monitoring procedure for the virtual network and its dependencies."
-    proven_by:
-      - architecture/runbooks/virtual-network.md
-    gap: "No exercise or test of this procedure exists."
+    gap: "No monitoring procedure exists."
   - id: VNET-REQ-011
     waf: ["SE:11"]
     statement: "Path tests must confirm that each flow in the approved flow matrix is permitted or denied as recorded."
@@ -150,21 +148,19 @@ also_required:
     statement: "The network owner must maintain a change procedure for the virtual network and its dependencies."
     proven_by:
       - architecture/runbooks/virtual-network.md
-    gap: "No exercise or test of this procedure exists."
+    gap: "The runbook covers changes to the virtual network and its subnets only, and is untested."
   - id: VNET-REQ-018
     # WAF: drift review measures the network against its baseline.
     waf: ["SE:01", "OE:02"]
     statement: "The network owner must maintain a drift review procedure for the virtual network and its dependencies."
     proven_by:
       - architecture/runbooks/virtual-network.md
-    gap: "No exercise or test of this procedure exists."
+    gap: "The runbook reviews the virtual network, routes and security rules only, and is untested."
   - id: VNET-REQ-019
     # WAF: partial, the requirement does not ask for the procedure to be tested.
     waf: ["RE:09"]
     statement: "The network owner must maintain a recovery procedure for the virtual network and its dependencies."
-    proven_by:
-      - architecture/runbooks/virtual-network.md
-    gap: "No recovery test or exercise exists."
+    gap: "No recovery procedure or test exists."
 microsoft:
   source_url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/virtual-network
   sources_checked: '2026-12-08'

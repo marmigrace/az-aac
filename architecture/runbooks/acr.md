@@ -28,6 +28,9 @@ Generic roles; no person or team is assigned.
 | Network owner | Private endpoint, DNS and routes |
 | Identity and security owner | Role assignments, access review and exceptions |
 | Release owner | Digest, provenance, locks and promotion |
+| Container platform owner | Consumer contract, capacity and lock authority |
+| FinOps owner | Registry cost and budget |
+| Governance owner | Tag catalogue |
 | Approver | Authorises changes; must be agreed before use |
 
 ## Prerequisites
@@ -41,8 +44,9 @@ Generic roles; no person or team is assigned.
   DevOps agents do not support private endpoints, and `az acr build` does not
   work on this baseline without a dedicated agent pool or a firewall option
   ([private endpoints](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-private-endpoints)).
-- An agreed way to scan images. The baseline also blocks trusted services,
-  including Defender for Cloud (same source).
+- A build pipeline that can run the Microsoft Defender for Cloud CLI, with a
+  connector or token. The baseline blocks trusted services, including Defender
+  for Cloud, from reaching the registry (same source).
 
 ## Protect the registry from deletion
 
@@ -62,8 +66,12 @@ replaces the registry. This has limits:
 **The module has no delete lock input, and image locks do not protect the
 registry itself.** A lock on the registry
 [affects management operations, including deleting the registry](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-image-lock).
-Our recommendation is a `CanNotDelete` resource lock, applied and owned outside
-the module.
+The standard requires a `CanNotDelete` lock on the registry (ACR-STD-007). The
+module creates none, so in this repository's design you apply and own it outside
+the module. After you create the registry:
+
+1. Have the registry operator put a `CanNotDelete` lock on it.
+2. List the locks on the registry. Expected: a lock with level `CanNotDelete`.
 
 To delete the registry on purpose, get approval, export the images you need,
 remove the `prevent_destroy` line in a reviewed change, then plan again. A
@@ -75,6 +83,38 @@ remove the `prevent_destroy` line in a reviewed change, then plan again. A
 Azure CLI procedures for access, locks and connectivity are not written here.
 Take them from the linked Microsoft Learn pages and test them in a
 non-production registry first.
+
+### Check encryption and capacity
+
+Do steps 1 and 3 before you create the registry.
+
+**Customer-managed keys must be chosen when the registry is created, and this
+module does not support them**
+([encryption and keys](https://learn.microsoft.com/en-us/azure/container-registry/tutorial-customer-managed-keys)).
+
+1. Have the security owner record the encryption-at-rest and key choice against
+   your approved baseline (ACR-REQ-003). Expected: service-managed encryption
+   meets it. If it does not, do not create the registry from this module.
+2. After deployment, have the security owner run
+   `az acr encryption show --name <registry>` and compare the result with that
+   record (ACR-REQ-003). Expected: no customer-managed key is enabled. If one is,
+   stop and investigate. This command and its output are unverified here.
+3. Have the container platform owner and consumers record expected demand, with
+   capacity, latency and throughput criteria (ACR-REQ-007).
+4. Before production use, load-test representative pushes and pulls at the
+   expected concurrency (ACR-REQ-007). Expected: results meet the criteria and
+   stay within the current
+   [tier limits](https://learn.microsoft.com/azure/container-registry/container-registry-skus).
+   If not, record the bottleneck and do not accept the registry.
+
+### Send resource logs
+
+1. Have the registry operator send the registry resource logs to your Log
+   Analytics workspace (ACR-STD-006). See
+   [secure your registry](https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry).
+2. Push and pull a test image, then query the workspace. Expected: log records
+   for both operations. If none arrive, check the log destination and
+   categories.
 
 ### Change the registry
 
@@ -89,31 +129,76 @@ non-production registry first.
 
 ### Onboard a consumer
 
-1. Record the consumer, its push or pull need, client network and support
+1. The container platform owner publishes the consumer contract (ACR-REQ-001).
+   It states the interface, inputs, outputs, external dependencies and ownership
+   boundaries. Draft it from the
+   [platform service contract](../reference-architectures/containers/azure-container-registry-platform.md#platform-service-contract),
+   where much is still to be decided. Expected: the consumer can read all five
+   items. If any is undecided, the contract is not complete.
+2. Record the consumer, its push or pull need, client network and support
    contact.
-2. Identity owner grants least-privilege access. Permissions depend on the
+3. Identity owner grants the build, release or runtime identity no more access
+   than its task needs (ACR-REQ-014). Permissions depend on the
    [role assignment mode](https://learn.microsoft.com/azure/container-registry/container-registry-rbac-built-in-roles-overview).
-3. Network owner provides the path and DNS for registry and data endpoints
+4. Network owner connects the client network through a private endpoint
+   (ACR-STD-002), with DNS for registry and data endpoints
    ([private endpoints](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-private-endpoints)).
-4. Test permitted access and expected denial.
+5. Resolve the registry and data endpoint names from the client network
+   (ACR-REQ-012). Expected: private endpoint addresses. Do this for build,
+   release and runtime clients.
+6. Test permitted access and expected denial. Expected: the task succeeds and
+   access beyond it is denied (ACR-REQ-014).
 
 ### Release an image
 
-1. Record the digest and provenance of the tested image.
-2. If a copy is needed, stop: the import and copy path is undecided. See the
+1. Record the digest and provenance of the tested image (ACR-REQ-005). Expected:
+   the release record holds both.
+2. In the build pipeline, scan that image with the Microsoft Defender for Cloud
+   CLI before release (ACR-STD-009):
+
+   ```bash
+   defender scan image <image>
+   ```
+
+   Authenticate with an Azure DevOps or GitHub connector, or with a token. Gate
+   the pipeline on the CLI exit code and the severity your security owner sets.
+   Expected: the results appear in Defender for Cloud, with no finding above that
+   severity. If the scan fails or a finding is above it, do not release. Only a
+   non-production environment may skip this, where the security owner accepts the
+   risk. How to set the severity threshold is not written here. These CLI
+   statements are unverified here
+   ([Defender CLI](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-cli-overview)).
+3. If a copy is needed, stop: the import and copy path is undecided. See the
    [pattern](../patterns/containers/private-acr.md#promotion-gap-for-network-restricted-registries).
-3. Lock both the tag and the manifest of approved content
-   ([image locks](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-image-lock)).
-4. Deploy by the approved digest where the runtime supports it.
+   Once your organisation approves a copy route, compare the copied image's
+   digest with the approved digest (ACR-REQ-015). Continue only if they match.
+4. Lock both the tag and the manifest of approved content (ACR-REQ-010,
+   [image locks](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-image-lock)).
+   Expected: both show the intended lock attributes.
+5. Deploy by the approved digest where the runtime supports it (ACR-REQ-016).
+   Expected: the deployment record shows that digest. Record any client that
+   cannot do this, with its owner's decision.
+
+Open: nothing yet shows that released images are rescanned for new
+vulnerabilities.
 
 ### Periodic review
 
-- Review role assignments and confirm the admin account, anonymous pull and
-  public network access remain disabled.
+- Review role assignments against each identity's task (ACR-REQ-014). Confirm
+  the admin account, anonymous pull and public network access remain disabled.
+- Have the container platform owner and release owner record who may lock,
+  unlock, purge and set retention for release content (ACR-REQ-021). Expected:
+  the record names a role for all four.
 - Review purge tasks and who can run or change them.
   `acr purge --include-locked` can unlock locked artefacts
   ([image locks](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-image-lock)).
-- Compare effective tags with the approved catalogue and cost reports.
+- Have the governance owner compare effective registry tags with the approved
+  catalogue (ACR-REQ-011). Expected: every value is in the catalogue.
+- Have the FinOps owner reconcile the tag values with cost reporting
+  (ACR-REQ-022). Expected: registry cost is attributed to those values.
+- Have the FinOps owner compare registry cost with the agreed budget
+  (ACR-REQ-019). Expected: cost is within it. No budget is set here, so agree
+  one first.
 - Check for drift with a reviewed plan.
 
 ## Monitoring signals to define
@@ -136,7 +221,7 @@ No diagnostics, thresholds or alert routes are configured. Owners must define:
 | Approved image is missing | Stop releases. Preserve audit records. Review purge tasks and recent deletions. Restore only from a source whose digest matches the record. If artefact soft delete was already on, see the note below. |
 | Digest does not match | Stop the release and treat it as a security incident until explained. |
 | Unauthorised change or suspected compromise | Escalate to the security owner, restrict access and preserve evidence. |
-| Region or registry unavailable | No recovery design exists (ACR-REQ-006, 018). Escalate; do not improvise a second state for the same resources. |
+| Region or registry unavailable | No recovery design exists. Escalate; do not improvise a second state for the same resources. |
 
 Recovery objectives, retention and an image restore source are undefined.
 

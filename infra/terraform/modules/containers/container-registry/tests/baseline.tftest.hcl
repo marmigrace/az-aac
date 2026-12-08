@@ -1,3 +1,7 @@
+# The mock provider makes no Azure calls.
+#
+# A run named for a requirement (ACR_STD_004_...) proves it. It reads the planned
+# registry, or, for an input rule, expects the input to be rejected.
 mock_provider "azurerm" {}
 
 variables {
@@ -12,22 +16,59 @@ variables {
   }
 }
 
-run "secure_baseline" {
+run "ACR_STD_001_premium_tier" {
   command = plan
   assert {
-    condition = (
-      azurerm_container_registry.this.sku == "Premium" &&
-      !azurerm_container_registry.this.public_network_access_enabled &&
-      !azurerm_container_registry.this.admin_enabled &&
-      !azurerm_container_registry.this.anonymous_pull_enabled &&
-      azurerm_container_registry.this.network_rule_bypass_option == "None" &&
-      azurerm_container_registry.this.tags == var.tags
-    )
-    error_message = "Registry security defaults must remain in force."
+    condition     = azurerm_container_registry.this.sku == "Premium"
+    error_message = "ACR-STD-001: use the Premium tier."
   }
 }
 
-run "reject_missing_tag" {
+run "ACR_STD_003_public_access_off" {
+  command = plan
+  assert {
+    condition     = azurerm_container_registry.this.public_network_access_enabled == false
+    error_message = "ACR-STD-003: public network access must be off."
+  }
+}
+
+run "ACR_STD_004_admin_account_off" {
+  command = plan
+  assert {
+    condition     = azurerm_container_registry.this.admin_enabled == false
+    error_message = "ACR-STD-004: the admin account must be disabled."
+  }
+}
+
+run "ACR_STD_005_anonymous_pull_off" {
+  command = plan
+  assert {
+    condition     = azurerm_container_registry.this.anonymous_pull_enabled == false
+    error_message = "ACR-STD-005: anonymous pull must be disabled."
+  }
+}
+
+run "ACR_STD_008_registry_tagged" {
+  command = plan
+  assert {
+    condition     = alltrue([for key in ["cost_centre", "owner", "environment", "data_classification"] : try(length(trimspace(azurerm_container_registry.this.tags[key])) > 0, false)])
+    error_message = "ACR-STD-008: the registry needs non-blank cost_centre, owner, environment and data_classification tags."
+  }
+  assert {
+    condition     = azurerm_container_registry.this.tags == var.tags
+    error_message = "The registry must carry every tag supplied."
+  }
+}
+
+run "trusted_services_bypass_off" {
+  command = plan
+  assert {
+    condition     = azurerm_container_registry.this.network_rule_bypass_option == "None"
+    error_message = "The trusted services bypass must stay off."
+  }
+}
+
+run "ACR_STD_008_missing_tag_rejected" {
   command = plan
   variables {
     tags = { owner = "platform" }
@@ -35,7 +76,7 @@ run "reject_missing_tag" {
   expect_failures = [var.tags]
 }
 
-run "reject_blank_tag" {
+run "ACR_STD_008_blank_tag_rejected" {
   command = plan
   variables {
     tags = {
@@ -48,7 +89,7 @@ run "reject_blank_tag" {
   expect_failures = [var.tags]
 }
 
-run "reject_unicode_whitespace_tag" {
+run "ACR_STD_008_unicode_whitespace_tag_rejected" {
   command = plan
   variables {
     tags = {

@@ -253,8 +253,8 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/standards/container-registry.yaml
-    note: 'The registry standard covers Defender for Containers, but says its private baseline blocks Defender
-      for Cloud: choose and test a scanning route. Pipeline scanning and image hardening are not covered.'
+    note: 'The registry standard requires a Defender for Cloud CLI scan of each image in the build pipeline
+      before release. No pipeline exists to prove it. Image hardening is not covered.'
   - id: CONTAINERAPPS-MS-018
     pillar: security
     section: checklist
