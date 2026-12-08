@@ -2,7 +2,7 @@
 type: reference-architecture
 maturity: guidance
 outline: true
-sources_checked: 2026-12-08
+sources_checked: null
 review_by: 2027-06-08
 ---
 
