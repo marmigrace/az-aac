@@ -16,68 +16,40 @@ creates `azurerm` resources. The controls match `azurerm_eventhub_namespace`
 | GR-002 (`CKV_AAC_EH_002`) | Minimum TLS version is 1.2 or higher. Local (SAS) authentication is explicitly disabled. No shared access authorization rule is declared. | Encryption at rest, customer-managed keys, cipher suites, client TLS behaviour, role assignments and managed identity use by clients. |
 | GR-003 (`CKV_AAC_EH_003`) | Four required tags on the namespace and on its private endpoint. | Approved values, sensitive content, other resources and cost allocation. |
 
-Event hubs, consumer groups and management locks have no checked setting.
+Event hubs and consumer groups have no checked setting.
 
-## Decisions
+## Requirement controls
 
-- **Shared access rules fail GR-002**, at namespace and event hub level. The
-  module disables local authentication, so a rule it creates could not be used,
-  but its keys would still be stored in Terraform state. A rule added to a
-  namespace outside the plan could rely on local authentication that the
-  controls cannot see. If an approved exception needs a rule, record it and
-  suppress the finding for that resource only.
-- **No separate network rule set resource is matched.** The module sets the
-  rules inline on the namespace, and no standalone `azurerm` rule set resource
-  is known. This was not confirmed against the provider schema.
-- **Trusted-services bypass does not fail.** The module allows it with an
-  approved exception. Review `trusted_service_access_enabled` yourself.
+These two OPA controls trace to a requirement in the standard, not to a guardrail, so they are not in the guardrail coverage register. Each Checkov
+check, OPA rule and Azure Policy definition above names its requirement IDs in a
+comment or in `metadata.requirementIds`.
 
-## Differences between the controls
+| Control | Requirement | Checked | Not checked |
+| --- | --- | --- | --- |
+| `EH_STD_009.rego` | EH-STD-009 | Each planned namespace has a `CanNotDelete` management lock in the same module, or a lock whose known scope is the namespace ID. | Which resource a lock in the same module points at when the plan cannot tell. Locks made outside Terraform. The module tests cannot read the lock, so `opa/tests/test_event_hubs_lock_plan.py` proves this control on a hand-built plan shaped like the module's plan. |
+| `EH_STD_011.rego` | EH-STD-011 | The plan does not delete or replace `azurerm_eventhub_namespace` or `azurerm_eventhub`. | Consumer groups, and removals made outside Terraform. |
 
-- Both treat a private endpoint as an Event Hubs endpoint when its target
-  subresource is `namespace` or unknown. Checkov also does this when no
-  subresource is visible, because it cannot see which values are unknown.
-- Service Bus and Relay private endpoints also use the subresource
-  `namespace`, so GR-003 requires the same tags on them.
-- Values that are unknown or absent fail, even where Azure's default is safe.
-- `azapi` resources and templates written with other tools are not matched.
-  This includes an `azapi` change to a namespace or its network rules.
-- OPA reads Terraform show plan JSON. An empty or malformed plan produces no
-  denials, so confirm that the expected namespace is in the plan.
+To allow an approved removal, pass a data file. Each entry gives the exact
+address, who approved it (`approved_by`) and the change record (`change`). An
+entry missing any of the three, or with a blank value, approves nothing. Keep the
+file with the change record, outside this repository. A test fails if any JSON or
+YAML under `infra/policy-as-code` defines `eventhubs_approved_removals`. Delete
+the entry after the change:
 
-## Azure Policy
-
-| Definition | Source for the fields |
-| --- | --- |
-| `GR-001-event-hubs-network.json` | The two `publicNetworkAccess` aliases used by the Microsoft built-in [public access policy](https://github.com/Azure/azure-policy/blob/master/built-in-policies/policyDefinitions/Event%20Hub/AuditPublicNetworkAccess.json). The `networkRuleSets/defaultAction` alias was **not** found in a built-in and is not verified. |
-| `GR-002-event-hubs-tls.json` | The built-ins for [minimum TLS](https://github.com/Azure/azure-policy/blob/master/built-in-policies/policyDefinitions/Network/EventHub-TLS_Audit.json) (preview), [local authentication](https://github.com/Azure/azure-policy/blob/master/built-in-policies/policyDefinitions/Event%20Hub/DisableLocalAuth_AuditDeny.json) and [namespace authorization rules](https://github.com/Azure/azure-policy/blob/master/built-in-policies/policyDefinitions/Event%20Hub/AuditNamespaceAccessRules_Audit.json). The event hub rule condition uses the resource type only. |
-| `GR-003-event-hubs-tags.json` | Tag fields, and the private endpoint `groupIds` alias used by the built-in [private DNS policy](https://github.com/Azure/azure-policy/blob/master/built-in-policies/policyDefinitions/Event%20Hub/PrivateDNSZone_DINE.json). |
-
-No definition has been created or evaluated in Azure. Not verified:
-
-- that Azure accepts each definition, in particular the `defaultAction` alias;
-- that compliance scans list existing network rule sets and authorization
-  rules;
-- the effect of `Deny` on a Terraform apply, including requests that omit a
-  property for which Azure has a safe default.
-
-Start with `Audit`. GR-002 excludes `RootManageSharedAccessKey`, which Azure
-creates on each namespace; disabling local authentication is the control for
-it. GR-003 does not cover manual private endpoint connections and does not
-reject whitespace-only values.
-
-## Test fixtures and local checks
-
-All Event Hubs plan fixtures are synthetic. They follow the resource shapes in
-the module source, not a real plan, because an `azurerm` plan needs an Azure
-sign-in. Run these controls against a real plan before relying on them.
-
-```sh
-opa test infra/policy-as-code/opa/event-hubs -v
-python -m pytest -q infra/policy-as-code/checkov/event-hubs
-checkov -f <plan.json> --framework terraform_plan --external-checks-dir infra/policy-as-code/checkov/event-hubs/checks --check CKV_AAC_EH_001,CKV_AAC_EH_002,CKV_AAC_EH_003 --skip-download
-terraform show -json <plan-file> | opa eval --stdin-input --data infra/policy-as-code/opa/event-hubs --fail-defined 'data.eventhubs.guardrails.deny[_]'
+```json
+{"eventhubs_approved_removals": [{
+  "address": "module.eh.module.namespace.azurerm_eventhub_namespace.this[0]",
+  "approved_by": "<approver role or name>",
+  "change": "<change record reference>"}]}
 ```
 
-The pytest plan tests for OPA are skipped unless `opa` is on `PATH` or `OPA`
-names it. Protect plan files and plan JSON as sensitive.
+```sh
+opa eval --input plan.json --data infra/policy-as-code/opa --data approved.json \
+  --fail-defined 'data[_].guardrails.deny[_]'
+```
+
+It worked when the denial for that address no longer appears. There is no
+Checkov check for either control: a Checkov resource check sees one resource and
+cannot see the lock beside it, and Checkov does not read resources that the plan
+deletes. There is no Azure Policy definition for either; the data loss control
+applies only to a plan.

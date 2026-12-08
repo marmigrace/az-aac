@@ -2,6 +2,8 @@ package eventhubs.guardrails
 
 import rego.v1
 
+# Guardrail GR-003. Requirements: EH-STD-007.
+
 required_tags := {"cost_centre", "owner", "environment", "data_classification"}
 
 taggable contains namespace if some namespace in namespaces

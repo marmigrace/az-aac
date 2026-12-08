@@ -71,11 +71,14 @@ variable "trusted_service_access_enabled" {
 }
 
 variable "lock" {
+  description = "EH-STD-009: a CanNotDelete lock on the namespace. Omit it to get the lock. Set it to null only with an approved exception."
   type = object({
     kind = optional(string, "CanNotDelete")
     name = optional(string)
   })
-  default = null
+  default = {
+    kind = "CanNotDelete"
+  }
 }
 
 variable "enable_telemetry" {
