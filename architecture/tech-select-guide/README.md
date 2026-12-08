@@ -69,8 +69,8 @@ which the networking guide also explicitly names as exception candidates.
 The registry guide's local-build path is a **no-registry** choice, not a
 service requiring a platform RA. Unnamed alternatives still require review.
 
-The [selection workflow](./technology-selection-guide-workflow.drawio) remains
-an editable Draw.io diagram. The Word guides have been converted to Markdown.
+The [selection workflow](../../docs/diagrams/technology-selection-guide-workflow.drawio.svg) remains
+an editable Draw.io SVG. The Word guides have been converted to Markdown.
 Embedded decision-tree images and organisation-specific sections were excluded
 from the public-safe copies; each guide has a text decision tree built from its
 own criteria.

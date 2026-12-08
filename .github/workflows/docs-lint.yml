@@ -1,0 +1,50 @@
+name: Docs lint
+
+on:
+  pull_request:
+    paths:
+      - "**.md"
+      - "**.mmd"
+      - "**.drawio"
+      - "docs/diagrams/**"
+      - ".github/workflows/docs-lint.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      # The standard-readme-linter package is not on npm, so this script checks
+      # the heading order. Do not add an npx call for an unpublished name.
+      - name: README structure
+        run: python scripts/check_readme.py
+      - name: Markdown lint
+        uses: DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7 # v25.1.0
+        with:
+          globs: |
+            **/*.md
+            !.claude/**
+            !CLAUDE.md
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - name: Mermaid and draw.io diagrams
+        run: |
+          set -euo pipefail
+          npm install --global @mermaid-js/mermaid-cli@12.2.0
+          command -v xmllint || { sudo apt-get update && sudo apt-get install -y libxml2-utils; }
+          bash .github/skills/readme-and-diagrams/scripts/check_diagrams.sh
+      - name: Relative links and anchors
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --offline --include-fragments --no-progress './**/*.md'
+          fail: true

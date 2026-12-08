@@ -129,4 +129,3 @@ workload designs should cover their own choices and integrations.
 - [Azure Well-Architected Framework service guides](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/)
 - [Azure Well-Architected Framework pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars)
 - <Official service documentation and service guide>
-

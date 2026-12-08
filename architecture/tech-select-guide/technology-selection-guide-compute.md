@@ -73,7 +73,7 @@ starting candidate, confirmed by the
 | Technology | Application composition | Density | Minimum nodes | State | Web hosting |
 | --- | --- | --- | --- | --- | --- |
 | App Service | Applications, containers | Multiple apps per instance through an App Service plan | 1 | Stateless | Built-in |
-| Virtual Machines | Agnostic | Agnostic | One VM can run the workload. Higher SLA eligibility depends on a documented topology with two or more VMs, using availability zones, Flexible virtual machine scale sets or availability sets. Check the topology conditions. Microsoft Learn: https://learn.microsoft.com/en-us/azure/virtual-machines/availability-set-overview | Stateless or stateful | Agnostic |
+| Virtual Machines | Agnostic | Agnostic | One VM can run the workload. Higher SLA eligibility depends on a documented topology with two or more VMs, using availability zones, Flexible virtual machine scale sets or availability sets. Check the topology conditions. Microsoft Learn: <https://learn.microsoft.com/en-us/azure/virtual-machines/availability-set-overview> | Stateless or stateful | Agnostic |
 | Functions | Functions, containers | Serverless on the Flex Consumption plan. The Consumption plan is [legacy](https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale) | Serverless on the Flex Consumption plan | Stateless, or stateful with durable functions | Not applicable |
 | Container Instances | Containers | No dedicated instances | No dedicated nodes | Stateless | Agnostic |
 
@@ -81,9 +81,9 @@ starting candidate, confirmed by the
 
 | Technology | Required skills | Operational overhead | Application update |
 | --- | --- | --- | --- |
-| App Service | Web development, application deployment | Low. The platform handles infrastructure | Deployment slots. App Service requires Standard, Premium or Isolated plans. Functions support depends on hosting plan; Flex Consumption has no deployment slots. Microsoft Learn: https://learn.microsoft.com/en-us/azure/app-service/deploy-staging-slots and https://learn.microsoft.com/en-us/azure/azure-functions/functions-deployment-slots |
+| App Service | Web development, application deployment | Low. The platform handles infrastructure | Deployment slots. App Service requires Standard, Premium or Isolated plans. Functions support depends on hosting plan; Flex Consumption has no deployment slots. Microsoft Learn: <https://learn.microsoft.com/en-us/azure/app-service/deploy-staging-slots> and <https://learn.microsoft.com/en-us/azure/azure-functions/functions-deployment-slots> |
 | Virtual Machines | Operating system administration, networking, security patching | High. Full infrastructure management | No built-in support |
-| Functions | Event-driven programming, serverless patterns | Very low | Deployment slots. App Service requires Standard, Premium or Isolated plans. Functions support depends on hosting plan; Flex Consumption has no deployment slots. Microsoft Learn: https://learn.microsoft.com/en-us/azure/app-service/deploy-staging-slots and https://learn.microsoft.com/en-us/azure/azure-functions/functions-deployment-slots |
+| Functions | Event-driven programming, serverless patterns | Very low | Deployment slots. App Service requires Standard, Premium or Isolated plans. Functions support depends on hosting plan; Flex Consumption has no deployment slots. Microsoft Learn: <https://learn.microsoft.com/en-us/azure/app-service/deploy-staging-slots> and <https://learn.microsoft.com/en-us/azure/azure-functions/functions-deployment-slots> |
 | Container Instances | Container basics | Very low. No orchestration | Not applicable |
 
 ### 3.4 Scale and Other Criteria
