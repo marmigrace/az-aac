@@ -1,0 +1,33 @@
+flowchart LR
+  sources["External: event sources and pipelines"]
+  hubs["Optional: Event Hubs data connection source"]
+  consumers["External: query consumers and applications"]
+  operators["External: operators and deployment pipeline"]
+  entra["External: Microsoft Entra ID"]
+  pe["Recommended: private endpoint and private DNS"]
+  subgraph cluster["Trust boundary: Data Explorer cluster, one region"]
+    ingest["Ingestion: queued, or optional streaming"]
+    db["Recommended: databases, roles and retention policy"]
+    query["Query and command endpoint"]
+  end
+  keys["Optional: customer-managed key in Key Vault"]
+  logs["External: Azure Monitor and alerts"]
+  second["Optional: second cluster in a paired region"]
+  outbound["To verify: approved private outbound path from the cluster"]
+
+  sources -->|"send data"| pe
+  ingest -.->|"reach private source"| outbound
+  outbound -.->|"connection approved by source owner"| hubs
+  hubs -->|"data connection, managed identity"| ingest
+  sources -.->|"publish events"| hubs
+  sources -.->|"parallel ingestion"| second
+  consumers -->|"query"| pe
+  operators -->|"query-plane administration"| pe
+  operators -->|"Azure resource management"| cluster
+  pe -->|"private connection"| ingest
+  pe -->|"private connection"| query
+  ingest -->|"write"| db
+  query -->|"read and manage"| db
+  entra -.->|"authentication"| cluster
+  keys -.->|"data encryption key"| cluster
+  cluster -.->|"metrics and diagnostic logs"| logs

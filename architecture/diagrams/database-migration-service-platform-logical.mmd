@@ -1,0 +1,22 @@
+flowchart LR
+  operators["External: migration operators"]
+  subgraph source["Trust boundary: source environment"]
+    sql["External: source SQL Server"]
+    share["Optional: backup file share"]
+    shir["Optional: self-hosted integration runtime host"]
+  end
+  subgraph azure["Trust boundary: Azure subscription"]
+    dms["Recommended: SQL migration service"]
+    staging["Optional: staging blob container"]
+    vmmi["External: SQL Managed Instance or SQL Server on Azure VM"]
+    sqldb["External: Azure SQL Database"]
+  end
+
+  operators -->|"create and monitor migrations"| dms
+  shir -->|"outbound 443"| dms
+  shir -->|"read backups, outbound 445"| share
+  sql -->|"existing backup files"| share
+  shir -->|"upload backups, port unverified"| staging
+  staging -->|"restore"| vmmi
+  shir -->|"read data, port unverified"| sql
+  shir -->|"copy data, port unverified"| sqldb

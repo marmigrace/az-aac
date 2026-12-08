@@ -34,6 +34,12 @@ jobs:
           set -euo pipefail
           python scripts/check_guidance_changes.py > report.md
           [ -n "$(tr -d '[:space:]' < report.md)" ] || exit 0
+          # An issue body holds 65,536 characters. Cut long reports and say so.
+          if [ "$(wc -c < report.md)" -gt 60000 ]; then
+            head -c 60000 report.md > cut.md
+            printf '\n\nReport cut. Run scripts/check_guidance_changes.py for the full list.\n' >> cut.md
+            mv cut.md report.md
+          fi
           number=$(gh issue list --state open --search "in:title \"$TITLE\"" \
             --json number,title --jq "map(select(.title == \"$TITLE\"))[0].number // empty")
           if [ -n "$number" ]; then

@@ -1,0 +1,270 @@
+document: architecture/reference-architectures/data/microsoft-fabric-platform.md
+claims:
+  - id: C1
+    claim: "Fabric spreads its resources across availability zones automatically."
+    url: https://learn.microsoft.com/fabric/security/reliability-fabric
+    quote: "Fabric uses Azure availability zones to protect Fabric and Power BI items and data from datacenter failures. The service automatically distributes Fabric resources across multiple zones without requiring any customer configuration."
+  - id: C2
+    claim: "The disaster recovery capacity setting covers OneLake data and not data stored elsewhere."
+    url: https://learn.microsoft.com/fabric/security/reliability-fabric
+    quote: "The switch doesn't influence your data stored outside OneLake."
+  - id: C3
+    claim: "The disaster recovery setting cannot be changed again for 30 days."
+    url: https://learn.microsoft.com/fabric/security/reliability-fabric
+    quote: "Once you change the disaster recovery capacity setting, you must wait 30 days before you can alter it again."
+  - id: C4
+    claim: "Replication is not available in regions without a Fabric-capable paired region."
+    url: https://learn.microsoft.com/fabric/security/reliability-fabric
+    quote: "However, some regions don't have an Azure pair region, or the pair region doesn't support Fabric. For these regions, data replication isn't available."
+  - id: C5
+    claim: "The secondary region is fixed by Azure region pairing."
+    url: https://learn.microsoft.com/fabric/onelake/onelake-disaster-recovery
+    quote: "The standard region pairings in Azure determine the choice of the secondary region. You can't modify the secondary region."
+  - id: C6
+    claim: "Cross-region replication is asynchronous, so failover can lose data and leave files inconsistent."
+    url: https://learn.microsoft.com/fabric/onelake/onelake-disaster-recovery
+    quote: "Data replication to the secondary region is asynchronous and occurs at the file level. As a result, a regional failover can result in data loss and inconsistencies between files."
+  - id: C7
+    claim: "Microsoft initiates regional failover and the portal is unavailable until it finishes."
+    url: https://learn.microsoft.com/fabric/security/reliability-fabric
+    quote: "When a major disaster makes the primary region unrecoverable, Microsoft Fabric initiates a regional failover. You can't access the Fabric portal until the failover is complete."
+  - id: C8
+    claim: "After failover, notebooks cannot be opened and their code is not saved."
+    url: https://learn.microsoft.com/fabric/security/reliability-fabric
+    quote: "You can't open notebooks, and code content isn't saved after the disaster."
+  - id: C9
+    claim: "After failover, ML models and experiments cannot be opened, and their code and metadata are not saved."
+    url: https://learn.microsoft.com/fabric/security/reliability-fabric
+    quote: "You can't open ML models or experiments. Code content and metadata such as run metrics and configurations aren't saved after the disaster."
+  - id: C10
+    claim: "KQL database and query set data is outside OneLake and needs its own recovery approach."
+    url: https://learn.microsoft.com/fabric/security/reliability-fabric
+    quote: "the data of KQL databases and query sets is stored externally to OneLake, which means that a separate disaster recovery approach is needed."
+  - id: C11
+    claim: "Choosing a capacity region does not move all data there; some stays in the tenant home region."
+    url: https://learn.microsoft.com/fabric/security/reliability-fabric
+    quote: "Choosing a different region for your capacity doesn't entirely relocate all of your data to that region. Some data elements still remain stored in the home region."
+  - id: C12
+    claim: "OneLake soft delete keeps deleted files for seven days by default; workspace admins can turn it off or change the period."
+    url: https://learn.microsoft.com/fabric/onelake/onelake-disaster-recovery
+    quote: "OneLake automatically protects your data with soft delete, which retains deleted files for seven days by default before permanent removal. Workspace admins can turn soft delete on or off and configure the retention period."
+  - id: C13
+    claim: "A deleted workspace is permanently removed after its retention period."
+    url: https://learn.microsoft.com/fabric/admin/retention-recovery
+    quote: "At the end of the retention period, Fabric permanently removes the workspace and irreversibly deletes its contents."
+  - id: C14
+    claim: "Item recovery is on by default with a three-day retention period."
+    url: https://learn.microsoft.com/fabric/admin/retention-recovery
+    quote: "Item recovery is now enabled by default, with a retention period of three days."
+  - id: C15
+    claim: "With item recovery off, deleted items are not retained."
+    url: https://learn.microsoft.com/fabric/admin/item-recovery
+    quote: "When the Item Recovery setting is off, Fabric doesn't retain deleted items when you delete an individual item."
+  - id: C16
+    claim: "Deleting a capacity soft deletes the non-Power BI items in its workspaces."
+    url: https://learn.microsoft.com/fabric/admin/capacity-settings
+    quote: "When you delete a Power BI Premium, Trial or Fabric Capacity, non-Power BI Fabric items in workspaces assigned to the capacity are soft deleted."
+  - id: C17
+    claim: "After deleting a paid capacity, workspaces must be reassigned to a capacity in the same region within seven days."
+    url: https://learn.microsoft.com/fabric/admin/capacity-settings
+    quote: "If you deleted a trial capacity, reassign the workspace within 14 days. If you deleted a paid Fabric or Power BI Premium capacity, reassign it within 7 days."
+  - id: C18
+    claim: "A workspace holding non-movable items (all Fabric items) cannot be moved to another region until they are removed."
+    url: https://learn.microsoft.com/fabric/admin/portal-workspace-capacity-reassignment
+    quote: "All other item types can't be moved between regions and must be removed from the workspace before you can migrate the workspace to a capacity in another region."
+  - id: C19
+    claim: "Git integration stores item definitions and not data."
+    url: https://learn.microsoft.com/power-bi/support/premium-migration-how-to
+    quote: "Connect the source workspace to Git through Fabric Git integration and commit. Git captures item definitions, not the underlying data."
+  - id: C20
+    claim: "Lakehouse tables and files are not versioned in Git."
+    url: https://learn.microsoft.com/fabric/data-engineering/lakehouse-git-deployment-pipelines
+    quote: "Tables (Delta and non-Delta) and folders in the Files section aren't tracked or versioned in git. Data in these items is always preserved during git operations."
+  - id: C21
+    claim: "Dropping a warehouse does not create a restore point first."
+    url: https://learn.microsoft.com/fabric/data-warehouse/restore-in-place
+    quote: "Before you drop a warehouse, the system doesn't automatically create a restore point."
+  - id: C22
+    claim: "Warehouse system restore points are taken every eight hours while the warehouse is active and the capacity is not paused."
+    url: https://learn.microsoft.com/fabric/data-warehouse/restore-in-place
+    quote: "The system-created restore points are created automatically every eight hours when the warehouse is active and the capacity is not paused. Warehouse supports an eight-hour recovery point objective (RPO)."
+  - id: C23
+    claim: "Warehouse data history is kept for 30 days by default, configurable from 1 to 120 days."
+    url: https://learn.microsoft.com/fabric/data-warehouse/data-retention
+    quote: "By default, warehouses retain data history for 30 calendar days. You can configure the retention period to any value between 1 and 120 days."
+  - id: C24
+    claim: "SQL database in Fabric keeps point-in-time restore backups for seven days by default."
+    url: https://learn.microsoft.com/fabric/database/sql/backup
+    quote: "All new and restored SQL databases in Fabric retain sufficient backups to allow a point-in-time restore (PITR) within the last seven days by default."
+  - id: C25
+    claim: "F SKUs below F64 need each user viewing Power BI content to hold a Pro, PPU or trial licence."
+    url: https://learn.microsoft.com/fabric/enterprise/licenses
+    quote: "On F SKUs smaller than F64, each user viewing Power BI content must have Pro, PPU, or an individual trial."
+  - id: C26
+    claim: "New Power BI P SKUs are no longer sold and existing ones end with their agreement term."
+    url: https://learn.microsoft.com/power-bi/support/premium-migration-overview
+    quote: "Each P SKU subscription ends at the end of its current agreement term, and Microsoft no longer sells new P SKUs."
+  - id: C27
+    claim: "An unmigrated expired P SKU is throttled from day 31 and rejects all operations from day 91."
+    url: https://learn.microsoft.com/power-bi/support/premium-migration-overview
+    quote: "Starting on day 31, access is throttled (interactive operations are delayed). On day 91 and beyond, all operations are rejected - your data is retained but inaccessible until you migrate the workspaces to a Fabric F SKU capacity or delete the capacity."
+  - id: C28
+    claim: "Capacity unit quota limits what each subscription can provision in each region."
+    url: https://learn.microsoft.com/fabric/enterprise/fabric-quotas
+    quote: "Microsoft Fabric provides limits, also known as quotas, which determine the maximum number of Fabric Capacity Units (CUs) available to your Azure subscription in each region."
+  - id: C29
+    claim: "A workspace can contain up to 1,000 Fabric and Power BI items."
+    url: https://learn.microsoft.com/fabric/fundamentals/workspaces
+    quote: "Workspaces can contain up to 1,000 Fabric and Power BI items."
+  - id: C30
+    claim: "Throttling stages depend on how far future capacity is consumed: 10 minutes, 60 minutes and 24 hours."
+    url: https://learn.microsoft.com/fabric/enterprise/metrics-app-preview-compute-page
+    quote: "Throttling occurs when future usage exceeds 100% over the applicable period: 10 minutes for interactive delay, 60 minutes for interactive rejection, and 24 hours for background rejection."
+  - id: C31
+    claim: "Throttling continues until idle capacity has paid off carried-forward usage."
+    url: https://learn.microsoft.com/fabric/enterprise/throttling
+    quote: "Throttling enforcement continues until unused capacity pays off all carryforward CUs."
+  - id: C32
+    claim: "Pausing a capacity bills the remaining overage and smoothed usage."
+    url: https://learn.microsoft.com/fabric/enterprise/pause-resume
+    quote: "When you pause your capacity, the remaining cumulative overages and smoothed operations on your capacity are summed, and added to your Azure bill."
+  - id: C33
+    claim: "A paused capacity still pays for storage and rejects all OneLake transactions."
+    url: https://learn.microsoft.com/fabric/onelake/onelake-consumption
+    quote: "When a capacity is paused, the data stored continues to be billed using the pay-as-you-go rate per GB. All transactions to that capacity are rejected when it is paused"
+  - id: C34
+    claim: "OneLake storage is billed per GB separately from capacity units."
+    url: https://learn.microsoft.com/fabric/onelake/onelake-consumption
+    quote: "OneLake storage is billed at a pay-as-you-go rate per GB of data used and doesn't consume Fabric Capacity Units (CUs)."
+  - id: C35
+    claim: "A capacity reservation covers capacity usage only, not storage or networking."
+    url: https://learn.microsoft.com/azure/cost-management-billing/reservations/fabric-capacity
+    quote: "A reservation doesn't cover storage or networking charges associated with the Microsoft Fabric usage, it only covers Fabric capacity usage."
+  - id: C36
+    claim: "Admins, members and contributors can read and write all data in a workspace, so OneLake security roles do not restrict them."
+    url: https://learn.microsoft.com/fabric/onelake/security/get-started-security
+    quote: "Workspace Admins, Members, and Contributors already have read and write permissions on all data in a workspace, so they're not affected by OneLake security roles."
+  - id: C37
+    claim: "Service principals can be assigned workspace roles."
+    url: https://learn.microsoft.com/fabric/fundamentals/roles-workspaces
+    quote: "Microsoft Entra ID service principals (app registrations) can also be assigned to workspace roles and inherit the same permissions as users for API-based operations in Fabric"
+  - id: C38
+    claim: "A service principal must be in an allowed security group to call Fabric public APIs."
+    url: https://learn.microsoft.com/fabric/admin/service-admin-portal-developer
+    quote: "To allow an app to use service principal authentication, its service principal must be included in an allowed security group. You can control who can access service principals by creating dedicated security groups"
+  - id: C39
+    claim: "Fabric does not support continuous access evaluation, so a change of network location does not re-evaluate existing tokens."
+    url: https://learn.microsoft.com/azure/architecture/guide/fabric/fabric-secure-federated-access
+    quote: "Fabric doesn't support continuous access evaluation, so a network-location change doesn't cause continuous reevaluation of existing access tokens."
+  - id: C40
+    claim: "Private endpoints protect inbound traffic only, not Fabric's connections to external sources."
+    url: https://learn.microsoft.com/fabric/security/security-private-links-overview
+    quote: "Private endpoints don't guarantee that traffic from Fabric to your external data sources, whether in the cloud or on-premises, is secured."
+  - id: C41
+    claim: "On-premises data gateways do not work when tenant Private Link is enabled; virtual network data gateways do."
+    url: https://learn.microsoft.com/fabric/security/security-private-links-overview
+    quote: "On-premises data gateways aren't supported and fail to register when Private Link is enabled. To run the gateway configurator successfully, Private Link must be disabled."
+  - id: C42
+    claim: "Enabling tenant Private Link disables Spark starter pools once the managed virtual network exists."
+    url: https://learn.microsoft.com/fabric/security/security-private-links-overview
+    quote: "Once the managed virtual network is provisioned, the starter pools (default Compute option) for Spark are disabled, because they're prewarmed clusters hosted in a shared virtual network."
+  - id: C43
+    claim: "Restricting a workspace's public access without creating a private link makes it unreachable."
+    url: https://learn.microsoft.com/fabric/security/security-workspace-level-private-links-overview
+    quote: "If you restrict public access and don't create a private link, the workspace is inaccessible from all networks."
+  - id: C44
+    claim: "Outbound access protection blocks all outbound connections from a workspace until exceptions are created."
+    url: https://learn.microsoft.com/fabric/security/workspace-outbound-access-protection-overview
+    quote: "When outbound access protection is enabled for a workspace, all outbound connections from the workspace are blocked by default."
+  - id: C45
+    claim: "Outbound access protection works only on Fabric SKUs, not trials."
+    url: https://learn.microsoft.com/fabric/security/workspace-outbound-access-protection-overview
+    quote: "Outbound access protection only supports workspaces hosted on Fabric SKUs. Other capacity types and F SKU trials aren't supported."
+  - id: C46
+    claim: "Trusted workspace access to firewall-enabled storage needs a purchased F SKU."
+    url: https://learn.microsoft.com/fabric/security/workspace-identity
+    quote: "Trusted workspace access to firewall-enabled Storage accounts requires the workspace to be assigned to a purchased Microsoft Fabric capacity (F SKU)."
+  - id: C47
+    claim: "Customer-managed keys cannot be enabled on a workspace with unsupported items."
+    url: https://learn.microsoft.com/fabric/security/workspace-customer-managed-keys
+    quote: "This feature can't be enabled for a workspace that contains unsupported items."
+  - id: C48
+    claim: "Revoking the customer-managed key blocks access to the encrypted data within an hour."
+    url: https://learn.microsoft.com/fabric/security/workspace-customer-managed-keys
+    quote: "You can also revoke the key at any time and access to the encrypted data is blocked within an hour of revocation."
+  - id: C49
+    claim: "Fabric activity logs keep 30 days of data, so export them for longer history."
+    url: https://learn.microsoft.com/azure/well-architected/microsoft-fabric/operational-excellence
+    quote: "Fabric activity logs retain data for 30 days."
+  - id: C50
+    claim: "An Azure Verified Module for Terraform exists for Fabric capacity."
+    url: https://learn.microsoft.com/azure/templates/microsoft.fabric/capacities
+    quote: "AVM Terraform resource module for Fabric Capacity."
+  - id: C51
+    claim: "Terraform can create the capacity with azurerm_fabric_capacity and workspaces with the separate Fabric provider, which uses a different capacity ID format."
+    url: https://learn.microsoft.com/fabric/fundamentals/understand-best-practices-fabric-cicd
+    quote: "You need to load both the Azure provider and the Fabric provider. One detail requires careful handling: the Azure provider and the Fabric provider use different formats for the capacity ID."
+  - id: C52
+    claim: "Fabric is a SaaS analytics platform covering ingestion, transformation, streaming, analytics and reporting."
+    url: https://learn.microsoft.com/fabric/fundamentals/microsoft-fabric-overview
+    quote: "Microsoft Fabric is an analytics platform that supports end‑to‑end data workflows, including data ingestion, transformation, real‑time stream processing, analytics, and reporting."
+  - id: C53
+    claim: "Microsoft Entra ID authenticates users and service principals."
+    url: https://learn.microsoft.com/fabric/security/security-fundamentals
+    quote: "Fabric relies on Microsoft Entra ID to authenticate users (or service principals)."
+  - id: C54
+    claim: "All Fabric data stores are encrypted at rest with Microsoft-managed keys by default."
+    url: https://learn.microsoft.com/fabric/security/security-fundamentals
+    quote: "All Fabric data stores are encrypted at rest by using Microsoft-managed keys."
+  - id: C55
+    claim: "Inbound traffic requires TLS 1.2 or later and negotiates TLS 1.3 where possible."
+    url: https://learn.microsoft.com/fabric/security/security-fundamentals
+    quote: "Inbound Fabric communication also enforces TLS 1.2 and negotiates to TLS 1.3, whenever possible."
+  - id: C56
+    claim: "F capacities are bought through Azure and billed per second, with an optional yearly reservation."
+    url: https://learn.microsoft.com/fabric/enterprise/licenses
+    quote: "You purchase F capacities through Azure, and Azure bills you per second with no commitment, with the option of a yearly capacity reservation to save costs."
+  - id: C57
+    claim: "The Capacity Metrics app is the monitoring tool for capacity consumption."
+    url: https://learn.microsoft.com/fabric/enterprise/metrics-app
+    quote: "The Microsoft Fabric Capacity Metrics app provides monitoring capabilities for Microsoft Fabric capacities."
+  - id: C58
+    claim: "The Capacity Metrics app cannot raise alerts; capacity events are needed for alerting."
+    url: https://learn.microsoft.com/fabric/enterprise/metrics-app
+    quote: "The Microsoft Fabric Capacity Metrics app doesn't support alerts or notifications."
+  - id: C59
+    claim: "Terraform can declare the capacity through the AzAPI provider as Microsoft.Fabric/capacities."
+    url: https://learn.microsoft.com/azure/templates/microsoft.fabric/capacities
+    quote: "To create a Microsoft.Fabric/capacities resource, add the following Terraform to your template."
+  - id: C60
+    claim: "Spark Runtime 1.3 moves to long term support from 1 October 2026, with support through March 2027."
+    url: https://learn.microsoft.com/fabric/data-engineering/lifecycle
+    quote: "Runtime 1.3 enters Long Term Support (LTS) on October 1, 2026, for a period of six months, extending support through March 2027."
+  - id: C61
+    claim: "Spark jobs in environments on an unsupported runtime cannot run."
+    url: https://learn.microsoft.com/fabric/data-engineering/lifecycle
+    quote: "Existing Spark jobs running on the existing environments can't run."
+  - id: C62
+    claim: "Standalone Power BI Copilot and App Copilot retire on 15 January 2027."
+    url: https://learn.microsoft.com/fabric/iq/connectors/copilot-power-bi-fabric
+    quote: "Standalone Power BI Copilot and App Copilot are fully retired. Retirement removes the standalone entry point"
+  - id: C63
+    claim: "Disaster recovery for Power BI is supported whether the capacity switch is on or off."
+    url: https://learn.microsoft.com/fabric/security/reliability-fabric
+    quote: "BCDR for Power BI is always supported, regardless of whether the switch is on or off."
+unverified:
+  - "State after regional failover and the customer recovery steps per item type."
+  - "Sharing, publishing, export, external access and loss prevention setting names, scope and defaults."
+  - "Workspace retention default and range, surge protection, autoscale or overage options, and disaster recovery and soft delete consumption."
+  - "That the capacity ARM API rejects Entra groups as administrators: seen only in the Azure Verified Module README on GitHub, not on Microsoft Learn."
+  - "Fabric service level agreement and published recovery time or recovery point objectives for the service as a whole."
+  - "List prices for F SKUs and OneLake storage (the pricing page is not on Microsoft Learn)."
+  - "Built-in Azure Policy definitions for Microsoft.Fabric/capacities, and Azure Monitor diagnostics for the capacity resource."
+  - "Backup or export procedure for every item type; only lakehouse Git behaviour, warehouse restore points, SQL database backups and OneLake replication were checked."
+  - "Current Fabric-specific retirement dates that affect a new design, other than P SKUs, Spark runtimes and standalone Copilot (no full release-note sweep was done)."
+  - "Outbound TLS minimum: the security fundamentals page says TLS 1.2 or later is required, while the OneLake security page says outbound calls might fall back to TLS 1.0."
+outline_errors:
+  - "No statement in the outline was found to be contradicted."
+  - "Incomplete: only OneLake replication is opt-in; the reliability page says Power BI disaster recovery is included by default in paired regions."
+  - "Incomplete: the data-loss warning mentions notebooks only; ML models and experiments also lose code and metadata."
+  - "Out of date: FB-D3 and open items say recovery, licensing, access, capacity and Terraform support are unverified; Microsoft Learn documents each (see claims)."
