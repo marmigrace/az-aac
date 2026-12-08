@@ -20,3 +20,6 @@ description: Use when creating or updating a guide that helps choose between Azu
    reader supplies, not facts in the guide.
 8. Set front matter (`type: selection-guide`) and run
    `python scripts/validate_docs.py` and `python scripts/check_links.py`.
+9. Follow the plain-writing skill. Have `design-reviewer` check
+   that a new reader can follow it and `evidence-verifier` check the product
+   claims. Fix or record each finding.

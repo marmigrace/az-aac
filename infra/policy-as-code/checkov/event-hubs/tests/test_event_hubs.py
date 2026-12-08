@@ -77,8 +77,8 @@ class OpaPlanTest(unittest.TestCase):
 
     def test_plans(self):
         self.assertEqual(self.denials("plan-pass"), [])
-        self.assertEqual(self.denials("plan-fail"), ["GR-001"] * 2 + ["GR-002"] * 4 + ["GR-003"] * 8)
-        self.assertEqual(self.denials("plan-unknown"), ["GR-001"] * 3 + ["GR-002"] * 2 + ["GR-003"] * 8)
+        self.assertEqual(self.denials("plan-fail"), ["EH-STD-009"] + ["GR-001"] * 2 + ["GR-002"] * 4 + ["GR-003"] * 8)
+        self.assertEqual(self.denials("plan-unknown"), ["EH-STD-009"] * 2 + ["GR-001"] * 3 + ["GR-002"] * 2 + ["GR-003"] * 8)
 
 
 class UnitTest(unittest.TestCase):

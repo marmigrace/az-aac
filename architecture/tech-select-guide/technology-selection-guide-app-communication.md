@@ -19,7 +19,7 @@ Match communication services to the channel, interaction pattern, and delivery r
 | --- | --- |
 | Azure SignalR Service | Staff email and Microsoft Teams, which are Microsoft 365 services |
 | New builds and migrations | Azure Communication Services, which [retires as a standalone offering](https://learn.microsoft.com/en-us/azure/communication-services/acs-retirement-and-breaking-changes-guide) on 30 September 2028. Some capabilities remain only with Teams-aligned services. This guide's rule is no new workloads; it is not a product block. A Microsoft recommendation against onboarding new solutions was found only for ACS Email, so applying it to all of ACS is this guide's choice |
-| | Detailed design for a chosen technology is covered by its [Reference Architecture](../reference-architectures/integration/azure-application-communication-platform.md) and Cloud Patterns. |
+| | Detailed design for a chosen technology is covered by its [Reference Architecture](../reference-architectures/integration/azure-application-communication-platform.md) and patterns. |
 
 ## 2. Selection Guidance
 

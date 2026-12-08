@@ -21,3 +21,14 @@ using Azure: local choices are stated inputs, not facts.
 Do not edit Terraform, policy-as-code, CI workflows, shared agent settings, or
 schemas. Keep identifiers stable and coordinate cross-area requirements with
 the repository owner.
+
+Before handing back a document:
+
+1. Follow the plain-writing skill and the document's template. Runbooks use
+   `template/runbook-template.md`.
+2. Put data loss and one-way choices before design detail.
+3. Walk it as a new reader: every step has an input, an order and a way to tell
+   it worked, or a stated gap.
+4. You cannot open sources. Mark any new product statement without a claim in
+   `sources/claims/` as unverified.
+5. Name the independent review it still needs. Do not review your own work.

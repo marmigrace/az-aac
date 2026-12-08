@@ -41,11 +41,11 @@ Terms used in this document:
 
 | Field | Value |
 | --- | --- |
-| Maturity | Guidance. A service module exists. Not deployable or verified in Azure |
-| Version | 0.2 |
+| Maturity | Guidance. The pattern is buildable, with a service module and tests. Nothing is deployed or verified in Azure |
+| Version | 0.3 |
 | Domain | Integration, with networking, security, governance and management dependencies |
 | Owner | Platform service owner recommended. Appointment unverified |
-| Last reviewed | 2026-12-08, repository context. Product overview checked during authoring |
+| Last reviewed | 2026-12-09, repository context. No source check is recorded, so product statements are unverified |
 
 ## Start here
 
@@ -54,15 +54,12 @@ and a [single-service root](../../../infra/terraform/examples/event-hubs/README.
 exist. Neither has been planned or deployed against Azure. These steps take you
 to a reviewed plan, not to a production service.
 
-1. Collect the inputs. The roles are recommended, not assigned.
-
-   | Input | Variable | From |
-   | --- | --- | --- |
-   | Subscription, resource group, region and name | `subscription_id`, `resource_group_name`, `location`, `name` | Platform and landing zone owners |
-   | Values for the four [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) tags | `tags` | Governance owner |
-   | Tier and capacity | `sku`, `capacity` | Platform owner, from consumer rates |
-   | Event hubs, partitions, retention and consumer groups | `event_hubs` | Consumer owners, agreed with the platform owner |
-   | Existing subnet in `location` and existing `privatelink.servicebus.windows.net` private DNS zone | `private_endpoint_subnet_id`, `private_dns_zone_id` | Network owner |
+1. Collect the inputs in the pattern's
+   [What you supply](../../patterns/integration/private-event-hubs.md#what-you-supply)
+   table. It lists every variable, including the lock, auto-inflate maximum,
+   trusted services bypass and telemetry. The roles are recommended, not
+   assigned. From this design, add the tier and capacity from consumer rates
+   (platform owner) and the event hubs from the workload owners.
 
 2. Make the [tier and partition choices](#tier-and-partition-choices). Check
    that the [module limits](#pattern-selection) do not rule you out.
@@ -77,8 +74,9 @@ to a reviewed plan, not to a production service.
 
 4. Configure an approved remote backend, then initialise and plan. Never commit
    state, plans or real IDs. It worked if the plan creates the namespace, your
-   event hubs and added consumer groups, and the private endpoint. Reject any
-   plan that replaces or destroys a namespace or event hub.
+   event hubs and added consumer groups, the private endpoint and the lock
+   (EH-STD-009). Reject any
+   plan that replaces or destroys a namespace or event hub (EH-STD-011).
 5. Run the [Event Hubs policy checks](../../../infra/policy-as-code/EventHubs.md)
    on the plan. They are partial. Confirm the expected resources are in the
    plan, because a plan with no matching resource also passes.
@@ -89,19 +87,20 @@ to a reviewed plan, not to a production service.
 After an authorised non-production deployment, add what the module does not
 create, then test it:
 
-1. The platform operator creates a diagnostic setting. Resource logs are
+1. The monitoring owner creates a diagnostic setting (EH-STD-006). Resource logs are
    [not collected until one exists](https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings)
-   (EH-S13). It worked if records reach the destination. Microsoft says data
+   ([EH-S13](#requirements-and-traceability)). It worked if records reach the destination. Microsoft says data
    should start within 90 minutes.
-2. The identity owner assigns data roles to producers and consumers.
-3. The operations owner creates alerts for throttling, consumer lag and
-   authentication failures. The [runbook](../../runbooks/event-hubs.md) lists the
-   signals and their gaps. Thresholds are your input.
+2. The identity and security owner assigns data roles to producers and consumers.
+3. The monitoring owner creates alerts for throttling and consumer lag
+   (EH-STD-010). The [runbook](../../runbooks/event-hubs.md) lists the signals
+   and their gaps. No authentication failure signal is verified, so no alert for
+   it is required. Thresholds are your input.
 4. From an approved network, check that the namespace name resolves to a private
    address, and that send and receive both succeed.
 5. Check that SAS, a wrong role and the public path are all refused. Test the
    public path with a real request. A DNS lookup or TCP connection to the public
-   endpoint can still succeed when public access is disabled (EH-S08).
+   endpoint can still succeed when public access is disabled ([EH-S08](#requirements-and-traceability)).
 
 ## Business need and platform outcome
 
@@ -160,12 +159,18 @@ requirements. The needs below are derived design prompts. Their authority and
 acceptance criteria require owner agreement. Guardrails are repository
 requirements, conditional on their scope, not evidence of enforcement.
 
+No source check is recorded for this document: its front matter says
+`sources_checked: null`, and no claim file exists in `sources/claims/` for
+Event Hubs. Where a row below says "Opened", the author read the page on that
+date. That is a note, not a verified check, and the product statements stay
+unverified until `evidence-verifier` reviews them.
+
 | Source ID | Source and provenance | Verification |
 | --- | --- | --- |
 | EH-S01 | [Programme](../../../TODO.md), agreed for delivery 2026-12-08, and task request | Scope only. No versioned enterprise requirements record supplied. |
 | EH-S02 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository files. Applicability assessed below, revision unverified. |
 | EH-S03 | [Event Hubs overview](https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-about) | Opened and checked 2026-12-08. Supports event streaming. |
-| EH-S04 | [Integration patterns](../../patterns/integration/README.md) | Event Hubs module exists. [Guidance pattern](../../patterns/integration/private-event-hubs.md), not deployed. |
+| EH-S04 | [Integration patterns](../../patterns/integration/README.md) | Event Hubs module exists. [Buildable pattern](../../patterns/integration/private-event-hubs.md), not deployed. |
 | EH-S05 | [Event Hubs SDKs](https://learn.microsoft.com/en-us/azure/event-hubs/sdks) | Opened and checked 2026-12-08. Current, legacy and retired client libraries. |
 | EH-S06 | [Reliability in Event Hubs](https://learn.microsoft.com/en-us/azure/reliability/reliability-event-hubs), [geo-replication](https://learn.microsoft.com/en-us/azure/event-hubs/geo-replication) and [geo-disaster recovery](https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-geo-dr) | Opened 2026-12-08. Ordering, zones and regional recovery. |
 | EH-S07 | [Quotas](https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-quotas), [features](https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-features) and [scalability](https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-scalability) | Opened 2026-12-08. Tiers, limits, partitions, retention and checkpoints. |
@@ -176,17 +181,29 @@ requirements, conditional on their scope, not evidence of enforcement.
 | EH-S12 | [Premium overview](https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-premium-overview) | Opened 2026-12-08. No migration from Standard to Premium. |
 | EH-S13 | [Diagnostic settings](https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings) | Opened 2026-12-08. Log collection and event hub destinations. |
 
+Each requirement becomes the [resource standard](../../standards/event-hubs.yaml)
+IDs below. Where a row says "none", the requirement is design only. No
+standard sets it, and the criteria are the owner's input.
+
+| Requirement ID | Becomes | Criteria that the standard sets |
+| --- | --- | --- |
+| EH-REQ-001 | None, design only | None |
+| EH-REQ-002 | EH-STD-001, EH-STD-002, EH-STD-003, EH-STD-004, EH-STD-005, EH-STD-008 | Each of those IDs holds on the planned namespace. |
+| EH-REQ-003 | EH-STD-006, EH-STD-009, EH-STD-010, EH-STD-011 | Each of those IDs holds. Recovery, availability and delivery have no EH-STD. |
+| EH-REQ-004 | EH-STD-007 | Each of those IDs holds. Capacity, throughput and budget have no EH-STD. |
+| EH-REQ-005 | None, design only | None |
+
 | Requirement ID | Need and source | Acceptance criteria | Design, decision and pattern | Validation and evidence |
 | --- | --- | --- | --- | --- |
-| EH-REQ-001 | Provide streaming interfaces and ownership (EH-S01, EH-S03) | Eligible consumers, versions and contract TBD | Contract, EH-DEC-001. [Pattern](../../patterns/integration/private-event-hubs.md): guidance, not deployed | Consumer access and interface tests missing. Platform owner. |
-| EH-REQ-002 | Control paths and protect events and access (EH-S01, EH-S02) | GR-001 and GR-002 by scope. Flows, access and encryption criteria TBD | EH-DEC-002. [Pattern](../../patterns/integration/private-event-hubs.md): guidance, not deployed | Positive and negative access, network and protection evidence missing. Security and network owners. |
-| EH-REQ-003 | Provide operable and recoverable service (EH-S01) | Availability, delivery, retention, replay needs, RTO, RPO and escalation TBD | EH-DEC-003. [Pattern](../../patterns/integration/private-event-hubs.md): guidance, not deployed | Failure and recovery exercises and operational acceptance missing. Operations owner. |
-| EH-REQ-004 | Manage capacity, performance and cost (EH-S01, EH-S02) | Event rates, throughput, latency, budget and approved GR-003 values TBD | EH-DEC-004. [Pattern](../../patterns/integration/private-event-hubs.md): guidance, not deployed | Load and cost reconciliation missing. Platform and finance owners. |
-| EH-REQ-005 | Trace changes, controls and evidence (EH-S01, EH-S02) | Review gates and version-specific evidence TBD | EH-DEC-005. Deployment and guardrails | Engineering, security and operations reviews missing. |
+| EH-REQ-001 | Provide streaming interfaces and ownership (EH-S01, EH-S03) | Gap: eligible consumers, client versions and the contract are not set. The service owner supplies them. | Contract, EH-DEC-001. [Pattern](../../patterns/integration/private-event-hubs.md): buildable, not deployed | Consumer access and interface tests missing. Platform owner. |
+| EH-REQ-002 | Control paths and protect events and access (EH-S01, EH-S02) | EH-STD-001 to EH-STD-005 and EH-STD-008, so GR-001 and GR-002 by scope. Gap: permitted flows and role assignments are not set. The security and network owners supply them. | EH-DEC-002. [Pattern](../../patterns/integration/private-event-hubs.md): buildable, not deployed | Positive and negative access, network and protection evidence missing. Security and network owners. |
+| EH-REQ-003 | Provide operable and recoverable service (EH-S01) | EH-STD-006, EH-STD-009, EH-STD-010 and EH-STD-011. Gap: availability, delivery, retention, replay needs, RTO, RPO and escalation are not set. The service owner supplies them. | EH-DEC-003. [Pattern](../../patterns/integration/private-event-hubs.md): buildable, not deployed | Failure and recovery exercises and operational acceptance missing. Operations owner. |
+| EH-REQ-004 | Manage capacity, performance and cost (EH-S01, EH-S02) | EH-STD-007, so GR-003. Gap: event rates, throughput, latency, budget and the approved tag values are not set. The finance and governance owners supply them. | EH-DEC-004. [Pattern](../../patterns/integration/private-event-hubs.md): buildable, not deployed | Load and cost reconciliation missing. Platform and finance owners. |
+| EH-REQ-005 | Trace changes, controls and evidence (EH-S01, EH-S02) | Gap: review gates and version-specific evidence are not set. The repository owner supplies them. | EH-DEC-005. Deployment and guardrails | Engineering, security and operations reviews missing. |
 
 | Record | Version, provenance and source of truth | Related IDs and owner action |
 | --- | --- | --- |
-| Requirements and EH-DEC-001–005 | This design v0.2, derived from EH-S01–04. Enterprise authority unverified | EH-REQ-001–005. Service owner to agree criteria and decision rights. |
+| Requirements and EH-DEC-001–005 | This design v0.3, derived from EH-S01–04. Enterprise authority unverified | EH-REQ-001–005. Service owner to agree criteria and decision rights. |
 | Pattern and component | EH-S04 pattern index. [`infra/terraform/modules/integration/event-hubs/`](../../../infra/terraform/modules/integration/event-hubs/README.md) exists and is not versioned | EH-REQ-001–005. Engineering to agree a revision. |
 | Guardrails and controls | EH-S02 repository files, working-tree revision unverified. [Control inventory](../../../infra/policy-as-code/README.md) | EH-REQ-002, 004–005. Policy owner to establish applicable coverage. |
 | Deployment, tests and evidence | [Single-service root](../../../infra/terraform/examples/event-hubs/README.md) and mock-provider tests exist, with no tested revision or Azure results. The [landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold | EH-REQ-001–005. Engineering and operations to supply evidence. |
@@ -317,7 +334,7 @@ Plan for three network and logging effects:
 | Decision ID | Requirement IDs | Choice, rationale and trade-off | Status and evidence | Owner |
 | --- | --- | --- | --- | --- |
 | EH-DEC-001 | EH-REQ-001 | Recommend a shared streaming contract with separately governed producers and readers. Central ownership aids consistency but introduces shared dependencies and [namespace limits](#alternatives-and-variants). | Recommended (EH-S03). Contract and isolation unapproved. | Platform owner unassigned. |
-| EH-DEC-002 | EH-REQ-002 | Recommend Entra data roles at the narrowest scope that works, SAS disabled, a private endpoint with public network access disabled, and TLS (Transport Layer Security) 1.2 or higher. Record any exception, such as a client that can only use SAS. Isolation adds dependency and cost. | Recommended under GR-001 and GR-002. [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) (an architecture decision record) is Recommended, not accepted. Product support documented (EH-S08, EH-S11), not tested. | Security and network owners unassigned. |
+| EH-DEC-002 | EH-REQ-002 | Recommend Entra data roles at the narrowest scope that works, and the network and encryption settings in EH-STD-001 to EH-STD-005 and EH-STD-008. Record any exception, such as a client that can only use SAS. Isolation adds dependency and cost. | Recommended under GR-001 and GR-002. [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) (an architecture decision record) is Recommended, not accepted. Product support documented (EH-S08, EH-S11), not tested. | Security and network owners unassigned. |
 | EH-DEC-003 | EH-REQ-003 | Agree recovery, retention, replay needs and consumer progress responsibilities before onboarding. Protection costs and consumer complexity depend on the choices. | Recommended. Recovery options documented (EH-S06, EH-S07), but none is selected, designed or exercised. | Operations owner unassigned. |
 | EH-DEC-004 | EH-REQ-004 | Forecast event rates and allocate shared costs. Isolation and capacity choices may increase expenditure. | Recommended. No measurements or budget. | Platform and finance owners unassigned. |
 | EH-DEC-005 | EH-REQ-005 | Require versioned engineering, control and operational evidence before promotion. | Recommended. A service module exists, with no approval or Azure evidence. | Engineering owner unassigned. |
@@ -401,7 +418,7 @@ assessment.
 
 | Risk ID | Requirement and control | Recommended mitigation and owner | Tests and evidence | Residual risk |
 | --- | --- | --- | --- | --- |
-| EH-TH-001: unauthorised event access or injection | EH-REQ-002, [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | Entra data roles with SAS disabled, private endpoint with public access disabled and TLS 1.2 or higher. Security, identity and network owners. | Permitted and denied access and path tests missing. | Compromise or misconfiguration. Acceptance and owner unverified. |
+| EH-TH-001: unauthorised event access or injection | EH-REQ-002, [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | Entra data roles and the settings in EH-STD-001 to EH-STD-005. Security, identity and network owners. | Permitted and denied access and path tests missing. | Compromise or misconfiguration. Acceptance and owner unverified. |
 | EH-TH-002: event exposure in transit or at rest | EH-REQ-002, GR-002 | Assess classification, encryption, key lifecycle and transport. Security and data owners. | Configuration and endpoint verification missing. | Minimum TLS (EH-S11) and encryption at rest with Microsoft-managed keys (EH-S10) are documented. Customer-managed keys need Premium or Dedicated and a new or empty namespace (EH-S10). Residual exposure not assessed. |
 | EH-TH-003: misconfiguration, outage, excessive traffic or lost progress | EH-REQ-003–005, applicable GR-001 and GR-003 | Change review, alerts, capacity and recovery planning. Platform, consumer and operations owners. | Incident and recovery exercises missing. | Shared-service and consumer impact. Risk acceptance unverified. |
 
@@ -409,7 +426,7 @@ assessment.
 
 | Requirement | Pattern and readiness | Platform fit and gap |
 | --- | --- | --- |
-| EH-REQ-001–005 | [Private Event Hubs](../../patterns/integration/private-event-hubs.md), guidance: module exists, not deployed | Single-region Standard or Premium only. No diagnostic settings, customer-managed key or TLS 1.3. Engineering owner to validate it for the intended configuration. |
+| EH-REQ-001–005 | [Private Event Hubs](../../patterns/integration/private-event-hubs.md), buildable: module and tests exist, not deployed | Single-region Standard or Premium only. No diagnostic settings, customer-managed key or TLS 1.3. Engineering owner to validate it for the intended configuration. |
 
 If your baseline needs TLS 1.3, do not use the module without an approved
 exception or another way to set it. Add diagnostic settings outside the module
@@ -419,8 +436,8 @@ before use, as described in [Start here](#start-here).
 
 This is a platform design lens, not certification. The
 [five-pillar reference](https://learn.microsoft.com/azure/well-architected/pillars)
-was opened and checked 2026-12-08. EH-S03, EH-S05 to EH-S13 are the product
-sources opened. Behaviour they do not cover needs verification. Service guide
+was opened 2026-12-08, with no recorded check. EH-S03, EH-S05 to EH-S13 are the
+product sources opened. Behaviour they do not cover needs verification. Service guide
 items are answered in the [resource standard](../../standards/event-hubs.yaml).
 
 | Pillar | Requirement and decision | Trade-off and evidence gap |
@@ -507,8 +524,8 @@ deployability. Deployability does not prove deployment or operational acceptance
 On 2026-12-08 the author compared the design's relative link targets with the
 repository file inventory and inspected the template headings and pillar
 coverage. No automated link checker or tests were run then, and the working-tree
-revision is unverified. EH-S03, EH-S05 and the five-pillar URL were opened and
-checked 2026-12-08. EH-S06 to EH-S09 were added from a documentation check on the
+revision is unverified. EH-S03, EH-S05 and the five-pillar URL were opened
+2026-12-08, with no recorded check. EH-S06 to EH-S09 were added from a documentation check on the
 same date, and EH-S10 to EH-S13 in a later revision that day. No Azure
 operations or review acceptance are evidenced.
 
@@ -540,7 +557,7 @@ operations or review acceptance are evidenced.
   and [monitoring design](../management/azure-monitor-platform.md): recommended
   dependencies.
 - [Private Event Hubs pattern](../../patterns/integration/private-event-hubs.md),
-  guidance, with a Terraform module that is not deployed.
+  buildable, with a Terraform module that is not deployed.
 - [Operations and recovery runbook](../../runbooks/event-hubs.md), untested,
   and [Microsoft recommendations and our answer](../../standards/event-hubs.md#also-advised-by-microsoft).
 - Microsoft publishes a Well-Architected service guide for Event Hubs (EH-S09).

@@ -2,81 +2,185 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://azure-aac.example/schemas/resource-standard.schema.json",
   "title": "Resource standard",
+  "description": "Version 2 is current. Version 1 stays valid until each standard is converted.",
   "type": "object",
-  "required": ["version", "resource", "musts"],
-  "additionalProperties": false,
   "$defs": {
     "proof": { "type": "array", "items": { "type": "string", "pattern": "^(architecture|infra|scripts)/" } },
-    "waf": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^(RE|SE|CO|OE|PE):[0-9]{2}$" } }
-  },
-  "properties": {
-    "version": { "const": 1 },
-    "resource": { "type": "string", "minLength": 1 },
-    "musts": {
-      "type": "array",
-      "minItems": 1,
-      "maxItems": 12,
-      "items": {
-        "type": "object",
-        "required": ["id", "must", "source", "set_by", "checked_by", "waf"],
-        "additionalProperties": false,
-        "properties": {
-          "id": { "type": "string", "pattern": "^[A-Z0-9]+-STD-[0-9]{3}$" },
-          "must": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[^|]+$" },
-          "unless": { "type": "string", "maxLength": 200, "pattern": "^[^|]+$" },
-          "source": { "type": "string", "pattern": "^https://learn\\.microsoft\\.com/" },
-          "set_by": { "type": ["string", "null"], "pattern": "^(architecture|infra)/" },
-          "checked_by": { "type": ["string", "null"], "pattern": "^GR-[0-9]{3}$" },
-          "waf": { "$ref": "#/$defs/waf" },
-          "proven_by": { "$ref": "#/$defs/proof" },
-          "replaces": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[A-Z]+-REQ-[0-9]{3}$" } }
-        }
-      }
+    "waf": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^(RE|SE|CO|OE|PE):[0-9]{2}$" } },
+    "text": { "type": "string", "minLength": 1, "pattern": "^[^|]+$" },
+    "date": { "type": "string", "format": "date" },
+    "learn": { "type": "string", "pattern": "^https://learn\\.microsoft\\.com/" },
+    "replaces": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[A-Z]+-REQ-[0-9]{3}$" } },
+    "topic": { "enum": ["network", "identity", "encryption", "resilience", "recovery", "monitoring", "threat", "lifecycle", "change", "cost"] },
+    "scalar": {
+      "anyOf": [
+        { "type": ["boolean", "number"] },
+        { "type": "string", "minLength": 1, "pattern": "^(?!\\[your:)[^|`]+$" }
+      ]
     },
-    "also_required": {
-      "type": "array",
-      "minItems": 1,
-      "items": {
-        "type": "object",
-        "required": ["id", "statement", "waf"],
-        "additionalProperties": false,
-        "properties": {
-          "id": { "type": "string", "pattern": "^[A-Z]+-REQ-[0-9]{3}$" },
-          "statement": { "type": "string", "minLength": 1, "pattern": "^[^|]+$" },
-          "waf": { "$ref": "#/$defs/waf" },
-          "proven_by": { "$ref": "#/$defs/proof" },
-          "gap": { "type": "string", "minLength": 1 }
-        }
-      }
-    },
-    "microsoft": {
+    "default": {
       "type": "object",
-      "required": ["source_url", "sources_checked", "review_by", "recommendations"],
+      "required": ["value", "input", "source"],
       "additionalProperties": false,
       "properties": {
-        "source_url": { "type": "string", "pattern": "^https://learn\\.microsoft\\.com/" },
-        "sources_checked": { "type": "string", "format": "date" },
-        "review_by": { "type": "string", "format": "date" },
-        "service_guide": { "type": "boolean" },
-        "other_sources": { "type": "array", "items": { "type": "string", "pattern": "^https://learn\\.microsoft\\.com/" } },
-        "recommendations": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "object",
-            "required": ["id", "pillar", "section", "summary", "answer"],
-            "additionalProperties": false,
-            "properties": {
-              "id": { "type": "string", "pattern": "^[A-Z]+-MS-[0-9]{3}$" },
-              "pillar": { "enum": ["reliability", "security", "cost-optimization", "operational-excellence", "performance-efficiency"] },
-              "section": { "enum": ["checklist", "configuration"] },
-              "summary": { "type": "string", "minLength": 1 },
-              "answer": { "enum": ["in-code", "you-do-it", "not-covered"] },
-              "evidence": { "type": "array", "items": { "type": "string", "minLength": 1 } },
-              "note": { "type": "string", "minLength": 1 },
-              "requirements": { "type": "array", "items": { "type": "string" } }
-            }
+        "value": {
+          "anyOf": [
+            { "$ref": "#/$defs/scalar" },
+            { "type": "array", "items": { "$ref": "#/$defs/scalar" } }
+          ]
+        },
+        "unit": { "$ref": "#/$defs/text" },
+        "input": { "type": "string", "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$" },
+        "source": {
+          "type": "string",
+          "pattern": "^(our-choice|https://(learn\\.microsoft\\.com|([a-z]+\\.)?(nist\\.gov|apra\\.gov\\.au|cisecurity\\.org))/[^ )|]*)$"
+        },
+        "note": { "$ref": "#/$defs/text" }
+      },
+      "if": { "required": ["source"], "properties": { "source": { "const": "our-choice" } } },
+      "then": { "required": ["note"] }
+    },
+    "aligns": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^(NIST SP 800-53 Rev\\. 5 [A-Z]{2}-[0-9]+(\\([0-9]+\\))?|MCSB v[0-9.]+ [A-Z]{2}-[0-9]+(\\.[0-9]+)?|CIS [A-Za-z ]+ [0-9]+(\\.[0-9]+)+ [0-9]+(\\.[0-9]+)+|APRA CPS (230|234) para [0-9]+)$"
+      }
+    },
+    "recommendations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "pillar", "section", "summary", "answer"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[A-Z]+-MS-[0-9]{3}$" },
+          "pillar": { "enum": ["reliability", "security", "cost-optimization", "operational-excellence", "performance-efficiency"] },
+          "section": { "enum": ["checklist", "configuration"] },
+          "summary": { "type": "string", "minLength": 1 },
+          "answer": { "enum": ["in-code", "you-do-it", "not-covered"] },
+          "evidence": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+          "note": { "type": "string", "minLength": 1 },
+          "requirements": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  },
+  "if": { "required": ["version"], "properties": { "version": { "const": 2 } } },
+  "then": {
+    "required": ["version", "resource", "sources_checked", "review_by", "requirements"],
+    "additionalProperties": false,
+    "properties": {
+      "version": { "const": 2 },
+      "resource": { "type": "string", "minLength": 1 },
+      "sources_checked": { "$ref": "#/$defs/date" },
+      "review_by": { "$ref": "#/$defs/date" },
+      "not_applicable": {
+        "type": "object",
+        "propertyNames": { "$ref": "#/$defs/topic" },
+        "additionalProperties": { "$ref": "#/$defs/text" }
+      },
+      "requirements": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "required": ["id", "topic", "level", "statement", "rationale", "verify", "basis", "waf"],
+          "additionalProperties": false,
+          "properties": {
+            "id": { "type": "string", "pattern": "^[A-Z0-9]+-(STD|REQ)-[0-9]{3}$" },
+            "topic": { "$ref": "#/$defs/topic" },
+            "level": { "enum": ["must", "should"] },
+            "statement": { "$ref": "#/$defs/text", "maxLength": 160 },
+            "rationale": { "$ref": "#/$defs/text" },
+            "when": { "$ref": "#/$defs/text" },
+            "verify": { "$ref": "#/$defs/text" },
+            "exception": { "$ref": "#/$defs/text" },
+            "basis": { "enum": ["microsoft-recommends", "our-choice"] },
+            "source": { "$ref": "#/$defs/learn" },
+            "waf": { "$ref": "#/$defs/waf" },
+            "set_by": { "type": "string", "pattern": "^(architecture|infra)/" },
+            "checked_by": { "type": "string", "pattern": "^GR-[0-9]{3}$" },
+            "proven_by": { "$ref": "#/$defs/proof" },
+            "replaces": { "$ref": "#/$defs/replaces" },
+            "gap": { "type": "string", "minLength": 1 },
+            "default": { "$ref": "#/$defs/default" },
+            "aligns": { "$ref": "#/$defs/aligns" }
+          },
+          "if": { "required": ["basis"], "properties": { "basis": { "const": "microsoft-recommends" } } },
+          "then": { "required": ["source"] }
+        }
+      },
+      "microsoft": {
+        "type": "object",
+        "required": ["source_url", "recommendations"],
+        "additionalProperties": false,
+        "properties": {
+          "source_url": { "$ref": "#/$defs/learn" },
+          "service_guide": { "type": "boolean" },
+          "other_sources": { "type": "array", "items": { "$ref": "#/$defs/learn" } },
+          "recommendations": { "$ref": "#/$defs/recommendations" }
+        }
+      }
+    }
+  },
+  "else": {
+    "required": ["version", "resource", "musts"],
+    "additionalProperties": false,
+    "properties": {
+      "version": { "const": 1 },
+      "resource": { "type": "string", "minLength": 1 },
+      "musts": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 12,
+        "items": {
+          "type": "object",
+          "required": ["id", "must", "source", "set_by", "checked_by", "waf"],
+          "additionalProperties": false,
+          "properties": {
+            "id": { "type": "string", "pattern": "^[A-Z0-9]+-STD-[0-9]{3}$" },
+            "must": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[^|]+$" },
+            "unless": { "type": "string", "maxLength": 200, "pattern": "^[^|]+$" },
+            "source": { "$ref": "#/$defs/learn" },
+            "set_by": { "type": ["string", "null"], "pattern": "^(architecture|infra)/" },
+            "checked_by": { "type": ["string", "null"], "pattern": "^GR-[0-9]{3}$" },
+            "waf": { "$ref": "#/$defs/waf" },
+            "proven_by": { "$ref": "#/$defs/proof" },
+            "replaces": { "$ref": "#/$defs/replaces" }
           }
+        }
+      },
+      "also_required": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "required": ["id", "statement", "waf"],
+          "additionalProperties": false,
+          "properties": {
+            "id": { "type": "string", "pattern": "^[A-Z]+-REQ-[0-9]{3}$" },
+            "statement": { "type": "string", "minLength": 1, "pattern": "^[^|]+$" },
+            "waf": { "$ref": "#/$defs/waf" },
+            "proven_by": { "$ref": "#/$defs/proof" },
+            "gap": { "type": "string", "minLength": 1 }
+          }
+        }
+      },
+      "microsoft": {
+        "type": "object",
+        "required": ["source_url", "sources_checked", "review_by", "recommendations"],
+        "additionalProperties": false,
+        "properties": {
+          "source_url": { "$ref": "#/$defs/learn" },
+          "sources_checked": { "$ref": "#/$defs/date" },
+          "review_by": { "$ref": "#/$defs/date" },
+          "service_guide": { "type": "boolean" },
+          "other_sources": { "type": "array", "items": { "$ref": "#/$defs/learn" } },
+          "recommendations": { "$ref": "#/$defs/recommendations" }
         }
       }
     }

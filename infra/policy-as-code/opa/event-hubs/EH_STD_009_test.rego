@@ -1,0 +1,62 @@
+package eventhubs.guardrails
+
+import rego.v1
+
+# Requirement EH-STD-009.
+
+lock(after, unknown) := {
+	"address": "module.eh.azurerm_management_lock.this[0]",
+	"module_address": "module.eh",
+	"mode": "managed",
+	"type": "azurerm_management_lock",
+	"change": {"after": after, "after_unknown": unknown},
+}
+
+ns(after) := object.union(namespace(after), {"module_address": "module.eh"})
+
+test_eh_std_009_lock_with_unknown_scope_in_same_module_passes if {
+	plan := [ns(good_namespace), lock({"lock_level": "CanNotDelete"}, {"scope": true})]
+	count(denials("EH-STD-009", plan)) == 0
+}
+
+test_eh_std_009_lock_with_known_scope_passes if {
+	id := "/subscriptions/s/resourceGroups/r/providers/Microsoft.EventHub/namespaces/n"
+	plan := [ns(object.union(good_namespace, {"id": id})), lock({"lock_level": "CanNotDelete", "scope": id}, {})]
+	count(denials("EH-STD-009", plan)) == 0
+}
+
+test_eh_std_009_no_lock_is_denied if {
+	count(denials("EH-STD-009", [ns(good_namespace)])) == 1
+}
+
+test_eh_std_009_read_only_lock_is_denied if {
+	plan := [ns(good_namespace), lock({"lock_level": "ReadOnly"}, {"scope": true})]
+	count(denials("EH-STD-009", plan)) == 1
+}
+
+test_eh_std_009_unknown_lock_level_is_denied if {
+	plan := [ns(good_namespace), lock({"lock_level": "CanNotDelete"}, {"scope": true, "lock_level": true})]
+	count(denials("EH-STD-009", plan)) == 1
+}
+
+test_eh_std_009_lock_in_another_module_is_denied if {
+	other := object.union(lock({"lock_level": "CanNotDelete"}, {"scope": true}), {"module_address": "module.other"})
+	count(denials("EH-STD-009", [ns(good_namespace), other])) == 1
+}
+
+test_eh_std_009_lock_on_another_known_scope_is_denied if {
+	id := "/subscriptions/s/resourceGroups/r/providers/Microsoft.EventHub/namespaces/n"
+	plan := [ns(object.union(good_namespace, {"id": id})), lock({"lock_level": "CanNotDelete", "scope": "/subscriptions/s/other"}, {})]
+	count(denials("EH-STD-009", plan)) == 1
+}
+
+test_eh_std_009_lock_being_deleted_does_not_count if {
+	plan := [ns(good_namespace), lock(null, {})]
+	count(denials("EH-STD-009", plan)) == 1
+}
+
+test_eh_std_009_each_namespace_needs_its_own_lock if {
+	second := object.union(ns(good_namespace), {"address": "module.eh2.azurerm_eventhub_namespace.this[0]", "module_address": "module.eh2"})
+	plan := [ns(good_namespace), second, lock({"lock_level": "CanNotDelete"}, {"scope": true})]
+	count(denials("EH-STD-009", plan)) == 1
+}

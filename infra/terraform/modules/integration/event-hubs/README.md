@@ -9,7 +9,8 @@ consumer groups, so this module creates them with `azurerm`.
 **Always on:** public network access off, network rules deny by default, private
 endpoint with a private DNS zone and the namespace's tags, shared access
 signature (SAS) authentication disabled so that clients use Microsoft Entra ID,
-minimum TLS 1.2. Telemetry is off by default.
+minimum TLS 1.2, and a CanNotDelete lock on the namespace (EH-STD-009).
+Telemetry is off by default.
 
 ## Resources created
 
@@ -19,7 +20,7 @@ minimum TLS 1.2. Telemetry is off by default.
 | `azurerm_eventhub` | `Microsoft.EventHub/namespaces/eventhubs` | No tags | One per event hub |
 | `azurerm_eventhub_consumer_group` | `Microsoft.EventHub/namespaces/eventhubs/consumergroups` | No tags | One per listed group |
 | `azurerm_private_endpoint` (includes the DNS zone group) | `Microsoft.Network/privateEndpoints` | Yes | Always |
-| `azurerm_management_lock` | `Microsoft.Authorization/locks` | No tags | Only with `lock` |
+| `azurerm_management_lock` | `Microsoft.Authorization/locks` | No tags | By default. Not when `lock = null` |
 
 The Microsoft module uses `azapi` only for telemetry and for private endpoint
 locks and role assignments, which this module does not use.
@@ -35,7 +36,7 @@ locks and role assignments, which this module does not use.
 | Trusted-services bypass | Off | Recommended by the [pattern](../../../../../architecture/patterns/integration/private-event-hubs.md). Some [Azure services need it](https://learn.microsoft.com/azure/event-hubs/private-link-service) |
 | Auto-inflate | Off | [Standard tier only](https://learn.microsoft.com/azure/event-hubs/event-hubs-auto-inflate). Azure default is off |
 | Consumer groups | None besides `$Default` | Azure [creates `$Default`](https://learn.microsoft.com/azure/event-hubs/event-hubs-features) on every event hub |
-| Lock | Off | Set `{}` for a CanNotDelete lock on the namespace |
+| Lock | CanNotDelete | EH-STD-009. Leave `lock` out to keep it. `lock = null` removes it, fails the EH-STD-009 policy check, and has no recorded-exception route yet |
 | Telemetry | Off | The Microsoft module's own default is on |
 
 You choose the tier, capacity, partition counts and retention. The module
@@ -65,8 +66,11 @@ forces replacement for any change to or from Premium. Changing `name`,
 
 Read every plan and reject one that replaces the namespace. To change tier,
 create a second namespace, move producers and consumers, drain or copy the
-events you need, then remove the old one. Do not rely on `lock` to stop a
-replacement: Terraform can remove its own lock first (inferred, not tested).
+events you need, then remove the old one. Do not rely on the lock to stop a
+replacement: the lock depends on the namespace, so Terraform deletes the lock
+first (inferred from the dependency, not tested).
+The [policy check](../../../../policy-as-code/EventHubs.md) `EH-STD-011`
+rejects a plan that deletes or replaces a namespace or event hub.
 
 ## Before you turn on auto-inflate
 
@@ -104,7 +108,47 @@ producers and consumers the narrowest
 [Event Hubs data role](https://learn.microsoft.com/azure/event-hubs/authorize-access-azure-active-directory)
 yourself. Consumers own checkpoint storage.
 
-**Outputs:** `id`, `name`, `event_hub_ids`.
+**Outputs:** `id` (the namespace ID), `name`, `event_hub_ids`.
+
+## The lock
+
+Existing deployments: the lock was off by default before this change, so the
+first plan after upgrading adds a lock. Nothing is replaced or deleted. A
+CanNotDelete lock refuses a delete made with the Azure CLI or the portal. It
+does not stop `terraform destroy` or a replacement: the lock depends on the
+namespace, so Terraform deletes the lock first (inferred from the dependency,
+not tested). Only the `EH-STD-011` policy check on a saved plan stops those.
+For a disposable namespace, follow the teardown steps in the
+[test kit](../../../../tests/azure/event-hubs/README.md#teardown-always-runs).
+
+Only `CanNotDelete` is accepted; `ReadOnly` is rejected. `lock = null` drops the
+lock, but the EH-STD-009 policy check denies that plan and no recorded-exception
+route exists yet. Lifting the lock to remove a namespace is a temporary manual
+action, not an exception. Leaving `lock` out gives the lock.
+
+Check it worked: `terraform plan` lists `azurerm_management_lock` for the
+namespace, and `az lock list` (after apply) shows level `CanNotDelete`.
+
+## How each requirement is tested
+
+Tests in `tests/baseline.tftest.hcl` are named for the requirement they prove
+(`EH_STD_004_sas_off` for EH-STD-004). They run with `command = apply` against
+mock providers, so each assertion reads the planned namespace or private
+endpoint from the Azure Verified Module's outputs. No Azure call is made.
+
+| Requirement | What the test reads |
+| --- | --- |
+| EH-STD-001 | Namespace `public_network_access_enabled`, network rule `default_action` |
+| EH-STD-002 | Private endpoint count, subnet and DNS zone group |
+| EH-STD-003 | Network rule `trusted_service_access_enabled` |
+| EH-STD-004 | Namespace `local_authentication_enabled` |
+| EH-STD-005 | Namespace `minimum_tls_version` |
+| EH-STD-007 | Tags on the namespace and the private endpoint |
+| EH-STD-008 | Namespace `sku`, and rejection of Basic |
+| EH-STD-009 | Not proved by a module test. The Microsoft module does not output the lock, so no `EH_STD_009_*` run exists. The runs `lock_read_only_rejected`, `lock_input_defaults_to_can_not_delete` and `lock_input_null_drops_the_lock` read only the input. The proof is `infra/policy-as-code/opa/tests/test_event_hubs_lock_plan.py`, which runs the OPA control on a hand-built plan with and without the lock, plus the OPA unit tests |
+
+To run them: `terraform init -backend=false`, then `terraform test`. It worked
+when every run passes.
 
 Tests use mock providers. `scripts/tests/test_secure_module_settings.py` pins
 the arguments passed to the Microsoft module; update it only after a security

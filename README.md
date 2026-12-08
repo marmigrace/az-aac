@@ -35,7 +35,7 @@ exists for each Azure resource.
 A standard is the minimum. A pattern adds design choices to it, so one resource
 can have several patterns.
 [How they fit together](START-HERE.md#how-standards-and-patterns-fit-together).
-Nothing checks patterns against standards yet.
+A script finds missing lines, but not yet in every pattern.
 
 ![Repository overview: requirements lead through decisions, reference architectures and patterns to Terraform modules, which guardrail policies check and runbooks operate](docs/diagrams/repository-overview.drawio.svg)
 

@@ -1,3 +1,7 @@
+output "id" {
+  value = module.event_hubs.id
+}
+
 output "name" {
   value = module.event_hubs.name
 }
