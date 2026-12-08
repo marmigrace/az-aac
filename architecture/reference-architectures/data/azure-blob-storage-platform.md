@@ -1,6 +1,6 @@
 ---
 type: reference-architecture
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -11,17 +11,17 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status and version | Draft, 0.1 |
+| Status and version | Design, 0.1 |
 | Domain | Data; dependencies on networking, security, management and governance |
 | Owner | Platform service owner: unverified |
-| Last reviewed | Unverified; drafted 2026-12-08 |
+| Last reviewed | Unverified; written 2026-12-08 |
 
 ## Business need and platform outcome
 
-A reusable shared object-storage capability is proposed for multiple workload
+A reusable shared object-storage capability is recommended for multiple workload
 teams. It offers an architectural starting point for access, protection and
 operations rather than a workload data model. The programme requested this
-draft (B-SRC-001); its business case, baseline, target estate, funding and
+design (B-SRC-001); its business case, baseline, target estate, funding and
 approval evidence have not been supplied.
 
 ## Applicability and boundaries
@@ -30,7 +30,7 @@ Use for consumers needing object interfaces; use the
 [storage selection guide](../../tech-select-guide/technology-selection-guide-storage.md)
 to assess file, block and other candidates. This is not a file-share platform,
 data lake design, application integration design or migration plan. The
-[Data Lake Storage Gen2 draft](azure-data-lake-storage-gen2-platform.md)
+[Data Lake Storage Gen2 design](azure-data-lake-storage-gen2-platform.md)
 addresses the lake-specific namespace, access and recovery boundary.
 Consumer
 teams own object semantics, classification, application access and workload
@@ -40,28 +40,28 @@ and availability are unverified. No existing or target deployment is evidenced.
 
 ### Platform service contract
 
-| Element | Proposed scope or gap | Owner and evidence |
+| Element | Recommended scope or gap | Owner and evidence |
 | --- | --- | --- |
-| Consumers and interfaces | Workload teams use object interfaces, including REST and supported client libraries; exact API versions and eligible consumers TBD. | Platform and consumer roles proposed; B-SRC-002. |
+| Consumers and interfaces | Workload teams use object interfaces, including REST and supported client libraries; exact API versions and eligible consumers TBD. | Platform and consumer roles recommended; B-SRC-002. |
 | Variants and prerequisites | Blob access, account configuration, redundancy and protection options are candidates, not an approved service catalogue. Client identity, network, classification and recovery needs are inputs. Validate region, authentication, backup and feature compatibility separately. | Platform, security and consumer roles; agreement unverified. |
 | Expectations | Availability, support hours, capacity, RPO, RTO, retention and price or allocation targets are unverified. | Service and business owners to agree; no SLO evidence. |
-| Responsibilities | Platform proposes account provisioning, access boundaries and service operations; consumers own data, authorisation requests and application tests; enterprise teams provide dependencies. | Responsibility agreement unverified. |
+| Responsibilities | Platform recommends account provisioning, access boundaries and service operations; consumers own data, authorisation requests and application tests; enterprise teams provide dependencies. | Responsibility agreement unverified. |
 
 ## Requirements and traceability
 
 The programme request identifies the capability, not a signed requirements
-baseline. B-REQ-001–006 are **draft design requirements**, derived from the
+baseline. B-REQ-001–006 are **design requirements**, derived from the
 request and repository guidance, subject to owner agreement. No workload
 acceptance criteria are supplied.
 
 | Source ID | Source and provenance | Verification |
 | --- | --- | --- |
 | B-SRC-001 | Programme request, 2026-12-08. | Request received; programme approval evidence not supplied. |
-| B-SRC-002 | [Microsoft Learn: Blob Storage overview](https://learn.microsoft.com/en-us/azure/storage/blobs/storage-blobs-overview). | Checked during drafting 2026-12-08: object data and interfaces only; not evidence for configuration, region or protection features. |
-| B-SRC-003 | [Domain register](../../capabilities/azure-domain-register.yaml), version 1; [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md). | Repository files inspected for this draft; revision unrecorded. GR-001 applies to connecting networks, not merely the data register. |
+| B-SRC-002 | [Microsoft Learn: Blob Storage overview](https://learn.microsoft.com/en-us/azure/storage/blobs/storage-blobs-overview). | Checked during authoring 2026-12-08: object data and interfaces only; not evidence for configuration, region or protection features. |
+| B-SRC-003 | [Domain register](../../capabilities/azure-domain-register.yaml), version 1; [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md). | Repository files inspected for this design; revision unrecorded. GR-001 applies to connecting networks, not merely the data register. |
 | B-SRC-004 | [Template](../../../template/reference-architecture-template.md) and [pattern index](../../patterns/README.md). | Repository files inspected; revision unrecorded. |
 
-| ID | Draft requirement and source | Response and trace | Acceptance and validation |
+| ID | Requirement and source | Response and trace | Acceptance and validation |
 | --- | --- | --- | --- |
 | B-REQ-001 | Provide a shared object interface (B-SRC-001, 002). | B-DEC-001; object platform; data pattern gap. | Interface versions and consumer tests unverified; platform and consumer. |
 | B-REQ-002 | Define access and network boundaries (B-SRC-003). | B-DEC-002; GR-001/002; B-RISK-001/002. | Positive and negative access, DNS and transport tests not run; security and network owners. |
@@ -70,11 +70,11 @@ acceptance criteria are supplied.
 | B-REQ-005 | Define ownership, monitoring and lifecycle (B-SRC-001, 004). | B-DEC-005; operating model. | Runbooks, alerts, support and handover unverified; operations owner. |
 | B-REQ-006 | Trace implementation and controls before promotion (B-SRC-003, 004). | B-DEC-005; deployment and guardrail table. | Implementation, tests and live enforcement unverified; engineering and security. |
 
-Canonical requirement and decision records are this draft pending owner
+Canonical requirement and decision records are this pending owner
 agreement; no shared machine-readable traceability model or tested revision
-is evidenced. B-DEC records below are local proposals, not ADRs. Repository
+is evidenced. B-DEC records below are local recommendations, not ADRs. Repository
 guardrails and the register are canonical for their own IDs; the
-[ADR catalogue](../../adrs/README.md) records ADR-0001 as Proposed.
+[ADR catalogue](../../adrs/README.md) records ADR-0001 as Recommended.
 Patterns, components, control tests and deployment evidence for Blob are
 missing; engineering and security owners must establish their provenance and
 versions. Links do not prove implementation or approval.
@@ -85,13 +85,13 @@ versions. Links do not prove implementation or approval.
 
 **Diagram placeholder:** Create an editable context and logical
 flow view under the repository diagram standard after owner agreement. Show
-proposed shared object platform, consumer and operator boundaries, external
+recommended shared object platform, consumer and operator boundaries, external
 identity, DNS, network, monitoring and protection services; label data,
 management and telemetry flows, trust crossings and optional paths. No
 editable source or rendered diagram exists or has been visually inspected.
 
 Text view: a consumer initiates object requests across an agreed network and
-identity boundary to the proposed Blob interface. Operators initiate
+identity boundary to the recommended Blob interface. Operators initiate
 management changes across a separate privileged boundary. Service telemetry
 would flow to an externally owned monitoring capability; an independently
 designed protection service may be needed. DNS, identity and connectivity
@@ -105,7 +105,7 @@ onboarding. No component is asserted deployed.
 | --- | --- | --- | --- |
 | Blob service and storage account | Object service and configuration, B-REQ-001–004. | Object interfaces per B-SRC-002; selected account type, versions and feature combinations unverified. | Platform; configuration evidence missing. |
 | Identity and authorisation | Separate operator and consumer access, B-REQ-002. | Least privilege and managed identity preference where supported under GR-002; authentication methods and scope need product validation. | Identity/security and platform; unverified. |
-| Network and DNS | Controlled reachability, B-REQ-002. | GR-001 private endpoint and public-access defaults conditional on support; proposed [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md). | Network owner; endpoint, DNS and client tests missing. |
+| Network and DNS | Controlled reachability, B-REQ-002. | GR-001 private endpoint and public-access defaults conditional on support; recommended [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md). | Network owner; endpoint, DNS and client tests missing. |
 | Protection and telemetry | Recovery and operations, B-REQ-003/005. | Operator-provided backup, monitoring and key dependencies as selected; compatibility unverified. | Data protection, monitoring and platform; no configuration evidence. |
 
 ### Enterprise integration
@@ -120,15 +120,15 @@ onboarding. No component is asserted deployed.
 
 ## Technical design and decisions
 
-These are proposals, not accepted decisions or Microsoft requirements.
+These are recommendations, not accepted decisions or Microsoft requirements.
 
 | ID | Requirements | Choice, alternatives and trade-off | Status and owner |
 | --- | --- | --- | --- |
-| B-DEC-001 | B-REQ-001 | Offer object access; use file or block alternatives where object semantics do not fit. Account and container isolation model remains open. | Proposed; platform architect, authority unverified. |
-| B-DEC-002 | B-REQ-002 | Apply GR-001/002: private path where supported, controlled exceptions, least privilege and encrypted transport; public access may reduce network complexity but increases exposure. | Proposed; security and network owners unverified. ADR-0001 is Proposed. |
-| B-DEC-003 | B-REQ-003 | Select redundancy and independent recovery measures against agreed failure scenarios; redundancy is not a substitute for a tested restore. Higher protection may cost more. | Proposed; service and data protection owners unverified. |
-| B-DEC-004 | B-REQ-004 | Select account, performance and access options after measuring workload profiles and feature compatibility; cost and latency may conflict. | Proposed; platform and finance owners unverified. |
-| B-DEC-005 | B-REQ-005/006 | Establish operational ownership, lifecycle and evidence before promotion; defer unsupported automation to engineering. | Proposed; operations and engineering owners unverified. |
+| B-DEC-001 | B-REQ-001 | Offer object access; use file or block alternatives where object semantics do not fit. Account and container isolation model remains open. | Recommended; platform architect, authority unverified. |
+| B-DEC-002 | B-REQ-002 | Apply GR-001/002: private path where supported, controlled exceptions, least privilege and encrypted transport; public access may reduce network complexity but increases exposure. | Recommended; security and network owners unverified. ADR-0001 is Recommended. |
+| B-DEC-003 | B-REQ-003 | Select redundancy and independent recovery measures against agreed failure scenarios; redundancy is not a substitute for a tested restore. Higher protection may cost more. | Recommended; service and data protection owners unverified. |
+| B-DEC-004 | B-REQ-004 | Select account, performance and access options after measuring workload profiles and feature compatibility; cost and latency may conflict. | Recommended; platform and finance owners unverified. |
+| B-DEC-005 | B-REQ-005/006 | Establish operational ownership, lifecycle and evidence before promotion; defer unsupported automation to engineering. | Recommended; operations and engineering owners unverified. |
 
 ### Alternatives and variants
 
@@ -146,7 +146,7 @@ Trust boundaries are consumer-to-service, operator-to-management and
 platform-to-external dependencies. A formal threat model and risk acceptance
 are missing; security owner to lead assessment.
 
-| Risk | Requirements and controls | Proposed mitigation and owner | Test and residual risk |
+| Risk | Requirements and controls | Recommended mitigation and owner | Test and residual risk |
 | --- | --- | --- | --- |
 | B-RISK-001: unauthorised object or administrative access | B-REQ-002; GR-001/002 | Separate privileges, restrict paths and review access; security and platform. | Test allowed and denied access; evidence absent. Misconfiguration or compromised identity remains; risk owner and acceptance unverified. |
 | B-RISK-002: interception or exposed credentials | B-REQ-002; GR-002 | Approved encrypted transport, supported identity and managed secret fallback; security and identity. | Verify actual clients and endpoints; no test evidence. Unsupported clients and credential leakage remain; acceptance unverified. |
@@ -164,7 +164,7 @@ are missing; security owner to lead assessment.
 Platform assessment only, not certification. The
 [WAF pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars)
 link was opened and checked 2026-12-08. B-SRC-002 supports
-the basic object capability, not the protection or operational proposals below.
+the basic object capability, not the protection or operational recommendations below.
 
 | Pillar | Requirements and decisions | Trade-off and evidence gap |
 | --- | --- | --- |
@@ -176,14 +176,14 @@ the basic object capability, not the protection or operational proposals below.
 
 ## Operating model and consumer lifecycle
 
-Roles are proposed, not accepted.
+Roles are recommended, not accepted.
 
 | Activity | Platform | Consumer or dependency | Evidence and action |
 | --- | --- | --- | --- |
 | Onboarding | Review isolation, access, networking and protection inputs; agree contract. | Supply classification, usage profile, identity, region and recovery needs; test client. | Intake and acceptance unverified. |
 | Operations | Monitor access, capacity, cost, health and incidents; coordinate restoration and key lifecycle. | Own data, application alerts and recovery validation; enterprise teams support dependencies. | Runbooks, escalation, targets and restore exercises missing. |
 | Change and transition | Assess interface, feature, dependency and control compatibility; plan migration, communication and rollback triggers. | Test application and data transfer; approve cutover. | Baseline and transition plan absent; destructive changes may not be reversible without verified recovery. |
-| Exceptions and deprecation | Record scope, risk, compensating controls, approver, review/expiry; propose notice and retirement process. | Risk owner accepts explicitly; consumer plans migration. | No exceptions, approval or schedule evidenced. |
+| Exceptions and deprecation | Record scope, risk, compensating controls, approver, review/expiry; recommend notice and retirement process. | Risk owner accepts explicitly; consumer plans migration. | No exceptions, approval or schedule evidenced. |
 | Offboarding | Revoke access and retire resources only after authorised retention/disposal and dependency review. | Data owner confirms export, retention, deletion and recovery obligations. | Procedure and evidence unverified. |
 
 ## Deployment and guardrails
@@ -192,7 +192,7 @@ Roles are proposed, not accepted.
 | --- | --- | --- | --- |
 | B-REQ-001–006 | Blob pattern and component missing. | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a composition location, not a verified Blob root; no Blob Terragrunt entrypoint identified. State/backend, provider versions, identity, network, protection and operator inputs unverified. | No deployment or test evidence; engineering owner to coordinate. Cross-domain composition belongs in the reference landing zone; modules remain flat. |
 
-The repository policy inventory was inspected for this draft. Its ACR and
+The repository policy inventory was inspected for this design. Its ACR and
 VNet controls are scoped to those resources; they do not establish Blob
 coverage. No storage-specific controls were found in that inventory.
 
@@ -212,7 +212,7 @@ Suggested gates require agreement with the repository owner; all remain open.
 
 | Gate | Evidence needed | Reviewers and outcome |
 | --- | --- | --- |
-| Draft | Sources, contract, requirements and gaps reviewed. | Platform architect and service owner: unverified. |
+| Design | Sources, contract, requirements and gaps reviewed. | Platform architect and service owner: unverified. |
 | Architecture approval | Architecture, threat model, security, trade-offs, exceptions and operating responsibilities accepted separately. | Architecture, security, engineering and operations: no acceptance evidence. |
 | Deployable | Pattern, root, versions, control tests, dependencies and runbooks verified. | Engineering, security and operations: no acceptance evidence. |
 | Environment verification | Separately authorise and verify actual configuration, assignments, client paths and recovery for the intended environment. | Environment owner and operators: unverified; not a prerequisite for general architectural approval. |

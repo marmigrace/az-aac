@@ -1,6 +1,6 @@
 ---
 type: reference-architecture
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -11,19 +11,19 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status | Draft; proposed, not approved or deployable |
+| Maturity | Guidance; not deployable |
 | Version | 0.1 |
 | Domain | Compute; networking, security, management and governance dependencies |
-| Owner | Compute platform owner proposed; unassigned |
-| Last reviewed | 2026-12-08, repository context and drafting source check; no independent evidence-verifier review |
+| Owner | Compute platform owner recommended; unassigned |
+| Last reviewed | 2026-12-08, repository context and authoring source check; no independent evidence-verifier review |
 
 ## Business need and platform outcome
 
-The [programme](../../../TODO.md) and task request (SS-SRC-001) call for a reusable virtual machine scale sets platform. Propose a service contract for a managed group lifecycle and capacity interface, not a workload architecture. Microsoft describes scale sets as scalable groups of VMs and the orchestration mode as chosen at creation (SS-SRC-003). Actual estate, baseline, sponsor and outcomes are unverified.
+The [programme](../../../TODO.md) and task request (SS-SRC-001) call for a reusable virtual machine scale sets platform. Recommend a service contract for a managed group lifecycle and capacity interface, not a workload architecture. Microsoft describes scale sets as scalable groups of VMs and the orchestration mode as chosen at creation (SS-SRC-003). Actual estate, baseline, sponsor and outcomes are unverified.
 
 ## Applicability and boundaries
 
-Consider this platform when consumers need a coordinated VM group and can define capacity, health, rollout and instance-lifecycle expectations. For individually managed instances assess the [VM platform draft](azure-virtual-machine-platform.md); for other compute models use the [selection guide](../../tech-select-guide/technology-selection-guide-compute.md). Grouping alone does not establish workload availability, safe scaling or recovery.
+Consider this platform when consumers need a coordinated VM group and can define capacity, health, rollout and instance-lifecycle expectations. For individually managed instances assess the [VM platform design](azure-virtual-machine-platform.md); for other compute models use the [selection guide](../../tech-select-guide/technology-selection-guide-compute.md). Grouping alone does not establish workload availability, safe scaling or recovery.
 
 In scope: group creation, orchestration-mode selection, capacity change, image and configuration rollout, instance health and operational hand-offs. Workload traffic routing, health semantics, state handling, application deployment, performance targets and application recovery remain consumer design. No autoscale mechanism, health integration, orchestration mode or upgrade behaviour is promised until verified.
 
@@ -31,12 +31,12 @@ Assume landing zone, identity, network, approved images, monitoring and recovery
 
 ### Platform service contract
 
-| Element | Proposed scope or gap | Owner and evidence |
+| Element | Recommended scope or gap | Owner and evidence |
 | --- | --- | --- |
 | Consumers and interfaces | Platform and workload teams request and operate a VM group, capacity changes and authorised instance access. Management interface, versions, eligibility and ownership TBD. | Compute and consumer owners; agreement missing. |
-| Variants and prerequisites | Flexible orchestration is the proposed default; Uniform needs a documented exception; verify mode-specific features, APIs, limits and regional support before inclusion. Consumer supplies image, capacity range, health, state, traffic, licence and recovery requirements. | Compute and consumer owners; supported matrix unverified. |
+| Variants and prerequisites | Flexible orchestration is the recommended default; Uniform needs a documented exception; verify mode-specific features, APIs, limits and regional support before inclusion. Consumer supplies image, capacity range, health, state, traffic, licence and recovery requirements. | Compute and consumer owners; supported matrix unverified. |
 | Service expectations | Availability, group convergence, support hours, provisioning and scale latency, RPO/RTO and safe rollout targets TBD; no SLO agreed. | Service and consumer owners; acceptance missing. |
-| Ownership | Platform proposes group configuration, capacity interface and baseline; consumer owns application health, readiness, state, traffic and workload recovery. Guest patching, incident response and provider escalation split TBD. | Roles proposed, not assigned. |
+| Ownership | Platform recommends group configuration, capacity interface and baseline; consumer owns application health, readiness, state, traffic and workload recovery. Guest patching, incident response and provider escalation split TBD. | Roles recommended, not assigned. |
 
 ## Requirements and traceability
 
@@ -46,7 +46,7 @@ These are design needs derived from the request and repository guidance, not app
 | --- | --- | --- |
 | SS-SRC-001 | [Programme](../../../TODO.md) and task request | Programme agreed 2026-12-08; request is not a versioned requirements record. |
 | SS-SRC-002 | [Domain register](../../capabilities/azure-domain-register.yaml) v1; [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Repository files read 2026-12-08; GR-001 applies to network paths despite its absence from compute register entry. |
-| SS-SRC-003 | [Scale sets overview](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/overview) | Checked during drafting 2026-12-08 for scalable VM groups and orchestration mode chosen at creation; no independent verifier review. |
+| SS-SRC-003 | [Scale sets overview](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/overview) | Checked during authoring 2026-12-08 for scalable VM groups and orchestration mode chosen at creation; no independent verifier review. |
 | SS-SRC-004 | [Compute patterns](../../patterns/compute/README.md), [ADR catalogue](../../adrs/README.md), [landing zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md) | Repository context read 2026-12-08; revisions unrecorded. |
 | SS-SRC-005 | [Orchestration modes](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-orchestration-modes) | Opened and checked 2026-12-08: Microsoft recommends Flexible; the mode cannot be changed after creation. |
 
@@ -60,7 +60,7 @@ These are design needs derived from the request and repository guidance, not app
 
 | Record | Version, provenance and source of truth | Related IDs and owner action |
 | --- | --- | --- |
-| SS-REQ-001–005, SS-DEC-001–005 | This draft v0.1; SS-SRC-001–004; enterprise source of truth and decision authority unverified. | Compute owner to agree criteria and review consequential choices. |
+| SS-REQ-001–005, SS-DEC-001–005 | This design v0.1; SS-SRC-001–004; enterprise source of truth and decision authority unverified. | Compute owner to agree criteria and review consequential choices. |
 | Pattern, component and deployment | SS-SRC-004; no scale-set pattern, component or deployment root identified; landing zone is scaffold only. | SS-REQ-001–005; engineering to define versions, root and test evidence. |
 | Guardrails, controls and evidence | SS-SRC-002, working-tree revision unrecorded; [control inventory](../../../infra/policy-as-code/README.md). | SS-REQ-003, 005; policy owner to verify resource-specific scope, tests and assignment. |
 
@@ -70,10 +70,10 @@ No shared machine-readable traceability model or canonical cross-artefact eviden
 
 ### Topology and flows
 
-**Diagram placeholder:** logical context and separate deployment view showing group control and instance boundaries, orchestration mode, images, scaling signals, optional traffic and health dependencies, network, identity, telemetry, recovery and regions. Show directional flows and proposed versus external elements. Editable source and render are missing.
+**Diagram placeholder:** logical context and separate deployment view showing group control and instance boundaries, orchestration mode, images, scaling signals, optional traffic and health dependencies, network, identity, telemetry, recovery and regions. Show directional flows and recommended versus external elements. Editable source and render are missing.
 
 1. Consumer submits group, mode, image and capacity inputs through an authorised management interface; management requests cross the identity and Azure control-plane boundary.
-2. Proposed platform provisions a group and instances using agreed image, networking and disks. Image provenance and guest bootstrap cross the supply-chain and guest boundaries.
+2. Recommended platform provisions a group and instances using agreed image, networking and disks. Image provenance and guest bootstrap cross the supply-chain and guest boundaries.
 3. Consumer health and demand signals inform an agreed capacity process; a manual or automated mechanism is a candidate, not an established integration. Instance creation and removal affect workload traffic and state; the consumer defines readiness, draining and safe removal.
 4. Group and guest telemetry flow to external monitoring and incident services; authorised restoration crosses to a separate protection service. Consumers validate application and data recovery.
 
@@ -94,37 +94,37 @@ No region, placement, health probe, traffic manager, scaling mechanism or baseli
 | Area | Interface and responsibility | Evidence or gap |
 | --- | --- | --- |
 | Landing zone | Placement, quotas, policy scope and shared services supplied externally; compute specifies group needs. | [Scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md) only; baseline unknown. |
-| Identity | Identity owner supplies grants; compute limits management and instance access; consumer owns workload permissions. | [Identity platform draft](../security/platform-identity-access.md); unimplemented dependency for this design. |
-| Networking | Network owner supplies segmentation, DNS and permitted flows; consumer defines traffic and health dependencies. | [Hub-spoke platform draft](../networking/hub-spoke-platform.md), [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) Proposed; no actual topology evidenced. |
+| Identity | Identity owner supplies grants; compute limits management and instance access; consumer owns workload permissions. | [Identity platform design](../security/platform-identity-access.md); unimplemented dependency for this design. |
+| Networking | Network owner supplies segmentation, DNS and permitted flows; consumer defines traffic and health dependencies. | [Hub-spoke platform design](../networking/hub-spoke-platform.md), [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) Recommended; no actual topology evidenced. |
 | Governance | Governance owner agrees policy, tagging and exceptions; engineering implements lifecycle controls. | GR-001–003; assignments and exception authority unknown. |
-| Monitoring and recovery | Operations routes group/instance alerts and coordinates restore; consumers test workload recovery. | [Monitor](../management/azure-monitor-platform.md) and [Backup](../management/azure-backup-platform.md) drafts; support for selected group and guest configuration unverified. |
-| Secrets and keys | Security owner supplies lifecycle where required; consumers identify sensitive paths. | [Secrets platform draft](../security/secrets-key-management-platform.md); integration unknown. |
+| Monitoring and recovery | Operations routes group/instance alerts and coordinates restore; consumers test workload recovery. | [Monitor](../management/azure-monitor-platform.md) and [Backup](../management/azure-backup-platform.md) designs; support for selected group and guest configuration unverified. |
+| Secrets and keys | Security owner supplies lifecycle where required; consumers identify sensitive paths. | [Secrets platform design](../security/secrets-key-management-platform.md); integration unknown. |
 
 ## Technical design and decisions
 
-Choices are proposals, not accepted ADRs. Mode-specific behaviour, API support, capacity, quotas, placement, upgrades and recovery need current primary-source checks and environment verification. [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) is Proposed and does not decide scale-set mode.
+Choices are recommendations, not accepted ADRs. Mode-specific behaviour, API support, capacity, quotas, placement, upgrades and recovery need current primary-source checks and environment verification. [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) is Recommended and does not decide scale-set mode.
 
 | Decision ID | Requirements | Choice, rationale and trade-off | Status and owner |
 | --- | --- | --- | --- |
-| SS-DEC-001 | SS-REQ-001 | Default to Flexible orchestration, as Microsoft recommends (SS-SRC-005). Allow Uniform only as a documented exception with its consumer need and trade-offs. The mode cannot be changed after creation, so a change means migrating to a new scale set. | Proposed; compute architect and decision authority unverified. |
-| SS-DEC-002 | SS-REQ-002, 005 | Agree minimum/maximum capacity, scale triggers and safe instance removal with consumer. Manual capacity is simpler; automated changes need signal, quota and failure safeguards. | Proposed; compute and consumer owners. |
-| SS-DEC-003 | SS-REQ-003 | Restrict management and data paths and protect images, disks and transport. Security controls add guest and dependency operations. | Proposed; security and network owners. |
-| SS-DEC-004 | SS-REQ-004 | Version group configuration and image; plan staged changes, health checks, recovery and rollback. Staging reduces blast radius but extends rollout and may need extra capacity. | Proposed; compute and operations owners. |
-| SS-DEC-005 | SS-REQ-005 | Forecast instance, disk, network and operational cost against expected demand and quotas; headroom improves responsiveness but costs more. | Proposed; compute and finance owners. |
+| SS-DEC-001 | SS-REQ-001 | Default to Flexible orchestration, as Microsoft recommends (SS-SRC-005). Allow Uniform only as a documented exception with its consumer need and trade-offs. The mode cannot be changed after creation, so a change means migrating to a new scale set. | Recommended; compute architect and decision authority unverified. |
+| SS-DEC-002 | SS-REQ-002, 005 | Agree minimum/maximum capacity, scale triggers and safe instance removal with consumer. Manual capacity is simpler; automated changes need signal, quota and failure safeguards. | Recommended; compute and consumer owners. |
+| SS-DEC-003 | SS-REQ-003 | Restrict management and data paths and protect images, disks and transport. Security controls add guest and dependency operations. | Recommended; security and network owners. |
+| SS-DEC-004 | SS-REQ-004 | Version group configuration and image; plan staged changes, health checks, recovery and rollback. Staging reduces blast radius but extends rollout and may need extra capacity. | Recommended; compute and operations owners. |
+| SS-DEC-005 | SS-REQ-005 | Forecast instance, disk, network and operational cost against expected demand and quotas; headroom improves responsiveness but costs more. | Recommended; compute and finance owners. |
 
 ### Alternatives and variants
 
 | Variant | IDs | Fit and trade-off |
 | --- | --- | --- |
-| Flexible or Uniform orchestration | SS-REQ-001; SS-DEC-001 | Flexible is the proposed default; Uniform is a documented exception. Mode is fixed at creation. Differences in supported features, instance management, upgrades and migration are unverified for the selected configuration; do not promise them until checked. |
+| Flexible or Uniform orchestration | SS-REQ-001; SS-DEC-001 | Flexible is the recommended default; Uniform is a documented exception. Mode is fixed at creation. Differences in supported features, instance management, upgrades and migration are unverified for the selected configuration; do not promise them until checked. |
 | Manual or automated capacity | SS-REQ-002, 005; SS-DEC-002 | Manual changes provide direct control; automation may respond faster but needs validated signal, bounds, permissions and incident handling. Service support is unverified. |
-| Separate VMs | SS-REQ-001; SS-DEC-001 | Useful where per-instance lifecycles matter more than group management; greater coordination burden. See [VM draft](azure-virtual-machine-platform.md). |
+| Separate VMs | SS-REQ-001; SS-DEC-001 | Useful where per-instance lifecycles matter more than group management; greater coordination burden. See [VM design](azure-virtual-machine-platform.md). |
 
 ## Security and threat model
 
 Assets include group configuration, images, instance identities and credentials, disks, deployment state, health signals and telemetry. Trust boundaries and flows are described above. No threat model or security review was identified; security owner to assess risks and acceptance authority.
 
-| Threat ID | Requirement and controls | Proposed mitigation and owner | Tests, residual risk and disposition |
+| Threat ID | Requirement and controls | Recommended mitigation and owner | Tests, residual risk and disposition |
 | --- | --- | --- | --- |
 | SS-TH-001: privileged change or scale abuse | SS-REQ-001–003; GR-001, GR-002 | Scope grants, protect management and review capacity changes; identity and compute owners. | Permission and abuse tests missing; cost or availability impact remains unaccepted. |
 | SS-TH-002: compromised image propagates to group | SS-REQ-003–004; control gap | Verify image provenance and stage rollout; compute and consumer owners. | Image and rollout tests missing; group-wide compromise remains unaccepted. |
@@ -135,7 +135,7 @@ Assets include group configuration, images, instance identities and credentials,
 
 | Requirement IDs | Pattern and readiness | Fit and gap |
 | --- | --- | --- |
-| SS-REQ-001–005 | [Compute patterns](../../patterns/compute/README.md): none documented or deployable. | No golden scale-set component, parameters or supported modes; engineering owner to propose. |
+| SS-REQ-001–005 | [Compute patterns](../../patterns/compute/README.md): none documented or deployable. | No golden scale-set component, parameters or supported modes; engineering owner to recommend. |
 | SS-REQ-003 | [VNet pattern](../../patterns/networking/virtual-network.md): planned; not end-to-end verified. | Potential network dependency only, not a scale-set implementation. Network and engineering owners to reconcile status with existing component. |
 
 ## Well-Architected Framework and evidence
@@ -152,7 +152,7 @@ Platform lens only; not a certification. SS-SRC-003 and SS-SRC-005 support only 
 
 ## Operating model and consumer lifecycle
 
-| Activity | Proposed platform responsibility | Consumer or dependency responsibility | Evidence or action |
+| Activity | Recommended platform responsibility | Consumer or dependency responsibility | Evidence or action |
 | --- | --- | --- | --- |
 | Onboarding | Review mode, image, quota, policy, interfaces and capacity. | Supply health, state, traffic, licence, capacity, security and recovery inputs. | Supported-mode matrix and contract missing. |
 | Operations | Monitor group and instances; coordinate capacity, patching, incidents, cost and recovery. | Own health semantics, safe drain, workload state and recovery acceptance; agree guest patch split. | Runbooks, alerts, support hours and exercises missing. |
@@ -174,15 +174,15 @@ No scale-set pattern, module, root or Terragrunt unit was identified. Cross-doma
 | SS-REQ-003; [GR-002](../../guardrails/GR-002-encryption-and-tls.md), encryption and transport | No scale-set-specific check identified. | No scale-set-specific policy or test identified. | No scale-set-specific definition or assignment evidence identified. | Disk, guest transport and key lifecycle coverage unverified; security and policy owners. |
 | SS-REQ-005; [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md), cost tags | No scale-set-specific check identified. | No scale-set-specific policy or test identified. | No scale-set-specific definition or assignment evidence identified. | Confirm effective `cost_centre`, `owner`, `environment`, `data_classification` and approved values for each taggable resource; policy and finance owners. |
 
-[Existing controls](../../../infra/policy-as-code/README.md) target other services and are not evidence of scale-set coverage. No control tests, live assignment or enforcement have been verified for this draft. Engineering and policy owners must establish lifecycle coverage and record commands, dates, results and tested revisions.
+[Existing controls](../../../infra/policy-as-code/README.md) target other services and are not evidence of scale-set coverage. No control tests, live assignment or enforcement have been verified for this design. Engineering and policy owners must establish lifecycle coverage and record commands, dates, results and tested revisions.
 
 ## Promotion gates and acceptance
 
-Proposed gates require repository-owner agreement; none is passed.
+Recommended gates require repository-owner agreement; none is passed.
 
 | Gate | Evidence sought | Reviewers and outcome |
 | --- | --- | --- |
-| Draft | Sources, contract, traceability and risks reviewed. | Compute architect and repository owner; review missing. |
+| Design | Sources, contract, traceability and risks reviewed. | Compute architect and repository owner; review missing. |
 | Architecture approval | Mode decisions, threat model, exceptions and operating responsibilities accepted separately. | Architecture, security, engineering and operations; all acceptance missing. |
 | Deployable | Versioned root, supported variants, dependencies, tests, control coverage, state and runbooks reviewed. | Engineering, security and operations; evidence missing. |
 | Environment verification | Separately authorised environment-specific validation, assignment and operational handover. | Environment owner and operators; no authorisation or Azure evidence. |
@@ -210,7 +210,7 @@ Architecture approval does not prove deployability or deployment; deployability 
 
 - [Compute selection guide](../../tech-select-guide/technology-selection-guide-compute.md); no scale-set service guide identified.
 - [Compute pattern index](../../patterns/compute/README.md); no deployable scale-set pattern.
-- [VM platform draft](azure-virtual-machine-platform.md); complementary individual-instance capability, not a deployed dependency.
-- [Scale sets overview](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/overview), checked during drafting 2026-12-08 as described in SS-SRC-003.
+- [VM platform design](azure-virtual-machine-platform.md); complementary individual-instance capability, not a deployed dependency.
+- [Scale sets overview](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/overview), checked during authoring 2026-12-08 as described in SS-SRC-003.
 - [Azure Well-Architected Framework pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars): reference only; opened and checked 2026-12-08.
 - [Scale set orchestration modes](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-orchestration-modes), opened and checked 2026-12-08 as described in SS-SRC-005.

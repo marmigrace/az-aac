@@ -1,12 +1,12 @@
 # Architecture decision records
 
 This catalogue helps platform owners prioritise decisions. The directions
-below are opinionated repository defaults **proposed for discussion**, not
+below are opinionated repository defaults **recommended for discussion**, not
 accepted enterprise decisions, requirements or evidence that controls exist.
 They are original recommendations informed by industry practice and the linked
 guidance; Microsoft does not mandate these repository choices. Consumers can
 adapt them after reviewing impact and risk. Confirm requirements, constraints,
-risk appetite and accountable owners before drafting an ADR.
+risk appetite and accountable owners before writing an ADR.
 
 Assume a shared Azure platform serving more than one workload, with separate
 platform and workload responsibilities. The actual estate, regulatory
@@ -17,12 +17,13 @@ Change the priority or direction if those assumptions do not hold.
 
 | ADR | Status | Scope and overlap |
 | --- | --- | --- |
-| [ADR-0001: Hub-spoke and Private Link networking](0001-hub-spoke-private-link-networking.md) | Proposed | Reference topology, private access, DNS and network exceptions. Do not recast these as a new platform-wide decision without examining this proposal. |
-| [ADR-0002: Immutable container promotion with Azure Container Registry](0002-immutable-container-promotion-acr.md) | Proposed | Build once, promote and deploy by digest, with controlled locking where suitable. Release lifecycle choices below must not duplicate or imply acceptance of this proposal. |
+| [ADR-0001: Hub-spoke and Private Link networking](0001-hub-spoke-private-link-networking.md) | Recommended | Reference topology, private access, DNS and network exceptions. Do not recast these as a new platform-wide decision without examining this record. |
+| [ADR-0002: Immutable container promotion with Azure Container Registry](0002-immutable-container-promotion-acr.md) | Recommended | Build once, promote and deploy by digest, with controlled locking where suitable. Release lifecycle choices below must not duplicate or imply acceptance of this record. |
 
-Both records describe proposed choices, even where their decision sections use
-directive language. Confirm their decision-makers and status before relying on
-them. The older [ACR reference draft](../reference-architectures/containers/private-acr-image-release.md)
+Both records describe recommended choices, even where their decision sections
+use directive language. The adopting organisation decides whether to accept
+them. Confirm their decision-makers and status before relying on them. The
+older [ACR workload reference](../reference-architectures/containers/private-acr-image-release.md)
 and [ACR pattern](../patterns/containers/private-acr.md) describe a specific
 example and its backend precautions; they do not establish an enterprise
 state strategy. The example root defaults to local state, while its documented
@@ -138,7 +139,7 @@ people and authority are TBD.
      preserves traceability and separates design from deployment authority.
    - **Vary:** Direct changes may be necessary in an incident but risk drift;
      rigid gates can slow low-risk work. Container artifact promotion is
-     already covered by proposed ADR-0002.
+     already covered by recommended ADR-0002.
    - **Owners:** Decision: platform engineering and change owner. Operations:
      deployment and service operations owners.
    - **Confirm:** Who approves normal and emergency changes? What evidence,
@@ -161,10 +162,12 @@ people and authority are TBD.
 - Use an ADR when a consequential choice has material alternatives,
   cross-team impact, lasting constraints or a need for a rationale. Routine
   configuration and unmade ideas can remain in their owning documents or this
-  catalogue. Use the [ADR template](0000-adr-template.md) for a real proposal.
+  catalogue. Use the [ADR template](0000-adr-template.md) for a real decision.
 - Assign a stable numbered filename and ADR identifier only when creating an
   actual record. Use the [frontmatter schema](../../schemas/adr-frontmatter.schema.json)
-  and its status values: Proposed, Accepted, Deprecated and Superseded.
+  and its status values: Recommended, Accepted, Deprecated and Superseded.
+  Recommended means the repository advises the choice and the adopting
+  organisation has not accepted it.
   Update the date and identify decision-making roles; named people and the
   authority model are **TBD** with the repository owner.
 - An accountable decision-maker, identified and authorised by the owner, must
@@ -175,7 +178,7 @@ people and authority are TBD.
 - Review on a cadence agreed by the owner and when requirements, product
   behaviour, risks or dependencies materially change. Record the reviewer,
   date, evidence and next review or gap. For a replacement, create a new
-  Proposed ADR referencing the old identifier via `supersedes`; only after
+  Recommended ADR referencing the old identifier via `supersedes`; only after
   authorised acceptance mark the old record Superseded and link to its
   replacement. Preserve historical rationale. Deprecate a decision only with
   authority, rationale and transition or retirement impact recorded.

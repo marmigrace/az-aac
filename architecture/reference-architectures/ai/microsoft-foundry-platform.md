@@ -1,6 +1,6 @@
 ---
 type: reference-architecture
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -11,7 +11,7 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status | Draft; not approved or deployable |
+| Maturity | Guidance; not deployable |
 | Version | 0.1 |
 | Domain | AI; identity, networking, data, security and management dependencies |
 | Owner | Platform service owner, unverified |
@@ -21,10 +21,10 @@ review_by: 2027-06-08
 
 The programme request calls for a reusable Foundry technology platform
 (FND-SRC-001), not a particular application or retrieval-augmented generation
-solution. The proposed outcome is a governed interface for eligible teams to
+solution. The recommended outcome is a governed interface for eligible teams to
 use model, agent and project capabilities. The programme is described as
 approved in the request; its approval record, scope, sponsor and measurable
-business outcomes were not provided. This draft is not an approval.
+business outcomes were not provided.
 
 ## Applicability and boundaries
 
@@ -44,16 +44,16 @@ them before selecting a variant.
 
 ### Platform service contract
 
-| Element | Proposed scope or gap | Owner and evidence |
+| Element | Recommended scope or gap | Owner and evidence |
 | --- | --- | --- |
 | Consumers and interfaces | Authorised project administrators and application teams; management and model/agent interfaces, subject to feature and API version verification. No published endpoints or versions are agreed. | Platform and consumer owners TBD; no agreement |
 | Variants and prerequisites | Model-only and agent-enabled use are options for assessment, not supported offerings. Identity, connectivity, classification, quota and region suitability are prerequisites. | Platform, security and consumer owners TBD |
 | Expectations | Availability, latency, throughput, support hours, retention, recovery objectives and capacity allocation TBD. No service commitment. | Service owner and agreement unverified |
-| Boundaries | Platform proposes access, lifecycle and telemetry governance; consumers own their application, content and safety evaluation; enterprise teams provide dependencies. Exact hand-offs and escalation TBD. | All acceptance unverified |
+| Boundaries | Platform recommends access, lifecycle and telemetry governance; consumers own their application, content and safety evaluation; enterprise teams provide dependencies. Exact hand-offs and escalation TBD. | All acceptance unverified |
 
 ## Requirements and traceability
 
-Request-derived requirements describe this draft's scope, not independently
+Request-derived requirements describe this design's scope, not independently
 approved enterprise obligations. Guardrails are repository requirements subject
 to scope and capability. Targets and acceptance evidence are missing unless
 stated.
@@ -62,8 +62,8 @@ stated.
 | --- | --- | --- |
 | FND-SRC-001 | Public-safe programme request, 2026-12-08 | Scope supplied; approval record and requirements version unverified |
 | FND-SRC-002 | [Domain register](../../capabilities/azure-domain-register.yaml), version 1; [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Repository source of truth; applicability assessed below |
-| FND-SRC-003 | [Microsoft Foundry overview](https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry) | Checked during drafting 2026-12-08: models, agents and project management; not independent verifier review |
-| FND-SRC-004 | [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md), dated 2026-12-07; [AI pattern index](../../patterns/ai/README.md) | ADR Proposed, not accepted; AI patterns not documented or deployable |
+| FND-SRC-003 | [Microsoft Foundry overview](https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry) | Checked during authoring 2026-12-08: models, agents and project management; not independent verifier review |
+| FND-SRC-004 | [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md), dated 2026-12-07; [AI pattern index](../../patterns/ai/README.md) | ADR Recommended, not accepted; AI patterns not documented or deployable |
 
 | Requirement ID and source | Acceptance | Design, decision and pattern | Validation and evidence |
 | --- | --- | --- | --- |
@@ -74,12 +74,12 @@ stated.
 | FND-REQ-005: Plan availability and recovery (001) | SLO, RTO, RPO and retention TBD | FND-DEC-003; recovery design missing | Dependency failure and recovery exercise missing; operations owner |
 | FND-REQ-006: Govern capacity, performance and operations (001) | Quota, budget and performance criteria TBD | FND-DEC-003; operating model | Capacity, incident and load evidence missing; service owner |
 
-Source suffixes in the table refer to FND-SRC IDs. This draft version 0.1 is
+Source suffixes in the table refer to FND-SRC IDs. This version 0.1 is
 the source of its FND-REQ and FND-DEC identifiers; the cited repository files
 are authoritative for their own IDs, with working-tree revision unrecorded.
 No shared machine-readable traceability model or deployment/test evidence was
 identified; repository owner to confirm provenance and revision. Each
-requirement maps to a proposed decision above and to missing pattern,
+requirement maps to a recommended decision above and to missing pattern,
 deployment, control and test evidence in the sections below.
 
 ## Platform architecture
@@ -88,21 +88,21 @@ deployment, control and test evidence in the sections below.
 
 **Diagram placeholder:** context and logical trust-boundary views
 for platform architects, following the [diagram standard](../../diagrams/README.md).
-Show external consumers and operators; proposed Foundry models, agents and
+Show external consumers and operators; recommended Foundry models, agents and
 projects; external identity, network/DNS, data, telemetry and governance;
 directional management, inference, agent/tool and telemetry flows. Mark all
-elements proposed or external, unknown regions and paths, and no implemented
+elements recommended or external, unknown regions and paths, and no implemented
 elements. Show boundaries without placing the service in a subnet. Editable
 source and rendered image are missing; diagram owner, version and review TBD.
 
-Proposed flows: a consumer authenticates and calls the selected model or agent
+Recommended flows: a consumer authenticates and calls the selected model or agent
 interface; a project operator manages permitted resources; an agent may cross
 into external tools or data only under a separately assessed integration; the
 platform sends approved operational signals to external monitoring. Identity,
 management and data planes, tool destinations and consumer networks are
 separate trust boundaries. Exact interfaces, identity support, direction and
 content of telemetry, network paths and regional placement are unverified.
-Baseline and target deployments are unknown; this is a logical proposal only.
+Baseline and target deployments are unknown; this is a logical recommendation only.
 
 ### Components, standards and interfaces
 
@@ -110,7 +110,7 @@ Baseline and target deployments are unknown; this is a logical proposal only.
 | --- | --- | --- | --- |
 | Foundry projects, models and agents | Shared capability, 001, 005–006 | Management and consumer APIs; versions, model and agent availability TBD | Platform owner TBD; FND-SRC-003 |
 | Identity and access | Authorise users, workloads and administrators, 002–003 | Enterprise identity, least privilege and lifecycle; supported methods unverified | Identity owner TBD |
-| Connectivity | Restrict paths, 002–003 | Network, DNS, approved ingress/egress; service support must be verified | Network owner TBD; GR-001, ADR-0001 Proposed |
+| Connectivity | Restrict paths, 002–003 | Network, DNS, approved ingress/egress; service support must be verified | Network owner TBD; GR-001, ADR-0001 Recommended |
 | Data and tools | Consumer-owned content and optional external integrations, 001–003 | Contracts, permissions, residency and handling TBD | Consumer and data owners TBD |
 | Monitoring and governance | Operations and cost, 004–006 | External logs, alerts, policy and cost reporting; contents and retention TBD | Operations and governance owners TBD |
 
@@ -128,15 +128,15 @@ Requirement suffixes in this and later tables refer to FND-REQ IDs.
 
 ## Technical design and decisions
 
-These are draft-local proposals, not accepted ADRs. Service-specific choices
+These are design-local recommendations, not accepted ADRs. Service-specific choices
 require version, region and feature checks. Shared dependencies can create
 common failure and cost domains.
 
-| Decision ID | Requirements | Proposal and trade-off | Status / owner |
+| Decision ID | Requirements | Recommendation and trade-off | Status / owner |
 | --- | --- | --- | --- |
-| FND-DEC-001 | 001, 003 | Provide a governed shared project/model interface; optionally assess agents. Separate services improve isolation but add management and cost. | Proposed; platform owner TBD |
-| FND-DEC-002 | 002–003 | Assess private access and least privilege per flow; public paths only with documented exception. More isolation adds DNS and integration work. ADR-0001 is Proposed and not evidence of support or approval. | Proposed; network and security owners TBD |
-| FND-DEC-003 | 004–006 | Establish capacity, cost, monitoring and recovery ownership before onboarding; shared capacity simplifies operation but introduces contention. | Proposed; service and FinOps owners TBD |
+| FND-DEC-001 | 001, 003 | Provide a governed shared project/model interface; optionally assess agents. Separate services improve isolation but add management and cost. | Recommended; platform owner TBD |
+| FND-DEC-002 | 002–003 | Assess private access and least privilege per flow; public paths only with documented exception. More isolation adds DNS and integration work. ADR-0001 is Recommended and not evidence of support or approval. | Recommended; network and security owners TBD |
+| FND-DEC-003 | 004–006 | Establish capacity, cost, monitoring and recovery ownership before onboarding; shared capacity simplifies operation but introduces contention. | Recommended; service and FinOps owners TBD |
 
 ### Alternatives and variants
 
@@ -150,7 +150,7 @@ common failure and cost domains.
 
 Formal threat model and risk acceptance are missing; security owner to lead
 assessment with platform, data and consumer owners. Controls below are
-proposals, not verified mitigation.
+recommendations, not verified mitigation.
 
 | Risk / assets and boundary | Requirements and controls | Mitigation / owner | Verification and residual risk |
 | --- | --- | --- | --- |
@@ -164,12 +164,12 @@ proposals, not verified mitigation.
 | Requirements | Pattern / readiness | Fit and gap |
 | --- | --- | --- |
 | 001–006 | [AI pattern index](../../patterns/ai/README.md): none documented or deployable | No golden Foundry component or verified variants. Platform and engineering owners to define and validate dependencies and parameters. |
-| 002–003 | [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md): Proposed | Network design input, not a service pattern; private access and DNS support require verification. |
+| 002–003 | [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md): Recommended | Network design input, not a service pattern; private access and DNS support require verification. |
 
 ## Well-Architected Framework and evidence
 
 Platform-level assessment only, not certification. FND-SRC-003 supports the
-high-level service scope, not the proposals below.
+high-level service scope, not the recommendations below.
 
 | Pillar | Requirements / decisions | Trade-off and evidence gap |
 | --- | --- | --- |
@@ -187,7 +187,7 @@ before recommendation; no independent review is claimed.
 
 ## Operating model and consumer lifecycle
 
-| Activity | Platform responsibility, proposed | Consumer / dependency responsibility and gap |
+| Activity | Platform responsibility, recommended | Consumer / dependency responsibility and gap |
 | --- | --- | --- |
 | Onboarding | Verify prerequisites, access, capacity and contract | Classify inputs, request roles, validate supported interface; agreement and runbook missing |
 | Operations | Monitor availability, quota, cost, abuse and dependencies; route incidents and recovery | Consumer owns application safety and incidents; monitoring owner supplies signals. Targets and runbooks TBD |
@@ -207,7 +207,7 @@ unrelated ACR/VNet checks are not assumed to cover Foundry.
 
 | Requirement / guardrail | Checkov | OPA and unit tests | Azure Policy / assignment | Coverage and owner |
 | --- | --- | --- | --- | --- |
-| 002 / [GR-001](../../guardrails/GR-001-network-isolation.md) | Foundry-specific check not identified | Foundry-specific policy/test not identified | Definition and live assignment for this scope unverified | Manual flow and DNS review proposed; partial/missing lifecycle coverage; network and policy owners |
+| 002 / [GR-001](../../guardrails/GR-001-network-isolation.md) | Foundry-specific check not identified | Foundry-specific policy/test not identified | Definition and live assignment for this scope unverified | Manual flow and DNS review recommended; partial/missing lifecycle coverage; network and policy owners |
 | 003 / [GR-002](../../guardrails/GR-002-encryption-and-tls.md) | Foundry-specific check not identified | Foundry-specific policy/test not identified | Definition and assignment unverified | Encryption, TLS, identity and keys need service-specific evidence; security and policy owners |
 | 004 / [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Foundry-specific check not identified | Foundry-specific policy/test not identified | Definition and assignment unverified | Taggability, values and allocation need verification; FinOps and policy owners |
 
@@ -217,11 +217,11 @@ controls, tests and scope through the repository owner.
 
 ## Promotion gates and acceptance
 
-Proposed gates require agreement with the repository owner; all are open.
+Recommended gates require agreement with the repository owner; all are open.
 
 | Gate | Required evidence | Reviewers / outcome |
 | --- | --- | --- |
-| Draft | Sources, contract, traceability and open issues reviewed | Platform architect and owner; unverified |
+| Design | Sources, contract, traceability and open issues reviewed | Platform architect and owner; unverified |
 | Architecture approval | Threat model, choices, exceptions and responsibilities accepted separately | Architecture, security, engineering and operations; no acceptance |
 | Deployable | Pattern, entrypoint, controls, tests, service version and operating arrangements verified | Engineering, security and operations; no acceptance |
 | Environment authorisation | Separately verify actual configuration, assignments, region, operational handover and deployment authority | Environment and service owners; no evidence |
@@ -257,5 +257,5 @@ unrecorded.
 - [AI domain patterns](../../patterns/ai/README.md); no AI service guide or selection guide identified.
 - [ADR catalogue](../../adrs/README.md); no accepted Foundry-specific ADR identified.
 - [Guardrails](../../guardrails/); lifecycle gaps above.
-- [Microsoft Foundry overview](https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry), checked during drafting 2026-12-08.
+- [Microsoft Foundry overview](https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry), checked during authoring 2026-12-08.
 - No consuming workload architecture identified; consumers own composition.

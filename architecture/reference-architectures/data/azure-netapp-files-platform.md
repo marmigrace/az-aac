@@ -1,6 +1,7 @@
 ---
 type: reference-architecture
-status: outline
+maturity: guidance
+outline: true
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -9,17 +10,17 @@ review_by: 2027-06-08
 
 ## Status, scope and contract
 
-Outline draft 0.1, not a full reference design; 2026-12-08; data domain with network, identity and management
+Outline design 0.1, not a full reference design; 2026-12-08; data domain with network, identity and management
 dependencies; owner and review unverified.
 [Shared baseline](selection-platform-common.md) provides S-REQ-001–006,
 provenance, operating obligations, control gaps and gates.
-Propose managed file capability for workloads requiring its characteristics;
+Recommend managed file capability for workloads requiring its characteristics;
 this is not a workload migration or application design.
 
 Consumers bring compatible file clients, identity/permission mapping, workload
 profile, classification and recovery needs. Candidate NFS, SMB and
 dual-protocol volume variants are subject to validation, not a promised
-catalogue. Platform proposes account, capacity and volume administration;
+catalogue. Platform recommends account, capacity and volume administration;
 consumer owns file permissions and application tests; enterprise supplies
 network and identity dependencies. Interfaces, SLOs, region, performance and
 operating split are unagreed; baseline and target unknown.
@@ -33,7 +34,7 @@ operators configure capacity and volumes separately. An external identity
 dependency may be involved depending on protocol. Dual-protocol clients must
 not be assumed to share identical identities or permissions.
 
-| ID and requirements | Proposed choice and trade-off; no decision accepted |
+| ID and requirements | Recommended choice and trade-off; no decision accepted |
 | --- | --- |
 | NF-D1; S-REQ-001 | Compare NFS, SMB and dual-protocol volume candidates against [Azure Files](azure-files-platform.md); validate protocol and identity mapping for actual clients. |
 | NF-D2; S-REQ-002 | Specify client paths, volume permissions and encrypted transport or an approved exception per protocol; stronger isolation adds operational dependencies. |

@@ -2,7 +2,7 @@
 
 Scope: topology, segmentation, connectivity and private service access.
 
-- [Virtual Network golden component](virtual-network.md) — planned and not
+- [Virtual Network golden component](virtual-network.md) — buildable, not
   verified end-to-end; a module, single-service root and partial tag controls
   exist. Azure deployment and verification are unreported. Networking work is
   partial and not yet verified end to end.

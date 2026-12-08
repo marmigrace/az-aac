@@ -1,6 +1,6 @@
 # Compute reference architectures
 
-These technology-platform designs are drafts, not approved or deployable:
+These technology-platform designs are guidance and are not deployable:
 
 - [Azure virtual machine platform](azure-virtual-machine-platform.md)
 - [Azure virtual machine scale sets platform](azure-virtual-machine-scale-sets-platform.md)

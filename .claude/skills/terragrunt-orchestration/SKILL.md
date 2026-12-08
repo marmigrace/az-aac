@@ -12,7 +12,7 @@ corresponding project skill.
 1. Read `AGENTS.md`, the target Terraform root, existing Terragrunt units and
    state documentation. Establish the intended scope, inputs, owners and
    whether existing state or workspaces must be migrated.
-2. Keep `azurerm` modules flat; do not call sibling modules. Compose across
+2. Keep modules flat; do not call sibling modules. Compose across
    domains only in `infra/terraform/environments/reference-landing-zone/`.
    A Terragrunt unit must not bypass that boundary.
 3. Use an existing approved backend and external authentication. Never commit

@@ -12,7 +12,7 @@
     "status": {
       "type": "string",
       "enum": [
-        "Proposed",
+        "Recommended",
         "Accepted",
         "Deprecated",
         "Superseded"

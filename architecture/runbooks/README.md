@@ -1,6 +1,7 @@
 # Runbooks
 
-Draft operating procedures for golden components. None has been tested.
+Guidance-level operating procedures for golden components. None has been
+tested.
 
 - [Private Azure Container Registry](acr.md)
 - [Virtual Network](virtual-network.md)

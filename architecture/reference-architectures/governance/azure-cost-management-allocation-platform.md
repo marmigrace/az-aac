@@ -1,6 +1,6 @@
 ---
 type: reference-architecture
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -11,7 +11,7 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status | Draft; proposals, not approved or deployable |
+| Maturity | Guidance; not deployable |
 | Version | 0.1 |
 | Domain | Governance; finance, identity, management and security dependencies |
 | Owner | Cost platform owner, unassigned |
@@ -20,7 +20,7 @@ review_by: 2027-06-08
 ## Business need and platform outcome
 
 The approved programme requests a reusable Azure cost management and allocation
-capability (COST-SRC-001). The proposed service gives platform and finance
+capability (COST-SRC-001). The recommended service gives platform and finance
 teams a basis to review spending, budgets and allocation evidence. It does not
 define a workload, invoice, chargeback agreement or actual cost. Existing
 estate, finance sponsor, billing agreements, cost model and business outcomes
@@ -41,12 +41,12 @@ unverified.
 
 ### Platform service contract
 
-| Element | Proposed interface or gap | Owner and evidence |
+| Element | Recommended interface or gap | Owner and evidence |
 | --- | --- | --- |
 | Consumers | Finance, platform and workload owners review authorised cost data and alerts; operators manage configuration. Portal/API/export interfaces and versions, access and eligibility are TBD. | Finance and platform owners; agreement missing. |
 | Variants and prerequisites | Central reporting with delegated views or separate reporting are candidates. Consumers supply scope, ownership, classification, allocation and response contacts; billing access and data destinations are external. | Finance, billing and consumer owners; scope and capability unverified. |
 | Expectations | Data freshness, reconciliation tolerance, reporting cadence, support, availability, recovery and alert response are TBD. No service target or budget is agreed. | Service and finance owners; evidence missing. |
-| Responsibilities | Platform proposes shared configuration and protected reporting; finance agrees allocation and reconciliation; consumers maintain metadata and respond. Provider support boundary TBD. | Roles proposed, not assigned. |
+| Responsibilities | Platform recommends shared configuration and protected reporting; finance agrees allocation and reconciliation; consumers maintain metadata and respond. Provider support boundary TBD. | Roles recommended, not assigned. |
 
 ## Requirements and traceability
 
@@ -58,7 +58,7 @@ enterprise requirements. Acceptance criteria and authority require agreement.
 | COST-SRC-001 | [Programme](../../../TODO.md) and task request | Programme agreed for delivery 2026-12-08; request is not a versioned requirements record. |
 | COST-SRC-002 | [Domain register](../../capabilities/azure-domain-register.yaml) v1 and [governance patterns](../../patterns/governance/README.md) | Planned module paths; no governance pattern. |
 | COST-SRC-003 | [Guardrails GR-001, GR-002 and GR-003](../../guardrails/) | Repository requirements; applicability depends on selected resources and paths. |
-| COST-SRC-004 | [Cost Management and Billing overview](https://learn.microsoft.com/en-us/azure/cost-management-billing/cost-management-billing-overview) | Checked during drafting on 2026-12-08; billing scopes, budgets, alerts and exports. No independent verifier review. |
+| COST-SRC-004 | [Cost Management and Billing overview](https://learn.microsoft.com/en-us/azure/cost-management-billing/cost-management-billing-overview) | Checked during authoring on 2026-12-08; billing scopes, budgets, alerts and exports. No independent verifier review. |
 
 | Requirement | Source and design response | Acceptance and validation gap |
 | --- | --- | --- |
@@ -73,7 +73,7 @@ map to the pattern and deployment gaps below.
 
 | Record | Version, provenance and source of truth | Related IDs and owner action |
 | --- | --- | --- |
-| COST-REQ-001–005 and COST-DEC-001–005 | This draft v0.1; enterprise authority and canonical record unverified. | Platform and finance owners to agree criteria and decision rights. |
+| COST-REQ-001–005 and COST-DEC-001–005 | This design v0.1; enterprise authority and canonical record unverified. | Platform and finance owners to agree criteria and decision rights. |
 | Pattern and component | COST-SRC-002 register v1; planned cost-management-export path, no pattern. | All requirements; engineering to identify implementation and version. |
 | GR-001–003 and controls | COST-SRC-003 and [control inventory](../../../infra/policy-as-code/README.md); working-tree revision unverified. | COST-REQ-002/003/005; policy owner to assess coverage. |
 | Deployment, tests and evidence | No cost platform deployment root, tested revision or results identified. | All requirements; engineering and operations to supply evidence. |
@@ -89,18 +89,18 @@ and revisions; links and IDs do not prove enforcement or approval.
 **Diagram placeholders:** a context and allocation-flow view for platform and
 finance architects, followed by a deployment view when scopes and placement
 are agreed. Show billing and resource-scope boundaries, authorised users,
-proposed reporting and export, data destination, downstream finance system,
+recommended reporting and export, data destination, downstream finance system,
 identities and trust transitions. Editable source and rendered figure are
 missing; no visual inspection has occurred.
 
-Proposed flow: authorised reviewers access cost information at agreed billing
+Recommended flow: authorised reviewers access cost information at agreed billing
 or other supported scopes. Operators configure budgets, alerts and exports
 where supported (COST-SRC-004); alerts go to agreed responders and exports to
 an operator-provided protected destination. A separately governed allocation
 process combines cost records with approved ownership metadata and rules,
 then supplies reports to finance and consumers for reconciliation. Access,
 scope support, delivery, data completeness and integration are unverified.
-The allocation process is a design proposal, not a claim that Azure
+The allocation process is a design recommendation, not a claim that Azure
 automatically allocates every charge.
 
 ### Components, standards and interfaces
@@ -125,19 +125,19 @@ automatically allocates every charge.
 
 ## Technical design and decisions
 
-All decisions below are community proposals, not Microsoft requirements or
+All decisions below are community recommendations, not Microsoft requirements or
 accepted ADRs. The [ADR catalogue](../../adrs/README.md) lists cost allocation,
 hierarchy and identity as candidates; no governance ADR is recorded.
-[ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) is Proposed
+[ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) is Recommended
 and applies only where a relevant network dependency is selected.
 
-| Decision | Requirements | Proposal, rationale and trade-off | Owner and status |
+| Decision | Requirements | Recommendation, rationale and trade-off | Owner and status |
 | --- | --- | --- | --- |
-| COST-DEC-001 | 001/004 | Scope reporting and budgets to agreed accountable owners; test alert delivery. Fine granularity improves accountability but increases administration. | Billing and platform owners; proposed. |
-| COST-DEC-002 | 002 | Maintain versioned allocation rules and explicit unallocated and shared-cost treatment; reconcile to an agreed source. Detailed allocation adds effort and can mislead if data is incomplete. | Finance owner; proposed, values and methodology unapproved. |
-| COST-DEC-003 | 003 | Classify reports and restrict readers, export destinations and paths; test access and protection. Isolation adds operational overhead. | Security and data owners; proposed. |
-| COST-DEC-004 | 004 | Monitor exports and alerts, retain recoverable configuration and exercise recovery and reconciliation. Recovery of missed data depends on source availability and is unverified. | Operations and finance owners; proposed. |
-| COST-DEC-005 | 005 | Assess data volumes, service limits, destination costs and guardrail evidence before expanding scope; no assumed capacity target. | Engineering and finance owners; proposed. |
+| COST-DEC-001 | 001/004 | Scope reporting and budgets to agreed accountable owners; test alert delivery. Fine granularity improves accountability but increases administration. | Billing and platform owners; recommended. |
+| COST-DEC-002 | 002 | Maintain versioned allocation rules and explicit unallocated and shared-cost treatment; reconcile to an agreed source. Detailed allocation adds effort and can mislead if data is incomplete. | Finance owner; recommended, values and methodology unapproved. |
+| COST-DEC-003 | 003 | Classify reports and restrict readers, export destinations and paths; test access and protection. Isolation adds operational overhead. | Security and data owners; recommended. |
+| COST-DEC-004 | 004 | Monitor exports and alerts, retain recoverable configuration and exercise recovery and reconciliation. Recovery of missed data depends on source availability and is unverified. | Operations and finance owners; recommended. |
+| COST-DEC-005 | 005 | Assess data volumes, service limits, destination costs and guardrail evidence before expanding scope; no assumed capacity target. | Engineering and finance owners; recommended. |
 
 Requirement numbers abbreviate `COST-REQ-` IDs. Record exceptions with
 scope, rationale, risk, compensating controls, owner, approval and review or
@@ -147,7 +147,7 @@ expiry. No exception or allocation rule is approved here.
 
 | Option | Requirement and decision | Fit and trade-off |
 | --- | --- | --- |
-| Central reporting with delegated access | COST-REQ-001/002/003, COST-DEC-001/003 | Proposed option for common reconciliation; increases central access and dependency risk. |
+| Central reporting with delegated access | COST-REQ-001/002/003, COST-DEC-001/003 | Recommended option for common reconciliation; increases central access and dependency risk. |
 | Separate scope-specific reporting | COST-REQ-001/002, COST-DEC-001/002 | Suits different ownership or isolation; duplicates configuration and reconciliation. |
 | Tag-led allocation with explicit mappings | COST-REQ-002, COST-DEC-002 | Useful where metadata is reliable; unsupported or untagged charges and shared costs need agreed mappings. |
 | Manual finance reconciliation | COST-REQ-002/004, COST-DEC-002/004 | Useful as a fallback or for small scope; labour-intensive and requires independent review. |
@@ -158,7 +158,7 @@ No threat model or risk acceptance is evidenced. Security and finance owners
 must assess cost records, allocation rules, exports, alerts and identities,
 including billing-to-reporting and reporting-to-finance trust boundaries.
 
-| Risk | Requirement and control | Proposed mitigation and owner | Evidence and residual risk |
+| Risk | Requirement and control | Recommended mitigation and owner | Evidence and residual risk |
 | --- | --- | --- | --- |
 | COST-RISK-001: unauthorised cost data disclosure | COST-REQ-003; GR-001/002 where applicable | Restrict access and destinations; protect transport and stored exports. Security, network and data owners. | Access and path tests missing; residual risk and acceptance TBD. |
 | COST-RISK-002: incorrect or manipulated allocation | COST-REQ-002/005; GR-003 | Review rule changes, metadata and reconciliation, including unattributed charges. Finance and resource owners. | Rule approval and reconciliation evidence missing; inaccurate data may remain. |
@@ -192,7 +192,7 @@ No cost-specific service guide is identified in the [service guide index](../../
 
 ## Operating model and consumer lifecycle
 
-| Activity | Proposed platform responsibility | Consumer or dependency responsibility; gap |
+| Activity | Recommended platform responsibility | Consumer or dependency responsibility; gap |
 | --- | --- | --- |
 | Onboarding | Establish eligible scopes, access, reporting and alert interfaces; test delivery. | Billing and finance owners approve access and rules; consumers provide metadata and responders. Agreement missing. |
 | Operations | Monitor export and alert failures, capacity, access and costs; escalate incidents. | Finance reconciles, consumers investigate spend and maintain tags. Cadence, tolerances and runbooks missing. |
@@ -213,7 +213,7 @@ this gap.
 
 GR-001/002 apply to selected networks, data stores and paths where relevant;
 GR-003 applies to taggable resources. Existing checks below concern ACR or
-VNet only, not the proposed cost platform or its financial data.
+VNet only, not the recommended cost platform or its financial data.
 
 | Requirement and guardrail | Checkov | OPA and unit tests | Azure Policy definition and assignment | Coverage and owner |
 | --- | --- | --- | --- | --- |
@@ -227,18 +227,18 @@ methods need local agreement. Tags alone do not guarantee charge attribution.
 See [ACR limitations](../../../infra/policy-as-code/ACR.md) and
 [VNet limitations](../../../infra/policy-as-code/VNet.md): casing, whitespace,
 unknown inputs and Azure evaluation differ. Definitions are not assignments;
-custom evaluation is unverified in Azure. This draft ran no control tests;
+custom evaluation is unverified in Azure. This ran no control tests;
 revision, command, date and result evidence are missing. Engineering owns
 shift-left controls and tests; policy owner owns definition and assignment
 evidence.
 
 ## Promotion gates and acceptance
 
-Proposed gates, subject to repository owner agreement; no acceptance recorded.
+Recommended gates, subject to repository owner agreement; no acceptance recorded.
 
 | Gate | Evidence sought | Reviewers and outcome |
 | --- | --- | --- |
-| Draft | Sources, traceability, contract and risks complete enough for review. | Platform architect and finance owner; pending. |
+| Design | Sources, traceability, contract and risks complete enough for review. | Platform architect and finance owner; pending. |
 | Architecture approval | Threat model, allocation rules, alternatives, exceptions, responsibilities and criteria. | Architecture, finance, security, engineering and operations each accept separately; pending. |
 | Deployable | Versioned entrypoint, test results, guardrail coverage, runbooks and support arrangements. | Engineering, security, finance and operations; pending. |
 | Environment verification | Separately authorise deployment and verify actual scope, access, alert delivery, exports, reconciliation and handover. | Billing, finance, environment and operations owners; pending. |
@@ -262,7 +262,7 @@ independent review was run; tested revision is unverified.
 
 ## Open items
 
-| ID | Related IDs | Gap and action | Proposed owner | Status |
+| ID | Related IDs | Gap and action | Recommended owner | Status |
 | --- | --- | --- | --- | --- |
 | COST-OPEN-001 | COST-REQ-001–005 | Agree billing scopes, service contract, targets and decision rights; supply dated agreement. | Repository, billing and platform owners | Open |
 | COST-OPEN-002 | COST-REQ-002, GR-003 | Agree values, data completeness, shared and unallocated costs, effective dates and reconciliation tolerance; provide approval evidence. | Finance and resource owners | Open |

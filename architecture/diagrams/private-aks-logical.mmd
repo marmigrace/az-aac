@@ -1,0 +1,29 @@
+flowchart LR
+  operators["External: operators and release agents<br/>on a connected private network"]
+  dns["External: custom private DNS zone"]
+
+  subgraph vnet["Trust boundary: virtual network (external)"]
+    api["Not in code: API server endpoint<br/>delegated API server subnet"]
+    system["Not in code: managed system node subnet"]
+    nodes["Not in code: user node subnet<br/>workload pods"]
+  end
+
+  subgraph managed["Trust boundary: AKS-managed"]
+    control["Not in code: AKS Automatic control plane<br/>and managed system node pools"]
+  end
+
+  egress["External: firewall or network virtual appliance"]
+  acr["External: private container registry"]
+  entra["External: Microsoft Entra ID"]
+  monitor["External: monitoring and security services"]
+
+  operators -->|"resolve API name"| dns
+  operators -->|"manage over TCP 443"| api
+  operators -->|"authenticate"| entra
+  control -->|"project API server endpoint"| api
+  control -->|"operate system nodes"| system
+  system -->|"call API"| api
+  nodes -->|"call API"| api
+  nodes -->|"pull images over private endpoint"| acr
+  nodes -->|"outbound via user-defined route"| egress
+  nodes -->|"send signals"| monitor

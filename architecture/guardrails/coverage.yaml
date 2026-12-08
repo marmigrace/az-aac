@@ -29,8 +29,13 @@ services:
       azure_policy: infra/policy-as-code/azure-policy/acr/GR-003-acr-tags.json
   networking/virtual-network:
     GR-001:
-      status: none
-      gaps: No automated network isolation check.
+      status: partial
+      checks: Subnet NSG association and default outbound access disabled, for azapi subnets and inline VNet subnets.
+      gaps: NSG rules, routes, flows, reachability and azurerm subnets.
+      checkov: infra/policy-as-code/checkov/vnet/checks/GR_001_vnet_subnets.py
+      opa: infra/policy-as-code/opa/vnet/GR_001.rego
+      opa_test: infra/policy-as-code/opa/vnet/GR_001_test.rego
+      azure_policy: infra/policy-as-code/azure-policy/vnet/GR-001-vnet-subnets.json
     GR-002:
       status: none
       gaps: No automated encryption or TLS check.

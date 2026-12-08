@@ -1,0 +1,41 @@
+flowchart TB
+  subgraph workstation["Trust boundary: operator environment (external)"]
+    operator["External: authorised operator"]
+    terragrunt["In source: Terragrunt unit"]
+    root["In source: Terraform single-service root"]
+    module["In source: container registry module"]
+    scanner["In source: plan scanner"]
+  end
+
+  subgraph subscription["Trust boundary: Azure subscription, selected at run time, region TBD"]
+    arm["External: Azure management plane"]
+    state["External: protected state backend"]
+    subgraph rg["External: existing resource group"]
+      acr["In source: Premium registry, not deployed"]
+    end
+    subgraph vnet["External: virtual network"]
+      subgraph subnet["Private endpoint subnet"]
+        pe["External: private endpoint"]
+      end
+    end
+    dns["External: private DNS"]
+    policy["Recommended: Azure Policy assignment"]
+  end
+
+  operator -->|"run"| terragrunt
+  terragrunt -->|"orchestrate"| root
+  root -->|"call"| module
+  operator -->|"scan saved plan"| scanner
+  root -->|"read and write state"| state
+  root -->|"send approved changes"| arm
+  arm -->|"create or update"| acr
+  pe -->|"Private Link connection"| acr
+  dns -.->|"resolve to"| pe
+  policy -.->|"evaluate requests"| arm
+
+  classDef insource stroke-width:4px
+  classDef external stroke-width:1px
+  classDef recommended stroke-dasharray:4 4
+  class terragrunt,root,module,scanner,acr insource
+  class operator,arm,state,pe,dns external
+  class policy recommended

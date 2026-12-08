@@ -1,6 +1,6 @@
 ---
 type: selection-guide
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -45,7 +45,7 @@ Apply the decision tree separately to each analytics need, including distinct pr
 | Technology | Service model | Description | Microsoft Learn |
 | --- | --- | --- | --- |
 | Azure Databricks | PaaS | Apache Spark-based analytics platform for large-scale data processing and machine learning | [Microsoft Learn](https://learn.microsoft.com/azure/databricks/introduction/) |
-| Azure Data Explorer | PaaS | Analytics over large volumes of streaming and log data, queried with KQL | [Microsoft Learn](https://learn.microsoft.com/azure/data-explorer/what-is) |
+| Azure Data Explorer | PaaS | Analytics over large volumes of streaming and log data, queried with KQL | [Microsoft Learn](https://learn.microsoft.com/azure/data-explorer/data-explorer-overview) |
 
 ### 3.2 Data and Query
 

@@ -7,7 +7,12 @@ examples. Keep all examples generic: never add credentials, subscription or
 tenant identifiers, private endpoints or addresses, employer-specific names, or
 internal project codes.
 
-Use Terraform with the `azurerm` provider for infrastructure. Keep Terraform
+Use Terraform for infrastructure. Prefer an
+[Azure Verified Module](https://azure.github.io/Azure-Verified-Modules/) where
+one fits, pinned to an exact version, with the provider that module requires
+(often `azapi`). Use `azurerm` for resources written in this repository. A
+policy check must match the resource types the module really creates. Keep
+Terraform
 modules flat beneath `infra/terraform/modules/<domain>/<service>/`. Modules
 must not call sibling modules. Compose across domains only in
 `infra/terraform/environments/reference-landing-zone/`.
@@ -16,6 +21,13 @@ Treat architecture guardrails as a complete lifecycle: each
 `architecture/guardrails/GR-xxx.md` must have a matching Checkov check, OPA
 policy and `*_test.rego` unit tests, and Azure Policy definition. Keep their
 identifiers and intent aligned.
+
+## Organisation neutral
+
+Write for any organisation using Azure. Use generic roles, not team, board or
+product names from one organisation. Region, naming, tag values, targets,
+approvals and risk acceptance are inputs the adopting organisation supplies;
+mark them as such instead of choosing them.
 
 ## Language and documentation
 

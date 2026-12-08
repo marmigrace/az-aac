@@ -1,6 +1,6 @@
 ---
 type: reference-architecture
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -11,10 +11,10 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status | Draft; user-approved option for evaluation, not architecture-approved or deployable |
+| Maturity | Guidance; option for evaluation, not deployable |
 | Version | 0.1 |
 | Domain | Containers; external SaaS, identity and release dependencies |
-| Owner | Registry platform owner proposed; unassigned |
+| Owner | Registry platform owner recommended; unassigned |
 | Last reviewed | 2026-12-08; repository context only |
 
 ## Business need and applicability
@@ -23,7 +23,7 @@ The [registry selection guide](../../tech-select-guide/technology-selection-guid
 includes GitHub Container Registry (GHCR) as an option, particularly for
 development, build and tooling images. Evaluation of this non-Azure service
 was explicitly authorised; this does not approve provider use,
-data transfer, an exception or an operating contract. This draft describes
+data transfer, an exception or an operating contract. This describes
 registry capabilities and boundaries, not a CI pipeline or workload design.
 The [ACR platform](azure-container-registry-platform.md) remains the Azure
 registry option. Selection depends on deployment target, identity, network,
@@ -32,16 +32,16 @@ is a technical restriction on GHCR.
 
 ### Platform service contract
 
-| Element | Proposal or gap |
+| Element | Recommendation or gap |
 | --- | --- |
 | Consumers and interfaces | Authorised build/release clients publish images; permitted tooling or runtimes pull through the registry interface. Package ownership, visibility, eligible consumers and client versions unagreed. |
 | Variants and prerequisites | Assess public or private packages, personal or organisation ownership and GitHub Actions or other clients against provider support. Consumer supplies classification, provenance, repository ownership, pull demand, identity and connectivity. No variant agreed. |
 | Expectations | Availability, support, retention, recovery, pull throughput and spend targets TBD; no SLO agreed. |
-| Ownership | GitHub operates the external service under applicable terms; platform proposes package governance and access; build/release owners control artifacts, consumers validate use, enterprise owners supply identity and network. Actual provider terms and hand-offs unverified. |
+| Ownership | GitHub operates the external service under applicable terms; platform recommends package governance and access; build/release owners control artifacts, consumers validate use, enterprise owners supply identity and network. Actual provider terms and hand-offs unverified. |
 
 ## Requirements and traceability
 
-GH-SRC-001: linked registry guide and drafting request. GH-SRC-002:
+GH-SRC-001: linked registry guide and authoring request. GH-SRC-002:
 [GR-001](../../guardrails/GR-001-network-isolation.md) and
 [GR-002](../../guardrails/GR-002-encryption-and-tls.md), read 2026-12-08;
 apply to applicable workload paths and data, subject to provider capabilities.
@@ -75,7 +75,7 @@ and shared machine-readable traceability are unverified.
 **Diagram placeholders:** context and deployment/flow views showing GitHub
 organisation and package boundary, build/release identities, registry, clients,
 enterprise identity and network, telemetry, trust boundaries and external
-provider; distinguish proposals from dependencies. Editable source and render
+provider; distinguish recommendations from dependencies. Editable source and render
 missing; follow the [diagram standard](../../diagrams/README.md).
 
 Build clients publish an image across the enterprise-to-GitHub boundary.
@@ -94,18 +94,18 @@ assumed. This is not an Azure Private Link design.
 | Consumers and network | Pull clients, DNS and egress, GH-REQ-001/002/005; network and consumer owners validate reachability and policy. |
 | Identity and operations | Provider identity, credential lifecycle, monitoring, retention and billing, GH-REQ-002/004/005; integration and access review unverified. |
 
-| Decision | Proposal and trade-off | Status |
+| Decision | Recommendation and trade-off | Status |
 | --- | --- | --- |
-| GH-DEC-001 | Assess GitHub-native registry for suitable consumers against ACR; a SaaS dependency may simplify development integration but changes trust and network boundaries. | Proposed; registry architect unconfirmed. |
-| GH-DEC-002 | Restrict package administration, publish and pull separately where supported; verify credential type, visibility and provider assurances. | Proposed; security/identity owners. |
-| GH-DEC-003 | Record provenance and digest and validate the selected image on pull where supported; tags alone are not proposed as release evidence. | Proposed; release owner. |
-| GH-DEC-004 | Agree retention, recovery, pull demand and cost allocation before onboarding; resilient copies add governance and operational overhead. | Proposed; operations/FinOps owners. |
+| GH-DEC-001 | Assess GitHub-native registry for suitable consumers against ACR; a SaaS dependency may simplify development integration but changes trust and network boundaries. | Recommended; registry architect unconfirmed. |
+| GH-DEC-002 | Restrict package administration, publish and pull separately where supported; verify credential type, visibility and provider assurances. | Recommended; security/identity owners. |
+| GH-DEC-003 | Record provenance and digest and validate the selected image on pull where supported; tags alone are not recommended as release evidence. | Recommended; release owner. |
+| GH-DEC-004 | Agree retention, recovery, pull demand and cost allocation before onboarding; resilient copies add governance and operational overhead. | Recommended; operations/FinOps owners. |
 
 Landing-zone clients, enterprise identity, network egress, governance and
 monitoring are external dependencies. Provider jurisdiction, data handling,
 terms, availability and shared responsibility need security and procurement
 review. [ADR-0002](../../adrs/0002-immutable-container-promotion-acr.md) is
-ACR-specific and Proposed; it is not a GHCR approval or implementation.
+ACR-specific and Recommended; it is not a GHCR approval or implementation.
 No GHCR-specific pattern or component identified in
 [container patterns](../../patterns/containers/README.md).
 
@@ -154,7 +154,7 @@ partial ACR controls only; no GHCR enforcement or live assignment is inferred.
 
 ## Promotion gates and open items
 
-Proposed gates: **draft**—registry architect checks sources and contract;
+Recommended gates: **design**—registry architect checks sources and contract;
 **architecture**—architecture, security, procurement, engineering and
 operations review provider risk, threat model and exceptions; **deployable**—
 engineering and operations verify tooling, controls, tests and runbooks.

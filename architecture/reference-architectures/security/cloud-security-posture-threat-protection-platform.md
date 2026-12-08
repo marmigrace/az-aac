@@ -1,6 +1,6 @@
 ---
 type: reference-architecture
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -11,16 +11,16 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status | Draft; proposals only, not approved or deployable |
+| Maturity | Guidance; not deployable |
 | Version | 0.1 |
 | Domain | Security; governance, management, identity and networking dependencies |
-| Owner | Cloud security platform owner proposed; accountability unverified |
-| Last reviewed | 2026-12-08; drafting review |
+| Owner | Cloud security platform owner recommended; accountability unverified |
+| Last reviewed | 2026-12-08; authoring review |
 
 ## Business need and platform outcome
 
 The [programme](../../../TODO.md) calls for reusable cloud security posture
-and threat protection. This draft proposes a platform interface for assessing
+and threat protection. This design recommends a platform interface for assessing
 posture, receiving protection signals and routing findings to accountable
 responders. The intended outcome is actionable visibility and coordinated
 response, not a guarantee of threat prevention or compliance. Actual estate,
@@ -41,11 +41,11 @@ Assume an existing landing-zone hierarchy, authorised security administrators,
 resource inventory and monitoring/response destination. Security and
 governance owners must confirm scope, consent, data handling, product support
 and operating capacity before onboarding. Baseline coverage and target
-configuration are unknown; all components are proposed.
+configuration are unknown; all components are recommended.
 
 ### Platform service contract
 
-| Contract element | Proposed scope, expectation or gap | Owner and evidence |
+| Contract element | Recommended scope, expectation or gap | Owner and evidence |
 | --- | --- | --- |
 | Consumers and interfaces | Platform and workload owners request scope onboarding, posture findings, threat alerts, exception and incident routing; interfaces, versions and eligible resources TBD. | Security platform and consumers; agreement missing. |
 | Variants and prerequisites | Posture assessment and workload-protection capabilities considered separately; consumer supplies inventory, scope, owner, classification and response contacts. Coverage, product plans and prerequisites unverified. | Security/governance/consumer owners; support matrix missing. |
@@ -55,7 +55,7 @@ configuration are unknown; all components are proposed.
 ## Requirements and traceability
 
 Programme topics do not establish detailed enterprise requirements. These
-are proposed platform requirements except repository guardrails within their
+are recommended platform requirements except repository guardrails within their
 applicable scope. Acceptance, risk appetite and shared machine-readable
 traceability model are unverified.
 
@@ -63,8 +63,8 @@ traceability model are unverified.
 | --- | --- | --- |
 | CSP-SRC-001 | [Programme](../../../TODO.md) and [domain register](../../capabilities/azure-domain-register.yaml) v1. | Repository reviewed 2026-12-08; requirements and estate details unverified. |
 | CSP-SRC-002 | [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md). | Repository guardrail intent; revision unrecorded. |
-| CSP-SRC-003 | [ADR catalogue](../../adrs/README.md) and [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md), dated 2026-12-07. | Catalogue candidates and network ADR Proposed; no posture or protection ADR accepted. |
-| CSP-SRC-004 | [Microsoft Defender for Cloud introduction](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-cloud-introduction). | Checked during drafting 2026-12-08 for CSPM and workload protection; no independent evidence-verifier review. Specific plan, coverage, availability, network and security behaviour unverified here. |
+| CSP-SRC-003 | [ADR catalogue](../../adrs/README.md) and [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md), dated 2026-12-07. | Catalogue candidates and network ADR Recommended; no posture or protection ADR accepted. |
+| CSP-SRC-004 | [Microsoft Defender for Cloud introduction](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-cloud-introduction). | Checked during authoring 2026-12-08 for CSPM and workload protection; no independent evidence-verifier review. Specific plan, coverage, availability, network and security behaviour unverified here. |
 
 | Requirement ID | Requirement and source | Target or acceptance | Design and pattern | Validation and evidence |
 | --- | --- | --- | --- | --- |
@@ -76,8 +76,8 @@ traceability model are unverified.
 
 | Artefact or record | Version and source of truth | Related IDs | Owner and verification |
 | --- | --- | --- | --- |
-| CSP-REQ-001–005, CSP-DEC-001–003 | This document v0.1; local proposed traceability, not an automated model. Tested revision unverified. | CSP-SRC-001–004; tables below. | Repository/security owners confirm source of truth and acceptance. |
-| ADR-0001 and catalogue | CSP-SRC-003; ADR Proposed, catalogue candidates only. | CSP-DEC-003 for relevant network dependencies. | Architecture/security owners; specific posture decision and acceptance missing. |
+| CSP-REQ-001–005, CSP-DEC-001–003 | This document v0.1; local recommended traceability, not an automated model. Tested revision unverified. | CSP-SRC-001–004; tables below. | Repository/security owners confirm source of truth and acceptance. |
+| ADR-0001 and catalogue | CSP-SRC-003; ADR Recommended, catalogue candidates only. | CSP-DEC-003 for relevant network dependencies. | Architecture/security owners; specific posture decision and acceptance missing. |
 | GR-001–003 | CSP-SRC-002; revision unrecorded. | CSP-REQ-003, 005; lifecycle table below. | Security/policy owners verify scope and controls. |
 | Pattern, deployment and evidence | [Security pattern index](../../patterns/security/README.md) has none documented or deployable; no posture root or evidence identified. | CSP-REQ-001–005. | Engineering/security owners establish versions, tests and provenance. |
 
@@ -86,16 +86,16 @@ traceability model are unverified.
 ### Topology and flows
 
 **Diagram placeholder:** create a logical trust and responsibility
-view for platform architects showing enterprise scope/inventory, proposed
+view for platform architects showing enterprise scope/inventory, recommended
 posture assessment and workload-protection capabilities, consumer resources,
 identity and management boundary, governance, protected telemetry and
 external incident responders. Label assessment, findings, alert,
-remediation, change and feedback directions. Distinguish proposed and
+remediation, change and feedback directions. Distinguish recommended and
 external components, and unknown coverage; do not imply active monitoring or
 an automatically enforced control. Editable source and render are missing.
 
 Governance supplies authorised scopes and inventory; security configures the
-proposed service subject to approvals. Assessment results and protection
+recommended service subject to approvals. Assessment results and protection
 signals flow to the agreed security operations interface; responders triage
 and route findings to resource owners. Consumers remediate or request a
 reviewed exception and return evidence. Privileged operators manage
@@ -124,16 +124,16 @@ coverage, permissions and delivery paths must be verified per resource.
 
 ## Technical design and decisions
 
-All choices are proposed. A consequential posture/protection decision needs
+All choices are recommended. A consequential posture/protection decision needs
 owner review and potentially an ADR; neither the catalogue nor ADR-0001 is
 acceptance of it. Exceptions need scope, risk, compensating controls,
 accountable approval and review or expiry. None is approved here.
 
-| Decision ID | Requirements | Choice, rationale and trade-off | Status and evidence | Proposed owner |
+| Decision ID | Requirements | Choice, rationale and trade-off | Status and evidence | Recommended owner |
 | --- | --- | --- | --- | --- |
-| CSP-DEC-001 | CSP-REQ-001–002, 005 | Start assessment with Defender for Cloud for CSPM and workload protection, based on CSP-SRC-004; assess scope and coverage separately for each. A shared service may simplify oversight but concentrates cost and operating dependency. | Proposed; no plan or selection accepted. | Security architect. |
-| CSP-DEC-002 | CSP-REQ-001–002, 004 | Reconcile assessed resources with inventory and assign finding and alert owners; separate detection, policy enforcement, remediation and acceptance. Completeness and triage create ongoing work. | Proposed; no coverage or workflow evidence. | Security operations/governance. |
-| CSP-DEC-003 | CSP-REQ-003–005 | Protect access and evidence, agree service recovery, capacity and cost allocation before onboarding. Central telemetry aids response but increases data and service dependencies. | Proposed; GR-001–003 where applicable; settings unverified. | Security/identity/operations/FinOps. |
+| CSP-DEC-001 | CSP-REQ-001–002, 005 | Start assessment with Defender for Cloud for CSPM and workload protection, based on CSP-SRC-004; assess scope and coverage separately for each. A shared service may simplify oversight but concentrates cost and operating dependency. | Recommended; no plan or selection accepted. | Security architect. |
+| CSP-DEC-002 | CSP-REQ-001–002, 004 | Reconcile assessed resources with inventory and assign finding and alert owners; separate detection, policy enforcement, remediation and acceptance. Completeness and triage create ongoing work. | Recommended; no coverage or workflow evidence. | Security operations/governance. |
+| CSP-DEC-003 | CSP-REQ-003–005 | Protect access and evidence, agree service recovery, capacity and cost allocation before onboarding. Central telemetry aids response but increases data and service dependencies. | Recommended; GR-001–003 where applicable; settings unverified. | Security/identity/operations/FinOps. |
 
 ### Alternatives and variants
 
@@ -150,7 +150,7 @@ Assets include inventory, configuration, findings, alerts, evidence and
 privileged identities. Trust boundaries include assessed resource scopes,
 security management, telemetry and consumer remediation. Security must
 complete a formal threat model and risk acceptance; mitigations below are
-proposals.
+recommendations.
 
 | Threat / risk ID | Requirements and controls | Mitigation and owner | Tests and evidence | Residual risk and disposition |
 | --- | --- | --- | --- | --- |
@@ -164,7 +164,7 @@ proposals.
 | Requirement | Pattern and readiness | Platform fit | Dependencies and gap |
 | --- | --- | --- | --- |
 | CSP-REQ-001–005 | [Security patterns](../../patterns/security/README.md): none documented or deployable. | Platform defines coverage and response contracts. | Security/engineering owners define posture and protection patterns, variants, tests and controls. |
-| CSP-REQ-003 | [Identity draft](platform-identity-access.md) and [secrets draft](secrets-key-management-platform.md), not golden patterns. | Potential access and credential dependencies. | Agreements, service-specific support and implementation unverified. |
+| CSP-REQ-003 | [Identity design](platform-identity-access.md) and [secrets design](secrets-key-management-platform.md), not golden patterns. | Potential access and credential dependencies. | Agreements, service-specific support and implementation unverified. |
 
 ## Well-Architected Framework and evidence
 
@@ -216,7 +216,7 @@ Example gates, subject to owner agreement, not approvals:
 
 | Gate | Evidence sought | Reviewers and outcome |
 | --- | --- | --- |
-| Draft | Scope, requirements, contract, sources and risks reviewed. | Security architecture owner; acceptance missing. |
+| Design | Scope, requirements, contract, sources and risks reviewed. | Security architecture owner; acceptance missing. |
 | Architecture approval | Threat model, coverage, choices, exceptions and operational responsibilities accepted separately. | Architecture, security, engineering and operations; all outstanding. |
 | Deployable | Pattern, root, controls, tests, versions and response arrangements verified. | Engineering, security and operations; all outstanding. |
 
@@ -233,17 +233,17 @@ operational acceptance are separate; none is recorded.
 - [ ] Validate links and diagrams, recording revision, commands and evidence.
 
 On 2026-12-08 a manual check matched the relative link targets in
-this draft and its domain index against repository listings; none were
+this and its domain index against repository listings; none were
 missing. This was not an automated link check; no tested revision or command
 is recorded. External links, diagrams, controls and Azure were not tested
-during drafting.
+during authoring.
 
 ## Open items
 
 | Item ID | Related IDs | Gap or risk | Owner | Validation and evidence | Status |
 | --- | --- | --- | --- | --- | --- |
 | CSP-OPEN-001 | CSP-REQ-001–005 | Baseline, business source, eligible scope, criteria, SLO and ownership unknown. | Repository/security owner. | Confirm contract and dated acceptance; review date TBD. | Open |
-| CSP-OPEN-002 | CSP-DEC-001 | Plan, resource and threat coverage, regional availability, prerequisites and feature behaviour unverified. | Security architect / evidence-verifier. | Check current primary sources and compare options; independent verifier not available during drafting. | Open |
+| CSP-OPEN-002 | CSP-DEC-001 | Plan, resource and threat coverage, regional availability, prerequisites and feature behaviour unverified. | Security architect / evidence-verifier. | Check current primary sources and compare options; independent verifier not available during authoring. | Open |
 | CSP-OPEN-003 | CSP-THR-001–004 | Threat model, detection tests, privacy and residual risk acceptance missing. | Security/privacy/operations owners. | Produce assessment, inventory reconciliation and incident exercises. | Open |
 | CSP-OPEN-004 | CSP-REQ-001–005 | Patterns, deployment, control lifecycle, response evidence and gate approvals missing. | Engineering/policy/operations owners. | Supply tested revision, results, assignments and separate acceptance. | Open |
 | CSP-OPEN-005 | CSP-REQ-001–005 | Diagram source, render and visual review missing. | Diagram owner. | Produce views to repository standard after boundary decisions. | Open |

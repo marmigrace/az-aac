@@ -8,7 +8,15 @@ vnets contains resource if {
 	walk(input.planned_values.root_module, [_, resource])
 	is_object(resource)
 	object.get(resource, "mode", "") == "managed"
-	object.get(resource, "type", "") == "azurerm_virtual_network"
+	is_vnet(resource)
+}
+
+is_vnet(resource) if resource.type == "azurerm_virtual_network"
+
+# The "@" excludes child types such as virtualNetworks/subnets.
+is_vnet(resource) if {
+	resource.type == "azapi_resource"
+	startswith(lower(resource.values.type), "microsoft.network/virtualnetworks@")
 }
 
 vnet_tags(vnet) := tags if {

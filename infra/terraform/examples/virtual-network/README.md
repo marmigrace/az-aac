@@ -2,13 +2,16 @@
 
 This root calls only the [VNet module](../../modules/networking/virtual-network/README.md).
 Supply `subscription_id`, `name`, `resource_group_name`, `location`,
-`address_space`, and `tags` at runtime via approved input mechanisms. None
-has a default. Select an existing resource group and approved reserved
+`address_space`, `tags` and optionally `subnets` at runtime via approved input
+mechanisms. Only `subnets` has a default (none). Select an existing resource group and approved reserved
 addresses and tags. `subscription_id` selects the provider subscription;
 it is not a credential. Configure authentication externally using an
 approved least-privilege identity.
 
-Terraform 1.7+ and AzureRM 4.x are required; the root lockfile records the
+The root creates one network security group with Azure's default rules and
+attaches it to every subnet that can take one.
+
+Terraform 1.9+, AzAPI 2.x and AzureRM 4.x are required; the root lockfile records the
 tested provider selection. Initialising without backend configuration uses
 local state. **Do not deploy with that default**: first configure an approved
 remote backend with restricted access, encryption, locking and recovery,
@@ -33,5 +36,5 @@ does not create policies or network controls; see
 [VNet policy gaps](../../../policy-as-code/VNet.md).
 
 Terragrunt is not implemented for this root. Coordinate its root/backend
-pattern with the repository owner after the concurrent ACR example is
-verified; do not assume the ACR backend pattern is already approved here.
+pattern with the repository owner; do not assume the ACR backend pattern
+applies here.

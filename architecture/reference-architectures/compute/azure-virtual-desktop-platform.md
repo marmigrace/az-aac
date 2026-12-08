@@ -1,6 +1,6 @@
 ---
 type: reference-architecture
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -11,11 +11,11 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status | Draft; proposed, not approved or deployable |
+| Maturity | Guidance; not deployable |
 | Version | 0.1 |
 | Domain | Compute; identity, networking, data, security and management dependencies |
-| Owner | Compute platform owner proposed; accountable owner unverified |
-| Last reviewed | 2026-12-08; repository context and drafting source check, not an independent evidence review |
+| Owner | Compute platform owner recommended; accountable owner unverified |
+| Last reviewed | 2026-12-08; repository context and authoring source check, not an independent evidence review |
 
 ## Business need and platform outcome
 
@@ -23,29 +23,29 @@ The [programme](../../../TODO.md) and task request (AVD-SRC-001) call for a reus
 
 ## Applicability and boundaries
 
-Consider this capability where remote access to virtual desktops or applications is needed and licensing, client, identity, network, region and operations requirements can be met. It is not a general replacement for all VM or container hosting. Workload teams own application compatibility, desktop experience, data classification and acceptance; platform teams propose the common access, host and lifecycle contract. External identity, client devices, applications, profile storage, networking and monitoring remain dependencies.
+Consider this capability where remote access to virtual desktops or applications is needed and licensing, client, identity, network, region and operations requirements can be met. It is not a general replacement for all VM or container hosting. Workload teams own application compatibility, desktop experience, data classification and acceptance; platform teams recommend the common access, host and lifecycle contract. External identity, client devices, applications, profile storage, networking and monitoring remain dependencies.
 
 Assume enterprise owners can supply an authorised landing zone, identity, DNS, approved connectivity and support. Validate eligibility and licensing for users, OS images and any external access, region and quota, host capacity, operating system support, service dependencies and costs before onboarding. Azure Virtual Desktop (classic) was retired on 30 September 2026 and connections are documented as blocked (AVD-SRC-003). Treat any remaining classic estate as urgent remediation. No baseline, migration scope or target deployment is evidenced.
 
 ### Platform service contract
 
-| Element | Proposed scope or gap | Owner and evidence |
+| Element | Recommended scope or gap | Owner and evidence |
 | --- | --- | --- |
 | Consumers and interfaces | Eligible teams request desktops or applications; end users connect using approved clients; operators manage the platform through agreed Azure management interfaces. Client, interface and API versions, tenancy and eligibility are TBD. | Platform, identity and consumer owners; agreement missing. |
 | Variants and prerequisites | Assess pooled versus personal host arrangements and desktop versus application delivery; eligibility, supported images, licences, session limits, profiles and regional compatibility need verification. No variant is approved. | Compute, licence, identity and consumer owners; support matrix missing. |
 | Service expectations | Availability, support hours, onboarding time, session performance, recovery time and retention targets are TBD; no SLO is committed. | Service owner and consumer agreement unverified. |
-| Ownership | Platform proposes host and access lifecycle; consumers own applications, data and user acceptance; enterprise owners supply identity, network and shared services. Agree guest patching, profile protection, client support and provider escalation explicitly. | Handoffs and provider responsibilities unverified. |
+| Ownership | Platform recommends host and access lifecycle; consumers own applications, data and user acceptance; enterprise owners supply identity, network and shared services. Agree guest patching, profile protection, client support and provider escalation explicitly. | Handoffs and provider responsibilities unverified. |
 
 ## Requirements and traceability
 
-The following are proposed design needs from the request and repository controls, not approved enterprise targets. Bare numbers in later tables refer to AVD-REQ identifiers. Guardrails apply by actual scope, not merely by register membership.
+The following are recommended design needs from the request and repository controls, not approved enterprise targets. Bare numbers in later tables refer to AVD-REQ identifiers. Guardrails apply by actual scope, not merely by register membership.
 
 | Source ID | Source and verification |
 | --- | --- |
 | AVD-SRC-001 | [Programme](../../../TODO.md), agreed 2026-12-08, and task request; request is not a versioned requirements record. |
 | AVD-SRC-002 | [Domain register](../../capabilities/azure-domain-register.yaml) v1; [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md), repository context read 2026-12-08. GR-001 applies to relevant network paths although not listed under compute. |
-| AVD-SRC-003 | [Azure Virtual Desktop overview](https://learn.microsoft.com/en-us/azure/virtual-desktop/overview), checked during drafting 2026-12-08 for virtual desktops and apps, classic retirement on 30 September 2026 and blocked classic connections; not independently verified here. |
-| AVD-SRC-004 | [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md), Proposed 2026-12-07; [compute patterns](../../patterns/compute/README.md) and [landing zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md), read 2026-12-08. |
+| AVD-SRC-003 | [Azure Virtual Desktop overview](https://learn.microsoft.com/en-us/azure/virtual-desktop/overview), checked during authoring 2026-12-08 for virtual desktops and apps, classic retirement on 30 September 2026 and blocked classic connections; not independently verified here. |
+| AVD-SRC-004 | [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md), Recommended 2026-12-07; [compute patterns](../../patterns/compute/README.md) and [landing zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md), read 2026-12-08. |
 
 | Requirement | Source and acceptance | Response / pattern | Validation and owner |
 | --- | --- | --- | --- |
@@ -57,8 +57,8 @@ The following are proposed design needs from the request and repository controls
 
 | Record | Version, provenance and source of truth | Trace and action |
 | --- | --- | --- |
-| AVD-REQ-001–005 and AVD-DEC-001–005 | This draft v0.1; canonical requirements, decision authority and approval record unverified. | Platform owner to agree criteria and review consequential decisions. |
-| ADR and patterns | AVD-SRC-004; repository working-tree revision unrecorded; ADR-0001 Proposed. | 002–005; verify applicability, pattern version and dependencies. |
+| AVD-REQ-001–005 and AVD-DEC-001–005 | This design v0.1; canonical requirements, decision authority and approval record unverified. | Platform owner to agree criteria and review consequential decisions. |
+| ADR and patterns | AVD-SRC-004; repository working-tree revision unrecorded; ADR-0001 Recommended. | 002–005; verify applicability, pattern version and dependencies. |
 | Controls and evidence | AVD-SRC-002; [control inventory](../../../infra/policy-as-code/README.md); tested revision unrecorded. | 002, 004; security and engineering to establish service-specific coverage and evidence. |
 
 No shared machine-readable traceability model or canonical cross-artefact evidence record was identified. Repository owner to confirm source of truth and tested revision; a link is not evidence of deployment.
@@ -67,9 +67,9 @@ No shared machine-readable traceability model or canonical cross-artefact eviden
 
 ### Topology and flows
 
-**Diagram placeholders:** context/logical view and, after placement decisions, deployment/network view for platform architects. Show external clients and identity, proposed access service, host pools and session hosts, profiles, workload services, management, telemetry and recovery; regions, trust and ownership boundaries, directional flows and proposed versus external elements. Editable source and rendered figures are missing; follow the [diagram standard](../../diagrams/README.md).
+**Diagram placeholders:** context/logical view and, after placement decisions, deployment/network view for platform architects. Show external clients and identity, recommended access service, host pools and session hosts, profiles, workload services, management, telemetry and recovery; regions, trust and ownership boundaries, directional flows and recommended versus external elements. Editable source and rendered figures are missing; follow the [diagram standard](../../diagrams/README.md).
 
-Proposed flows, not deployed evidence:
+Recommended flows, not deployed evidence:
 
 1. A user on an external client authenticates through enterprise identity and requests an authorised desktop or application via the Virtual Desktop service boundary. Confirm client and authentication paths, policy and any public service dependencies.
 2. The service connects the user to an eligible session host. The host accesses profile storage, application and data services across separately controlled network and identity boundaries. Network reachability alone does not grant authorisation.
@@ -93,22 +93,22 @@ Region placement, control/data paths, host management and supported private conn
 | Area | Interface and responsibility | Evidence or gap |
 | --- | --- | --- |
 | Landing zone | Enterprise supplies scope and shared services; platform checks region, host capacity and quota. | [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffold only. |
-| Identity | Identity owner supplies user and operator lifecycle; consumer identifies eligible users and approvals. | [Identity draft](../security/platform-identity-access.md); assignments and client compatibility unverified. |
-| Networking | Network owner supplies DNS, routes, egress and segmentation; consumer identifies application paths. | [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) Proposed; service-specific flows and support unverified. |
+| Identity | Identity owner supplies user and operator lifecycle; consumer identifies eligible users and approvals. | [Identity design](../security/platform-identity-access.md); assignments and client compatibility unverified. |
+| Networking | Network owner supplies DNS, routes, egress and segmentation; consumer identifies application paths. | [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) Recommended; service-specific flows and support unverified. |
 | Governance | Governance owner agrees tag catalogue, policy scopes and exceptions; engineering implements controls. | GR-001–003; live assignments unknown. |
 | Monitoring and recovery | Operations routes host, session and service incidents; storage and consumer owners define restore and validate user experience. | Runbooks, coverage and responsibility split unverified. |
 
 ## Technical design and decisions
 
-All local decisions are proposals; decision-maker authority and acceptance are unverified. Only the overview claims in SRC-003 have a reported product source check. Product-specific limitations, service configuration and supported variants require current primary-source checks.
+All local decisions are recommendations; decision-maker authority and acceptance are unverified. Only the overview claims in SRC-003 have a reported product source check. Product-specific limitations, service configuration and supported variants require current primary-source checks.
 
-| Decision ID | Requirements | Proposal, rationale and trade-off | Status / owner |
+| Decision ID | Requirements | Recommendation, rationale and trade-off | Status / owner |
 | --- | --- | --- | --- |
-| AVD-DEC-001 | 001, 005 | Offer a governed virtual desktop and app interface with a tested catalogue; a narrow catalogue simplifies support but limits consumer choice. | Proposed; compute owner. |
-| AVD-DEC-002 | 002 | Separate user, operator and guest privileges; document every service, host and dependency path and apply GR-001/002. Private access is conditional on actual support. | Proposed; identity/security/network owners. |
-| AVD-DEC-003 | 003 | Agree host replacement, profile/data protection and restore responsibilities; spare capacity and resilient dependencies cost more and do not alone prove user recovery. | Proposed; operations and consumer owners. |
-| AVD-DEC-004 | 004 | Size and allocate capacity using measured concurrency and workload demand; tag supported resources under GR-003 and attribute other charges separately. | Proposed; compute/FinOps owners. |
-| AVD-DEC-005 | 005 | Version images and changes; define patch windows, validation, rollback and user communications. Maintenance can interrupt sessions. | Proposed; compute/operations owners. |
+| AVD-DEC-001 | 001, 005 | Offer a governed virtual desktop and app interface with a tested catalogue; a narrow catalogue simplifies support but limits consumer choice. | Recommended; compute owner. |
+| AVD-DEC-002 | 002 | Separate user, operator and guest privileges; document every service, host and dependency path and apply GR-001/002. Private access is conditional on actual support. | Recommended; identity/security/network owners. |
+| AVD-DEC-003 | 003 | Agree host replacement, profile/data protection and restore responsibilities; spare capacity and resilient dependencies cost more and do not alone prove user recovery. | Recommended; operations and consumer owners. |
+| AVD-DEC-004 | 004 | Size and allocate capacity using measured concurrency and workload demand; tag supported resources under GR-003 and attribute other charges separately. | Recommended; compute/FinOps owners. |
+| AVD-DEC-005 | 005 | Version images and changes; define patch windows, validation, rollback and user communications. Maintenance can interrupt sessions. | Recommended; compute/operations owners. |
 
 ### Alternatives and variants
 
@@ -122,7 +122,7 @@ All local decisions are proposals; decision-maker authority and acceptance are u
 
 Assets include user sessions, host images and credentials, profiles, data, assignments and management state. Trust boundaries and flows are above. No threat model or risk acceptance was identified; security owner to conduct a review.
 
-| Threat | Requirements / controls | Proposed mitigation and owner | Tests and residual risk |
+| Threat | Requirements / controls | Recommended mitigation and owner | Tests and residual risk |
 | --- | --- | --- | --- |
 | AVD-TH-001: unauthorised user or operator | 001–002; GR-002 | Separate least-privilege assignments, validate user and admin access; identity/security owners. | Negative access and session tests missing; credential compromise remains, acceptance unverified. |
 | AVD-TH-002: exposed host or lateral movement | 002; GR-001 | Document and restrict host, service and application flows, including admin access; network owner. | DNS, reachability and denial tests missing; compromised host risk unaccepted. |
@@ -133,7 +133,7 @@ Assets include user sessions, host images and credentials, profiles, data, assig
 
 | Requirements | Pattern and readiness | Fit and gap |
 | --- | --- | --- |
-| 001–005 | [Compute patterns](../../patterns/compute/README.md): none documented. | No Virtual Desktop golden component or supported configuration; engineering owner to propose. |
+| 001–005 | [Compute patterns](../../patterns/compute/README.md): none documented. | No Virtual Desktop golden component or supported configuration; engineering owner to recommend. |
 | 002 | [VNet pattern](../../patterns/networking/virtual-network.md), planned and not end-to-end verified. | Potential external network dependency only; does not establish host isolation, routes or service connectivity. Reconcile pattern and component status with network owner. |
 | 003 | No Virtual Desktop recovery pattern identified. | Profile, host and application recovery contracts and dependencies need separate design. |
 
@@ -174,15 +174,15 @@ No Virtual Desktop module, runtime pattern, Terraform root or Terragrunt unit wa
 | 002 / GR-002 encryption, TLS, identity | No Virtual Desktop-specific check identified. | No Virtual Desktop-specific policy/test identified. | No Virtual Desktop-specific definition or assignment identified. | Verify hosts, profiles and every transport path; security/policy owners. |
 | 004 / GR-003 tags | [VNet check](../../../infra/policy-as-code/checkov/vnet/checks/GR_003_vnet_tags.py) for VNet only. | [VNet policy](../../../infra/policy-as-code/opa/vnet/GR_003.rego) and [test](../../../infra/policy-as-code/opa/vnet/GR_003_test.rego), VNet only. | [VNet definition](../../../infra/policy-as-code/azure-policy/vnet/GR-003-vnet-tags.json); assignment unverified. | Partial dependency coverage, not Virtual Desktop resources or value quality; policy owner to verify. |
 
-Control files are not proof of equivalence or enforcement. No tests were run for this draft; command, result, revision, date and live assignment evidence are missing. Route implementation to Terraform/policy owners via repository owner.
+Control files are not proof of equivalence or enforcement. No tests were run for this design; command, result, revision, date and live assignment evidence are missing. Route implementation to Terraform/policy owners via repository owner.
 
 ## Promotion gates and acceptance
 
-Proposed only; repository owner must agree decision rights and evidence.
+Recommended only; repository owner must agree decision rights and evidence.
 
 | Gate | Required evidence / accountable reviewers |
 | --- | --- |
-| Draft review | Scope, requirements, contract, sources and open items reviewed by platform owner; acceptance missing. |
+| Design review | Scope, requirements, contract, sources and open items reviewed by platform owner; acceptance missing. |
 | Architecture approval | Architecture, security, engineering and operations separately review design, threat model, exceptions and handoffs; all approvals missing. |
 | Deployable | Engineering, security and operations verify implementation, prerequisites, controls, tests and runbooks; evidence missing. |
 | Environment verification | Separately authorised operators verify region, licence, client, paths, policy assignment and recovery in intended environment; no Azure operation authorised or performed. |
@@ -209,6 +209,6 @@ Architecture approval is not deployability, deployment or operational acceptance
 
 ## Related artefacts and sources
 
-- [Compute selection guide](../../tech-select-guide/technology-selection-guide-compute.md); [VM platform draft](azure-virtual-machine-platform.md).
-- [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) Proposed; [guardrails](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md).
-- [Microsoft Azure Virtual Desktop overview](https://learn.microsoft.com/en-us/azure/virtual-desktop/overview), checked during drafting 2026-12-08. Service guide, deployment evidence and workload composition for this capability not identified.
+- [Compute selection guide](../../tech-select-guide/technology-selection-guide-compute.md); [VM platform design](azure-virtual-machine-platform.md).
+- [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) Recommended; [guardrails](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md).
+- [Microsoft Azure Virtual Desktop overview](https://learn.microsoft.com/en-us/azure/virtual-desktop/overview), checked during authoring 2026-12-08. Service guide, deployment evidence and workload composition for this capability not identified.

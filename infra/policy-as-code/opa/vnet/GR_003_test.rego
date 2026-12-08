@@ -51,3 +51,28 @@ test_other_resources_and_data_sources_ignored if {
 	result := deny with input as other
 	count(result) == 0
 }
+
+azapi_plan(kind, tags) := {"planned_values": {"root_module": {"child_modules": [{"resources": [{
+	"address": "module.network.azapi_resource.vnet",
+	"mode": "managed",
+	"type": "azapi_resource",
+	"values": {"type": kind, "tags": tags},
+}]}]}}}
+
+tag_denials(plan) := count({msg | some msg in deny with input as plan; startswith(msg, "GR-003 ")})
+
+test_azapi_vnet_tags if {
+	tag_denials(azapi_plan("Microsoft.Network/virtualNetworks@2024-07-01", good_tags)) == 0
+	tag_denials(azapi_plan("Microsoft.Network/virtualNetworks@2024-07-01", {"owner": ""})) == 4
+	tag_denials(azapi_plan("microsoft.network/virtualnetworks@2024-07-01", null)) == 4
+}
+
+test_azapi_child_and_other_types_ignored if {
+	every kind in [
+		"Microsoft.Network/virtualNetworks/subnets@2024-07-01",
+		"Microsoft.Network/virtualNetworkGateways@2024-07-01",
+		"Microsoft.Network/networkSecurityGroups@2024-07-01",
+	] {
+		tag_denials(azapi_plan(kind, null)) == 0
+	}
+}

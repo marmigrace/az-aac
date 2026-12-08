@@ -10,10 +10,15 @@ class GR003VnetTags(BaseResourceCheck):
             name="GR-003 VNet required tags must have non-empty values",
             id="CKV_AAC_VNET_003",
             categories=(CheckCategories.GENERAL_SECURITY,),
-            supported_resources=("azurerm_virtual_network",),
+            supported_resources=("azurerm_virtual_network", "azapi_resource"),
         )
 
     def scan_resource_conf(self, conf):
+        # Only azapi_resource carries "type". The "@" excludes child types.
+        if "type" in conf:
+            kind = conf["type"][0] if isinstance(conf["type"], list) else conf["type"]
+            if not isinstance(kind, str) or not kind.lower().startswith("microsoft.network/virtualnetworks@"):
+                return CheckResult.UNKNOWN
         tags = conf.get("tags")
         if not isinstance(tags, list) or len(tags) != 1 or not isinstance(tags[0], dict):
             return CheckResult.FAILED

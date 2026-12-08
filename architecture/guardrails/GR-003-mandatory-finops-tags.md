@@ -1,6 +1,6 @@
 ---
 type: guardrail
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---

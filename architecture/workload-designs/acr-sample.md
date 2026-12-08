@@ -1,13 +1,13 @@
 ---
 type: workload-design
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
 
 # Sample design: private registry for an order status service
 
-Fictitious workload for illustration. Not approved, deployed or tested.
+Fictitious workload for illustration. Not deployed or tested.
 
 ## Workload
 
@@ -20,7 +20,7 @@ are **TBD**.
 
 | Part | How the sample uses it | Supplied by |
 | --- | --- | --- |
-| [Private ACR pattern](../patterns/containers/private-acr.md) | One registry for the workload's images; both stages use the same registry, so no copy is needed | Pattern, planned |
+| [Private ACR pattern](../patterns/containers/private-acr.md) | One registry for the workload's images; both stages use the same registry, so no copy is needed | Pattern, buildable; not verified in Azure |
 | [Terraform example root](../../infra/terraform/examples/container-registry/README.md) | Deploys the registry module only | Repository example |
 | Private endpoint, DNS, routes | Build and runtime paths; addresses TBD | Network owner, not implemented |
 | Identities and roles | Separate push and pull identities | Identity owner, not implemented |
@@ -45,21 +45,32 @@ option
 ## Requirement traceability
 
 "Inherited" means the design takes the requirement on. It does not mean the
-requirement is met. No exception is approved.
+requirement is met. No exception is recorded.
 
 | Requirement | Treatment | How, and what is open |
 | --- | --- | --- |
 | ACR-REQ-001 | Inherited | Pattern interface; consumer agreement open |
-| ACR-REQ-002 | Inherited | External endpoint and DNS; untested |
-| ACR-REQ-003 | Inherited | Service-managed encryption; roles and TLS baseline open |
+| ACR-REQ-002 | Inherited | External endpoint and routes; untested |
+| ACR-REQ-003 | Inherited | Service-managed encryption; baseline approval open |
 | ACR-REQ-004 | Inherited | Module tag validation and ACR checks |
-| ACR-REQ-005 | Inherited | Digest and provenance record; copy verification does not arise with one registry |
-| ACR-REQ-006 | Inherited | Recovery targets and design open |
-| ACR-REQ-007 | Inherited | Demand and budget open |
+| ACR-REQ-005 | Inherited | Digest and provenance record; not implemented |
+| ACR-REQ-006 | Inherited | Recovery objectives open |
+| ACR-REQ-007 | Inherited | Demand and performance criteria open |
 | ACR-REQ-008 | Inherited | Fixed in the module |
 | ACR-REQ-009 | Inherited | Fixed in the module |
-| ACR-REQ-010 | Inherited | Lock tag and manifest manually; review purge tasks |
-| ACR-REQ-011 | Inherited | Catalogue and reconciliation open |
+| ACR-REQ-010 | Inherited | Lock tag and manifest manually |
+| ACR-REQ-011 | Inherited | Catalogue open |
+| ACR-REQ-012 | Inherited | External private DNS; untested |
+| ACR-REQ-013 | Inherited | TLS baseline open |
+| ACR-REQ-014 | Inherited | Roles open; not implemented |
+| ACR-REQ-015 | Inherited | Does not arise while one registry is used and nothing is copied |
+| ACR-REQ-016 | Inherited | Runtime not chosen; deployment by digest untested |
+| ACR-REQ-017 | Inherited | Retention period open |
+| ACR-REQ-018 | Inherited | Recovery design and exercise open |
+| ACR-REQ-019 | Inherited | Budget open |
+| ACR-REQ-020 | Inherited | Fixed in the module |
+| ACR-REQ-021 | Inherited | Authority open; review purge tasks |
+| ACR-REQ-022 | Inherited | Reconciliation open |
 
 ## Validation steps
 
@@ -85,4 +96,4 @@ Operate it using the [ACR runbook](../runbooks/acr.md).
 - The [GR-002 Azure Policy finding](../patterns/containers/private-acr.md#guardrail-lifecycle-mapping)
   before any assignment.
 - Minimum TLS version, which is unverified.
-- [ADR-0002](../adrs/0002-immutable-container-promotion-acr.md) is Proposed.
+- [ADR-0002](../adrs/0002-immutable-container-promotion-acr.md) is Recommended, not Accepted.

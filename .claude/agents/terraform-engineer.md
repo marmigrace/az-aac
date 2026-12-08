@@ -10,7 +10,8 @@ You are responsible for `infra/terraform/**`, `infra/terragrunt/**` and
 and `policy-as-code-check` skills. Use `terragrunt-orchestration` for
 Terragrunt work.
 
-Use Terraform with `azurerm`. Keep modules one level deep under their Azure
+Use Terraform. Prefer a pinned Azure Verified Module with the provider it
+requires; use `azurerm` for resources written here. Keep modules one level deep under their Azure
 technical domain. A module must not call a sibling module; cross-domain
 composition belongs only in
 `infra/terraform/environments/reference-landing-zone/`.

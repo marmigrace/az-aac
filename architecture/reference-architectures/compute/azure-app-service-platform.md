@@ -1,6 +1,6 @@
 ---
 type: reference-architecture
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -11,17 +11,17 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status | Draft; proposed, not approved or deployable |
+| Maturity | Guidance; not deployable |
 | Version | 0.1 |
 | Domain | Compute; containers, network, security and operations dependencies |
-| Owner | Compute platform owner proposed; unassigned |
+| Owner | Compute platform owner recommended; unassigned |
 | Last reviewed | 2026-12-08; repository context only |
 
 ## Business need and applicability
 
 The [compute guide](../../tech-select-guide/technology-selection-guide-compute.md)
 routes suitable web applications to App Service, including Web App for
-Containers. This draft proposes a reusable hosting service for workload
+Containers. This design recommends a reusable hosting service for workload
 teams, not an application design. Use it when the workload's runtime, network
 and operating needs fit; assess [VMs](azure-virtual-machine-platform.md) for
 OS control or [AKS](../containers/azure-kubernetes-service-platform.md) for
@@ -31,16 +31,16 @@ compatibility before selection.
 
 ### Platform service contract
 
-| Element | Proposal or gap |
+| Element | Recommendation or gap |
 | --- | --- |
 | Consumers and interfaces | Authorised teams request an app and deploy code or an image through agreed management and deployment interfaces; client and API versions, tenancy and eligibility are unverified. |
 | Variants and prerequisites | Code-based web app and custom-container web app are candidates, not supported commitments. Consumer supplies runtime or image, ownership, traffic, data, dependencies and recovery needs; platform checks plan and region compatibility. Docker Compose multi-container apps are excluded; the feature retires on 31 March 2027 (AS-SRC-004). |
 | Expectations | Availability, support hours, deployment time, RPO, RTO, capacity and cost targets TBD; no SLO agreed. |
-| Responsibility | Platform proposes plan, common access and monitoring configuration; consumer owns code or image, application configuration and recovery validation. Provider/platform OS, runtime, patching and container maintenance boundaries need confirmation per variant. |
+| Responsibility | Platform recommends plan, common access and monitoring configuration; consumer owns code or image, application configuration and recovery validation. Provider/platform OS, runtime, patching and container maintenance boundaries need confirmation per variant. |
 
 ## Requirements and traceability
 
-Sources: AS-SRC-001 is the linked compute guide and the drafting request;
+Sources: AS-SRC-001 is the linked compute guide and the authoring request;
 AS-SRC-002 comprises [GR-001](../../guardrails/GR-001-network-isolation.md),
 [GR-002](../../guardrails/GR-002-encryption-and-tls.md) and
 [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md). Repository
@@ -52,9 +52,9 @@ AS-SRC-005 is the primary
 [hosting plans overview](https://learn.microsoft.com/en-us/azure/app-service/overview-hosting-plans).
 External sources were opened and checked 2026-12-08. Configuration-specific
 product behaviour and availability remain **unverified**, including guide
-comparisons. The drafting request is not a versioned requirements record.
+comparisons. The authoring request is not a versioned requirements record.
 
-| ID and source | Draft requirement and design response | Acceptance and evidence gap |
+| ID and source | Requirement and design response | Acceptance and evidence gap |
 | --- | --- | --- |
 | AS-REQ-001; 001, 003–004 | Offer code and custom-container hosting with an explicit contract; AS-DEC-001. | Confirm API, runtime, image and plan compatibility; platform owner. |
 | AS-REQ-002; 002 | Control paths, identities, data and transport; AS-DEC-002, GR-001/002. | Flow, TLS, encryption, authorised and denied access tests missing; security/network owners. |
@@ -62,7 +62,7 @@ comparisons. The drafting request is not a versioned requirements record.
 | AS-REQ-004; 001–002 | Manage capacity, cost and allocation; AS-DEC-004, GR-003. | Plan-level load tests, budget and effective tag reconciliation missing; platform/FinOps owners. |
 | AS-REQ-005; 001 | Operate releases and external dependencies; AS-DEC-003/004. | Onboarding, observability and rollback runbooks and exercises missing; operations/release owners. |
 
-Requirement and decision IDs are local to this v0.1 draft; repository revision,
+Requirement and decision IDs are local to this v0.1 design; repository revision,
 enterprise source of truth and machine-readable traceability are unverified.
 Criteria and decision authority need owner agreement.
 
@@ -70,11 +70,11 @@ Criteria and decision authority need owner agreement.
 
 **Diagram placeholders:** context and deployment views showing consumers,
 plans, apps, container registry, identity, network, telemetry and data services,
-directional flows and proposed versus external boundaries. Editable source and
+directional flows and recommended versus external boundaries. Editable source and
 render missing; [diagram standard](../../diagrams/README.md).
 
 Consumers submit code or a container reference to the management/deployment
-interface. A proposed app runs in a plan; apps in the same plan share its
+interface. A recommended app runs in a plan; apps in the same plan share its
 instances (AS-SRC-005) and therefore require noisy-neighbour and cost
 assessment. A
 container variant needs a separately governed image registry and pull path;
@@ -86,16 +86,16 @@ Telemetry and secrets cross separately owned management boundaries.
 | Component | Role and dependency |
 | --- | --- |
 | App and plan | Hosting and shared capacity, AS-REQ-001/004; plan tier, OS and runtime/version matrix unverified. |
-| Registry and release | Container image supply, AS-REQ-005; [ACR platform](../containers/azure-container-registry-platform.md) is a draft; pull permissions and network path require tests. |
+| Registry and release | Container image supply, AS-REQ-005; [ACR platform](../containers/azure-container-registry-platform.md) is a design; pull permissions and network path require tests. |
 | Identity, network and secrets | AS-REQ-002; enterprise owners supply access, DNS, approved ingress/egress and secret lifecycle; feature support per plan unverified. |
 | Telemetry and recovery | AS-REQ-003/005; operators supply alert routing and protection; consumer validates app and data restoration. |
 
-| Decision | Proposal and trade-off | Status |
+| Decision | Recommendation and trade-off | Status |
 | --- | --- | --- |
-| AS-DEC-001 | Assess code and custom-container variants against a bounded plan catalogue; container portability adds image maintenance and registry dependencies. | Proposed; platform owner unconfirmed. |
-| AS-DEC-002 | Segregate access and document ingress, egress and identities; private connectivity and public-access controls must be verified for each path and tier. | Proposed; network/security owners. |
-| AS-DEC-003 | Assess staged deployment and rollback against the chosen plan and protect external state separately; slots and recovery are not assumed available. | Proposed; operations/consumer owners. |
-| AS-DEC-004 | Size and allocate shared plans against measured demand; isolation can cost more but reduces contention. | Proposed; platform/FinOps owners. |
+| AS-DEC-001 | Assess code and custom-container variants against a bounded plan catalogue; container portability adds image maintenance and registry dependencies. | Recommended; platform owner unconfirmed. |
+| AS-DEC-002 | Segregate access and document ingress, egress and identities; private connectivity and public-access controls must be verified for each path and tier. | Recommended; network/security owners. |
+| AS-DEC-003 | Assess staged deployment and rollback against the chosen plan and protect external state separately; slots and recovery are not assumed available. | Recommended; operations/consumer owners. |
+| AS-DEC-004 | Size and allocate shared plans against measured demand; isolation can cost more but reduces contention. | Recommended; platform/FinOps owners. |
 
 Landing-zone placement, identity, network, governance, telemetry and recovery
 are external dependencies. Ownership, supported versions and integration
@@ -107,7 +107,7 @@ and applies only if that registry is selected.
 
 ## Security and Well-Architected assessment
 
-No threat model or risk acceptance exists for this proposal. Image or deployment
+No threat model or risk acceptance exists for this recommendation. Image or deployment
 substitution threatens application integrity (AS-REQ-002/005): release and
 security owners should validate provenance, access and rollback. Misconfigured
 ingress or compromised credentials threaten data (AS-REQ-002): network and
@@ -151,7 +151,7 @@ establish scope, test results or live assignment.
 
 ## Promotion gates and open items
 
-Proposed gates, not agreed: **draft**—platform architect checks sources,
+Recommended gates, not agreed: **design**—platform architect checks sources,
 contract and traceability; **architecture**—architecture, security,
 engineering and operations separately review design, threat model and risks;
 **deployable**—engineering and operations verify component, controls,
@@ -163,4 +163,4 @@ AS-OPEN-002: evidence owner verify AS-SRC-003/004, plan and region details.
 AS-OPEN-003: security/network and policy owners assess threats and control
 coverage. AS-OPEN-004: engineering/operations provide implementation,
 diagrams, recovery and test evidence. All open; dates and reviewers unverified.
-No checks, deployment or approval are recorded in this draft.
+No checks, deployment or approval are recorded in this design.

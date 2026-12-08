@@ -1,6 +1,6 @@
 ---
 type: reference-architecture
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -11,26 +11,26 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status | Draft; exception candidate, not approved, deployable or Azure-verified |
+| Maturity | Guidance; exception candidate, not deployable or verified in Azure |
 | Version | 0.1 |
 | Domain | Integration; governance, security and management dependencies |
-| Owner | API governance platform owner proposed; appointment unverified |
+| Owner | API governance platform owner recommended; appointment unverified |
 | Last reviewed | 2026-12-08; repository context only |
 
 ## Business need and boundaries
 
 The [integration selection guide](../../tech-select-guide/technology-selection-guide-integration.md)
 identifies API inventory, including MCP servers, as an architecture-review
-candidate for API Center. This draft proposes an inventory capability for
+candidate for API Center. This design recommends an inventory capability for
 publishers and consumers, not a mandatory product selection, runtime gateway,
 API implementation or assurance that inventory is complete. The separate
-[API Management draft](azure-api-management-platform.md) addresses gateway
+[API Management design](azure-api-management-platform.md) addresses gateway
 management; neither implies a shared instance or automated integration.
 Existing inventory, supported MCP metadata, baseline and target are unknown.
 
 ### Platform service contract
 
-| Element | Proposed scope / prerequisites | Owner and evidence |
+| Element | Recommended scope / prerequisites | Owner and evidence |
 | --- | --- | --- |
 | Consumers and interfaces | API publishers supply inventory metadata; authorised consumers discover records; governance operators administer the catalogue. Metadata schema, API versions and MCP metadata fit TBD. | API platform and publisher owners; agreement missing. |
 | Variants | Shared or isolated catalogues and imported or manually maintained records are candidates, subject to product verification. Publishers supply ownership, lifecycle, classification and interface descriptions. | Governance and publisher owners; no supported variant agreed. |
@@ -46,7 +46,7 @@ Existing inventory, supported MCP metadata, baseline and target are unknown.
 | AC-S03 | [API Center overview](https://learn.microsoft.com/en-us/azure/api-center/overview), [register and discover MCP servers](https://learn.microsoft.com/en-us/azure/api-center/register-discover-mcp-server). Opened and checked 2026-12-08; MCP server inventory is documented. Metadata fit and configuration-specific behaviour remain **unverified**. |
 | AC-S04 | [Integration patterns](../../patterns/integration/README.md), [domain register](../../capabilities/azure-domain-register.yaml) v1; no integration patterns documented. Working-tree revisions unrecorded. |
 
-| ID | Proposed need and source | Design, acceptance and evidence |
+| ID | Recommended need and source | Design, acceptance and evidence |
 | --- | --- | --- |
 | AC-R01 | Discover governed API inventory (S01) | AC-D01; metadata, eligible consumers, coverage and freshness targets TBD; discovery tests missing. |
 | AC-R02 | Protect metadata and access (S02) | AC-D02; classification, authorisation and network criteria TBD; access tests missing. |
@@ -59,13 +59,13 @@ Canonical revisions, criteria and cross-artefact source of truth are unverified.
 
 ## Platform architecture and decisions
 
-**Diagram placeholder:** show publishers and consumers, proposed API Center
+**Diagram placeholder:** show publishers and consumers, recommended API Center
 inventory, separate API Management and backend systems, management, identity,
 network/DNS and telemetry boundaries, directional metadata and discovery
-flows, regions, and external versus proposed components. Source and render
+flows, regions, and external versus recommended components. Source and render
 are missing; follow the [diagram standard](../../diagrams/README.md).
 
-Publishers propose metadata to the inventory; consumers discover records and
+Publishers submit metadata to the inventory; consumers discover records and
 separately obtain runtime access from the API owner. Operators maintain
 catalogue governance through a separate management boundary. No import,
 synchronisation, MCP feature or gateway integration is assumed to exist.
@@ -76,7 +76,7 @@ Plan and region prerequisites (AC-S03): the Free plan has no Microsoft
 support. Assess the Standard plan as a production prerequisite, and check the
 supported region list before placement.
 
-| Decision | Requirements | Proposed choice and trade-off |
+| Decision | Requirements | Recommended choice and trade-off |
 | --- | --- | --- |
 | AC-D01 | R01 | Require a named publisher and lifecycle metadata before catalogue entry; coverage improves but adds publisher effort. Verify supported schemas, ingestion and MCP inventory against AC-S03. |
 | AC-D02 | R02 | Separate inventory reading from administration and classify metadata before publication. Restricted discovery reduces exposure but may inhibit findability; service identity and network support unverified. |
@@ -131,7 +131,7 @@ including upstream and provider escalation, are missing.
 
 ## Promotion gates and open items
 
-Proposed owner-agreed gates: draft scope and contract review by platform
+Recommended owner-agreed gates: scope and contract review by platform
 owner; architecture approval by architecture, security and operations
 reviewers; deployable review by engineering, security and operations for
 versioned implementation, controls, tests and handover. All decisions and

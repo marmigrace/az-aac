@@ -1,6 +1,6 @@
 ---
 name: authoring-adr
-description: Create a concise, traceable architecture decision record for this repository.
+description: Use when recording, changing or superseding an architecture decision under architecture/adrs/.
 ---
 
 # Authoring an ADR
@@ -22,6 +22,11 @@ Use this skill when creating or updating a decision under `architecture/adrs/`.
    Do not describe a recommended configuration as an Azure service default
    unless that actual default is verified.
 6. A repository recommendation is not a consumer's approval or evidence
-   of enforcement. Keep new decisions Proposed until the accountable owners
-   accept them; record decision history and supersession when they change.
-7. Run the ADR validator when it exists and report its result accurately.
+   of enforcement. New decisions are Recommended; adopting organisations
+   accept them on their side. Record decision history and supersession when they change.
+7. Update the `adr` links in `architecture/requirements/*.yaml` and the domain
+   register. An organisation's own choice stays a parameter or open item, not a
+   decision made on its behalf.
+8. Run `python scripts/validate_adrs.py`,
+   `python scripts/validate_requirements.py` and
+   `python scripts/check_domain_coverage.py`; report results accurately.

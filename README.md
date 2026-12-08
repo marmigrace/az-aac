@@ -6,7 +6,8 @@ content and validation tooling will be added progressively.
 
 ## Principles
 
-- Use Terraform with the `azurerm` provider for infrastructure examples.
+- Use Terraform. Prefer pinned Azure Verified Modules (often `azapi`); use
+  `azurerm` for resources written here.
 - Keep modules flat and grouped by Azure technical domain. Compose modules
   across domains only in the reference landing zone.
 - Keep architecture guardrails traceable to shift-left checks and runtime
@@ -15,6 +16,8 @@ content and validation tooling will be added progressively.
   identifiers, private addresses, or organisation-specific details.
 - Write in plain Australian English and verify Azure product claims against
   primary Microsoft Learn documentation.
+
+New here? Read [Start here](START-HERE.md).
 
 ## Repository map
 

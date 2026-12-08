@@ -1,0 +1,72 @@
+{
+  "properties": {
+    "displayName": "GR-001 VNet subnets have an NSG and no default outbound access",
+    "description": "Checks NSG association (except reserved subnets that cannot take one) and defaultOutboundAccess false; not NSG rules, routes, approved flows or reachability.",
+    "mode": "All",
+    "metadata": {
+      "category": "Network",
+      "guardrail": "GR-001"
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "metadata": { "displayName": "Effect" },
+        "allowedValues": ["Audit", "Deny", "Disabled"],
+        "defaultValue": "Audit"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "anyOf": [
+          {
+            "allOf": [
+              { "field": "type", "equals": "Microsoft.Network/virtualNetworks" },
+              {
+                "count": {
+                  "field": "Microsoft.Network/virtualNetworks/subnets[*]",
+                  "where": {
+                    "anyOf": [
+                      {
+                        "allOf": [
+                          {
+                            "field": "Microsoft.Network/virtualNetworks/subnets[*].name",
+                            "notIn": ["GatewaySubnet", "AzureFirewallSubnet", "AzureFirewallManagementSubnet", "RouteServerSubnet"]
+                          },
+                          { "field": "Microsoft.Network/virtualNetworks/subnets[*].networkSecurityGroup.id", "exists": "false" }
+                        ]
+                      },
+                      { "field": "Microsoft.Network/virtualNetworks/subnets[*].defaultOutboundAccess", "exists": "false" },
+                      { "field": "Microsoft.Network/virtualNetworks/subnets[*].defaultOutboundAccess", "notEquals": "false" }
+                    ]
+                  }
+                },
+                "greater": 0
+              }
+            ]
+          },
+          {
+            "allOf": [
+              { "field": "type", "equals": "Microsoft.Network/virtualNetworks/subnets" },
+              {
+                "anyOf": [
+                  {
+                    "allOf": [
+                      {
+                        "field": "name",
+                        "notIn": ["GatewaySubnet", "AzureFirewallSubnet", "AzureFirewallManagementSubnet", "RouteServerSubnet"]
+                      },
+                      { "field": "Microsoft.Network/virtualNetworks/subnets/networkSecurityGroup.id", "exists": "false" }
+                    ]
+                  },
+                  { "field": "Microsoft.Network/virtualNetworks/subnets/defaultOutboundAccess", "exists": "false" },
+                  { "field": "Microsoft.Network/virtualNetworks/subnets/defaultOutboundAccess", "notEquals": "false" }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "then": { "effect": "[parameters('effect')]" }
+    }
+  }
+}

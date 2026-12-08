@@ -1,6 +1,6 @@
 ---
 type: reference-architecture
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -11,16 +11,16 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status | Draft; proposals, not approved, deployable or Azure-verified |
+| Maturity | Guidance; not deployable or verified in Azure |
 | Version | 0.1 |
 | Domain | Integration; networking, security, governance and management dependencies |
-| Owner | Platform service owner proposed; appointment unverified |
-| Last reviewed | 2026-12-08, repository context; product overview checked during drafting |
+| Owner | Platform service owner recommended; appointment unverified |
+| Last reviewed | 2026-12-08, repository context; product overview checked during authoring |
 
 ## Business need and platform outcome
 
 The [programme](../../../TODO.md) requests a reusable Service Bus messaging
-platform (SB-S01). The proposed outcome is a governed shared service through
+platform (SB-S01). The recommended outcome is a governed shared service through
 which eligible teams can use queues or publish/subscribe messaging, with clear
 platform and consumer boundaries. Microsoft describes those messaging models
 in SB-S03. A business sponsor, estate, baseline, target and measurable outcomes
@@ -30,8 +30,8 @@ are unverified. Programme agreement is not approval of this design.
 
 Consider this platform for brokered message exchange; assess streaming
 separately using the [integration selection guide](../../tech-select-guide/technology-selection-guide-integration.md)
-and [Event Hubs draft](azure-event-hubs-streaming-platform.md). The platform
-proposes shared service configuration and operating interfaces, not an
+and [Event Hubs design](azure-event-hubs-streaming-platform.md). The platform
+recommends shared service configuration and operating interfaces, not an
 application, business workflow or message schema. Consumers own message
 content, processing, business recovery and end-to-end validation.
 
@@ -50,12 +50,12 @@ Require consumers to use `Azure.Messaging.ServiceBus` (.NET) or
 
 ### Platform service contract
 
-| Element | Proposed scope or gap | Owner and evidence |
+| Element | Recommended scope or gap | Owner and evidence |
 | --- | --- | --- |
 | Consumers and interfaces | Workload producers and receivers use a queue or publish/subscribe interface; operators manage the platform. Protocols, API/client versions, eligibility and onboarding interface are unverified. | Platform and consumer owners; agreement missing. |
 | Variants and prerequisites | Queue and topic-based messaging are candidates, not supported commitments. Consumers provide classification, access and traffic requirements; external identity, network and governance dependencies must be agreed. Tier and regional support are unverified. | Platform, network, identity and consumer owners; evidence missing. |
 | Service expectations | Availability, support hours, response times, delivery and ordering expectations, capacity, retention, RTO and RPO are TBD. No service commitment is offered. | Service owner; agreement missing. |
-| Ownership | Platform proposes service administration and shared operations; consumers own processing and payloads; enterprise teams provide dependencies. Provider escalation and exact hand-offs are TBD. | Roles proposed, not assigned. |
+| Ownership | Platform recommends service administration and shared operations; consumers own processing and payloads; enterprise teams provide dependencies. Provider escalation and exact hand-offs are TBD. | Roles recommended, not assigned. |
 
 ## Requirements and traceability
 
@@ -82,7 +82,7 @@ requirements, conditional on their scope, not evidence of enforcement.
 
 | Record | Version, provenance and source of truth | Related IDs and owner action |
 | --- | --- | --- |
-| Requirements and SB-DEC-001–005 | This draft v0.1, derived from SB-S01–04; enterprise authority unverified | SB-REQ-001–005; service owner to agree criteria and decision rights. |
+| Requirements and SB-DEC-001–005 | This design v0.1, derived from SB-S01–04; enterprise authority unverified | SB-REQ-001–005; service owner to agree criteria and decision rights. |
 | Pattern and component | SB-S04 register v1 and pattern index; no Service Bus pattern or component identified | SB-REQ-001–005; engineering to identify a component and revision. |
 | Guardrails and controls | SB-S02 repository files; working-tree revision unverified; [control inventory](../../../infra/policy-as-code/README.md) | SB-REQ-002, 004–005; policy owner to establish applicable coverage. |
 | Deployment, tests and evidence | No Service Bus entrypoint, test revision or results identified; [landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold | SB-REQ-001–005; engineering and operations to supply evidence. |
@@ -97,13 +97,13 @@ links and IDs do not prove implementation.
 
 **Diagram placeholders:** create a logical context view for platform
 architects and, after placement is agreed, a separate deployment view. Show
-proposed service and external boundaries, producer-to-service and
+recommended service and external boundaries, producer-to-service and
 service-to-receiver flows, management and control paths, identities,
 regions, connectivity, trust transitions and monitoring. Mark unknown,
-external and proposed elements; do not imply deployment. Editable source and
+external and recommended elements; do not imply deployment. Editable source and
 render are pending; follow the [diagram standard](../../diagrams/README.md).
 
-Proposed logical flow, not implementation:
+Recommended logical flow, not implementation:
 
 1. A consumer-owned producer crosses a network and authorisation boundary to
    submit messages to a platform-managed messaging interface.
@@ -123,14 +123,14 @@ topology, including regions and isolation, are unverified.
 
 | Building block | Platform role and requirements | Interface or dependency | Owner and evidence |
 | --- | --- | --- | --- |
-| Service Bus messaging service | Proposed shared broker, SB-REQ-001–005 | Queue and publish/subscribe; SB-S03. Resource arrangement and client versions TBD. | Platform owner unassigned; no deployed evidence. |
+| Service Bus messaging service | Recommended shared broker, SB-REQ-001–005 | Queue and publish/subscribe; SB-S03. Resource arrangement and client versions TBD. | Platform owner unassigned; no deployed evidence. |
 | Producer and receiver | External workload integration, SB-REQ-001, 003–004 | Message contract and error handling supplied by consumer | Consumer owner unassigned; compatibility unverified. |
 | Identity and connectivity | Access and network boundary, SB-REQ-002 | External identity, permissions, routes and DNS; service-specific support unverified | Identity and network owners unassigned. |
 | Telemetry and governance | Operations and cost, SB-REQ-003–005 | External alerting, cost allocation, policy and incident processes | Operations and governance owners unassigned. |
 
 ### Enterprise integration
 
-| Area | Dependency and proposed responsibility | Evidence or gap |
+| Area | Dependency and recommended responsibility | Evidence or gap |
 | --- | --- | --- |
 | Landing zone | Enterprise owner provides placement and scopes; platform owner agrees dependencies. | [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffolding only. |
 | Identity | Identity owner supplies lifecycle and access; platform owner requests scoped permissions, consumer uses approved identity. | Auth methods, role scopes and managed-identity support unverified. |
@@ -138,18 +138,18 @@ topology, including regions and isolation, are unverified.
 | Governance | Governance owner agrees policy scope, tags, exceptions and review. | Assignments, supported resource types and effects unverified. |
 | Monitoring | Operations owner agrees signals, retention, alerts and incident routes; consumers supply responders. | Interfaces, integration and runbooks unverified. |
 
-These are proposed responsibilities, not assigned owners or implemented
+These are recommended responsibilities, not assigned owners or implemented
 enterprise integrations.
 
 ## Technical design and decisions
 
 | Decision ID | Requirement IDs | Choice, rationale and trade-off | Status and evidence | Owner |
 | --- | --- | --- | --- | --- |
-| SB-DEC-001 | SB-REQ-001 | Propose a shared broker contract with queue and publish/subscribe candidates; central ownership aids consistency but introduces shared dependencies. | Proposed; SB-S03; contract and isolation unapproved. | Platform owner unassigned. |
-| SB-DEC-002 | SB-REQ-002 | Propose least-privilege access and documented network paths; evaluate private access conditionally under GR-001. Isolation adds dependency and cost. | Proposed; [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) is Proposed, not accepted; product support unverified. | Security and network owners unassigned. |
-| SB-DEC-003 | SB-REQ-003 | Agree recovery, delivery expectations and responsibility before onboarding; protection costs and consumer complexity depend on choices. | Proposed; no recovery design or exercise. | Operations owner unassigned. |
-| SB-DEC-004 | SB-REQ-004 | Forecast demand and allocate shared costs; isolation and capacity choices may increase expenditure. | Proposed; no measurements or budget. | Platform and finance owners unassigned. |
-| SB-DEC-005 | SB-REQ-005 | Require versioned engineering, control and operational evidence before promotion. | Proposed; no implementation or approval. | Engineering owner unassigned. |
+| SB-DEC-001 | SB-REQ-001 | Recommend a shared broker contract with queue and publish/subscribe candidates; central ownership aids consistency but introduces shared dependencies. | Recommended; SB-S03; contract and isolation unapproved. | Platform owner unassigned. |
+| SB-DEC-002 | SB-REQ-002 | Recommend least-privilege access and documented network paths; evaluate private access conditionally under GR-001. Isolation adds dependency and cost. | Recommended; [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) is Recommended, not accepted; product support unverified. | Security and network owners unassigned. |
+| SB-DEC-003 | SB-REQ-003 | Agree recovery, delivery expectations and responsibility before onboarding; protection costs and consumer complexity depend on choices. | Recommended; no recovery design or exercise. | Operations owner unassigned. |
+| SB-DEC-004 | SB-REQ-004 | Forecast demand and allocate shared costs; isolation and capacity choices may increase expenditure. | Recommended; no measurements or budget. | Platform and finance owners unassigned. |
+| SB-DEC-005 | SB-REQ-005 | Require versioned engineering, control and operational evidence before promotion. | Recommended; no implementation or approval. | Engineering owner unassigned. |
 
 Consequential placement, isolation and recovery choices may need an ADR;
 the [ADR catalogue](../../adrs/README.md) contains no accepted integration
@@ -160,7 +160,7 @@ accountable approver, review or expiry and dated approval; none is evidenced.
 
 | Alternative | IDs | Fit and trade-off |
 | --- | --- | --- |
-| Shared messaging service | SB-REQ-001–004, SB-DEC-001 | Proposed candidate for common governance; contention, isolation and allocation require assessment. |
+| Shared messaging service | SB-REQ-001–004, SB-DEC-001 | Recommended candidate for common governance; contention, isolation and allocation require assessment. |
 | Separately operated messaging services | SB-REQ-002–004, SB-DEC-001 | Candidate for differing trust or ownership needs; more operations and potential cost. No selection. |
 | Streaming platform | SB-REQ-001, SB-DEC-001 | Consider [Event Hubs](azure-event-hubs-streaming-platform.md) for a streaming need; message semantics and consumer requirements must be assessed rather than assumed equivalent. |
 
@@ -171,7 +171,7 @@ telemetry. Trust boundaries are producer/service, receiver/service,
 operator/management and external dependency paths. A formal threat model and
 risk acceptance are missing; security owner to lead assessment.
 
-| Risk ID | Requirement and control | Proposed mitigation and owner | Tests and evidence | Residual risk |
+| Risk ID | Requirement and control | Recommended mitigation and owner | Tests and evidence | Residual risk |
 | --- | --- | --- | --- | --- |
 | SB-TH-001: unauthorised message access or injection | SB-REQ-002, [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md) | Restrict identities and paths; security, identity and network owners. | Permitted/denied access and path tests missing. | Compromise or misconfiguration; acceptance and owner unverified. |
 | SB-TH-002: message exposure in transit or at rest | SB-REQ-002, GR-002 | Assess classification, encryption, key lifecycle and transport; security and data owners. | Configuration and endpoint verification missing. | Product support and residual exposure unverified. |
@@ -181,7 +181,7 @@ risk acceptance are missing; security owner to lead assessment.
 
 | Requirement | Pattern and readiness | Platform fit and gap |
 | --- | --- | --- |
-| SB-REQ-001–005 | [Integration patterns](../../patterns/integration/README.md): none documented or deployable | No golden Service Bus component or supported variant; engineering owner to propose and validate one. |
+| SB-REQ-001–005 | [Integration patterns](../../patterns/integration/README.md): none documented or deployable | No golden Service Bus component or supported variant; engineering owner to recommend and validate one. |
 
 ## Well-Architected Framework and evidence
 
@@ -200,7 +200,7 @@ product sources; other product-specific behaviour needs verification.
 
 ## Operating model and consumer lifecycle
 
-| Activity | Proposed platform responsibility | Consumer or dependency responsibility | Evidence or action |
+| Activity | Recommended platform responsibility | Consumer or dependency responsibility | Evidence or action |
 | --- | --- | --- | --- |
 | Onboarding | Agree interface, isolation, access and support; assess capacity. | Supply owner, classification, traffic, semantics and test needs; validate integration. | Contract, supported clients and acceptance missing. |
 | Operations | Monitor service, capacity, cost and incidents; coordinate recovery and provider escalation. | Monitor processing and business failures; own downstream escalation and recovery. | Runbooks, support hours, targets and recovery exercise missing. |
@@ -238,11 +238,11 @@ command, tested revision or result is available for this service.
 
 ## Promotion gates and acceptance
 
-Proposed gates require agreement with the repository owner; all remain open.
+Recommended gates require agreement with the repository owner; all remain open.
 
 | Gate | Required evidence | Accountable review and outcome |
 | --- | --- | --- |
-| Draft review | Scope, sources, requirements, contract and open items reviewed. | Platform architect and service owner; unverified. |
+| Design review | Scope, sources, requirements, contract and open items reviewed. | Platform architect and service owner; unverified. |
 | Architecture approval | Design, trade-offs, threat model and exceptions accepted. | Architecture, security, engineering and operations each review separately; no acceptance evidenced. |
 | Deployable | Versioned component, entrypoint, controls, tests, dependencies and runbooks reviewed. | Engineering, security and operations separately; no acceptance evidenced. |
 | Environment deployment and operational acceptance | Separate authorisation, live configuration, assignment, connectivity and recovery evidence for the intended environment. | Environment owner, security and operations separately; no authorisation or acceptance evidenced. |
@@ -252,7 +252,7 @@ deployability; deployability does not prove deployment or operational acceptance
 
 ## Validation checklist
 
-On 2026-12-08 the author compared the draft's relative link targets with the
+On 2026-12-08 the author compared the design's relative link targets with the
 repository file inventory and inspected the template headings and pillar
 coverage. No automated link checker or tests were run; the working-tree
 revision is unverified. SB-S03, SB-S05 and the five-pillar URL were opened
@@ -280,9 +280,9 @@ and checked 2026-12-08. No Azure operations or review acceptance are evidenced.
 
 - [Integration selection guide](../../tech-select-guide/technology-selection-guide-integration.md);
   its detailed product claims require independent source verification.
-- [Identity platform draft](../security/platform-identity-access.md),
-  [private connectivity draft](../networking/private-service-connectivity-platform.md)
-  and [monitoring draft](../management/azure-monitor-platform.md): proposed dependencies.
+- [Identity platform design](../security/platform-identity-access.md),
+  [private connectivity design](../networking/private-service-connectivity-platform.md)
+  and [monitoring design](../management/azure-monitor-platform.md): recommended dependencies.
 - No Service Bus service guide, integration pattern or workload composition
   identified. SB-S03, SB-S05 and the five-pillar reference were opened and
   checked 2026-12-08.

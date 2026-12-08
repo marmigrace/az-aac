@@ -1,6 +1,6 @@
 ---
 type: service-guide
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -11,7 +11,7 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status | Draft. ACR work is partial and not yet verified end to end |
+| Maturity | Guidance. ACR work is partial and not yet verified end to end |
 | Domain | [Containers](../../capabilities/azure-domain-register.yaml) |
 | Azure service | Azure Container Registry (ACR) |
 | Owner | TBD |
@@ -31,7 +31,7 @@ workload design and service comparison are separate.
 | Private access | Premium supports private endpoints; public access must be disabled separately. Validate endpoint and data endpoint DNS and paths for each client. Microsoft-hosted Azure DevOps agents do not support private endpoints; use a self-hosted agent with network line of sight. [Private endpoints](https://learn.microsoft.com/azure/container-registry/container-registry-private-endpoints); region and limits require current confirmation. Disabling public network access with the trusted-services bypass set to `None` also blocks trusted services, including Defender for Cloud, and `az acr build` no longer works without a dedicated agent pool or a firewall option. See the lifecycle source inconsistency below. |
 | Authentication | Microsoft Entra authentication options include managed identity. Permissions depend on the registry's role assignment mode; choose least-privilege identities and verify the actual mode, assignments and access. Disabling admin does not configure roles. [Authentication](https://learn.microsoft.com/azure/container-registry/container-registry-authentication); [RBAC roles](https://learn.microsoft.com/azure/container-registry/container-registry-rbac-built-in-roles-overview). |
 | Encryption and TLS | ACR uses service-managed encryption at rest by default and offers optional CMK for Premium, which must be enabled at registry creation. Recommend service-managed encryption; use CMK only for a documented regulatory, contractual or risk requirement, in line with [GR-002](../../guardrails/GR-002-encryption-and-tls.md). This is a repository recommendation, not a Microsoft mandate. The module has no CMK support; assess the need before creation and assign key access, rotation, recovery and availability responsibilities. ACR [supports access over HTTPS](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-intro#container-registry-security-and-access); a minimum TLS setting or service baseline remains unverified. [Encryption](https://learn.microsoft.com/azure/container-registry/tutorial-customer-managed-keys). |
-| Import and locks | Network-restricted import requires trusted-services bypass on the restricted source or target, but bypass alone is insufficient. Maximum 50 manifests per imported image; source ACR uses its home-region/global endpoint. Same-tenant import from a source with public access disabled uses its resource ID; cross-tenant import from such a source is unsupported. Microsoft recommends unique deployment tags and locking; digest promotion is the repository's proposal. [Import](https://learn.microsoft.com/azure/container-registry/container-registry-import-images); [tagging](https://learn.microsoft.com/azure/container-registry/container-registry-image-tag-version). |
+| Import and locks | Network-restricted import requires trusted-services bypass on the restricted source or target, but bypass alone is insufficient. Maximum 50 manifests per imported image; source ACR uses its home-region/global endpoint. Same-tenant import from a source with public access disabled uses its resource ID; cross-tenant import from such a source is unsupported. Microsoft recommends unique deployment tags and locking; digest promotion is the repository's recommendation. [Import](https://learn.microsoft.com/azure/container-registry/container-registry-import-images); [tagging](https://learn.microsoft.com/azure/container-registry/container-registry-image-tag-version). |
 | Tiers | Tiers have different capabilities; verify suitability for the intended design. [Service tiers](https://learn.microsoft.com/azure/container-registry/container-registry-skus). |
 
 The [overview](https://learn.microsoft.com/azure/container-registry/container-registry-intro#container-registry-security-and-access)
@@ -163,12 +163,12 @@ and current linked service documentation before use.
 ## Related artefacts
 
 - [Platform RA](../../reference-architectures/containers/azure-container-registry-platform.md);
-  [workload draft](../../reference-architectures/containers/private-acr-image-release.md).
+  [workload reference](../../reference-architectures/containers/private-acr-image-release.md).
 - [Runbook](../../runbooks/acr.md),
   [sample workload design](../../workload-designs/acr-sample.md) and
   [requirement register](../../requirements/acr.yaml).
 - [Pattern and deployment evidence](../../patterns/containers/private-acr.md);
-  [ADR-0002, Proposed](../../adrs/0002-immutable-container-promotion-acr.md).
+  [ADR-0002, Recommended](../../adrs/0002-immutable-container-promotion-acr.md).
 - [GR-001](../../guardrails/GR-001-network-isolation.md),
   [GR-002](../../guardrails/GR-002-encryption-and-tls.md),
   [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md).

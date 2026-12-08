@@ -1,6 +1,6 @@
 ---
 type: reference-architecture
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -11,16 +11,16 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status | Draft; proposed, not approved or deployable |
+| Maturity | Guidance; not deployable |
 | Version | 0.1 |
 | Domain | Management; identity, networking, security and governance dependencies |
 | Owner | Platform service owner, unassigned |
-| Last reviewed | Repository context, 2026-12-08; source checked during drafting on 2026-12-08; not independently verified by the author |
+| Last reviewed | Repository context, 2026-12-08; source checked during authoring on 2026-12-08; not independently verified by the author |
 
 ## Business need and platform outcome
 
 The approved 30-topic programme and request (SRC-001) call for a reusable
-monitoring platform architecture. The proposed outcome is an agreed platform
+monitoring platform architecture. The recommended outcome is an agreed platform
 interface for collection, access, alerting and operations across consumers,
 not a workload observability design. Business sponsor, actual estate,
 baseline and measurable outcomes are unverified.
@@ -44,12 +44,12 @@ agreed. No actual platform baseline or target is evidenced.
 
 ### Platform service contract
 
-| Element | Proposed scope or gap | Owner and evidence |
+| Element | Recommended scope or gap | Owner and evidence |
 | --- | --- | --- |
 | Consumers and interfaces | Workload and platform teams submit telemetry, query authorised data and receive alerts; operators manage configuration. Specific ingestion, query, alert and management interfaces, versions and eligibility are TBD. | Platform and consumer owners; agreement missing. |
 | Variants and prerequisites | Shared or separated workspaces are candidates; approved regions, sources, identity, network, classification and data ownership are inputs. Support for each source and variant is unverified. | Platform, network, identity and consumer owners; evidence missing. |
 | Service expectations | Availability, support hours, response times, ingestion latency, recovery objectives, retention and capacity are TBD; no SLO or support commitment. | Service owner; agreement missing. |
-| Ownership | Platform proposes shared configuration and operations; consumers supply signals, access needs and responders; enterprise teams supply dependencies. Provider support and escalation boundaries are TBD. | All roles proposed, not assigned. |
+| Ownership | Platform recommends shared configuration and operations; consumers supply signals, access needs and responders; enterprise teams supply dependencies. Provider support and escalation boundaries are TBD. | All roles recommended, not assigned. |
 
 ## Requirements and traceability
 
@@ -62,21 +62,21 @@ guidance, not proof of enforcement.
 | --- | --- | --- |
 | SRC-001 | [Programme](../../../TODO.md) and public-safe task request | Programme agreed 2026-12-08; request is not a versioned requirements record. |
 | SRC-002 | [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Repository source; applicability to paths and resources must be checked. |
-| SRC-003 | [Azure Monitor overview](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/overview) | Checked during drafting on 2026-12-08; not independently verified by the author. Covers collection, logs, metrics and distinct workspace types. |
-| SRC-004 | [Management domain register](../../capabilities/azure-domain-register.yaml) and [patterns](../../patterns/management/README.md) | Register v1; planned monitor path, no management pattern. |
+| SRC-003 | [Azure Monitor overview](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/overview) | Checked during authoring on 2026-12-08; not independently verified by the author. Covers collection, logs, metrics and distinct workspace types. |
+| SRC-004 | [Management domain register](../../capabilities/azure-domain-register.yaml) and [patterns](../../patterns/management/README.md) | Register v1; planned monitor path; [planned pattern](../../patterns/management/central-monitoring.md) exists with no Terraform, controls or tests. |
 
 | Requirement ID | Need and source | Acceptance criterion | Design and decision | Validation and evidence |
 | --- | --- | --- | --- | --- |
-| MON-REQ-001 | Offer defined collection, query and alert interfaces and ownership (SRC-001, SRC-003) | Interface versions, onboarding and access criteria TBD | Contract, MON-DEC-001; no pattern | Consumer integration and access tests missing; platform owner. |
-| MON-REQ-002 | Protect telemetry and management paths (SRC-001, SRC-002) | Classification, access, network and encryption criteria TBD; GR-001/002 apply by scope | MON-DEC-002; no pattern | Test permitted and denied access, paths and encryption; security and network owners, evidence missing. |
-| MON-REQ-003 | Make monitoring recoverable and operational (SRC-001) | Availability, RTO, RPO, retention and escalation TBD | MON-DEC-003; no pattern | Exercise failure, recovery and alert routing; operations owner, evidence missing. |
-| MON-REQ-004 | Manage capacity, performance and cost (SRC-001, SRC-002) | Volume, latency, throughput, budget and GR-003 values TBD | MON-DEC-004; no pattern | Load and cost reconciliation missing; platform and finance owners. |
+| MON-REQ-001 | Offer defined collection, query and alert interfaces and ownership (SRC-001, SRC-003) | Interface versions, onboarding and access criteria TBD | Contract, MON-DEC-001; [planned pattern](../../patterns/management/central-monitoring.md): no Terraform, controls or tests | Consumer integration and access tests missing; platform owner. |
+| MON-REQ-002 | Protect telemetry and management paths (SRC-001, SRC-002) | Classification, access, network and encryption criteria TBD; GR-001/002 apply by scope | MON-DEC-002; [planned pattern](../../patterns/management/central-monitoring.md): no Terraform, controls or tests | Test permitted and denied access, paths and encryption; security and network owners, evidence missing. |
+| MON-REQ-003 | Make monitoring recoverable and operational (SRC-001) | Availability, RTO, RPO, retention and escalation TBD | MON-DEC-003; [planned pattern](../../patterns/management/central-monitoring.md): no Terraform, controls or tests | Exercise failure, recovery and alert routing; operations owner, evidence missing. |
+| MON-REQ-004 | Manage capacity, performance and cost (SRC-001, SRC-002) | Volume, latency, throughput, budget and GR-003 values TBD | MON-DEC-004; [planned pattern](../../patterns/management/central-monitoring.md): no Terraform, controls or tests | Load and cost reconciliation missing; platform and finance owners. |
 | MON-REQ-005 | Trace changes, controls and evidence (SRC-001, SRC-002) | Approved gates and version-specific evidence TBD | MON-DEC-005; deployment and guardrails | Engineering, security and operations reviews missing. |
 
 | Record | Version, provenance and source of truth | Related IDs and owner action |
 | --- | --- | --- |
-| Requirements and MON-DEC-001–005 | This draft v0.1; request and repository sources above; enterprise source of truth unverified | MON-REQ-001–005; platform owner to agree criteria and decision authority. |
-| Pattern and component | SRC-004 register v1; management pattern and module do not exist | MON-REQ-001–005; engineering to define scope and revision. |
+| Requirements and MON-DEC-001–005 | This design v0.1; request and repository sources above; enterprise source of truth unverified | MON-REQ-001–005; platform owner to agree criteria and decision authority. |
+| Pattern and component | SRC-004 register v1; [planned pattern](../../patterns/management/central-monitoring.md) exists with no Terraform, controls or tests; module does not exist | MON-REQ-001–005; engineering to define scope and revision. |
 | Guardrails and controls | SRC-002 files, working-tree revision unverified; [control inventory](../../../infra/policy-as-code/README.md) | MON-REQ-002, 004–005; policy owner to establish applicable coverage. |
 | Deployment, tests and evidence | No Monitor root, test revision or results identified; [landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold | MON-REQ-001–005; engineering and operations to supply evidence. |
 
@@ -89,12 +89,12 @@ revision and source of truth; links and IDs do not prove implementation.
 ### Topology and flows
 
 **Diagram placeholder:** create a logical context view and, when
-placement is agreed, a separate deployment view. Show proposed platform and
+placement is agreed, a separate deployment view. Show recommended platform and
 external boundaries, regions, identities, collection, query, alert and control
 flows, network dependencies and trust transitions. Editable source and render
 are pending; no diagram or deployment is evidenced.
 
-Proposed logical flow, not an implementation:
+Recommended logical flow, not an implementation:
 
 1. External platform and workload sources send permitted telemetry across
    approved connectivity into platform-managed collection and storage.
@@ -108,7 +108,7 @@ Proposed logical flow, not an implementation:
 
 The Microsoft overview (SRC-003) describes Azure Monitor collection, logs and
 metrics, and distinct workspace types; they are not interchangeable by
-assumption. It was checked during drafting on 2026-12-08; not independently
+assumption. It was checked during authoring on 2026-12-08; not independently
 verified by the author. The appropriate resources, data paths, supported
 endpoints, regional placement, retention and versions are not yet selected
 or verified. No particular private access, failover or recovery behaviour is
@@ -134,24 +134,24 @@ interoperability, supported network controls and limits are unverified.
 | --- | --- | --- |
 | Landing zone | Enterprise owner supplies placement and governance scopes; platform owner selects resources; consumer supplies service context. | [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffold only. |
 | Identity | Identity owner supplies identities and access process; platform owner scopes access; consumers request and review access. | Roles, lifecycle and denied-access tests TBD. |
-| Networking | Network owner supplies approved paths and DNS; platform and consumers validate endpoint support and reachability. | GR-001 applies to relevant networks; [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) is Proposed, not accepted. |
+| Networking | Network owner supplies approved paths and DNS; platform and consumers validate endpoint support and reachability. | GR-001 applies to relevant networks; [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) is Recommended, not accepted. |
 | Governance | Governance owner agrees scopes, tag values, policy and exceptions; platform maintains configuration. | Assignments, exception approval and coverage unverified. |
 | Monitoring | Platform owner monitors collection and alert delivery; consumer owns workload signals and response; incident service owner owns external routing. | Recipients, support and retention agreement missing. |
 
 ## Technical design and decisions
 
-All decisions are proposals with no accountable decision-maker or acceptance
+All decisions are recommendations with no accountable decision-maker or acceptance
 evidence. The [ADR catalogue](../../adrs/README.md) has relevant
 observability, reliability and cost candidates, not an accepted Monitor ADR.
 Ask the repository owner whether consequential choices need new ADRs.
 
-| Decision ID | Requirements | Proposal, rationale and trade-off | Status and owner |
+| Decision ID | Requirements | Recommendation, rationale and trade-off | Status and owner |
 | --- | --- | --- | --- |
-| MON-DEC-001 | MON-REQ-001, 004 | Define a shared service contract, then select workspace types and isolation per data and operating boundary. Centralisation simplifies operations but concentrates access and cost. | Proposed; platform owner TBD. |
-| MON-DEC-002 | MON-REQ-002, 005 | Apply least privilege, approved encrypted paths and supported private paths per GR-001/002; document exceptions. Private connectivity adds DNS and operational dependencies. | Proposed; security and network owners TBD; support unverified. |
-| MON-DEC-003 | MON-REQ-003 | Agree retention, recovery and alert ownership before onboarding; retain configuration and test recovery through an authorised process. Longer retention and resilience increase cost. | Proposed; operations owner TBD. |
-| MON-DEC-004 | MON-REQ-004 | Forecast volume, queries and alert demand, allocate shared charges and review capacity. Detailed allocation adds overhead. | Proposed; platform and finance owners TBD. |
-| MON-DEC-005 | MON-REQ-005 | Version interfaces and changes; gate deployment on controls, tests and operational handover. This adds lead time. | Proposed; engineering and operations owners TBD. |
+| MON-DEC-001 | MON-REQ-001, 004 | Define a shared service contract, then select workspace types and isolation per data and operating boundary. Centralisation simplifies operations but concentrates access and cost. | Recommended; platform owner TBD. |
+| MON-DEC-002 | MON-REQ-002, 005 | Apply least privilege, approved encrypted paths and supported private paths per GR-001/002; document exceptions. Private connectivity adds DNS and operational dependencies. | Recommended; security and network owners TBD; support unverified. |
+| MON-DEC-003 | MON-REQ-003 | Agree retention, recovery and alert ownership before onboarding; retain configuration and test recovery through an authorised process. Longer retention and resilience increase cost. | Recommended; operations owner TBD. |
+| MON-DEC-004 | MON-REQ-004 | Forecast volume, queries and alert demand, allocate shared charges and review capacity. Detailed allocation adds overhead. | Recommended; platform and finance owners TBD. |
+| MON-DEC-005 | MON-REQ-005 | Version interfaces and changes; gate deployment on controls, tests and operational handover. This adds lead time. | Recommended; engineering and operations owners TBD. |
 
 ### Alternatives and variants
 
@@ -171,7 +171,7 @@ state. The flows above cross source, network, identity, data and responder
 boundaries. This preliminary table is not a security review; security owner
 must produce a threat model and risk acceptance. All owners are unassigned.
 
-| Risk ID and controls | Proposed mitigation and owner | Tests, residual risk and disposition |
+| Risk ID and controls | Recommended mitigation and owner | Tests, residual risk and disposition |
 | --- | --- | --- |
 | MON-RISK-001: data exposure, MON-REQ-002, GR-001/002 | Classify and minimise data; scope access and network paths; security and platform owners. | Denied access, DNS, transport and encryption tests missing. Sensitive data or misconfiguration may still expose records; acceptance unverified. |
 | MON-RISK-002: forged, lost or excessive telemetry, MON-REQ-001–004 | Authenticate supported sources, monitor collection health and capacity; platform and consumer owners. | Source coverage and loss tests missing; blind spots remain; acceptance unverified. |
@@ -182,13 +182,13 @@ must produce a threat model and risk acceptance. All owners are unassigned.
 
 | Requirements | Pattern and readiness | Platform fit and gap |
 | --- | --- | --- |
-| MON-REQ-001–005 | [Management patterns](../../patterns/management/README.md): none documented or deployable | Collection, storage, alerting and operating contract need patterns, constraints, tests and owners. |
-| MON-REQ-002 | [Network guidance](../../reference-architectures/networking/hub-spoke-landing-zone.md), draft; ADR-0001 Proposed | Dependency only, not a selected or verified Monitor endpoint pattern; service support and DNS need validation. |
+| MON-REQ-001–005 | [Central monitoring](../../patterns/management/central-monitoring.md), planned: no Terraform, controls or tests | Collection, storage, alerting and operating contract need patterns, constraints, tests and owners. |
+| MON-REQ-002 | [Network guidance](../../reference-architectures/networking/hub-spoke-landing-zone.md), design; ADR-0001 Recommended | Dependency only, not a selected or verified Monitor endpoint pattern; service support and DNS need validation. |
 
 ## Well-Architected Framework and evidence
 
 Platform-level assessment, not certification. SRC-003 provides product
-context; it was checked during drafting on 2026-12-08; not independently
+context; it was checked during authoring on 2026-12-08; not independently
 verified by the author. It is not evidence for the choices below. The other
 Microsoft Learn links were opened and checked 2026-12-08. Request an
 evidence-verifier review of service behaviour, limits and regional support
@@ -204,7 +204,7 @@ before reliance.
 
 ## Operating model and consumer lifecycle
 
-Roles and activities are proposed, not accepted.
+Roles and activities are recommended, not accepted.
 
 | Activity | Platform responsibility | Consumer or dependency responsibility | Evidence or action |
 | --- | --- | --- | --- |
@@ -235,7 +235,7 @@ reference landing zone. Terragrunt must not bypass that boundary.
 
 | Requirements | Pattern and component | Root, inputs and evidence |
 | --- | --- | --- |
-| MON-REQ-001–005 | No management pattern or component | Root and versions missing; source inventory, region, access, retention, routing and cost inputs TBD. No test result or deployment; engineering owner. |
+| MON-REQ-001–005 | [Planned pattern](../../patterns/management/central-monitoring.md): no Terraform, controls or tests. No component | Root and versions missing; source inventory, region, access, retention, routing and cost inputs TBD. No test result or deployment; engineering owner. |
 
 The [control inventory](../../../infra/policy-as-code/README.md) describes
 ACR-scoped partial controls and VNet tag controls, not Monitor coverage.
@@ -258,7 +258,7 @@ Example gates only, subject to owner agreement:
 
 | Gate | Evidence to obtain | Accountable reviewers and outcome |
 | --- | --- | --- |
-| Draft | Scope, sources, traceability, contract and open risks reviewed. | Platform architecture owner; no acceptance recorded. |
+| Design | Scope, sources, traceability, contract and open risks reviewed. | Platform architecture owner; no acceptance recorded. |
 | Architecture approval | Trade-offs, threat model, exceptions and ownership accepted separately. | Architecture, security, engineering and operations reviewers; all unverified. |
 | Deployable | Versioned pattern, root, inputs, tests, guardrails and operational arrangements reviewed. | Engineering, security and operations reviewers; all unverified. |
 
@@ -284,7 +284,7 @@ approval. No gate or reviewer acceptance has been agreed.
 | MON-OPEN-001 | MON-REQ-001/003 | Contract, owners, objectives and retention missing; adoption cannot be assessed. | Platform and consumer owners: agree criteria and service expectations; date TBD. | Open |
 | MON-OPEN-002 | MON-DEC-001/002 | Workspace, region, data boundaries, endpoint support and limits unverified. | Architecture and evidence-verifier: check current Microsoft sources and document choices; date TBD. | Open |
 | MON-OPEN-003 | MON-REQ-002/005 | Threat model, lifecycle controls and risk acceptance missing. | Security and policy owners: assess and test; date TBD. | Open |
-| MON-OPEN-004 | MON-REQ-001–005 | Pattern, root, state, tests, runbooks and evidence absent. | Repository owner coordinate engineering and operations; date TBD. | Open |
+| MON-OPEN-004 | MON-REQ-001–005 | [Planned pattern](../../patterns/management/central-monitoring.md) has no Terraform, controls or tests; root, state, runbooks and evidence absent. | Repository owner coordinate engineering and operations; date TBD. | Open |
 | MON-OPEN-005 | MON-REQ-004 | Usage, pricing, budget and attribution unknown. | Platform and finance owners: estimate and reconcile; date TBD. | Open |
 | MON-OPEN-006 | MON-REQ-005 | Diagram, shared traceability model, gate decisions and reviewer acceptance absent. | Repository owner: agree model and arrange views; reviewers record evidence; date TBD. | Open |
 
@@ -296,5 +296,5 @@ approval. No gate or reviewer acceptance has been agreed.
 - [WAF pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars):
   opened and checked 2026-12-08.
 - [Azure Monitor overview](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/overview):
-  checked during drafting on 2026-12-08; not independently verified by the
+  checked during authoring on 2026-12-08; not independently verified by the
   author. The check covers the limited claims in SRC-003.

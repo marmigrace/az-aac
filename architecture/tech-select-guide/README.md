@@ -19,15 +19,16 @@ then choose the topic guide that best matches the workload decision.
 
 ## Guide-to-platform RA coverage
 
-The links below point to **drafts**, not verification, approval, a supported
-service catalogue or deployability. Check each draft's open items and verify
+The links below point to reference architectures that are not evidence of
+verification, a supported service catalogue or deployability. Check each
+document's maturity and open items, and verify
 product capabilities, versions, regions and provider support before selection.
 Exception candidates require architecture review. Grouped designs describe
-distinct services; a variant or subservice is not a separate approved RA.
+distinct services; a variant or subservice is not a separate RA.
 Out-of-scope services are excluded, except Front Door and Traffic Manager,
 which the networking guide also explicitly names as exception candidates.
 
-| Guide | Selectable option or named exception candidate | Platform RA draft |
+| Guide | Selectable option or named exception candidate | Platform RA |
 | --- | --- | --- |
 | [Analytics](technology-selection-guide-analytics.md) | Azure Databricks | [Databricks](../reference-architectures/data/azure-databricks-platform.md) |
 | Analytics | Azure Data Explorer | [Data Explorer](../reference-architectures/data/azure-data-explorer-platform.md) |

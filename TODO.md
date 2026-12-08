@@ -2,72 +2,72 @@
 
 ## Platform and technology reference architectures
 
-The following 30 topics are the proposed programme, agreed for delivery on
+The following 30 topics are the programme, agreed for delivery on
 2026-12-08. They describe reusable platform capabilities, not complete workload
 solutions. Deliver them incrementally, starting with the ACR pilot. A topic
 remains open until its architecture and applicable implementation, control,
 operational and validation evidence have been reviewed. Azure testing and
 deployment require separate authorisation. Diagrams remain placeholders for
-a later pass. All 30 topics now have drafts linked from the
+a later pass. All 30 topics now have documents linked from the
 [reference architecture domain indexes](architecture/reference-architectures/README.md).
-Drafts are not evidence of completed implementation or approval.
+Documents are not evidence of completed implementation or approval.
 
 ### Networking
 
-- [ ] Hub-and-spoke networking (platform draft; existing workload draft requires reconciliation).
-- [ ] Private service connectivity and DNS (platform draft).
-- [ ] Hybrid connectivity (platform draft).
-- [ ] Network security and inspection (platform draft).
-- [ ] Edge connectivity and traffic management (platform draft).
+- [ ] Hub-and-spoke networking (existing workload design requires reconciliation).
+- [ ] Private service connectivity and DNS.
+- [ ] Hybrid connectivity.
+- [ ] Network security and inspection.
+- [ ] Edge connectivity and traffic management.
 
 ### Security and identity
 
-- [ ] Azure platform identity and access (platform draft).
-- [ ] Secrets and key management (platform draft).
-- [ ] Cloud security posture and threat protection (platform draft).
+- [ ] Azure platform identity and access.
+- [ ] Secrets and key management.
+- [ ] Cloud security posture and threat protection.
 
 ### Compute
 
-- [ ] Virtual machine platform (platform draft).
-- [ ] Virtual machine scale sets (platform draft).
-- [ ] Azure Virtual Desktop platform (platform draft).
+- [ ] Virtual machine platform.
+- [ ] Virtual machine scale sets.
+- [ ] Azure Virtual Desktop platform.
 
 ### Containers
 
-- [ ] Azure Kubernetes Service platform (platform draft).
-- [ ] Azure Container Apps platform (platform draft).
-- [ ] Azure Container Registry platform (draft pilot; not Azure-verified).
-- [ ] Azure Container Instances platform (platform draft).
+- [ ] Azure Kubernetes Service platform.
+- [ ] Azure Container Apps platform.
+- [ ] Azure Container Registry platform (pilot; not Azure-verified).
+- [ ] Azure Container Instances platform.
 
 ### Data
 
-- [ ] Azure Blob Storage platform (platform draft).
-- [ ] Azure Files platform (platform draft).
-- [ ] Azure SQL platform (platform draft).
-- [ ] Azure Database for PostgreSQL platform (platform draft).
+- [ ] Azure Blob Storage platform.
+- [ ] Azure Files platform.
+- [ ] Azure SQL platform.
+- [ ] Azure Database for PostgreSQL platform.
 
 ### Integration
 
-- [ ] API Management platform (platform draft).
-- [ ] Service Bus messaging platform (platform draft).
-- [ ] Event Hubs streaming platform (platform draft).
+- [ ] API Management platform.
+- [ ] Service Bus messaging platform.
+- [ ] Event Hubs streaming platform.
 
 ### AI
 
-- [ ] Microsoft Foundry platform (platform draft).
-- [ ] Azure AI Search platform (platform draft).
-- [ ] AI gateway platform (platform draft).
+- [ ] Microsoft Foundry platform.
+- [ ] Azure AI Search platform.
+- [ ] AI gateway platform.
 
 ### Management
 
-- [ ] Azure Monitor platform (platform draft).
-- [ ] Azure Backup platform (platform draft).
-- [ ] Azure Site Recovery platform (platform draft).
+- [ ] Azure Monitor platform.
+- [ ] Azure Backup platform.
+- [ ] Azure Site Recovery platform.
 
 ### Governance
 
-- [ ] Azure Policy governance platform (platform draft).
-- [ ] Azure cost management and allocation (platform draft).
+- [ ] Azure Policy governance platform.
+- [ ] Azure cost management and allocation.
 
 ## Additional selection-guide reference architecture backlog
 

@@ -1,6 +1,6 @@
 ---
 type: reference-architecture
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -11,16 +11,16 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status | Draft; proposals only, not approved or deployable |
+| Maturity | Guidance; not deployable |
 | Version | 0.1 |
 | Domain | Networking; security, management and governance dependencies |
-| Owner | Network security platform owner proposed; appointment unverified |
-| Last reviewed | 2026-12-08; drafting repository review |
+| Owner | Network security platform owner recommended; appointment unverified |
+| Last reviewed | 2026-12-08; authoring repository review |
 
 ## Business need and platform outcome
 
 The [programme](../../../TODO.md) calls for a reusable network security and
-inspection capability. This draft proposes an interface for controlled network
+inspection capability. This design recommends an interface for controlled network
 paths, policy and operational evidence across platform and consumer trust
 boundaries. It is not a workload security design. Business sponsor, actual
 estate, requirements and accepted enterprise targets are unverified. No live
@@ -30,12 +30,12 @@ environment, deployment or testing is documented here.
 
 Use for traffic crossing boundaries where approved flows require network
 controls or inspection. A local rule or direct path may be appropriate where
-central inspection is not required and the owner agrees. This draft does not
+central inspection is not required and the owner agrees. This does not
 select an ingress product, design application-layer authorisation, replace
 endpoint security or promise inspection of encrypted payloads. Application,
 identity and data protection remain with their owners. See
 [hub-and-spoke](hub-spoke-platform.md), [private service connectivity and DNS](private-service-connectivity-platform.md)
-and [hybrid connectivity](hybrid-connectivity-platform.md) for adjoining drafts.
+and [hybrid connectivity](hybrid-connectivity-platform.md) for adjoining designs.
 
 Assume a network owner can supply a flow inventory, effective routes and
 return paths; security can define inspection scope and an operations team can
@@ -46,14 +46,14 @@ or unassigned ownership block design acceptance. No real addresses are used.
 
 | Contract element | Agreed scope, expectation or gap | Owner and evidence |
 | --- | --- | --- |
-| Consumers and interfaces | Proposed flow onboarding, policy request, inspection-path and incident interfaces; eligibility and versions TBD. | Network/security and consumer owners; agreement unverified. |
+| Consumers and interfaces | Recommended flow onboarding, policy request, inspection-path and incident interfaces; eligibility and versions TBD. | Network/security and consumer owners; agreement unverified. |
 | Variants and prerequisites | Central or distributed controls, and direct paths where justified; approved flow matrix, route design and feature compatibility required. | Network/security owners; supported variants unverified. |
 | Service expectations | Availability, throughput, latency, logging, support hours and recovery targets TBD; no SLO agreed. | Platform and consumer owners unconfirmed. |
 | Ownership and boundaries | Platform would operate shared policy and inspection; consumer owns workload controls and service authorisation; security owns risk review. | Responsibility split and escalation unverified. |
 
 ## Requirements and traceability
 
-These are draft responses to programme and repository controls, not accepted
+These are responses to programme and repository controls, not accepted
 enterprise requirements. Acceptance criteria and the canonical shared
 machine-readable traceability model are unverified; repository owner to confirm.
 
@@ -61,7 +61,7 @@ machine-readable traceability model are unverified; repository owner to confirm.
 | --- | --- | --- |
 | NSI-SRC-001 | [Programme](../../../TODO.md), network security and inspection topic | Repository, 2026-12-08; detailed requirements unverified. |
 | NSI-SRC-002 | [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Repository guardrails; applicability below. |
-| NSI-SRC-003 | [Register](../../capabilities/azure-domain-register.yaml) v1 and [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) | ADR Proposed, 2026-12-07; no inspection product selected. |
+| NSI-SRC-003 | [Register](../../capabilities/azure-domain-register.yaml) v1 and [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) | ADR Recommended, 2026-12-07; no inspection product selected. |
 | NSI-SRC-004 | [Azure Firewall overview](https://learn.microsoft.com/en-us/azure/firewall/overview) | Opened and checked 2026-12-08 for stateful firewall and SKUs. SKU-specific capabilities and coverage are not established here. |
 
 | Requirement ID | Platform requirement and source ID | Target or acceptance criteria | Design, decision and pattern links | Validation and evidence |
@@ -74,8 +74,8 @@ machine-readable traceability model are unverified; repository owner to confirm.
 
 | Artefact or record and stable ID | Version or revision | Provenance and source of truth | Related IDs and links | Owner and verification |
 | --- | --- | --- | --- | --- |
-| NSI-REQ-001–005, NSI-DEC-001–004 | Draft 0.1 | This document; programme and guardrails above; approval record unknown. | Requirements, decisions and lifecycle tables. | Network security owner to confirm. |
-| ADR-0001 | 2026-12-07 | [ADR](../../adrs/0001-hub-spoke-private-link-networking.md), Proposed; does not select a firewall. | NSI-DEC-001–002. | Architecture owner; acceptance missing. |
+| NSI-REQ-001–005, NSI-DEC-001–004 | Design 0.1 | This document; programme and guardrails above; approval record unknown. | Requirements, decisions and lifecycle tables. | Network security owner to confirm. |
+| ADR-0001 | 2026-12-07 | [ADR](../../adrs/0001-hub-spoke-private-link-networking.md), Recommended; does not select a firewall. | NSI-DEC-001–002. | Architecture owner; acceptance missing. |
 | VNet pattern and component | Pattern 0.1; working revision unknown. | [Pattern](../../patterns/networking/virtual-network.md) says planned; [module](../../../infra/terraform/modules/networking/virtual-network/README.md) and [root](../../../infra/terraform/examples/virtual-network/README.md) exist. | NSI-REQ-001; status conflict, no inspection integration. | Repository/engineering owners reconcile and record tested revision. |
 | GR-001–003 | Guardrail files; revision unknown. | Intent is in NSI-SRC-002; [VNet control notes](../../../infra/policy-as-code/VNet.md) are partial and separate. | NSI-REQ-002–003, 005. | Policy owner to record applicable scope and evidence. |
 
@@ -86,7 +86,7 @@ machine-readable traceability model are unverified; repository owner to confirm.
 **Diagram placeholder:** show external, hybrid and consumer
 boundaries, shared hub, optional inspection service, separately controlled
 spokes, DNS, management and telemetry. Label inbound, outbound,
-inter-segment, private-service and return flows; distinguish proposed
+inter-segment, private-service and return flows; distinguish recommended
 inspection paths, direct paths, external dependencies and trust transitions.
 Do not imply all traffic crosses the firewall. Editable source and render are
 missing.
@@ -99,7 +99,7 @@ hybrid and private-service paths, independently establish whether inspection
 is required and actually traversed. A firewall's presence does not establish
 coverage. Operators manage policy through scoped control-plane access;
 telemetry follows its own protected path. Existing Azure baseline is unknown;
-the target is only a proposal.
+the target is only a recommendation.
 
 ### Components, standards and interfaces
 
@@ -107,7 +107,7 @@ the target is only a proposal.
 | --- | --- | --- | --- |
 | Inspection service | Candidate stateful filtering; NSI-REQ-001–002, 004–005. | Azure Firewall is a candidate with SKUs (NSI-SRC-004); actual feature, region and capacity selection unverified. | Network/security owners; no deployment. |
 | Routes and segment rules | Direct approved paths to required controls; NSI-REQ-001–002. | Flow matrix, effective forward/return routes, rule and exception ownership. | Network/consumer owners; no path evidence. |
-| Encryption and identity | Protect paths, management and retained data; NSI-REQ-003. | GR-002; TLS inspection, if proposed, needs separate security, privacy, certificate and compatibility decisions. | Security/identity/consumer owners; settings unverified. |
+| Encryption and identity | Protect paths, management and retained data; NSI-REQ-003. | GR-002; TLS inspection, if recommended, needs separate security, privacy, certificate and compatibility decisions. | Security/identity/consumer owners; settings unverified. |
 | Telemetry and tags | Detect changes, support incidents and attribution; NSI-REQ-004–005. | Protected logging, retention, alert routing and GR-003 values. | Operations/governance owners; integration unverified. |
 
 ### Enterprise integration
@@ -122,17 +122,17 @@ the target is only a proposal.
 
 ## Technical design and decisions
 
-All decisions are proposed, with accountable decision-makers unconfirmed.
+All decisions are recommended, with accountable decision-makers unconfirmed.
 Review consequential placement, inspection and failure-mode choices for a
 future ADR; [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md)
-is Proposed, not an accepted inspection decision.
+is Recommended, not an accepted inspection decision.
 
 | Decision ID | Requirement IDs | Choice, rationale and trade-off | Status and evidence | Owner |
 | --- | --- | --- | --- | --- |
-| NSI-DEC-001 | NSI-REQ-001, 004–005 | Consider a shared stateful firewall where required paths can be routed through it; central policy reduces duplication but concentrates failure and capacity. | Proposed; NSI-SRC-004; selection and coverage unverified. | Network/security. |
-| NSI-DEC-002 | NSI-REQ-001–002 | Classify every flow and explicitly design routing, rules, return and bypass handling. | Proposed; GR-001; actual paths unverified. | Network/security. |
-| NSI-DEC-003 | NSI-REQ-003 | Require approved transport and separately decide whether any decryption is justified; encryption protects content but may limit payload inspection. | Proposed; GR-002; feature and privacy evidence missing. | Security/privacy/consumer. |
-| NSI-DEC-004 | NSI-REQ-004–005 | Establish monitoring, failure behaviour, capacity and shared-cost allocation before service adoption. | Proposed; targets and evidence missing. | Operations/network/FinOps. |
+| NSI-DEC-001 | NSI-REQ-001, 004–005 | Consider a shared stateful firewall where required paths can be routed through it; central policy reduces duplication but concentrates failure and capacity. | Recommended; NSI-SRC-004; selection and coverage unverified. | Network/security. |
+| NSI-DEC-002 | NSI-REQ-001–002 | Classify every flow and explicitly design routing, rules, return and bypass handling. | Recommended; GR-001; actual paths unverified. | Network/security. |
+| NSI-DEC-003 | NSI-REQ-003 | Require approved transport and separately decide whether any decryption is justified; encryption protects content but may limit payload inspection. | Recommended; GR-002; feature and privacy evidence missing. | Security/privacy/consumer. |
+| NSI-DEC-004 | NSI-REQ-004–005 | Establish monitoring, failure behaviour, capacity and shared-cost allocation before service adoption. | Recommended; targets and evidence missing. | Operations/network/FinOps. |
 
 Exceptions need scope, risk, compensating controls, accountable approver,
 review or expiry and evidence; none is approved here.
@@ -170,7 +170,7 @@ risk acceptance was identified; security owner to lead one.
 ## Well-Architected Framework and evidence
 
 This is a platform design lens, not certification. NSI-SRC-004 supports the
-limited product claims above; the following choices are local proposals.
+limited product claims above; the following choices are local recommendations.
 
 | Pillar | Requirement and decision IDs, and evidence | Trade-off or gap | Related service guidance |
 | --- | --- | --- | --- |
@@ -212,12 +212,12 @@ assignment or enforcement. Command, result, date and revision are missing.
 
 ## Promotion gates and acceptance
 
-Gates and decision rights are proposed, subject to repository owner agreement.
+Gates and decision rights are recommended, subject to repository owner agreement.
 Independent reviews are separate; no acceptance is recorded.
 
 | Example gate | Prompts for acceptance and evidence | Accountable reviewers and outcome |
 | --- | --- | --- |
-| Draft | Scope, source, requirements, contract and open risks ready for review? | Network security architect and repository owner; unverified. |
+| Design | Scope, source, requirements, contract and open risks ready for review? | Network security architect and repository owner; unverified. |
 | Architecture approval | Threat model, alternatives, exceptions and ownership reviewed independently? | Architecture, security, engineering and operations reviewers; each acceptance missing. |
 | Deployable | Component, root, tests, lifecycle controls and runbooks evidenced at a named revision? | Engineering, security and operations reviewers; each acceptance missing. |
 | Environment verification | Separately authorised checks of effective routes, bypass, inspection and operations in the intended environment. | Environment owner and operators; authorisation and evidence missing. Not a prerequisite for general architecture approval. |
@@ -244,8 +244,8 @@ Independent reviews are separate; no acceptance is recorded.
   [networking patterns](../../patterns/networking/README.md);
   [ADR catalogue](../../adrs/README.md). Inspection-specific service guide
   and pattern are gaps.
-- [Older workload draft](hub-spoke-landing-zone.md) is not this platform
-  design. Related platform drafts are linked under boundaries.
+- [Older workload design](hub-spoke-landing-zone.md) is not this platform
+  design. Related platform designs are linked under boundaries.
 - Microsoft Learn: NSI-SRC-004 above; [WAF pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars)
   linked for context. Opened and checked 2026-12-08; behaviour and limits
   unverified.

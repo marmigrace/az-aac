@@ -1,6 +1,6 @@
 ---
 title: "Immutable container promotion with Azure Container Registry"
-status: Proposed
+status: Recommended
 date: "2026-12-07"
 decision-makers:
   - "Architecture decision owner (role; confirm before acceptance)"
@@ -30,7 +30,7 @@ that a tag alone is an immutable identity, or that any particular registry
 setting is enabled.
 Microsoft's [tagging guidance](https://learn.microsoft.com/azure/container-registry/container-registry-image-tag-version)
 recommends unique deployment tags and locking. Promotion by digest is this
-repository's proposal, not a Microsoft mandate.
+repository's recommendation, not a Microsoft mandate.
 
 ## Decision drivers
 

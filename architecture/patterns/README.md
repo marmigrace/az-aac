@@ -24,16 +24,19 @@ validation.
    record platform-level decisions and validation there. Separately, workload
    owners validate their composition and consumer-specific choices.
 
-**Status:** No pattern is verified end-to-end or marked deployable. ACR and
-networking work is partial and not yet verified end to end. The
+**Maturity:** No pattern is verified end-to-end or marked deployable. The ACR
+and VNet patterns are buildable; the others are guidance only, no Terraform
+yet. ACR and networking work is partial and not yet verified end to end. The
 [domain register](../capabilities/azure-domain-register.yaml) lists both
 existing and planned paths: the ACR module exists, but a path alone is not
 evidence of control coverage or deployment readiness. The
 [VNet module](../../infra/terraform/modules/networking/virtual-network/README.md)
-also exists. A pattern must remain
-planned until its component and relevant controls and tests exist and have
-been verified; even a deployable pattern requires environment-specific
-validation and operational ownership.
+also exists. Each pattern's front matter `maturity` records one level:
+`guidance` (written from Microsoft guidance, with `sources_checked`),
+`buildable` (Terraform, entrypoint and automated controls exist) or `verified`
+(tested in Azure, with `verified_on` and `evidence`). Buildable does not mean
+tested in Azure or that control coverage is complete. Even a verified pattern
+requires environment-specific validation and operational ownership.
 
 ## Domains
 
@@ -49,7 +52,7 @@ validation and operational ownership.
 | [Management](management/README.md) | Monitoring and operational management |
 | [Governance](governance/README.md) | Policy and resource governance |
 
-Use the [pattern template](../../template/pattern-template.md) to propose a
+Use the [pattern template](../../template/pattern-template.md) to write a
 pattern. Keep Terraform modules flat and independent under
 `infra/terraform/modules/<domain>/<service>/`; they must not call sibling
 modules. Compose across domains only in

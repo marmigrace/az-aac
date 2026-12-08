@@ -1,6 +1,6 @@
 ---
 title: "ADR-NNNN: <decision title>"
-status: Proposed
+status: Recommended
 date: "2026-12-07"
 decision-makers:
   - "<accountable decision-making role>"
@@ -13,7 +13,8 @@ related: []
 > Use a numbered filename and stable identifiers. Do not mark a decision
 > Accepted until the accountable decision-makers approve it. See the
 > [catalogue and lifecycle](README.md). Update the date; use only the
-> frontmatter fields and status values in the
+> frontmatter fields and status values (Recommended, Accepted, Deprecated,
+> Superseded) in the
 > [schema](../../schemas/adr-frontmatter.schema.json). If replacing an ADR,
 > add `supersedes: "ADR-NNNN"` to frontmatter and link its historical record.
 
@@ -32,8 +33,8 @@ requirements where available.
 
 State the chosen option precisely, including its scope and conditions. Link
 related ADRs, guardrails, patterns, and capability register entries using
-their stable identifiers. For a Proposed ADR, describe the proposed choice,
-not an approved or implemented mandate.
+their stable identifiers. For a Recommended ADR, describe the recommended
+choice, not an accepted or implemented mandate.
 
 ## Alternatives considered
 

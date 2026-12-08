@@ -1,6 +1,6 @@
 ---
 type: reference-architecture
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -11,7 +11,7 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status | Draft; planned, security review finding unresolved, not verified end-to-end. ACR and networking work is partial and not yet verified end to end |
+| Maturity | Guidance; planned, security review finding unresolved, not verified end-to-end. ACR and networking work is partial and not yet verified end to end |
 | Version | 0.4 |
 | Domain | Containers; networking, security and governance dependencies |
 | Owner | Container platform owner; build/release and workload owners to confirm |
@@ -19,13 +19,13 @@ review_by: 2027-06-08
 
 ## Summary
 
-This thin reference describes a proposed release flow around one private
+This thin reference describes a recommended release flow around one private
 Premium Azure Container Registry. The
 [golden component pattern](../../patterns/containers/private-acr.md) owns the
 registry contract and guardrail mapping. Private connectivity, DNS, identity,
 build, release and runtime are externally provided, not Terraform deliverables
 of this design. [ADR-0002](../../adrs/0002-immutable-container-promotion-acr.md)
-is **Proposed**, not accepted or implemented.
+is **Recommended**, not accepted or implemented.
 
 ## Scope and assumptions
 
@@ -42,7 +42,7 @@ policy and operational services are out of component scope.
 | --- | --- |
 | Availability and recovery | Targets, region and recovery procedures TBD by workload owner; one registry does not establish a recovery design. |
 | Security and compliance | [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md) and [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md); validate all registry and external paths. |
-| Artifact traceability | Proposed ADR-0002: build once, record digest and provenance, verify any copy, and deploy by approved digest where supported. |
+| Artifact traceability | Recommended ADR-0002: build once, record digest and provenance, verify any copy, and deploy by approved digest where supported. |
 | Performance and cost | Pull demand, Premium and private connectivity costs and budget TBD; validate against workload needs. |
 | Operations | Named platform, network, security, release and workload owners; monitoring and on-call arrangements TBD. |
 
@@ -226,7 +226,7 @@ multi-region recovery or a complete promotion pipeline.
 - [Runbook](../../runbooks/acr.md),
   [sample workload design](../../workload-designs/acr-sample.md) and
   [requirement register](../../requirements/acr.yaml).
-- [ADR-0002, Proposed](../../adrs/0002-immutable-container-promotion-acr.md);
+- [ADR-0002, Recommended](../../adrs/0002-immutable-container-promotion-acr.md);
   [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md).
 - Microsoft Learn: [ACR private endpoints](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-private-endpoints),
   [authentication](https://learn.microsoft.com/azure/container-registry/container-registry-authentication),

@@ -1,6 +1,6 @@
 ---
 type: reference-architecture
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -11,16 +11,16 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status | Draft; proposals only, not approved or deployable |
+| Maturity | Guidance; not deployable |
 | Version | 0.1 |
 | Domain | Networking; security, management and governance dependencies |
-| Owner | Network platform owner proposed; accountability unverified |
-| Last reviewed | 2026-12-08; drafting review |
+| Owner | Network platform owner recommended; accountability unverified |
+| Last reviewed | 2026-12-08; authoring review |
 
 ## Business need and platform outcome
 
 The [programme](../../../TODO.md) calls for a reusable edge connectivity and
-traffic-management platform. This draft proposes a shared interface for
+traffic-management platform. This design recommends a shared interface for
 eligible consumers to expose and manage traffic across an edge-to-origin
 boundary. Its intended outcome is a controlled, observable service; actual
 business outcomes, estate, sponsor, service targets and approval are
@@ -40,29 +40,29 @@ Assume consumers can nominate traffic, origin owners and an approved exposure
 and data classification. The network owner must confirm these inputs,
 available capacity, regional and feature support, origin access and the
 operating model before onboarding. Current baseline and target configuration
-are unknown; all components below are proposed, not evidence of deployment.
+are unknown; all components below are recommended, not evidence of deployment.
 
 ### Platform service contract
 
-| Contract element | Proposed scope, expectation or gap | Owner and evidence |
+| Contract element | Recommended scope, expectation or gap | Owner and evidence |
 | --- | --- | --- |
 | Consumers and interfaces | Workload teams request an HTTP edge endpoint, domain, traffic and origin configuration, changes and incident support. API versions, ownership and supported clients are TBD. | Network platform and consumers; agreement missing. |
 | Variants and prerequisites | Global HTTP candidate; regional or non-HTTP alternatives assessed separately. Consumer supplies domains, origin ownership, flow and protection needs, volume and health expectations. | Network, DNS and security owners; support matrix unverified. |
 | Service expectations | Availability, latency, throughput, support hours, RTO/RPO and change lead time are TBD. No SLO agreed. | Platform and consumer owners; acceptance missing. |
-| Ownership and boundaries | Platform proposes to operate shared edge configuration and telemetry; consumer owns origin health, application controls and tests; DNS, identity, security and provider duties require agreement. | Roles and escalation unverified. |
+| Ownership and boundaries | Platform recommends to operate shared edge configuration and telemetry; consumer owns origin health, application controls and tests; DNS, identity, security and provider duties require agreement. | Roles and escalation unverified. |
 
 ## Requirements and traceability
 
 The programme names a capability, not detailed enterprise requirements. The
-following are proposed design requirements, except the repository guardrail
+following are recommended design requirements, except the repository guardrail
 intent within its stated scope. Acceptance criteria and approvals are missing.
 
 | Source ID | Source and provenance | Verification |
 | --- | --- | --- |
 | EDGE-SRC-001 | [Programme](../../../TODO.md) and [domain register](../../capabilities/azure-domain-register.yaml) v1. | Repository reviewed 2026-12-08; detailed requirements and estate unverified. |
 | EDGE-SRC-002 | [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md). | Repository guardrail intent; revision unrecorded. |
-| EDGE-SRC-003 | [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md), dated 2026-12-07; [networking selection guide](../../tech-select-guide/technology-selection-guide-networking.md). | ADR Proposed; guide explicitly excludes global balancing pending architecture review. |
-| EDGE-SRC-004 | [Azure Front Door overview](https://learn.microsoft.com/en-us/azure/frontdoor/front-door-overview). | Opened and checked 2026-12-08 for global edge HTTP traffic. No tier, region, origin-network or specific security capability is established by this draft. |
+| EDGE-SRC-003 | [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md), dated 2026-12-07; [networking selection guide](../../tech-select-guide/technology-selection-guide-networking.md). | ADR Recommended; guide explicitly excludes global balancing pending architecture review. |
+| EDGE-SRC-004 | [Azure Front Door overview](https://learn.microsoft.com/en-us/azure/frontdoor/front-door-overview). | Opened and checked 2026-12-08 for global edge HTTP traffic. No tier, region, origin-network or specific security capability is established by this design. |
 
 | Requirement ID | Requirement and source | Target or acceptance | Design and pattern | Validation and evidence |
 | --- | --- | --- | --- | --- |
@@ -74,8 +74,8 @@ intent within its stated scope. Acceptance criteria and approvals are missing.
 
 | Artefact or record | Version and source of truth | Related IDs | Owner and verification |
 | --- | --- | --- | --- |
-| EDGE-REQ-001–005, EDGE-DEC-001–003 | This document v0.1; proposed local traceability. Shared machine-readable model and tested revision unverified. | EDGE-SRC-001–004; tables below. | Repository/network owners confirm provenance and acceptance. |
-| ADR-0001 | EDGE-SRC-003; Proposed, not an edge decision. | EDGE-DEC-002; private access conditional on support. | Architecture/network owners; acceptance missing. |
+| EDGE-REQ-001–005, EDGE-DEC-001–003 | This document v0.1; recommended local traceability. Shared machine-readable model and tested revision unverified. | EDGE-SRC-001–004; tables below. | Repository/network owners confirm provenance and acceptance. |
+| ADR-0001 | EDGE-SRC-003; Recommended, not an edge decision. | EDGE-DEC-002; private access conditional on support. | Architecture/network owners; acceptance missing. |
 | GR-001–003 | EDGE-SRC-002; revision unrecorded. | EDGE-REQ-002–003, 005; lifecycle table below. | Security/policy owners; actual scope and enforcement missing. |
 | VNet pattern and implementation | [Pattern](../../patterns/networking/virtual-network.md) v0.1 says planned; [module](../../../infra/terraform/modules/networking/virtual-network/README.md) and [single-service root](../../../infra/terraform/examples/virtual-network/README.md) exist. | EDGE-REQ-002 dependency only, not edge implementation. | Engineering/repository owners reconcile status and tested revision. |
 | Edge pattern, deployment and evidence | None identified; source of truth, versions and evidence unverified. | EDGE-REQ-001–005. | Engineering and network owners to establish. |
@@ -85,18 +85,18 @@ intent within its stated scope. Acceptance criteria and approvals are missing.
 ### Topology and flows
 
 **Diagram placeholder:** create a logical context and trust-boundary
-view for platform architects. Show external clients and DNS, proposed global
+view for platform architects. Show external clients and DNS, recommended global
 HTTP edge, optional separately assessed regional ingress, consumer-owned
 origins, identity/control plane, certificate dependency and monitoring.
 Label request and response directions, transport, ownership and external
-dependencies; distinguish proposed elements and unknown origin paths from
+dependencies; distinguish recommended elements and unknown origin paths from
 implemented ones. No editable source or render exists; visual review pending.
 
-Clients resolve an agreed name and send HTTP traffic to the proposed edge.
+Clients resolve an agreed name and send HTTP traffic to the recommended edge.
 The edge forwards eligible requests to consumer-owned origins through a path
 that must be selected and verified; responses return to clients. Operators
 submit and approve configuration through a separately authorised management
-boundary. Health, security and access signals are proposed to flow to
+boundary. Health, security and access signals are recommended to flow to
 monitoring and incident responders. DNS and certificate changes cross
 independently owned boundaries. Actual DNS, origin isolation, paths and
 failover behaviour remain unverified.
@@ -107,7 +107,7 @@ failover behaviour remain unverified.
 | --- | --- | --- | --- |
 | Global HTTP edge | Candidate for EDGE-REQ-001, 004–005. | Azure Front Door is a community starting point for global HTTP traffic (EDGE-SRC-004), not a universal or Microsoft-mandated selection. Verify current SKU, feature, region and limits. | Network owner; no deployment. |
 | DNS, domains and certificates | Consumer-facing names and protected transport; EDGE-REQ-001, 003–004. | Domain authority, certificate issuance, renewal and approved TLS baseline; behaviour and versions TBD. | DNS/security/consumer owners; tests missing. |
-| Origin and network boundary | Approved paths and origin health; EDGE-REQ-002–004. | Origin protocol, reachability, authentication and bypass controls require explicit design. [Inspection draft](network-security-inspection-platform.md) and [private connectivity draft](private-service-connectivity-platform.md) are dependencies, not proof of support. | Network/consumer/security; path evidence missing. |
+| Origin and network boundary | Approved paths and origin health; EDGE-REQ-002–004. | Origin protocol, reachability, authentication and bypass controls require explicit design. [Inspection design](network-security-inspection-platform.md) and [private connectivity design](private-service-connectivity-platform.md) are dependencies, not proof of support. | Network/consumer/security; path evidence missing. |
 | Control and telemetry | Configuration, access, health, alerts and attribution; EDGE-REQ-002–005. | Identity, monitoring, retention and GR-003 tag support to verify. | Operations/governance; integrations unverified. |
 
 ### Enterprise integration
@@ -122,18 +122,18 @@ failover behaviour remain unverified.
 
 ## Technical design and decisions
 
-All decisions are proposals; decision-makers and any consequential ADR are
+All decisions are recommendations; decision-makers and any consequential ADR are
 unconfirmed. The [ADR catalogue](../../adrs/README.md) includes candidates but
 does not decide this service. Confirm the choice with the owner before
 committing consumers. Exceptions require scope, rationale, risk,
 compensating controls, accountable approval and review or expiry; none is
 approved here.
 
-| Decision ID | Requirements | Choice, rationale and trade-off | Status and evidence | Proposed owner |
+| Decision ID | Requirements | Choice, rationale and trade-off | Status and evidence | Recommended owner |
 | --- | --- | --- | --- | --- |
-| EDGE-DEC-001 | EDGE-REQ-001, 004–005 | Start global HTTP assessment with Azure Front Door, supported at this broad level by EDGE-SRC-004; compare alternatives against protocol, locality and operations. Shared edge simplifies a common interface but concentrates dependency. | Proposed; no SKU or service selection accepted. | Network architect. |
-| EDGE-DEC-002 | EDGE-REQ-002–003 | Define each edge, origin and management trust boundary; protect transport and control origin bypass, with approved exceptions. Private access is conditional on verified compatibility. | Proposed; GR-001/002 and Proposed ADR-0001; implementation missing. | Network/security/consumer owners. |
-| EDGE-DEC-003 | EDGE-REQ-004–005 | Agree health, recovery, telemetry, capacity and cost ownership before onboarding. More shared operations and monitoring increase cost and coordination. | Proposed; targets and evidence missing. | Operations/network/FinOps. |
+| EDGE-DEC-001 | EDGE-REQ-001, 004–005 | Start global HTTP assessment with Azure Front Door, supported at this broad level by EDGE-SRC-004; compare alternatives against protocol, locality and operations. Shared edge simplifies a common interface but concentrates dependency. | Recommended; no SKU or service selection accepted. | Network architect. |
+| EDGE-DEC-002 | EDGE-REQ-002–003 | Define each edge, origin and management trust boundary; protect transport and control origin bypass, with approved exceptions. Private access is conditional on verified compatibility. | Recommended; GR-001/002 and Recommended ADR-0001; implementation missing. | Network/security/consumer owners. |
+| EDGE-DEC-003 | EDGE-REQ-004–005 | Agree health, recovery, telemetry, capacity and cost ownership before onboarding. More shared operations and monitoring increase cost and coordination. | Recommended; targets and evidence missing. | Operations/network/FinOps. |
 
 ### Alternatives and variants
 
@@ -149,7 +149,7 @@ approved here.
 Assets include domains, certificates, configuration, traffic, origin services
 and telemetry. Trust boundaries are client-to-edge, edge-to-origin, operator
 control plane and telemetry destination. Security must produce a formal
-threat model; the following are proposals, not accepted residual risks.
+threat model; the following are recommendations, not accepted residual risks.
 
 | Threat / risk ID | Requirements and controls | Mitigation and owner | Tests and evidence | Residual risk and disposition |
 | --- | --- | --- | --- | --- |
@@ -216,7 +216,7 @@ Example gates, subject to owner agreement, not approvals:
 
 | Gate | Evidence sought | Reviewers and outcome |
 | --- | --- | --- |
-| Draft | Sources, interface, requirements and open risks reviewed. | Network architecture owner; acceptance missing. |
+| Design | Sources, interface, requirements and open risks reviewed. | Network architecture owner; acceptance missing. |
 | Architecture approval | Threat model, choices, exceptions, contracts and responsibilities accepted separately. | Architecture, security, engineering and operations; all outstanding. |
 | Deployable | Pattern, root, controls, tests, versions and operational arrangements verified. | Engineering, security and operations; all outstanding. |
 
@@ -233,7 +233,7 @@ operational acceptance are separate; none is recorded.
 - [ ] Validate links and diagrams, recording revision, commands and evidence.
 
 On 2026-12-08 a manual check matched the relative link targets in
-this draft and its domain index against repository listings; none were
+this and its domain index against repository listings; none were
 missing. This was not an automated link check; no tested revision or command
 is recorded. Cited Microsoft Learn pages were opened and checked 2026-12-08.
 Diagrams, controls and Azure were not tested.
@@ -267,7 +267,7 @@ Consumers must provide DNS authority, origin endpoints, protocol, health
 semantics, traffic profile and recovery requirements. Service targets,
 support boundaries and variant eligibility remain unagreed.
 
-| Candidate | Proposed service-specific design and trade-off |
+| Candidate | Recommended service-specific design and trade-off |
 | --- | --- |
 | Azure Front Door | Global HTTP(S) reverse-proxy candidate: configure routes, origin groups and health probes, domain and certificates; assess WAF policy and origin access restrictions. The edge-to-origin path and any private-origin option must be checked for the chosen SKU and origin. Prevent direct-origin bypass separately; WAF does not replace origin authorisation. Origin health, TLS, caching and rule changes need consumer tests. [Front Door overview](https://learn.microsoft.com/en-us/azure/frontdoor/front-door-overview) and [Front Door WAF](https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/afds-overview). |
 | Azure Traffic Manager | DNS-based candidate: configure a profile, routing method, endpoint names and probes; clients connect to the selected endpoint rather than sending application traffic through Traffic Manager. It is not a reverse proxy, TLS terminator or WAF. DNS caching and client behaviour affect failover, so TTL is not a guaranteed recovery time. Endpoint protection and TLS remain with the workload. [Traffic Manager overview](https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-overview) and [how Traffic Manager works](https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-how-it-works). |
@@ -280,14 +280,14 @@ context, including routing methods, probes, limits, origin support and
 regional availability, remains **unverified** and untested; see
 EDGE-OPEN-002.
 
-Proposed decision EDGE-DEC-004 (EDGE-REQ-001–005): compare proxy versus DNS
+Recommended decision EDGE-DEC-004 (EDGE-REQ-001–005): compare proxy versus DNS
 routing using protocol, edge inspection, DNS behaviour, origin isolation,
 latency and failure tests. Neither is approved. For Traffic Manager, add DNS
 authority, resolver caches and direct endpoint paths to the diagram
 placeholder and threat model; test DNS answers and actual client reconnection
 under endpoint failure. For Front Door, test rule matching, WAF false positives,
 origin bypass and both TLS legs. Consumers operate origins; network platform
-proposes profile/edge and probe operations; DNS and security own their
+recommends profile/edge and probe operations; DNS and security own their
 respective dependencies. All ownership, threat acceptance and runbooks remain
 unverified.
 

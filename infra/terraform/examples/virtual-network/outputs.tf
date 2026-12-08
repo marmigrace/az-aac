@@ -6,8 +6,8 @@ output "name" {
   value = module.virtual_network.name
 }
 
-output "resource_group_name" {
-  value = module.virtual_network.resource_group_name
+output "parent_id" {
+  value = module.virtual_network.parent_id
 }
 
 output "location" {
@@ -16,4 +16,8 @@ output "location" {
 
 output "address_space" {
   value = module.virtual_network.address_space
+}
+
+output "subnet_ids" {
+  value = module.virtual_network.subnet_ids
 }

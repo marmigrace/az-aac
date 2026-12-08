@@ -1,6 +1,6 @@
 ---
 type: reference-architecture
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -11,16 +11,16 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status | Draft; proposed, not approved or deployable |
+| Maturity | Guidance; not deployable |
 | Version | 0.1 |
 | Domain | Management; compute, networking, identity, security and governance dependencies |
 | Owner | Platform service owner, unassigned |
-| Last reviewed | Repository context, 2026-12-08; overview source checked during drafting on 2026-12-08, not independently verified |
+| Last reviewed | Repository context, 2026-12-08; overview source checked during authoring on 2026-12-08, not independently verified |
 
 ## Business need and platform outcome
 
 The agreed 30-topic programme and task request (ASR-SRC-001) call for a
-reusable platform recovery service interface. The proposed outcome is a
+reusable platform recovery service interface. The recommended outcome is a
 governed way to request, configure, observe and exercise replication and
 failover, with clear consumer responsibilities. Azure Site Recovery provides
 replication and failover capabilities and requires dependency and recovery
@@ -37,9 +37,9 @@ orchestration across dependencies, business continuity, data validation,
 recovery order and acceptance belong to the consumer.
 
 Replication and failover are not backup or long-term retention. The separate
-[Azure Backup platform draft](azure-backup-platform.md) covers protection and
+[Azure Backup platform design](azure-backup-platform.md) covers protection and
 restore interfaces; consumers must assess both capabilities against their
-risks, including corruption or destructive changes. Neither draft proves
+risks, including corruption or destructive changes. Neither proves
 coverage or substitutes for a tested workload recovery plan.
 
 Assume enterprise landing zone, identity, network, monitoring, incident and
@@ -52,12 +52,12 @@ existing protection is assumed.
 
 ### Platform service contract
 
-| Element | Proposed scope or gap | Owner and evidence |
+| Element | Recommended scope or gap | Owner and evidence |
 | --- | --- | --- |
 | Consumers and interfaces | Workload and platform teams request onboarding, review health, request an exercise or authorised failover and coordinate return. Operators administer protection and recovery configuration. Request channels, Azure management interfaces, API versions and eligible assets TBD. | Platform and consumer owners; agreement missing. |
 | Variants and prerequisites | Azure Site Recovery supports Azure-to-Azure and external-to-Azure replication in general (ASR-SRC-003). This platform does not yet offer either; both are candidate source/destination variants. Verify exact source types, versions, regions, dependencies and restrictions before selecting either. Consumer supplies inventory, authority and recovery requirements; enterprise owners supply destination capacity and connectivity. | Platform, consumer and dependency owners; support unverified. |
 | Service expectations | Protection coverage, replication health, support hours, response, RPO, RTO, exercise frequency and recovery capacity are TBD. No service or workload SLO is agreed. | Service and workload owners; agreement missing. |
-| Ownership | Platform proposes shared configuration, monitoring and coordination; consumers own assets, workload sequence, data and acceptance. Identity, network, destination, provider and incident escalation boundaries require agreement. | Roles proposed, not assigned. |
+| Ownership | Platform recommends shared configuration, monitoring and coordination; consumers own assets, workload sequence, data and acceptance. Identity, network, destination, provider and incident escalation boundaries require agreement. | Roles recommended, not assigned. |
 
 ## Requirements and traceability
 
@@ -82,8 +82,8 @@ guardrails; acceptance criteria and accountable authority remain unverified.
 
 | Record | Version, provenance and source of truth | Related IDs and owner action |
 | --- | --- | --- |
-| Requirements and ASR-DEC-001–005 | This draft v0.1; ASR-SRC-001–004; enterprise source of truth unverified. | ASR-REQ-001–005; platform owner to agree criteria and decision authority. |
-| Pattern and component | ASR-SRC-004 register v1; no Site Recovery pattern or golden component identified. | ASR-REQ-001–005; engineering to identify or propose implementation. |
+| Requirements and ASR-DEC-001–005 | This design v0.1; ASR-SRC-001–004; enterprise source of truth unverified. | ASR-REQ-001–005; platform owner to agree criteria and decision authority. |
+| Pattern and component | ASR-SRC-004 register v1; no Site Recovery pattern or golden component identified. | ASR-REQ-001–005; engineering to identify or recommend implementation. |
 | Guardrails and controls | ASR-SRC-002, working-tree revision unverified; [control inventory](../../../infra/policy-as-code/README.md). | ASR-REQ-003–005; policy owner to verify scope and lifecycle coverage. |
 | Deployment, tests and evidence | No Site Recovery root, tested revision or results identified; [landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffold only. | ASR-REQ-001–005; engineering and operations to supply evidence. |
 
@@ -96,14 +96,14 @@ revision and source of truth; links and IDs do not prove implementation.
 ### Topology and flows
 
 **Diagram placeholder:** create a logical context view and, once
-placement is agreed, a separate deployment view. Show proposed versus
+placement is agreed, a separate deployment view. Show recommended versus
 implemented elements; source and recovery environments and regions; service
 management and protection boundaries; consumer and operator identities;
 replication, exercise, failover, return, management and alert flows; and
 external dependencies and trust transitions. Editable source and render are
 pending; no diagram or deployment is evidenced.
 
-Proposed logical flow, not an implementation:
+Recommended logical flow, not an implementation:
 
 1. A consumer requests protection and supplies the source inventory,
    dependency map, recovery authority and objectives. Platform and dependency
@@ -136,7 +136,7 @@ Proposed logical flow, not an implementation:
 
 Service APIs, agents, encryption options, networking, interoperability and
 limits are not verified. Privilege separation, exercises and monitored
-coverage are proposed design practices, not Microsoft mandates.
+coverage are recommended design practices, not Microsoft mandates.
 
 ### Enterprise integration
 
@@ -144,25 +144,25 @@ coverage are proposed design practices, not Microsoft mandates.
 | --- | --- | --- |
 | Landing zone | Enterprise owner provides source and destination placement, quotas and governance; platform verifies service prerequisites; consumer identifies dependencies. | [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffold only; placements and quotas TBD. |
 | Identity | Identity owner provides lifecycle and emergency access; platform scopes administration and recovery; consumer authorises workload actions. | Roles, privileges, separation and denied-access tests TBD. |
-| Networking | Network owner supplies approved source, service, exercise and destination paths and DNS; platform and consumer validate flows. | GR-001 applies by scope; [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) is Proposed. Private connectivity support and DNS unverified. |
+| Networking | Network owner supplies approved source, service, exercise and destination paths and DNS; platform and consumer validate flows. | GR-001 applies by scope; [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) is Recommended. Private connectivity support and DNS unverified. |
 | Governance | Governance owner agrees scopes, tags, policies and exception process; platform maintains configuration. | Assignments, exemptions and resource applicability unverified. |
-| Monitoring | Platform monitors protection and recovery operations; consumer validates workload health; incident owner provides routing. | [Monitor draft](azure-monitor-platform.md); signals, recipients, retention and support hours TBD. |
+| Monitoring | Platform monitors protection and recovery operations; consumer validates workload health; incident owner provides routing. | [Monitor design](azure-monitor-platform.md); signals, recipients, retention and support hours TBD. |
 
 ## Technical design and decisions
 
-All decisions below are proposed, with accountable decision-makers and
+All decisions below are recommended, with accountable decision-makers and
 acceptance evidence unassigned. The [ADR catalogue](../../adrs/README.md)
 contains reliability, identity, data protection and cost candidates, not an
 accepted Site Recovery decision. Ask the repository owner whether consequential
 choices need ADRs.
 
-| Decision ID | Requirements | Proposal, rationale and trade-off | Status and owner |
+| Decision ID | Requirements | Recommendation, rationale and trade-off | Status and owner |
 | --- | --- | --- | --- |
-| ASR-DEC-001 | ASR-REQ-001/003 | Offer only individually verified variants; group protection boundaries by ownership, isolation and supported placement. Shared boundaries may simplify operations but concentrate access and impact. | Proposed; platform owner TBD. |
-| ASR-DEC-002 | ASR-REQ-002/005 | Agree recovery authority, dependencies, recovery points, exercises, failover and return procedures per consumer. More thorough exercises require capacity and coordination. | Proposed; recovery and consumer owners TBD; ASR-SRC-003. |
-| ASR-DEC-003 | ASR-REQ-003 | Separate privileged configuration and recovery authority where feasible; apply GR-001/002 to relevant paths and test access and encryption. Controls depend on service support. | Proposed; security owner TBD. |
-| ASR-DEC-004 | ASR-REQ-004 | Forecast source change rate, destination capacity, transfer and operational costs; attribute shared costs. Estimates depend on variant, pricing and usage. | Proposed; platform and finance owners TBD. |
-| ASR-DEC-005 | ASR-REQ-001/005 | Reconcile inventory and replication health, route incidents and version changes with recovery and rollback plans. This adds operating effort. | Proposed; operations owner TBD. |
+| ASR-DEC-001 | ASR-REQ-001/003 | Offer only individually verified variants; group protection boundaries by ownership, isolation and supported placement. Shared boundaries may simplify operations but concentrate access and impact. | Recommended; platform owner TBD. |
+| ASR-DEC-002 | ASR-REQ-002/005 | Agree recovery authority, dependencies, recovery points, exercises, failover and return procedures per consumer. More thorough exercises require capacity and coordination. | Recommended; recovery and consumer owners TBD; ASR-SRC-003. |
+| ASR-DEC-003 | ASR-REQ-003 | Separate privileged configuration and recovery authority where feasible; apply GR-001/002 to relevant paths and test access and encryption. Controls depend on service support. | Recommended; security owner TBD. |
+| ASR-DEC-004 | ASR-REQ-004 | Forecast source change rate, destination capacity, transfer and operational costs; attribute shared costs. Estimates depend on variant, pricing and usage. | Recommended; platform and finance owners TBD. |
+| ASR-DEC-005 | ASR-REQ-001/005 | Reconcile inventory and replication health, route incidents and version changes with recovery and rollback plans. This adds operating effort. | Recommended; operations owner TBD. |
 
 ### Alternatives and variants
 
@@ -185,7 +185,7 @@ management and service-to-destination flows cross trust boundaries. This
 preliminary assessment is not a security review; a security owner must
 produce a threat model and obtain risk acceptance. All roles are unassigned.
 
-| Risk ID and requirements/controls | Proposed mitigation and owner | Tests, residual risk and disposition |
+| Risk ID and requirements/controls | Recommended mitigation and owner | Tests, residual risk and disposition |
 | --- | --- | --- |
 | ASR-RISK-001: unauthorised failover, configuration change or data access; ASR-REQ-003/005, GR-001/002 | Scope privileges, separate authorisation and monitor changes; security and platform owners. | Denied access and audit tests missing; privileged compromise remains; acceptance unverified. |
 | ASR-RISK-002: exposed replication or recovery data; ASR-REQ-003, GR-001/002 | Document flows, validate network boundaries, encryption and key dependencies; network and security owners. | Transport, at-rest, DNS and key recovery evidence missing; disclosure risk remains; acceptance unverified. |
@@ -196,13 +196,13 @@ produce a threat model and obtain risk acceptance. All roles are unassigned.
 
 | Requirements | Pattern and readiness | Platform fit and gap |
 | --- | --- | --- |
-| ASR-REQ-001–005 | [Management patterns](../../patterns/management/README.md): none documented or deployable. | No Site Recovery golden component, supported variants or constraints; engineering owner to propose and validate. |
-| ASR-REQ-003 | [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md), Proposed; not a service pattern. | Network dependency only; no verified Site Recovery endpoint, DNS or path design. |
+| ASR-REQ-001–005 | [Management patterns](../../patterns/management/README.md): none documented or deployable. | No Site Recovery golden component, supported variants or constraints; engineering owner to recommend and validate. |
+| ASR-REQ-003 | [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md), Recommended; not a service pattern. | Network dependency only; no verified Site Recovery endpoint, DNS or path design. |
 
 ## Well-Architected Framework and evidence
 
 Platform-level assessment, not certification. ASR-SRC-003 supports only the
-overview claims stated above; the responses below are proposals. The
+overview claims stated above; the responses below are recommendations. The
 [WAF pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars)
 link was opened and checked 2026-12-08. Request an
 evidence-verifier review of all service-specific behaviour, limits, regional
@@ -218,7 +218,7 @@ support and current sources before reliance; no such review is evidenced.
 
 ## Operating model and consumer lifecycle
 
-Responsibilities are proposed, not accepted; provider support and escalation
+Responsibilities are recommended, not accepted; provider support and escalation
 boundaries remain unagreed.
 
 | Activity | Platform responsibility | Consumer or dependency responsibility | Evidence or action |
@@ -271,7 +271,7 @@ Example gates only, subject to owner agreement:
 
 | Gate | Evidence to obtain | Accountable reviewers and outcome |
 | --- | --- | --- |
-| Draft | Scope, sources, traceability, contract and open risks reviewed. | Platform architecture owner; no acceptance recorded. |
+| Design | Scope, sources, traceability, contract and open risks reviewed. | Platform architecture owner; no acceptance recorded. |
 | Architecture approval | Trade-offs, threat model, exceptions and ownership accepted separately. | Architecture, security, engineering and operations reviewers; all unverified. |
 | Deployable | Versioned pattern, root, inputs, tests, guardrails and operational arrangements reviewed. | Engineering, security and operations reviewers; all unverified. |
 
@@ -304,12 +304,12 @@ architecture approval. No gate or reviewer acceptance has been agreed.
 ## Related artefacts and sources
 
 - [Azure Backup platform](azure-backup-platform.md) and
-  [Azure Monitor platform](azure-monitor-platform.md): separate drafts.
+  [Azure Monitor platform](azure-monitor-platform.md): separate designs.
 - [Management pattern index](../../patterns/management/README.md) and
   [ADR catalogue](../../adrs/README.md); Site Recovery service guide,
   selection guide and workload composition not identified.
 - [Microsoft Site Recovery overview](https://learn.microsoft.com/en-us/azure/site-recovery/site-recovery-overview):
-  checked during drafting on 2026-12-08 for the limited claims in
+  checked during authoring on 2026-12-08 for the limited claims in
   ASR-SRC-003, not independently verified.
 - [Azure Well-Architected Framework pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars):
   opened and checked 2026-12-08.

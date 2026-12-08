@@ -15,7 +15,7 @@ in a single diagram.
 
 ## Draw consistently
 
-- Show a clear title, purpose, scope, status, author or owner, version, last
+- Show a clear title, purpose, scope, maturity, author or owner, version, last
   updated date and links to the related architecture and decisions. Identify
   assumptions and external dependencies alongside the diagram.
 - Label systems, services, boundaries and meaningful relationships. Use
@@ -32,7 +32,7 @@ in a single diagram.
   the [icon catalogue and terms](../../icons/README.md): do not crop, rotate,
   flip, distort or recolour Microsoft icons, or use them as logos for another
   product. Use generic shapes for conceptual or external systems.
-- Distinguish proposed, optional, external and implemented components; a
+- Distinguish recommended, optional, external and implemented components; a
   diagram is not evidence that a control, configuration or deployment exists.
   Do not include private addresses, identifiers, secrets or organisation-specific
   details.

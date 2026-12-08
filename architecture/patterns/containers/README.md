@@ -2,9 +2,10 @@
 
 Scope: container image registry and promotion capabilities.
 
-| Pattern | Status | Scope |
+| Pattern | Maturity | Scope |
 | --- | --- | --- |
-| [Private Azure Container Registry golden component](private-acr.md) | Planned; not verified end-to-end | Module and single-service root exist; connectivity and promotion are external dependencies |
+| [Private Azure Container Registry golden component](private-acr.md) | Buildable; not verified end-to-end | Module and single-service root exist; connectivity and promotion are external dependencies |
+| [Private Azure Kubernetes Service cluster baseline](private-aks.md) | Guidance only, no Terraform yet; no controls | AKS Automatic design only; network, DNS, egress and registry are external dependencies |
 
 The [domain register](../../capabilities/azure-domain-register.yaml) records
 that the ACR component path exists; the

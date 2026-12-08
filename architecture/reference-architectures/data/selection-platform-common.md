@@ -1,6 +1,6 @@
 ---
 type: reference-architecture
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -9,10 +9,10 @@ review_by: 2027-06-08
 
 ## Document information
 
-Draft 0.1, 2026-12-08; data domain with compute, containers, networking,
+Design 0.1, 2026-12-08; data domain with compute, containers, networking,
 security and management dependencies. Accountable owner and last review:
-unverified. This baseline is part of the linked technology drafts, not an
-independently offered service. It describes proposed responsibilities, not an
+unverified. This baseline is part of the linked technology designs, not an
+independently offered service. It describes recommended responsibilities, not an
 approved design, deployment or operating agreement.
 
 ## Scope, provenance and requirements
@@ -33,26 +33,26 @@ networks. Apply GR-002 to the actual data and paths, and GR-003 to taggable
 Azure resources; check non-Azure equivalents rather than assuming Azure
 controls apply.
 
-These are proposed design needs, not invented enterprise mandates. They apply
-to each linked draft, whose numbered decisions and technology-specific
+These are recommended design needs, not invented enterprise mandates. They apply
+to each linked design, whose numbered decisions and technology-specific
 validation complete the trace. Acceptance criteria, source of truth beyond
-these drafts, owners and tested revision remain unverified. No shared
+these designs, owners and tested revision remain unverified. No shared
 machine-readable traceability model was identified.
 
 | Stable ID and source | Need and design response | Acceptance and validation owner |
 | --- | --- | --- |
-| S-REQ-001; S-SRC-001/002 | Define consumers, interface, variants and boundary; see each draft's contract and D1. | Platform and consumer agree support matrix and test interface; no evidence. |
+| S-REQ-001; S-SRC-001/002 | Define consumers, interface, variants and boundary; see each design's contract and D1. | Platform and consumer agree support matrix and test interface; no evidence. |
 | S-REQ-002; S-SRC-002/003 | Define access, network, encryption and trust flows; D2, threat and control tables. | Security and network test allowed and denied access, transport and paths; no evidence. |
 | S-REQ-003; S-SRC-001/002 | Define failure, protection and recovery; D3 and operations. | Data and service owners agree RPO/RTO, retention and restore test; no evidence. |
 | S-REQ-004; S-SRC-001/003 | Address capacity, performance and cost attribution; D4 and WAF. | Platform and finance agree workload profile, limits and allocation; no evidence. |
-| S-REQ-005; S-SRC-002 | Define operations, change and consumer lifecycle; operations below and per draft. | Operations and consumers agree support and runbooks; no evidence. |
+| S-REQ-005; S-SRC-002 | Define operations, change and consumer lifecycle; operations below and per design. | Operations and consumers agree support and runbooks; no evidence. |
 | S-REQ-006; S-SRC-002/003 | Trace pattern, implementation and control lifecycle before promotion; deployment table below. | Engineering and security establish versions, tests and assignment evidence; none supplied. |
 
-Individual D1–D4 identifiers are local to the respective draft, not ADRs.
-The [ADR catalogue](../../adrs/README.md) contains ADR-0001, Proposed, for
+Individual D1–D4 identifiers are local to the respective design, not ADRs.
+The [ADR catalogue](../../adrs/README.md) contains ADR-0001, Recommended, for
 hub-spoke and private connectivity; it does not approve any of these designs.
-Sources linked in individual drafts are primary product references, opened and
-checked 2026-12-08. Unless a draft states a point from that check, product
+Sources linked in individual designs are primary product references, opened and
+checked 2026-12-08. Unless a states a point from that check, product
 behaviour, interface, SKU, region, limit, recovery and compatibility
 assertions remain **unverified**; the platform owner should request
 evidence-verifier review. No approval is implied by a link. The
@@ -64,7 +64,7 @@ link was also opened and checked 2026-12-08.
 The estate baseline and target are unknown. Assume an enterprise landing zone
 and governance scope, identity, network/DNS, monitoring, recovery and key
 services exist; owners, availability and compatibility are unverified. The
-platform owner proposes infrastructure and service configuration; consumers
+platform owner recommends infrastructure and service configuration; consumers
 own workload data, usage profile, application permissions and recovery
 acceptance; enterprise teams provide and operate their dependencies; providers
 operate only what their actual agreements specify. Determine tenant, billing,
@@ -72,19 +72,19 @@ service and operator boundaries separately, especially for SaaS. Service
 hours, availability, support response, throughput, RPO/RTO, retention and
 allocation are unagreed, not service commitments.
 
-| Lifecycle | Proposed platform activity | Consumer or external dependency | Gap |
+| Lifecycle | Recommended platform activity | Consumer or external dependency | Gap |
 | --- | --- | --- | --- |
 | Onboard | Validate identity, scope, paths, policy, capacity and protection. | Supply classification, clients, access, recovery and cost owner; test integration. | Intake and acceptance unverified. |
 | Operate | Monitor health, access, capacity, cost and changes; route incidents and coordinate recovery. | Own data and application alerts; identity, network and monitoring teams support dependencies. | Signals, support, retention, escalation and restore exercises unverified. |
 | Change and migrate | Assess interface, version, policy and dependency impact; stage change, communicate and agree rollback triggers. | Test compatibility, data transfer and cutover. | No migration or rollback plan; destructive changes may not be reversible without verified recovery. |
-| Exceptions and retirement | Record scope, risk, compensating controls, approver, review/expiry; propose deprecation and notice. | Risk owner accepts explicitly; consumer plans migration. | Authority, approvals and notice period unverified. |
+| Exceptions and retirement | Record scope, risk, compensating controls, approver, review/expiry; recommend deprecation and notice. | Risk owner accepts explicitly; consumer plans migration. | Authority, approvals and notice period unverified. |
 | Offboard | Revoke access and retire resources only after authorised retention and disposal. | Data owner authorises export, retention, deletion and recovery. | Runbook and evidence missing. |
 
 ## Deployment, patterns and guardrail lifecycle
 
 [Data patterns](../../patterns/data/README.md) have no documented deployable
 pattern. No option-specific golden component, runnable root, Terragrunt unit,
-version, state/backend owner or test evidence is established by these drafts.
+version, state/backend owner or test evidence is established by these designs.
 The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md)
 is a scaffold and the reserved cross-domain composition location, not a
 deployment. Modules must remain flat and independent. Engineering must
@@ -109,7 +109,7 @@ Provider-native controls and SaaS tenant controls require separate mapping.
 
 ## Promotion and open items
 
-Example gates require repository-owner agreement. Draft: architect and service
+Example gates require repository-owner agreement. Design: architect and service
 owner review scope, sources, contract and requirements. Architecture approval:
 architecture, security, engineering and operations separately review
 trade-offs, threat model, exceptions and ownership. Deployable: engineering,
@@ -118,7 +118,7 @@ runbooks. Environment verification: environment owner separately authorises
 and verifies actual configuration and recovery; it is not a prerequisite for
 general architecture approval. All gates and reviewer acceptances are open.
 
-| ID | Gap and action | Proposed owner |
+| ID | Gap and action | Recommended owner |
 | --- | --- | --- |
 | S-OPEN-001 | Agree baseline, target, acceptance criteria, owners, measurable contract and architecture authority. | Repository and platform owners |
 | S-OPEN-002 | Primary sources opened and checked 2026-12-08. Verify each remaining feature, region, limit and provider support; request evidence verification. | Platform and evidence verifier |

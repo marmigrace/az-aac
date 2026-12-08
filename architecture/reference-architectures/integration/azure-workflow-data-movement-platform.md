@@ -1,6 +1,6 @@
 ---
 type: reference-architecture
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -11,20 +11,20 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status | Draft; proposals, not approved, deployable or Azure-verified |
+| Maturity | Guidance; not deployable or verified in Azure |
 | Version | 0.1 |
 | Domain | Integration; data, networking, security, management and governance dependencies |
-| Owner | Integration platform service owner proposed; appointment unverified |
+| Owner | Integration platform service owner recommended; appointment unverified |
 | Last reviewed | 2026-12-08; repository context only |
 
 ## Business need and boundaries
 
 The [integration selection guide](../../tech-select-guide/technology-selection-guide-integration.md)
 identifies Logic Apps Standard for orchestration across systems and Data
-Factory for scheduled or bulk data movement. This draft covers two distinct
+Factory for scheduled or bulk data movement. This covers two distinct
 capabilities, not a requirement to deploy them together. Logic Apps
 workflow logic and Data Factory data pipelines remain workload-owned; the
-platform supplies proposed hosting, access, operational and lifecycle
+platform supplies recommended hosting, access, operational and lifecycle
 interfaces. Compute-hosted integration code and the data platform's
 transformation design are excluded. Baseline, target, region, owner and
 existing estate are unknown.
@@ -36,7 +36,7 @@ existing estate are unknown.
 | Consumers and interfaces | Workflow teams provide workflow definitions, triggers, connector configuration and endpoint contracts. | Data teams provide pipelines, datasets, linked-service connection details and schedules or triggers. | Platform and workload owners; API and definition versions TBD. |
 | Variants and prerequisites | Standard hosting, storage, connector identity and network paths are candidates; connector and runtime support unverified. | Integration runtime, source and destination connectivity and data-store permissions are prerequisites to investigate; runtime placement and connectivity support unverified. | Platform, network, identity and external system owners; support unverified. |
 | Expectations | Workflow availability, latency, throughput, retries, recovery and support hours TBD. | Load window, throughput, recovery, data freshness and support hours TBD. | Service and consumer owners; no SLO, RTO or RPO agreement. |
-| Ownership | Platform proposes hosting and shared operations; workflow owner handles business steps, error handling and connector contracts. | Platform proposes service administration; data owner handles mappings, data correctness, source/destination and recovery. | Proposed only; provider escalation and hand-offs unaccepted. |
+| Ownership | Platform recommends hosting and shared operations; workflow owner handles business steps, error handling and connector contracts. | Platform recommends service administration; data owner handles mappings, data correctness, source/destination and recovery. | Recommended only; provider escalation and hand-offs unaccepted. |
 
 ## Requirements and traceability
 
@@ -47,7 +47,7 @@ existing estate are unknown.
 | WD-S03 | [Logic Apps hosting comparison](https://learn.microsoft.com/en-us/azure/logic-apps/single-tenant-overview-compare), [Data Factory introduction](https://learn.microsoft.com/en-us/azure/data-factory/introduction), [integration runtime](https://learn.microsoft.com/en-us/azure/data-factory/concepts-integration-runtime). Opened and checked 2026-12-08; service behaviour, prerequisites and feature support for the selected configuration remain **unverified**. |
 | WD-S04 | [Integration patterns](../../patterns/integration/README.md), [domain register](../../capabilities/azure-domain-register.yaml) v1; no integration patterns documented. Working-tree revisions unrecorded. |
 
-| ID | Proposed need and source | Response, acceptance and evidence |
+| ID | Recommended need and source | Response, acceptance and evidence |
 | --- | --- | --- |
 | WD-R01 | Provide workflow and movement interfaces (S01) | WD-D01; eligible connector, runtime and interface versions TBD; interoperability tests missing. |
 | WD-R02 | Protect paths, data and credentials (S02) | WD-D02; classification, approved flows and access criteria TBD; denied-access and TLS tests missing. |
@@ -69,14 +69,14 @@ network/DNS, monitoring, management and data flow directions, trust
 transitions and unknown regions. Source and render are missing; follow the
 [diagram standard](../../diagrams/README.md).
 
-Proposed workflow flow: a trigger starts a workflow, whose actions call
+Recommended workflow flow: a trigger starts a workflow, whose actions call
 external systems through chosen connectors; operators separately manage
-deployment and observe failures. Proposed data flow: a trigger starts a
+deployment and observe failures. Recommended data flow: a trigger starts a
 pipeline which coordinates movement between separately owned stores through
 an appropriate integration runtime. Runtime, connector, trigger, identity
 and network compatibility are **unverified** for the selected configuration.
 
-| Decision | Requirements | Proposal, rationale and trade-off |
+| Decision | Requirements | Recommendation, rationale and trade-off |
 | --- | --- | --- |
 | WD-D01 | R01 | Keep workflow orchestration and bulk movement as separate offerings. Logic Apps: select built-in or managed connector only after checking authentication and execution location. Data Factory: select runtime based on reachable source and destination. Reduces misplaced workloads but creates two support paths; feature behaviour unverified. |
 | WD-D02 | R02 | Inventory each outbound connector or data-store flow and identity; prefer managed identity where supported, otherwise approved secret storage and rotation. Verify private networking, DNS, connector paths and runtime requirements; network isolation may restrict third-party integrations. |
@@ -92,7 +92,7 @@ isolation and recovery choices.
 Microsoft recommends that new data integration work start with Data Factory in
 Microsoft Fabric (WD-S03, Data Factory introduction). This is a recommendation,
 not a retirement of Azure Data Factory. Assess Fabric Data Factory as an
-alternative. Choosing Azure Data Factory is a proposed deviation from that
+alternative. Choosing Azure Data Factory is a recommended deviation from that
 recommendation. It needs an owner decision with recorded rationale and
 trade-offs (WD-O05); none is recorded yet.
 
@@ -146,8 +146,8 @@ Runbooks, support hours and hand-offs are missing.
 
 ## Promotion gates and open items
 
-Proposed gates, subject to repository owner agreement: platform owner reviews
-draft scope and contracts; architecture, security and operations separately
+Recommended gates, subject to repository owner agreement: platform owner reviews
+scope and contracts; architecture, security and operations separately
 approve architecture and residual risks; engineering, security and operations
 review deployability, tests, controls and handover. All decisions and dated
 evidence are missing. Environment authorisation and live verification are

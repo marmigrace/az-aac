@@ -1,13 +1,13 @@
 ---
 type: runbook
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
 
 # Virtual Network runbook
 
-Draft. **No step in this runbook has been tested**, and nothing has been
+Maturity: guidance. **No step in this runbook has been tested**, and nothing has been
 deployed to Azure. VNet work is partial and not verified end to end.
 
 ## Scope
@@ -58,7 +58,8 @@ Generic roles; no person or team is assigned.
 
 ### Add or change a subnet or connection
 
-This is outside the component. Before it happens:
+Subnets are inputs to the component; other connections are outside it. Before a
+change:
 
 1. Record the approved flows and both directions of routing.
 2. Choose an explicit outbound method for any subnet that needs one. For API

@@ -1,6 +1,6 @@
 ---
 type: reference-architecture
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -11,16 +11,16 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status | Draft; not approved, deployable or Azure-verified |
+| Maturity | Guidance; not deployable or verified in Azure |
 | Version | 0.1 |
 | Domain | Integration; AI, security, networking, governance and management dependencies |
-| Owner | API platform service owner proposed; appointment unverified |
+| Owner | API platform service owner recommended; appointment unverified |
 | Last reviewed | 2026-12-08; repository context and source status below |
 
 ## Business need and platform outcome
 
 The [programme](../../../TODO.md) includes an API Management platform (APM-S01).
-Propose a reusable, governed API access and management capability for platform
+Recommend a reusable, governed API access and management capability for platform
 and application teams, with explicit consumer and backend contracts. The
 programme is agreed for delivery; a sponsor, measurable outcome, requirements
 baseline and approval of this design are not evidenced.
@@ -31,7 +31,7 @@ Consider this platform for managed synchronous API interfaces, including
 internal or partner access where appropriate. It is not a message broker,
 workflow engine, API implementation or complete edge security architecture;
 see the [integration selection guide](../../tech-select-guide/technology-selection-guide-integration.md).
-The [AI gateway draft](../ai/azure-ai-gateway-platform.md) specifies additional
+The [AI gateway design](../ai/azure-ai-gateway-platform.md) specifies additional
 AI-specific controls on API Management (APIM), not a separate offering
 (APM-S05); feature availability varies by tier. The relationship does not require the two capabilities to share an instance.
 
@@ -42,11 +42,11 @@ expectations are unknown. Verify tiers, availability, limits and each required
 feature for the chosen configuration before selection. Platform operators own
 shared gateway configuration; backend and consumer teams own their APIs,
 data, applications and end-to-end outcomes. These responsibilities are
-proposed, not accepted.
+recommended, not accepted.
 
 ### Platform service contract
 
-| Contract element | Proposed scope or gap | Owner and evidence |
+| Contract element | Recommended scope or gap | Owner and evidence |
 | --- | --- | --- |
 | Consumers and interfaces | Authorised API consumers, API publishers and operators; gateway request/response, publishing and management interfaces. API specifications, versions, protocols, eligibility and administrative interfaces TBD. | Platform and consumer owners; agreement missing. |
 | Variants and prerequisites | Shared or isolated gateway; private or approved public paths are candidates, not supported offerings. Consumer supplies API owner, backend contract, classification, traffic, authentication and recovery needs. | Platform, network, security and backend owners; support unverified. |
@@ -64,7 +64,7 @@ APM-S IDs; acceptance criteria are unverified unless specified.
 | APM-S01 | [Programme](../../../TODO.md), agreed for delivery 2026-12-08, and task request | Scope only; approval record and versioned service requirements not supplied. |
 | APM-S02 | [Domain register](../../capabilities/azure-domain-register.yaml) v1; [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Repository files read 2026-12-08; applicability below. |
 | APM-S03 | [API Management key concepts](https://learn.microsoft.com/en-us/azure/api-management/api-management-key-concepts) | Opened and checked 2026-12-08 for APIM platform scope. No tier, policy or security claim verified by this citation. |
-| APM-S04 | [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md); [integration patterns](../../patterns/integration/README.md) | ADR Proposed; no integration patterns documented or deployable. |
+| APM-S04 | [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md); [integration patterns](../../patterns/integration/README.md) | ADR Recommended; no integration patterns documented or deployable. |
 | APM-S05 | [AI gateway capabilities](https://learn.microsoft.com/en-us/azure/api-management/genai-gateway-capabilities) | Opened and checked 2026-12-08; AI gateway is not a separate offering and availability varies by tier. |
 
 | Requirement ID | Need and source | Acceptance | Design and pattern | Validation and evidence |
@@ -77,8 +77,8 @@ APM-S IDs; acceptance criteria are unverified unless specified.
 
 | Artefact or record | Revision and provenance | Related IDs and owner action |
 | --- | --- | --- |
-| APM-R01–R05, APM-D01–D04 | This draft v0.1; canonical local proposals, enterprise authority unverified | Platform owner to agree requirements and choices. |
-| ADR-0001 and GR-001–003 | Repository files; working-tree revision unrecorded; ADR Proposed | R02, R04–R05; security and policy owners verify scope and evidence. |
+| APM-R01–R05, APM-D01–D04 | This design v0.1; canonical local recommendations, enterprise authority unverified | Platform owner to agree requirements and choices. |
+| ADR-0001 and GR-001–003 | Repository files; working-tree revision unrecorded; ADR Recommended | R02, R04–R05; security and policy owners verify scope and evidence. |
 | Patterns and implementation | APM-S02 register v1 and APM-S04 index; no APIM golden component identified | R01–R05; engineering to identify versioned component and entrypoint. |
 | Tests and evidence | No APIM test results, deployment or operating records identified | R01–R05; engineering and operations to supply revision-specific records. |
 
@@ -92,16 +92,16 @@ owner to confirm source of truth and revisions. Links do not prove enforcement.
 **Diagram placeholders:** produce context and logical trust-boundary
 views for platform architects, then a deployment view only when placement is
 known. Follow the [diagram standard](../../diagrams/README.md): show external
-consumers, API publishers and operators; proposed APIM gateway and management
+consumers, API publishers and operators; recommended APIM gateway and management
 interfaces; backend APIs, identity, network/DNS, telemetry and governance.
 Show directional request, response, management and telemetry flows, consumer,
 gateway, backend and administrator trust boundaries, unknown regions, and
-proposed versus external elements. Include the optional AI control boundary
-from the [AI gateway draft](../ai/azure-ai-gateway-platform.md); do not depict a
+recommended versus external elements. Include the optional AI control boundary
+from the [AI gateway design](../ai/azure-ai-gateway-platform.md); do not depict a
 separate Azure AI gateway service or an unverified deployment. Editable source
 and render are missing.
 
-Proposed flow: a consumer crosses the ingress and authorisation boundary to
+Recommended flow: a consumer crosses the ingress and authorisation boundary to
 the gateway; the gateway applies agreed controls and calls a separately owned
 backend across its own identity and network boundary; responses return to the
 consumer. Publishers and operators change configuration through a separate
@@ -124,7 +124,7 @@ Neither establishes APIM feature support. Verify actual methods and versions.
 
 ### Enterprise integration
 
-| Area | Dependency and proposed responsibility | Evidence or gap |
+| Area | Dependency and recommended responsibility | Evidence or gap |
 | --- | --- | --- |
 | Landing zone | Enterprise owner supplies placement and governance scopes; platform agrees regional and failure domains. | [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffolding. |
 | Identity | Identity owner supplies lifecycle; API owner authorises callers and backend access; platform scopes administration. | Supported authentication methods and roles unverified. |
@@ -134,14 +134,14 @@ Neither establishes APIM feature support. Verify actual methods and versions.
 
 ## Technical design and decisions
 
-| Decision ID | Requirements | Proposal, rationale and trade-off | Status / owner |
+| Decision ID | Requirements | Recommendation, rationale and trade-off | Status / owner |
 | --- | --- | --- | --- |
-| APM-D01 | R01, R04 | Shared API governance with separately versioned consumer and backend contracts; isolation per trust or service need may instead be preferable. Sharing reduces duplication but increases blast radius. | Proposed; platform owner unassigned. |
-| APM-D02 | R02 | Document flows, separate caller, operator and backend permissions, use encrypted transport and prefer supported managed identities. Apply GR-001 defaults conditionally; assess public exposure through approved exception. Private paths add DNS and operations dependencies. | Proposed; security and network owners. ADR-0001 is Proposed. |
-| APM-D03 | R01, R03, R05 | Version and review configuration; plan dependency failure, recovery and rollback before onboarding. Central change control improves consistency but slows releases. | Proposed; operations owner. |
-| APM-D04 | R04–R05 | Meter and monitor demand, errors, capacity and cost; assess request admission and isolation per consumer. Limits can protect shared capacity but can reject legitimate calls. | Proposed; platform and FinOps owners. |
+| APM-D01 | R01, R04 | Shared API governance with separately versioned consumer and backend contracts; isolation per trust or service need may instead be preferable. Sharing reduces duplication but increases blast radius. | Recommended; platform owner unassigned. |
+| APM-D02 | R02 | Document flows, separate caller, operator and backend permissions, use encrypted transport and prefer supported managed identities. Apply GR-001 defaults conditionally; assess public exposure through approved exception. Private paths add DNS and operations dependencies. | Recommended; security and network owners. ADR-0001 is Recommended. |
+| APM-D03 | R01, R03, R05 | Version and review configuration; plan dependency failure, recovery and rollback before onboarding. Central change control improves consistency but slows releases. | Recommended; operations owner. |
+| APM-D04 | R04–R05 | Meter and monitor demand, errors, capacity and cost; assess request admission and isolation per consumer. Limits can protect shared capacity but can reject legitimate calls. | Recommended; platform and FinOps owners. |
 
-For each published API, propose an owned specification and version, documented
+For each published API, recommend an owned specification and version, documented
 caller and backend authentication, transport, error and timeout contracts,
 and reviewed admission rules. Review control scope, inheritance and ordering,
 including whether a publisher can bypass a shared rule; test both permitted and
@@ -162,14 +162,14 @@ approver, review or expiry and dated approval; none is evidenced.
 | Shared APIM | R01–R05, D01 | Common API governance; shared failure, capacity, administration and cost allocation need assessment. |
 | Separate APIM instances | R02–R04, D01–D02 | Candidate for distinct trust, operational or compliance boundaries; more overhead and cost. No selection. |
 | Direct backend access | R01–R02, D01 | May avoid a gateway hop for a narrowly scoped interface; shifts access, governance and monitoring to the backend and requires review. |
-| AI gateway capability | R01–R05, D01 | APIM AI-specific control profile, not another service; [AI draft](../ai/azure-ai-gateway-platform.md) adds provider and token boundaries. |
+| AI gateway capability | R01–R05, D01 | APIM AI-specific control profile, not another service; [AI design](../ai/azure-ai-gateway-platform.md) adds provider and token boundaries. |
 
 ## Security and threat model
 
 Assets include API contracts, credentials, configuration, request/response
 data and logs. A formal threat model and risk acceptance are missing; security
 owner to assess caller/gateway, gateway/backend, management and monitoring
-boundaries. Mitigations are proposals, not verified APIM behaviour.
+boundaries. Mitigations are recommendations, not verified APIM behaviour.
 
 | Risk ID | Requirement / control | Mitigation and owner | Tests / evidence | Residual risk |
 | --- | --- | --- | --- | --- |
@@ -204,7 +204,7 @@ selection; no independent review is claimed.
 
 ## Operating model and consumer lifecycle
 
-| Activity | Proposed platform responsibility | Consumer or dependency responsibility | Evidence / action |
+| Activity | Recommended platform responsibility | Consumer or dependency responsibility | Evidence / action |
 | --- | --- | --- | --- |
 | Onboarding | Review API contract, access, capacity, controls and support boundary. | Supply owner, backend, classification, expected traffic and compatibility tests. | Eligibility and acceptance unverified. |
 | Operations | Monitor errors, capacity, policy changes, certificates and costs; coordinate incident, recovery and provider escalation. | Backend and consumer owners monitor their services and respond to shared incidents. | Alerts, retention, runbooks and objectives TBD. |
@@ -236,11 +236,11 @@ file existence does not prove equivalence or enforcement.
 
 ## Promotion gates and acceptance
 
-Proposed gates are subject to repository owner agreement; all remain open.
+Recommended gates are subject to repository owner agreement; all remain open.
 
 | Gate | Evidence prompt | Accountable reviewers / outcome |
 | --- | --- | --- |
-| Draft review | Scope, requirements, contract and risks reviewed. | Architect and platform owner; unverified. |
+| Design review | Scope, requirements, contract and risks reviewed. | Architect and platform owner; unverified. |
 | Architecture approval | Choices, threat model, exceptions and responsibilities accepted separately. | Architecture, security, engineering and operations; no acceptance. |
 | Deployable | Versioned component, entrypoint, controls, tests, dependencies and runbooks verified. | Engineering, security and operations; no acceptance. |
 | Environment authorisation | Separate live configuration, assignment, connectivity and operational handover evidence. | Environment, security and operations owners; no authorisation. |
@@ -256,7 +256,7 @@ Architecture approval, deployability and environment deployment are distinct.
 - [ ] Accept operational lifecycle, gates and environment-specific evidence.
 
 No product tests, live Azure checks, control tests, formal review or rendered
-diagrams were run. On 2026-12-08 local Markdown targets in both new drafts and
+diagrams were run. On 2026-12-08 local Markdown targets in both new designs and
 their indexes were enumerated and checked against repository views and file
 listings; no automated link checker or external link check was available.
 Exact tested repository revision is unrecorded.
@@ -276,9 +276,9 @@ Exact tested repository revision is unrecorded.
 - [AI gateway platform](../ai/azure-ai-gateway-platform.md) and [Foundry platform](../ai/microsoft-foundry-platform.md): distinct platform boundaries.
 - [Integration selection guide](../../tech-select-guide/technology-selection-guide-integration.md);
   [integration patterns](../../patterns/integration/README.md); no APIM service guide identified.
-- [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) Proposed;
+- [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) Recommended;
   [GR-001](../../guardrails/GR-001-network-isolation.md),
   [GR-002](../../guardrails/GR-002-encryption-and-tls.md),
   [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md).
 - [APIM key concepts](https://learn.microsoft.com/en-us/azure/api-management/api-management-key-concepts),
-  checked during drafting 2026-12-08; [WAF pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars), opened and checked 2026-12-08.
+  checked during authoring 2026-12-08; [WAF pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars), opened and checked 2026-12-08.
