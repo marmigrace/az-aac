@@ -196,8 +196,10 @@ if sub == "apply":
     if kind == "destroy":
         if st.get("tf_owner") != chdir:
             print("Destroy complete! Resources: 0 destroyed."); sys.exit(0)
-        if st["lock"] and os.environ.get("SC_SCOPELOCKED_DESTROY"):
+        if st["lock"]:
             sys.stderr.write("Error: ScopeLocked: the scope is locked\\n"); sys.exit(1)
+        if os.environ.get("SC_DESTROY_FAILS"):
+            sys.stderr.write("Error: destroy failed\\n"); sys.exit(1)
         st["res"] = [r for r in st["res"] if r not in ("ns", "pe", "nic")]; st["lock"] = False; save(st)
         print("Destroy complete! Resources: 7 destroyed."); sys.exit(0)
 if sub == "output":
@@ -206,7 +208,9 @@ if sub == "output":
     if "-raw" in a: print("evhns-aactest-test-australiaeast-001"); sys.exit(0)
     print('id = "x"\\nname = "evhns-aactest-test-australiaeast-001"\\nevent_hub_ids = {}'); sys.exit(0)
 if sub == "state":
-    if "ns" in st["res"] and st.get("tf_owner") == chdir: print("module.eh.azurerm_eventhub_namespace.this")
+    if "ns" in st["res"] and st.get("tf_owner") == chdir:
+        print("module.eh.azurerm_eventhub_namespace.this")
+        if st["lock"]: print("module.eh.azurerm_management_lock.this")
     sys.exit(0)
 sys.stderr.write("unexpected terraform call: %s\\n" % a); sys.exit(99)
 '''
@@ -316,7 +320,7 @@ def test_happy_path_runs_every_step_in_order_and_tears_down_once(kit):
         "STEP 8c destroy", "STEP 8d delete-group",
     ]
     assert "FAIL" not in done.stdout and "FINDING" not in done.stdout
-    assert "lock did not block terraform destroy" in done.stdout
+    assert "removed the lock, then terraform destroyed everything" in done.stdout
     log = calls(kit)
     assert sum("group delete" in line for line in log) == 1
     assert done.stderr.count("Teardown starts.") == 1
@@ -345,7 +349,7 @@ def test_failure_after_apply_still_destroys_and_tears_down(kit):
     assert "STEP 5 as-built: FAIL" in done.stdout
     log = calls(kit)
     applies = [line for line in log if line.startswith("terraform apply")]
-    assert len(applies) == 2  # the plan, then the destroy plan
+    assert len(applies) == 3  # the plan, the lock removal, then the destroy plan
     assert "STEP 8a" not in done.stdout  # the failure path skips the OPA proof
     assert "STEP 8c destroy: PASS" in done.stdout
     assert not group_exists(kit)
@@ -400,15 +404,27 @@ def test_subscription_mismatch_is_refused_before_anything_is_created(kit):
     assert not group_exists(kit)
 
 
-def test_destroy_blocked_by_scope_locked_uses_the_lock_null_fallback(kit):
-    kit.env["SC_SCOPELOCKED_DESTROY"] = "1"
+def test_the_lock_is_removed_before_destroy(kit):
     done = run(kit)
-    assert done.returncode == 3, done.stderr + done.stdout
-    assert "STEP 8c destroy: FINDING" in done.stdout
-    assert "FAIL" not in done.stdout
-    assert any(line.startswith("terraform plan") and "lock=null" in line for line in calls(kit))
+    assert done.returncode == 0, done.stderr + done.stdout
+    assert "STEP 8c destroy: PASS" in done.stdout
+    log = calls(kit)
+    unlock = index_of(log, "lock=null")
+    assert index_of(log, "approved.json") < unlock < index_of(log, "unlock.tfplan") + 1
+    assert any(line.startswith("terraform plan -destroy") and "lock=null" in line for line in log)
     assert not group_exists(kit)
-    assert "FINDING" in (kit.work / "evidence.md").read_text()
+
+
+def test_a_failed_destroy_is_a_fail_and_cleanup_still_runs(kit):
+    kit.env["SC_DESTROY_FAILS"] = "1"
+    done = run(kit)
+    assert done.returncode == 1
+    assert "STEP 8c destroy: FAIL" in done.stdout
+    assert "STEP 8d delete-group: FAIL" in done.stdout and "STILL EXISTS" in done.stderr
+    assert any(line.startswith("az resource list") for line in calls(kit))  # teardown.sh looked
+    kit.env.pop("SC_DESTROY_FAILS")
+    assert teardown(kit, "--remove-leftovers").returncode == 0
+    assert not group_exists(kit)
 
 
 def test_keep_group_empties_the_pre_made_group_and_does_not_delete_it(kit):
@@ -608,11 +624,12 @@ def test_rerun_after_sigkill_fails_cleanly_and_remove_leftovers_recovers(kit):
     assert group_exists(kit) and state_of(kit)["lock"] is True
 
     del kit.env["SC_SLEEP_IN_APPLY"]
+    before = len(calls(kit))
     second = run(kit, work=kit.work.parent / "work2")
-    assert second.returncode == 1
-    assert "STEP 4 apply: FAIL" in second.stdout
-    assert "STILL EXISTS" in second.stderr
-    assert group_exists(kit)  # nothing deleted that the run did not make
+    assert second.returncode == 2
+    assert "already holds" in second.stderr and "--remove-leftovers" in second.stderr
+    assert not any("delete" in line or line.startswith("terraform") for line in calls(kit)[before:])
+    assert group_exists(kit)
 
     recovered = teardown(kit, "--remove-leftovers")
     assert recovered.returncode == 0, recovered.stderr

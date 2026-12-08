@@ -1,0 +1,50 @@
+# Container Registry test
+
+This test builds the
+[Container Registry example](../../../terraform/examples/container-registry/README.md),
+reads it back, checks that Terraform refuses to destroy it, turns anonymous pull on
+by hand, fixes it, and removes it.
+
+## What this deletes
+
+- The registry and any image in it. The test pushes none.
+- Without `--keep-group`, the whole group `rg-aactest-acr-test-<location>-<suffix>`.
+
+The module sets `prevent_destroy`, and the test does not switch it off. At the end,
+`teardown.sh` deletes the registry with the Azure CLI. It does so only when this
+run's Terraform state holds the registry, and it deletes only that ID. If the
+group holds anything else, it deletes nothing and the run fails. A run does not
+start while the group holds a resource.
+
+## Inputs and command
+
+Set up once as the [Azure tests README](../README.md#one-time-setup) says. The
+variables are in [container-registry.tfvars.json](container-registry.tfvars.json).
+
+```sh
+export AZURE_CONFIG_DIR=<your profile directory for the test subscription>
+infra/tests/azure/run.sh container-registry australiaeast 001 "<subscription name or ID>" <work directory> --keep-group
+```
+
+The registry is named `craactesttest<location><suffix>`. The name is global. If
+Azure says it is taken, run `setup-groups.sh "<subscription name>" australiaeast 002`
+and use suffix `002`.
+
+It worked when it ends `RESULT: PASS`. Step 8c prints `SKIP` for the reason above,
+and step 8d shows the group is empty.
+
+## What it builds and costs
+
+One registry, **Premium** tier. The module fixes Premium and ACR-STD-001 requires
+it, because private endpoints need it. There is no cheaper choice. Premium is
+charged by the day, so check the current price and that teardown passed.
+
+Public network access is off. The test creates no private endpoint, DNS zone or
+role assignment, so nothing can push or pull.
+
+## What is not checked
+
+[as-built.yaml](as-built.yaml) checks ACR-STD-001, 003, 004, 005 and 008, and gives
+a reason for each requirement it does not check. The main gaps are the private
+endpoint (ACR-STD-002), resource logs (006), the delete lock (007) and image
+scanning (009). The module creates none of them.

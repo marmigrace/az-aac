@@ -1,0 +1,516 @@
+#!/usr/bin/env bash
+# Run one service's whole test in a real test subscription, then tear it down.
+# It does what README.md describes, checks every "It worked when" condition
+# itself, and prints one line per step: PASS, FAIL, FINDING or SKIP with the
+# reason. What differs between services is in <service>/service.sh.
+#
+# Usage: ./run.sh <service> <location> <suffix> <subscription> <work-dir> [--keep-group]
+#   service       event-hubs, virtual-network or container-registry
+#   location      Azure region name, for example australiaeast
+#   suffix        three-digit instance, for example 001
+#   subscription  Name or ID of the test subscription you expect to be signed in to
+#   work-dir      A directory outside the repository. Holds the copy of the code,
+#                 the Terraform state, the plans, the logs and evidence.md. Use a
+#                 different one for each service
+#   --keep-group  Empty the resource group at the end but do not delete it. For a
+#                 pre-made group (made by setup-groups.sh) whose role assignments
+#                 live on it. Passed on to teardown.sh.
+#
+# It refuses to start if AZURE_CONFIG_DIR is unset, the work directory is inside
+# the repository, the signed-in subscription does not match, or the resource
+# group already holds a resource. Nothing is torn down after a refusal.
+#
+# Teardown always runs once anything exists, on a normal finish, a failure, or
+# Ctrl-C (INT), TERM or HUP. It ignores further INT, TERM and HUP while it runs.
+#
+# Exit codes: 0 all passed. 1 a step FAILED or the resource group remains.
+# 2 refused to start. 3 a FINDING and nothing else (the test found a defect).
+#
+# Test hook: AS_BUILT_COMMAND replaces scripts/check_as_built.py.
+#
+# The service files and the traps call functions that ShellCheck cannot see.
+# shellcheck disable=SC2329
+set -uo pipefail
+
+refuse() {
+  echo "Refusing to start: $*" >&2
+  exit 2
+}
+
+keep_group=0
+if [[ ${6:-} == "--keep-group" ]]; then keep_group=1; set -- "${@:1:5}"; fi
+[[ $# -eq 5 ]] || { echo "Usage: $0 <service> <location> <suffix> <subscription> <work-dir> [--keep-group]" >&2; exit 2; }
+service=$1
+location=$2
+suffix=$3
+expected=$4
+work_in=$5
+[[ $location =~ ^[a-z0-9]+$ ]] || refuse "location must be a region name such as australiaeast."
+[[ $suffix =~ ^[0-9]{3}$ ]] || refuse "suffix must be a three-digit instance such as 001."
+[[ -n ${expected// /} ]] || refuse "the subscription must not be blank."
+[[ -n ${work_in// /} ]] || refuse "the work directory must not be blank."
+
+KIT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
+# shellcheck source=./lib.sh
+. "$KIT/lib.sh"
+# A service.sh may replace this to check every item where the as-built mapping
+# can only ask for one.
+svc_check_every() { :; }
+load_service || refuse "unknown service. Use one of: $SERVICES."
+REPO=$(cd "$KIT/../../.." && pwd -P)
+
+# Guard 1: the default CLI profile may be a different subscription.
+[[ -n ${AZURE_CONFIG_DIR:-} ]] || refuse "AZURE_CONFIG_DIR is not set. Point it at the profile for the test subscription."
+
+# Guard 2: the work directory must be outside the repository, and must not hold it.
+case $work_in in /*) WORK=$work_in ;; *) WORK=$PWD/$work_in ;; esac
+WORK=${WORK%/}
+case "$WORK/" in */../*) refuse "the work directory must not contain '..'." ;; esac
+probe=$WORK
+while [[ ! -d $probe ]]; do probe=$(dirname "$probe"); done
+WORK=$(cd "$probe" && pwd -P)${WORK#"$probe"}
+case "$WORK/" in "$REPO"/*) refuse "the work directory is inside the repository. Pick another." ;; esac
+case "$REPO/" in "$WORK"/*) refuse "the work directory holds the repository. Pick another." ;; esac
+
+for tool in az terraform opa jq rsync git; do
+  command -v "$tool" >/dev/null 2>&1 || refuse "$tool is not installed or not on PATH."
+done
+
+# Guard 3: the signed-in subscription must be the one you named. It is never
+# written to a file.
+if ! current_name=$(az account show --query name -o tsv --only-show-errors 2>/dev/null); then
+  refuse "az account show failed. Sign in to the test subscription first."
+fi
+current_id=$(az account show --query id -o tsv --only-show-errors 2>/dev/null)
+if [[ $expected != "$current_name" && $expected != "$current_id" ]]; then
+  if [[ ${CI:-} == "true" ]]; then
+    refuse "the signed-in subscription is not the one you named."
+  fi
+  refuse "the signed-in subscription is '$current_name', not the one you named."
+fi
+if [[ ${CI:-} == "true" ]]; then
+  echo "Subscription matches the one you named." >&2
+else
+  echo "Subscription in use: $current_name" >&2
+fi
+
+# Guard 4: teardown deletes what is in the group, so start only on an empty one.
+if ! exists=$(az group exists --name "$SVC_RG" --only-show-errors 2>/dev/null); then
+  refuse "cannot check whether $SVC_RG exists."
+fi
+if [[ $exists == "true" ]]; then
+  if ! held=$(az resource list -g "$SVC_RG" --query "length(@)" -o tsv --only-show-errors 2>/dev/null); then
+    refuse "cannot list what $SVC_RG holds."
+  fi
+  [[ $held == "0" ]] || refuse "$SVC_RG already holds $held resource(s). Nothing was changed or deleted. If a lost run left them, run: infra/tests/azure/teardown.sh $service $location $suffix <subscription> --keep-group --remove-leftovers"
+fi
+
+mkdir -p "$WORK"
+cd "$REPO" || exit 2
+
+if [[ -x $REPO/.venv/bin/python ]]; then PY=$REPO/.venv/bin/python; else PY=python3; fi
+if command -v checkov >/dev/null 2>&1; then CHECKOV=checkov; else CHECKOV=$REPO/.venv/bin/checkov; fi
+
+RG_NAME=$SVC_RG
+TFDIR="$WORK/terraform/examples/$service"
+OPA_DATA="$REPO/infra/policy-as-code/opa"
+
+RESULTS=""
+FAILED=0
+FINDINGS=0
+CREATED=0
+APPLIED=0
+SKIP_PROOF=0
+OWN_ID=""
+INTERRUPTED=0
+CLEANED=0
+PLAN_N=""
+
+record() { # step name status note
+  printf 'STEP %s %s: %s - %s\n' "$1" "$2" "$3" "$4"
+  RESULTS="${RESULTS}| $1 | $2 | $3 | $4 |"$'\n'
+  case $3 in
+    FAIL) FAILED=1 ;;
+    FINDING) FINDINGS=1 ;;
+  esac
+}
+
+show_tail() { tail -n 15 "$1" | scrub >&2; }
+
+# CI runners get coloured Terraform output, and the colour codes sit inside the
+# lines this script reads, such as "Plan: N to add".
+export TF_CLI_ARGS_init=-no-color TF_CLI_ARGS_plan=-no-color TF_CLI_ARGS_apply=-no-color
+export TF_CLI_ARGS_destroy=-no-color TF_CLI_ARGS_output=-no-color
+tf() { terraform -chdir="$TFDIR" "$@"; }
+# Redirect inside the function, not on the call. Bash 3.2 (macOS) skips the
+# INT trap when a function call carries a redirection and Ctrl-C arrives.
+tfq() { local log=$1; shift; terraform -chdir="$TFDIR" "$@" >"$log" 2>&1; }
+tfshow() { local out=$1 err=$2; shift 2; terraform -chdir="$TFDIR" show -json "$@" >"$out" 2>"$err"; }
+
+as_built() { # output-file evidence-file
+  if [[ -n ${AS_BUILT_COMMAND:-} ]]; then
+    "$AS_BUILT_COMMAND" "$service" --terraform-dir "$TFDIR" --evidence "$2" >"$1" 2>&1
+  else
+    "$PY" "$REPO/scripts/check_as_built.py" "$service" --terraform-dir "$TFDIR" --evidence "$2" >"$1" 2>&1
+  fi
+}
+
+# ---------------------------------------------------------------- step 1
+step1() {
+  local log=$WORK/step1.log out rc tag
+  # Set this before the call. A signal while prerequisites.sh runs leaves the
+  # group made but this script unaware, so cleanup would skip teardown.sh.
+  # teardown.sh exits 0 for a missing group and refuses one without the tag.
+  CREATED=1
+  out=$("$KIT/prerequisites.sh" "$service" "$location" "$suffix" "$expected" 2>"$log")
+  rc=$?
+  if ((rc != 0)); then
+    # If the group exists and is not ours, prerequisites.sh refused it. Leave it
+    # alone and do not tell the person to delete it.
+    if tag=$(az group show --name "$RG_NAME" --query "tags.\"created-by\"" -o tsv --only-show-errors 2>/dev/null) && [[ $tag != "$SVC_MARKER" ]]; then
+      CREATED=0
+    fi
+    show_tail "$log"
+    record 1 prerequisites FAIL "prerequisites.sh stopped. It made nothing it did not tag."
+    return 1
+  fi
+  eval "$out"
+  if ! grep -q 'Prerequisites are ready\.' "$log"; then
+    record 1 prerequisites FAIL "the script did not end with 'Prerequisites are ready.'"
+    return 1
+  fi
+  svc_check_prerequisites
+}
+
+# ---------------------------------------------------------------- step 2
+step2() {
+  local log=$WORK/step2.log
+  mkdir -p "$WORK/terraform/examples" "$WORK/terraform/modules/${SVC_MODULE%/*}"
+  if ! { rsync -a --exclude=tests --exclude=.terraform "$REPO/infra/terraform/examples/$service" "$WORK/terraform/examples/" &&
+    rsync -a --exclude=tests --exclude=.terraform "$REPO/infra/terraform/modules/$SVC_MODULE" "$WORK/terraform/modules/${SVC_MODULE%/*}/"; } >"$log" 2>&1; then
+    show_tail "$log"
+    record 2 plan FAIL "copying the code failed."
+    return 1
+  fi
+  if ! TF_VAR_subscription_id=$(az account show --query id -o tsv --only-show-errors 2>/dev/null) || [[ -z $TF_VAR_subscription_id ]]; then
+    record 2 plan FAIL "az account show could not read the subscription ID."
+    return 1
+  fi
+  export TF_VAR_subscription_id
+  svc_vars
+  if ! tfq "$WORK/step2-init.log" init -lockfile=readonly || ! grep -q 'successfully initialized' "$WORK/step2-init.log"; then
+    show_tail "$WORK/step2-init.log"
+    record 2 plan FAIL "terraform init did not report success."
+    return 1
+  fi
+  if ! tfq "$WORK/step2-plan.log" plan "${VARS[@]}" -out="$WORK/plan.tfplan"; then
+    show_tail "$WORK/step2-plan.log"
+    record 2 plan FAIL "terraform plan failed."
+    return 1
+  fi
+  PLAN_N=$(sed -n 's/.*Plan: \([0-9][0-9]*\) to add, 0 to change, 0 to destroy\..*/\1/p' "$WORK/step2-plan.log" | head -n 1)
+  if [[ -z $PLAN_N ]]; then
+    show_tail "$WORK/step2-plan.log"
+    record 2 plan FAIL "the plan did not end with 'Plan: N to add, 0 to change, 0 to destroy.'"
+    return 1
+  fi
+  if ! tfshow "$WORK/plan.json" "$WORK/step2-show.log" "$WORK/plan.tfplan"; then
+    record 2 plan FAIL "terraform show -json failed."
+    return 1
+  fi
+  record 2 plan PASS "init succeeded and the plan adds $PLAN_N resources with no change or destroy."
+}
+
+# ---------------------------------------------------------------- step 3
+step3() {
+  local type rc passed failed count=0
+  # azapi resources all share one Terraform type, so name them by their ARM type.
+  if ! jq -r '.resource_changes[] | if .type == "azapi_resource" then "azapi_resource:" + ((.change.after.type // "") | split("@")[0]) else .type end' "$WORK/plan.json" | sort | uniq -c >"$WORK/step3-types.log" 2>&1; then
+    record 3 policy-checks FAIL "could not read resource types from the plan."
+    return 1
+  fi
+  for type in $SVC_PLAN_TYPES; do
+    count=$((count + 1))
+    if ! grep -q " $type\$" "$WORK/step3-types.log"; then
+      record 3 policy-checks FAIL "the plan has no $type, so the policy checks would prove nothing. Not applying."
+      return 1
+    fi
+  done
+  opa eval --input "$WORK/plan.json" --data "$OPA_DATA" --fail-defined 'data[_].guardrails.deny[_]' >"$WORK/step3-opa.log" 2>&1
+  rc=$?
+  if ((rc != 0)); then
+    show_tail "$WORK/step3-opa.log"
+    record 3 policy-checks FAIL "OPA denied the plan or failed (exit $rc). Not applying."
+    return 1
+  fi
+  "$CHECKOV" -f "$WORK/plan.json" --framework terraform_plan \
+    --external-checks-dir "$REPO/infra/policy-as-code/checkov/aks/checks" \
+    --external-checks-dir "$REPO/infra/policy-as-code/checkov/postgresql/checks" \
+    --external-checks-dir "$REPO/infra/policy-as-code/checkov/event-hubs/checks" \
+    --external-checks-dir "$REPO/infra/policy-as-code/checkov/acr" \
+    --external-checks-dir "$REPO/infra/policy-as-code/checkov/vnet/checks" \
+    --check 'CKV_AAC_*' --skip-download >"$WORK/step3-checkov.log" 2>&1
+  rc=$?
+  passed=$(sed -n 's/.*Passed checks: \([0-9][0-9]*\).*/\1/p' "$WORK/step3-checkov.log" | head -n 1)
+  failed=$(sed -n 's/.*Failed checks: \([0-9][0-9]*\).*/\1/p' "$WORK/step3-checkov.log" | head -n 1)
+  if ((rc != 0)) || [[ -z $passed || -z $failed ]] || ((failed != 0 || passed == 0)); then
+    show_tail "$WORK/step3-checkov.log"
+    record 3 policy-checks FAIL "Checkov failed, reported failed checks, or passed none (exit $rc). Not applying."
+    return 1
+  fi
+  record 3 policy-checks PASS "all $count expected resource types are in the plan, OPA denied nothing, Checkov passed $passed checks and failed 0."
+}
+
+# ---------------------------------------------------------------- step 4
+step4() {
+  local log=$WORK/step4.log added
+  APPLIED=1
+  if ! tfq "$log" apply "$WORK/plan.tfplan"; then
+    show_tail "$log"
+    record 4 apply FAIL "terraform apply failed. Teardown will destroy what was made."
+    return 1
+  fi
+  added=$(sed -n 's/.*Apply complete! Resources: \([0-9][0-9]*\) added, 0 changed, 0 destroyed\..*/\1/p' "$log" | head -n 1)
+  if [[ $added != "$PLAN_N" ]]; then
+    record 4 apply FAIL "apply did not end with the same added count as the plan."
+    return 1
+  fi
+  tfq "$WORK/step4-output.log" output
+  local name
+  for name in $SVC_OUTPUTS; do
+    if ! grep -Eq "^$name " "$WORK/step4-output.log"; then
+      record 4 apply FAIL "terraform output does not show all of: $SVC_OUTPUTS."
+      return 1
+    fi
+  done
+  record 4 apply PASS "applied $added resources and the outputs are present."
+}
+
+# ---------------------------------------------------------------- step 5
+step5() {
+  if ! as_built "$WORK/step5-as-built.log" "$WORK/as-built.md"; then
+    show_tail "$WORK/step5-as-built.log"
+    record 5 as-built FAIL "check_as_built.py did not exit 0."
+    return 1
+  fi
+  if ! svc_check_every 2>"$WORK/step5-every.log"; then
+    show_tail "$WORK/step5-every.log"
+    record 5 as-built FAIL "$SVC_EVERY_FAILURE"
+    return 1
+  fi
+  record 5 as-built PASS "every as-built check it covers passed. See the evidence below for any not checked."
+}
+
+# ---------------------------------------------------------------- step 6
+# svc_step6 in <service>/service.sh.
+
+# ---------------------------------------------------------------- step 7
+step7() {
+  local value rc
+  value=$(svc_drift_change 2>"$WORK/step7-update.log")
+  # Azure may accept a change and store something else, so read what it stored.
+  if [[ $value != "$SVC_DRIFT_VALUE" ]]; then
+    show_tail "$WORK/step7-update.log"
+    record 7 drift FAIL "the manual change to $SVC_DRIFT_WHAT did not take."
+    return 1
+  fi
+  tfq "$WORK/step7-plan.log" plan "${VARS[@]}" -detailed-exitcode
+  rc=$?
+  if ((rc != 2)) || ! grep -q "$SVC_DRIFT_ATTRIBUTE" "$WORK/step7-plan.log"; then
+    record 7 drift FAIL "the plan did not show the drift (exit $rc, expected 2)."
+    return 1
+  fi
+  as_built "$WORK/step7-as-built.log" "$WORK/as-built-drift.md"
+  rc=$?
+  if ((rc == 0)) || ! grep -Eq "$SVC_DRIFT_REQUIREMENT \| failed" "$WORK/step7-as-built.log"; then
+    record 7 drift FAIL "the as-built check did not fail $SVC_DRIFT_REQUIREMENT on the drift."
+    return 1
+  fi
+  if ! tfq "$WORK/step7-fix-plan.log" plan "${VARS[@]}" -out="$WORK/fix.tfplan" || ! grep -q '1 to change, 0 to destroy' "$WORK/step7-fix-plan.log"; then
+    record 7 drift FAIL "the fix plan did not show '1 to change, 0 to destroy'."
+    return 1
+  fi
+  if ! tfq "$WORK/step7-fix-apply.log" apply "$WORK/fix.tfplan"; then
+    record 7 drift FAIL "applying the fix failed."
+    return 1
+  fi
+  tfq "$WORK/step7-after-plan.log" plan "${VARS[@]}" -detailed-exitcode
+  rc=$?
+  if ((rc != 0)); then
+    record 7 drift FAIL "the plan after the fix was not clean (exit $rc)."
+    return 1
+  fi
+  if ! as_built "$WORK/step7-after-as-built.log" "$WORK/as-built-after-fix.md"; then
+    record 7 drift FAIL "the as-built check still fails after the fix."
+    return 1
+  fi
+  if ! svc_check_every 2>"$WORK/step7-every.log"; then
+    record 7 drift FAIL "$SVC_EVERY_FAILURE"
+    return 1
+  fi
+  record 7 drift PASS "drift was detected by plan and as-built ($SVC_DRIFT_REQUIREMENT), then fixed and both were clean."
+}
+
+# ---------------------------------------------------------------- step 8
+# Child resources inherit the Event Hubs namespace lock, and Terraform does not
+# delete them after the lock, so Azure refuses a destroy while the lock is there.
+# Remove the lock first. Skip that when the state holds no lock, so a failed apply
+# is not completed during teardown.
+destroy_resources() {
+  local held plan=$WORK/destroy.tfplan done_note="terraform destroyed everything."
+  held=$(tf state list 2>/dev/null)
+  if ((SVC_HAS_LOCK)) && [[ $held == *azurerm_management_lock.* ]]; then
+    plan=$WORK/destroy-unlocked.tfplan
+    done_note="removed the lock, then terraform destroyed everything."
+    # The unlock is a full apply, so after a partial first apply it can fail on
+    # the same resource. The lock may already be gone, so still try to destroy.
+    if ! { tfq "$WORK/step8-unlock-plan.log" plan "${VARS[@]}" -var lock=null -out="$WORK/unlock.tfplan" &&
+      tfq "$WORK/step8-unlock-apply.log" apply "$WORK/unlock.tfplan"; }; then
+      show_tail "$WORK/step8-unlock-apply.log"
+      echo "Removing the lock with lock=null failed. Trying the destroy anyway."
+    fi
+    if ! tfq "$WORK/step8-destroy2-plan.log" plan -destroy "${VARS[@]}" -var lock=null -out="$plan"; then
+      show_tail "$WORK/step8-destroy2-plan.log"
+      record 8c destroy FAIL "the destroy plan without the lock failed."
+      return 1
+    fi
+  fi
+  if ! tfq "$WORK/step8-destroy.log" apply "$plan"; then
+    show_tail "$WORK/step8-destroy.log"
+    record 8c destroy FAIL "terraform destroy failed."
+    return 1
+  fi
+  held=$(tf state list 2>/dev/null)
+  if [[ -n $held ]]; then
+    record 8c destroy FAIL "terraform state list still shows resources."
+    return 1
+  fi
+  record 8c destroy PASS "$done_note"
+}
+
+terraform_teardown() {
+  local proof=1
+  if ((!SVC_TF_DESTROY)); then
+    # Delete only the one resource this run's own state holds, by its ID.
+    if ! tfshow "$WORK/state-show.json" "$WORK/step8-state.log"; then
+      record 8c destroy FAIL "terraform show could not read the state, so nothing is deleted."
+      return 1
+    fi
+    OWN_ID=$(jq -r --arg type "$SVC_PLAN_TYPES" '[.. | objects | select(.mode? == "managed" and .type? == $type) | .values.id] | if length == 1 then .[0] else empty end' "$WORK/state-show.json")
+    if [[ -n $OWN_ID ]]; then
+      record 8c destroy SKIP "Terraform may not destroy this resource (prevent_destroy). teardown.sh deletes it."
+    else
+      record 8c destroy SKIP "this run's Terraform state holds no resource, so it deletes none."
+    fi
+    return 0
+  fi
+  if ((FAILED || SKIP_PROOF || INTERRUPTED)); then proof=0; fi
+  if ! tfq "$WORK/step8-plan.log" plan -destroy "${VARS[@]}" -out="$WORK/destroy.tfplan"; then
+    show_tail "$WORK/step8-plan.log"
+    record 8a destroy-plan FAIL "the destroy plan failed. Destroy by hand with terraform destroy."
+    return 1
+  fi
+  if ((proof)); then svc_destroy_proof; fi
+  destroy_resources
+}
+
+# ---------------------------------------------------------------- teardown and evidence
+write_evidence() {
+  local file=$WORK/evidence.md
+  {
+    echo "# $SVC_TITLE test evidence"
+    echo
+    echo "- Date: $(date +%Y-%m-%d)"
+    echo "- Commit: $(git -C "$REPO" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+    echo "- Region: $location"
+    echo "- Service: $service"
+    echo
+    echo "| Step | Name | Result | Note |"
+    echo "| --- | --- | --- | --- |"
+    printf '%s' "$RESULTS"
+    echo
+    echo "## As-built output"
+    echo
+    if [[ -f $WORK/as-built.md ]]; then
+      cat "$WORK/as-built.md"
+    else
+      echo "Not run."
+    fi
+  } >"$file"
+  if grep -Eiq '/subscriptions/|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' "$file"; then
+    rm -f "$file"
+    echo "evidence.md held an Azure ID or GUID, so it was removed. Read the step logs in the work directory." >&2
+    FAILED=1
+    return 1
+  fi
+  echo "Evidence: $file" >&2
+}
+
+cleanup() {
+  local status=$? left code
+  trap '' INT TERM HUP
+  ((CLEANED)) && return
+  CLEANED=1
+  if ((CREATED)); then
+    echo "Teardown starts." >&2
+    if ((APPLIED)); then terraform_teardown; fi
+    keep_args=()
+    if ((keep_group)); then keep_args=(--keep-group); fi
+    if [[ -n $OWN_ID ]]; then keep_args+=(--only "$OWN_ID"); fi
+    if "$KIT/teardown.sh" "$service" "$location" "$suffix" "$expected" ${keep_args[@]+"${keep_args[@]}"} >"$WORK/step8-teardown.log" 2>&1; then
+      :
+    else
+      show_tail "$WORK/step8-teardown.log"
+      record 8d delete-group FAIL "teardown.sh stopped without deleting the group."
+    fi
+    if ((keep_group)); then
+      left=$(az resource list -g "$RG_NAME" --query "length(@)" -o tsv --only-show-errors 2>/dev/null)
+      if [[ $left == "0" ]]; then
+        record 8d empty-group PASS "the group was kept and holds no resources."
+      else
+        record 8d empty-group FAIL "the kept group $RG_NAME is not empty or cannot be read."
+        echo "WARNING: $RG_NAME still holds resources. List them: az resource list -g $RG_NAME" >&2
+      fi
+    else
+      left=$(az group exists --name "$RG_NAME" --only-show-errors 2>/dev/null)
+    fi
+    if ((keep_group)); then
+      :
+    elif [[ $left == "false" ]]; then
+      record 8d delete-group PASS "az group exists prints false."
+    else
+      record 8d delete-group FAIL "the resource group $RG_NAME still exists."
+      {
+        echo "################################################################"
+        echo "WARNING: the test resource group $RG_NAME STILL EXISTS and costs money."
+        echo "Delete it yourself: az group delete --name $RG_NAME --yes"
+        echo "################################################################"
+      } >&2
+    fi
+  fi
+  write_evidence
+  code=0
+  if ((FAILED)); then
+    code=1
+  elif ((FINDINGS)); then
+    code=3
+  fi
+  if ((INTERRUPTED && code == 0)); then code=1; fi
+  if ((status != 0 && code == 0 && !INTERRUPTED)); then code=1; fi
+  if ((code == 0)); then
+    echo "RESULT: PASS" >&2
+  elif ((code == 3)); then
+    echo "RESULT: FINDING. The test found a defect. Read the FINDING lines." >&2
+  else
+    echo "RESULT: FAIL" >&2
+  fi
+  exit "$code"
+}
+
+trap cleanup EXIT
+trap 'INTERRUPTED=1; FAILED=1; echo "Interrupted. Tearing down." >&2; exit 130' INT
+trap 'INTERRUPTED=1; FAILED=1; echo "Terminated. Tearing down." >&2; exit 143' TERM
+trap 'INTERRUPTED=1; FAILED=1; echo "Hung up. Tearing down." >&2; exit 129' HUP
+
+step1 && step2 && step3 && step4 && step5 && svc_step6 && step7
+exit 0

@@ -1,0 +1,606 @@
+"""Tests for the shared runner in infra/tests/azure, for all three services, and
+for setup-groups.sh. Stub az, terraform, opa, checkov and as-built commands
+stand in for the real ones. Nothing here calls Azure.
+
+test_event_hubs_run_script.py covers the Event Hubs behaviour in detail. The
+stubs here keep three lessons from real runs: Terraform colours its output
+unless told not to, GitHub sets CI=true, and Azure can store a different value
+from the one sent.
+"""
+
+import json
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import pytest
+import yaml
+
+REPO = Path(__file__).resolve().parents[4]
+KIT = REPO / "infra/tests/azure"
+sys.path.insert(0, str(REPO / "scripts"))
+import check_as_built  # noqa: E402
+
+pytestmark = pytest.mark.skipif(
+    not all(shutil.which(t) for t in ("jq", "rsync", "git", "bash")), reason="needs bash, jq, rsync and git"
+)
+
+ANY_GUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
+SERVICES = ["event-hubs", "virtual-network", "container-registry"]
+GROUP = {
+    "event-hubs": "rg-aactest-evh-test-australiaeast-001",
+    "virtual-network": "rg-aactest-network-test-australiaeast-001",
+    "container-registry": "rg-aactest-acr-test-australiaeast-001",
+}
+MARKER = {s: "aac-%s-test" % s for s in SERVICES}
+
+COMMON = '''
+import json, os, sys, time
+D = os.environ["STUB_DIR"]
+GUID = "00000000-0000-0000-0000-000000000001"
+a = sys.argv[1:]
+def log(name):
+    with open(os.path.join(D, "calls.log"), "a") as f:
+        f.write(name + " " + " ".join(a) + "\\n")
+def load():
+    p = os.path.join(D, "state.json")
+    return json.load(open(p)) if os.path.exists(p) else {"group": False, "tag": "", "res": [], "locks": [], "drift": False}
+def save(st):
+    json.dump(st, open(os.path.join(D, "state.json"), "w"))
+def opt(name):
+    return a[a.index(name) + 1] if name in a else None
+'''
+
+AZ = '''
+from common import *
+log("az")
+st = load()
+TYPES = {"vnet": "Microsoft.Network/virtualNetworks", "nsg": "Microsoft.Network/networkSecurityGroups",
+         "acr": "Microsoft.ContainerRegistry/registries", "acr2": "Microsoft.ContainerRegistry/registries", "ns": "Microsoft.EventHub/namespaces",
+         "zone": "Microsoft.Network/privateDnsZones", "link": "Microsoft.Network/privateDnsZones/virtualNetworkLinks",
+         "pe": "Microsoft.Network/privateEndpoints", "kv": "Microsoft.KeyVault/vaults"}
+q = opt("--query")
+def stored(sent):
+    # Azure may accept a change and keep another value.
+    if os.environ.get("SC_AZURE_KEEPS_VALUE"):
+        print("false" if sent == "true" else "true")
+    else:
+        st["drift"] = True; save(st); print(sent)
+    sys.exit(0)
+if a[:2] == ["account", "show"]:
+    print("stub-subscription" if q == "name" else GUID); sys.exit(0)
+if a[:2] == ["provider", "show"]:
+    print("Registered"); sys.exit(0)
+if a[:2] == ["group", "exists"]:
+    print("true" if st["group"] else "false"); sys.exit(0)
+if a[:2] == ["group", "show"]:
+    if not st["group"]: sys.exit(1)
+    print(st["tag"]); sys.exit(0)
+if a[:2] == ["group", "create"]:
+    st["group"] = True; st["tag"] = next(x.split("=", 1)[1] for x in a if x.startswith("created-by=")); save(st); sys.exit(0)
+if a[:2] == ["group", "delete"]:
+    st.update(group=False, tag="", res=[], locks=[]); save(st); sys.exit(0)
+if a[:4] == ["network", "vnet", "subnet", "list"]:
+    ordinary = {"defaultOutboundAccess": False, "networkSecurityGroup": {"id": "nsg"}}
+    extra = [{"defaultOutboundAccess": True}] if os.environ.get("SC_SECOND_SUBNET") else []
+    print(json.dumps([ordinary] + extra)); sys.exit(0)
+if a[:4] == ["network", "vnet", "subnet", "update"]:
+    stored("true")
+if a[:2] == ["acr", "update"]:
+    stored("true")
+if a[:3] == ["eventhubs", "namespace", "update"]:
+    stored("false")
+if a[:3] == ["eventhubs", "namespace", "delete"]:
+    sys.stderr.write("(ScopeLocked) locked\\n"); sys.exit(1)
+if a[:3] == ["eventhubs", "namespace", "show"]:
+    print(opt("--name")); sys.exit(0)
+if a[0] == "network":
+    # Event Hubs prerequisites: show fails until the matching create has run.
+    words = [w for w in a[1:] if w in ("vnet", "subnet", "private-dns", "zone", "link")]
+    kind = {"vnet": "vnet", "vnet subnet": "subnet", "private-dns zone": "zone", "private-dns link vnet": "link"}[" ".join(words)]
+    if "create" in a:
+        if kind not in st["res"]: st["res"].append(kind)
+        save(st); sys.exit(0)
+    if kind not in st["res"]: sys.exit(1)
+    tail = {"subnet": "virtualNetworks/v/subnets/", "zone": "privateDnsZones/"}.get(kind, "x/")
+    if q == "id": print("/subscriptions/" + GUID + "/resourceGroups/rg/providers/Microsoft.Network/" + tail + opt("-n"))
+    sys.exit(0)
+if a[:2] == ["resource", "list"]:
+    rt = opt("--resource-type")
+    held = [k for k in st["res"] if k in TYPES and (rt is None or TYPES[k] == rt)]
+    if q == "length(@)": print(len(held))
+    elif q == "[].type": [print(TYPES[k]) for k in held]
+    elif q == "[].[id,name]": [print("id:%s\\tname-%s" % (k, k)) for k in held]
+    elif q == "[].id": [print("id:" + k) for k in held]
+    else: [print(TYPES[k] + "\\tname") for k in held]
+    sys.exit(0)
+if a[:2] == ["resource", "delete"]:
+    kind = opt("--ids").split(":", 1)[1]
+    st["res"] = [r for r in st["res"] if r != kind and not (kind == "vnet" and r == "subnet")]; save(st); sys.exit(0)
+if a[:2] == ["lock", "list"]:
+    if q == "[].[id,name]": [print(i + "\\t" + i.rsplit("/", 1)[1]) for i in st["locks"]]
+    elif q == "length(@)": print(len(st["locks"]))
+    elif st["locks"]: print("CanNotDelete")
+    sys.exit(0)
+if a[:2] == ["lock", "delete"]:
+    st["locks"] = [i for i in st["locks"] if i != opt("--ids")]; save(st); sys.exit(0)
+sys.stderr.write("unexpected az call: %s\\n" % a); sys.exit(99)
+'''
+
+TERRAFORM = '''
+from common import *
+chdir = next(x for x in a if x.startswith("-chdir=")).split("=", 1)[1]
+a = [x for x in a if not x.startswith("-chdir=")]
+log("terraform")
+st = load()
+service = os.path.basename(chdir)
+sub = a[0]
+MADE = {"event-hubs": ["ns", "pe"], "virtual-network": ["vnet", "nsg"], "container-registry": ["acr"]}[service]
+TYPES = {"event-hubs": [("azurerm_eventhub_namespace", ""), ("azurerm_eventhub", ""), ("azurerm_private_endpoint", ""), ("azurerm_management_lock", "")],
+         "virtual-network": [("azapi_resource", "Microsoft.Network/virtualNetworks@2024-07-01"),
+                             ("azapi_resource", "Microsoft.Network/virtualNetworks/subnets@2024-07-01"),
+                             ("azurerm_network_security_group", "")],
+         "container-registry": [("azurerm_container_registry", "")]}[service]
+ATTRIBUTE = {"event-hubs": "local_authentication_enabled", "virtual-network": "defaultOutboundAccess",
+             "container-registry": "anonymous_pull_enabled"}[service]
+LOCK = "/subscriptions/" + GUID + "/resourceGroups/rg-aactest-evh-test-australiaeast-001/providers/Microsoft.EventHub/namespaces/ns/providers/Microsoft.Authorization/locks/lock-ns"
+def say(text, command):
+    # Real Terraform colours its output unless told not to.
+    if "-no-color" not in a and "-no-color" not in os.environ.get("TF_CLI_ARGS_" + command, ""):
+        text = "\\x1b[0m\\x1b[1m" + text.replace(": ", ":\\x1b[0m ", 1)
+    print(text)
+def owned(): return st.get("owner") == chdir
+if sub == "init":
+    print("Terraform has been successfully initialized!"); sys.exit(0)
+if sub == "plan":
+    if "-detailed-exitcode" in a:
+        if st["drift"]: say("~ %s\\nPlan: 0 to add, 1 to change, 0 to destroy." % ATTRIBUTE, "plan"); sys.exit(2)
+        print("No changes."); sys.exit(0)
+    out = next((x.split("=", 1)[1] for x in a if x.startswith("-out=")), None)
+    if "-destroy" in a:
+        module = os.path.join(chdir, "../../modules/containers/container-registry/main.tf")
+        if (service == "container-registry" and owned() and not os.environ.get("SC_NO_PREVENT_DESTROY")
+                and "prevent_destroy = true" in open(module).read()):
+            sys.stderr.write("Error: Instance cannot be destroyed\\n"); sys.exit(1)
+        kind, message = "destroy", "Plan: 0 to add, 0 to change, 3 to destroy."
+    elif "lock=null" in a: kind, message = "unlock", "Plan: 0 to add, 0 to change, 1 to destroy."
+    elif st["drift"]: kind, message = "fix", "Plan: 0 to add, 1 to change, 0 to destroy."
+    else: kind, message = "create", "Plan: %d to add, 0 to change, 0 to destroy." % len(TYPES)
+    if out: open(out, "w").write(kind)
+    say(message, "plan"); sys.exit(0)
+if sub == "show":
+    if a[-1] == "-json":
+        mine = [{"mode": "managed", "type": TYPES[0][0], "values": {"id": "id:" + MADE[0]}}] if owned() and MADE[0] in st["res"] else []
+        print(json.dumps({"values": {"root_module": {"child_modules": [{"resources": mine}]}}})); sys.exit(0)
+    kind = open(a[-1]).read()
+    action = ["delete"] if kind == "destroy" else ["create"]
+    wanted = TYPES[1:] if os.environ.get("SC_PLAN_MISSING") else TYPES
+    print(json.dumps({"resource_changes": [
+        {"address": "%s.this%d" % (t, i), "mode": "managed", "type": t, "change": {"actions": action, "after": {"type": arm} if arm else {}}}
+        for i, (t, arm) in enumerate(wanted)]})); sys.exit(0)
+if sub == "apply":
+    kind = open(a[-1]).read()
+    if kind == "create":
+        if set(MADE) & set(st["res"]):
+            sys.stderr.write("Error: a resource with this ID already exists\\n"); sys.exit(1)
+        st["res"] += MADE; st["owner"] = chdir
+        # Someone else's registry appears in the group while the test runs.
+        if os.environ.get("SC_SECOND_REGISTRY"): st["res"].append("acr2")
+        if service == "event-hubs": st["locks"] = [LOCK]
+        save(st)
+        if os.environ.get("SC_SLEEP_IN_APPLY"):
+            open(os.path.join(D, "ready"), "w").write("x"); time.sleep(60)
+        say("Apply complete! Resources: %d added, 0 changed, 0 destroyed." % len(TYPES), "apply"); sys.exit(0)
+    if kind == "fix":
+        st["drift"] = False; save(st); say("Apply complete! Resources: 0 added, 1 changed, 0 destroyed.", "apply"); sys.exit(0)
+    if kind == "unlock":
+        st["locks"] = []; save(st); say("Apply complete! Resources: 0 added, 0 changed, 1 destroyed.", "apply"); sys.exit(0)
+    if kind == "destroy":
+        if st["locks"]:
+            sys.stderr.write("Error: ScopeLocked\\n"); sys.exit(1)
+        if owned(): st["res"] = [r for r in st["res"] if r not in MADE]; st["locks"] = []; save(st)
+        say("Destroy complete! Resources: 3 destroyed.", "apply"); sys.exit(0)
+if sub == "output":
+    if "-raw" in a: print("name-under-test"); sys.exit(0)
+    names = {"event-hubs": ["event_hub_ids", "id", "name"], "virtual-network": ["id", "name", "subnet_ids"],
+             "container-registry": ["login_server", "registry_id"]}[service]
+    for n in names:
+        if "-no-color" in os.environ.get("TF_CLI_ARGS_output", ""): print('%s = "x"' % n)
+        else: print('\\x1b[0m%s = "x"' % n)
+    sys.exit(0)
+if sub == "state":
+    if owned() and MADE[0] in st["res"]:
+        print("module.m.%s.this" % TYPES[0][0])
+        if st["locks"]: print("module.m.azurerm_management_lock.this")
+    sys.exit(0)
+sys.stderr.write("unexpected terraform call: %s\\n" % a); sys.exit(99)
+'''
+
+OPA = '''
+from common import *
+log("opa")
+if (opt("--input") or "").endswith("destroy.json") and not any(x.endswith("approved.json") for x in a):
+    print('"EH-STD-011 a: deletes"\\n"EH-STD-011 b: deletes"'); sys.exit(1)
+print("{}")
+'''
+
+CHECKOV = '''
+from common import *
+log("checkov")
+print("Passed checks: 3, Failed checks: 0, Skipped checks: 0")
+'''
+
+AS_BUILT = '''
+from common import *
+log("as_built")
+requirement = {"event-hubs": "EH-STD-004", "virtual-network": "VNET-STD-003", "container-registry": "ACR-STD-005"}[a[0]]
+drift = load()["drift"]
+text = "| %s | %s |\\n" % (requirement, "failed: changed by hand" if drift else "passed")
+open(opt("--evidence"), "w").write(text)
+print(text)
+sys.exit(1 if drift else 0)
+'''
+
+
+def stubs_in(directory, programs):
+    directory.mkdir()
+    (directory / "common.py").write_text(COMMON)
+    for name, body in programs.items():
+        path = directory / name
+        path.write_text("#!%s\nimport os, sys\nsys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))\n%s" % (sys.executable, body))
+        path.chmod(0o755)
+
+
+def base_env(tmp_path, stubs):
+    env = {k: v for k, v in os.environ.items() if not k.startswith("SC_")}
+    env.update(PATH="%s:%s" % (stubs, env["PATH"]), STUB_DIR=str(stubs), AZURE_CONFIG_DIR=str(tmp_path / "profile"))
+    # GitHub sets CI=true. Tests that want that behaviour set it themselves.
+    env.pop("CI", None)
+    return env
+
+
+@pytest.fixture
+def kit(tmp_path):
+    stubs = tmp_path / "stubs"
+    stubs_in(stubs, {"az": AZ, "terraform": TERRAFORM, "opa": OPA, "checkov": CHECKOV, "as_built": AS_BUILT})
+    env = base_env(tmp_path, stubs)
+    env["AS_BUILT_COMMAND"] = str(stubs / "as_built")
+    return type("Kit", (), {"stubs": stubs, "work": tmp_path / "work", "env": env})
+
+
+def command(kit, service, *extra, work=None):
+    return ["bash", str(KIT / "run.sh"), service, "australiaeast", "001", "stub-subscription", str(work or kit.work), *extra]
+
+
+def run(kit, service, *extra, work=None):
+    return subprocess.run(command(kit, service, *extra, work=work), env=kit.env, capture_output=True, text=True, timeout=180)
+
+
+def teardown(kit, service, *flags):
+    return subprocess.run(
+        ["bash", str(KIT / "teardown.sh"), service, "australiaeast", "001", "stub-subscription", *flags],
+        env=kit.env, capture_output=True, text=True, timeout=120,
+    )
+
+
+def calls(kit):
+    path = kit.stubs / "calls.log"
+    return path.read_text().splitlines() if path.exists() else []
+
+
+def state(kit):
+    return json.loads((kit.stubs / "state.json").read_text())
+
+
+def given(kit, service, **changes):
+    start = {"group": True, "tag": MARKER[service], "res": [], "locks": [], "drift": False}
+    (kit.stubs / "state.json").write_text(json.dumps(dict(start, **changes)))
+
+
+def deleted_anything(kit):
+    return any(line.startswith(("az lock delete", "az resource delete", "az group delete")) for line in calls(kit))
+
+
+STEPS = {
+    "event-hubs": ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 PASS", "7 PASS", "8a PASS", "8b PASS", "8c PASS", "8d PASS"],
+    "virtual-network": ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 SKIP", "7 PASS", "8c PASS", "8d PASS"],
+    "container-registry": ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 PASS", "7 PASS", "8c SKIP", "8d PASS"],
+}
+
+
+@pytest.mark.parametrize("ci", ["true", None])
+@pytest.mark.parametrize("service", SERVICES)
+def test_each_service_passes_every_step_and_leaves_nothing(kit, service, ci):
+    if ci:
+        kit.env["CI"] = ci
+    done = run(kit, service)
+    assert done.returncode == 0, done.stdout + done.stderr
+    steps = ["%s %s" % m for m in re.findall(r"^STEP (\w+) [\w-]+: (\w+)", done.stdout, re.M)]
+    assert steps == STEPS[service]
+    assert state(kit)["group"] is False
+    evidence = (kit.work / "evidence.md").read_text()
+    assert "Service: %s" % service in evidence
+    assert not ANY_GUID.search(evidence) and "/subscriptions/" not in evidence
+    assert ("stub-subscription" in done.stderr) is (ci is None)
+
+
+@pytest.mark.parametrize("service", SERVICES)
+def test_keep_group_empties_the_pre_made_group(kit, service):
+    given(kit, service)
+    done = run(kit, service, "--keep-group")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "STEP 8d empty-group: PASS" in done.stdout
+    assert state(kit)["group"] is True and state(kit)["res"] == []
+    assert not any("group delete" in line or "group create" in line for line in calls(kit))
+
+
+@pytest.mark.parametrize("service", SERVICES)
+def test_a_plan_without_an_expected_type_is_never_applied(kit, service):
+    kit.env["SC_PLAN_MISSING"] = "1"
+    done = run(kit, service)
+    assert done.returncode == 1
+    assert "STEP 3 policy-checks: FAIL" in done.stdout
+    assert not any(line.startswith("terraform apply") for line in calls(kit))
+    assert state(kit)["group"] is False
+
+
+@pytest.mark.parametrize("service", SERVICES)
+def test_azure_storing_another_value_fails_the_drift_step_and_still_tears_down(kit, service):
+    kit.env["SC_AZURE_KEEPS_VALUE"] = "1"
+    done = run(kit, service)
+    assert done.returncode == 1
+    assert "STEP 7 drift: FAIL" in done.stdout and "did not take" in done.stdout
+    assert state(kit)["group"] is False
+
+
+def interrupted(kit, service, sig):
+    kit.env["SC_SLEEP_IN_APPLY"] = "1"
+    process = subprocess.Popen(
+        command(kit, service), env=kit.env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True,
+    )
+    deadline = time.time() + 90
+    while not (kit.stubs / "ready").exists() and time.time() < deadline:
+        time.sleep(0.2)
+    assert (kit.stubs / "ready").exists()
+    os.killpg(process.pid, sig)
+    stdout, stderr = process.communicate(timeout=120)
+    del kit.env["SC_SLEEP_IN_APPLY"]
+    return process.returncode, stdout, stderr
+
+
+@pytest.mark.parametrize("sig", [signal.SIGINT, signal.SIGTERM, signal.SIGHUP])
+@pytest.mark.parametrize("service", ["virtual-network", "container-registry"])
+def test_a_signal_during_apply_still_tears_down(kit, service, sig):
+    code, stdout, stderr = interrupted(kit, service, sig)
+    assert code != 0
+    assert "STEP 8d delete-group: PASS" in stdout, stdout + stderr
+    assert state(kit)["group"] is False
+
+
+@pytest.mark.parametrize("service", ["virtual-network", "container-registry"])
+def test_a_run_after_a_kill_does_not_delete_what_it_did_not_make(kit, service):
+    interrupted(kit, service, signal.SIGKILL)
+    left, before = state(kit)["res"], len(calls(kit))
+    second = run(kit, service, work=kit.work.parent / "work2")
+    assert second.returncode == 2 and "already holds" in second.stderr
+    assert not any("delete" in line or line.startswith("terraform") for line in calls(kit)[before:])
+    assert state(kit)["res"] == left
+    recovered = teardown(kit, service, "--keep-group", "--remove-leftovers")
+    assert recovered.returncode == 0, recovered.stderr
+    assert state(kit)["group"] is True and state(kit)["res"] == []
+    recovered = teardown(kit, service, "--remove-leftovers")
+    assert recovered.returncode == 0, recovered.stderr
+    assert state(kit)["group"] is False
+
+
+def test_the_registry_kit_never_switches_off_prevent_destroy(kit):
+    done = run(kit, "container-registry")
+    assert done.returncode == 0, done.stdout + done.stderr
+    copy = kit.work / "terraform/modules/containers/container-registry/main.tf"
+    assert "prevent_destroy = true" in copy.read_text()
+    log = calls(kit)
+    assert [line for line in log if line.startswith("az resource delete")] == ["az resource delete --ids id:acr --only-show-errors"]
+    assert not any(line.startswith("terraform apply") and "destroy" in line for line in log)
+
+
+def test_a_second_registry_stops_the_run_deleting_anything(kit):
+    kit.env["SC_SECOND_REGISTRY"] = "1"
+    done = run(kit, "container-registry")
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "Refusing to delete anything" in done.stderr
+    assert not deleted_anything(kit)
+    assert state(kit)["res"] == ["acr", "acr2"]
+
+
+def test_a_registry_terraform_would_destroy_is_a_finding(kit):
+    kit.env["SC_NO_PREVENT_DESTROY"] = "1"
+    done = run(kit, "container-registry")
+    assert done.returncode == 3, done.stdout + done.stderr
+    assert "STEP 6 destroy-refused: FINDING" in done.stdout
+    assert state(kit)["group"] is False
+
+
+@pytest.mark.parametrize("extra", [[], ["--keep-group"]])
+@pytest.mark.parametrize("service,held", [("event-hubs", "vnet"), ("virtual-network", "nsg"), ("container-registry", "acr")])
+def test_a_group_that_already_holds_something_is_refused_and_left_alone(kit, service, held, extra):
+    given(kit, service, res=[held])
+    done = run(kit, service, *extra)
+    assert done.returncode == 2
+    assert "already holds 1 resource" in done.stderr and "Teardown starts" not in done.stderr
+    assert state(kit)["res"] == [held] and state(kit)["group"] is True
+    assert not deleted_anything(kit)
+    assert not any(line.startswith("terraform") or "create" in line for line in calls(kit))
+
+
+PRIMARY = {"virtual-network": "vnet", "container-registry": "acr"}
+OWNER_LOCK = "/subscriptions/x/resourceGroups/g/providers/Microsoft.Authorization/locks/owner-lock"
+
+
+@pytest.mark.parametrize("service", PRIMARY)
+@pytest.mark.parametrize("changes,flags,message", [
+    ({"tag": ""}, ["--remove-leftovers"], "lacks the tag"),
+    ({"tag": "aac-event-hubs-test"}, ["--remove-leftovers"], "lacks the tag"),
+    ({"res": ["kv"]}, ["--remove-leftovers"], "does not create"),
+    ({"res": ["PRIMARY"]}, [], "does not create"),
+    ({"res": ["PRIMARY"], "locks": [OWNER_LOCK]}, ["--remove-leftovers"], "lock the kit did not create"),
+])
+def test_teardown_refuses_before_any_delete(kit, service, changes, flags, message):
+    changes = dict(changes)
+    changes["res"] = [PRIMARY[service] if r == "PRIMARY" else r for r in changes.get("res", [])]
+    given(kit, service, **changes)
+    done = teardown(kit, service, *flags)
+    assert done.returncode == 1
+    assert message in done.stderr
+    assert not deleted_anything(kit)
+
+
+@pytest.mark.parametrize("script", ["run.sh", "teardown.sh", "prerequisites.sh"])
+@pytest.mark.parametrize("service", ["key-vault", "../event-hubs", "event-hubs virtual-network"])
+def test_an_unknown_service_is_refused_before_any_az_call(kit, script, service):
+    args = ["australiaeast", "001", "stub-subscription"]
+    if script == "run.sh":
+        args.append(str(kit.work))
+    done = subprocess.run(["bash", str(KIT / script), service, *args], env=kit.env, capture_output=True, text=True, timeout=60)
+    assert done.returncode == 2
+    assert "nknown service" in done.stderr
+    assert calls(kit) == []
+
+
+def test_a_second_subnet_that_does_not_comply_fails_as_built(kit):
+    kit.env["SC_SECOND_SUBNET"] = "1"
+    done = run(kit, "virtual-network")
+    assert done.returncode == 1
+    assert "STEP 5 as-built: FAIL - VNET-STD-002 or 003: not every subnet" in done.stdout
+    assert state(kit)["group"] is False
+
+
+def mapping(service):
+    spec = yaml.safe_load((KIT / service / "as-built.yaml").read_text())
+    return spec, yaml.safe_load((REPO / spec["standard"]).read_text())
+
+
+@pytest.mark.parametrize("service", SERVICES)
+def test_every_requirement_is_checked_or_has_a_reason(service):
+    assert check_as_built.uncovered(*mapping(service)) == []
+
+
+TAGS = {k: "test" for k in ("cost_centre", "owner", "environment", "data_classification")}
+BUILT = {
+    "virtual-network": {"tags": TAGS, "properties": {"subnets": [{"properties": {
+        "defaultOutboundAccess": False, "networkSecurityGroup": {"id": "/subscriptions/x/nsg"}}}]}},
+    "container-registry": {"tags": TAGS, "sku": {"name": "Premium"}, "properties": {
+        "publicNetworkAccess": "Disabled", "adminUserEnabled": False, "anonymousPullEnabled": False}},
+}
+
+
+@pytest.mark.parametrize("service,change,requirement", [
+    ("virtual-network", lambda d: d["properties"]["subnets"][0]["properties"].update(defaultOutboundAccess=True), "VNET-STD-003"),
+    ("virtual-network", lambda d: d["properties"]["subnets"][0]["properties"].pop("networkSecurityGroup"), "VNET-STD-002"),
+    ("container-registry", lambda d: d["properties"].update(anonymousPullEnabled=True), "ACR-STD-005"),
+    ("container-registry", lambda d: d["sku"].update(name="Basic"), "ACR-STD-001"),
+])
+def test_as_built_passes_the_baseline_and_fails_a_change(service, change, requirement):
+    spec, standard = mapping(service)
+    built = json.loads(json.dumps(BUILT[service]))
+
+    def failed():
+        outcomes = check_as_built.results(spec, standard, lambda read, version: built)
+        return [r for r, o in outcomes.items() if o.startswith("failed")]
+
+    assert failed() == []
+    change(built)
+    assert failed() == [requirement]
+
+
+# ---------------------------------------------------------------- setup-groups.sh
+SETUP_AZ = '''
+from common import *
+log("az")
+st = json.load(open(os.path.join(D, "state.json")))
+q = opt("--query")
+def name_of(scope): return scope.rsplit("/", 1)[1]
+def marker(): return next(x.split("=", 1)[1] for x in a if x.startswith("created-by="))
+if a[:2] == ["account", "show"]: print("stub-subscription"); sys.exit(0)
+if a[:2] == ["identity", "show"]: print("principal-under-test"); sys.exit(0)
+if a[:2] == ["provider", "show"]: print("Registered"); sys.exit(0)
+if a[:2] == ["group", "exists"]: print("true" if opt("--name") in st["groups"] else "false"); sys.exit(0)
+if a[:2] == ["group", "show"]:
+    if opt("--name") not in st["groups"]: sys.exit(1)
+    print("/subscriptions/" + GUID + "/resourceGroups/" + opt("--name") if q == "id" else st["groups"][opt("--name")]["tag"]); sys.exit(0)
+if a[:2] == ["resource", "list"]: print(st["groups"][opt("-g")]["count"]); sys.exit(0)
+if a[:2] == ["group", "create"]:
+    st["groups"][opt("--name")] = {"tag": marker(), "count": 0}; save(st); sys.exit(0)
+if a[:2] == ["tag", "update"]:
+    st["groups"][name_of(opt("--resource-id"))]["tag"] = marker(); save(st); sys.exit(0)
+if a[:3] == ["role", "definition", "list"]:
+    print(json.dumps([{"roleName": "AAC test lock operator", "assignableScopes": st["scopes"]}])); sys.exit(0)
+if a[:3] == ["role", "definition", "update"]:
+    st["scopes"] = json.loads(opt("--role-definition"))["assignableScopes"]; save(st); sys.exit(0)
+if a[:3] == ["role", "assignment", "list"]:
+    print(1 if [opt("--role"), name_of(opt("--scope"))] in st["roles"] else 0); sys.exit(0)
+if a[:3] == ["role", "assignment", "create"]:
+    st["roles"].append([opt("--role"), name_of(opt("--scope"))]); save(st); sys.exit(0)
+sys.stderr.write("unexpected az call: %s\\n" % a); sys.exit(99)
+'''
+
+
+@pytest.fixture
+def setup(tmp_path):
+    stubs = tmp_path / "stubs"
+    stubs_in(stubs, {"az": SETUP_AZ})
+    env = base_env(tmp_path, stubs)
+    env["RETRY_SECONDS"] = "0"
+    start = {"scopes": [], "roles": [], "groups": {
+        GROUP["event-hubs"]: {"tag": MARKER["event-hubs"], "count": 0},
+        GROUP["virtual-network"]: {"tag": "", "count": 0},
+    }}
+    (stubs / "state.json").write_text(json.dumps(start))
+    return type("Setup", (), {"stubs": stubs, "env": env})
+
+
+def run_setup(setup, name="stub-subscription"):
+    return subprocess.run(["bash", str(KIT / "setup-groups.sh"), name], env=setup.env, capture_output=True, text=True, timeout=120)
+
+
+def changes(setup):
+    kinds = ("az group create", "az tag update", "az role assignment create", "az role definition update")
+    return [line for line in calls(setup) if line.startswith(kinds)]
+
+
+def test_setup_makes_the_groups_and_roles_once(setup):
+    done = run_setup(setup)
+    assert done.returncode == 0, done.stdout + done.stderr
+    found = state(setup)
+    assert {n: g["tag"] for n, g in found["groups"].items()} == {GROUP[s]: MARKER[s] for s in SERVICES}
+    assert sorted(found["roles"]) == sorted(
+        [["Contributor", GROUP[s]] for s in SERVICES] + [["AAC test lock operator", GROUP["event-hubs"]]]
+    )
+    assert [s.rsplit("/", 1)[1] for s in found["scopes"]] == [GROUP["event-hubs"]]
+    assert not ANY_GUID.search(done.stdout) and "It worked" in done.stdout
+    before = len(changes(setup))
+    again = run_setup(setup)
+    assert again.returncode == 0, again.stdout + again.stderr
+    assert len(changes(setup)) == before
+
+
+def test_setup_refuses_another_subscription(setup):
+    done = run_setup(setup, "some-other-subscription")
+    assert done.returncode == 1
+    assert "Nothing changed" in done.stderr
+    assert changes(setup) == []
+
+
+@pytest.mark.parametrize("group", [{"tag": "", "count": 2}, {"tag": "someone-else", "count": 0}])
+def test_setup_refuses_a_group_it_must_not_mark_before_changing_anything(setup, group):
+    found = state(setup)
+    found["groups"][GROUP["virtual-network"]] = group
+    (setup.stubs / "state.json").write_text(json.dumps(found))
+    done = run_setup(setup)
+    assert done.returncode == 1
+    assert "Nothing changed" in done.stderr
+    assert changes(setup) == []
