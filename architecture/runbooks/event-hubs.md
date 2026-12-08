@@ -27,8 +27,9 @@ recovery. No source check is recorded for this runbook. A change made in
 the portal or CLI can differ from state. Plan before the next apply, and stop if
 the plan replaces or destroys a namespace or event hub (EH-STD-011, see the
 [policy page](../../infra/policy-as-code/EventHubs.md#requirement-controls)).
-The lock does not stop `terraform destroy`, because Terraform removes it first (inferred from the dependency, the test run will confirm).
-Only that policy check on a saved plan does. The reason for EH-STD-011 is a
+The lock can refuse `terraform destroy` with `ScopeLocked`, part way through
+(seen in a test deployment). Do not rely on it to stop a destroy. Only that
+policy check on a saved plan does. The reason for EH-STD-011 is a
 repository position. No Microsoft page says whether deleted events can be
 recovered. Event Hubs is [not a database, and Capture is the archive](https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-features).
 
@@ -306,8 +307,9 @@ on the namespace (EH-STD-009). The module creates it by default. A plan with
 `lock = null` fails the policy rule, and no recorded-exception route exists yet.
 Removing or replacing a namespace needs the lock lifted. That is a temporary
 manual action by the person named as who may lift it, not an EH-STD-009
-exception. The lock refuses a delete by Azure CLI or portal. It does not stop
-`terraform destroy`, which removes the lock first (inferred from the dependency, the test run will confirm).
+exception. The lock refuses a delete by Azure CLI or portal. It can also refuse
+`terraform destroy` part way through, so apply with `lock = null` before you
+destroy.
 It does not protect data operations, and it also blocks deleting role
 assignments in its scope. This is general Azure Resource Manager behaviour. The
 requirement is this repository's, not an Event Hubs recommendation from

@@ -141,10 +141,18 @@ yourself. Consumers own checkpoint storage.
 
 Existing deployments: the lock was off by default before this change, so the
 first plan after upgrading adds a lock. Nothing is replaced or deleted. A
-CanNotDelete lock refuses a delete made with the Azure CLI or the portal. It
-does not stop `terraform destroy` or a replacement: the lock depends on the
-namespace, so Terraform deletes the lock first (inferred from the dependency,
-not tested). Only the `EH-STD-011` policy check on a saved plan stops those.
+CanNotDelete lock refuses a delete made with the Azure CLI or the portal. It can
+also refuse `terraform destroy` with `ScopeLocked`, part way through: child
+resources inherit the lock, and Terraform does not always delete the lock before
+them (seen in a test deployment). Do not rely on the lock to stop a destroy or a
+replacement. Only the `EH-STD-011` policy check on a saved plan does that.
+
+To destroy a namespace on purpose:
+
+1. Get the approvals for the removal.
+2. Apply with `lock = null`. The lock is gone when `az lock list` no longer shows it.
+3. Run `terraform destroy` with `lock = null`.
+
 For a disposable namespace, follow the teardown steps in the
 [test kit](../../../../tests/azure/event-hubs/README.md#teardown-always-runs).
 
