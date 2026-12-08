@@ -137,7 +137,7 @@ Acceptance criteria and tests are missing unless stated.
 | Source ID | Source and provenance | Status |
 | --- | --- | --- |
 | SEA-SRC-001 | Public-safe programme request, 2026-12-08 | Scope supplied. Approval record and requirement version unverified |
-| SEA-SRC-002 |  [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository source of truth, scope assessed below |
+| SEA-SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository source of truth, scope assessed below |
 | SEA-SRC-003 | [Azure AI Search overview](https://learn.microsoft.com/en-us/azure/search/search-what-is-azure-search) | Checked 2026-12-08. Classic search is generally available. Agentic retrieval is generally available with some capabilities in preview, and is region restricted. Support for the chosen features, region and versions remains unverified |
 | SEA-SRC-004 | [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md), 2026-12-07, and [AI pattern index](../../patterns/ai/README.md) | ADR status is Recommended. AI patterns are not documented or deployable |
 | SEA-SRC-005 | [Reliability in Foundry IQ (Azure AI Search)](https://learn.microsoft.com/en-us/azure/reliability/reliability-foundry-iq), [FAQ](https://learn.microsoft.com/en-us/azure/search/search-faq-frequently-asked-questions) | Checked 2026-12-08: backup, index deletion, replicas, zones, regions and SLA |

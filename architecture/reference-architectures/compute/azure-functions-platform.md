@@ -87,7 +87,7 @@ unknown. Your organisation supplies them.
 Sharing happens at the subscription, network and monitoring level. A Flex
 Consumption plan holds only one app, so each app has its own plan.
 
-**Plan and runtime rules**
+**Plan and runtime rules:**
 
 - For new serverless apps, use Flex Consumption, as
   [Microsoft recommends](https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale).
@@ -126,7 +126,7 @@ Consumption plan holds only one app, so each app has its own plan.
 - The Blob storage trigger supports only the Event Grid source.
 - No in-place migration to or from another plan.
 
-**Choose a plan**
+**Choose a plan:**
 
 | Plan | Choose it when | Operating system | Deployment slots, including production |
 | --- | --- | --- | --- |
@@ -257,7 +257,7 @@ functions require an access key unless set to `anonymous`
 Flex Consumption deployment storage uses a connection string by default
 ([deployment settings](https://learn.microsoft.com/azure/azure-functions/flex-consumption-how-to#configure-deployment-settings)).
 
-**Recommended defaults**
+**Recommended defaults:**
 
 | Path | Default |
 | --- | --- |
@@ -274,7 +274,7 @@ A public webhook or any other public access is an exception under GR-001. Record
 the reason, compensating controls, accountable approver and review or expiry
 date.
 
-**Conditions to check**
+**Conditions to check:**
 
 - The Consumption plan has no private endpoint or outbound virtual network
   support

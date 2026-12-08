@@ -124,7 +124,7 @@ presence does not prove enforcement.
 | Source ID | Source and provenance | Verification |
 | --- | --- | --- |
 | VM-SRC-001 | [Programme](../../../TODO.md) and task request | Programme agreed 2026-12-08; request is not a versioned requirements record. |
-| VM-SRC-002 |  [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository files read 2026-12-08. GR-001 applies to workload and shared network paths. |
+| VM-SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository files read 2026-12-08. GR-001 applies to workload and shared network paths. |
 | VM-SRC-003 | [Azure VMs overview](https://learn.microsoft.com/en-us/azure/virtual-machines/overview) | Read 2026-12-08: customer maintenance, temporary storage, Trusted Launch, licences. No independent verifier review. |
 | VM-SRC-004 | [Compute patterns](../../patterns/compute/README.md), [ADR catalogue](../../standards/decisions/README.md), [landing zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md) | Repository context read 2026-12-08; revisions unrecorded. |
 | VM-SRC-005 to 006 | Disk encryption and default outbound access ([sources](#related-artefacts-and-sources)) | Evidence review 2026-12-08. |
