@@ -38,6 +38,7 @@ jobs:
           python scripts/check_domain_coverage.py
           python scripts/check_guardrail_coverage.py
           python scripts/validate_requirements.py
+          python scripts/check_recommendations.py
       - name: Python and Checkov tests
         run: python -m pytest -q scripts/tests infra/policy-as-code
       - uses: open-policy-agent/setup-opa@34a30e8a924d1b03ce2cf7abe97250bbb1f332b5 # v2.2.0

@@ -10,6 +10,7 @@ Run commands from the repository root.
 - `python scripts/check_public_safety.py`
 - `python scripts/validate_docs.py`
 - `python scripts/validate_requirements.py`
+- `python scripts/check_recommendations.py` (`--write` regenerates the tables)
 - `python -m pytest -q scripts/tests infra/policy-as-code`
 - `opa test infra/policy-as-code/opa`
 - `python scripts/validate_adrs.py`

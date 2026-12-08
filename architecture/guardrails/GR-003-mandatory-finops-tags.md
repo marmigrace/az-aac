@@ -15,7 +15,8 @@ consistent, and suitable for cost analysis.
 
 ## Minimum tag set
 
-Apply these exact tag keys:
+These four keys are this repository's example, not a Microsoft requirement.
+Change them and the checks together. As written, apply these exact tag keys:
 
 | Key | Requirement |
 | --- | --- |
