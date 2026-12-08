@@ -76,3 +76,22 @@ def test_a_pipe_in_text_does_not_break_the_table():
     from check_recommendations import render
 
     assert r"a \| b" in render(register(summary="a | b"), set())
+
+
+def test_a_service_without_a_requirement_register_has_no_requirement_section():
+    from check_recommendations import render
+
+    data = register()
+    del data["requirement_register"]
+    assert "Requirements not taken" not in render(data, set())
+
+
+def test_a_service_without_a_service_guide_says_so():
+    from check_recommendations import render
+
+    data = register()
+    data["service_guide"] = False
+    data["other_sources"] = ["https://learn.microsoft.com/azure/y"]
+    text = render(data, set())
+    assert "no Well-Architected service guide" in text
+    assert "https://learn.microsoft.com/azure/y" in text
