@@ -1,0 +1,229 @@
+document: architecture/patterns/networking/privatelink-standard.md
+claims:
+  # Scope
+  - id: C1
+    claim: "A private endpoint is a network interface with a private IP from your virtual network that connects to a Private Link service."
+    url: https://learn.microsoft.com/azure/private-link/private-endpoint-overview
+    quote: "A private endpoint is a network interface that uses a private IP address from your virtual network. This network interface connects you privately and securely to a service that's powered by Azure Private Link."
+  - id: C2
+    claim: "Only the client side can open connections through a private endpoint."
+    url: https://learn.microsoft.com/azure/private-link/private-endpoint-overview
+    quote: "Network connections can be initiated only by clients that are connecting to the private endpoint."
+  - id: C3
+    claim: "The endpoint must be in the same region and subscription as its virtual network."
+    url: https://learn.microsoft.com/azure/private-link/private-endpoint-overview
+    quote: "The private endpoint must be deployed in the same region and subscription as the virtual network."
+  - id: C4
+    claim: "The target resource can be in another region."
+    url: https://learn.microsoft.com/azure/private-link/private-endpoint-overview
+    quote: "The private-link resource can be deployed in a different region than the one for the virtual network and private endpoint."
+  - id: C5
+    claim: "Each subresource of a service needs its own private endpoint."
+    url: https://learn.microsoft.com/azure/private-link/private-endpoint-overview
+    quote: "To access more subresources within the same Azure service, more private endpoints with corresponding targets are required."
+  - id: C6
+    claim: "For one network with a common DNS setup, use one private endpoint per target resource."
+    url: https://learn.microsoft.com/azure/private-link/private-endpoint-overview
+    quote: "For a single network using a common DNS server configuration, the recommended practice is to use a single private endpoint for a specified private-link resource."
+  - id: C7
+    claim: "A private endpoint carries only TCP and UDP."
+    url: https://learn.microsoft.com/azure/private-link/private-link-faq
+    quote: "TCP and UDP traffic are only supported for a private endpoint."
+
+  # Availability and recovery
+  - id: C8
+    claim: "Private endpoints are zone-agnostic and survive a zone failure in their region."
+    url: https://learn.microsoft.com/azure/private-link/private-link-faq
+    quote: "Private Endpoints are zone-agnostic: an availability zone failure in the region of the Private Endpoint won't affect the availability of the Private Endpoint."
+  - id: C9
+    claim: "Private endpoints are regional; surviving a region outage needs endpoints in other regions."
+    url: https://learn.microsoft.com/azure/private-link/private-link-faq
+    quote: "To achieve availability if there are regional failures, multiple PEs connected to same destination resource could be deployed in different regions."
+  - id: C10
+    claim: "Availability of the target resource is separate and depends on its own zone resilience."
+    url: https://learn.microsoft.com/azure/private-link/private-link-overview
+    quote: "To provide high availability for the Azure resource using a private endpoint, ensure that resource is zone resilient."
+  - id: C11
+    claim: "Multi-region recovery needs documented, tested DNS changes for resolving to the right regional endpoint."
+    url: https://learn.microsoft.com/azure/private-link/secure-private-link
+    quote: "document how clients should resolve service FQDNs to the correct regional private endpoint and test DNS changes as part of your service-specific failover process."
+  - id: C12
+    claim: "Keep endpoint, DNS and security rule definitions as version-controlled infrastructure code for redeployment."
+    url: https://learn.microsoft.com/azure/private-link/secure-private-link
+    quote: "Maintain infrastructure-as-code templates for all private endpoint deployments, associated DNS zone records, and NSG rules."
+  - id: C14
+    claim: "Azure DNS private zones are nonregional and spread by Microsoft across zones and regions."
+    url: https://learn.microsoft.com/azure/reliability/reliability-dns-private
+    quote: "Azure DNS operates as a nonregional service. Microsoft distributes its infrastructure across multiple availability zones in multiple Azure regions"
+
+  # Networking and DNS
+  - id: C15
+    claim: "The service name must resolve to the endpoint private IP."
+    url: https://learn.microsoft.com/azure/private-link/private-endpoint-overview
+    quote: "Ensure that your DNS settings are correct when you use the fully qualified domain name (FQDN) for the connection. The settings must resolve to the private IP address of the private endpoint."
+  - id: C16
+    claim: "Do not share one private DNS zone between endpoints of different Azure services; the first A record is deleted."
+    url: https://learn.microsoft.com/azure/private-link/private-endpoint-dns
+    quote: "Existing Private DNS Zones linked to a single Azure service should not be associated with two different Azure service Private Endpoints. This will cause a deletion of the initial A-record"
+  - id: C17
+    claim: "A linked private link zone returns NXDOMAIN for a resource that has private endpoints elsewhere and no record in the zone."
+    url: https://learn.microsoft.com/azure/private-link/private-endpoint-dns
+    quote: "Otherwise, the Private DNS Zone will respond to the DNS query with a NXDOMAIN as no matching DNS record would be found in the Private DNS Zone."
+  - id: C18
+    claim: "Fallback to internet is set per virtual network link and retries public resolution after NXDOMAIN."
+    url: https://learn.microsoft.com/azure/dns/private-dns-fallback
+    quote: "This property enables public recursion via Azure’s recursive resolver fleet when an authoritative NXDOMAIN response is received for a private link zone"
+  - id: C19
+    claim: "Automatic zone configuration only happens with the recommended zone names."
+    url: https://learn.microsoft.com/azure/private-link/private-endpoint-dns
+    quote: "Private endpoint private DNS zone configurations will only automatically generate if you use the recommended naming scheme"
+  - id: C20
+    claim: "Hub and spoke clients all need the same private DNS zones linked to their virtual networks."
+    url: https://learn.microsoft.com/azure/private-link/private-endpoint-dns-integration
+    quote: "link the same private DNS zones to all spokes and hub virtual networks that contain clients that need DNS resolution from the zones."
+  - id: C21
+    claim: "On-premises conditional forwarders point at the public zone name, not the privatelink zone."
+    url: https://learn.microsoft.com/azure/private-link/private-endpoint-dns-integration
+    quote: "The conditional forwarding must be made to the recommended public DNS zone forwarder."
+  - id: C22
+    claim: "A custom DNS server on a virtual network stops linked private zones being queried automatically."
+    url: https://learn.microsoft.com/azure/dns/private-dns-privatednszone
+    quote: "if you define a custom DNS server in a virtual network, the system doesn't automatically query private DNS zones linked to that virtual network."
+  - id: C23
+    claim: "A DNS zone group keeps records in step with the endpoint and deletes them when the endpoint is deleted."
+    url: https://learn.microsoft.com/azure/private-link/private-endpoint-dns-integration
+    quote: "when you delete the private endpoint, all the DNS records within the DNS zone group are deleted."
+  - id: C24
+    claim: "Network policies are off by default; enable them for security groups or user-defined routes to apply to endpoints."
+    url: https://learn.microsoft.com/azure/private-link/disable-private-endpoint-network-policy
+    quote: "By default, network policies are disabled for a subnet in a virtual network. To use network policies like user-defined routes and network security group support, network policy support must be enabled for the subnet."
+  - id: C25
+    claim: "A broad default route does not override the endpoint /32 route."
+    url: https://learn.microsoft.com/azure/private-link/disable-private-endpoint-network-policy
+    quote: "a user-defined routes default route (0.0.0.0/0) won't override private endpoint routes because it covers a broader range than the private endpoint's address space."
+  - id: C26
+    claim: "Microsoft recommends source NAT when endpoint traffic passes through a network virtual appliance."
+    url: https://learn.microsoft.com/azure/private-link/private-endpoint-overview
+    quote: "it's recommended to SNAT traffic destined to a private endpoint to ensure return traffic is honored when going through an NVA."
+
+  # Identity, approval and public access
+  - id: C27
+    claim: "A private endpoint does not by itself restrict public access to the target."
+    url: https://learn.microsoft.com/azure/private-link/private-endpoint-overview
+    quote: "Private endpoints provide a privately accessible IP address for the Azure service, but don't necessarily restrict public network access to it."
+  - id: C28
+    claim: "Connections are approved automatically or manually, depending on the requester's permissions on the target."
+    url: https://learn.microsoft.com/azure/private-link/private-endpoint-overview
+    quote: "If you're connecting to a private-link resource without Azure role based permissions, use the manual method to allow the owner of the resource to approve the connection."
+  - id: C29
+    claim: "Only approved connections carry traffic."
+    url: https://learn.microsoft.com/azure/private-link/private-endpoint-overview
+    quote: "Only private endpoints in an Approved state can send traffic to a specified private-link resource."
+  - id: C30
+    claim: "Cross-tenant private endpoints need manual approval."
+    url: https://learn.microsoft.com/azure/private-link/private-link-faq
+    quote: "Private Endpoints across tenants require a manual request approval."
+  - id: C31
+    claim: "Network Contributor covers endpoint management; custom roles can be narrower."
+    url: https://learn.microsoft.com/azure/private-link/secure-private-link
+    quote: "Use the built-in Network Contributor role for users who need to create and manage private endpoints."
+  - id: C32
+    claim: "Network and target resource providers must be registered in the subscription."
+    url: https://learn.microsoft.com/azure/private-link/rbac-permissions
+    quote: "Microsoft.Network and the specific resource provider you are deploying, for example Microsoft.Sql, must be registered at the subscription level"
+
+  # Encryption
+  - id: C33
+    claim: "Private Link does not change the target service's encryption; TLS 1.2 or later still has to be enforced on the service."
+    url: https://learn.microsoft.com/azure/private-link/secure-private-link
+    quote: "Private Link doesn't change the encryption behavior of the underlying service. Continue to enforce TLS 1.2 or later on all services accessed through private endpoints"
+  - id: C34
+    claim: "Traffic uses the Microsoft backbone, not the internet, and Private Link stores no customer data."
+    url: https://learn.microsoft.com/azure/private-link/private-link-faq
+    quote: "Traffic is sent privately using Microsoft backbone. It doesn’t traverse the internet. Azure Private Link doesn't store customer data."
+
+  # Limits
+  - id: C35
+    claim: "The default limit is 1,000 private endpoints per virtual network."
+    url: https://learn.microsoft.com/azure/private-link/increase-private-endpoint-vnet-limits
+    quote: "Today, users are limited to deploying only 1,000 private endpoints within their virtual network."
+  - id: C36
+    claim: "Above 4,000 endpoints across peered networks, connection health may degrade."
+    url: https://learn.microsoft.com/azure/private-link/increase-private-endpoint-vnet-limits
+    quote: "Whenever users surpass 4,000 private endpoints across their peered virtual networks, they may experience connection health degradation."
+  - id: C37
+    claim: "High Scale Private Endpoints raises limits to 5,000 per virtual network and 20,000 across peered networks."
+    url: https://learn.microsoft.com/azure/private-link/increase-private-endpoint-vnet-limits
+    quote: "This feature increases standard limits to 5,000 private endpoints in a singular virtual network and 20,000 private endpoints across peered networks."
+  - id: C38
+    claim: "A DNS zone group holds up to five zones."
+    url: https://learn.microsoft.com/azure/private-link/private-endpoint-dns-integration
+    quote: "Each DNS zone group can support up to five DNS zones."
+  - id: C39
+    claim: "A private DNS zone supports up to 1,000 virtual network links."
+    url: https://learn.microsoft.com/azure/dns/private-dns-privatednszone
+    quote: "Virtual Network Links per private DNS zone | 1000"
+
+  # Deployment risks
+  - id: C40
+    claim: "Turning High Scale Private Endpoints on or off resets connections once; use a maintenance window."
+    url: https://learn.microsoft.com/azure/private-link/increase-private-endpoint-vnet-limits
+    quote: "Upgrading or downgrading this feature triggers a platform update and results in a one-time connection reset."
+  - id: C41
+    claim: "A network cannot link two private DNS zones of the same name."
+    url: https://learn.microsoft.com/azure/private-link/private-link-faq
+    quote: "No, creating multiple zones with the same name for a single virtual network isn't supported."
+  - id: C42
+    claim: "Private endpoints can only be created on general-purpose v2 storage accounts."
+    url: https://learn.microsoft.com/azure/private-link/private-endpoint-overview
+    quote: "You can create private endpoints only on a General Purpose v2 (GPv2) storage account."
+
+  # Terraform
+  - id: C43
+    claim: "Microsoft's Terraform quickstart uses azurerm_private_endpoint with a private_service_connection and private_dns_zone_group block."
+    url: https://learn.microsoft.com/azure/private-link/create-private-endpoint-terraform
+    quote: "resource \"azurerm_private_endpoint\" \"my_terraform_endpoint\""
+  - id: C44
+    claim: "The same quickstart manages the zone and link with azurerm_private_dns_zone and azurerm_private_dns_zone_virtual_network_link."
+    url: https://learn.microsoft.com/azure/private-link/create-private-endpoint-terraform
+    quote: "resource \"azurerm_private_dns_zone_virtual_network_link\" \"my_terraform_vnet_link\""
+
+  # Monitoring
+  - id: C45
+    claim: "Private endpoints expose Bytes In and Bytes Out metrics."
+    url: https://learn.microsoft.com/azure/private-link/secure-private-link
+    quote: "Use Azure Monitor metrics to track private endpoint Bytes In and Bytes Out so you can identify unexpected traffic changes or connectivity issues."
+  - id: C46
+    claim: "Activity logs record connection creation, approval, rejection and removal."
+    url: https://learn.microsoft.com/azure/private-link/secure-private-link
+    quote: "Use Azure Activity logs to track when private endpoint connections are created, approved, rejected, or removed."
+
+  # Cost
+  - id: C47
+    claim: "Each private endpoint is charged, and cross-region traffic costs extra."
+    url: https://learn.microsoft.com/azure/storage/common/storage-failover-private-endpoints
+    quote: "First, there's a cost per private endpoint. The above design would have two endpoints, and so would be charged twice. In addition, there's a cost for sending the traffic between regions."
+  - id: C48
+    claim: "Deleting an endpoint does not always remove its zone or links; audit for orphans, which add cost."
+    url: https://learn.microsoft.com/azure/networking/design-guide/private-platform-as-a-service
+    quote: "Deleting the private endpoint doesn't always remove the zone or its virtual network links. Periodically audit for orphaned private endpoints and private DNS zones. They add cost and clutter"
+
+  # Added from fact review
+  - id: C49
+    claim: "Microsoft advises alerts on connection state changes."
+    url: https://learn.microsoft.com/azure/private-link/secure-private-link
+    quote: "Set up alerts for connection state changes to detect unexpected modifications."
+unverified:
+  - "Forwarding target for custom and on-premises DNS, and the route prefix and placement needed for inspection: not read."
+  - "Default network security group rule effect on endpoint traffic, and flow log coverage at private endpoints: not read."
+  - "Role actions for a custom endpoint role, central zone and subnet permissions, and Azure Policy restriction of privateLinkServiceId: not read."
+  - "Per-region zone instances, scripted record changes with zone groups, and resource lock effect on zone group record removal: not read."
+  - "Charging basis for endpoint data processing, private DNS, forwarders, inspection and logs: not read."
+  - "SKUs: no page read states whether private endpoints have SKUs or tiers."
+  - "Prices and SLA percentage: held on azure.microsoft.com pages, which were not opened."
+  - "Retirements: no retirement notice for private endpoints or private DNS zones was found; the search was not exhaustive."
+  - "Subscription limit conflicts between sources: the service limits page excerpt says 64,000 per subscription, the troubleshooting article says 65,536 per region per subscription. Confirm before quoting either."
+  - "Region and service support for the chosen target service must be checked per service."
+  - "Terraform provider versions and AzureRM argument behaviour: the quickstart pins azurerm ~>3.0; current provider behaviour was not checked. No Azure Verified Module was checked."
+  - "Whether endpoint connection state or DNS resolution failures raise any built-in alert."
+  - "Azure DNS Private Resolver limits, regions and cost were not read for this file."

@@ -143,7 +143,7 @@ its private endpoint is there. Mark unknown placement TBD.>
 | --- | --- | --- | --- | --- |
 | <DEC-001> | <IDs> | <Choice and alternatives; link an existing ADR if available> | <Recommended, accepted or unverified; evidence and date> | <Role or unverified> |
 
-Use the [ADR catalogue](../architecture/adrs/README.md) to identify existing
+Use the [ADR catalogue](../architecture/standards/decisions/README.md) to identify existing
 records and candidates; create an ADR for a consequential choice when
 appropriate. Link its stable ID and actual status, accountable decision-maker,
 acceptance evidence and review date or gap. A candidate or Recommended ADR is
@@ -172,7 +172,7 @@ and sources. Say whether each statement is verified product behaviour, a
 recommendation or an assumption. Cover applicable standards and
 interoperability. Describe the baseline, target and gaps where evidenced;
 otherwise mark them unverified. Leave component settings to patterns,
-service behaviour detail to service guides, and application and data design
+service behaviour detail to resource standards, and application and data design
 to their owners.>
 
 ### Building blocks and interfaces
@@ -335,7 +335,7 @@ as a prerequisite for architectural approval or general deployability.>
 
 ## Related artefacts and sources
 
-- Service guides: <Existing links or gaps>
+- Resource standards: <Existing links or gaps>
 - Applicable service patterns: <Existing links or gaps>
 - Technology selection guides: <Existing links or gaps>
 - ADRs and guardrails: <Stable identifiers and existing links or gaps>

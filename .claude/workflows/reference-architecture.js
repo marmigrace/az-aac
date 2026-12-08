@@ -31,7 +31,7 @@ const catalogueName = (doc) => `${doc.split('/')[2]}-${nameOf(doc)}`
 const listing = (docs) => docs.map((d) => `- ${d} (facts: ${claimsFile(d)}${isPattern ? `, catalogue entry: ${catalogueName(d)}` : ''})`).join('\n')
 const quoteCommand = (docs) => `python scripts/check_claims.py ${docs.join(' ')}`
 
-const STYLE = 'Read docs/standards/authoring-standards.md first. Plain Australian English, organisation neutral, Azure only.'
+const STYLE = 'Read docs/standards/authoring-standards.md and .claude/skills/plain-writing/SKILL.md first. Plain Australian English, organisation neutral, Azure only.'
 const STANDARD = isPattern
   ? 'Follow template/pattern-template.md. The model for depth and style is architecture/patterns/integration/private-event-hubs.md. ' +
     'A pattern is one opinionated, repeatable configuration of one service: it chooses settings and says when not to use it. ' +
@@ -89,8 +89,8 @@ const RUN =
   '(for check_claims.py, every error line). If .venv is missing, report exit code 1 and say so.'
 
 const COMMANDS = [
-  'check_links', 'check_public_safety', 'validate_docs', 'validate_requirements',
-  'check_recommendations', 'check_resource_coverage', 'check_domain_coverage', 'check_guardrail_coverage',
+  'check_links', 'check_public_safety', 'validate_docs',
+  'check_resource_standards', 'check_resource_coverage', 'check_guardrail_coverage',
   'check_pattern_catalogue',
 ].map((name) => `python scripts/${name}.py`)
 
@@ -106,6 +106,7 @@ const research = await parallel(pairs.map((docs, i) => () => agent(
   'Use the Microsoft Learn MCP search and fetch tools (find them with ToolSearch). Prefer pages already in sources/registry.yaml. ' +
   'Format: `document:` then `claims:` with id, claim (our words), url (no locale or fragment) and quote ' +
   '(copied character for character from the fetched page, 40 to 300 characters). No claim without a quote you saw. ' +
+  'Every Microsoft Learn page the document or its template links to needs a claim, including framework pages such as the Well-Architected pillars. ' +
   'Put what you could not confirm under `unverified:`. Write only the facts files.',
   { label: `research:${i + 1}`, phase: 'Research', agentType: 'general-purpose', model: 'sonnet', schema: REPORT },
 )))
@@ -151,6 +152,9 @@ const PATTERN_REVIEWERS = [
     'You are a platform engineer who must build this pattern in Terraform. Report any setting, input, dependency or order that is missing, ambiguous or cannot be expressed with azurerm, azapi or an Azure Verified Module.' },
   { key: 'chooser', agentType: 'design-reviewer', brief:
     'You are a delivery team member choosing from architecture/pattern-catalogue.yaml. Report where you cannot tell whether to use this pattern, when not to, what you must supply, or which alternative to take.' },
+  { key: 'newcomer', agentType: 'design-reviewer', brief:
+    'You are a developer new to this repository and to this Azure service. Start at START-HERE.md, find the pattern through the catalogue and try to follow it to a deployment, using only what the repository says. ' +
+    'Report every point where you get lost, meet an unexplained term, cannot tell what to do next, or would have to guess. Judge understanding and follow-through, not product facts.' },
 ]
 const REVIEWERS = isPattern ? [...SHARED_REVIEWERS, ...PATTERN_REVIEWERS] : SHARED_REVIEWERS
 const reviews = await parallel(REVIEWERS.map((r) => () => agent(

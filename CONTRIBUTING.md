@@ -8,7 +8,7 @@ engineering rules.
 1. Make one small, reviewable change.
 2. Keep it public-safe and usable by any organisation using Azure.
 3. Cite Microsoft Learn for product claims. Mark what you could not verify.
-4. Update the linked files together: requirement register, pattern
+4. Update the linked files together: resource standard, pattern requirement
    inheritance, guardrail coverage and runbook.
 5. Run the checks:
 
@@ -18,9 +18,8 @@ engineering rules.
    python scripts/check_public_safety.py
    python scripts/validate_docs.py
    python scripts/validate_adrs.py
-   python scripts/validate_requirements.py
-   python scripts/check_domain_coverage.py
    python scripts/check_guardrail_coverage.py
+   python scripts/check_resource_standards.py
    python -m pytest -q scripts/tests infra/policy-as-code
    ```
 

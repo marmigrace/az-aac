@@ -1,0 +1,821 @@
+version: 1
+resource: Service Bus
+musts:
+- id: SB-STD-001
+  waf: ["SE:06"]
+  must: Use the Premium tier. Private endpoints need it.
+  unless: An approved GR-001 exception allows a public path.
+  source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
+  set_by: null
+  checked_by: null
+- id: SB-STD-002
+  waf: ["SE:06", "SE:08"]
+  must: Turn off public network access and the trusted Microsoft services bypass (bypass off is a repository choice).
+  unless: "Approved GR-001 exception: public path with default action Deny and an IP or virtual network (Premium) rule. Approved bypass: a listed trusted service needs it and uses a managed identity."
+  source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-ip-filtering
+  set_by: null
+  checked_by: null
+- id: SB-STD-003
+  waf: ["SE:06"]
+  must: Connect clients through a private endpoint with private DNS.
+  unless: An approved GR-001 exception allows a public path.
+  source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/private-link-service
+  set_by: null
+  checked_by: null
+- id: SB-STD-004
+  waf: ["SE:05", "SE:08"]
+  must: Turn off local (shared access signature) authentication so clients use Microsoft Entra ID.
+  unless: An approved exception covers a client that cannot use Entra ID, and each shared access policy it uses covers one queue or topic with only Send or Listen rights.
+  source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/disable-local-authentication
+  set_by: null
+  checked_by: null
+- id: SB-STD-005
+  waf: ["SE:05"]
+  must: Give applications only the Data Sender or Data Receiver role, not Data Owner, at namespace scope or narrower (our limit), on the queue, topic or subscription where possible.
+  unless: An approved exception covers an application that must manage entities.
+  source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
+  set_by: null
+  checked_by: null
+- id: SB-STD-006
+  waf: ["SE:07"]
+  must: Set the namespace minimum TLS version to 1.2 or later.
+  source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/transport-layer-security-configure-minimum-version
+  set_by: null
+  checked_by: null
+- id: SB-STD-007
+  waf: ["RE:05"]
+  must: Deploy the namespace in a region with availability zones, where zone redundancy is automatic (Microsoft advises this; the exception rule is ours).
+  unless: An approved exception requires a region without availability zones.
+  source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus
+  set_by: null
+  checked_by: null
+- id: SB-STD-008
+  waf: ["OE:07"]
+  must: Send OperationalLogs, plus RuntimeAuditLogs on Premium (our category choice), to Log Analytics, storage or an event hub with a diagnostic setting.
+  source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/monitor-service-bus-reference
+  set_by: null
+  checked_by: null
+- id: SB-STD-009
+  waf: ["OE:07", "RE:10", "PE:04"]
+  must: Alert, with an action group (our choice), on active and dead-letter counts, entity size, server errors, throttling, Premium CPU and memory, and ReplicationLagDuration if Geo-Replication is on.
+  source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus
+  set_by: null
+  checked_by: null
+- id: SB-STD-010
+  waf: ["RE:07"]
+  must: Put a CanNotDelete lock on each production namespace (Microsoft also allows ReadOnly, which blocks updates; CanNotDelete is our choice).
+  source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
+  set_by: null
+  checked_by: null
+- id: SB-STD-011
+  waf: ["CO:03", "SE:03"]
+  must: Tag the namespace and its private endpoint with non-blank cost_centre, owner, environment and data_classification (repository rule, GR-003).
+  source: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
+  set_by: null
+  checked_by: null
+- id: SB-STD-012
+  waf: ["RE:07"]
+  must: Leave auto-delete on idle off on every queue, topic and subscription (repository choice).
+  unless: The entity is temporary by design and losing its messages is accepted.
+  source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-expiration
+  set_by: null
+  checked_by: null
+microsoft:
+  source_url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus
+  sources_checked: '2026-12-08'
+  review_by: '2027-06-08'
+  service_guide: true
+  other_sources:
+  - https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
+  - https://learn.microsoft.com/en-us/azure/reliability/reliability-service-bus
+  - https://learn.microsoft.com/en-us/security/benchmark/azure/baselines/service-bus-security-baseline
+  - https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-premium-messaging
+  - https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-performance-improvements
+  - https://learn.microsoft.com/en-us/azure/service-bus-messaging/private-link-service
+  - https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-ip-filtering
+  - https://learn.microsoft.com/en-us/azure/service-bus-messaging/monitor-service-bus-reference
+  - https://learn.microsoft.com/en-us/azure/service-bus-messaging/automate-update-messaging-units
+  - https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-expiration
+  - https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
+  recommendations:
+  - id: SB-MS-001
+    pillar: reliability
+    section: checklist
+    summary: Define recovery time, recovery point and maximum processing delay, and give each failure
+      mode a recovery owner.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-service-bus-messaging-platform.md
+    note: Targets are yours and are marked TBD. No failure mode analysis exists.
+  - id: SB-MS-002
+    pillar: reliability
+    section: checklist
+    summary: Choose zone and region resilience for the whole message flow, including producers, consumers
+      and dependencies.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: Namespace variants are described. Resilience of producers, consumers and their dependencies
+      is not designed.
+  - id: SB-MS-003
+    pillar: reliability
+    section: checklist
+    summary: Size capacity against quotas for peaks, fan-out and draining the backlog after an outage.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: Some quotas are listed and load testing is advised. Backlog drain capacity is not designed.
+  - id: SB-MS-004
+    pillar: reliability
+    section: checklist
+    summary: Decide which messages need durability, ordering and protection from duplicate effects, allowing
+      for redelivery.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: Idempotent receivers and sessions are advised. None is tested.
+  - id: SB-MS-005
+    pillar: reliability
+    section: checklist
+    summary: Design clients to survive transient faults, with retry budgets and a response when recovery
+      fails.
+    answer: not-covered
+    note: No retry budget or client error handling guidance.
+  - id: SB-MS-006
+    pillar: reliability
+    section: checklist
+    summary: Plan time to live, delivery attempts, investigation, controlled replay and cleanup for messages
+      that fail.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: Dead-letter ownership and replay are advised. Values are not chosen and no runbook exists.
+  - id: SB-MS-007
+    pillar: reliability
+    section: checklist
+    summary: Define health signals for the end-to-end flow and give each alert an owner and an action.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: Namespace signals are listed. No thresholds, actions or application latency signals.
+  - id: SB-MS-008
+    pillar: reliability
+    section: checklist
+    summary: Keep definitions in version control and rehearse an owned regional recovery runbook.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: Code and rebuild exercises are advised. No Terraform or runbook exists.
+  - id: SB-MS-009
+    pillar: reliability
+    section: configuration
+    summary: Deploy in a region with availability zones; zone redundancy is automatic on every tier.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: "Region is your input. For checks: the zoneRedundant property is deprecated and can read false when zone redundancy is on, so do not test it."
+  - id: SB-MS-010
+    pillar: reliability
+    section: configuration
+    summary: Choose Premium for dedicated capacity or native regional replication, and size messaging
+      units by load test.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: Premium is the recommended baseline. No load test has been run.
+  - id: SB-MS-011
+    pillar: reliability
+    section: configuration
+    summary: Use Geo-Replication when message data must survive a region failure, choosing synchronous
+      or asynchronous to fit the recovery point.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: Variant and trade-offs are described, not designed in code.
+  - id: SB-MS-012
+    pillar: reliability
+    section: configuration
+    summary: Check that a secondary region is configured, replication lag is acceptable and the secondary
+      is ready before promotion.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: A lag alert is advised. No readiness check or configuration inventory.
+  - id: SB-MS-013
+    pillar: reliability
+    section: configuration
+    summary: Use metadata Geo-Disaster Recovery only when metadata-only recovery meets your requirements, with a separate plan for messages and unreplicated configuration.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: Described as a variant. Its private DNS design is a gap.
+  - id: SB-MS-014
+    pillar: reliability
+    section: configuration
+    summary: Document and rehearse regional promotion, including who decides and when a forced promotion
+      is acceptable.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: The pattern says to decide this. No runbook exists and nothing is rehearsed.
+  - id: SB-MS-015
+    pillar: reliability
+    section: configuration
+    summary: Configure Premium autoscale on CPU and memory with minimum, maximum and default units and
+      headroom.
+    answer: not-covered
+    note: Microsoft documents autoscale for Premium namespaces. The pattern still calls it unverified and no rules are designed.
+  - id: SB-MS-016
+    pillar: reliability
+    section: configuration
+    summary: Where processing must survive consumer failures, use PeekLock, complete after success, renew locks for long work and keep processing idempotent.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: Settle-after-processing and idempotency are advised. Lock renewal is not covered.
+  - id: SB-MS-017
+    pillar: reliability
+    section: configuration
+    summary: Enable duplicate detection where producers may resend, with a stable message ID and a suitable
+      window.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: The pattern says to decide it before creating an entity. Message ID and window are not covered.
+  - id: SB-MS-018
+    pillar: reliability
+    section: configuration
+    summary: Scale out with concurrent receivers, and use sessions where related messages need order.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: Sessions are advised. Concurrent receiver design is not covered.
+  - id: SB-MS-019
+    pillar: reliability
+    section: configuration
+    summary: Set delivery count and time to live, dead-letter on expiry when needed, and manage the dead-letter
+      queue.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: Dead-lettering on expiry and an owner are advised. No values or retention policy.
+  - id: SB-MS-020
+    pillar: reliability
+    section: configuration
+    summary: Alert on message counts, entity size, server errors, throttling, Premium CPU and memory,
+      and application latency.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: Alerts are listed with no thresholds. Application latency signals are not designed.
+  - id: SB-MS-021
+    pillar: reliability
+    section: configuration
+    summary: Reuse long-lived client objects and configure retry policies.
+    answer: not-covered
+    note: No client lifetime or retry guidance.
+  - id: SB-MS-022
+    pillar: reliability
+    section: configuration
+    summary: Use separate namespaces for independent capacity and failure boundaries, defined as code
+      and tested for recreation.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-service-bus-messaging-platform.md
+    - architecture/patterns/integration/servicebus-standard.md
+    note: Alternatives and a rebuild test are described. No code exists. Templates do not restore messages.
+  - id: SB-MS-023
+    pillar: security
+    section: checklist
+    summary: Apply the Service Bus security baseline.
+    answer: not-covered
+    note: No control-by-control mapping. The baseline uses benchmark version 1.0 and points to the secure
+      deployment page.
+  - id: SB-MS-024
+    pillar: security
+    section: checklist
+    summary: Use Microsoft Entra ID, managed identities and least-privilege data roles, and review assignments
+      regularly.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: Roles are advised. Access reviews and group provisioning are not designed.
+  - id: SB-MS-025
+    pillar: security
+    section: checklist
+    summary: Layer network controls with private endpoints or service endpoints and firewall rules, and
+      turn off public access.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: "Private endpoint and public access off are the baseline. Service endpoints and IP rules apply only on the exception path, with public access enabled. No Terraform or check exists."
+  - id: SB-MS-026
+    pillar: security
+    section: checklist
+    summary: Encrypt in transit with TLS 1.2 or higher and at rest, adding customer-managed keys where
+      needed.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: Minimum TLS and optional customer-managed keys are described. Nothing is checked.
+  - id: SB-MS-027
+    pillar: security
+    section: checklist
+    summary: Remove unused entities, set retention and auto-delete deliberately, and disable features
+      not needed such as forwarding.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: The pattern advises leaving auto-delete on idle off to avoid message loss. Unused entity cleanup
+      and forwarding are not covered.
+  - id: SB-MS-028
+    pillar: security
+    section: checklist
+    summary: Prefer identity connections; protect any connection strings in Key Vault and rotate keys.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: Local authentication off is advised. Handling and rotation for an approved key exception are
+      not designed.
+  - id: SB-MS-029
+    pillar: security
+    section: checklist
+    summary: Monitor authentication failures and unusual activity, and send security events to a SIEM.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: Failure and change alerts are advised. No SIEM integration or response procedure.
+  - id: SB-MS-030
+    pillar: security
+    section: checklist
+    summary: Test security against the baseline, including unauthorised access, malformed messages and
+      flooding, in deployment workflows.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: Access, public path and load tests are listed. None is run or automated; malformed message tests
+      are missing.
+  - id: SB-MS-031
+    pillar: security
+    section: configuration
+    summary: Assign Data Sender, Data Receiver or Data Owner roles by least privilege.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: Role assignments are not in code.
+  - id: SB-MS-032
+    pillar: security
+    section: configuration
+    summary: Use private endpoints on Premium and disable public network access.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: No Terraform or policy check exists.
+  - id: SB-MS-033
+    pillar: security
+    section: configuration
+    summary: Restrict access with IP firewall and virtual network rules.
+    answer: not-covered
+    note: This repository's pattern uses private endpoints only. No rules are designed for an exception.
+  - id: SB-MS-034
+    pillar: security
+    section: configuration
+    summary: Use customer-managed keys on Premium with a key rotation policy.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: Optional, only for a documented obligation. Rotation is not designed.
+  - id: SB-MS-035
+    pillar: security
+    section: configuration
+    summary: Require TLS 1.2 as a minimum and disable legacy authentication.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: "Nothing checks either setting. For checks: a namespace created with an API version earlier than 2022-01-01-preview gets minimum TLS 1.0."
+  - id: SB-MS-036
+    pillar: security
+    section: configuration
+    summary: Keep connection strings and shared access keys in Key Vault and rotate them by pipeline.
+    answer: not-covered
+    note: Not designed. Needed only where local authentication stays on. The security baseline says Service
+      Bus has no native Key Vault secret store integration.
+  - id: SB-MS-037
+    pillar: security
+    section: configuration
+    summary: Capture authentication, authorisation and administrative events with diagnostic settings,
+      and connect them to Microsoft Sentinel.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: "Log collection is advised. Microsoft lists the category names; the pattern still calls them unverified. RuntimeAuditLogs is Premium only and has an export cost. Sentinel is not designed."
+  - id: SB-MS-038
+    pillar: cost-optimization
+    section: checklist
+    summary: Choose the tier from the features and capacity needed.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: Tier choice table given. Prices are unverified.
+  - id: SB-MS-039
+    pillar: cost-optimization
+    section: checklist
+    summary: Forecast usage and model cost, including recovery testing.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-service-bus-messaging-platform.md
+    note: Forecasting is recommended. No cost model.
+  - id: SB-MS-040
+    pillar: cost-optimization
+    section: checklist
+    summary: Review cost by namespace, set budget alerts and allocate shared costs.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-service-bus-messaging-platform.md
+    - architecture/patterns/integration/servicebus-standard.md
+    note: Tags and allocation are advised. No budgets or alerts.
+  - id: SB-MS-041
+    pillar: cost-optimization
+    section: checklist
+    summary: Rightsize by cleaning dead letters, tuning retention, batching, compressing and scaling to
+      demand.
+    answer: not-covered
+    note: Only dead-letter ownership is covered; the rest is not designed.
+  - id: SB-MS-042
+    pillar: cost-optimization
+    section: checklist
+    summary: Use Azure Policy to restrict tiers, regions and Geo-Replication.
+    answer: not-covered
+    note: No Service Bus policy definition exists here.
+  - id: SB-MS-043
+    pillar: cost-optimization
+    section: checklist
+    summary: Provision each environment with cost-appropriate defaults.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: The pattern limits Standard to development or test exceptions. No templates exist.
+  - id: SB-MS-044
+    pillar: cost-optimization
+    section: checklist
+    summary: Share namespaces where security and operations boundaries allow.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-service-bus-messaging-platform.md
+    note: Shared and separate options are compared.
+  - id: SB-MS-045
+    pillar: cost-optimization
+    section: configuration
+    summary: Tag namespaces with cost centre, project and environment.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: The repository keys differ and do not include project.
+  - id: SB-MS-046
+    pillar: cost-optimization
+    section: configuration
+    summary: Analyse volume to choose the tier and set budget alerts at 50, 75 and 90 per cent.
+    answer: not-covered
+    note: No cost analysis or budget alerts. Thresholds are yours.
+  - id: SB-MS-047
+    pillar: cost-optimization
+    section: configuration
+    summary: Set retention and duplicate detection windows from real need.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: Time to live is an input with no value. Window sizing is not covered.
+  - id: SB-MS-048
+    pillar: cost-optimization
+    section: configuration
+    summary: Batch messages to reduce billable operations.
+    answer: not-covered
+    note: No batching guidance.
+  - id: SB-MS-049
+    pillar: cost-optimization
+    section: configuration
+    summary: Reduce payload size with compression and efficient formats.
+    answer: not-covered
+    note: No payload guidance.
+  - id: SB-MS-050
+    pillar: cost-optimization
+    section: configuration
+    summary: Automate dead-letter cleanup, keeping enough history to troubleshoot.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: A named owner and removal period are advised. No automation.
+  - id: SB-MS-051
+    pillar: cost-optimization
+    section: configuration
+    summary: Keep the namespace in the same region as producers and consumers.
+    answer: not-covered
+    note: Region is your input and co-location is not stated.
+  - id: SB-MS-052
+    pillar: operational-excellence
+    section: checklist
+    summary: Check the team has the messaging operations skills.
+    answer: not-covered
+    note: No skills or training guidance.
+  - id: SB-MS-053
+    pillar: operational-excellence
+    section: checklist
+    summary: Deploy namespaces, entities, filters and access as code under version control.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: Advised only; there is no Terraform module.
+  - id: SB-MS-054
+    pillar: operational-excellence
+    section: checklist
+    summary: Use safe deployment, such as blue-green namespaces and canary filter changes, with validation.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: Plan review and a routing test are advised. Blue-green and canary are not designed.
+  - id: SB-MS-055
+    pillar: operational-excellence
+    section: checklist
+    summary: Automate dead-letter cleanup, scaling, access rotation and capacity monitoring.
+    answer: not-covered
+    note: No automation exists.
+  - id: SB-MS-056
+    pillar: operational-excellence
+    section: checklist
+    summary: Collect metrics, logs and traces for the whole message flow.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: Metrics and logs are covered. Distributed tracing is not.
+  - id: SB-MS-057
+    pillar: operational-excellence
+    section: checklist
+    summary: Write incident procedures, including promotion, ordering, duplicates and manual steps.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: Decision points are listed. No runbook exists.
+  - id: SB-MS-058
+    pillar: operational-excellence
+    section: checklist
+    summary: Test messaging patterns, routing, filters and load, in the delivery pipeline.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: Tests are listed. None is run or automated.
+  - id: SB-MS-059
+    pillar: operational-excellence
+    section: checklist
+    summary: Choose the client API, native SDK or JMS, to suit features and team skills.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-service-bus-messaging-platform.md
+    note: The architecture names the current .NET and Java libraries. JMS limits are not compared.
+  - id: SB-MS-060
+    pillar: operational-excellence
+    section: configuration
+    summary: Define namespaces and entities in parameterised ARM or Bicep templates.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: This repository uses Terraform and has no Service Bus module yet.
+  - id: SB-MS-061
+    pillar: operational-excellence
+    section: configuration
+    summary: Automate dead-letter cleanup and access rotation with Logic Apps or Functions.
+    answer: not-covered
+    note: No automation exists.
+  - id: SB-MS-062
+    pillar: operational-excellence
+    section: configuration
+    summary: Build dashboards and alerts on Service Bus metrics and dependency health.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: Alerts are listed. No dashboards or thresholds.
+  - id: SB-MS-063
+    pillar: operational-excellence
+    section: configuration
+    summary: Write and rehearse playbooks for promotion, reprocessing and dead-letter recovery.
+    answer: not-covered
+    note: No playbook or runbook exists.
+  - id: SB-MS-064
+    pillar: performance-efficiency
+    section: checklist
+    summary: Plan capacity from message volume and size, and load test.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: Load testing is advised. No baseline.
+  - id: SB-MS-065
+    pillar: performance-efficiency
+    section: checklist
+    summary: Plan scaling through partitions, messaging units and namespaces.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: Partition and unit choices are described. Partition count cannot change later.
+  - id: SB-MS-066
+    pillar: performance-efficiency
+    section: checklist
+    summary: Use batching, parallel receivers, filters and sessions to suit throughput and order.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: Sessions are covered. Batching, parallel receivers and filter design are not.
+  - id: SB-MS-067
+    pillar: performance-efficiency
+    section: checklist
+    summary: Monitor throughput, depth, latency and throttling to find bottlenecks.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: Signals are listed. Latency and filter delay are not covered.
+  - id: SB-MS-068
+    pillar: performance-efficiency
+    section: checklist
+    summary: Tune connection pooling, prefetch, batching, payloads and region placement.
+    answer: not-covered
+    note: No client tuning guidance.
+  - id: SB-MS-069
+    pillar: performance-efficiency
+    section: configuration
+    summary: Use Premium for production that needs predictable performance.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: Premium is the recommended baseline.
+  - id: SB-MS-070
+    pillar: performance-efficiency
+    section: configuration
+    summary: Enable Premium autoscale and run concurrent receivers.
+    answer: not-covered
+    note: Not designed.
+  - id: SB-MS-071
+    pillar: performance-efficiency
+    section: configuration
+    summary: Partition when one broker cannot meet throughput, and test the partition keys.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: The pattern advises not partitioning unless needed. Key design is not covered.
+  - id: SB-MS-072
+    pillar: performance-efficiency
+    section: configuration
+    summary: Send and receive in batches and handle partial failures.
+    answer: not-covered
+    note: No batching guidance.
+  - id: SB-MS-073
+    pillar: performance-efficiency
+    section: configuration
+    summary: Track latency percentiles and alert on throttling and errors.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: Throttling and error alerts are listed. Latency percentiles are not.
+  - id: SB-MS-074
+    pillar: performance-efficiency
+    section: configuration
+    summary: Load test with Azure Load Testing, including scaling and throttling, and record limits.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: Load testing is advised without a tool, scenarios or results.
+  - id: SB-MS-075
+    pillar: performance-efficiency
+    section: configuration
+    summary: Set prefetch, pooling, batching and compression, and keep the namespace near applications.
+    answer: not-covered
+    note: No client tuning guidance.
+  - id: SB-MS-076
+    pillar: performance-efficiency
+    section: configuration
+    summary: Use express entities where reduced durability is acceptable.
+    answer: not-covered
+    note: Not recommended here. The premium messaging page says Premium namespaces do not support express entities, so this guide row cannot apply to the Premium baseline. The guide links to EnableExpress in the Microsoft.ServiceBus.Messaging API, from a library retired on 30 September 2026.
+  - id: SB-MS-077
+    pillar: security
+    section: configuration
+    summary: Put the namespace in a network security perimeter when Geo-Replication is not used (secure
+      deployment page).
+    answer: not-covered
+    note: Not designed.
+  - id: SB-MS-078
+    pillar: security
+    section: configuration
+    summary: Require Conditional Access for Service Bus administrators (secure deployment page).
+    answer: not-covered
+    note: Identity policy is supplied by your organisation and is not described.
+  - id: SB-MS-079
+    pillar: security
+    section: configuration
+    summary: Assign the built-in Azure Policy definitions for keys, Entra ID, private endpoints and logs
+      (secure deployment page).
+    answer: not-covered
+    note: No definition is assigned here.
+  - id: SB-MS-080
+    pillar: reliability
+    section: configuration
+    summary: Lock production namespaces against accidental change (secure deployment page).
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: "Advised only. A CanNotDelete lock does not stop auto-delete on idle removing an entity. It does block deleting role assignments, and child resources inherit it, so lift it to remove either. By inference, not tested, a ReadOnly lock would block scaling, promotion and entity changes."
+  - id: SB-MS-081
+    pillar: reliability
+    section: configuration
+    summary: Use AMQP and a current client library; SBMP and the old libraries are retired (performance
+      page).
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-service-bus-messaging-platform.md
+    - architecture/patterns/integration/servicebus-standard.md
+    note: Stated as an onboarding constraint. Nothing checks clients.
+  - id: SB-MS-082
+    pillar: security
+    section: configuration
+    summary: "Scope role assignments to a queue, topic or subscription rather than the namespace when possible (secure deployment page)."
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: "The pattern advises the narrowest scope. Role assignments are not in code."
+  - id: SB-MS-083
+    pillar: security
+    section: configuration
+    summary: "Where shared access signatures are unavoidable, scope each policy to one queue or topic with only Send or Listen, and rotate keys (secure deployment page)."
+    answer: not-covered
+    note: "Only the SB-STD-004 exception states the scope. No rotation is designed."
+  - id: SB-MS-084
+    pillar: security
+    section: configuration
+    summary: "Enable soft delete and purge protection on the vault holding a customer-managed key (secure deployment page)."
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: "Listed as a dependency. Nothing checks it."
+  - id: SB-MS-085
+    pillar: reliability
+    section: configuration
+    summary: "With metadata Geo-Disaster Recovery, recreate role assignments, network configuration, identities, encryption and local authentication settings on the secondary (secure deployment page)."
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: "The pattern covers role assignments and the network path only."
+  - id: SB-MS-086
+    pillar: security
+    section: configuration
+    summary: "Decide on trusted Microsoft services access, and always give those services a managed identity when it is on (private endpoint page)."
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: "The pattern asks for a recorded decision. Managed identity for trusted services is not stated there."
+  - id: SB-MS-087
+    pillar: security
+    section: configuration
+    summary: "On a public path, set at least one IP or virtual network rule with default action Deny (IP filtering page)."
+    answer: not-covered
+    note: "Only the SB-STD-002 exception states it. No rules or check exist."
+  - id: SB-MS-088
+    pillar: reliability
+    section: configuration
+    summary: "Set Azure Service Health alerts; Microsoft does not automatically notify you of a zone or region outage (reliability page)."
+    answer: not-covered
+    note: "No Service Health alert is designed."
+  - id: SB-MS-089
+    pillar: reliability
+    section: configuration
+    summary: "For long-term retention, archive messages from the application to durable storage; there is no backup or restore (reliability page)."
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: "The pattern says to keep the authoritative copy in a data store. No archive is designed."
+  - id: SB-MS-090
+    pillar: reliability
+    section: configuration
+    summary: "Make sure both regions can carry the full load if one fails (reliability page)."
+    answer: not-covered
+    note: "Secondary capacity is not sized."
+  - id: SB-MS-091
+    pillar: reliability
+    section: configuration
+    summary: "With private endpoints, configure networking in both the primary and secondary regions (reliability page)."
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: "The pattern describes it. No code or test."
+  - id: SB-MS-092
+    pillar: performance-efficiency
+    section: configuration
+    summary: "Add messaging units when CPU stays above 75 per cent or memory above 60 per cent (performance page)."
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: "The pattern quotes the memory threshold only."
+  - id: SB-MS-093
+    pillar: performance-efficiency
+    section: configuration
+    summary: "Plan AMQP connections against the namespace connection quota and reuse clients (performance page)."
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/servicebus-standard.md
+    note: "The pattern states the quota and a connection alert. Client reuse is not covered."

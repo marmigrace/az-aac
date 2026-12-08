@@ -6,11 +6,10 @@ resources:
   patterns:
   - architecture/patterns/networking/virtual-network.md
   module: infra/terraform/modules/networking/virtual-network
-  requirements: architecture/requirements/vnet.yaml
   adrs:
-  - architecture/adrs/0001-hub-spoke-private-link-networking.md
-  recommendations: architecture/recommendations/vnet.yaml
+  - architecture/standards/decisions/0001-hub-spoke-private-link-networking.md
   runbook: architecture/runbooks/virtual-network.md
+  standard: architecture/standards/virtual-network.yaml
 - name: Hub-spoke platform
   domain: Networking
   architecture: architecture/reference-architectures/networking/hub-spoke-platform.md
@@ -20,6 +19,8 @@ resources:
 - name: Private connectivity (Private Link, DNS)
   domain: Networking
   architecture: architecture/reference-architectures/networking/private-service-connectivity-platform.md
+  patterns:
+  - architecture/patterns/networking/privatelink-standard.md
 - name: Hybrid connectivity (incl. ExpressRoute)
   domain: Networking
   architecture: architecture/reference-architectures/networking/hybrid-connectivity-platform.md
@@ -35,22 +36,23 @@ resources:
   patterns:
   - architecture/patterns/containers/private-acr.md
   module: infra/terraform/modules/containers/container-registry
-  requirements: architecture/requirements/acr.yaml
   adrs:
-  - architecture/adrs/0002-immutable-container-promotion-acr.md
-  recommendations: architecture/recommendations/acr.yaml
+  - architecture/standards/decisions/0002-immutable-container-promotion-acr.md
   runbook: architecture/runbooks/acr.md
-  service_guide: architecture/service-guides/containers/azure-container-registry.md
+  standard: architecture/standards/container-registry.yaml
 - name: Kubernetes Service (AKS)
   domain: Containers
   architecture: architecture/reference-architectures/containers/azure-kubernetes-service-platform.md
   patterns:
   - architecture/patterns/containers/private-aks.md
   module: infra/terraform/modules/containers/kubernetes-service
-  recommendations: architecture/recommendations/aks.yaml
+  standard: architecture/standards/aks.yaml
 - name: Container Apps
   domain: Containers
   architecture: architecture/reference-architectures/containers/azure-container-apps-platform.md
+  patterns:
+  - architecture/patterns/containers/containerapps-standard.md
+  standard: architecture/standards/container-apps.yaml
 - name: Container Instances
   domain: Containers
   architecture: architecture/reference-architectures/containers/azure-container-instances-platform.md
@@ -64,12 +66,13 @@ resources:
   - architecture/patterns/data/private-postgresql-flexible-server.md
   module: infra/terraform/modules/data/postgresql-flexible-server
   adrs:
-  - architecture/adrs/0003-private-entra-only-postgresql-baseline.md
-  recommendations: architecture/recommendations/postgresql.yaml
+  - architecture/standards/decisions/0003-private-entra-only-postgresql-baseline.md
   runbook: architecture/runbooks/postgresql.md
+  standard: architecture/standards/postgresql.yaml
 - name: Azure SQL (incl. Managed Instance)
   domain: Data
   architecture: architecture/reference-architectures/data/azure-sql-platform.md
+  standard: architecture/standards/azure-sql.yaml
 - name: SQL Server and Oracle on VMs
   domain: Data
   architecture: architecture/reference-architectures/data/database-engines-on-azure-vms-platform.md
@@ -79,6 +82,9 @@ resources:
 - name: Blob Storage
   domain: Data
   architecture: architecture/reference-architectures/data/azure-blob-storage-platform.md
+  patterns:
+  - architecture/patterns/data/blob-standard.md
+  standard: architecture/standards/blob-storage.yaml
 - name: Azure Files
   domain: Data
   architecture: architecture/reference-architectures/data/azure-files-platform.md
@@ -154,8 +160,8 @@ resources:
   patterns:
   - architecture/patterns/integration/private-event-hubs.md
   module: infra/terraform/modules/integration/event-hubs
-  recommendations: architecture/recommendations/event-hubs.yaml
   runbook: architecture/runbooks/event-hubs.md
+  standard: architecture/standards/event-hubs.yaml
 - name: Event Grid
   domain: Integration
   architecture: architecture/reference-architectures/integration/azure-event-grid-platform.md
@@ -164,9 +170,13 @@ resources:
 - name: Service Bus
   domain: Integration
   architecture: architecture/reference-architectures/integration/azure-service-bus-messaging-platform.md
+  patterns:
+  - architecture/patterns/integration/servicebus-standard.md
+  standard: architecture/standards/service-bus.yaml
 - name: API Management
   domain: Integration
   architecture: architecture/reference-architectures/integration/azure-api-management-platform.md
+  standard: architecture/standards/api-management.yaml
 - name: API Center
   domain: Integration
   architecture: architecture/reference-architectures/integration/azure-api-center-platform.md
@@ -203,9 +213,8 @@ resources:
   patterns:
   - architecture/patterns/security/private-key-vault.md
   module: infra/terraform/modules/security/key-vault
-  recommendations: architecture/recommendations/key-vault.yaml
-  requirements: architecture/requirements/key-vault.yaml
   runbook: architecture/runbooks/key-vault.md
+  standard: architecture/standards/key-vault.yaml
 - name: Defender for Cloud
   domain: Security
   architecture: architecture/reference-architectures/security/cloud-security-posture-threat-protection-platform.md

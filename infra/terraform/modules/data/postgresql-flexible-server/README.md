@@ -16,7 +16,7 @@ not remove these settings. Telemetry is off by default.
 | Setting | Default | Basis |
 | --- | --- | --- |
 | Maintenance window | Not set: Azure chooses it | [Azure system-managed schedule](https://learn.microsoft.com/azure/postgresql/configure-maintain/concepts-maintenance). Microsoft says to use a custom window for production |
-| High availability | Zone redundant | [Recommendation table](../../../../../architecture/recommendations/postgresql.md). Has a cost |
+| High availability | Zone redundant | [Microsoft advice](../../../../../architecture/standards/postgresql.md#also-advised-by-microsoft). Has a cost |
 | Backup retention | 7 days | Azure default; 7 to 35 allowed |
 | Geo-redundant backup | Off | Azure default. Can only be set when the server is created |
 | Diagnostics, lock | Off | Turn on when you supply a workspace or want the lock |

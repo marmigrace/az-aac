@@ -13,7 +13,7 @@ review_by: 2027-06-08
 | --- | --- |
 | Maturity | Guidance only, no Terraform yet; no policy-as-code or tests exist |
 | Version | 0.1 |
-| Domain | [Management](../../capabilities/azure-domain-register.yaml) |
+| Domain | Management |
 | Owner | Monitoring platform owner (recommended role; not appointed) |
 | Last reviewed | 2026-12-08; documentation only |
 
@@ -28,9 +28,9 @@ incident processes. Platform context is in the
 | --- | --- | --- |
 | Fewest workspaces that meet needs | [Start with one workspace](https://learn.microsoft.com/azure/azure-monitor/logs/workspace-design); split for a recorded reason | Tenant, region, ownership, billing, retention, access or resilience can justify more. |
 | Resource logs are collected | [Diagnostic settings per resource](https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings); they are not collected by default | More categories cost more. |
-| Controlled access, [GR-002](../../guardrails/GR-002-encryption-and-tls.md) | Role-based access, with resource-context or table-level access as needed | Workspace-wide read exposes all data. |
-| Private access, [GR-001](../../guardrails/GR-001-network-isolation.md) | Assess an [Azure Monitor Private Link Scope](https://learn.microsoft.com/azure/azure-monitor/logs/private-link-security) | DNS changes affect other monitoring clients on the same network. Not decided. |
-| Cost metadata, [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Require its four tag keys on taggable resources | Operators supply approved values. |
+| Controlled access, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | Role-based access, with resource-context or table-level access as needed | Workspace-wide read exposes all data. |
+| Private access, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | Assess an [Azure Monitor Private Link Scope](https://learn.microsoft.com/azure/azure-monitor/logs/private-link-security) | DNS changes affect other monitoring clients on the same network. Not decided. |
+| Cost metadata, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Require its four tag keys on taggable resources | Operators supply approved values. |
 
 ### When to use
 
@@ -132,7 +132,7 @@ Most resources can send only to a workspace in the
 | Field | Value |
 | --- | --- |
 | Implementation status | Guidance only, no Terraform yet |
-| Terraform component | `infra/terraform/modules/management/monitor/` (path in the domain register; does not exist) |
+| Terraform component | `infra/terraform/modules/management/monitor/` (planned path; does not exist) |
 | Version or revision | Gap: no code |
 | Preconfigured baseline | Recommended, not in code: one workspace, role-based access, an alert for daily cap if one is set, an ingestion alert, GR-003 tags |
 
@@ -178,17 +178,17 @@ No outputs exist in code. A change to the baseline above needs architecture revi
 
 ## Requirement inheritance
 
-No requirement register exists for this service, so this pattern has no
-`central-monitoring.requirements.yaml`. This is a gap. The table in Purpose and selection
-lists recommended needs, not registered requirements.
+This pattern does not yet record how it meets each line of a resource
+standard. This is a gap. The table in Purpose and selection lists recommended
+needs, not registered requirements.
 
 ## Guardrail lifecycle mapping
 
 | Guardrail and requirement | Checkov check and evidence | OPA policy and unit tests | Azure Policy definition, assignment and effect | Status, gaps and owner |
 | --- | --- | --- | --- | --- |
-| [GR-001](../../guardrails/GR-001-network-isolation.md): private ingestion and query, or recorded exception | Missing | Policy and tests missing | No definition or assignment | Gap; network and policy owners |
-| [GR-002](../../guardrails/GR-002-encryption-and-tls.md): encrypted transport and least-privilege access | Missing | Policy and tests missing | No definition or assignment | Gap; security and policy owners |
-| [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md): four required tags | Missing | Policy and tests missing | No definition or assignment | Gap; governance and policy owners |
+| [GR-001](../../standards/all-resources/GR-001-network-isolation.md): private ingestion and query, or recorded exception | Missing | Policy and tests missing | No definition or assignment | Gap; network and policy owners |
+| [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md): encrypted transport and least-privilege access | Missing | Policy and tests missing | No definition or assignment | Gap; security and policy owners |
+| [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md): four required tags | Missing | Policy and tests missing | No definition or assignment | Gap; governance and policy owners |
 
 No check runs at any stage. Runtime compliance, drift monitoring and exception
 handling are not set up; follow each guardrail's exception rules.

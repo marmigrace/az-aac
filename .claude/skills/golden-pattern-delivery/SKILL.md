@@ -7,7 +7,7 @@ description: Use when creating or changing a reusable Azure golden pattern, its 
 
 Use this skill when delivering a selectable, buildable Azure service pattern.
 It coordinates existing design and implementation practices; it does not
-replace the service guide, reference architecture or guardrail skills.
+replace the resource standard, reference architecture or guardrail skills.
 
 1. Identify the problem, intended consumers, applicability, exclusions and
    requirements. Link the reference architecture, selection guide, ADRs and
@@ -32,13 +32,16 @@ replace the service guide, reference architecture or guardrail skills.
    until code and controls exist (`buildable`) or Azure testing is recorded
    (`verified`); do not equate local tests
    with an Azure deployment or production readiness.
-7. Add `<pattern>.requirements.yaml` beside the pattern. Account for every
-   requirement in the register exactly once: `inherited`, `not-applicable` with
-   a reason, or `excepted` with the recorded exception. A pattern may tighten a
-   platform requirement, never loosen it.
-8. Update `architecture/guardrails/coverage.yaml`, the requirement register and
-   the runbook in the same change. Set front matter (`type: pattern`).
+7. Under `Requirement inheritance` in the pattern, account for every `must` and
+   `also_required` line of the main resource's standard exactly once: inherited,
+   not applicable with a reason, or excepted with the recorded exception. A
+   pattern may tighten a line, never loosen it. Link the standards of supporting
+   resources without listing their lines; they still apply. Nothing checks this
+   list.
+8. Update `architecture/standards/all-resources/coverage.yaml`, the standard's
+   `proven_by` links and the runbook in the same change. Set front matter
+   (`type: pattern`).
 9. Run `python scripts/validate_docs.py`,
-   `python scripts/validate_requirements.py`,
+   `python scripts/check_resource_standards.py`,
    `python scripts/check_guardrail_coverage.py` and
    `python scripts/check_links.py`.

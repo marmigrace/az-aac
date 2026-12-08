@@ -23,6 +23,20 @@ Azure architecture guidance, Terraform examples and policy-as-code controls that
 New here? Read [Start here](START-HERE.md). [Coverage](COVERAGE.md) shows what
 exists for each Azure resource.
 
+- A [resource standard](architecture/standards/README.md) says what a resource
+  must have.
+- A [reference architecture](architecture/reference-architectures/README.md)
+  explains how the platform works.
+- A [pattern](architecture/pattern-catalogue.md) is one configuration to build,
+  with Terraform where it exists.
+- A [decision record](architecture/standards/decisions/README.md) explains why a debatable
+  choice was made.
+
+A standard is the minimum. A pattern adds design choices to it, so one resource
+can have several patterns.
+[How they fit together](START-HERE.md#how-standards-and-patterns-fit-together).
+Nothing checks patterns against standards yet.
+
 ![Repository overview: requirements lead through decisions, reference architectures and patterns to Terraform modules, which guardrail policies check and runbooks operate](docs/diagrams/repository-overview.drawio.svg)
 
 Principles:
@@ -36,9 +50,8 @@ Principles:
 - Write in plain Australian English and verify Azure product claims against
   primary Microsoft Learn documentation.
 
-Each requirement in `architecture/requirements/` traces through selection guide,
-ADR, reference architecture, pattern, Terraform, guardrail, validation and
-runbook, or records the gap. `architecture/guardrails/coverage.yaml` states what
+Each [resource standard](architecture/standards/README.md) line says what sets
+and checks it, or that nothing does, and may link the test or runbook behind it. `architecture/standards/all-resources/coverage.yaml` states what
 each automated control does and does not check. `sources_checked` in a document's
 front matter is the date its cited sources were checked; it is not approval.
 
@@ -63,7 +76,8 @@ pip install -r scripts/requirements.txt
 ## Usage
 
 Pick a service in [Coverage](COVERAGE.md), then read its reference architecture
-and pattern. To try a Terraform example without touching Azure:
+and pattern. Check the [resource standard](architecture/standards/README.md),
+where one is written. To try a Terraform example without touching Azure:
 
 ```sh
 cd infra/terraform/examples/key-vault
@@ -73,8 +87,9 @@ terraform test
 
 ## Repository Structure
 
-- `architecture/` — foundations, reference architectures,
-  [patterns](architecture/patterns/README.md), ADRs, selection guidance,
+- `architecture/` — foundations,
+  [resource standards](architecture/standards/README.md) (`standards/`),
+  reference architectures, [patterns](architecture/patterns/README.md), ADRs, selection guidance,
   registers, guardrails, runbooks and
   [diagrams](architecture/diagrams/README.md).
 - `docs/` — [authoring standards](docs/standards/authoring-standards.md) and

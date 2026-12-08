@@ -22,7 +22,7 @@ SOURCES = {
         "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-private-endpoints",
         "paths": [
             "architecture/reference-architectures/containers/azure-container-registry-platform.md",
-            "architecture/service-guides/containers/azure-container-registry.md",
+            "architecture/standards/container-registry.yaml",
             "architecture/patterns/containers/private-acr.md",
         ],
     },
@@ -30,7 +30,7 @@ SOURCES = {
         "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-import-images",
         "paths": [
             "architecture/reference-architectures/containers/azure-container-registry-platform.md",
-            "architecture/service-guides/containers/azure-container-registry.md",
+            "architecture/standards/container-registry.yaml",
             "architecture/patterns/containers/private-acr.md",
             "infra/policy-as-code/ACR.md",
         ],
@@ -39,7 +39,7 @@ SOURCES = {
         "url": "https://learn.microsoft.com/en-us/azure/container-registry/tutorial-customer-managed-keys",
         "paths": [
             "architecture/reference-architectures/containers/azure-container-registry-platform.md",
-            "architecture/service-guides/containers/azure-container-registry.md",
+            "architecture/standards/container-registry.yaml",
             "architecture/patterns/containers/private-acr.md",
         ],
     },

@@ -1,0 +1,685 @@
+version: 1
+resource: Kubernetes Service (AKS)
+musts:
+  - id: AKS-STD-001
+    waf: ["SE:06"]
+    must: "Run the cluster as a private cluster (repository default)."
+    unless: "An approved GR-001 exception allows a public API server limited to authorised IP ranges. A recorded exception also needs a skip of the repository policy check."
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service
+    set_by: infra/terraform/modules/containers/kubernetes-service
+    checked_by: GR-001
+  - id: AKS-STD-002
+    waf: ["SE:05", "SE:08"]
+    must: "Authorise users with Microsoft Entra ID and Azure role-based access control, and disable local accounts."
+    unless: "Fine-grained permissions inside the cluster: add Kubernetes role-based access control. The repository module supports Azure role-based access control only."
+    source: https://learn.microsoft.com/en-us/azure/aks/concepts-cluster-authorization
+    set_by: infra/terraform/modules/containers/kubernetes-service
+    checked_by: null
+  - id: AKS-STD-003
+    waf: ["RE:05"]
+    must: "Use the Standard or Premium pricing tier for production clusters, not Free."
+    source: https://learn.microsoft.com/en-us/azure/reliability/reliability-aks
+    set_by: infra/terraform/modules/containers/kubernetes-service
+    checked_by: null
+  - id: AKS-STD-004
+    waf: ["RE:05"]
+    must: "Run separate system and user node pools across availability zones, with at least three system nodes and two user nodes."
+    unless: "Zones only: the region has none. Pools: AKS Automatic manages the system pool."
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service
+    set_by: infra/terraform/modules/containers/kubernetes-service
+    checked_by: null
+  - id: AKS-STD-005
+    waf: ["SE:08", "OE:10"]
+    must: "Turn on automatic upgrades for both the Kubernetes version and the node operating system."
+    source: https://learn.microsoft.com/en-us/azure/aks/auto-upgrade-cluster
+    set_by: infra/terraform/modules/containers/kubernetes-service
+    checked_by: null
+  - id: AKS-STD-006
+    waf: ["OE:07", "SE:10"]
+    must: "Send kube-apiserver, kube-audit-admin and guard logs to Log Analytics with a diagnostic setting."
+    source: https://learn.microsoft.com/en-us/azure/aks/monitor-aks
+    set_by: null
+    checked_by: null
+  - id: AKS-STD-007
+    waf: ["SE:08"]
+    must: "Enforce at least the Baseline Pod Security Standards with Azure Policy."
+    unless: "A namespace has an approved exclusion, or the policy runs with the audit effect while workloads are fixed."
+    source: https://learn.microsoft.com/en-us/azure/aks/use-azure-policy
+    set_by: null
+    checked_by: null
+  - id: AKS-STD-008
+    waf: ["CO:03", "SE:03"]
+    must: "Tag the cluster and node pools with non-blank cost_centre, owner, environment and data_classification values."
+    source: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
+    set_by: infra/terraform/modules/containers/kubernetes-service
+    checked_by: GR-003
+  - id: AKS-STD-009
+    waf: ["SE:06", "SE:08"]
+    must: "Give nodes no public IP address."
+    unless: "A workload needs direct inbound connections to nodes, approved as an exception. A recorded exception also needs a skip of the repository policy check."
+    source: https://learn.microsoft.com/en-us/azure/aks/use-node-public-ips
+    set_by: infra/terraform/modules/containers/kubernetes-service
+    checked_by: GR-001
+  - id: AKS-STD-010
+    waf: ["SE:05", "SE:09"]
+    must: "Use managed identity for the cluster and Microsoft Entra Workload ID for pods, not service principals or stored secrets."
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service
+    set_by: null
+    checked_by: null
+  - id: AKS-STD-011
+    waf: ["SE:10"]
+    must: "Turn on Microsoft Defender for Containers."
+    unless: "A non-production environment, where the security owner accepts the risk."
+    source: "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-containers-introduction"
+    set_by: null
+    checked_by: null
+microsoft:
+  source_url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service
+  other_sources:
+  - https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/compute-decision-tree
+  - https://learn.microsoft.com/en-us/azure/aks/app-routing
+  sources_checked: '2026-12-08'
+  review_by: '2027-06-08'
+  recommendations:
+  - id: AKS-MS-001
+    pillar: reliability
+    section: checklist
+    summary: Use availability zones, add regions for critical workloads and plan IP space for scaling and failover.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/containers/kubernetes-service/main.tf
+    - infra/terraform/modules/containers/kubernetes-service/variables.tf
+    note: Partial. Node pools default to zones 1, 2 and 3 only. An empty list is allowed, multi-region and IP planning are yours, and zone behaviour is untested.
+  - id: AKS-MS-002
+    pillar: reliability
+    section: checklist
+    summary: Monitor the health of the cluster and workloads, and build workloads to scale out and report readiness.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/containers/private-aks.md
+    - architecture/reference-architectures/containers/azure-kubernetes-service-platform.md
+    - infra/terraform/modules/containers/kubernetes-service/variables.tf
+    note: diagnostic_settings is optional and empty by default. No alerts or health model is set up; workload readiness is yours.
+  - id: AKS-MS-003
+    pillar: reliability
+    section: checklist
+    summary: Run application pods in user node pools, apart from system pods, with at least two nodes in each user pool and three in the system pool.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/containers/kubernetes-service/main.tf
+    - infra/terraform/modules/containers/kubernetes-service/variables.tf
+    note: Partial. A tainted system pool and a separate user pool, with defaults of 3 and 2 minimum nodes. The module requires at least three system nodes and two user nodes. Microsoft pages differ on user pools (the compute decision tree gives three per user pool); three is the safer reading. VM sizes, capacity and pod placement are yours.
+  - id: AKS-MS-004
+    pillar: reliability
+    section: checklist
+    summary: Set pod disruption budgets so planned disruption leaves enough replicas running.
+    answer: you-do-it
+    evidence: &id001
+    - architecture/patterns/containers/private-aks.md
+    note: Workload teams write the budgets.
+  - id: AKS-MS-005
+    pillar: reliability
+    section: checklist
+    summary: Include the AKS uptime SLA in your availability and recovery targets.
+    answer: you-do-it
+    evidence: &id002
+    - architecture/patterns/containers/private-aks.md
+    - architecture/reference-architectures/containers/azure-kubernetes-service-platform.md
+    note: We set no targets; they are yours.
+  - id: AKS-MS-006
+    pillar: reliability
+    section: checklist
+    summary: Protect the cluster, its applications and data with Azure Backup.
+    answer: you-do-it
+    evidence: *id001
+    note: Operators are told to configure backup; Azure Backup is not named and recovery is not designed.
+  - id: AKS-MS-007
+    pillar: reliability
+    section: configuration
+    summary: Keep node selectors and affinity for workloads that need particular node capabilities.
+    answer: not-covered
+    note: Node selection is not discussed.
+  - id: AKS-MS-008
+    pillar: reliability
+    section: configuration
+    summary: Choose a network plugin to suit your needs and size, with Azure CNI Overlay as the default and no kubenet for new clusters.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/containers/kubernetes-service/main.tf
+    - infra/terraform/modules/containers/kubernetes-service/variables.tf
+    note: Partial. Azure CNI Overlay with Cilium is fixed. Pod and service address ranges are not set, and fit and size with your network are untested.
+  - id: AKS-MS-009
+    pillar: reliability
+    section: configuration
+    summary: Use the AKS uptime SLA for production clusters.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/containers/kubernetes-service/main.tf
+    - infra/terraform/modules/containers/kubernetes-service/variables.tf
+    note: Partial. The tier defaults to Standard and Free is rejected. Nothing is deployed.
+  - id: AKS-MS-010
+    pillar: reliability
+    section: configuration
+    summary: Spread nodes across availability zones.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/containers/kubernetes-service/main.tf
+    - infra/terraform/modules/containers/kubernetes-service/variables.tf
+    note: Partial. Both pools default to zones 1, 2 and 3. An empty list is allowed; check region and VM size support, and test.
+  - id: AKS-MS-011
+    pillar: reliability
+    section: configuration
+    summary: Set pod resource requests and limits, and enforce limits with Azure Policy.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/containers/private-aks.md
+    - infra/terraform/modules/containers/kubernetes-service/main.tf
+    note: The module turns on the Azure Policy add-on but assigns no policy. Workload teams set requests and limits.
+  - id: AKS-MS-012
+    pillar: reliability
+    section: configuration
+    summary: Keep the system node pool free of application workloads and give it a large enough VM size.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/containers/kubernetes-service/main.tf
+    - infra/terraform/modules/containers/kubernetes-service/variables.tf
+    note: Partial. The system pool carries the CriticalAddonsOnly taint. You choose the VM size; the module does not check it is large enough.
+  - id: AKS-MS-013
+    pillar: reliability
+    section: configuration
+    summary: Avoid many node pools; dedicate one only for a real hardware or security need.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/containers/kubernetes-service/main.tf
+    - infra/terraform/modules/containers/kubernetes-service/variables.tf
+    note: Partial. The module creates one system and one user pool and has no input for more. Pools added outside it are not controlled.
+  - id: AKS-MS-014
+    pillar: reliability
+    section: configuration
+    summary: Use a NAT gateway where workloads make many concurrent outbound connections.
+    answer: you-do-it
+    evidence:
+    - infra/terraform/modules/containers/kubernetes-service/variables.tf
+    note: outbound_type has no default. You can choose a NAT gateway; assessing connection volume and preparing the gateway are yours.
+  - id: AKS-MS-015
+    pillar: reliability
+    section: configuration
+    summary: Use Azure Backup so you can restore the cluster to another region in a disaster.
+    answer: you-do-it
+    evidence: *id001
+    note: Operators are told to configure backup; restore to another region is not described.
+  - id: AKS-MS-016
+    pillar: reliability
+    section: configuration
+    summary: Schedule cluster and node image upgrades with planned maintenance.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/containers/private-aks.md
+    - infra/terraform/modules/containers/kubernetes-service/main.tf
+    note: The module sets upgrade channels but no planned maintenance window, and has no input for one.
+  - id: AKS-MS-017
+    pillar: security
+    section: checklist
+    summary: Use Microsoft Entra ID with role-based access control and least privilege for cluster access.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/containers/kubernetes-service/main.tf
+    - infra/terraform/modules/containers/kubernetes-service/variables.tf
+    note: Partial. Microsoft Entra with Azure RBAC is fixed and an administrator group is required. Role assignments, least privilege and access reviews are yours.
+  - id: AKS-MS-018
+    pillar: security
+    section: checklist
+    summary: Send threat detections and cluster logs to security monitoring, such as Defender for Containers and Microsoft Sentinel.
+    answer: you-do-it
+    evidence:
+    - infra/terraform/modules/containers/kubernetes-service/variables.tf
+    note: defender_workspace_id and diagnostic_settings are optional and off by default. Microsoft Sentinel is not configured.
+  - id: AKS-MS-019
+    pillar: security
+    section: checklist
+    summary: Segment the network and control traffic, using a private cluster or an API server allow list.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/containers/kubernetes-service/main.tf
+    - infra/terraform/modules/containers/kubernetes-service/variables.tf
+    note: Partial. The private cluster is fixed. No network policies, security group rules or egress firewall are created.
+  - id: AKS-MS-020
+    pillar: security
+    section: checklist
+    summary: Put a web application firewall in front of incoming traffic.
+    answer: not-covered
+    note: Ingress and its firewall are not designed.
+  - id: AKS-MS-021
+    pillar: security
+    section: checklist
+    summary: Automate mutual TLS between ingress and service mesh services.
+    answer: not-covered
+    note: Service mesh is not discussed.
+  - id: AKS-MS-022
+    pillar: security
+    section: checklist
+    summary: Harden the software supply chain with container-aware scanning in your pipelines.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/containers/azure-kubernetes-service-platform.md
+    note: Image provenance and digests are covered; scanning and pipeline hardening are not.
+  - id: AKS-MS-023
+    pillar: security
+    section: checklist
+    summary: Add further protection for sensitive or regulated workloads.
+    answer: not-covered
+    note: No PCI DSS or IL5 guidance.
+  - id: AKS-MS-024
+    pillar: security
+    section: checklist
+    summary: Assess each cluster extension as part of the security boundary, and enable and update only what you need.
+    answer: not-covered
+    note: Extension governance is not discussed.
+  - id: AKS-MS-025
+    pillar: security
+    section: configuration
+    summary: Use a managed identity for the cluster.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/containers/kubernetes-service/main.tf
+    - infra/terraform/modules/containers/kubernetes-service/variables.tf
+    note: Partial. A user-assigned cluster identity is required. You create it and assign its roles.
+  - id: AKS-MS-026
+    pillar: security
+    section: configuration
+    summary: Give workloads access to Azure resources with Microsoft Entra Workload ID.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/containers/kubernetes-service/main.tf
+    note: Partial. The OIDC issuer and workload identity are on. Federated credentials, service accounts and role assignments are yours.
+  - id: AKS-MS-027
+    pillar: security
+    section: configuration
+    summary: Pull images from Azure Container Registry with Microsoft Entra authentication.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/containers/private-aks.md
+    - infra/terraform/modules/containers/kubernetes-service/main.tf
+    - infra/terraform/modules/containers/kubernetes-service/outputs.tf
+    note: The module creates no registry or role assignment. It outputs the kubelet identity for you to grant AcrPull.
+  - id: AKS-MS-028
+    pillar: security
+    section: configuration
+    summary: Use a private cluster where you need stronger separation of API server traffic.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/containers/kubernetes-service/main.tf
+    note: Partial. Private API server with no public name and Run Command off. No API server virtual network integration or custom private DNS zone; not deployed.
+  - id: AKS-MS-029
+    pillar: security
+    section: configuration
+    summary: On public clusters, limit API server access to authorised IP address ranges.
+    answer: not-covered
+    note: The baseline is private only; public clusters are not designed.
+  - id: AKS-MS-030
+    pillar: security
+    section: configuration
+    summary: Control API server access with Microsoft Entra role-based access control and disable local accounts.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/containers/kubernetes-service/main.tf
+    - infra/terraform/modules/containers/kubernetes-service/variables.tf
+    note: Partial. Azure RBAC is on and local accounts are off. Role assignments and access reviews are yours.
+  - id: AKS-MS-031
+    pillar: security
+    section: configuration
+    summary: Restrict traffic between pods with Azure CNI Powered by Cilium.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/containers/private-aks.md
+    - infra/terraform/modules/containers/kubernetes-service/main.tf
+    note: The module turns on the Cilium policy engine but writes no network policies, so it restricts no pod traffic.
+  - id: AKS-MS-032
+    pillar: security
+    section: configuration
+    summary: Enforce cluster and pod rules with Azure Policy and deployment safeguards.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/containers/private-aks.md
+    - infra/terraform/modules/containers/kubernetes-service/main.tf
+    note: The module turns on the Azure Policy add-on, but assigns no policy and sets no deployment safeguards.
+  - id: AKS-MS-033
+    pillar: security
+    section: configuration
+    summary: Limit what containers can do and avoid root and privilege escalation.
+    answer: you-do-it
+    evidence: *id001
+    note: The module sets no pod security standard. AKS Automatic would enforce a baseline; with this cluster it is yours.
+  - id: AKS-MS-034
+    pillar: security
+    section: configuration
+    summary: Send cluster egress through a firewall or HTTP proxy.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/containers/private-aks.md
+    - infra/terraform/modules/containers/kubernetes-service/variables.tf
+    note: outbound_type has no default. You choose the path and build the firewall or proxy and its rules.
+  - id: AKS-MS-035
+    pillar: security
+    section: configuration
+    summary: Configure HTTP proxy support where your environment requires a proxy.
+    answer: not-covered
+    note: HTTP proxy is not discussed.
+  - id: AKS-MS-036
+    pillar: security
+    section: configuration
+    summary: Add a custom certificate authority only where internal PKI trust is needed.
+    answer: not-covered
+    note: Custom certificate authorities are not discussed.
+  - id: AKS-MS-037
+    pillar: security
+    section: configuration
+    summary: Keep secrets in Key Vault, reached with workload identity and the Secrets Store CSI Driver.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/containers/kubernetes-service/main.tf
+    note: Partial. Key Vault secrets provider with rotation and workload identity are on. You supply the vault, role assignments and secret provider classes.
+  - id: AKS-MS-038
+    pillar: security
+    section: configuration
+    summary: Protect clusters and containers with Microsoft Defender for Containers.
+    answer: you-do-it
+    evidence:
+    - infra/terraform/modules/containers/kubernetes-service/variables.tf
+    note: defender_workspace_id is optional and null by default, so Defender for Containers is off.
+  - id: AKS-MS-039
+    pillar: cost-optimization
+    section: checklist
+    summary: Include AKS pricing tiers in your cost model.
+    answer: you-do-it
+    evidence: *id002
+    note: The tier is named; no estimate or budget is made.
+  - id: AKS-MS-040
+    pillar: cost-optimization
+    section: checklist
+    summary: Get the best rates through suitable VM sizes, reservations, savings plans, Spot or Hybrid Benefit.
+    answer: not-covered
+    note: Purchasing options are not discussed.
+  - id: AKS-MS-041
+    pillar: cost-optimization
+    section: checklist
+    summary: Reduce component costs through region choice, small images and an economical monitoring setup.
+    answer: not-covered
+    note: None of these is discussed.
+  - id: AKS-MS-042
+    pillar: cost-optimization
+    section: checklist
+    summary: Choose scaling settings that meet requirements at lowest cost and scale in when quiet.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/containers/private-aks.md
+    - architecture/reference-architectures/containers/azure-kubernetes-service-platform.md
+    - infra/terraform/modules/containers/kubernetes-service/variables.tf
+    note: The node autoscaler is on with default limits. Choosing limits that meet your requirements at lowest cost is yours.
+  - id: AKS-MS-043
+    pillar: cost-optimization
+    section: checklist
+    summary: Collect and review cost data with finance, operations and engineering.
+    answer: you-do-it
+    evidence: *id002
+    note: Tags and cost monitoring are asked for; no report or review rhythm exists.
+  - id: AKS-MS-044
+    pillar: cost-optimization
+    section: checklist
+    summary: Make workloads more sustainable by cutting cost, carbon and energy use.
+    answer: not-covered
+    note: Sustainability is not discussed.
+  - id: AKS-MS-045
+    pillar: cost-optimization
+    section: configuration
+    summary: Match the AKS tier and managed disk sizes to the workload.
+    answer: not-covered
+    note: The tier defaults to Standard. There is no tier or disk sizing guidance, and no disk size input.
+  - id: AKS-MS-046
+    pillar: cost-optimization
+    section: configuration
+    summary: Use node auto-provisioning to pick and scale suitable VM sizes.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/containers/private-aks.md
+    - infra/terraform/modules/containers/kubernetes-service/main.tf
+    note: The module does not turn on node auto-provisioning; it uses two fixed pools with the cluster autoscaler. The pattern records this as a deviation.
+  - id: AKS-MS-047
+    pillar: cost-optimization
+    section: configuration
+    summary: Consider Arm64 node pools for better price for performance.
+    answer: not-covered
+    note: Arm64 is not discussed.
+  - id: AKS-MS-048
+    pillar: cost-optimization
+    section: configuration
+    summary: Scale nodes in with the cluster autoscaler or node auto-provisioning.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/containers/kubernetes-service/main.tf
+    - infra/terraform/modules/containers/kubernetes-service/variables.tf
+    note: Partial. The cluster autoscaler is on for both pools, down to no fewer than three system nodes and two user nodes, the module minimums (see AKS-MS-003). Scale-in settings are not tuned or tested.
+  - id: AKS-MS-049
+    pillar: cost-optimization
+    section: configuration
+    summary: Scale pod counts with the Horizontal Pod Autoscaler.
+    answer: you-do-it
+    evidence: *id001
+    note: Workload teams configure it.
+  - id: AKS-MS-050
+    pillar: cost-optimization
+    section: configuration
+    summary: Right-size pod requests and limits with the Vertical Pod Autoscaler.
+    answer: you-do-it
+    evidence: *id001
+    note: Workload teams configure it. The module does not turn on the add-on.
+  - id: AKS-MS-051
+    pillar: cost-optimization
+    section: configuration
+    summary: Turn on the AKS cost analysis add-on.
+    answer: not-covered
+    note: The add-on is not discussed.
+  - id: AKS-MS-052
+    pillar: operational-excellence
+    section: checklist
+    summary: Deploy clusters with infrastructure as code kept in source control.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/containers/kubernetes-service/main.tf
+    - infra/terraform/modules/containers/kubernetes-service/variables.tf
+    note: Partial. A Terraform module and single-service root exist. No state backend, pipeline or deployment.
+  - id: AKS-MS-053
+    pillar: operational-excellence
+    section: checklist
+    summary: Automate cluster and workload deployment with tested pipelines, using GitOps for cluster bootstrap.
+    answer: not-covered
+    note: No pipeline or GitOps guidance.
+  - id: AKS-MS-054
+    pillar: operational-excellence
+    section: checklist
+    summary: Use Azure Kubernetes Fleet Manager where you run several clusters.
+    answer: not-covered
+    note: Fleet Manager is not discussed.
+  - id: AKS-MS-055
+    pillar: operational-excellence
+    section: checklist
+    summary: Monitor cluster and workload logs and metrics, including control plane diagnostics and alerts.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/containers/private-aks.md
+    - architecture/reference-architectures/containers/azure-kubernetes-service-platform.md
+    - infra/terraform/modules/containers/kubernetes-service/variables.tf
+    note: diagnostic_settings is optional and empty by default, so no control plane logs are collected. No alert rules.
+  - id: AKS-MS-056
+    pillar: operational-excellence
+    section: checklist
+    summary: Test in production, including chaos experiments against Kubernetes.
+    answer: not-covered
+    note: Recovery exercises are asked for; chaos testing is not described.
+  - id: AKS-MS-057
+    pillar: operational-excellence
+    section: checklist
+    summary: Govern workloads with Azure Policy.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/containers/private-aks.md
+    - architecture/reference-architectures/containers/azure-kubernetes-service-platform.md
+    - infra/terraform/modules/containers/kubernetes-service/main.tf
+    note: The module turns on the Azure Policy add-on, but no policy assignments exist; scopes and exceptions are yours.
+  - id: AKS-MS-058
+    pillar: operational-excellence
+    section: checklist
+    summary: Use blue-green or canary releases, with stamp-level blue-green for mission-critical workloads.
+    answer: not-covered
+    note: Release patterns are not discussed.
+  - id: AKS-MS-059
+    pillar: operational-excellence
+    section: configuration
+    summary: Apply cluster and pod standards with Azure Policy and deployment safeguards.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/containers/private-aks.md
+    - infra/terraform/modules/containers/kubernetes-service/main.tf
+    note: The module turns on the Azure Policy add-on, but defines no standards and sets no deployment safeguards.
+  - id: AKS-MS-060
+    pillar: operational-excellence
+    section: configuration
+    summary: Use Azure CNI static block allocation where you need predictable pod addresses.
+    answer: not-covered
+    note: The baseline uses Azure CNI Overlay; static block allocation is not assessed.
+  - id: AKS-MS-061
+    pillar: operational-excellence
+    section: configuration
+    summary: Scale nodes with node auto-provisioning, or the cluster autoscaler for fixed node pools.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/containers/kubernetes-service/main.tf
+    - infra/terraform/modules/containers/kubernetes-service/variables.tf
+    note: Partial. Cluster autoscaler on two fixed pools. Node auto-provisioning is not used; scaling is untested.
+  - id: AKS-MS-062
+    pillar: operational-excellence
+    section: configuration
+    summary: Use the KAITO AI toolchain operator to serve AI models.
+    answer: not-covered
+    note: AI model serving is not discussed.
+  - id: AKS-MS-063
+    pillar: operational-excellence
+    section: configuration
+    summary: Use AKS Automatic for managed cluster operations.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/containers/private-aks.md
+    - architecture/reference-architectures/containers/azure-kubernetes-service-platform.md
+    - infra/terraform/modules/containers/kubernetes-service/main.tf
+    note: Documented deviation. The pattern and module use a Base SKU, Standard tier cluster with its own node pools. Adopting AKS Automatic needs a separate design.
+  - id: AKS-MS-064
+    pillar: operational-excellence
+    section: configuration
+    summary: Reach a private API server through an Azure Bastion tunnel.
+    answer: not-covered
+    note: A connected network is required; Bastion is not discussed.
+  - id: AKS-MS-065
+    pillar: operational-excellence
+    section: configuration
+    summary: Turn on automatic cluster upgrades.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/containers/kubernetes-service/main.tf
+    note: Partial. Stable channel for the cluster and NodeImage for nodes. Upgrades can change the minor version; maintenance windows and compatibility tests are yours.
+  - id: AKS-MS-066
+    pillar: operational-excellence
+    section: configuration
+    summary: Manage updates across clusters with Fleet Manager and approval gates.
+    answer: not-covered
+    note: Fleet Manager is not discussed.
+  - id: AKS-MS-067
+    pillar: operational-excellence
+    section: configuration
+    summary: Place workloads across clusters with Fleet Manager resource placement.
+    answer: not-covered
+    note: Fleet Manager is not discussed.
+  - id: AKS-MS-068
+    pillar: operational-excellence
+    section: configuration
+    summary: Manage ingress and layer 7 traffic with the Kubernetes Gateway API.
+    answer: you-do-it
+    evidence: *id001
+    note: The module configures no ingress or Gateway API. Private ingress is a gap. Do not build on application routing add-on NGINX Ingress. Microsoft's support for its critical security patches ran only through November 2026. Use a Gateway API implementation or Application Gateway for Containers.
+  - id: AKS-MS-069
+    pillar: performance-efficiency
+    section: checklist
+    summary: Plan capacity, covering VM sizes, autoscaling, IP addresses and failover, and revisit the plan.
+    answer: you-do-it
+    evidence: *id002
+    note: Demand and subnet sizes are not decided.
+  - id: AKS-MS-070
+    pillar: performance-efficiency
+    section: checklist
+    summary: Define how the cluster and workloads will scale.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/containers/private-aks.md
+    - infra/terraform/modules/containers/kubernetes-service/variables.tf
+    note: The module sets node autoscaler limits only. Workload scaling and the overall strategy are yours.
+  - id: AKS-MS-071
+    pillar: performance-efficiency
+    section: checklist
+    summary: Load test the pod and cluster autoscalers against your targets.
+    answer: you-do-it
+    evidence: *id001
+    note: No tests or targets are supplied.
+  - id: AKS-MS-072
+    pillar: performance-efficiency
+    section: checklist
+    summary: Put workloads and flows in separate node pools so they scale independently.
+    answer: not-covered
+    note: The module has one user pool; separate pools for workloads or flows are not provided.
+  - id: AKS-MS-073
+    pillar: performance-efficiency
+    section: checklist
+    summary: Speed up and protect DNS resolution with LocalDNS.
+    answer: not-covered
+    note: LocalDNS is not discussed.
+  - id: AKS-MS-074
+    pillar: performance-efficiency
+    section: configuration
+    summary: Scale nodes with the cluster autoscaler and pods with the horizontal and vertical autoscalers.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/containers/kubernetes-service/main.tf
+    - infra/terraform/modules/containers/kubernetes-service/variables.tf
+    note: Partial. Node scaling only, through the cluster autoscaler. Pod autoscalers are yours.
+  - id: AKS-MS-075
+    pillar: performance-efficiency
+    section: configuration
+    summary: Evaluate eBPF host routing for latency-sensitive or high-throughput pod traffic.
+    answer: not-covered
+    note: eBPF host routing is not discussed.
+  - id: AKS-MS-076
+    pillar: performance-efficiency
+    section: configuration
+    summary: Separate workloads into node pools and scale the user pools.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/containers/kubernetes-service/main.tf
+    - infra/terraform/modules/containers/kubernetes-service/variables.tf
+    note: Partial. System and user pools are separate and the user pool autoscales. There is only one user pool for all workloads.
+  - id: AKS-MS-077
+    pillar: performance-efficiency
+    section: configuration
+    summary: Use advanced scheduler features where workloads need particular placement.
+    answer: not-covered
+    note: Scheduling choices are to be compared, but no features are recommended.
+  - id: AKS-MS-078
+    pillar: performance-efficiency
+    section: configuration
+    summary: Use KEDA to scale on events and workload signals.
+    answer: you-do-it
+    evidence: *id001
+    note: Workload teams configure it. The module does not turn on the add-on.
+  - id: AKS-MS-079
+    pillar: performance-efficiency
+    section: configuration
+    summary: Use Container Insights high scale mode for clusters with hundreds of nodes.
+    answer: not-covered
+    note: High scale mode is not discussed.

@@ -1,0 +1,26 @@
+flowchart LR
+  producer["External: producer application"]
+  receiver["External: receiver application"]
+  identity["External: managed identities and role assignments"]
+  dns["External: private DNS zone privatelink.servicebus.windows.net"]
+  subgraph vnet["Consumer private network"]
+    endpoint["Not in code: private endpoint"]
+  end
+  subgraph service["Azure Service Bus"]
+    namespace["Not in code: Premium namespace, public access disabled"]
+    entities["Not in code: queues, topics, subscriptions and dead-letter queues"]
+  end
+  monitor["External: Azure Monitor and log destination"]
+  producer -->|"send, AMQP over TLS"| endpoint
+  receiver -->|"receive and settle, AMQP over TLS"| endpoint
+  endpoint -->|"Private Link"| namespace
+  namespace -->|"holds"| entities
+  producer -.->|"resolve name"| dns
+  receiver -.->|"resolve name"| dns
+  producer -.->|"use identity"| identity
+  receiver -.->|"use identity"| identity
+  namespace -->|"metrics and routed resource logs"| monitor
+  classDef notincode stroke-width:4px
+  classDef external stroke-width:1px,stroke-dasharray:5 5
+  class endpoint,namespace,entities notincode
+  class producer,receiver,identity,dns,monitor external

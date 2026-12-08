@@ -14,9 +14,11 @@ flowchart LR
   activity["External: activity log and alerts"]
 
   author -->|"commit"| repo
-  reviewer -->|"approve change and preview"| repo
+  reviewer -->|"approve change"| repo
   repo -->|"release"| pipeline
-  pipeline -->|"validate, what-if, deploy over HTTPS"| arm
+  pipeline -->|"1. validate and what-if over HTTPS"| arm
+  reviewer -->|"2. approve what-if result"| pipeline
+  pipeline -->|"3. deploy approved change over HTTPS"| arm
   arm -->|"create or update"| stack
   stack -.->|"manage, delete or detach, deny"| resources
   arm -->|"read secret"| vault

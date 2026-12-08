@@ -12,7 +12,7 @@ relationships. Business, application and data concerns are context and
 dependencies, not complete designs here. This is an adaptation, not a claim
 of formal TOGAF conformance or certification.
 
-Do not use it to create a workload solution design, service guide, selection
+Do not use it to create a workload solution design, resource standard, selection
 guide, golden pattern, Terraform, Terragrunt or policy implementation. Link to
 those artefacts and hand implementation work to its owner. Use
 `azure-architecture-diagrams` for figures and
@@ -22,8 +22,9 @@ those artefacts and hand implementation work to its owner. Use
 
 1. Establish the Azure technology, platform capability, audience, intended
    consumers, scope and excluded concerns. Read `AGENTS.md`,
-   `template/reference-architecture-template.md`, the domain register and
-   existing related architectures, decisions, service guides, patterns and
+   `template/reference-architecture-template.md`,
+   `architecture/resource-coverage.yaml` and
+   existing related architectures, decisions, resource standards, patterns and
    guardrails.
 2. Obtain requirements, baseline and target information, architecture
    decisions, operating responsibilities and acceptance criteria where
@@ -96,12 +97,12 @@ those artefacts and hand implementation work to its owner. Use
 - Front matter: `type: reference-architecture`, `status`, `sources_checked`,
   `review_by`. Set `sources_checked` only when every cited source was opened
   and supports its claim (see `source-review`). A new document uses `null`.
-- Platform requirements live in `architecture/requirements/<slice>.yaml`
-  (see `requirements-register`). Do not keep a second list in the document.
+- Platform requirements live in `architecture/standards/<slug>.yaml`
+  (see `resource-standard`). Do not keep a second list in the document.
 - Choose "Platform design" subsections to suit the technology.
 - Provide the diagrams the template requires, with source under
   `architecture/diagrams/`.
-- Run `python scripts/validate_docs.py`, `python scripts/validate_requirements.py`
+- Run `python scripts/validate_docs.py`, `python scripts/check_resource_standards.py`
   and `python scripts/check_links.py`.
 
 ## Handover

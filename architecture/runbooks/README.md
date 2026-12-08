@@ -10,4 +10,4 @@ tested.
 - [Azure Key Vault operations and recovery](key-vault.md)
 
 Requirements they support are in the
-[requirement registers](../requirements/README.md).
+[resource standards](../standards/README.md).

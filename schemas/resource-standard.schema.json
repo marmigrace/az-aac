@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://azure-aac.example/schemas/resource-standard.schema.json",
+  "title": "Resource standard",
+  "type": "object",
+  "required": ["version", "resource", "musts"],
+  "additionalProperties": false,
+  "$defs": {
+    "proof": { "type": "array", "items": { "type": "string", "pattern": "^(architecture|infra|scripts)/" } },
+    "waf": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^(RE|SE|CO|OE|PE):[0-9]{2}$" } }
+  },
+  "properties": {
+    "version": { "const": 1 },
+    "resource": { "type": "string", "minLength": 1 },
+    "musts": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "required": ["id", "must", "source", "set_by", "checked_by", "waf"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[A-Z0-9]+-STD-[0-9]{3}$" },
+          "must": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[^|]+$" },
+          "unless": { "type": "string", "maxLength": 200, "pattern": "^[^|]+$" },
+          "source": { "type": "string", "pattern": "^https://learn\\.microsoft\\.com/" },
+          "set_by": { "type": ["string", "null"], "pattern": "^(architecture|infra)/" },
+          "checked_by": { "type": ["string", "null"], "pattern": "^GR-[0-9]{3}$" },
+          "waf": { "$ref": "#/$defs/waf" },
+          "proven_by": { "$ref": "#/$defs/proof" },
+          "replaces": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[A-Z]+-REQ-[0-9]{3}$" } }
+        }
+      }
+    },
+    "also_required": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "statement", "waf"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[A-Z]+-REQ-[0-9]{3}$" },
+          "statement": { "type": "string", "minLength": 1, "pattern": "^[^|]+$" },
+          "waf": { "$ref": "#/$defs/waf" },
+          "proven_by": { "$ref": "#/$defs/proof" },
+          "gap": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "microsoft": {
+      "type": "object",
+      "required": ["source_url", "sources_checked", "review_by", "recommendations"],
+      "additionalProperties": false,
+      "properties": {
+        "source_url": { "type": "string", "pattern": "^https://learn\\.microsoft\\.com/" },
+        "sources_checked": { "type": "string", "format": "date" },
+        "review_by": { "type": "string", "format": "date" },
+        "service_guide": { "type": "boolean" },
+        "other_sources": { "type": "array", "items": { "type": "string", "pattern": "^https://learn\\.microsoft\\.com/" } },
+        "recommendations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "pillar", "section", "summary", "answer"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "pattern": "^[A-Z]+-MS-[0-9]{3}$" },
+              "pillar": { "enum": ["reliability", "security", "cost-optimization", "operational-excellence", "performance-efficiency"] },
+              "section": { "enum": ["checklist", "configuration"] },
+              "summary": { "type": "string", "minLength": 1 },
+              "answer": { "enum": ["in-code", "you-do-it", "not-covered"] },
+              "evidence": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+              "note": { "type": "string", "minLength": 1 },
+              "requirements": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        }
+      }
+    }
+  }
+}

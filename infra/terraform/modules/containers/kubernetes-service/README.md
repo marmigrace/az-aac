@@ -74,8 +74,8 @@ including the subscription plan setting.
 | Setting | Default | Basis |
 | --- | --- | --- |
 | Node OS | Ubuntu | [AKS default](https://learn.microsoft.com/azure/aks/node-images#default-node-images) |
-| Pricing tier | Standard | [Recommendation table](../../../../../architecture/recommendations/aks.md): use a tier with an uptime SLA |
-| Availability zones | 1, 2, 3 | Recommendation table; use an empty list in a region without zones |
+| Pricing tier | Standard | [Microsoft advice](../../../../../architecture/standards/aks.md#also-advised-by-microsoft): use a tier with an uptime SLA |
+| Availability zones | 1, 2, 3 | Microsoft advice; use an empty list in a region without zones |
 | Minimum system nodes | 3, and no lower value is accepted | [Microsoft recommends three](https://learn.microsoft.com/azure/aks/use-system-pools) |
 | Minimum user nodes | 2 | Value used by the [AKS baseline architecture](https://learn.microsoft.com/azure/architecture/reference-architectures/containers/aks/baseline-aks#node-and-pod-scalability) |
 | Maximum nodes | 5 per pool | No Microsoft default. A starting value: set your own |

@@ -26,6 +26,8 @@ def errors(claims, document, fetch):
         elif fold(quote) not in fold(page_text(html)):
             found.append(f"{claim['id']}: quote not found on {claim['url']}")
     claimed = {address(claim["url"]) for claim in claims}
+    # A Well-Architected code such as [SE:06](...) labels a line; it states no product fact.
+    document = re.sub(r"\[(?:RE|SE|CO|OE|PE):[0-9]{2}\]\([^)]*\)", "", document)
     cited = re.findall(r"https://learn\.microsoft\.com[^)\s>\"|`]*", document)
     missing = sorted({address(url) for url in cited} - claimed)
     return found + [f"no claim for {url}" for url in missing]

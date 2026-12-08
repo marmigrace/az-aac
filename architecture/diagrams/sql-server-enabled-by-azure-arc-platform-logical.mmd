@@ -17,7 +17,7 @@ flowchart LR
 
   clients -->|"SQL connections"| sql
   operators -->|"manage resources, including Run Command"| arm
-  arm -.->|"may install the extension automatically"| ext
+  arm -.->|"installs the extension automatically unless opted out"| ext
   ext -->|"configure and inventory"| sql
   ext -.->|"automated backup"| backups
   agent -->|"outbound HTTPS 443"| egress

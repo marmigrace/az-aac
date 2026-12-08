@@ -240,19 +240,266 @@ claims:
     claim: "Tags only affect future usage, so set them from the start."
     url: https://learn.microsoft.com/azure/databricks/lakehouse-architecture/cost-optimization/best-practices
     quote: "Since adding tags only affects future usage, it is better to start with a more detailed tagging structure."
+  - id: C62
+    claim: "The workspace storage account holds system data, DBFS root and sometimes a workspace catalog."
+    url: https://learn.microsoft.com/azure/databricks/security/network/storage/firewall-support
+    quote: "This account contains workspace system data (job output, system settings, and logs), the Databricks File System root, and in some cases a Unity Catalog workspace catalog."
+  - id: C63
+    claim: "The workspace storage account accepts authenticated connections from all networks by default."
+    url: https://learn.microsoft.com/azure/databricks/security/network/storage/firewall-support
+    quote: "By default, your workspace storage account accepts authenticated connections from all networks."
+  - id: C64
+    claim: "The storage firewall needs a separate private endpoint subnet."
+    url: https://learn.microsoft.com/azure/databricks/security/network/storage/firewall-support
+    quote: "You must have a separate subnet for the private endpoints for the storage account."
+  - id: C65
+    claim: "The storage private endpoint subnet is at least /28."
+    url: https://learn.microsoft.com/azure/databricks/security/network/storage/firewall-support
+    quote: "Use the minimum size /28 in CIDR notation."
+  - id: C66
+    claim: "Subnets of an existing workspace can be replaced or the VNet changed, only by the documented procedure."
+    url: https://learn.microsoft.com/azure/databricks/security/network/classic/update-workspaces
+    quote: "Change the workspace's VNet or subnets only by following the procedures on this page."
+  - id: C67
+    claim: "Terraform is not supported for the network update."
+    url: https://learn.microsoft.com/azure/databricks/security/network/classic/update-workspaces
+    quote: "Terraform is not supported."
+  - id: C68
+    claim: "A VNet move breaks back-end Private Link."
+    url: https://learn.microsoft.com/azure/databricks/security/network/classic/update-workspaces
+    quote: "After migrating to the new VNet, the old Private Link connection breaks."
+  - id: C69
+    claim: "Stop clusters and jobs before a network update."
+    url: https://learn.microsoft.com/azure/databricks/security/network/classic/update-workspaces
+    quote: "terminate all running clusters and jobs in the workspace."
+  - id: C124
+    claim: "A workspace configured with Azure Load Balancer needs the account team before a network update."
+    url: https://learn.microsoft.com/azure/databricks/security/network/classic/update-workspaces
+    quote: "Verify that your workspace is not configured with Azure Load Balancer. If this applies to your workspace, contact your account team for assistance."
+  - id: C70
+    claim: "A subnet CIDR increase can be requested."
+    url: https://learn.microsoft.com/azure/databricks/security/network/classic/vnet-inject
+    quote: "Contact your Azure Databricks account team to request an increase to the workspace subnet CIDR range."
+  - id: C71
+    claim: "Workspace creator needs Network Contributor or subnet join and write."
+    url: https://learn.microsoft.com/azure/databricks/security/network/classic/vnet-inject
+    quote: "The workspace creator must have the Network contributor role on the VNet"
+  - id: C72
+    claim: "Subnets are /26 or larger."
+    url: https://learn.microsoft.com/azure/databricks/security/network/classic/network-sizing
+    quote: "Use a CIDR block between /16 and /24 for the VNet and a CIDR block of /26 or larger for the two subnets."
+  - id: C73
+    claim: "Maximum nodes is subnet addresses minus five."
+    url: https://learn.microsoft.com/azure/databricks/security/network/classic/network-sizing
+    quote: "the maximum number of nodes in a workspace is the number of IP addresses in a subnet minus five."
+  - id: C74
+    claim: "Serverless is available by default."
+    url: https://learn.microsoft.com/azure/databricks/compute/serverless/
+    quote: "Serverless compute is available by default in most workspaces and does not require enablement."
+  - id: C75
+    claim: "Unity Catalog workspaces in supported regions have serverless."
+    url: https://learn.microsoft.com/azure/databricks/compute/serverless/
+    quote: "Workspaces that have Unity Catalog enabled and are in a supported region automatically have access to serverless compute."
+  - id: C76
+    claim: "Removing access hides serverless for the user."
+    url: https://learn.microsoft.com/azure/databricks/compute/serverless/manage-serverless-compute
+    quote: "A user who loses access will see the Serverless compute option as unavailable in their product surfaces."
+  - id: C77
+    claim: "Serverless access checks might fail open."
+    url: https://learn.microsoft.com/azure/databricks/compute/serverless/manage-serverless-compute
+    quote: "access checks might fail open"
+  - id: C78
+    claim: "Background compute is exempt."
+    url: https://learn.microsoft.com/azure/databricks/compute/serverless/manage-serverless-compute
+    quote: "Background compute (system-initiated jobs) is exempt from serverless compute access controls."
+  - id: C79
+    claim: "Restricted access limits serverless outbound connections."
+    url: https://learn.microsoft.com/azure/databricks/security/network/serverless-network-security/network-policies
+    quote: "When a network policy is set to restricted access mode, outbound network connections from serverless workloads are tightly controlled."
+  - id: C80
+    claim: "Network policies are managed by account admins."
+    url: https://learn.microsoft.com/azure/databricks/security/network/serverless-network-security/manage-network-policies
+    quote: "Permissions for managing network policies are restricted to account admins."
+  - id: C81
+    claim: "Pro warehouse compute is in your subscription."
+    url: https://learn.microsoft.com/azure/databricks/compute/sql-warehouse/warehouse-types
+    quote: "its compute layer exists in your Azure subscription rather than in your Azure Databricks account."
+  - id: C82
+    claim: "Creating a SQL warehouse needs workspace admin or unrestricted cluster creation."
+    url: https://learn.microsoft.com/azure/databricks/compute/sql-warehouse/create
+    quote: "To create a SQL warehouse you must be a workspace admin or a user with unrestricted cluster creation permissions."
+  - id: C83
+    claim: "Runtime 19 onwards releases features under the same version number before LTS."
+    url: https://learn.microsoft.com/azure/databricks/release-notes/runtime/databricks-runtime-ver
+    quote: "Azure Databricks releases new features and fixes under the same version number. Clusters receive updates when they restart."
+  - id: C84
+    claim: "A release can be removed any time after support ends."
+    url: https://learn.microsoft.com/azure/databricks/release-notes/runtime/databricks-runtime-ver
+    quote: "Databricks reserves the right to completely remove a release version at any time after support ends, without prior notice."
+  - id: C85
+    claim: "Key Vault-backed scopes do not support Azure RBAC."
+    url: https://learn.microsoft.com/azure/databricks/security/secrets/workspace-secret-scopes
+    quote: "Azure Key Vault-backed secret scopes support only the Vault access policy permission model, not Azure role-based access control (RBAC)."
+  - id: C86
+    claim: "Documented setup allows trusted services through the vault firewall."
+    url: https://learn.microsoft.com/azure/databricks/security/secrets/workspace-secret-scopes
+    quote: "Allow trusted Microsoft services to bypass this firewall"
+  - id: C87
+    claim: "Full privatisation needs compute plane Private Link as well as no public access."
+    url: https://learn.microsoft.com/azure/databricks/security/network/front-end/front-end-private-connect
+    quote: "For full traffic privatization you also need a classic compute plane Private Link connection."
+  - id: C88
+    claim: "Inbound Private Link needs Premium and VNet injection."
+    url: https://learn.microsoft.com/azure/databricks/security/network/front-end/front-end-private-connect
+    quote: "Your workspace uses VNet injection."
+  - id: C89
+    claim: "A dedicated browser authentication workspace is recommended."
+    url: https://learn.microsoft.com/azure/databricks/security/network/front-end/front-end-private-connect
+    quote: "create a separate browser authentication workspace inside your transit VNet."
+  - id: C90
+    claim: "One browser_authentication endpoint per region and DNS zone."
+    url: https://learn.microsoft.com/azure/databricks/security/network/concepts/private-link
+    quote: "Only one browser_authentication endpoint can exist per Azure region and private DNS zone."
+  - id: C91
+    claim: "Deleting the host workspace breaks web login."
+    url: https://learn.microsoft.com/azure/databricks/security/network/concepts/private-link
+    quote: "If this host workspace is deleted, web login fails for all other workspaces in the region."
+  - id: C92
+    claim: "UI assets load over the public internet."
+    url: https://learn.microsoft.com/azure/databricks/security/network/concepts/private-link
+    quote: "the Azure Databricks UI loads static assets, such as JavaScript, CSS, and images, over the public internet"
+  - id: C93
+    claim: "Private DNS zone name."
+    url: https://learn.microsoft.com/azure/databricks/security/network/classic/private-link-standard
+    quote: "privatelink.azuredatabricks.net"
+  - id: C94
+    claim: "A NAT gateway can be paired with a firewall for inspection."
+    url: https://learn.microsoft.com/azure/databricks/security/network/deployment-architecture/isolated-environment
+    quote: "Deploy a NAT gateway for outbound connectivity and route traffic through a firewall for inspection."
+  - id: C95
+    claim: "User-defined routes control workspace VNet traffic."
+    url: https://learn.microsoft.com/azure/databricks/security/network/classic/udr
+    quote: "you can use custom routes, also known as user-defined routes (UDR)"
+  - id: C96
+    claim: "Regional addresses and domains are listed for firewall routing."
+    url: https://learn.microsoft.com/azure/databricks/resources/ip-domain-region
+    quote: "This page lists the IP addresses, domain names, and Private Link resource IDs for Azure Databricks services in each region."
+  - id: C97
+    claim: "Worker traffic is not encrypted by default."
+    url: https://learn.microsoft.com/azure/databricks/security/keys/encrypt-otw
+    quote: "By default, however, the data exchanged between worker nodes in a cluster is not encrypted."
+  - id: C98
+    claim: "Any DBFS user can retrieve the shared secret."
+    url: https://learn.microsoft.com/azure/databricks/security/keys/encrypt-otw
+    quote: "since the shared secret is stored in DBFS, any user with DBFS access can retrieve the secret using a notebook."
+  - id: C99
+    claim: "Secret rotation needs cluster restarts."
+    url: https://learn.microsoft.com/azure/databricks/security/keys/encrypt-otw
+    quote: "all running clusters must be restarted."
+  - id: C100
+    claim: "New workspaces lack DBFS root and mounts."
+    url: https://learn.microsoft.com/azure/databricks/dbfs/disable-dbfs-root-mounts
+    quote: "New workspaces don't have access to DBFS root and mounts."
+  - id: C101
+    claim: "Init scripts on DBFS cannot be used."
+    url: https://learn.microsoft.com/azure/databricks/init-scripts/
+    quote: "Init scripts on DBFS have reached end-of-life and can no longer be used."
+  - id: C102
+    claim: "VNet encryption allows unencrypted traffic only mode."
+    url: https://learn.microsoft.com/azure/virtual-network/virtual-network-encryption-overview
+    quote: "AllowUnencrypted is the only supported enforcement at general availability."
+  - id: C103
+    claim: "Three customer-managed key features."
+    url: https://learn.microsoft.com/azure/databricks/security/keys
+    quote: "There are three customer-managed key features for different types of data"
+  - id: C104
+    claim: "Default storage redundancy can be moved to zone redundant only through support."
+    url: https://learn.microsoft.com/azure/databricks/admin/workspace/workspace-storage-redundancy
+    quote: "To migrate between a non-zone-redundant type (LRS or GRS/RA-GRS) and a zone-redundant type (ZRS or GZRS/RA-GZRS) in either direction, contact the Azure support team."
+  - id: C105
+    claim: "Conversion has no downtime."
+    url: https://learn.microsoft.com/azure/databricks/admin/workspace/workspace-storage-redundancy
+    quote: "During a conversion, you can access data in your storage account with no loss of durability or availability."
+  - id: C106
+    claim: "Older workspaces support only LRS, GRS and RA-GRS."
+    url: https://learn.microsoft.com/azure/databricks/admin/workspace/workspace-storage-redundancy
+    quote: "Three replication types are supported: LRS, GRS and RA-GRS."
+  - id: C107
+    claim: "Do not rely on GRS to duplicate root storage."
+    url: https://learn.microsoft.com/azure/databricks/admin/disaster-recovery
+    quote: "Do not rely on geo-redundant storage to duplicate Azure Databricks root storage"
+  - id: C108
+    claim: "Azure Databricks recommends managed DR."
+    url: https://learn.microsoft.com/azure/databricks/admin/disaster-recovery
+    quote: "Azure Databricks recommends managed disaster recovery for cross-region DR"
+  - id: C109
+    claim: "Managed DR exclusions."
+    url: https://learn.microsoft.com/azure/databricks/admin/managed-disaster-recovery
+    quote: "Not replicated: managed volumes, Unity Catalog and workspace secrets, ML models, Model Serving endpoints"
+  - id: C110
+    claim: "No compute on the secondary."
+    url: https://learn.microsoft.com/azure/databricks/admin/managed-disaster-recovery
+    quote: "you cannot run compute on the secondary workspace while managed DR is enabled"
+  - id: C111
+    claim: "External engine writes to a replicated managed table can be lost."
+    url: https://learn.microsoft.com/azure/databricks/admin/managed-disaster-recovery
+    quote: "those writes might not replicate to the secondary and can be lost during failover."
+  - id: C112
+    claim: "Row filtered or masked tables fail and hold up RPO."
+    url: https://learn.microsoft.com/azure/databricks/admin/managed-disaster-recovery
+    quote: "Tables with row filters or column masks and ABAC-tagged resources are flagged as Failed to replicate in the system table, and these failures hold up the RPO"
+  - id: C113
+    claim: "Moving audit data off platform is discouraged."
+    url: https://learn.microsoft.com/azure/databricks/admin/account-settings/audit-log-delivery
+    quote: "Databricks highly discourages you from moving this data outside the platform because it can expose sensitive data and put your deployment at risk."
+  - id: C114
+    claim: "System table retention is configurable."
+    url: https://learn.microsoft.com/azure/databricks/admin/system-tables/
+    quote: "Account admins can configure the retention period for supported system tables from 30 to 3,650 days."
+  - id: C115
+    claim: "Serverless DBU cost includes VM cost."
+    url: https://learn.microsoft.com/azure/databricks/lakehouse-architecture/cost-optimization/best-practices
+    quote: "for serverless services, the DBU cost already includes the virtual machine costs."
+  - id: C116
+    claim: "Status page and subscriptions."
+    url: https://learn.microsoft.com/azure/reliability/reliability-databricks
+    quote: "You can also subscribe to status updates on individual service components"
+  - id: C117
+    claim: "Role assignment templates need Owner or Contributor plus User Access Administrator."
+    url: https://learn.microsoft.com/azure/databricks/getting-started/starter-journey/infra-setup/create-workspaces/azure/terraform
+    quote: "you need the Owner role, or the Contributor role plus the User Access Administrator role."
+  - id: C118
+    claim: "The Private Link template leaves UI access public."
+    url: https://learn.microsoft.com/azure/databricks/getting-started/starter-journey/infra-setup/create-workspaces/azure/terraform
+    quote: "with UI access over the public internet"
+  - id: C119
+    claim: "Further reading only: the introduction page describes Azure Databricks."
+    url: https://learn.microsoft.com/azure/databricks/introduction/
+    quote: "Azure Databricks is a unified"
+  - id: C120
+    claim: "Unity Catalog events are not available through Azure diagnostic settings."
+    url: https://learn.microsoft.com/azure/databricks/admin/account-settings/audit-logs
+    quote: "This service is unavailable through Azure diagnostic settings. Enable the audit log system table to access these events."
+  - id: C121
+    claim: "Send outbound traffic to the firewall with a default route in user-defined routes."
+    url: https://learn.microsoft.com/azure/databricks/security/network/deployment-architecture/isolated-environment
+    quote: "with a default route to the firewall so outbound traffic from Azure Databricks compute flows through the hub firewall"
+  - id: C122
+    claim: "Enabling the storage firewall with Azure CLI or PowerShell deletes the managed access connector."
+    url: https://learn.microsoft.com/azure/databricks/security/network/storage/firewall-support
+    quote: "Enabling firewall support using the Azure CLI or PowerShell automatically deletes the existing Azure Databricks access connector in the managed resource group"
+  - id: C123
+    claim: "External locations that use the deleted connector lose access until remapped."
+    url: https://learn.microsoft.com/azure/databricks/security/network/storage/firewall-support
+    quote: "Unity Catalog external locations that rely on the deleted connector lose access until you remap them to another connector."
 unverified:
   - "Region availability of Azure Databricks features, and which regions place the control plane in a paired region: the supported regions page was not fetched."
   - "Prices and the bill effect of the Standard to Premium upgrade: the pricing pages are outside Microsoft Learn and were not fetched."
   - "SLA percentage for Azure Databricks: the reliability page only links to the SLA outside Learn."
   - "Terraform argument support and the version of the Azure Verified Module: registry and repository pages were not fetched."
   - "A date for secure cluster connectivity becoming mandatory: the what's coming page was not fetched."
-  - "Inbound (front-end) Private Link requirements, IP access controls and private DNS resolution were not verified."
-  - "Quote not recorded: the private DNS zone is privatelink.azuredatabricks.net (https://learn.microsoft.com/azure/databricks/security/network/classic/private-link-standard). Reported by the fact review."
-  - "Quote not recorded: a subnet CIDR increase can be requested through the account team (https://learn.microsoft.com/azure/databricks/security/network/classic/vnet-inject). Reported by the fact review."
-  - "Quote not recorded: three Premium tier customer-managed key features (managed disks, managed services, DBFS root or workspace storage), and worker-to-worker traffic not encrypted by default with an init script option (https://learn.microsoft.com/azure/databricks/security/keys). Reported by the fact review."
-  - "Quote not recorded: use the Azure Databricks status page and subscribe to updates (https://learn.microsoft.com/azure/reliability/reliability-databricks). Reported by the fact review."
-  - "Quote not recorded: serverless DBU cost includes virtual machine cost (https://learn.microsoft.com/azure/databricks/lakehouse-architecture/cost-optimization/best-practices). Reported by the fact review."
-  - "Quote and exact page not recorded: Microsoft recommends managed disaster recovery, and it does not replicate managed volumes, secrets, ML models or Model Serving endpoints, among other items (https://learn.microsoft.com/azure/databricks/admin/managed-disaster-recovery). Reported by the fact review."
-  - "Role assignments need Owner, User Access Administrator or equivalent: no page is recorded for this."
-  - "Access modes, compute policy controls, legacy data paths, secret scopes, token controls, catalog storage locations and bindings, workspace storage firewall and redundancy change behaviour, Delta history and VACUUM, system table retention and delay."
+  - "Access modes, compute policy controls, legacy data paths, secret scope behaviour with public access disabled, token controls, catalog storage locations and bindings, Delta history and VACUUM, system table delay."
   - "A built-in Azure Policy definition for Azure Databricks was not checked."
+  - "IP access controls were not verified. Private Link, the workspace storage firewall and private DNS resolution were read but not tested."
+  - "No verified setting that blocks every serverless product was found."
+  - "Virtual network encryption with Azure Databricks, and a verification step for the worker encryption init script, were not found."

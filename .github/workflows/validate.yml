@@ -35,12 +35,10 @@ jobs:
           python scripts/check_public_safety.py
           python scripts/validate_docs.py
           python scripts/validate_adrs.py
-          python scripts/check_domain_coverage.py
           python scripts/check_guardrail_coverage.py
-          python scripts/validate_requirements.py
-          python scripts/check_recommendations.py
           python scripts/check_resource_coverage.py
           python scripts/check_pattern_catalogue.py
+          python scripts/check_resource_standards.py
           python scripts/check_assistant_files.py
       - uses: open-policy-agent/setup-opa@b2b258e089860efaadaaf71bf6e3aecb4a3eeff1 # v2.4.0
         with:

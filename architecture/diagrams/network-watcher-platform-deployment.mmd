@@ -6,7 +6,9 @@ flowchart TB
         watcher["Recommended: Network Watcher, one per region per subscription"]
         flow["Recommended: flow log and connection monitor child resources"]
         vnet["External: virtual network"]
-        storage["Recommended: storage account, same region and tenant"]
+        host["External: VM or scale set"]
+        storage["Recommended: flow log storage account, same region and tenant"]
+        capture["Recommended: separate capture storage, only with an approved shared key exception"]
       end
     end
   end
@@ -16,4 +18,5 @@ flowchart TB
   watcher -->|"contains"| flow
   flow -.->|"targets"| vnet
   vnet -->|"flow records"| storage
+  host -.->|"capture files, if not kept on local disk"| capture
   storage -->|"traffic analytics processing"| workspace

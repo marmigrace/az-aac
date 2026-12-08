@@ -1,0 +1,281 @@
+document: architecture/standards/azure-sql.md
+claims:
+- id: SQL-CLM-001
+  claim: Adding a private endpoint does not block public routing to the logical server.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/private-endpoint-overview
+  quote: When you add a private endpoint connection, public routing to your logical server isn't blocked by
+    default.
+- id: SQL-CLM-002
+  claim: 'Managed Instance guide: keep the public endpoint off for production.'
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-managed-instance
+  quote: Keep the public endpoint turned off for production instances. If you require public access, restrict
+    it to specific IP address ranges by using NSG rules.
+- id: SQL-CLM-003
+  claim: Entra-only authentication disables SQL authentication on both services.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/authentication-azure-ad-only-authentication
+  quote: When you enable Microsoft Entra-only authentication, you disable SQL authentication at the server
+    or managed instance level.
+- id: SQL-CLM-004
+  claim: Minimum TLS 1.2 is recommended for SQL Database.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/connectivity-settings
+  quote: It is recommended to set the minimum TLS version to TLS 1.2 after testing to confirm that your applications
+    are compatible.
+- id: SQL-CLM-005
+  claim: Managed Instance enforces minimum TLS 1.2.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/minimal-tls-version-configure
+  quote: Setting Minimum TLS version to 1.2 is currently enforced for SQL Managed Instance.
+- id: SQL-CLM-006
+  claim: Older databases are not encrypted by default.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/transparent-data-encryption-tde-overview
+  quote: Existing SQL databases created before May 2017 and existing SQL Managed Instance databases created
+    before February 2019 aren't encrypted by default.
+- id: SQL-CLM-007
+  claim: Auditing is advised for both services.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/security-best-practice
+  quote: Enable Azure SQL Database Auditing or SQL Managed Instance auditing to track database events
+- id: SQL-CLM-008
+  claim: Defender for SQL covers databases on a server or managed instance.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/azure-defender-for-sql
+  quote: you can enable Microsoft Defender for all databases on your server in Azure or in your SQL Managed
+    Instance.
+- id: SQL-CLM-009
+  claim: SQL Database guide advises alerts for failed connections.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-database
+  quote: Configure alerts for failed connections.
+- id: SQL-CLM-010
+  claim: Managed Instance guide advises Resource Health alerts.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-managed-instance
+  quote: Subscribe to Resource Health alerts and advance maintenance notifications
+- id: SQL-CLM-011
+  claim: Zone redundancy support depends on the SQL Database tier.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/high-availability-sla-local-zone-redundancy
+  quote: the Basic and Standard service tiers don't support zone redundancy.
+- id: SQL-CLM-012
+  claim: Managed Instance is locally redundant by default.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/high-availability-sla-local-zone-redundancy
+  quote: By default, Azure SQL Managed Instance achieves availability through local redundancy
+- id: SQL-CLM-013
+  claim: Backup retention is configurable.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/automated-backups-overview
+  quote: 7 days by default, configurable between 1 and 35 days
+- id: SQL-CLM-014
+  claim: SQL Database backup storage redundancy can be set at creation and updated later.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/automated-backups-overview
+  quote: You can configure backup storage redundancy when you create your database, and you can update it later.
+- id: SQL-CLM-015
+  claim: Long-term retention can be configured for both services.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/long-term-retention-overview
+  quote: Long-term retention can be configured for up to 10 years on backups for Azure SQL Database (including
+    in the Hyperscale service tier) and Azure SQL Managed Instance.
+- id: SQL-CLM-016
+  claim: Deleting a server deletes its databases and point-in-time backups.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/recovery-using-backups
+  quote: If you delete a server, all of its databases and their PITR backups are also deleted.
+- id: SQL-CLM-017
+  claim: Locks protect resources from accidental deletion.
+  url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
+  quote: you can lock an Azure subscription, resource group, or resource to protect them from accidental user
+    deletions and modifications.
+- id: SQL-CLM-018
+  claim: Tags are metadata applied to Azure resources.
+  url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/tag-resources
+  quote: Tags are metadata elements that you apply to your Azure resources.
+- id: SQL-CLM-019
+  claim: Deny public network access is a separate selection.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/private-endpoint-overview
+  quote: To disable public network access, ensure that you select Deny public network access
+- id: SQL-CLM-020
+  claim: Managed Instance guide advises deny by default on the subnet NSG.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-managed-instance
+  quote: Apply a deny-by-default approach while preserving service-aided mandatory rules for instance operations.
+- id: SQL-CLM-021
+  claim: Allow Azure services admits other customers.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/firewall-configure
+  quote: Enabling this option allows connections from all Azure services, including services running in other
+    customers
+- id: SQL-CLM-022
+  claim: SQL Database guide advises Entra-only authentication.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-database
+  quote: Disable SQL-based authentication and allow Microsoft Entra authentication only.
+- id: SQL-CLM-023
+  claim: Managed Instance guide advises Entra-only authentication.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-managed-instance
+  quote: Turn on Microsoft Entra-only authentication and turn off SQL-based authentication for the managed
+    instance.
+- id: SQL-CLM-024
+  claim: Some SQL Database features are unsupported with Entra-only authentication.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/authentication-azure-ad-only-authentication
+  quote: 'When Microsoft Entra-only authentication is enabled for SQL Database, the following features aren''t
+    supported:'
+- id: SQL-CLM-025
+  claim: Transactional replication on Managed Instance is unsupported with Entra-only authentication.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/authentication-azure-ad-only-authentication
+  quote: 'When Microsoft Entra-only authentication is enabled for SQL Managed Instance, the following features
+    aren''t supported: Transactional replication with Azure SQL Managed Instance'
+- id: SQL-CLM-026
+  claim: Managed Instance guide advises against db_owner and admin accounts for applications.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-managed-instance
+  quote: Avoid assigning built-in db_owner or server admin accounts to application workloads.
+- id: SQL-CLM-027
+  claim: An enforced minimum TLS version cannot be reverted to the default.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/connectivity-settings
+  quote: After you enforce a version of TLS, it's not possible to revert to the default.
+- id: SQL-CLM-028
+  claim: Security baseline advises resource logs.
+  url: https://learn.microsoft.com/en-us/security/benchmark/azure/baselines/azure-sql-security-baseline
+  quote: Enable resource logs for the service.
+- id: SQL-CLM-029
+  claim: Managed Instance guide advises diagnostic settings for resource logs.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-managed-instance
+  quote: Turn on instance-scoped diagnostic settings and stream resource logs for all relevant categories to
+    a Log Analytics workspace.
+- id: SQL-CLM-030
+  claim: Microsoft recommends enabling Defender at subscription level.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/azure-defender-for-sql
+  quote: We recommend enabling Microsoft Defender plans at the subscription level so that new resources are
+    automatically protected.
+- id: SQL-CLM-031
+  claim: SQL Database guide advises vulnerability assessment.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-database
+  quote: Scan for vulnerabilities with the Microsoft Defender for SQL Database vulnerability assessment
+- id: SQL-CLM-032
+  claim: Managed Instance guide advises routing detection alerts to security operations.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-managed-instance
+  quote: Set up alerts for detection events and route them to security operations through Microsoft Defender
+    for Cloud.
+- id: SQL-CLM-033
+  claim: Managed Instance guide advises tracking storage use.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-managed-instance
+  quote: Track storage consumption to prevent backup failures.
+- id: SQL-CLM-034
+  claim: Managed Instance guide advises replication lag alerts with failover groups.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-managed-instance
+  quote: For instances configured with failover groups, alert on replication lag against recovery point objective
+    (RPO) thresholds
+- id: SQL-CLM-035
+  claim: Replication lag estimates SQL Database data loss.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-sql-database
+  quote: You can estimate the amount of data loss by monitoring the replication lag.
+- id: SQL-CLM-036
+  claim: Alerts are advised for loss of key access.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/transparent-data-encryption-byok-overview
+  quote: Configure alerts for loss of encryption key access so you can respond promptly and restore access
+    within the 30-minute window.
+- id: SQL-CLM-037
+  claim: SQL Database guide advises zone redundancy.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-database
+  quote: Configure your database for zone redundancy
+- id: SQL-CLM-038
+  claim: Hyperscale zone redundancy is set at creation.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/high-availability-sla-local-zone-redundancy
+  quote: Zone redundant configuration can only be specified during database creation. This setting can't be
+    modified once the resource is provisioned.
+- id: SQL-CLM-039
+  claim: Hyperscale zone redundancy needs a replica and zone-redundant backup storage.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/high-availability-sla-local-zone-redundancy
+  quote: At least one high availability compute replica and the use of zone-redundant or geo-zone-redundant
+    backup storage is required for enabling the zone redundant configuration for Hyperscale.
+- id: SQL-CLM-040
+  claim: Managed Instance zone redundancy needs ZRS or GZRS backup storage.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-sql-managed-instance
+  quote: set the backup storage redundancy to zone-redundant storage (ZRS) or geo-zone-redundant storage (GZRS)
+- id: SQL-CLM-041
+  claim: Capacity can block Managed Instance zone redundancy.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-sql-managed-instance
+  quote: Limited capacity might temporarily block zone-redundant deployments
+- id: SQL-CLM-042
+  claim: Managed Instance point-in-time retention is configurable.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/automated-backups-overview
+  quote: This configuration can be changed in the range of 1 to 35 days.
+- id: SQL-CLM-043
+  claim: Managed Instance backup storage redundancy can be updated.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/automated-backups-overview
+  quote: You can configure backup storage redundancy when you create your instance, and you can update it at
+    a later time at the instance level.
+- id: SQL-CLM-044
+  claim: Managed Instance guide advises test restores.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-managed-instance
+  quote: Run test restores to measure end-to-end recovery duration
+- id: SQL-CLM-045
+  claim: Long-term retention stops serverless auto-pause.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/serverless-tier-auto-pause-resume
+  quote: 'The following features prevent auto-pausing, but they do support auto-scaling:'
+- id: SQL-CLM-046
+  claim: Long-term retention backups can restore databases of a deleted server.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/recovery-using-backups
+  quote: If you had configured LTR backups for those databases, you can use those backups to restore the databases
+    to a different server.
+- id: SQL-CLM-047
+  claim: Logical server soft delete is preview.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/deleted-logical-server-restore
+  quote: The ability to configure a soft delete retention period and restore a deleted logical server is currently
+    in preview
+- id: SQL-CLM-048
+  claim: The built-in Entra-only policy blocks restoring a deleted server.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/deleted-logical-server-restore
+  quote: If you use the built-in Azure policy to enforce Microsoft Entra-only authentication, you can't restore
+    the deleted server.
+- id: SQL-CLM-049
+  claim: Default backup immutability covers up to seven days.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/automatic-backup-immutability
+  quote: The service automatically protects up to the most recent seven days of PITR backups.
+- id: SQL-CLM-050
+  claim: Locking immutability is permanent.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/automatic-backup-immutability
+  quote: Locking immutability is permanent.
+- id: SQL-CLM-051
+  claim: Immutability is not available for Hyperscale.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/automatic-backup-immutability
+  quote: Automatic backup immutability isn't currently available for the Hyperscale service tier of Azure SQL
+    Database.
+- id: SQL-CLM-052
+  claim: Managed Instance immutability depends on the update policy.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/automatic-backup-immutability
+  quote: available only to instances configured with the Always-up-to-date or SQL Server 2025 update policy
+- id: SQL-CLM-053
+  claim: Managed Instance point-in-time restore defaults to the same instance.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/point-in-time-restore
+  quote: The database is restored to the same instance by default.
+- id: SQL-CLM-054
+  claim: Azure Backup is listed as unsupported for Azure SQL.
+  url: https://learn.microsoft.com/en-us/security/benchmark/azure/baselines/azure-sql-security-baseline
+  quote: The service can be backed up by the Azure Backup service. Learn more. Supported Enabled By Default
+    Configuration Responsibility False
+- id: SQL-CLM-055
+  claim: Hyperscale licence benefit end date.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/service-tier-hyperscale
+  quote: can continue to use Azure Hybrid Benefit to save on compute costs until December 2026.
+- id: SQL-CLM-056
+  claim: Managed Instance guide lists the zone and tier checklist item.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-managed-instance
+  quote: Build redundancy through zone distribution and appropriate tier selection
+- id: SQL-CLM-057
+  claim: SQL Database reliability page describes server soft delete.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-sql-database
+  quote: Azure SQL Database supports soft delete retention for logical servers (preview)
+- id: SQL-CLM-058
+  claim: Managed Instance failover groups need matching update policies.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-sql-managed-instance
+  quote: Both instances must use the same update policy
+- id: SQL-CLM-059
+  claim: Security best practice advises access through groups.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/security-best-practice
+  quote: Create Microsoft Entra groups, grant access to groups, and add individual members to the groups.
+unverified:
+- The security baseline (benchmark v1.0) and the security best practice playbook are summarised in a few rows,
+  not mapped line by line.
+- Rows summarise the Microsoft pages; one quote does not verify each row.
+- Nothing here has been deployed or tested; no SQL module, policy check or runbook exists.
+- 'Learn conflict: recovery-using-backups says a deleted server cannot be restored; deleted-logical-server-restore
+  and the reliability page describe preview soft delete that restores it for up to 7 days. Do not rely on the
+  preview. The reference architecture warning does not mention it.'
+- 'Learn conflict: the private endpoint page says Deny public network access is not selected by default; connectivity
+  settings and the security baseline say public access is disabled by default. Set it explicitly.'
+- 'Learn conflict: the security playbook marks Log Analytics and Event Hubs auditing as preview in one sentence
+  and not in the next.'
+- 'Learn conflict: the automated backups overview says point-in-time immutability is not supported; the backup
+  immutability page says default immutability is generally available.'
+- 'Learn conflict: the SQL Database guide advises Azure Backup; the security baseline says it is not supported,
+  and the Azure Backup overview does not list Azure SQL Database.'
+- 'Learn conflict: the Managed Instance guide says point-in-time restore goes to a new instance; the restore
+  page says the same instance is the default.'

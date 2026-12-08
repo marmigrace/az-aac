@@ -1,0 +1,31 @@
+flowchart TB
+  requester["External: workload team"]
+  operators["External: platform operators and deployment pipeline"]
+  entra["External: Microsoft Entra ID"]
+  subgraph tenant["Trust boundary: one Microsoft Entra directory"]
+    root["Root management group"]
+    top["Recommended: intermediate root"]
+    platform["Recommended: Platform group and platform subscriptions"]
+    zones["Recommended: Landing zones group and workload subscriptions"]
+    sandbox["Recommended: Sandboxes group, default for new subscriptions"]
+    retired["Recommended: Decommissioned group"]
+    test["Recommended: Test group and canary subscription"]
+  end
+  logs["External: log store and alerts"]
+
+  requester -->|"subscription request"| operators
+  operators -->|"hierarchy and subscription changes"| root
+  entra -.->|"authentication"| operators
+  root -->|"inheritance"| top
+  top -->|"inheritance"| platform
+  top -->|"inheritance"| zones
+  top -->|"inheritance"| sandbox
+  top -->|"inheritance"| retired
+  top -->|"inheritance"| test
+  root -.->|"activity log export"| logs
+  platform -.->|"activity log and Service Health"| logs
+  zones -.->|"activity log and Service Health"| logs
+  sandbox -.->|"activity log and Service Health"| logs
+  retired -.->|"activity log and Service Health"| logs
+  test -.->|"activity log and Service Health"| logs
+  entra -.->|"audit and sign-in logs"| logs

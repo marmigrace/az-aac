@@ -1,0 +1,270 @@
+document: architecture/reference-architectures/compute/azure-batch-platform.md
+claims:
+  - id: C1
+    claim: 'Batch creates pools, installs applications and schedules jobs.'
+    url: https://learn.microsoft.com/azure/batch/batch-technical-overview
+    quote: 'Azure Batch creates and manages a pool of compute nodes (virtual machines), installs the applications you want to run, and schedules jobs to run on the nodes.'
+  - id: C2
+    claim: 'Do not choose Batch only to avoid managing virtual machines.'
+    url: https://learn.microsoft.com/azure/batch/batch-technical-overview
+    quote: 'Don''t choose Batch only to avoid managing virtual machines.'
+  - id: C3
+    claim: 'Keep an existing scheduler with CycleCloud.'
+    url: https://learn.microsoft.com/azure/batch/batch-technical-overview
+    quote: 'You already have scheduler-specific job scripts, queues, policies, or integrations that must remain in place.'
+  - id: C4
+    claim: 'Record fit, alternatives, capacity, recovery and benchmarks before production.'
+    url: https://learn.microsoft.com/azure/batch/batch-technical-overview
+    quote: 'Before production implementation, record why Batch fits, which alternatives you rejected, the peak task and capacity estimate, the recovery behavior for interrupted work, and benchmarked time and cost per representative job.'
+  - id: C5
+    claim: 'No extra charge for Batch.'
+    url: https://learn.microsoft.com/azure/batch/batch-technical-overview
+    quote: 'There''s no extra charge to use Batch. You pay only for the underlying resources consumed'
+  - id: C6
+    claim: 'Accounts are public by default.'
+    url: https://learn.microsoft.com/azure/batch/security-best-practices
+    quote: 'By default, Azure Batch accounts have a public endpoint and are publicly accessible.'
+  - id: C7
+    claim: 'Private endpoints need public access disabled at creation.'
+    url: https://learn.microsoft.com/azure/batch/security-best-practices
+    quote: 'To use private endpoints, a Batch account needs to be configured appropriately when created; public network access configuration must be disabled.'
+  - id: C8
+    claim: 'Shared Key calls are rejected when the account allows only Entra ID.'
+    url: https://learn.microsoft.com/azure/batch/security-best-practices
+    quote: 'When this property is set, API calls using Shared Key authentication is rejected.'
+  - id: C9
+    claim: 'User subscription mode is needed for reservations, scale set policy and subscription quota.'
+    url: https://learn.microsoft.com/azure/batch/security-best-practices
+    quote: 'User subscription mode is required if you want to create Batch pools using Azure Reserved VM Instances, use Azure Policy on Virtual Machine Scale Set resources, and/or manage the core quota on the subscription'
+  - id: C10
+    claim: 'Batch service mode scale sets are in Batch-owned subscriptions.'
+    url: https://learn.microsoft.com/azure/batch/security-best-practices
+    quote: 'are created on Batch-owned subscriptions, and aren''t directly visible in the Azure portal.'
+  - id: C11
+    claim: 'Older API versions permit remote access.'
+    url: https://learn.microsoft.com/azure/batch/security-best-practices
+    quote: 'For pools created with an API version earlier than `2024-07-01`, Batch by default permits a node user with network connectivity to externally connect to a compute node in a Batch pool using RDP or SSH.'
+  - id: C12
+    claim: 'Use pool managed identities.'
+    url: https://learn.microsoft.com/azure/batch/security-best-practices
+    quote: 'with the appropriate access permissions configured for the user-assigned managed identity to access Azure services that support managed identity, including Azure Key Vault.'
+  - id: C13
+    claim: 'Trusted Launch and related settings are advised.'
+    url: https://learn.microsoft.com/azure/batch/security-best-practices
+    quote: 'Pools should also be configured with enhanced security settings, including'
+  - id: C14
+    claim: 'Clients use TLS 1.2.'
+    url: https://learn.microsoft.com/azure/batch/security-best-practices
+    quote: 'Clients communicating with the Batch service should be configured to use Transport Layer Security (TLS) 1.2.'
+  - id: C15
+    claim: 'Customer-managed keys are an option.'
+    url: https://learn.microsoft.com/azure/batch/security-best-practices
+    quote: 'You can also encrypt this data using'
+  - id: C16
+    claim: 'Classic communication retirement date.'
+    url: https://learn.microsoft.com/azure/batch/security-best-practices
+    quote: 'The classic node communication model will be [retired on March 31, 2026]'
+  - id: C17
+    claim: 'ADE for pools retires.'
+    url: https://learn.microsoft.com/azure/batch/security-best-practices
+    quote: 'Azure Disk Encryption for Batch pools retires on September 15, 2028.'
+  - id: C18
+    claim: 'Batch service mode suits most cases.'
+    url: https://learn.microsoft.com/azure/batch/accounts
+    quote: 'For most cases, you should use the default Batch service pool allocation mode.'
+  - id: C19
+    claim: 'Storage firewall and hierarchical namespace limits.'
+    url: https://learn.microsoft.com/azure/batch/accounts
+    quote: 'You can''t use the [Application Packages](batch-application-packages) or [Azure storage-based virtual file system mount](virtual-file-mount) features with Azure Storage accounts configured with [firewall rules](../storage/common/storage-network-security), or with **Hierarchical namespace** set to **Enabled**.'
+  - id: C20
+    claim: 'nodeManagement endpoint is required for pools without public IPs.'
+    url: https://learn.microsoft.com/azure/batch/simplified-node-communication-pool-no-public-ip
+    quote: 'The pool has **no public IP addresses** (regardless of account public network access setting).'
+  - id: C21
+    claim: 'Pools without public IPs are in select regions.'
+    url: https://learn.microsoft.com/azure/batch/simplified-node-communication-pool-no-public-ip
+    quote: 'Support for pools without public IP addresses in Azure Batch is currently available for'
+  - id: C22
+    claim: 'They need Entra authentication.'
+    url: https://learn.microsoft.com/azure/batch/simplified-node-communication-pool-no-public-ip
+    quote: 'The Batch client API must use Microsoft Entra authentication.'
+  - id: C23
+    claim: 'Same subscription and region virtual network.'
+    url: https://learn.microsoft.com/azure/batch/simplified-node-communication-pool-no-public-ip
+    quote: 'The VNet must be in the same subscription and region as the Batch account you use to create your pool.'
+  - id: C24
+    claim: 'Default outbound access is not for production.'
+    url: https://learn.microsoft.com/azure/batch/simplified-node-communication-pool-no-public-ip
+    quote: 'Default Outbound Access is not suitable for production workloads'
+  - id: C25
+    claim: 'Check node management access for unusable nodes.'
+    url: https://learn.microsoft.com/azure/batch/simplified-node-communication-pool-no-public-ip
+    quote: 'the first and most important check is to verify the outbound access to the Batch node management service.'
+  - id: C26
+    claim: 'batchAccount endpoint serves the data plane.'
+    url: https://learn.microsoft.com/azure/batch/private-connectivity
+    quote: 'Private endpoint for **batchAccount**: can access Batch account data plane to manage pools/jobs/tasks.'
+  - id: C27
+    claim: 'Disabling public access is recommended with private endpoints.'
+    url: https://learn.microsoft.com/azure/batch/private-connectivity
+    quote: 'It''s recommended to also disable the'
+  - id: C28
+    claim: 'Operations from outside fail when public access is disabled.'
+    url: https://learn.microsoft.com/azure/batch/private-connectivity
+    quote: 'performing account operations (for example pools, jobs) outside of the virtual network where the private endpoint is provisioned will result in an "AuthorizationFailure" message'
+  - id: C29
+    claim: 'Keep an existing regional DNS zone until migrated.'
+    url: https://learn.microsoft.com/azure/batch/private-connectivity
+    quote: 'With existing usage of previous private DNS zone, please keep using it even with newly created private endpoints.'
+  - id: C30
+    claim: 'Selected networks allow listed rules.'
+    url: https://learn.microsoft.com/azure/batch/public-network-access
+    quote: '**Selected networks**: allow public network access with allowed network rules.'
+  - id: C31
+    claim: 'Public access can be restored.'
+    url: https://learn.microsoft.com/azure/batch/public-network-access
+    quote: 'To re-enable the public network access, update the networking settings to allow public access.'
+  - id: C32
+    claim: 'Compute nodes start communication in simplified mode.'
+    url: https://learn.microsoft.com/azure/batch/simplified-compute-node-communication
+    quote: '**Simplified**: the compute nodes initiate communication with the Batch service.'
+  - id: C33
+    claim: 'Simplified mode has a region list.'
+    url: https://learn.microsoft.com/azure/batch/simplified-compute-node-communication
+    quote: 'all public regions where Batch is present except for West India.'
+  - id: C34
+    claim: 'Task retry default is zero.'
+    url: https://learn.microsoft.com/azure/reliability/reliability-batch
+    quote: 'The default value, `0`, means that Batch doesn''t retry the task after a nonzero exit code.'
+  - id: C35
+    claim: 'Service retries are independent.'
+    url: https://learn.microsoft.com/azure/reliability/reliability-batch
+    quote: 'are independent of `maxTaskRetryCount` and can occur even when its value is `0`.'
+  - id: C36
+    claim: 'Zone placement cannot be added later.'
+    url: https://learn.microsoft.com/azure/reliability/reliability-batch
+    quote: 'You can''t change an existing pool to use availability zones.'
+  - id: C37
+    claim: 'No cross-region replication or failover.'
+    url: https://learn.microsoft.com/azure/reliability/reliability-batch
+    quote: 'Batch doesn''t replicate accounts, pool configuration, jobs, tasks, application packages, or task data to another region, and it doesn''t provide built-in cross-region failover.'
+  - id: C38
+    claim: 'Node data is lost.'
+    url: https://learn.microsoft.com/azure/reliability/reliability-batch
+    quote: 'Data on a node is lost when the node is reimaged or leaves a pool.'
+  - id: C39
+    claim: 'SLA covers API operations.'
+    url: https://learn.microsoft.com/azure/reliability/reliability-batch
+    quote: 'The Azure Batch availability SLA applies to operations that you perform against the Batch API.'
+  - id: C40
+    claim: 'Zone distribution is best effort.'
+    url: https://learn.microsoft.com/azure/reliability/reliability-batch
+    quote: 'Batch distributes nodes across zones on a best-effort basis.'
+  - id: C41
+    claim: 'Keep logs before removing a node.'
+    url: https://learn.microsoft.com/azure/reliability/reliability-batch
+    quote: 'Before you remove a problem node, upload its Batch node agent logs and preserve relevant task logs because removing the node deletes its local files.'
+  - id: C42
+    claim: 'Every node is billed.'
+    url: https://learn.microsoft.com/azure/batch/best-practices
+    quote: 'You''re billed for every compute node in the pool, regardless of the state it''s in.'
+  - id: C43
+    claim: 'The pool is the isolation boundary.'
+    url: https://learn.microsoft.com/azure/batch/best-practices
+    quote: 'A pool is the security isolation boundary in Batch'
+  - id: C44
+    claim: 'Node agents are not upgraded while a pool has nodes.'
+    url: https://learn.microsoft.com/azure/batch/best-practices
+    quote: 'Batch node agents aren''t automatically upgraded for pools that have nonzero compute nodes.'
+  - id: C45
+    claim: 'Track image end of life.'
+    url: https://learn.microsoft.com/azure/batch/best-practices
+    quote: 'migrate your workloads before the EOL date occurs.'
+  - id: C46
+    claim: 'Ephemeral OS disks avoid managed disk cost.'
+    url: https://learn.microsoft.com/azure/batch/best-practices
+    quote: 'to avoid extra costs associated with managed disks.'
+  - id: C47
+    claim: 'Load balancers add charges.'
+    url: https://learn.microsoft.com/azure/batch/plan-to-manage-costs
+    quote: 'Standard load balancers incur charges for all data passed to and from Batch pool VMs.'
+  - id: C48
+    claim: 'Managed disks are encrypted by default.'
+    url: https://learn.microsoft.com/azure/batch/disk-encryption
+    quote: 'managed disk encryption at rest with platform-managed keys, which is enabled by default for Azure managed disks.'
+  - id: C49
+    claim: 'Encryption at host replaces ADE.'
+    url: https://learn.microsoft.com/azure/batch/disk-encryption
+    quote: 'Use encryption at host as the replacement.'
+  - id: C50
+    claim: 'Account certificates retired; use Key Vault extension.'
+    url: https://learn.microsoft.com/azure/batch/batch-certificate-migration-guide
+    quote: 'The alternative is to use the Azure Key Vault VM Extension and a user-assigned managed identity on the pool'
+  - id: C51
+    claim: 'CloudServiceConfiguration pools retirement.'
+    url: https://learn.microsoft.com/azure/batch/batch-certificate-migration-guide
+    quote: 'on the same date as Azure Batch account certificate retirement on February 29, 2024.'
+  - id: C52
+    claim: 'Existing pools cannot gain the extension.'
+    url: https://learn.microsoft.com/azure/batch/batch-certificate-migration-guide
+    quote: 'No, these properties aren''t updateable on the pool. You need to recreate pools.'
+  - id: C53
+    claim: 'Account name cannot change.'
+    url: https://learn.microsoft.com/azure/batch/batch-account-create-portal
+    quote: 'The Batch account name is part of its ID and can''t be changed after creation.'
+  - id: C54
+    claim: 'Task authentication token retired.'
+    url: https://learn.microsoft.com/azure/batch/batch-account-create-portal
+    quote: 'The **Task Authentication Token** retired on September 30, 2024.'
+  - id: C55
+    claim: 'Key Vault in same subscription and region.'
+    url: https://learn.microsoft.com/azure/batch/batch-account-create-portal
+    quote: 'The key vault must be in the same subscription and region as the Batch account.'
+  - id: C56
+    claim: 'User subscription accounts use Entra ID.'
+    url: https://learn.microsoft.com/azure/batch/batch-account-create-portal
+    quote: 'User subscription mode Batch accounts must be accessed by using Microsoft Entra ID.'
+  - id: C57
+    claim: 'Batch needs a role in the subscription.'
+    url: https://learn.microsoft.com/azure/batch/batch-account-create-portal
+    quote: 'assign the **Azure Batch Service Orchestration Role** to the Microsoft Azure Batch service principal.'
+  - id: C58
+    claim: 'Some new accounts have zero quota.'
+    url: https://learn.microsoft.com/azure/batch/batch-quota-limit
+    quote: 'In some cases, these limits have been reduced to zero.'
+  - id: C59
+    claim: 'Subscription quotas apply in user subscription mode.'
+    url: https://learn.microsoft.com/azure/batch/batch-quota-limit
+    quote: 'The Azure Batch core quotas don''t apply and the quotas in your subscription'
+  - id: C60
+    claim: 'Maximum task lifetime.'
+    url: https://learn.microsoft.com/azure/batch/batch-quota-limit
+    quote: 'The maximum lifetime of a task, from when it''s added to the job to when it completes, is 180 days. By default, data is retained for completed tasks for seven days if the compute node where it ran is still available.'
+  - id: C61
+    claim: 'Pools with identities need the management plane.'
+    url: https://learn.microsoft.com/azure/batch/managed-identity-pools
+    quote: 'Creating pools with managed identities can only be performed with the'
+  - id: C62
+    claim: 'The quickstart shows creating a job and tasks.'
+    url: https://learn.microsoft.com/azure/batch/quick-create-portal
+    quote: 'You then create and run a job with tasks that run on the pool nodes.'
+  - id: C63
+    claim: 'Spot VMs have no SLA.'
+    url: https://learn.microsoft.com/azure/batch/batch-spot-vms
+    quote: 'these VMs have no SLA and no availability guarantees. Spot VMs can be preempted at any time'
+  - id: C64
+    claim: 'Ephemeral OS disks are not supported with Spot.'
+    url: https://learn.microsoft.com/azure/batch/batch-spot-vms
+    quote: 'aren''t supported with Spot VMs due to the service-managed eviction policy'
+  - id: C65
+    claim: 'Batch service pools must not disable encryption at host.'
+    url: https://learn.microsoft.com/azure/batch/disk-encryption
+    quote: 'For a Batch service pool, don''t explicitly disable encryption at host.'
+  - id: C66
+    claim: 'User subscription pools do not get encryption at host automatically.'
+    url: https://learn.microsoft.com/azure/batch/disk-encryption
+    quote: 'Batch doesn''t automatically enable encryption at host for user subscription pools.'
+  - id: C67
+    claim: 'User subscription pools register the feature and set the property.'
+    url: https://learn.microsoft.com/azure/batch/disk-encryption
+    quote: 'For user subscription pools, also register the `Microsoft.Compute/EncryptionAtHost` feature in the subscription that contains the pool resources and set `securityProfile.encryptionAtHost` to `true`.'

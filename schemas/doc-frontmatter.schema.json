@@ -7,12 +7,11 @@
       "enum": [
         "reference-architecture",
         "pattern",
-        "service-guide",
         "selection-guide",
         "guardrail",
         "runbook",
         "workload-design",
-        "recommendations"
+        "resource-standard"
       ]
     },
     "sources_checked": {

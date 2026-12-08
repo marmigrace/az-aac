@@ -46,6 +46,18 @@ class QuoteTests(unittest.TestCase):
             ["no claim for https://learn.microsoft.com/azure/b"],
         )
 
+    def test_a_well_architected_code_link_is_a_label_not_a_claim(self):
+        from check_claims import errors
+
+        document = (
+            "[SE:06](https://learn.microsoft.com/azure/well-architected/security/networking) "
+            "[networking](https://learn.microsoft.com/azure/well-architected/security/networking2)"
+        )
+        self.assertEqual(
+            errors([], document, lambda url: ""),
+            ["no claim for https://learn.microsoft.com/azure/well-architected/security/networking2"],
+        )
+
     def test_a_document_without_a_facts_file_fails(self):
         import tempfile
 

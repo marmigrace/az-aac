@@ -1,0 +1,1216 @@
+version: 1
+resource: Azure SQL (incl. Managed Instance)
+musts:
+- id: SQL-STD-001
+  waf: ["SE:06"]
+  must: 'Keep access private. SQL Database: public access off, private endpoint, private DNS. Managed Instance:
+    public endpoint off, NSG inbound from named sources only, keeping service-aided rules.'
+  unless: An approved GR-001 exception allows public access from named addresses only (NSG rules on Managed
+    Instance), never through the Allow Azure services (0.0.0.0) rule.
+  source: https://learn.microsoft.com/en-us/azure/azure-sql/database/private-endpoint-overview
+  set_by: null
+  checked_by: null
+- id: SQL-STD-003
+  waf: ["SE:05", "SE:08"]
+  must: Use Microsoft Entra-only authentication on the logical server or managed instance, with SQL authentication
+    turned off.
+  unless: A client or required feature (for example elastic jobs or transactional replication) cannot work
+    with Entra-only authentication. Use SQL authentication under an approved exception.
+  source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-database
+  set_by: null
+  checked_by: null
+- id: SQL-STD-013
+  waf: ["SE:05"]
+  must: Give application identities no server administrator, Microsoft Entra admin or db_owner rights (applying
+    this to SQL Database is a repository choice).
+  unless: An approved exception names the identity and the reason.
+  source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-managed-instance
+  set_by: null
+  checked_by: null
+- id: SQL-STD-004
+  waf: ["SE:07"]
+  must: Set the SQL Database minimum TLS version to 1.2 or later after testing clients; it cannot return to
+    the default. Managed Instance already enforces 1.2.
+  source: https://learn.microsoft.com/en-us/azure/azure-sql/database/connectivity-settings
+  set_by: null
+  checked_by: null
+- id: SQL-STD-005
+  waf: ["SE:07"]
+  must: Keep transparent data encryption on for every user database, including older and restored ones.
+  source: https://learn.microsoft.com/en-us/azure/azure-sql/database/transparent-data-encryption-tde-overview
+  set_by: null
+  checked_by: null
+- id: SQL-STD-006
+  waf: ["OE:07", "SE:10"]
+  must: Turn on SQL auditing for every database, and diagnostic settings for database and instance logs and
+    metrics, each sent to a destination your organisation approves.
+  source: https://learn.microsoft.com/en-us/azure/azure-sql/database/security-best-practice
+  set_by: null
+  checked_by: null
+- id: SQL-STD-007
+  waf: ["SE:10"]
+  must: Turn on Defender for SQL for every server and instance (Microsoft advises subscription level), with
+    vulnerability assessment and alerts sent to a named security recipient.
+  unless: A non-production environment, where the security owner accepts the risk.
+  source: https://learn.microsoft.com/en-us/azure/azure-sql/database/azure-defender-for-sql
+  set_by: null
+  checked_by: null
+- id: SQL-STD-008
+  waf: ["OE:07", "RE:10"]
+  must: Alert a named owner on failed connections (SQL Database), Resource Health (Managed Instance), storage
+    use, any failover group lag and lost TDE key access (partly repository choice).
+  source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-database
+  set_by: null
+  checked_by: null
+- id: SQL-STD-009
+  waf: ["RE:05"]
+  must: 'Use a tier with zone redundancy and turn it on (Hyperscale: at creation, with an HA replica); Hyperscale
+    and Managed Instance need ZRS or GZRS backups (on all: repository choice).'
+  unless: The region, its capacity or hardware cannot provide it, or the business owner records that recovery
+    targets allow loss of a zone.
+  source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-database
+  set_by: null
+  checked_by: null
+- id: SQL-STD-010
+  waf: ["RE:04", "RE:09"]
+  must: Record RPO, RTO and retention per database; set PITR, backup redundancy and long-term retention (or
+    none) to match; time a restore before go-live and at the data owner's interval (repository choice).
+  source: https://learn.microsoft.com/en-us/azure/azure-sql/database/automated-backups-overview
+  set_by: null
+  checked_by: null
+- id: SQL-STD-011
+  waf: ["RE:07"]
+  must: Put a CanNotDelete lock on each production logical server and managed instance (repository choice).
+  source: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
+  set_by: null
+  checked_by: null
+- id: SQL-STD-012
+  waf: ["CO:03", "SE:03"]
+  must: Tag the server, databases, pools, instance and private endpoint with cost_centre, owner, environment
+    and data_classification (repository tag keys).
+  source: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/tag-resources
+  set_by: null
+  checked_by: null
+microsoft:
+  source_url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-database
+  other_sources:
+  - https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-managed-instance
+  - https://learn.microsoft.com/en-us/azure/reliability/reliability-sql-database
+  - https://learn.microsoft.com/en-us/azure/reliability/reliability-sql-managed-instance
+  - https://learn.microsoft.com/en-us/security/benchmark/azure/baselines/azure-sql-security-baseline
+  - https://learn.microsoft.com/en-us/azure/azure-sql/database/security-best-practice
+  - https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/minimal-tls-version-configure
+  sources_checked: '2026-12-08'
+  review_by: '2027-06-08'
+  recommendations:
+  - id: SQL-MS-001
+    pillar: reliability
+    section: checklist
+    summary: 'Both: Learn the product guidance on business continuity, high availability and automated backups.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: The architecture asks for these to be verified and does not link the pages.
+  - id: SQL-MS-002
+    pillar: reliability
+    section: checklist
+    summary: 'SQL Database: Use Business Critical for critical workloads, or Hyperscale for strict recovery
+      targets; review the tier when connection limits are reached.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Tier selection is left to you. Connection limits are not discussed.
+  - id: SQL-MS-003
+    pillar: reliability
+    section: checklist
+    summary: 'SQL Database: Add redundancy with active geo-replication, failover groups and zone redundancy.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Failure scenarios and options are yours. See SQL-STD-009 for zones.
+  - id: SQL-MS-004
+    pillar: reliability
+    section: checklist
+    summary: 'Both: Use geo-restore for outages and point-in-time restore, with backup immutability, for errors
+      and attacks.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Restore testing is advised. Immutability is not discussed. Up to 7 days of point-in-time backups
+      are immutable by default. Locking the full retention period is preview and permanent, is not available
+      for Hyperscale, and on Managed Instance needs the Always-up-to-date or SQL Server 2025 update policy.
+      The SQL Database backup overview still says point-in-time immutability is not supported.
+  - id: SQL-MS-005
+    pillar: reliability
+    section: checklist
+    summary: 'SQL Database: Monitor health, use sys.event_log for connection failures and deadlocks, and alert
+      on failed connections.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Monitoring is a platform duty; signals and alerts are not defined. See SQL-STD-008.
+  - id: SQL-MS-006
+    pillar: reliability
+    section: checklist
+    summary: 'SQL Database: Isolate client connection pools by function.'
+    answer: not-covered
+    note: Client code is not covered.
+  - id: SQL-MS-007
+    pillar: reliability
+    section: checklist
+    summary: 'SQL Database: Add retry and backoff logic in applications.'
+    answer: not-covered
+    note: Client code is not covered.
+  - id: SQL-MS-008
+    pillar: reliability
+    section: checklist
+    summary: 'SQL Database: Shard data across databases to isolate faults.'
+    answer: not-covered
+    note: Sharding is not discussed.
+  - id: SQL-MS-009
+    pillar: reliability
+    section: checklist
+    summary: 'SQL Database: Back up customer-managed TDE keys.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Key ownership and key recovery tests are listed as gaps to close.
+  - id: SQL-MS-010
+    pillar: reliability
+    section: checklist
+    summary: 'Managed Instance: Review quotas, limits and known issues before design.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Subnet and feature constraints are listed; quotas and known issues are not.
+  - id: SQL-MS-011
+    pillar: reliability
+    section: checklist
+    summary: 'Managed Instance: Analyse likely failures: long management operations, failover group seeding
+      and shared subnets.'
+    answer: not-covered
+    note: No failure mode analysis exists.
+  - id: SQL-MS-012
+    pillar: reliability
+    section: checklist
+    summary: 'Managed Instance: Plan scaling and subnet headroom around management operations that take hours.'
+    answer: not-covered
+    note: Only the minimum subnet size is given; durations and headroom are not.
+  - id: SQL-MS-013
+    pillar: reliability
+    section: checklist
+    summary: 'Managed Instance: Alert on instance health, management operations, backup completion and replication
+      lag.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Signals, thresholds and routing are not defined. See SQL-STD-008.
+  - id: SQL-MS-014
+    pillar: reliability
+    section: checklist
+    summary: 'Managed Instance: Build application resilience for failovers, DNS changes and cold caches.'
+    answer: not-covered
+    note: Client code is not covered.
+  - id: SQL-MS-015
+    pillar: reliability
+    section: checklist
+    summary: 'Managed Instance: Design recovery with failover groups and synchronise logins, jobs and settings
+      that do not replicate.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Failover groups or geo-restore are advised; synchronising system objects is not covered.
+  - id: SQL-MS-135
+    pillar: reliability
+    section: checklist
+    summary: 'Managed Instance: Build redundancy through zone distribution and appropriate tier selection.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Local redundancy is the default; zone and tier choice are yours. See SQL-STD-009.
+  - id: SQL-MS-016
+    pillar: reliability
+    section: configuration
+    summary: 'SQL Database: Create a readable secondary in another region with active geo-replication.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Regional recovery is not designed; secondaries are yours.
+  - id: SQL-MS-017
+    pillar: reliability
+    section: configuration
+    summary: 'SQL Database: Use failover groups and their listener endpoints for geo-failover.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Regional recovery is not designed.
+  - id: SQL-MS-018
+    pillar: reliability
+    section: configuration
+    summary: 'Both: Turn on zone redundancy, after checking tier eligibility.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Local redundancy is the Managed Instance default. No code sets zone redundancy.
+  - id: SQL-MS-019
+    pillar: reliability
+    section: configuration
+    summary: 'SQL Database: Retry transient errors with backoff.'
+    answer: not-covered
+    note: Client code is not covered.
+  - id: SQL-MS-020
+    pillar: reliability
+    section: configuration
+    summary: 'Both: Configure point-in-time, geo-redundant and long-term backups and enable backup immutability.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Long-term retention is advised for SQL Database. Immutability is not discussed. Up to 7 days of point-in-time
+      backups are immutable by default. Locking the full retention period is preview and permanent, is not
+      available for Hyperscale, and on Managed Instance needs the Always-up-to-date or SQL Server 2025 update
+      policy. The SQL Database backup overview still says point-in-time immutability is not supported.
+  - id: SQL-MS-021
+    pillar: reliability
+    section: configuration
+    summary: 'SQL Database: Back up your own encryption keys and manage rotation.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Key lifecycle and recovery are yours and unverified.
+  - id: SQL-MS-022
+    pillar: reliability
+    section: configuration
+    summary: 'Managed Instance: Size the delegated subnet for future growth.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: The architecture gives the minimum of 32 addresses only.
+  - id: SQL-MS-023
+    pillar: reliability
+    section: configuration
+    summary: 'Managed Instance: Set alerts for availability, replication lag, backup health and storage use.'
+    answer: not-covered
+    note: No alert rules or thresholds exist.
+  - id: SQL-MS-024
+    pillar: reliability
+    section: configuration
+    summary: 'Managed Instance: Retry with exponential backoff that allows for failover and DNS switching.'
+    answer: not-covered
+    note: Client code is not covered.
+  - id: SQL-MS-025
+    pillar: reliability
+    section: configuration
+    summary: 'Managed Instance: Set maintenance windows, staggered across failover group pairs.'
+    answer: not-covered
+    note: Maintenance windows are not discussed.
+  - id: SQL-MS-026
+    pillar: reliability
+    section: configuration
+    summary: 'Managed Instance: Use failover groups with a customer-managed policy to a paired region.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Failover groups are named as an option; policy, DNS zone and peering are not designed.
+  - id: SQL-MS-027
+    pillar: reliability
+    section: configuration
+    summary: 'Managed Instance: Use geo-redundant backup storage and long-term retention.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Geo-restore is named as an option. Retention values are yours. See SQL-STD-010.
+  - id: SQL-MS-028
+    pillar: reliability
+    section: configuration
+    summary: 'Managed Instance: Where recovery needs a new instance, include its provisioning time in the recovery
+      time objective; run test restores.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Restore tests are advised; creation time and runbooks are missing. The guide says point-in-time restore
+      goes to a new instance; the restore page says the same instance is the default.
+  - id: SQL-MS-136
+    pillar: reliability
+    section: configuration
+    summary: 'SQL Database: Use soft delete retention for logical servers (preview).'
+    answer: not-covered
+    note: Preview; do not rely on it, and keep the lock (SQL-STD-011). Restore is blocked while the built-in
+      Entra-only Azure Policy applies. The recovery page still says a deleted server cannot be restored.
+  - id: SQL-MS-137
+    pillar: reliability
+    section: configuration
+    summary: 'SQL Database: For stronger protection, make long-term retention backups immutable.'
+    answer: not-covered
+    note: Not discussed. Check what cannot be undone before turning it on.
+  - id: SQL-MS-138
+    pillar: reliability
+    section: configuration
+    summary: 'Both: Use Service Health alerts to learn of zone and region problems.'
+    answer: not-covered
+    note: No alert rules exist.
+  - id: SQL-MS-139
+    pillar: reliability
+    section: configuration
+    summary: 'Both: Test region failover and run disaster recovery drills.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: A planned failover drill is described; none has been run.
+  - id: SQL-MS-140
+    pillar: reliability
+    section: configuration
+    summary: 'Both: Test that applications cope with faults and failovers.'
+    answer: not-covered
+    note: Client testing is not covered.
+  - id: SQL-MS-141
+    pillar: reliability
+    section: configuration
+    summary: 'SQL Database: Give geo-secondaries the same tier, size, firewall rules and backup redundancy
+      as the primary.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Secondary preparation is outlined; no code.
+  - id: SQL-MS-142
+    pillar: reliability
+    section: configuration
+    summary: 'SQL Database: Consider a standby replica for a secondary that serves no reads or writes.'
+    answer: not-covered
+    note: Not assessed for SQL Database.
+  - id: SQL-MS-143
+    pillar: reliability
+    section: configuration
+    summary: 'SQL Database: Set a maintenance window and receive advance notice of planned maintenance.'
+    answer: not-covered
+    note: Not discussed. Window support varies by region and tier.
+  - id: SQL-MS-144
+    pillar: reliability
+    section: configuration
+    summary: 'Managed Instance: Use the same update policy on both instances of a failover group.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: The architecture states this. No code.
+  - id: SQL-MS-145
+    pillar: reliability
+    section: configuration
+    summary: 'Managed Instance: Keep customer-managed TDE keys reachable during a region outage.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Secondaries are to be given the same keys; Key Vault recovery is not designed.
+  - id: SQL-MS-029
+    pillar: security
+    section: checklist
+    summary: 'Both: Review the Azure security baseline.'
+    answer: not-covered
+    note: Its customer actions have rows here. It uses benchmark v1.0 and nothing here has been assessed against
+      it.
+  - id: SQL-MS-030
+    pillar: security
+    section: checklist
+    summary: 'SQL Database: Use Microsoft Entra ID and manage sign-ins, firewall, auditing and threat policies
+      at the logical server.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Supported methods, roles and emergency access are unverified.
+  - id: SQL-MS-031
+    pillar: security
+    section: checklist
+    summary: 'SQL Database: Encrypt data, using Always Encrypted for highly sensitive columns.'
+    answer: not-covered
+    note: Always Encrypted is not discussed. See SQL-STD-005 for encryption at rest.
+  - id: SQL-MS-032
+    pillar: security
+    section: checklist
+    summary: 'SQL Database: Segment the network with virtual network rules, firewall rules and a suitable connection
+      policy.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Private paths are preferred; firewall rules and connection policy are not designed.
+  - id: SQL-MS-033
+    pillar: security
+    section: checklist
+    summary: 'Managed Instance: Segment with custom server roles, dedicated subnets and separate instances
+      for different security needs.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Isolation boundaries are yours; instance pools and roles are not discussed.
+  - id: SQL-MS-034
+    pillar: security
+    section: checklist
+    summary: 'Managed Instance: Plan identities with least privilege and use a user-assigned managed identity
+      for the instance.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Least privilege and managed identity are preferred; no identity catalogue.
+  - id: SQL-MS-035
+    pillar: security
+    section: checklist
+    summary: 'Managed Instance: Keep the public endpoint off, delegate the subnet and give it its own route
+      table and NSG.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: The delegated subnet, NSG and route table are described. No code.
+  - id: SQL-MS-036
+    pillar: security
+    section: checklist
+    summary: 'Managed Instance: Encrypt at rest, in transit and, where needed, per column.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Encryption and TLS are required by GR-002. Column encryption is not discussed.
+  - id: SQL-MS-037
+    pillar: security
+    section: checklist
+    summary: 'Managed Instance: Disable unused features (SQL Agent, linked servers, CLR, xp_cmdshell) and govern
+      with RBAC, locks and Azure Policy.'
+    answer: not-covered
+    note: Feature hardening is not discussed. No SQL Azure Policy exists here. See SQL-STD-011.
+  - id: SQL-MS-038
+    pillar: security
+    section: checklist
+    summary: 'Managed Instance: Protect secrets and keys with managed identities and Key Vault, and renew audit
+      storage credentials.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Credential rotation tests are listed as absent.
+  - id: SQL-MS-039
+    pillar: security
+    section: checklist
+    summary: 'Managed Instance: Audit, including Microsoft Support operations, and use Defender for SQL.'
+    answer: not-covered
+    note: Operator auditing and Defender are not in the architecture. See SQL-STD-006 and 007.
+  - id: SQL-MS-040
+    pillar: security
+    section: configuration
+    summary: 'SQL Database: Set the minimum TLS version to at least 1.2, and 1.3 where practical.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Encrypted transport is required by GR-002; nothing checks SQL settings.
+  - id: SQL-MS-041
+    pillar: security
+    section: configuration
+    summary: 'SQL Database: Consider ledger tables for tamper evidence.'
+    answer: not-covered
+    note: Ledger is not discussed.
+  - id: SQL-MS-042
+    pillar: security
+    section: configuration
+    summary: 'SQL Database: Use Always Encrypted to keep keys away from the database engine.'
+    answer: not-covered
+    note: Not discussed.
+  - id: SQL-MS-043
+    pillar: security
+    section: configuration
+    summary: 'SQL Database: Use secure enclaves to widen what Always Encrypted can do.'
+    answer: not-covered
+    note: Not discussed.
+  - id: SQL-MS-044
+    pillar: security
+    section: configuration
+    summary: 'SQL Database: Use private endpoints so public access can be disabled.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: The architecture sets this as the default where supported. No code or SQL check.
+  - id: SQL-MS-045
+    pillar: security
+    section: configuration
+    summary: 'SQL Database: Run SQL vulnerability assessment.'
+    answer: not-covered
+    note: Not discussed.
+  - id: SQL-MS-046
+    pillar: security
+    section: configuration
+    summary: 'SQL Database: Turn on Advanced Threat Protection.'
+    answer: not-covered
+    note: Not in the architecture. SQL-STD-007 requires Defender.
+  - id: SQL-MS-047
+    pillar: security
+    section: configuration
+    summary: 'SQL Database: Audit database events and make the audit store immutable.'
+    answer: not-covered
+    note: Auditing is not in the architecture. SQL-STD-006 does not require immutability.
+  - id: SQL-MS-048
+    pillar: security
+    section: configuration
+    summary: 'Both: Use a user-assigned managed identity as the server or instance identity.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Managed identity is preferred where supported; server identity type is not chosen.
+  - id: SQL-MS-049
+    pillar: security
+    section: configuration
+    summary: 'Both: Allow Microsoft Entra authentication only. Managed Instance: first move jobs, linked servers
+      and auditing credentials off SQL sign-ins.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Authentication methods are unverified; the migration step is not covered. See SQL-STD-003.
+  - id: SQL-MS-050
+    pillar: security
+    section: configuration
+    summary: 'Managed Instance: Use custom server roles and keep applications off db_owner and admin accounts.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Least privilege is required; roles are not designed.
+  - id: SQL-MS-051
+    pillar: security
+    section: configuration
+    summary: 'Managed Instance: Keep the public endpoint off; use private endpoints for other virtual networks.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Stated with an exception route. No code.
+  - id: SQL-MS-052
+    pillar: security
+    section: configuration
+    summary: 'Managed Instance: Deny inbound traffic by default on the subnet NSG, keeping the mandatory rules.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: An NSG is listed; rules are not designed.
+  - id: SQL-MS-053
+    pillar: security
+    section: configuration
+    summary: 'Managed Instance: Use customer-managed TDE keys with soft delete, purge protection, rotation
+      and a dedicated vault.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Suggested only where a native-backup exit is needed; vault settings are not given.
+  - id: SQL-MS-054
+    pillar: security
+    section: configuration
+    summary: 'Managed Instance: Use Defender for SQL and route its alerts to security operations.'
+    answer: not-covered
+    note: Not in the architecture. See SQL-STD-007.
+  - id: SQL-MS-055
+    pillar: security
+    section: configuration
+    summary: 'Managed Instance: Turn off SQL Agent if unused, and limit job ownership and credentials.'
+    answer: not-covered
+    note: Job steps are tested for compatibility only.
+  - id: SQL-MS-056
+    pillar: security
+    section: configuration
+    summary: 'Managed Instance: Keep TDE and column master keys in a protected, logged Key Vault.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Key ownership is a listed dependency; vault settings are yours.
+  - id: SQL-MS-057
+    pillar: security
+    section: configuration
+    summary: 'Managed Instance: Audit sign-ins and queries to immutable storage and Log Analytics, with operator
+      auditing.'
+    answer: not-covered
+    note: Not in the architecture. SQL-STD-006 requires auditing only.
+  - id: SQL-MS-058
+    pillar: security
+    section: configuration
+    summary: 'Managed Instance: Send audit events to Log Analytics and alert on suspicious patterns.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Telemetry is routed to an external monitoring capability; queries and alerts are missing.
+  - id: SQL-MS-146
+    pillar: security
+    section: configuration
+    summary: 'Both: Discover and classify sensitive data.'
+    answer: not-covered
+    note: Consumers supply classification; data discovery in the database is not discussed.
+  - id: SQL-MS-147
+    pillar: security
+    section: configuration
+    summary: 'Both: Apply Microsoft Entra Conditional Access to database sign-ins.'
+    answer: not-covered
+    note: Not discussed.
+  - id: SQL-MS-148
+    pillar: security
+    section: configuration
+    summary: 'Both: Use Customer Lockbox to approve Microsoft support access to data.'
+    answer: not-covered
+    note: Not discussed.
+  - id: SQL-MS-149
+    pillar: security
+    section: configuration
+    summary: 'Both: Have applications use managed identities.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Preferred where supported; no identity catalogue.
+  - id: SQL-MS-150
+    pillar: security
+    section: configuration
+    summary: 'SQL Database: Use customer-managed TDE keys where regulation requires them.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: The architecture says when to use one; key lifecycle is untested.
+  - id: SQL-MS-151
+    pillar: security
+    section: configuration
+    summary: 'Both: Audit and enforce configuration with Azure Policy.'
+    answer: not-covered
+    note: No SQL Azure Policy exists here.
+  - id: SQL-MS-152
+    pillar: security
+    section: configuration
+    summary: 'SQL Database: Turn on resource logs.'
+    answer: not-covered
+    note: No diagnostic settings are defined. See SQL-STD-006.
+  - id: SQL-MS-153
+    pillar: security
+    section: configuration
+    summary: 'Both: Grant Microsoft Entra access through groups.'
+    answer: not-covered
+    note: Group design is not covered.
+  - id: SQL-MS-154
+    pillar: security
+    section: configuration
+    summary: 'Managed Instance: Choose the update policy knowingly; it controls patch cadence.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: The architecture says to set it explicitly in templates because defaults differ and upward changes
+      are permanent. No code.
+  - id: SQL-MS-059
+    pillar: cost-optimization
+    section: checklist
+    summary: 'SQL Database: Use the cost management guidance to choose a billing model.'
+    answer: not-covered
+    note: Billing models are not assessed.
+  - id: SQL-MS-060
+    pillar: cost-optimization
+    section: checklist
+    summary: 'SQL Database: Estimate initial cost with the pricing calculator.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Cost items are named; no estimate exists.
+  - id: SQL-MS-061
+    pillar: cost-optimization
+    section: checklist
+    summary: 'SQL Database: Choose a fitting tier, considering serverless, Hyperscale and elastic pools.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    - architecture/tech-select-guide/technology-selection-guide-databases.md
+    note: Tier follows load testing. Serverless and elastic pools are not assessed.
+  - id: SQL-MS-062
+    pillar: cost-optimization
+    section: checklist
+    summary: 'SQL Database: Consider reserved capacity and tune backup storage use.'
+    answer: not-covered
+    note: Neither is discussed for SQL.
+  - id: SQL-MS-063
+    pillar: cost-optimization
+    section: checklist
+    summary: 'SQL Database: Optimise queries to reduce resource use.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Consumers own queries; no guidance.
+  - id: SQL-MS-064
+    pillar: cost-optimization
+    section: checklist
+    summary: 'SQL Database: Scale down in periods of low use.'
+    answer: not-covered
+    note: Scaling schedules are not discussed.
+  - id: SQL-MS-065
+    pillar: cost-optimization
+    section: checklist
+    summary: 'Managed Instance: Keep a cost model for always-on compute, storage, licensing and chargeback.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Cost tags and licence position are listed as unverified; no model.
+  - id: SQL-MS-066
+    pillar: cost-optimization
+    section: checklist
+    summary: 'Managed Instance: Monitor cost and utilisation and set budget and anomaly alerts.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Budgets are required but unset.
+  - id: SQL-MS-067
+    pillar: cost-optimization
+    section: checklist
+    summary: 'Managed Instance: Rightsize and use General Purpose, licence benefits, reservations and standby
+      replicas.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    - architecture/tech-select-guide/technology-selection-guide-databases.md
+    note: Tier and licence costs are to be compared; the standby benefit is described.
+  - id: SQL-MS-068
+    pillar: cost-optimization
+    section: checklist
+    summary: 'Managed Instance: Make non-production cheaper and consider geo-restore for non-critical recovery.'
+    answer: not-covered
+    note: Non-production profiles are not designed.
+  - id: SQL-MS-069
+    pillar: cost-optimization
+    section: checklist
+    summary: 'Managed Instance: Consider instance pools for small instances.'
+    answer: not-covered
+    note: Instance pools are not discussed.
+  - id: SQL-MS-070
+    pillar: cost-optimization
+    section: configuration
+    summary: 'SQL Database: Select the service tier from capacity planning.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Load testing is advised; no capacity plan.
+  - id: SQL-MS-071
+    pillar: cost-optimization
+    section: configuration
+    summary: 'SQL Database: Use Query Performance Insight and performance recommendations to size correctly.'
+    answer: not-covered
+    note: Not discussed.
+  - id: SQL-MS-072
+    pillar: cost-optimization
+    section: configuration
+    summary: 'SQL Database: Tune backup storage consumption.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Retention cost is to be compared; no method.
+  - id: SQL-MS-073
+    pillar: cost-optimization
+    section: configuration
+    summary: 'SQL Database: Consider serverless for intermittent single databases.'
+    answer: not-covered
+    note: Serverless is not assessed. Long-term retention (SQL-STD-010) and geo-replication stop auto-pause.
+  - id: SQL-MS-074
+    pillar: cost-optimization
+    section: configuration
+    summary: 'SQL Database: Consider Hyperscale for all workload types.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    - architecture/tech-select-guide/technology-selection-guide-databases.md
+    note: This repository treats Hyperscale as an exception, a deviation that still needs an owner rationale.
+  - id: SQL-MS-075
+    pillar: cost-optimization
+    section: configuration
+    summary: 'SQL Database: Buy reserved capacity for steady compute.'
+    answer: not-covered
+    note: Not discussed for SQL.
+  - id: SQL-MS-076
+    pillar: cost-optimization
+    section: configuration
+    summary: 'SQL Database: Apply Azure Hybrid Benefit for eligible licences.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    - architecture/tech-select-guide/technology-selection-guide-databases.md
+    note: Licence position is unverified. For existing provisioned Hyperscale single databases the benefit
+      lasts only until December 2026.
+  - id: SQL-MS-077
+    pillar: cost-optimization
+    section: configuration
+    summary: 'SQL Database: Use elastic pools for databases with varying demand.'
+    answer: not-covered
+    note: Elastic pools are not assessed.
+  - id: SQL-MS-078
+    pillar: cost-optimization
+    section: configuration
+    summary: 'Managed Instance: Reduce reserved storage that is far above use.'
+    answer: not-covered
+    note: Not discussed.
+  - id: SQL-MS-079
+    pillar: cost-optimization
+    section: configuration
+    summary: 'Managed Instance: Apply Azure Hybrid Benefit, and release it when an instance is stopped.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Licence position is unverified; the stop step is not covered.
+  - id: SQL-MS-080
+    pillar: cost-optimization
+    section: configuration
+    summary: 'Managed Instance: Buy reserved capacity for steady instances.'
+    answer: not-covered
+    note: Not discussed for SQL.
+  - id: SQL-MS-081
+    pillar: cost-optimization
+    section: configuration
+    summary: 'Managed Instance: Use a licence-free standby replica for disaster recovery only.'
+    answer: you-do-it
+    evidence:
+    - architecture/tech-select-guide/technology-selection-guide-databases.md
+    note: The selection guide states the condition; eligibility is yours to confirm.
+  - id: SQL-MS-082
+    pillar: cost-optimization
+    section: configuration
+    summary: 'Managed Instance: Stop General Purpose instances when idle; zone redundancy and failover groups
+      prevent it.'
+    answer: not-covered
+    note: Not designed. SQL-STD-009 zone redundancy blocks stop for production.
+  - id: SQL-MS-083
+    pillar: cost-optimization
+    section: configuration
+    summary: 'Managed Instance: Deploy instance pools where isolation needs allow.'
+    answer: not-covered
+    note: Not discussed.
+  - id: SQL-MS-084
+    pillar: operational-excellence
+    section: checklist
+    summary: 'SQL Database: Use the monitoring and performance tuning guidance.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Monitoring is a duty with no signals defined.
+  - id: SQL-MS-085
+    pillar: operational-excellence
+    section: checklist
+    summary: 'SQL Database: Deploy with infrastructure as code and current API versions.'
+    answer: not-covered
+    note: No SQL Terraform module or root exists.
+  - id: SQL-MS-086
+    pillar: operational-excellence
+    section: checklist
+    summary: 'SQL Database: Monitor CPU and IO first and model workload health.'
+    answer: not-covered
+    note: Health model and signals are missing.
+  - id: SQL-MS-087
+    pillar: operational-excellence
+    section: checklist
+    summary: 'SQL Database: Use Azure Backup and test the backup strategy.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Restore testing is advised; Azure Backup is not discussed. The Azure Backup overview does not list
+      Azure SQL Database, and the security baseline (benchmark v1.0) marks Azure Backup unsupported. Confirm
+      support before relying on it; use built-in point-in-time and long-term retention.
+  - id: SQL-MS-088
+    pillar: operational-excellence
+    section: checklist
+    summary: 'SQL Database: Move database administrators to cloud-native and DevOps practice.'
+    answer: not-covered
+    note: Not discussed.
+  - id: SQL-MS-089
+    pillar: operational-excellence
+    section: checklist
+    summary: 'SQL Database: For AI patterns, evaluate native vector search.'
+    answer: not-covered
+    note: Out of scope here.
+  - id: SQL-MS-090
+    pillar: operational-excellence
+    section: checklist
+    summary: 'Managed Instance: Plan safe deployment for long management operations, testing in non-production
+      first.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Change planning is outlined; operation durations are not.
+  - id: SQL-MS-091
+    pillar: operational-excellence
+    section: checklist
+    summary: 'Managed Instance: Layer infrastructure as code: network, then identity, then instance, with drift
+      detection and policy.'
+    answer: not-covered
+    note: No module. An Azure Verified Module is noted but not implemented.
+  - id: SQL-MS-092
+    pillar: operational-excellence
+    section: checklist
+    summary: 'Managed Instance: Separate infrastructure and schema pipelines, with compatibility checks and
+      approvals.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Compatibility testing is advised; no pipeline.
+  - id: SQL-MS-093
+    pillar: operational-excellence
+    section: checklist
+    summary: 'Managed Instance: Combine Azure Monitor with DMVs, Query Store and extended events, and subscribe
+      to maintenance notices.'
+    answer: not-covered
+    note: Monitoring design is missing.
+  - id: SQL-MS-094
+    pillar: operational-excellence
+    section: checklist
+    summary: 'Managed Instance: Automate maintenance with SQL Agent and Azure automation.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Agent steps are tested for compatibility; no automation.
+  - id: SQL-MS-095
+    pillar: operational-excellence
+    section: checklist
+    summary: 'Managed Instance: Test management operations and instance features on a real managed instance.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Required jobs and features are to be tested.
+  - id: SQL-MS-096
+    pillar: operational-excellence
+    section: configuration
+    summary: 'SQL Database: Monitor with tools such as database watcher.'
+    answer: not-covered
+    note: Monitoring tools are not chosen.
+  - id: SQL-MS-097
+    pillar: operational-excellence
+    section: configuration
+    summary: 'SQL Database: Deploy SQL projects through CI/CD.'
+    answer: not-covered
+    note: Schema delivery belongs to consumers and is not covered.
+  - id: SQL-MS-098
+    pillar: operational-excellence
+    section: configuration
+    summary: 'SQL Database: Put a controlled restart in troubleshooting runbooks, checking Service Health first.'
+    answer: not-covered
+    note: No SQL runbook exists.
+  - id: SQL-MS-099
+    pillar: operational-excellence
+    section: configuration
+    summary: 'SQL Database: Use Azure Backup for central, long-term and cross-region recovery.'
+    answer: not-covered
+    note: Azure Backup is not discussed. The Azure Backup overview does not list Azure SQL Database, and the
+      security baseline (benchmark v1.0) marks Azure Backup unsupported. Confirm support before relying on
+      it; use built-in point-in-time and long-term retention.
+  - id: SQL-MS-100
+    pillar: operational-excellence
+    section: configuration
+    summary: 'Managed Instance: Track management operation progress and cancel stalled ones.'
+    answer: not-covered
+    note: Not discussed.
+  - id: SQL-MS-101
+    pillar: operational-excellence
+    section: configuration
+    summary: 'Managed Instance: Deploy networking prerequisites as a separate module before the instance.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Prerequisites are listed; no module.
+  - id: SQL-MS-102
+    pillar: operational-excellence
+    section: configuration
+    summary: 'Managed Instance: Set pipeline timeouts to documented durations and poll operation status.'
+    answer: not-covered
+    note: Not discussed.
+  - id: SQL-MS-103
+    pillar: operational-excellence
+    section: configuration
+    summary: 'Managed Instance: Send all relevant resource logs and the activity log to Log Analytics.'
+    answer: not-covered
+    note: No diagnostic settings are defined. SQL-STD-006 covers audit only.
+  - id: SQL-MS-104
+    pillar: operational-excellence
+    section: configuration
+    summary: 'Managed Instance: Set up advance notices for planned maintenance.'
+    answer: not-covered
+    note: Not discussed.
+  - id: SQL-MS-105
+    pillar: operational-excellence
+    section: configuration
+    summary: 'Managed Instance: Alert on slow or failed management operations.'
+    answer: not-covered
+    note: Not discussed.
+  - id: SQL-MS-106
+    pillar: operational-excellence
+    section: configuration
+    summary: 'Managed Instance: Schedule SQL Agent jobs for indexes, statistics and consistency checks.'
+    answer: not-covered
+    note: Maintenance jobs are not defined.
+  - id: SQL-MS-107
+    pillar: operational-excellence
+    section: configuration
+    summary: 'Managed Instance: Check T-SQL compatibility and instance features in deployment validation.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    - architecture/tech-select-guide/technology-selection-guide-databases.md
+    note: Compatibility and job step tests are advised.
+  - id: SQL-MS-108
+    pillar: performance-efficiency
+    section: checklist
+    summary: 'SQL Database: Use the performance and tuning guidance.'
+    answer: not-covered
+    note: Not linked.
+  - id: SQL-MS-109
+    pillar: performance-efficiency
+    section: checklist
+    summary: 'SQL Database: Prefer the vCore model, review resource limits and set MAXDOP.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Tier follows load testing; purchasing model, limits and MAXDOP are not covered.
+  - id: SQL-MS-110
+    pillar: performance-efficiency
+    section: checklist
+    summary: 'SQL Database: Offload reads, use current drivers and connection pooling, and understand elastic
+      pool governance.'
+    answer: not-covered
+    note: Client code and read scale are not covered.
+  - id: SQL-MS-111
+    pillar: performance-efficiency
+    section: checklist
+    summary: 'SQL Database: For large workloads, consider database-level rather than server-level auditing.'
+    answer: not-covered
+    note: Not discussed. SQL-STD-006 allows either.
+  - id: SQL-MS-112
+    pillar: performance-efficiency
+    section: checklist
+    summary: 'SQL Database: Prefer native SQL functions.'
+    answer: not-covered
+    note: Consumers own queries.
+  - id: SQL-MS-113
+    pillar: performance-efficiency
+    section: checklist
+    summary: 'Managed Instance: Plan capacity for all databases that share the instance, with headroom.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Load profile and limits are listed as unverified.
+  - id: SQL-MS-114
+    pillar: performance-efficiency
+    section: checklist
+    summary: 'Managed Instance: Match hardware generation, tier and connection type to the workload.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Tier choice follows testing; hardware and connection type are not covered.
+  - id: SQL-MS-115
+    pillar: performance-efficiency
+    section: checklist
+    summary: 'Managed Instance: Plan vertical scaling windows and use the readable secondary or flexible memory.'
+    answer: you-do-it
+    evidence:
+    - architecture/tech-select-guide/technology-selection-guide-databases.md
+    note: The selection guide notes the readable secondary only.
+  - id: SQL-MS-116
+    pillar: performance-efficiency
+    section: checklist
+    summary: 'Managed Instance: Load test concurrent multi-database behaviour and failover recovery.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Benchmarking is advised; no test or baseline.
+  - id: SQL-MS-117
+    pillar: performance-efficiency
+    section: checklist
+    summary: 'Managed Instance: Monitor instance and database resource use, log write rate and TempDB.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Replica lag, IO and storage growth are named for testing only.
+  - id: SQL-MS-118
+    pillar: performance-efficiency
+    section: checklist
+    summary: 'Managed Instance: Tune queries and work within TempDB, log rate and IOPS limits.'
+    answer: not-covered
+    note: Not discussed.
+  - id: SQL-MS-119
+    pillar: performance-efficiency
+    section: configuration
+    summary: 'SQL Database: Apply performance recommendations.'
+    answer: not-covered
+    note: Query and database tuning are not covered.
+  - id: SQL-MS-120
+    pillar: performance-efficiency
+    section: configuration
+    summary: 'SQL Database: Configure automatic tuning.'
+    answer: not-covered
+    note: Query and database tuning are not covered.
+  - id: SQL-MS-121
+    pillar: performance-efficiency
+    section: configuration
+    summary: 'SQL Database: Use Query Store to find plan regressions.'
+    answer: not-covered
+    note: Query and database tuning are not covered.
+  - id: SQL-MS-122
+    pillar: performance-efficiency
+    section: configuration
+    summary: 'SQL Database: Use Query Performance Insight to find costly queries.'
+    answer: not-covered
+    note: Query and database tuning are not covered.
+  - id: SQL-MS-123
+    pillar: performance-efficiency
+    section: configuration
+    summary: 'SQL Database: Diagnose high CPU with the built-in tools.'
+    answer: not-covered
+    note: Query and database tuning are not covered.
+  - id: SQL-MS-124
+    pillar: performance-efficiency
+    section: configuration
+    summary: 'SQL Database: Understand and resolve blocking and deadlocks.'
+    answer: not-covered
+    note: Query and database tuning are not covered.
+  - id: SQL-MS-125
+    pillar: performance-efficiency
+    section: configuration
+    summary: 'SQL Database: Review usage and scale databases or pools.'
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-sql-platform.md
+    note: Capacity monitoring is a duty; no review cycle.
+  - id: SQL-MS-126
+    pillar: performance-efficiency
+    section: configuration
+    summary: 'SQL Database: Consider in-memory objects.'
+    answer: not-covered
+    note: Not discussed.
+  - id: SQL-MS-127
+    pillar: performance-efficiency
+    section: configuration
+    summary: 'Managed Instance: Choose hardware by memory per vCore when memory is the limit.'
+    answer: not-covered
+    note: Not discussed.
+  - id: SQL-MS-128
+    pillar: performance-efficiency
+    section: configuration
+    summary: 'Managed Instance: Use the Redirect connection type on the VNet-local endpoint.'
+    answer: not-covered
+    note: Connection type is not discussed.
+  - id: SQL-MS-129
+    pillar: performance-efficiency
+    section: configuration
+    summary: 'Managed Instance: Send read-only work to the Business Critical secondary or geo-secondary.'
+    answer: you-do-it
+    evidence:
+    - architecture/tech-select-guide/technology-selection-guide-databases.md
+    note: The selection guide notes the secondary; routing is not designed.
+  - id: SQL-MS-130
+    pillar: performance-efficiency
+    section: configuration
+    summary: 'Managed Instance: Run Query Store in read-write mode and create indexes manually.'
+    answer: not-covered
+    note: Not discussed.
+  - id: SQL-MS-131
+    pillar: performance-efficiency
+    section: configuration
+    summary: 'Managed Instance: Use in-memory OLTP on Business Critical for high throughput.'
+    answer: not-covered
+    note: Not discussed.
+  - id: SQL-MS-132
+    pillar: performance-efficiency
+    section: configuration
+    summary: 'Managed Instance: Use resource governor to stop noisy neighbours.'
+    answer: not-covered
+    note: Capacity exhaustion is a recorded risk; resource governor is not discussed.
+  - id: SQL-MS-133
+    pillar: performance-efficiency
+    section: configuration
+    summary: 'Managed Instance: Plan for fixed TempDB allocation.'
+    answer: not-covered
+    note: Not discussed.
+  - id: SQL-MS-134
+    pillar: performance-efficiency
+    section: configuration
+    summary: 'Managed Instance: Size General Purpose data files for IOPS.'
+    answer: not-covered
+    note: Not discussed.

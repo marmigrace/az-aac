@@ -7,6 +7,21 @@ review_by: 2027-06-08
 
 # Hybrid connectivity platform
 
+This design connects your own networks outside Azure to Azure virtual networks.
+It uses a virtual private network (VPN), Azure ExpressRoute, or both.
+ExpressRoute is a private connection to Microsoft that does not cross the public
+internet. The design is guidance only. Nothing here is built or tested.
+
+- **Use it** if you run, or ask for, a shared connection between an external
+  network and Azure.
+- **Decide first** which transport you need
+  ([alternatives](#alternatives-and-variants)), how resilient it must be, and how
+  traffic is encrypted.
+- **If you already run Azure VPN or ExpressRoute gateways**, check
+  [retirements and migrations](#vpn-gateway-retirements-and-migrations) now.
+  Microsoft's dates have passed.
+- **Next**, follow [Start here](#start-here).
+
 ## Document information
 
 | Field | Value |
@@ -19,117 +34,382 @@ review_by: 2027-06-08
 
 ## Business need and platform outcome
 
-The [programme](../../../TODO.md) calls for a reusable hybrid connectivity
-capability. This design recommends a platform interface between external networks
-and Azure consumer networks, not a workload solution or a service commitment.
-Business sponsor, actual estate, requirements and accepted enterprise targets
+The [program](../../../TODO.md) calls for a reusable hybrid connectivity
+capability. This design recommends a shared platform interface between external
+networks and Azure consumer networks. It is not a workload solution or a service
+commitment.
+
+The business sponsor, actual estate, requirements and accepted enterprise targets
 are unverified. No live environment, deployment or testing is documented here.
 
 ## Applicability and boundaries
 
-Use when a consumer needs an approved path between Azure and an external
-network and the provider and platform teams can operate it. Isolated workloads
-without this need may not warrant a shared connection. Application protocols,
-external network design, edge ingress and service-specific DNS are dependencies,
-not designed here. See [hub-and-spoke](hub-spoke-platform.md),
-[private service connectivity and DNS](private-service-connectivity-platform.md)
-and [network security and inspection](network-security-inspection-platform.md)
-for adjoining boundaries.
+Use this design when both are true:
 
-Assume the network owner can reserve non-overlapping address space and that
-external owners supply routes, approved flows and provider contacts. The
-landing-zone, identity, security and monitoring services are operator-provided
-dependencies. Overlap, unavailable regions, provider coverage or missing
-ownership can block onboarding; the network owner must confirm each. No real
-addresses are specified.
+- A consumer needs an approved path between Azure and an external network.
+- The provider and platform teams can operate that path.
+
+An isolated workload without this need may not warrant a shared connection.
+
+These are dependencies and are not designed here:
+
+- Application protocols and external network design.
+- Edge ingress and service-specific DNS.
+- Point-to-site VPN (individual users' devices connecting to Azure). It is out of
+  scope, so this design gives no user authentication, device or access control
+  design for remote users.
+
+Adjoining designs are [hub-and-spoke](hub-spoke-platform.md) (a central hub
+network peered to workload spoke networks),
+[private service connectivity and DNS](private-service-connectivity-platform.md)
+and [network security and inspection](network-security-inspection-platform.md).
+For Microsoft-managed hubs, see [Virtual WAN](virtual-wan-platform.md).
+
+The design assumes:
+
+- The network owner can reserve address space that does not overlap.
+- External owners supply routes, approved flows and provider contacts.
+- Your organisation provides the landing zone, identity, security and monitoring
+  services.
+
+Address overlap, an unavailable region, missing provider coverage or missing
+ownership can block onboarding. The network owner must confirm each one. No real
+addresses are specified here.
 
 ### Platform service contract
 
 | Contract element | Agreed scope, expectation or gap | Owner and evidence |
 | --- | --- | --- |
-| Consumers and interfaces | Recommended connection requests, route and flow exchange, DNS hand-off and incident escalation; eligibility and interface versions TBD. | Network, consumer and external network owners; agreement unverified. |
-| Variants and prerequisites | Candidate VPN, provider connection or combined paths; region, connectivity, address plan, encryption and route policy must be assessed separately. | Network and provider owners; supported variants unverified. |
-| Service expectations | Availability, latency, throughput, support hours, RTO, RPO and change notice TBD; no SLO agreed. | Platform and consumer owners unconfirmed. |
-| Ownership and boundaries | Platform would operate Azure-side components; external/provider teams own their segments, consumers own workload flows and validation. | Escalation and accountability unverified. |
+| Consumers and interfaces | Recommended: connection requests, route and flow exchange, DNS hand-off and incident escalation. Eligibility and interface versions TBD. | Network, consumer and external network owners. Agreement unverified. |
+| Variants and prerequisites | Candidate VPN, provider connection or combined paths. Assess region, connectivity, address plan, encryption and route policy separately. | Network and provider owners. Supported variants unverified. |
+| Service expectations | Availability, latency, throughput, support hours, recovery time objective (RTO), recovery point objective (RPO) and change notice TBD. No service level objective (SLO) agreed. | Platform and consumer owners unconfirmed. |
+| Ownership and boundaries | The platform team would operate Azure-side components. External and provider teams own their segments. Consumers own workload flows and validation. | Escalation and accountability unverified. |
+
+## Start here
+
+No Terraform or pattern builds a gateway or circuit in this repository. The steps
+below use Microsoft's how-to guides.
+
+1. Confirm the [applicability](#applicability-and-boundaries) conditions and name
+   the owners.
+2. If you have existing gateways, complete the
+   [migration inventory](#vpn-gateway-retirements-and-migrations).
+3. Choose a transport and resilience level
+   ([alternatives](#alternatives-and-variants), [resilience](#resilience-by-transport)).
+4. Read [choices that are hard to reverse](#choices-that-are-hard-to-reverse).
+5. Collect the inputs and build, using the steps for your transport.
+6. Run the [verification checks](#verify-the-connection).
+
+### Site-to-site VPN
+
+Ask the external network team for:
+
+- The VPN device model and software version, checked against Microsoft's
+  [VPN device guidance](https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-vpn-devices).
+- Its public IPv4 address or fully qualified domain name.
+- On-premises address ranges. They must not overlap the Azure virtual networks.
+- Whether the device supports active-active gateways (two tunnels, one to each
+  Azure gateway instance).
+- Static routes or Border Gateway Protocol (BGP, dynamic route exchange). For
+  BGP, also the peering address and autonomous system number (ASN).
+- Expected throughput and number of sites.
+
+Build in this order ([site-to-site tutorial](https://learn.microsoft.com/en-us/azure/vpn-gateway/tutorial-site-to-site-portal),
+HYC-SRC-013):
+
+1. Create `GatewaySubnet` in the hub virtual network. Use /27 or larger.
+2. Create the VPN gateway. This can take 45 minutes or more.
+3. Create a local network gateway. It describes the on-premises device and ranges.
+4. Have the external network team configure their device. This is a manual step
+   on their side. Share the key through an approved secret channel.
+5. Create the connection with the same key.
+6. Configure [routing and inspection](#routing-and-inspection).
+
+### ExpressRoute
+
+Ask the provider and external network team for:
+
+- The provider, peering location (where you meet Microsoft's network) and
+  bandwidth.
+- Whether the provider offers layer 2 service (you manage routing) or managed
+  layer 3 service (the provider manages routing).
+- For private peering (the BGP routing path to your virtual networks), if you
+  manage routing: two /30 (IPv4) or /126 (IPv6) link subnets outside virtual
+  network address space, a VLAN ID and your ASN. ASNs 65515 to 65520 cannot be
+  used (HYC-SRC-015).
+- The on-premises prefixes you will advertise.
+
+Build in this order:
+
+1. Create the circuit only when the provider is ready. **Microsoft bills it from
+   the moment the service key is issued** (HYC-SRC-014).
+2. Give the service key to the provider. This is a manual step. Continue only when
+   provider status is `Provisioned`
+   ([circuit quickstart](https://learn.microsoft.com/en-us/azure/expressroute/expressroute-howto-circuit-portal-resource-manager)).
+3. [Configure private peering](https://learn.microsoft.com/en-us/azure/expressroute/expressroute-howto-routing-portal-resource-manager),
+   unless your provider manages routing.
+4. Create `GatewaySubnet` and an ExpressRoute virtual network gateway.
+5. [Link the virtual network to the circuit](https://learn.microsoft.com/en-us/azure/expressroute/expressroute-howto-linkvnet-portal-resource-manager).
+6. Design [encryption](#encryption) and [routing and inspection](#routing-and-inspection).
+
+For both gateways in one virtual network, follow Microsoft's
+[coexistence guide](https://learn.microsoft.com/en-us/azure/expressroute/expressroute-howto-coexist-resource-manager)
+(HYC-SRC-016). `GatewaySubnet` must be /27 or larger. The VPN gateway must be
+route-based and not the Basic SKU (service tier).
+
+### Choices that are hard to reverse
+
+- A policy-based VPN gateway cannot be converted to route-based. You must delete
+  it and create a new one (HYC-SRC-011).
+- Deleting and recreating a VPN gateway changes its public IP address
+  (HYC-SRC-013). The external device then needs the new address.
+- Enlarging a `GatewaySubnet` smaller than /27 for coexistence means deleting the
+  gateway. This causes downtime for cross-premises connections (HYC-SRC-016).
+- You cannot reduce ExpressRoute circuit bandwidth. A lower bandwidth needs a new
+  circuit, with disruption (HYC-SRC-014).
+- You cannot change an ExpressRoute circuit from unlimited to metered data
+  billing (HYC-SRC-014).
+- Enabling, disabling or rotating MACsec encryption interrupts connectivity while
+  keys do not match (HYC-SRC-006).
 
 ## Requirements and traceability
 
-These are responses to the programme and repository controls, not
-accepted enterprise requirements. Acceptance criteria and a canonical shared
-machine-readable traceability model are unverified; repository owner to confirm.
+These are responses to the program and repository controls, not accepted
+enterprise requirements. Acceptance criteria and a canonical shared
+machine-readable traceability model are unverified. The repository owner is to
+confirm.
 
 | Source ID | Public-safe source or description | Verification status |
 | --- | --- | --- |
-| HYC-SRC-001 | [Programme](../../../TODO.md), hybrid topic | Repository, 2026-12-08; detailed requirements unverified. |
-| HYC-SRC-002 | [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Repository guardrails; applicability below. |
-| HYC-SRC-003 | [Register](../../capabilities/azure-domain-register.yaml) v1 and [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) | ADR Recommended, 2026-12-07; neither confirms hybrid implementation. |
-| HYC-SRC-004 | [VPN Gateway overview](https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-vpngateways) | Opened and checked 2026-12-08 for encrypted VPN. |
-| HYC-SRC-005 | [ExpressRoute introduction](https://learn.microsoft.com/en-us/azure/expressroute/expressroute-introduction) | Opened and checked 2026-12-08 for private connection via provider. Private connectivity does not establish encryption. |
-| HYC-SRC-006 | [ExpressRoute encryption](https://learn.microsoft.com/en-us/azure/expressroute/expressroute-about-encryption) | Opened and checked 2026-12-08: ExpressRoute traffic is not encrypted by default. |
-| HYC-SRC-007 | [Basic public IP upgrade guidance](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/public-ip-basic-upgrade-guidance) | Opened and checked 2026-12-08 for required VPN Gateway migration. |
-| HYC-SRC-008 | [VPN Gateway what's new](https://learn.microsoft.com/en-us/azure/vpn-gateway/whats-new) | Opened and checked 2026-12-08 for retirement dates. |
+| HYC-SRC-001 | [Program](../../../TODO.md), hybrid topic | Repository, 2026-12-08; detailed requirements unverified. |
+| HYC-SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository guardrails (GR); applicability below. |
+| HYC-SRC-003 | [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) | Architecture decision record (ADR), Recommended, 2026-12-07. Does not confirm any hybrid implementation. |
+| HYC-SRC-004 | [VPN Gateway overview](https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-vpngateways) | Read 2026-12-08 for encrypted VPN. |
+| HYC-SRC-005 | [ExpressRoute introduction](https://learn.microsoft.com/en-us/azure/expressroute/expressroute-introduction) | Read 2026-12-08 for private connection via provider and resiliency. Private connectivity does not establish encryption. |
+| HYC-SRC-006 | [ExpressRoute encryption](https://learn.microsoft.com/en-us/azure/expressroute/expressroute-about-encryption) | Read 2026-12-08: ExpressRoute traffic is not encrypted by default. |
+| HYC-SRC-007 | [Basic public IP upgrade guidance](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/public-ip-basic-upgrade-guidance) | Read 2026-12-08 for required VPN Gateway migration. |
+| HYC-SRC-008 | [VPN Gateway what's new](https://learn.microsoft.com/en-us/azure/vpn-gateway/whats-new) | Read 2026-12-08 for retirement dates. Microsoft says timelines can change. |
+| HYC-SRC-009 | [VPN Gateway SKU consolidation](https://learn.microsoft.com/en-us/azure/vpn-gateway/gateway-sku-consolidation) | Read 2026-12-08. |
+| HYC-SRC-010 | [ExpressRoute Well-Architected service guide](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-expressroute) | Read 2026-12-08. |
+| HYC-SRC-011 | [VPN Gateway configuration settings](https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-vpn-gateway-settings) | Read 2026-12-08. |
+| HYC-SRC-012 | [Azure Firewall hub-and-spoke routing](https://learn.microsoft.com/en-us/azure/firewall/firewall-multi-hub-spoke) | Read 2026-12-08 (search extract). |
+| HYC-SRC-013 | [Site-to-site VPN tutorial](https://learn.microsoft.com/en-us/azure/vpn-gateway/tutorial-site-to-site-portal) | Read 2026-12-08. |
+| HYC-SRC-014 | [ExpressRoute circuit quickstart](https://learn.microsoft.com/en-us/azure/expressroute/expressroute-howto-circuit-portal-resource-manager) | Read 2026-12-08. |
+| HYC-SRC-015 | [ExpressRoute peering configuration](https://learn.microsoft.com/en-us/azure/expressroute/expressroute-howto-routing-portal-resource-manager) | Read 2026-12-08. |
+| HYC-SRC-016 | [ExpressRoute and VPN coexistence](https://learn.microsoft.com/en-us/azure/expressroute/expressroute-howto-coexist-resource-manager) | Read 2026-12-08. |
+| HYC-SRC-017 | [VPN as backup for ExpressRoute private peering](https://learn.microsoft.com/en-us/azure/expressroute/use-s2s-vpn-as-backup-for-expressroute-privatepeering) | Read 2026-12-08. |
+| HYC-SRC-018 | [VPN over ExpressRoute private peering](https://learn.microsoft.com/en-us/azure/vpn-gateway/site-to-site-vpn-private-peering) | Read 2026-12-08 (search extract). |
+| HYC-SRC-019 | [VPN Gateway FAQ](https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-vpn-faq) | Read 2026-12-08 (search extract) for the BGP prefix limit. |
+| HYC-SRC-020 | [ExpressRoute routing requirements](https://learn.microsoft.com/en-us/azure/expressroute/expressroute-routing) | Read 2026-12-08 (search extract) for prefix limits. |
+| HYC-SRC-021 | [ExpressRoute advertised route limits](https://learn.microsoft.com/en-us/azure/expressroute/expressroute-connection-manage-advertised-routes) | Read 2026-12-08 (search extract). |
+| HYC-SRC-022 | [Secure your VPN Gateway deployment](https://learn.microsoft.com/en-us/azure/vpn-gateway/secure-vpn-gateway) | Read 2026-12-08 (search extract) for logging. |
+| HYC-SRC-023 | [VPN gateway SKUs](https://learn.microsoft.com/en-us/azure/vpn-gateway/about-gateway-skus) | Read 2026-12-08 (search extract) for tunnel and throughput figures. |
 
 | Requirement ID | Platform requirement and source ID | Target or acceptance criteria | Design, decision and pattern links | Validation and evidence |
 | --- | --- | --- | --- | --- |
-| HYC-REQ-001 | Offer a bounded hybrid interface (HYC-SRC-001, 003). | Eligibility and contract TBD. | HYC-DEC-001; [VNet pattern](../../patterns/networking/virtual-network.md) is a dependency only. | Network owner: verify provider hand-off and connectivity; evidence missing. |
-| HYC-REQ-002 | Restrict paths to approved flows (HYC-SRC-002). | GR-001 flow approvals; actual matrix TBD. | HYC-DEC-002; inspection companion. | Network/security: test forward, return, denied and bypass paths; missing. |
-| HYC-REQ-003 | Protect transit and operational data (HYC-SRC-002). | GR-002 approved encrypted transport and applicable data protection; baseline and exceptions TBD. | HYC-DEC-003; endpoint and key ownership external. | Security/consumer: verify each segment and endpoint; missing. |
+| HYC-REQ-001 | Offer a bounded hybrid interface (HYC-SRC-001, 003). | Eligibility and contract TBD. | HYC-DEC-001; [VNet pattern](../../patterns/networking/virtual-network.md) is a dependency only. | Network owner: verify provider hand-off and connectivity. Evidence missing. |
+| HYC-REQ-002 | Restrict paths to approved flows (HYC-SRC-002). | GR-001 flow approvals. Actual matrix TBD. | HYC-DEC-002; inspection companion. | Network/security: test forward, return, denied and bypass paths. Missing. |
+| HYC-REQ-003 | Protect transit and operational data (HYC-SRC-002). | GR-002 approved encrypted transport and applicable data protection. Baseline and exceptions TBD. | HYC-DEC-003; endpoint and key ownership external. | Security/consumer: verify each segment and endpoint. Missing. |
 | HYC-REQ-004 | Operate and recover the shared connection (HYC-SRC-001). | SLO, support and recovery criteria TBD. | HYC-DEC-004; operations below. | Operations/provider: failure and restoration exercises missing. |
-| HYC-REQ-005 | Manage capacity, cost and allocation (HYC-SRC-001, 002). | Traffic, headroom and budget TBD; GR-003 tags where supported. | HYC-DEC-004; no hybrid pattern identified. | Network/FinOps: measure and reconcile allocation; evidence missing. |
+| HYC-REQ-005 | Manage capacity, cost and allocation (HYC-SRC-001, 002). | Traffic, headroom and budget TBD. GR-003 tags where supported. | HYC-DEC-004; no hybrid pattern document yet. | Network/FinOps: measure and reconcile allocation. Evidence missing. |
 
 | Artefact or record and stable ID | Version or revision | Provenance and source of truth | Related IDs and links | Owner and verification |
 | --- | --- | --- | --- | --- |
-| HYC-REQ-001–005, HYC-DEC-001–004 | Design 0.1 | This document; programme and guardrails above; approval record unknown. | Requirements, decisions and lifecycle tables. | Network owner to confirm. |
-| ADR-0001 | 2026-12-07 | [ADR](../../adrs/0001-hub-spoke-private-link-networking.md), Recommended; does not decide hybrid transport. | HYC-DEC-001–002. | Architecture owner; acceptance missing. |
-| VNet pattern and component | Pattern 0.1; working revision unknown. | [Pattern](../../patterns/networking/virtual-network.md), buildable; [module](../../../infra/terraform/modules/networking/virtual-network/README.md) and [root](../../../infra/terraform/examples/virtual-network/README.md) exist. | HYC-REQ-001; no gateway integration. | Repository/engineering owners record tested revision. |
-| GR-001–003 | Guardrail files; revision unknown. | Intent is in HYC-SRC-002; [VNet control notes](../../../infra/policy-as-code/VNet.md) are partial and separate. | HYC-REQ-002–003, 005. | Policy owner to record applicable scope and evidence. |
+| HYC-REQ-001–005, HYC-DEC-001–004 | Design 0.1 | This document; program and guardrails above. Approval record unknown. | Requirements, decisions and lifecycle tables. | Network owner to confirm. |
+| ADR-0001 | 2026-12-07 | [ADR](../../standards/decisions/0001-hub-spoke-private-link-networking.md), Recommended. Does not decide hybrid transport. | HYC-DEC-001–002. | Architecture owner; acceptance missing. |
+| VNet pattern and component | Pattern 0.1; working revision unknown. | [Pattern](../../patterns/networking/virtual-network.md), buildable. [Module](../../../infra/terraform/modules/networking/virtual-network/README.md) and [root](../../../infra/terraform/examples/virtual-network/README.md) exist. | HYC-REQ-001; no gateway integration. | Repository/engineering owners record tested revision. |
+| GR-001–003 | Guardrail files; revision unknown. | Intent is in HYC-SRC-002. [VNet control notes](../../../infra/policy-as-code/VNet.md) are partial and separate. | HYC-REQ-002–003, 005. | Policy owner to record applicable scope and evidence. |
 
 ## Platform architecture
 
 ### Topology and flows
 
-**Diagram placeholder:** show external network and provider
-boundaries, candidate VPN or provider connection, Azure gateway and hub,
-consumer spokes, optional separately owned inspection, DNS and management
-flows, direction and return paths. Mark every Azure building block recommended,
-external dependencies separately owned and all uninspected paths explicit.
-Editable source and render are missing.
+```mermaid
+flowchart LR
+  subgraph ext["External network (separately owned)"]
+    clients["Clients and services"]
+    edge["VPN device or edge router"]
+  end
+  provider["Connectivity provider (separately owned)"]
+  subgraph hub["Hub virtual network (recommended)"]
+    vpngw["Optional: VPN gateway in GatewaySubnet"]
+    ergw["Optional: ExpressRoute gateway in GatewaySubnet"]
+    fw["Optional, separately owned: firewall or appliance"]
+  end
+  spoke["Consumer spoke networks"]
+
+  clients --> edge
+  edge -->|"IPsec tunnel over public internet"| vpngw
+  edge -->|"private circuit, not encrypted by default"| provider
+  provider --> ergw
+  vpngw -->|"inspected only with routes"| fw
+  ergw -->|"inspected only with routes"| fw
+  fw --> spoke
+  vpngw -.->|"uninspected without routes"| spoke
+  ergw -.->|"uninspected without routes"| spoke
+```
+
+The view shows two candidate paths from an external network to consumer spokes.
+Arrows show the direction of a request from outside. Return traffic needs its
+own route and control review. The VPN path is an encrypted tunnel to a gateway in the hub. The
+ExpressRoute path goes through a provider to a second gateway. Traffic is
+inspected only if routes send it to the firewall. DNS and management flows are
+not drawn. ExpressRoute Direct, which has no provider circuit, is not drawn. The
+view is a recommendation and has not been built.
 
 External clients and services cross an external trust boundary via an agreed
-transport into the platform network and onward to authorised consumers; return
-traffic needs its own route and control review. Operators use separately scoped
-management access; monitoring and DNS are separate flows. Route advertisement,
-propagation, filtering, precedence, asymmetric routing and failure modes need
-environment-specific design and verification, not inference from connectivity.
+transport into the platform network, then reach authorised consumers. Operators use separately scoped
+management access. Monitoring and DNS are separate flows. The existing Azure
+baseline is unknown, so the target is only a recommendation.
+
+### Routing and inspection
+
+Design and verify routing for each environment. Do not infer it from
+connectivity. Cover:
+
+- Route advertisement (which prefixes each side announces) and propagation
+  (which subnets learn them).
+- Filtering, and precedence (which route wins).
+- Asymmetric routing (the return path differs from the request path).
+- Failure modes.
+
+**Traffic from on-premises can bypass the firewall.** Microsoft documents these
+settings for Azure Firewall in a hub-and-spoke network (HYC-SRC-012):
+
+- Add a route table to `GatewaySubnet` with one route per spoke prefix to the
+  firewall. Use the exact spoke prefixes, not a summary.
+- Keep gateway route propagation on for that route table.
+- On spoke route tables, turn gateway route propagation off and send `0.0.0.0/0`
+  to the firewall.
+- On the peerings, allow gateway transit on the hub side and use remote gateways
+  on the spoke side. This is how spokes share the hub gateway.
+
+`GatewaySubnet` has limits (HYC-SRC-011):
+
+- Network security groups (NSGs) are not supported on it, so an NSG cannot cover
+  a missing route.
+- A `0.0.0.0/0` user-defined route on it is not supported.
+- Do not turn off BGP route propagation on it. The gateway will not function.
+
+See also the [Virtual Network standard](../../standards/virtual-network.md). Its
+VNET-STD-001 (no address overlap) and VNET-STD-006 (route spoke traffic leaving
+Azure through your firewall) apply to the hub and spokes.
+
+### Encryption
+
 VPN encryption and ExpressRoute provider connectivity are distinct capabilities
-(HYC-SRC-004–005). ExpressRoute traffic is not encrypted by default
+(HYC-SRC-004–005). **ExpressRoute traffic is not encrypted by default**
 (HYC-SRC-006), so GR-002 needs an explicit encryption design on that path.
-The options to assess are IPsec over ExpressRoute private peering and MACsec.
-MACsec is available only on ExpressRoute Direct, not on provider circuits
-(HYC-SRC-006). Neither option proves endpoint authorisation or end-to-end
-encryption. Existing Azure baseline is unknown; the target is only a recommendation.
+
+| Option | What it protects | What it adds |
+| --- | --- | --- |
+| IPsec (network layer encryption) over ExpressRoute private peering | The connection between your on-premises network and your Azure virtual network. | A VPN gateway and tunnel alongside ExpressRoute, with their charges. Throughput is limited by the VPN gateway and tunnel (HYC-SRC-006, 018, 023). |
+| MACsec (link layer encryption) | Only the physical links between your devices and Microsoft's. It does not protect traffic through to the virtual network. | Available only on ExpressRoute Direct (your own ports into Microsoft's network), not on provider circuits. Off by default. |
+
+For IPsec, **if you advertise the same prefixes over ExpressRoute and the VPN,
+Azure uses ExpressRoute without VPN protection** (HYC-SRC-018). Set each
+direction separately:
+
+- Azure to on-premises: advertise more specific or disjoint (non-overlapping)
+  prefixes on the VPN BGP session.
+- On-premises to Azure: configure on-premises routing to prefer the VPN path.
+
+For MACsec (HYC-SRC-006):
+
+- You supply the key, store it in Azure Key Vault and decide when to rotate it.
+- A key mismatch drops connectivity. Traffic does not fall back to unencrypted.
+- Schedule a maintenance window. Change one link at a time after moving traffic
+  to the other.
+
+Neither option proves endpoint authorisation or end-to-end encryption.
+
+### Keys and secrets
+
+| Secret | Used for | Direction |
+| --- | --- | --- |
+| VPN pre-shared key | Site-to-site connection | Microsoft recommends at least 32 mixed characters (HYC-SRC-013). |
+| VPN certificates | Optional certificate authentication, stored in Key Vault. Not on the Basic SKU, and Azure public cloud only ([about certificate authentication](https://learn.microsoft.com/en-us/azure/vpn-gateway/site-to-site-certificate-authentication-gateway-about)). | Own renewal before expiry. |
+| MACsec key | ExpressRoute Direct | Key Vault, as above. |
+| BGP MD5 key (optional) and ExpressRoute service key | Peering and provider provisioning | Share only with the parties who configure them. |
+
+Recommended, following GR-002: keep these in an approved managed secret store,
+restrict access, set rotation and monitor use. Never put them in code or
+unprotected configuration. A key passed to Terraform can be stored in state, so
+restrict and protect the state.
 
 ### VPN Gateway retirements and migrations
 
-- VpnGw1 to VpnGw5 are due for migration and should not be used to create new
-  VPN gateways (HYC-SRC-004).
-- Microsoft lists legacy SKU retirement in June 2026, non-AZ SKU retirement in
-  September 2026, and retirement of the Linux VPN client on 31 August 2026
-  (HYC-SRC-008).
-- VPN Gateway migration from Basic public IP addresses is required
-  (HYC-SRC-007).
+An AZ SKU is a gateway tier that supports availability zones. Its name ends in
+`AZ`.
 
-**Recommended:** create new VPN gateways with AZ SKUs. Inventory existing
-gateways, their SKUs, public IP SKUs and Linux clients, and confirm migration
-status and impact before any change.
+**Create new gateways with VpnGw1AZ to VpnGw5AZ.** You can no longer create
+non-AZ VpnGw1 to VpnGw5 gateways. This applies from 1 November 2025
+(HYC-SRC-009).
+
+Microsoft's dates below have all passed (HYC-SRC-008, 009). Check current status
+on those pages, then act.
+
+| If you have | Microsoft's date | What to do |
+| --- | --- | --- |
+| Non-AZ VpnGw1 to VpnGw5 | Retirement September 2026. | [Upgrade to the matching AZ SKU](https://learn.microsoft.com/en-us/azure/vpn-gateway/gateway-sku-upgrade). After Microsoft's rollout, any management or configuration operation on an unmigrated gateway returns an error. The page does not date the rollout. |
+| Standard or High Performance (legacy) SKUs | Retirement June 2026. | Follow [legacy SKU guidance](https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-skus-legacy). |
+| VpnGw1 to VpnGw5 or legacy SKU with a Basic public IP | Migration timeline moved to end of June 2026. | Migration is required (HYC-SRC-007). Use the [VPN Gateway migration tool](https://learn.microsoft.com/en-us/azure/vpn-gateway/basic-public-ip-migrate-howto). Plan up to 10 minutes of downtime. |
+| Basic SKU VPN gateway with a Basic public IP | Same timeline. | **Do not use the migration tool.** [Remove the Basic public IP reference](https://learn.microsoft.com/en-us/azure/vpn-gateway/basic-sku-public-ip-remove). |
+| ExpressRoute gateway with a Basic public IP | Basic public IPs retired 30 September 2025. | Use the [ExpressRoute gateway migration](https://learn.microsoft.com/en-us/azure/expressroute/gateway-migration). |
+| Azure VPN Client for Linux (Preview) | Retired 31 August 2026. No longer supported. | [Move to another Linux client](https://learn.microsoft.com/en-us/azure/vpn-gateway/azure-vpn-client-linux-retirement). |
+
+Gateways already on a Standard public IP are to be upgraded automatically to
+Generation 2 around the end of March 2027, with no customer action or downtime
+(HYC-SRC-009).
+
+**Recommended:** the network owner records every gateway, its SKU, its public IP
+SKU and any users of the retired Linux client (HYC-OPEN-005). To read a gateway's
+SKU:
+
+```azurecli
+az network vnet-gateway show --name "vpn-gateway" --resource-group "test-rg" --query "sku.name"
+```
+
+Confirm migration status and impact before any change.
+
+### Resilience by transport
+
+Your organisation sets the availability and recovery targets. Then choose.
+
+| Transport | Decide | Microsoft guidance |
+| --- | --- | --- |
+| ExpressRoute site level | One circuit or two. | For maximum resiliency, Microsoft recommends two circuits in two peering locations. A single circuit (standard resiliency) is for non-production and non-critical workloads and does not protect against loss of the location (HYC-SRC-005, 014). A middle level, high resiliency, uses ExpressRoute Metro (HYC-SRC-010). |
+| ExpressRoute paths and gateway | Both circuit connections, devices, providers, gateway zones. | Run both connections active-active, use Bidirectional Forwarding Detection (BFD) for faster failover, use a different provider per circuit and a zone-redundant gateway (HYC-SRC-010). |
+| VPN | Gateway mode, SKU, on-premises devices. | Active-active mode with AZ SKUs is recommended. The device needs a tunnel to each gateway instance. Use active-standby if the device cannot do this (HYC-SRC-013). |
+| VPN as ExpressRoute backup | Whether a backup path is enough. | Private peering only. There is no VPN failover for Microsoft peering (the path to Microsoft public services) (HYC-SRC-016). Active-passive only. Not recommended for latency-sensitive, mission-critical or bandwidth-intensive workloads (HYC-SRC-017). |
+
+With a VPN backup, Azure prefers ExpressRoute for the same prefix, but the
+longest prefix match still applies. Set on-premises devices to prefer
+ExpressRoute too, or traffic becomes asymmetric (HYC-SRC-016). Maintain and test
+the passive path (HYC-SRC-017).
+
+### Limits to check and alert on
+
+| Limit | Value and effect | Source |
+| --- | --- | --- |
+| Prefixes you advertise over ExpressRoute private peering | 4,000 IPv4 (10,000 with the Premium add-on) and 100 IPv6. The BGP session drops if exceeded. | HYC-SRC-020 |
+| Prefixes over Microsoft peering | 200 per BGP session. | HYC-SRC-020 |
+| Prefixes Azure advertises to on-premises on one ExpressRoute connection | 1,000 IPv4 and 100 IPv6. The connection disconnects if exceeded, including for spokes using gateway transit. | HYC-SRC-021 |
+| Prefixes advertised to a VPN gateway | 4,000. The BGP session drops if exceeded. | HYC-SRC-019 |
+| VPN tunnels and aggregate throughput benchmark | VpnGw1AZ to 3AZ: 30 tunnels. VpnGw4AZ and 5AZ: 100. Benchmarks range from 650 Mbps to 10 Gbps by SKU and generation. | HYC-SRC-023 |
+| Circuit bandwidth and gateway throughput | Depends on the choice. All virtual networks on a circuit share its bandwidth. | HYC-SRC-010 |
 
 ### Components, standards and interfaces
 
+No VPN Gateway or ExpressRoute resource standard exists yet. The
+[Virtual Network standard](../../standards/virtual-network.md) and the
+all-resources guardrails apply.
+
 | Building block or service | Platform role and requirement IDs | Interface, standard or dependency | Owner and evidence |
 | --- | --- | --- | --- |
-| VPN gateway or provider connection | Candidate hybrid transport; HYC-REQ-001, 004–005. | Provider hand-off, selected gateway and regional/SKU support; VPN configuration and compatibility need verification. | Network/provider owners; HYC-SRC-004–005, design unverified. |
+| VPN gateway or provider connection | Candidate hybrid transport; HYC-REQ-001, 004–005. | Provider hand-off, selected gateway and regional/SKU support. VPN configuration and compatibility need verification. | Network/provider owners; HYC-SRC-004–005, design unverified. |
 | Hub, routes and inspection | Controlled path to consumers; HYC-REQ-001–002. | Approved flows, route exchange and return paths; [hub design](hub-spoke-platform.md) and [inspection design](network-security-inspection-platform.md). | Network/security owners; no path evidence. |
-| Encryption and identity | Protect traffic and management; HYC-REQ-003. | Approved encrypted transport, key/certificate lifecycle, scoped access; workload endpoints remain consumer-owned. | Security/identity/consumer owners; GR-002, settings unverified. |
+| Encryption and identity | Protect traffic and management; HYC-REQ-003. | Approved encrypted transport, [keys and secrets](#keys-and-secrets), scoped access. Workload endpoints remain consumer-owned. | Security/identity/consumer owners; GR-002, settings unverified. |
 | DNS, telemetry and tags | Resolution, operation and cost attribution; HYC-REQ-001, 004–005. | [DNS design](private-service-connectivity-platform.md), incident destination and GR-003 values. | DNS/operations/governance owners; integration unverified. |
 
 ### Enterprise integration
@@ -140,66 +420,137 @@ status and impact before any change.
 | Identity | Management and emergency access. | Identity team grants scoped access; platform reviews; consumers own workload identity. | Role and access reviews missing. |
 | Networking | Provider hand-off, address inventory, routes, DNS and inspection. | Network/provider teams supply paths; consumers approve flows. | Route, DNS, overlap and provider checks missing. |
 | Governance | GR-001–003, policy scope and exceptions. | Security/governance review; consumer supplies impact and authorisation. | Coverage and assignment unverified. |
-| Monitoring | Connection, routing, capacity and incident signals. | Operations supplies collection and escalation; provider and consumer supply contacts. | Retention, alerts and support agreement missing. |
+| Monitoring | [Logs and alerts](#logs-and-alerts) for connection, routing, capacity and changes. | Operations supplies collection and escalation; provider and consumer supply contacts. | Retention, alerts and support agreement missing. |
+
+### Logs and alerts
+
+- **VPN:** send `GatewayDiagnosticLog`, `TunnelDiagnosticLog`,
+  `RouteDiagnosticLog` and `IKEDiagnosticLog` to an approved destination. Alert on
+  connection failures, tunnel state and BGP peer status (HYC-SRC-022).
+- **ExpressRoute:** alert on circuit, peering and gateway metrics. Configure
+  Service Health maintenance notices and Connection Monitor (HYC-SRC-010).
+- **Changes:** archive the activity log and alert on gateway, connection and
+  circuit changes. Microsoft says activity log data is kept for only 90 days
+  unless you export it (HYC-SRC-010).
+- **Routes:** review advertised and learned prefixes against the approved list and
+  the [limits](#limits-to-check-and-alert-on). This helps detect a route leak.
+
+### Verify the connection
+
+Run these after building, and keep the output as evidence.
+
+| Check | How | Expected result |
+| --- | --- | --- |
+| VPN connection | `az network vpn-connection show --name <connection-name> --resource-group <resource-group-name>` | `provisioningState` is `Succeeded` and `connectionStatus` is `Connected`. |
+| ExpressRoute circuit | `az network express-route show --resource-group <resource-group-name> --name <circuit-name>` | `serviceProviderProvisioningState` is `Provisioned` and `circuitProvisioningState` is `Enabled`. |
+| Learned routes (BGP) | `az network vnet-gateway list-learned-routes --resource-group <resource-group> --name <gateway-name> --output table` | Only the approved on-premises prefixes, plus Azure's own. |
+| Spoke routes and inspection | Check effective routes on a spoke network interface, and the firewall logs. | Next hops match the design in both directions. |
+| Allowed and denied flows | Test from agreed points on each side. | Approved flows work. Denied and bypass attempts fail. |
+| Encryption | Check tunnel or MACsec state and which path carries the traffic. | No protected flow uses an unencrypted path. |
+| Failover | In a maintenance window, disable the primary path. It can disrupt service. | Traffic moves to the backup within the target, then returns. |
 
 ## Technical design and decisions
 
 All decisions are recommended, with accountable decision-makers unconfirmed.
-Review consequential transport, routing and encryption choices for a future
-ADR; [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) is
+Review consequential transport, routing and encryption choices for a future ADR.
+[ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) is
 Recommended, not an accepted hybrid decision.
 
 | Decision ID | Requirement IDs | Choice, rationale and trade-off | Status and evidence | Owner |
 | --- | --- | --- | --- | --- |
-| HYC-DEC-001 | HYC-REQ-001, 004–005 | Select VPN or provider connection against requirements rather than mandate one; shared transport reduces duplication but couples consumers. | Recommended; HYC-SRC-004–005; capacity and availability unverified. | Network/architecture. |
-| HYC-DEC-002 | HYC-REQ-001–002 | Explicit route and flow policy, including return and alternate paths; control increases coordination and complexity. | Recommended; GR-001. | Network/security. |
-| HYC-DEC-003 | HYC-REQ-003 | Verify encryption separately on every relevant segment and endpoint; private provider connectivity alone is not encryption. Additional encryption adds key management and possible overhead. | Recommended; GR-002, HYC-SRC-004–005. | Security/consumer. |
-| HYC-DEC-004 | HYC-REQ-004–005 | Assess independent failure domains, provider support, capacity and shared charges before choosing redundancy. | Recommended; targets and evidence missing. | Operations/network/FinOps. |
+| HYC-DEC-001 | HYC-REQ-001, 004–005 | Select VPN or provider connection against requirements rather than mandate one. Shared transport reduces duplication but couples consumers. | Recommended; HYC-SRC-004–005; capacity and availability unverified. | Network/architecture. |
+| HYC-DEC-002 | HYC-REQ-001–002 | Explicit route and flow policy, including return and alternate paths. Control increases coordination and complexity. | Recommended; GR-001. | Network/security. |
+| HYC-DEC-003 | HYC-REQ-003 | Verify encryption separately on every relevant segment and endpoint. Private provider connectivity alone is not encryption. Additional encryption adds key management and possible overhead. | Recommended; GR-002, HYC-SRC-004–006. | Security/consumer. |
+| HYC-DEC-004 | HYC-REQ-004–005 | Assess independent failure domains, provider support, capacity and shared charges before choosing redundancy. See [resilience](#resilience-by-transport). | Recommended; targets and evidence missing. | Operations/network/FinOps. |
 
-Exceptions need scope, risk, compensating controls, accountable approver,
-review or expiry and evidence; none is approved here.
+These topology decisions are open:
+
+| Open decision | Question | Owner |
+| --- | --- | --- |
+| Gateway placement | Hub `GatewaySubnet` with spoke gateway transit, or another layout? The Basic VPN gateway cannot be shared with peered networks. | Network |
+| Self-managed hub or Virtual WAN | See [Virtual WAN](virtual-wan-platform.md). | Network/architecture |
+| Routing method | BGP or static routes? | Network/provider |
+| Inspection | Is hybrid traffic forced through inspection in both directions? | Network/security |
+| ExpressRoute design | Private or Microsoft peering, provider circuit or ExpressRoute Direct, circuit SKU (Local, Standard or Premium) and gateway SKU? | Network |
+
+Exceptions need scope, risk, compensating controls, accountable approver, review
+or expiry and evidence. None is approved here.
 
 ### Alternatives and variants
 
+Answer these first:
+
+1. What bandwidth and latency do consumers need?
+2. May this traffic cross the public internet?
+3. What outage can consumers accept?
+4. Is a provider available at a suitable location, and how long will it take?
+5. What can you spend on fixed and per-gigabyte charges?
+
+| Criterion | Site-to-site VPN | ExpressRoute |
+| --- | --- | --- |
+| Path | Encrypted tunnel over the public internet. | Private connection, not over the public internet. Not encrypted by default. |
+| Bandwidth | Up to the gateway SKU benchmark (see [limits](#limits-to-check-and-alert-on)). A single tunnel can be much slower than the aggregate benchmark. | Provider circuits from 50 Mbps to 10 Gbps. ExpressRoute Direct offers 10, 100 or 400 Gbps ports (HYC-SRC-005). |
+| Latency and reliability | Depends on the internet path. | Microsoft describes more reliability and consistent latency than typical internet connections (HYC-SRC-005). |
+| Lead time | No circuit provider. Needs your device team. | Needs provider provisioning. Duration unverified. |
+
+**Default starting point (this repository's recommendation, not a Microsoft
+requirement):** start with site-to-site VPN if the answers allow an internet path
+and the VPN limits. Choose ExpressRoute if they do not.
+
 | Alternative or variant | Requirement and decision IDs | When it fits | Impact and reason for selection or rejection |
 | --- | --- | --- | --- |
-| Encrypted VPN | HYC-REQ-001, 003; HYC-DEC-001, 003 | Encrypted tunnel suits connectivity and performance needs. | Key lifecycle and path capacity need verification; HYC-SRC-004. |
-| ExpressRoute provider connection | HYC-REQ-001, 003–005; HYC-DEC-001, 003–004 | Provider connectivity suits agreed coverage and traffic needs. | Provider dependency and cost; not encrypted by default, so design and verify encryption separately (IPsec over private peering; MACsec on ExpressRoute Direct only); HYC-SRC-005–006. |
-| Combined paths | HYC-REQ-004–005; HYC-DEC-004 | Recovery needs justify additional paths. | Added cost and route/failover complexity; independence and failover behaviour unverified. |
-| No shared hybrid path | HYC-REQ-001; HYC-DEC-001 | No approved external connectivity need. | Avoids shared dependency; consumers cannot assume hybrid access. |
+| Encrypted VPN | HYC-REQ-001, 003; HYC-DEC-001, 003 | Internet path is acceptable and needs fit the gateway limits. | Key lifecycle and path capacity need verification; HYC-SRC-004. |
+| ExpressRoute provider connection | HYC-REQ-001, 003–005; HYC-DEC-001, 003–004 | A private path, higher bandwidth or consistent latency is needed, and a provider covers you. | Provider dependency and cost. Not encrypted by default, so design and verify [encryption](#encryption) separately (IPsec over private peering; MACsec on ExpressRoute Direct only); HYC-SRC-005–006. |
+| Combined paths | HYC-REQ-004–005; HYC-DEC-004 | Recovery needs justify additional paths, or some sites are not on ExpressRoute. | Added cost and route/failover complexity. Independence and failover behaviour unverified for your environment. |
+| Virtual WAN | HYC-REQ-001, 005; HYC-DEC-001 | Many branches or regions. See [Virtual WAN](virtual-wan-platform.md). | Microsoft-managed hubs. Different design and cost. |
+| No shared hybrid path | HYC-REQ-001; HYC-DEC-001 | No approved external connectivity need. | Avoids shared dependency. Consumers cannot assume hybrid access. |
 
 ## Security and threat model
 
 Assets include traffic, routes, credentials, connection configuration and
 telemetry. Boundaries include external network/provider, Azure hub/consumer,
 management and resolver paths. No formal threat model or risk acceptance was
-identified; security owner to lead one.
+identified. The security owner is to lead one.
 
 | Threat or risk ID | Requirement and control or guardrail IDs | Mitigation and responsible owner | Tests and evidence | Residual risk and disposition |
 | --- | --- | --- | --- | --- |
-| HYC-THR-001: route leak or bypass exposes a consumer | HYC-REQ-002; [GR-001](../../guardrails/GR-001-network-isolation.md) | Network/security review route exchange, segmentation and inspection coverage. | Allowed, denied, alternate and return path tests missing. | External network risk; owner and acceptance unverified. |
-| HYC-THR-002: traffic disclosure or compromised management | HYC-REQ-003; [GR-002](../../guardrails/GR-002-encryption-and-tls.md) | Security/identity owners verify encrypted segments, scoped access and key lifecycle. | Protocol, access and rotation tests missing. | Endpoint and provider risk; acceptance unverified. |
+| HYC-THR-001: route leak or bypass exposes a consumer | HYC-REQ-002; [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | Network/security review route exchange, segmentation and [inspection coverage](#routing-and-inspection). Alert on route changes. | Allowed, denied, alternate and return path tests missing, including gateway-side bypass. | External network risk; owner and acceptance unverified. |
+| HYC-THR-002: traffic disclosure or compromised management | HYC-REQ-003; [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | Security/identity owners verify encrypted segments, scoped access and [key lifecycle](#keys-and-secrets). Alert on configuration changes. | Protocol, access and rotation tests missing. | Endpoint and provider risk; acceptance unverified. |
 | HYC-THR-003: provider or shared gateway failure | HYC-REQ-004–005 | Network/operations map dependencies and recovery. | Provider failover and restoration exercises missing. | Common failure risk; owner and acceptance unverified. |
 
 ## Pattern selection
 
+The [pattern catalogue](../../pattern-catalogue.md) lists
+`networking-hybrid-standard` as planned, with no pattern document or Terraform
+root.
+
 | Requirement ID | Pattern and readiness | Platform role and fit | Dependencies, parameters, variant or gap |
 | --- | --- | --- | --- |
 | HYC-REQ-001–003 | [VNet pattern](../../patterns/networking/virtual-network.md), buildable. | One VNet and its listed subnets only; no hybrid path. | Reserve addresses and separately design gateways, routes and rules. |
-| HYC-REQ-001, 004–005 | No hybrid gateway, provider or failover pattern identified. | Platform owns end-to-end integration. | Engineering/network owners define component, variants, tests and operational contract. |
+| HYC-REQ-001, 004–005 | Hybrid pattern planned, not written. No provider or failover pattern. | Platform owns end-to-end integration. | Engineering/network owners define component, variants, tests and operational contract. |
 
 ## Well-Architected Framework and evidence
 
-This is a platform design lens, not certification. Sources support only the
-claims recorded above; recommendations are local.
+This is a platform design lens against the Azure Well-Architected Framework (WAF),
+not certification. Sources support only the claims recorded above.
+Recommendations are local unless marked as Microsoft's.
 
 | Pillar | Requirement and decision IDs, and evidence | Trade-off or gap | Related service guidance |
 | --- | --- | --- | --- |
-| Reliability | HYC-REQ-004, HYC-DEC-004. | Redundancy adds cost; independent failure domains and recovery unverified. | HYC-SRC-004–005; specific failover behaviour unverified. |
-| Security | HYC-REQ-002–003, HYC-DEC-002–003; GR-001/002. | Encryption and inspection increase operational burden; test all segments. | HYC-SRC-004–005. |
-| Cost Optimization | HYC-REQ-005, HYC-DEC-004; GR-003. | Provider and shared charges require allocation; pricing unknown. | Service pricing unverified. |
-| Operational Excellence | HYC-REQ-004, HYC-DEC-004. | Multi-party escalation, change and runbooks not agreed. | HYC-SRC-004–005 for transport context. |
-| Performance Efficiency | HYC-REQ-005, HYC-DEC-001. | Encryption and inspection may add latency; measure representative traffic. | SKU limits and region support unverified. |
+| Reliability | HYC-REQ-004, HYC-DEC-004. | Redundancy adds cost. Independent failure domains and recovery unverified. | HYC-SRC-005, 010, 017. Specific failover behaviour unverified. |
+| Security | HYC-REQ-002–003, HYC-DEC-002–003; GR-001/002. | Encryption and inspection increase operational burden. Test all segments. | HYC-SRC-004–006, 010, 022. |
+| Cost Optimization | HYC-REQ-005, HYC-DEC-004; GR-003. | See cost drivers below. Pricing unknown. | HYC-SRC-010. |
+| Operational Excellence | HYC-REQ-004, HYC-DEC-004. | Multi-party escalation, change and runbooks not agreed. | HYC-SRC-010. |
+| Performance Efficiency | HYC-REQ-005, HYC-DEC-001. | Encryption and inspection may add latency. Measure representative traffic. | [Limits](#limits-to-check-and-alert-on). Region support unverified. |
+
+Cost drivers, without prices:
+
+| Fixed | Variable |
+| --- | --- |
+| Gateway hours by SKU (VPN, ExpressRoute) and public IPs. | Outbound data on metered ExpressRoute circuits. Inbound is free, except with Global Reach (site-to-site linking over ExpressRoute) (HYC-SRC-010). |
+| Circuit monthly fee, or ExpressRoute Direct port fee, plus any Premium fee. | Scale units on scalable ExpressRoute gateways. |
+| Provider charge. Unlimited data plan fee. | VPN egress data. |
+| Duplicate circuits, gateways or devices for resilience. | Log ingestion and retention. |
 
 ## Operating model and consumer lifecycle
 
@@ -207,9 +558,9 @@ claims recorded above; recommendations are local.
 | --- | --- | --- | --- |
 | Onboarding | Review address, flow, route, encryption and capacity requests. | External/provider and consumer owners supply contacts, approved needs and representative test points. | Contract and onboarding runbook missing. |
 | Operations | Monitor connection, routes and capacity; coordinate incidents and recovery. | Provider handles its segment; consumers validate workload recovery. | Alerts, support hours and exercises missing. |
-| Change and transition | Assess affected routes, versions, interfaces and controls; stage changes and set rollback triggers. | Provider and consumers test and approve dependencies. | Migration and rollback feasibility unverified; stop and escalate if unsafe. |
+| Change and transition | Assess affected routes, versions, interfaces and controls; stage changes and set rollback triggers. | Provider and consumers test and approve dependencies. | Migration and rollback feasibility unverified. Stop and escalate if unsafe. |
 | Exceptions and deprecation | Track approval, expiry, notice and dependency inventory. | Risk owner accepts exceptions; consumers migrate. | Approval, notice and support period missing. |
-| Offboarding | Remove authorised routes, access and connection; handle records and state under retention rules. | Consumer/provider confirm dependencies removed. | Disposal and handover evidence missing. |
+| Offboarding | Remove authorised routes, access and connection; handle records and state under retention rules. Delete unused circuits after the provider deprovisions them. Deleting the circuit stops its billing. | Consumer/provider confirm dependencies removed. | Disposal and handover evidence missing. |
 
 ## Deployment and guardrails
 
@@ -218,7 +569,7 @@ claims recorded above; recommendations are local.
 | HYC-REQ-001, 005 | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md), network dependency only. | [Single-service root](../../../infra/terraform/examples/virtual-network/README.md); no Terragrunt unit identified. | Existing resource group, approved address allocation and tags; Terraform 1.9+, AzAPI 2.x and AzureRM 4.x per root; tested revision unknown. | Source exists; no tests run here; engineering owner. |
 | HYC-REQ-001–005 | Hybrid gateway, routes and integrated monitoring components not established. | [Landing-zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md), not deployable. | Approved scope, provider hand-off and protected backend; state owner, locking, backup and recovery TBD. | No integration deployment or evidence; engineering/operations owners. |
 
-Cross-domain composition belongs only in the reference landing zone; modules
+Cross-domain composition belongs only in the reference landing zone. Modules
 remain flat without sibling calls. Avoid local-state fallback or duplicate
 resource ownership. Coordinate implementation with the repository owner.
 
@@ -234,7 +585,7 @@ assignment or enforcement. Command, result, date and revision are missing.
 ## Promotion gates and acceptance
 
 Gates and decision rights are recommended, subject to repository owner agreement.
-Independent reviews are separate; no acceptance is recorded.
+Independent reviews are separate. No acceptance is recorded.
 
 | Example gate | Prompts for acceptance and evidence | Accountable reviewers and outcome |
 | --- | --- | --- |
@@ -248,6 +599,7 @@ Independent reviews are separate; no acceptance is recorded.
 - [ ] Confirm requirements, owners, service contract, targets and source of truth.
 - [ ] Review paths, encryption, threat model, exceptions and all five pillars.
 - [ ] Verify implementation, controls, versioned tests and operational lifecycle.
+- [ ] Run the [connection checks](#verify-the-connection) and keep the results.
 - [ ] Obtain separate reviewer decisions and any environment authorisation.
 
 ## Open items
@@ -255,18 +607,19 @@ Independent reviews are separate; no acceptance is recorded.
 | Item ID | Related requirement, decision or guardrail ID | Gap or risk | Owner | Validation and evidence | Status |
 | --- | --- | --- | --- | --- | --- |
 | HYC-OPEN-001 | HYC-REQ-001, 004–005 | Contract, provider, region, targets and accountable owners unknown. | Network/repository owners | Agree requirements and decision rights; dated agreement missing. | Open |
-| HYC-OPEN-002 | HYC-DEC-002–003, GR-001–002 | Routes, encryption boundaries, threat model and residual risk unverified. | Network/security owners | Review each path; request `evidence-verifier` for uncertain product behaviour and retain assessment. | Open |
-| HYC-OPEN-003 | HYC-REQ-001–005, GR-001–003 | Hybrid patterns, implementation, lifecycle controls and tests missing. | Engineering/policy owners via repository owner | Define contracts and record versioned results and coverage. | Open |
+| HYC-OPEN-002 | HYC-DEC-002–003, GR-001–002 | Routes, encryption boundaries, threat model and residual risk unverified. | Network/security owners | Review each path; verify uncertain product behaviour against primary sources and retain assessment. | Open |
+| HYC-OPEN-003 | HYC-REQ-001–005, GR-001–003 | Hybrid patterns, resource standards, implementation, lifecycle controls and tests missing. | Engineering/policy owners via repository owner | Define contracts and record versioned results and coverage. | Open |
 | HYC-OPEN-004 | HYC-DEC-004 | Operations, recovery, cost allocation and independent reviews missing. | Operations/FinOps/architecture owners | Agree runbooks, evidence and promotion gates. | Open |
+| HYC-OPEN-005 | HYC-REQ-004 | Existing gateways, public IPs and Linux clients may be past [migration dates](#vpn-gateway-retirements-and-migrations). | Network owner | Dated inventory and migration record. | Open |
 
 ## Related artefacts and sources
 
-- [Networking selection guide](../../tech-select-guide/technology-selection-guide-networking.md);
-  [networking patterns](../../patterns/networking/README.md);
-  [ADR catalogue](../../adrs/README.md). Hybrid-specific service guide and
-  pattern are gaps.
-- [Older workload design](hub-spoke-landing-zone.md) is not this platform
-  design. Related platform designs are linked under boundaries.
-- Microsoft Learn: HYC-SRC-004–008 above; [WAF pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars)
-  linked for context. Opened and checked 2026-12-08; behaviour and limits
-  unverified.
+- [Networking selection guide](../../tech-select-guide/technology-selection-guide-networking.md),
+  [networking patterns](../../patterns/networking/README.md) and the
+  [ADR catalogue](../../standards/decisions/README.md). A hybrid-specific service
+  guide and pattern are gaps.
+- [Older workload design](hub-spoke-landing-zone.md) is not this platform design.
+  Related platform designs are linked under boundaries.
+- Microsoft Learn: HYC-SRC-004–023 above. [WAF pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars)
+  are linked for context. Pages were read on 2026-12-08. No source check is
+  recorded, and behaviour and limits are unverified in any live environment.

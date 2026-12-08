@@ -1,0 +1,19 @@
+flowchart LR
+  client["External: client in a virtual network"]
+  onprem["Optional: on-premises client and DNS server"]
+  forwarder["Optional: DNS forwarder in Azure"]
+  zone["Recommended: private DNS zone<br/>linked to client networks"]
+  owner["External: target resource owner"]
+  subgraph subnet["Network boundary: private endpoint subnet"]
+    pe["Recommended: private endpoint"]
+  end
+  subgraph service["Trust boundary: target Azure service, outside the subnet"]
+    target["External: target resource and subresource"]
+  end
+  client -->|"resolve service name"| zone
+  onprem -->|"conditional forward"| forwarder
+  forwarder -->|"resolve"| zone
+  client -->|"TCP or UDP"| pe
+  onprem -.->|"TCP or UDP over connected network"| pe
+  pe -->|"Private Link"| target
+  owner -->|"approve connection"| target

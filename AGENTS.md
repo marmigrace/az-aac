@@ -18,7 +18,7 @@ must not call sibling modules. Compose across domains only in
 `infra/terraform/environments/reference-landing-zone/`.
 
 Treat architecture guardrails as a complete lifecycle: each
-`architecture/guardrails/GR-xxx.md` must have a matching Checkov check, OPA
+`architecture/standards/all-resources/GR-xxx.md` must have a matching Checkov check, OPA
 policy and `*_test.rego` unit tests, and Azure Policy definition. Keep their
 identifiers and intent aligned.
 
@@ -34,7 +34,7 @@ mark them as such instead of choosing them.
 - Write naturally in plain Australian English for the intended audience. Use
   clear headings and direct language; explain necessary jargon and avoid filler.
 - Follow applicable Microsoft guidance across Azure architecture, ADRs,
-  patterns, service guides, infrastructure, controls, operations and
+  patterns, infrastructure, controls, operations and
   validation. Base community defaults on that guidance. Where guidance is
   unavailable, conflicting or cannot be verified, record the gap and do not
   present a recommendation as a Microsoft requirement. Document justified
@@ -70,6 +70,10 @@ file or workflow, read
   specific values out of version control.
 - Do not silently weaken a guardrail or convert a validation failure into a
   success-shaped result. Explain any unavoidable gap.
+- Keep improving. When a skill, agent, workflow or script causes rework, waste
+  or a missed defect, fix it and test the fix. Prefer a script to a model
+  judging the same thing twice. Propose large or costly changes first, with
+  their value and cost.
 
 ## Role boundaries
 

@@ -1,0 +1,23 @@
+flowchart LR
+  subgraph consumer["Consumer boundary"]
+    app["External: consumer application with managed identity"]
+  end
+  operators["External: operators and deployment pipeline"]
+  dns["External: private DNS zones for each endpoint suffix used"]
+  entra["External: Microsoft Entra ID"]
+  pe["Recommended: private endpoint"]
+  subgraph platform["Platform boundary"]
+    account["Recommended: Foundry Tools account with custom subdomain"]
+  end
+  kv["Optional: Azure Key Vault for customer-managed key"]
+  logs["Recommended: monitoring destination"]
+  data["Optional: customer storage for training and input data"]
+
+  app -.->|"resolve endpoint name"| dns
+  app -->|"get token"| entra
+  app -->|"content to analyse"| pe
+  pe -->|"private connection"| account
+  operators -->|"manage account, network rules and roles"| account
+  account -.->|"use encryption key"| kv
+  account -->|"resource logs"| logs
+  account -.->|"read data, outbound path unverified"| data

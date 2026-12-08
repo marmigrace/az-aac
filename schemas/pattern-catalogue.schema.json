@@ -21,9 +21,10 @@
         "properties": {
           "name": { "type": "string", "pattern": "^(ai|compute|containers|data|governance|integration|management|networking|security)-[a-z0-9]+-[a-z0-9]+$" },
           "need": { "type": "string", "minLength": 1 },
-          "pattern_doc": { "type": "string","pattern": "^architecture/patterns/.+\\.md$" },
+          "pattern_doc": { "type": ["string", "null"], "pattern": "^architecture/patterns/.+\\.md$" },
+          "reference_architecture": { "type": "string", "pattern": "^architecture/reference-architectures/.+\\.md$" },
           "terraform_root": { "type": ["string", "null"], "pattern": "^infra/terraform/" },
-          "maturity": { "enum": ["guidance", "buildable", "verified"] },
+          "maturity": { "enum": ["planned", "guidance", "buildable", "verified"] },
           "context": { "type": "string", "minLength": 1 },
           "problem": { "type": "string", "minLength": 1 },
           "apply_when": { "type": "string", "minLength": 1 },

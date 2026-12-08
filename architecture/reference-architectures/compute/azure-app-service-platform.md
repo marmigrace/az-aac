@@ -7,171 +7,449 @@ review_by: 2027-06-08
 
 # Azure App Service platform
 
+This is a design for a shared hosting service. A platform team runs it, and
+workload teams put web apps and APIs on it. It uses Azure App Service, which
+runs your code or container without you managing virtual machines.
+
+It is guidance only. Nothing here can be deployed from this repository, and
+nothing has been verified in Azure or approved.
+
+- To check fit, read [Business need and applicability](#business-need-and-applicability).
+- Before you build, read [Data loss and hard-to-change choices](#data-loss-and-hard-to-change-choices).
+- To see what you must decide, read [Platform architecture and decisions](#platform-architecture-and-decisions).
+- To build a first non-production app, follow [First non-production app](#first-non-production-app).
+
 ## Document information
 
 | Field | Value |
 | --- | --- |
-| Maturity | Guidance; not deployable |
+| Maturity | Guidance, not deployable |
 | Version | 0.1 |
-| Domain | Compute; containers, network, security and operations dependencies |
-| Owner | Compute platform owner recommended; unassigned |
-| Last reviewed | 2026-12-08; repository context only |
+| Domain | Compute, with containers, network, security and operations dependencies |
+| Owner | Compute platform owner recommended, unassigned |
+| Last reviewed | 2026-12-08, document and source pages only. No person has reviewed it |
 
 ## Business need and applicability
 
-The [compute guide](../../tech-select-guide/technology-selection-guide-compute.md)
-routes suitable web applications to App Service, including Web App for
-Containers. This design recommends a reusable hosting service for workload
-teams, not an application design. Use it when the workload's runtime, network
-and operating needs fit; assess [VMs](azure-virtual-machine-platform.md) for
-OS control or [AKS](../containers/azure-kubernetes-service-platform.md) for
-Kubernetes requirements. Baseline, demand and organisational target are
-unknown. Verify region, plan, operating system, image, feature and quota
-compatibility before selection.
+Use this design when a web application's runtime, network and operating needs
+fit App Service. The
+[compute guide](../../tech-select-guide/technology-selection-guide-compute.md)
+routes suitable web applications there, including Web App for Containers (App
+Service running your own container image).
+
+Choose something else when:
+
+- you need control of the operating system: assess
+  [virtual machines](azure-virtual-machine-platform.md)
+- you need Kubernetes: assess
+  [Azure Kubernetes Service (AKS)](../containers/azure-kubernetes-service-platform.md).
+
+The design is a reusable hosting service, not an application design. The current
+baseline, demand and organisational target are unknown. Before selection, verify
+that region, plan, operating system, image, features and quotas are compatible.
+
+An **App Service plan** is the set of compute instances (virtual machines) that
+runs your apps. Every app runs in one plan. The plan sets the operating system,
+region, pricing tier, instance size and instance count (AS-SRC-005).
+
+### Data loss and hard-to-change choices
+
+- **Linux custom containers lose writes by default.** Persistent storage is
+  disabled by default (AS-SRC-004). See [Container variant](#container-variant).
+- **Offboarding deletes resources.** Keep required data first. See
+  [Offboarding](#offboarding).
+- **The unique default hostname is set only when the app is created**
+  (AS-SRC-010). It cannot be added later.
+- **The outbound subnet size cannot change after assignment** (AS-SRC-008).
+- **A plan's region cannot change** (AS-SRC-014).
+- **Registry hardening can stop image pulls.** See
+  [Container variant](#container-variant).
 
 ### Platform service contract
 
 | Element | Recommendation or gap |
 | --- | --- |
-| Consumers and interfaces | Authorised teams request an app and deploy code or an image through agreed management and deployment interfaces; client and API versions, tenancy and eligibility are unverified. |
-| Variants and prerequisites | Code-based web app and custom-container web app are candidates, not supported commitments. Consumer supplies runtime or image, ownership, traffic, data, dependencies and recovery needs; platform checks plan and region compatibility. Docker Compose multi-container apps are excluded; the feature retires on 31 March 2027 (AS-SRC-004). |
-| Expectations | Availability, support hours, deployment time, RPO, RTO, capacity and cost targets TBD; no SLO agreed. |
-| Responsibility | Platform recommends plan, common access and monitoring configuration; consumer owns code or image, application configuration and recovery validation. Provider/platform OS, runtime, patching and container maintenance boundaries need confirmation per variant. |
+| Consumers and interfaces | Authorised teams request an app and deploy code or an image through agreed management and deployment interfaces. Client and API versions, tenancy and eligibility are unverified. |
+| Variants and prerequisites | Code-based web app and custom-container web app are candidates, not supported commitments. The consumer supplies runtime or image, ownership, traffic, data, dependencies and recovery needs. The platform team checks plan and region compatibility. |
+| Excluded | Docker Compose multi-container apps. The feature retires on 31 March 2027, and sidecar containers (helper containers beside the main one) succeed it (AS-SRC-004). Existing Compose apps follow [Microsoft's migration guidance](https://azure.github.io/AppService/2025/04/01/Docker-compose-migration.html). |
+| Expectations | Your organisation supplies availability, support hours, deployment time, capacity and cost targets. It also supplies the recovery point objective (RPO, how much data you can lose) and recovery time objective (RTO, how long recovery can take). No service level objective (SLO) is agreed. |
+| Responsibility | The platform team recommends plan, common access and monitoring configuration. The consumer owns code or image, application configuration and recovery validation. Operating system, runtime, patching and container maintenance boundaries need confirmation per variant. |
 
 ## Requirements and traceability
 
-Sources: AS-SRC-001 is the linked compute guide and the authoring request;
-AS-SRC-002 comprises [GR-001](../../guardrails/GR-001-network-isolation.md),
-[GR-002](../../guardrails/GR-002-encryption-and-tls.md) and
-[GR-003](../../guardrails/GR-003-mandatory-finops-tags.md). Repository
-sources read 2026-12-08. AS-SRC-003 is the primary
-[App Service overview](https://learn.microsoft.com/azure/app-service/overview);
-AS-SRC-004 is the primary
-[custom container guidance](https://learn.microsoft.com/azure/app-service/configure-custom-container).
-AS-SRC-005 is the primary
-[hosting plans overview](https://learn.microsoft.com/en-us/azure/app-service/overview-hosting-plans).
-External sources were opened and checked 2026-12-08. Configuration-specific
-product behaviour and availability remain **unverified**, including guide
-comparisons. The authoring request is not a versioned requirements record.
+| Source | What it is |
+| --- | --- |
+| AS-SRC-001 | The [compute guide](../../tech-select-guide/technology-selection-guide-compute.md) and the authoring request |
+| AS-SRC-002 | Guardrails [GR-001](../../standards/all-resources/GR-001-network-isolation.md) (network isolation), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) (encryption and TLS) and [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) (cost tags) |
+| AS-SRC-003 | [App Service overview](https://learn.microsoft.com/azure/app-service/overview) |
+| AS-SRC-004 | [Configure a custom container](https://learn.microsoft.com/azure/app-service/configure-custom-container) |
+| AS-SRC-005 | [Hosting plans overview](https://learn.microsoft.com/en-us/azure/app-service/overview-hosting-plans) |
+| AS-SRC-006 | [Secure your App Service deployment](https://learn.microsoft.com/en-us/azure/app-service/overview-security) |
+| AS-SRC-007 | [Private endpoints](https://learn.microsoft.com/en-us/azure/app-service/overview-private-endpoint) and [access restrictions](https://learn.microsoft.com/en-us/azure/app-service/overview-access-restrictions) |
+| AS-SRC-008 | [Virtual network integration](https://learn.microsoft.com/en-us/azure/app-service/overview-vnet-integration) and [its routing](https://learn.microsoft.com/en-us/azure/app-service/configure-vnet-integration-routing) |
+| AS-SRC-009 | [Disable basic authentication](https://learn.microsoft.com/en-us/azure/app-service/configure-basic-auth-disable) |
+| AS-SRC-010 | [Prevent subdomain takeovers](https://learn.microsoft.com/en-us/azure/app-service/reference-dangling-subdomain-prevention) |
+| AS-SRC-011 | [Reliability in App Service](https://learn.microsoft.com/en-us/azure/reliability/reliability-app-service) and [Health check](https://learn.microsoft.com/en-us/azure/app-service/monitor-instances-health-check) |
+| AS-SRC-012 | [Deployment slots](https://learn.microsoft.com/en-us/azure/app-service/deploy-staging-slots) |
+| AS-SRC-013 | [Runtime support policy](https://learn.microsoft.com/en-us/azure/app-service/language-support-policy), [TLS certificates](https://learn.microsoft.com/en-us/azure/app-service/configure-ssl-certificate) and [diagnostic logs](https://learn.microsoft.com/en-us/azure/app-service/troubleshoot-diagnostic-logs) |
+| AS-SRC-014 | [Manage an App Service plan](https://learn.microsoft.com/en-us/azure/app-service/app-service-plan-manage) |
+| AS-SRC-015 | [Registry authentication scopes](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-disable-authentication-as-arm) |
+| AS-SRC-016 | [Registry ABAC repository permissions](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-rbac-abac-repository-permissions) |
+
+Repository sources and Microsoft Learn pages were read on 2026-12-08. The
+[facts file](../../../sources/claims/azure-app-service-platform.yaml) holds
+quotes for the Microsoft Learn pages. No person has completed a source check, so
+`sources_checked` stays empty. Behaviour of your configuration, regional
+availability and guide comparisons remain **unverified**. The authoring request
+is not a versioned requirements record.
 
 | ID and source | Requirement and design response | Acceptance and evidence gap |
 | --- | --- | --- |
-| AS-REQ-001; 001, 003–004 | Offer code and custom-container hosting with an explicit contract; AS-DEC-001. | Confirm API, runtime, image and plan compatibility; platform owner. |
-| AS-REQ-002; 002 | Control paths, identities, data and transport; AS-DEC-002, GR-001/002. | Flow, TLS, encryption, authorised and denied access tests missing; security/network owners. |
-| AS-REQ-003; 001 | Define availability, deployment and recovery; AS-DEC-003. | Agree SLO/RTO/RPO, perform failure and restore tests; operations/consumer owners. |
-| AS-REQ-004; 001–002 | Manage capacity, cost and allocation; AS-DEC-004, GR-003. | Plan-level load tests, budget and effective tag reconciliation missing; platform/FinOps owners. |
-| AS-REQ-005; 001 | Operate releases and external dependencies; AS-DEC-003/004. | Onboarding, observability and rollback runbooks and exercises missing; operations/release owners. |
+| AS-REQ-001, AS-SRC-001, 003, 004 | Offer code and custom-container hosting with an explicit contract (AS-DEC-001). | Confirm API, runtime, image and plan compatibility. Platform owner. |
+| AS-REQ-002, AS-SRC-002 | Control paths, identities, data and transport (AS-DEC-002, GR-001, GR-002). | Flow, TLS, encryption, authorised and denied access tests missing. Security and network owners. |
+| AS-REQ-003, AS-SRC-001 | Define availability, deployment and recovery (AS-DEC-003, AS-DEC-005). | Agree SLO, RTO and RPO, then run failure and restore tests. Operations and consumer owners. |
+| AS-REQ-004, AS-SRC-001, 002 | Manage capacity, cost and allocation (AS-DEC-004, GR-003). | Plan-level load tests, budget and effective tag reconciliation missing. Platform and FinOps (cloud cost management) owners. |
+| AS-REQ-005, AS-SRC-001 | Operate releases and external dependencies (AS-DEC-003, AS-DEC-004). | Onboarding, observability and rollback runbooks and exercises missing. Operations and release owners. |
 
-Requirement and decision IDs are local to this v0.1 design; repository revision,
+Requirement and decision IDs are local to this v0.1 design. Repository revision,
 enterprise source of truth and machine-readable traceability are unverified.
-Criteria and decision authority need owner agreement.
+Owners still need to agree the criteria and decision authority.
 
 ## Platform architecture and decisions
 
-**Diagram placeholders:** context and deployment views showing consumers,
-plans, apps, container registry, identity, network, telemetry and data services,
-directional flows and recommended versus external boundaries. Editable source and
-render missing; [diagram standard](../../diagrams/README.md).
+**Diagram placeholders:** context and deployment views are missing, both editable
+source and render. They should show consumers, plans, apps, container registry,
+identity, network, telemetry, data services, flow direction, and recommended
+versus external boundaries. Follow the [diagram standard](../../diagrams/README.md).
 
-Consumers submit code or a container reference to the management/deployment
-interface. A recommended app runs in a plan; apps in the same plan share its
-instances (AS-SRC-005) and therefore require noisy-neighbour and cost
-assessment. A
-container variant needs a separately governed image registry and pull path;
-validate image authentication, network reachability, startup, port and image
-update behaviour rather than assume support. Clients cross ingress; app
-outbound traffic crosses a separate network boundary to external services.
-Telemetry and secrets cross separately owned management boundaries.
-
-Two prerequisites apply to pulls from Azure Container Registry (AS-SRC-004).
-The registry must allow ARM audience tokens, or image pulls fail; check this
-before applying the registry hardening discussed in the
-[ACR platform](../containers/azure-container-registry-platform.md). A
-network-protected registry also needs the pull routed through the virtual
-network with the `vnetImagePullEnabled` site setting.
+A consumer submits code or a container reference to the management or deployment
+interface. The app runs in a plan. Clients reach the app inbound. The app calls
+other services outbound, across a separate network boundary. Telemetry and
+secrets cross separately owned management boundaries.
 
 | Component | Role and dependency |
 | --- | --- |
-| App and plan | Hosting and shared capacity, AS-REQ-001/004; plan tier, OS and runtime/version matrix unverified. |
-| Registry and release | Container image supply, AS-REQ-005; [ACR platform](../containers/azure-container-registry-platform.md) is a design; pull permissions and network path require tests. |
-| Identity, network and secrets | AS-REQ-002; enterprise owners supply access, DNS, approved ingress/egress and secret lifecycle; feature support per plan unverified. |
-| Telemetry and recovery | AS-REQ-003/005; operators supply alert routing and protection; consumer validates app and data restoration. |
+| App and plan | Hosting and capacity (AS-REQ-001, AS-REQ-004). Plan tier, operating system and runtime version matrix unverified. |
+| Registry and release | Container image supply (AS-REQ-005). The [ACR platform](../containers/azure-container-registry-platform.md) (Azure Container Registry) is a design. Test pull permissions and network path. |
+| Identity, network and secrets | AS-REQ-002. Enterprise owners supply access, DNS, approved ingress and egress, and secret lifecycle. Feature support per plan unverified. |
+| Telemetry and recovery | AS-REQ-003, AS-REQ-005. Operators supply alert routing and protection. The consumer validates app and data restoration. |
 
 | Decision | Recommendation and trade-off | Status |
 | --- | --- | --- |
-| AS-DEC-001 | Assess code and custom-container variants against a bounded plan catalogue; container portability adds image maintenance and registry dependencies. | Recommended; platform owner unconfirmed. |
-| AS-DEC-002 | Segregate access and document ingress, egress and identities; private connectivity and public-access controls must be verified for each path and tier. | Recommended; network/security owners. |
-| AS-DEC-003 | Assess staged deployment and rollback against the chosen plan and protect external state separately; slots and recovery are not assumed available. | Recommended; operations/consumer owners. |
-| AS-DEC-004 | Size and allocate shared plans against measured demand; isolation can cost more but reduces contention. | Recommended; platform/FinOps owners. |
+| AS-DEC-001 | Offer code and custom-container variants from a short list of plan tiers. Containers add portability, image maintenance and a registry dependency. | Recommended. Platform owner unconfirmed. |
+| AS-DEC-002 | Private by default for inbound and deployment traffic, with controlled outbound. See [Network design](#network-design) and [Security baseline](#security-baseline). | Recommended. Network and security owners. |
+| AS-DEC-003 | Release through a staging slot where the tier has slots. Protect external state separately, because a slot swap is not data recovery. Do not assume slots or recovery are available. | Recommended. Operations and consumer owners. |
+| AS-DEC-004 | One workload per plan by default. Size it against measured demand. | Recommended. Platform and FinOps owners. |
+| AS-DEC-005 | Pick instance, zone, health check, backup and region options from your targets. See [Reliability choices](#reliability-choices). | Recommended. Operations and consumer owners. |
+
+### Choose code or container
+
+- Choose **code** when a supported runtime meets your needs. App Service offers
+  .NET, Java, Node.js, Python and PHP stacks, among others, on Windows or Linux
+  (AS-SRC-003). It controls minor and patch versions (AS-SRC-013).
+- Choose a **custom container** when you need a specific runtime patch version or
+  your own image content (AS-SRC-013). You then maintain the image.
+
+This design does not cover Managed Instance, a Windows-only plan option that
+does not support containers (AS-SRC-005).
+
+### Choose a plan tier
+
+Free and Shared run your app on virtual machines shared with other customers,
+and cannot scale out (AS-SRC-005). Keep them out of the production list. They
+also lack private endpoints and virtual network integration (AS-SRC-007,
+AS-SRC-008).
+
+| You need | Tiers that provide it |
+| --- | --- |
+| Dedicated compute | Basic, Standard, Premium (including v2 to v4) and, with network isolation, Isolated v2 (AS-SRC-005) |
+| Inbound private endpoint | Basic, Standard, PremiumV2, PremiumV3, PremiumV4, IsolatedV2 (AS-SRC-007). IsolatedV2 also needs it enabled on the App Service Environment, the dedicated single-tenant deployment. |
+| Outbound virtual network integration | Basic, Standard, Premium to Premium v4 (AS-SRC-008). Isolated v2 is already in a virtual network. |
+| Deployment slots | Standard, Premium, Isolated. Standard allows five (AS-SRC-012). |
+| Zone redundancy | Premium v2 to v4, with at least two instances (AS-SRC-011). |
+| Built-in backup | Basic or higher (AS-SRC-011). |
+
+Scale-out limits, quotas and regional tier availability are unverified here.
+
+### Sharing a plan
+
+In dedicated tiers, apps in one plan share its instances and, by default, scale
+together (AS-SRC-005). Slots, backups and diagnostic logs use the same CPU and
+memory.
+
+The default is one workload per plan. The compute guide says the same for App
+Service containers. Share a plan only when a recorded decision shows all apps
+have the same trust boundary, criticality and cost owner. Record sharing of
+container workloads as a departure from the guide. Sharing can cost less, but
+one app can starve another. Assess that noisy-neighbour risk and the cost split.
+
+### Network design
+
+By default, an app's entry point is public (AS-SRC-007). The exception is an app
+in an App Service Environment with an internal load balancer. Inbound and
+outbound controls are separate. One does not give you the other.
+
+| Path | Recommended default |
+| --- | --- |
+| Inbound | A private endpoint, and `publicNetworkAccess` set to `Disabled` (GR-001). Access restriction rules do not apply to private endpoint traffic. Use network security groups there (AS-SRC-007). |
+| Deployment endpoint | The SCM (source control management) site, also called Kudu, is how code and tools reach the app. Keep it private too. Deployment agents must reach it through the private network. |
+| Private DNS | Use the `privatelink.azurewebsites.net` zone. It needs records for both the app and its SCM host name. A private DNS zone group adds both (AS-SRC-007). |
+| Outbound | Virtual network integration on a dedicated subnet, separate from the private endpoint subnet (AS-SRC-007, AS-SRC-008). Set `outboundVnetRouting.allTraffic` where outbound traffic must pass your egress controls. |
+
+Without application or all-traffic routing, application traffic to the internet
+leaves directly (AS-SRC-008). Configuration traffic, such as image pulls, also uses the
+public route by default. The integration subnet must be at least `/28`.
+Microsoft recommends twice the addresses of your planned maximum scale.
+
+Verify private connectivity and public access controls for each path and tier.
+
+Each slot needs its own private endpoint (AS-SRC-007). Private endpoints do not
+support FTP.
+
+Public access is an exception under GR-001. Record the reason, compensating
+controls, approver and expiry date. Microsoft recommends a web application
+firewall in front of the app (AS-SRC-006). If the main site stays public but
+deployment is private, set the SCM site's unmatched rule to deny (AS-SRC-007).
+
+### Security baseline
+
+These are recommended starting values. Test each one on every app and slot.
+
+| Setting | Starting value | Test |
+| --- | --- | --- |
+| Basic publishing credentials (username and password) for FTP and SCM | Off (AS-SRC-009) | A basic sign-in fails. |
+| FTP | Disabled, or FTPS only if a recorded need exists (AS-SRC-006) | Plain FTP is refused. |
+| HTTPS only | On. It is not on by default (AS-SRC-006). | HTTP redirects to HTTPS. |
+| Minimum TLS (Transport Layer Security) version | 1.2 or higher, on the app and SCM site (AS-SRC-006, GR-002) | A TLS 1.1 handshake fails. |
+| Calls to Azure services | Managed identity (an Azure-managed credential) with least privilege (AS-SRC-006, GR-002) | No stored credential in app settings. |
+| Secrets | Azure Key Vault, read through Key Vault references (AS-SRC-006) | Settings hold references, not values. |
+| Logs | Diagnostic settings to central monitoring, including audit logs (AS-SRC-009, AS-SRC-013) | A sign-in attempt appears in the logs. |
+
+Turn off basic publishing credentials with these commands (AS-SRC-009):
+
+```azurecli
+az resource update --resource-group <group-name> --name ftp --namespace Microsoft.Web --resource-type basicPublishingCredentialsPolicies --parent sites/<app-name> --set properties.allow=false
+az resource update --resource-group <group-name> --name scm --namespace Microsoft.Web --resource-type basicPublishingCredentialsPolicies --parent sites/<app-name> --set properties.allow=false
+```
+
+Some deployment methods then stop working, including FTP and local Git. Use
+Microsoft Entra ID (Azure's identity service) based deployment instead.
+
+### Container variant
+
+**Image pull.** Use a managed identity with pull-only access to the registry
+(AS-SRC-004). Do not use the registry admin account or a stored password. Grant
+`AcrPull`, then set `acrUseManagedIdentityCreds` to `true`. A registry that uses
+attribute-based (ABAC) repository permissions does not honour `AcrPull`. Grant
+`Container Registry Repository Reader` there instead (AS-SRC-016). An App Service
+pull with that role is unverified here.
+
+**Do not disable ARM-audience token authentication on a registry that App
+Service pulls from.** ARM is Azure Resource Manager. If the registry refuses its
+tokens, managed identity pulls fail with an `UNAUTHORIZED` error (AS-SRC-004,
+AS-SRC-015). Check the registry before you apply Azure Policy or any hardening from
+the [ACR platform](../containers/azure-container-registry-platform.md). The status must be `enabled`:
+
+```azurecli
+az acr config authentication-as-arm show -r <registry-name>
+```
+
+This departs from Microsoft's registry recommendation to accept only
+registry-scoped tokens (AS-SRC-015). The setting applies to the whole registry,
+so every client keeps the broader option. Record it as an exception with an
+approver and expiry date.
+
+**Network-protected registry.** The app needs virtual network integration and
+DNS resolution of the registry (AS-SRC-004). Then route the pull through the
+virtual network with `outboundVnetRouting.imagePullTraffic`, or with
+`outboundVnetRouting.allTraffic` (AS-SRC-008). The custom container page still
+shows `vnetImagePullEnabled`. That is the legacy property, kept for backwards
+compatibility.
+
+**Where data goes.** Each consumer must state where the container writes state.
+
+- Linux: persistent storage is disabled by default. Writes to `/home` are then
+  not kept across restarts or across instances. `/home` persists only when
+  `WEBSITES_ENABLE_APP_SERVICE_STORAGE` is `true`.
+- Linux: data written outside `/home` or a mounted Azure storage path is not kept
+  across restarts.
+- Windows: persistent storage is enabled by default for `C:\home`. When the
+  setting is `false`, writes to `C:\home` are not kept across restarts or across
+  instances.
+- The exception on both is the `LogFiles` folder under that directory. It
+  persists across restarts if file system application logging is on (AS-SRC-004).
+
+**Port and startup.** App Service assumes port 80. Set `WEBSITES_PORT` for
+another port. Only one port can serve HTTP (AS-SRC-004). Test startup and image
+update behaviour.
+
+### Reliability choices
+
+Your organisation supplies the targets. Then pick from these options
+(AS-SRC-011, unless marked).
+
+| Option | What to know |
+| --- | --- |
+| Instance count | Run at least two instances for production, so maintenance or one failed instance does not stop the app. |
+| Zone redundancy | Premium v2 to v4, at least two instances, and a supporting region and scale unit (Azure's underlying hosting cluster). More capacity is not guaranteed during a zone failure, so size for the loss. |
+| Health check | Choose a path that checks critical dependencies. It needs at least two active instances to reroute traffic. Changing the setting restarts the app. |
+| Backup | Basic or higher. From 31 March 2028, custom backups no longer back up linked databases. Use each database's own backup. |
+| Region failure | App Service is a single-region service. For regional recovery, deploy to a second region, set up traffic failover and replicate data. |
+
+### Releases and slots
+
+A slot is a second live copy of the app with its own host name. You deploy to it,
+check it, then swap it into production. To roll back, swap again (AS-SRC-012).
+
+- Slots share the plan's instances (AS-SRC-005).
+- Managed identities, virtual network integration and IP restrictions do not
+  swap (AS-SRC-012). Configure each slot.
+- Auto swap is not supported on Linux or custom containers (AS-SRC-012).
+- On Basic, there are no slots. Define and test another rollback method.
+
+### Cost drivers
+
+- Plan tier and instance size.
+- Instance count. Dedicated tiers charge for each instance (AS-SRC-005).
+- Number of plans. A plan with no apps still costs money (AS-SRC-014).
+- Zone redundancy has no separate charge, but forces at least two instances
+  (AS-SRC-011).
+- Connected services, such as private endpoints and monitoring.
+- Purchased App Service domains and certificates (AS-SRC-005).
+
+### External dependencies
 
 Landing-zone placement, identity, network, governance, telemetry and recovery
-are external dependencies. Ownership, supported versions and integration
-evidence are unagreed. Existing baseline and implemented topology are unknown.
-No App Service pattern or golden component was identified in the
-[compute patterns](../../patterns/compute/README.md); the
-[private ACR pattern](../../patterns/containers/private-acr.md) is buildable,
-not verified in Azure, and applies only if that registry is selected.
+are external. Their ownership, supported versions and integration evidence are
+not agreed. The existing baseline and implemented topology are unknown.
+
+No App Service pattern or golden component was found in the
+[compute patterns](../../patterns/compute/README.md). The
+[private ACR pattern](../../patterns/containers/private-acr.md) is buildable but
+not verified in Azure. It applies only if you select that registry.
 
 ## Security and Well-Architected assessment
 
-No threat model or risk acceptance exists for this recommendation. Image or deployment
-substitution threatens application integrity (AS-REQ-002/005): release and
-security owners should validate provenance, access and rollback. Misconfigured
-ingress or compromised credentials threaten data (AS-REQ-002): network and
-identity owners should test approved and denied paths, TLS and credential
-lifecycle. Shared-plan exhaustion threatens availability (AS-REQ-003/004):
-platform owner should test isolation and alerting. Residual risk and acceptance
-authority are unverified.
+No threat model or risk acceptance exists for this recommendation. Residual risk
+and acceptance authority are unverified.
+
+| Threat | Who acts and how |
+| --- | --- |
+| Image or deployment substitution harms application integrity (AS-REQ-002, AS-REQ-005) | Release and security owners should validate provenance, access and rollback. |
+| Misconfigured ingress or stolen credentials expose data (AS-REQ-002) | Network and identity owners should test allowed and denied paths, TLS and credential lifecycle. |
+| A shared plan runs out of capacity (AS-REQ-003, AS-REQ-004) | Platform owner should test isolation and alerting. |
 
 | Pillar | Response, trade-off and evidence gap |
 | --- | --- |
-| Reliability | AS-REQ-003: assess plan redundancy and restore; topology and failure tests unverified. |
-| Security | AS-REQ-002/005: least privilege and controlled paths; feature support and threat review missing. |
-| Cost Optimization | AS-REQ-004: shared plans improve utilisation but complicate attribution; test actual costs. |
-| Operational Excellence | AS-REQ-005: version releases and monitor dependencies; runbooks and patch hand-offs missing. |
-| Performance Efficiency | AS-REQ-004: measure plan contention and scale under representative load; limits and quotas unverified. |
+| Reliability | AS-REQ-003: choose redundancy and restore options. Topology and failure tests unverified. |
+| Security | AS-REQ-002, AS-REQ-005: least privilege and private paths. Feature support and threat review missing. |
+| Cost Optimization | AS-REQ-004: shared plans can improve utilisation but make cost attribution harder. Test actual costs. |
+| Operational Excellence | AS-REQ-005: version releases and monitor dependencies. Runbooks and patch hand-offs missing. |
+| Performance Efficiency | AS-REQ-004: measure plan contention and scaling under representative load. Limits and quotas unverified. |
 
 ## Operating model, deployment and guardrails
 
-Onboarding: platform validates prerequisites and access; consumer supplies
-runtime/image and traffic needs. Operations: platform monitors plan health,
-capacity and incidents; consumer monitors app behaviour and validates data
-recovery. Change: test compatibility, slot or other rollout support and
-rollback; maintain a separate data recovery plan. Offboarding: revoke access,
-retain or dispose of data and images under agreed authority. Owners, runbooks,
-retention, migration, escalation and exception expiry are unverified.
-
-No App Service component or runnable root was identified; the
+No App Service component or runnable root exists here. The
 [landing-zone root](../../../infra/terraform/environments/reference-landing-zone/README.md)
-is a scaffold, not deployment evidence. Engineering must identify component,
+is a scaffold, not deployment evidence. Engineering must identify the component,
 version, state owner, inputs and tests.
 
-| Guardrail and requirement | Checkov / OPA and tests / Azure Policy | Gap and owner |
+### First non-production app
+
+You build this with your own tooling. The owners shown are recommendations.
+
+1. **Platform and consumer:** record region, names, tags, owner, targets, code or
+   container, and plan tier. Done when each has a value and a named approver.
+2. **Platform:** create a dedicated-tier plan. Done when the plan shows the
+   chosen operating system and tier.
+3. **Platform:** create the app with a secure unique default hostname. Portal
+   creation does this on supported tiers. With the Azure CLI, set
+   `--domain-name-scope` (AS-SRC-010). Done when the hostname contains a hash.
+4. **Platform:** apply the [Security baseline](#security-baseline), except Logs,
+   which step 8 covers. Done when every other test passes.
+5. **Network:** apply the [Network design](#network-design). Done when both host
+   names resolve to the private endpoint address from a client network. Public
+   requests must be refused.
+6. **Platform, containers only:** set up the
+   [image pull](#container-variant). Done when the app starts with no
+   `UNAUTHORIZED` pull error.
+7. **Consumer:** deploy from an agent that can reach the private SCM site, using
+   Microsoft Entra ID. Done when the app returns the expected response to a
+   private client.
+8. **Operations:** turn on diagnostic settings, health check and alerts. Adding a
+   diagnostic setting restarts the app (AS-SRC-013). Done when the Logs test in
+   the [Security baseline](#security-baseline) passes and a test alert reaches the
+   on-call route.
+9. **All:** record the results and gaps. This does not make the design approved
+   or deployable.
+
+### Running the service
+
+The platform team checks prerequisites and access at onboarding. The consumer
+supplies runtime or image and traffic needs. The platform team watches plan
+health, capacity and incidents. The consumer watches app behaviour and validates
+data recovery. Before a change, test compatibility, rollout and rollback. Keep a
+separate data recovery plan.
+
+| Duty | Recommended owner | What to do |
 | --- | --- | --- |
-| GR-001, AS-REQ-002 | No App Service-specific lifecycle coverage identified. | Flow, DNS, private support and assignment tests missing; policy/network owners. |
-| GR-002, AS-REQ-002 | No App Service-specific lifecycle coverage identified. | Verify encryption, TLS and identity across paths; security/policy owners. |
-| GR-003, AS-REQ-004 | No App Service-specific lifecycle coverage identified. | Verify effective tags and attribution; governance/policy owners. |
+| Runtime end of support | Consumer, with platform tracking | Upgrade before the date. Apps keep running afterwards, without security patches from App Service (AS-SRC-013). Set Service Health alerts, because contributors do not get the notices directly. |
+| Container image patching | Consumer | Rebuild and redeploy when the base image or dependencies need fixes. |
+| Certificates and domains | Platform or consumer, your choice | Managed certificates renew while their prerequisites hold, and do not support private DNS. Key Vault certificates sync within 24 hours. Uploaded certificates need a manual binding update (AS-SRC-013). Track domain renewal. |
+| Signals and alerts | Platform and consumer | At minimum, alert on health check status, plan CPU and memory, server errors and response time. Collect audit, access restriction, web and application logs. |
+
+Owners, runbooks, retention, migration, escalation and exception expiry are
+unverified. Alert thresholds and patch timelines are inputs.
+
+### Offboarding
+
+Deletion can destroy app content and configuration. First get the data owner's
+approval, and export what must be kept. Whether backups survive app deletion is
+unverified. Then:
+
+1. Move traffic away. Confirm no requests arrive.
+2. Remove or repoint custom domain DNS records **before** deleting the app. A
+   record left pointing at a deleted app allows subdomain takeover (AS-SRC-010).
+3. Remove custom domain bindings.
+4. Remove role assignments and other grants held by the app's managed
+   identities. Delete user-assigned identities that nothing else uses.
+5. Disconnect virtual network integration. Deleting first can leave a link that
+   blocks subnet deletion (AS-SRC-008). Remove private endpoints and DNS records.
+6. Delete the app and its slots.
+7. If no apps remain, delete the plan (AS-SRC-014).
+8. Retain or dispose of data and images under agreed authority.
+9. Check the next cost report shows no charge for the removed resources.
+
+### Guardrail coverage
+
+| Guardrail and requirement | Checkov, OPA and tests, Azure Policy | Gap and owner |
+| --- | --- | --- |
+| GR-001, AS-REQ-002 | No App Service-specific lifecycle coverage identified. | Flow, DNS, private endpoint and policy assignment tests missing. Policy and network owners. |
+| GR-002, AS-REQ-002 | No App Service-specific lifecycle coverage identified. | Verify encryption, TLS and identity across paths. Security and policy owners. |
+| GR-003, AS-REQ-004 | No App Service-specific lifecycle coverage identified. | Verify effective tags and attribution. Governance and policy owners. |
 
 The [control inventory](../../../infra/policy-as-code/README.md) describes
-partial ACR controls, not evidence for App Service. File existence does not
-establish scope, test results or live assignment.
+partial ACR controls. They are not evidence for App Service. A file existing does
+not prove scope, test results or live assignment.
 
 ## Promotion gates and open items
 
-Recommended gates, not agreed: **design**—platform architect checks sources,
-contract and traceability; **architecture**—architecture, security,
-engineering and operations separately review design, threat model and risks;
-**deployable**—engineering and operations verify component, controls,
-runbooks and tests. Environment deployment and live verification are separate.
-All acceptances are missing.
+These gates are recommended, not agreed. All acceptances are missing.
 
-AS-OPEN-001: platform owner confirm variants, SLOs and contract.
-AS-OPEN-002: evidence owner verify AS-SRC-003/004, plan and region details.
-AS-OPEN-003: security/network and policy owners assess threats and control
-coverage. AS-OPEN-004: engineering/operations provide implementation,
-diagrams, recovery and test evidence. All open; dates and reviewers unverified.
-No checks, deployment or approval are recorded in this design.
+- **Design:** the platform architect checks sources, contract and traceability.
+- **Architecture:** architecture, security, engineering and operations each
+  review the design, threat model and risks.
+- **Deployable:** engineering and operations verify component, controls,
+  runbooks and tests.
 
-## Additional sources
+Environment deployment and live verification are separate steps.
 
-- [AS-SRC-004] — [Configure a custom container](https://learn.microsoft.com/en-us/azure/app-service/configure-custom-container)
+| Open item | Owner and action |
+| --- | --- |
+| AS-OPEN-001 | Platform owner confirms variants, SLOs and contract. |
+| AS-OPEN-002 | Evidence owner reviews the Microsoft Learn claims (AS-SRC-003 to AS-SRC-016), and verifies plan and region details. |
+| AS-OPEN-003 | Security, network and policy owners assess threats and control coverage. |
+| AS-OPEN-004 | Engineering and operations provide implementation, diagrams, recovery and test evidence. |
+
+All are open. Dates and reviewers are unverified. No checks, deployment or
+approval are recorded in this design.
