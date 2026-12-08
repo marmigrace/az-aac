@@ -2,7 +2,7 @@
 
 The [Azure test workflow](../../../.github/workflows/azure-test.yml) deploys an
 example to a test subscription with a managed identity, so no secret or
-personal sign-in is used. Nothing here has passed in Azure yet.
+personal sign-in is used.
 
 ## One-time setup
 
@@ -29,3 +29,11 @@ Anyone who can change `main` can use the identity. Protect that branch.
 In **Actions**, run **Azure test** with `plan`, then `apply`. Check the
 resources, then run `destroy` the same day and confirm the resource group is
 empty.
+
+## Results
+
+| Date | Example | Result | Not covered |
+| --- | --- | --- | --- |
+| 8 December 2026 | `virtual-network`, `australiaeast`, one subnet | Plan, apply and destroy succeeded. Subnet had the security group and default outbound access off; all four tags present; Azure's activity log showed the managed identity as the caller | Flow logs, peering, reserved subnets, DDoS, encryption, diagnostics, lock, policy checks on the real plan, runbook steps |
+
+One successful run does not make a pattern `verified`.
