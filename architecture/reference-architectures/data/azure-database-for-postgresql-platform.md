@@ -88,9 +88,11 @@ one server and no databases, so every option needs work outside the module.
 
 **Inputs the adopting organisation supplies:** the option per environment and
 data classification, who approves grants, the review interval, and the cost
-allocation method. Database role creation for Microsoft Entra principals is in
-[Microsoft Entra authentication](https://learn.microsoft.com/en-us/azure/postgresql/security/security-entra-concepts);
-the steps are not tested here. A shared server restores as a whole to a new
+allocation method. Concepts are in
+[Microsoft Entra authentication](https://learn.microsoft.com/en-us/azure/postgresql/security/security-entra-concepts).
+For the steps, including database roles for Microsoft Entra principals, follow
+the how-to it refers to, "Use Microsoft Entra ID for authentication"; they are
+not tested here. A shared server restores as a whole to a new
 server, so recovering one consumer's data needs an extra copy step.
 
 ## Requirements and traceability
@@ -257,14 +259,25 @@ sets end of standard support per major version; PostgreSQL 14 standard support
 ends on 31 January 2027. The module accepts 15 or later. Check the policy
 before choosing a version.
 
+**Cost warning:** servers on unsupported versions are enrolled in paid
+[extended support](https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/extended-support)
+automatically. Charges apply after any applicable grace period unless the
+server is upgraded. Upgrade PostgreSQL 14 servers before 31 January 2027.
+
 ### Availability and recovery
 
 - The HA standby does not serve client traffic and is not a backup. Use
   point-in-time restore for user errors
   ([reliability](https://learn.microsoft.com/en-us/azure/reliability/reliability-azure-database-postgresql)).
-- New zone-redundant HA is temporarily blocked in several large regions
+- New zone-redundant HA, the module default, is temporarily blocked in Brazil
+  South, Central India, East Asia, East US, East US 2, Germany West Central,
+  Mexico Central, North Europe, Qatar Central, South Central US, Southeast
+  Asia, West Europe and West US 2
   ([overview](https://learn.microsoft.com/en-us/azure/postgresql/overview)).
-  Check your region before choosing it.
+  The same page has a conflicting footnote, under the same marker, that says all
+  new server deployments are blocked. Confirm that your region accepts both a
+  new server and zone-redundant HA before choosing it. List checked
+  2026-12-08.
 - Read replicas are asynchronous and backups are not taken from them
   ([read replicas](https://learn.microsoft.com/en-us/azure/postgresql/read-replica/concepts-read-replicas)).
 - The Burstable tier supports neither HA nor read replicas
@@ -287,8 +300,10 @@ and transactions, extensions, endpoints, node capacity, skew and rebalancing,
 HA, backup and restore, network access, region and release status. Do not
 assume flexible server features transfer unchanged
 ([elastic clusters](https://learn.microsoft.com/en-us/azure/postgresql/elastic-clusters/concepts-elastic-clusters)).
-That all nodes use one compute tier, and that Cobalt 200 Arm compute is not
-supported, is **unverified**: no supporting citation is confirmed.
+All nodes must use the same compute and storage tier
+([elastic clusters](https://learn.microsoft.com/en-us/azure/postgresql/elastic-clusters/concepts-elastic-clusters)),
+and elastic clusters are not supported on Cobalt 200 compute
+([overview](https://learn.microsoft.com/en-us/azure/postgresql/overview)).
 
 ### Enterprise integration
 
@@ -348,7 +363,7 @@ Responsibilities are recommended. Thresholds, times and contacts are inputs.
 | Onboarding | Check version, extensions, tenancy, network, access and protection. | Supply compatibility, usage, classification, region, identity and recovery needs; test the client. | Intake format: PG-OPEN-001. |
 | Monitoring and escalation | Watch HA health, storage used, compute, connections, failed sign-ins, maintenance and backup state, and control-plane changes; triage and escalate. | Own application alerts. | Signal names, thresholds and routes: PG-OPEN-006. |
 | Recovery | Follow the [restore runbook](../../runbooks/postgresql.md). | Validate data and application; approve cutover. | Untested: PG-OPEN-003. |
-| Upgrade and change | Track version end of support; test the upgrade outside production; check the Terraform plan does not replace the server. | Test compatibility. | Major upgrade and rollback procedure: PG-OPEN-007. An in-place downgrade is assumed unavailable (unverified). |
+| Upgrade and change | Track version end of support and upgrade before paid extended support starts; test the upgrade outside production; check the Terraform plan does not replace the server. | Test compatibility. | Major upgrade and rollback procedure: PG-OPEN-007. An in-place downgrade is assumed unavailable (unverified). |
 | Exceptions and deprecation | Record scope, risk, controls, approver and expiry; give notice before retiring a version or variant. | Risk owner accepts; consumer migrates. | Notice period and record: PG-OPEN-007. |
 | Migration and export | Provide a private path and Microsoft Entra access for migration tools. | Choose and test the transfer method; confirm the export is usable. | Method, tool authentication and cutover: PG-OPEN-008. |
 | Offboarding | Revoke access; retire after retention, export and disposal review. | Data owner confirms export, retention and deletion. | PG-OPEN-008. |

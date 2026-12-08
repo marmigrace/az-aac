@@ -1,0 +1,28 @@
+flowchart TB
+  deploy["Recommended: reviewed pipeline and protected state"]
+  subgraph primary["Primary region (adopter input)"]
+    account["Recommended: standard GPv2 account, hierarchical namespace, ZRS or GZRS"]
+    subgraph vnet["Virtual network (external)"]
+      clients["External: ingestion and analytics compute"]
+      pedfs["Recommended: private endpoint, dfs"]
+      peblob["Recommended: private endpoint, blob"]
+    end
+    dns["External: private DNS zones for dfs and blob"]
+    vault["Optional: Backup vault, same region"]
+    target["Optional: alternate restore account"]
+    workspace["External: Log Analytics workspace"]
+  end
+  subgraph secondary["Paired region (adopter input)"]
+    replica["Optional: geo-replicated copy (GZRS)"]
+  end
+
+  deploy -->|"deploys"| account
+  clients -->|"HTTPS"| pedfs
+  clients -->|"HTTPS"| peblob
+  pedfs -.->|"private link to"| account
+  peblob -.->|"private link to"| account
+  clients -.->|"resolve names"| dns
+  vault -->|"back up"| account
+  vault -->|"restore"| target
+  account -->|"diagnostic settings"| workspace
+  account -.->|"asynchronous replication"| replica

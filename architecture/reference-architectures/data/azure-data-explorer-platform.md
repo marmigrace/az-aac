@@ -41,6 +41,17 @@ Do not assume connectivity authorises ingestion or querying.
 | DX-D3; S-REQ-003 | Agree retention, replay, availability and recovery across source and database boundaries. Retention is not independently verified backup. |
 | DX-D4; S-REQ-004/005/006 | Profile ingestion rate, query concurrency and data retention before capacity choice; more headroom increases cost. |
 
+**Defaults and retirements to check:**
+
+- Auto-stop is on by default (`enableAutoStop = true`). A cluster inactive for
+  five days stops and must be restarted manually
+  ([auto-stop](https://learn.microsoft.com/en-us/azure/data-explorer/auto-stop-clusters)).
+  Decide this setting for each cluster (DX-D4).
+- Virtual network injection was retired by 1 February 2025. Design private
+  access with private endpoints
+  ([migration](https://learn.microsoft.com/en-us/azure/data-explorer/security-network-migrate-vnet-to-private-endpoint))
+  (DX-D2).
+
 DX-T1: unauthorised source or query access (S-REQ-002, GR-001/002); security
 and platform to test both roles and paths. DX-T2: event loss, replay gaps or
 incorrect retention (S-REQ-003); source and data owners to exercise recovery.
@@ -64,8 +75,9 @@ gaps as recorded in the shared baseline.
 ## Sources and open items
 
 DX-SRC-001: [Azure Data Explorer overview](https://learn.microsoft.com/azure/data-explorer/data-explorer-overview)
-is a primary source for DX-D1 and S-REQ-001, opened and checked 2026-12-08. All product behaviour,
-networking, ingestion, region and limits remain unverified. DX-OPEN-001:
+is a primary source for DX-D1 and S-REQ-001, opened and checked 2026-12-08. Apart from the cited auto-stop and virtual
+network injection points, product behaviour, networking, ingestion, region and
+limits remain unverified. DX-OPEN-001:
 platform and source owners verify ingestion, replay, recovery and privacy.
 DX-OPEN-002: engineering and policy owners establish deployment and controls.
 Both open; review and evidence unverified.

@@ -51,7 +51,7 @@ Support facts from the same overview:
 | AR-D3; S-REQ-002 | Use Microsoft Entra authentication where supported; it needs SQL Server 2022 or later. Older instances keep their existing authentication controls. |
 | AR-D4; S-REQ-003 | Keep an established backup and HA design as the source of recovery. Treat Arc automated local backups (preview) as optional; the overview is inconsistent on whether point-in-time restore is preview, so treat it as preview until verified. |
 | AR-D5; S-REQ-004 | Set the licence type deliberately. Pay-as-you-go bills through Azure for SQL Server 2012 and later; on Linux all instances are billed as active. Arc connection itself supports 2014 and later. Extended Security Updates are a subscription, for up to three years after end of support. |
-| AR-D6; S-REQ-005 | Decide separately on best practices assessment, Defender for Cloud, monitoring (preview) and automatic updates. Some need the Azure Monitor agent and a Log Analytics workspace, with added cost and data flows. |
+| AR-D6; S-REQ-005 | Decide separately on best practices assessment, Defender for Cloud, monitoring (preview) and automatic updates. Do not assume these are all off: performance metric collection (preview) and migration assessment are enabled by default ([overview](https://learn.microsoft.com/en-us/sql/sql-server/azure-arc/overview)), so turn off what you have not approved. Some need the Azure Monitor agent and a Log Analytics workspace, with added cost and data flows. |
 
 AR-T1: a privileged Azure role reaching on-premises SQL hosts, including
 through Run Command (S-REQ-002, GR-002); security owner limits and audits
@@ -72,8 +72,10 @@ available memory.
 
 Onboard in waves with outbound and permission tests. Offboarding removes the
 extension and agent only after licensing, ESU and monitoring effects are
-reviewed. Migration paths to Azure SQL Managed Instance are covered in the
-[Azure SQL platform](azure-sql-platform.md).
+reviewed. For migration paths, see Microsoft's
+[migration overview](https://learn.microsoft.com/en-us/sql/sql-server/azure-arc/migration-overview).
+The [Azure SQL platform](azure-sql-platform.md) describes the Managed Instance
+target, not the migration.
 
 ## Deployment and open items
 
