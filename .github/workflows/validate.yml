@@ -40,6 +40,7 @@ jobs:
           python scripts/validate_requirements.py
           python scripts/check_recommendations.py
           python scripts/check_resource_coverage.py
+          python scripts/check_assistant_files.py
       - uses: open-policy-agent/setup-opa@b2b258e089860efaadaaf71bf6e3aecb4a3eeff1 # v2.4.0
         with:
           version: "1.23.0"
