@@ -148,6 +148,12 @@ customer-managed keys, networking, DNS, role assignments, pipelines or runtime.
 
 ### Deployment entrypoint
 
+**Deleting the registry deletes its images.** Changing `name`, `location` or
+`resource_group_name` replaces it. The module sets `prevent_destroy`, so
+Terraform rejects a plan that destroys or replaces the registry. Read
+[Protect the registry from deletion](../../runbooks/acr.md#protect-the-registry-from-deletion)
+before you create one, including a test registry.
+
 The [single-service root](../../../infra/terraform/examples/container-registry/README.md)
 calls the module; the module is not a deployment root. The root is not a
 cross-domain composition and does not provide network or identity
@@ -342,8 +348,10 @@ after review.
 - No minimum TLS version is set or verified.
 - Guardrail checks are partial and no Azure Policy is assigned.
 - The GR-002 policy finding is unanswered.
-- The module has no delete lock input, and image locks do not protect the
-  registry from deletion. See
+- The module sets `prevent_destroy`, so `terraform destroy` fails for the
+  registry. This does not stop deletion outside Terraform, or after the module
+  block is removed. The module has no delete lock input, and image locks do not
+  protect the registry from deletion. See
   [Protect the registry from deletion](../../runbooks/acr.md#protect-the-registry-from-deletion).
 - No fail-closed saved-plan provenance workflow.
 - No Azure deployment or end-to-end verification.

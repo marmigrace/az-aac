@@ -123,6 +123,10 @@ Do not use the deprecated upper-case metrics, such as `INMSGS`.
    so set a maximum and plan who reduces capacity afterwards. With the module,
    set `capacity` to match any auto-inflate growth before the next apply, or the
    apply can reduce it. The module caps `maximum_throughput_units` at 20.
+   Premium capacity must be 1, 2, 4, 6, 8, 10, 12 or 16. **Do not change `sku`
+   to or from Premium to add capacity: it replaces the namespace and deletes
+   its events.** See
+   [the module warning](../../infra/terraform/modules/integration/event-hubs/README.md#changing-the-tier-can-delete-your-events).
 5. With asynchronous geo-replication, check replication lag. The primary
    throttles when lag exceeds the configured maximum. Microsoft's remedy is to
    [remove an unhealthy secondary](https://learn.microsoft.com/azure/event-hubs/geo-replication).

@@ -46,12 +46,29 @@ Generic roles; no person or team is assigned.
 
 ## Protect the registry from deletion
 
+**Deleting the registry deletes its images.** Changing `name`, `location` or
+`resource_group_name` replaces the registry. Whether a deleted registry can be
+recovered is unverified, so assume it cannot.
+
+The module sets `prevent_destroy`, so Terraform rejects a plan that destroys or
+replaces the registry. This has limits:
+
+- `terraform destroy` fails for the registry, including a throwaway test
+  registry.
+- It does not apply if you remove the module block from your configuration:
+  Terraform then plans to destroy the registry.
+- It does not stop deletion in the portal, CLI or API.
+
 **The module has no delete lock input, and image locks do not protect the
 registry itself.** A lock on the registry
 [affects management operations, including deleting the registry](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-image-lock).
 Our recommendation is a `CanNotDelete` resource lock, applied and owned outside
-the module. Whether a deleted registry can be recovered is unverified, so assume
-it cannot.
+the module.
+
+To delete the registry on purpose, get approval, export the images you need,
+remove the `prevent_destroy` line in a reviewed change, then plan again. A
+`CanNotDelete` lock must also be removed by its owner before deletion. See
+[deleting or replacing the registry](../../infra/terraform/modules/containers/container-registry/README.md#deleting-or-replacing-the-registry).
 
 ## Routine operations
 

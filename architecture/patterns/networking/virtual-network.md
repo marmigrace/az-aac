@@ -50,7 +50,9 @@ network security group that you supply, except Azure reserved subnets. It does
 not create security groups, route tables, NAT gateways, peering, gateways,
 firewalls, private endpoints, DNS zones, role assignments or policy
 assignments. The example root adds one security group with Azure's default
-rules only. Inputs do not grant traffic permissions, and a security group with
+rules only. It rejects `AzureBastionSubnet` and cannot attach a NAT gateway or
+route table, so its subnets get no outbound internet path from the root. Call
+the module directly for either need. Inputs do not grant traffic permissions, and a security group with
 default rules is not proof of isolation. Review system routes and default rules
 against approved flows; see [network security groups](https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview)
 and [routing](https://learn.microsoft.com/azure/virtual-network/virtual-networks-udr-overview).
@@ -113,7 +115,7 @@ and security review; do not silently extend the baseline.
 | --- | --- |
 | Terraform root | [Single-service root](../../../infra/terraform/examples/virtual-network/README.md) calls the module, not a cross-domain composition. |
 | Terragrunt unit | Not implemented; coordinate any future root/backend pattern with the repository owner. |
-| Prerequisites | Root documents Terraform 1.9+, AzAPI 2.x, AzureRM 4.x and its provider lock; operator supplies approved inputs, existing resource group, identity and protected backend. Root defaults to local state; do not deploy using that default. Never commit credentials, state, plans or real addresses. |
+| Prerequisites | Root documents Terraform 1.9+, AzAPI 2.x, AzureRM 4.11 or later 4.x and its provider lock; operator supplies approved inputs, existing resource group, identity and protected backend. Root defaults to local state; do not deploy using that default. Never commit credentials, state, plans or real addresses. |
 | Verification | Module and root provide mock tests and documented local commands; results and tested revision are unverified here. Backend initialisation, Azure and end-to-end behaviour are unverified. |
 
 Any future Terragrunt unit must orchestrate a real Terraform root rather than

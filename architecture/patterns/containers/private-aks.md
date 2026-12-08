@@ -215,20 +215,36 @@ Types and validation are in
 | `node_subnet_id` | String; required | Existing subnet | Node placement |
 | `identity_id` | String; required | User-assigned identity | Network permissions |
 | `admin_group_object_ids` | List; required | At least one group | Cluster administration |
-| `outbound_type` | String; required | `userDefinedRouting` for this baseline; `userAssignedNATGateway` and `loadBalancer` are also accepted. The module also accepts `managedNATGateway`: **do not use it** (see below) | Egress path |
-| `system_node_pool`, `user_node_pool` | Objects; VM size required; counts default to 3 to 5 and 2 to 5 | At least two nodes each | Capacity from load testing |
+| `outbound_type` | String; required | `userDefinedRouting` for this baseline; `userAssignedNATGateway` and `loadBalancer` are also accepted. `managedNATGateway` is rejected (see below) | Egress path |
+| `system_node_pool`, `user_node_pool` | Objects; VM size required; counts default to 3 to 5 and 2 to 5 | At least three system nodes and two user nodes | Capacity from load testing |
 | `availability_zones` | List; default 1, 2 and 3 | Empty only in a region without zones | Zone placement |
 | `sku_tier` | String; default `Standard` | `Standard` or `Premium` | Service level and cost |
 | `defender_workspace_id` | String; default null (off) | Has a charge | Threat protection |
-| `diagnostic_settings`, `lock` | Default empty and null (off) | `CanNotDelete` locks only | Logs and delete protection |
+| `diagnostic_settings`, `lock` | Default empty and null (off) | `CanNotDelete` locks only. A diagnostic entry collects selected log categories, without `kube-audit` (see below) | Logs and delete protection |
 
 Microsoft says to use
 [`managedNATGateway` for AKS-managed virtual networks and
 `userAssignedNATGateway` for your own virtual network](https://learn.microsoft.com/en-us/azure/aks/egress-outboundtype).
-This module always uses an existing subnet, so `managedNATGateway` does not fit,
-although input validation allows it. Choose the outbound type before creating the
-cluster. **Changing it later disrupts network connectivity, changes the egress IP
-address and causes downtime for existing connections** (same source).
+This module always uses an existing subnet, so input validation rejects
+`managedNATGateway`. Choose the outbound type before creating the cluster.
+**Changing it later disrupts network connectivity, changes the egress IP address
+and causes downtime for existing connections** (same source).
+
+**Changing `user_node_pool.vm_size` replaces the user pool and deletes the old
+pool first**, so workloads have nowhere to run until the new pool is ready. Read
+[changes that cause an outage](../../../infra/terraform/modules/containers/kubernetes-service/README.md#changes-that-cause-an-outage)
+before changing a running cluster.
+
+A `diagnostic_settings` entry collects selected log categories by default, not
+`allLogs`. The selection is the module's choice and includes `kube-audit-admin`,
+which leaves out `get` and `list` events. It does not include `kube-audit`. If
+you need those events, add `kube-audit` to `log_categories`; a list you supply
+replaces the default, so keep the other categories you need. To collect
+everything, set `log_categories = []` and `log_groups = ["allLogs"]`. Resource
+logs have a charge, and Microsoft warns that
+[AKS logs, particularly `kube-audit`, can cost a lot](https://learn.microsoft.com/azure/aks/monitor-aks).
+**An existing entry that relied on the earlier `allLogs` default stops collecting
+`kube-audit` at the next apply.**
 
 The module outputs cluster ID, name, private FQDN, OIDC issuer URL and kubelet
 identity. It creates no registry, firewall, workspace, role assignment, backup or

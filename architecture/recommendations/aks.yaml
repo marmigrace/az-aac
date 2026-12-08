@@ -36,7 +36,7 @@ recommendations:
   evidence:
   - infra/terraform/modules/containers/kubernetes-service/main.tf
   - infra/terraform/modules/containers/kubernetes-service/variables.tf
-  note: Partial. A tainted system pool and a separate user pool, at least two nodes each (defaults 3 and 2). The module accepts a system pool minimum of two, below Microsoft's minimum of three, so set at least three. Microsoft pages differ on user pools (the compute decision tree gives three per user pool); three is the safer reading. VM sizes, capacity and pod placement are yours.
+  note: Partial. A tainted system pool and a separate user pool, with defaults of 3 and 2 minimum nodes. The module requires at least three system nodes and two user nodes. Microsoft pages differ on user pools (the compute decision tree gives three per user pool); three is the safer reading. VM sizes, capacity and pod placement are yours.
 - id: AKS-MS-004
   pillar: reliability
   section: checklist
@@ -386,7 +386,7 @@ recommendations:
   evidence:
   - infra/terraform/modules/containers/kubernetes-service/main.tf
   - infra/terraform/modules/containers/kubernetes-service/variables.tf
-  note: Partial. The cluster autoscaler is on for both pools, down to at least two nodes each. Keep the system pool minimum at three or more (see AKS-MS-003). Scale-in settings are not tuned or tested.
+  note: Partial. The cluster autoscaler is on for both pools, down to no fewer than three system nodes and two user nodes, the module minimums (see AKS-MS-003). Scale-in settings are not tuned or tested.
 - id: AKS-MS-049
   pillar: cost-optimization
   section: configuration

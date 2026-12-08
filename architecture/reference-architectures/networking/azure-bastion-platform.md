@@ -582,14 +582,13 @@ can create `AzureBastionSubnet` and associate an existing security group; its
 [single-service root](../../../infra/terraform/examples/virtual-network/README.md)
 does not deploy Bastion.
 
-**Warning:** that root also attaches one security group with only Azure's default
-rules to every subnet that is not exempt, including `AzureBastionSubnet`. Those
-rules are not enough. Microsoft says every
+That root rejects `AzureBastionSubnet`, because its shared security group has
+only Azure's default rules. Microsoft says every
 [Bastion rule](#network-security-group-rules) must exist, and that omitting any
 blocks the host from receiving platform updates
 ([NSG access](https://learn.microsoft.com/en-us/azure/bastion/bastion-nsg)).
-Before deploying Bastion, give the subnet a security group that carries the full
-rule set, in place of the root's default group.
+To create the subnet, call the module with your own security group that carries
+the full rule set.
 
 | Requirement and guardrail | Checkov, OPA and Azure Policy coverage | Gap and owner |
 | --- | --- | --- |

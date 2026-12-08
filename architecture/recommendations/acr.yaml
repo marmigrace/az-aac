@@ -290,8 +290,11 @@ recommendations:
   pillar: security
   section: configuration
   summary: Put a resource lock on the registry to prevent accidental deletion.
-  answer: not-covered
-  note: No resource lock is created or described. Image locks are a different control.
+  answer: you-do-it
+  evidence:
+  - architecture/runbooks/acr.md
+  - infra/terraform/modules/containers/container-registry/README.md
+  note: The module creates no lock; add a CanNotDelete lock yourself. Its prevent_destroy setting does not stop deletion outside Terraform. Image locks are a different control.
 - id: ACR-MS-034
   pillar: security
   section: configuration

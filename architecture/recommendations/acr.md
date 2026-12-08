@@ -18,7 +18,7 @@ Also used: <https://learn.microsoft.com/en-us/azure/container-registry/container
 Also used: <https://learn.microsoft.com/en-us/azure/container-registry/container-registry-soft-delete-policy>.
 Summaries are in our words; read the source before relying on a row.
 
-46 recommendations: 6 in code, 24 for you to do, 16 not covered.
+46 recommendations: 6 in code, 25 for you to do, 15 not covered.
 
 **In code** means code or a check here does it, at least in part: read the note.
 **You do it** means we give guidance or a runbook step only.
@@ -64,7 +64,7 @@ Summaries are in our words; read the source before relying on a row.
 | ACR-MS-030 | Protect the identities and storage used to import, export or transfer images. | You do it | [azure-container-registry-platform.md](../../architecture/reference-architectures/containers/azure-container-registry-platform.md), [private-acr-image-release.md](../../architecture/reference-architectures/containers/private-acr-image-release.md). Mentioned only as something to test for a copy path that is not built. |
 | ACR-MS-031 | Assign built-in Azure Policy definitions to audit or enforce registry settings. | You do it | [ACR.md](../../infra/policy-as-code/ACR.md). Custom definitions cover public access, admin account and tags only; none is assigned. |
 | ACR-MS-032 | Map built-in policy controls to your regulatory compliance standards. | Not covered | No compliance mapping is given. |
-| ACR-MS-033 | Put a resource lock on the registry to prevent accidental deletion. | Not covered | No resource lock is created or described. Image locks are a different control. |
+| ACR-MS-033 | Put a resource lock on the registry to prevent accidental deletion. | You do it | [acr.md](../../architecture/runbooks/acr.md), [README.md](../../infra/terraform/modules/containers/container-registry/README.md). The module creates no lock; add a CanNotDelete lock yourself. Its prevent_destroy setting does not stop deletion outside Terraform. Image locks are a different control. |
 | ACR-MS-034 | Tag registries with owner, environment and data classification. | In code | [variables.tf](../../infra/terraform/modules/containers/container-registry/variables.tf), [baseline.tftest.hcl](../../infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl), [GR_003_acr_tags.py](../../infra/policy-as-code/checkov/acr/GR_003_acr_tags.py), [GR_003.rego](../../infra/policy-as-code/opa/acr/GR_003.rego), [GR-003-acr-tags.json](../../infra/policy-as-code/azure-policy/acr/GR-003-acr-tags.json). Checks presence, not approved values. The Azure Policy definition is not assigned. |
 
 ## Cost Optimization
