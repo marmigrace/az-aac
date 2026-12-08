@@ -1,0 +1,19 @@
+flowchart TB
+  deploy["Recommended: reviewed pipeline and protected state"]
+  subgraph tenant["Microsoft Entra tenant (external)"]
+    subgraph sub["Subscription (adopter input), repeated per subscription and region"]
+      subgraph region["Azure region of the virtual network"]
+        watcher["Recommended: Network Watcher, one per region per subscription"]
+        flow["Recommended: flow log and connection monitor child resources"]
+        vnet["External: virtual network"]
+        storage["Recommended: storage account, same region and tenant"]
+      end
+    end
+  end
+  workspace["External: Log Analytics workspace, region may differ"]
+
+  deploy -->|"deploys and configures"| watcher
+  watcher -->|"contains"| flow
+  flow -.->|"targets"| vnet
+  vnet -->|"flow records"| storage
+  storage -->|"traffic analytics processing"| workspace

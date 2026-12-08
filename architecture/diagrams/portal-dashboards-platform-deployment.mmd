@@ -1,0 +1,15 @@
+flowchart TB
+  repo["Recommended: dashboard JSON in source control"]
+  pipeline["Recommended: reviewed deployment, tooling TBD"]
+  subgraph sub["Subscription (adopter input)"]
+    subgraph rg["Dashboard resource group (adopter input)"]
+      dash["Recommended: Microsoft.Portal/dashboards, location holds JSON only"]
+    end
+    storage["Optional: storage account for Markdown"]
+    policy["Optional: built-in inline Markdown policy"]
+  end
+
+  repo -.->|"review and release"| pipeline
+  pipeline -.->|"deploy"| dash
+  dash -.->|"tile links to file"| storage
+  policy -.->|"audit or deny"| dash
