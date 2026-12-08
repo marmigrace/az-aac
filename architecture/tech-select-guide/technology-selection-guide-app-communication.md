@@ -29,13 +29,25 @@ The service is chosen by the channel the application needs.
 
 ### 2.2 Decision Tree
 
-Use the criteria and validation checks below to identify a candidate. Verify it against workload requirements and authoritative product documentation.
+Apply to each channel the application needs. Stop at the first yes. The result
+is a starting candidate; confirm it with the
+[selection validation](#41-selection-validation) checks.
+
+1. Is voice, video or chat needed in the application? Architecture review. No
+   candidate is listed for voice or video.
+2. Are mobile push notifications needed? Architecture review (candidate: Azure
+   Notification Hubs).
+3. Is publish and subscribe over WebSockets needed without the SignalR library?
+   Architecture review (candidate: Azure Web PubSub).
+4. Must the server push real-time updates to connected web or app clients?
+   **Azure SignalR Service**.
+5. None of these: architecture review.
 
 ### 2.3 Alternatives and Exceptions
 
 | What the default can't provide | Use instead |
 | --- | --- |
-| Voice, video or chat in an application, mobile push notifications, or publish and subscribe over WebSockets without the SignalR library | A architecture review. Candidates include Azure Notification Hubs and Azure Web PubSub |
+| Voice, video or chat in an application, mobile push notifications, or publish and subscribe over WebSockets without the SignalR library | An architecture review. Candidates include Azure Notification Hubs and Azure Web PubSub |
 
 No candidate is listed for voice or video. Notification Hubs [does not officially support VoIP push notifications](https://learn.microsoft.com/en-us/azure/notification-hubs/notification-hubs-push-notification-overview).
 

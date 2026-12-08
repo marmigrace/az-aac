@@ -1,0 +1,33 @@
+{
+  "properties": {
+    "displayName": "GR-001 PostgreSQL flexible server public access disabled and no firewall rules",
+    "description": "Checks public network access and firewall rules; not private endpoint, DNS, routing or reachability.",
+    "mode": "All",
+    "metadata": {
+      "category": "PostgreSQL",
+      "guardrail": "GR-001"
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "metadata": { "displayName": "Effect" },
+        "allowedValues": ["Audit", "Deny", "Disabled"],
+        "defaultValue": "Audit"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "anyOf": [
+          {
+            "allOf": [
+              { "field": "type", "equals": "Microsoft.DBforPostgreSQL/flexibleServers" },
+              { "field": "Microsoft.DBforPostgreSQL/flexibleServers/network.publicNetworkAccess", "notEquals": "Disabled" }
+            ]
+          },
+          { "field": "type", "equals": "Microsoft.DBforPostgreSQL/flexibleServers/firewallRules" }
+        ]
+      },
+      "then": { "effect": "[parameters('effect')]" }
+    }
+  }
+}

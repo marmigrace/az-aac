@@ -32,13 +32,29 @@ Messages and events stay distinct. A message carries data the receiver must act 
 
 ### 2.2 Decision Tree
 
-Take each integration need in the solution, start at the top and stop at the first yes. The result is the starting candidate, confirmed by the selection validation checks.
+Take each integration need in the solution, start at the top and stop at the
+first yes. The result is the starting candidate, confirmed by the
+[selection validation](#41-selection-validation) checks.
+
+1. Is it an inventory of APIs and MCP servers? Architecture review (candidate:
+   Azure API Center).
+2. Is it an API call that needs a gateway with security, throttling or
+   versioning? **API Management**.
+3. Is it a workflow that calls other systems through connectors? **Logic Apps
+   Standard**.
+4. Is it a scheduled or bulk load of data? **Data Factory**; assess Fabric Data
+   Factory as the options table records.
+5. Is it a message the receiver must act on? **Service Bus**.
+6. Is it a time-ordered event stream, or must consumers replay it? **Event
+   Hubs**.
+7. Is it a discrete event to react to? **Event Grid**.
+8. None of these: architecture review.
 
 ### 2.3 Alternatives and Exceptions
 
 | What the defaults can't provide | Use instead |
 | --- | --- |
-| None of the above fits, such as an inventory of APIs and MCP servers | A architecture review. Candidates include Azure API Center |
+| None of the above fits, such as an inventory of APIs and MCP servers | An architecture review. Candidates include Azure API Center |
 
 ## 3. Technology Options
 

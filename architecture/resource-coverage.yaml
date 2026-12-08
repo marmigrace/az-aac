@@ -1,0 +1,254 @@
+# One row per Azure resource. COVERAGE.md is generated from this file.
+resources:
+- name: Virtual Network (hub-spoke landing zone)
+  domain: Networking
+  architecture: architecture/reference-architectures/networking/hub-spoke-landing-zone.md
+  patterns:
+  - architecture/patterns/networking/virtual-network.md
+  module: infra/terraform/modules/networking/virtual-network
+  requirements: architecture/requirements/vnet.yaml
+  adrs:
+  - architecture/adrs/0001-hub-spoke-private-link-networking.md
+  recommendations: architecture/recommendations/vnet.yaml
+  runbook: architecture/runbooks/virtual-network.md
+- name: Hub-spoke platform
+  domain: Networking
+  architecture: architecture/reference-architectures/networking/hub-spoke-platform.md
+- name: Network security and inspection (incl. NSG)
+  domain: Networking
+  architecture: architecture/reference-architectures/networking/network-security-inspection-platform.md
+- name: Private connectivity (Private Link, DNS)
+  domain: Networking
+  architecture: architecture/reference-architectures/networking/private-service-connectivity-platform.md
+- name: Hybrid connectivity (incl. ExpressRoute)
+  domain: Networking
+  architecture: architecture/reference-architectures/networking/hybrid-connectivity-platform.md
+- name: Edge traffic management
+  domain: Networking
+  architecture: architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
+- name: Regional traffic management
+  domain: Networking
+  architecture: architecture/reference-architectures/networking/regional-traffic-management-platform.md
+- name: Container Registry
+  domain: Containers
+  architecture: architecture/reference-architectures/containers/azure-container-registry-platform.md
+  patterns:
+  - architecture/patterns/containers/private-acr.md
+  module: infra/terraform/modules/containers/container-registry
+  requirements: architecture/requirements/acr.yaml
+  adrs:
+  - architecture/adrs/0002-immutable-container-promotion-acr.md
+  recommendations: architecture/recommendations/acr.yaml
+  runbook: architecture/runbooks/acr.md
+  service_guide: architecture/service-guides/containers/azure-container-registry.md
+- name: Kubernetes Service (AKS)
+  domain: Containers
+  architecture: architecture/reference-architectures/containers/azure-kubernetes-service-platform.md
+  patterns:
+  - architecture/patterns/containers/private-aks.md
+  module: infra/terraform/modules/containers/kubernetes-service
+  recommendations: architecture/recommendations/aks.yaml
+- name: Container Apps
+  domain: Containers
+  architecture: architecture/reference-architectures/containers/azure-container-apps-platform.md
+- name: Container Instances
+  domain: Containers
+  architecture: architecture/reference-architectures/containers/azure-container-instances-platform.md
+- name: GitHub Container Registry
+  domain: Containers
+  architecture: architecture/reference-architectures/containers/github-container-registry-platform.md
+- name: PostgreSQL
+  domain: Data
+  architecture: architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
+  patterns:
+  - architecture/patterns/data/private-postgresql-flexible-server.md
+  module: infra/terraform/modules/data/postgresql-flexible-server
+  adrs:
+  - architecture/adrs/0003-private-entra-only-postgresql-baseline.md
+  recommendations: architecture/recommendations/postgresql.yaml
+  runbook: architecture/runbooks/postgresql.md
+- name: Azure SQL (incl. Managed Instance)
+  domain: Data
+  architecture: architecture/reference-architectures/data/azure-sql-platform.md
+- name: SQL Server and Oracle on VMs
+  domain: Data
+  architecture: architecture/reference-architectures/data/database-engines-on-azure-vms-platform.md
+- name: Oracle Database@Azure
+  domain: Data
+  architecture: architecture/reference-architectures/data/oracle-database-at-azure-platform.md
+- name: Blob Storage
+  domain: Data
+  architecture: architecture/reference-architectures/data/azure-blob-storage-platform.md
+- name: Azure Files
+  domain: Data
+  architecture: architecture/reference-architectures/data/azure-files-platform.md
+- name: MySQL
+  domain: Data
+  architecture: architecture/reference-architectures/data/azure-database-for-mysql-platform.md
+- name: Managed Redis
+  domain: Data
+  architecture: architecture/reference-architectures/data/azure-managed-redis-platform.md
+- name: SQL Server enabled by Arc
+  domain: Data
+  architecture: architecture/reference-architectures/data/sql-server-enabled-by-azure-arc-platform.md
+- name: Database Migration Service
+  domain: Data
+  architecture: architecture/reference-architectures/data/azure-database-migration-service-platform.md
+- name: Data Lake Storage
+  domain: Data
+  architecture: architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
+- name: Data Explorer
+  domain: Data
+  architecture: architecture/reference-architectures/data/azure-data-explorer-platform.md
+- name: Databricks
+  domain: Data
+  architecture: architecture/reference-architectures/data/azure-databricks-platform.md
+- name: Fabric
+  domain: Data
+  architecture: architecture/reference-architectures/data/microsoft-fabric-platform.md
+- name: Managed Disks
+  domain: Data
+  architecture: architecture/reference-architectures/data/azure-managed-disks-platform.md
+- name: Elastic SAN
+  domain: Data
+  architecture: architecture/reference-architectures/data/azure-elastic-san-platform.md
+- name: Container Storage
+  domain: Data
+  architecture: architecture/reference-architectures/data/azure-container-storage-platform.md
+- name: NetApp Files
+  domain: Data
+  architecture: architecture/reference-architectures/data/azure-netapp-files-platform.md
+- name: Managed Lustre
+  domain: Data
+  architecture: architecture/reference-architectures/data/azure-managed-lustre-platform.md
+- name: App Service
+  domain: Compute
+  architecture: architecture/reference-architectures/compute/azure-app-service-platform.md
+- name: Functions
+  domain: Compute
+  architecture: architecture/reference-architectures/compute/azure-functions-platform.md
+- name: Virtual Machines
+  domain: Compute
+  architecture: architecture/reference-architectures/compute/azure-virtual-machine-platform.md
+- name: VM Scale Sets
+  domain: Compute
+  architecture: architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
+- name: Virtual Desktop
+  domain: Compute
+  architecture: architecture/reference-architectures/compute/azure-virtual-desktop-platform.md
+- name: Batch
+  domain: Compute
+  architecture: architecture/reference-architectures/compute/azure-batch-platform.md
+- name: Arc-enabled servers
+  domain: Compute
+  architecture: architecture/reference-architectures/compute/azure-arc-enabled-servers-platform.md
+- name: VM Image Builder
+  domain: Compute
+  architecture: architecture/reference-architectures/compute/azure-vm-image-builder-platform.md
+- name: DevTest Labs
+  domain: Compute
+  architecture: architecture/reference-architectures/compute/azure-devtest-labs-platform.md
+- name: Event Hubs
+  domain: Integration
+  architecture: architecture/reference-architectures/integration/azure-event-hubs-streaming-platform.md
+  patterns:
+  - architecture/patterns/integration/private-event-hubs.md
+- name: Event Grid
+  domain: Integration
+  architecture: architecture/reference-architectures/integration/azure-event-grid-platform.md
+  patterns:
+  - architecture/patterns/integration/event-grid-event-distribution.md
+- name: Service Bus
+  domain: Integration
+  architecture: architecture/reference-architectures/integration/azure-service-bus-messaging-platform.md
+- name: API Management
+  domain: Integration
+  architecture: architecture/reference-architectures/integration/azure-api-management-platform.md
+- name: API Center
+  domain: Integration
+  architecture: architecture/reference-architectures/integration/azure-api-center-platform.md
+- name: Application communication
+  domain: Integration
+  architecture: architecture/reference-architectures/integration/azure-application-communication-platform.md
+- name: Workflow and data movement (Logic Apps, Data Factory)
+  domain: Integration
+  architecture: architecture/reference-architectures/integration/azure-workflow-data-movement-platform.md
+- name: App Configuration
+  domain: Integration
+  architecture: architecture/reference-architectures/integration/azure-app-configuration-platform.md
+- name: Power Platform
+  domain: Integration
+  architecture: architecture/reference-architectures/integration/power-platform-azure-integration-platform.md
+- name: Microsoft Foundry
+  domain: AI
+  architecture: architecture/reference-architectures/ai/microsoft-foundry-platform.md
+- name: AI Search
+  domain: AI
+  architecture: architecture/reference-architectures/ai/azure-ai-search-platform.md
+- name: AI gateway
+  domain: AI
+  architecture: architecture/reference-architectures/ai/azure-ai-gateway-platform.md
+- name: AI services
+  domain: AI
+  architecture: architecture/reference-architectures/ai/azure-ai-services-platform.md
+- name: Identity and access (incl. managed identities)
+  domain: Security
+  architecture: architecture/reference-architectures/security/platform-identity-access.md
+- name: Secrets and keys (Key Vault)
+  domain: Security
+  architecture: architecture/reference-architectures/security/secrets-key-management-platform.md
+- name: Defender for Cloud
+  domain: Security
+  architecture: architecture/reference-architectures/security/cloud-security-posture-threat-protection-platform.md
+- name: Entra External ID
+  domain: Security
+  architecture: architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+- name: Azure Monitor (incl. Application Insights)
+  domain: Management
+  architecture: architecture/reference-architectures/management/azure-monitor-platform.md
+  patterns:
+  - architecture/patterns/management/central-monitoring.md
+- name: Backup
+  domain: Management
+  architecture: architecture/reference-architectures/management/azure-backup-platform.md
+- name: Site Recovery
+  domain: Management
+  architecture: architecture/reference-architectures/management/azure-site-recovery-platform.md
+- name: Network Watcher
+  domain: Management
+  architecture: architecture/reference-architectures/management/network-watcher-platform.md
+- name: Automation
+  domain: Management
+  architecture: architecture/reference-architectures/management/azure-automation-platform.md
+- name: Chaos Studio
+  domain: Management
+  architecture: architecture/reference-architectures/management/azure-chaos-studio-platform.md
+- name: Portal dashboards
+  domain: Management
+  architecture: architecture/reference-architectures/management/azure-portal-dashboards-platform.md
+- name: Database watcher (retiring)
+  domain: Management
+  architecture: architecture/reference-architectures/management/database-watcher-platform.md
+- name: ARM and Bicep deployment
+  domain: Management
+  architecture: architecture/reference-architectures/management/arm-bicep-deployment-platform.md
+- name: Azure Policy
+  domain: Governance
+  architecture: architecture/reference-architectures/governance/azure-policy-governance-platform.md
+- name: Cost Management
+  domain: Governance
+  architecture: architecture/reference-architectures/governance/azure-cost-management-allocation-platform.md
+- name: Management groups and subscriptions
+  domain: Governance
+  architecture: architecture/reference-architectures/governance/management-groups-subscriptions-platform.md
+- name: Bastion
+  domain: Networking
+- name: NAT Gateway
+  domain: Networking
+- name: Virtual WAN
+  domain: Networking
+- name: DDoS Protection
+  domain: Networking
+supporting:
+- architecture/reference-architectures/containers/private-acr-image-release.md
+- architecture/reference-architectures/data/selection-platform-common.md

@@ -39,7 +39,8 @@ recommendations:
   evidence:
   - architecture/patterns/data/private-postgresql-flexible-server.md
   - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
-  note: Failover and restore tests are recommended. Regional recovery is not designed.
+  - architecture/runbooks/postgresql.md
+  note: Failover and restore tests are recommended and a restore runbook is untested. Regional recovery is not designed.
 - id: PSQL-MS-005
   pillar: reliability
   section: checklist
@@ -75,7 +76,8 @@ recommendations:
   evidence:
   - architecture/patterns/data/private-postgresql-flexible-server.md
   - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
-  note: A restore test is described; no frequency is set and none has been run.
+  - architecture/runbooks/postgresql.md
+  note: A restore test and runbook are described; no frequency is set and neither has been run.
 - id: PSQL-MS-009
   pillar: security
   section: checklist
@@ -99,7 +101,7 @@ recommendations:
   evidence:
   - infra/terraform/modules/data/postgresql-flexible-server/main.tf
   - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
-  note: Partial. Public access is off, there are no firewall rules and a private endpoint is created. Security group rules are yours; no PostgreSQL policy checks it.
+  note: Partial. Public access is off, there are no firewall rules and a private endpoint is created. Security group rules are yours; see the guardrail coverage register for policy checks.
 - id: PSQL-MS-012
   pillar: security
   section: checklist
@@ -283,7 +285,8 @@ recommendations:
   - architecture/patterns/data/private-postgresql-flexible-server.md
   - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
   - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
-  note: diagnostic_settings is optional and empty by default. There is no runbook and the guides are not linked.
+  - architecture/runbooks/postgresql.md
+  note: diagnostic_settings is optional and empty by default. Only a restore runbook exists and the troubleshooting guides are not linked.
 - id: PSQL-MS-037
   pillar: operational-excellence
   section: checklist
@@ -291,7 +294,7 @@ recommendations:
   answer: you-do-it
   evidence:
   - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
-  note: Compatibility assessment is recommended; pre-upgrade validation checks are not mentioned.
+  note: Version support dates and compatibility testing are covered; pre-upgrade validation checks are not mentioned.
 - id: PSQL-MS-038
   pillar: operational-excellence
   section: configuration

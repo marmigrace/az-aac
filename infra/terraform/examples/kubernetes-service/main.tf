@@ -28,4 +28,11 @@ module "kubernetes_service" {
   outbound_type          = var.outbound_type
   system_node_pool       = var.system_node_pool
   user_node_pool         = var.user_node_pool
+
+  availability_zones    = var.availability_zones
+  sku_tier              = var.sku_tier
+  defender_workspace_id = var.defender_workspace_id
+  diagnostic_settings   = var.diagnostic_settings
+  lock                  = var.lock
+  enable_telemetry      = var.enable_telemetry
 }

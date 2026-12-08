@@ -4,6 +4,7 @@ Pick the line that matches what you want to do.
 
 | I want to | Go to |
 | --- | --- |
+| See what exists for each resource | [Resource coverage](COVERAGE.md) |
 | Choose an Azure service | [Selection guides](architecture/tech-select-guide/README.md) |
 | Understand a platform design | [Reference architectures](architecture/reference-architectures/README.md) |
 | Reuse a buildable component | [Patterns](architecture/patterns/README.md) |

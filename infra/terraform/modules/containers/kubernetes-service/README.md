@@ -35,6 +35,11 @@ role assignment, backup or policy assignment.
 
 Terraform state can hold cluster credentials. Protect it.
 
+`scripts/tests/test_secure_module_settings.py` pins the arguments passed to the
+Microsoft module; update it only after a security review. The module has no
+maintenance window input, so set the window outside this module.
+
 Tests use mock providers. An offline plan on 2026-12-08 showed the settings
-above in the planned resources. Nothing has been deployed to Azure. Automated
-policy checks for this module are not written yet.
+above in the planned resources. Nothing has been deployed to Azure.
+[Policy checks](../../../../policy-as-code/AKS.md) cover part of the guardrails
+and have not been run against a real plan.

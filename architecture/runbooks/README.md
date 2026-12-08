@@ -5,6 +5,7 @@ tested.
 
 - [Private Azure Container Registry](acr.md)
 - [Virtual Network](virtual-network.md)
+- [Azure Database for PostgreSQL restore](postgresql.md)
 
 Requirements they support are in the
 [requirement registers](../requirements/README.md).

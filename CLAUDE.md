@@ -11,6 +11,7 @@ Run commands from the repository root.
 - `python scripts/validate_docs.py`
 - `python scripts/validate_requirements.py`
 - `python scripts/check_recommendations.py` (`--write` regenerates the tables)
+- `python scripts/check_resource_coverage.py` (`--write` regenerates `COVERAGE.md`)
 - `python -m pytest -q scripts/tests infra/policy-as-code`
 - `opa test infra/policy-as-code/opa`
 - `python scripts/validate_adrs.py`

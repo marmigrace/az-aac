@@ -40,6 +40,7 @@ locals {
     os_sku                = "Ubuntu"
     vnet_subnet_id        = var.node_subnet_id
     availability_zones    = var.availability_zones
+    tags                  = var.tags
   }
 
   system_pool = merge(local.pool_defaults, {

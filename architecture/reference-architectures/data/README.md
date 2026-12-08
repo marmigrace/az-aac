@@ -25,5 +25,5 @@ Place data-domain reference architecture documents and diagrams in this director
   — shared guidance, not an independently offered service.
 
 The SQL design includes Managed Instance and the Hyperscale exception; the
-PostgreSQL design includes Flexible Server and the elastic clusters exception.
+PostgreSQL design covers Flexible Server, with elastic clusters as assessment only.
 Variant support and product behaviour remain unverified.

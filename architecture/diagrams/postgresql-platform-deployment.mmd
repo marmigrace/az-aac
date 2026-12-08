@@ -1,0 +1,21 @@
+flowchart LR
+  pipeline["External: deployment identity and pipeline"]
+  state["External: protected Terraform state"]
+
+  subgraph region["One Azure region (adopter input)"]
+    subgraph vnet["Existing virtual network (external)"]
+      pe["In code: private endpoint in an existing subnet"]
+    end
+    primary["In code: primary server"]
+    standby["In code, default: zone-redundant standby"]
+    backup["In code: automated backups"]
+  end
+
+  dns["External: private DNS zone"]
+
+  pipeline -->|"read and write"| state
+  pipeline -->|"deploy"| primary
+  pe -->|"Private Link"| primary
+  pe -->|"DNS zone group"| dns
+  primary -->|"synchronous replication"| standby
+  primary -->|"back up"| backup

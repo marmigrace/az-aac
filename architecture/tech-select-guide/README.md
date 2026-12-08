@@ -47,7 +47,7 @@ which the networking guide also explicitly names as exception candidates.
 | Databases | Azure Database for PostgreSQL Flexible Server | [PostgreSQL](../reference-architectures/data/azure-database-for-postgresql-platform.md) — Flexible Server variant unverified |
 | Databases | SQL Server on Azure VMs; Oracle on Azure VMs | [Database engines on Azure VMs](../reference-architectures/data/database-engines-on-azure-vms-platform.md) — grouped; engine and vendor support unverified |
 | Databases | Oracle Database@Azure — exception | [Oracle Database@Azure](../reference-architectures/data/oracle-database-at-azure-platform.md) |
-| Databases | PostgreSQL elastic clusters — exception | [PostgreSQL](../reference-architectures/data/azure-database-for-postgresql-platform.md) — elastic variant unverified |
+| Databases | PostgreSQL elastic clusters — exception | [PostgreSQL](../reference-architectures/data/azure-database-for-postgresql-platform.md) — assessment only; no elastic cluster design |
 | Databases | Azure SQL Database Hyperscale — exception | [Azure SQL](../reference-architectures/data/azure-sql-platform.md) — SQL Database variant, not Managed Instance; support unverified |
 | [Integration](technology-selection-guide-integration.md) | API Management | [API Management](../reference-architectures/integration/azure-api-management-platform.md) |
 | Integration | Logic Apps Standard; Data Factory | [Workflow and data movement](../reference-architectures/integration/azure-workflow-data-movement-platform.md) — grouped, separate service interfaces unverified |
@@ -72,7 +72,8 @@ service requiring a platform RA. Unnamed alternatives still require review.
 The [selection workflow](./technology-selection-guide-workflow.drawio) remains
 an editable Draw.io diagram. The Word guides have been converted to Markdown.
 Embedded decision-tree images and organisation-specific sections were excluded
-from the public-safe copies.
+from the public-safe copies; each guide has a text decision tree built from its
+own criteria.
 
 Validate Azure product claims against current primary documentation before
 relying on them. Selection guidance is not a substitute for workload-specific

@@ -1,0 +1,28 @@
+{
+  "properties": {
+    "displayName": "GR-001 AKS private cluster enabled",
+    "description": "Checks the private API server only; not node public IPs, DNS, routing, egress or network policies.",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "Kubernetes",
+      "guardrail": "GR-001"
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "metadata": { "displayName": "Effect" },
+        "allowedValues": ["Audit", "Deny", "Disabled"],
+        "defaultValue": "Audit"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          { "field": "type", "equals": "Microsoft.ContainerService/managedClusters" },
+          { "field": "Microsoft.ContainerService/managedClusters/apiServerAccessProfile.enablePrivateCluster", "notEquals": true }
+        ]
+      },
+      "then": { "effect": "[parameters('effect')]" }
+    }
+  }
+}

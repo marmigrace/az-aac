@@ -11,278 +11,402 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status and version | Design, 0.1 |
+| Maturity and version | Guidance, 0.2 |
 | Domain | Data; networking, security, management and governance dependencies |
-| Owner | Platform service owner: unverified |
-| Last reviewed | Unverified; written 2026-12-08 |
+| Owner | Platform service owner: adopter input |
+| Last reviewed | 2026-12-08; document, module code and the linked sources. Nothing deployed or tested |
 
-## Business need and platform outcome
+## Problem
 
-The programme request identifies a shared managed PostgreSQL platform for
-multiple workload teams (PG-SRC-001). The recommended outcome is a reusable
-service boundary for provisioning, access, protection and operation, not a
-workload data model. The programme is described as approved, but the
-approval record, business case, baseline, target estate, funding and service
-acceptance are not supplied.
+Several workload teams need managed PostgreSQL with private access, defined
+protection and a clear operating owner. Without a shared service boundary, each
+team chooses its own access, recovery and cost arrangements.
 
-## Applicability and boundaries
+## Drivers
 
-Consider Azure Database for PostgreSQL flexible server when supported
-PostgreSQL versions, extensions, clients and vendor requirements fit the
-consumer. Verify each combination before onboarding. Use the
-[database selection guide](../../tech-select-guide/technology-selection-guide-databases.md)
-to compare alternatives; its specific feature claims require independent
-verification. Self-managed PostgreSQL, workload schema, queries and
-application architecture are outside scope. Consumers own data and workload
-recovery validation. Platform operations and enterprise identity, network,
-DNS, landing-zone and monitoring services are recommended dependencies, not
-evidenced services. Shared server placement does not itself isolate consumers;
-no baseline or target deployment is evidenced.
+| Driver | Source | Status |
+| --- | --- | --- |
+| A reusable managed PostgreSQL service for more than one workload team | PG-SRC-001 | Design assumption |
+| Private network paths, encryption, least privilege and cost tags | PG-SRC-003 | Repository guardrails |
+| Availability and recovery matched to each consumer's need | PG-SRC-001/004 | Targets are adopter inputs |
+
+## Benefits
+
+Expected, not measured: consistent private access and Microsoft Entra
+authentication, one place to agree protection and operations, and visible cost
+ownership. The adopting organisation names the owner of each measure.
+
+## Scope
+
+### Applicability
+
+Consider Azure Database for PostgreSQL flexible server when the supported
+versions, extensions, clients and vendor requirements fit the consumer. Verify
+each combination before onboarding. Compare alternatives with the
+[database selection guide](../../tech-select-guide/technology-selection-guide-databases.md).
+
+### Inclusions
+
+The managed server boundary: provisioning, private access, identity,
+protection, monitoring duties and the consumer lifecycle.
+
+### Exclusions
+
+Self-managed PostgreSQL, workload schema, queries and application architecture.
+Consumers own their data and validate workload recovery. Identity, network,
+DNS, landing-zone and monitoring services are external dependencies.
+
+### Backlog
+
+| Backlog item | Related IDs | Owner and priority |
+| --- | --- | --- |
+| Cross-region recovery design | PG-REQ-003 | Data platform; adopter input |
+| Customer-managed key design | PG-REQ-002 | Security; adopter input |
+| Sizing, connection pooling and load test method | PG-REQ-004 | Data platform; adopter input |
+| Requirement register for the PostgreSQL slice | PG-REQ-006 | Solution architect; adopter input |
 
 ### Platform service contract
 
-| Element | Recommended scope, expectation or gap | Owner and evidence |
+| Element | Scope or required input | Owner |
 | --- | --- | --- |
-| Consumers and interfaces | Workload teams request managed PostgreSQL capacity and access; client, engine and Azure management interface versions and eligibility remain to be agreed. | Platform and consumer roles recommended; PG-SRC-001/002. |
-| Variants and prerequisites | Flexible server is the candidate service; version, extensions, network mode, capacity, availability and recovery variants are not an approved catalogue. Consumers provide compatibility, classification, isolation, region, usage and recovery needs. | Platform, consumer, network and security; agreement unverified. |
-| Service expectations | Availability, support hours, capacity, RPO/RTO, retention, costs and onboarding lead time are unverified. | Service and business owners to agree; no SLO evidence. |
-| Ownership and boundaries | Platform recommends service configuration and incident management; consumer owns data, database permissions and application tests; enterprise teams operate shared dependencies and Microsoft provides the selected Azure service. | Responsibility and escalation agreement unverified. |
+| Consumers and interfaces | Workload teams request a server or database and access. Intake format, eligibility, client versions and support hours are adopter inputs. | Platform and consumer |
+| Variants and prerequisites | One built baseline (below). Consumers provide compatibility, classification, isolation, region, usage and recovery needs. | Platform, consumer, network, security |
+| Authentication limit | Microsoft Entra authentication only. The module has no input for password authentication, so a client or migration tool that cannot use Microsoft Entra tokens cannot use this baseline. | Platform and consumer |
+| Service expectations | Availability, RPO, RTO, retention, capacity, cost and onboarding lead time are adopter inputs. See the requirement targets. | Service and business owners |
+| Ownership and boundaries | Platform configures and operates the server; consumer owns data, database permissions and application tests; shared-service teams run dependencies; Microsoft provides the Azure service. | Escalation path: adopter input |
+
+### Required decision: tenancy
+
+Do not offer the service as shared until this is recorded. The module builds
+one server and no databases, so every option needs work outside the module.
+
+| Tenancy option | Isolation and trade-off | Grant method to define | Cost allocation to define |
+| --- | --- | --- | --- |
+| One server per consumer | Separate compute, parameters, restore point and network endpoint. Highest cost and most servers to operate. | Microsoft Entra group per server role; the platform keeps the server administrator group. | Server cost goes to the consumer through the GR-003 tags. |
+| One server, one database per consumer | Consumers share compute, storage, connections, parameters, maintenance and restore. Contention and wider impact of failure. | Microsoft Entra groups mapped to database roles per database; revoke default cross-database access and test denial. | Server tags cannot split cost between databases. Agree an apportionment key, such as an equal share or measured usage, and who pays unused capacity. |
+| One database, one schema per consumer | Weakest isolation; depends entirely on database permissions. | Role per schema, with tested denial. | As above. |
+
+**Inputs the adopting organisation supplies:** the option per environment and
+data classification, who approves grants, the review interval, and the cost
+allocation method. Database role creation for Microsoft Entra principals is in
+[Microsoft Entra authentication](https://learn.microsoft.com/en-us/azure/postgresql/security/security-entra-concepts);
+the steps are not tested here. A shared server restores as a whole to a new
+server, so recovering one consumer's data needs an extra copy step.
 
 ## Requirements and traceability
 
-PG-REQ-001–006 are design requirements derived from the request and
-repository guidance, not an approved requirements baseline. Acceptance
-criteria and actual consumer needs are missing.
+PG-REQ-001 to PG-REQ-006 are design requirements, not an approved baseline.
+"Input" marks a value the adopting organisation supplies.
 
-| Source ID | Source and provenance | Verification |
+| Source ID | Source | Verification |
 | --- | --- | --- |
-| PG-SRC-001 | Programme request, 2026-12-08. | Request received; separate programme approval evidence not supplied. |
-| PG-SRC-002 | [Microsoft Learn: Azure Database for PostgreSQL overview](https://learn.microsoft.com/en-us/azure/postgresql/overview). | Checked during authoring 2026-12-08: managed PostgreSQL flexible server; no independent verification for this design. Does not verify versions, network modes, tiers or recovery. |
-| PG-SRC-003 | [Domain register](../../capabilities/azure-domain-register.yaml), version 1; [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md). | Repository files inspected; revision unrecorded. GR-001 applies to connecting networks. |
-| PG-SRC-004 | [Template](../../../template/reference-architecture-template.md), [data patterns](../../patterns/data/README.md) and [ADR catalogue](../../adrs/README.md). | Repository files inspected; revision unrecorded. |
+| PG-SRC-001 | Design assumption: a shared managed PostgreSQL platform for several workload teams. | No approval record, business case, estate or funding; these are adopter inputs. |
+| PG-SRC-002 | [Azure Database for PostgreSQL overview](https://learn.microsoft.com/en-us/azure/postgresql/overview). | Checked 2026-12-08 for the managed service and the zone-redundant HA restriction. Other behaviour is cited where used. |
+| PG-SRC-003 | [Domain register](../../capabilities/azure-domain-register.yaml); [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md). | Repository files. |
+| PG-SRC-004 | [Reference architecture template](../../../template/reference-architecture-template.md), [data patterns](../../patterns/data/README.md), [ADR catalogue](../../adrs/README.md). | Repository files. |
 
-| ID | Requirement and source | Design, decision, pattern and guardrail trace | Acceptance and validation |
-| --- | --- | --- | --- |
-| PG-REQ-001 | Offer a managed PostgreSQL service interface (PG-SRC-001/002). | PG-DEC-001; flexible server block; [pattern](../../patterns/data/private-postgresql-flexible-server.md): guidance; module exists, no automated policy checks. | Engine, extension and client compatibility tests unverified; platform and consumer. |
-| PG-REQ-002 | Bound connectivity, access and data protection (PG-SRC-003). | PG-DEC-002; GR-001/002; PG-RISK-001/002; [pattern](../../patterns/data/private-postgresql-flexible-server.md): guidance; module exists, no automated policy checks. | Positive and negative access, DNS, transport and encryption tests absent; security and network. |
-| PG-REQ-003 | Define availability and recovery by consumer need (PG-SRC-001/004). | PG-DEC-003; protection block; [pattern](../../patterns/data/private-postgresql-flexible-server.md): guidance; module exists, no automated policy checks; GR-002 for encryption. | RPO/RTO, failure scenarios and restore test unverified; service and data owners. |
-| PG-REQ-004 | Plan performance, capacity and cost attribution (PG-SRC-003/004). | PG-DEC-004; GR-003; [pattern](../../patterns/data/private-postgresql-flexible-server.md): guidance; module exists, no automated policy checks. | Load profile, limits, budgets and effective tags unverified; platform and finance. |
-| PG-REQ-005 | Define operations and consumer lifecycle (PG-SRC-001/004). | PG-DEC-005; operating model; [pattern](../../patterns/data/private-postgresql-flexible-server.md): guidance; module exists, no automated policy checks. | Runbooks, support and handover unverified; operations. |
-| PG-REQ-006 | Trace implementation and controls before promotion (PG-SRC-003/004). | PG-DEC-005; deployment and guardrail tables; [pattern](../../patterns/data/private-postgresql-flexible-server.md): guidance; module exists, no automated policy checks. | Components, tests and enforcement unverified; engineering and security. |
+| ID | Requirement and source | Target or acceptance criterion | Design, decision and pattern | Validation and owner |
+| --- | --- | --- | --- | --- |
+| PG-REQ-001 | Offer a managed PostgreSQL service interface (PG-SRC-001/002). | Each consumer's version, extensions and drivers pass a test before onboarding. Input: supported catalogue. | PG-DEC-001; [pattern](../../patterns/data/private-postgresql-flexible-server.md). | Not run; platform and consumer. |
+| PG-REQ-002 | Bound connectivity, access and data protection (PG-SRC-003). | Public and unapproved paths fail; unencrypted and unauthorised connections fail. Input: approved client networks and roles. | PG-DEC-002; GR-001/002; [ADR-0003](../../adrs/0003-private-entra-only-postgresql-baseline.md). | Not run; security and network. |
+| PG-REQ-003 | Define availability and recovery by consumer need (PG-SRC-001/004). | A restore and a failover meet the targets. Input: availability target, RPO, RTO, retention, regional recovery need. | PG-DEC-003; [restore runbook](../../runbooks/postgresql.md). | Not run; service and data owners. |
+| PG-REQ-004 | Plan performance, capacity and cost attribution (PG-SRC-003/004). | Load test passes at expected peak; required tags present; cost reconciles to an owner. Input: load profile, limits, budget, allocation method. | PG-DEC-004; GR-003; tenancy decision. | Not run; platform and finance. |
+| PG-REQ-005 | Define operations and consumer lifecycle (PG-SRC-001/004). | Each lifecycle activity has a procedure and an owner. Input: support hours, response times, escalation. | PG-DEC-005; operating model. | Not run; operations. |
+| PG-REQ-006 | Trace implementation and controls before promotion (PG-SRC-003/004). | Each applicable guardrail has recorded coverage or a recorded gap. Input: approver and exception record. | PG-DEC-005; [coverage register](../../guardrails/coverage.yaml). | Engineering and security. |
 
-| Record and stable ID | Version and source of truth | Provenance, downstream links and verification |
-| --- | --- | --- |
-| PG-SRC-001–004, PG-REQ-001–006, PG-DEC-001–005 | This design, 0.1, pending owner agreement; repository revision unrecorded. | Local recommendations, not approved requirements or ADRs; platform architect to review. |
-| ADR-0001, GR-001–003 | Linked repository records; revision unrecorded. | ADR-0001 is Recommended; guardrails state intent, not live enforcement. Security and network to verify applicability. |
-| Pattern, deployment, tests and evidence | A guidance-level [pattern](../../patterns/data/private-postgresql-flexible-server.md), module and single-service root exist, with mock-provider tests and no automated policy checks. PG-SRC-003 lists a different module path; authoritative evidence unverified. | PG-REQ-001–006 map to gaps below; engineering and policy owners to establish provenance and evidence. |
+PG-SRC, PG-REQ, PG-DEC, PG-RISK and PG-OPEN identifiers are held in this
+document. No machine-readable PostgreSQL requirement register exists.
 
-No shared machine-readable traceability model is evidenced. The repository
-owner should confirm the canonical model and revisions; links do not establish
-implementation, assignment or approval.
+## Diagrams
 
-## Platform architecture
+### Context and logical view
 
-### Topology and flows
+Guidance; not deployed. Version 0.2, 2026-12-08.
+[Source](../../diagrams/postgresql-platform-context.mmd). Not visually reviewed.
 
-**Diagram placeholder:** For platform architects, create context and logical
-flow views after owner agreement using the
-[diagram standard](../../diagrams/README.md). Show recommended flexible server,
-consumer and operator trust boundaries, external identity, network, DNS,
-monitoring and protection dependencies, and directional database,
-management and telemetry flows. Label variants and dependencies as recommended
-or external. Editable source and rendered figures are missing; no visual
-inspection has occurred.
+```mermaid
+flowchart LR
+  consumers["External: workload applications"]
+  operators["External: platform operators"]
 
-Text view: a consumer initiates PostgreSQL requests across agreed network and
-identity boundaries to the managed service. Operators initiate management
-changes across a separate privileged boundary. Telemetry flows to an external
-monitoring capability; recovery depends on selected service options and
-operating procedures. DNS, connectivity and identity are external
-dependencies. Regional placement and cross-region paths are unverified. No
-component is asserted deployed.
+  subgraph platform["PostgreSQL platform responsibility"]
+    server["In code: flexible server, public access off"]
+  end
 
-### Components, standards and interfaces
+  subgraph shared["Shared services (external)"]
+    entra["External: Microsoft Entra ID"]
+    network["External: network and private DNS"]
+    monitor["External: monitoring and incident response"]
+    arm["External: Azure management plane"]
+  end
 
-| Building block | Platform role and requirements | Interface, standard or dependency | Owner and evidence |
-| --- | --- | --- | --- |
-| PostgreSQL flexible server | Managed database capability; PG-REQ-001/003/004. | PostgreSQL clients, engine versions, extensions, server isolation and capacity combinations need validation; PG-SRC-002 establishes managed service only. | Platform; a [module](../../../infra/terraform/modules/data/postgresql-flexible-server/README.md) sets a baseline configuration, not deployed. |
-| Identity and access | Separate administrative and consumer access; PG-REQ-002. | GR-002 least privilege and managed identity preference where supported; database roles, supported authentication and secure fallback require verification. | Identity, security and platform; unverified. |
-| Network and DNS | Controlled paths; PG-REQ-002. | GR-001 and recommended [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md); service network modes, private endpoint support, DNS and public-access controls require product-specific verification. | Network; no client path tests. |
-| Protection and telemetry | Recovery and operations; PG-REQ-003/005. | Protection configuration, key ownership, monitoring and alert routing depend on selected options and enterprise services; compatibility unverified. | Platform, data protection and monitoring; evidence absent. |
+  consumers -->|"PostgreSQL over TLS, private path"| server
+  consumers -->|"request token"| entra
+  consumers -->|"resolve name"| network
+  operators -->|"change configuration"| arm
+  arm -->|"manage"| server
+  operators -->|"administer database over private path"| server
+  server -->|"logs and metrics, when configured"| monitor
+```
 
-### Enterprise integration
+Text description: applications get a Microsoft Entra token, resolve the server
+name privately and connect over TLS. Operators change Azure configuration
+through the management plane and administer the database over the private
+path; these are separate trust boundaries. Telemetry flows only when
+`diagnostic_settings` is supplied.
 
-| Area | Interface, dependency and responsibilities | Evidence or gap |
-| --- | --- | --- |
-| Landing zone | Enterprise supplies placement and policy scope; platform defines server boundaries; consumer specifies isolation and region. | Baseline and placement unverified. |
-| Identity | Identity team supplies identities; platform manages privileged service access; consumer manages application identities and database grants. | Supported methods, roles and emergency access unverified. |
-| Networking | Network team supplies connectivity and DNS; platform configures the service boundary; consumer tests its client. | Network mode and resolution unverified. |
-| Governance | Governance owns policy scopes and exceptions; platform maintains tags; consumer supplies classification and allocation inputs. | Assignment, tag catalogue and exceptions unverified. |
-| Monitoring | Monitoring team supplies collection and routing; platform responds to service incidents; consumer owns application symptoms. | Signals, retention and escalation unverified. |
+### Deployment view
 
-## Technical design and decisions
+Guidance; not deployed. Version 0.2, 2026-12-08.
+[Source](../../diagrams/postgresql-platform-deployment.mmd). Region,
+subscription and network placement are adopter inputs.
 
-All decisions below are local recommendations, not accepted ADRs or Microsoft
-requirements. Relevant enterprise ADR candidates and decision rights remain
-unagreed.
+```mermaid
+flowchart LR
+  pipeline["External: deployment identity and pipeline"]
+  state["External: protected Terraform state"]
+
+  subgraph region["One Azure region (adopter input)"]
+    subgraph vnet["Existing virtual network (external)"]
+      pe["In code: private endpoint in an existing subnet"]
+    end
+    primary["In code: primary server"]
+    standby["In code, default: zone-redundant standby"]
+    backup["In code: automated backups"]
+  end
+
+  dns["External: private DNS zone"]
+
+  pipeline -->|"read and write"| state
+  pipeline -->|"deploy"| primary
+  pe -->|"Private Link"| primary
+  pe -->|"DNS zone group"| dns
+  primary -->|"synchronous replication"| standby
+  primary -->|"back up"| backup
+```
+
+Text description: one root deploys one server, its private endpoint and DNS
+zone group. The PaaS server is not inside the subnet. The subnet, DNS zone,
+zone links, state backend and pipeline are external.
+
+## Variants and key decisions
+
+All decisions are local recommendations that the adopting organisation accepts
+or changes. They are not Microsoft requirements.
 
 | ID | Requirements | Choice, alternatives and trade-off | Status and owner |
 | --- | --- | --- | --- |
-| PG-DEC-001 | PG-REQ-001 | Use flexible server as the managed service candidate; self-managed PostgreSQL is outside the platform and entails a different operating boundary. Confirm engine, extension and vendor compatibility before selection. | Recommended; platform architect, authority unverified. |
-| PG-DEC-002 | PG-REQ-002 | Apply GR-001/002 conditionally: controlled private path where supported, encrypted transport, least privilege and documented exceptions. Private paths add DNS and network dependencies; they do not replace authorisation. | Recommended; security and network; ADR-0001 Recommended. |
-| PG-DEC-003 | PG-REQ-003 | Select availability and recovery options against agreed failure scenarios; independently test restore. HA is not a substitute for recovery from logical corruption. Greater protection can cost more. | Recommended; service and data protection owners unverified. |
-| PG-DEC-004 | PG-REQ-004 | Select compute, storage and tier only after version, regional availability and load testing; performance and cost compete. | Recommended; platform and finance unverified. |
-| PG-DEC-005 | PG-REQ-005/006 | Establish support, versioned change and control evidence before promotion; avoid presenting planned components as a deployment. | Recommended; engineering and operations unverified. |
+| PG-DEC-001 | PG-REQ-001 | Flexible server as the managed service. Self-managed PostgreSQL has a different operating boundary. Confirm engine, extension and vendor compatibility. | Recommended; platform architect. |
+| PG-DEC-002 | PG-REQ-002 | Private endpoint, public access off, Microsoft Entra authentication only, TLS required. Adds DNS and network dependencies; does not replace authorisation. | Recommended in [ADR-0003](../../adrs/0003-private-entra-only-postgresql-baseline.md); security and network. |
+| PG-DEC-003 | PG-REQ-003 | Zone-redundant HA by default; test restore separately. HA does not recover from logical corruption and adds cost. | Recommended in ADR-0003; service and data protection owners. |
+| PG-DEC-004 | PG-REQ-004 | Choose size and storage after version, region and load testing. | Recommended; platform and finance. |
+| PG-DEC-005 | PG-REQ-005/006 | For production, send diagnostics to a workspace, set a delete lock and a custom maintenance window. All three are off or unset by default. | Recommended; engineering, operations and security. |
+| PG-DEC-006 | PG-REQ-001-004 | Compare a single server with distributed complexity and cost before considering elastic clusters. | Recommended; platform architect. |
 
 ### Alternatives and variants
 
-| Variant | IDs | Fit, impact and verification |
+| Variant | IDs | Fit and impact |
 | --- | --- | --- |
-| Flexible server with separately isolated or shared consumer resources | PG-REQ-001/002/004; PG-DEC-001/002/004 | Choose isolation after risk, cost and workload assessment; shared capacity can increase contention. Server, database and permission isolation properties require verification and testing. |
-| Engine, extension and compute variants | PG-REQ-001/004; PG-DEC-001/004 | Candidate versions and tiers require current service, region, client and extension compatibility checks; no supported catalogue agreed. |
-| Availability and recovery variants | PG-REQ-003; PG-DEC-003 | Select only after failure scenario, tier/region, backup, restore and recovery capabilities are verified; no HA or recovery combination is asserted supported. |
-| Private or controlled public connectivity | PG-REQ-002; PG-DEC-002 | GR-001 defaults to private endpoints where supported; verify flexible server network modes and endpoint compatibility before choosing. Unsupported private endpoints or public access require an approved exception with compensating controls. |
-| Self-managed PostgreSQL | PG-REQ-001; PG-DEC-001 | Alternative outside this platform if managed compatibility is insufficient; requires separate operating and security design. |
+| Shared or separate consumer resources | PG-REQ-001/002/004 | See the tenancy decision. |
+| Same-zone or no high availability | PG-REQ-003; PG-DEC-003 | Selectable in the module. For production, record an exception with risk owner, reason and review date. |
+| Public network access | PG-REQ-002; PG-DEC-002 | Not offered by the module. Needs a separate design and a GR-001 exception. |
+| Virtual network integration | PG-REQ-002 | Microsoft describes [Private Link](https://learn.microsoft.com/en-us/azure/postgresql/network/concepts-networking-private-link) as a recommended alternative to it. Not built here. |
+| Burstable compute, including for non-production | PG-REQ-004 | The module rejects it. No non-production variant exists. |
+| Self-managed PostgreSQL | PG-REQ-001; PG-DEC-001 | Outside this platform; separate operating and security design. |
+| Elastic clusters | PG-REQ-001-004; PG-DEC-006 | **Assessment only.** No design or code. See below. |
+
+## Platform design
+
+### Built baseline
+
+This is what the
+[module](../../../infra/terraform/modules/data/postgresql-flexible-server/README.md)
+is designed to build. It has not been planned or deployed against Azure.
+
+| Area | Baseline | Can the operator change it? |
+| --- | --- | --- |
+| Network | Public access off, no firewall rules, one private endpoint with a DNS zone group; endpoint carries the server tags | No |
+| Identity | Microsoft Entra authentication only, with one required administrator; no password or secret fallback | Administrator only |
+| TLS | `require_secure_transport` on; minimum version defaults to TLS 1.2 | `ssl_min_protocol_version`: TLS 1.2 or 1.3 |
+| Version | PostgreSQL 15 or later | Yes, within that range |
+| Compute | General Purpose or Memory Optimized | Size is a required input |
+| Storage | Required input; autogrow (`storage_autogrow_enabled`) off by default. After growth, raise `storage_mb` to match, or the next apply can replace the server | Yes |
+| High availability | Zone redundant | `SameZone` or none |
+| Backup | 7 days retention; geo-redundant backup off | 7 to 35 days; geo backup only at creation |
+| Encryption keys | Service-managed | No input for customer-managed keys |
+| Maintenance, diagnostics, delete lock | Not set | Yes; see PG-DEC-005 |
+
+The module creates no databases, database roles, alerts, replicas, long-term
+backup or policy assignment. It cannot restore a server; see the
+[restore runbook](../../runbooks/postgresql.md).
+
+### Building blocks and interfaces
+
+| Building block | Role and requirements | Interface or dependency | Owner |
+| --- | --- | --- | --- |
+| Flexible server | Database service; PG-REQ-001/003/004 | PostgreSQL clients, versions, extensions, capacity | Platform |
+| Identity and access | Administrative and consumer access; PG-REQ-002 | Microsoft Entra ID and database roles | Identity, security, platform |
+| Network and DNS | Private path; PG-REQ-002 | [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md); subnet, DNS zone and links | Network |
+| Protection and telemetry | PG-REQ-003/005 | Backup settings, workspace, alert routing | Platform, data protection, monitoring |
+
+### Versions
+
+Microsoft's
+[version policy](https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-version-policy)
+sets end of standard support per major version; PostgreSQL 14 standard support
+ends on 31 January 2027. The module accepts 15 or later. Check the policy
+before choosing a version.
+
+### Availability and recovery
+
+- The HA standby does not serve client traffic and is not a backup. Use
+  point-in-time restore for user errors
+  ([reliability](https://learn.microsoft.com/en-us/azure/reliability/reliability-azure-database-postgresql)).
+- New zone-redundant HA is temporarily blocked in several large regions
+  ([overview](https://learn.microsoft.com/en-us/azure/postgresql/overview)).
+  Check your region before choosing it.
+- Read replicas are asynchronous and backups are not taken from them
+  ([read replicas](https://learn.microsoft.com/en-us/azure/postgresql/read-replica/concepts-read-replicas)).
+- The Burstable tier supports neither HA nor read replicas
+  ([reliability](https://learn.microsoft.com/en-us/azure/reliability/reliability-azure-database-postgresql),
+  [read replicas](https://learn.microsoft.com/en-us/azure/postgresql/read-replica/concepts-read-replicas)).
+- [Long-term backup](https://learn.microsoft.com/en-us/azure/backup/backup-azure-database-postgresql-flex-overview)
+  takes weekly backups, restores as files, has a 1 TB limit and keeps them up
+  to 10 years. Version 2, with daily backups and restore as a server, is in
+  preview.
+- Long-term backup excludes databases owned by service roles, including the
+  default `postgres` database. Keep consumer data out of such databases and
+  check the other limits in the
+  [support matrix](https://learn.microsoft.com/en-us/azure/backup/backup-azure-database-postgresql-flex-support-matrix).
+
+### Assessment only: elastic clusters
+
+No design, pattern or code exists. Do not offer elastic clusters as a platform
+variant. Before any exception, assess distribution keys, cross-shard queries
+and transactions, extensions, endpoints, node capacity, skew and rebalancing,
+HA, backup and restore, network access, region and release status. Do not
+assume flexible server features transfer unchanged
+([elastic clusters](https://learn.microsoft.com/en-us/azure/postgresql/elastic-clusters/concepts-elastic-clusters)).
+That all nodes use one compute tier, and that Cobalt 200 Arm compute is not
+supported, is **unverified**: no supporting citation is confirmed.
+
+### Enterprise integration
+
+| Area | Dependency and responsibilities | Gap or input |
+| --- | --- | --- |
+| Landing zone | Enterprise supplies placement and policy scope; platform defines server boundaries. | Placement and region: inputs. |
+| Identity | Identity team supplies identities; platform manages privileged access; consumer manages application identities and grants. | Emergency access: input. |
+| Networking | Network team supplies connectivity and DNS; consumer tests its client. | Operator access path: input. |
+| Governance | Governance owns policy scopes and exceptions; platform maintains tags. | Tag values and exception record: inputs. |
+| Monitoring | Monitoring team supplies collection and routing; platform responds to service incidents. | Workspace, retention, escalation: inputs. |
 
 ## Security and threat model
 
-Assets include database contents, administrative identities, credentials,
-keys, backups and telemetry. Trust crossings are client-to-service,
-operator-to-management and platform-to-external services. A formal threat
-model and residual-risk acceptance are missing; security owner to lead.
+Assets: database contents, administrative identities, Azure control of the
+server, backups, keys and logs. Trust crossings: client to service, operator to
+management plane and database, platform to shared services. No formal threat
+model or risk acceptance exists; the security owner leads one.
 
-| Risk | Requirements and controls | Mitigation and responsible owner | Tests, evidence and residual risk |
+| Risk | Requirements and controls | Mitigation and owner | Tests and residual risk |
 | --- | --- | --- | --- |
-| PG-RISK-001: unauthorised or cross-consumer access | PG-REQ-002; GR-001/002 | Separate privileges and isolation boundaries; platform and security. | Allowed/denied access and isolation tests absent; compromised identities and configuration drift remain, owner and acceptance unverified. |
-| PG-RISK-002: interception or credential exposure | PG-REQ-002; GR-002 | Approved encrypted transport, supported identity and managed secret fallback; identity and security. | Client/TLS and credential rotation tests absent; unsupported clients and stolen credentials remain, acceptance unverified. |
-| PG-RISK-003: deletion, corruption or key loss | PG-REQ-003; GR-002 | Agree protection, key ownership and independent recovery procedure; platform and data owner. | Restore and key recovery tests absent; data loss remains, risk owner and acceptance unverified. |
-| PG-RISK-004: shared capacity exhaustion | PG-REQ-004/005; GR-003 for cost metadata only | Define isolation, capacity alerts and budgets; platform and finance. | Load and incident tests absent; contention and unexpected cost remain, acceptance unverified. |
+| PG-RISK-001: unauthorised or cross-consumer access | PG-REQ-002; GR-001/002 | Least privilege and the tenancy decision; platform and security. | Allowed and denied tests not run; compromised identities and drift remain. |
+| PG-RISK-002: interception or token theft | PG-REQ-002; GR-002 | TLS required, certificate and host name verification, short-lived Microsoft Entra tokens; identity and security. | Client tests not run; unsupported clients and stolen tokens remain. |
+| PG-RISK-003: deletion, corruption or key loss | PG-REQ-003; GR-002 | Delete lock, retention, tested restore; platform and data owner. | Restore not run; data loss remains. |
+| PG-RISK-004: shared capacity exhaustion or full storage | PG-REQ-004/005 | Capacity and storage alerts, autogrow decision, budgets; platform and finance. | Load tests not run; contention remains. |
+| PG-RISK-005: misuse of Azure control-plane rights (replace the administrator, enable public access, add firewall rules, remove the lock, delete the server, restore a copy) | PG-REQ-002/006; GR-001/002 | Least-privilege and time-bounded Azure roles, separate from database administration; policy; alerts on activity log changes. Security and platform. | Not designed or tested; privileged insiders remain. |
+| PG-RISK-006: audit evasion (diagnostics not set or removed, logging turned down, no database audit) | PG-REQ-002/005 | Send logs to a workspace that server operators cannot change; alert on diagnostic and parameter changes; decide database audit logging. Security and monitoring. | Database audit logging is not configured by the module and its setup is **unverified** here. |
 
-## Pattern selection
+## Patterns
 
-| Requirements | Pattern and readiness | Platform fit and gap |
-| --- | --- | --- |
-| PG-REQ-001–006 | [Private PostgreSQL flexible server](../../patterns/data/private-postgresql-flexible-server.md), guidance; module exists, no automated policy checks. | The `postgresql-flexible-server` module exists (the register still lists `postgresql-flexible`); it is not verified in Azure. Architecture and engineering to agree variants and verify; network, identity and protection remain external dependencies. |
+| Pattern and readiness | Design parts used | Requirement IDs | Gap and owner |
+| --- | --- | --- | --- |
+| [Private PostgreSQL flexible server](../../patterns/data/private-postgresql-flexible-server.md), guidance | Built baseline, availability and recovery | PG-REQ-001-006 | Not verified in Azure; engineering. |
 
 ## Well-Architected Framework and evidence
 
-Platform lens, not certification. PG-SRC-002 supports the basic managed
-service identity only; versions, tiers, private access, HA and recovery remain
-unverified. [WAF pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars)
-are linked for context, opened and checked 2026-12-08.
+A platform lens, not certification. See the
+[pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars),
+Microsoft's
+[PostgreSQL service guide](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/postgresql)
+and the [recommendation table](../../recommendations/postgresql.md), which
+records what is not covered.
 
-| Pillar | Requirements, decisions and evidence | Trade-off or gap and service guidance |
+| Pillar | Requirements and decisions | Trade-off or gap |
 | --- | --- | --- |
-| Reliability | PG-REQ-003, PG-DEC-003; restore evidence absent. | Failure scenarios, tier and region support need primary-source and recovery verification; higher protection costs more. See the [recommendation table](../../recommendations/postgresql.md). |
-| Security | PG-REQ-002, PG-DEC-002; GR-001/002. | Network, identity and key dependencies add complexity; threat review and tests absent. |
-| Cost Optimization | PG-REQ-004, PG-DEC-004; GR-003. | Usage, allocation and tier prices unverified; lower cost can constrain capacity. |
-| Operational Excellence | PG-REQ-005/006, PG-DEC-005. | Runbooks, alerting, maintenance and ownership missing; shared operations add coordination. The module keeps Azure's [system-managed maintenance schedule](https://learn.microsoft.com/azure/postgresql/configure-maintain/concepts-maintenance) by default; Microsoft says to use a custom schedule for production, so operators set one. |
-| Performance Efficiency | PG-REQ-004, PG-DEC-004. | Workload concurrency, limits and load tests missing; extra capacity may increase cost. |
+| Reliability | PG-REQ-003, PG-DEC-003 | Targets are inputs; restore and failover untested. |
+| Security | PG-REQ-002, PG-DEC-002 | Threat review and tests absent. |
+| Cost Optimization | PG-REQ-004, PG-DEC-004 | Drivers: compute, HA standby, storage, backup beyond the included amount, replicas, long-term backup, private endpoint and log ingestion. No estimate. |
+| Operational Excellence | PG-REQ-005/006, PG-DEC-005 | Only a restore runbook exists. Microsoft says to use a [custom maintenance schedule](https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-maintenance) for production. |
+| Performance Efficiency | PG-REQ-004, PG-DEC-004 | Load profile, connection pooling and test method missing. |
 
 ## Operating model and consumer lifecycle
 
-Responsibilities are recommended, not accepted.
+Responsibilities are recommended. Thresholds, times and contacts are inputs.
 
-| Activity | Platform responsibility | Consumer or dependency responsibility | Evidence or action |
+| Activity | Platform responsibility | Consumer or dependency responsibility | Procedure or open item |
 | --- | --- | --- | --- |
-| Onboarding | Review version, extensions, isolation, network, access and protection; agree service contract. | Provide vendor compatibility, usage, classification, region, identity and recovery needs; test client. | Intake and acceptance unverified. |
-| Operations | Monitor health, access, capacity, cost and incidents; coordinate maintenance, key lifecycle and restore. | Own data, application alerts and recovery validation; enterprise teams support dependencies. | Runbooks, escalation and recovery exercises missing. |
-| Change and transition | Assess engine, extension, client and dependency compatibility; plan migration, communication, rollback triggers and control changes. | Test workload, data transfer and cutover; agree recovery point. | Baseline and migration plan missing; destructive or incompatible upgrades may require restore rather than rollback. |
-| Exceptions and deprecation | Record scope, rationale, risk, compensating controls, approver and review/expiry; recommend notice and retirement process. | Risk owner accepts explicitly; consumer plans migration. | No exception approval or schedule evidenced. |
-| Offboarding | Revoke access and retire only after authorised retention, export and disposal review. | Data owner confirms export, retention, deletion and obligations. | Procedure and evidence unverified. |
+| Onboarding | Check version, extensions, tenancy, network, access and protection. | Supply compatibility, usage, classification, region, identity and recovery needs; test the client. | Intake format: PG-OPEN-001. |
+| Monitoring and escalation | Watch HA health, storage used, compute, connections, failed sign-ins, maintenance and backup state, and control-plane changes; triage and escalate. | Own application alerts. | Signal names, thresholds and routes: PG-OPEN-006. |
+| Recovery | Follow the [restore runbook](../../runbooks/postgresql.md). | Validate data and application; approve cutover. | Untested: PG-OPEN-003. |
+| Upgrade and change | Track version end of support; test the upgrade outside production; check the Terraform plan does not replace the server. | Test compatibility. | Major upgrade and rollback procedure: PG-OPEN-007. An in-place downgrade is assumed unavailable (unverified). |
+| Exceptions and deprecation | Record scope, risk, controls, approver and expiry; give notice before retiring a version or variant. | Risk owner accepts; consumer migrates. | Notice period and record: PG-OPEN-007. |
+| Migration and export | Provide a private path and Microsoft Entra access for migration tools. | Choose and test the transfer method; confirm the export is usable. | Method, tool authentication and cutover: PG-OPEN-008. |
+| Offboarding | Revoke access; retire after retention, export and disposal review. | Data owner confirms export, retention and deletion. | PG-OPEN-008. |
 
 ## Deployment and guardrails
 
-| Requirements | Pattern and component | Root, inputs and dependencies | Status and owner |
+| Requirements | Component and root | Inputs and dependencies | Status and owner |
 | --- | --- | --- | --- |
-| PG-REQ-001–006 | [Pattern](../../patterns/data/private-postgresql-flexible-server.md), guidance; [module](../../../infra/terraform/modules/data/postgresql-flexible-server/README.md) without automated policy checks. | [Single-service root](../../../infra/terraform/examples/postgresql-flexible-server/README.md); operator supplies engine version, size, storage, Entra administrator, subnet, DNS zone and tags. The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffolding. No PostgreSQL Terragrunt entrypoint identified. State/backend ownership unverified. | Mock-provider tests only; no deployment evidence; engineering to coordinate. Modules stay flat; cross-domain composition belongs in the reference landing zone. |
+| PG-REQ-001-006 | [Module](../../../infra/terraform/modules/data/postgresql-flexible-server/README.md); [single-service root](../../../infra/terraform/examples/postgresql-flexible-server/README.md), which exposes the module's production inputs | Resource group, subnet, DNS zone, Entra administrator, version, size, storage and tags. No Terragrunt entrypoint. State backend and deployer permissions: inputs. The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffolding. | Mock-provider tests only; no deployment; engineering. |
 
-The inspected policy inventory contains ACR and VNet resource-specific
-controls, not PostgreSQL database controls. None establishes PostgreSQL
-coverage; no control test was run for this design.
-
-| Requirement and guardrail | Checkov check | OPA policy and unit tests | Azure Policy definition and assignment | Coverage, evidence and owner |
-| --- | --- | --- | --- | --- |
-| PG-REQ-002, [GR-001](../../guardrails/GR-001-network-isolation.md): controlled paths | PostgreSQL check not found. | PostgreSQL policy and tests not found. | PostgreSQL definition and live assignment not evidenced. | Connecting-network controls may be partial; end-to-end DNS, paths and exceptions require validation. Network, security and policy owners. |
-| PG-REQ-002/003, [GR-002](../../guardrails/GR-002-encryption-and-tls.md): encryption, TLS and identity | PostgreSQL check not found. | PostgreSQL policy and tests not found. | PostgreSQL definition and live assignment not evidenced. | Service-specific configuration and key lifecycle unverified; security and engineering. |
-| PG-REQ-004, [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md): cost tags | PostgreSQL check not found. | PostgreSQL policy and tests not found. | PostgreSQL definition and live assignment not evidenced. | Tag support, effective values and allocation unverified; governance and engineering. |
-
-No control test command, result, revision, live assignment or enforcement
-evidence is available. Coordinate control implementation with the repository owner;
-manual review is not an implemented control.
+Automated control coverage for GR-001, GR-002 and GR-003 is recorded in the
+[guardrail coverage register](../../guardrails/coverage.yaml); read it rather
+than assuming coverage from this document. No live Azure Policy assignment or
+enforcement is evidenced.
 
 ## Promotion gates and acceptance
 
-Recommended gates require repository-owner agreement; all outcomes unverified.
-
-| Gate | Evidence needed | Accountable reviewers and outcome |
+| Gate | Evidence needed | Reviewers and outcome |
 | --- | --- | --- |
-| Design | Scope, requirements, contract, sources and gaps reviewed. | Platform architect and service owner; no acceptance evidence. |
-| Architecture approval | Architecture, security threat model, trade-offs, exceptions and operational responsibilities separately accepted. | Architecture, security, engineering and operations; no acceptance evidence. |
-| Deployable | Pattern, root, version compatibility, control tests, dependencies and runbooks verified. | Engineering, security and operations; no acceptance evidence. |
-| Environment verification | Separately authorise and verify actual configuration, assignments, client paths and recovery. | Environment owner and operators; unverified, not a prerequisite for general architecture approval. |
+| Design | Scope, requirements with targets, tenancy, contract and gaps. | Architect and service owner; outstanding. |
+| Architecture approval | Threat model, trade-offs, ADR-0003, exceptions and responsibilities accepted. | Architecture, security, engineering, operations; outstanding. |
+| Deployable | Version compatibility, control tests, state, permissions and runbooks verified. | Engineering, security, operations; outstanding. |
+| Environment verification | Configuration, assignments, client paths and recovery verified. | Environment owner; separate authorisation. |
 
 ## Validation checklist
 
-Drafting check, 2026-12-08: manually matched the local Markdown link targets
-in this and the data index to repository files, and checked the
-template headings. No automated link checker, control tests, independent
-source verification or Azure validation was run; revision unrecorded.
-
-- [ ] Agree sourced requirements, measurable criteria, contract and owners.
+- [ ] Supply targets, owners, tenancy and contract inputs.
 - [ ] Review boundaries, threat model, controls and residual risks.
-- [ ] Verify versions, extensions, region, identity, networking, HA and recovery against primary sources.
-- [ ] Verify patterns, roots, tests and guardrail lifecycle coverage.
-- [ ] Exercise onboarding, operations, change, recovery and offboarding.
-- [ ] Record separate gate acceptances and environment-specific evidence.
+- [ ] Verify versions, extensions, region, identity, networking, HA and recovery.
+- [ ] Review coverage register entries and test results.
+- [ ] Exercise onboarding, operations, upgrade, restore and offboarding.
+- [ ] Record gate acceptances and environment evidence.
 
 ## Open items
 
-| ID | Related IDs | Gap or action | Owner | Validation and status |
+| ID | Related IDs | Gap or action | Owner | Status |
 | --- | --- | --- | --- | --- |
-| PG-OPEN-001 | PG-REQ-001–006 | Confirm programme approval record, baseline, targets, contract, acceptance criteria and accountable owners. | Programme and platform | Open; evidence and review date unverified. |
-| PG-OPEN-002 | PG-DEC-001–004 | Request evidence-verifier review of engine versions, extensions, authentication, network modes, tiers, regional availability, HA and restore against current Microsoft Learn. | Evidence verifier and platform | Open; no independent verification result. |
-| PG-OPEN-003 | PG-RISK-001–004 | Complete threat model, isolation and recovery tests and residual-risk acceptance. | Security and data owners | Open; evidence absent. |
-| PG-OPEN-004 | PG-REQ-006 | Verify the pattern and deployment root, and develop guardrail lifecycle coverage, through responsible owners. | Engineering and policy owners | Open; evidence absent. |
-| PG-OPEN-005 | PG-REQ-005 | Agree operations, service expectations, ownership, diagrams and promotion gates. | Operations and platform | Open; no acceptance or rendered figure. |
+| PG-OPEN-001 | PG-REQ-001-006 | Supply targets, owners, tenancy, intake format and support hours. | Service owner | Open |
+| PG-OPEN-002 | PG-DEC-001-004, PG-DEC-006 | Verify extensions, regions, limits, elastic cluster claims and tool authentication against Microsoft Learn. | Evidence verifier and platform | Open |
+| PG-OPEN-003 | PG-RISK-001-006 | Complete threat model, isolation, restore and failover tests, and risk acceptance. | Security and data owners | Open |
+| PG-OPEN-004 | PG-REQ-006 | Plan against Azure, define state and deployer permissions, review control coverage. | Engineering and policy | Open |
+| PG-OPEN-005 | PG-REQ-005 | Render and review the diagrams; agree promotion gates. | Platform architect | Open |
+| PG-OPEN-006 | PG-REQ-005 | Define signals, thresholds, alert routes and escalation. | Operations | Open |
+| PG-OPEN-007 | PG-REQ-005 | Write upgrade, rollback, exception and deprecation procedures. | Operations | Open |
+| PG-OPEN-008 | PG-REQ-005 | Write migration, export and offboarding procedures. | Operations and data owner | Open |
 
 ## Related artefacts and sources
 
-- [Database selection guide](../../tech-select-guide/technology-selection-guide-databases.md); its service assertions need independent verification.
-- [Private PostgreSQL pattern](../../patterns/data/private-postgresql-flexible-server.md): guidance; a module exists, with no automated policy checks. [Service guides](../../service-guides/README.md); Microsoft's [PostgreSQL service guide](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/postgresql) is answered row by row in the [recommendation table](../../recommendations/postgresql.md).
-- [ADR catalogue](../../adrs/README.md); [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) Recommended; [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md).
-- Workload compositions and deployment evidence: not identified.
-- [PostgreSQL overview](https://learn.microsoft.com/en-us/azure/postgresql/overview): checked during authoring 2026-12-08, scope above.
-- Selected variant sources, opened and checked 2026-12-08: [flexible server overview](https://learn.microsoft.com/azure/postgresql/flexible-server/overview), [service overview](https://learn.microsoft.com/en-us/azure/postgresql/overview), [reliability](https://learn.microsoft.com/en-us/azure/reliability/reliability-postgresql-flexible-server), [read replicas](https://learn.microsoft.com/en-us/azure/postgresql/read-replica/concepts-read-replicas), [long-term backup](https://learn.microsoft.com/en-us/azure/backup/backup-azure-database-postgresql-flex-overview), [elastic clusters](https://learn.microsoft.com/en-us/azure/postgresql/elastic-clusters/concepts-elastic-clusters).
-
-## Selected variants: flexible server and elastic clusters
-
-The 2026-12-08 request and [database selection guide](../../tech-select-guide/technology-selection-guide-databases.md)
-select flexible server and the elastic-cluster scale-out exception candidate
-for coverage, not approval. PG-REQ-001–006 and the contract, threats, controls
-and gates above apply. The following PG-DEC-006 is recommended; criteria and
-owners are unagreed.
-
-| Variant | Service-specific design and boundaries |
-| --- | --- |
-| Flexible server | Inventory engine version, extensions and client compatibility; choose a supported network mode and resolve its DNS and subnet/private endpoint constraints before provisioning. Compare HA standby with separately operated read replicas; the standby does not serve client traffic, and neither is a backup. Use point-in-time restore for user errors ([reliability](https://learn.microsoft.com/en-us/azure/reliability/reliability-postgresql-flexible-server)). Replicas are asynchronous and backups are not taken from them ([read replicas](https://learn.microsoft.com/en-us/azure/postgresql/read-replica/concepts-read-replicas)). The Burstable tier supports neither HA nor read replicas, and new zone-redundant HA is temporarily blocked in some regions ([service overview](https://learn.microsoft.com/en-us/azure/postgresql/overview)). Agree backup retention and test restore. Long-term backup is generally available: weekly backups, restore as files, a 1 TB limit and retention up to 10 years. Version 2, with daily backups and restore as a server, is in preview. Platform configures server and recovery; consumer owns roles, schema, query and application testing. [Overview](https://learn.microsoft.com/azure/postgresql/flexible-server/overview), [backup options](https://learn.microsoft.com/en-us/azure/backup/backup-azure-database-postgresql-flex-overview). |
-| Elastic clusters | Assess scale-out only when the distribution and query model justifies it. Inventory distribution keys, cross-shard queries and transactions, extensions, connection endpoints, node capacity and operational ownership; benchmark rebalancing and skew against the workload. Check supported PostgreSQL compatibility, network access, HA, backup/restore, region and current release status independently; do not assume flexible-server features transfer unchanged. All nodes use the same compute tier, and elastic clusters are not available on Cobalt 200 Arm compute. Consumer owns data distribution and query correctness; platform recommends cluster and node operations. [Elastic clusters](https://learn.microsoft.com/azure/postgresql/elastic-clusters/concepts-elastic-clusters). |
-
-PG-DEC-006, PG-REQ-001–004: compare a single-server operating boundary with
-distributed complexity and expense before an exception is submitted. The
-above links were opened and checked 2026-12-08. Product behaviour, limits and
-regions beyond the points stated from that check are **unverified**;
-PG-OPEN-002 requests evidence-verifier review, including feature
-availability, limitations and lifecycle. No exception is approved.
-
-Add separate flexible-server and cluster/node variants, client and management
-flows, DNS, backups and trust boundaries to the diagram placeholder. Pillar
-checks: **Reliability** exercise failover and restore for each variant;
-**Security** test each network mode, roles and encrypted client paths;
-**Cost Optimization** account for standby, replicas, nodes and backup;
-**Operational Excellence** plan extension updates, patch windows, rebalancing
-and incident escalation; **Performance Efficiency** benchmark skew,
-cross-node queries, storage and connections. PG-OPEN-003–005 retain the
-unresolved threat, pattern, guardrail lifecycle, deployment, operational
-acceptance and diagram gaps; no Azure test or deployment is evidenced. The
-PostgreSQL module does not build elastic clusters.
+- [Database selection guide](../../tech-select-guide/technology-selection-guide-databases.md).
+- [Private PostgreSQL pattern](../../patterns/data/private-postgresql-flexible-server.md);
+  [restore runbook](../../runbooks/postgresql.md);
+  [recommendation table](../../recommendations/postgresql.md).
+- [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) and
+  [ADR-0003](../../adrs/0003-private-entra-only-postgresql-baseline.md), both
+  Recommended; [GR-001](../../guardrails/GR-001-network-isolation.md),
+  [GR-002](../../guardrails/GR-002-encryption-and-tls.md),
+  [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md).
+- Service guide in this repository, workload compositions and deployment
+  evidence: none.
+- Microsoft Learn sources are linked where each claim is made. Checked
+  2026-12-08; behaviour is not verified in Azure.
