@@ -141,6 +141,9 @@ sources. Do not read that as no limit.
   ([D-CUST]).
 - A custom threshold turns off auto-tuning for that protocol. The association
   does not move to a replacement public IP ([D-CUST]).
+- Custom policy is limited to virtual machines, scale sets, AKS, Standard Load
+  Balancer, Azure Firewall, Bastion and Application Gateway ([D-CUST]). VPN
+  Gateway is not among them.
 - This design recommends auto-tuning unless measured traffic justifies a custom
   value. Thresholds are adopter inputs.
 - Mitigation might not start instantly ([D-FAQ]). Microsoft recommends designing
@@ -200,13 +203,16 @@ Maximum aggregation ([D-ALERT], [D-SEC]).
 mid-August 2026, with the old pipeline deprecated by September 2026
 ([D-LOG]). The pages checked still list it and say the changes are not live
 yet, so its current status is unconfirmed. Do not build on it. Flow log columns
-are renamed, port fields become numeric and attack identifier and geography
-fields are added ([D-LOG]); review queries and SIEM parsers.
+are scheduled to be renamed, port fields to become numeric, and attack
+identifier and geography fields to be added ([D-LOG]). Check the live schema and
+review queries and SIEM parsers.
 
 Attack metrics are retained for 30 days ([D-FEAT]); keep longer history
-elsewhere if you need it. Peacetime telemetry is in public preview, and missing
-data is not the same as zero ([D-MON]). Mitigation alerts go to Microsoft
-Defender for Cloud, and Microsoft Sentinel integration is available ([D-BP]).
+elsewhere if you need it. Peacetime telemetry is in public preview, is enabled
+automatically for supported protected resources, and missing data is not the
+same as zero ([D-MON], [D-ALERT]). Review any alert that infers an attack from
+the presence of a metric or from non-zero traffic ([D-ALERT]). Mitigation alerts
+go to Microsoft Defender for Cloud, and Microsoft Sentinel integration is available ([D-BP]).
 Logs contain source IP addresses; Microsoft recommends restricting access
 ([D-SEC]). Microsoft states that DDoS Protection does not store customer data
 ([D-SKU]); your own log workspace still holds what you send to it.
@@ -214,7 +220,7 @@ Logs contain source IP addresses; Microsoft recommends restricting access
 ### Response and testing
 
 - Microsoft recommends a response team, a runbook and a post-attack review
-  ([D-RESP]).
+  ([D-RESP], [D-SEC]).
 - Rapid Response is for Network Protection only. Raise a support request at
   severity A with problem type "Under attack" and select the linked DDoS plan
   ([D-DRR]).
@@ -229,8 +235,8 @@ Logs contain source IP addresses; Microsoft recommends restricting access
   100 public IPs ([D-PERM]). Agree how to recharge consumers.
 - Disabling protection on a virtual network does not stop billing; the plan
   resource must be deleted ([D-QS]).
-- An Application Gateway with WAF in a protected virtual network is billed at
-  the non-WAF rate ([D-FAQ]).
+- With Network Protection only, an Application Gateway with WAF in a protected
+  virtual network is billed at the non-WAF rate ([D-FAQ], [D-SKU]).
 - Cost protection gives service credit for data transfer and scale-out from
   documented DDoS attacks, with Network Protection only ([D-OVER]). Its terms
   were not checked.
@@ -267,7 +273,7 @@ All decisions are recommendations for review. No ADR covers DDoS Protection.
 | DDOS-DEC-002 | DDOS-REQ-001 | Protect every supported public IP, and remove public IPs where Private Link serves the need ([D-SEC]). | Recommended. | Network and security owners. |
 | DDOS-DEC-003 | DDOS-REQ-002, 003 | Per-IP attack alert, notification and flow logs, a runbook and approved simulation. Adds log cost and effort. | Recommended; [D-ALERT], [D-RESP], [D-TEST]. | Operations and security owners. |
 | DDOS-DEC-004 | DDOS-REQ-003 | Pair with WAF for web workloads and design applications to scale. | Recommended; [D-REF], [D-BP]. | Workload owners. |
-| DDOS-DEC-005 | DDOS-REQ-005 | Review inventory, plan use and cost on a set cycle; quarterly is a suggested starting point. | Recommended; cycle is an adopter input. | FinOps owner. |
+| DDOS-DEC-005 | DDOS-REQ-005 | Review inventory, plan use and cost on a set cycle. Microsoft recommends reviewing and optimising DDoS costs quarterly ([D-SEC]). | Recommended; cycle is an adopter input. | FinOps owner. |
 
 ### Alternatives and variants
 
@@ -390,29 +396,29 @@ environment are separate.
 
 Microsoft Learn, checked 2026-12-08:
 
-- [D-OVER]: overview
-- [D-SKU]: tier comparison
-- [D-REF]: reference architectures
-- [D-FAQ]: FAQ
-- [D-BP]: fundamental best practices
-- [D-SEC]: secure DDoS Protection
-- [D-FEAT]: features
-- [D-CUST]: custom policy
-- [D-PERM]: permissions
-- [D-QS]: manage DDoS Protection
-- [D-MON]: monitoring
-- [D-MREF]: monitoring data reference
-- [D-ALERT]: alerts
-- [D-LOG]: diagnostic logs
-- [D-DRR]: Rapid Response
-- [D-RESP]: response strategy
-- [D-TEST]: simulation testing
-- [D-POL]: built-in policy reference
-- [D-REL]: reliability
-- [V-ARCH]: hub-spoke architecture with Virtual WAN
-- [V-WAF]: Virtual WAN service guide
-- [IP-BASIC]: Basic public IP upgrade guidance
-- [WAF-CAT]: Well-Architected service guide catalogue
+- [D-OVER] — overview
+- [D-SKU] — tier comparison
+- [D-REF] — reference architectures
+- [D-FAQ] — FAQ
+- [D-BP] — fundamental best practices
+- [D-SEC] — secure DDoS Protection
+- [D-FEAT] — features
+- [D-CUST] — custom policy
+- [D-PERM] — permissions
+- [D-QS] — manage DDoS Protection
+- [D-MON] — monitoring
+- [D-MREF] — monitoring data reference
+- [D-ALERT] — alerts
+- [D-LOG] — diagnostic logs
+- [D-DRR] — Rapid Response
+- [D-RESP] — response strategy
+- [D-TEST] — simulation testing
+- [D-POL] — built-in policy reference
+- [D-REL] — reliability
+- [V-ARCH] — hub-spoke architecture with Virtual WAN
+- [V-WAF] — Virtual WAN service guide
+- [IP-BASIC] — Basic public IP upgrade guidance
+- [WAF-CAT] — Well-Architected service guide catalogue
 
 [D-OVER]: https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-overview
 [D-SKU]: https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-sku-comparison

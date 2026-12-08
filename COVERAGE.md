@@ -17,8 +17,8 @@ Generated from [architecture/resource-coverage.yaml](architecture/resource-cover
 | Hybrid connectivity (incl. ExpressRoute) | ✓ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
 | Edge traffic management | ✓ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
 | Regional traffic management | ✓ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
-| Bastion | ✓ | – | – | – | – | – | – | – | – | – | – | – |
-| NAT Gateway | ✓ | – | – | – | – | – | – | – | – | – | – | – |
+| Bastion | ✓ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
+| NAT Gateway | ✓ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
 | Virtual WAN | ✓ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
 | DDoS Protection | ✓ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
 
