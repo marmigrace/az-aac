@@ -4,8 +4,8 @@ mock_provider "random" {}
 
 variables {
   subscription_id     = "mock-subscription"
-  name                = "example-psql"
-  resource_group_name = "example"
+  name                = "pgsql-example-test-example-region-001"
+  resource_group_name = "rg-example-test-example-region-001"
   location            = "example-region"
   sku_name            = "GP_Standard_D4ds_v5"
   server_version      = "16"
@@ -15,8 +15,8 @@ variables {
     object_id      = "00000000-0000-0000-0000-000000000000"
     principal_name = "example-database-admins"
   }
-  private_endpoint_subnet_id = "/subscriptions/mock-subscription/resourceGroups/example/providers/Microsoft.Network/virtualNetworks/example/subnets/data"
-  private_dns_zone_id        = "/subscriptions/mock-subscription/resourceGroups/example/providers/Microsoft.Network/privateDnsZones/privatelink.postgres.database.azure.com"
+  private_endpoint_subnet_id = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.Network/virtualNetworks/vnet-example-test-example-region-001/subnets/snet-data-test-example-region-001"
+  private_dns_zone_id        = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.Network/privateDnsZones/privatelink.postgres.database.azure.com"
   tags = {
     cost_centre         = "shared"
     owner               = "team"
@@ -37,7 +37,7 @@ run "non_default_inputs_plan" {
     geo_redundant_backup_enabled = true
     maintenance_window           = { day_of_week = "6", start_hour = 2, start_minute = 30 }
     diagnostic_settings = {
-      example = { workspace_resource_id = "/subscriptions/mock-subscription/resourceGroups/example/providers/Microsoft.OperationalInsights/workspaces/example" }
+      example = { workspace_resource_id = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.OperationalInsights/workspaces/log-example-test-example-region-001" }
     }
     lock = {}
   }

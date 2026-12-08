@@ -153,6 +153,9 @@ resources:
   architecture: architecture/reference-architectures/integration/azure-event-hubs-streaming-platform.md
   patterns:
   - architecture/patterns/integration/private-event-hubs.md
+  module: infra/terraform/modules/integration/event-hubs
+  recommendations: architecture/recommendations/event-hubs.yaml
+  runbook: architecture/runbooks/event-hubs.md
 - name: Event Grid
   domain: Integration
   architecture: architecture/reference-architectures/integration/azure-event-grid-platform.md

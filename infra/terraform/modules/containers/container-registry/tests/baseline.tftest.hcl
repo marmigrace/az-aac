@@ -1,8 +1,8 @@
 mock_provider "azurerm" {}
 
 variables {
-  name                = "exampleacr"
-  resource_group_name = "example"
+  name                = "crexampletestaustraliaeast001"
+  resource_group_name = "rg-example-test-australiaeast-001"
   location            = "australiaeast"
   tags = {
     cost_centre         = "shared"

@@ -4,8 +4,8 @@ run "baseline" {
   command = plan
   variables {
     subscription_id     = "mock-subscription"
-    name                = "exampleacr"
-    resource_group_name = "example"
+    name                = "crexampletestaustraliaeast001"
+    resource_group_name = "rg-example-test-australiaeast-001"
     location            = "australiaeast"
     tags = {
       cost_centre         = "shared"
@@ -15,7 +15,7 @@ run "baseline" {
     }
   }
   assert {
-    condition     = module.registry.name == "exampleacr"
+    condition     = module.registry.name == "crexampletestaustraliaeast001"
     error_message = "The example must pass the registry name through."
   }
 }

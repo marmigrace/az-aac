@@ -139,6 +139,7 @@ POSTGRESQL_LOCALS = expected(
     }""",
     private_endpoints="""{
       server = {
+        name                          = "pep-${var.name}"
         subnet_resource_id            = var.private_endpoint_subnet_id
         private_dns_zone_resource_ids = [var.private_dns_zone_id]
         tags                          = var.tags
@@ -256,6 +257,89 @@ def test_aks_module_call_and_locals_are_unchanged():
     assert local_values == AKS_LOCALS
 
 
+EVENT_HUBS_CALL = expected(
+    source='"Azure/avm-res-eventhub-namespace/azurerm"',
+    version='"0.2.0"',
+    name="var.name",
+    resource_group_name="var.resource_group_name",
+    location="var.location",
+    tags="var.tags",
+    sku="var.sku",
+    capacity="var.capacity",
+    auto_inflate_enabled="var.maximum_throughput_units != null",
+    maximum_throughput_units="var.maximum_throughput_units",
+    public_network_access_enabled="false",
+    local_authentication_enabled="false",
+    network_rulesets="local.network_rulesets",
+    private_endpoints="local.private_endpoints",
+    event_hubs="local.event_hubs",
+    lock="var.lock",
+    enable_telemetry="var.enable_telemetry",
+)
+
+EVENT_HUBS_LOCALS = expected(
+    network_rulesets="""{
+      default_action                 = "Deny"
+      public_network_access_enabled  = false
+      trusted_service_access_enabled = var.trusted_service_access_enabled
+    }""",
+    private_endpoints="""{
+      namespace = {
+        name                          = "pep-${var.name}"
+        subnet_resource_id            = var.private_endpoint_subnet_id
+        private_dns_zone_resource_ids = [var.private_dns_zone_id]
+        tags                          = var.tags
+      }
+    }""",
+    event_hubs="""{
+      for name, hub in var.event_hubs : name => {
+        namespace_name      = var.name
+        resource_group_name = var.resource_group_name
+        partition_count     = hub.partition_count
+        message_retention   = hub.message_retention_days
+      }
+    }""",
+    consumer_groups="""merge([
+      for hub_name, hub in var.event_hubs : {
+        for group in hub.consumer_groups : "${hub_name}/${group}" => {
+          eventhub_name = hub_name
+          name          = group
+        }
+      }
+    ]...)""",
+)
+
+
+def test_event_hubs_module_call_and_locals_are_unchanged():
+    calls, local_values = module_calls_and_locals("modules/integration/event-hubs")
+    assert list(calls) == ["namespace"]
+    assert calls["namespace"] == EVENT_HUBS_CALL
+    assert local_values == EVENT_HUBS_LOCALS
+
+
+def test_event_hubs_module_writes_only_the_consumer_groups():
+    directory = TERRAFORM / "modules/integration/event-hubs"
+    assert not list(directory.glob("*override.tf*"))
+    assert not list(directory.glob("*.tf.json"))
+    resources = {}
+    for path in directory.glob("*.tf"):
+        for labels, parts in blocks_in(path):
+            if labels[0] == "resource":
+                resources[path.name, labels[1], labels[2]] = body(parts)[0]
+            if path.name != "main.tf":
+                assert labels[0] not in ("module", "locals"), path.name
+    assert resources == {
+        ("main.tf", "azurerm_eventhub_consumer_group", "this"): expected(
+            for_each="local.consumer_groups",
+            name="each.value.name",
+            eventhub_name="each.value.eventhub_name",
+            namespace_name="var.name",
+            resource_group_name="var.resource_group_name",
+            depends_on="[module.namespace]",
+        )
+    }
+
+
 def test_nothing_outside_main_tf_can_change_the_settings():
     for module_directory in (
         "modules/data/postgresql-flexible-server",
@@ -299,6 +383,12 @@ def assert_example_passes_every_input(example, module_directory, derived):
 def test_postgresql_example_passes_every_module_input():
     assert_example_passes_every_input(
         "postgresql-flexible-server", "modules/data/postgresql-flexible-server", {}
+    )
+
+
+def test_event_hubs_example_passes_every_module_input():
+    assert_example_passes_every_input(
+        "event-hubs", "modules/integration/event-hubs", {}
     )
 
 

@@ -4,8 +4,8 @@ mock_provider "azapi" {}
 mock_provider "random" {}
 
 variables {
-  name                = "example-psql"
-  resource_group_name = "example"
+  name                = "pgsql-example-test-example-region-001"
+  resource_group_name = "rg-example-test-example-region-001"
   location            = "example-region"
   sku_name            = "GP_Standard_D4ds_v5"
   server_version      = "16"
@@ -15,8 +15,8 @@ variables {
     object_id      = "00000000-0000-0000-0000-000000000000"
     principal_name = "example-database-admins"
   }
-  private_endpoint_subnet_id = "/subscriptions/mock-subscription/resourceGroups/example/providers/Microsoft.Network/virtualNetworks/example/subnets/data"
-  private_dns_zone_id        = "/subscriptions/mock-subscription/resourceGroups/example/providers/Microsoft.Network/privateDnsZones/privatelink.postgres.database.azure.com"
+  private_endpoint_subnet_id = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.Network/virtualNetworks/vnet-example-test-example-region-001/subnets/snet-data-test-example-region-001"
+  private_dns_zone_id        = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.Network/privateDnsZones/privatelink.postgres.database.azure.com"
   tags = {
     cost_centre         = "shared"
     owner               = "team"
@@ -44,6 +44,14 @@ run "secure_defaults" {
   assert {
     condition     = var.maintenance_window == null
     error_message = "Azure's system-managed maintenance schedule is the default."
+  }
+}
+
+run "private_endpoint_name" {
+  command = plan
+  assert {
+    condition     = local.private_endpoints["server"].name == "pep-${var.name}"
+    error_message = "The private endpoint is named pep-<server name>."
   }
 }
 

@@ -4,7 +4,7 @@ Generated from [architecture/resource-coverage.yaml](architecture/resource-cover
 
 ✓ present, ○ outline only, – none. Present does not mean complete, reviewed or approved. `partial` policy checks are listed in [guardrail coverage](architecture/guardrails/coverage.yaml). Recommendations is the Microsoft service guide and Well-Architected mapping. Ownership and approval are the adopting organisation's, so they are not tracked here.
 
-**73 resources:** 42 full, 27 outline and 4 missing reference architectures, 7 patterns, 4 Terraform modules, 4 with policy checks, 4 recommendation tables, 3 runbooks, 0 tested in Azure.
+**73 resources:** 42 full, 27 outline and 4 missing reference architectures, 7 patterns, 5 Terraform modules, 5 with policy checks, 5 recommendation tables, 4 runbooks, 0 tested in Azure.
 
 ## Networking
 
@@ -74,7 +74,7 @@ Generated from [architecture/resource-coverage.yaml](architecture/resource-cover
 
 | Resource | RA | Patterns | Terraform | Deploy root | Policy checks | Recommendations | Requirements | ADRs | Runbook | Service guide | Sources checked | Tested in Azure |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| Event Hubs | ✓ | 1 | – | – | – | – | – | – | – | – | 2026-12-08 | – |
+| Event Hubs | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | – | ✓ | – | 2026-12-08 | – |
 | Event Grid | ✓ | 1 | – | – | – | – | – | – | – | – | 2026-12-08 | – |
 | Service Bus | ✓ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
 | API Management | ✓ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |

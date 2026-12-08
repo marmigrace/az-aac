@@ -10,6 +10,7 @@ approved least-privilege identity.
 
 The root creates one network security group with Azure's default rules and
 attaches it to every subnet that can take one.
+Derived name: `nsg-<name without a leading vnet->` for the security group.
 
 Supply `flow_log` to record traffic with a
 [virtual network flow log](https://learn.microsoft.com/azure/network-watcher/vnet-flow-logs-overview).

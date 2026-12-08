@@ -1,0 +1,178 @@
+{
+ "format_version": "1.2",
+ "terraform_version": "1.17.3",
+ "planned_values": {
+  "root_module": {
+   "child_modules": [
+    {
+     "address": "module.event_hubs",
+     "child_modules": [
+      {
+       "address": "module.event_hubs.module.namespace",
+       "resources": [
+        {
+         "address": "module.event_hubs.module.namespace.azurerm_eventhub_namespace.this[0]",
+         "mode": "managed",
+         "type": "azurerm_eventhub_namespace",
+         "name": "this",
+         "provider_name": "registry.terraform.io/hashicorp/azurerm",
+         "values": {
+          "name": "example-eventhubs",
+          "public_network_access_enabled": true,
+          "local_authentication_enabled": true,
+          "minimum_tls_version": "1.0",
+          "network_rulesets": [
+           {
+            "default_action": "Allow",
+            "public_network_access_enabled": false,
+            "trusted_service_access_enabled": false
+           }
+          ],
+          "tags": {}
+         }
+        },
+        {
+         "address": "module.event_hubs.module.namespace.azurerm_private_endpoint.this[\"namespace\"]",
+         "mode": "managed",
+         "type": "azurerm_private_endpoint",
+         "name": "this",
+         "provider_name": "registry.terraform.io/hashicorp/azurerm",
+         "values": {
+          "name": "pep-example",
+          "private_service_connection": [
+           {
+            "is_manual_connection": false,
+            "name": "pse-example",
+            "subresource_names": [
+             "namespace"
+            ]
+           }
+          ]
+         }
+        },
+        {
+         "address": "module.event_hubs.module.namespace.azurerm_eventhub_namespace_authorization_rule.this",
+         "mode": "managed",
+         "type": "azurerm_eventhub_namespace_authorization_rule",
+         "name": "this",
+         "provider_name": "registry.terraform.io/hashicorp/azurerm",
+         "values": {
+          "name": "send",
+          "send": true
+         }
+        },
+        {
+         "address": "module.event_hubs.module.namespace.azurerm_eventhub_authorization_rule.this",
+         "mode": "managed",
+         "type": "azurerm_eventhub_authorization_rule",
+         "name": "this",
+         "provider_name": "registry.terraform.io/hashicorp/azurerm",
+         "values": {
+          "name": "listen",
+          "listen": true
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "resource_changes": [
+  {
+   "address": "module.event_hubs.module.namespace.azurerm_eventhub_namespace.this[0]",
+   "mode": "managed",
+   "type": "azurerm_eventhub_namespace",
+   "name": "this",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "module_address": "module.event_hubs.module.namespace",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "name": "example-eventhubs",
+     "public_network_access_enabled": true,
+     "local_authentication_enabled": true,
+     "minimum_tls_version": "1.0",
+     "network_rulesets": [
+      {
+       "default_action": "Allow",
+       "public_network_access_enabled": false,
+       "trusted_service_access_enabled": false
+      }
+     ],
+     "tags": {}
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "module.event_hubs.module.namespace.azurerm_private_endpoint.this[\"namespace\"]",
+   "mode": "managed",
+   "type": "azurerm_private_endpoint",
+   "name": "this",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "module_address": "module.event_hubs.module.namespace",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "name": "pep-example",
+     "private_service_connection": [
+      {
+       "is_manual_connection": false,
+       "name": "pse-example",
+       "subresource_names": [
+        "namespace"
+       ]
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "module.event_hubs.module.namespace.azurerm_eventhub_namespace_authorization_rule.this",
+   "mode": "managed",
+   "type": "azurerm_eventhub_namespace_authorization_rule",
+   "name": "this",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "module_address": "module.event_hubs.module.namespace",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "name": "send",
+     "send": true
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "module.event_hubs.module.namespace.azurerm_eventhub_authorization_rule.this",
+   "mode": "managed",
+   "type": "azurerm_eventhub_authorization_rule",
+   "name": "this",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "module_address": "module.event_hubs.module.namespace",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "name": "listen",
+     "listen": true
+    },
+    "after_unknown": {}
+   }
+  }
+ ]
+}

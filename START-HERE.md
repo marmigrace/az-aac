@@ -12,6 +12,7 @@ Pick the line that matches what you want to do.
 | Trace a requirement | [Requirement registers](architecture/requirements/README.md) |
 | See what is enforced | [Guardrail coverage](architecture/guardrails/coverage.yaml) |
 | Operate a service | [Runbooks](architecture/runbooks/README.md) |
+| Name a resource | [Naming convention](architecture/naming-convention.md) |
 | Contribute | [Contributing](CONTRIBUTING.md) |
 
 ## What Microsoft recommends and what we do

@@ -29,7 +29,7 @@ locals {
 
 # One NSG with only Azure's default rules. Add rules from your approved flows.
 resource "azurerm_network_security_group" "this" {
-  name                = "${var.name}-nsg"
+  name                = "nsg-${trimprefix(var.name, "vnet-")}"
   resource_group_name = var.resource_group_name
   location            = var.location
   tags                = var.tags

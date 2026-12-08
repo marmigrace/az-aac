@@ -11,11 +11,11 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Maturity | Guidance only, no Terraform yet; no policy-as-code or tests exist |
-| Version | 0.1 |
+| Maturity | Guidance. A Terraform module with mock-provider tests exists; nothing is deployed. Control coverage is in the [coverage register](../../guardrails/coverage.yaml) |
+| Version | 0.2 |
 | Domain | [Integration](../../capabilities/azure-domain-register.yaml) |
 | Owner | Integration platform owner (recommended role; not appointed) |
-| Last reviewed | 2026-12-08; documentation only |
+| Last reviewed | 2026-12-08; documents, module source and Microsoft Learn sources only |
 
 ## Purpose and selection
 
@@ -29,8 +29,8 @@ helps choose between events, messages and streams; platform context is in the
 | Requirement and source | Recommended decision | Alternative or trade-off |
 | --- | --- | --- |
 | Private access, [GR-001](../../guardrails/GR-001-network-isolation.md) | Standard tier or higher, private endpoints, public network access disabled. [Private endpoints are not supported in Basic](https://learn.microsoft.com/azure/event-hubs/private-link-service) | Some Azure services need the trusted-services bypass, which is a recorded exception decision. |
-| Identity, [GR-002](../../guardrails/GR-002-encryption-and-tls.md) | Entra ID with least-privilege data roles; [disable SAS authentication](https://learn.microsoft.com/azure/event-hubs/authenticate-shared-access-signature) | Clients that can only use SAS keys need an approved exception. |
-| Transport, GR-002 | Set the [minimum TLS version](https://learn.microsoft.com/azure/event-hubs/transport-layer-security-configure-minimum-version) to the approved baseline | Test every client before raising it. |
+| Identity, [GR-002](../../guardrails/GR-002-encryption-and-tls.md) | Entra ID with least-privilege data roles; [disable SAS authentication](https://learn.microsoft.com/azure/event-hubs/authenticate-shared-access-signature) | Clients that can only use SAS keys need an approved exception. If this namespace receives diagnostic data, see the untested risk under dependencies. |
+| Transport, GR-002 | [Minimum TLS version](https://learn.microsoft.com/azure/event-hubs/transport-layer-security-configure-minimum-version) 1.2 | The module fixes 1.2 and cannot select 1.3. If your baseline needs 1.3, do not use the module without an approved exception or another way to set it. |
 | Cost metadata, [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Require its four tag keys on taggable resources | Operators supply approved values. |
 
 ### When to use
@@ -57,7 +57,7 @@ Illustrative, none tested:
 
 ## Logical diagram
 
-**Private event streaming with Azure Event Hubs, logical view.** Maturity: guidance; not deployed. Version 0.1,
+**Private event streaming with Azure Event Hubs, logical view.** Maturity: guidance; not deployed. Version 0.2,
 2026-12-08; owner as above. [Source](../../diagrams/private-event-hubs-logical.mmd).
 
 ```mermaid
@@ -66,11 +66,11 @@ flowchart LR
   consumers["External: consumers and checkpoint store"]
   identity["External: Microsoft Entra ID and role assignments"]
   subgraph subnet["Trust boundary: private endpoint subnet (external)"]
-    pe["External: private endpoint"]
+    pe["In code: private endpoint"]
   end
   subgraph service["Trust boundary: Event Hubs service, outside the subnet"]
-    ns["Not in code: namespace<br/>public network access and local auth disabled"]
-    hub["Not in code: event hub, partitions and consumer groups"]
+    ns["In code: namespace with system-assigned identity<br/>public network access and local auth disabled"]
+    hub["In code: event hubs, partitions and consumer groups"]
   end
   dns["External: private DNS zone"]
   producers -->|"send"| pe
@@ -81,25 +81,26 @@ flowchart LR
   consumers -->|"get token"| identity
   producers -.->|"resolve name"| dns
   consumers -.->|"resolve name"| dns
-  classDef notincode stroke-width:4px
+  classDef incode stroke-width:4px
   classDef external stroke-width:1px,stroke-dasharray:5 5
-  class ns,hub notincode
-  class producers,consumers,identity,pe,dns external
+  class pe,ns,hub incode
+  class producers,consumers,identity,dns external
 ```
 
-Legend: "Not in code" is within the recommended component and is not in source.
-"External" is supplied by someone else. Subgraphs mark trust boundaries.
+Legend: "In code" marks what the module is designed to configure; nothing is
+verified in Azure. "External" is supplied by someone else. Subgraphs mark trust
+boundaries.
 
 Text description: producers and consumers resolve the namespace through external
 private DNS, get tokens from Microsoft Entra ID, and send and receive through
-an external private endpoint. The namespace and event hubs run in the Event
-Hubs service, not in the subnet.
+the private endpoint, which the module creates in an external subnet. The
+namespace and event hubs run in the Event Hubs service, not in the subnet.
 
 | Component | Azure choice | What it does | Required or optional | Owner role |
 | --- | --- | --- | --- | --- |
 | Namespace | Event Hubs namespace, Standard or higher | Capacity, network and identity settings | Required | Integration platform |
 | Event hub | Event hub with consumer groups | Holds the partitioned stream | Required | Integration platform; workload agrees settings |
-| Private connectivity | Private endpoint and private DNS zone | Private path and name resolution | Required | Network platform |
+| Private connectivity | Private endpoint and DNS zone group created by the module; private DNS zone and its links external | Private path and name resolution | Required | Network platform |
 | Capture | Event Hubs Capture to storage | Keeps a copy of events | Optional | Data owner |
 
 | From | To | Interaction | Protocol and identity |
@@ -118,45 +119,78 @@ still succeed because traffic is blocked at the application layer.
 
 | Dependency | Provided by / owner | Constraint and verification |
 | --- | --- | --- |
-| Private endpoint, `privatelink.servicebus.windows.net` zone and routes | Network owner | Resolve to a private address from every client network; test expected denials. |
+| Subnet, `privatelink.servicebus.windows.net` zone, zone links and routes | Network owner | Resolve to a private address from every client network; test expected denials. |
 | Identities and role assignments | Identity and workload owners | Verify send and receive separately, and that unauthorised access fails. |
 | Consumer checkpoint store | Workload owner | Needs its own network, identity and recovery design. |
 | Azure services sending to the namespace | Platform and security owners | Private endpoints can block them. [Diagnostic settings need the trusted-services bypass](https://learn.microsoft.com/azure/azure-monitor/platform/diagnostic-settings) when network restrictions apply. |
+
+**Untested risk:** diagnostic settings that stream to an event hub
+[use a SAS authorisation rule](https://learn.microsoft.com/azure/azure-monitor/platform/diagnostic-settings)
+with Manage, Send and Listen permissions. We found no Microsoft statement on
+whether this works when SAS (local) authentication is disabled. Test it before
+relying on this namespace as a diagnostic destination. Do not turn SAS back on
+without an approved exception.
+
+With geo-replication,
+[Microsoft advises a private endpoint in each region and a separate
+`privatelink.servicebus.windows.net` zone per region](https://learn.microsoft.com/azure/event-hubs/geo-replication),
+linked only to that region's virtual network. This differs from one shared zone
+in a hub.
+[ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) does not settle
+zone layout, so the network owner must decide and record it.
 
 ## Golden component and parameters
 
 | Field | Value |
 | --- | --- |
-| Implementation status | Guidance only, no Terraform yet |
-| Terraform component | `infra/terraform/modules/integration/event-hubs/` (path in the domain register; does not exist) |
-| Version or revision | Gap: no code |
-| Preconfigured baseline | Recommended, not in code: Standard or higher, public network access disabled, SAS disabled, minimum TLS at the approved baseline, GR-003 tags |
+| Implementation status | Module and single-service root exist. Maturity stays guidance: nothing is deployed, and control coverage is as the [coverage register](../../guardrails/coverage.yaml) records |
+| Terraform component | [`infra/terraform/modules/integration/event-hubs/`](../../../infra/terraform/modules/integration/event-hubs/README.md) |
+| Version or revision | Wraps the Azure Verified Module `avm-res-eventhub-namespace` 0.2.0; the module itself is not versioned |
+| Preconfigured baseline | In code: Standard or Premium, public network access off, network rules deny by default, tagged private endpoint, SAS disabled, minimum TLS 1.2, required tags, system-assigned identity with no roles granted, consumer groups, trusted-services bypass off by default |
 
 ### Deployment entrypoint
 
-Gap for every field: root configuration or deployment mechanism,
-Terragrunt orchestration, prerequisites, state and migration, deployment steps
-and verification evidence. Nothing has been run. Parameter types, defaults and
-validation below are not designed.
+| Field | Value |
+| --- | --- |
+| Root configuration or deployment mechanism | [Single-service root](../../../infra/terraform/examples/event-hubs/README.md) |
+| Terragrunt orchestration | None exists |
+| Prerequisites | Terraform 1.9 or later (below 2.0), AzureRM 4.12 or later (below 5.0) and AzAPI 2.12 or later (below 3.0). Permissions not defined |
+| State and migration | Gap: backend, locking, state key and ownership not defined |
+| Deployment steps | Gap: the root README covers local validation and tests only; do not deploy from this document |
+| Verification evidence | Mock-provider tests exist. No plan or deployment against Azure has been run |
 
-| Parameter | Type and default | Allowed values / constraints | Required operator input and reason |
+[variables.tf](../../../infra/terraform/modules/integration/event-hubs/variables.tf)
+is authoritative for names, types and validation.
+
+| Input | Type and default | Constraint | Operator reason |
 | --- | --- | --- | --- |
-| Name, location, resource group, tags | Required | Not designed | Placement and cost allocation |
-| SKU and capacity | Required | Standard, Premium or Dedicated; Dedicated needs separate design | Demand and recovery need |
-| Event hubs, partition counts, retention, consumer groups | Required | Check tier limits | Workload ordering, parallelism and replay need |
-| Minimum TLS version | No default chosen | 1.2 or 1.3 | GR-002 baseline |
-| Trusted-services bypass | Recommended off | Enable only with approval | Dependency on a trusted service |
+| `name`, `location`, `resource_group_name`, `tags` | Strings and map; required | GR-003 tag keys | Identify, place and attribute the namespace |
+| `sku`, `capacity` | String and number; required | Standard (1 to 40) or Premium (1 to 16); Basic and Dedicated rejected | Demand and recovery need |
+| `event_hubs` | Map; required | Partitions 1 to 32 or 1 to 100, retention 1 to 7 or 1 to 90 days (Standard or Premium); consumer groups optional | Ordering, parallelism and replay need |
+| `private_endpoint_subnet_id`, `private_dns_zone_id` | Strings; required | Existing subnet in `location` and existing zone | Private path |
+| `maximum_throughput_units` | Number; default null (auto-inflate off) | Standard only; at most 20, below the Azure limit of 40 | Raise `capacity` to match any growth before the next apply |
+| `trusted_service_access_enabled` | Boolean; default false | Enable only with approval | Dependency on a trusted service |
+| `lock` | Object; default null (off) | `CanNotDelete` only; set for production (recommendation) | Delete protection |
+| `enable_telemetry` | Boolean; default false | None | Module usage telemetry |
 
-No outputs exist in code. A change to the baseline above needs architecture review.
+Outputs are `id`, `name` and `event_hub_ids`. The module has no input for TLS
+version, diagnostic settings, customer-managed keys, role assignments, Capture
+or regional recovery. Diagnostic settings and customer-managed keys are accepted
+by the Microsoft module but not applied. Create diagnostic settings separately.
+A change to the baseline above needs architecture review.
 
 ## Implementation variants
 
 | Variant | When it fits | Zone failure and recovery behaviour | Status and impact |
 | --- | --- | --- | --- |
-| Single region, Standard or Premium | Baseline | [Zone redundancy is automatic in supported regions](https://learn.microsoft.com/azure/reliability/reliability-event-hubs); no region failover | Guidance only, no Terraform yet |
-| Geo-replication, Premium or Dedicated | Low tolerance for event loss | Replicates metadata and events; promotion is manual; private networking needed in each region | Not designed |
-| Metadata geo-disaster recovery, Standard or higher | Events can be lost or recovered later | Replicates metadata only; failover is manual; role assignments do not replicate | Not designed |
+| Single region, Standard or Premium | Baseline | [Zone redundancy is automatic in supported regions](https://learn.microsoft.com/azure/reliability/reliability-event-hubs); no region failover. Other Microsoft pages limit it to Premium and Dedicated, and an old namespace might not have it | In the module; not deployed or tested |
+| Geo-replication, Premium or Dedicated | Low tolerance for event loss | Replicates metadata and events; promotion is manual; private networking needed in each region. Forced promotion with asynchronous replication can lose events | Not designed |
+| Metadata geo-disaster recovery, Standard or higher | Events can be lost or recovered later | [Replicates metadata only](https://learn.microsoft.com/azure/event-hubs/event-hubs-geo-dr), not events, Entra role assignments or registered schemas. Failover is manual and one way. Both namespaces need private endpoints before pairing | Not designed |
 | Dedicated | Isolation or scale need | Zone support needs at least three capacity units | Not designed |
+
+Microsoft pages conflict on returning to the original region after metadata
+geo-disaster recovery. The [runbook](../../runbooks/event-hubs.md) uses a new,
+empty namespace.
 
 ## Design considerations
 
@@ -167,9 +201,9 @@ No outputs exist in code. A change to the baseline above needs architecture revi
 | Cost Optimization | Capacity, Capture, replication and private endpoints add cost; estimate before use. |
 | Operational Excellence | Monitoring, alerts and ownership are gaps; see [central monitoring](../management/central-monitoring.md). |
 | Performance Efficiency | Demand, partition count and capacity are gaps. |
-| Identity | The recommended component would create no identities or role assignments. |
-| Network | The recommended component would create no endpoint, DNS zone or routes. |
-| Data | Classification, residency and retention are workload inputs. Customer-managed keys are not designed. |
+| Identity | The module always creates a system-assigned identity on the namespace and grants it no roles. It creates no role assignments for producers or consumers. |
+| Network | The module creates the private endpoint and its DNS zone group, not the subnet, DNS zone, zone links or routes. |
+| Data | Classification, residency and retention are workload inputs. Customer-managed keys are not designed, and the module cannot apply them. [They need Premium or Dedicated and a new or empty namespace](https://learn.microsoft.com/azure/event-hubs/configure-customer-managed-key), so decide before creation: adding them later can mean a new namespace and moving clients. |
 | Operations | Consumers can reprocess after a restart; processing must be idempotent. |
 
 ## Requirement inheritance
@@ -180,16 +214,30 @@ lists recommended needs, not registered requirements.
 
 ## Guardrail lifecycle mapping
 
-| Guardrail and requirement | Checkov check and evidence | OPA policy and unit tests | Azure Policy definition, assignment and effect | Status, gaps and owner |
-| --- | --- | --- | --- | --- |
-| [GR-001](../../guardrails/GR-001-network-isolation.md): public access off, private paths and DNS | Missing | Policy and tests missing | No definition or assignment | Gap; network and policy owners |
-| [GR-002](../../guardrails/GR-002-encryption-and-tls.md): TLS baseline and identity-only access | Missing | Policy and tests missing | No definition or assignment | Gap; security and policy owners |
-| [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md): four required tags | Missing | Policy and tests missing | No definition or assignment | Gap; governance and policy owners |
+The [guardrail coverage register](../../guardrails/coverage.yaml), entry
+`integration/event-hubs`, records which Checkov, OPA and Azure Policy controls
+exist and their gaps. The module's input validation and mock tests are not
+guardrail controls.
 
-No check runs at any stage. Runtime compliance, drift monitoring and exception
-handling are not set up; follow each guardrail's exception rules.
+| Guardrail | Intent for this pattern | Owner |
+| --- | --- | --- |
+| [GR-001](../../guardrails/GR-001-network-isolation.md) | Public access off, private paths and DNS | Network and policy |
+| [GR-002](../../guardrails/GR-002-encryption-and-tls.md) | TLS baseline and identity-only access | Security and policy |
+| [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Four required tags | Governance and policy |
+
+Microsoft also publishes
+[built-in Azure Policy definitions for Event Hubs](https://learn.microsoft.com/azure/event-hubs/policy-reference),
+including public access, private link, local authentication and TLS, which
+relate to GR-001 and GR-002. They have not been mapped, assigned or tested
+here, and some are previews.
+
+Live assignment, runtime compliance, drift monitoring and exception handling are
+not set up; follow each guardrail's exception rules.
 
 ## Tests and validation
+
+None of these has been run against Azure. The module's mock-provider tests do
+not replace them.
 
 | Requirement or control | Recommended test and expected result | Evidence / status | Owner |
 | --- | --- | --- | --- |
@@ -197,20 +245,27 @@ handling are not set up; follow each guardrail's exception rules.
 | Identity | Entra access succeeds by role; SAS and wrong-role access fail | Not run | Security owner |
 | TLS | Client below the minimum version is rejected | Not run | Security owner |
 | Recovery | Consumer restart reprocesses without duplicate side effects | Not run | Workload owner |
-| Guardrails | Compliant and non-compliant cases for Checkov, OPA and Azure Policy | Gap; no controls | Policy engineer |
+| Guardrails | Compliant and non-compliant cases for Checkov, OPA and Azure Policy | See the [coverage register](../../guardrails/coverage.yaml) | Policy engineer |
 
 ## Operations
 
 The platform owner must configure monitoring for throttling, capacity,
 errors and consumer lag, review role assignments, and agree who triggers any
 regional promotion. Consumers own checkpoints, retries and idempotency.
-No runbook exists (gap).
+The [operations and recovery runbook](../../runbooks/event-hubs.md) covers lag,
+throttling, failover and a deleted namespace. It is untested, and thresholds,
+recovery targets and approvals are your inputs.
 
 ## Known limitations
 
-- No component, entrypoint, controls or tests.
+- No Azure tests or requirement register. The module has not been planned or
+  deployed against Azure.
+- The module cannot select TLS 1.3, create diagnostic settings or apply
+  customer-managed keys, and caps auto-inflate at 20 throughput units.
 - Capture, Schema Registry, customer-managed keys and multi-region are not
-  designed.
+  designed. Customer-managed keys can be set only on a new or empty Premium or
+  Dedicated namespace.
+- Diagnostic streaming into a namespace with SAS disabled is untested.
 - Azure service integrations that need the trusted-services bypass are not
   assessed.
 
@@ -225,4 +280,10 @@ No runbook exists (gap).
   [Shared access signatures and disabling local authentication](https://learn.microsoft.com/azure/event-hubs/authenticate-shared-access-signature),
   [Minimum TLS version](https://learn.microsoft.com/azure/event-hubs/transport-layer-security-configure-minimum-version),
   [Reliability in Event Hubs](https://learn.microsoft.com/azure/reliability/reliability-event-hubs),
-  [Diagnostic settings](https://learn.microsoft.com/azure/azure-monitor/platform/diagnostic-settings).
+  [Diagnostic settings](https://learn.microsoft.com/azure/azure-monitor/platform/diagnostic-settings),
+  [Geo-replication](https://learn.microsoft.com/azure/event-hubs/geo-replication),
+  [Geo-disaster recovery](https://learn.microsoft.com/azure/event-hubs/event-hubs-geo-dr),
+  [Customer-managed keys](https://learn.microsoft.com/azure/event-hubs/configure-customer-managed-key),
+  [Built-in policy definitions](https://learn.microsoft.com/azure/event-hubs/policy-reference).
+- [Operations and recovery runbook](../../runbooks/event-hubs.md) and
+  [Microsoft recommendations and our answer](../../recommendations/event-hubs.md)
