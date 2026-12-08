@@ -8,6 +8,8 @@ POOL = CLUSTER + "/agentpools"
 # Unicode White_Space, matching Terraform trimspace/Go strings.TrimSpace.
 WHITESPACE = "\t\n\v\f\r \x85\xa0                　"
 ABSENT = object()
+# Checkov's marker for unknown values when EVAL_TF_PLAN_AFTER_UNKNOWN is set.
+UNKNOWN_MARKER = "true_after_unknown"
 
 
 def unwrap(value):
@@ -23,7 +25,8 @@ def get(value, key):
 
 def tagged(tags):
     return isinstance(tags, dict) and all(
-        isinstance(tags.get(k), str) and tags[k].strip(WHITESPACE) and "${" not in tags[k] for k in REQUIRED
+        isinstance(tags.get(k), str) and tags[k].strip(WHITESPACE) and "${" not in tags[k]
+        and tags[k] != UNKNOWN_MARKER for k in REQUIRED
     )
 
 
@@ -38,8 +41,9 @@ class GR003AksTags(BaseResourceCheck):
 
     def scan_resource_conf(self, conf):
         kind = unwrap(conf.get("type"))
-        # A type that is missing or unresolved could be a cluster: fail it.
-        if not isinstance(kind, str) or "${" in kind.split("@")[0]:
+        # A type that is missing or unresolved could be a cluster: fail it. A
+        # plan can show an unknown type as a marker or a reference, with no "/".
+        if not isinstance(kind, str) or "${" in kind.split("@")[0] or "/" not in kind.split("@")[0]:
             return CheckResult.FAILED
         kind = kind.split("@")[0].lower()
         if kind not in (CLUSTER, POOL):

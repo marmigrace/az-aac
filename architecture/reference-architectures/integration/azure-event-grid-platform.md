@@ -44,7 +44,7 @@ The existing estate, baseline, regions, target and service owners are unknown.
 | EG-S01 | Integration selection guide above, repository working tree; establishes scope and validation checks, not approved service targets. |
 | EG-S02 | [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md); repository guardrails apply conditionally. |
 | EG-S03 | [Event Grid overview](https://learn.microsoft.com/en-us/azure/event-grid/overview), [delivery and retry](https://learn.microsoft.com/en-us/azure/event-grid/delivery-and-retry), [namespace dead-lettering](https://learn.microsoft.com/en-us/azure/event-grid/dead-letter-event-subscriptions-namespace-topics). Opened and checked 2026-12-08; applicability to the chosen configuration **unverified**. |
-| EG-S04 | [Integration patterns](../../patterns/integration/README.md), [domain register](../../capabilities/azure-domain-register.yaml) v1; a [planned pattern](../../patterns/integration/event-grid-event-distribution.md) exists with no Terraform, controls or tests. Working-tree revisions unrecorded. |
+| EG-S04 | [Integration patterns](../../patterns/integration/README.md), [domain register](../../capabilities/azure-domain-register.yaml) v1; a [pattern](../../patterns/integration/event-grid-event-distribution.md) exists as guidance, with no Terraform, controls or tests. Working-tree revisions unrecorded. |
 
 The following are recommended design needs, not approved enterprise requirements.
 
@@ -72,9 +72,13 @@ Recommended flow: a source publishes to an event route; subscriptions select
 events for separately owned handlers; failed deliveries follow a configured
 failure path if supported. Operators manage routes separately and monitoring
 receives operational signals. For push subscriptions (EG-S03), delivery is
-at least once with no order guarantee. Dead-lettering is off by default and
-must be enabled. The retry defaults are 30 delivery attempts and a
-1440-minute event time to live. Private links apply to receiving events only
+at least once with no order guarantee. Dead-lettering is off by default.
+Without it, Event Grid **drops events** that it cannot deliver. Some errors are
+never retried, including 400, 413 and 403, and also 401 for webhooks. An
+enabled dead-letter store can still lose events: if it is unavailable for four
+hours, the event is dropped. Require dead-lettering and an alert on the store's
+availability. The retry defaults are 30 delivery attempts and a 1440-minute
+event time to live. Private links apply to receiving events only
 with pull delivery, not push delivery (EG-S03). Namespace topic behaviour is
 separate: do not apply the push defaults to it. Source types and behaviour for
 the chosen model and configuration remain **unverified**. No configuration is
@@ -89,9 +93,9 @@ represented as implemented.
 
 Alternative: choose a different messaging service when command processing or
 stream retention is the actual need; selection requires owner review, not
-automatic substitution. No service-specific ADR is identified. A planned
+automatic substitution. No service-specific ADR is identified. An
 [Event Grid distribution pattern](../../patterns/integration/event-grid-event-distribution.md)
-exists with no Terraform, controls or tests.
+exists as guidance, with no Terraform, controls or tests.
 Consequential model, isolation and recovery choices need an owner-led ADR
 assessment; [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md)
 is Recommended, not an accepted network decision.
@@ -135,7 +139,7 @@ Runbooks, support hours and hand-offs are missing.
 
 | Trace | Pattern / implementation / validation |
 | --- | --- |
-| R01–R05 | [Planned pattern](../../patterns/integration/event-grid-event-distribution.md): no Terraform, controls or tests. No service-specific deployment root, component version, state/backend owner or test result identified. [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold, not deployment evidence. Engineering owner to supply implementation and tests. |
+| R01–R05 | [Pattern](../../patterns/integration/event-grid-event-distribution.md): guidance, with no Terraform, controls or tests. No service-specific deployment root, component version, state/backend owner or test result identified. [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold, not deployment evidence. Engineering owner to supply implementation and tests. |
 | R02 / GR-001 | Explicit paths, conditional private access and DNS. Checkov, OPA with unit tests and Azure Policy coverage, assignment and results for this service unverified; network and policy owners to assess and test allowed/denied paths. |
 | R02 / GR-002 | Encryption and TLS, identity or approved fallback. Checkov, OPA with unit tests, Azure Policy coverage and live assignment unverified; security and policy owners to test applicable paths. |
 | R04–R05 / GR-003 | Required tags on supported resources and allocation for others. Checkov, OPA with unit tests, Azure Policy coverage and assignment unverified; FinOps and policy owners to verify resource support and effective tags. |

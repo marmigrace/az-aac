@@ -121,7 +121,7 @@ the pilot request is not a versioned repository record.
 | SRC-001 | Public-safe pilot request: private registry platform, traceability, operations and evidence gaps | Request context, 2026-12-08; no separate approved requirements record |
 | SRC-002 | [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Repository guardrails; applicability reviewed for this recommendation |
 | SRC-003 | [ADR-0002](../../adrs/0002-immutable-container-promotion-acr.md) | Recommended, not accepted; not implementation evidence |
-| SRC-004 | [Private ACR pattern](../../patterns/containers/private-acr.md) and its cited evidence | Planned; selected prior local checks reported, no Azure deployment |
+| SRC-004 | [Private ACR pattern](../../patterns/containers/private-acr.md) and its cited evidence | Buildable; selected prior local checks reported, no Azure deployment |
 
 | Requirement ID | Requirement and source | Target or acceptance criteria | Design, decision and pattern | Validation and evidence |
 | --- | --- | --- | --- | --- |
@@ -680,10 +680,10 @@ TBD.
 
 | Pattern and readiness | Design parts used | Requirement IDs | Dependencies and gap |
 | --- | --- | --- | --- |
-| [Private ACR](../../patterns/containers/private-acr.md), planned | [Tiers](#tiers-and-capacity), [networking](#networking) and [private baseline](#effects-of-the-private-baseline), [identity](#identity-and-access), [encryption](#promotion-and-encryption-assessment) | Inherits ACR-REQ-001, 004, 008, 009, 020; marks 002, 003, 005–007, 010–019, 021 and 022 not applicable to the component ([inheritance file](../../patterns/containers/private-acr.requirements.yaml)) | Endpoint, DNS, identity, policy and monitoring external; CMK unsupported. |
+| [Private ACR](../../patterns/containers/private-acr.md), buildable | [Tiers](#tiers-and-capacity), [networking](#networking) and [private baseline](#effects-of-the-private-baseline), [identity](#identity-and-access), [encryption](#promotion-and-encryption-assessment) | Inherits ACR-REQ-001, 004, 008, 009, 020; marks 002, 003, 005–007, 010–019, 021 and 022 not applicable to the component ([inheritance file](../../patterns/containers/private-acr.requirements.yaml)) | Endpoint, DNS, identity, policy and monitoring external; CMK unsupported. |
 | No release or recovery pattern identified | [Release and artefact protection](#release-and-artefact-protection), [recovery](#recovery) | ACR-REQ-005–006, 010, 015–018, 021 | External processes needed; no verified promotion, recovery or platform operating design; owner TBD. |
 
-A planned pattern is not deployable.
+A buildable pattern is not verified in Azure and is not an end-to-end deployable platform.
 
 ## Well-Architected Framework and evidence
 

@@ -62,7 +62,11 @@ first yes. The result is a starting candidate, confirmed by the
 
 | Technology | Data | Query language | Network isolation | Suits |
 | --- | --- | --- | --- | --- |
-| Data Explorer | Time-stamped events and telemetry | Kusto Query Language (KQL) | Private endpoints. Virtual network injection is retired | Near real-time analysis of high-volume event data |
+| Data Explorer | Time-stamped events and telemetry | Kusto Query Language (KQL) | Private endpoints. [Virtual network injection was retired by 1 February 2025](https://learn.microsoft.com/en-us/azure/data-explorer/security-network-migrate-vnet-to-private-endpoint) | Near real-time analysis of high-volume event data |
+| Databricks | not assessed | not assessed | not assessed | Large-scale data processing, lakehouse data engineering and machine learning |
+
+This guide does not compare cost or billing drivers. Assess them for each
+candidate before selecting.
 
 ## 4. Applicability
 
@@ -88,3 +92,4 @@ These are illustrations.
 | --- | --- |
 | [What is Azure Databricks?](https://learn.microsoft.com/azure/databricks/introduction/) | Databricks features |
 | [What is Azure Data Explorer?](https://learn.microsoft.com/azure/data-explorer/data-explorer-overview) | Data Explorer features |
+| [Migrate from virtual network injection to private endpoints](https://learn.microsoft.com/en-us/azure/data-explorer/security-network-migrate-vnet-to-private-endpoint) | Retirement of virtual network injection |

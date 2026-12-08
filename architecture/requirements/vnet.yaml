@@ -40,7 +40,7 @@ requirements:
     pattern:
       - architecture/patterns/networking/virtual-network.md
     terraform:
-      gap: A flow matrix is a design record, and no module manages subnets, NSGs, routes or peering.
+      gap: A flow matrix is a design record. The VNet module manages subnets and their NSG and route table associations, not NSG rules, routes or peering.
     guardrail:
       - architecture/guardrails/GR-001-network-isolation.md
     validation:
@@ -155,7 +155,7 @@ requirements:
     pattern:
       - architecture/patterns/networking/virtual-network.md
     terraform:
-      gap: A virtual network cannot prove this workload requirement; the module configures no encryption or TLS.
+      gap: A virtual network cannot prove this workload requirement. The module can set VNet encryption (encryption_enforcement, off by default) and configures no TLS.
     guardrail:
       - architecture/guardrails/GR-002-encryption-and-tls.md
     validation:
@@ -198,11 +198,17 @@ requirements:
     pattern:
       - architecture/patterns/networking/virtual-network.md
     terraform:
-      gap: No module manages subnets or outbound resources.
+      # Turns default outbound access off and attaches a supplied route table or NAT gateway. Creates no outbound resource and does not require one.
+      - infra/terraform/modules/networking/virtual-network/variables.tf
+      - infra/terraform/modules/networking/virtual-network/main.tf
     guardrail:
       - architecture/guardrails/GR-001-network-isolation.md
     validation:
-      gap: No check of subnet outbound configuration or default outbound access.
+      # Checks default outbound access is disabled, not that an approved outbound method exists.
+      - infra/policy-as-code/checkov/vnet/checks/GR_001_vnet_subnets.py
+      - infra/policy-as-code/opa/vnet/GR_001.rego
+      - infra/policy-as-code/opa/vnet/GR_001_test.rego
+      - infra/policy-as-code/azure-policy/vnet/GR-001-vnet-subnets.json
     runbook:
       - architecture/runbooks/virtual-network.md
 
@@ -242,11 +248,11 @@ requirements:
     pattern:
       - architecture/patterns/networking/virtual-network.md
     terraform:
-      gap: No module manages subnets, NSGs, routes or peering.
+      gap: The VNet module manages subnets and their associations only. No module manages NSG rules, routes or peering.
     guardrail:
       - architecture/guardrails/GR-001-network-isolation.md
     validation:
-      gap: No automated network isolation check (see architecture/guardrails/coverage.yaml).
+      gap: No automated path test. The VNet GR-001 controls check subnet NSG association and default outbound access only (see architecture/guardrails/coverage.yaml).
     runbook:
       - architecture/runbooks/virtual-network.md
 

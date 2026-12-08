@@ -104,10 +104,12 @@ variable "maintenance_window" {
 
 variable "diagnostic_settings" {
   type = map(object({
-    name                  = optional(string)
-    log_groups            = optional(set(string), ["allLogs"])
-    metric_categories     = optional(set(string), ["AllMetrics"])
-    workspace_resource_id = optional(string)
+    name                        = optional(string)
+    log_categories              = optional(set(string), [])
+    log_groups                  = optional(set(string), ["allLogs"])
+    metric_categories           = optional(set(string), ["AllMetrics"])
+    workspace_resource_id       = optional(string)
+    storage_account_resource_id = optional(string)
   }))
   default  = {}
   nullable = false

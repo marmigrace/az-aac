@@ -93,7 +93,8 @@ class UnitTest(unittest.TestCase):
         self.assertEqual(run(POOL_TYPE, {"enableNodePublicIP": False}, "azapi_update_resource"), CheckResult.PASSED)
         self.assertEqual(run(POOL_TYPE, {"enableNodePublicIP": True}, "azapi_update_resource"), CheckResult.FAILED)
         self.assertEqual(run("Microsoft.Authorization/locks@2020-05-01", {}), CheckResult.UNKNOWN)
-        self.assertEqual(run("${var.type}", {}), CheckResult.FAILED)
+        for kind in ("${var.type}", "true_after_unknown", "terraform_data.x.output"):
+            self.assertEqual(run(kind, {}), CheckResult.FAILED)
         self.assertEqual(check.scan_resource_conf({"body": [{}]}), CheckResult.FAILED)
 
     def test_tags(self):
@@ -104,6 +105,8 @@ class UnitTest(unittest.TestCase):
         self.assertEqual(cluster(tags=[{**TAGS, "owner": " "}]), CheckResult.FAILED)
         self.assertEqual(cluster(tags=[TAGS], body=[{"properties": {"agentPoolProfiles": [{"name": "a"}]}}]), CheckResult.FAILED)
         self.assertEqual(check.scan_resource_conf({"type": [POOL_TYPE], "body": [{"properties": {}}]}), CheckResult.FAILED)
+        self.assertEqual(cluster(tags=[{**TAGS, "owner": "true_after_unknown"}]), CheckResult.FAILED)
+        self.assertEqual(check.scan_resource_conf({"type": ["true_after_unknown"]}), CheckResult.FAILED)
         check.entity_type = "azapi_update_resource"
         self.assertEqual(check.scan_resource_conf({"type": [POOL_TYPE], "body": [{"properties": {}}]}), CheckResult.FAILED)
         self.assertEqual(check.scan_resource_conf({"type": [POOL_TYPE], "body": [{"properties": {"tags": TAGS}}]}), CheckResult.PASSED)

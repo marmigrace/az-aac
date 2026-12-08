@@ -122,10 +122,10 @@ still succeed because traffic is blocked at the application layer.
 | Subnet, `privatelink.servicebus.windows.net` zone, zone links and routes | Network owner | Resolve to a private address from every client network; test expected denials. |
 | Identities and role assignments | Identity and workload owners | Verify send and receive separately, and that unauthorised access fails. |
 | Consumer checkpoint store | Workload owner | Needs its own network, identity and recovery design. |
-| Azure services sending to the namespace | Platform and security owners | Private endpoints can block them. [Diagnostic settings need the trusted-services bypass](https://learn.microsoft.com/azure/azure-monitor/platform/diagnostic-settings) when network restrictions apply. |
+| Azure services sending to the namespace | Platform and security owners | Private endpoints can block them. [Diagnostic settings need the trusted-services bypass](https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings) when network restrictions apply. |
 
 **Untested risk:** diagnostic settings that stream to an event hub
-[use a SAS authorisation rule](https://learn.microsoft.com/azure/azure-monitor/platform/diagnostic-settings)
+[use a SAS authorisation rule](https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings)
 with Manage, Send and Listen permissions. We found no Microsoft statement on
 whether this works when SAS (local) authentication is disabled. Test it before
 relying on this namespace as a diagnostic destination. Do not turn SAS back on
@@ -143,7 +143,7 @@ zone layout, so the network owner must decide and record it.
 
 | Field | Value |
 | --- | --- |
-| Implementation status | Module and single-service root exist. Maturity stays guidance: nothing is deployed, and control coverage is as the [coverage register](../../guardrails/coverage.yaml) records |
+| Implementation status | Module and single-service root exist. Maturity stays guidance: no [requirement register](../README.md) exists. Nothing is deployed, and control coverage is as the [coverage register](../../guardrails/coverage.yaml) records |
 | Terraform component | [`infra/terraform/modules/integration/event-hubs/`](../../../infra/terraform/modules/integration/event-hubs/README.md) |
 | Version or revision | Wraps the Azure Verified Module `avm-res-eventhub-namespace` 0.2.0; the module itself is not versioned |
 | Preconfigured baseline | In code: Standard or Premium, public network access off, network rules deny by default, tagged private endpoint, SAS disabled, minimum TLS 1.2, required tags, system-assigned identity with no roles granted, consumer groups, trusted-services bypass off by default |
@@ -162,16 +162,29 @@ zone layout, so the network owner must decide and record it.
 [variables.tf](../../../infra/terraform/modules/integration/event-hubs/variables.tf)
 is authoritative for names, types and validation.
 
+**Choose the tier with care. Changing `sku` between Standard and Premium replaces
+the namespace, which deletes its event hubs, consumer groups and retained
+events.** Reject any plan that replaces the namespace. To change tier, create a
+second namespace, move producers and consumers, drain or copy the events you
+need, then remove the old one. See
+[the module warning](../../../infra/terraform/modules/integration/event-hubs/README.md#changing-the-tier-can-delete-your-events).
+
 | Input | Type and default | Constraint | Operator reason |
 | --- | --- | --- | --- |
 | `name`, `location`, `resource_group_name`, `tags` | Strings and map; required | GR-003 tag keys | Identify, place and attribute the namespace |
-| `sku`, `capacity` | String and number; required | Standard (1 to 40) or Premium (1 to 16); Basic and Dedicated rejected | Demand and recovery need |
+| `sku`, `capacity` | String and number; required | Standard (1 to 40) or Premium ([only 1, 2, 4, 6, 8, 10, 12 or 16 processing units](https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-scalability)). The module rejects other values. Basic and Dedicated rejected. A change to or from Premium replaces the namespace (see below) | Demand and recovery need |
 | `event_hubs` | Map; required | Partitions 1 to 32 or 1 to 100, retention 1 to 7 or 1 to 90 days (Standard or Premium); consumer groups optional | Ordering, parallelism and replay need |
 | `private_endpoint_subnet_id`, `private_dns_zone_id` | Strings; required | Existing subnet in `location` and existing zone | Private path |
 | `maximum_throughput_units` | Number; default null (auto-inflate off) | Standard only; at most 20, below the Azure limit of 40 | Raise `capacity` to match any growth before the next apply |
 | `trusted_service_access_enabled` | Boolean; default false | Enable only with approval | Dependency on a trusted service |
 | `lock` | Object; default null (off) | `CanNotDelete` only; set for production (recommendation) | Delete protection |
 | `enable_telemetry` | Boolean; default false | None | Module usage telemetry |
+
+The module does not check these
+[service quotas](https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-quotas),
+so check them before planning: Premium limits partitions to 200 per processing
+unit across the namespace; Standard allows 10 event hubs per namespace and 20
+consumer groups per event hub.
 
 Outputs are `id`, `name` and `event_hub_ids`. The module has no input for TLS
 version, diagnostic settings, customer-managed keys, role assignments, Capture
@@ -183,9 +196,9 @@ A change to the baseline above needs architecture review.
 
 | Variant | When it fits | Zone failure and recovery behaviour | Status and impact |
 | --- | --- | --- | --- |
-| Single region, Standard or Premium | Baseline | [Zone redundancy is automatic in supported regions](https://learn.microsoft.com/azure/reliability/reliability-event-hubs); no region failover. Other Microsoft pages limit it to Premium and Dedicated, and an old namespace might not have it | In the module; not deployed or tested |
+| Single region, Standard or Premium | Baseline | [Zone redundancy is automatic in supported regions](https://learn.microsoft.com/azure/reliability/reliability-event-hubs), in all service tiers; no region failover. Confirm that your namespace has it | In the module; not deployed or tested |
 | Geo-replication, Premium or Dedicated | Low tolerance for event loss | Replicates metadata and events; promotion is manual; private networking needed in each region. Forced promotion with asynchronous replication can lose events | Not designed |
-| Metadata geo-disaster recovery, Standard or higher | Events can be lost or recovered later | [Replicates metadata only](https://learn.microsoft.com/azure/event-hubs/event-hubs-geo-dr), not events, Entra role assignments or registered schemas. Failover is manual and one way. Both namespaces need private endpoints before pairing | Not designed |
+| Metadata geo-disaster recovery, Standard or higher | Events can be lost or recovered later | [Replicates metadata only](https://learn.microsoft.com/azure/event-hubs/event-hubs-geo-dr), not events, Entra role assignments or registered schemas. Failover is manual and one way. Both namespaces need private endpoints before pairing, and creating one on the primary fails while paired | Not designed |
 | Dedicated | Isolation or scale need | Zone support needs at least three capacity units | Not designed |
 
 Microsoft pages conflict on returning to the original region after metadata
@@ -280,10 +293,12 @@ recovery targets and approvals are your inputs.
   [Shared access signatures and disabling local authentication](https://learn.microsoft.com/azure/event-hubs/authenticate-shared-access-signature),
   [Minimum TLS version](https://learn.microsoft.com/azure/event-hubs/transport-layer-security-configure-minimum-version),
   [Reliability in Event Hubs](https://learn.microsoft.com/azure/reliability/reliability-event-hubs),
-  [Diagnostic settings](https://learn.microsoft.com/azure/azure-monitor/platform/diagnostic-settings),
+  [Diagnostic settings](https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings),
   [Geo-replication](https://learn.microsoft.com/azure/event-hubs/geo-replication),
   [Geo-disaster recovery](https://learn.microsoft.com/azure/event-hubs/event-hubs-geo-dr),
   [Customer-managed keys](https://learn.microsoft.com/azure/event-hubs/configure-customer-managed-key),
-  [Built-in policy definitions](https://learn.microsoft.com/azure/event-hubs/policy-reference).
+  [Built-in policy definitions](https://learn.microsoft.com/azure/event-hubs/policy-reference),
+  [Scalability](https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-scalability),
+  [Quotas and limits](https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-quotas).
 - [Operations and recovery runbook](../../runbooks/event-hubs.md) and
   [Microsoft recommendations and our answer](../../recommendations/event-hubs.md)

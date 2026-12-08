@@ -18,4 +18,12 @@ resource "azurerm_container_registry" "this" {
   anonymous_pull_enabled        = false
   network_rule_bypass_option    = "None"
   tags                          = var.tags
+
+  lifecycle {
+    # Replacing or destroying the registry deletes its images.
+    prevent_destroy = true
+    # ForceNew in azurerm. Azure turns zone redundancy on by itself, and once it
+    # reports "Enabled" the unset value (false) would replace the registry.
+    ignore_changes = [zone_redundancy_enabled]
+  }
 }

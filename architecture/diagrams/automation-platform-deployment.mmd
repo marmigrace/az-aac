@@ -16,5 +16,6 @@ flowchart TB
   deploy -->|"deploys"| workers
   deploy -.->|"redeploys content and settings"| replica
   endpoint -.->|"private link to"| account
-  workers -->|"collect jobs"| endpoint
+  workers -->|"collect jobs, with private link"| endpoint
+  workers -->|"collect jobs over 443, without private link"| account
   account -->|"diagnostic settings"| workspace

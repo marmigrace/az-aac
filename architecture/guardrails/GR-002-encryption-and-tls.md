@@ -51,7 +51,10 @@ This is an architecture requirement, not evidence that matching automated
 checks or Azure Policy definitions are present. Implementation owners must
 align those controls with GR-002.
 
-There is no automated encryption or TLS check yet. The ACR-scoped
+Automated checks are partial and cover only some services. The
+[coverage register](coverage.yaml) records what each one checks and misses,
+including minimum TLS 1.2 checks for PostgreSQL flexible server and Event Hubs.
+It records no automated encryption-at-rest check. The ACR-scoped
 [Checkov check](../../infra/policy-as-code/checkov/acr/GR_002_acr_admin.py),
 [OPA policy](../../infra/policy-as-code/opa/acr/GR_002.rego) and
 [Azure Policy definition](../../infra/policy-as-code/azure-policy/acr/GR-002-acr-admin.json)
@@ -65,6 +68,11 @@ documentation and configuration; this guardrail does not promise that every
 service exposes customer-configurable encryption or TLS settings. Customer-
 managed keys add operational dependencies and are not assumed to be required
 for every workload.
+
+**Warning: Azure Disk Encryption retires on 15 September 2028.** Microsoft
+states that disks using it then fail to unlock after a reboot
+([Azure encryption overview](https://learn.microsoft.com/azure/security/fundamentals/encryption-overview)).
+Do not use it for new designs, and migrate existing disks before that date.
 
 ## Related artefacts and sources
 

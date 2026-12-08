@@ -64,6 +64,7 @@ stated scope; they do not prove a control is deployed.
 | I-S02 | [Microsoft identity and access guidance](https://learn.microsoft.com/en-us/azure/well-architected/security/identity-access). | Checked during authoring on 2026-12-08 for least privilege, audited access and use-case specificity; not independently verified by the author. Not an organisational requirement. |
 | I-S03 | [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md). | Repository files read 2026-12-08; apply only where relevant. |
 | I-S04 | [ADR catalogue](../../adrs/README.md), identity and privileged access candidate. | Repository file read 2026-12-08; candidate only, not an accepted ADR. |
+| I-S05 | [Mandatory multifactor authentication](https://learn.microsoft.com/en-us/entra/identity/authentication/concept-mandatory-multifactor-authentication). | Checked 2026-12-08 for Azure sign-in enforcement, including emergency-access accounts and command-line and automation tools. |
 
 | Requirement ID | Recommended requirement and source | Target or acceptance | Design and decision | Validation and evidence |
 | --- | --- | --- | --- | --- |
@@ -158,6 +159,16 @@ monitored and recovered before offering an interface.
 | I-D02 | I-R01, I-R03 | Prefer supported managed identities or federation; managed secret fallback with restricted access, rotation and monitoring. Federation adds trust maintenance; fallback adds credential exposure. | Recommended; I-S03, I-S04; service support unverified. | Identity and consumer owners. |
 | I-D03 | I-R04 | Separately controlled, tested emergency access and dependency recovery; avoid sole reliance on an ordinary administrator path. Dedicated controls add maintenance and concentrated risk. | Recommended; I-S04; no exercise or approval. | Identity operations and security. |
 | I-D04 | I-R02, I-R05, I-R06 | Inventory access and route audit signals to an agreed operations service; periodically review privileges, capacity and cost. Centralisation adds dependency and telemetry cost. | Recommended; I-S02, I-S04; no contract. | Identity and monitoring owners. |
+
+**Warning: Azure mandatory multifactor authentication (MFA) applies to
+emergency access and user-based automation (I-S05).** Emergency-access (break
+glass) accounts must also sign in with MFA once enforcement begins. Enforcement
+covers create, update and delete operations through tools including Azure CLI,
+Azure PowerShell, infrastructure as code tools and REST API endpoints.
+Recommended (I-D02, I-D03): give each emergency-access account a
+passkey (FIDO2) or certificate-based MFA and test sign-in, and move automation
+that signs in as a user to workload identities. Otherwise recovery or
+deployment can fail.
 
 Consequential identity choices need an ADR through the repository owner;
 [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) remains
@@ -289,3 +300,5 @@ approval or general deployability.
 - [Microsoft identity and access guidance](https://learn.microsoft.com/en-us/azure/well-architected/security/identity-access):
   checked during authoring on 2026-12-08 as described in I-S02; not
   independently verified by the author.
+- [I-S05] — [Mandatory multifactor authentication](https://learn.microsoft.com/en-us/entra/identity/authentication/concept-mandatory-multifactor-authentication):
+  checked 2026-12-08 as described in I-S05.

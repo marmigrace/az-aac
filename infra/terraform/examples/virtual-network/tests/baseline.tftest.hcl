@@ -83,3 +83,11 @@ run "flow_log" {
     error_message = "The flow log must target this network with the chosen retention."
   }
 }
+
+run "bastion_subnet_rejected" {
+  command = plan
+  variables {
+    subnets = { bastion = { name = "AzureBastionSubnet", address_prefixes = ["192.0.2.64/26"] } }
+  }
+  expect_failures = [var.subnets]
+}

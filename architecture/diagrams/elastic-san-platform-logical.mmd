@@ -1,0 +1,21 @@
+flowchart LR
+  operator["External: operator or pipeline"]
+  subgraph hosts["Trust boundary: client network (external)"]
+    client["External: VM or AKS node with iSCSI initiator and multipath"]
+  end
+  subgraph san["Recommended: Elastic SAN"]
+    subgraph group["Trust boundary: volume group and its network rules"]
+      volumes["Recommended: volumes"]
+      snaps["Recommended: volume snapshots, deleted with the volume"]
+    end
+  end
+  vault["External: Key Vault"]
+  backup["External: Azure Backup and managed disk incremental snapshots"]
+  alerts["External: alerts and incident response"]
+
+  operator -->|"manage SAN, volume groups, volumes and network rules"| san
+  client -->|"iSCSI port 3260, not encrypted"| volumes
+  volumes -->|"point-in-time copy"| snaps
+  backup -->|"export and restore to new volume"| volumes
+  group -.->|"optional customer-managed key"| vault
+  san -.->|"SAN-level metrics and logs"| alerts

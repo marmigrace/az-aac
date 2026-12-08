@@ -40,10 +40,10 @@ for on-premises use.
 
 | ID | Recommended choice and trade-off; no decision accepted |
 | --- | --- |
-| AIS-D1 | Select each API for a stated use case. Do not use retired services for new work: Microsoft lists Anomaly Detector, Content Moderator, LUIS, Metrics Advisor, Personalizer and QnA Maker. |
+| AIS-D1 | Select each API for a stated use case. Do not use retired services for new work: Microsoft lists Anomaly Detector, Content Moderator, LUIS, Metrics Advisor, Personalizer and QnA Maker. Also avoid new work on [Custom Vision](https://learn.microsoft.com/en-us/azure/ai-services/custom-vision-service/overview), which is retiring: Microsoft states support until 25 September 2028. |
 | AIS-D2 | Decide single-service or multi-service accounts from access, cost, quota and blast-radius needs. Sharing reduces resources but widens a role or key's reach. |
 | AIS-D3 | Use Microsoft Entra ID and managed identities, then [disable local authentication](https://learn.microsoft.com/azure/ai-services/disable-local-auth). Old keys can keep working for up to several hours, so verify with a rejected request. |
-| AIS-D4 | [Restrict networks](https://learn.microsoft.com/azure/ai-services/cognitive-services-virtual-networks): accounts accept all networks by default. Use private endpoints and the custom subdomain, and deny public access where required. |
+| AIS-D4 | [Restrict networks](https://learn.microsoft.com/azure/ai-services/cognitive-services-virtual-networks): accounts accept all networks by default. Use private endpoints and the custom subdomain, and deny public access where required. Deny-by-default also blocks requests from other Azure services and the Azure portal, so plan their access. A [custom subdomain](https://learn.microsoft.com/en-us/azure/ai-services/cognitive-services-custom-subdomains) cannot be changed once set. |
 | AIS-D5 | Plan DNS per API. Azure OpenAI uses a different private DNS zone, and Speech private endpoints use a separate endpoint. |
 | AIS-D6 | Agree which data may be sent, where it is processed and kept, and where a person must check results, before onboarding each API. |
 
@@ -63,8 +63,13 @@ retirements and custom model lifecycle. Performance Efficiency: each tier sets
 a transaction rate, so test peak load against it.
 
 Onboard with a use case, data classification, quota, cost owner and allowed and
-denied access tests. On offboarding, remove roles and endpoints, handle custom
-models and training data, then delete the account.
+denied access tests. On offboarding, remove roles and endpoints and handle
+custom models and training data. Then delete any model deployments, delete the
+account and, if authorised, purge it; purge is irreversible. Provisioned
+deployments [bill from creation to deletion](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/provisioned-throughput),
+even when idle. Charges for those on a
+[deleted resource continue until it is purged](https://learn.microsoft.com/en-us/azure/ai-services/recover-purge-resources).
+Review reservations separately.
 
 ## Terraform and controls
 

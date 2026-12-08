@@ -52,6 +52,16 @@ each boundary. DB-T2 destructive jobs or compromised credentials
 credential handling. No formal threat model, tests, residual-risk owner or
 acceptance evidence exists.
 
+**Data-loss warning** (DB-D3): do not delete or modify the workspace storage in
+your cloud account. If it is deleted, the workspace cannot be recovered
+(DB-SRC-002). Restrict and alert on changes to it, including during
+offboarding.
+
+**Tier retirement and cost:** require the Premium tier. New workspaces must be
+Premium from 1 April 2026, and remaining Standard tier workspaces are upgraded
+automatically in phases from 1 October 2026 (DB-SRC-003). Check bills for
+upgraded workspaces.
+
 ## WAF and operational validation
 
 Reliability: recover jobs, metadata and data together (DB-D3); recovery
@@ -75,7 +85,10 @@ DB-SRC-001: [Azure Databricks introduction](https://learn.microsoft.com/azure/da
 is a primary source for workspace and analytics concepts, opened and checked
 2026-12-08. It informs DB-D1 and S-REQ-001, not a verified requirement.
 DB-SRC-002: [high-level architecture](https://learn.microsoft.com/en-us/azure/databricks/getting-started/high-level-architecture),
-opened and checked 2026-12-08, supports the compute placement statement above.
+opened and checked 2026-12-08, supports the compute placement statement and the
+workspace storage warning above.
+DB-SRC-003: [Standard tier](https://learn.microsoft.com/en-us/azure/databricks/admin/account-settings/standard-tier),
+checked 2026-12-08, supports the tier statement above.
 Other product behaviour and support remain unverified. Verify
 network modes, identity/catalogue integration, compute, recovery, region and
 provider support with current primary documentation. DB-OPEN-001: platform

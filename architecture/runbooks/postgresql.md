@@ -21,10 +21,13 @@ server, so the restore is done outside Terraform and then imported.
 creates a **new server** without high availability. The original server is not
 rewound.
 
-For a deleted server, Microsoft documents a
-[best-effort restore for 5 days](https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/how-to-restore-deleted-server).
-Other Microsoft Learn pages conflict with this. Act at once, and do not treat it
-as a recovery guarantee.
+**Deleting a server also deletes all its backups.** Microsoft states that they
+[cannot be recovered](https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore).
+A separate Microsoft page documents a
+[restore of a deleted server for 5 days](https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/how-to-restore-deleted-server).
+These pages conflict, so design to the safer reading. Do not treat the 5 days as
+a recovery guarantee. If a server has already been deleted, act at once and see
+[Deleted server](#deleted-server).
 
 ## Roles
 
@@ -57,6 +60,26 @@ Generic roles; no person or team is assigned.
 
 ### 2. Restore
 
+**Check the region before you restore.** The
+[service overview](https://learn.microsoft.com/en-us/azure/postgresql/overview)
+says new zone-redundant high availability deployments are temporarily blocked in
+several large regions. The apply in step 3 can fail there with the module default
+`ZoneRedundant`. The same page also says new server deployments are temporarily
+blocked in regions with another marker, which could block the restore itself. Its
+markers are hard to reconcile, so read the current page, assume the stricter
+reading and agree the high availability fallback now:
+
+- `high_availability_mode = "SameZone"`, which does not protect against a zone
+  failure. Whether the region accepts it is unverified.
+- `high_availability_mode = null`, which leaves the server without high
+  availability.
+
+Either fallback needs a recorded exception for production. If you use Azure CLI
+for high availability instead of Terraform, note that
+[CLI 2.87.0 replaced `--high-availability` with `--zonal-resiliency`](https://learn.microsoft.com/en-us/azure/postgresql/high-availability/how-to-configure-high-availability).
+
+For a deleted server, skip these steps and use [Deleted server](#deleted-server).
+
 1. Restore to a new server name in the same resource group or an approved one,
    using the steps in the
    [backup and restore guidance](https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore).
@@ -74,7 +97,8 @@ restored server. Terraform could replace or destroy the original server.**
    configuration, use the new state key and set `name` to the restored server.
    Set version, size and storage to match the restored server. The module has
    no zone input. Never set `storage_mb` below the server's actual storage: the
-   module warns that a smaller value replaces the server.
+   module warns that a smaller value replaces the server. Set
+   `high_availability_mode` to the value agreed in step 2.
 2. Run `terraform plan` to list the resource addresses the module would create.
    Do not apply. Addresses come from the Microsoft module and are not recorded
    here.
@@ -92,7 +116,7 @@ restored server. Terraform could replace or destroy the original server.**
 | Check | Expected |
 | --- | --- |
 | Public network access | Disabled; no firewall rules |
-| High availability | **Off after the restore**; on and healthy after the apply, if your design requires it |
+| High availability | **Off after the restore**; after the apply, healthy in the agreed mode (see the region check in step 2) |
 | Private endpoint and DNS | Name resolves to a private address from each client network |
 | Authentication | Microsoft Entra only; intended administrator; database roles and grants correct |
 | TLS | `require_secure_transport` on; minimum version as required; non-TLS connection fails |
@@ -114,9 +138,40 @@ restored server. Terraform could replace or destroy the original server.**
 
 ### 6. Retire the original
 
-Keep the original until the data owner and approver agree. Remove its lock,
-retire it through its own state, and record the decision. Update repositories
-and inventory so the new state is the only one that manages the new server.
+**Warning: deleting the original server deletes all its backups, and they cannot
+be recovered**
+([backup and restore](https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore)).
+They are the only server backup history from before the restore. Do not rely on
+the [deleted server restore](#deleted-server) to get them back.
+
+1. Confirm that the restored server has completed its own backup.
+2. Take a copy of the original data that does not depend on the server, for
+   example with `pg_dump` or Azure Backup long-term retention (our
+   recommendation; neither procedure is written or tested here). Confirm that the
+   copy can be read.
+3. Get agreement from the data owner and approver. Keep the original until then.
+4. Remove its lock, retire it through its own state, and record the decision.
+5. Update repositories and inventory so the new state is the only one that
+   manages the new server.
+
+## Deleted server
+
+Untested. Microsoft limits this to
+[five days after deletion](https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/how-to-restore-deleted-server),
+and other Microsoft pages say the backups cannot be recovered. Open an Azure
+support case as well.
+
+1. Get approval.
+2. In the activity log, find the delete event and record its
+   `submissionTimestamp`.
+3. Follow Microsoft's page, which uses the `Servers - Create or Update` REST API,
+   version `2025-08-01`. Set `createMode` to `ReviveDropped`, `pointInTimeUTC` to
+   that timestamp, `sourceServerResourceId` to the deleted server's resource ID,
+   and the location.
+4. The documented request body sets no network properties. **Check public network
+   access and firewall rules as soon as the server exists**, and disable public
+   access if it is on.
+5. Continue from [step 3](#3-bring-the-server-under-terraform).
 
 ## Rollback
 

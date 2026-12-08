@@ -44,6 +44,32 @@ Generic roles; no person or team is assigned.
 - An agreed way to scan images. The baseline also blocks trusted services,
   including Defender for Cloud (same source).
 
+## Protect the registry from deletion
+
+**Deleting the registry deletes its images.** Changing `name`, `location` or
+`resource_group_name` replaces the registry. Whether a deleted registry can be
+recovered is unverified, so assume it cannot.
+
+The module sets `prevent_destroy`, so Terraform rejects a plan that destroys or
+replaces the registry. This has limits:
+
+- `terraform destroy` fails for the registry, including a throwaway test
+  registry.
+- It does not apply if you remove the module block from your configuration:
+  Terraform then plans to destroy the registry.
+- It does not stop deletion in the portal, CLI or API.
+
+**The module has no delete lock input, and image locks do not protect the
+registry itself.** A lock on the registry
+[affects management operations, including deleting the registry](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-image-lock).
+Our recommendation is a `CanNotDelete` resource lock, applied and owned outside
+the module.
+
+To delete the registry on purpose, get approval, export the images you need,
+remove the `prevent_destroy` line in a reviewed change, then plan again. A
+`CanNotDelete` lock must also be removed by its owner before deletion. See
+[deleting or replacing the registry](../../infra/terraform/modules/containers/container-registry/README.md#deleting-or-replacing-the-registry).
+
 ## Routine operations
 
 Azure CLI procedures for access, locks and connectivity are not written here.
@@ -107,12 +133,18 @@ No diagnostics, thresholds or alert routes are configured. Owners must define:
 | --- | --- |
 | Client cannot connect | Check DNS resolution for registry and data endpoints from that network, then endpoint approval and routes. Do not enable public access as a workaround. |
 | Pull or push is denied | Check the identity used, the role assignment mode and its assignments. Do not enable the admin account or anonymous pull. |
-| Approved image is missing | Stop releases. Preserve audit records. Review purge tasks and recent deletions. Restore only from a source whose digest matches the record. |
+| Approved image is missing | Stop releases. Preserve audit records. Review purge tasks and recent deletions. Restore only from a source whose digest matches the record. If artefact soft delete was already on, see the note below. |
 | Digest does not match | Stop the release and treat it as a security incident until explained. |
 | Unauthorised change or suspected compromise | Escalate to the security owner, restrict access and preserve evidence. |
 | Region or registry unavailable | No recovery design exists (ACR-REQ-006, 018). Escalate; do not improvise a second state for the same resources. |
 
 Recovery objectives, retention and an image restore source are undefined.
+
+[Artefact soft delete](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-soft-delete-policy)
+is a **preview** feature that can restore deleted artefacts. Its default
+retention is 7 days, and it cannot be used with geo-replication or a retention
+policy. The module does not set it. Do not plan production recovery around a
+preview without an approved decision.
 
 ## Rollback
 

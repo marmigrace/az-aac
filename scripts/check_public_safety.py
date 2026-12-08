@@ -7,9 +7,15 @@ from repo_docs import ROOT, finish
 
 PATTERNS = {
     "subscription or tenant identifier": re.compile(
-        r"(subscriptions|tenants?|subscription_id|tenant_id)[\"'\s:=/]+"
+        # Covers subscription_id, tenantId, object_ids, --assignee-object-id and paths.
+        r"((subscription|tenant)s?|(subscription|tenant|object|client|principal)[_-]?ids?)"
+        r"[\"'\s:=/\[]+"
         r"(?!0{8})[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
         re.I,
+    ),
+    # Use documentation ranges such as 192.0.2.0/24 in examples.
+    "private IP address": re.compile(
+        r"(?<![\d.])(10\.\d{1,3}|172\.(1[6-9]|2\d|3[01])|192\.168)(\.\d{1,3}){2}(?![\d.]*\d)"
     ),
     "private key": re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
     "storage or shared access key": re.compile(r"(AccountKey|SharedAccessKey)=[A-Za-z0-9+/=]{20,}"),

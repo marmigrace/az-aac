@@ -11,7 +11,7 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Maturity | Guidance; planned, security review finding unresolved, not verified end-to-end. ACR and networking work is partial and not yet verified end to end |
+| Maturity | Guidance; uses a buildable pattern, security review finding unresolved, not verified end-to-end. ACR and networking work is partial and not yet verified end to end |
 | Version | 0.4 |
 | Domain | Containers; networking, security and governance dependencies |
 | Owner | Container platform owner; build/release and workload owners to confirm |
@@ -82,7 +82,7 @@ this. Neither is supplied or tested here.
 
 | Workload requirement | Component / role | Readiness and dependency |
 | --- | --- | --- |
-| Private registry baseline | [Private ACR pattern](../../patterns/containers/private-acr.md): one Premium registry, public access, admin and anonymous pull disabled, trusted-services bypass `None`, mandatory tags | Module and single-service root exist; partial controls exist. Overall pattern planned, with no Azure deployment or end-to-end evidence. Operators supply name, location, resource group and approved tag values. |
+| Private registry baseline | [Private ACR pattern](../../patterns/containers/private-acr.md): one Premium registry, public access, admin and anonymous pull disabled, trusted-services bypass `None`, mandatory tags | Module and single-service root exist; partial controls exist. Overall pattern buildable, with no Azure deployment or end-to-end evidence. Operators supply name, location, resource group and approved tag values. |
 | Private connectivity | External network, private endpoint and DNS | Network owner must design, operate and test client resolution and reachability. |
 | Approved release | External build and release systems | Build/release owner records digest and provenance, approves release and verifies any destination digest. |
 | Deployment | External runtime and identities | Workload and identity owners configure least-privilege access and prove digest-based pulls. |

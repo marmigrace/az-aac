@@ -94,3 +94,18 @@ test_other_azapi_types_and_deletes_are_ignored if {
 	deleted := changed("azapi_resource", null, {})
 	count(denials("GR-001", [other, deleted])) == 0
 }
+
+test_unknown_inline_pool_element_denied if {
+	every type in ["azapi_resource", "azapi_update_resource"] {
+		hidden := changed(
+			type,
+			{"type": cluster_type, "tags": good_tags, "body": {"properties": {
+				"apiServerAccessProfile": {"enablePrivateCluster": true},
+				"agentPoolProfiles": [good_inline, null],
+			}}},
+			{"body": {"properties": {"agentPoolProfiles": [{}, true]}}},
+		)
+		count(denials("GR-001", [hidden])) == 1
+		count(denials("GR-003", [hidden])) >= 1
+	}
+}

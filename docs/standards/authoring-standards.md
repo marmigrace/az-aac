@@ -81,6 +81,12 @@ files run only in a deprecated session type due for removal in February 2027.
 | `markdownlint-cli2 --fix` deleted the URLs behind citations | Read the diff of every automatic fix |
 | Source lists written as `- [KEY]: text` were read as link definitions | Write `- [KEY] — text` |
 | Documents written from a fact sheet had errors a source check found | Check against the sources before setting `sources_checked` |
+| Designs left out actions that destroy data or cannot be undone, such as deleting a server with its backups | State data loss, irreversible choices and forced replacement before the design detail, in documents, runbooks and module READMEs |
+| Retirements and changed defaults were missed | Check each cited service for retirements at every source review |
+| A document said no check existed, or a pattern was only planned, after both had been built | When code or controls change, update the documents that describe them in the same change |
+| Policy controls passed their own tests but could be bypassed | Add a failing test for the bypass before fixing it; record what stays uncovered in the coverage register |
+| Documented validation commands passed without checking anything | Prove a command fails on a bad input before documenting it |
+| A writer worked from a partial review report | Confirm a handed-over report contains its findings before acting on it |
 
 When a mistake recurs or is caught in review, add a row here and, where
 possible, a check.

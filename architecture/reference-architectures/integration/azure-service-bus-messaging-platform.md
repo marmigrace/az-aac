@@ -69,8 +69,9 @@ requirements, conditional on their scope, not evidence of enforcement.
 | SB-S01 | [Programme](../../../TODO.md), agreed for delivery 2026-12-08, and task request | Scope only; no versioned enterprise requirements record supplied. |
 | SB-S02 | [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Repository files; applicability assessed below, revision unverified. |
 | SB-S03 | [Service Bus overview](https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-messaging-overview) | Opened and checked 2026-12-08; supports queues and publish/subscribe. |
-| SB-S04 | [Domain register](../../capabilities/azure-domain-register.yaml) and [integration patterns](../../patterns/integration/README.md) | Register v1; no integration pattern documented or deployable. |
-| SB-S05 | [Service Bus performance improvements](https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-performance-improvements) | Opened and checked 2026-12-08; retired protocol and libraries, and current SDKs. |
+| SB-S04 | [Domain register](../../capabilities/azure-domain-register.yaml) and [integration patterns](../../patterns/integration/README.md) | Register v1; no pattern for this service; none deployable. |
+| SB-S05 | [Service Bus performance improvements](https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-performance-improvements) | Opened and checked 2026-12-08; retired protocol and libraries, current SDKs and receive mode risk. |
+| SB-S06 | [Message expiration](https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-expiration) | Checked 2026-12-08; expiry, dead-lettering and automatic entity deletion. |
 
 | Requirement ID | Need and source | Acceptance criteria | Design, decision and pattern | Validation and evidence |
 | --- | --- | --- | --- | --- |
@@ -114,10 +115,20 @@ Recommended logical flow, not implementation:
    dependencies are external.
 
 The product behaviour relied on here is SB-S03's queue and
-publish/subscribe capability and SB-S05's client retirements. Delivery, ordering, retries, dead-letter
-handling, transactions, protocol, tier and recovery behaviour are **unverified**
-for the intended configuration; do not infer guarantees. Baseline and target
-topology, including regions and isolation, are unverified.
+publish/subscribe capability, SB-S05's client retirements and receive mode
+risk, and SB-S06's expiry behaviour. Other delivery, ordering, retries,
+dead-letter handling, transactions, protocol, tier and recovery behaviour is
+**unverified** for the intended configuration; do not infer guarantees.
+Baseline and target topology, including regions and isolation, are unverified.
+
+Check these data-loss risks for each entity at onboarding:
+
+- Time to live: expired messages are dropped unless dead-lettering on message
+  expiry is enabled (SB-S06).
+- `AutoDeleteOnIdle`: a `CanNotDelete` lock does not stop an entity being deleted
+  by this setting (SB-S06).
+- Receive mode: `ReceiveAndDelete` risks losing messages (SB-S05). Use it only
+  where the consumer owner accepts that loss.
 
 ### Components, standards and interfaces
 
@@ -181,13 +192,13 @@ risk acceptance are missing; security owner to lead assessment.
 
 | Requirement | Pattern and readiness | Platform fit and gap |
 | --- | --- | --- |
-| SB-REQ-001–005 | [Integration patterns](../../patterns/integration/README.md): none documented or deployable | No golden Service Bus component or supported variant; engineering owner to recommend and validate one. |
+| SB-REQ-001–005 | [Integration patterns](../../patterns/integration/README.md): no pattern for this service; none deployable | No golden Service Bus component or supported variant; engineering owner to recommend and validate one. |
 
 ## Well-Architected Framework and evidence
 
 This is a platform design lens, not certification. The
 [five-pillar reference](https://learn.microsoft.com/azure/well-architected/pillars)
-was opened and checked 2026-12-08. SB-S03 and SB-S05 are the checked
+was opened and checked 2026-12-08. SB-S03, SB-S05 and SB-S06 are the checked
 product sources; other product-specific behaviour needs verification.
 
 | Pillar | Requirement and decision | Trade-off and evidence gap |
@@ -218,7 +229,7 @@ are unverified; engineering and repository owner must agree them.
 
 | Requirement | Pattern and component | Root and dependencies | Evidence and owner |
 | --- | --- | --- | --- |
-| SB-REQ-001–005 | None documented; [integration pattern index](../../patterns/integration/README.md) | No runnable Service Bus root identified; identity, network, telemetry and governance external. | No build, test or Azure evidence; engineering owner. |
+| SB-REQ-001–005 | No pattern for this service; none deployable ([integration pattern index](../../patterns/integration/README.md)) | No runnable Service Bus root identified; identity, network, telemetry and governance external. | No build, test or Azure evidence; engineering owner. |
 
 The register lists GR-002 and GR-003 for integration. GR-001 also applies to
 workload and shared network paths in scope; private endpoint and public-access

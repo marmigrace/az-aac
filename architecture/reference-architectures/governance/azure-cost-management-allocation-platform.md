@@ -58,7 +58,10 @@ enterprise requirements. Acceptance criteria and authority require agreement.
 | COST-SRC-001 | [Programme](../../../TODO.md) and task request | Programme agreed for delivery 2026-12-08; request is not a versioned requirements record. |
 | COST-SRC-002 | [Domain register](../../capabilities/azure-domain-register.yaml) v1 and [governance patterns](../../patterns/governance/README.md) | Planned module paths; no governance pattern. |
 | COST-SRC-003 | [Guardrails GR-001, GR-002 and GR-003](../../guardrails/) | Repository requirements; applicability depends on selected resources and paths. |
-| COST-SRC-004 | [Cost Management and Billing overview](https://learn.microsoft.com/en-us/azure/cost-management-billing/cost-management-billing-overview) | Checked during authoring on 2026-12-08; billing scopes, budgets, alerts and exports. No independent verifier review. |
+| COST-SRC-004 | [Cost Management and Billing overview](https://learn.microsoft.com/en-us/azure/cost-management-billing/cost-management-billing-overview) | Checked during authoring on 2026-12-08; billing scopes, budgets, alerts, exports, and the effect of moving a subscription. No independent verifier review. |
+| COST-SRC-005 | [Allocate costs](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/allocate-costs) | Checked 2026-12-08 for allocation rule eligibility and limits. |
+| COST-SRC-006 | [Understand Cost Management data](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/understand-cost-mgt-data) | Checked 2026-12-08 for tags and historical data. |
+| COST-SRC-007 | [Create and manage budgets](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets) | Checked 2026-12-08 for budget behaviour and timing. |
 
 | Requirement | Source and design response | Acceptance and validation gap |
 | --- | --- | --- |
@@ -108,7 +111,7 @@ automatically allocates every charge.
 | Building block | Role and requirement | Interface, dependency and owner gap |
 | --- | --- | --- |
 | Cost and billing scope | Cost review, COST-REQ-001/002. | Billing agreement, scope and authorised access supplied by billing owner; coverage and version TBD. |
-| Budgets and alerts | Spending visibility and response, COST-REQ-001/004. | Thresholds, recipients, delivery and response agreed locally; budgets are not described here as spending caps. |
+| Budgets and alerts | Spending visibility and response, COST-REQ-001/004. | Thresholds, recipients, delivery and response agreed locally. **Budgets do not cap spend:** resources are not affected and consumption is not stopped. Alerts lag: cost data arrives within 8 to 24 hours and budgets are evaluated every 24 hours (COST-SRC-007). |
 | Export and destination | Reporting input, COST-REQ-001/003/004. | Format, cadence, retention, storage, network and encryption selected by operator; service support unverified. |
 | Allocation catalogue and reconciliation | Map charges to agreed owners, COST-REQ-002/005. | Finance supplies rules, approved values, treatment of shared and unattributed costs and reconciliation evidence. |
 | Identity and operations | Access, change and monitoring, COST-REQ-003–005. | External enterprise services, access reviews, recovery and incident tooling TBD. |
@@ -150,6 +153,7 @@ expiry. No exception or allocation rule is approved here.
 | Central reporting with delegated access | COST-REQ-001/002/003, COST-DEC-001/003 | Recommended option for common reconciliation; increases central access and dependency risk. |
 | Separate scope-specific reporting | COST-REQ-001/002, COST-DEC-001/002 | Suits different ownership or isolation; duplicates configuration and reconciliation. |
 | Tag-led allocation with explicit mappings | COST-REQ-002, COST-DEC-002 | Useful where metadata is reliable; unsupported or untagged charges and shared costs need agreed mappings. |
+| Native Cost Management allocation rules and tag inheritance | COST-REQ-002, COST-DEC-002 | Assess before building separate allocation processing (COST-SRC-005). Allocation rules need an Enterprise Agreement or Microsoft Customer Agreement and do not support purchases, including reservations and savings plans. |
 | Manual finance reconciliation | COST-REQ-002/004, COST-DEC-002/004 | Useful as a fallback or for small scope; labour-intensive and requires independent review. |
 
 ## Security and threat model
@@ -196,7 +200,7 @@ No cost-specific service guide is identified in the [service guide index](../../
 | --- | --- | --- |
 | Onboarding | Establish eligible scopes, access, reporting and alert interfaces; test delivery. | Billing and finance owners approve access and rules; consumers provide metadata and responders. Agreement missing. |
 | Operations | Monitor export and alert failures, capacity, access and costs; escalate incidents. | Finance reconciles, consumers investigate spend and maintain tags. Cadence, tolerances and runbooks missing. |
-| Change and recovery | Version configuration and rules, assess historical and downstream impact, test staged change and rollback, preserve prior rules and configuration. | Finance validates reporting periods and reconciliation; operations exercises recovery. Reversing reports already consumed may require correction, not simple rollback. |
+| Change and recovery | Version configuration and rules, assess historical and downstream impact, test staged change and rollback, preserve prior rules and configuration. | Finance validates reporting periods and reconciliation; operations exercises recovery. Reversing reports already consumed may require correction, not simple rollback. Moving a subscription moves all its historical cost, so save management group reports before a move (COST-SRC-004). |
 | Exceptions and deprecation | Track missing metadata, compensating allocation and expiry; communicate retirement and replacement. | Finance/risk owner approves exceptions; consumers migrate. Authority and notice period missing. |
 | Offboarding | Revoke authorised access, retire configuration and retain or dispose of records only as agreed. | Finance and records owners authorise final reconciliation, retention and handover; evidence missing. |
 
@@ -212,8 +216,10 @@ engineering owner to define and test them. All COST-REQ-001–005 depend on
 this gap.
 
 GR-001/002 apply to selected networks, data stores and paths where relevant;
-GR-003 applies to taggable resources. Existing checks below concern ACR or
-VNet only, not the recommended cost platform or its financial data.
+GR-003 applies to taggable resources. The table shows ACR and VNet examples
+only. The [coverage register](../../guardrails/coverage.yaml) also records AKS,
+PostgreSQL flexible server and Event Hubs controls. None covers the recommended
+cost platform or its financial data.
 
 | Requirement and guardrail | Checkov | OPA and unit tests | Azure Policy definition and assignment | Coverage and owner |
 | --- | --- | --- | --- | --- |
@@ -223,7 +229,9 @@ VNet only, not the recommended cost platform or its financial data.
 
 GR-003 specifies `cost_centre`, `owner`, `environment` and
 `data_classification`; values, shared-resource treatment and allocation
-methods need local agreement. Tags alone do not guarantee charge attribution.
+methods need local agreement. Tags alone do not guarantee charge attribution,
+and tags are not applied to historical cost data, so fixing a tag does not fix
+past records (COST-SRC-006).
 See [ACR limitations](../../../infra/policy-as-code/ACR.md) and
 [VNet limitations](../../../infra/policy-as-code/VNet.md): casing, whitespace,
 unknown inputs and Azure evaluation differ. Definitions are not assignments;

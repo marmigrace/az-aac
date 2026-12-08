@@ -148,6 +148,12 @@ customer-managed keys, networking, DNS, role assignments, pipelines or runtime.
 
 ### Deployment entrypoint
 
+**Deleting the registry deletes its images.** Changing `name`, `location` or
+`resource_group_name` replaces it. The module sets `prevent_destroy`, so
+Terraform rejects a plan that destroys or replaces the registry. Read
+[Protect the registry from deletion](../../runbooks/acr.md#protect-the-registry-from-deletion)
+before you create one, including a test registry.
+
 The [single-service root](../../../infra/terraform/examples/container-registry/README.md)
 calls the module; the module is not a deployment root. The root is not a
 cross-domain composition and does not provide network or identity
@@ -293,8 +299,8 @@ Latest local results reported on 2026-12-08; they were not rerun by this author:
 | Check | Tag engineer report | Requester independent rerun |
 | --- | --- | --- |
 | Scanner unit tests | 16 passed | 16 passed on the current working tree using `python3 -m unittest discover -s infra/policy-as-code/acr/tests -v` |
-| Checkov tests | 3 passed; whitespace fixture failed as expected | 3/3 Python unit tests passed using `/private/tmp/acr-checkov-venv/bin/python -m unittest discover -s infra/policy-as-code/checkov/tests -v` |
-| OPA tests | 11 passed | 11/11 passed using `/private/tmp/acr-tooling/opa test infra/policy-as-code/opa/acr -v` |
+| Checkov tests | 3 passed; whitespace fixture failed as expected | 3/3 Python unit tests passed using `python -m unittest discover -s infra/policy-as-code/checkov/tests -v` in a temporary virtual environment |
+| OPA tests | 11 passed | 11/11 passed using `opa test infra/policy-as-code/opa/acr -v` with a temporary OPA binary |
 | Terraform mock tests | 8 passed | Not reported |
 
 Historical reports from earlier on 2026-12-08: engineering reported scanner
@@ -304,7 +310,7 @@ Terragrunt backend-guard 8/8 passing. These are not the latest tag test
 results.
 
 The requester reported these independent reruns on the current working tree;
-the temporary tool paths are not durable. No commit or tested revision was
+the temporary tools are not retained. No commit or tested revision was
 provided for them; the engineer's commands and tested revision, and retained
 artefacts, remain outstanding. The scanner tests and mocks do not establish
 that a real saved plan, backend or Azure resource was checked. No Azure backend
@@ -342,6 +348,11 @@ after review.
 - No minimum TLS version is set or verified.
 - Guardrail checks are partial and no Azure Policy is assigned.
 - The GR-002 policy finding is unanswered.
+- The module sets `prevent_destroy`, so `terraform destroy` fails for the
+  registry. This does not stop deletion outside Terraform, or after the module
+  block is removed. The module has no delete lock input, and image locks do not
+  protect the registry from deletion. See
+  [Protect the registry from deletion](../../runbooks/acr.md#protect-the-registry-from-deletion).
 - No fail-closed saved-plan provenance workflow.
 - No Azure deployment or end-to-end verification.
 - Image scanning and image builds need another route; neither an agent pool

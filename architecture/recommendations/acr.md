@@ -15,9 +15,10 @@ come from the pages above and below, not from a service guide.
 Also used: <https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry>.
 Also used: <https://learn.microsoft.com/en-us/azure/reliability/reliability-container-registry>.
 Also used: <https://learn.microsoft.com/en-us/azure/container-registry/container-registry-image-tag-version>.
+Also used: <https://learn.microsoft.com/en-us/azure/container-registry/container-registry-soft-delete-policy>.
 Summaries are in our words; read the source before relying on a row.
 
-46 recommendations: 6 in code, 24 for you to do, 16 not covered.
+46 recommendations: 6 in code, 25 for you to do, 15 not covered.
 
 **In code** means code or a check here does it, at least in part: read the note.
 **You do it** means we give guidance or a runbook step only.
@@ -26,14 +27,14 @@ Summaries are in our words; read the source before relying on a row.
 
 | ID | Microsoft recommends | Our answer | Evidence and gaps |
 | --- | --- | --- | --- |
-| ACR-MS-001 | Use the Premium tier for production and size the tier for your performance needs. | In code | [main.tf](../../infra/terraform/modules/containers/container-registry/main.tf), [baseline.tftest.hcl](../../infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl). The module fixes Premium. Nothing sizes or load-tests it against your demand. |
+| ACR-MS-001 | Use the Premium tier for production and size the tier for your performance needs. | In code | [main.tf](../../infra/terraform/modules/containers/container-registry/main.tf), [baseline.tftest.hcl](../../infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl). The module fixes Premium. Nothing sizes or load-tests it against your demand. Microsoft pages differ. The best practices page suggests Standard for most production applications and Premium for hyper-scale and geo-replication; the reliability page says to use Premium for production. We take the safer reading, which can cost more. |
 | ACR-MS-002 | Create the registry in a region that supports availability zones. | You do it | [azure-container-registry-platform.md](../../architecture/reference-architectures/containers/azure-container-registry-platform.md). Describes zone behaviour; the region is your input and nothing checks it for zone support. |
 | ACR-MS-003 | Geo-replicate the registry when you deploy to several regions or need to survive a regional outage. | Not covered | The module creates no replicas. The service guide only says to assess any replication design. |
 | ACR-MS-004 | Have clients retry registry operations with exponential backoff and handle failover. | You do it | [azure-container-registry-platform.md](../../architecture/reference-architectures/containers/azure-container-registry-platform.md). Advice covers throttling and scale-out only; no client code is supplied. |
 | ACR-MS-005 | Set up Service Health alerts and watch registry availability metrics. | Not covered | No alerts or metrics are configured or named. |
 | ACR-MS-006 | Test client failover by temporarily turning off routing to a replica. | Not covered | There are no replicas and no failover test. |
 | ACR-MS-007 | Keep copies of critical images in external storage or another registry. | You do it | [azure-container-registry-platform.md](../../architecture/reference-architectures/containers/azure-container-registry-platform.md). No copy route is built, and the restore source is undecided. |
-| ACR-MS-008 | Turn on soft delete to recover deleted artefacts, noting it is a preview without geo-replication support. | You do it | [azure-container-registry-platform.md](../../architecture/reference-architectures/containers/azure-container-registry-platform.md), [private-acr.md](../../architecture/patterns/containers/private-acr.md). The module does not set it; the choice is yours. |
+| ACR-MS-008 | Turn on soft delete to recover deleted artefacts, noting it is a preview without geo-replication support. | You do it | [azure-container-registry-platform.md](../../architecture/reference-architectures/containers/azure-container-registry-platform.md), [private-acr.md](../../architecture/patterns/containers/private-acr.md). The module does not set it; the choice is yours. Soft-deleted artefacts are billed for storage at the registry's tier price. Soft delete cannot be enabled together with the retention policy, and is not supported with artifact cache. |
 
 ## Security
 
@@ -56,14 +57,14 @@ Summaries are in our words; read the source before relying on a row.
 | ACR-MS-023 | Give clients that cannot use Entra ID repository-scoped tokens. | Not covered | Repository-scoped tokens and scope maps are not described. |
 | ACR-MS-024 | Give automation that cannot use a managed identity a service principal with only the roles it needs. | You do it | [GR-002-encryption-and-tls.md](../../architecture/guardrails/GR-002-encryption-and-tls.md). General fallback rule for credentials; no registry role or service principal is set up. |
 | ACR-MS-025 | Use a customer-managed key where you must control the encryption key. | You do it | [azure-container-registry-platform.md](../../architecture/reference-architectures/containers/azure-container-registry-platform.md), [azure-container-registry.md](../../architecture/service-guides/containers/azure-container-registry.md). The module has no key support, and the key must be set when the registry is created. |
-| ACR-MS-026 | Sign and verify images with Notary Project rather than Docker Content Trust. | You do it | [azure-container-registry-platform.md](../../architecture/reference-architectures/containers/azure-container-registry-platform.md). No signing or verification is built. |
+| ACR-MS-026 | Sign and verify images with Notary Project rather than Docker Content Trust. | You do it | [azure-container-registry-platform.md](../../architecture/reference-architectures/containers/azure-container-registry-platform.md). No signing or verification is built. Docker Content Trust will be removed from Container Registry on 31 March 2028. |
 | ACR-MS-027 | Accept only signatures from a trusted certificate authority before deployment. | You do it | [azure-container-registry-platform.md](../../architecture/reference-architectures/containers/azure-container-registry-platform.md). Covers verification at deployment; certificate authority trust policy is not covered. |
 | ACR-MS-028 | Disable artefact export on network-restricted registries. | You do it | [azure-container-registry-platform.md](../../architecture/reference-architectures/containers/azure-container-registry-platform.md). The module does not set the export policy; check promotion and backup routes first. |
 | ACR-MS-029 | Scan registry images for vulnerabilities with Microsoft Defender for Containers. | You do it | [azure-container-registry-platform.md](../../architecture/reference-architectures/containers/azure-container-registry-platform.md), [acr.md](../../architecture/runbooks/acr.md). The private baseline blocks Defender for Cloud; you must choose and test a scanning route. |
 | ACR-MS-030 | Protect the identities and storage used to import, export or transfer images. | You do it | [azure-container-registry-platform.md](../../architecture/reference-architectures/containers/azure-container-registry-platform.md), [private-acr-image-release.md](../../architecture/reference-architectures/containers/private-acr-image-release.md). Mentioned only as something to test for a copy path that is not built. |
 | ACR-MS-031 | Assign built-in Azure Policy definitions to audit or enforce registry settings. | You do it | [ACR.md](../../infra/policy-as-code/ACR.md). Custom definitions cover public access, admin account and tags only; none is assigned. |
 | ACR-MS-032 | Map built-in policy controls to your regulatory compliance standards. | Not covered | No compliance mapping is given. |
-| ACR-MS-033 | Put a resource lock on the registry to prevent accidental deletion. | Not covered | No resource lock is created or described. Image locks are a different control. |
+| ACR-MS-033 | Put a resource lock on the registry to prevent accidental deletion. | You do it | [acr.md](../../architecture/runbooks/acr.md), [README.md](../../infra/terraform/modules/containers/container-registry/README.md). The module creates no lock; add a CanNotDelete lock yourself. Its prevent_destroy setting does not stop deletion outside Terraform. Image locks are a different control. |
 | ACR-MS-034 | Tag registries with owner, environment and data classification. | In code | [variables.tf](../../infra/terraform/modules/containers/container-registry/variables.tf), [baseline.tftest.hcl](../../infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl), [GR_003_acr_tags.py](../../infra/policy-as-code/checkov/acr/GR_003_acr_tags.py), [GR_003.rego](../../infra/policy-as-code/opa/acr/GR_003.rego), [GR-003-acr-tags.json](../../infra/policy-as-code/azure-policy/acr/GR-003-acr-tags.json). Checks presence, not approved values. The Azure Policy definition is not assigned. |
 
 ## Cost Optimization

@@ -51,6 +51,24 @@ run "capacity_above_standard_limit" {
   expect_failures = [var.capacity]
 }
 
+run "premium_capacity_not_sold_rejected" {
+  command = plan
+  variables {
+    sku      = "Premium"
+    capacity = 3
+  }
+  expect_failures = [var.capacity]
+}
+
+run "standard_capacity_three_accepted" {
+  command = plan
+  variables { capacity = 3 }
+  assert {
+    condition     = output.name == var.name
+    error_message = "Standard takes any whole number up to 40."
+  }
+}
+
 run "partitions_above_standard_limit" {
   command = plan
   variables { event_hubs = { evh-telemetry-test-example-region-001 = { partition_count = 33, message_retention_days = 1 } } }

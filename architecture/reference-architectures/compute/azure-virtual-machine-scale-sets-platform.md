@@ -48,7 +48,10 @@ These are design needs derived from the request and repository guidance, not app
 | SS-SRC-002 | [Domain register](../../capabilities/azure-domain-register.yaml) v1; [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Repository files read 2026-12-08; GR-001 applies to network paths despite its absence from compute register entry. |
 | SS-SRC-003 | [Scale sets overview](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/overview) | Checked during authoring 2026-12-08 for scalable VM groups and orchestration mode chosen at creation; no independent verifier review. |
 | SS-SRC-004 | [Compute patterns](../../patterns/compute/README.md), [ADR catalogue](../../adrs/README.md), [landing zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md) | Repository context read 2026-12-08; revisions unrecorded. |
-| SS-SRC-005 | [Orchestration modes](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-orchestration-modes) | Opened and checked 2026-12-08: Microsoft recommends Flexible; the mode cannot be changed after creation. |
+| SS-SRC-005 | [Orchestration modes](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-orchestration-modes) | Opened and checked 2026-12-08: Microsoft recommends Flexible; the mode cannot be changed after creation. An evidence review on 2026-12-08 also used its Flexible feature limits. |
+| SS-SRC-006 | [Automatic OS image upgrades](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-automatic-upgrade) | Evidence review 2026-12-08: Flexible support is preview; upgrades overwrite provisioning data. |
+| SS-SRC-007 | [Azure Disk Encryption overview](https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-overview) | Evidence review 2026-12-08: retirement on 15 September 2028. |
+| SS-SRC-008 | [Default outbound access](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access) | Evidence review 2026-12-08: private subnet default and explicit outbound. |
 
 | Requirement ID | Need and source | Acceptance | Design and pattern | Validation and evidence |
 | --- | --- | --- | --- | --- |
@@ -60,7 +63,7 @@ These are design needs derived from the request and repository guidance, not app
 
 | Record | Version, provenance and source of truth | Related IDs and owner action |
 | --- | --- | --- |
-| SS-REQ-001–005, SS-DEC-001–005 | This design v0.1; SS-SRC-001–004; enterprise source of truth and decision authority unverified. | Compute owner to agree criteria and review consequential choices. |
+| SS-REQ-001–005, SS-DEC-001–005 | This design v0.1; SS-SRC-001–008; enterprise source of truth and decision authority unverified. | Compute owner to agree criteria and review consequential choices. |
 | Pattern, component and deployment | SS-SRC-004; no scale-set pattern, component or deployment root identified; landing zone is scaffold only. | SS-REQ-001–005; engineering to define versions, root and test evidence. |
 | Guardrails, controls and evidence | SS-SRC-002, working-tree revision unrecorded; [control inventory](../../../infra/policy-as-code/README.md). | SS-REQ-003, 005; policy owner to verify resource-specific scope, tests and assignment. |
 
@@ -76,6 +79,8 @@ No shared machine-readable traceability model or canonical cross-artefact eviden
 2. Recommended platform provisions a group and instances using agreed image, networking and disks. Image provenance and guest bootstrap cross the supply-chain and guest boundaries.
 3. Consumer health and demand signals inform an agreed capacity process; a manual or automated mechanism is a candidate, not an established integration. Instance creation and removal affect workload traffic and state; the consumer defines readiness, draining and safe removal.
 4. Group and guest telemetry flow to external monitoring and incident services; authorised restoration crosses to a separate protection service. Consumers validate application and data recovery.
+
+**Outbound access must be designed explicitly.** Flexible orchestration has no default outbound connectivity (SS-SRC-005). For API versions released after 31 March 2026, new virtual networks also default to private subnets, which need an explicit outbound method; without one, services such as Windows activation and Windows Update do not work. Older API versions leave the `defaultOutboundAccess` setting null, which still allows implicit outbound access (SS-SRC-008). Recommended: require private subnets and an explicit outbound path, such as a NAT gateway or firewall, as a network-owner input.
 
 No region, placement, health probe, traffic manager, scaling mechanism or baseline is evidenced. Instance count changes do not by themselves guarantee healthy service.
 
@@ -112,11 +117,19 @@ Choices are recommendations, not accepted ADRs. Mode-specific behaviour, API sup
 | SS-DEC-004 | SS-REQ-004 | Version group configuration and image; plan staged changes, health checks, recovery and rollback. Staging reduces blast radius but extends rollout and may need extra capacity. | Recommended; compute and operations owners. |
 | SS-DEC-005 | SS-REQ-005 | Forecast instance, disk, network and operational cost against expected demand and quotas; headroom improves responsiveness but costs more. | Recommended; compute and finance owners. |
 
+Flexible orchestration has trade-offs to check before accepting SS-DEC-001:
+
+- Image-based automatic OS upgrades: Microsoft pages disagree. The automatic upgrade page says Flexible support is in preview (SS-SRC-006); the orchestration modes page lists it as unsupported (SS-SRC-005). Recommended: do not rely on it for production, and plan another image rollout and patching method.
+- Where automatic OS upgrade is used, it overwrites the VM's provisioning data, including administrator credentials and custom data, with the scale set model (SS-SRC-006).
+- System-assigned managed identity is not supported, and application health monitoring needs the health extension rather than a load balancer probe (SS-SRC-005).
+
+**Do not use Azure Disk Encryption.** It retires on 15 September 2028. After that date, workloads that use it keep running, but their encrypted disks fail to unlock after a VM reboot (SS-SRC-007). Recommended for SS-DEC-003: use encryption at host, after checking size and region support, and plan the migration of any existing encrypted instances and their backups well before that date.
+
 ### Alternatives and variants
 
 | Variant | IDs | Fit and trade-off |
 | --- | --- | --- |
-| Flexible or Uniform orchestration | SS-REQ-001; SS-DEC-001 | Flexible is the recommended default; Uniform is a documented exception. Mode is fixed at creation. Differences in supported features, instance management, upgrades and migration are unverified for the selected configuration; do not promise them until checked. |
+| Flexible or Uniform orchestration | SS-REQ-001; SS-DEC-001 | Flexible is the recommended default; Uniform is a documented exception. Mode is fixed at creation. Known Flexible limits are listed above; other differences in supported features, instance management, upgrades and migration are unverified for the selected configuration, so do not promise them until checked. |
 | Manual or automated capacity | SS-REQ-002, 005; SS-DEC-002 | Manual changes provide direct control; automation may respond faster but needs validated signal, bounds, permissions and incident handling. Service support is unverified. |
 | Separate VMs | SS-REQ-001; SS-DEC-001 | Useful where per-instance lifecycles matter more than group management; greater coordination burden. See [VM design](azure-virtual-machine-platform.md). |
 
@@ -136,11 +149,11 @@ Assets include group configuration, images, instance identities and credentials,
 | Requirement IDs | Pattern and readiness | Fit and gap |
 | --- | --- | --- |
 | SS-REQ-001–005 | [Compute patterns](../../patterns/compute/README.md): none documented or deployable. | No golden scale-set component, parameters or supported modes; engineering owner to recommend. |
-| SS-REQ-003 | [VNet pattern](../../patterns/networking/virtual-network.md): planned; not end-to-end verified. | Potential network dependency only, not a scale-set implementation. Network and engineering owners to reconcile status with existing component. |
+| SS-REQ-003 | [VNet pattern](../../patterns/networking/virtual-network.md): buildable, not verified in Azure. | Potential network dependency only, not a scale-set implementation. |
 
 ## Well-Architected Framework and evidence
 
-Platform lens only; not a certification. SS-SRC-003 and SS-SRC-005 support only the stated group, mode-selection and mode-recommendation claims. Other product capabilities and compatibility below are unverified and require evidence-verifier review; these are design recommendations, not Microsoft mandates.
+Platform lens only; not a certification. SS-SRC-003 and SS-SRC-005 to 008 support only the claims that cite them. Other product capabilities and compatibility below are unverified and require evidence-verifier review; these are design recommendations, not Microsoft mandates.
 
 | Pillar | Requirement and decision | Trade-off and evidence gap |
 | --- | --- | --- |
@@ -214,3 +227,6 @@ Architecture approval does not prove deployability or deployment; deployability 
 - [Scale sets overview](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/overview), checked during authoring 2026-12-08 as described in SS-SRC-003.
 - [Azure Well-Architected Framework pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars): reference only; opened and checked 2026-12-08.
 - [Scale set orchestration modes](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-orchestration-modes), opened and checked 2026-12-08 as described in SS-SRC-005.
+- [SS-SRC-006] — [Automatic OS image upgrades](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-automatic-upgrade)
+- [SS-SRC-007] — [Azure Disk Encryption overview](https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-overview)
+- [SS-SRC-008] — [Default outbound access in Azure](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access)

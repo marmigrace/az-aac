@@ -54,3 +54,23 @@ run "module_wiring" {
     error_message = "The root must pass the server name through."
   }
 }
+
+run "diagnostic_categories_and_storage_are_kept" {
+  command = plan
+  variables {
+    diagnostic_settings = {
+      logs = {
+        log_categories              = ["PostgreSQLLogs"]
+        log_groups                  = []
+        storage_account_resource_id = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.Storage/storageAccounts/stexampletest001"
+      }
+    }
+  }
+  assert {
+    condition = (
+      var.diagnostic_settings["logs"].log_categories == toset(["PostgreSQLLogs"]) &&
+      var.diagnostic_settings["logs"].storage_account_resource_id != null
+    )
+    error_message = "The chosen categories and storage account must not be dropped."
+  }
+}

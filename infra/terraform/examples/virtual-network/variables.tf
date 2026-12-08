@@ -39,6 +39,10 @@ variable "subnets" {
   }))
   default  = {}
   nullable = false
+  validation {
+    condition     = alltrue([for s in var.subnets : lower(s.name) != "azurebastionsubnet"])
+    error_message = "This root cannot create AzureBastionSubnet: its network security group needs the Azure Bastion rules. Use the module with your own security group."
+  }
 }
 
 variable "flow_log" {

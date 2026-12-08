@@ -49,7 +49,8 @@ classification, traffic, client compatibility and recovery needs.
 | CM-S01 | App communication selection guide above, working tree; scope, alternatives and feature/owner checks, not approval of any exception. |
 | CM-S02 | [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md); conditional repository controls. |
 | CM-S03 | [SignalR Service overview](https://learn.microsoft.com/en-us/azure/azure-signalr/signalr-overview), [service modes](https://learn.microsoft.com/en-us/azure/azure-signalr/concept-service-mode), [Notification Hubs overview](https://learn.microsoft.com/en-us/azure/notification-hubs/notification-hubs-push-notification-overview), [Web PubSub overview](https://learn.microsoft.com/en-us/azure/azure-web-pubsub/overview). Opened and checked 2026-12-08; configuration-specific behaviour, release status and client compatibility remain **unverified**. |
-| CM-S04 | [Integration patterns](../../patterns/integration/README.md), [domain register](../../capabilities/azure-domain-register.yaml) v1; no integration patterns documented. Working-tree revisions unrecorded. |
+| CM-S04 | [Integration patterns](../../patterns/integration/README.md), [domain register](../../capabilities/azure-domain-register.yaml) v1; no pattern for these services; none deployable. Working-tree revisions unrecorded. |
+| CM-S05 | [Migrate from GCM to FCM v1](https://learn.microsoft.com/en-us/azure/notification-hubs/notification-hubs-gcm-to-fcm). Checked 2026-12-08; legacy FCM API retirement. |
 
 | ID | Recommended need and source | Response, acceptance and evidence |
 | --- | --- | --- |
@@ -80,8 +81,9 @@ SignalR Service has Default, Serverless and Classic modes (CM-S03). Upstream
 endpoints are available only in Serverless mode. Do not use Classic mode for
 new use. ASP.NET SignalR is deprecated.
 
-At Notification Hubs onboarding, check the Firebase Cloud Messaging migration
-guidance (CM-S03, Notification Hubs overview).
+The legacy Firebase Cloud Messaging (FCM) APIs have been retired and
+unsupported since June 2024 (CM-S05). At Notification Hubs onboarding, require
+FCM v1 credentials, registrations and payloads.
 
 | Decision | Requirements | Recommended choice and trade-off |
 | --- | --- | --- |
@@ -140,7 +142,7 @@ Support hours, runbooks and agreements are missing.
 
 | Trace | Pattern / implementation / validation |
 | --- | --- |
-| R01–R05 | CM-S04 has no integration pattern. No service-specific components, deployment roots, versions, backend owners or test results identified for these three services. [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffolding. Engineering to confirm implementation and evidence. |
+| R01–R05 | CM-S04: no pattern for these services; none deployable. No service-specific components, deployment roots, versions, backend owners or test results identified for these three services. [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffolding. Engineering to confirm implementation and evidence. |
 | R02 / GR-001 | Document client, management and provider paths; private access conditional on support. Checkov, OPA with unit tests and Azure Policy coverage and assignment unverified for each service; network and policy owners to test paths and exceptions. |
 | R02 / GR-002 | TLS, data protection and identity or approved credential fallback. Checkov, OPA with unit tests and Azure Policy coverage and assignment unverified; security and policy owners to test each interface. |
 | R04–R05 / GR-003 | Tags where supported and cost attribution otherwise. Checkov, OPA with unit tests and Azure Policy coverage and assignment unverified; FinOps and policy owners to validate. |

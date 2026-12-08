@@ -38,7 +38,7 @@ which the networking guide also explicitly names as exception candidates.
 | [Compute](technology-selection-guide-compute.md) | Azure App Service, including Web App for Containers | [App Service](../reference-architectures/compute/azure-app-service-platform.md) — container variant unverified |
 | Compute | Azure Virtual Machines; virtual machine scale sets | [Virtual machines](../reference-architectures/compute/azure-virtual-machine-platform.md); [scale sets](../reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md) |
 | Compute | Azure Functions | [Functions](../reference-architectures/compute/azure-functions-platform.md) |
-| Compute | AKS Automatic — orchestration exception | [AKS](../reference-architectures/containers/azure-kubernetes-service-platform.md) — Automatic variant unverified |
+| Compute | AKS Automatic; AKS Standard — need a recorded orchestration justification | [AKS](../reference-architectures/containers/azure-kubernetes-service-platform.md) — Automatic variant unverified |
 | Compute | Azure Container Instances | [Container Instances](../reference-architectures/containers/azure-container-instances-platform.md) |
 | Compute | Azure Batch; Azure Container Apps — exceptions | [Batch](../reference-architectures/compute/azure-batch-platform.md); [Container Apps](../reference-architectures/containers/azure-container-apps-platform.md) |
 | [Container registry](technology-selection-guide-container-registry.md) | Azure Container Registry | [Container Registry](../reference-architectures/containers/azure-container-registry-platform.md) |

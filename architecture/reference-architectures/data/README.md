@@ -13,14 +13,14 @@ Place data-domain reference architecture documents and diagrams in this director
 - [Azure Databricks platform](azure-databricks-platform.md) — outline, not a full reference design.
 - [Azure Data Explorer platform](azure-data-explorer-platform.md) — outline, not a full reference design.
 - [Microsoft Fabric platform](microsoft-fabric-platform.md) — outline, not a full reference design; exception candidate.
-- [Azure Data Lake Storage Gen2 platform](azure-data-lake-storage-gen2-platform.md) — outline, not a full reference design.
-- [Azure NetApp Files platform](azure-netapp-files-platform.md) — outline, not a full reference design.
-- [Azure managed disks platform](azure-managed-disks-platform.md) — outline, not a full reference design.
-- [Azure Elastic SAN platform](azure-elastic-san-platform.md) — outline, not a full reference design; exception candidate.
-- [Azure Managed Lustre platform](azure-managed-lustre-platform.md) — outline, not a full reference design; exception candidate.
-- [Azure Container Storage platform](azure-container-storage-platform.md) — outline, not a full reference design; exception candidate.
+- [Azure Data Lake Storage platform](azure-data-lake-storage-gen2-platform.md).
+- [Azure NetApp Files platform](azure-netapp-files-platform.md).
+- [Azure managed disks platform](azure-managed-disks-platform.md).
+- [Azure Elastic SAN platform](azure-elastic-san-platform.md) — exception candidate.
+- [Azure Managed Lustre platform](azure-managed-lustre-platform.md) — exception candidate.
+- [Azure Container Storage platform](azure-container-storage-platform.md) — exception candidate.
 - [SQL Server and Oracle Database on Azure VMs platform](database-engines-on-azure-vms-platform.md)
-- [Oracle Database@Azure platform](oracle-database-at-azure-platform.md) — exception candidate.
+- [Oracle AI Database@Azure platform](oracle-database-at-azure-platform.md) — exception candidate.
 - [Shared design baseline for analytics and storage candidates](selection-platform-common.md)
   — shared guidance, not an independently offered service.
 

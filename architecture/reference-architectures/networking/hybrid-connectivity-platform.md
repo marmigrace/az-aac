@@ -66,6 +66,8 @@ machine-readable traceability model are unverified; repository owner to confirm.
 | HYC-SRC-004 | [VPN Gateway overview](https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-vpngateways) | Opened and checked 2026-12-08 for encrypted VPN. |
 | HYC-SRC-005 | [ExpressRoute introduction](https://learn.microsoft.com/en-us/azure/expressroute/expressroute-introduction) | Opened and checked 2026-12-08 for private connection via provider. Private connectivity does not establish encryption. |
 | HYC-SRC-006 | [ExpressRoute encryption](https://learn.microsoft.com/en-us/azure/expressroute/expressroute-about-encryption) | Opened and checked 2026-12-08: ExpressRoute traffic is not encrypted by default. |
+| HYC-SRC-007 | [Basic public IP upgrade guidance](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/public-ip-basic-upgrade-guidance) | Opened and checked 2026-12-08 for required VPN Gateway migration. |
+| HYC-SRC-008 | [VPN Gateway what's new](https://learn.microsoft.com/en-us/azure/vpn-gateway/whats-new) | Opened and checked 2026-12-08 for retirement dates. |
 
 | Requirement ID | Platform requirement and source ID | Target or acceptance criteria | Design, decision and pattern links | Validation and evidence |
 | --- | --- | --- | --- | --- |
@@ -79,7 +81,7 @@ machine-readable traceability model are unverified; repository owner to confirm.
 | --- | --- | --- | --- | --- |
 | HYC-REQ-001–005, HYC-DEC-001–004 | Design 0.1 | This document; programme and guardrails above; approval record unknown. | Requirements, decisions and lifecycle tables. | Network owner to confirm. |
 | ADR-0001 | 2026-12-07 | [ADR](../../adrs/0001-hub-spoke-private-link-networking.md), Recommended; does not decide hybrid transport. | HYC-DEC-001–002. | Architecture owner; acceptance missing. |
-| VNet pattern and component | Pattern 0.1; working revision unknown. | [Pattern](../../patterns/networking/virtual-network.md) says planned; [module](../../../infra/terraform/modules/networking/virtual-network/README.md) and [root](../../../infra/terraform/examples/virtual-network/README.md) exist. | HYC-REQ-001; status conflict, no gateway integration. | Repository/engineering owners reconcile and record tested revision. |
+| VNet pattern and component | Pattern 0.1; working revision unknown. | [Pattern](../../patterns/networking/virtual-network.md), buildable; [module](../../../infra/terraform/modules/networking/virtual-network/README.md) and [root](../../../infra/terraform/examples/virtual-network/README.md) exist. | HYC-REQ-001; no gateway integration. | Repository/engineering owners record tested revision. |
 | GR-001–003 | Guardrail files; revision unknown. | Intent is in HYC-SRC-002; [VNet control notes](../../../infra/policy-as-code/VNet.md) are partial and separate. | HYC-REQ-002–003, 005. | Policy owner to record applicable scope and evidence. |
 
 ## Platform architecture
@@ -102,8 +104,24 @@ environment-specific design and verification, not inference from connectivity.
 VPN encryption and ExpressRoute provider connectivity are distinct capabilities
 (HYC-SRC-004–005). ExpressRoute traffic is not encrypted by default
 (HYC-SRC-006), so GR-002 needs an explicit encryption design on that path.
-Neither option proves endpoint authorisation or end-to-end
+The options to assess are IPsec over ExpressRoute private peering and MACsec.
+MACsec is available only on ExpressRoute Direct, not on provider circuits
+(HYC-SRC-006). Neither option proves endpoint authorisation or end-to-end
 encryption. Existing Azure baseline is unknown; the target is only a recommendation.
+
+### VPN Gateway retirements and migrations
+
+- VpnGw1 to VpnGw5 are due for migration and should not be used to create new
+  VPN gateways (HYC-SRC-004).
+- Microsoft lists legacy SKU retirement in June 2026, non-AZ SKU retirement in
+  September 2026, and retirement of the Linux VPN client on 31 August 2026
+  (HYC-SRC-008).
+- VPN Gateway migration from Basic public IP addresses is required
+  (HYC-SRC-007).
+
+**Recommended:** create new VPN gateways with AZ SKUs. Inventory existing
+gateways, their SKUs, public IP SKUs and Linux clients, and confirm migration
+status and impact before any change.
 
 ### Components, standards and interfaces
 
@@ -146,7 +164,7 @@ review or expiry and evidence; none is approved here.
 | Alternative or variant | Requirement and decision IDs | When it fits | Impact and reason for selection or rejection |
 | --- | --- | --- | --- |
 | Encrypted VPN | HYC-REQ-001, 003; HYC-DEC-001, 003 | Encrypted tunnel suits connectivity and performance needs. | Key lifecycle and path capacity need verification; HYC-SRC-004. |
-| ExpressRoute provider connection | HYC-REQ-001, 003–005; HYC-DEC-001, 003–004 | Provider connectivity suits agreed coverage and traffic needs. | Provider dependency and cost; not encrypted by default, so design and verify encryption separately; HYC-SRC-005–006. |
+| ExpressRoute provider connection | HYC-REQ-001, 003–005; HYC-DEC-001, 003–004 | Provider connectivity suits agreed coverage and traffic needs. | Provider dependency and cost; not encrypted by default, so design and verify encryption separately (IPsec over private peering; MACsec on ExpressRoute Direct only); HYC-SRC-005–006. |
 | Combined paths | HYC-REQ-004–005; HYC-DEC-004 | Recovery needs justify additional paths. | Added cost and route/failover complexity; independence and failover behaviour unverified. |
 | No shared hybrid path | HYC-REQ-001; HYC-DEC-001 | No approved external connectivity need. | Avoids shared dependency; consumers cannot assume hybrid access. |
 
@@ -167,7 +185,7 @@ identified; security owner to lead one.
 
 | Requirement ID | Pattern and readiness | Platform role and fit | Dependencies, parameters, variant or gap |
 | --- | --- | --- | --- |
-| HYC-REQ-001–003 | [VNet pattern](../../patterns/networking/virtual-network.md), marked planned despite existing source. | One VNet dependency only; no hybrid path. | Reserve addresses and separately design gateways, routes and rules; reconcile status. |
+| HYC-REQ-001–003 | [VNet pattern](../../patterns/networking/virtual-network.md), buildable. | One VNet and its listed subnets only; no hybrid path. | Reserve addresses and separately design gateways, routes and rules. |
 | HYC-REQ-001, 004–005 | No hybrid gateway, provider or failover pattern identified. | Platform owns end-to-end integration. | Engineering/network owners define component, variants, tests and operational contract. |
 
 ## Well-Architected Framework and evidence
@@ -197,7 +215,7 @@ claims recorded above; recommendations are local.
 
 | Requirement ID | Pattern and component | Deployment root or Terragrunt entrypoint | Inputs, dependencies and version | Validation evidence, status and owner |
 | --- | --- | --- | --- | --- |
-| HYC-REQ-001, 005 | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md), network dependency only. | [Single-service root](../../../infra/terraform/examples/virtual-network/README.md); no Terragrunt unit identified. | Existing resource group, approved address allocation and tags; Terraform 1.7+, AzureRM 4.x per root; tested revision unknown. | Source exists; no tests run here; engineering owner. |
+| HYC-REQ-001, 005 | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md), network dependency only. | [Single-service root](../../../infra/terraform/examples/virtual-network/README.md); no Terragrunt unit identified. | Existing resource group, approved address allocation and tags; Terraform 1.9+, AzAPI 2.x and AzureRM 4.x per root; tested revision unknown. | Source exists; no tests run here; engineering owner. |
 | HYC-REQ-001–005 | Hybrid gateway, routes and integrated monitoring components not established. | [Landing-zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md), not deployable. | Approved scope, provider hand-off and protected backend; state owner, locking, backup and recovery TBD. | No integration deployment or evidence; engineering/operations owners. |
 
 Cross-domain composition belongs only in the reference landing zone; modules
@@ -249,6 +267,6 @@ Independent reviews are separate; no acceptance is recorded.
   pattern are gaps.
 - [Older workload design](hub-spoke-landing-zone.md) is not this platform
   design. Related platform designs are linked under boundaries.
-- Microsoft Learn: HYC-SRC-004–006 above; [WAF pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars)
+- Microsoft Learn: HYC-SRC-004–008 above; [WAF pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars)
   linked for context. Opened and checked 2026-12-08; behaviour and limits
   unverified.

@@ -71,10 +71,12 @@ variable "trusted_service_access_enabled" {
 variable "diagnostic_settings" {
   description = "Send logs and metrics to Log Analytics. Empty creates none."
   type = map(object({
-    name                  = optional(string)
-    log_groups            = optional(set(string), ["allLogs"])
-    metric_categories     = optional(set(string), ["AllMetrics"])
-    workspace_resource_id = optional(string)
+    name                        = optional(string)
+    log_categories              = optional(set(string), [])
+    log_groups                  = optional(set(string), ["allLogs"])
+    metric_categories           = optional(set(string), ["AllMetrics"])
+    workspace_resource_id       = optional(string)
+    storage_account_resource_id = optional(string)
   }))
   default  = {}
   nullable = false

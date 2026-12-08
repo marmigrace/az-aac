@@ -297,11 +297,16 @@ Protection and its limits:
   excluded actions [TD-SRC-004].
 - For resource-group-scoped stacks, deleting the resource group bypasses deny
   assignments. To avoid this, deploy to the subscription scope and include the
-  resource group in the Bicep file [TD-SRC-005].
+  resource group in the Bicep file [TD-SRC-005]. The same page gives an
+  alternative: if a lock is active on any resource in the group, the group
+  delete operation fails.
 - Moving a managed resource removes its stack protection. The documented
   mitigation is to apply a read-only lock on the resource group [TD-SRC-005].
-  **Inference, untested:** the lock also blocks other changes in the group,
-  possibly including stack updates, so test releases with it in place.
+  Stack operations continue to work with the lock in place, but to update the
+  stack you temporarily remove the lock for the change and reapply it
+  afterwards [TD-SRC-005]. **Recommended:** make both steps part of the release
+  runbook, reapply the lock even when a release fails, and restrict move rights
+  because resources are unprotected against moves while the lock is off.
 - Deny assignments are not available at management group scope (they are when
   the stack targets a subscription). Stacks cannot delete Key Vault secrets and
   do not support the Microsoft Graph provider [TD-SRC-005].
@@ -420,7 +425,11 @@ Retirement phases [TD-SRC-023]:
 
 **Recommended**, in order, all completed before 31 January 2027:
 
-1. List blueprint definitions, versions and assignments at every scope.
+1. List blueprint definitions, versions and assignments at every scope, using
+   the Blueprints portal and each management group. Do not rely on the impacted
+   view alone: it lists impact by subscription, so definitions saved at a
+   management group and not assigned to any subscription do not appear
+   [TD-SRC-023].
 2. Export every definition, version and assignment to source control, then
    rewrite the definitions as templates. Do not delay the export for the
    rewrite.
@@ -455,7 +464,7 @@ threat model exists; this table is preliminary.
 | TD-T1: two tools overwrite each other, or one deletes another's resources | TD-REQ-001, 003; TD-D2, TD-D4 | One owner per resource; review managed list; platform | Delete and drift tests; missing | Portal or manual changes remain; not accepted |
 | TD-T2: secrets exposed in templates, outputs or pipelines | TD-REQ-004; TD-D6; [GR-002](../../guardrails/GR-002-encryption-and-tls.md) | Secure parameters, secret scan; security | Scan result; missing | Logs may still expose values; not accepted |
 | TD-T3: over-privileged or compromised pipeline identity | TD-REQ-004; TD-D6 | Least-privileged scoped roles and protected approvals; identity. GR-002 does not cover this. | Denied action tests; missing | Write access at scope remains; not accepted |
-| TD-T4: deny protection bypassed by group deletion, move or child resource | TD-REQ-003; TD-D4 | Restrict delete and move rights; subscription-scoped stack that includes the resource group; read-only lock on the group against moves; platform | Bypass tests; missing | Deny settings are not a full lock; not accepted |
+| TD-T4: deny protection bypassed by group deletion, move or child resource | TD-REQ-003; TD-D4 | Restrict delete and move rights; subscription-scoped stack that includes the resource group; read-only lock on the group against moves, removed only for stack updates and reapplied; platform | Bypass tests; missing | Deny settings are not a full lock; not accepted |
 
 ## Patterns
 
@@ -523,6 +532,8 @@ Example gates, subject to owner agreement.
 - [ ] Record the managing tool for each scope.
 - [ ] Review what-if output in the pipeline.
 - [ ] Test delete, detach, move and deny behaviour in a test scope.
+- [ ] Where a read-only lock is used, rehearse removing and reapplying it around
+      a stack update.
 - [ ] Scan for secrets and review pipeline roles.
 - [ ] Redeploy from source and recover data separately.
 

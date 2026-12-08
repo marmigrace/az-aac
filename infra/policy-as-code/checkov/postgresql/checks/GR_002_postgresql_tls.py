@@ -6,6 +6,8 @@ ALLOWED = {
     "require_secure_transport": ("on",),
     "ssl_min_protocol_version": ("tlsv1.2", "tlsv1.3"),
 }
+# Checkov's marker for unknown values when EVAL_TF_PLAN_AFTER_UNKNOWN is set.
+UNKNOWN_MARKER = "true_after_unknown"
 
 
 def unwrap(value):
@@ -27,7 +29,7 @@ class GR002PostgresqlTls(BaseResourceCheck):
     def scan_resource_conf(self, conf):
         name = unwrap(conf.get("name"))
         # An unresolved name could be either TLS parameter: fail it.
-        if not isinstance(name, str) or "${" in name:
+        if not isinstance(name, str) or "${" in name or name == UNKNOWN_MARKER:
             return CheckResult.FAILED
         allowed = ALLOWED.get(name.lower())
         if allowed is None:

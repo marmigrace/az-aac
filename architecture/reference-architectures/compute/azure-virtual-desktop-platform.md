@@ -27,6 +27,8 @@ Consider this capability where remote access to virtual desktops or applications
 
 Assume enterprise owners can supply an authorised landing zone, identity, DNS, approved connectivity and support. Validate eligibility and licensing for users, OS images and any external access, region and quota, host capacity, operating system support, service dependencies and costs before onboarding. Azure Virtual Desktop (classic) was retired on 30 September 2026 and connections are documented as blocked (AVD-SRC-003). Treat any remaining classic estate as urgent remediation. No baseline, migration scope or target deployment is evidenced.
 
+Check client software before onboarding. The Remote Desktop client for Windows (MSI) reached end of support on 27 March 2026 for public cloud environments (AVD-SRC-005). Recommended: require Windows App, exclude the old MSI and Microsoft Store Remote Desktop clients, and migrate any remaining users.
+
 ### Platform service contract
 
 | Element | Recommended scope or gap | Owner and evidence |
@@ -46,6 +48,7 @@ The following are recommended design needs from the request and repository contr
 | AVD-SRC-002 | [Domain register](../../capabilities/azure-domain-register.yaml) v1; [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md), repository context read 2026-12-08. GR-001 applies to relevant network paths although not listed under compute. |
 | AVD-SRC-003 | [Azure Virtual Desktop overview](https://learn.microsoft.com/en-us/azure/virtual-desktop/overview), checked during authoring 2026-12-08 for virtual desktops and apps, classic retirement on 30 September 2026 and blocked classic connections; not independently verified here. |
 | AVD-SRC-004 | [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md), Recommended 2026-12-07; [compute patterns](../../patterns/compute/README.md) and [landing zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md), read 2026-12-08. |
+| AVD-SRC-005 | [What's new in the Remote Desktop client for Windows](https://learn.microsoft.com/en-us/previous-versions/remote-desktop-client/whats-new-windows), evidence review 2026-12-08 for client end of support. |
 
 | Requirement | Source and acceptance | Response / pattern | Validation and owner |
 | --- | --- | --- | --- |
@@ -134,7 +137,7 @@ Assets include user sessions, host images and credentials, profiles, data, assig
 | Requirements | Pattern and readiness | Fit and gap |
 | --- | --- | --- |
 | 001–005 | [Compute patterns](../../patterns/compute/README.md): none documented. | No Virtual Desktop golden component or supported configuration; engineering owner to recommend. |
-| 002 | [VNet pattern](../../patterns/networking/virtual-network.md), planned and not end-to-end verified. | Potential external network dependency only; does not establish host isolation, routes or service connectivity. Reconcile pattern and component status with network owner. |
+| 002 | [VNet pattern](../../patterns/networking/virtual-network.md), buildable, not verified in Azure. | Potential external network dependency only; does not establish host isolation, routes or service connectivity. |
 | 003 | No Virtual Desktop recovery pattern identified. | Profile, host and application recovery contracts and dependencies need separate design. |
 
 ## Well-Architected Framework and evidence
@@ -166,7 +169,7 @@ No Virtual Desktop module, runtime pattern, Terraform root or Terragrunt unit wa
 | Requirements | Pattern / component and entrypoint | Inputs and evidence |
 | --- | --- | --- |
 | 001–005 | No Virtual Desktop pattern, component or runnable root identified. | Hosts, images, licences, network, identity and operational inputs TBD; no tested revision or Azure evidence; engineering owner. |
-| 002 | VNet pattern above is planned; no Virtual Desktop integration root identified. | Network owner to validate service paths; module existence does not establish connectivity or enforcement. |
+| 002 | VNet pattern above is buildable, not verified in Azure; no Virtual Desktop integration root identified. | Network owner to validate service paths; module existence does not establish connectivity or enforcement. |
 
 | Requirements / guardrail | Checkov | OPA and tests | Azure Policy | Coverage and action |
 | --- | --- | --- | --- | --- |
@@ -212,3 +215,4 @@ Architecture approval is not deployability, deployment or operational acceptance
 - [Compute selection guide](../../tech-select-guide/technology-selection-guide-compute.md); [VM platform design](azure-virtual-machine-platform.md).
 - [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) Recommended; [guardrails](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md).
 - [Microsoft Azure Virtual Desktop overview](https://learn.microsoft.com/en-us/azure/virtual-desktop/overview), checked during authoring 2026-12-08. Service guide, deployment evidence and workload composition for this capability not identified.
+- [AVD-SRC-005] — [What's new in the Remote Desktop client for Windows](https://learn.microsoft.com/en-us/previous-versions/remote-desktop-client/whats-new-windows)

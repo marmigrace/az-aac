@@ -48,6 +48,8 @@ These are design needs derived from the programme and task, not approved enterpr
 | VM-SRC-002 | [Domain register](../../capabilities/azure-domain-register.yaml) v1; [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Repository files read 2026-12-08; GR-001 applies to workload and shared network paths even though not listed for compute in the register. |
 | VM-SRC-003 | [Azure VMs overview](https://learn.microsoft.com/en-us/azure/virtual-machines/overview) | Checked during authoring on 2026-12-08 for VMs and customer OS maintenance; no independent verifier review. |
 | VM-SRC-004 | [Compute patterns](../../patterns/compute/README.md), [ADR catalogue](../../adrs/README.md), [landing zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md) | Repository context read 2026-12-08; revisions unrecorded. |
+| VM-SRC-005 | [Azure Disk Encryption overview](https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-overview) | Evidence review 2026-12-08: Azure Disk Encryption retirement on 15 September 2028. |
+| VM-SRC-006 | [Default outbound access](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access) | Evidence review 2026-12-08: private subnet default and explicit outbound. |
 
 | Requirement ID | Need and source | Acceptance | Design and pattern | Validation and evidence |
 | --- | --- | --- | --- | --- |
@@ -59,7 +61,7 @@ These are design needs derived from the programme and task, not approved enterpr
 
 | Record | Version, provenance and source of truth | Related IDs and owner action |
 | --- | --- | --- |
-| VM-REQ-001–005, VM-DEC-001–005 | This design v0.1; VM-SRC-001–004; enterprise source of truth and decision authority unverified. | Compute owner to agree criteria and review consequential choices. |
+| VM-REQ-001–005, VM-DEC-001–005 | This design v0.1; VM-SRC-001–006; enterprise source of truth and decision authority unverified. | Compute owner to agree criteria and review consequential choices. |
 | Pattern, component and deployment | VM-SRC-004; register v1 lists a planned VM module, but no compute pattern, module or deployment root identified. Landing zone is a scaffold. | VM-REQ-001–005; engineering to identify version, root and test evidence. |
 | Guardrails, controls and evidence | VM-SRC-002, working-tree revision unrecorded; [control inventory](../../../infra/policy-as-code/README.md). | VM-REQ-002, 004–005; policy owner to verify resource-specific coverage, tests and assignment. |
 
@@ -75,6 +77,8 @@ No shared machine-readable traceability model or canonical cross-artefact eviden
 2. The platform would provision a VM, network attachment and disk configuration in an agreed landing-zone scope. Image provenance, guest bootstrap and admin access cross a separate trust boundary and need validation.
 3. Guest ingress and egress cross workload network boundaries; consumers provide required paths and the network owner validates both allowed and denied flows. Private endpoints are not assumed to be VM network interfaces.
 4. Guest and platform telemetry flow to an external monitoring service; recovery data and restore requests cross to a separately operated protection service. The consumer validates restored workload data and function.
+
+**Outbound access must be designed explicitly.** For API versions released after 31 March 2026, new virtual networks default to private subnets, and VMs in them need an explicit outbound method; without one, services such as Windows activation and Windows Update do not work. Older API versions leave the `defaultOutboundAccess` setting null, which still allows implicit outbound access (VM-SRC-006). Recommended: require private subnets and an explicit outbound path, such as a NAT gateway or firewall, as a network-owner input, whichever API version the tooling uses.
 
 Baseline and implemented topology are unknown. All building blocks below are recommendations or externally supplied dependencies, not verified services.
 
@@ -110,6 +114,8 @@ Choices below are recommendations, not accepted ADRs. Placement, OS support, dis
 | VM-DEC-004 | VM-REQ-004 | Select catalogue sizes and disks against measured demand and cost; broad choice increases support and quota complexity. | Recommended; compute and finance owners. |
 | VM-DEC-005 | VM-REQ-005 | Version image, configuration and change interface with an explicit OS patch owner; image freshness reduces drift but requires testing and rollout planning. | Recommended; compute and operations owners. |
 
+**Do not use Azure Disk Encryption.** It retires on 15 September 2028. After that date, workloads that use it keep running, but their encrypted disks fail to unlock after a VM reboot (VM-SRC-005). Recommended for VM-DEC-002: use encryption at host, after checking size and region support, and plan the migration of any existing encrypted VMs and their backups well before that date.
+
 ### Alternatives and variants
 
 | Variant | IDs | Fit and trade-off |
@@ -134,11 +140,11 @@ Assets include images, guest credentials and configuration, disks, deployment st
 | Requirement IDs | Pattern and readiness | Fit and gap |
 | --- | --- | --- |
 | VM-REQ-001–005 | [Compute patterns](../../patterns/compute/README.md): none documented or deployable. | No golden VM component, parameters or supported variants; engineering owner to recommend. |
-| VM-REQ-002 | [VNet pattern](../../patterns/networking/virtual-network.md): planned; not end-to-end verified. | Potential network dependency only, not a VM implementation. Network and engineering owners to reconcile pattern status with existing component. |
+| VM-REQ-002 | [VNet pattern](../../patterns/networking/virtual-network.md): buildable, not verified in Azure. | Potential network dependency only, not a VM implementation. |
 
 ## Well-Architected Framework and evidence
 
-Platform lens only; not a certification. VM-SRC-003 supports only the stated VM and OS maintenance claims. All other product capabilities and compatibility below are unverified and require evidence-verifier review; recommendations are not Microsoft mandates.
+Platform lens only; not a certification. VM-SRC-003 supports only the stated VM and OS maintenance claims; VM-SRC-005 and 006 support only the disk encryption and outbound access statements. All other product capabilities and compatibility below are unverified and require evidence-verifier review; recommendations are not Microsoft mandates.
 
 | Pillar | Requirement and decision | Trade-off and evidence gap |
 | --- | --- | --- |
@@ -211,3 +217,5 @@ Architecture approval does not prove deployability or deployment; deployability 
 - [Scale sets platform design](azure-virtual-machine-scale-sets-platform.md); complementary group capability, not a deployed dependency.
 - [Azure VMs overview](https://learn.microsoft.com/en-us/azure/virtual-machines/overview), checked during authoring 2026-12-08 as described in VM-SRC-003.
 - [Azure Well-Architected Framework pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars): reference only; opened and checked 2026-12-08.
+- [VM-SRC-005] — [Azure Disk Encryption overview](https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-overview)
+- [VM-SRC-006] — [Default outbound access in Azure](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access)

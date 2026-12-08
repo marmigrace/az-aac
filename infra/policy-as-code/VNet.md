@@ -14,7 +14,7 @@ flagged a subnet with default outbound access enabled. Nothing was deployed.
 | --- | --- |
 | GR-001 | `CKV_AAC_VNET_001`, OPA `GR-001` denials and `azure-policy/vnet/GR-001-vnet-subnets.json` check that each subnet has an NSG, except the reserved subnets listed below, and that `defaultOutboundAccess` is `false` on every subnet. They do not check NSG rules, routes, peering, DNS, approved flows, default deny or reachability. |
 | GR-002 | No VNet check is supplied. This module does not configure encryption or TLS. AzureRM 4.81.0 exposes a VNet `encryption` block; Microsoft documents [VNet encryption](https://learn.microsoft.com/azure/virtual-network/virtual-network-encryption-overview), but it has workload/SKU restrictions and permits unencrypted traffic with the currently supported GA enforcement. Its policy alias has not been verified. This is not a general encrypted-transport or TLS check. Owners must assess compatibility and verify actual paths and endpoints. |
-| GR-003 | `CKV_AAC_VNET_003`, OPA `GR-003` denials, and `azure-policy/vnet/GR-003-vnet-tags.json` check four required tag values are present and non-empty. They do not prove approved, meaningful, non-sensitive values or cost attribution. They treat whitespace-only values as non-empty; the Terraform module rejects them. |
+| GR-003 | `CKV_AAC_VNET_003`, OPA `GR-003` denials, and `azure-policy/vnet/GR-003-vnet-tags.json` check four required tag values are present and non-empty. They do not prove approved, meaningful, non-sensitive values or cost attribution. Checkov, OPA and the Terraform module reject whitespace-only values; the Azure definition does not. |
 
 Terraform and OPA use exact case-sensitive tag keys; Azure tag key operations
 are [case-insensitive](https://learn.microsoft.com/azure/azure-resource-manager/management/tag-resources).
@@ -31,25 +31,37 @@ produce no denials. Protect plan files and JSON as sensitive.
 
 | Control | GR-001 subnets | GR-003 VNet tags |
 | --- | --- | --- |
-| Checkov | `azapi_resource` of type `Microsoft.Network/virtualNetworks/subnets@...`, and subnets inline in an `azapi_resource` VNet body | `azurerm_virtual_network`, and `azapi_resource` of type `Microsoft.Network/virtualNetworks@...` |
-| OPA | The same, read from `resource_changes` | The same, read from `planned_values` |
+| Checkov | `azapi_resource` and `azapi_update_resource` of type `Microsoft.Network/virtualNetworks/subnets@...`, and subnets inline in their VNet bodies | `azurerm_virtual_network`, and `azapi_resource` and `azapi_update_resource` of type `Microsoft.Network/virtualNetworks@...` |
+| OPA | The same, read from `resource_changes` | The same, read from `planned_values`, and updates from `resource_changes` |
 | Azure Policy | `Microsoft.Network/virtualNetworks` inline subnets and `virtualNetworks/subnets` | `Microsoft.Network/virtualNetworks` |
 
 Not matched by the Terraform-side GR-001 controls: `azurerm_subnet`, inline
-`subnet` blocks on `azurerm_virtual_network`, `azapi_update_resource`, other
-templates or tools, and any `azapi_resource` whose `type` cannot be resolved.
-A clean result for those is not evidence of compliance.
+`subnet` blocks on `azurerm_virtual_network`, `azapi_resource_action`, and
+other templates or tools. A clean result for those is not evidence of
+compliance. The same applies to GR-003 for `azapi_resource_action`.
 
 Differences between the controls:
 
 - OPA counts an NSG ID that is unknown until apply as associated, using
-  `after_unknown`. Checkov cannot see `after_unknown`, so in a plan an NSG with
-  no visible ID is neither passed nor failed (`UNKNOWN`). This includes a literal
-  empty object. Run OPA on the plan; a Checkov run alone does not decide it.
-- Both Checkov VNet checks fail an `azapi_resource` whose resource type is a
-  variable, because it could be a virtual network.
+  `after_unknown`. A wholly unknown `networkSecurityGroup` object fails,
+  because it could resolve to nothing. Checkov cannot see `after_unknown`, so
+  in a plan an NSG with no visible ID is neither passed nor failed (`UNKNOWN`).
+  This includes a literal empty object. Run OPA on the plan; a Checkov run
+  alone does not decide it.
+- A resource whose type is a variable or unknown fails Checkov and OPA, because
+  it could be a virtual network or subnet.
+- In a plan, Checkov reports `UNKNOWN` for a VNet with no visible inline subnet
+  list, because it cannot tell an unknown list from no list. It can pass a list
+  in which one entry is unknown. OPA fails both unknown cases.
+- OPA checks an update to a subnet only for what it sets or cannot know. A
+  subnet listed inline in a VNet update must be complete, because the entry can
+  add a subnet. Checkov fails a subnet update that does not state the checked
+  values, and a VNet update that does not state the required tags. An update
+  that names its target only by `resource_id` gets no reserved subnet
+  exemption.
 - A Checkov source scan only shows that an NSG expression is present, not that
-  it resolves to a value. It fails a `body` it cannot resolve. Scan a plan.
+  it resolves to a value. In a source scan it fails a `body` it cannot resolve.
+  Scan a plan.
 - Reserved subnet names match exactly in Checkov and OPA. Azure Policy string
   conditions are not case-sensitive.
 - The controls check association only, not that the NSG exists or has rules.

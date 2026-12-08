@@ -71,7 +71,7 @@ In tables below, bare three-digit numbers denote ACA-REQ identifiers.
 | ACA-REQ-004 | Apply cost metadata to taggable resources, SRC-002; approved values TBD. | ACA-DEC-004; GR-003. | Inspect tags and reconcile costs; governance owner. |
 | ACA-REQ-005 | Operate and recover the shared service, SRC-001; SLO, RTO, RPO and retention TBD. | ACA-DEC-005; operating model. | Recovery exercise and operational acceptance missing; operations owner. |
 | ACA-REQ-006 | Manage scaling, performance and cost, SRC-001 and SRC-004; demand, limits and budget TBD. | ACA-DEC-006; WAF assessment. | Representative load and cost tests missing; platform owner. |
-| ACA-REQ-007 | Control image consumption, SRC-001 and SRC-003; release criteria TBD. | ACA-DEC-007; external [private ACR pattern](../../patterns/containers/private-acr.md), planned. | Verify identity, path, provenance and digest support; release/platform owners. |
+| ACA-REQ-007 | Control image consumption, SRC-001 and SRC-003; release criteria TBD. | ACA-DEC-007; external [private ACR pattern](../../patterns/containers/private-acr.md), buildable. | Verify identity, path, provenance and digest support; release/platform owners. |
 
 | Record | Version, provenance and source of truth | Trace and verification |
 | --- | --- | --- |
@@ -106,6 +106,18 @@ Recommended flows, not evidence of deployment:
 Environment sharing, isolation, ingress exposure, egress, DNS, regional layout
 and identity paths are unresolved. Do not assume a private endpoint is
 available for each path or that an ingress choice secures all traffic.
+
+**Decide the network design before creating an environment**
+([ACA-SRC-005](https://learn.microsoft.com/en-us/azure/container-apps/networking)):
+
+- By default an environment is publicly accessible from the internet.
+- The network type cannot be changed after the environment is created.
+- The legacy Consumption-only environment does not support user-defined routes
+  or egress through a NAT gateway.
+
+Recommended: use a workload profiles environment, choose an internal
+environment unless public ingress is justified and approved, and have the
+network owner size the dedicated subnet before creation.
 
 ### Components, standards and interfaces
 
@@ -143,6 +155,13 @@ verification.
 | ACA-DEC-006 | 006 | Offer only verified scaling options and limits after representative testing; assess cost and capacity alongside responsiveness. | Recommended; platform owner. |
 | ACA-DEC-007 | 007 | Assess ADR-0002's recorded digest and provenance flow with an external registry; verify compatibility and delivery path. | Recommended ADR, not a runtime capability claim; release owner. |
 
+**Scale-to-zero can strand an app.** The default minimum is 0 replicas. If
+ingress is disabled and neither `minReplicas` nor a custom
+scale rule is set, the app scales to zero and cannot start again
+([ACA-SRC-006](https://learn.microsoft.com/en-us/azure/container-apps/scale-app)).
+Recommended for ACA-DEC-006: require one of those two settings for every app
+without ingress.
+
 ### Alternatives and variants
 
 | Option | IDs and fit | Trade-off / status |
@@ -170,8 +189,8 @@ security owner must conduct one. The following are candidate threats only.
 | Requirements | Pattern / readiness | Fit and gap |
 | --- | --- | --- |
 | 001–006 | No Container Apps runtime golden pattern identified in [containers index](../../patterns/containers/README.md). | Platform and engineering owners to define environment variants and component; not deployment-ready. |
-| 002–004 | [Virtual Network](../../patterns/networking/virtual-network.md), planned; no verified entrypoint. | Assess only if a VNet is needed; it does not establish routing, DNS or isolation. Network owner must confirm implementation status and integration. |
-| 007; 002–003 | [Private ACR](../../patterns/containers/private-acr.md), planned, not verified end-to-end. | Optional external registry, not Container Apps implementation; endpoint, DNS, identity and release inputs are external. Review fixed import bypass and CMK limitations. |
+| 002–004 | [Virtual Network](../../patterns/networking/virtual-network.md), buildable, not verified in Azure. | Assess only if a VNet is needed; it does not establish routing, DNS or isolation. Network owner must confirm integration. |
+| 007; 002–003 | [Private ACR](../../patterns/containers/private-acr.md), buildable, not verified in Azure. | Optional external registry, not Container Apps implementation; endpoint, DNS, identity and release inputs are external. Review fixed import bypass and CMK limitations. |
 
 ## Well-Architected Framework and evidence
 
@@ -216,8 +235,8 @@ dependencies are the registry operator's responsibility.
 | Requirements | Pattern / component / entrypoint | Inputs, evidence and owner |
 | --- | --- | --- |
 | 001–006 | No Container Apps pattern, component or root identified. | Region, environment, networking, identities, tags, versions and protected backend TBD; engineering owner. |
-| 002–004 | Optional planned VNet pattern; no verified entrypoint. | Address management and external network dependencies TBD; network/engineering owners must resolve pattern and control-note status before use. |
-| 007 | Optional planned private ACR pattern and registry-only root above. | Existing resource group, name, location and tags; network and identity external. Local reports are in the pattern, tested revision missing; no runtime integration evidence. |
+| 002–004 | Optional VNet pattern, buildable, not verified in Azure. | Address management and external network dependencies TBD; network/engineering owners check control notes before use. |
+| 007 | Optional private ACR pattern, buildable, and registry-only root above. | Existing resource group, name, location and tags; network and identity external. Local reports are in the pattern, tested revision missing; no runtime integration evidence. |
 
 The following are partial lifecycle mappings, not evidence of equivalent
 coverage or enforcement. No Container Apps-specific controls were identified.
@@ -271,8 +290,8 @@ does not prove live enforcement or operational acceptance.
 ## Related artefacts and sources
 
 - [Domain register](../../capabilities/azure-domain-register.yaml), version 1:
-  containers currently covers registry and promotion, not a Container Apps
-  implementation; coordinate register changes with the repository owner.
+  the containers domain has no Container Apps implementation; coordinate
+  register changes with the repository owner.
 - [Compute selection guide](../../tech-select-guide/technology-selection-guide-compute.md);
   Container Apps-specific service guide and runtime pattern not identified.
 - [ACR service guide](../../service-guides/containers/azure-container-registry.md)
@@ -280,5 +299,9 @@ does not prove live enforcement or operational acceptance.
 - [ADR catalogue](../../adrs/README.md); ADR-0001 and ADR-0002 are Recommended.
 - [Container Apps overview](https://learn.microsoft.com/en-us/azure/container-apps/overview),
   opened and checked 2026-12-08 as stated in SRC-004.
+- [ACA-SRC-005] — [Container Apps networking](https://learn.microsoft.com/en-us/azure/container-apps/networking)
+  (evidence review 2026-12-08).
+- [ACA-SRC-006] — [Set scaling rules](https://learn.microsoft.com/en-us/azure/container-apps/scale-app)
+  (evidence review 2026-12-08).
 - No workload composition, Azure deployment, independent security review or
   independent evidence-verifier review is claimed for this design.

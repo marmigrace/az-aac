@@ -139,6 +139,21 @@ These are recommendations, not accepted decisions or Microsoft requirements.
 | Private or controlled public path | B-REQ-002, B-DEC-002 | Private is the GR-001 default where supported; public requires an approved exception, compensating controls, owner and review date. Neither route proves authorisation. |
 | Account, redundancy and protection variants | B-REQ-003/004, B-DEC-003/004 | Candidate options only; service, region, account, feature and recovery compatibility require independent verification before support is offered. |
 
+**Retirement and cost warning:** general-purpose v1 (GPv1) storage accounts
+were fully retired in October 2026. Microsoft automatically migrates any that
+remain to general-purpose v2, which may raise bills
+([GPv1 migration overview](https://learn.microsoft.com/en-us/azure/storage/common/general-purpose-version-1-account-migration-overview)).
+Inventory existing accounts, check their type and review cost. Check current
+retirement guidance for legacy BlobStorage accounts too; their dates are not
+confirmed here.
+
+**Data-loss warning:** protection held inside a storage account does not survive
+deletion of that account; its containers and blobs are not recoverable from soft
+delete
+([soft delete for blobs](https://learn.microsoft.com/en-us/azure/storage/blobs/soft-delete-blob-overview)).
+Enable blob and container soft delete, put a delete lock on the account and keep
+a copy outside it. Microsoft points to Azure Backup for account deletion.
+
 ## Security and threat model
 
 Assets include objects, credentials, configuration, keys and telemetry.
@@ -150,7 +165,7 @@ are missing; security owner to lead assessment.
 | --- | --- | --- | --- |
 | B-RISK-001: unauthorised object or administrative access | B-REQ-002; GR-001/002 | Separate privileges, restrict paths and review access; security and platform. | Test allowed and denied access; evidence absent. Misconfiguration or compromised identity remains; risk owner and acceptance unverified. |
 | B-RISK-002: interception or exposed credentials | B-REQ-002; GR-002 | Approved encrypted transport, supported identity and managed secret fallback; security and identity. | Verify actual clients and endpoints; no test evidence. Unsupported clients and credential leakage remain; acceptance unverified. |
-| B-RISK-003: deletion, corruption or lost key | B-REQ-003; GR-002 | Agree protection, key ownership and independent recovery; platform and data owner. | Restore and key recovery tests absent; recovery failure and data loss remain; risk owner and acceptance unverified. |
+| B-RISK-003: deletion, corruption or lost key | B-REQ-003; GR-002 | Soft delete, delete lock and a copy outside the account; agree protection, key ownership and independent recovery; platform and data owner. | Restore and key recovery tests absent; recovery failure and data loss remain; risk owner and acceptance unverified. |
 | B-RISK-004: cross-consumer impact or cost exhaustion | B-REQ-004/005; GR-003 | Agree isolation, monitoring and budgets; platform and finance. | Load, allocation and incident tests absent; shared-resource contention remains; acceptance unverified. |
 
 ## Pattern selection

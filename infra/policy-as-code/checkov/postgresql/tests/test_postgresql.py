@@ -96,6 +96,7 @@ class UnitTest(unittest.TestCase):
             ("ssl_min_protocol_version", "${var.x}", CheckResult.FAILED),
             ("log_connections", "off", CheckResult.UNKNOWN),
             ("${var.name}", "on", CheckResult.FAILED),
+            ("true_after_unknown", "on", CheckResult.FAILED),
             (None, "on", CheckResult.FAILED),
         )
         for name, value, expected in cases:
@@ -106,7 +107,7 @@ class UnitTest(unittest.TestCase):
         check = load("GR_003_postgresql_tags")
         check.entity_type = SERVER
         self.assertEqual(check.scan_resource_conf({"tags": [TAGS]}), CheckResult.PASSED)
-        for value in ("", " \t", None, "${var.owner}"):
+        for value in ("", " \t", None, "${var.owner}", "true_after_unknown"):
             with self.subTest(value=value):
                 self.assertEqual(check.scan_resource_conf({"tags": [{**TAGS, "owner": value}]}), CheckResult.FAILED)
         self.assertEqual(check.scan_resource_conf({}), CheckResult.FAILED)
@@ -115,6 +116,7 @@ class UnitTest(unittest.TestCase):
         self.assertEqual(check.scan_resource_conf(connection(subresource_names=[["registry"]])), CheckResult.UNKNOWN)
         # Unresolved or hidden target: it could be PostgreSQL, so require tags.
         for conf in (connection(subresource_names=[["postgresqlServer"]]), connection(subresource_names=["${var.x}"]),
+                     connection(subresource_names=["true_after_unknown"]),
                      {"private_service_connection": ["${var.x}"]}, {}):
             with self.subTest(conf=conf):
                 self.assertEqual(check.scan_resource_conf(conf), CheckResult.FAILED)

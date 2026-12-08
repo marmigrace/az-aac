@@ -57,7 +57,7 @@ recommendations:
   - architecture/patterns/integration/private-event-hubs.md
   - architecture/runbooks/event-hubs.md
   - infra/terraform/modules/integration/event-hubs/variables.tf
-  note: Auto-inflate is Standard only, off by default in the module and capped there at 20 throughput units. Partitions can be increased only on Premium and Dedicated, and Standard counts are fixed at creation.
+  note: Auto-inflate is Standard only, off by default in the module and capped there at 20 throughput units. Partitions can be increased only on Premium and Dedicated, and Standard counts are fixed at creation. Adding partitions changes key hashing and can put events out of order.
 - id: EH-MS-006
   pillar: reliability
   section: checklist
@@ -118,7 +118,7 @@ recommendations:
   evidence:
   - architecture/patterns/integration/private-event-hubs.md
   - architecture/runbooks/event-hubs.md
-  note: Not designed. It copies metadata only, and Microsoft pages conflict on failback.
+  note: Not designed. It copies metadata only, and Microsoft pages conflict on failback. Microsoft Entra role assignments on entities in the primary namespace do not replicate. Assign them on the secondary before any failover.
 - id: EH-MS-013
   pillar: reliability
   section: configuration
@@ -128,7 +128,7 @@ recommendations:
   - architecture/patterns/integration/private-event-hubs.md
   - architecture/runbooks/event-hubs.md
   - infra/terraform/modules/integration/event-hubs/variables.tf
-  note: partition_count is a required input per event hub. Key design is not described.
+  note: partition_count is a required input per event hub. Key design is not described. A later partition increase changes key hashing and can break ordering.
 - id: EH-MS-014
   pillar: reliability
   section: configuration

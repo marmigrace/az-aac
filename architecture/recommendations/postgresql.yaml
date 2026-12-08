@@ -3,6 +3,11 @@
 version: 1
 service: Azure Database for PostgreSQL flexible server
 source_url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/postgresql
+other_sources:
+- https://learn.microsoft.com/en-us/azure/postgresql/overview
+- https://learn.microsoft.com/en-us/azure/backup/backup-azure-database-postgresql-flex-support-matrix
+- https://learn.microsoft.com/en-us/azure/postgresql/security/security-defender-for-cloud
+- https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-maintenance
 sources_checked: '2026-12-08'
 review_by: '2027-06-08'
 recommendations:
@@ -30,7 +35,7 @@ recommendations:
   evidence:
   - architecture/patterns/data/private-postgresql-flexible-server.md
   - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
-  note: The module defaults to zone redundant; the decision is yours. Confirm region support and capacity.
+  note: The module defaults to zone redundant; the decision is yours. The PostgreSQL overview says new zone-redundant deployments are temporarily blocked in several large regions, so the default can fail to deploy. Check its region list and capacity first.
 - id: PSQL-MS-004
   pillar: reliability
   section: checklist
@@ -58,7 +63,7 @@ recommendations:
   evidence:
   - infra/terraform/modules/data/postgresql-flexible-server/main.tf
   - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
-  note: Partial. High availability defaults to ZoneRedundant. It can be SameZone or null, zones are not set, and failover is untested.
+  note: Partial. High availability defaults to ZoneRedundant. It can be SameZone or null, zones are not set, and failover is untested. New zone-redundant deployments are blocked in some regions (see PSQL-MS-003).
 - id: PSQL-MS-007
   pillar: reliability
   section: configuration
@@ -67,7 +72,7 @@ recommendations:
   evidence:
   - architecture/patterns/data/private-postgresql-flexible-server.md
   - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
-  note: geo_redundant_backup_enabled is optional and off by default, and is set only at creation. No replicas or Azure Backup.
+  note: geo_redundant_backup_enabled is optional and off by default, and is set only at creation. No replicas or Azure Backup. Azure Backup vaulted backup is currently weekly only, so up to a week of data can be lost, and it does not support Premium SSD v2. It does not replace geo-redundant backup or a replica where you need a shorter recovery point.
 - id: PSQL-MS-008
   pillar: reliability
   section: configuration
@@ -167,7 +172,7 @@ recommendations:
   section: configuration
   summary: Throttle connections from IP addresses with repeated failed sign-ins.
   answer: not-covered
-  note: The connection_throttling server parameter is not discussed.
+  note: Connection throttling is not discussed. Microsoft pages disagree on the server parameter name (the Well-Architected guide says connection_throttling; the Defender for Cloud page, marked preview, says connection_throttle), so the correct name is unverified; confirm it on a server.
 - id: PSQL-MS-021
   pillar: security
   section: configuration
@@ -260,7 +265,7 @@ recommendations:
   section: configuration
   summary: Stop the server when it is not needed.
   answer: not-covered
-  note: Start and stop is not discussed.
+  note: Start and stop is not discussed. A stopped server stays stopped for only seven days, then restarts and charges resume.
 - id: PSQL-MS-034
   pillar: operational-excellence
   section: checklist

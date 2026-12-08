@@ -90,3 +90,10 @@ deny contains msg if {
 	unknown(cluster, inline_path)
 	msg := sprintf("GR-001 %s: inline node pools are unknown and cannot be checked", [cluster.address])
 }
+
+# An unknown or null entry would make the value lookups above undefined.
+deny contains msg if {
+	some [cluster, index, profile] in inline_pools
+	not is_object(profile)
+	msg := sprintf("GR-001 %s agentPoolProfiles[%d]: node pool is unknown and cannot be checked", [cluster.address, index])
+}

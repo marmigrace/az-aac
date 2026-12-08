@@ -70,6 +70,10 @@ approved organisational obligations. Source suffixes below refer to AIG-S IDs.
 | AIG-S02 | [Domain register](../../capabilities/azure-domain-register.yaml) v1; [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Repository files read 2026-12-08; applicability below. |
 | AIG-S03 | [AI gateway capabilities](https://learn.microsoft.com/en-us/azure/api-management/genai-gateway-capabilities); [APIM key concepts](https://learn.microsoft.com/en-us/azure/api-management/api-management-key-concepts) | Both checked during authoring 2026-12-08 for AI gateway as APIM capabilities and feature variation; opened and checked 2026-12-08. No specific policy, tier, security or availability claim verified. |
 | AIG-S04 | [APIM platform design](../integration/azure-api-management-platform.md); [AI pattern index](../../patterns/ai/README.md); [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) | Related and repository index; no AI pattern documented or deployable. ADR Recommended. |
+| AIG-S05 | [LLM token limit policy](https://learn.microsoft.com/en-us/azure/api-management/llm-token-limit-policy) | Checked 2026-12-08: counter scope, concurrency overshoot and applicable tiers. |
+| AIG-S06 | [Model deployment types](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types) | Checked 2026-12-08: processing location by deployment type, and restriction with Azure Policy. |
+| AIG-S07 | [Model retirements](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirements) | Checked 2026-12-08: retired model errors and upgrades at retirement. |
+| AIG-S08 | [Analytics dashboard retirement](https://learn.microsoft.com/en-us/azure/api-management/breaking-changes/analytics-dashboard-retirement-march-2027) | Checked 2026-12-08: retirement on 15 March 2027 for classic tiers. |
 
 | Requirement ID | Need and source | Acceptance | Design and pattern | Validation and evidence |
 | --- | --- | --- | --- | --- |
@@ -155,6 +159,24 @@ policy or tier implements them:
 | Content and telemetry | Default to minimal operational metadata rather than prompt or response capture; data owner must approve any content logging, access, retention and deletion. Check failure paths and debugging as well as normal operation. |
 | Caching and safety | Treat caching as optional until tenant isolation, semantic equivalence, staleness and data retention are assessed. Content filtering or safety integration, if recommended, needs separate support and effectiveness evidence; consumers remain accountable for safe use. |
 
+Documented behaviour that limits these controls:
+
+- The `llm-token-limit` policy counts separately at each gateway, not across the
+  whole APIM instance, so multi-region or workspace gateways multiply a
+  consumer's allowance. Concurrent calls can temporarily exceed the limit. The
+  policy page does not list the Consumption tier as applicable (AIG-S05). Do not
+  treat the policy as a spend cap.
+- A model deployment type, not the region alone, decides where prompts are
+  processed. Data at rest stays in the geography, but Global types may process
+  in any Azure region (AIG-S06). The data owner must choose the permitted types
+  before a provider mapping is approved; restrict the others with Azure Policy.
+- Retired models return `410 Gone`. Microsoft automatically upgrades standard
+  deployments at model retirement, so AIG-D04's explicit mapping cannot by
+  itself prevent substitution. Provisioned deployments are not upgraded
+  (AIG-S07). Record retirement dates in the service contract, choose
+  `versionUpgradeOption` for each deployment and plan manual migration for
+  provisioned ones.
+
 These choices are not accepted ADRs. [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md)
 is Recommended and does not establish service support. Consequential provider,
 isolation and failover decisions may require an ADR in the
@@ -191,7 +213,7 @@ owners. No gateway control is assumed to make model outputs safe.
 | Requirements | Pattern and readiness | Fit, dependencies and gap |
 | --- | --- | --- |
 | R01–R05 | [AI pattern index](../../patterns/ai/README.md): none documented or deployable | No AI gateway golden component; engineering to define provider, policy, identity and telemetry parameters. |
-| R01–R05 | [Integration pattern index](../../patterns/integration/README.md): none documented or deployable | No APIM foundation pattern. The APIM is an architecture, not a deployment pattern. |
+| R01–R05 | [Integration pattern index](../../patterns/integration/README.md): no pattern for this service; none deployable | No APIM foundation pattern. The APIM is an architecture, not a deployment pattern. |
 
 ## Well-Architected Framework and evidence
 
@@ -216,7 +238,7 @@ before selection. No independent review is claimed.
 | Activity | Recommended platform responsibility | Consumer or dependency responsibility | Evidence / action |
 | --- | --- | --- | --- |
 | Onboarding | Review provider mapping, caller access, budget, controls and telemetry. | Supply owner, classification, model/API version, demand and safety test needs; provider owner approves access. | Contract, support and data approval missing. |
-| Operations | Monitor availability, errors, usage, abuse and cost; coordinate provider incidents and credential lifecycle without exposing content. | Consumers handle application and output incidents; provider owns backend health. | Signals, escalation, retention and runbooks TBD. |
+| Operations | Monitor availability, errors, usage, abuse and cost; coordinate provider incidents and credential lifecycle without exposing content. | Consumers handle application and output incidents; provider owns backend health. | Signals, escalation, retention and runbooks TBD. On classic tiers, plan Azure Monitor workbooks: the built-in analytics dashboard and reports retire on 15 March 2027 (AIG-S08). |
 | Change and transition | Assess provider, model, API and policy version impacts; communicate and stage change with rollback triggers. | Consumers test compatibility and safety; data owner reviews new destinations. | Migration and approval missing; where rollback cannot restore prior model behaviour, agree forward recovery. |
 | Exceptions and deprecation | Record scope, risk, compensating controls, approver, review/expiry and notice. | Risk owner accepts explicitly; consumers migrate. | No exception or notice period approved. |
 | Offboarding | Revoke gateway and provider access, remove mappings and retire allocations after retention review. | Consumer and data owners authorise export, retention or disposal. | Evidence and runbook missing. |

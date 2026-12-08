@@ -20,8 +20,18 @@ Run commands from the repository root.
 - `terraform fmt -check -recursive infra/terraform`
 - `terraform validate` from each Terraform root module or environment
 - `tflint` in the relevant Terraform directory
-- `checkov -d infra/terraform`
-- `conftest test infra/terraform -p infra/policy-as-code/opa`
+- Guardrail controls, on a plan (`terraform show -json <plan-file> > plan.json`):
+  - `checkov -f plan.json --framework terraform_plan
+    --external-checks-dir infra/policy-as-code/checkov/aks/checks
+    --external-checks-dir infra/policy-as-code/checkov/postgresql/checks
+    --external-checks-dir infra/policy-as-code/checkov/event-hubs/checks
+    --external-checks-dir infra/policy-as-code/checkov/acr
+    --external-checks-dir infra/policy-as-code/checkov/vnet/checks
+    --check 'CKV_AAC_*' --skip-download`
+  - `opa eval --input plan.json --data infra/policy-as-code/opa --fail-defined
+    'data[_].guardrails.deny[_]'`
+  - Both pass a plan that has no matching resource, so confirm the expected
+    resources are in the plan.
 
 Do not treat a command listed here as available until its implementation or
 tool dependency is present.

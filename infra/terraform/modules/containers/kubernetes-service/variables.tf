@@ -69,12 +69,12 @@ variable "admin_group_object_ids" {
 }
 
 variable "outbound_type" {
-  description = "Outbound path. Prepare it before the cluster is created."
+  description = "Outbound path. Prepare it before the cluster is created. Changing it later causes downtime."
   type        = string
   nullable    = false
   validation {
-    condition     = contains(["userDefinedRouting", "userAssignedNATGateway", "managedNATGateway", "loadBalancer"], var.outbound_type)
-    error_message = "Choose userDefinedRouting, userAssignedNATGateway, managedNATGateway or loadBalancer."
+    condition     = contains(["userDefinedRouting", "userAssignedNATGateway", "loadBalancer"], var.outbound_type)
+    error_message = "Choose userDefinedRouting, userAssignedNATGateway or loadBalancer. managedNATGateway needs an AKS-managed virtual network."
   }
 }
 
@@ -86,8 +86,8 @@ variable "system_node_pool" {
   })
   nullable = false
   validation {
-    condition     = var.system_node_pool.min_count >= 2 && var.system_node_pool.max_count >= var.system_node_pool.min_count
-    error_message = "The system pool needs at least two nodes and max_count not below min_count."
+    condition     = var.system_node_pool.min_count >= 3 && var.system_node_pool.max_count >= var.system_node_pool.min_count
+    error_message = "The system pool needs at least three nodes and max_count not below min_count."
   }
 }
 
@@ -128,15 +128,32 @@ variable "defender_workspace_id" {
 }
 
 variable "diagnostic_settings" {
-  description = "Passed to the Azure Verified Module. Empty means none."
+  description = "Passed to the Azure Verified Module. Empty means none. Resource logs have a charge; kube-audit is left out by default. To use log_groups, set log_categories = []."
   type = map(object({
-    name                  = optional(string)
-    log_groups            = optional(set(string), ["allLogs"])
-    metric_categories     = optional(set(string), ["AllMetrics"])
-    workspace_resource_id = optional(string)
+    name = optional(string)
+    log_categories = optional(set(string), [
+      "cloud-controller-manager",
+      "cluster-autoscaler",
+      "csi-azuredisk-controller",
+      "csi-azurefile-controller",
+      "csi-snapshot-controller",
+      "guard",
+      "kube-apiserver",
+      "kube-audit-admin",
+      "kube-controller-manager",
+      "kube-scheduler",
+    ])
+    log_groups                  = optional(set(string), [])
+    metric_categories           = optional(set(string), ["AllMetrics"])
+    workspace_resource_id       = optional(string)
+    storage_account_resource_id = optional(string)
   }))
   default  = {}
   nullable = false
+  validation {
+    condition     = alltrue([for s in values(var.diagnostic_settings) : length(s.log_categories) == 0 || length(s.log_groups) == 0])
+    error_message = "Use log_categories or log_groups, not both. To use log_groups, set log_categories = []."
+  }
 }
 
 variable "lock" {

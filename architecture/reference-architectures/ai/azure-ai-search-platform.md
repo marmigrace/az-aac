@@ -62,6 +62,8 @@ scope; acceptance criteria and tests are missing unless stated.
 | SEA-SRC-002 | [Domain register](../../capabilities/azure-domain-register.yaml), version 1; [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Repository source of truth; scope assessed below |
 | SEA-SRC-003 | [Azure AI Search overview](https://learn.microsoft.com/en-us/azure/search/search-what-is-azure-search) | Opened and checked 2026-12-08: "Azure AI Search is now Foundry IQ", covering classic search and agentic retrieval. Classic search is generally available; agentic retrieval is generally available with some preview capabilities and is region restricted. Feature, region and version support for the chosen configuration remain unverified. |
 | SEA-SRC-004 | [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md), 2026-12-07; [AI pattern index](../../patterns/ai/README.md) | ADR Recommended; AI patterns not documented or deployable |
+| SEA-SRC-005 | [Reliability in Foundry IQ (Azure AI Search)](https://learn.microsoft.com/en-us/azure/reliability/reliability-foundry-iq) | Checked 2026-12-08: backup, index deletion, replicas and SLA |
+| SEA-SRC-006 | [Choose a pricing model and tier](https://learn.microsoft.com/en-us/azure/search/search-sku-tier) | Checked 2026-12-08: Serverless migration and private access limits |
 
 Microsoft states that "Azure AI Search is now **Foundry IQ**" (SEA-SRC-003).
 The name covers both classic search and agentic retrieval. Classic search is
@@ -72,11 +74,11 @@ required capabilities, API version and region before recommending either.
 | Requirement ID and source | Acceptance | Design, decision and pattern | Validation and evidence |
 | --- | --- | --- | --- |
 | SEA-REQ-001: Define producer, index and query interfaces (001, 003) | Versions, eligibility and acceptance TBD | Contract, SEA-DEC-001; AI pattern missing | Consumer and data owner interface review missing |
-| SEA-REQ-002: Control network and source paths (001, 002) | GR-001 applies to connected networks; approved flows TBD | SEA-DEC-002; network pattern missing | DNS, positive/negative paths and source access tests missing |
+| SEA-REQ-002: Control network and source paths (001, 002) | GR-001 applies to connected networks; approved flows TBD | SEA-DEC-002, SEA-DEC-004; network pattern missing | DNS, positive/negative paths and source access tests missing |
 | SEA-REQ-003: Protect indexed data, transport and access (002) | GR-002; classification, TLS, keys and authorisation criteria TBD | SEA-DEC-002; security model | Access, encryption and data-isolation evidence missing |
 | SEA-REQ-004: Allocate cost metadata (002) | GR-003 keys; approved values TBD | SEA-DEC-003 | Tag and cost reconciliation missing; FinOps owner |
 | SEA-REQ-005: Plan availability, index recovery and freshness (001) | SLO, RTO, RPO and freshness TBD | SEA-DEC-003; recovery design missing | Recovery and re-index exercise missing; operations/data owners |
-| SEA-REQ-006: Govern scale, cost and operations (001) | Capacity, latency and budget TBD | SEA-DEC-003; operating model | Representative query/ingest load evidence missing |
+| SEA-REQ-006: Govern scale, cost and operations (001) | Capacity, latency and budget TBD | SEA-DEC-003, SEA-DEC-004; operating model | Representative query/ingest load evidence missing |
 
 Source suffixes refer to SEA-SRC IDs; requirement suffixes below refer to
 SEA-REQ IDs. This version 0.1 is the source of its SEA-REQ and SEA-DEC
@@ -138,6 +140,16 @@ and data characteristics may change the choice and must be checked.
 | SEA-DEC-001 | 001, 003 | Assess direct index/query as a bounded base interface; assess knowledge APIs separately. Direct access offers explicit index control; another interface adds dependencies, and some of its capabilities are in preview. | Recommended; platform and data owners TBD |
 | SEA-DEC-002 | 002–003 | Assess least privilege and private paths for producers, queries, source access and operators; document public-path exceptions. Isolation adds integration and DNS complexity. | Recommended; security and network owners TBD; ADR-0001 Recommended |
 | SEA-DEC-003 | 004–006 | Agree index lifecycle, capacity, cost and recovery with data owners; central service simplifies governance but creates contention and shared failure exposure. | Recommended; service and data owners TBD |
+| SEA-DEC-004 | 002, 004, 006 | Choose the pricing model before the private access design. Serverless cannot migrate to or from other pricing tiers and does not support private indexer execution or outbound shared private links (SEA-SRC-006). Use another model where indexers need those private paths. | Recommended; platform, network and FinOps owners TBD |
+
+### Index recovery and availability
+
+The service has no built-in backup and no self-service backup and restore, and
+index deletion cannot be undone (SEA-SRC-005). Before production, require
+retained source data from which the index can be rebuilt, or a tested export. A
+delete lock does not protect indexes. In the Dedicated model, the SLA needs two
+replicas for read workloads and three for read-write workloads; the Free tier
+has no SLA.
 
 ### Alternatives and variants
 
@@ -157,7 +169,7 @@ with platform and data owners. The following mitigations are recommendations.
 | SEA-T01: unauthorised index administration or query | 002–003; GR-001/002 | Separate producer, consumer and operator permissions and network paths; security and identity owners | Access/denial tests missing; cross-consumer exposure unaccepted |
 | SEA-T02: sensitive data, index contents or logs cross privacy/residency boundary | 003; GR-002 | Classify source and index content; review regional handling, retention and permissions; data owner | Data-flow and provider terms review missing; residual residency/privacy risk unaccepted |
 | SEA-T03: public or untrusted source content contaminates results | 001, 003; no specific guardrail identified | Data owner reviews provenance, ingestion permission and content lifecycle; consumer treats results as untrusted | Source and result validation missing; injection and misinformation risks unaccepted |
-| SEA-T04: index loss, stale data or quota exhaustion | 005–006; no specific guardrail identified | Agree source-of-truth, recovery, refresh and capacity procedures; data and operations owners | Rebuild, freshness and load tests missing; loss and availability risk unaccepted |
+| SEA-T04: index loss, stale data or quota exhaustion | 005–006; no specific guardrail identified | Retain source data or a tested export, since deleted indexes cannot be recovered (SEA-SRC-005); agree refresh and capacity procedures; data and operations owners | Rebuild, freshness and load tests missing; loss and availability risk unaccepted |
 
 ## Pattern selection
 
@@ -173,7 +185,7 @@ service scope, not the recommendations below.
 
 | Pillar | Requirements / decisions | Trade-off and evidence gap |
 | --- | --- | --- |
-| Reliability | 005–006; DEC-003 | Index reconstruction depends on sources and freshness; recovery objectives and exercise missing |
+| Reliability | 005–006; DEC-003 | No built-in backup, so index reconstruction depends on sources and freshness or a tested export; recovery objectives and exercise missing |
 | Security | 002–003; DEC-002 | Shared index access and source flows need isolation, privacy and residency verification |
 | Cost Optimization | 004, 006; DEC-003 | Shared capacity reduces duplication but complicates cost attribution; budget unknown |
 | Operational Excellence | 005–006; DEC-003 | Central operations need source-owner hand-offs, monitoring and index lifecycle runbooks |
@@ -245,7 +257,7 @@ unrecorded.
 | ID | Related IDs | Gap / action | Owner | Evidence / status |
 | --- | --- | --- | --- | --- |
 | SEA-OPEN-001 | 001–006, DEC-001–003 | Confirm programme approval record, scope, owners, service contract and targets | Programme and platform owners | Agreement and dated review TBD; open |
-| SEA-OPEN-002 | 001–003, DEC-001–002 | Verify required classic search and agentic retrieval features, including preview status, by region/version; review networking, identity, quotas, privacy and residency with primary sources and evidence-verifier | Platform and evidence verifier | Source report TBD; open |
+| SEA-OPEN-002 | 001–003, DEC-001–002, DEC-004 | Verify required classic search and agentic retrieval features, including preview status, by region/version; review networking, identity, quotas, privacy and residency with primary sources and evidence-verifier | Platform and evidence verifier | Source report TBD; open |
 | SEA-OPEN-003 | 002–004, T01–T03 | Threat model, source trust, control implementation, tests and risk acceptance | Security, data, engineering and policy owners | Assessment and test evidence TBD; open |
 | SEA-OPEN-004 | 005–006, DEC-003 | Agree freshness, source-of-truth, capacity, recovery, cost and deployment/state ownership | Service, data and engineering owners | Runbooks and exercises TBD; open |
 | SEA-OPEN-005 | All | Produce and inspect diagram; review sources, links and traceability revision | Architecture owner | Editable/rendered views and review TBD; open |

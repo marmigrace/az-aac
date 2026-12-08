@@ -69,7 +69,7 @@ guardrails; acceptance criteria and accountable authority remain unverified.
 | --- | --- | --- |
 | ASR-SRC-001 | [Programme](../../../TODO.md), agreed for delivery 2026-12-08, and task request | Request is not a versioned requirements record; no workload requirements or approval implied. |
 | ASR-SRC-002 | [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Repository guidance; applicability depends on paths and resource scope, not evidence of enforcement. |
-| ASR-SRC-003 | [Azure Site Recovery overview](https://learn.microsoft.com/en-us/azure/site-recovery/site-recovery-overview) | Opened and checked 2026-12-08 for replication, failover, dependencies, recovery planning and general Azure-to-Azure and external-to-Azure support. |
+| ASR-SRC-003 | [Azure Site Recovery overview](https://learn.microsoft.com/en-us/azure/site-recovery/site-recovery-overview) | Opened and checked 2026-12-08 for replication, failover, failback, dependencies, recovery planning and general Azure-to-Azure and external-to-Azure support. |
 | ASR-SRC-004 | [Domain register](../../capabilities/azure-domain-register.yaml) and [management patterns](../../patterns/management/README.md) | Register v1; planned Monitor path, no Site Recovery pattern or component listed. |
 
 | Requirement ID | Platform need and source | Acceptance criteria | Design, decision and pattern | Validation and evidence |
@@ -117,9 +117,10 @@ Recommended logical flow, not an implementation:
    validates workload dependencies, data, sequencing and business acceptance.
    Isolation and supported service operations must be verified for the variant.
 4. Owners agree when and how to return, re-establish protection and reconcile
-   changes after recovery. Failback, reprotection and reversal capabilities
-   and prerequisites are unverified; do not assume failover is reversible or
-   that a recovery point is suitable without validation.
+   changes after recovery. You can fail back to the primary location once it is
+   running again (ASR-SRC-003). Failback prerequisites, reprotection and
+   reversal behaviour for each variant are unverified; do not assume them, or
+   that a recovery point is suitable, without validation.
 5. Operators route health and incident signals to the external monitoring
    and response services; identity, network, governance and destination
    capacity remain separately owned dependencies.
@@ -295,7 +296,7 @@ architecture approval. No gate or reviewer acceptance has been agreed.
 | ID | Related IDs | Gap and impact | Owner and action | Status |
 | --- | --- | --- | --- | --- |
 | ASR-OPEN-001 | ASR-REQ-001/002 | Inventory, contract, owners, recovery authority, RPO/RTO and acceptance missing; protection cannot be assessed. | Platform and consumer owners: agree scope and criteria; date TBD. | Open |
-| ASR-OPEN-002 | ASR-DEC-001/002/003 | Service variants, support matrix, regions, limits, paths, encryption and failback unverified; no variant can be offered yet. | Architecture owner to request evidence-verifier review of current Microsoft sources and document choices; date TBD. | Open |
+| ASR-OPEN-002 | ASR-DEC-001/002/003 | Service variants, support matrix, regions, limits, paths, encryption and failback prerequisites unverified; no variant can be offered yet. | Architecture owner to request evidence-verifier review of current Microsoft sources and document choices; date TBD. | Open |
 | ASR-OPEN-003 | ASR-REQ-003/005 | Threat model, lifecycle controls and risk acceptance missing. | Security and policy owners: assess and test; date TBD. | Open |
 | ASR-OPEN-004 | ASR-REQ-001–005 | Pattern, root, state, tests, runbooks and operational evidence absent. | Repository owner to coordinate engineering and operations; date TBD. | Open |
 | ASR-OPEN-005 | ASR-REQ-004 | Change rate, destination capacity, pricing, licence, budget and attribution unknown. | Platform and finance owners: verify assumptions and estimate; date TBD. | Open |

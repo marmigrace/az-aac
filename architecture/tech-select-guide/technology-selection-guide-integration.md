@@ -50,6 +50,12 @@ first yes. The result is the starting candidate, confirmed by the
 7. Is it a discrete event to react to? **Event Grid**.
 8. None of these: architecture review.
 
+Check the tier before pricing a private design. Private endpoints need Service
+Bus Premium, or Event Hubs Standard or above (sources in
+[3.2](#32-messages-events-and-streams)). Where
+[GR-001](../guardrails/GR-001-network-isolation.md) applies, budget for Service
+Bus Premium, not a lower tier.
+
 ### 2.3 Alternatives and Exceptions
 
 | What the defaults can't provide | Use instead |
@@ -66,6 +72,8 @@ first yes. The result is the starting candidate, confirmed by the
 | Azure Service Bus | PaaS | Brokered queues and topics for messages a receiver must act on | [Microsoft Learn](https://learn.microsoft.com/azure/service-bus-messaging/service-bus-messaging-overview) |
 | Azure Event Grid | PaaS | Routes discrete events from Azure services and applications to the handlers that react to them | [Microsoft Learn](https://learn.microsoft.com/azure/event-grid/overview) |
 | Azure Data Factory | PaaS | Pipelines that move and orchestrate data. Transforms run in mapping data flows (Spark) or on external compute such as Databricks. Microsoft [recommends new users start with Fabric Data Factory](https://learn.microsoft.com/en-us/azure/data-factory/introduction); record it as an alternative to assess | [Microsoft Learn](https://learn.microsoft.com/azure/data-factory/introduction) |
+| Azure API Management | PaaS | API gateway, with security, throttling and versioning | [Microsoft Learn](https://learn.microsoft.com/azure/api-management/api-management-key-concepts) |
+| Azure Event Hubs | PaaS | Event streams, a time-ordered series that consumers can replay | [Microsoft Learn](https://learn.microsoft.com/azure/service-bus-messaging/compare-messaging-services) |
 
 ### 3.2 Messages, Events and Streams
 

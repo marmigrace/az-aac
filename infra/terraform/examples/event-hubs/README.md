@@ -6,6 +6,9 @@ before any deployment, and never commit state, plans or real IDs.
 
 Derived name: the private endpoint is `pep-<name>`.
 
+**Changing `sku` to or from Premium replaces the namespace and deletes its
+events.** [Read this first](../../modules/integration/event-hubs/README.md#changing-the-tier-can-delete-your-events).
+
 ## Defaults to check
 
 Optional variables have the module's defaults. The

@@ -26,17 +26,32 @@ vnet_tags(vnet) := tags if {
 	is_object(tags)
 } else := {}
 
-deny contains msg if {
-	some vnet in vnets
-	some key in required_tags
-	value := object.get(vnet_tags(vnet), key, null)
-	not is_string(value)
-	msg := sprintf("GR-003 %s: tag %s must have a non-empty value", [vnet.address, key])
+nonblank(value) if {
+	is_string(value)
+	trim_space(value) != ""
 }
 
 deny contains msg if {
 	some vnet in vnets
 	some key in required_tags
-	object.get(vnet_tags(vnet), key, null) == ""
-	msg := sprintf("GR-003 %s: tag %s must have a non-empty value", [vnet.address, key])
+	not nonblank(object.get(vnet_tags(vnet), key, null))
+	msg := sprintf("GR-003 %s: tag %s must have a non-blank value", [vnet.address, key])
+}
+
+# An azapi update resource carries VNet tags inside its body.
+deny contains msg if {
+	some change in azapi_changes
+	change.type == "azapi_update_resource"
+	of_type(change, "Microsoft.Network/virtualNetworks")
+	touched(change, ["body", "tags"])
+	some key in required_tags
+	not nonblank(object.get(change.change.after, ["body", "tags", key], null))
+	msg := sprintf("GR-003 %s: tag %s must have a non-blank value", [change.address, key])
+}
+
+# A type that is not known could be a virtual network.
+deny contains msg if {
+	some change in azapi_changes
+	unknown(change, ["type"])
+	msg := sprintf("GR-003 %s: resource type is unknown and cannot be checked", [change.address])
 }
