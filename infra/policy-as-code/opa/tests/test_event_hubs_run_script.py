@@ -58,9 +58,9 @@ TYPES = {"vnet": "Microsoft.Network/virtualNetworks", "zone": "Microsoft.Network
          "link": "Microsoft.Network/privateDnsZones/virtualNetworkLinks", "ns": "Microsoft.EventHub/namespaces",
          "pe": "Microsoft.Network/privateEndpoints", "nic": "Microsoft.Network/networkInterfaces",
          "kv": "Microsoft.KeyVault/vaults"}
-NS_LOCK = "/subscriptions/" + GUID + "/resourceGroups/rg-aactest-evh-test-001/providers/Microsoft.EventHub/namespaces/ns/providers/Microsoft.Authorization/locks/lock-ns"
+NS_LOCK = "/subscriptions/" + GUID + "/resourceGroups/rg-aactest-evh-test-australiaeast-001/providers/Microsoft.EventHub/namespaces/ns/providers/Microsoft.Authorization/locks/lock-ns"
 OTHER_LOCK = "/subscriptions/" + GUID + "/resourceGroups/rg-other/providers/Microsoft.EventHub/namespaces/ns/providers/Microsoft.Authorization/locks/lock-other"
-GROUP_LOCK = "/subscriptions/" + GUID + "/resourceGroups/rg-aactest-evh-test-001/providers/Microsoft.Authorization/locks/owner-lock"
+GROUP_LOCK = "/subscriptions/" + GUID + "/resourceGroups/rg-aactest-evh-test-australiaeast-001/providers/Microsoft.Authorization/locks/owner-lock"
 LEAK = "-".join(["11111111", "2222", "3333", "4444", "555555555555"])
 if env.get("SC_ACCOUNT_ID_STDERR") and a[:2] == ["account", "show"] and "--only-show-errors" not in a:
     sys.stderr.write("WARNING: object " + LEAK + " in /subscriptions/" + LEAK + "\\n")
