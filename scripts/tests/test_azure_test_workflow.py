@@ -38,3 +38,47 @@ def test_each_pattern_maps_to_its_own_example_folder():
     text = WORKFLOW.read_text(encoding="utf-8")
     maps = {json.dumps(json.loads(m), sort_keys=True) for m in re.findall(r"fromJSON\('(\{[^']+\})'\)", text.replace('\\"', '"'))}
     assert maps == {json.dumps(deployable(), sort_keys=True)}
+
+
+EVENT_HUBS = "inputs.pattern == 'integration-eventhubs-private'"
+
+
+def steps():
+    workflow = load_yaml(WORKFLOW)
+    return [step for job in workflow["jobs"].values() for step in job["steps"]]
+
+
+def step(name):
+    found = [s for s in steps() if s.get("name") == name]
+    assert len(found) == 1, f"expected one step named {name!r}"
+    return found[0]
+
+
+def test_event_hubs_plan_or_destroy_fails_before_anything_else():
+    first = steps()[0]
+    assert first["name"] == "Event Hubs runs only as apply"
+    assert EVENT_HUBS in first["if"] and "inputs.action != 'apply'" in first["if"]
+    assert "exit 1" in first["run"]
+
+
+def test_azure_cli_folder_is_set_before_sign_in():
+    names = [s.get("name") or s.get("uses", "") for s in steps()]
+    folder = names.index("Use a job-only Azure CLI folder")
+    login = next(i for i, n in enumerate(names) if n.startswith("azure/login@"))
+    assert folder < login
+    assert "AZURE_CONFIG_DIR=$RUNNER_TEMP/" in step("Use a job-only Azure CLI folder")["run"]
+
+
+def test_leftovers_are_removed_even_after_a_cancel_or_failure():
+    backstop = step("Remove anything the test left")
+    assert backstop["if"].startswith("always()") and EVENT_HUBS in backstop["if"]
+    assert "teardown.sh" in backstop["run"] and "--remove-leftovers" in backstop["run"]
+    names = [s.get("name") for s in steps()]
+    assert names.index("Remove anything the test left") > names.index("Run the Event Hubs test")
+
+
+def test_checks_install_exact_wheels_only():
+    run = step("Install checks")["run"]
+    assert "--only-binary=:all:" in run
+    pins = (ROOT / "scripts/requirements.txt").read_text(encoding="utf-8").split()
+    assert pins and all("==" in pin for pin in pins)
