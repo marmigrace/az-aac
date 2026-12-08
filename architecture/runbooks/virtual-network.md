@@ -16,7 +16,7 @@ Operation of one virtual network built from the
 [VNet pattern](../patterns/networking/virtual-network.md). The component manages
 the VNet and the subnets you list. NSGs and their rules, route tables, peering,
 gateways, outbound resources, private endpoints and DNS are managed separately.
-Requirements are in the [VNet register](../requirements/vnet.yaml).
+Requirements are in the [Virtual Network standard](../standards/virtual-network.md).
 
 ## Roles
 

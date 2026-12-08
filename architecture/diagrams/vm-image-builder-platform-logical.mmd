@@ -1,0 +1,26 @@
+flowchart LR
+  pipeline["Recommended: source control and pipeline"]
+  template["Image template and user-assigned identity"]
+  source["External: Marketplace or custom source image"]
+  files["Recommended: controlled artefact storage"]
+  subgraph build["Trust boundary: privileged build environment"]
+    logs["Staging resource group storage account and build logs"]
+    aci["Container instance, delegated subnet in your network"]
+    vm["Temporary build VM, separate subnet in your network"]
+  end
+  testgallery["Recommended: test gallery, no consumer access"]
+  gate["Recommended: release gate, scan and test deployment"]
+  gallery["Recommended: release gallery"]
+  consumers["External: consumer VMs and scale sets"]
+
+  pipeline -->|"deploy and run"| template
+  template -->|"start build"| aci
+  aci -->|"deploy and customise"| vm
+  source -->|"base image"| vm
+  files -.->|"scriptUri and fileUri files"| aci
+  files -.->|"downloads made by your scripts"| vm
+  aci -.->|"write logs"| logs
+  template -->|"distribute image version"| testgallery
+  testgallery -->|"candidate version"| gate
+  gate -->|"promote passed version"| gallery
+  consumers -->|"deploy from version"| gallery

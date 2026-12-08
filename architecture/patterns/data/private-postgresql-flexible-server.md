@@ -11,9 +11,9 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Maturity | Guidance. A Terraform module with mock-provider tests exists; nothing is deployed. Control coverage is in the [coverage register](../../guardrails/coverage.yaml) |
+| Maturity | Guidance. A Terraform module with mock-provider tests exists; nothing is deployed. Control coverage is in the [coverage register](../../standards/all-resources/coverage.yaml) |
 | Version | 0.2 |
-| Domain | [Data](../../capabilities/azure-domain-register.yaml) |
+| Domain | Data |
 | Owner | Data platform owner: to be confirmed |
 | Last reviewed | 2026-12-08; document and Microsoft Learn sources only |
 
@@ -27,15 +27,15 @@ and the
 [platform reference architecture](../../reference-architectures/data/azure-database-for-postgresql-platform.md).
 
 The choices below are recommendations of this pattern, recorded in
-[ADR-0003](../../adrs/0003-private-entra-only-postgresql-baseline.md). The
+[ADR-0003](../../standards/decisions/0003-private-entra-only-postgresql-baseline.md). The
 adopting organisation decides whether to accept them.
 
 | Requirement and source | Recommended choice | Alternative or trade-off |
 | --- | --- | --- |
-| Private access, [GR-001](../../guardrails/GR-001-network-isolation.md) | Private Link-capable network configuration, private endpoint, public access not configured | Virtual network integration is the other private option. Microsoft describes [Private Link](https://learn.microsoft.com/en-us/azure/postgresql/network/concepts-networking-private-link) as a recommended alternative to it. Private endpoints aren't supported on a server while it uses virtual network integration. |
+| Private access, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | Private Link-capable network configuration, private endpoint, public access not configured | Virtual network integration is the other private option. Microsoft describes [Private Link](https://learn.microsoft.com/en-us/azure/postgresql/network/concepts-networking-private-link) as a recommended alternative to it. Private endpoints aren't supported on a server while it uses virtual network integration. |
 | Tolerate loss of a server or availability zone | [Zone-redundant high availability](https://learn.microsoft.com/en-us/azure/reliability/reliability-azure-database-postgresql) on General Purpose or Memory Optimized compute | Microsoft recommends zone redundancy for production servers. The standby adds cost and can add commit latency. |
-| Encryption and identity, [GR-002](../../guardrails/GR-002-encryption-and-tls.md) | Keep TLS required, minimum TLS 1.2; Microsoft Entra authentication only; service-managed keys unless a documented need calls for customer-managed keys | No password fallback. The key mode is fixed when the server is created. |
-| Cost metadata, [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Apply the four required tags | Operators supply approved values. |
+| Encryption and identity, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | Keep TLS required, minimum TLS 1.2; Microsoft Entra authentication only; service-managed keys unless a documented need calls for customer-managed keys | No password fallback. The key mode is fixed when the server is created. |
+| Cost metadata, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Apply the four required tags | Operators supply approved values. |
 
 ### When to use
 
@@ -125,7 +125,7 @@ been visually reviewed against the diagram standard.
 
 | Field | Value |
 | --- | --- |
-| Implementation status | Module and single-service root exist. Maturity stays guidance: no [requirement register](../README.md) exists. Nothing is deployed, and control coverage is as the [coverage register](../../guardrails/coverage.yaml) records |
+| Implementation status | Module and single-service root exist. Maturity stays guidance: no [requirement inheritance](../README.md) is recorded. Nothing is deployed, and control coverage is as the [coverage register](../../standards/all-resources/coverage.yaml) records |
 | Terraform component | [`infra/terraform/modules/data/postgresql-flexible-server/`](../../../infra/terraform/modules/data/postgresql-flexible-server/README.md) |
 | Version or revision | Wraps the Azure Verified Module `avm-res-dbforpostgresql-flexibleserver` 0.3.0; the module itself is not versioned |
 | Preconfigured baseline | In code: tagged private endpoint, public access off, no firewall rules, Microsoft Entra authentication only, required tags, `require_secure_transport` on, minimum TLS 1.2 by default, PostgreSQL 15 or later, zone-redundant high availability by default (can be changed). Encryption uses service-managed keys |
@@ -188,23 +188,22 @@ is authoritative for names, types and validation.
 
 ## Requirement inheritance
 
-No requirement register exists for this slice yet, so there is no
-`private-postgresql-flexible-server.requirements.yaml` and nothing is recorded
-as inherited, not applicable or excepted. Creating the register and the
-inheritance file is a gap for the data platform owner.
+This pattern does not yet record how it meets each line of a resource
+standard, so nothing is recorded as inherited, not applicable or excepted.
+Recording it is a gap for the data platform owner.
 
 ## Guardrail lifecycle mapping
 
-The [guardrail coverage register](../../guardrails/coverage.yaml), entry
+The [guardrail coverage register](../../standards/all-resources/coverage.yaml), entry
 `data/postgresql-flexible-server`, records which Checkov, OPA and Azure Policy
 controls exist and their gaps. The module's input validation and mock tests are
 not guardrail controls.
 
 | Guardrail | Intent for this pattern | Owner |
 | --- | --- | --- |
-| [GR-001](../../guardrails/GR-001-network-isolation.md) | Private path, public access off | Network and policy |
-| [GR-002](../../guardrails/GR-002-encryption-and-tls.md) | Encryption, TLS, identity | Security and policy |
-| [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Required tags | Governance and policy |
+| [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | Private path, public access off | Network and policy |
+| [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | Encryption, TLS, identity | Security and policy |
+| [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Required tags | Governance and policy |
 
 Live assignment, runtime compliance, drift monitoring and exception handling are
 not set up. Exceptions follow each guardrail's approval and review
@@ -221,7 +220,7 @@ mock-provider tests do not replace them.
 | TLS and identity | Unencrypted and unauthorised connections fail; intended identities connect with certificate verification | Not run | Security |
 | High availability | Forced failover in non-production; client reconnects and committed data remains | Not run | Operations and workload |
 | Restore | Point-in-time restore to a new server; validate data, access and application | Not run | Data platform and data owner |
-| Guardrails | Compliant and non-compliant cases for Checkov, OPA and Azure Policy | See the [coverage register](../../guardrails/coverage.yaml) | Policy engineer |
+| Guardrails | Compliant and non-compliant cases for Checkov, OPA and Azure Policy | See the [coverage register](../../standards/all-resources/coverage.yaml) | Policy engineer |
 
 ## Operations
 
@@ -238,7 +237,7 @@ restore a server.
 
 ## Known limitations
 
-- No Azure tests or requirement register. The module has not been planned or
+- No Azure tests or recorded requirement inheritance. The module has not been planned or
   deployed against Azure.
 - Region availability, versions, extensions, quotas, limits and cost are not
   assessed.
@@ -250,8 +249,8 @@ restore a server.
 
 - [Platform reference architecture](../../reference-architectures/data/azure-database-for-postgresql-platform.md);
   [database selection guide](../../tech-select-guide/technology-selection-guide-databases.md);
-  [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) and
-  [ADR-0003](../../adrs/0003-private-entra-only-postgresql-baseline.md), both
+  [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) and
+  [ADR-0003](../../standards/decisions/0003-private-entra-only-postgresql-baseline.md), both
   Recommended; [restore runbook](../../runbooks/postgresql.md).
 - Microsoft Learn, opened 2026-12-08:
   [reliability](https://learn.microsoft.com/en-us/azure/reliability/reliability-azure-database-postgresql),

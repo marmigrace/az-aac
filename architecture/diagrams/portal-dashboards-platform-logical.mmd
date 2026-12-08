@@ -2,6 +2,7 @@ flowchart LR
   operator["External: operator"]
   author["External: dashboard author"]
   identity["External: identity and role assignments"]
+  review["Recommended: source control and review"]
   subgraph azure["Trust boundary: Azure control and data access"]
     portal["External: Azure portal"]
     dashboard["Recommended: published dashboard resource"]
@@ -12,7 +13,8 @@ flowchart LR
 
   operator -->|"sign in"| identity
   operator -->|"HTTPS"| portal
-  author -.->|"submit change"| dashboard
+  author -.->|"submit change"| review
+  review -.->|"deploy"| dashboard
   portal -->|"read definition, access check 1"| dashboard
   portal -->|"query tile data, access check 2"| data
   portal -->|"read file if permitted"| markdown

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://azure-aac.example/schemas/pattern-catalogue.schema.json",
+  "title": "Technology pattern catalogue",
+  "type": "object",
+  "required": ["version", "patterns"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "patterns": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name", "need", "pattern_doc", "terraform_root", "maturity", "context",
+          "problem", "apply_when", "do_not_apply_when", "needs", "you_supply",
+          "notes", "sources"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "pattern": "^(ai|compute|containers|data|governance|integration|management|networking|security)-[a-z0-9]+-[a-z0-9]+$" },
+          "need": { "type": "string", "minLength": 1 },
+          "pattern_doc": { "type": ["string", "null"], "pattern": "^architecture/patterns/.+\\.md$" },
+          "reference_architecture": { "type": "string", "pattern": "^architecture/reference-architectures/.+\\.md$" },
+          "terraform_root": { "type": ["string", "null"], "pattern": "^infra/terraform/" },
+          "maturity": { "enum": ["planned", "guidance", "buildable", "verified"] },
+          "context": { "type": "string", "minLength": 1 },
+          "problem": { "type": "string", "minLength": 1 },
+          "apply_when": { "type": "string", "minLength": 1 },
+          "do_not_apply_when": { "type": "string", "minLength": 1 },
+          "needs": { "type": "array", "items": { "type": "string" } },
+          "you_supply": { "type": "array", "items": { "type": "string" } },
+          "notes": { "type": "string" },
+          "sources": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^https://" } }
+        }
+      }
+    }
+  }
+}

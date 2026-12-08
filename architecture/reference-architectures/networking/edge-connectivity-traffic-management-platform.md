@@ -7,221 +7,453 @@ review_by: 2027-06-08
 
 # Edge connectivity and traffic management platform
 
+This design helps a platform team offer one shared way to send global traffic to
+workload teams' services. It compares Azure Front Door and Azure Traffic
+Manager. It is guidance only. Nothing here can be deployed, and no choice is
+approved.
+
 ## Document information
 
 | Field | Value |
 | --- | --- |
-| Maturity | Guidance; not deployable |
+| Maturity | Guidance. Not deployable |
 | Version | 0.1 |
-| Domain | Networking; security, management and governance dependencies |
-| Owner | Network platform owner recommended; accountability unverified |
-| Last reviewed | 2026-12-08; authoring review |
+| Domain | Networking, with security, management and governance dependencies |
+| Owner | Network platform owner recommended. Accountability unverified |
+| Last reviewed | 2026-12-08, authoring review |
+
+## Start here
+
+Use this design if your users are spread globally and reach services you run.
+For traffic that stays in one region, start with the
+[regional traffic management design](regional-traffic-management-platform.md).
+
+Terms used here:
+
+- **Origin:** a consumer's service that receives the traffic. An **origin
+  group** is a set of origins that share traffic.
+- **Health probe:** a test request that checks whether an origin or endpoint
+  can serve.
+- **Reverse proxy:** a service that receives the client's request and forwards
+  it to the origin.
+- **WAF:** web application firewall. It inspects web requests against rules.
+- **TLS:** Transport Layer Security, which encrypts traffic. Behind a proxy
+  there are two connections to protect: client to edge, and edge to origin.
+- **SLO, RTO, RPO:** service level objective, recovery time objective and
+  recovery point objective.
+
+### Choose a service
+
+Azure Front Door is a global HTTP and HTTPS reverse proxy
+([service guide](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-front-door)).
+Azure Traffic Manager answers DNS (Domain Name System) queries, and clients
+then connect to the endpoint directly. It is not a proxy
+([how it works](https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-how-it-works)).
+
+| Your need | Candidate to assess | What rules it out |
+| --- | --- | --- |
+| Global HTTP(S), custom WAF rules are enough, public origins | Front Door Standard | You need managed WAF rule sets or Private Link to origins |
+| Global HTTP(S) with managed WAF rule sets or private origins | Front Door Premium | For private origins, an origin type that is [not supported](#front-door-tier-limits). An unlisted Private Link region does not rule it out, but assess the added latency |
+| Global routing by DNS, including protocols other than HTTP(S) | Traffic Manager | Endpoints that are not internet-facing, or you need a proxy, TLS termination or a WAF |
+| Traffic within one region | [Regional ingress](regional-traffic-management-platform.md) | You need global routing |
+
+Traffic Manager cannot route to endpoints inside a private network, or for users
+who make DNS requests from such networks
+([Traffic Manager FAQ](https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-faqs#what-types-of-traffic-can-be-routed-using-traffic-manager)).
+The [networking selection guide](../../tech-select-guide/technology-selection-guide-networking.md)
+leaves global load balancing out of its default scope. It needs an architecture
+review. Front Door and Traffic Manager were added on 2026-12-08 as candidates for
+that review, not as a default selection or approval. The requirements, contract,
+threats, operations and gates in this document apply to both.
+
+### Onboard traffic
+
+This repository has no edge module, edge policy control or onboarding runbook.
+Steps 5 and 6 have no repository implementation.
+
+1. Gather the consumer's inputs: domains, DNS authority, origin endpoints and
+   owners, protocol, health test, traffic volume, traffic flows, protection
+   needs, data classification, exposure and recovery needs. You are done when each has a named supplier.
+2. Choose a candidate and tier from the table above. Record the reason against
+   EDGE-DEC-004 and EDGE-DEC-005.
+3. Agree work and approvals with the DNS, security and origin owners. You are
+   done when each owner is named.
+4. Decide how consumers share the edge (EDGE-DEC-006) and what happens if the
+   edge fails (EDGE-DEC-007).
+5. Build the configuration, origin restriction, logs and WAF policy in a
+   non-production scope that your organisation supplies.
+6. Run the checks below. Record the command, result, date and revision.
+
+| Check | Applies to | It worked if |
+| --- | --- | --- |
+| Send a request through the edge name | Front Door | The expected origin answers |
+| Send a request straight to the origin | Front Door | The origin refuses it |
+| Send a request with another Front Door profile's identifier | Front Door with public origins | The origin refuses it |
+| Fail the probe on one origin or endpoint, leaving another healthy | Both | New traffic moves to the healthy one. For Traffic Manager, health checks must be enabled, not set to Always serve traffic. Check DNS answers and real client reconnection. Geographic routing is the exception: no other endpoint is selected, so Microsoft recommends nested profiles with more than one endpoint ([routing methods](https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-monitoring#traffic-routing-methods)). Subnet routing is also an exception: a client mapped to an unhealthy endpoint gets NXDOMAIN (no such domain), not another endpoint ([Traffic Manager FAQ](https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-faqs#how-can-i-specify-a-fallback-endpoint-when-using-subnet-routing)) |
+| Check the certificate on client-to-edge and edge-to-origin connections | Front Door | Both are valid and meet your TLS baseline |
+| Check the certificate on each endpoint | Traffic Manager | Valid. Traffic Manager's HTTPS probe does not validate certificates ([monitoring](https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-monitoring)) |
+| Send a request that a WAF rule should block, then normal requests | Front Door with WAF | The first is blocked in Prevention mode, the others pass, and both appear in logs |
+
+Do not fail every probe in the first test of failover. If all probes in a Front
+Door origin group fail, Front Door sends requests to all of its origins in turn
+([Front Door reliability](https://learn.microsoft.com/en-us/azure/reliability/reliability-front-door#reliability-architecture-overview)).
 
 ## Business need and platform outcome
 
 The [programme](../../../TODO.md) calls for a reusable edge connectivity and
 traffic-management platform. This design recommends a shared interface for
-eligible consumers to expose and manage traffic across an edge-to-origin
-boundary. Its intended outcome is a controlled, observable service; actual
-business outcomes, estate, sponsor, service targets and approval are
+eligible consumers to expose and manage traffic between the edge and their
+origins. The intended outcome is a controlled, observable service.
+
+Actual business outcomes, estate, sponsor, service targets and approval are
 unverified. This is not an application, API or workload design.
 
 ## Applicability and boundaries
 
 Consider this platform for globally distributed HTTP traffic. Other protocols,
 regional-only traffic and other global routing approaches require separate
-assessment. Origin applications, application authorisation, data and
-workload-specific routing remain with consumers; DNS delegation, certificates,
-origin connectivity, identity, security, monitoring and incident management
-are shared dependencies. A public edge does not imply that origins must be
-public or that private origins are supported for a particular choice.
+assessment.
 
-Assume consumers can nominate traffic, origin owners and an approved exposure
-and data classification. The network owner must confirm these inputs,
-available capacity, regional and feature support, origin access and the
-operating model before onboarding. Current baseline and target configuration
-are unknown; all components below are recommended, not evidence of deployment.
+- Consumers keep origin applications, application authorisation, data and
+  workload-specific routing.
+- DNS delegation, certificates, origin connectivity, identity, security,
+  monitoring and incident management are shared dependencies.
+- A public edge does not mean origins must be public. It also does not mean a
+  particular choice supports private origins.
+- Volumetric network protection design is in the
+  [DDoS (distributed denial of service) protection design](ddos-protection-platform.md).
+
+This design assumes consumers can nominate traffic, origin owners and an
+approved exposure and data classification. Before onboarding, the network owner
+must confirm:
+
+- those inputs
+- available capacity
+- regional and feature support
+- origin access
+- the operating model.
+
+The current and target configurations are unknown. All components below are
+recommended. None is evidence of deployment.
 
 ### Platform service contract
 
 | Contract element | Recommended scope, expectation or gap | Owner and evidence |
 | --- | --- | --- |
-| Consumers and interfaces | Workload teams request an HTTP edge endpoint, domain, traffic and origin configuration, changes and incident support. API versions, ownership and supported clients are TBD. | Network platform and consumers; agreement missing. |
-| Variants and prerequisites | Global HTTP candidate; regional or non-HTTP alternatives assessed separately. Consumer supplies domains, origin ownership, flow and protection needs, volume and health expectations. | Network, DNS and security owners; support matrix unverified. |
-| Service expectations | Availability, latency, throughput, support hours, RTO/RPO and change lead time are TBD. No SLO agreed. | Platform and consumer owners; acceptance missing. |
-| Ownership and boundaries | Platform recommends to operate shared edge configuration and telemetry; consumer owns origin health, application controls and tests; DNS, identity, security and provider duties require agreement. | Roles and escalation unverified. |
+| Consumers and interfaces | Workload teams request an edge endpoint or DNS routing profile, domain, traffic and origin configuration, changes and incident support. API versions, ownership and supported clients are TBD. | Network platform and consumers. Agreement missing. |
+| Variants and prerequisites | Global HTTP candidate. Assess regional or non-HTTP alternatives separately. Consumer supplies the inputs in [Onboard traffic](#onboard-traffic). | Network, DNS and security owners. Support matrix unverified. |
+| Service expectations | Availability, latency, throughput, support hours, RTO/RPO and change lead time are TBD. No SLO agreed. Support boundaries and variant eligibility are not agreed. | Platform and consumer owners. Acceptance missing. |
+| Ownership and boundaries | Recommended: the platform operates shared edge configuration, probes and telemetry. The consumer owns origin health, application controls and tests. DNS, identity, security and provider duties need agreement. | Roles and escalation unverified. |
 
 ## Requirements and traceability
 
 The programme names a capability, not detailed enterprise requirements. The
-following are recommended design requirements, except the repository guardrail
-intent within its stated scope. Acceptance criteria and approvals are missing.
+requirements below are recommended, except the repository guardrail intent
+within its stated scope. Acceptance criteria and approvals are missing.
 
 | Source ID | Source and provenance | Verification |
 | --- | --- | --- |
-| EDGE-SRC-001 | [Programme](../../../TODO.md) and [domain register](../../capabilities/azure-domain-register.yaml) v1. | Repository reviewed 2026-12-08; detailed requirements and estate unverified. |
-| EDGE-SRC-002 | [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md). | Repository guardrail intent; revision unrecorded. |
-| EDGE-SRC-003 | [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md), dated 2026-12-07; [networking selection guide](../../tech-select-guide/technology-selection-guide-networking.md). | ADR Recommended; guide explicitly excludes global balancing pending architecture review. |
-| EDGE-SRC-004 | [Azure Front Door overview](https://learn.microsoft.com/en-us/azure/frontdoor/front-door-overview). | Opened and checked 2026-12-08 for global edge HTTP traffic. No tier, region, origin-network or specific security capability is established by this design. |
+| EDGE-SRC-001 | [Programme](../../../TODO.md). | Repository reviewed 2026-12-08. Detailed requirements and estate unverified. |
+| EDGE-SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md). | Repository guardrail intent. Revision unrecorded. |
+| EDGE-SRC-003 | [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) (architecture decision record), dated 2026-12-07, and the [networking selection guide](../../tech-select-guide/technology-selection-guide-networking.md). | ADR Recommended. The guide explicitly excludes global balancing pending architecture review. |
+| EDGE-SRC-004 | [Azure Front Door overview](https://learn.microsoft.com/en-us/azure/frontdoor/front-door-overview). | Read 2026-12-08 for global HTTP traffic. [Tier limits](#front-door-tier-limits) are cited separately. Behaviour and regional availability for your use are untested. |
+| EDGE-SRC-005 | Other Microsoft Learn pages cited inline and listed in [Related artefacts and sources](#related-artefacts-and-sources). | Read 2026-12-08. No claim check recorded. |
 
 | Requirement ID | Requirement and source | Target or acceptance | Design and pattern | Validation and evidence |
 | --- | --- | --- | --- | --- |
-| EDGE-REQ-001 | Offer a controlled edge interface for eligible traffic (EDGE-SRC-001, 004). | Eligible traffic, API version and onboarding criteria TBD. | EDGE-DEC-001; no edge pattern. | Network/consumer review and request tests; missing. |
-| EDGE-REQ-002 | Limit approved edge-to-origin and management paths (EDGE-SRC-002). | GR-001 flow and exception intent; actual paths TBD. | EDGE-DEC-002; VNet dependency only. | Network/security test permitted, denied and bypass paths; missing. |
-| EDGE-REQ-003 | Protect transport and retained data (EDGE-SRC-002). | GR-002 approved baseline and exceptions; exact endpoints and criteria TBD. | EDGE-DEC-002; certificates and protected telemetry. | Security/consumer verify each path, encryption and renewal; missing. |
-| EDGE-REQ-004 | Operate, observe and recover the shared interface (EDGE-SRC-001). | SLO, support, retention, recovery and health criteria TBD. | EDGE-DEC-003; no operations pattern. | Operations/consumer exercise failure and recovery; missing. |
-| EDGE-REQ-005 | Plan traffic capacity, performance and attributable cost (EDGE-SRC-001–002). | Traffic profile, latency and budget TBD; GR-003 tags where supported. | EDGE-DEC-003; no edge component. | Network/FinOps benchmark and reconcile; missing. |
+| EDGE-REQ-001 | Offer a controlled edge interface for eligible traffic (EDGE-SRC-001, 004). | Eligible traffic, API version and onboarding criteria TBD. | EDGE-DEC-001, 004. Edge pattern planned only. | Network and consumer review and request tests. Missing. |
+| EDGE-REQ-002 | Limit approved edge-to-origin and management paths (EDGE-SRC-002). | GR-001 flow and exception intent. Actual paths TBD. | EDGE-DEC-002. VNet (virtual network) dependency only. | Network and security test permitted, denied and bypass paths. Missing. |
+| EDGE-REQ-003 | Protect transport and retained data (EDGE-SRC-002). | GR-002 approved baseline and exceptions. Exact endpoints and criteria TBD. | EDGE-DEC-002. Certificates and protected telemetry. | Security and consumer verify each path, encryption and renewal. Missing. |
+| EDGE-REQ-004 | Operate, observe and recover the shared interface (EDGE-SRC-001). | SLO, support, retention, recovery and health criteria TBD. | EDGE-DEC-003, 007. No operations pattern. | Operations and consumer exercise failure and recovery. Missing. |
+| EDGE-REQ-005 | Plan traffic capacity, performance and attributable cost (EDGE-SRC-001, 002). | Traffic profile, latency and budget TBD. GR-003 tags where supported. | EDGE-DEC-003, 005, 006. No edge component. | Network and FinOps (cloud financial management) benchmark and reconcile. Missing. |
 
 | Artefact or record | Version and source of truth | Related IDs | Owner and verification |
 | --- | --- | --- | --- |
-| EDGE-REQ-001–005, EDGE-DEC-001–003 | This document v0.1; recommended local traceability. Shared machine-readable model and tested revision unverified. | EDGE-SRC-001–004; tables below. | Repository/network owners confirm provenance and acceptance. |
-| ADR-0001 | EDGE-SRC-003; Recommended, not an edge decision. | EDGE-DEC-002; private access conditional on support. | Architecture/network owners; acceptance missing. |
-| GR-001–003 | EDGE-SRC-002; revision unrecorded. | EDGE-REQ-002–003, 005; lifecycle table below. | Security/policy owners; actual scope and enforcement missing. |
-| VNet pattern and implementation | [Pattern](../../patterns/networking/virtual-network.md) v0.1, buildable; [module](../../../infra/terraform/modules/networking/virtual-network/README.md) and [single-service root](../../../infra/terraform/examples/virtual-network/README.md) exist. | EDGE-REQ-002 dependency only, not edge implementation. | Engineering/repository owners record tested revision. |
-| Edge pattern, deployment and evidence | None identified; source of truth, versions and evidence unverified. | EDGE-REQ-001–005. | Engineering and network owners to establish. |
+| EDGE-REQ-001–005, EDGE-DEC-001–007 | This document v0.1, recommended local traceability. Shared machine-readable model and tested revision unverified. | EDGE-SRC-001–005 and tables below. | Repository and network owners confirm provenance and acceptance. |
+| ADR-0001 | EDGE-SRC-003. Recommended, not an edge decision. | EDGE-DEC-002. Private access conditional on support. | Architecture and network owners. Acceptance missing. |
+| GR-001–003 | EDGE-SRC-002. Revision unrecorded. | EDGE-REQ-002, 003, 005 and the lifecycle table below. | Security and policy owners. Actual scope and enforcement missing. |
+| VNet pattern, standard and implementation | [Pattern](../../patterns/networking/virtual-network.md) v0.1, buildable. [Standard](../../standards/virtual-network.md). [Module](../../../infra/terraform/modules/networking/virtual-network/README.md) and [single-service root](../../../infra/terraform/examples/virtual-network/README.md) exist. | EDGE-REQ-002 dependency only, not edge implementation. | Engineering and repository owners record the tested revision. |
+| Edge pattern, standard, deployment and evidence | The [pattern catalogue](../../pattern-catalogue.md) lists `networking-edge-global` as planned. No edge standard, deployment or evidence identified. | EDGE-REQ-001–005. | Engineering and network owners to establish. |
 
 ## Platform architecture
 
 ### Topology and flows
 
-**Diagram placeholder:** create a logical context and trust-boundary
-view for platform architects. Show external clients and DNS, recommended global
-HTTP edge, optional separately assessed regional ingress, consumer-owned
-origins, identity/control plane, certificate dependency and monitoring.
-Label request and response directions, transport, ownership and external
-dependencies; distinguish recommended elements and unknown origin paths from
-implemented ones. No editable source or render exists; visual review pending.
+**Diagram placeholder:** create a logical context and trust-boundary view for
+platform architects. No editable source or render exists, and visual review is
+pending. Show:
 
-Clients resolve an agreed name and send HTTP traffic to the recommended edge.
-The edge forwards eligible requests to consumer-owned origins through a path
-that must be selected and verified; responses return to clients. Operators
-submit and approve configuration through a separately authorised management
-boundary. Health, security and access signals are recommended to flow to
-monitoring and incident responders. DNS and certificate changes cross
-independently owned boundaries. Actual DNS, origin isolation, paths and
-failover behaviour remain unverified.
+- external clients, DNS authority and resolver caches
+- the recommended global HTTP edge
+- optional, separately assessed regional ingress
+- consumer-owned origins
+- direct client-to-endpoint paths when Traffic Manager is used
+- identity and control plane, certificate dependency and monitoring.
+
+Label request and response directions, transport, ownership and external
+dependencies. Mark recommended elements and unknown origin paths separately from
+implemented ones.
+
+**Front Door flow.** Clients resolve an agreed name and send HTTP traffic to the
+edge. The edge forwards eligible requests to consumer-owned origins, and
+responses return to clients. The origin path must be selected and verified.
+
+**Traffic Manager flow.** Clients resolve the name, Traffic Manager chooses an
+endpoint, and clients connect to it directly. Application traffic does not pass
+through Traffic Manager.
+
+**Management flow.** Operators submit and approve configuration through a
+separately authorised boundary. Health, security and access signals should flow
+to monitoring and incident responders. DNS and certificate changes cross
+independently owned boundaries. Actual DNS, origin isolation, paths and failover
+behaviour remain unverified.
 
 ### Components, standards and interfaces
 
 | Building block | Platform role and requirement IDs | Interface and dependency | Owner and evidence |
 | --- | --- | --- | --- |
-| Global HTTP edge | Candidate for EDGE-REQ-001, 004–005. | Azure Front Door is a community starting point for global HTTP traffic (EDGE-SRC-004), not a universal or Microsoft-mandated selection. Verify current SKU, feature, region and limits. | Network owner; no deployment. |
-| DNS, domains and certificates | Consumer-facing names and protected transport; EDGE-REQ-001, 003–004. | Domain authority, certificate issuance, renewal and approved TLS baseline; behaviour and versions TBD. | DNS/security/consumer owners; tests missing. |
-| Origin and network boundary | Approved paths and origin health; EDGE-REQ-002–004. | Origin protocol, reachability, authentication and bypass controls require explicit design. [Inspection design](network-security-inspection-platform.md) and [private connectivity design](private-service-connectivity-platform.md) are dependencies, not proof of support. | Network/consumer/security; path evidence missing. |
-| Control and telemetry | Configuration, access, health, alerts and attribution; EDGE-REQ-002–005. | Identity, monitoring, retention and GR-003 tag support to verify. | Operations/governance; integrations unverified. |
+| Global HTTP edge | Candidate for EDGE-REQ-001, 004, 005. | Azure Front Door is this repository's suggested starting point for global HTTP traffic (EDGE-SRC-004). It is not a universal or Microsoft-mandated selection. Configure routes, origin groups, health probes, domain and certificates. Check the edge-to-origin path and any private-origin option for the chosen tier and origin. Verify current tier, feature, region and limits. | Network owner. No deployment. |
+| DNS-based routing | Alternative for EDGE-REQ-001, 004. | Traffic Manager profile, routing method, endpoint names and probes. | Network and DNS owners. No deployment. |
+| DNS, domains and certificates | Consumer-facing names and protected transport. EDGE-REQ-001, 003, 004. | Domain authority, certificate issue and renewal, and approved TLS baseline. Behaviour and versions TBD. | DNS, security and consumer owners. Tests missing. |
+| Origin and network boundary | Approved paths and origin health. EDGE-REQ-002–004. | Origin protocol, reachability, authentication and [bypass controls](#stop-traffic-bypassing-the-edge) need explicit design. The [inspection design](network-security-inspection-platform.md) and [private connectivity design](private-service-connectivity-platform.md) are dependencies, not proof of support. | Network, consumer and security. Path evidence missing. |
+| Control and telemetry | Configuration, access, health, alerts and attribution. EDGE-REQ-002–005. | Identity, [logs and signals](#logs-and-signals), retention and GR-003 tag support to verify. | Operations and governance. Integrations unverified. |
 
 ### Enterprise integration
 
 | Area | Interface and dependency | Responsibilities | Evidence or gap |
 | --- | --- | --- | --- |
-| Landing zone | Placement, scope, quota and shared dependencies. | Enterprise provides scope; network platform manages the edge. | [Landing-zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md) only. |
-| Identity | Management and emergency access. | Identity owner supplies grants; platform reviews; consumers own origin access. | Access matrix and tests missing. |
-| Networking | DNS delegation, approved ingress, origin paths and return flows. | Network/DNS teams and consumer agree paths and validate reachability. | Public exposure, private support and bypass tests missing. |
-| Governance | GR-001–003, exceptions and tag allocation. | Security and governance review; consumers document exposure and data. | Scope, exceptions and assignment unverified. |
-| Monitoring | Health, configuration changes, security events and incident routing. | Monitoring provides collection; platform and consumers triage. | Coverage, retention and support agreements missing. |
+| Landing zone | Placement, scope, quota and shared dependencies. | Enterprise provides scope. Network platform manages the edge. | [Landing-zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md) only. |
+| Identity | Management and emergency access. | Identity owner supplies grants, platform reviews them, and consumers own origin access. | Access matrix and tests missing. |
+| Networking | DNS delegation, approved ingress, origin paths and return flows. | Network and DNS teams and the consumer agree paths and validate reachability. | Public exposure, private support and bypass tests missing. |
+| Governance | GR-001–003, exceptions and tag allocation. | Security and governance review. Consumers document exposure and data. | Scope, exceptions and assignment unverified. |
+| Monitoring | Health, configuration changes, security events and incident routing. | Monitoring team provides collection. Platform and consumers triage. | Coverage, retention and support agreements missing. |
 
 ## Technical design and decisions
 
-All decisions are recommendations; decision-makers and any consequential ADR are
-unconfirmed. The [ADR catalogue](../../adrs/README.md) includes candidates but
-does not decide this service. Confirm the choice with the owner before
-committing consumers. Exceptions require scope, rationale, risk,
-compensating controls, accountable approval and review or expiry; none is
-approved here.
+All decisions are recommendations. Decision-makers and any consequential ADR are
+unconfirmed. The [ADR catalogue](../../standards/decisions/README.md) includes
+candidates but does not decide this service. Confirm each choice with the owner
+before committing consumers.
 
-| Decision ID | Requirements | Choice, rationale and trade-off | Status and evidence | Recommended owner |
+An exception needs scope, rationale, risk, compensating controls, accountable
+approval and a review or expiry date. None is approved here.
+
+| Decision ID | Requirements | Recommendation and trade-off | Status and evidence | Recommended owner |
 | --- | --- | --- | --- | --- |
-| EDGE-DEC-001 | EDGE-REQ-001, 004–005 | Start global HTTP assessment with Azure Front Door, supported at this broad level by EDGE-SRC-004; compare alternatives against protocol, locality and operations. Shared edge simplifies a common interface but concentrates dependency. | Recommended; no SKU or service selection accepted. | Network architect. |
-| EDGE-DEC-002 | EDGE-REQ-002–003 | Define each edge, origin and management trust boundary; protect transport and control origin bypass, with approved exceptions. Private access is conditional on verified compatibility. | Recommended; GR-001/002 and Recommended ADR-0001; implementation missing. | Network/security/consumer owners. |
-| EDGE-DEC-003 | EDGE-REQ-004–005 | Agree health, recovery, telemetry, capacity and cost ownership before onboarding. More shared operations and monitoring increase cost and coordination. | Recommended; targets and evidence missing. | Operations/network/FinOps. |
+| EDGE-DEC-001 | EDGE-REQ-001, 004, 005 | Start the global HTTP assessment with Azure Front Door (EDGE-SRC-004). Compare alternatives on protocol, locality and operations. A shared edge gives one interface but concentrates dependency. Check [tier limits](#front-door-tier-limits). | Recommended. No tier or service selection accepted. | Network architect. |
+| EDGE-DEC-002 | EDGE-REQ-002, 003 | Define each edge, origin and management trust boundary. Protect transport and [stop origin bypass](#stop-traffic-bypassing-the-edge), with approved exceptions. Private access depends on verified compatibility. | Recommended, from GR-001, GR-002 and the Recommended ADR-0001. Implementation missing. | Network, security and consumer owners. |
+| EDGE-DEC-003 | EDGE-REQ-004, 005 | Agree health, recovery, telemetry, capacity and cost ownership before onboarding. More shared operations and monitoring increase cost and coordination. | Recommended. Targets and evidence missing. | Operations, network and FinOps. |
+| EDGE-DEC-004 | EDGE-REQ-001–005 | Choose proxy (Front Door) or DNS routing (Traffic Manager). Compare protocol, edge inspection, DNS behaviour, origin isolation, latency and failure tests. | Recommended comparison. Neither is approved. | Network architect. |
+| EDGE-DEC-005 | EDGE-REQ-002, 005 | For Front Door, choose Standard or Premium. Managed WAF rule sets or Private Link force Premium, which has a higher base fee. | Adopter decision. Open. | Network, security and FinOps. |
+| EDGE-DEC-006 | EDGE-REQ-001, 002, 004, 005 | Choose how consumers [share profiles and WAF policies](#share-the-edge-between-consumers). | Adopter decision. Open. | Network and security architects. |
+| EDGE-DEC-007 | EDGE-REQ-004 | [Accept an edge outage or build a fallback path](#plan-for-failure-of-the-edge). | Adopter decision. Open. | Network, operations and consumer owners. |
+
+### Front Door tier limits
+
+- Standard supports only custom WAF rules, so it gets no managed rule sets
+  ([Front Door WAF](https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/afds-overview)).
+- Private Link connections to origins are available in Premium only
+  ([Front Door Private Link](https://learn.microsoft.com/en-us/azure/frontdoor/private-link)).
+
+For private origins, plan for these limits from the same
+[Private Link page](https://learn.microsoft.com/en-us/azure/frontdoor/private-link):
+
+- Only listed origin types are supported. Check yours.
+- App Service slots and Static Web Apps are not supported.
+- Private Link is offered only in listed regions. If your origin's region is not
+  listed, the next nearest region adds latency.
+- You cannot mix public and private origins in one origin group.
+- You must approve the private endpoint connection before traffic can pass.
+- Front Door does not support mutual TLS on connections to origins.
+- Each Front Door regional cluster allows 7,200 requests per second per Front
+  Door profile. Above that, it returns HTTP `429 Too Many Requests`.
+- If you expect more than that, Microsoft recommends multiple origins, each with
+  a different Private Link region.
+
+Front Door (classic) retires on 31 March 2027
+([classic retirement FAQ](https://learn.microsoft.com/en-us/azure/frontdoor/classic-retirement-faq)).
+It already does not support new profiles, new domain onboarding or managed
+certificates. Use only Standard or Premium for new designs. Migrate any classic
+profile now. A completed migration cannot be rolled back.
+
+Consumers must test origin health, TLS, caching and rule changes.
+
+### Stop traffic bypassing the edge
+
+A WAF does not replace origin authorisation. Traffic sent straight to an origin
+also skips the WAF
+([secure your origins](https://learn.microsoft.com/en-us/azure/frontdoor/origin-security)).
+
+- **Premium with Private Link:** also configure the origin to refuse traffic
+  that does not arrive through Private Link.
+- **Public origins:** use both controls below. The IP filter alone is not enough,
+  because other Azure customers' Front Door traffic uses the same addresses.
+  1. Accept traffic only from the `AzureFrontDoor.Backend` service tag, plus the
+     Azure infrastructure addresses the page lists. Do not hard-code Front Door
+     IP addresses.
+  2. Reject requests whose `X-Azure-FDID` header does not match your Front Door
+     profile's identifier.
+- **Traffic Manager:** it provides no path restriction. Clients reach the
+  endpoint directly, so the workload owns endpoint protection and TLS.
+
+### Share the edge between consumers
+
+This repository does not choose a topology. Decide it for each environment and
+trust level.
+
+| Choice | Pick it when | Cost of the choice |
+| --- | --- | --- |
+| One shared profile for several consumers | Consumers share a trust level and a change process | A profile-wide mistake or limit can affect all of them |
+| Separate profiles | Environments, trust levels or consumers need isolation | Each profile has its own base fee and private endpoint approvals |
+
+WAF policies can attach to a profile, domain or route, and the most specific one
+applies. Microsoft suggests a profile baseline, with narrower policies only
+where protection differs
+([Front Door WAF](https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/afds-overview)).
+A narrower policy replaces the baseline for those requests, so name who may
+create or change each one.
+
+Before onboarding, check consumer numbers against current
+[service limits](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits#azure-front-door-standard-and-premium-service-limits)
+and the [routing limit](https://learn.microsoft.com/en-us/azure/frontdoor/front-door-routing-limits)
+for each profile.
+
+### WAF mode
+
+Prevention mode is the target. Use Detection mode only for a time-limited tuning
+period, with an end date your organisation sets. Detection mode logs matches but
+does not block. If you are under attack or imminent threat, Microsoft says you
+might deploy in Prevention mode immediately, which can block legitimate traffic
+([WAF FAQ](https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/waf-faq)).
+
+### Logs and signals
+
+For Front Door, turn on diagnostic settings for access, WAF and health probe
+logs
+([secure Front Door](https://learn.microsoft.com/en-us/azure/frontdoor/secure-front-door#logging-and-monitoring)).
+Restrict who can read them and set retention. At minimum, alert on origin
+health, error rate and latency. For Traffic Manager, monitor endpoint health
+status. Thresholds, destinations and responders are adopter inputs.
+
+### Plan for failure of the edge
+
+Front Door is a potential single point of failure. The
+[Well-Architected service guide](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-front-door#reliability)
+says to consider redundant routing only for mission-critical workloads with very
+low tolerance of outage, because it can be complex and costly.
+
+Record one of these as the adopter's decision:
+
+- **Accept the outage.** Clients cannot reach the application while the service
+  is down. Name who accepts this.
+- **Build a fallback path.** Microsoft describes
+  [manual failover with Traffic Manager](https://learn.microsoft.com/en-us/azure/frontdoor/high-availability)
+  to Application Gateway or another content delivery network. A fallback opens a
+  second route to the origins. Origins restricted to Front Door will refuse it
+  unless you design for it. Give the fallback equal protection, and test it.
 
 ### Alternatives and variants
 
 | Alternative | IDs | Fit and trade-off |
 | --- | --- | --- |
-| Global HTTP edge candidate | EDGE-REQ-001, 004–005; EDGE-DEC-001 | Global HTTP use; shared control and failure domain. Product features, limits and pricing need verification. |
-| Regional application ingress | EDGE-REQ-001–002; EDGE-DEC-001–002 | Region-local needs may not justify global edge; assess origin exposure and operating duplication separately. Product capabilities unverified. |
-| DNS-based or other global traffic approach | EDGE-REQ-001, 004; EDGE-DEC-001 | Assess where protocol, routing or client behaviour differs; DNS caching, failure semantics and feature support require primary-source and empirical verification. |
-| Non-HTTP connectivity | EDGE-REQ-001; EDGE-DEC-001 | Separate architecture review and product selection; do not assume Front Door supports the required traffic. |
+| Global HTTP edge candidate (Front Door) | EDGE-REQ-001, 004, 005. EDGE-DEC-001 | Global HTTP use, with a shared control and failure domain. Check features, limits and pricing for your use. |
+| [Regional application ingress](regional-traffic-management-platform.md) | EDGE-REQ-001, 002. EDGE-DEC-001, 002 | Region-local needs may not justify a global edge. Assess origin exposure and duplicated operations separately. Product capabilities unverified here. |
+| DNS-based global routing (Traffic Manager) | EDGE-REQ-001, 004. EDGE-DEC-004 | Not a reverse proxy, TLS terminator or WAF. DNS caching and client behaviour affect failover, so time to live (TTL) is not a guaranteed recovery time. |
+| Other non-HTTP connectivity | EDGE-REQ-001. EDGE-DEC-001 | Needs separate architecture review and product selection. Do not assume Front Door supports the traffic. |
 
 ## Security and threat model
 
 Assets include domains, certificates, configuration, traffic, origin services
-and telemetry. Trust boundaries are client-to-edge, edge-to-origin, operator
-control plane and telemetry destination. Security must produce a formal
-threat model; the following are recommendations, not accepted residual risks.
+and telemetry. For Traffic Manager, they also include DNS authority and resolver
+caches. Trust boundaries are client to edge, edge to origin, client to endpoint
+(Traffic Manager), the operator control plane and the telemetry destination.
+Security must produce a formal threat model. The rows below are
+recommendations, not accepted residual risks.
 
-| Threat / risk ID | Requirements and controls | Mitigation and owner | Tests and evidence | Residual risk and disposition |
+| Threat or risk ID | Requirements and controls | Mitigation and owner | Tests and evidence | Residual risk and disposition |
 | --- | --- | --- | --- | --- |
-| EDGE-THR-001: direct origin bypass or unauthorised traffic | EDGE-REQ-002; GR-001. | Network/consumer restrict and document paths and validate independently. | Allowed, denied and bypass tests missing. | Exposure and service support unknown; risk owner and acceptance unverified. |
-| EDGE-THR-002: certificate, domain or privileged configuration compromise | EDGE-REQ-002–003; GR-001/002. | Security/DNS owners review access, renewal and change alerts. | Domain, access and renewal tests missing. | Misissuance or privileged compromise remains; acceptance unverified. |
-| EDGE-THR-003: outage, overload or lost telemetry | EDGE-REQ-004–005. | Operations/consumer agree health, capacity, incident routing and recovery. | Load, failure and alert exercises missing. | Shared dependency and detection gaps remain; acceptance unverified. |
-| EDGE-THR-004: sensitive traffic or logs exposed | EDGE-REQ-003–004; GR-002. | Security/consumer protect transport and stored records; minimise and restrict logs. | Endpoint, access and retention tests missing. | Data exposure remains; privacy/risk owner and acceptance unverified. |
+| EDGE-THR-001: direct origin bypass or unauthorised traffic | EDGE-REQ-002. GR-001. | Network and consumer apply [bypass controls](#stop-traffic-bypassing-the-edge), document paths and validate independently. | Allowed, denied and bypass tests missing. | Exposure and service support unknown. Risk owner and acceptance unverified. |
+| EDGE-THR-002: certificate, domain or privileged configuration compromise | EDGE-REQ-002, 003. GR-001, GR-002. | Security and DNS owners review access, renewal and change alerts. | Domain, access and renewal tests missing. | Misissue or privileged compromise remains. Acceptance unverified. |
+| EDGE-THR-003: outage, overload or lost telemetry | EDGE-REQ-004, 005. | Operations and consumer agree [signals](#logs-and-signals), capacity, incident routing and [recovery](#plan-for-failure-of-the-edge). | Load, failure and alert exercises missing. | Shared dependency and detection gaps remain. Acceptance unverified. |
+| EDGE-THR-004: sensitive traffic or logs exposed | EDGE-REQ-003, 004. GR-002. | Security and consumer protect transport and stored records, and minimise and restrict logs. | Endpoint, access and retention tests missing. | Data exposure remains. Privacy or risk owner and acceptance unverified. |
+| EDGE-THR-005: subdomain takeover through a DNS record left pointing at a deleted resource | EDGE-REQ-002, 004. | DNS owner removes or repoints records before deletion and checks for dangling records on a set schedule. | Dangling-record check missing. | Missed records remain exposed. Acceptance unverified. |
+| EDGE-THR-006: attack on a Traffic Manager endpoint's direct path | EDGE-REQ-002, 003. GR-001, GR-002. | Consumer and security protect each internet-facing endpoint. Traffic Manager adds no WAF. | Endpoint tests missing. | Exposure remains. Acceptance unverified. |
 
 ## Pattern selection
 
 | Requirement | Pattern and readiness | Platform fit | Dependencies and gap |
 | --- | --- | --- | --- |
-| EDGE-REQ-001, 003–005 | No edge, certificate or traffic-management golden pattern identified. | Platform owns cross-component contract. | Network/engineering owners define variants, controls and tests. |
-| EDGE-REQ-002 | [VNet pattern](../../patterns/networking/virtual-network.md) is buildable. | Potential network dependency only, not an edge, route, origin isolation or DNS solution. | Origin topology and actual controls unverified. |
+| EDGE-REQ-001, 003–005 | `networking-edge-global` is planned in the [pattern catalogue](../../pattern-catalogue.md). No certificate pattern identified. | Platform owns the contract across components. | Network and engineering owners define variants, controls and tests. |
+| EDGE-REQ-002 | [VNet pattern](../../patterns/networking/virtual-network.md) is buildable. | Possible network dependency only. It does not provide an edge, route, origin isolation or DNS solution. | Origin topology and actual controls unverified. |
 
 ## Well-Architected Framework and evidence
 
-Platform lens only, not certification. EDGE-SRC-004 supports the limited
-global HTTP claim; product-specific resilience, security, cost and scale
-behaviour require further verification.
+This is a platform view only, not certification. Microsoft publishes a
+[Front Door service guide](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-front-door).
+No full assessment against it is recorded. No pillar behaviour has been tested.
 
-| Pillar | Requirement and decision IDs and evidence | Trade-off or gap | Guidance |
+| Pillar | Requirement and decision IDs | Trade-off or gap | What to test or price |
 | --- | --- | --- | --- |
-| Reliability | EDGE-REQ-004, EDGE-DEC-003. | Edge, DNS and origin failures and recovery targets untested. | EDGE-SRC-004; failover behaviour unverified. |
-| Security | EDGE-REQ-002–003, EDGE-DEC-002; GR-001/002. | Exposure versus reachability; security feature and origin support unverified. | EDGE-SRC-004; no protection assurance. |
-| Cost Optimization | EDGE-REQ-005, EDGE-DEC-003; GR-003. | Shared traffic, logging and allocation require measured costs. | Pricing unverified. |
-| Operational Excellence | EDGE-REQ-004, EDGE-DEC-003. | Central change and incident coordination adds dependency. | Runbooks and ownership missing. |
-| Performance Efficiency | EDGE-REQ-005, EDGE-DEC-001. | Traffic mix, origin latency and limits require testing. | EDGE-SRC-004; capacity and limits unverified. |
+| Reliability | EDGE-REQ-004. EDGE-DEC-003, 007. | Edge, DNS and origin failures and recovery targets untested. | Probe failover and DNS cache delay. Do not treat TTL as an RTO. |
+| Security | EDGE-REQ-002, 003. EDGE-DEC-002. GR-001, GR-002. | Exposure against reachability. WAF and origin restriction are separate controls. DNS routing provides neither. | WAF false positives, rule matching, origin bypass and TLS. No protection assurance. |
+| Cost Optimization | EDGE-REQ-005. EDGE-DEC-003, 005, 006. GR-003. | Shared traffic, logging and allocation need measured costs. | Front Door base fee per profile, requests and data transfer by tier ([billing](https://learn.microsoft.com/en-us/azure/frontdoor/understanding-pricing)), any WAF charges (that page shows no extra charge for custom rules, or for Premium managed rules), probes, logging, operations and any fallback path. |
+| Operational Excellence | EDGE-REQ-004. EDGE-DEC-003. | Central change and incident coordination adds dependency. | Coordinate DNS, certificate and endpoint changes and escalation. Runbooks and ownership missing. |
+| Performance Efficiency | EDGE-REQ-005. EDGE-DEC-001, 004. | Traffic mix, origin latency and limits untested. | Benchmark edge-to-origin latency against direct endpoints, with cache effects. |
 
 ## Operating model and consumer lifecycle
 
 | Activity | Platform responsibility | Consumer or dependency responsibility | Evidence or action |
 | --- | --- | --- | --- |
-| Onboarding | Review traffic, domain, origin paths, capacity, security and support request. | Supply ownership, certificates or delegation as agreed; test allowed and denied flows. | Contract and onboarding runbook missing. |
-| Operations | Monitor health, changes, incidents, certificate expiry, capacity and cost; coordinate recovery. | Maintain origin health and application controls; DNS/security owners operate their dependencies. | Alert routing, support and recovery exercises missing. |
-| Change and transition | Assess affected clients, interfaces, versions, DNS, certificates and controls; stage changes and set rollback triggers. | Test compatibility and migration; DNS owner reviews propagation. | Baseline, migration and rollback plan missing; if rollback is unsafe, stop and escalate. |
-| Exceptions and deprecation | Track approval, expiry, notice and affected consumers. | Risk owner accepts exceptions; consumers migrate. | No approval or notice period agreed. |
-| Offboarding | Remove authorised configurations and access; manage domain, certificates and logs under agreed retention. | Confirm dependencies and ownership transfer; authorise retirement. | Disposal and retention evidence missing. |
+| Onboarding | Review traffic, domain, origin paths, capacity, security and support request. | Supply ownership, and certificates or delegation as agreed. Test allowed and denied flows. | [Steps above](#onboard-traffic). Contract and onboarding runbook missing. |
+| Operations | Monitor health, changes, incidents, certificate expiry, capacity and cost. Coordinate recovery. | Maintain origin health and application controls. DNS and security owners operate their dependencies. | Alert routing, support and recovery exercises missing. |
+| Change and transition | Assess affected clients, interfaces, versions, DNS, certificates and controls. Stage changes and set rollback triggers. | Test compatibility and migration. DNS owner reviews propagation. | Baseline, migration and rollback plan missing. If rollback is unsafe, stop and escalate. |
+| Exceptions and deprecation | Track approval, expiry, notice and affected consumers. | Risk owner accepts exceptions. Consumers migrate. | No approval or notice period agreed. |
+| Offboarding | Follow the order below. | Confirm dependencies and ownership transfer, and authorise retirement. | Disposal and retention evidence missing. |
+
+Offboard in this order. Deleting first can leave a DNS name that someone else can
+[take over](https://learn.microsoft.com/en-us/azure/security/fundamentals/subdomain-takeover).
+
+1. Remove or repoint the CNAME (canonical name) or alias records that point at
+   the Front Door endpoint or Traffic Manager profile or endpoint. Remove
+   validation records too. It worked if the names no longer resolve to it.
+2. Delete the configuration and access that you are authorised to remove.
+   Deleting a Front Door profile also deletes its private endpoints.
+3. Keep or dispose of domains, certificates and logs under agreed retention.
 
 ## Deployment and guardrails
 
-| Requirement | Pattern and component | Root / entrypoint | Inputs, version and evidence |
+| Requirement | Pattern and component | Root or entrypoint | Inputs, version and evidence |
 | --- | --- | --- | --- |
-| EDGE-REQ-002 | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md), network dependency only. | [Single-service root](../../../infra/terraform/examples/virtual-network/README.md); no Terragrunt unit implemented. | Resource group, approved address allocation and tags; Terraform 1.9+, AzAPI 2.x and AzureRM 4.x per root. No test run or revision recorded here; engineering owner. |
-| EDGE-REQ-001–005 | No edge pattern or component identified. | [Landing-zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md) is not runnable. | Scope, domains, paths, versions and operator inputs unverified. Engineering and operations must agree protected backend, state ownership, locking, backup and recovery. |
+| EDGE-REQ-002 | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md), network dependency only. | [Single-service root](../../../infra/terraform/examples/virtual-network/README.md). No Terragrunt unit implemented. | Resource group, approved address allocation and tags. Terraform 1.9+, AzAPI 2.x and AzureRM 4.x per root. No test run or revision recorded here. Engineering owner. |
+| EDGE-REQ-001–005 | No edge pattern or component built. | [Landing-zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md) is not runnable. | Scope, domains, paths, versions and operator inputs unverified. Engineering and operations must agree protected backend, state ownership, locking, backup and recovery. |
 
-Modules remain flat and independent; cross-domain composition belongs only in
+Modules remain flat and independent. Cross-domain composition belongs only in
 the reference landing zone. Avoid duplicate state ownership and local-state
 fallback. Coordinate implementation with the repository owner.
 
-| Requirement and guardrail | Checkov | OPA and unit tests | Azure Policy definition and assignment | Coverage, evidence and owner |
+| Requirement and guardrail | Checkov | OPA (Open Policy Agent) and unit tests | Azure Policy definition and assignment | Coverage, evidence and owner |
 | --- | --- | --- | --- | --- |
-| EDGE-REQ-002, GR-001: controlled paths | No edge-path check identified. | No edge-path policy or test identified. | No edge-path definition or assignment evidence identified. | [ACR controls](../../../infra/policy-as-code/ACR.md) are resource-specific, not origin-path coverage. Network/policy owners test flows and commission controls. |
-| EDGE-REQ-003, GR-002: encryption and TLS | No edge-specific check identified. | No edge-specific policy or test identified. | No relevant edge definition or assignment evidence identified. | ACR admin checks do not prove TLS; security/policy owners test actual endpoints and retained data. |
-| EDGE-REQ-005, GR-003: taggable resources | [VNet check](../../../infra/policy-as-code/checkov/vnet/checks/GR_003_vnet_tags.py) and [tests](../../../infra/policy-as-code/checkov/vnet/tests/test_vnet.py). | [VNet rule](../../../infra/policy-as-code/opa/vnet/GR_003.rego) and [tests](../../../infra/policy-as-code/opa/vnet/GR_003_test.rego). | [VNet definition](../../../infra/policy-as-code/azure-policy/vnet/GR-003-vnet-tags.json); assignment unverified. | VNet-only partial coverage, not edge resources; [limitations](../../../infra/policy-as-code/VNet.md). Confirm tag support and allocation; governance/policy owners. |
+| EDGE-REQ-002, GR-001: controlled paths | No edge-path check identified. | No edge-path policy or test identified. | No edge-path definition or assignment evidence identified. | [ACR (Azure Container Registry) controls](../../../infra/policy-as-code/ACR.md) are resource-specific, not origin-path coverage. [VNet subnet controls](../../../infra/policy-as-code/VNet.md) cover the VNet dependency only, not edge-to-origin paths. Network and policy owners test flows and commission controls. |
+| EDGE-REQ-003, GR-002: encryption and TLS | No edge-specific check identified. | No edge-specific policy or test identified. | No relevant edge definition or assignment evidence identified. | ACR admin checks do not prove TLS. Security and policy owners test actual endpoints and retained data. |
+| EDGE-REQ-005, GR-003: taggable resources | [VNet check](../../../infra/policy-as-code/checkov/vnet/checks/GR_003_vnet_tags.py) and [tests](../../../infra/policy-as-code/checkov/vnet/tests/test_vnet.py). | [VNet rule](../../../infra/policy-as-code/opa/vnet/GR_003.rego) and [tests](../../../infra/policy-as-code/opa/vnet/GR_003_test.rego). | [VNet definition](../../../infra/policy-as-code/azure-policy/vnet/GR-003-vnet-tags.json). Assignment unverified. | VNet-only partial coverage, not edge resources. See [limitations](../../../infra/policy-as-code/VNet.md). Governance and policy owners confirm tag support and allocation. |
 
-No control tests, Azure assignment or enforcement are evidenced here; file
-existence is not equivalence. Command, result, date and tested revision are
-missing. Manual review does not replace the required control lifecycle.
+No control tests, Azure assignment or enforcement are evidenced here. A file
+existing does not show the controls are equivalent. Command, result, date and
+tested revision are missing. Manual review does not replace the required control
+lifecycle.
 
 ## Promotion gates and acceptance
 
-Example gates, subject to owner agreement, not approvals:
+These are example gates, subject to owner agreement. They are not approvals.
 
 | Gate | Evidence sought | Reviewers and outcome |
 | --- | --- | --- |
-| Design | Sources, interface, requirements and open risks reviewed. | Network architecture owner; acceptance missing. |
-| Architecture approval | Threat model, choices, exceptions, contracts and responsibilities accepted separately. | Architecture, security, engineering and operations; all outstanding. |
-| Deployable | Pattern, root, controls, tests, versions and operational arrangements verified. | Engineering, security and operations; all outstanding. |
+| Design | Sources, interface, requirements and open risks reviewed. | Network architecture owner. Acceptance missing. |
+| Architecture approval | Threat model, choices, exceptions, contracts and responsibilities accepted separately. | Architecture, security, engineering and operations. All outstanding. |
+| Deployable | Pattern, root, controls, tests, versions and operational arrangements verified. | Engineering, security and operations. All outstanding. |
 
 Environment-specific deployment authorisation, Azure verification and
-operational acceptance are separate; none is recorded.
+operational acceptance are separate. None is recorded.
 
 ## Validation checklist
 
@@ -229,93 +461,59 @@ operational acceptance are separate; none is recorded.
 - [ ] Agree contracts, integrations, ownership and all five pillar trade-offs.
 - [ ] Review threat model, controls, residual risks and exceptions.
 - [ ] Verify patterns, entrypoints, lifecycle controls and actual Azure scope.
-- [ ] Rehearse onboarding, change, recovery and offboarding; obtain separate gate acceptances.
+- [ ] Run the [onboarding checks](#onboard-traffic) and record the evidence.
+- [ ] Rehearse onboarding, change, recovery and offboarding. Obtain separate gate acceptances.
 - [ ] Validate links and diagrams, recording revision, commands and evidence.
 
-On 2026-12-08 a manual check matched the relative link targets in
-this and its domain index against repository listings; none were
-missing. This was not an automated link check; no tested revision or command
-is recorded. Cited Microsoft Learn pages were opened and checked 2026-12-08.
-Diagrams, controls and Azure were not tested.
+On 2026-12-08 a manual check matched the relative link targets in this document
+and its domain index against repository listings. None were missing. This was not
+an automated link check, and no tested revision or command is recorded.
+
+Cited Microsoft Learn pages were read on 2026-12-08 during authoring. No claim
+check is recorded, so `sources_checked` is not set. Diagrams, controls and Azure
+were not tested.
 
 ## Open items
 
 | Item ID | Related IDs | Gap or risk | Owner | Validation and evidence | Status |
 | --- | --- | --- | --- | --- | --- |
-| EDGE-OPEN-001 | EDGE-REQ-001–005 | Baseline, business source, criteria, SLO and ownership unknown. | Repository/network owner. | Confirm contract and dated acceptance; review date TBD. | Open |
-| EDGE-OPEN-002 | EDGE-DEC-001–002 | Product features, availability, tier, origin connectivity and non-HTTP options unverified. | Network architect / evidence-verifier. | Primary sources opened and checked 2026-12-08; compare options and test behaviour and limits. | Open |
-| EDGE-OPEN-003 | EDGE-THR-001–004 | Threat model, tested paths and residual risk acceptance missing. | Security/network/consumer owners. | Produce assessment and representative positive/negative tests. | Open |
-| EDGE-OPEN-004 | EDGE-REQ-001–005 | Pattern, deployment, control lifecycle, operational evidence and gate approvals missing. | Engineering/policy/operations owners. | Supply revision, test results, assignments and separate acceptance. | Open |
+| EDGE-OPEN-001 | EDGE-REQ-001–005 | Baseline, business source, criteria, SLO and ownership unknown. | Repository and network owner. | Confirm contract and dated acceptance. Review date TBD. | Open |
+| EDGE-OPEN-002 | EDGE-DEC-001, 002, 004–007 | Tier, WAF and Private Link limits are cited. Still unverified: routing methods, probes, origin support and regional availability for the intended use, and non-HTTP options other than Traffic Manager. | Network architect and evidence verifier. | Compare options and test behaviour and limits. | Open |
+| EDGE-OPEN-003 | EDGE-THR-001–006 | Threat model, tested paths and residual risk acceptance missing. | Security, network and consumer owners. | Produce assessment and representative positive and negative tests. | Open |
+| EDGE-OPEN-004 | EDGE-REQ-001–005 | Pattern, deployment, edge-specific Checkov, OPA and Azure Policy lifecycle, operational evidence and gate approvals missing. | Engineering, policy and operations owners. | Supply revision, test results, assignments and separate acceptance. | Open |
 | EDGE-OPEN-005 | EDGE-REQ-001–005 | Diagram source, render and visual review missing. | Diagram owner. | Produce views to repository standard after boundary decisions. | Open |
 
 ## Related artefacts and sources
 
-- [Hub-and-spoke platform](hub-spoke-platform.md), [network inspection](network-security-inspection-platform.md) and [network selection guide](../../tech-select-guide/technology-selection-guide-networking.md).
-- [Patterns](../../patterns/networking/README.md), [ADR catalogue](../../adrs/README.md), [domain register](../../capabilities/azure-domain-register.yaml); no edge-specific pattern or accepted ADR identified.
-- [Azure Front Door overview](https://learn.microsoft.com/en-us/azure/frontdoor/front-door-overview), EDGE-SRC-004.
-- [Azure Well-Architected Framework pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars); framework reference, opened and checked 2026-12-08.
-- Front Door [WAF](https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/afds-overview),
-  [Private Link](https://learn.microsoft.com/en-us/azure/frontdoor/private-link)
-  and [classic retirement](https://learn.microsoft.com/en-us/azure/frontdoor/classic-retirement-faq),
-  used in the exception candidate design below.
+Repository:
+
+- [Regional traffic management](regional-traffic-management-platform.md),
+  [DDoS protection](ddos-protection-platform.md),
+  [hub-and-spoke platform](hub-spoke-platform.md),
+  [network inspection](network-security-inspection-platform.md) and
+  [network selection guide](../../tech-select-guide/technology-selection-guide-networking.md).
+- [Patterns](../../patterns/networking/README.md),
+  [pattern catalogue](../../pattern-catalogue.md) and
+  [ADR catalogue](../../standards/decisions/README.md). No built edge pattern or
+  accepted ADR identified.
 - Workload compositions consuming this platform: none identified.
 
-## Exception candidate design: Front Door and Traffic Manager
+Microsoft Learn:
 
-The 2026-12-08 selection request adds both candidates for architecture
-review, not default selection or approval. The networking guide explicitly
-excludes global load balancing from its default scope. EDGE-REQ-001–005 and
-the existing contract, threats, operations and gates apply to these variants;
-DNS and non-HTTP consumers below extend, but do not replace, that contract.
-Consumers must provide DNS authority, origin endpoints, protocol, health
-semantics, traffic profile and recovery requirements. Service targets,
-support boundaries and variant eligibility remain unagreed.
-
-| Candidate | Recommended service-specific design and trade-off |
-| --- | --- |
-| Azure Front Door | Global HTTP(S) reverse-proxy candidate: configure routes, origin groups and health probes, domain and certificates; assess WAF policy and origin access restrictions. The edge-to-origin path and any private-origin option must be checked for the chosen SKU and origin. Prevent direct-origin bypass separately; WAF does not replace origin authorisation. Origin health, TLS, caching and rule changes need consumer tests. [Front Door overview](https://learn.microsoft.com/en-us/azure/frontdoor/front-door-overview) and [Front Door WAF](https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/afds-overview). |
-| Azure Traffic Manager | DNS-based candidate: configure a profile, routing method, endpoint names and probes; clients connect to the selected endpoint rather than sending application traffic through Traffic Manager. It is not a reverse proxy, TLS terminator or WAF. DNS caching and client behaviour affect failover, so TTL is not a guaranteed recovery time. Endpoint protection and TLS remain with the workload. [Traffic Manager overview](https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-overview) and [how Traffic Manager works](https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-how-it-works). |
-
-**Tier matters.** Front Door Standard supports only custom WAF rules, so it gets
-no managed rule sets
-([Front Door WAF](https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/afds-overview)).
-Private Link connections to origins are available in Front Door Premium only
-([Front Door Private Link](https://learn.microsoft.com/en-us/azure/frontdoor/private-link)).
-For private origins, also plan for these (same page):
-
-- public and private origins cannot be mixed in one origin group;
-- each private endpoint connection needs manual approval;
-- a rate limit of 7,200 requests per second applies, stated per Front Door
-  profile; check its exact scope against expected load.
-
-Front Door (classic) retires on 31 March 2027
-([classic retirement FAQ](https://learn.microsoft.com/en-us/azure/frontdoor/classic-retirement-faq)).
-Use only Standard or Premium for new designs, and plan migration of any classic
-profile before that date.
-
-The linked pages were opened and checked 2026-12-08. Behaviour in the intended
-context, including routing methods, probes, limits, origin support and
-regional availability, remains **unverified** and untested; see
-EDGE-OPEN-002.
-
-Recommended decision EDGE-DEC-004 (EDGE-REQ-001–005): compare proxy versus DNS
-routing using protocol, edge inspection, DNS behaviour, origin isolation,
-latency and failure tests. Neither is approved. For Traffic Manager, add DNS
-authority, resolver caches and direct endpoint paths to the diagram
-placeholder and threat model; test DNS answers and actual client reconnection
-under endpoint failure. For Front Door, test rule matching, WAF false positives,
-origin bypass and both TLS legs. Consumers operate origins; network platform
-recommends profile/edge and probe operations; DNS and security own their
-respective dependencies. All ownership, threat acceptance and runbooks remain
-unverified.
-
-Five-pillar variant review: **Reliability**—probe health and DNS cache delay
-must be tested, not treated as an RTO; **Security**—WAF and origin restriction
-are independent, while DNS routing provides neither; **Cost
-Optimization**—compare requests, traffic, probes, logging and operations;
-**Operational Excellence**—coordinate DNS, certificates, endpoint changes
-and incident escalation; **Performance Efficiency**—benchmark edge-to-origin
-latency versus direct endpoints and cache effects. EDGE-OPEN-003/004 cover
-tests, service-specific Checkov/OPA/Azure Policy lifecycle, actual
-assignments, pattern, deployment and operational evidence, none of which is
-established by this extension.
+- [Azure Front Door overview](https://learn.microsoft.com/en-us/azure/frontdoor/front-door-overview) (EDGE-SRC-004).
+- [Well-Architected Framework pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars)
+  and [Front Door service guide](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-front-door).
+- Front Door [WAF](https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/afds-overview),
+  [Private Link](https://learn.microsoft.com/en-us/azure/frontdoor/private-link),
+  [origin security](https://learn.microsoft.com/en-us/azure/frontdoor/origin-security),
+  [security and logging](https://learn.microsoft.com/en-us/azure/frontdoor/secure-front-door),
+  [reliability](https://learn.microsoft.com/en-us/azure/reliability/reliability-front-door),
+  [high availability](https://learn.microsoft.com/en-us/azure/frontdoor/high-availability),
+  [billing](https://learn.microsoft.com/en-us/azure/frontdoor/understanding-pricing),
+  [routing limits](https://learn.microsoft.com/en-us/azure/frontdoor/front-door-routing-limits)
+  and [classic retirement](https://learn.microsoft.com/en-us/azure/frontdoor/classic-retirement-faq).
+- Traffic Manager [overview](https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-overview),
+  [how it works](https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-how-it-works),
+  [monitoring](https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-monitoring)
+  and [FAQ](https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-faqs).
+- [Prevent subdomain takeover](https://learn.microsoft.com/en-us/azure/security/fundamentals/subdomain-takeover).

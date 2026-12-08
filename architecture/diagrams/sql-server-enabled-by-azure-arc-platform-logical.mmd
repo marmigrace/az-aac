@@ -1,0 +1,29 @@
+flowchart LR
+  clients["External: application clients"]
+  operators["External: operators and deployment pipeline"]
+  subgraph host["Customer-operated SQL Server host outside Azure"]
+    sql["External: SQL Server instance"]
+    agent["Recommended: Connected Machine agent"]
+    ext["Recommended: Azure extension for SQL Server"]
+    ama["Optional: Azure Monitor agent"]
+  end
+  backups["Optional, preview: automated backups on local storage or network share"]
+  egress["Recommended: controlled outbound path, firewall or proxy"]
+  arm["Azure: Arc resources and management"]
+  dps["Azure: data processing service, no Private Link"]
+  entra["External: Microsoft Entra ID"]
+  kv["Optional, SQL Server 2022: certificate in Azure Key Vault"]
+  law["Optional: Log Analytics workspace"]
+
+  clients -->|"SQL connections"| sql
+  operators -->|"manage resources, including Run Command"| arm
+  arm -.->|"installs the extension automatically unless opted out"| ext
+  ext -->|"configure and inventory"| sql
+  ext -.->|"automated backup"| backups
+  agent -->|"outbound HTTPS 443"| egress
+  ext -->|"outbound HTTPS 443"| egress
+  egress -->|"agent and extension management"| arm
+  egress -->|"inventory and usage upload"| dps
+  sql -.->|"Entra authentication, not through the agent proxy setting"| entra
+  agent -.->|"download certificate"| kv
+  ama -.->|"assessment and security data"| law

@@ -20,7 +20,7 @@ security, reliability, operations, or cost assessment.
 1. Define the workload outcome, constraints, data and integration needs, and
    security, reliability, performance, operational, and cost requirements.
 2. Find the relevant capability in the
-   [Azure domain register](../capabilities/azure-domain-register.yaml).
+   [resource coverage register](../resource-coverage.yaml).
 3. Compare options using the relevant guide. Treat a suggested option as a
    candidate, not an approval or guarantee of availability.
 4. Verify material product capabilities and limitations against primary

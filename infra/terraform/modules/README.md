@@ -2,7 +2,7 @@
 
 This directory contains reusable Azure service modules. Place each
 module at `modules/<domain>/<service>/`, using the domains in the
-[Azure domain register](../../../architecture/capabilities/azure-domain-register.yaml).
+[resource coverage register](../../../architecture/resource-coverage.yaml).
 
 Prefer a pinned
 [Azure Verified Module](https://azure.github.io/Azure-Verified-Modules/) with

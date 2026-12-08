@@ -1,0 +1,130 @@
+document: architecture/reference-architectures/ai/azure-ai-search-platform.md
+claims:
+  - id: WAF-PILLARS
+    claim: "The Well-Architected Framework pillars frame workload design."
+    url: https://learn.microsoft.com/en-us/azure/well-architected/pillars
+    quote: "The Azure Well-Architected Framework pillars drive architectural excellence at the fundamental level of a workload."
+  - id: C1
+    claim: "Azure AI Search is now named Foundry IQ."
+    url: https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/what-is-foundry-iq
+    quote: "Azure AI Search is now Foundry IQ."
+  - id: C2
+    claim: "Agentic retrieval is generally available with some preview capabilities."
+    url: https://learn.microsoft.com/en-us/azure/search/search-what-is-azure-search
+    quote: "Generally available, with some capabilities in preview"
+  - id: C3
+    claim: "Content is pushed to an index or pulled by an indexer."
+    url: https://learn.microsoft.com/en-us/azure/search/search-what-is-azure-search
+    quote: "to upload JSON documents directly or the"
+  - id: C4
+    claim: "There is no self-service backup and restore."
+    url: https://learn.microsoft.com/en-us/azure/reliability/reliability-foundry-iq
+    quote: "it doesn't provide self-service backup and restore options"
+  - id: C5
+    claim: "Index deletion is irreversible."
+    url: https://learn.microsoft.com/en-us/azure/reliability/reliability-foundry-iq
+    quote: "Deleting an index is irreversible."
+  - id: C6
+    claim: "A delete lock does not protect indexes."
+    url: https://learn.microsoft.com/en-us/azure/reliability/reliability-foundry-iq
+    quote: "it doesn't protect individual indexes or indexed documents from deletion."
+  - id: C7
+    claim: "The service is single-region."
+    url: https://learn.microsoft.com/en-us/azure/reliability/reliability-foundry-iq
+    quote: "Foundry IQ is a single-region service. If the region becomes unavailable, your search service also becomes unavailable."
+  - id: C8
+    claim: "There is no automatic cross-region replication or failover."
+    url: https://learn.microsoft.com/en-us/azure/reliability/reliability-foundry-iq
+    quote: "Foundry IQ doesn't automatically replicate indexes or fail over between regions."
+  - id: C9
+    claim: "Dedicated SLA replica requirements."
+    url: https://learn.microsoft.com/en-us/azure/reliability/reliability-foundry-iq
+    quote: "for a read SLA (queries), or at least three replicas for a read-write SLA"
+  - id: C10
+    claim: "Unreplicated writes can be lost in a zone failure."
+    url: https://learn.microsoft.com/en-us/azure/reliability/reliability-foundry-iq
+    quote: "any write operations that haven't yet been replicated might be lost."
+  - id: C11
+    claim: "Serverless cannot migrate to or from other tiers."
+    url: https://learn.microsoft.com/en-us/azure/search/search-sku-tier
+    quote: "The Serverless tier doesn't support migration to or from other pricing tiers."
+  - id: C12
+    claim: "Serverless has no private indexer execution or outbound shared private links."
+    url: https://learn.microsoft.com/en-us/azure/search/search-sku-tier
+    quote: "Serverless doesn't support private indexer execution or outbound"
+  - id: C13
+    claim: "Shared private link availability by tier."
+    url: https://learn.microsoft.com/en-us/azure/search/search-sku-tier
+    quote: "Outbound Search shared private links aren't available on Free, S3 HD, or Serverless."
+  - id: C14
+    claim: "Private execution eligibility."
+    url: https://learn.microsoft.com/en-us/azure/search/search-sku-tier
+    quote: "Private execution is available on Basic and higher Dedicated tiers for indexers without a skillset."
+  - id: C15
+    claim: "In-place tier changes are limited."
+    url: https://learn.microsoft.com/en-us/azure/search/search-sku-tier
+    quote: "Existing Foundry IQ services can switch between Basic and Standard (S1, S2, and S3) tiers."
+  - id: C16
+    claim: "API keys are the default authentication."
+    url: https://learn.microsoft.com/en-us/azure/search/search-security-rbac
+    quote: "The alternative is key-based authentication"
+  - id: C17
+    claim: "Some roles can retrieve admin keys."
+    url: https://learn.microsoft.com/en-us/azure/search/search-security-rbac
+    quote: "Owner, Contributor, and Search Service Contributor can retrieve admin keys, which provide full read-write access to the data plane."
+  - id: C18
+    claim: "Service-scope data roles reach all indexes."
+    url: https://learn.microsoft.com/en-us/azure/search/search-security-rbac
+    quote: "grant content access across all indexes and knowledge bases"
+  - id: C19
+    claim: "Disabling keys refuses data requests that pass a key."
+    url: https://learn.microsoft.com/en-us/azure/search/search-security-enable-roles
+    quote: "refuse all data-related requests that pass an API key in the header."
+  - id: C20
+    claim: "Managed identities remove the need to pass secrets on outbound connections."
+    url: https://learn.microsoft.com/en-us/azure/search/search-how-to-managed-identities
+    quote: "Managed identities and role assignments eliminate the need for passing secrets"
+  - id: C21
+    claim: "A private endpoint controls inbound connections only."
+    url: https://learn.microsoft.com/en-us/azure/search/service-create-private-endpoint
+    quote: "This private endpoint controls inbound client connections only."
+  - id: C22
+    claim: "The private DNS zone is privatelink.search.windows.net."
+    url: https://learn.microsoft.com/en-us/azure/search/service-create-private-endpoint
+    quote: "privatelink.search.windows.net"
+  - id: C23
+    claim: "Connections use TLS 1.2 or 1.3."
+    url: https://learn.microsoft.com/en-us/azure/search/search-security-overview
+    quote: "All connections use TLS 1.2 or 1.3 for encryption in transit."
+  - id: C24
+    claim: "Data is encrypted at rest by default."
+    url: https://learn.microsoft.com/en-us/azure/search/search-security-overview
+    quote: "Data is encrypted at rest using 256-bit Advanced Encryption Standard (AES) encryption."
+  - id: C25
+    claim: "Native permission filtering is available for some sources."
+    url: https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview
+    quote: "Foundry IQ provides five primary approaches to enforce document-level permissions"
+  - id: C26
+    claim: "Security filters need a trusted application."
+    url: https://learn.microsoft.com/en-us/azure/search/search-security-trimming-for-azure-search
+    quote: "Your application must authenticate users, obtain trusted principal and grant values, apply filters to every query, and prevent bypasses."
+  - id: C27
+    claim: "Audit logs do not include user or group identities."
+    url: https://learn.microsoft.com/en-us/azure/search/search-monitor-enable-logging
+    quote: "but don't include user or groups identities."
+  - id: C28
+    claim: "Resource logs record query parameters."
+    url: https://learn.microsoft.com/en-us/azure/search/monitor-azure-cognitive-search-data-reference
+    quote: "The query parameters used in the request."
+  - id: C29
+    claim: "Premium features are charged in both pricing models."
+    url: https://learn.microsoft.com/en-us/azure/search/search-sku-manage-costs
+    quote: "Premium features incur charges in addition to the compute and storage charges"
+  - id: C30
+    claim: "Activity logs are collected automatically."
+    url: https://learn.microsoft.com/en-us/azure/search/search-manage
+    quote: "you still get activity logs and platform metrics automatically."
+  - id: C31
+    claim: "There is no built-in backup and restore for indexes."
+    url: https://learn.microsoft.com/en-us/azure/search/search-faq-frequently-asked-questions
+    quote: "there's no built-in support for backing up and restoring indexes."

@@ -1,0 +1,24 @@
+flowchart LR
+  owners["External: lab owners and platform operators"]
+  users["External: lab users"]
+  repos["Recommended: private artefact and template repositories"]
+  subgraph lab["Trust boundary: lab and its subscription"]
+    control["DevTest lab and policies"]
+    store["Lab storage account"]
+    secrets["Key vault per user who saves a secret"]
+    bastion["Recommended: Azure Bastion in the lab network, public IP excluded by name from the deny policy"]
+    vms["Lab VMs, private IP recommended"]
+  end
+  egress["Recommended: central firewall outside the public IP deny scope"]
+  monitor["External: activity log alerts and cost reporting"]
+
+  owners -->|"configure policies"| control
+  users -->|"create and manage VMs"| control
+  control -->|"create"| vms
+  control -->|"read artefacts and templates"| repos
+  control -.->|"keep lab data"| store
+  users -->|"connect"| bastion
+  bastion -->|"RDP or SSH"| vms
+  vms -->|"allowed destinations only"| egress
+  control -.->|"keep user secrets"| secrets
+  control -.->|"operations and cost data"| monitor

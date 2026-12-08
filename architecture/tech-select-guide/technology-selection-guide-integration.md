@@ -53,7 +53,7 @@ first yes. The result is the starting candidate, confirmed by the
 Check the tier before pricing a private design. Private endpoints need Service
 Bus Premium, or Event Hubs Standard or above (sources in
 [3.2](#32-messages-events-and-streams)). Where
-[GR-001](../guardrails/GR-001-network-isolation.md) applies, budget for Service
+[GR-001](../standards/all-resources/GR-001-network-isolation.md) applies, budget for Service
 Bus Premium, not a lower tier.
 
 ### 2.3 Alternatives and Exceptions

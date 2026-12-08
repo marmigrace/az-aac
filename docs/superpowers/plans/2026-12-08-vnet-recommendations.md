@@ -42,7 +42,7 @@
 
 ### Task 2: VNet register
 
-**Files:** Create `architecture/recommendations/vnet.yaml`, `vnet.md` (generated), `README.md`; modify `architecture/guardrails/GR-003-mandatory-finops-tags.md` to say its tag keys are an example.
+**Files:** Create `architecture/recommendations/vnet.yaml`, `vnet.md` (generated), `README.md`; modify `architecture/standards/all-resources/GR-003-mandatory-finops-tags.md` to say its tag keys are an example.
 
 - [ ] Write 54 rows from the service guide; mark `in-code` only where code or a check in this repository does it.
 - [ ] Run `python scripts/check_recommendations.py --write`, then without `--write`; expect OK.

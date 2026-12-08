@@ -5,7 +5,7 @@ from repo_docs import ROOT, finish, front_matter, schema_errors
 
 def main():
     errors, numbers = [], set()
-    for path in sorted((ROOT / "architecture/adrs").glob("[0-9]*.md")):
+    for path in sorted((ROOT / "architecture/standards/decisions").glob("[0-9]*.md")):
         label = str(path.relative_to(ROOT))
         number = path.name[:4]
         if number in numbers:

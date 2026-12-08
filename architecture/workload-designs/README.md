@@ -7,4 +7,4 @@ are not deployed or tested designs.
 - [Virtual network sample](virtual-network-sample.md)
 
 Requirements are in the
-[requirement registers](../requirements/README.md).
+[resource standards](../standards/README.md).

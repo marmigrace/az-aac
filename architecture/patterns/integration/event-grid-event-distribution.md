@@ -13,7 +13,7 @@ review_by: 2027-06-08
 | --- | --- |
 | Maturity | Guidance only, no Terraform yet; no policy-as-code or tests exist |
 | Version | 0.1 |
-| Domain | [Integration](../../capabilities/azure-domain-register.yaml) |
+| Domain | Integration |
 | Owner | Integration platform owner (recommended role; not appointed) |
 | Last reviewed | 2026-12-08; documentation only |
 
@@ -39,10 +39,10 @@ that delivery cannot use a private endpoint either.
 
 | Requirement and source | Recommended decision | Alternative or trade-off |
 | --- | --- | --- |
-| Private consumption, [GR-001](../../guardrails/GR-001-network-isolation.md) | Pull delivery with a namespace private endpoint | If push is needed, record a GR-001 exception for the public delivery path. |
+| Private consumption, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | Pull delivery with a namespace private endpoint | If push is needed, record a GR-001 exception for the public delivery path. |
 | Undeliverable events are kept | [Configure dead-lettering](https://learn.microsoft.com/azure/event-grid/delivery-and-retry); it is off by default | Needs a storage account, access and a replay owner. |
-| Identity, [GR-002](../../guardrails/GR-002-encryption-and-tls.md) | Managed identity for [delivery](https://learn.microsoft.com/azure/event-grid/managed-service-identity) and dead-lettering where supported | Webhook authentication needs separate design. |
-| Cost metadata, [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Require its four tag keys on taggable resources | Operators supply approved values. |
+| Identity, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | Managed identity for [delivery](https://learn.microsoft.com/azure/event-grid/managed-service-identity) and dead-lettering where supported | Webhook authentication needs separate design. |
+| Cost metadata, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Require its four tag keys on taggable resources | Operators supply approved values. |
 
 ### When to use
 
@@ -140,7 +140,7 @@ public address space.
 | Field | Value |
 | --- | --- |
 | Implementation status | Guidance only, no Terraform yet |
-| Terraform component | Gap; the domain register lists no Event Grid module path |
+| Terraform component | Gap; no Event Grid module exists |
 | Version or revision | Gap: no code |
 | Preconfigured baseline | Recommended, not in code: dead-lettering on, managed identity, public network access disabled where the resource supports it, GR-003 tags |
 
@@ -186,17 +186,17 @@ No outputs exist in code. A change to the baseline above needs architecture revi
 
 ## Requirement inheritance
 
-No requirement register exists for this service, so this pattern has no
-`event-grid-event-distribution.requirements.yaml`. This is a gap. The table in Purpose and selection
-lists recommended needs, not registered requirements.
+This pattern does not yet record how it meets each line of a resource
+standard. This is a gap. The table in Purpose and selection lists recommended
+needs, not registered requirements.
 
 ## Guardrail lifecycle mapping
 
 | Guardrail and requirement | Checkov check and evidence | OPA policy and unit tests | Azure Policy definition, assignment and effect | Status, gaps and owner |
 | --- | --- | --- | --- | --- |
-| [GR-001](../../guardrails/GR-001-network-isolation.md): private publish and pull; push exception | Missing | Policy and tests missing | No definition or assignment | Gap; network and policy owners |
-| [GR-002](../../guardrails/GR-002-encryption-and-tls.md): encrypted transport and managed identity | Missing | Policy and tests missing | No definition or assignment | Gap; security and policy owners |
-| [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md): four required tags | Missing | Policy and tests missing | No definition or assignment | Gap; governance and policy owners |
+| [GR-001](../../standards/all-resources/GR-001-network-isolation.md): private publish and pull; push exception | Missing | Policy and tests missing | No definition or assignment | Gap; network and policy owners |
+| [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md): encrypted transport and managed identity | Missing | Policy and tests missing | No definition or assignment | Gap; security and policy owners |
+| [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md): four required tags | Missing | Policy and tests missing | No definition or assignment | Gap; governance and policy owners |
 
 No check runs at any stage. Runtime compliance, drift monitoring and exception
 handling are not set up; follow each guardrail's exception rules.
@@ -237,7 +237,7 @@ No runbook exists (gap).
 
 - [Event Grid platform reference architecture](../../reference-architectures/integration/azure-event-grid-platform.md)
 - [Integration selection guide](../../tech-select-guide/technology-selection-guide-integration.md)
-- [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md)
+- [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md)
 - Microsoft Learn, opened 2026-12-08 and not verified in a deployment:
   [Choose an Event Grid tier](https://learn.microsoft.com/azure/event-grid/choose-right-tier),
   [Delivery over private link](https://learn.microsoft.com/azure/event-grid/consume-private-endpoints),

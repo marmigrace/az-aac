@@ -1,0 +1,28 @@
+flowchart LR
+  client["External: client in a private network"]
+  operator["External: operator or deployment pipeline"]
+  dns["External: private DNS for app names, design unverified"]
+  subgraph vnet["Virtual network"]
+    subgraph subnet["External: delegated Microsoft.App/environments subnet with network security group"]
+      env["Not in code: internal, zone redundant workload profiles environment"]
+      app["Not in code: container apps and jobs"]
+    end
+  end
+  registry["External: private Azure Container Registry"]
+  vault["External: Azure Key Vault"]
+  identity["External: managed identities and role assignments"]
+  egress["External: approved egress, filtering firewall by user-defined routes where restriction is required"]
+  logs["External: Log Analytics or Azure Monitor"]
+  client -.->|"resolve app name"| dns
+  client -->|"HTTPS to internal address"| env
+  operator -->|"manage"| env
+  env -->|"runs"| app
+  app -->|"pull image with identity"| registry
+  app -->|"read secret reference"| vault
+  app -.->|"use identity"| identity
+  app -->|"outbound"| egress
+  env -->|"logs"| logs
+  classDef notincode stroke-width:4px
+  classDef external stroke-width:1px,stroke-dasharray:5 5
+  class env,app notincode
+  class client,operator,dns,registry,vault,identity,egress,logs external

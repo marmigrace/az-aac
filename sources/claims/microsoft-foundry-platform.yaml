@@ -1,0 +1,206 @@
+document: architecture/reference-architectures/ai/microsoft-foundry-platform.md
+claims:
+  - id: what-is
+    claim: "Foundry unifies agents, models and tools under one management grouping."
+    url: https://learn.microsoft.com/azure/foundry/what-is-foundry
+    quote: "Microsoft Foundry unifies agents, models, and tools under a single management grouping"
+  - id: new-investment
+    claim: "New investment is focused on Foundry projects."
+    url: https://learn.microsoft.com/azure/foundry/what-is-foundry
+    quote: "New investments are focused on Foundry projects in the new portal."
+  - id: resource-model
+    claim: "The Foundry resource replaces hubs."
+    url: https://learn.microsoft.com/azure/foundry/what-is-foundry
+    quote: "Foundry resource (single, with projects)"
+  - id: dt-choice
+    claim: "Deployment type sets processing location and billing."
+    url: https://learn.microsoft.com/azure/foundry/foundry-models/concepts/deployment-types
+    quote: "When you deploy a model in Microsoft Foundry, you choose a deployment type that determines"
+  - id: dt-global
+    claim: "Global types may process anywhere."
+    url: https://learn.microsoft.com/azure/foundry/foundry-models/concepts/deployment-types
+    quote: "May be processed in any Azure region"
+  - id: dt-developer
+    claim: "Developer type has no residency guarantee."
+    url: https://learn.microsoft.com/azure/foundry/foundry-models/concepts/deployment-types
+    quote: "doesn't include data residency guarantees or an SLA"
+  - id: dt-managed
+    claim: "Managed compute does not use these types."
+    url: https://learn.microsoft.com/azure/foundry/foundry-models/concepts/deployment-types
+    quote: "Open-source and custom models that use **managed compute** don't use these types."
+  - id: dt-policy
+    claim: "Azure Policy can block a deployment type."
+    url: https://learn.microsoft.com/azure/foundry/foundry-models/concepts/deployment-types
+    quote: "Use the following policy to disable access to a specific Foundry deployment type."
+  - id: ret-410
+    claim: "Retired models return 410."
+    url: https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirements
+    quote: "Removed from service. All inference requests return `410 Gone`."
+  - id: ret-auto
+    claim: "Standard types are auto-upgraded."
+    url: https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirements
+    quote: "deployment types, Microsoft manages automatic upgrades when a model version is retired"
+  - id: ret-ptu
+    claim: "Provisioned deployments are not upgraded."
+    url: https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirements
+    quote: "Provisioned deployments are NOT auto-upgraded."
+  - id: ret-option
+    claim: "versionUpgradeOption values."
+    url: https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirements
+    quote: "(never auto-upgrade—deployment stops working at retirement)"
+  - id: ret-batch
+    claim: "Batch migrates side by side."
+    url: https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirements
+    quote: "Batch deployments follow the side-by-side (multi-deployment) migration approach"
+  - id: ret-preview
+    claim: "Preview deployments are upgraded or terminated."
+    url: https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirements
+    quote: "all preview deployments are either upgraded or terminated."
+  - id: ret-jan
+    claim: "gpt-4o 2024-05-13 date."
+    url: https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirements
+    quote: "retire on **January 14, 2027**, in all applicable regions."
+  - id: ret-apr
+    claim: "April 2027 retirements."
+    url: https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirements
+    quote: "For gpt-4o versions `2024-08-06` and `2024-11-20`, gpt-4o-mini version `2024-07-18`, and gpt-4.1-mini version `2025-04-14`, all active customer-facing base-model inference offers in Azure public cloud retire on **April 14, 2027**"
+  - id: ptu-meter
+    claim: "Provisioned billing runs from creation to deletion."
+    url: https://learn.microsoft.com/azure/foundry/openai/concepts/provisioned-throughput
+    quote: "The meter starts when the deployment is created and stops when it's deleted."
+  - id: ptu-reservation
+    claim: "Reservations do not guarantee capacity."
+    url: https://learn.microsoft.com/azure/foundry/openai/concepts/provisioned-throughput
+    quote: "Reservations don't guarantee capacity."
+  - id: purge-48
+    claim: "Recovery window."
+    url: https://learn.microsoft.com/azure/ai-services/recover-purge-resources
+    quote: "The resource to be recovered must be deleted within the past 48 hours."
+  - id: purge-permanent
+    claim: "Purge is permanent."
+    url: https://learn.microsoft.com/azure/ai-services/recover-purge-resources
+    quote: "Once a resource is purged, it's permanently deleted and can't be restored."
+  - id: purge-billing
+    claim: "Provisioned charges continue until purge."
+    url: https://learn.microsoft.com/azure/ai-services/recover-purge-resources
+    quote: "Charges for provisioned deployments on a deleted resource continue until the resource is purged."
+  - id: waf
+    claim: "WAF pillars link."
+    url: https://learn.microsoft.com/azure/well-architected/pillars
+    quote: "The Azure Well-Architected Framework pillars drive architectural excellence at the fundamental level of a workload."
+  - id: instant
+    claim: "Instant access needs no deployment."
+    url: https://learn.microsoft.com/azure/foundry/concepts/instant-models
+    quote: "call any supported model by name — no deployment required."
+  - id: instant-off
+    claim: "Instant access can be disabled by policy."
+    url: https://learn.microsoft.com/azure/foundry/concepts/instant-models
+    quote: "Administrators can turn off instant access at the subscription level through Azure Policy"
+  - id: instant-auto
+    claim: "Auto works without a deployment."
+    url: https://learn.microsoft.com/azure/foundry/concepts/instant-models
+    quote: "works in every [model router region]"
+  - id: assistants
+    claim: "Assistants API is retired."
+    url: https://learn.microsoft.com/previous-versions/azure/foundry-classic/openai/how-to/assistant
+    quote: "The Assistants API is retired."
+  - id: migrate
+    claim: "Migration tool does not move state."
+    url: https://learn.microsoft.com/azure/foundry/agents/how-to/migrate
+    quote: "It doesn't migrate state data like past runs, threads, or messages."
+  - id: rbac-key
+    claim: "A key grants full access."
+    url: https://learn.microsoft.com/azure/foundry/concepts/rbac-foundry
+    quote: "the key grants full access without role restrictions."
+  - id: rbac-scope
+    claim: "Resource is the boundary."
+    url: https://learn.microsoft.com/azure/foundry/concepts/rbac-foundry
+    quote: "The top-level scope that defines the administrative, security, and monitoring boundary"
+  - id: rbac-files
+    claim: "Projects are trust boundaries for files."
+    url: https://learn.microsoft.com/azure/foundry/concepts/rbac-foundry
+    quote: "use separate projects as trust boundaries."
+  - id: roles-listkeys
+    claim: "Foundry User can list keys."
+    url: https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/ai-machine-learning
+    quote: "Microsoft.CognitiveServices/accounts/listkeys/action"
+  - id: auth-subdomain
+    claim: "Token auth needs a custom subdomain."
+    url: https://learn.microsoft.com/azure/foundry/concepts/authentication-authorization-foundry
+    quote: "Token-based auth requires a custom subdomain."
+  - id: local-auth
+    claim: "Disabling keys can take hours."
+    url: https://learn.microsoft.com/azure/ai-services/disable-local-auth
+    quote: "it can take up to several hours depending on region"
+  - id: net-redeploy
+    claim: "Outbound injection needs redeployment."
+    url: https://learn.microsoft.com/azure/foundry/how-to/configure-private-link
+    quote: "You must redeploy Foundry to add outbound networking."
+  - id: net-subnet
+    claim: "Injection subnet requirement."
+    url: https://learn.microsoft.com/azure/foundry/how-to/configure-private-link
+    quote: "with a subnet size of /27 or larger."
+  - id: dns
+    claim: "DNS zone per endpoint suffix."
+    url: https://learn.microsoft.com/azure/private-link/private-endpoint-dns
+    quote: "A Foundry resource can expose all three endpoints. Configure DNS for each endpoint that your workload uses."
+  - id: state
+    claim: "Deleted conversations cannot be recovered."
+    url: https://learn.microsoft.com/azure/foundry/agents/concepts/limits-quotas-regions
+    quote: "Deleted conversation data can't be recovered."
+  - id: state-basic
+    claim: "Basic setup uses Microsoft-managed storage."
+    url: https://learn.microsoft.com/azure/foundry/agents/concepts/limits-quotas-regions
+    quote: "**Basic setup** stores agent state in secure, Microsoft-managed storage that's logically separated."
+  - id: state-cmk
+    claim: "Standard setup supports CMK."
+    url: https://learn.microsoft.com/azure/foundry/agents/faq
+    quote: "Standard setup supports customer-managed keys (CMKs)."
+  - id: state-cosmos
+    claim: "Cosmos DB throughput minimum."
+    url: https://learn.microsoft.com/azure/foundry/agents/concepts/standard-agent-setup
+    quote: "must have a total throughput limit of at least **3000 RU/s**"
+  - id: quota
+    claim: "Quota is subscription scoped."
+    url: https://learn.microsoft.com/azure/foundry/foundry-models/quotas-limits
+    quote: "Quotas and limits aren't enforced at the tenant level."
+  - id: multi
+    claim: "Shared resource gives no network isolation; gateway metering."
+    url: https://learn.microsoft.com/azure/architecture/guide/multitenant/service/foundry-models
+    quote: "You can't provide network-level isolation by using this approach."
+  - id: multi-metric
+    claim: "Token metrics over the limit are discarded."
+    url: https://learn.microsoft.com/azure/architecture/guide/multitenant/service/foundry-models
+    quote: "The policy silently discards dimension values and time series that exceed the limit."
+  - id: safety
+    claim: "Default safety policies."
+    url: https://learn.microsoft.com/azure/foundry/guardrails/default-safety-policies
+    quote: "Document attack detection is off by default and must be enabled."
+  - id: safety-agent
+    claim: "Agent guardrail overrides model guardrail."
+    url: https://learn.microsoft.com/azure/foundry/guardrails/how-to-create-guardrails
+    quote: "For agents, the agent's guardrail overrides the model's guardrail."
+  - id: safety-request
+    claim: "A request header guardrail overrides the deployment guardrail."
+    url: https://learn.microsoft.com/azure/foundry/guardrails/how-to-create-guardrails
+    quote: "The request-level guardrails configuration will override the deployment-level configuration for the specific API call."
+  - id: safety-request-image
+    claim: "The request-time guardrail is not available for image input."
+    url: https://learn.microsoft.com/azure/foundry/guardrails/how-to-create-guardrails
+    quote: "Guardrails specification at request time is not available for image input (chat with images) scenarios."
+  - id: logs-empty
+    claim: "Caller information can be empty."
+    url: https://learn.microsoft.com/azure/foundry/how-to/diagnostic-logging
+    quote: "Caller information can be empty, depending on the authentication or request path."
+  - id: state-cosmos-projects
+    claim: "Cosmos DB throughput multiplies by project count."
+    url: https://learn.microsoft.com/azure/foundry/agents/concepts/standard-agent-setup
+    quote: "For multiple projects, multiply by the number of projects."
+  - id: logs
+    claim: "Diagnostic logs include caller identity."
+    url: https://learn.microsoft.com/azure/foundry/how-to/diagnostic-logging
+    quote: "Microsoft Entra object ID of the authenticated user, managed identity, or service principal, where available."
+  - id: billing
+    claim: "Monitoring costs sit outside the Foundry resource scope."
+    url: https://learn.microsoft.com/azure/foundry/concepts/billing-concepts
+    quote: "They don't appear when you scope cost analysis to your Foundry resource."

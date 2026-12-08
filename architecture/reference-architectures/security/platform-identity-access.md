@@ -11,267 +11,507 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Maturity | Guidance; not deployed |
+| Maturity | Guidance. Not deployed |
 | Version | 0.1 |
-| Domain | Security and identity; governance, networking and management |
-| Owner | Identity platform owner, recommended; accountability unverified |
-| Last reviewed | 2026-12-08; authoring review only |
+| Domain | Security and identity, governance, networking and management |
+| Owner | Identity platform owner, recommended. Accountability unverified |
+| Last reviewed | 2026-12-08, authoring review only |
 
 ## Business need and platform outcome
 
+This design says how people and software get access to Azure, and who answers
+for that access. Read it if you run the identity platform, operate Azure, own a
+service or own a workload that needs access. It is not an application design.
+Start with [Start here](#start-here).
+
 The [programme](../../../TODO.md) calls for a reusable platform identity and
-access architecture, not a workload solution. Recommend a shared capability
+access architecture, not a workload solution. We recommend a shared capability
 for accountable human and non-human access to Azure management and service
-interfaces. Consumers are platform operators, service teams and workload
-owners. The intended outcome is scoped, auditable access with a manageable
-identity lifecycle (I-S01, I-S02); no organisation-specific outcome or
-service-level agreement has been supplied.
+interfaces. Consumers are platform operators, service teams and workload owners.
+The intended outcome is scoped, auditable access with a manageable identity
+lifecycle (I-S01, I-S02). No organisation-specific outcome or service-level
+agreement has been supplied.
+
+Terms used here:
+
+- **Microsoft Entra ID** is Microsoft's cloud identity service. A **tenant** is
+  your organisation's instance of it.
+- **Workload identity** is an identity for software, such as an application or
+  script. A **managed identity** is one whose credentials Azure manages.
+- **Federation** (federated trust) lets Microsoft Entra ID accept a token from
+  another issuer instead of a stored secret or certificate.
+- The **management plane** creates and changes Azure resources. A **data
+  plane** works with the data inside a service.
+- An **ADR** (architecture decision record) records why one option was chosen.
+  A **guardrail** (GR) is a repository rule for every resource.
+- A **landing zone** is the prepared Azure environment that workloads are
+  placed in.
+
+## Start here
+
+No identity pattern or deployment code exists yet. The
+[pattern catalogue](../../pattern-catalogue.md#security-identity-standard) lists
+it as planned. You can still do the steps below by hand.
+
+### Act on these warnings first
+
+**Warning: Azure mandatory multifactor authentication (MFA) applies to
+emergency access and user-based automation (I-S05).** Emergency access (break
+glass) accounts are spare administrator accounts for when normal sign-in fails.
+They must also sign in with MFA.
+
+- Enforcement has been rolling out since October 2024 for the Azure portal,
+  Microsoft Entra admin center and Microsoft Intune admin center. There it
+  covers all operations, including read.
+- It has been rolling out since 1 October 2025 for Azure CLI, Azure PowerShell,
+  the Azure mobile app, infrastructure as code tools, the Azure SDK and REST API
+  management endpoints. There it covers create, update and delete operations,
+  not read.
+- It applies to user accounts. It does not apply to workload identities such as
+  managed identities and service principals.
+- Microsoft enforces it only in the public Azure cloud.
+- Excluding an account from a Conditional Access policy does not exempt it.
+  Conditional Access is the Entra feature that sets conditions on sign-in.
+
+Do not assume your tenant's status. A Global Administrator can confirm each
+phase with Microsoft's
+[confirmation steps](https://learn.microsoft.com/en-us/entra/identity/authentication/concept-mandatory-multifactor-authentication).
+
+Give each emergency access account a passkey (FIDO2) or certificate-based MFA,
+and test sign-in (I-D03). Move automation that signs in as a user to workload
+identities (I-D02). Otherwise recovery or deployment can fail.
+
+**Warning: some identity changes cannot be undone by recreating a name
+(I-S07, I-S09).**
+
+- A recreated managed identity has a new principal ID. Its old role assignments
+  do not apply to it.
+- Moving a subscription to another Entra tenant permanently deletes all role
+  assignments. Managed identities must be recreated.
+- Removing access is not immediate. See
+  [Revoking access takes time](#revoking-access-takes-time).
+
+### What you decide and who you need
+
+Your organisation supplies every choice below. The defaults are repository
+recommendations, not approvals.
+
+| Decision | Options and recommended default | Role |
+| --- | --- | --- |
+| Entra licence tier | Free, P1, P2 or ID Governance. No default. It limits the controls you can use (see [licences](#licences-that-change-the-design)). | Identity owner and finance |
+| Identity for each workload integration | Managed identity or federation where supported (default). Managed secret only where neither fits. | Identity and consumer owners |
+| Managed identity type | User-assigned (default). System-assigned when permissions must end with one resource or logs must name the resource. | Identity and consumer owners |
+| Privileged access for people | Time-bounded elevation (default). Standing access only with reviewed justification. | Identity and security architects |
+| Emergency access | At least two accounts with standing Global Administrator, as an exception to time-bounded elevation (default). | Identity operations and security |
+| Log destination and retention | A monitored destination outside the default Entra and Azure retention. Retention values are yours. | Monitoring and security owners |
+| Service targets | Availability, fulfilment time, recovery time objective (RTO) and recovery point objective (RPO). No default. | Platform service owner and consumers |
+
+### First steps
+
+| Step | Role | Done when |
+| --- | --- | --- |
+| 1. Confirm the tenant, licences, landing-zone scopes and an owner for each role above. | Identity platform owner | Each has a named owner in your records. |
+| 2. Confirm MFA enforcement status. [Find user accounts](https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-mandatory-multifactor-authentication) that run automation, and move them to workload identities. | Identity and consumer owners | Each such account has a migration owner or is moved. Scripts that send a username and password directly (the ROPC flow) are included, because they cannot complete MFA. |
+| 3. Export the logs listed in [Logs and alerts](#logs-and-alerts-i-d04). | Monitoring owner | A test role assignment and a test sign-in appear at the destination. |
+| 4. Set up emergency access as in [I-D03](#emergency-access-i-d03). | Identity operations and security | Each account signs in with MFA and the sign-in raises an alert. |
+| 5. List human and workload identities with owner, purpose and scope. | Identity and resource owners | Each identity has an owner. Unowned ones are flagged. |
+| 6. Choose the identity type for each integration, and check that the target supports it. | Identity and consumer owners | The choice and the support check are recorded. |
+| 7. Grant the least access needed, then run the checks below. | Resource owners | All checks pass and results are kept. |
+
+### How to tell an integration works
+
+1. The identity gets a token.
+2. An allowed operation succeeds.
+3. An operation that was not granted is refused.
+4. The role assignment appears in the audit trail.
+5. After you remove the grant and wait for the delay, the operation is refused.
+
+For emergency access, the check is that the account signs in with MFA and can do
+an administrative task.
 
 ## Applicability and boundaries
 
-Use for Azure platform access and the identity interfaces offered to
-workloads. Microsoft Entra ID is an external identity dependency; Azure
+Use this for Azure platform access and the identity interfaces offered to
+workloads. Microsoft Entra ID is an external identity dependency. Azure
 resource authorisation and each service's data authorisation are separate
-boundaries. This does not design applications, workforce HR processes,
-tenant creation, a complete conditional-access configuration, or identity
-for every external service. Workload owners select and validate their own
-service permissions and application authorisation.
+boundaries.
 
-Assume an existing tenant, authoritative identity lifecycle, authorised
+This does not design applications, workforce HR processes, tenant creation, a
+complete Conditional Access configuration, or identity for every external
+service. Workload owners select and validate their own service permissions and
+application authorisation.
+
+We assume an existing tenant, authoritative identity lifecycle, authorised
 administrators and landing-zone scopes. Identity, governance and security
-owners must confirm each assumption, available licences and service support;
-otherwise onboarding and privileged operations cannot be committed. Existing
+owners must confirm each assumption, available licences and service support.
+Otherwise onboarding and privileged operations cannot be committed. Existing
 estate, tenant settings and target configuration are unverified.
 
 ### Platform service contract
 
 | Contract element | Recommended scope, expectation or gap | Owner and evidence |
 | --- | --- | --- |
-| Consumers and interfaces | Human sign-in and privileged administration; workload identity and federated trust where supported; Azure management and service-specific authorisation. Interface versions and supported clients TBD. | Identity platform and consumer owners; agreement unverified. |
-| Variants and prerequisites | Managed identity or federation where supported; controlled credential fallback if not. Consumer supplies owner, purpose, scope, lifecycle and recovery dependencies. Licensing, tenant, trust and compatibility are prerequisites to verify. | Identity and service owners; no validated support matrix. |
-| Service expectations | Availability, support hours, access fulfilment time, recovery time and recovery point targets TBD. No measurable SLO is agreed. | Platform service owner and consumers; agreement missing. |
-| Ownership and boundaries | Identity team operates identity and access lifecycle; resource owners approve and validate service permissions; security reviews risk; provider operates its service boundary under its terms. Escalation and emergency authority TBD. | Recommended roles; no operating agreement. |
+| Consumers and interfaces | Human sign-in and privileged administration. Workload identity and federated trust where supported. Azure management and service-specific authorisation. Interface versions and supported clients to be decided (TBD). | Identity platform and consumer owners. Agreement unverified. |
+| Variants and prerequisites | Managed identity or federation where supported, controlled credential fallback if not. Consumer supplies owner, purpose, scope, lifecycle and recovery dependencies. Licensing, tenant, trust and compatibility are prerequisites to verify. | Identity and service owners. No validated support matrix. |
+| Service expectations | Availability, support hours, access fulfilment time, RTO and RPO targets TBD. No measurable service level objective (SLO) is agreed. | Platform service owner and consumers. Agreement missing. |
+| Ownership and boundaries | Identity team operates the identity and access lifecycle. Resource owners approve and validate service permissions. Security reviews risk. The provider operates its service boundary under its terms. Escalation and emergency authority TBD. | Recommended roles. No operating agreement. |
 
 ## Requirements and traceability
 
 Local IDs identify recommended design requirements, not approved organisational
 requirements. Repository guardrails are architecture requirements in their
-stated scope; they do not prove a control is deployed.
+stated scope. They do not prove a control is deployed.
 
 | Source ID | Source and provenance | Verification |
 | --- | --- | --- |
-| I-S01 | [Programme](../../../TODO.md), agreed 2026-12-08; [domain register](../../capabilities/azure-domain-register.yaml) v1. | Repository files read 2026-12-08. |
-| I-S02 | [Microsoft identity and access guidance](https://learn.microsoft.com/en-us/azure/well-architected/security/identity-access). | Checked during authoring on 2026-12-08 for least privilege, audited access and use-case specificity; not independently verified by the author. Not an organisational requirement. |
-| I-S03 | [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md). | Repository files read 2026-12-08; apply only where relevant. |
-| I-S04 | [ADR catalogue](../../adrs/README.md), identity and privileged access candidate. | Repository file read 2026-12-08; candidate only, not an accepted ADR. |
-| I-S05 | [Mandatory multifactor authentication](https://learn.microsoft.com/en-us/entra/identity/authentication/concept-mandatory-multifactor-authentication). | Checked 2026-12-08 for Azure sign-in enforcement, including emergency-access accounts and command-line and automation tools. |
+| I-S01 | [Programme](../../../TODO.md), agreed 2026-12-08. | Repository files read 2026-12-08. |
+| I-S02 | [Microsoft identity and access guidance](https://learn.microsoft.com/en-us/azure/well-architected/security/identity-access). | Checked 2026-12-08 for least privilege, audited access, use-case specificity and the Entra ID outage trade-off. Not independently verified. Not an organisational requirement. |
+| I-S03 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md). | Repository files read 2026-12-08. Apply only where relevant. |
+| I-S04 | [ADR catalogue](../../standards/decisions/README.md), identity and privileged access candidate. | Repository file read 2026-12-08. Candidate only, not an accepted ADR. |
+| I-S05 | [Mandatory multifactor authentication](https://learn.microsoft.com/en-us/entra/identity/authentication/concept-mandatory-multifactor-authentication). | Checked 2026-12-08 for phases, applications, operations, accounts and cloud scope. Not independently verified. |
+| I-S06 | [Managed identities overview](https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/overview). | Checked 2026-12-08 for identity types, lifecycle and federated credential use. Not independently verified. |
+| I-S07 | [Managed identity best practices](https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations). | Checked 2026-12-08 for type choice, assignment risk, token caching and orphaned assignments. Not independently verified. |
+| I-S08 | [Emergency access accounts](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access). | Checked 2026-12-08. Not independently verified. |
+| I-S09 | [Troubleshoot Azure RBAC](https://learn.microsoft.com/en-us/azure/role-based-access-control/troubleshooting) (role-based access control). | Checked 2026-12-08 for propagation, recreated identities and tenant transfer. Not independently verified. |
+| I-S10 | [Entra data retention](https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-reports-data-retention), [Entra log categories](https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-diagnostic-settings-logs-options) and [Azure activity log](https://learn.microsoft.com/en-us/azure/azure-monitor/platform/activity-log). | Checked 2026-12-08 for retention, log categories and what is not recorded. Not independently verified. |
+| I-S11 | [ID Governance licensing](https://learn.microsoft.com/en-us/entra/id-governance/licensing-fundamentals). | Checked 2026-12-08 for elevation and access review licences. Not independently verified. |
+| I-S12 | [Federated credential considerations](https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation-considerations), [matching rules](https://learn.microsoft.com/en-us/graph/api/resources/federatedidentitycredentials-overview) and [flexible credentials (preview)](https://learn.microsoft.com/en-us/entra/workload-id/workload-identities-flexible-federated-identity-credentials) and [application trust of a managed identity](https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation-config-app-trust-managed-identity). | Checked 2026-12-08. Not independently verified. |
+| I-S13 | [Tokens in Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/identity/devices/concept-tokens-microsoft-entra-id). | Checked 2026-12-08 for access token lifetime and revocation. Not independently verified. |
 
 | Requirement ID | Recommended requirement and source | Target or acceptance | Design and decision | Validation and evidence |
 | --- | --- | --- | --- | --- |
-| I-R01 | Identify humans and non-human actors and bound grants to use cases (I-S02, I-S04). | Owner-approved inventory and scope matrix; criteria TBD. | I-D01, I-D02. | Access review and allowed/denied tests; identity and resource owners; evidence missing. |
-| I-R02 | Audit grants and privileged access and respond to misuse (I-S02). | Event coverage, retention and detection targets TBD. | I-D01, I-D04. | Security tests and incident exercise; evidence missing. |
-| I-R03 | Protect credential and transport paths, preferring supported managed identity (I-S03 GR-002). | Approved baseline and fallback criteria TBD. | I-D02; [secrets platform design](secrets-key-management-platform.md). | Compatibility and transport tests; evidence missing. |
-| I-R04 | Provide recovery of critical access and dependency failure response (I-S01, I-S04). | Availability, RTO/RPO and emergency access exercise criteria TBD. | I-D03. | Identity and operations owners exercise recovery; evidence missing. |
-| I-R05 | Bound onboarding, change, offboarding and support interfaces (I-S01, I-S04). | Contract, version and fulfilment targets TBD. | I-D01, I-D04. | Consumer acceptance and lifecycle rehearsal; evidence missing. |
-| I-R06 | Plan capacity and cost attribution (I-S01, I-S03 GR-003 for taggable Azure resources). | Scale, latency, cost and allocation targets TBD. | I-D04. | Forecast and allocation review; finance and identity owners; evidence missing. |
+| I-R01 | Identify humans and non-human actors and bound grants to use cases (I-S02, I-S04). | Owner-approved inventory and scope matrix. Criteria TBD. | I-D01, I-D02. | Access review and allowed and denied tests by identity and resource owners. Evidence missing. |
+| I-R02 | Audit grants and privileged access and respond to misuse (I-S02). | Event coverage, retention and detection targets TBD. | I-D01, I-D04. | Security tests and incident exercise. Evidence missing. |
+| I-R03 | Protect credential and transport paths, preferring supported managed identity (I-S03 GR-002). | Approved baseline and fallback criteria TBD. | I-D02, [secrets platform design](secrets-key-management-platform.md), [private Key Vault pattern](../../patterns/security/private-key-vault.md). | Compatibility and transport tests. Evidence missing. |
+| I-R04 | Provide recovery of critical access and dependency failure response (I-S01, I-S04). | Availability, RTO, RPO and emergency access exercise criteria TBD. | I-D03. | Identity and operations owners exercise recovery. Evidence missing. |
+| I-R05 | Bound onboarding, change, offboarding and support interfaces (I-S01, I-S04). | Contract, version and fulfilment targets TBD. | I-D01, I-D04. | Consumer acceptance and lifecycle rehearsal. Evidence missing. |
+| I-R06 | Plan capacity and cost attribution (I-S01, I-S03 GR-003 for taggable Azure resources). | Scale, latency, cost and allocation targets TBD. | I-D04. | Forecast and allocation review by finance and identity owners. Evidence missing. |
 
 | Artefact or record | Revision and source of truth | Related IDs and links | Owner and verification |
 | --- | --- | --- | --- |
-| I-R01–I-R06, I-D01–I-D04 | This design v0.1; recommended local traceability, not a shared automated model. | I-S01–I-S04; tables below. | Identity architect; owner confirmation and review pending. |
-| GR-002, GR-003 | Repository guardrail files, revision unrecorded. | I-R03, I-R06; lifecycle table below. | Security and policy owners; actual coverage and revision pending. |
-| Identity candidate | ADR catalogue, not an ADR number or approval. | I-D01–I-D03. | Architecture and identity decision owners to confirm; consequential ADR needed. |
-| Pattern, deployment and evidence | No security pattern or identity deployment root documented; tested revision and evidence absent. | I-R01–I-R06; pattern and deployment tables below. | Engineering and identity owners to provide records. |
+| I-R01–I-R06, I-D01–I-D04 | This design v0.1. Recommended local traceability, not a shared automated model. | I-S01–I-S13, tables below. | Identity architect. Owner confirmation and review pending. |
+| GR-002, GR-003 | Repository guardrail files, revision unrecorded. | I-R03, I-R06, lifecycle table below. | Security and policy owners. Actual coverage and revision pending. |
+| Identity candidate | ADR catalogue, not an ADR number or approval. | I-D01–I-D03. | Architecture and identity decision owners to confirm. Consequential ADR needed. |
+| Pattern, deployment and evidence | No identity pattern or identity deployment root documented. The only security pattern is private Key Vault (guidance). Tested revision and evidence absent. | I-R01–I-R06, pattern and deployment tables below. | Engineering and identity owners to provide records. |
 
 ## Platform architecture
 
 ### Topology and flows
 
-**Diagram placeholder:** create a logical trust-boundary view
-showing human operators and workload identities, external identity provider,
-Azure management plane, service data planes, governance and monitoring.
-Label recommended elements, direction, responsibilities and access boundaries;
-show emergency access and credential fallback without sensitive identifiers.
+**Diagram placeholder:** create a logical trust-boundary view showing human
+operators and workload identities, the external identity provider, the Azure
+management plane, service data planes, governance and monitoring. Label
+recommended elements, direction, responsibilities and access boundaries. Show
+emergency access and credential fallback without sensitive identifiers.
 Editable source and rendered diagram do not yet exist.
 
-1. A human requests an identity and scoped access; the identity provider
+1. A human requests an identity and scoped access. The identity provider
    authenticates, then the target management or service interface separately
    authorises the request. Approval and grant mechanisms are recommended, not
    shown as implemented.
-2. A workload obtains an identity or federates through a supported trust;
-   it presents an appropriate token to the target, whose owner grants and
-   verifies only the required operations. Compatibility remains unverified.
-3. Authorised operators change grants or trust settings; audit signals flow
-   to an independently owned monitoring boundary. Coverage and routing must
-   be tested, including failure and denied access.
+2. A workload obtains an identity or federates through a supported trust. It
+   presents an appropriate token to the target, whose owner grants and verifies
+   only the required operations. Compatibility remains unverified.
+3. Authorised operators change grants or trust settings. Audit signals flow to
+   an independently owned monitoring boundary. Coverage and routing must be
+   tested, including failure and denied access.
 
 ### Components, standards and interfaces
 
 | Building block | Platform role and requirements | Interface or dependency | Owner and evidence |
 | --- | --- | --- | --- |
-| Identity provider | Human and non-human identity, I-R01–I-R05. | Entra tenant, authentication and identity lifecycle; exact methods and versions TBD. | Identity owner; configuration unverified. |
-| Azure and service authorisation | Scoped management and service access, I-R01–I-R03. | Azure role assignments and service-specific data access; management access must not be assumed to grant or restrict data access. | Resource/service owners; tests missing. |
-| Workload trust | Reduce persistent credentials, I-R01, I-R03. | Managed identity or federation subject to support; fallback to managed secrets. | Identity and consumer owners; compatibility unverified. |
-| Audit and operations | Access events, response and recovery, I-R02, I-R04–I-R06. | Monitoring, retention, support and emergency procedures. | Security and operations owners; agreement missing. |
+| Identity provider | Human and non-human identity, I-R01–I-R05. | Entra tenant, authentication and identity lifecycle. Exact methods and versions TBD. | Identity owner. Configuration unverified. |
+| Azure and service authorisation | Scoped management and service access, I-R01–I-R03. | Azure role assignments and service-specific data access. Management access must not be assumed to grant or restrict data access. | Resource and service owners. Tests missing. |
+| Workload trust | Reduce persistent credentials, I-R01, I-R03. | Managed identity or federation subject to support, with fallback to managed secrets. Fallback secrets follow the [Key Vault standard](../../standards/key-vault.md). | Identity and consumer owners. Compatibility unverified. |
+| Audit and operations | Access events, response and recovery, I-R02, I-R04–I-R06. | Monitoring, retention, support and emergency procedures. | Security and operations owners. Agreement missing. |
+
+No resource standard exists for identity resources such as managed identities.
+The [standards index](../../standards/README.md) lists what is written.
 
 ### Enterprise integration
 
 | Integration | Interface and dependency | Responsibilities | Evidence or gap |
 | --- | --- | --- | --- |
-| Landing zone | Tenant, hierarchy and resource scopes. | Governance defines scopes; resource owners approve grants. | Existing placement unverified. |
-| Identity | Source identities, trust, lifecycle and emergency access. | Identity owner operates; consumers supply identity ownership. | Licence, trust and recovery design unverified. |
-| Networking | Approved paths for administration and identity dependencies. | Network owner validates flows; identity owner validates reachability. | GR-001 applies to relevant network paths, not to an Entra tenant as a generic resource control; flow design missing. |
+| Landing zone | Tenant, hierarchy and resource scopes. | Governance defines scopes. Resource owners approve grants. | Existing placement unverified. |
+| Identity | Source identities, trust, lifecycle and emergency access. | Identity owner operates. Consumers supply identity ownership. | Licence, trust and recovery design unverified. |
+| Networking | Approved paths for administration and identity dependencies. | Network owner validates flows. Identity owner validates reachability. | GR-001 applies to relevant network paths, not to an Entra tenant as a generic resource control. Flow design missing. |
 | Governance | Role design, separation of duties and exceptions. | Governance and security owners agree approvals and review cadence. | Scope and approval authority unverified. |
-| Monitoring | Access, grant and trust events, retention and incident routing. | Monitoring owner operates collection; security responds; resource owners investigate. | Event coverage and destinations unverified. |
+| Monitoring | Access, grant and trust events, retention and incident routing. See [central monitoring](../../patterns/management/central-monitoring.md). | Monitoring owner operates collection. Security responds. Resource owners investigate. | Event coverage and destinations unverified. |
 
 ## Managed identities
 
 [Managed identities for Azure resources](https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/overview)
 let supported Azure compute and hosting resources get Microsoft Entra tokens
 without managing credentials. The target must support Entra authentication.
-Microsoft states:
+Microsoft states (I-S06):
 
 - A system-assigned identity belongs to one resource and is deleted with it.
 - A user-assigned identity is a separate resource that several resources can
   share. It must be deleted explicitly.
 - An identity has no use until it is authorised on the target.
-- A managed identity can be a federated credential on an Entra application.
-- Microsoft recommends user-assigned identities for Microsoft services.
+- User-assigned identities are the recommended type for Microsoft services. The
+  page does not define "Microsoft services".
 
-Recommended (I-D02): choose the type by lifecycle and isolation. Use
-user-assigned identities where access must exist before deployment or survive
-resource replacement; use system-assigned identities where one resource needs
-its own. Sharing an identity shares its permissions, so name an owner, grant
-least privilege and remove unused identities and role assignments. Service
-support must be checked for each integration.
+Recommended (I-D02): start with user-assigned, and choose by lifecycle and
+isolation (I-S07).
+
+| Choose | When |
+| --- | --- |
+| User-assigned (default) | Access must exist before deployment or survive resource replacement. Several resources need the same permissions. Resources are created and deleted often. |
+| System-assigned | One resource needs its own identity. Permissions must end with the resource. Logs must show which resource acted. |
+
+If a workload must act as an Entra application, use a user-assigned managed
+identity as that application's federated credential (I-S12). Assign the identity
+to the Azure compute that hosts the workload. The identity and the app
+registration must be in the same tenant. The credential replaces a client secret
+or certificate. An application or a user-assigned managed identity accepts at
+most 20 federated identity credentials in total (I-S12).
+
+Sharing an identity shares its permissions. Name an owner, grant least
+privilege and remove unused identities and role assignments. Role assignments
+are not deleted automatically when either identity type is deleted (I-S07).
+Service support must be checked for each integration.
+
+**Control of the host is control of the identity (I-S07).** Anyone who can
+install or run code on a resource can use every identity assigned to it. Anyone
+who can assign a user-assigned identity can attach it to another resource and
+use its permissions. Restrict both rights.
+
+**Limit federated trust (I-S12).** Microsoft Entra ID matches issuer, subject
+and audience exactly, including case. Recommended: record each of the three
+values, and review every trust change. Anyone permitted to create an app
+registration and add a secret or certificate to it can also add a federated
+credential. Flexible federated identity credentials (preview) allow expression
+matching on the subject. This design does not cover them.
 
 ## Technical design and decisions
 
 The following are recommended community defaults informed by I-S02 and the
 repository candidate, not Microsoft mandates or accepted organisation
 decisions. Use independently owned identities, purpose-specific grants and
-reviewed trust boundaries; avoid assuming a single role covers both
-management and data access. Agree how privileges are granted, removed,
-monitored and recovered before offering an interface.
+reviewed trust boundaries. Do not assume a single role covers both management
+and data access. Agree how privileges are granted, removed, monitored and
+recovered before offering an interface.
 
 | Decision ID | Requirements | Choice, rationale and trade-off | Status and evidence | Recommended owner |
 | --- | --- | --- | --- | --- |
-| I-D01 | I-R01, I-R02, I-R05 | Individual accountability, least privilege and time-bounded elevation where feasible; standing access only with reviewed justification. More review and operational latency than broad persistent access. | Recommended; I-S02, I-S04; no acceptance or specific ADR. | Identity and security architects. |
-| I-D02 | I-R01, I-R03 | Prefer supported managed identities or federation; managed secret fallback with restricted access, rotation and monitoring. Federation adds trust maintenance; fallback adds credential exposure. | Recommended; I-S03, I-S04; service support unverified. | Identity and consumer owners. |
-| I-D03 | I-R04 | Separately controlled, tested emergency access and dependency recovery; avoid sole reliance on an ordinary administrator path. Dedicated controls add maintenance and concentrated risk. | Recommended; I-S04; no exercise or approval. | Identity operations and security. |
-| I-D04 | I-R02, I-R05, I-R06 | Inventory access and route audit signals to an agreed operations service; periodically review privileges, capacity and cost. Centralisation adds dependency and telemetry cost. | Recommended; I-S02, I-S04; no contract. | Identity and monitoring owners. |
+| I-D01 | I-R01, I-R02, I-R05 | Individual accountability, least privilege and time-bounded elevation where feasible. Standing access only with reviewed justification. Candidate mechanisms: Azure RBAC for Azure roles, assigned to groups, and Privileged Identity Management (PIM) for elevation. More review and operational latency than broad persistent access. | Recommended (I-S02, I-S04). No acceptance or specific ADR. | Identity and security architects. |
+| I-D02 | I-R01, I-R03 | Prefer supported managed identities or federation. Managed secret fallback with restricted access, rotation and monitoring. Federation adds trust maintenance. Fallback adds credential exposure. | Recommended (I-S03, I-S04). Service support unverified. | Identity and consumer owners. |
+| I-D03 | I-R04 | Separately controlled, tested emergency access and dependency recovery, with no sole reliance on an ordinary administrator path. Dedicated controls add maintenance and concentrated risk. | Recommended (I-S04, I-S08). No exercise or approval. | Identity operations and security. |
+| I-D04 | I-R02, I-R05, I-R06 | Inventory access and route audit signals to an agreed operations service. Periodically review privileges, capacity and cost. Centralisation adds dependency and telemetry cost. | Recommended (I-S02, I-S04). No contract. | Identity and monitoring owners. |
 
-**Warning: Azure mandatory multifactor authentication (MFA) applies to
-emergency access and user-based automation (I-S05).** Emergency-access (break
-glass) accounts must also sign in with MFA once enforcement begins. Enforcement
-covers create, update and delete operations through tools including Azure CLI,
-Azure PowerShell, infrastructure as code tools and REST API endpoints.
-Recommended (I-D02, I-D03): give each emergency-access account a
-passkey (FIDO2) or certificate-based MFA and test sign-in, and move automation
-that signs in as a user to workload identities. Otherwise recovery or
-deployment can fail.
+Warning: groups and managed identities do not mix well for urgent changes. A
+change to a managed identity's group membership can take several hours to apply.
+Where speed matters, grant roles directly to a user-assigned identity (I-S07).
 
-Consequential identity choices need an ADR through the repository owner;
-[ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) remains
-Recommended for network design, not an identity decision. Exceptions need scope,
-reason, compensating controls, risk owner, approval evidence and review or
-expiry date; none are recorded or approved.
+### Emergency access (I-D03)
+
+Emergency accounts guard against federation outage, unavailable MFA methods, a
+departed last administrator and failed elevation approval. A Conditional Access
+policy can also lock them out. Recommended, following Microsoft's guidance
+(I-S08):
+
+- Keep at least two accounts.
+- Make them cloud-only on the `.onmicrosoft.com` domain, not federated or
+  synchronised from on-premises.
+- Give them Global Administrator as an active permanent assignment, not
+  eligible. This is the stated exception to I-D01.
+- Use a passkey (FIDO2), or certificate-based authentication if you already run
+  a public key infrastructure. Use a method that differs from your normal
+  administrator accounts. This also meets mandatory MFA.
+- Do not tie shared accounts to one person or an employee's device. Microsoft
+  also allows individual emergency accounts per administrator. Choose one.
+- Store credentials in secure, fireproof, separate locations that authorised
+  people can reach. Do not let credentials or devices expire or be removed by
+  inactivity clean-up.
+- Use a designated secure workstation.
+- Exclude the accounts from Conditional Access policies that block or restrict
+  sign-in. Report-only policies need no exclusion.
+- Alert on every sign-in and audit event from these accounts, and review each
+  use.
+- Test sign-in and an administrative task at least every 90 days, and after
+  staff or subscription changes.
+
+Global Administrator is an Entra role. How emergency accounts get Azure resource
+access is not decided here (I-O06).
+
+Emergency accounts depend on Microsoft Entra ID. They do not recover from an
+Entra ID outage, and Microsoft states there is no workaround until Microsoft
+fixes it (I-S02).
+
+### Licences that change the design
+
+Licence tier is your input. Check current terms and prices before you commit
+(I-S05, I-S11).
+
+| Feature | Licence stated by Microsoft | Without it |
+| --- | --- | --- |
+| PIM time-bounded elevation | Entra ID P2 or ID Governance | Recommended: keep standing grants few and narrow, with justification and manual review. |
+| Access reviews | ID Governance. Some capabilities might operate with P2 | Recommended: review the inventory by hand on a set cadence. |
+| Conditional Access | Entra ID P1 or P2 | Microsoft says to enable security defaults. |
+| Conditional Access for workload identities | A workload identities licence | Restrict the identity's grants and monitor its sign-ins. This is a recommendation, not an equivalent control. |
+
+Warning: if a PIM licence expires, eligible role assignments are removed.
+Active time-bound assignments become permanent.
+
+### Logs and alerts (I-D04)
+
+Default retention is short and an upgrade does not bring back expired data
+(I-S10). Export before you need it.
+
+| Source | Default retention | Export or enable |
+| --- | --- | --- |
+| Entra audit and sign-in logs | 7 days on Free, 30 days on P1 and P2 | Diagnostic settings: `AuditLogs`, `SignInLogs`, `NonInteractiveUserSignInLogs`, `ServicePrincipalSignInLogs`, `ManagedIdentitySignInLogs`. A Security Administrator creates the setting. Endpoints might need other roles and licences. |
+| Azure activity log | 90 days | Diagnostic setting for each subscription you monitor. It does not record requests rejected at authentication or authorisation before an operation starts, and does not typically record reads. |
+| Resource logs (data plane) | Not collected by default | Diagnostic setting on each resource. |
+
+Recommended alerts: every emergency account sign-in, role assignment changes and
+federated credential changes. Retention values and alert routing are yours.
+
+### Revoking access takes time
+
+Removing a role, group membership or trust can leave access working for a time
+(I-S07, I-S09, I-S13).
+
+- Role assignment changes can take up to 10 minutes. Data access from a
+  built-in role with data actions at management group scope can take several
+  hours.
+- A change to a managed identity's group or role membership can take several
+  hours. You cannot force its token to refresh before expiry.
+- An access token already issued can stay valid until it expires. It can be
+  revoked early only where the application supports continuous access
+  evaluation.
+
+Do not close an incident or offboarding until a test after the delay shows
+access is refused. For urgent cases, also contain at the target. The target
+owner must name and test that step for each service, because this design does
+not verify one.
+
+### Recovering a deleted or recreated identity
+
+A recreated identity has a new principal ID (I-S09). Keep a maintained record of
+each identity's role assignments and federated trusts, outside the identity
+itself.
+
+1. Recreate the identity and record the new principal ID.
+2. Remove the old role assignments, shown as "Identity not found".
+3. Create new role assignments with new names. Reusing the old assignment name
+   fails.
+4. Recreate federated trusts, and update any trust that names the old principal
+   ID.
+5. Run the [integration checks](#how-to-tell-an-integration-works).
+
+Mandatory MFA for emergency accounts and automation is covered in
+[Start here](#act-on-these-warnings-first) (I-S05, I-D02, I-D03).
+
+Consequential identity choices need an ADR through the repository owner.
+[ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md)
+remains Recommended for network design, not an identity decision. Exceptions
+need scope, reason, compensating controls, risk owner, approval evidence and
+review or expiry date. None are recorded or approved.
 
 ### Alternatives and variants
 
 | Alternative | IDs | Fit and trade-off |
 | --- | --- | --- |
-| Standing broad privileges | I-R01, I-D01 | May be necessary for a documented operational constraint; increases exposure and review burden. Not the recommended default. |
-| Managed identity / federation | I-R03, I-D02 | Prefer where both ends support the trust; confirm lifecycle, permissions and failure recovery per integration. |
-| Managed credential fallback | I-R03, I-D02 | Use only where supported identity approaches do not fit; ownership, rotation and secret-store dependency are required, not yet agreed. |
+| Standing broad privileges | I-R01, I-D01 | May be necessary for a documented operational constraint. Increases exposure and review burden. Not the recommended default. |
+| Managed identity or federation | I-R03, I-D02 | Prefer where both ends support the trust. Confirm lifecycle, permissions and failure recovery per integration. |
+| Managed credential fallback | I-R03, I-D02 | Use only where supported identity approaches do not fit. Ownership, rotation and secret-store dependency are required, not yet agreed. |
 
 ## Security and threat model
 
 Assets are identities, grants, trust configurations, credentials and audit
 records. The principal trust transitions are identity provider to Azure,
 operator to management plane and workload to service data plane. A formal
-threat model has not been supplied; security owner must complete and accept
+threat model has not been supplied. The security owner must complete and accept
 one. The mitigations below are recommendations, not evidence of protection.
 
-| Threat / risk ID | Requirements and controls | Recommended mitigation and owner | Tests and evidence | Residual risk and disposition |
+| Threat or risk ID | Requirements and controls | Recommended mitigation and owner | Tests and evidence | Residual risk and disposition |
 | --- | --- | --- | --- | --- |
-| I-T01: compromised privileged identity changes resources | I-R01, I-R02; no identity-specific guardrail. | Scoped, time-bounded access and audit; identity/security owners. | Elevation and alert tests missing. | Privileged session or approval compromise remains; risk owner and acceptance unverified. |
-| I-T02: stolen workload credential or abused federation trust | I-R01, I-R03; GR-002. | Prefer supported credentialless trust, restrict scope and rotate fallback; identity and consumer owners. | Trust and revocation tests missing. | Token or trust compromise remains; security acceptance unverified. |
-| I-T03: audit loss or emergency-access misuse | I-R02, I-R04; no specific guardrail. | Separate monitoring and emergency controls, periodic exercises; security/operations owners. | Detection and recovery exercise missing. | Provider or monitoring outage and privileged misuse remain; acceptance unverified. |
+| I-T01: compromised privileged identity changes resources | I-R01, I-R02. No identity-specific guardrail. | Scoped, time-bounded access and audit. Identity and security owners. | Elevation and alert tests missing. | Privileged session or approval compromise remains. Risk owner and acceptance unverified. |
+| I-T02: stolen workload credential, misused host identity or abused federation trust | I-R01, I-R03, GR-002. | Prefer supported credentialless trust, restrict scope, host access and identity assignment, review trusts and rotate fallback. Identity and consumer owners. | Trust and revocation tests missing. | Token or trust compromise remains, and revocation is delayed. Security acceptance unverified. |
+| I-T03: audit loss or emergency access misuse | I-R02, I-R04. No specific guardrail. | Separate monitoring and emergency controls, periodic exercises. Security and operations owners. | Detection and recovery exercise missing. | Provider or monitoring outage and privileged misuse remain. Acceptance unverified. |
 
 ## Pattern selection
 
 | Requirement | Pattern and readiness | Platform fit | Dependencies and gap |
 | --- | --- | --- | --- |
-| I-R01–I-R05 | [Security patterns](../../patterns/security/README.md): none documented or deployable. | Identity and trust building blocks need a service-level pattern. | Identity and engineering owners to define interfaces, tests and controls; no golden component. |
-| I-R03 | [Secrets platform design](secrets-key-management-platform.md), not a pattern. | Credential fallback dependency. | No supported or deployed secret-store contract yet. |
+| I-R01–I-R05 | No identity pattern. The [pattern catalogue](../../pattern-catalogue.md#security-identity-standard) lists it as planned. | Identity and trust building blocks need a service-level pattern. | Identity and engineering owners to define interfaces, tests and controls. No reusable component. |
+| I-R03 | [Private Key Vault pattern](../../patterns/security/private-key-vault.md), the only entry in [security patterns](../../patterns/security/README.md). Guidance. A Terraform module exists, with no policy controls and no Azure test. | Secret store for credential fallback. See also the [secrets platform design](secrets-key-management-platform.md). | No supported or deployed secret-store contract yet. |
 
 ## Well-Architected Framework and evidence
 
-Platform-level assessment only, not certification. I-S02 was checked during
-authoring on 2026-12-08 for the stated identity guidance only; it was not
-independently verified by the author. Other product-specific behaviours,
-limits and availability need primary-source verification.
+This is a platform-level assessment only, not certification. I-S02 was checked
+on 2026-12-08 for the stated identity guidance only. It was not independently
+verified. Other product-specific behaviours, limits and availability need
+primary-source verification.
 
 | Pillar | Requirements, decisions and evidence | Trade-off or gap | Related guidance |
 | --- | --- | --- | --- |
-| Reliability | I-R04, I-D03; exercise evidence missing. | Emergency path and upstream provider failure recovery TBD. | I-S02; recovery details unverified. |
-| Security | I-R01–I-R03, I-D01–I-D02; I-S02. | Privilege restrictions versus operational delay; no tenant control evidence. | I-S02. |
-| Cost Optimization | I-R06, I-D04; no cost baseline. | Identity features, telemetry and support can add cost; licences unverified. | I-S01, I-S04; service pricing unverified. |
-| Operational Excellence | I-R02, I-R05, I-D04; no runbooks. | Central audit supports response but increases dependencies. | I-S02 for audited access. |
-| Performance Efficiency | I-R05–I-R06, I-D02; no load evidence. | Token acquisition and trust dependencies may affect consumers; limits unverified. | I-S01; product limits require verification. |
+| Reliability | I-R04, I-D03. Exercise evidence missing. | Entra ID is a single point of failure with no workaround during its outage. Emergency path recovery targets TBD. | I-S02, I-S08. |
+| Security | I-R01–I-R03, I-D01–I-D02. | Privilege restrictions versus operational delay. No tenant control evidence. | I-S02. |
+| Cost Optimization | I-R06, I-D04. No cost baseline. | Paid licences, log storage and support add cost. Amounts unverified. | I-S01, I-S04, I-S11. Service pricing unverified. |
+| Operational Excellence | I-R02, I-R05, I-D04. No runbooks for identity. | Central audit supports response but increases dependencies. | I-S02 for audited access. |
+| Performance Efficiency | I-R05–I-R06, I-D02. No load evidence. | Token acquisition and trust dependencies may affect consumers. Limits unverified. | I-S01. Product limits require verification. |
 
 ## Operating model and consumer lifecycle
 
 | Activity | Platform responsibility | Consumer or dependency responsibility | Evidence or action |
 | --- | --- | --- | --- |
-| Onboarding | Verify owner, use case, access scope and supported trust; establish escalation. | Request minimal operations and test allowed and denied access. | Contract, approval and runbook missing. |
-| Operations | Review grants and trust, monitor events, incidents, capacity and cost; exercise recovery. | Report ownership and dependency changes; respond to service-level alerts. | Cadence, retention and targets TBD. |
-| Change and transition | Assess affected grants, trust, clients, versions and controls; communicate, stage, test and define rollback triggers. | Test compatibility, migrate and confirm access. | Plan and approval missing; revoked credentials may not be recoverable, so define replacement and recovery before change. |
-| Exceptions and deprecation | Record scope, risk, compensating control, owner, approval and expiry; agree notice and retirement period. | Accept risk through authorised owner and migrate before retirement. | None approved; schedule TBD. |
-| Offboarding | Revoke grants and trusts, preserve authorised audit records and verify removal. | Identify dependencies and hand over ownership. | Retention and deletion approvals missing. |
+| Onboarding | Verify owner, use case, access scope and supported trust. Establish escalation. | Request minimal operations and test allowed and denied access. | Contract, approval and runbook missing. |
+| Operations | Review grants and trust, monitor events, incidents, capacity and cost. Exercise recovery. | Report ownership and dependency changes. Respond to service-level alerts. | Cadence, retention and targets TBD. |
+| Change and transition | Assess affected grants, trust, clients, versions and controls. Communicate, stage, test and define rollback triggers. | Test compatibility, migrate and confirm access. | Plan and approval missing. Revoked credentials may not be recoverable, so define replacement and recovery before change. |
+| Exceptions and deprecation | Record scope, risk, compensating control, owner, approval and expiry. Agree notice and retirement period. | Accept risk through an authorised owner and migrate before retirement. | None approved. Schedule TBD. |
+| Offboarding | Revoke grants and trusts, preserve authorised audit records and verify removal [after the delay](#revoking-access-takes-time). | Identify dependencies and hand over ownership. | Retention and deletion approvals missing. |
 
 ## Deployment and guardrails
 
 There is no documented identity deployment root, component, version or
-Terragrunt unit for this capability. The
+Terragrunt unit (one deployable folder of Terraform inputs) for this
+capability. The
 [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md)
-is scaffolding only. Future engineering must agree protected backend/state
-ownership, deployment identity, versioned inputs, testing and recovery; state
+is scaffolding only. Future engineering must agree protected backend and state
+ownership, deployment identity, versioned inputs, testing and recovery. State
 and plans may be sensitive. Flat independent modules and cross-domain
 composition only in that landing-zone root remain repository constraints.
 
-| Requirement | Pattern and component | Root / entrypoint | Inputs and evidence |
+| Requirement | Pattern and component | Root or entrypoint | Inputs and evidence |
 | --- | --- | --- | --- |
-| I-R01–I-R06 | No documented identity pattern or component. | None identified; landing zone not runnable. | Tenant, roles, trusts, state, versions and test results unverified; engineering owner. |
+| I-R01–I-R06 | No documented identity pattern or component. | None identified. Landing zone not runnable. | Tenant, roles, trusts, state, versions and test results unverified. Engineering owner. |
+
+The [coverage register](../../standards/all-resources/coverage.yaml) records
+what is automated. Every control there is partial or absent, and none has been
+verified in Azure.
 
 | Requirement and guardrail | Checkov | OPA and unit tests | Azure Policy and assignment | Coverage, evidence and owner |
 | --- | --- | --- | --- | --- |
-| I-R03, [GR-002](../../guardrails/GR-002-encryption-and-tls.md): transport and secure identity fallback | No identity-specific check identified. | No identity-specific policy or test identified. | No relevant identity-specific definition or assignment evidence. | [ACR admin check](../../../infra/policy-as-code/ACR.md) is ACR-only and does not check identity trusts, grants, TLS or secrets. Identity, security and policy owners must verify manually and commission controls. |
-| I-R06, [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md): taggable resources | No identity-specific check identified. | No identity-specific policy or test identified. | No relevant definition or assignment evidence. | [VNet](../../../infra/policy-as-code/VNet.md) and [ACR](../../../infra/policy-as-code/ACR.md) tag checks are resource-scoped partial checks, not Entra or other resource coverage. Confirm tag support and allocation; governance/policy owners. |
-| Applicable network dependencies, [GR-001](../../guardrails/GR-001-network-isolation.md) | No identity-path check identified. | No identity-path policy or test identified. | No relevant definition or assignment evidence. | ACR public-access check is not identity network-path coverage. Network and policy owners verify relevant flows separately. |
+| I-R03, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md): transport and secure identity fallback | No identity-platform check identified. Service checks exist for PostgreSQL, Event Hubs and ACR. | No identity-platform policy or test identified. Service policies and tests exist for PostgreSQL, Event Hubs and ACR. | No identity-platform definition. Service definitions exist for PostgreSQL, Event Hubs and ACR. No assignment evidence. | The PostgreSQL control checks that secure transport is required and the minimum TLS version is 1.2 or higher. It checks transport only, not identity trusts or grants. The Event Hubs control checks that local authentication is disabled and no shared access rules exist, plus minimum TLS 1.2. It does not check role assignments. The [ACR admin check](../../../infra/policy-as-code/ACR.md) is ACR-only and does not check identity trusts, grants, TLS or secrets. Identity, security and policy owners must verify manually and commission controls. |
+| I-R06, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md): taggable resources | No identity-specific check identified. | No identity-specific policy or test identified. | No relevant definition or assignment evidence. | Tag checks for AKS, PostgreSQL, Event Hubs, [VNet](../../../infra/policy-as-code/VNet.md) and [ACR](../../../infra/policy-as-code/ACR.md) are resource-scoped partial checks, not Entra or other resource coverage. Key Vault has none. Confirm tag support and allocation. Governance and policy owners. |
+| Applicable network dependencies, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | No identity-path check identified. | No identity-path policy or test identified. | No relevant definition or assignment evidence. | Service network checks, such as the ACR public-access check, are not identity network-path coverage. Network and policy owners verify relevant flows separately. |
 
-No commands were run, test revision or result is available, nor is live
-assignment or enforcement evidenced. Coordinate controls through the
-repository owner; do not infer them from a guardrail or similarly named file.
+No commands were run. No test revision or result is available, and live
+assignment or enforcement is not evidenced. Coordinate controls through the
+repository owner. Do not infer them from a guardrail or similarly named file.
 
 ## Promotion gates and acceptance
 
-Example gates only, subject to owner agreement; no approval is recorded.
+These are example gates only, subject to owner agreement. No approval is
+recorded.
 
 | Gate | Required evidence | Accountable reviewers and outcome |
 | --- | --- | --- |
-| Design | Scope, source provenance, contract, traceability and open risks reviewed. | Identity architect and repository owner; outstanding. |
-| Architecture approval | Decisions, threat model, exceptions and responsibilities accepted separately. | Architecture, security, identity and operations; all outstanding. |
-| Deployable | Pattern, root, versions, controls, tests and operational arrangements reviewed. | Engineering, security and operations; all outstanding. |
-| Environment verification | Separately authorised scope, live access tests, assignments and operations handover. | Environment owner and security; not requested or performed. |
+| Design | Scope, source provenance, contract, traceability and open risks reviewed. | Identity architect and repository owner. Outstanding. |
+| Architecture approval | Decisions, threat model, exceptions and responsibilities accepted separately. | Architecture, security, identity and operations. All outstanding. |
+| Deployable | Pattern, root, versions, controls, tests and operational arrangements reviewed. | Engineering, security and operations. All outstanding. |
+| Environment verification | Separately authorised scope, live access tests, assignments and operations handover. | Environment owner and security. Not requested or performed. |
 
-Architecture approval, deployability and environment verification are
-distinct; no environment deployment is a prerequisite for architecture
-approval or general deployability.
+Architecture approval, deployability and environment verification are distinct.
+No environment deployment is a prerequisite for architecture approval or
+general deployability.
 
 ## Validation checklist
 
-- [ ] Confirm source-of-truth, requirement targets, decisions and owner.
+- [ ] Confirm source of truth, requirement targets, decisions and owner.
 - [ ] Agree contract, trust boundaries, dependencies and interfaces.
 - [ ] Complete threat model, test controls and accept residual risks.
 - [ ] Verify five-pillar trade-offs and primary product sources.
@@ -283,22 +523,27 @@ approval or general deployability.
 
 | ID | Related IDs | Gap or risk | Owner | Validation and evidence | Status |
 | --- | --- | --- | --- | --- | --- |
-| I-O01 | I-R01–I-R06, I-D01–I-D04 | No accepted requirements, service contract, targets or decision authority. | Repository and identity owners. | Agree requirements, owners and ADR; date TBD. | Open |
-| I-O02 | I-R01–I-R04, I-T01–I-T03 | Product support, emergency access, threat model and residual risk not verified. | Security and identity owners. | Request evidence-verifier to check current primary sources; exercise controls and record acceptance; date TBD. | Open |
-| I-O03 | I-R02, I-R05–I-R06 | No runbooks, capacity, monitoring or lifecycle agreements. | Operations and consumer owners. | Agree and rehearse; evidence and date TBD. | Open |
-| I-O04 | I-R01–I-R06, GR-001–GR-003 | No relevant identity implementation, complete controls or test/assignment evidence. | Engineering and policy owners via repository owner. | Define scope, test revision and coverage; separately authorise any Azure validation. | Open |
-| I-O05 | I-R01–I-R06 | Figure, service guide and shared traceability model missing. | Architecture owner. | Request diagram and agree model and source-of-truth; date TBD. | Open |
+| I-O01 | I-R01–I-R06, I-D01–I-D04 | No accepted requirements, service contract, targets or decision authority. | Repository and identity owners. | Agree requirements, owners and ADR. Date TBD. | Open |
+| I-O02 | I-R01–I-R04, I-T01–I-T03 | Product support, emergency access, threat model and residual risk not verified. | Security and identity owners. | Request evidence-verifier to check current primary sources. Exercise controls and record acceptance. Date TBD. | Open |
+| I-O03 | I-R02, I-R05–I-R06 | No runbooks, capacity, monitoring or lifecycle agreements. | Operations and consumer owners. | Agree and rehearse. Evidence and date TBD. | Open |
+| I-O04 | I-R01–I-R06, GR-001–GR-003 | No relevant identity implementation, complete controls or test and assignment evidence. | Engineering and policy owners via repository owner. | Define scope, test revision and coverage. Separately authorise any Azure validation. | Open |
+| I-O05 | I-R01–I-R06 | Figure, service guide and shared traceability model missing. | Architecture owner. | Request diagram and agree model and source of truth. Date TBD. | Open |
+| I-O06 | I-R04, I-D03, I-T02 | Azure resource access for emergency accounts and immediate containment steps for each target are not designed. | Identity operations, security and resource owners. | Decide, then test. Date TBD. | Open |
 
 ## Related artefacts and sources
 
-- [Security patterns](../../patterns/security/README.md); identity service
-  guide and selection guide not present.
-- [ADR catalogue](../../adrs/README.md), [domain register](../../capabilities/azure-domain-register.yaml),
-  [guardrails](../../guardrails/GR-002-encryption-and-tls.md) and
+- [Security patterns](../../patterns/security/README.md). No identity service
+  guide or selection guide is present.
+- [ADR catalogue](../../standards/decisions/README.md),
+  [guardrails](../../standards/all-resources/GR-002-encryption-and-tls.md) and
   [secrets platform design](secrets-key-management-platform.md).
+- [Key Vault standard](../../standards/key-vault.md) and
+  [Key Vault runbook](../../runbooks/key-vault.md), for the credential fallback.
 - No workload composition or deployment evidence identified.
 - [Microsoft identity and access guidance](https://learn.microsoft.com/en-us/azure/well-architected/security/identity-access):
-  checked during authoring on 2026-12-08 as described in I-S02; not
-  independently verified by the author.
+  checked 2026-12-08 as described in I-S02. Not independently verified.
 - [I-S05] — [Mandatory multifactor authentication](https://learn.microsoft.com/en-us/entra/identity/authentication/concept-mandatory-multifactor-authentication):
   checked 2026-12-08 as described in I-S05.
+- [I-S06] — [Managed identities overview](https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/overview):
+  checked 2026-12-08 as described in I-S06.
+- I-S07 to I-S13 are linked in the source table above.

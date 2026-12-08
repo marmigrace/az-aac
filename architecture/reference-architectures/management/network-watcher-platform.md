@@ -11,11 +11,26 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Maturity | Guidance; draft, not deployed |
-| Version | 0.2; replaces outline 0.1 |
-| Domain | Management; networking, security, data and governance dependencies |
-| Owner | Network platform owner recommended; appointment unverified |
-| Last reviewed | 2026-12-08; sources checked on that date during research for this document; no design review |
+| Maturity | Guidance. Draft, not deployed |
+| Version | 0.2, replaces outline 0.1 |
+| Domain | Management, with networking, security, data and governance dependencies |
+| Owner | Network platform owner recommended. Appointment unverified |
+| Last reviewed | 2026-12-08. Sources checked on that date during research for this document. No design review |
+
+Azure Network Watcher is a set of tools to monitor and diagnose Azure networks
+and to log their traffic. This design is for platform and network teams that run
+virtual networks.
+
+- **Decide:** regions, flow log retention, traffic analytics, paths to monitor
+  and who may capture packets. See [key decisions](#variants-and-key-decisions).
+- **Do next:** follow [get started](#get-started).
+- **Must do:** every virtual network needs flow logs
+  ([VNET-STD-004](../../standards/virtual-network.md)).
+- **Act by 30 September 2027:** migrate any network security group (NSG) flow
+  logs. See [retirements](#retirements-and-changes).
+- **Do not delete** a Network Watcher instance without reading
+  [regional instances](#regional-instances-and-lifecycle). It cannot be
+  reverted.
 
 Statements marked **Microsoft recommends** are Microsoft advice. Statements
 marked **Recommended** are this repository's design choices. Statements marked
@@ -26,17 +41,23 @@ Azure. Keys such as [OV] are listed under
 
 ## Problem
 
-Teams that run virtual networks need to find out why a connection fails, watch
-important network paths and keep a record of traffic. Without a shared design,
-flow logging is patchy, diagnostic access is too wide, traffic records pile up
-with no owner, and a retiring log type goes unmigrated.
+Teams that run virtual networks need to:
+
+- find out why a connection fails
+- watch important network paths
+- keep a record of traffic.
+
+Without a shared design, flow logging is patchy and diagnostic access is too
+wide. Traffic records pile up with no owner. A retiring log type goes
+unmigrated.
 
 ## Drivers
 
 | Driver | Source | Status |
 | --- | --- | --- |
-| Reusable network monitoring and diagnostics | NW-SRC-002 | Authoring request; not an approved requirements record |
+| Reusable network monitoring and diagnostics | NW-SRC-002 | Authoring request. Not an approved requirements record |
 | NSG flow logs retire on 30 September 2027 | [OV], [MIG] | Product retirement |
+| Flow logs on every virtual network | [VNET-STD-004](../../standards/virtual-network.md) | Repository resource standard. It lists no exception |
 | Documented and controlled network paths | NW-SRC-003, GR-001 | Repository guardrail |
 | Protected and authenticated access to traffic data | NW-SRC-003, GR-002 | Repository guardrail |
 | Cost metadata | NW-SRC-003, GR-003 | Repository guardrail |
@@ -45,9 +66,78 @@ with no owner, and a retiring log type goes unmigrated.
 
 Expected, not measured:
 
-- operators can test and explain connectivity without building their own tools;
-- agreed networks have traffic records with a known retention;
+- operators can test and explain connectivity without building their own tools
+- virtual networks have traffic records with a known retention
 - failures on agreed paths raise alerts.
+
+## Get started
+
+Before you start, your organisation must supply:
+
+- subscriptions and regions
+- flow log retention
+- whether to use traffic analytics, and which Log Analytics workspace
+- paths to monitor
+- incident contacts and owners.
+
+Run the steps in order. The commands have not been tested in Azure. Replace each
+`<value>`. Actions for each role are under
+[identity and access](#identity-and-access).
+
+1. List the instances. You need read access to Network Watcher [RB].
+
+   ```azurecli
+   az network watcher list --out table
+   ```
+
+   Expected: one instance in each region that has virtual networks [EN]. If one
+   is missing, enable it with Network Watcher write access.
+   The resource group must already exist [EN].
+
+   ```azurecli
+   az network watcher configure --resource-group <resource-group> --locations <region> --enabled
+   ```
+
+2. Register the `Microsoft.Insights` resource provider [VFLM]. You need the
+   right to register providers on the subscription.
+
+   ```azurecli
+   az provider register --namespace Microsoft.Insights
+   ```
+
+   Expected: the provider status is **Registered** [VFLM].
+3. Create the flow log storage account in the same region and tenant as the
+   network. Do not use Premium [VFL]. Apply
+   [the storage baseline](#flow-log-and-capture-storage). You need rights to
+   create and configure storage accounts. Expected: the account meets the
+   baseline, or each difference has an approved exception.
+4. Grant the roles in [identity and access](#identity-and-access). You need
+   rights to assign roles. Expected: an allowed task works and a denied task
+   fails.
+5. Create the flow log, following [VFLM]. You need the flow log actions.
+   Set the retention your organisation chose. The command below does not set
+   retention or traffic analytics. Here `<resource-group>` is the virtual
+   network's resource group. If the storage account is in another group, give
+   its resource ID as `<storage-account>` [VFLM].
+
+   ```azurecli
+   az network watcher flow-log create --location <region> --resource-group <resource-group> --name <flow-log-name> --vnet <virtual-network> --storage-account <storage-account>
+   ```
+
+   Expected: records arrive. Check them as in
+   [check that flow records arrive](#check-that-flow-records-arrive).
+6. For each connection monitor source that is an Azure VM or scale set, install
+   the Network Watcher Agent extension, following [AG]. You need extension write
+   access [RB]. Expected: the extension is listed on the VM or scale set.
+   For each Arc-enabled on-premises source, enable the Azure Arc agent, then the
+   Azure Monitor Agent [CM]. You can skip the Azure Monitor Agent install only if
+   you create the connection monitor in the portal [CM].
+7. Create a connection monitor for each agreed path, following [CM]. You need
+   the connection monitor actions [RB]. Expected: each test shows **Pass**
+   [CM].
+8. Create a metric alert on `ChecksFailedPercent` with an action group [CM]. You
+   need `Microsoft.Insights/alertRules/*` [RB]. Expected: breaking a test path
+   raises the alert.
 
 ## Scope
 
@@ -58,27 +148,29 @@ disabling logs for Azure infrastructure as a service (IaaS). It is not designed
 for platform as a service (PaaS) monitoring or web analytics [OV]. Use the
 [Azure Monitor platform](azure-monitor-platform.md) for wider telemetry.
 
-Regions, subscriptions, logging scope, retention, targets and owners are
-adopter inputs.
+Regions, subscriptions, retention, targets and owners are adopter inputs. So is
+any logging scope beyond the VNET-STD-004 baseline.
 
 ### Inclusions
 
-Regional Network Watcher instances, virtual network flow logs, traffic
-analytics, connection monitor, the diagnostic tools, their storage and access,
-and the operating boundaries.
+- Regional Network Watcher instances
+- Virtual network flow logs and traffic analytics
+- Connection monitor and the diagnostic tools
+- Their storage, access and operating boundaries.
 
 ### Exclusions
 
-Network design (see the
-[virtual network pattern](../../patterns/networking/virtual-network.md)),
-traffic inspection (see
-[network security and inspection](../networking/network-security-inspection-platform.md)),
-workload and application monitoring, security analytics over flow records and
-the Log Analytics workspace design.
+- Network design (see the
+  [virtual network pattern](../../patterns/networking/virtual-network.md))
+- Traffic inspection (see
+  [network security and inspection](../networking/network-security-inspection-platform.md))
+- Workload and application monitoring
+- Security analytics over flow records
+- Log Analytics workspace design.
 
 ### Backlog
 
-Not designed. Priority and dates are TBD; none is a commitment.
+Not designed. Priority and dates are TBD. None is a commitment.
 
 | Backlog item | Related IDs | Owner |
 | --- | --- | --- |
@@ -92,29 +184,35 @@ Not designed. Priority and dates are TBD; none is a commitment.
 
 | Contract element | Recommended scope, expectation or gap | Owner and evidence |
 | --- | --- | --- |
-| Consumers and interfaces | Network, workload and security teams request flow logging, connection monitoring and diagnostics. Self-service rights TBD. | Network owner and consumers; agreement unverified. |
-| Variants and prerequisites | Consumers supply networks, regions, paths to monitor, retention needs and incident contacts. | Consumer owners; inputs unverified. |
-| Service expectations | Alert response, support hours, log availability and retention TBD; no commitment. | Platform owner; agreement unverified. |
-| Ownership and boundaries | Platform maintains instances, flow logs, monitors, storage and access; network owners act on findings; consumers own their endpoints. | Split unverified. |
+| Consumers and interfaces | Network, workload and security teams request flow logging, connection monitoring and diagnostics. Self-service rights TBD. | Network owner and consumers. Agreement unverified. |
+| Variants and prerequisites | Consumers supply networks, regions, paths to monitor, retention needs and incident contacts. | Consumer owners. Inputs unverified. |
+| Service expectations | Alert response, support hours, log availability and retention TBD. No commitment. | Platform owner. Agreement unverified. |
+| Ownership and boundaries | The platform team maintains instances, flow logs, monitors, storage and access. Network owners act on findings. Consumers own their endpoints. | Split unverified. |
 
 ## Requirements and traceability
 
 These are design-scoped requirements, not approved enterprise obligations. No
-requirement register exists for Network Watcher; the table moves to
-`architecture/requirements/` when one is created.
+requirement register exists for Network Watcher. Requirements for a resource belong in its
+[resource standard](../../standards/README.md) once one is written.
+
+No Network Watcher resource standard exists in
+[architecture/standards](../../standards/README.md). The
+[virtual network](../../standards/virtual-network.md) and
+[Blob Storage](../../standards/blob-storage.md) standards apply to parts of this
+design.
 
 | Source ID | Source | Verification status |
 | --- | --- | --- |
 | NW-SRC-001 | Network Watcher overview, [OV] | Checked 2026-12-08 |
-| NW-SRC-002 | Request to author a Network Watcher platform design | Not a versioned record; business requirements unverified |
-| NW-SRC-003 | [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Repository guardrails; applicability assessed here |
-| NW-SRC-004 | Other Microsoft Learn pages listed under sources | Checked 2026-12-08; not tested in Azure |
+| NW-SRC-002 | Request to author a Network Watcher platform design | Not a versioned record. Business requirements unverified |
+| NW-SRC-003 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository guardrails. Applicability assessed here |
+| NW-SRC-004 | Other Microsoft Learn pages listed under sources | Checked 2026-12-08. Not tested in Azure |
 
 | Requirement ID | Platform requirement and source | Target or acceptance criteria | Design and decision | Validation and evidence |
 | --- | --- | --- | --- | --- |
 | NW-REQ-001 | Offer diagnostics in every region in use (NW-SRC-001, 002) | Region list matches watcher inventory | NW-D1 | Inventory check missing |
-| NW-REQ-002 | Keep traffic records where needed (NW-SRC-002) | Scope, exclusions and retention TBD | NW-D2, D5 | Coverage and retention tests missing |
-| NW-REQ-003 | Protect diagnostic actions and traffic data (NW-SRC-003) | Allowed and denied access tested; exceptions recorded | NW-D4, D5 | Access tests missing |
+| NW-REQ-002 | Keep traffic records for every virtual network (NW-SRC-002, VNET-STD-004) | Every virtual network has a flow log. Retention set. Unrecorded traffic listed. Retention value TBD | NW-D2, D5 | Coverage and retention tests missing |
+| NW-REQ-003 | Protect diagnostic actions and traffic data (NW-SRC-003) | Allowed and denied access tested. Exceptions recorded | NW-D4, D5 | Access tests missing |
 | NW-REQ-004 | Detect failure on agreed paths (NW-SRC-002) | Paths, thresholds and response times TBD | NW-D3 | Alert test missing |
 | NW-REQ-005 | Control cost and stay within limits (NW-SRC-003, 004) | Log volume, budget and GR-003 values TBD | NW-D2, D3 | Cost and limit checks missing |
 | NW-REQ-006 | Change and retire safely (NW-SRC-001, 004) | NSG flow logs migrated before retirement | NW-D1, D6 | Migration inventory missing |
@@ -122,11 +220,12 @@ requirement register exists for Network Watcher; the table moves to
 ## Diagrams
 
 Both views are recommendations, not evidence of deployment. Version 0.2,
-2026-12-08; owner TBD. Not rendered or visually reviewed; generic shapes.
-Legend: "Recommended" is proposed here, "External" is owned elsewhere; a solid
-arrow is configuration or data flow and a dotted arrow is a signal or
+2026-12-08. Owner TBD. Not rendered or visually reviewed. Generic shapes.
+
+Legend: "Recommended" is proposed here and "External" is owned elsewhere. A
+solid arrow is configuration or data flow. A dotted arrow is a signal or
 reference. Related: [decisions](#variants-and-key-decisions) and
-[ADR catalogue](../../adrs/README.md).
+[ADR catalogue](../../standards/decisions/README.md).
 
 ### Context and logical view
 
@@ -143,7 +242,8 @@ flowchart LR
   end
   watcher["Recommended: regional Network Watcher"]
   subgraph evidence["Trust boundary: traffic data"]
-    storage["Recommended: flow log and capture storage"]
+    storage["Recommended: flow log storage"]
+    capture["Recommended: separate capture storage, only with an approved shared key exception"]
     workspace["External: Log Analytics workspace"]
   end
   alerts["External: alerts and incident response"]
@@ -154,7 +254,7 @@ flowchart LR
   watcher -->|"connection tests and captures"| host
   host -->|"test traffic"| endpoints
   vnet -->|"flow records"| storage
-  host -->|"capture files"| storage
+  host -.->|"capture files, if not kept on local disk"| capture
   storage -->|"traffic analytics"| workspace
   watcher -->|"connection monitor results"| workspace
   watcher -.->|"metrics"| alerts
@@ -162,9 +262,10 @@ flowchart LR
 ```
 
 Text description: operators configure the regional Network Watcher and run
-diagnostics against networks and hosts. Flow records and packet captures are
-written to storage. Traffic analytics and connection monitor results go to a
-Log Analytics workspace. Metrics and log searches feed alerts. Storage and
+diagnostics against networks and hosts. Flow records are written to flow log
+storage. Packet captures stay on the host's local disk by default, or go to a
+separate capture account. Traffic analytics and connection monitor results go to
+a Log Analytics workspace. Metrics and log searches feed alerts. Storage and
 workspace readers can see traffic data, so they form a trust boundary.
 
 ### Deployment view
@@ -181,7 +282,9 @@ flowchart TB
         watcher["Recommended: Network Watcher, one per region per subscription"]
         flow["Recommended: flow log and connection monitor child resources"]
         vnet["External: virtual network"]
-        storage["Recommended: storage account, same region and tenant"]
+        host["External: VM or scale set"]
+        storage["Recommended: flow log storage account, same region and tenant"]
+        capture["Recommended: separate capture storage, only with an approved shared key exception"]
       end
     end
   end
@@ -191,26 +294,27 @@ flowchart TB
   watcher -->|"contains"| flow
   flow -.->|"targets"| vnet
   vnet -->|"flow records"| storage
+  host -.->|"capture files, if not kept on local disk"| capture
   storage -->|"traffic analytics processing"| workspace
 ```
 
 Text description: each subscription has one Network Watcher in each region that
 has virtual networks. Flow logs and connection monitors are its child
 resources. Flow log storage is in the same region and tenant as the network.
-The traffic analytics workspace can be in another supported region [TA]. A
-connection monitor workspace for Arc endpoints must be in the endpoint's region
-[FAQ].
+Capture storage, where used, is a separate account. The traffic analytics
+workspace can be in another supported region [TA]. A connection monitor
+workspace for Azure Arc endpoints must be in the endpoint's region [FAQ].
 
 ## Variants and key decisions
 
 | Decision ID | Requirement IDs | Choice, rationale and trade-off | Status and evidence | Owner |
 | --- | --- | --- | --- | --- |
-| NW-D1 | NW-REQ-001, 006 | Manage regional instances as part of the landing zone rather than relying only on automatic enablement. Adds configuration to own, and deleting the resource has large effects. | Recommended; [EN] | TBD |
-| NW-D2 | NW-REQ-002, 005 | Use virtual network flow logs where traffic evidence is needed. Storage, analytics and retention add cost. | Recommended; [VFL] | TBD |
-| NW-D3 | NW-REQ-004–005 | Use connection monitor for agreed critical paths and diagnostic tools for incidents. Continuous tests need agents, owners and alert routing. | Recommended; [CM] | TBD |
-| NW-D4 | NW-REQ-003 | Restrict who can run packet capture and read captures and flow logs. Tighter access may slow troubleshooting. | Recommended; [RB] | TBD |
-| NW-D5 | NW-REQ-002–003 | Use dedicated flow log storage per region, separate from capture storage where captures need shared key access. More accounts to operate. | Recommended; [PC], [VFL] | TBD |
-| NW-D6 | NW-REQ-006 | Migrate NSG flow logs to virtual network flow logs. Disable the old log first to avoid duplicate records, accepting a possible gap. Check the migration script's limits first, because its changes cannot be reverted. | Recommended; [MIG], [VFL] | TBD |
+| NW-D1 | NW-REQ-001, 006 | Manage regional instances as part of the landing zone rather than relying only on automatic enablement. Adds configuration to own, and deleting the resource has large effects. | Recommended. [EN] | TBD |
+| NW-D2 | NW-REQ-002, 005 | Turn on virtual network flow logs for every virtual network (VNET-STD-004). Choose traffic analytics per network. Storage, analytics and retention add cost. | Recommended. [VFL] | TBD |
+| NW-D3 | NW-REQ-004–005 | Use connection monitor for agreed critical paths and diagnostic tools for incidents. Continuous tests need agents, owners and alert routing. | Recommended. [CM] | TBD |
+| NW-D4 | NW-REQ-003 | Restrict who can run packet capture and read captures and flow logs. Give capture its own time-bound role. Tighter access may slow troubleshooting. | Recommended. [RB] | TBD |
+| NW-D5 | NW-REQ-002–003 | Use dedicated flow log storage per region with public network access off. Keep captures on local disk by default. Use a separate capture account only with a shared key exception. More to operate. See [storage](#flow-log-and-capture-storage). | Recommended. [PC], [VFL] | TBD |
+| NW-D6 | NW-REQ-006 | Migrate NSG flow logs to virtual network flow logs. Disable the old log first to avoid duplicate records, accepting a possible gap. Check the migration script's limits first, because accepted changes cannot be reverted. | Recommended. [MIG], [VFL] | TBD |
 
 No ADR records a Network Watcher decision.
 
@@ -218,10 +322,10 @@ No ADR records a Network Watcher decision.
 
 | Alternative or variant | Requirement and decision IDs | When it fits | Impact and reason for selection or rejection |
 | --- | --- | --- | --- |
-| Automatic enablement only | NW-REQ-001, NW-D1 | Diagnostics only, no flow logs or monitors | No charge to enable [OV]; nothing is declared or reviewed. |
-| Flow logs without traffic analytics | NW-REQ-002, 005, NW-D2 | Records kept for later investigation | Lower cost; analysis is manual or by another tool. |
-| Subnet or NIC flow logs | NW-REQ-002, NW-D2 | Only part of a network needs records | Precedence is NIC, then subnet, then virtual network [VFLM]; coverage is harder to reason about. |
-| Opt out of automatic enablement | NW-REQ-001 | Not recommended | Permanent; opting back in needs Azure support [EN]. |
+| Automatic enablement only for the instance | NW-REQ-001, NW-D1 | The instance is not managed as code. Flow logs are still required on every virtual network | No charge to enable [OV]. The instance is not declared or reviewed. |
+| Flow logs without traffic analytics | NW-REQ-002, 005, NW-D2 | Records kept for later investigation | Lower cost. Analysis is manual or by another tool. No log search alert on missing records. |
+| Subnet or NIC flow logs in addition to the virtual network log | NW-REQ-002, NW-D2 | Part of a network needs different settings, or outbound ExpressRoute flows must be recorded | Precedence is network interface (NIC), then subnet, then virtual network [VFLM]. Coverage is harder to reason about. Not a replacement for VNET-STD-004. |
+| Opt out of automatic enablement | NW-REQ-001 | Not recommended | Permanent. Opting back in needs Azure support [EN]. |
 | Diagnostics on demand, no connection monitor | NW-REQ-004, NW-D3 | No path needs continuous testing | Failures are found by users or other monitoring. |
 
 No exception is approved. An exception needs scope, rationale, risk,
@@ -231,14 +335,23 @@ compensating controls, accountable approver, review or expiry and evidence.
 
 ### Capabilities
 
-From [OV]:
+Network Watcher offers monitoring (topology view and connection monitor),
+diagnostic tools, and traffic tools (flow logs and traffic analytics) [OV].
+Pick the diagnostic tool by symptom. The agent is the Network Watcher Agent
+extension. Diagnostic and capture prices were not checked.
 
-- monitoring: topology view and connection monitor;
-- diagnostics: IP flow verify, network security group (NSG) diagnostics, next
-  hop, effective security rules, connection troubleshoot, packet capture and
-  virtual private network (VPN) troubleshoot;
-- traffic: flow logs and traffic analytics.
+| Question or symptom | Tool | Agent needed | Permission or cost note |
+| --- | --- | --- | --- |
+| Is a security rule blocking this VM's traffic? | IP flow verify [OV] | Not listed as needing it [FAQ] | `ipFlowVerify/action` [RB] |
+| Which rules apply to traffic at a VM, scale set or application gateway? | NSG diagnostics [OV] | Not listed as needing it [FAQ] | It can also add a security rule, which changes the network [OV]. Exact action unverified |
+| What rules are in force on this NIC? | Effective security rules [OV] | Not listed as needing it [FAQ] | **Inference:** `securityGroupView/action` [RB] |
+| Is traffic routed the wrong way? | Next hop [OV] | Not listed as needing it [FAQ] | `nextHop/action`, VM read and NIC read [RB] |
+| Can this source reach this destination now? | Connection troubleshoot [OV] | Yes, for the connectivity test [FAQ] | `connectivityCheck/action` [RB] |
+| What is on the wire? | Packet capture [OV] | Yes [FAQ] | VM write is listed [RB]. Captures are sensitive |
+| Why is a VPN gateway or connection failing? | VPN troubleshoot [OV] | Not listed as needing it [FAQ] | Writes logs to a storage account [VPN]. One at a time per subscription [OV] |
+| Does a critical path keep working? | Connection monitor [CM] | Yes, on sources [CM] | See [connection monitor](#connection-monitor) |
 
+Actions in the table are under `Microsoft.Network/networkWatchers/`.
 Connection troubleshoot and NSG diagnostics do not support private Application
 Gateway deployments [FAQ].
 
@@ -248,19 +361,34 @@ Gateway deployments [FAQ].
   when a network is created or updated there, unless the subscription opted out
   [OV]. Automatic enablement has no charge [OV].
 - There is one instance per region per subscription [OV].
-- **Deleting an instance deletes all its running operations, historical data
-  and alerts, with no way back.** This includes flow logs, connection monitors
+- **Deleting an instance cannot be reverted.** It deletes all its running
+  operations, historical data and alerts [EN]. This includes flow logs, connection monitors
   and packet captures in that region [EN].
+- The source does not say what "historical data" covers. Deleting one flow log
+  keeps its stored data [VFLM]. Whether storage blobs and workspace rows survive
+  deleting the instance is unverified. Treat them as at risk.
 - The default resource group is `NetworkWatcherRG`. The name and group can be
   customised with PowerShell, the Azure CLI (group only) or REST [FAQ].
 - The resource and its child resources cannot be moved across regions [FAQ].
-- Instance names differ by how they were created: the portal uses
+- Instance names differ by how they were created. The portal uses
   `NetworkWatcher_{region}` and the Azure CLI `{region}-watcher` [EN]. Check the
   actual name before importing or referencing one.
 - **Inference:** an instance may already exist before a Terraform run, so plan
   to import it or reference it. A `terraform destroy` that owns the instance
-  would delete everything under it. **Recommended:** keep the instance in
-  separate state with deletion protection, and review any plan that removes it.
+  would delete everything under it.
+
+**Recommended** protection:
+
+1. Keep the instance in separate Terraform state with
+   `lifecycle { prevent_destroy = true }`.
+2. Put a `CanNotDelete` resource lock on the instance. Child resources inherit
+   it [LOCK], so you cannot delete a flow log or connection monitor while it is
+   in place.
+3. To remove a child resource, get approval, lift the lock, delete the child and
+   restore the lock.
+4. Review any plan that removes the instance.
+
+Do not lock the traffic analytics `NWTA` resources [FAQ].
 
 ### Limits
 
@@ -283,7 +411,7 @@ From [OV] unless shown. No SKU tiers were seen on the pages read.
   [FAQ].
 - Storage must be in the same region as the network and the same tenant.
   Premium storage accounts are not supported [VFL]. LRS, ZRS, GRS and GZRS are
-  supported [VFLM].
+  supported [VFLM]. BLOB-STD-004 sets which redundancy to use.
 - Retention policies need a Standard general-purpose v2 account. A value of 0
   keeps data indefinitely [VFLM]. An account supports 100 retention rules, each
   with up to 10 blob prefixes [VFL].
@@ -293,14 +421,19 @@ From [OV] unless shown. No SKU tiers were seen on the pages read.
 - **Changing or rotating a customer-managed key on the storage account stops
   virtual network flow logs.** Disable and re-enable them [VFL]. Include this
   step in any key rotation procedure.
-- Flow log version 5 is available only in West Central US, East Asia and canary
-  regions [VFL].
+- Flow log version 5 is available only in West Central US, East Asia and
+  Microsoft's canary (early rollout) regions [VFL]. Where it is in preview,
+  validate the final schema and regional availability before production
+  automation [VFL].
 
-**Coverage gaps.** The unsupported list includes Container Instances, Container
-Apps, Logic Apps, Functions, DNS Private Resolver, App Service, SQL Managed
-Instance, NetApp Files, Power Platform, MariaDB, and Azure Database for MySQL
-and PostgreSQL. The MySQL and PostgreSQL links point to the single server
-option only, so check flexible server separately. ExpressRoute FastPath traffic
+**Coverage gaps.** The unsupported list includes:
+
+- Container Instances, Container Apps, Logic Apps, Functions and App Service
+- DNS Private Resolver, SQL Managed Instance, NetApp Files and Power Platform
+- MariaDB, and Azure Database for MySQL and PostgreSQL.
+
+The source page clearly excludes only the single server option of MySQL and
+PostgreSQL, so check flexible server separately. ExpressRoute FastPath traffic
 is not recorded when flow logging is enabled on the ExpressRoute gateway subnet
 [VFL].
 
@@ -309,16 +442,44 @@ flow logging is enabled on the ExpressRoute gateway subnet. Record them at the
 VM's subnet or network interface instead [VFL]. Capturing traffic at private
 endpoint network interfaces is not currently supported [VFL].
 
+### Check that flow records arrive
+
+The operations owner (recommended) checks arrival after setup, after any change
+and on a set interval.
+
+- **Storage:** open the `insights-logs-flowlogflowevent` container. Find the
+  newest `PT1H.json` file for the flow log [VFLM]. Its timestamp should update,
+  or a new file appear, within a few minutes [FAQ].
+- **Traffic analytics:** run this query in the workspace [TAS]. Processing runs
+  every 60 or 10 minutes [FAQ]. Aggregation and ingestion can take up to 1 hour
+  [TAS]. The first dashboard report can take up to 30
+  minutes [FAQ]. The query has not been tested.
+
+```kusto
+NTANetAnalytics
+| where SubType == "FlowLog"
+| summarize LastRecord = max(TimeGenerated) by FlowLogResourceId
+```
+
+A flow log with no rows does not appear in the result, so compare the result
+with your flow log list. A network with no traffic can also look stale
+(**Inference**).
+
+With traffic analytics, **Recommended:** a log search alert on stale or missing
+rows. Allow for the processing interval and up to 1 hour of ingestion [TAS].
+Without traffic analytics, no supported missing-data alert is known
+(NW-OPEN-006). Check the newest blob by hand or with your own automation.
+
 ### Traffic analytics
 
 - Processing runs every 60 minutes by default, or every 10 minutes if chosen
   [FAQ].
-- Its region support differs from flow log support; a workspace in another
+- Its region support differs from flow log support. A workspace in another
   supported region can be used [TA].
 - It creates data collection rule and endpoint resources prefixed `NWTA`.
   Changing them may break it [RB].
-- Ingestion to a workspace behind a network security perimeter is not supported
-  [FAQ].
+- It cannot ingest to a workspace behind a network security perimeter (a network
+  boundary around platform services) [FAQ].
 - Disable traffic analytics before, or in the same command as, disabling its
   flow log [VFLM].
 
@@ -328,8 +489,9 @@ endpoint network interfaces is not currently supported [VFL].
   Destinations need no extension [CM].
 - The Log Analytics agent is no longer supported for monitoring on-premises
   machines [CM].
-- Coverage levels from Low to Full select a percentage of the instances in a
-  compound resource. Endpoint status is re-evaluated once every 24 hours [CM].
+- For a virtual network, subnet or scale set, coverage levels from Low to Full
+  set roughly what percentage of its instances are monitored [CM].
+- Endpoint status is re-evaluated once every 24 hours [CM].
 - Connection monitor (classic) is no longer available [CM].
 - For Arc endpoints, the Log Analytics workspace must be in the same region as
   the endpoint [FAQ].
@@ -344,34 +506,99 @@ endpoint network interfaces is not currently supported [VFL].
 - The extension is not supported on AKS clusters (stated on the Linux version
   of the page) [AG].
 - Subnets in new virtual networks default to private for API versions released
-  after 31 March 2026, and in the portal; existing networks are not changed
-  [DOA]. VMs in a private subnet can still reach Azure Storage accounts in the
-  same region without an explicit outbound method [DOA]. **Inference:** capture
-  uploads to same-region storage then need none, while other public or
-  cross-region destinations, including test destinations, may need an explicit
-  outbound path; see [NAT Gateway](../networking/nat-gateway-platform.md).
-- Flow logs can write to storage with a private endpoint. Service endpoints
-  need no extra configuration. A firewalled account must allow trusted Azure
-  services, and it can log 403 errors because the service tries a key and then
-  a token [FAQ].
+  after 31 March 2026, and in the portal. Existing networks are not changed
+  [DOA].
+- VMs in a private subnet can still reach Azure Storage accounts in the same
+  region without an explicit outbound method [DOA].
+- **Inference:** capture uploads to same-region storage then need none. Other
+  public or cross-region destinations, including test destinations, may need an
+  explicit outbound path. See [NAT Gateway](../networking/nat-gateway-platform.md).
+
+### Flow log and capture storage
+
+The whole [Blob Storage standard](../../standards/blob-storage.md) applies to
+both accounts. It has not been tested against flow log or capture writes. These
+lines matter most:
+
+| Standard | Flow log account | Capture account (only if used) |
+| --- | --- | --- |
+| BLOB-STD-001: public network access off, private endpoint | Private endpoint for writes [FAQ] and readers | Capture upload over a private endpoint is unverified |
+| BLOB-STD-002: no Shared Key or anonymous access | Whether flow logs work with Shared Key off is unverified | Shared Key needed, so a time-limited exception is required [PC] |
+| BLOB-STD-003: secure transfer, TLS 1.2 or later | Required | Required |
+| BLOB-STD-007: blob service logs to a monitored destination | Required | Required |
+
+Network behaviour from [FAQ]:
+
+- Flow logs can write to storage with a private endpoint.
+- Service endpoints need no extra configuration.
+- A firewalled account must allow trusted Azure services. It can log 403 errors
+  because the service tries a key and then a token.
+
+**Recommended:** keep public network access off. Test that flow records still
+arrive. If they need the trusted services setting, record a
+[GR-001](../../standards/all-resources/GR-001-network-isolation.md) exception
+under BLOB-STD-001. The security owner is the recommended approver. Your
+organisation names the approver.
 
 ### Identity and access
 
-Owner, Contributor, Network Contributor or a custom role with the listed
-actions can use Network Watcher. Network Contributor does not include some
-Storage, Compute, Log Analytics, data collection rule and endpoint actions.
-Packet capture also lists `Microsoft.Compute/virtualMachines/Write`, and flow
-logs list storage key or shared access signature actions [RB].
+Owner, Contributor, Network Contributor or a custom role can use Network
+Watcher. A custom role needs the actions listed for each capability [RB].
+Network Contributor does not include some Storage, Compute, Log Analytics, data
+collection rule and endpoint actions [RB].
 
-**Recommended:** grant a custom role for diagnostics, separate from the right
-to change flow logs or read stored data.
+| Task | Main actions [RB] | Note |
+| --- | --- | --- |
+| Diagnose, read-only | IP flow verify, next hop and connection troubleshoot actions | No VM write. Keep NSG rule changes out |
+| Capture packets | `Microsoft.Network/networkWatchers/packetCaptures/*` actions, plus `Microsoft.Compute/virtualMachines/Read` and `Write` (or the scale set equivalents). For the storage account option only, also `Microsoft.Storage/storageAccounts/Read`, `listServiceSas/Action`, `listAccountSas/Action` and `listKeys/Action` | Broad, see below. `listKeys` gives data access |
+| Install the agent | `Microsoft.Compute/virtualMachines/extensions/Read` and `Write` (or the scale set equivalents) | Host owner |
+| Configure flow logs | `Microsoft.Network/networkWatchers/flowLogs/*` actions, `configureFlowLog/action`, `queryFlowLogStatus/action`, storage key or shared access signature actions | See the key warning below |
+| Add traffic analytics | Network and compute reads, workspace read and `sharedkeys/action`, data collection rule and endpoint actions | The rule and endpoint actions are needed on the workspace subscription |
+| Manage connection monitors | `Microsoft.Network/networkWatchers/connectionMonitors/*` actions | |
+| Read stored data | Not covered by [RB]. Needs read access to the storage data and the workspace | Role choice not checked |
 
-Packet capture needs key access on the storage account for the shared access
-signature it uses; otherwise captures are saved only to the VM's local disk
-[PC]. **Inference:** this conflicts with a standard that disables shared key
-access. Apply the documented fallback or exception clause of
-[GR-002](../../guardrails/GR-002-encryption-and-tls.md), or keep captures local
-and collect them by an approved route.
+The `*` is shorthand here. [RB] lists each action. Use those lists to write the
+role.
+
+**Warnings:**
+
+- `virtualMachines/Write` lets the holder change VMs, not only capture on them.
+- **Inference:** a holder of `listKeys` can read data in that storage account.
+  Flow log configuration is therefore not separate from data access. Nor is
+  packet capture to a storage account.
+- `Microsoft.Network/networkWatchers/delete` can destroy everything under an
+  instance. Grant it to very few.
+
+**Recommended:** three custom roles: read-only diagnostics, packet capture, and
+flow log configuration. Make the capture role time-bound and scoped to the
+target VMs only. Give stored-data read access separately.
+
+### Packet capture handling
+
+**Captures can hold application payloads and credentials.** All bytes of each
+packet are captured if the byte limit is left blank [PC].
+
+Packet capture uses a shared access signature to write to storage, so the
+account needs key access. Without it, captures can only be saved to the VM's
+local disk [PC]. Choose one:
+
+1. **Default (Recommended): local disk.** It needs no Shared Key exception.
+   Collect the files by a route your organisation approves, then delete them
+   from the VM. The route is not defined here.
+2. **Storage account.** First get a time-limited BLOB-STD-002 exception from the
+   accountable approver. Record it under the fallback rules of
+   [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md). Use an
+   account that holds only captures.
+
+**Recommended** controls for every capture:
+
+- approval before it starts
+- a filter on protocol, addresses and ports [PC]
+- a limit on bytes per packet and session time (34 bytes captures only the IPv4
+  header) [PC]
+- a retention period and deletion step for files in storage and on local disk
+- an alert on packet capture and flow log changes. Activity log coverage for
+  these operations is unverified.
 
 ### Data, zones and regions
 
@@ -385,10 +612,12 @@ and collect them by an approved route.
 
 - Connection monitor provides `ChecksFailedPercent`, `RoundTripTimeMs` and
   `TestResult` metrics for metric alerts with action groups [CM].
-- Its data is stored in Log Analytics. The connection monitor page says Azure
-  Monitor keeps metrics for only 30 days by default; this was not cross-checked
-  [CM].
-- Traffic analytics has no built-in alerting; use log search alerts [FAQ].
+- Its data is stored in Log Analytics [CM].
+- Azure Monitor stores platform metrics for 93 days. One chart can query at most
+  30 days of them [AMM].
+- Traffic analytics has no built-in alerting. Use log search alerts [FAQ].
+- For missing flow records, see
+  [check that flow records arrive](#check-that-flow-records-arrive).
 - Resource logs and activity log coverage for Network Watcher itself are
   unverified.
 
@@ -400,35 +629,64 @@ and collect them by an approved route.
 - Gateway traffic is included in flow logs and can raise volume [VFL].
 - **Microsoft recommends** disabling NSG flow logs before enabling virtual
   network flow logs, to avoid duplicate records and extra cost [VFL].
-- Workspace retention of the enhanced logs is free for the first 31 days, or 90
-  days with Microsoft Sentinel. The same page notes storage transaction charges
-  from traffic analytics, stated for NSG flow logs [FAQ].
+- Traffic analytics writes "enhanced logs" (its processed records) to the
+  workspace. Their retention is free for the first 31 days, or 90 days with
+  Microsoft Sentinel [FAQ].
+- The same page notes extra storage transactions, with a cost impact, from
+  traffic analytics, stated for NSG flow logs [FAQ].
 - Connection monitor, diagnostic and packet capture prices were not checked.
 
 ### Retirements and changes
 
 - NSG flow logs retire on 30 September 2027. New ones can no longer be created.
-  Existing flow log resources are deleted after that date; stored records
+  Existing flow log resources are deleted after that date. Stored records
   remain [OV], [MIG].
 - After the retirement date, traffic analytics enabled for NSG flow logs is no
   longer supported [MIG].
 - The migration script does not support environments with PaaS solutions where
   NSG flow logs are in your subscription but the target resources are in other
-  subscriptions. Once you accept its changes, you cannot revert them [MIG].
-- **Recommended:** inventory NSG flow logs now, and move any consumers, queries
-  and retention rules that depend on them. Review the script's proposed changes
-  before accepting, migrate unsupported cases by hand, and confirm that records
-  and analytics arrive afterwards so no logging gap goes unnoticed.
-- Agent version `1.4.4064.1` was the latest listed; automatic upgrade can take
+  subscriptions. Enable virtual network flow logs on those by hand [MIG].
+- **Once you accept the script's changes, you cannot revert them** [MIG].
+- Agent version `1.4.4064.1` was the latest listed. Automatic upgrade can take
   up to 30 days. The supported operating system list still includes
   distributions past end of life, so it is not a support statement from the
   distribution owner [AG].
+
+**Recommended** migration order (NW-D6):
+
+1. List NSG flow logs now. In the portal, open **Network Watcher**, then **Migrate
+   flow logs**, to see counts per subscription and region [MIG]. Or list per
+   region:
+
+   ```azurecli
+   az network watcher flow-log list --location <region> --out table
+   ```
+
+2. Record consumers, queries and retention rules that depend on them. Queries on
+   `AzureNetworkAnalytics_CL` must move to `NTANetAnalytics` [TAS].
+3. Choose the method. [MIG] says when to use its script and when Azure Policy.
+   For the script, download it and its JSON file from the portal [MIG].
+4. Freeze topology changes in the affected subscriptions and regions before you
+   run the script [MIG].
+5. Run the script's analysis and review the report. Check what will be disabled
+   and created [MIG].
+6. Choose migration with or without aggregation. Check the result before you
+   accept it, because acceptance is final [MIG]. For unsupported cases, disable
+   the NSG flow log, then create the virtual network flow log.
+7. Confirm the old logs show disabled and the new logs exist [MIG].
+8. Confirm records and analytics arrive, as in
+   [check that flow records arrive](#check-that-flow-records-arrive). Move the
+   queries and retention rules.
+9. Get approval and lift the instance's resource lock. Delete the migrated NSG
+   flow logs [MIG], then restore the lock.
 
 ### Source conflicts and unchecked items
 
 | Topic | Conflict or gap | Treatment here |
 | --- | --- | --- |
-| On-premises connection monitor | The page still tells users to enable the legacy Network Performance Monitor solution and mentions Log Analytics agents, while saying that agent is unsupported | Conflicting; do not follow the legacy steps; use Arc-enabled hosts and verify |
+| On-premises connection monitor | The page still tells users to enable the legacy Network Performance Monitor solution and mentions Log Analytics agents, while saying that agent is unsupported | Conflicting. Do not follow the legacy steps. Use Arc-enabled hosts and verify |
+| Extension on Arc sources | [CM] lists Arc-enabled on-premises hosts among sources enabled with the Network Watcher extension. Its on-premises steps name the Azure Arc agent and Azure Monitor Agent instead | Conflicting. [Get started](#get-started) follows the on-premises steps. Verify |
+| Metric retention | [CM] says Azure Monitor stores metrics for only 30 days by default. [AMM] says platform metrics are stored for 93 days, with 30 days per chart | Use [AMM]. **Inference:** connection monitor metrics are platform metrics |
 | MySQL and PostgreSQL flow logging | Unsupported entries link to single server only | Verify flexible server for the intended design |
 | Not checked | SLA, other prices, regional availability, resource logs, a reliability guide beyond the FAQ, Azure security baseline | Verify before use |
 
@@ -436,20 +694,20 @@ and collect them by an approved route.
 
 | Building block or service | Platform role and requirement IDs | Interface or dependency | Owner and evidence |
 | --- | --- | --- | --- |
-| Network Watcher instance | Regional diagnostics; NW-REQ-001 | Azure management plane | Network owner; no component |
-| Flow logs and traffic analytics | Traffic evidence; NW-REQ-002 | Storage, Log Analytics | Network owner; [example](../../../infra/terraform/examples/virtual-network/README.md) only |
-| Connection monitor and agent | Path testing; NW-REQ-004 | VM or Arc extension, alerts | Network and host owners; unverified |
-| Storage and workspace | Traffic data; NW-REQ-002–003, 005 | Access, retention, encryption | Data and security owners; unverified |
+| Network Watcher instance | Regional diagnostics. NW-REQ-001 | Azure management plane | Network owner. No component |
+| Flow logs and traffic analytics | Traffic evidence. NW-REQ-002 | Storage, Log Analytics | Network owner. [Example](../../../infra/terraform/examples/virtual-network/README.md) only |
+| Connection monitor and agent | Path testing. NW-REQ-004 | VM or Arc extension, alerts | Network and host owners. Unverified |
+| Storage and workspace | Traffic data. NW-REQ-002–003, 005 | Access, retention, encryption | Data and security owners. Unverified |
 
 ### Enterprise integration
 
 | Integration area | Interface, dependency and scope | Platform, enterprise and consumer responsibilities | Evidence or gap |
 | --- | --- | --- | --- |
-| Landing zone | Subscriptions, regions, resource groups, state | Enterprise supplies scope; platform manages instances | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold |
-| Identity | Diagnostic and data reader roles | Identity team assigns; platform reviews | Untested |
-| Networking | Agent outbound paths, storage access, DNS | Network owner supplies; host owners install the agent | Untested |
+| Landing zone | Subscriptions, regions, resource groups, state | Enterprise supplies scope. Platform manages instances | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold |
+| Identity | Diagnostic and data reader roles | Identity team assigns. Platform reviews | Untested |
+| Networking | Agent outbound paths, storage access, DNS | Network owner supplies. Host owners install the agent | Untested |
 | Governance | Flow log policy, tags, exceptions | Governance and security owners decide | No assignment |
-| Monitoring | Workspace, alerts, incident routing | Operations supplies; consumers supply contacts | [Central monitoring](../../patterns/management/central-monitoring.md) maps no Network Watcher alerts |
+| Monitoring | Workspace, alerts, incident routing | Operations supplies. Consumers supply contacts | [Central monitoring](../../patterns/management/central-monitoring.md) maps no Network Watcher alerts |
 
 ## Security and threat model
 
@@ -460,20 +718,21 @@ their readers. No formal threat model or risk acceptance exists.
 
 | Threat or risk ID | Requirement and control | Mitigation and owner | Tests and evidence | Residual risk |
 | --- | --- | --- | --- | --- |
-| NW-T1: traffic data read by the wrong people or kept longer than allowed | NW-REQ-002–003; GR-002 covers encryption and authentication only. No guardrail states a retention requirement | Scoped roles and retention rules; security and data owners | Allowed, denied and retention tests missing | Acceptance TBD |
-| NW-T2: network failure goes unnoticed | NW-REQ-004 | Monitors and alerts; operations owner | Break a test path and confirm the alert; missing | Untested paths remain blind; acceptance TBD |
-| NW-T3: instance deleted, removing logs, monitors and history | NW-REQ-001, 006 | Restricted delete rights, separate state; platform owner | Denied delete test missing | Privileged error remains; acceptance TBD |
-| NW-T4: flow logs stop after a key rotation | NW-REQ-002 | Re-enable step and a missing-data alert; storage and operations owners | Rotation rehearsal missing | Records lost while stopped; acceptance TBD |
-| NW-T5: shared key access for captures exposes storage | NW-REQ-003, GR-002 | Separate account, key rotation, approved exception; security owner | Exception record missing | Key holder can read captures; acceptance TBD |
-| NW-T6: traffic assumed recorded is not | NW-REQ-002 | Record coverage gaps and other evidence sources; log VM subnets or interfaces for outbound ExpressRoute flows; network owner | Coverage review missing | ICMP, private endpoint interfaces and unsupported services stay unrecorded; acceptance TBD |
+| NW-T1: traffic data read by the wrong people or kept longer than allowed | NW-REQ-002–003. GR-002 covers encryption and authentication only. No guardrail states a retention requirement | Scoped roles and retention rules. Security and data owners | Allowed, denied and retention tests missing | Acceptance TBD |
+| NW-T2: network failure goes unnoticed | NW-REQ-004 | Monitors and alerts. Operations owner | Break a test path and confirm the alert. Missing | Untested paths remain blind. Acceptance TBD |
+| NW-T3: instance deleted, removing logs, monitors and history | NW-REQ-001, 006 | Restricted delete rights, resource lock, separate state. Platform owner | Denied delete test missing | Privileged error remains. Acceptance TBD |
+| NW-T4: flow logs stop after a key rotation | NW-REQ-002 | Re-enable step and [arrival check](#check-that-flow-records-arrive). Storage and operations owners | Rotation rehearsal missing | Records lost while stopped. No alert known without traffic analytics. Acceptance TBD |
+| NW-T5: shared key access for captures exposes storage | NW-REQ-003, GR-002 | Local capture by default. Otherwise separate account, key rotation, approved exception. Security owner | Exception record missing | Key holder can read captures. Acceptance TBD |
+| NW-T6: traffic assumed recorded is not | NW-REQ-002 | Record coverage gaps and other evidence sources. Log VM subnets or interfaces for outbound ExpressRoute flows. Network owner | Coverage review missing | ICMP, private endpoint interfaces and unsupported services stay unrecorded. Acceptance TBD |
+| NW-T7: capture files expose payloads or credentials | NW-REQ-003 | [Capture handling](#packet-capture-handling) controls. Security and host owners | Approval and deletion tests missing | Data readable until deleted. Acceptance TBD |
 
 ## Patterns
 
 | Pattern and readiness | Design parts used | Requirement IDs | Dependencies and gap |
 | --- | --- | --- | --- |
-| [Virtual network](../../patterns/networking/virtual-network.md) | [Flow logs](#virtual-network-flow-logs) | NW-REQ-002 | Its example can add a flow log, off by default |
+| [Virtual network](../../patterns/networking/virtual-network.md) | [Flow logs](#virtual-network-flow-logs) | NW-REQ-002 | Its example can add a flow log, off by default. Turn it on to meet VNET-STD-004 |
 | [Central monitoring](../../patterns/management/central-monitoring.md) | [Monitoring](#monitoring-and-alerts) | NW-REQ-004 | Network Watcher alerts not mapped |
-| No Network Watcher pattern exists | Instances, storage, monitors, access | NW-REQ-001, 003, 005–006 | Engineering owner to define |
+| `management-networkwatcher-standard`, planned in the [pattern catalogue](../../pattern-catalogue.md) | Instances, storage, monitors, access | NW-REQ-001, 003, 005–006 | No pattern document or Terraform yet. Engineering owner to define |
 
 ## Well-Architected Framework and evidence
 
@@ -484,9 +743,9 @@ product documentation, not a Microsoft assessment or certification.
 
 | Pillar | IDs | Design response | Trade-off or gap |
 | --- | --- | --- | --- |
-| Reliability | NW-REQ-004, NW-D3 | Monitor agreed paths; protect the instance | No cross-region failover statement; targets missing |
-| Security | NW-REQ-003, NW-D4–D5 | Scoped roles, protected storage, recorded exceptions | Shared key need for captures; no threat model |
-| Cost Optimization | NW-REQ-005, NW-D2 | Choose logged networks, analytics and retention; avoid duplicates | Volumes and prices partly unchecked |
+| Reliability | NW-REQ-004, NW-D3 | Monitor agreed paths. Protect the instance | No cross-region failover statement. Targets missing |
+| Security | NW-REQ-003, NW-D4–D5 | Scoped roles, protected storage, recorded exceptions | Shared key need for storage captures. No threat model |
+| Cost Optimization | NW-REQ-005, NW-D2 | Choose analytics and retention. Avoid duplicates | Volumes and prices partly unchecked |
 | Operational Excellence | NW-REQ-006, NW-D1, D6 | Declared instances, migration, runbooks | No component or runbook |
 | Performance Efficiency | NW-REQ-005, NW-D3 | Plan monitors and captures within limits | Demand not measured |
 
@@ -494,44 +753,63 @@ product documentation, not a Microsoft assessment or certification.
 
 | Activity | Platform responsibility | Consumer or dependency responsibility | Evidence or action |
 | --- | --- | --- | --- |
-| Onboarding | Confirm region, add flow log and monitors, grant access | Supply flow log need, paths, retention and contacts; install agent | No runbook |
-| Operations | Watch alerts, check logs still arrive, manage cost and agent versions | Report failures; act on findings | Thresholds TBD |
+| Onboarding | Follow [get started](#get-started) | Supply paths, retention and contacts. Install agent | No runbook |
+| Operations | Watch alerts, [check records arrive](#check-that-flow-records-arrive), manage cost and agent versions | Report failures. Act on findings | Thresholds TBD |
 | Change and transition | Plan key rotation, NSG migration and analytics changes | Test queries and dashboards that use the logs | No migration plan |
-| Exceptions and deprecation | Review shared key and logging exclusions | Accept risk through the accountable authority | None approved |
-| Offboarding | Remove monitors and flow logs; apply authorised retention to stored data | Confirm records are no longer needed | Deleting a flow log leaves its data [VFLM] |
+| Exceptions and deprecation | Review shared key, trusted services and unrecorded traffic | Accept risk through the accountable authority | None approved |
+| Offboarding | Follow the steps below | Confirm records are no longer needed | No runbook |
+
+Offboard in this order:
+
+1. Confirm the records are no longer needed. Remove a flow log only when its
+   virtual network is being retired (VNET-STD-004).
+2. Get approval and lift the instance's resource lock.
+3. Disable traffic analytics before, or in the same command as, disabling its
+   flow log [VFLM].
+4. Delete the flow logs and connection monitors. Restore the lock.
+5. Apply authorised retention to stored data and capture files. Deleting a flow
+   log leaves its data [VFLM].
 
 ## Deployment and guardrails
 
-This repository has no Network Watcher module, pattern, deployment root or
-Terragrunt unit. The
+This repository has no Network Watcher module, pattern document, deployment root
+or Terragrunt unit. The
 [virtual network example](../../../infra/terraform/examples/virtual-network/README.md)
 can add a flow log to an existing Network Watcher and storage account, with
-optional traffic analytics. It is off by default, and the
+optional traffic analytics. It is off by default. The
 [recorded Azure test](../../../infra/tests/azure/README.md) did not cover flow
 logs.
 
 Azure Verified Modules lists a Terraform resource module,
 `avm-res-network-networkwatcher`, at version 0.4.0 in its
 [index](https://azure.github.io/Azure-Verified-Modules/indexes/terraform/tf-resource-modules/)
-(Microsoft-maintained, outside Microsoft Learn; checked 2026-12-08). Its
+(Microsoft-maintained, outside Microsoft Learn, checked 2026-12-08). Its
 contents were not inspected.
 
 | Requirement and guardrail | Checkov, OPA and Azure Policy coverage | Gap and owner |
 | --- | --- | --- |
-| NW-REQ-003, [GR-001](../../guardrails/GR-001-network-isolation.md) | None for flow log or capture storage | Private access and flow record; network and policy owners |
-| NW-REQ-003, [GR-002](../../guardrails/GR-002-encryption-and-tls.md) | None for this design | Encryption, authentication and shared key exception; security and policy owners |
-| NW-REQ-005, [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | None for Network Watcher resources | Tag values and controls; governance owner |
+| NW-REQ-003, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | None for flow log or capture storage | Private access and flow record. Network and policy owners |
+| NW-REQ-003, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | None for this design | Encryption, authentication and shared key exception. Security and policy owners |
+| NW-REQ-005, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | None for Network Watcher resources | Tag values and controls. Governance owner |
 
-Two built-in policies exist, and this repository implements or assigns neither
-[POL]:
+This repository implements or assigns none of the built-in policies below.
 
-- "Audit flow logs configuration for every virtual network";
+[POL] describes two built-in policies for virtual network flow logs:
+
+- "Audit flow logs configuration for every virtual network"
 - "Deploy a flow log resource with target virtual network"
-  (`DeployIfNotExists` or `Disabled`; retention default 30 days; needs
+  (`DeployIfNotExists` or `Disabled`, retention default 30 days, needs
   Contributor or Owner).
 
 Review the deploying identity's rights and the retention default before
 assigning the second.
+
+The networking policy reference lists more built-ins [PREF], including:
+
+- "Network Watcher should be enabled" (`AuditIfNotExists` or `Disabled`),
+  relevant to NW-D1
+- "Network Watcher flow logs should have traffic analytics enabled" (`Audit` or
+  `Disabled`), relevant to NW-D2 where you choose analytics.
 
 ## Promotion gates and acceptance
 
@@ -539,16 +817,22 @@ Recommended gates, not an agreed governance model.
 
 | Gate | Evidence needed | Reviewers and outcome |
 | --- | --- | --- |
-| Design | Scope, requirements, conflicts and open items | Architecture owner; open |
-| Architecture approval | Logging scope, access model, threat model and responsibilities | Architecture, security and operations; open |
-| Deployable | Component, controls, tests and runbook at a recorded revision | Engineering, security and operations; open |
-| Environment verification | Authorised flow log, alert, access and capture tests | Environment owners; no deployment performed |
+| Design | Scope, requirements, conflicts and open items | Architecture owner. Open |
+| Architecture approval | Logging scope, access model, threat model and responsibilities | Architecture, security and operations. Open |
+| Deployable | Component, controls, tests and runbook at a recorded revision | Engineering, security and operations. Open |
+| Environment verification | Authorised flow log, alert, access and capture tests | Environment owners. No deployment performed |
 
 ## Validation checklist
 
 - [ ] Confirm regions, logging scope, retention, targets and owners.
 - [ ] Recheck sources, coverage gaps and region support.
+- [ ] Confirm every virtual network has a flow log.
+- [ ] Confirm a recent `PT1H.json` blob for each flow log, within a few minutes
+      of traffic.
+- [ ] Where traffic analytics is on, confirm recent `NTANetAnalytics` rows after
+      the processing interval. Ingestion can take up to 1 hour [TAS].
 - [ ] Test allowed and denied access to diagnostics and stored data.
+- [ ] Confirm capture files are deleted after their retention period.
 - [ ] Break a monitored path and confirm the alert.
 - [ ] Rehearse key rotation and NSG flow log migration.
 - [ ] Render and review the diagrams.
@@ -557,11 +841,12 @@ Recommended gates, not an agreed governance model.
 
 | Item ID | Related IDs | Gap or risk | Owner | Status |
 | --- | --- | --- | --- | --- |
-| NW-OPEN-001 | NW-REQ-002–003, NW-D2, D4 | Logging scope, access, retention, targets and register entry not agreed | Network, security and architecture owners | Open |
+| NW-OPEN-001 | NW-REQ-002–003, NW-D2, D4 | Access, retention, targets and register entry not agreed | Network, security and architecture owners | Open |
 | NW-OPEN-002 | NW-D1, D5 | No deployment component or policy coverage | Engineering owner | Open |
-| NW-OPEN-003 | NW-T1–T6 | No threat model, risk acceptance or shared key exception decision | Security owner | Open |
+| NW-OPEN-003 | NW-T1–T7, NW-D5 | No threat model, risk acceptance or storage exception decision. Private-only storage writes untested | Security owner | Open |
 | NW-OPEN-004 | NW-REQ-006, NW-D6 | NSG flow log inventory and migration due before 30 September 2027 | Network owner | Open |
 | NW-OPEN-005 | NW-REQ-004 | No agreed paths, thresholds or runbook | Operations owner | Open |
+| NW-OPEN-006 | NW-REQ-002, NW-T4 | No supported missing-data alert known for flow logs without traffic analytics | Operations owner | Open |
 
 ## Related artefacts and sources
 
@@ -570,6 +855,8 @@ Recommended gates, not an agreed governance model.
   [network security and inspection](../networking/network-security-inspection-platform.md).
 - Patterns: [virtual network](../../patterns/networking/virtual-network.md),
   [central monitoring](../../patterns/management/central-monitoring.md).
+- Standards: [virtual network](../../standards/virtual-network.md),
+  [Blob Storage](../../standards/blob-storage.md).
 - Guardrails: GR-001, GR-002 and GR-003 above.
 - Service guide and selection guide: none identified in this repository.
 
@@ -582,9 +869,14 @@ Microsoft Learn sources, checked 2026-12-08:
 - [VFLM] — [Manage virtual network flow logs](https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-manage)
 - [POL] — [Flow log policies](https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-policy)
 - [TA] — [Traffic analytics](https://learn.microsoft.com/en-us/azure/network-watcher/traffic-analytics)
+- [TAS] — [Traffic analytics schema](https://learn.microsoft.com/en-us/azure/network-watcher/traffic-analytics-schema)
 - [CM] — [Connection monitor](https://learn.microsoft.com/en-us/azure/network-watcher/connection-monitor-overview)
 - [PC] — [Packet capture](https://learn.microsoft.com/en-us/azure/network-watcher/packet-capture-overview)
+- [VPN] — [Diagnose on-premises VPN connectivity](https://learn.microsoft.com/en-us/azure/network-watcher/network-watcher-diagnose-on-premises-connectivity)
 - [AG] — [Manage the Network Watcher Agent](https://learn.microsoft.com/en-us/azure/network-watcher/network-watcher-agent-manage)
 - [RB] — [Permissions](https://learn.microsoft.com/en-us/azure/network-watcher/rbac-permissions)
 - [MIG] — [Migrate NSG flow logs](https://learn.microsoft.com/en-us/azure/network-watcher/nsg-flow-logs-migrate)
 - [DOA] — [Default outbound access](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access)
+- [LOCK] — [Lock Azure resources](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources)
+- [AMM] — [Azure Monitor Metrics](https://learn.microsoft.com/en-us/azure/azure-monitor/metrics/data-platform-metrics)
+- [PREF] — [Networking policy reference](https://learn.microsoft.com/en-us/azure/networking/policy-reference)

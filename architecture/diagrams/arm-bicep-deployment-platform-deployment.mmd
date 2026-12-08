@@ -15,6 +15,6 @@ flowchart TB
 
   pipeline -->|"deploy"| endpoint
   endpoint -->|"apply at chosen scope"| mg
-  substack -.->|"manages group and resources"| res
-  rgstack -.->|"manages"| res
+  substack -.->|"option A: manages group and resources"| res
+  rgstack -.->|"option B, instead of A: manages resources"| res
   spec -.->|"supplies template"| pipeline

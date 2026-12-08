@@ -1,7 +1,7 @@
 # ACR Microsoft guidance monitoring pilot
 
 This pilot checks three Microsoft Learn articles already cited by the ACR
-architecture, service guide and pattern: private endpoints, image import and
+architecture, resource standard and pattern: private endpoints, image import and
 customer-managed keys. Import is also linked to the ACR policy operating
 guidance. The allowlist and potentially affected paths are in
 `scripts/acr_guidance_monitor.py`. They are an impact starting point, not a

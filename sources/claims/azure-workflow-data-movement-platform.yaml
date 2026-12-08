@@ -1,0 +1,278 @@
+document: architecture/reference-architectures/integration/azure-workflow-data-movement-platform.md
+claims:
+- id: C1
+  claim: Built-in connectors run in the same process as workflows.
+  url: https://learn.microsoft.com/en-us/azure/logic-apps/single-tenant-overview-compare
+  quote: All built-in connectors run in the same process as the redesigned Azure Logic Apps runtime.
+- id: C2
+  claim: Managed connectors run on shared Azure resources.
+  url: https://learn.microsoft.com/en-us/azure/logic-apps/single-tenant-overview-compare
+  quote: managed connectors are hosted and run using shared resources in Azure
+- id: C3
+  claim: App Service Environment v3 gives full isolation.
+  url: https://learn.microsoft.com/en-us/azure/logic-apps/single-tenant-overview-compare
+  quote: Fully isolate your logic apps.
+- id: C4
+  claim: Hybrid suits partially connected environments.
+  url: https://learn.microsoft.com/en-us/azure/logic-apps/single-tenant-overview-compare
+  quote: build and host integration solutions for partially connected environments that require local processing, storage, and network access
+- id: C5
+  claim: Stateful workflows can reconstruct interrupted runs.
+  url: https://learn.microsoft.com/en-us/azure/logic-apps/single-tenant-overview-compare
+  quote: you can reconstruct interrupted runs from the saved state and rerun the workflows to completion
+- id: C6
+  claim: Interrupted stateless runs are not restored automatically.
+  url: https://learn.microsoft.com/en-us/azure/logic-apps/single-tenant-overview-compare
+  quote: interrupted runs aren't automatically restored, so the caller needs to manually resubmit interrupted runs
+- id: C7
+  claim: Workflow type is fixed at creation.
+  url: https://learn.microsoft.com/en-us/azure/logic-apps/single-tenant-overview-compare
+  quote: Changes to the workflow type after creation results in runtime errors.
+- id: C8
+  claim: A failed service provider trigger can raise billing.
+  url: https://learn.microsoft.com/en-us/azure/logic-apps/single-tenant-overview-compare
+  quote: A failed service provider-based trigger might create unnecessary scaling, which can dramatically increase your billing costs.
+- id: C9
+  claim: Standard Request trigger does not support Entra ID OAuth.
+  url: https://learn.microsoft.com/en-us/azure/logic-apps/single-tenant-overview-compare
+  quote: such as the Request trigger, currently don't support Microsoft Entra ID Open Authentication
+- id: C10
+  claim: Standard logic apps do not accept client certificates.
+  url: https://learn.microsoft.com/en-us/azure/logic-apps/single-tenant-overview-compare
+  quote: logic apps don't support incoming client certificates
+- id: C11
+  claim: SFTP built-in connector lacks managed identity.
+  url: https://learn.microsoft.com/en-us/azure/logic-apps/single-tenant-overview-compare
+  quote: the built-in SFTP connector doesn't support managed identity authentication
+- id: C12
+  claim: App deployment is separate from infrastructure.
+  url: https://learn.microsoft.com/en-us/azure/logic-apps/single-tenant-overview-compare
+  quote: you can separate app deployment from infrastructure deployment
+- id: C13
+  claim: Stateful workflows incur storage transactions.
+  url: https://learn.microsoft.com/en-us/azure/logic-apps/single-tenant-overview-compare
+  quote: the Azure Logic Apps runtime makes storage transactions that follow
+- id: C14
+  claim: Request triggers have SAS enabled by default.
+  url: https://learn.microsoft.com/en-us/azure/logic-apps/logic-apps-securing-a-logic-app
+  quote: By default, a request-based trigger has SAS authentication enabled.
+- id: C15
+  claim: Regenerating keys invalidates old URLs.
+  url: https://learn.microsoft.com/en-us/azure/logic-apps/logic-apps-securing-a-logic-app
+  quote: All previously generated URIs or URLs that use the old key are invalidated
+- id: C16
+  claim: Standard Request trigger can use Easy Auth.
+  url: https://learn.microsoft.com/en-us/azure/logic-apps/logic-apps-securing-a-logic-app
+  quote: you can use the Azure Functions provision for authenticating inbound calls sent to the endpoint created by the
+- id: C17
+  claim: API Management can front a workflow.
+  url: https://learn.microsoft.com/en-us/azure/logic-apps/logic-apps-securing-a-logic-app
+  quote: consider exposing your logic app workflow as an API by using Azure API Management
+- id: C18
+  claim: Inbound IP addresses can be restricted.
+  url: https://learn.microsoft.com/en-us/azure/logic-apps/logic-apps-securing-a-logic-app
+  quote: Restrict inbound IP addresses
+- id: C19
+  claim: Workflow editors can use the managed identity against any destination.
+  url: https://learn.microsoft.com/en-us/azure/logic-apps/logic-apps-securing-a-logic-app
+  quote: The platform doesn't restrict the destination.
+- id: C20
+  claim: Some built-in operations lack secure inputs and outputs.
+  url: https://learn.microsoft.com/en-us/azure/logic-apps/logic-apps-securing-a-logic-app
+  quote: don't support these options
+- id: C21
+  claim: Private endpoint is inbound, VNet integration outbound.
+  url: https://learn.microsoft.com/en-us/azure/logic-apps/secure-single-tenant-workflow-virtual-network-private-endpoint
+  quote: you can set up private endpoints for inbound traffic and use virtual network integration for outbound traffic
+- id: C22
+  claim: Managed API webhooks do not work with private endpoints.
+  url: https://learn.microsoft.com/en-us/azure/logic-apps/secure-single-tenant-workflow-virtual-network-private-endpoint
+  quote: Managed API webhook triggers ( push triggers) and actions won't work
+- id: C23
+  claim: Inputs and outputs not visible from outside the VNet.
+  url: https://learn.microsoft.com/en-us/azure/logic-apps/secure-single-tenant-workflow-virtual-network-private-endpoint
+  quote: If accessed from outside your virtual network, monitoring view can't access the inputs and outputs
+- id: C24
+  claim: Deployment tools work only inside the VNet.
+  url: https://learn.microsoft.com/en-us/azure/logic-apps/secure-single-tenant-workflow-virtual-network-private-endpoint
+  quote: Deployment from Visual Studio Code or Azure CLI works only from inside the virtual network.
+- id: C25
+  claim: Subnet size is fixed.
+  url: https://learn.microsoft.com/en-us/azure/logic-apps/secure-single-tenant-workflow-virtual-network-private-endpoint
+  quote: You can't change the subnet size after assignment
+- id: C26
+  claim: A /26 subnet is suggested.
+  url: https://learn.microsoft.com/en-us/azure/logic-apps/secure-single-tenant-workflow-virtual-network-private-endpoint
+  quote: use a /26 subnet with 64 addresses
+- id: C27
+  claim: Storage connection must be uninterrupted.
+  url: https://learn.microsoft.com/en-us/azure/logic-apps/secure-single-tenant-workflow-virtual-network-private-endpoint
+  quote: you need to have an uninterrupted connection to the backend storage
+- id: C28
+  claim: Node ports 20000-30000.
+  url: https://learn.microsoft.com/en-us/azure/logic-apps/secure-single-tenant-workflow-virtual-network-private-endpoint
+  quote: 20000-30000
+- id: C29
+  claim: On-premises data gateway can be highly available.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-logic-apps
+  quote: You can configure an on-premises data gateway for high availability by using multiple computers.
+- id: C30
+  claim: Zone redundancy needs two instances.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-logic-apps
+  quote: You must deploy at least two instances of your Workflow Service Plan.
+- id: C31
+  claim: Zone redundancy can raise the bill.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-logic-apps
+  quote: increases the minimum number of instances your plan must run, which can increase your bill
+- id: C32
+  claim: Storage must be zone redundant.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-logic-apps
+  quote: you must configure your storage account for zone redundancy
+- id: C33
+  claim: Zone redundancy cannot be enabled later.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-logic-apps
+  quote: You can't enable zone redundancy after you create a service plan.
+- id: C34
+  claim: Zone redundancy cannot be disabled later.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-logic-apps
+  quote: You can't disable zone redundancy after you create a Workflow Service Plan.
+- id: C35
+  claim: A logic app is single region.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-logic-apps
+  quote: If the region becomes unavailable, your logic app is also unavailable.
+- id: C36
+  claim: Service Health alerts report incidents.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-logic-apps
+  quote: Service Health alerts
+- id: C37
+  claim: Reruns can duplicate records.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-data-factory
+  quote: Data Factory might rerun pipeline activities. This rerun can create duplicate records.
+- id: C38
+  claim: Azure IR is zone redundant.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-data-factory
+  quote: An Azure IR supports zone redundancy
+- id: C39
+  claim: Azure-SSIS IR needs two nodes.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-data-factory
+  quote: An Azure-SSIS IR requires you to deploy at least two nodes.
+- id: C40
+  claim: Tumbling window trigger state is not guaranteed.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-data-factory
+  quote: after a zone failure, Microsoft doesn't guarantee the state of tumbling window triggers
+- id: C41
+  claim: Managed failover excludes two regions.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-data-factory
+  quote: Data Factory supports Microsoft-managed failover for data factories in paired regions, except for Brazil South and Southeast Asia.
+- id: C42
+  claim: Managed failover is delayed and best effort.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-data-factory
+  quote: It's likely to occur after a significant delay and is done on a best-effort basis.
+- id: C43
+  claim: Managed failover can lose metadata.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-data-factory
+  quote: You might experience some loss of your data factory metadata.
+- id: C44
+  claim: Managed failover does not apply to self-hosted IR.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-data-factory
+  quote: Microsoft-managed failover doesn't apply to SHIRs
+- id: C45
+  claim: Data Factory is an ETL and data integration service.
+  url: https://learn.microsoft.com/en-us/azure/data-factory/introduction
+  quote: cloud-based ETL and data integration service
+- id: C46
+  claim: Newcomers should start with Fabric Data Factory.
+  url: https://learn.microsoft.com/en-us/azure/data-factory/introduction
+  quote: If you're new to data integration, start with Fabric Data Factory.
+- id: C47
+  claim: Azure IR uses Private Link with a managed VNet.
+  url: https://learn.microsoft.com/en-us/azure/data-factory/concepts-integration-runtime
+  quote: Azure integration runtime supports connecting to data stores by using Private Link in a private network environment.
+- id: C48
+  claim: Data flows run on Azure IR.
+  url: https://learn.microsoft.com/en-us/azure/data-factory/concepts-integration-runtime
+  quote: Run Data Flows in Azure
+- id: C49
+  claim: Self-hosted IR supports bring-your-own drivers.
+  url: https://learn.microsoft.com/en-us/azure/data-factory/concepts-integration-runtime
+  quote: Use self-hosted integration runtime to support data stores that require a bring-your-own driver
+- id: C50
+  claim: Self-hosted IR needs a JRE.
+  url: https://learn.microsoft.com/en-us/azure/data-factory/concepts-integration-runtime
+  quote: The Java Runtime Environment (JRE) is a dependency of the self-hosted IR.
+- id: C51
+  claim: Self-hosted IR is Windows only.
+  url: https://learn.microsoft.com/en-us/azure/data-factory/concepts-integration-runtime
+  quote: the self-hosted IR is only supported on a Windows operating system
+- id: C52
+  claim: Azure-SSIS runs SSIS packages.
+  url: https://learn.microsoft.com/en-us/azure/data-factory/concepts-integration-runtime
+  quote: To lift and shift existing SSIS workload
+- id: C53
+  claim: Azure IR outbound is open.
+  url: https://learn.microsoft.com/en-us/azure/data-factory/concepts-integration-runtime
+  quote: In Data Factory, all ports are opened for outbound communications
+- id: C54
+  claim: IR name and type match across stages.
+  url: https://learn.microsoft.com/en-us/azure/data-factory/concepts-integration-runtime
+  quote: Data Factory requires you to have the same name and type of integration runtime across all stages of CI/CD.
+- id: C55
+  claim: Disabling public access covers only the self-hosted IR.
+  url: https://learn.microsoft.com/en-us/azure/data-factory/data-factory-private-link
+  quote: Disabling public network access applies only to the self-hosted IR
+- id: C56
+  claim: Portal private endpoint does not block public portal access.
+  url: https://learn.microsoft.com/en-us/azure/data-factory/data-factory-private-link
+  quote: If you create a private endpoint for the portal, others can still access the Data Factory portal through the public network.
+- id: C57
+  claim: Secure input and output are not logged.
+  url: https://learn.microsoft.com/en-us/javascript/api/@azure/arm-datafactory/activitypolicy
+  quote: Output from activity is considered as secure and will not be logged to monitoring.
+- id: C58
+  claim: Run data kept 45 days.
+  url: https://learn.microsoft.com/en-us/azure/data-factory/monitor-data-factory
+  quote: Data Factory stores pipeline run data for only 45 days.
+- id: C59
+  claim: Metrics and logs for all runtimes.
+  url: https://learn.microsoft.com/en-us/azure/data-factory/monitor-data-factory
+  quote: Azure Monitor collects metrics and diagnostics logs for all types of integration runtimes.
+- id: C60
+  claim: Data Factory meters.
+  url: https://learn.microsoft.com/en-us/azure/data-factory/plan-manage-costs
+  quote: Data Integration Unit (DIU) Hours
+- id: C61
+  claim: Pipeline activity execution is billed.
+  url: https://learn.microsoft.com/en-us/azure/data-factory/plan-manage-costs
+  quote: External Pipeline Activity execution
+- id: C62
+  claim: Sample runs inform estimates.
+  url: https://learn.microsoft.com/en-us/azure/data-factory/plan-manage-costs
+  quote: conduct trial runs using sample datasets
+- id: C63
+  claim: Standard logs go to Log Analytics.
+  url: https://learn.microsoft.com/en-us/azure/logic-apps/monitor-workflows-collect-diagnostic-data
+  quote: Azure Logic Apps now sends telemetry about your workflow runs to your Log Analytics workspace.
+- id: C64
+  claim: Standard run history default is 90 days.
+  url: https://learn.microsoft.com/en-us/azure/logic-apps/logic-apps-limits-and-config
+  quote: you can decrease or increase the 90-day default limit
+- id: C65
+  claim: Azure-SSIS IR failover is managed separately.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-data-factory
+  quote: Azure-SSIS IR failover is managed separately from a Microsoft-managed failover of the data factory.
+- id: C66
+  claim: Data Factory zone redundancy needs a region with zones.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-data-factory
+  quote: Zone-redundant Data Factory resources can be deployed in any region that supports availability zones.
+- id: C67
+  claim: Workflow Service Plan zone redundancy needs a region with zones.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-logic-apps
+  quote: You can deploy zone-redundant Standard logic apps with Workflow Service Plans in any region that supports availability zones for App Service.
+- id: C68
+  claim: Japan West does not support zone-redundant logic apps.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-logic-apps
+  quote: Japan West is the exception. It doesn't support zone-redundant logic apps
+- id: C69
+  claim: App Service Environment hosting has optional zone redundancy.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-logic-apps
+  quote: For Standard workflows that have the App Service Environment hosting option, you can optionally enable zone redundancy.

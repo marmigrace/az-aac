@@ -9,13 +9,17 @@ Run commands from the repository root.
 - `python scripts/check_links.py`
 - `python scripts/check_public_safety.py`
 - `python scripts/validate_docs.py`
-- `python scripts/validate_requirements.py`
-- `python scripts/check_recommendations.py` (`--write` regenerates the tables)
+- `python scripts/check_resource_standards.py` (`--write` regenerates the
+  standard pages)
 - `python scripts/check_resource_coverage.py` (`--write` regenerates `COVERAGE.md`)
+- `python scripts/check_pattern_catalogue.py` (`--write` regenerates the
+  pattern catalogue page; `--next` prints the next patterns to write)
+- `python scripts/check_resource_standards.py` (`--write` regenerates the
+  standard pages)
+- `python scripts/check_claims.py <document.md>` (needs the network)
 - `python -m pytest -q scripts/tests infra/policy-as-code`
 - `opa test infra/policy-as-code/opa`
 - `python scripts/validate_adrs.py`
-- `python scripts/check_domain_coverage.py`
 - `python scripts/check_guardrail_coverage.py`
 - `terraform fmt -check -recursive infra/terraform`
 - `terraform validate` from each Terraform root module or environment
@@ -35,6 +39,18 @@ Run commands from the repository root.
 
 Do not treat a command listed here as available until its implementation or
 tool dependency is present.
+
+## Writing patterns and reference architectures
+
+Use the `reference-architecture` workflow; it handles both. For patterns:
+
+1. `.venv/bin/python scripts/check_pattern_catalogue.py --next` prints the
+   workflow's `args`, at most four documents.
+2. Run the workflow with those `args`, one pattern run at a time.
+3. Do not call a run done unless it returns `COMPLETE`. Report `stillOpen`,
+   `failedChecks` and `unresolved` to a person.
+4. Commit the listed documents, facts files, diagrams, registers and generated
+   pages. A person approves sources and merges.
 
 ## Subagent delegation
 

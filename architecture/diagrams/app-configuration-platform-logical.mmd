@@ -1,0 +1,30 @@
+flowchart LR
+  apps["External: consumer applications"]
+  pipeline["External: operators and deployment pipeline"]
+  entra["External: Microsoft Entra ID"]
+  arm["External: Azure Resource Manager"]
+  pe["Recommended default: private endpoint and private DNS"]
+  subgraph region["Trust boundary: App Configuration, primary region"]
+    store["Configuration store: settings, feature flags, snapshots"]
+  end
+  replicape["Optional: private endpoint and DNS in replica region"]
+  replica["Optional: replica in another region"]
+  vault["External: Key Vault for secrets and any customer-managed key"]
+  export["Recommended: independent exported copy"]
+  logs["External: Azure Monitor and alerts"]
+
+  apps -->|"read configuration"| pe
+  pipeline -->|"write configuration"| pe
+  pe -->|"private connection"| store
+  pipeline -->|"manage resource"| arm
+  arm -->|"apply resource settings"| store
+  entra -.->|"authentication"| store
+  apps -.->|"resolve secret reference"| vault
+  store -.->|"wrap and unwrap key, optional, network path unverified"| vault
+  store -.->|"asynchronous replication"| replica
+  replica -.->|"asynchronous replication"| store
+  apps -.->|"failover reads"| replicape
+  replicape -.->|"private connection"| replica
+  pipeline -.->|"read for export"| pe
+  pipeline -.->|"write exported copy"| export
+  store -.->|"metrics and resource logs"| logs

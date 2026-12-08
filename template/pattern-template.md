@@ -2,7 +2,7 @@
 
 > Template: replace prompts with public-safe, verified content. This pattern
 > describes a reusable service-level configuration and its golden Terraform
-> component, not an end-to-end workload. Link to service guides for service
+> component, not an end-to-end workload. Link to resource standards for service
 > behaviour and platform reference architectures for capability composition
 > and platform facts; do not repeat them here.
 > Workload composition is separate. When
@@ -15,7 +15,7 @@
 | --- | --- |
 | Maturity | Guidance / buildable / verified; match front matter and justify with evidence below |
 | Version | <Version> |
-| Domain | <Domain in the [register](../architecture/capabilities/azure-domain-register.yaml)> |
+| Domain | <Domain, as named in [resource coverage](../architecture/resource-coverage.yaml)> |
 | Owner | <Accountable team or role> |
 | Last reviewed | <YYYY-MM-DD> |
 
@@ -33,7 +33,7 @@ Record gaps and owners.
 ## Purpose and selection
 
 <Describe the service-level outcome. Link to relevant selection guidance,
-service guides and ADRs where available.>
+resource standards and ADRs where available.>
 
 | Requirement and source | Pattern decision | Alternative or trade-off |
 | --- | --- | --- |
@@ -152,18 +152,18 @@ out silently.>
 
 ## Requirement inheritance
 
-<Point to `<pattern>.requirements.yaml` beside this document. It validates
-against `schemas/pattern-requirements.schema.json` and accounts for every
-requirement in the named register exactly once. Use `inherited` only where the
-pattern carries the requirement, `not-applicable` with a reason otherwise, and
-`excepted` only for a recorded exception. `inherited` does not mean the
-requirement is met or verified. Do not repeat the list here.>
+<Link the main resource's standard. Account for every `must` and `also_required`
+line exactly once: inherited where the pattern carries it, not applicable with a
+reason otherwise, and excepted only for a recorded exception. Inherited does not
+mean the line is met or verified. Cite IDs; do not repeat the wording. Then link
+the standards of supporting resources without listing their lines. They still
+apply.>
 
 ## Guardrail lifecycle mapping
 
 For **each applicable guardrail**, link the architecture requirement and map
 the same stable identifier and intent through all stages. The
-[guardrails](../architecture/guardrails/) are requirements, not proof of
+[guardrails](../architecture/standards/all-resources/) are requirements, not proof of
 automated coverage. Link artefacts only when they exist; otherwise state
 missing. Record coverage gaps and exceptions rather than implying
 equivalence from names alone.
@@ -200,6 +200,6 @@ limits.>
 ## Related artefacts and sources
 
 - Reference architectures using this pattern: <Links when available>
-- Service guide, selection guide and ADRs: <Links when available>
+- Resource standard, selection guide and ADRs: <Links when available>
 - Microsoft Learn: <Primary sources for each Azure product behaviour or
   constraint; date checked and unresolved verification>

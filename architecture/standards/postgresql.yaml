@@ -1,0 +1,451 @@
+version: 1
+resource: PostgreSQL
+musts:
+  - id: PG-STD-001
+    waf: ["SE:06", "SE:08"]
+    must: "Turn off public network access and keep no firewall rules (no rules is a repository choice)."
+    unless: "An approved GR-001 exception allows public access for named client addresses. A recorded exception also needs a skip of the repository policy check."
+    source: https://learn.microsoft.com/en-us/azure/postgresql/security/security-overview
+    set_by: infra/terraform/modules/data/postgresql-flexible-server
+    checked_by: GR-001
+  - id: PG-STD-002
+    waf: ["SE:06"]
+    must: "Connect clients to the server through a private endpoint."
+    unless: "The server uses virtual network integration and has not yet moved to a configuration that supports private endpoints."
+    source: https://learn.microsoft.com/en-us/azure/postgresql/network/concepts-networking-private-link
+    set_by: infra/terraform/modules/data/postgresql-flexible-server
+    checked_by: null
+  - id: PG-STD-003
+    waf: ["SE:07"]
+    must: "Require encrypted connections that use TLS 1.2 or later."
+    source: https://learn.microsoft.com/en-us/azure/postgresql/security/security-tls
+    set_by: infra/terraform/modules/data/postgresql-flexible-server
+    checked_by: GR-002
+  - id: PG-STD-004
+    waf: ["SE:05", "SE:08"]
+    must: "Use Microsoft Entra authentication only, with password authentication turned off."
+    unless: "A client cannot use Entra ID. Use SCRAM passwords under an approved exception."
+    source: https://learn.microsoft.com/en-us/azure/postgresql/security/security-overview
+    set_by: infra/terraform/modules/data/postgresql-flexible-server
+    checked_by: null
+  - id: PG-STD-005
+    waf: ["RE:05"]
+    must: "Run zone-redundant high availability on General Purpose or Memory Optimized compute."
+    unless: "The region or its capacity cannot provide zone-redundant high availability."
+    source: https://learn.microsoft.com/en-us/azure/reliability/reliability-azure-database-postgresql
+    set_by: infra/terraform/modules/data/postgresql-flexible-server
+    checked_by: null
+  - id: PG-STD-006
+    waf: ["OE:07", "SE:10"]
+    must: "Send PostgreSQL audit and server logs to Log Analytics, or another destination your organisation approves, with a diagnostic setting."
+    source: https://learn.microsoft.com/en-us/azure/postgresql/security/security-overview
+    set_by: null
+    checked_by: null
+  - id: PG-STD-007
+    waf: ["RE:07"]
+    must: "Put a CanNotDelete lock on the production server to prevent accidental deletion."
+    source: https://learn.microsoft.com/en-us/azure/postgresql/security/security-overview
+    set_by: null
+    checked_by: null
+  - id: PG-STD-008
+    waf: ["CO:03", "SE:03"]
+    must: "Tag the server and its private endpoint with cost_centre, owner, environment and data_classification (repository tag keys)."
+    source: https://learn.microsoft.com/en-us/azure/postgresql/security/security-overview
+    set_by: infra/terraform/modules/data/postgresql-flexible-server
+    checked_by: GR-003
+  - id: PG-STD-009
+    waf: ["SE:08"]
+    must: "Run a major version that is still inside Azure standard support."
+    source: https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-version-policy
+    set_by: null
+    checked_by: null
+  - id: PG-STD-010
+    waf: ["RE:04", "RE:09"]
+    must: "Set backup retention (7 to 35 days) to meet your recovery target, and decide on geo-redundant backup before creating the server."
+    source: https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore
+    set_by: null
+    checked_by: null
+  - id: PG-STD-011
+    waf: ["SE:10"]
+    must: "Turn on Microsoft Defender for open-source relational databases."
+    unless: "A non-production environment, where the security owner accepts the risk."
+    source: "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-databases-introduction"
+    set_by: null
+    checked_by: null
+microsoft:
+  source_url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/postgresql
+  other_sources:
+  - https://learn.microsoft.com/en-us/azure/postgresql/overview
+  - https://learn.microsoft.com/en-us/azure/backup/backup-azure-database-postgresql-flex-support-matrix
+  - https://learn.microsoft.com/en-us/azure/postgresql/security/security-defender-for-cloud
+  - https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-maintenance
+  sources_checked: '2026-12-08'
+  review_by: '2027-06-08'
+  recommendations:
+  - id: PSQL-MS-001
+    pillar: reliability
+    section: checklist
+    summary: Get to know Microsoft's reliability, high availability, backup and regional recovery guidance for the service.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/data/private-postgresql-flexible-server.md
+    note: The pattern links reliability and backup pages, not the geo-disaster recovery page.
+  - id: PSQL-MS-002
+    pillar: reliability
+    section: checklist
+    summary: Match reliability and recovery targets to the workload and pick a compute tier that can meet them.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
+    note: No targets are set; they are yours.
+  - id: PSQL-MS-003
+    pillar: reliability
+    section: checklist
+    summary: Decide whether you need zone-redundant or zonal high availability.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/data/private-postgresql-flexible-server.md
+    - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
+    note: The module defaults to zone redundant; the decision is yours. The PostgreSQL overview says new zone-redundant deployments are temporarily blocked in several large regions, so the default can fail to deploy. Check its region list and capacity first.
+  - id: PSQL-MS-004
+    pillar: reliability
+    section: checklist
+    summary: Include database recovery in disaster recovery planning and exercises.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/data/private-postgresql-flexible-server.md
+    - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
+    - architecture/runbooks/postgresql.md
+    note: Failover and restore tests are recommended and a restore runbook is untested. Regional recovery is not designed.
+  - id: PSQL-MS-005
+    pillar: reliability
+    section: checklist
+    summary: Add servers to your monitoring, with enhanced metrics and high availability health.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/data/private-postgresql-flexible-server.md
+    - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
+    note: diagnostic_settings is optional and empty by default. No enhanced metrics, thresholds or alerts.
+  - id: PSQL-MS-006
+    pillar: reliability
+    section: configuration
+    summary: Choose and configure the right high availability mode.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/data/postgresql-flexible-server/main.tf
+    - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
+    note: Partial. High availability defaults to ZoneRedundant. It can be SameZone or null, zones are not set, and failover is untested. New zone-redundant deployments are blocked in some regions (see PSQL-MS-003).
+  - id: PSQL-MS-007
+    pillar: reliability
+    section: configuration
+    summary: Protect against region failure with geo-redundant backups, cross-region replicas or Azure Backup.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/data/private-postgresql-flexible-server.md
+    - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
+    note: geo_redundant_backup_enabled is optional and off by default, and is set only at creation. No replicas or Azure Backup. Azure Backup vaulted backup is currently weekly only, so up to a week of data can be lost, and it does not support Premium SSD v2. It does not replace geo-redundant backup or a replica where you need a shorter recovery point.
+  - id: PSQL-MS-008
+    pillar: reliability
+    section: configuration
+    summary: Test backup and restore regularly.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/data/private-postgresql-flexible-server.md
+    - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
+    - architecture/runbooks/postgresql.md
+    note: A restore test and runbook are described; no frequency is set and neither has been run.
+  - id: PSQL-MS-009
+    pillar: security
+    section: checklist
+    summary: Review the Azure security baseline for the service.
+    answer: not-covered
+    note: The baseline has not been reviewed or mapped here.
+  - id: PSQL-MS-010
+    pillar: security
+    section: checklist
+    summary: Control and audit identity and access, using Microsoft Entra ID.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/data/postgresql-flexible-server/main.tf
+    - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
+    note: Partial. Microsoft Entra authentication only, with a required administrator. Database roles, least privilege and sign-in auditing are yours.
+  - id: PSQL-MS-011
+    pillar: security
+    section: checklist
+    summary: Isolate the server from other components and public networks with server and network firewall controls.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/data/postgresql-flexible-server/main.tf
+    - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
+    note: Partial. Public access is off, there are no firewall rules and a private endpoint is created. Security group rules are yours; see the guardrail coverage register for policy checks.
+  - id: PSQL-MS-012
+    pillar: security
+    section: checklist
+    summary: Add native protections such as row-level security and connection throttling, and audit server configuration.
+    answer: not-covered
+    note: Row-level security, throttling and configuration audits are not described.
+  - id: PSQL-MS-013
+    pillar: security
+    section: configuration
+    summary: Restrict database access with network security groups, application security groups and firewall rules.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/data/private-postgresql-flexible-server.md
+    - infra/terraform/modules/data/postgresql-flexible-server/main.tf
+    note: The module adds no firewall rules and turns public access off. It creates no network or application security groups; those are yours.
+  - id: PSQL-MS-014
+    pillar: security
+    section: configuration
+    summary: Connect to databases over Azure Private Link.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/data/postgresql-flexible-server/main.tf
+    - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
+    note: Partial. Creates the private endpoint and its DNS zone group. You supply the subnet, private DNS zone and zone links; not deployed.
+  - id: PSQL-MS-015
+    pillar: security
+    section: configuration
+    summary: Use Microsoft Entra ID to authenticate and authorise, including managed identities.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/data/postgresql-flexible-server/main.tf
+    - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
+    note: Partial. Microsoft Entra authentication on and password authentication off. Managed identities, database roles and client compatibility are yours.
+  - id: PSQL-MS-016
+    pillar: security
+    section: configuration
+    summary: Turn on Microsoft Defender for Cloud to track misconfigurations and vulnerabilities.
+    answer: not-covered
+    note: Not discussed.
+  - id: PSQL-MS-017
+    pillar: security
+    section: configuration
+    summary: Use row-level security to limit which rows each role can see and change.
+    answer: not-covered
+    note: Schema-level controls are not described.
+  - id: PSQL-MS-018
+    pillar: security
+    section: configuration
+    summary: Where compliance needs it, use customer-managed keys in Key Vault, including cross-tenant keys where relevant.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/data/private-postgresql-flexible-server.md
+    - infra/terraform/modules/data/postgresql-flexible-server/main.tf
+    note: The module has no customer-managed key input. The key mode is set only at creation; cross-tenant keys are not discussed.
+  - id: PSQL-MS-019
+    pillar: security
+    section: configuration
+    summary: For the highest security needs, use confidential computing to protect data in use.
+    answer: not-covered
+    note: Not discussed.
+  - id: PSQL-MS-020
+    pillar: security
+    section: configuration
+    summary: Throttle connections from IP addresses with repeated failed sign-ins.
+    answer: not-covered
+    note: Connection throttling is not discussed. Microsoft pages disagree on the server parameter name (the Well-Architected guide says connection_throttling; the Defender for Cloud page, marked preview, says connection_throttle), so the correct name is unverified; confirm it on a server.
+  - id: PSQL-MS-021
+    pillar: security
+    section: configuration
+    summary: Run security audits regularly.
+    answer: not-covered
+    note: Access review is listed as an operator duty; no security audit is described.
+  - id: PSQL-MS-022
+    pillar: cost-optimization
+    section: checklist
+    summary: Estimate the starting cost with the Azure pricing calculator.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
+    note: Cost items are listed; no estimate exists.
+  - id: PSQL-MS-023
+    pillar: cost-optimization
+    section: checklist
+    summary: Choose between the Burstable, General Purpose and Memory Optimized tiers to suit the workload.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/data/private-postgresql-flexible-server.md
+    - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
+    - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
+    note: sku_name has no default and Burstable is rejected. Choose the tier and size after load testing.
+  - id: PSQL-MS-024
+    pillar: cost-optimization
+    section: checklist
+    summary: Watch capacity and demand to decide when and how to scale.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
+    note: Capacity monitoring is recommended; no scaling triggers are set.
+  - id: PSQL-MS-025
+    pillar: cost-optimization
+    section: checklist
+    summary: Consider one or three year compute reservations.
+    answer: not-covered
+    note: Discounts are not discussed.
+  - id: PSQL-MS-026
+    pillar: cost-optimization
+    section: checklist
+    summary: Use the backup storage included with your provisioned storage, free up to the same size.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/data/private-postgresql-flexible-server.md
+    note: It says storage beyond the included amount can cost more; the amount is not stated.
+  - id: PSQL-MS-027
+    pillar: cost-optimization
+    section: checklist
+    summary: Allow for high availability roughly doubling instance cost.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/data/private-postgresql-flexible-server.md
+  - id: PSQL-MS-028
+    pillar: cost-optimization
+    section: checklist
+    summary: Understand Azure Backup protected instance and backup storage charges.
+    answer: not-covered
+    note: Azure Backup charges are not described.
+  - id: PSQL-MS-029
+    pillar: cost-optimization
+    section: checklist
+    summary: Put the server in the same region as the application to limit transfer cost.
+    answer: not-covered
+    note: Region is your input; co-location is not discussed.
+  - id: PSQL-MS-030
+    pillar: cost-optimization
+    section: checklist
+    summary: Consolidate databases and servers where practical.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
+    note: Shared servers do not isolate consumers by themselves; weigh risk against cost.
+  - id: PSQL-MS-031
+    pillar: cost-optimization
+    section: configuration
+    summary: Right-size the tier and SKU, using Azure Advisor suggestions.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
+    note: Sizing after load testing is recommended. Azure Advisor is not mentioned.
+  - id: PSQL-MS-032
+    pillar: cost-optimization
+    section: configuration
+    summary: Scale compute and storage as demand changes, noting storage cannot shrink.
+    answer: not-covered
+    note: No scaling procedure, and the storage limit is not mentioned.
+  - id: PSQL-MS-033
+    pillar: cost-optimization
+    section: configuration
+    summary: Stop the server when it is not needed.
+    answer: not-covered
+    note: Start and stop is not discussed. A stopped server stays stopped for only seven days, then restarts and charges resume.
+  - id: PSQL-MS-034
+    pillar: operational-excellence
+    section: checklist
+    summary: Define backup and retention policies that meet compliance needs.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/data/private-postgresql-flexible-server.md
+    - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
+    note: Retention defaults to 7 days; set it from your compliance need. Long-term retention is not designed.
+  - id: PSQL-MS-035
+    pillar: operational-excellence
+    section: checklist
+    summary: Automate routine tasks such as starting, stopping and scaling.
+    answer: not-covered
+    note: No automation is described.
+  - id: PSQL-MS-036
+    pillar: operational-excellence
+    section: checklist
+    summary: Collect logs and metrics, and base runbooks on the Microsoft troubleshooting guides.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/data/private-postgresql-flexible-server.md
+    - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
+    - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
+    - architecture/runbooks/postgresql.md
+    note: diagnostic_settings is optional and empty by default. Only a restore runbook exists and the troubleshooting guides are not linked.
+  - id: PSQL-MS-037
+    pillar: operational-excellence
+    section: checklist
+    summary: Keep PostgreSQL versions current, running pre-upgrade checks and testing upgrades outside production.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
+    note: Version support dates and compatibility testing are covered; pre-upgrade validation checks are not mentioned.
+  - id: PSQL-MS-038
+    pillar: operational-excellence
+    section: configuration
+    summary: Use Azure Backup policies, alone or with built-in backups, for longer retention.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
+    note: Long-term backup options and limits are summarised; no policy is designed.
+  - id: PSQL-MS-039
+    pillar: operational-excellence
+    section: configuration
+    summary: Set a custom maintenance window for service updates.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/data/private-postgresql-flexible-server.md
+    - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
+    note: maintenance_window defaults to null, which keeps Azure's system-managed schedule. Microsoft says to use a custom schedule for production, so set one your workload can accept.
+  - id: PSQL-MS-040
+    pillar: operational-excellence
+    section: configuration
+    summary: Monitor server health and performance, using enhanced metrics where useful.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/data/private-postgresql-flexible-server.md
+    - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
+    - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
+    note: diagnostic_settings is optional and empty by default. Signals, alerts and enhanced metrics are not designed.
+  - id: PSQL-MS-041
+    pillar: performance-efficiency
+    section: checklist
+    summary: Use built-in features to find queries to improve.
+    answer: not-covered
+    note: Query design is left to consumers; no tooling is described.
+  - id: PSQL-MS-042
+    pillar: performance-efficiency
+    section: checklist
+    summary: Use index tuning to get advice on indexes to add or drop.
+    answer: not-covered
+    note: Indexing is not discussed.
+  - id: PSQL-MS-043
+    pillar: performance-efficiency
+    section: checklist
+    summary: Send read-only work to read replicas where the application allows.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/data/private-postgresql-flexible-server.md
+    - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
+    note: Replicas are asynchronous and no replica design is supplied.
+  - id: PSQL-MS-044
+    pillar: performance-efficiency
+    section: configuration
+    summary: Use query store to track query performance over time.
+    answer: not-covered
+    note: Not discussed.
+  - id: PSQL-MS-045
+    pillar: performance-efficiency
+    section: configuration
+    summary: Use Query Performance Insight to find slow and resource-heavy queries.
+    answer: not-covered
+    note: Not discussed.
+  - id: PSQL-MS-046
+    pillar: performance-efficiency
+    section: configuration
+    summary: Use index tuning with query store for index recommendations.
+    answer: not-covered
+    note: Not discussed.
+  - id: PSQL-MS-047
+    pillar: performance-efficiency
+    section: configuration
+    summary: Use intelligent tuning to adjust the server to its workload automatically.
+    answer: not-covered
+    note: Not discussed.
+  - id: PSQL-MS-048
+    pillar: performance-efficiency
+    section: configuration
+    summary: Turn on PgBouncer for connection pooling.
+    answer: not-covered
+    note: Connection pooling is not discussed.

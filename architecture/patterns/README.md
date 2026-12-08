@@ -6,12 +6,22 @@ select a pattern for a requirement and check its constraints and readiness.
 A [platform reference architecture](../reference-architectures/README.md)
 defines a reusable technology capability and selects service patterns for its
 building blocks; deployment composes verified components through an
-appropriate entrypoint. Service guides explain individual services. A pattern
+appropriate entrypoint. Resource standards say what each resource must have. A pattern
 is not an end-to-end workload design: workload composition is separate and
 uses platform capabilities and patterns for application-specific flows and
 validation.
 
+A pattern accounts for every line of its main resource's
+[standard](../standards/README.md). It links the standards of supporting
+resources, which still apply. One standard can serve several patterns.
+[How they fit together](../../START-HERE.md#how-standards-and-patterns-fit-together).
+**Nothing checks this automatically yet**, so compare them yourself.
+
 ## Select and use a pattern
+
+Start with the [technology pattern catalogue](../pattern-catalogue.md): it
+shows when to use each pattern and which have Terraform. Change
+[its register](../pattern-catalogue.yaml), then regenerate the page.
 
 1. Start with platform capability requirements and, where useful, the
    [technology selection guides](../tech-select-guide/README.md). Check the
@@ -27,18 +37,17 @@ validation.
 **Maturity:** No pattern is verified end-to-end or marked deployable. The ACR
 and VNet patterns are buildable; the others are guidance only. AKS, Event Hubs,
 Key Vault and PostgreSQL have Terraform; their control coverage is in the
-[coverage register](../guardrails/coverage.yaml). ACR and networking work is partial and not yet verified end to end. The
-[domain register](../capabilities/azure-domain-register.yaml) lists both
-existing and planned paths: the ACR module exists, but a path alone is not
+[coverage register](../standards/all-resources/coverage.yaml). ACR and networking work is partial and not yet verified end to end. The ACR
+module exists, but a path alone is not
 evidence of control coverage or deployment readiness. The
 [VNet module](../../infra/terraform/modules/networking/virtual-network/README.md)
 also exists. Each pattern's front matter `maturity` records one level:
 `guidance` (written from Microsoft guidance, with `sources_checked`),
 `buildable` (Terraform, entrypoint, automated controls and a
-[requirement register](../requirements/README.md) exist) or `verified`
+[resource standard](../standards/README.md) that links tests or runbooks exist) or `verified`
 (tested in Azure, with `verified_on` and `evidence`). AKS, Event Hubs and
-PostgreSQL stay `guidance` because they have no requirement register; Key Vault
-has a register but no policy controls. Buildable does not mean
+PostgreSQL stay `guidance` because their resource standards link no tests or
+runbooks; Key Vault has those links but no policy controls. Buildable does not mean
 tested in Azure or that control coverage is complete. Even a verified pattern
 requires environment-specific validation and operational ownership.
 
@@ -48,7 +57,7 @@ requires environment-specific validation and operational ownership.
 | --- | --- |
 | [Networking](networking/README.md) | Topology, segmentation and connectivity |
 | [Compute](compute/README.md) | Virtual machines and related compute |
-| [Containers](containers/README.md) | Container registries and promotion |
+| [Containers](containers/README.md) | Container registries, Kubernetes and serverless containers |
 | [Data](data/README.md) | Data storage and protection |
 | [Integration](integration/README.md) | Messaging and application integration |
 | [AI](ai/README.md) | Managed AI services |

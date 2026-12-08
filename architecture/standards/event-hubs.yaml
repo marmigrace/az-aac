@@ -1,0 +1,639 @@
+version: 1
+resource: Event Hubs
+musts:
+  - id: EH-STD-001
+    waf: ["SE:06", "SE:08"]
+    must: "Turn off public network access. Keep the network rules default action at Deny (repository defence in depth)."
+    unless: "An approved GR-001 exception allows a public path, with at least one IP or network rule. A recorded exception also needs a skip of the repository policy check."
+    source: https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-ip-filtering
+    set_by: infra/terraform/modules/integration/event-hubs
+    checked_by: GR-001
+  - id: EH-STD-002
+    waf: ["SE:06"]
+    must: "Connect clients through a private endpoint with private DNS."
+    unless: "An approved GR-001 exception allows a public path."
+    source: https://learn.microsoft.com/en-us/azure/event-hubs/private-link-service
+    set_by: infra/terraform/modules/integration/event-hubs
+    checked_by: null
+  - id: EH-STD-003
+    waf: ["SE:06", "SE:08"]
+    must: "Turn off the trusted Microsoft services bypass (repository choice)."
+    unless: "The namespace receives Azure Monitor diagnostic settings or another listed trusted service, approved as an exception."
+    source: https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings
+    set_by: infra/terraform/modules/integration/event-hubs
+    checked_by: null
+  - id: EH-STD-004
+    waf: ["SE:05", "SE:08"]
+    must: "Disable shared access signature (SAS) authentication so clients use Microsoft Entra ID."
+    unless: "An approved exception covers a client that cannot use Entra ID."
+    source: https://learn.microsoft.com/en-us/azure/event-hubs/authenticate-shared-access-signature
+    set_by: infra/terraform/modules/integration/event-hubs
+    checked_by: GR-002
+  - id: EH-STD-005
+    waf: ["SE:07"]
+    must: "Require TLS 1.2 or later on the namespace."
+    source: https://learn.microsoft.com/en-us/azure/event-hubs/transport-layer-security-configure-minimum-version
+    set_by: infra/terraform/modules/integration/event-hubs
+    checked_by: GR-002
+  - id: EH-STD-006
+    waf: ["OE:07"]
+    must: "Send diagnostic logs to a monitored destination."
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-event-hubs
+    set_by: null
+    checked_by: null
+  - id: EH-STD-007
+    waf: ["CO:03", "SE:03"]
+    must: "Tag the namespace and its private endpoint with non-blank cost_centre, owner, environment and data_classification (repository tag keys)."
+    source: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
+    set_by: infra/terraform/modules/integration/event-hubs
+    checked_by: GR-003
+  - id: EH-STD-008
+    waf: ["SE:06"]
+    must: "Use the Standard tier or higher. Basic does not support private endpoints."
+    source: https://learn.microsoft.com/en-us/azure/event-hubs/private-link-service
+    set_by: null
+    checked_by: null
+  - id: EH-STD-009
+    waf: ["RE:07"]
+    must: "Put a CanNotDelete lock on the namespace."
+    source: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
+    set_by: null
+    checked_by: null
+  - id: EH-STD-010
+    waf: ["OE:07", "RE:10", "PE:04"]
+    must: "Set alerts on throttling, consumer lag and authentication failures."
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-event-hubs
+    set_by: null
+    checked_by: null
+microsoft:
+  source_url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-event-hubs
+  sources_checked: '2026-12-08'
+  review_by: '2027-06-08'
+  other_sources:
+  - https://learn.microsoft.com/en-us/azure/reliability/reliability-event-hubs
+  - https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-quotas
+  - https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-auto-inflate
+  - https://learn.microsoft.com/en-us/azure/event-hubs/dynamically-add-partitions
+  - https://learn.microsoft.com/en-us/azure/event-hubs/geo-replication
+  - https://learn.microsoft.com/en-us/azure/event-hubs/monitor-event-hubs-reference
+  recommendations:
+  - id: EH-MS-001
+    pillar: reliability
+    section: checklist
+    summary: Review quotas and limits, including partitions, capacity units, message size, retention and consumer groups.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/private-event-hubs.md
+    - infra/terraform/modules/integration/event-hubs/variables.tf
+    note: The module checks capacity, partition and retention ranges for Standard and Premium only. Review the other limits on the quotas page; some template reference descriptions and the FAQ message size are out of step with it.
+  - id: EH-MS-002
+    pillar: reliability
+    section: checklist
+    summary: Analyse failure modes such as an unavailable namespace or partition and exceeded throughput.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-event-hubs-streaming-platform.md
+    - architecture/runbooks/event-hubs.md
+    note: No formal failure mode analysis exists. Partition unavailability has no runbook steps.
+  - id: EH-MS-003
+    pillar: reliability
+    section: checklist
+    summary: Define service level objectives for ingestion availability, consumer latency and end-to-end delivery.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-event-hubs-streaming-platform.md
+    note: No objectives are set; they are yours. The guide quotes SLA figures of 99.9% Standard and 99.99% Dedicated, while the reliability page says only that Premium and Dedicated are higher. The SLA document was not checked.
+  - id: EH-MS-004
+    pillar: reliability
+    section: checklist
+    summary: Plan redundancy across zones, regions, partitions, producers, consumers and checkpoint storage.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/private-event-hubs.md
+    - architecture/runbooks/event-hubs.md
+    note: Microsoft conflict. The guide limits zone redundancy to Premium and Dedicated; the reliability page says all tiers. The guide limits geo-replication to Dedicated; product pages say Premium and Dedicated. Redundant producers, consumers and checkpoint storage are not designed.
+  - id: EH-MS-005
+    pillar: reliability
+    section: checklist
+    summary: Scale reliably with auto-inflate, remembering that partition counts cannot be reduced.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/private-event-hubs.md
+    - architecture/runbooks/event-hubs.md
+    - infra/terraform/modules/integration/event-hubs/variables.tf
+    note: Auto-inflate is Standard only, off by default in the module and capped there at 20 throughput units. Partitions can be increased only on Premium and Dedicated, and Standard counts are fixed at creation. Adding partitions changes key hashing and can put events out of order.
+  - id: EH-MS-006
+    pillar: reliability
+    section: checklist
+    summary: Monitor ingestion, throughput use, consumer lag and namespace health.
+    answer: you-do-it
+    evidence:
+    - architecture/runbooks/event-hubs.md
+    note: Signals are listed. No thresholds or alerts exist, lag has no platform metric and the module creates no diagnostic settings.
+  - id: EH-MS-007
+    pillar: reliability
+    section: checklist
+    summary: Degrade gracefully, handling poison events, circuit breaking, receiver ownership, SDK errors and replay.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/private-event-hubs.md
+    - architecture/runbooks/event-hubs.md
+    note: The guide says there is no built-in dead-letter queue. Idempotency and retries are covered; poison events, circuit breakers and replay from Capture are not.
+  - id: EH-MS-008
+    pillar: reliability
+    section: checklist
+    summary: Test partition availability, lag recovery, stress, chaos, failover and storage dependency failure.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/private-event-hubs.md
+    - architecture/runbooks/event-hubs.md
+    note: Rehearsal and a consumer restart test are recommended; none has been run. Chaos and storage failure tests are not described.
+  - id: EH-MS-009
+    pillar: reliability
+    section: checklist
+    summary: Set recovery targets and a disaster recovery pattern, with runbooks, metadata and offset backup, and tests.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/private-event-hubs.md
+    - architecture/runbooks/event-hubs.md
+    note: Targets are yours and metadata and offset backup is not designed. The guide says geo-disaster recovery provides automated failover; this is wrong against the reliability page, which says Microsoft does not fail over automatically.
+  - id: EH-MS-010
+    pillar: reliability
+    section: configuration
+    summary: Get zone redundancy by choosing a region that supports availability zones.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/private-event-hubs.md
+    note: Region is your input. Dedicated needs at least three capacity units. Microsoft pages disagree on which tiers qualify.
+  - id: EH-MS-011
+    pillar: reliability
+    section: configuration
+    summary: Use geo-replication and monitor replication lag.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/private-event-hubs.md
+    - architecture/runbooks/event-hubs.md
+    note: Not designed. Premium and Dedicated, not Dedicated only as the guide says.
+  - id: EH-MS-012
+    pillar: reliability
+    section: configuration
+    summary: Pair namespaces for geo-disaster recovery and connect clients through the alias.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/private-event-hubs.md
+    - architecture/runbooks/event-hubs.md
+    note: Not designed. It copies metadata only, and Microsoft pages conflict on failback. Microsoft Entra role assignments on entities in the primary namespace do not replicate. Assign them on the secondary before any failover.
+  - id: EH-MS-013
+    pillar: reliability
+    section: configuration
+    summary: Use hashed partition keys, set the partition count at creation and watch for hot partitions.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/private-event-hubs.md
+    - architecture/runbooks/event-hubs.md
+    - infra/terraform/modules/integration/event-hubs/variables.tf
+    note: partition_count is a required input per event hub. Key design is not described. A later partition increase changes key hashing and can break ordering.
+  - id: EH-MS-014
+    pillar: reliability
+    section: configuration
+    summary: Use auto-inflate with a maximum on Standard, and Premium for sustained high throughput.
+    answer: you-do-it
+    evidence:
+    - architecture/runbooks/event-hubs.md
+    - infra/terraform/modules/integration/event-hubs/variables.tf
+    note: sku has no default. maximum_throughput_units turns on auto-inflate, defaults to null and is capped at 20, below the 40 throughput unit quota.
+  - id: EH-MS-015
+    pillar: reliability
+    section: configuration
+    summary: Alert on consumer lag, throughput use, throttling, and connection and authentication failures.
+    answer: you-do-it
+    evidence:
+    - architecture/runbooks/event-hubs.md
+    note: No alerts or action groups exist and thresholds are yours. No authentication failure metric was found.
+  - id: EH-MS-016
+    pillar: security
+    section: checklist
+    summary: Apply the Event Hubs security baseline.
+    answer: not-covered
+    note: Not mapped. Microsoft says the baseline uses benchmark version 1.0 and may be outdated; it also conflicts with product pages on the default for public network access, which they say is enabled.
+  - id: EH-MS-017
+    pillar: security
+    section: checklist
+    summary: Segment by identity, network, namespace and consumer group.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/private-event-hubs.md
+    - architecture/reference-architectures/integration/azure-event-hubs-streaming-platform.md
+    note: Shared and separate services are both candidates; none is selected.
+  - id: EH-MS-018
+    pillar: security
+    section: checklist
+    summary: Use Microsoft Entra ID with least privilege, Conditional Access, just-in-time administration and managed identities.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/private-event-hubs.md
+    note: Entra data roles at the narrowest scope are recommended. Conditional Access and just-in-time administration are not discussed.
+  - id: EH-MS-019
+    pillar: security
+    section: checklist
+    summary: Control network access with private or service endpoints, a network security perimeter, IP rules and network security groups.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/integration/event-hubs/main.tf
+    - infra/terraform/modules/integration/event-hubs/variables.tf
+    note: Partial. Public access off, default action Deny, a private endpoint and no trusted-services bypass by default; not deployed. Security groups are yours. A network security perimeter does not support geo-disaster recovery, and IP or network rules with no entries allow traffic even with Deny, so keep public access disabled.
+  - id: EH-MS-020
+    pillar: security
+    section: checklist
+    summary: Protect data with customer-managed keys where needed, double encryption, TLS 1.2 or later, key rotation, Managed HSM and, on Dedicated, confidential computing.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/private-event-hubs.md
+    note: The module fixes TLS 1.2 and cannot select 1.3. The customer-managed key creation limit is described; the rest is not. The module has no customer-managed key or double encryption input. A built-in policy description limits keys to Dedicated clusters, while the product page says Premium and Dedicated.
+  - id: EH-MS-021
+    pillar: security
+    section: checklist
+    summary: Turn off unneeded features, including auto-inflate, and remove unused consumer groups and event hubs.
+    answer: not-covered
+    note: Hardening and clean-up are not described.
+  - id: EH-MS-022
+    pillar: security
+    section: checklist
+    summary: Prefer managed identity; otherwise keep keys in Key Vault, separated, rotated and used through short-lived tokens.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/private-event-hubs.md
+    note: The pattern disables SAS and treats key use as an exception. The module adds a system-assigned identity to the namespace and grants it no roles; client identities are yours. Key storage and rotation are not designed.
+  - id: EH-MS-023
+    pillar: security
+    section: checklist
+    summary: Log diagnostics, monitor failed authentication and use threat detection.
+    answer: you-do-it
+    evidence:
+    - architecture/runbooks/event-hubs.md
+    note: A diagnostic setting is a runbook prerequisite and the module creates none. Threat detection is not designed; the security baseline reports no Event Hubs-specific Defender offering.
+  - id: EH-MS-024
+    pillar: security
+    section: checklist
+    summary: Test role scopes, private connectivity, customer-managed keys and TLS enforcement, and run penetration tests.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/private-event-hubs.md
+    note: Access, identity and TLS tests are recommended and not run. Key and penetration tests are not described.
+  - id: EH-MS-025
+    pillar: security
+    section: configuration
+    summary: Assign the Data Owner, Data Sender and Data Receiver roles at namespace, event hub or consumer group scope.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/private-event-hubs.md
+    note: The module creates no role assignments. Consumer group scope cannot be assigned in the portal.
+  - id: EH-MS-026
+    pillar: security
+    section: configuration
+    summary: Use private endpoints with network security groups, a network security perimeter or IP rules.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/integration/event-hubs/main.tf
+    - infra/terraform/modules/integration/event-hubs/variables.tf
+    note: Partial. Creates the private endpoint and its DNS zone group; you supply the subnet, zone, zone links and security group rules. Not deployed.
+  - id: EH-MS-027
+    pillar: security
+    section: configuration
+    summary: Authenticate with Microsoft Entra ID, disable SAS where managed identities work, and require Conditional Access and multifactor authentication for owners.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/integration/event-hubs/main.tf
+    note: Partial. Local (SAS) authentication is disabled. Identities and role assignments are yours. Diagnostic streaming into such a namespace is untested. Conditional Access and multifactor authentication are not discussed.
+  - id: EH-MS-028
+    pillar: security
+    section: configuration
+    summary: Set minimum TLS 1.2 and query logs for violations.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/integration/event-hubs/main.tf
+    - infra/terraform/modules/integration/event-hubs/README.md
+    note: Partial. The Microsoft module fixes minimum TLS 1.2 with no input, so 1.3 cannot be selected; not checked in Azure. No log query is supplied. Microsoft pages disagree on whether TLS 1.0 and 1.1 are still supported.
+  - id: EH-MS-029
+    pillar: security
+    section: configuration
+    summary: Use RSA 2048 customer-managed keys with a scoped Key Vault role and 90-day rotation, and set double encryption at creation.
+    answer: not-covered
+    note: Key design is not supplied and the module cannot apply a customer-managed key. Keys need Premium or Dedicated and a new or empty namespace, and double encryption cannot be added later, so decide before creation.
+  - id: EH-MS-030
+    pillar: security
+    section: configuration
+    summary: Apply private DNS zone policy, alert on Event Hubs resource writes and review Defender for Cloud weekly.
+    answer: not-covered
+    note: No policy, activity log alert or review is designed. With geo-replication, Microsoft advises a DNS zone per region.
+  - id: EH-MS-031
+    pillar: security
+    section: configuration
+    summary: Keep connection strings in Key Vault with 90-day expiry, and issue one-hour send or listen tokens per entity.
+    answer: not-covered
+    note: The pattern disables SAS. Design this only for an approved exception.
+  - id: EH-MS-032
+    pillar: security
+    section: configuration
+    summary: Send logs to Log Analytics and Sentinel and alert on repeated authentication failures.
+    answer: not-covered
+    note: No Sentinel connection or alert exists. The guide's metric RequestsAuthenticationError is not in the monitoring reference; do not use it.
+  - id: EH-MS-033
+    pillar: security
+    section: configuration
+    summary: Check policy compliance and scan infrastructure code in pipelines, and notify penetration testing.
+    answer: not-covered
+    note: See the guardrail coverage register for repository checks. No pipeline step or penetration test notification is designed here, and no policy is assigned.
+  - id: EH-MS-034
+    pillar: cost-optimization
+    section: checklist
+    summary: Model cost for capacity, retention, Capture, schema registry, cross-region traffic and recovery.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/private-event-hubs.md
+    - architecture/reference-architectures/integration/azure-event-hubs-streaming-platform.md
+    note: Some cost items are listed; no model or estimate exists.
+  - id: EH-MS-035
+    pillar: cost-optimization
+    section: checklist
+    summary: Monitor cost with tags, budgets and anomaly detection.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/integration/event-hubs/variables.tf
+    note: Partial. The module requires the four GR-003 tag values. Budgets and anomaly detection are not designed.
+  - id: EH-MS-036
+    pillar: cost-optimization
+    section: checklist
+    summary: Size capacity and auto-inflate maximums, tune partitions and load test.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-event-hubs-streaming-platform.md
+    note: Forecasting and load testing are recommended; no measurements exist.
+  - id: EH-MS-037
+    pillar: cost-optimization
+    section: checklist
+    summary: Use policy to limit capacity, tier and retention, with approvals and exemptions.
+    answer: not-covered
+    note: No cost policy exists.
+  - id: EH-MS-038
+    pillar: cost-optimization
+    section: checklist
+    summary: Use cheaper development and test setups, such as lower tiers, short retention, scheduled shutdown and shared namespaces.
+    answer: not-covered
+    note: Not discussed. Basic has no private endpoints, which conflicts with the private access baseline.
+  - id: EH-MS-039
+    pillar: cost-optimization
+    section: checklist
+    summary: Automate capacity and retention adjustment and act on Azure Advisor.
+    answer: not-covered
+    note: No automation or Advisor review is described. A retention change also applies to existing events.
+  - id: EH-MS-040
+    pillar: cost-optimization
+    section: checklist
+    summary: Consolidate namespaces and Capture destinations and charge costs back.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-event-hubs-streaming-platform.md
+    note: Shared against separate services and cost allocation are discussed. Capture destinations are not.
+  - id: EH-MS-041
+    pillar: cost-optimization
+    section: configuration
+    summary: Set Cost Management budgets at 50, 75, 90 and 100% with weekly and monthly reports.
+    answer: not-covered
+    note: Budgets are not designed; amounts are yours.
+  - id: EH-MS-042
+    pillar: cost-optimization
+    section: configuration
+    summary: Choose the tier and set an auto-inflate maximum.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/private-event-hubs.md
+    - architecture/runbooks/event-hubs.md
+    note: Auto-inflate is Standard only and does not scale down. A move from Standard to Premium needs a new namespace.
+  - id: EH-MS-043
+    pillar: cost-optimization
+    section: configuration
+    summary: Keep retention to what is needed and Capture to cool or archive storage.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/private-event-hubs.md
+    - infra/terraform/modules/integration/event-hubs/variables.tf
+    note: message_retention_days is a required input. The module does not configure Capture, and Capture storage tiers are not discussed. The guide's retention figures omit Premium's 90 days.
+  - id: EH-MS-044
+    pillar: cost-optimization
+    section: configuration
+    summary: Use policy to cap throughput units and allow only chosen tiers, with an exemption process.
+    answer: not-covered
+    note: No cost policy exists.
+  - id: EH-MS-045
+    pillar: cost-optimization
+    section: configuration
+    summary: Automate shutdown of lower environments and tag environments.
+    answer: not-covered
+    note: No shutdown automation is described.
+  - id: EH-MS-046
+    pillar: cost-optimization
+    section: configuration
+    summary: Act on Azure Advisor cost recommendations and adjust throughput units with Azure Functions.
+    answer: not-covered
+    note: Not discussed.
+  - id: EH-MS-047
+    pillar: operational-excellence
+    section: checklist
+    summary: Deploy safely, for example blue-green namespace changes and canary consumer groups.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-event-hubs-streaming-platform.md
+    note: Migration and rollback planning is recommended; blue-green and canary methods are not designed.
+  - id: EH-MS-048
+    pillar: operational-excellence
+    section: checklist
+    summary: Use infrastructure as code, keep namespace and event hub settings separate and detect drift.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/integration/event-hubs/main.tf
+    - infra/terraform/examples/event-hubs/main.tf
+    note: Partial. A Terraform module and example root exist; neither has been deployed. Drift detection is not designed.
+  - id: EH-MS-049
+    pillar: operational-excellence
+    section: checklist
+    summary: Use delivery pipelines for infrastructure, applications and schemas.
+    answer: not-covered
+    note: No pipeline is designed.
+  - id: EH-MS-050
+    pillar: operational-excellence
+    section: checklist
+    summary: Monitor with structured logs and correlation identifiers, and alert on lag and capacity.
+    answer: you-do-it
+    evidence:
+    - architecture/runbooks/event-hubs.md
+    note: Signals are listed. Correlation identifiers and alerts are not designed.
+  - id: EH-MS-051
+    pillar: operational-excellence
+    section: checklist
+    summary: Write procedures for consumer groups, rebalancing, scaling, retention, partition incidents, lag, throttling and regional recovery.
+    answer: you-do-it
+    evidence:
+    - architecture/runbooks/event-hubs.md
+    note: The untested runbook covers lag, throttling, scaling and recovery. Consumer group, rebalancing, retention and partition incident procedures are missing.
+  - id: EH-MS-052
+    pillar: operational-excellence
+    section: checklist
+    summary: Automate routine tasks and detect drift with Azure Policy.
+    answer: not-covered
+    note: No automation or policy assignment exists.
+  - id: EH-MS-053
+    pillar: operational-excellence
+    section: checklist
+    summary: Test partitioning, batching, scaling, schema evolution, checkpoints and retries.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/private-event-hubs.md
+    - architecture/reference-architectures/integration/azure-event-hubs-streaming-platform.md
+    note: Only restart and compatibility testing are recommended. Batching and schema evolution are not described.
+  - id: EH-MS-054
+    pillar: operational-excellence
+    section: configuration
+    summary: Use parameterised Bicep or Terraform templates.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/integration/event-hubs/variables.tf
+    - infra/terraform/examples/event-hubs/main.tf
+    note: Partial. Parameterised Terraform exists; it has not been deployed.
+  - id: EH-MS-055
+    pillar: operational-excellence
+    section: configuration
+    summary: Use multi-stage pipelines with approval gates.
+    answer: not-covered
+    note: No pipeline is designed.
+  - id: EH-MS-056
+    pillar: operational-excellence
+    section: configuration
+    summary: Build Azure Monitor dashboards, diagnostic logs and Application Insights tracing.
+    answer: not-covered
+    note: No dashboard or tracing is designed. Runtime audit and application metrics logs need Premium or Dedicated.
+  - id: EH-MS-057
+    pillar: operational-excellence
+    section: configuration
+    summary: Keep runbooks as Azure Monitor workbooks.
+    answer: you-do-it
+    evidence:
+    - architecture/runbooks/event-hubs.md
+    note: The runbook is a Markdown file, not a workbook.
+  - id: EH-MS-058
+    pillar: operational-excellence
+    section: configuration
+    summary: Automate key rotation and capacity changes, and use policy for diagnostics, retention and network settings.
+    answer: not-covered
+    note: No automation or policy assignment exists.
+  - id: EH-MS-059
+    pillar: operational-excellence
+    section: configuration
+    summary: Run Azure Load Testing in pipelines.
+    answer: not-covered
+    note: Load testing tooling is not designed.
+  - id: EH-MS-060
+    pillar: performance-efficiency
+    section: checklist
+    summary: Plan capacity from peak ingestion, producers, consumer throughput and retention, and load test.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/private-event-hubs.md
+    - architecture/reference-architectures/integration/azure-event-hubs-streaming-platform.md
+    note: Inputs are named; no sizing or load test exists.
+  - id: EH-MS-061
+    pillar: performance-efficiency
+    section: checklist
+    summary: Choose the tier by need.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/private-event-hubs.md
+    note: The guide omits Premium's 100 partitions per event hub and 90-day retention; use the quotas page.
+  - id: EH-MS-062
+    pillar: performance-efficiency
+    section: checklist
+    summary: Plan scaling, avoid sending to specific partitions and keep consumers stateless.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/private-event-hubs.md
+    - architecture/runbooks/event-hubs.md
+    note: Consumer scaling limits are covered; partition-targeted sends and stateless consumers are not. Auto-inflate is Standard only.
+  - id: EH-MS-063
+    pillar: performance-efficiency
+    section: checklist
+    summary: Set performance baselines and alerts for lag, capacity use and partition skew.
+    answer: you-do-it
+    evidence:
+    - architecture/runbooks/event-hubs.md
+    note: No baselines or alerts exist; thresholds are yours.
+  - id: EH-MS-064
+    pillar: performance-efficiency
+    section: checklist
+    summary: Test burst, sustained and lagging load.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-event-hubs-streaming-platform.md
+    note: Load testing is listed as missing; scenarios are not defined.
+  - id: EH-MS-065
+    pillar: performance-efficiency
+    section: checklist
+    summary: Tune connections, batches, compression, retries and partition keys, and place regions near clients.
+    answer: not-covered
+    note: Client tuning is left to consumers and not described.
+  - id: EH-MS-066
+    pillar: performance-efficiency
+    section: configuration
+    summary: Set initial throughput units, auto-inflate with a maximum and act at 80 to 90% use.
+    answer: you-do-it
+    evidence:
+    - architecture/runbooks/event-hubs.md
+    note: The runbook leaves thresholds to you. Auto-inflate is Standard only, not Standard and Premium.
+  - id: EH-MS-067
+    pillar: performance-efficiency
+    section: configuration
+    summary: Scale Dedicated capacity units, with scaling support enabled.
+    answer: not-covered
+    note: Dedicated needs a separate design.
+  - id: EH-MS-068
+    pillar: performance-efficiency
+    section: configuration
+    summary: Use an event processor or Azure Functions, set prefetch and monitor lag per partition.
+    answer: you-do-it
+    evidence:
+    - architecture/runbooks/event-hubs.md
+    note: Lag per partition is covered for Premium and Dedicated. Processor choice and prefetch are not.
+  - id: EH-MS-069
+    pillar: performance-efficiency
+    section: configuration
+    summary: Use diagnostic settings, workbooks, and lag and throughput alerts.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/private-event-hubs.md
+    - architecture/runbooks/event-hubs.md
+    note: No workbooks or alerts exist. Diagnostic settings export no metric dimensions.
+  - id: EH-MS-070
+    pillar: performance-efficiency
+    section: configuration
+    summary: Trace with Application Insights and correlation identifiers.
+    answer: not-covered
+    note: Not discussed.
+  - id: EH-MS-071
+    pillar: performance-efficiency
+    section: configuration
+    summary: Load test with failure conditions and record baselines.
+    answer: not-covered
+    note: Not designed.
+  - id: EH-MS-072
+    pillar: performance-efficiency
+    section: configuration
+    summary: Tune batching, prefetch and retries, pool connections and compress.
+    answer: not-covered
+    note: Client tuning is not described.
+  - id: EH-MS-073
+    pillar: performance-efficiency
+    section: configuration
+    summary: Give stream processing services their own consumer groups and tune checkpoint frequency.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/private-event-hubs.md
+    note: Consumer groups are your input. Checkpoint frequency is not discussed.
