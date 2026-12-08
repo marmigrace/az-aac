@@ -11,7 +11,7 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Maturity | Guidance. A Terraform module with mock-provider tests builds this cluster. No automated policy checks or deployment exist |
+| Maturity | Guidance. A Terraform module with mock-provider tests builds this cluster; nothing is deployed. Control coverage is in the [coverage register](../../guardrails/coverage.yaml) |
 | Version | 0.2 |
 | Domain | [Containers](../../capabilities/azure-domain-register.yaml); networking, identity, security and governance dependencies |
 | Owner | Platform owner unverified; Terraform and policy engineering owners to confirm |
@@ -189,7 +189,7 @@ standard.
 
 | Field | Value |
 | --- | --- |
-| Implementation status | Module and single-service root exist. Maturity stays guidance because no automated policy checks exist for the module |
+| Implementation status | Module and single-service root exist. Maturity stays guidance: nothing is deployed, and control coverage is as the [coverage register](../../guardrails/coverage.yaml) records |
 | Terraform component | [`infra/terraform/modules/containers/kubernetes-service/`](../../../infra/terraform/modules/containers/kubernetes-service/README.md) |
 | Version or revision | Wraps the Azure Verified Module `avm-res-containerservice-managedcluster` 0.9.0 with AzAPI; the module itself is not versioned. The Microsoft module is before version 1.0 and manages node pools through a preview API version |
 | Preconfigured baseline | In code: `Base` SKU, private cluster, public FQDN disabled, Run Command off, Microsoft Entra with Azure RBAC, local accounts off, OIDC issuer and workload identity, image cleaner, Azure Policy add-on, Key Vault secrets provider with rotation, Azure CNI Overlay with Cilium, Ubuntu nodes without public IPs, `stable` and `NodeImage` upgrade channels |
@@ -198,7 +198,7 @@ standard.
 
 | Field | Value |
 | --- | --- |
-| Root configuration or deployment mechanism | [Single-service root](../../../infra/terraform/examples/kubernetes-service/README.md). It uses the module defaults for tier, zones and optional settings |
+| Root configuration or deployment mechanism | [Single-service root](../../../infra/terraform/examples/kubernetes-service/README.md). It exposes the module's production inputs; unset ones keep the module defaults |
 | Terragrunt orchestration | None exists |
 | Prerequisites | Terraform 1.9 or later (below 2.0) and AzAPI 2.12; operator inputs are the root's variables. Permissions not defined |
 | State and migration | No backend is configured. Terraform state can hold cluster credentials; protect it. Migration not designed |
@@ -260,17 +260,20 @@ a register.
 
 ## Guardrail lifecycle mapping
 
-| Guardrail and requirement | Checkov check and evidence | OPA policy and unit tests | Azure Policy definition, assignment and effect | Status, gaps and owner |
-| --- | --- | --- | --- | --- |
-| [GR-001](../../guardrails/GR-001-network-isolation.md): private API, controlled ingress and egress | Gap | Gap | Gap; no definition or assignment | No controls; policy and network owners |
-| [GR-002](../../guardrails/GR-002-encryption-and-tls.md): encryption, TLS and identity | Gap | Gap | Gap; no definition or assignment | No controls; security and policy owners |
-| [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md): mandatory tags | Gap | Gap | Gap; no definition or assignment | No controls; governance and policy owners |
+The [guardrail coverage register](../../guardrails/coverage.yaml), entry
+`containers/kubernetes-service`, records which Checkov, OPA and Azure Policy
+controls exist and their gaps.
 
-No Checkov check, OPA policy or Azure Policy definition exists for the AKS
-module. Its input validation and mock tests are not guardrail controls, and
+| Guardrail | Intent for this pattern | Owner |
+| --- | --- | --- |
+| [GR-001](../../guardrails/GR-001-network-isolation.md) | Private API, controlled ingress and egress | Policy and network |
+| [GR-002](../../guardrails/GR-002-encryption-and-tls.md) | Encryption, TLS and identity | Security and policy |
+| [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Mandatory tags | Governance and policy |
+
+The module's input validation and mock tests are not guardrail controls, and
 turning on the Azure Policy add-on assigns nothing. Existing ACR and virtual
-network controls do not cover AKS. Runtime compliance, drift and exception
-handling are not designed.
+network controls do not cover AKS. Live assignment, runtime compliance, drift
+and exception handling are not designed.
 
 ## Tests and validation
 
@@ -280,7 +283,7 @@ handling are not designed.
 | Egress | Required destinations succeed; others are denied and logged | Not run | Network |
 | Access | Authorised roles succeed; others and local credentials are denied | Not run | Identity |
 | Image pull | Pull succeeds over the private path | Not run | Registry |
-| Guardrails | Compliant and non-compliant cases for each engine | Gap; no controls | Policy engineering |
+| Guardrails | Compliant and non-compliant cases for each engine | See the [coverage register](../../guardrails/coverage.yaml) | Policy engineering |
 | Upgrade and recovery | Workload stays within agreed targets | Not run; targets not agreed | Operations |
 
 ## Operations
@@ -295,7 +298,8 @@ No runbook exists. No exception is recorded.
 
 - The module has mock-provider tests and an offline plan only. Nothing has been
   deployed.
-- No automated policy checks exist for the module.
+- Control coverage is limited to what the
+  [coverage register](../../guardrails/coverage.yaml) records.
 - It deviates from Microsoft's recommendation of AKS Automatic.
 - Private ingress, enterprise private DNS, backup, threat protection and zone
   behaviour are unresolved.
@@ -308,8 +312,9 @@ No runbook exists. No exception is recorded.
 - [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) and
   [ADR-0002](../../adrs/0002-immutable-container-promotion-acr.md), both Recommended
 
-Microsoft Learn sources. They were not re-opened for version 0.2, and no
-independent evidence check is claimed:
+Microsoft Learn sources, recorded as checked on the front matter date. They were
+not opened again for later edits, no independent evidence check is claimed, and
+no behaviour is verified in Azure:
 
 - [What is AKS Automatic?](https://learn.microsoft.com/en-us/azure/aks/intro-aks-automatic)
 - [Private AKS Automatic cluster in a custom virtual network](https://learn.microsoft.com/en-us/azure/aks/automatic/quick-automatic-private-custom-network)

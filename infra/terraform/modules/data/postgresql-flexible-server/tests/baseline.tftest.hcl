@@ -47,6 +47,63 @@ run "secure_defaults" {
   }
 }
 
+run "old_tls_rejected" {
+  command = plan
+  variables { ssl_min_protocol_version = "TLSv1.1" }
+  expect_failures = [var.ssl_min_protocol_version]
+}
+
+run "old_server_version_rejected" {
+  command = plan
+  variables { server_version = "14" }
+  expect_failures = [var.server_version]
+}
+
+run "bad_maintenance_day" {
+  command = plan
+  variables { maintenance_window = { day_of_week = "7", start_hour = 0, start_minute = 0 } }
+  expect_failures = [var.maintenance_window]
+}
+
+run "bad_maintenance_hour" {
+  command = plan
+  variables { maintenance_window = { day_of_week = "0", start_hour = 24, start_minute = 0 } }
+  expect_failures = [var.maintenance_window]
+}
+
+run "bad_maintenance_minute" {
+  command = plan
+  variables { maintenance_window = { day_of_week = "0", start_hour = 0, start_minute = 60 } }
+  expect_failures = [var.maintenance_window]
+}
+
+run "bad_principal_type" {
+  command = plan
+  variables {
+    entra_administrator = {
+      tenant_id      = "00000000-0000-0000-0000-000000000000"
+      object_id      = "00000000-0000-0000-0000-000000000000"
+      principal_name = "example-database-admins"
+      principal_type = "Application"
+    }
+  }
+  expect_failures = [var.entra_administrator]
+}
+
+run "non_default_values_accepted" {
+  command = plan
+  variables {
+    server_version           = "15"
+    ssl_min_protocol_version = "TLSv1.3"
+    storage_autogrow_enabled = true
+    maintenance_window       = { day_of_week = "6", start_hour = 23, start_minute = 59 }
+  }
+  assert {
+    condition     = local.server_configuration["ssl_min_protocol_version"].config == "TLSv1.3" && local.server_configuration["require_secure_transport"].config == "on"
+    error_message = "TLS 1.3 must be selectable with encrypted connections still required."
+  }
+}
+
 run "no_high_availability" {
   command = plan
   variables { high_availability_mode = null }

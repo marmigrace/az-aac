@@ -29,13 +29,24 @@ Traffic is routed first by where it comes from, then by protocol.
 
 ### 2.2 Decision Tree
 
-Use the criteria and validation checks below to identify a candidate. Verify it against workload requirements and authoritative product documentation.
+Apply to each traffic path. Stop at the first yes. The result is a starting
+candidate; confirm it with the [selection validation](#41-selection-validation)
+checks. Kubernetes ingress is out of scope.
+
+1. Is routing across regions or a content delivery network needed?
+   Architecture review (candidates: Front Door, Traffic Manager).
+2. Is it HTTP or HTTPS web or API traffic, from the internet or internal?
+   **Application Gateway with WAF**.
+3. Is it internet traffic that is not web or API? Architecture review.
+4. Is it internal TCP or UDP traffic that needs regional load distribution?
+   **Azure Load Balancer**.
+5. None of these: architecture review.
 
 ### 2.3 Alternatives and Exceptions
 
 | What the defaults can't provide | Use instead |
 | --- | --- |
-| None of the above fits, such as internet traffic that isn't web or API, routing across regions or a content delivery network in Azure | A architecture review. Candidates include Azure Front Door and Traffic Manager |
+| None of the above fits, such as internet traffic that isn't web or API, routing across regions or a content delivery network in Azure | An architecture review. Candidates include Azure Front Door and Traffic Manager |
 
 ## 3. Technology Options
 

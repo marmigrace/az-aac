@@ -25,13 +25,29 @@ Use Kubernetes when its orchestration capabilities are required; compare its ope
 
 ### 2.1 Selection Principles
 
-Migrations are routed by how ready the workload is for the cloud. New builds are routed by what the workload needs.
+Workloads are routed by what they need. For a migration, first assess how ready the workload is for the cloud and record what it cannot change; this guide does not define readiness criteria.
 
 Where more than one option fits, the one with less operational overhead comes first, and PaaS before IaaS. Operating-system and vendor support constraints are checked first, because they can rule PaaS out.
 
 ### 2.2 Decision Tree
 
-Start with whether the workload is migrating or new, then stop at the first yes. The result is the starting candidate, confirmed by the selection validation checks.
+Apply to each part of the workload. Stop at the first yes. The result is the
+starting candidate, confirmed by the
+[selection validation](#41-selection-validation) checks.
+
+1. Is it batch or high-performance computing? Architecture review (candidate:
+   Azure Batch).
+2. Is full operating system control needed, or is it a vendor product that
+   can't run on App Service? **Azure Virtual Machines**, with scale sets where
+   it must autoscale.
+3. Is full container orchestration needed, with a recorded justification the
+   accountable architecture role accepts? **AKS Automatic**.
+4. Is it event-driven code with short-lived processes? **Azure Functions**.
+5. Is it a single container or container group whose runtime, networking and
+   scaling needs fit ACI? **Azure Container Instances**.
+6. Can it run as an application or container on App Service? **Azure App
+   Service**.
+7. None of these: architecture review (candidates include Azure Container Apps).
 
 ### 2.3 Alternatives and Exceptions
 
@@ -39,9 +55,9 @@ Start with whether the workload is migrating or new, then stop at the first yes.
 | --- | --- |
 | Full control of the operating system, or an off-the-shelf vendor product that can't run on App Service | Azure Virtual Machines |
 | Event-driven code with short-lived processes | Azure Functions |
-| Full container orchestration, with a justification the Architecture team accepts | AKS Automatic |
+| Full container orchestration, with a justification the accountable architecture role accepts | AKS Automatic |
 | A single container or container group whose runtime, networking and scaling needs fit ACI | Azure Container Instances |
-| None of the above fits, such as batch or high-performance computing | A architecture review. Candidates include Azure Batch and Azure Container Apps |
+| None of the above fits, such as batch or high-performance computing | An architecture review. Candidates include Azure Batch and Azure Container Apps |
 
 ## 3. Technology Options
 
@@ -104,8 +120,8 @@ Where the workload runs in containers, more control means more operational effor
 | --- | --- |
 | The vendor supports the chosen technology | Written vendor support statement |
 | Every feature the design needs is available on the chosen service | Feature list checked against Microsoft Learn |
-| For AKS, the need for Kubernetes orchestration is accepted by the Architecture team | Recorded justification |
-| For AKS, a workload with a regulatory boundary, such as PCI DSS, is separated as the AKS Hosting Platform design sets out | Separation design |
+| For AKS, the need for Kubernetes orchestration is accepted by the accountable architecture role | Recorded justification |
+| For AKS, a workload with a regulatory boundary, such as PCI DSS, has a separation design | Separation design |
 | An accountable team can operate and support the service | Service ownership and support plan |
 
 ### 4.2 Use Cases

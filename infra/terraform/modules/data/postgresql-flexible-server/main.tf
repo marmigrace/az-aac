@@ -29,6 +29,17 @@ locals {
     }
   }
 
+  server_configuration = {
+    require_secure_transport = {
+      name   = "require_secure_transport"
+      config = "on"
+    }
+    ssl_min_protocol_version = {
+      name   = "ssl_min_protocol_version"
+      config = var.ssl_min_protocol_version
+    }
+  }
+
   high_availability = var.high_availability_mode == null ? null : {
     mode = var.high_availability_mode
   }
@@ -37,6 +48,7 @@ locals {
     server = {
       subnet_resource_id            = var.private_endpoint_subnet_id
       private_dns_zone_resource_ids = [var.private_dns_zone_id]
+      tags                          = var.tags
     }
   }
 }
@@ -50,17 +62,19 @@ module "server" {
   location            = var.location
   tags                = var.tags
 
-  sku_name       = var.sku_name
-  server_version = var.server_version
-  storage_mb     = var.storage_mb
+  sku_name          = var.sku_name
+  server_version    = var.server_version
+  storage_mb        = var.storage_mb
+  auto_grow_enabled = var.storage_autogrow_enabled
 
   # The Microsoft module's default firewall rule allows every IPv4 address.
   public_network_access_enabled = false
   firewall_rules                = {}
   private_endpoints             = local.private_endpoints
 
-  authentication   = local.authentication
-  ad_administrator = local.ad_administrator
+  authentication       = local.authentication
+  ad_administrator     = local.ad_administrator
+  server_configuration = local.server_configuration
 
   high_availability            = local.high_availability
   backup_retention_days        = var.backup_retention_days

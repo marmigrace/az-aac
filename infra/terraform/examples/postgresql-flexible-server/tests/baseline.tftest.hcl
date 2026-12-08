@@ -25,6 +25,28 @@ variables {
   }
 }
 
+# A test cannot read child module inputs, so this only proves that non-default
+# values plan. scripts/tests/test_secure_module_settings.py checks the wiring.
+run "non_default_inputs_plan" {
+  command = plan
+  variables {
+    storage_autogrow_enabled     = true
+    ssl_min_protocol_version     = "TLSv1.3"
+    high_availability_mode       = "SameZone"
+    backup_retention_days        = 35
+    geo_redundant_backup_enabled = true
+    maintenance_window           = { day_of_week = "6", start_hour = 2, start_minute = 30 }
+    diagnostic_settings = {
+      example = { workspace_resource_id = "/subscriptions/mock-subscription/resourceGroups/example/providers/Microsoft.OperationalInsights/workspaces/example" }
+    }
+    lock = {}
+  }
+  assert {
+    condition     = output.name == var.name
+    error_message = "Non-default values must plan."
+  }
+}
+
 run "module_wiring" {
   command = plan
   assert {

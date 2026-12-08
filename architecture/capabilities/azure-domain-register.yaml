@@ -26,8 +26,9 @@ domains:
       - infra/terraform/modules/compute/virtual-machine/
   containers:
     description: >-
-      Container image registry and promotion capabilities. The module path
-      exists; the component is unverified in Azure and controls are partial.
+      Container image registry, promotion and Kubernetes capabilities. The
+      container-registry and kubernetes-service modules exist and are unverified
+      in Azure; see architecture/guardrails/coverage.yaml for controls.
     adrs:
       - ADR-0002
     guardrails:
@@ -40,9 +41,12 @@ domains:
   data:
     description: >-
       Data storage capabilities and associated protection. The PostgreSQL module
-      exists; it has no policy checks and is unverified in Azure.
-    adrs: []
+      exists and is unverified in Azure; see
+      architecture/guardrails/coverage.yaml for controls.
+    adrs:
+      - ADR-0003
     guardrails:
+      - GR-001
       - GR-002
       - GR-003
     terraform_modules:

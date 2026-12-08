@@ -20,6 +20,26 @@ variables {
   }
 }
 
+# A test cannot read child module inputs, so this only proves that non-default
+# values plan. scripts/tests/test_secure_module_settings.py checks the wiring.
+run "non_default_inputs_plan" {
+  command = plan
+  variables {
+    availability_zones    = ["1"]
+    sku_tier              = "Premium"
+    defender_workspace_id = "/subscriptions/mock-subscription/resourceGroups/example/providers/Microsoft.OperationalInsights/workspaces/example"
+    diagnostic_settings = {
+      example = { workspace_resource_id = "/subscriptions/mock-subscription/resourceGroups/example/providers/Microsoft.OperationalInsights/workspaces/example" }
+    }
+    # enable_telemetry stays off: mock providers cannot build its resource IDs.
+    lock = {}
+  }
+  assert {
+    condition     = local.parent_id != ""
+    error_message = "Non-default values must plan."
+  }
+}
+
 run "module_wiring" {
   command = plan
   assert {
