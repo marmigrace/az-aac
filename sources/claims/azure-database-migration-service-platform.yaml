@@ -1,0 +1,293 @@
+document: architecture/reference-architectures/data/azure-database-migration-service-platform.md
+claims:
+  - id: C1
+    claim: "The service that supports current SQL migrations is focused on SQL modernisation to Azure."
+    url: https://learn.microsoft.com/azure/dms/dms-overview
+    quote: "Currently, it supports SQL Database modernization to Azure. For improved functionality and supportability, consider migrating to Azure SQL Database by using DMS."
+  - id: C2
+    claim: "Database Migration Service (classic) is retired for SQL Server scenarios from 15 March 2026."
+    url: https://learn.microsoft.com/azure/dms/how-to-migrate-ssis-packages-managed-instance
+    quote: "The service is retired from March 15, 2026 for all customers."
+  - id: C3
+    claim: "Offline SQL Server migrations are supported to SQL Managed Instance, SQL Server on Azure VMs and Azure SQL Database."
+    url: https://learn.microsoft.com/azure/dms/resource-scenario-status
+    quote: "Offline migrations by using Azure DMS are supported for Azure SQL Managed Instance, SQL Server on Azure Virtual Machines, and Azure SQL Database."
+  - id: C4
+    claim: "Online SQL Server migrations are supported only to SQL Managed Instance and SQL Server on Azure VMs."
+    url: https://learn.microsoft.com/azure/dms/resource-scenario-status
+    quote: "Online migrations (minimal downtime) by using Azure DMS are supported for Azure SQL Managed Instance and SQL Server on Azure Virtual Machines targets."
+  - id: C5
+    claim: "Online migration to Azure SQL Database is not available."
+    url: https://learn.microsoft.com/data-migration/sql-server/database/database-migration-service
+    quote: "Currently, online migrations for Azure SQL Database targets aren't available with Azure Database Migration Service."
+  - id: C6
+    claim: "Migration to Azure SQL Database through the Azure Arc portal experience is in preview."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/migration-sql-database-prepare
+    quote: "Migration to Azure SQL Database through the Azure portal is currently in preview."
+  - id: C7
+    claim: "Supported SQL Server sources are SQL Server 2008 and later."
+    url: https://learn.microsoft.com/azure/dms/faq
+    quote: "When migrating from SQL Server, supported sources for Azure Database Migration Service are SQL Server 2008 and later versions."
+  - id: C8
+    claim: "For SQL Managed Instance and SQL Server on Azure VM targets the service migrates by backup and restore."
+    url: https://learn.microsoft.com/azure/dms/faq
+    quote: "For SQL Server on Azure VM, and Azure SQL Managed Instance targets, DMS uses physical migration that is, using backup and restore."
+  - id: C9
+    claim: "The service does not take backups; it uses backup files that already exist."
+    url: https://learn.microsoft.com/data-migration/sql-server/virtual-machines/database-migration-service-online
+    quote: "Azure DMS doesn't take database backups, and doesn't initiate any database backups on your behalf. Instead, the service uses existing database backup files for the migration."
+  - id: C10
+    claim: "The staging storage account must be in the same region as the migration service."
+    url: https://learn.microsoft.com/data-migration/sql-server/virtual-machines/database-migration-service-online
+    quote: "Make sure you create the Azure Storage account in the same region where you create your instance of Azure DMS."
+  - id: C11
+    claim: "After migration, rotate the storage account key or delete the staging account."
+    url: https://learn.microsoft.com/data-migration/sql-server/virtual-machines/database-migration-service-online
+    quote: "Once migration is done, either rotate the Storage Account Key to keep backups secure, or delete the storage account if it's no longer needed."
+  - id: C12
+    claim: "No self-hosted integration runtime is needed if the backups are already in a blob container."
+    url: https://learn.microsoft.com/data-migration/sql-server/virtual-machines/database-migration-service-online
+    quote: "If your database backups are already in an Azure storage blob container, you don't need a self-hosted integration runtime."
+  - id: C13
+    claim: "A self-hosted integration runtime is needed to reach backups on an on-premises network share."
+    url: https://learn.microsoft.com/data-migration/sql-server/self-hosted-integration-runtime
+    quote: "You need a self-hosted integration runtime to access database backups from your on-premises network share."
+  - id: C14
+    claim: "Reaching the network file share needs outbound port 445."
+    url: https://learn.microsoft.com/data-migration/sql-server/virtual-machines/database-migration-service-online
+    quote: "Enable outbound port 445 to allow access to the network file share."
+  - id: C15
+    claim: "An integration runtime on one computer supports up to 10 concurrent database migrations."
+    url: https://learn.microsoft.com/data-migration/sql-server/self-hosted-integration-runtime
+    quote: "Use up to 10 concurrent database migrations per self-hosted integration runtime on a single computer."
+  - id: C16
+    claim: "The integration runtime can scale out to four nodes, or run as separate instances on other computers."
+    url: https://learn.microsoft.com/data-migration/sql-server/self-hosted-integration-runtime
+    quote: "To increase the number of concurrent database migrations, scale out the self-hosted runtime to up to four nodes or create separate instances of the self-hosted integration runtime on different computers."
+  - id: C17
+    claim: "A runtime created in Azure Data Factory cannot be reused for these migrations."
+    url: https://learn.microsoft.com/data-migration/sql-server/self-hosted-integration-runtime
+    quote: "You can't use an existing self-hosted integration runtime that you created in Azure Data Factory for database migrations with Azure DMS."
+  - id: C18
+    claim: "For SQL Database migrations the integration runtime host performs the data copy compute."
+    url: https://learn.microsoft.com/data-migration/sql-server/database/database-migration-service
+    quote: "The machine where the SHIR is installed acts as the compute for migration. Make sure this machine can handle the cpu and memory load of the data copy."
+  - id: C19
+    claim: "Schema migration to Azure SQL Database needs integration runtime version 5.37 or later."
+    url: https://learn.microsoft.com/data-migration/sql-server/database/database-migration-service
+    quote: "To migrate the database Schema from the source to the target Azure SQL Database by using the Database Migration Service, the minimum supported SHIR version required is 5.37 or above."
+  - id: C20
+    claim: "Each migration service creates a Data Factory, so Data Factory limits apply to each service."
+    url: https://learn.microsoft.com/data-migration/sql-server/database/database-migration-service
+    quote: "A corresponding ADF is created when a database migration service is also created. Thus factory limits apply per service."
+  - id: C21
+    claim: "A migration service is limited to 10,000 concurrent database migrations."
+    url: https://learn.microsoft.com/data-migration/sql-server/database/database-migration-service
+    quote: "10,000 concurrent database migrations per service."
+  - id: C22
+    claim: "At most 100 databases can be migrated to the same Azure VM target."
+    url: https://learn.microsoft.com/data-migration/sql-server/virtual-machines/database-migration-service-offline
+    quote: "You can migrate a maximum of 100 databases to the same Azure VM as the target using one or more migrations simultaneously."
+  - id: C23
+    claim: "The service cannot overwrite an existing database on a SQL Server VM target."
+    url: https://learn.microsoft.com/data-migration/sql-server/virtual-machines/database-migration-service-offline
+    quote: "You can't overwrite existing databases in your target SQL Server on an Azure VM using DMS."
+  - id: C24
+    claim: "The service does not configure high availability or disaster recovery on the target."
+    url: https://learn.microsoft.com/data-migration/sql-server/virtual-machines/database-migration-service-offline
+    quote: "Azure DMS doesn't support configuring high availability and disaster recovery on your target to match source topology."
+  - id: C25
+    claim: "Data change risk: in SQL Database migrations, NULL values in columns with default constraints arrive as the default value."
+    url: https://learn.microsoft.com/data-migration/sql-server/database/database-migration-service
+    quote: "Columns in the source database that have default constraints and contain NULL values, are migrated with their defined default values on the target Azure SQL database, rather than retaining the NULLs."
+  - id: C26
+    claim: "Data migration to SQL Database continues even if schema migration has errors, except for table object errors."
+    url: https://learn.microsoft.com/data-migration/sql-server/database/database-migration-service
+    quote: "DMS proceeds with the data migration phase even if schema migration encounters errors, unless there are issues with table objects."
+  - id: C27
+    claim: "Tables with large blob columns can fail to migrate because of timeouts."
+    url: https://learn.microsoft.com/data-migration/sql-server/database/database-migration-service
+    quote: "Tables with large blob columns might fail to migrate due to timeout."
+  - id: C28
+    claim: "Databases with multiple log files are not supported for online migration to SQL Managed Instance."
+    url: https://learn.microsoft.com/azure/dms/known-issues-azure-sql-db-managed-instance-online
+    quote: "Azure Database Migration Service doesn't support databases with multiple log files."
+  - id: C29
+    claim: "A SQL Managed Instance update or disruption during migration can reset the restore to the full backup."
+    url: https://learn.microsoft.com/azure/dms/known-issues-azure-sql-db-managed-instance-online
+    quote: "During migration of your SQL Managed Instance, non-critical updates are held for up to 36 hours. Afterwards (and for critical updates), if the migration is disrupted, the process resets to a full restore state."
+  - id: C30
+    claim: "A single Log Replay Service job is cancelled automatically after 30 days."
+    url: https://learn.microsoft.com/azure/azure-sql/managed-instance/log-replay-service-migrate
+    quote: "A single LRS job can run for a maximum of 30 days, after which it will be automatically canceled."
+  - id: C31
+    claim: "Stopping a Log Replay Service migration deletes the restoring database, so it cannot be resumed."
+    url: https://learn.microsoft.com/azure/azure-sql/managed-instance/log-replay-service-migrate
+    quote: "Stopping the migration deletes the restoring database on your managed instance, so resuming the migration won't be possible."
+  - id: C32
+    claim: "SQL Managed Instance documentation says encrypted databases can be migrated with the service."
+    url: https://learn.microsoft.com/azure/azure-sql/managed-instance/sql-managed-instance-paas-overview
+    quote: "Migration of an encrypted database to SQL Managed Instance is supported via Azure Database Migration Service or native restore."
+  - id: C33
+    claim: "For SQL Server on Azure VM targets, migrate the TDE certificate before migrating data."
+    url: https://learn.microsoft.com/data-migration/sql-server/virtual-machines/database-migration-service-online
+    quote: "If you're migrating a database protected by transparent data encryption (TDE), migrate the certificate from the source SQL Server instance to SQL Server on an Azure VM before you migrate data."
+  - id: C34
+    claim: "Customer-managed keys are not supported for the service's own data; service-managed keys encrypt it at rest."
+    url: https://learn.microsoft.com/azure/dms/faq
+    quote: "We don't support Customer Managed Keys for encryption of data within our data plane or control plane. However, all customer data is encrypted at rest using keys managed by the service."
+  - id: C35
+    claim: "Data in transit is protected with TLS 1.2 by default."
+    url: https://learn.microsoft.com/azure/dms/faq
+    quote: "All data in transit is protected with TLS 1.2 encryption by default."
+  - id: C36
+    claim: "Service data resides in the region of the migration resource."
+    url: https://learn.microsoft.com/azure/dms/faq
+    quote: "All data associated with a DMS instance resides in the same region as the DMS resource."
+  - id: C37
+    claim: "Deleting the instance deletes customer data; service logs are kept for six months."
+    url: https://learn.microsoft.com/azure/dms/faq
+    quote: "All customer data is deleted the moment the DMS instance is deleted except service logs. DMS service logs are kept only for 6 months."
+  - id: C38
+    claim: "Public endpoints can be used between service layers where private endpoints are not possible."
+    url: https://learn.microsoft.com/azure/dms/faq
+    quote: "Wherever possible, private endpoints are used. If private endpoints aren't an option, public endpoints are used for communication between service layers."
+  - id: C39
+    claim: "The SQL Database custom roles page names Owner or Contributor at subscription level for creating a migration service; the same page also lists narrower built-in roles that can (C67)."
+    url: https://learn.microsoft.com/data-migration/sql-server/database/custom-roles
+    quote: "To provision a new instance of Azure Database Migration Service, the user must be assigned either the Owner or Contributor role at the subscription level."
+  - id: C40
+    claim: "The current SQL migration service is the resource type Microsoft.DataMigration/sqlMigrationServices."
+    url: https://learn.microsoft.com/azure/templates/microsoft.datamigration/sqlmigrationservices
+    quote: "To create a Microsoft.DataMigration/sqlMigrationServices resource, add the following Bicep to your template."
+  - id: C41
+    claim: "A different resource type, Microsoft.DataMigration/services, is the instance that is joined to a virtual network subnet."
+    url: https://learn.microsoft.com/azure/templates/microsoft.datamigration/2025-06-30/services
+    quote: "The ID of the Microsoft.Network/virtualNetworks/subnets resource to which the service should be joined"
+  - id: C42
+    claim: "Online migration on the instance-based service needs the Premium tier."
+    url: https://learn.microsoft.com/azure/dms/faq
+    quote: "Using Azure Database Migration Service to perform an online migration requires creating an instance based on the Premium pricing tier."
+  - id: C43
+    claim: "MySQL offline migration is available only on the Premium tier."
+    url: https://learn.microsoft.com/azure/dms/tutorial-mysql-azure-mysql-offline-portal
+    quote: "Offline migration capability is available only on the Premium pricing tier."
+  - id: C44
+    claim: "The Premium 4-vCore instance is free for 183 days from creation, then charged."
+    url: https://learn.microsoft.com/azure/dms/tutorial-mysql-azure-external-to-flex-online-portal
+    quote: "DMS Premium 4-vCore is free for six months (183 days) from the DMS service creation date before incurring any charges."
+  - id: C45
+    claim: "Microsoft recommends the migration service in Azure Database for PostgreSQL over the classic DMS route."
+    url: https://learn.microsoft.com/azure/dms/tutorial-postgresql-azure-postgresql-online-portal
+    quote: "We recommend that you use the new migration service in Azure Database for PostgreSQL for a more streamlined and efficient migration experience."
+  - id: C46
+    claim: "PostgreSQL online migration through DMS supports sources from 9.4 and targets up to 14.9."
+    url: https://learn.microsoft.com/azure/dms/known-issues-azure-postgresql-online
+    quote: "The lowest PostgreSQL source versions supported is 9.4, and the highest target version supported is 14.9."
+  - id: C47
+    claim: "One DMS service can migrate up to 1 TB of PostgreSQL data."
+    url: https://learn.microsoft.com/azure/dms/known-issues-azure-postgresql-online
+    quote: "You can migrate up to 1 TB of data from PostgreSQL to Azure Database for PostgreSQL, using a single DMS service."
+  - id: C48
+    claim: "PostgreSQL tables without a primary key can give unpredictable results for updates and deletes."
+    url: https://learn.microsoft.com/azure/dms/known-issues-azure-postgresql-online
+    quote: "A captured table must have a primary key. If a table doesn't have a primary key, the result of DELETE and UPDATE record operations are unpredictable."
+  - id: C49
+    claim: "PostgreSQL online migration does not process table DDL changes."
+    url: https://learn.microsoft.com/azure/dms/known-issues-azure-postgresql-online
+    quote: "Change processing of [ CREATE | ALTER | DROP | TRUNCATE ] table DDLs isn't supported."
+  - id: C50
+    claim: "MongoDB migration to a serverless Cosmos DB for MongoDB account is not supported."
+    url: https://learn.microsoft.com/azure/dms/tutorial-mongodb-cosmos-db-online
+    quote: "DMS is currently not supported if you're migrating to an Azure Cosmos DB for MongoDB account provisioned with serverless mode."
+  - id: C51
+    claim: "The service reports the latest known status on each refresh; the tutorials monitor migrations from the service's Monitor migrations view."
+    url: https://learn.microsoft.com/data-migration/sql-server/virtual-machines/database-migration-service-online
+    quote: "Azure DMS returns the latest known migration status each time migration status refreshes."
+  - id: C52
+    claim: "The self-hosted integration runtime needs outbound port 443 to the service's data factory endpoint."
+    url: https://learn.microsoft.com/data-migration/sql-server/virtual-machines/database-migration-service-online
+    quote: "Required by the self-hosted integration runtime to connect to Azure DMS."
+  - id: C53
+    claim: "A private endpoint on the staging storage account must be in the same virtual network as the SQL Server target."
+    url: https://learn.microsoft.com/data-migration/sql-server/virtual-machines/database-migration-service-online
+    quote: "The private endpoint must be hosted in the same virtual network as the target SQL Server instance."
+  - id: C54
+    claim: "For SQL Server on Azure VM migrations, source logins need sysadmin membership or CONTROL SERVER."
+    url: https://learn.microsoft.com/data-migration/sql-server/virtual-machines/database-migration-service-online
+    quote: "Ensure that the logins you use to connect to the source SQL Server instance are members of the sysadmin server role, or have CONTROL SERVER permission."
+  - id: C55
+    claim: "For SQL Database data migration, the source login needs db_datareader and VIEW ANY DEFINITION, and the target login needs db_owner."
+    url: https://learn.microsoft.com/data-migration/sql-server/database/database-migration-service
+    quote: "The source SQL Server login must be a member of the db_datareader role on the source database and have the VIEW ANY DEFINITION server permission."
+  - id: C56
+    claim: "The instance-based service needs a virtual network created with the Azure Resource Manager deployment model."
+    url: https://learn.microsoft.com/azure/dms/faq
+    quote: "Create a Microsoft Azure Virtual Network for Azure Database Migration Service by using the Azure Resource Manager deployment model"
+  - id: C57
+    claim: "Network security group rules for that virtual network must not block port 443 to the Service Bus, Storage and Azure Monitor service tags."
+    url: https://learn.microsoft.com/azure/dms/faq
+    quote: "Ensure that your virtual network Network Security Group rules don't block the port 443 for ServiceTags of ServiceBus, Storage, and AzureMonitor."
+  - id: C58
+    claim: "A stopped service, or one inactive for 24 hours, is unavailable until it is restarted."
+    url: https://learn.microsoft.com/azure/dms/faq
+    quote: "If the user explicitly stops Azure Database Migration Service (DMS) or if the service is inactive for 24 hours, the service is in a stopped or auto paused state."
+  - id: C59
+    claim: "Some metadata, including server and database names and migration progress, appears unencrypted in service logs."
+    url: https://learn.microsoft.com/azure/dms/faq
+    quote: "Some metadata, including but not limited to logical server names and database names, as well as migration status and migration progress appear in service logs"
+  - id: C60
+    claim: "Always Encrypted is not supported where individual rows are copied."
+    url: https://learn.microsoft.com/azure/dms/faq
+    quote: "DMS doesn't currently support migration of Always Encrypted via scenarios where individual data rows are migrated between source and target."
+  - id: C61
+    claim: "For SQL Database targets, disable change data capture on the source before schema migration, or CDC objects are copied to the target."
+    url: https://learn.microsoft.com/data-migration/sql-server/database/database-migration-service
+    quote: "If CDC isn't disabled beforehand, Azure DMS will migrate CDC-related objects (such as tables) to the target."
+  - id: C62
+    claim: "The optional SQL Server instance tracking resource is free."
+    url: https://learn.microsoft.com/azure/dms/dms-overview
+    quote: "Azure DMS provides a capability to create a free and optional SQL Server instance Azure resource to improve your migration tracking experience."
+  - id: C63
+    claim: "Azure Data Studio was retired on 28 February 2026."
+    url: https://learn.microsoft.com/sql/tools/whats-happening-azure-data-studio
+    quote: "Azure Data Studio is retired as of February 28, 2026 and no longer receives updates or security fixes."
+  - id: C64
+    claim: "The Azure SQL migration extension in Azure Data Studio is replaced by target-specific migration tools."
+    url: https://learn.microsoft.com/sql/tools/whats-happening-azure-data-studio
+    quote: "These tools replace the Azure SQL migration extension in Azure Data Studio."
+  - id: C65
+    claim: "Terraform can declare the current SQL migration service through the AzAPI provider."
+    url: https://learn.microsoft.com/azure/templates/microsoft.datamigration/sqlmigrationservices
+    quote: "To create a Microsoft.DataMigration/sqlMigrationServices resource, add the following Terraform to your template."
+  - id: C66
+    claim: "The azurerm provider has a resource named azurerm_database_migration_service."
+    url: https://learn.microsoft.com/azure/developer/terraform/provider-history/provider-version-history-azurerm-2-0-0-to-2-99-0
+    quote: "azurerm_database_migration_service - removing an unnecessary check during deletion"
+  - id: C67
+    claim: "The built-in SqlVM, SqlMI and SqlDB Migration Roles can create and delete Database Migration Service instances."
+    url: https://learn.microsoft.com/data-migration/sql-server/database/custom-roles
+    quote: "These built-in roles enable users to: Create and delete Database Migration Service (DMS) instances."
+  - id: C68
+    claim: "The feature table on the service overview page shows no TDE support."
+    url: https://learn.microsoft.com/azure/dms/dms-overview
+    quote: "TDE support | No"
+unverified:
+  - "That Azure Arc starting a Log Replay Service migration creates a Database Migration Service job: reported from a search excerpt of the Arc troubleshooting page, wording not confirmed."
+  - "VPN or ExpressRoute connectivity requirement for the instance-based service: the C56 quote does not cover it."
+  - "Backup prerequisites, upload path, ports, authentication and routes, managed identity for staging storage, and cutover time by service tier."
+  - "Which resource type the retired 'classic' name covers."
+  - "Availability zones, redundancy, SLA and recovery behaviour of the migration service itself."
+  - "Pricing of the current SQL migration service (the pricing page is not on Microsoft Learn)."
+  - "Azure Monitor diagnostic settings, metrics and alerts for the service; only portal status monitoring was confirmed."
+  - "Built-in Azure Policy definitions for the service."
+  - "Retirement status of classic non-SQL scenarios: no announcement was found."
+  - "Region availability list and subscription quotas."
+  - "Which resource type azurerm_database_migration_service creates, any azurerm resource for sqlMigrationServices, and whether an Azure Verified Module exists."
+  - "Private endpoint configuration detail for the current service."
+  - "Whether the 24-hour auto pause applies to the current SQL migration service or only to the instance-based service; the FAQ does not say."
+outline_errors:
+  - "'Base new designs on the current service' does not work for non-SQL sources: the overview says the current service supports SQL modernisation, while the PostgreSQL tutorials are titled DMS (classic) and the MySQL and MongoDB tutorials use the instance-based (Premium tier, virtual network joined) Microsoft.DataMigration/services resource."
+  - "TDE conflict is wider than the two pages cited: the FAQ and the TDE certificate migration page say it is supported, the overview table says No, and the SQL Server VM tutorial says to migrate the certificate yourself first."
+  - "The table lists MongoDB online as GA, matching the status page, but the MongoDB online tutorial labels the portal activity '[preview]'."
+  - "The table lists PostgreSQL online as GA without saying Microsoft recommends the PostgreSQL migration service instead, or that DMS limits apply (target up to 14.9, 1 TB per service)."

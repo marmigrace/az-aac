@@ -1,0 +1,352 @@
+document: architecture/reference-architectures/data/azure-database-for-mysql-platform.md
+claims:
+  - id: C1
+    claim: "Zone-redundant high availability can only be turned on when the server is created."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-high-availability
+    quote: "You can enable zone-redundant high availability only when you create the server."
+  - id: C2
+    claim: "High availability bills compute and storage for both the primary and the standby."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-high-availability
+    quote: "You pay for the provisioned compute and storage for both the primary and secondary replicas."
+  - id: C3
+    claim: "The standby cannot serve reads or writes."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-high-availability
+    quote: "The standby server isn't available for read or write operations. It's a passive standby to enable fast failover."
+  - id: C4
+    claim: "Failover typically takes 60 to 120 seconds, and tables should have primary keys to reduce it."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-high-availability
+    quote: "To reduce failover time, use primary keys on all tables. Failover times typically take between 60 and 120 seconds."
+  - id: C5
+    claim: "The Burstable tier does not support high availability."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-high-availability
+    quote: "The burstable compute tier doesn't support high availability."
+  - id: C6
+    claim: "Storage autogrow cannot be turned off on a high availability server."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-high-availability
+    quote: "Storage autogrow is enabled by default for a high-availability configured server and can't be disabled."
+  - id: C7
+    claim: "Zone-redundant storage adds about 5 to 10 per cent latency to writes and commits."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-high-availability
+    quote: "Because of the sync replication technology used in ZRS storage, you can expect 5-10 percent increased latency for application writes and commits."
+  - id: C8
+    claim: "From October 2025, new high availability servers using public access or Private Link get a dedicated load balancer."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-high-availability
+    quote: "starting October 2025, all new high availability servers created with public access or private link adopt the new architecture featuring a dedicated SLB for each high availability server."
+  - id: C9
+    claim: "Cascading deletes on foreign keys should be avoided with high availability because they can break replication."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-high-availability
+    quote: "when you enable high availability on Azure Database for MySQL Flexible Server, avoid using cascaded deletes with foreign keys, as this pattern can lead to replication failures and might affect the availability of the server."
+  - id: C10
+    claim: "The standby replicates mistakes such as dropped tables, so high availability is not a backup."
+    url: https://learn.microsoft.com/azure/reliability/reliability-database-mysql
+    quote: "The system replicates all changes in real time to the standby replica server, including unintended user errors like an accidental drop of a table or incorrect data updates."
+  - id: C11
+    claim: "With local-redundant high availability, losing the zone takes out both servers."
+    url: https://learn.microsoft.com/azure/reliability/reliability-database-mysql
+    quote: "Both primary and standby servers are unavailable if the availability zone that hosts a local-redundant server becomes unavailable."
+  - id: C12
+    claim: "No data loss is expected on zone failover with zone-redundant high availability."
+    url: https://learn.microsoft.com/azure/reliability/reliability-database-mysql
+    quote: "Zero data loss is expected during zone failover because of synchronous replication between the primary and standby servers in different zones."
+  - id: C13
+    claim: "A source server can have up to 10 read replicas, including in other regions."
+    url: https://learn.microsoft.com/azure/reliability/reliability-database-mysql
+    quote: "You can deploy up to 10 read replicas, which can optionally be in different Azure regions."
+  - id: C14
+    claim: "Read replicas cannot have high availability, even after promotion."
+    url: https://learn.microsoft.com/azure/reliability/reliability-database-mysql
+    quote: "Read replicas can't have HA enabled, and when they're failed over to become the primary server, they also don't have HA."
+  - id: C15
+    claim: "Failover to a read replica is never automatic, including during a regional outage."
+    url: https://learn.microsoft.com/azure/reliability/reliability-database-mysql
+    quote: "Azure doesn't fail over to read replicas automatically, even if a region failure occurs."
+  - id: C16
+    claim: "Backup retention defaults to 7 days and can be set from 1 to 35 days."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-backup-restore
+    quote: "The default backup retention period is seven days. You can optionally configure the database backup from 1 to 35 days."
+  - id: C17
+    claim: "Snapshots are daily and transaction logs are backed up every five minutes."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-backup-restore
+    quote: "The system takes snapshot backups once a day. Transaction log backups happen every five minutes."
+  - id: C18
+    claim: "Automated backups cannot be exported and only restore to flexible server."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-backup-restore
+    quote: "You can't export these backup files. You can only use the backups for restore operations in Azure Database for MySQL Flexible Server."
+  - id: C19
+    claim: "On a zone-redundant high availability server, geo-redundant backup can only be changed at creation."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-backup-restore
+    quote: "Currently, for a zone-redundant high availability server, you can enable or disable geo-redundancy only at server creation time."
+  - id: C20
+    claim: "A restore of a high availability server produces a server without high availability."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-backup-restore
+    quote: "After restore, a High Availability-enabled server becomes non-HA (High Availability disabled) for both point-in-time restore and geo-restore."
+  - id: C21
+    claim: "Geo-restore can lose up to one hour of data."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-backup-restore
+    quote: "This delay can be up to an hour, so if a disaster occurs, there can be up to one hour data loss."
+  - id: C22
+    claim: "Deleting the server also deletes its backups."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-backup-restore
+    quote: "If you delete the server, all backups that belong to the server are also deleted and can't be recovered."
+  - id: C23
+    claim: "A deleted server may be recoverable within five days."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-backup-restore
+    quote: "You can recover a deleted Azure Database for MySQL Flexible Server resource within five days from the time of server deletion."
+  - id: C24
+    claim: "Individual databases or tables cannot be restored."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-backup-restore
+    quote: "Restoring a single or a few databases or tables isn't supported."
+  - id: C25
+    claim: "Long-term retention through Azure Backup is a preview that is currently paused."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-backup-restore
+    quote: "The preview feature - \"Long-term retention\" solution for protection of Azure Database for MySQL flexible servers by using Azure Backup is currently paused."
+  - id: C26
+    claim: "Backup storage up to the provisioned server storage size is included at no extra cost."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-backup-restore
+    quote: "Azure Database for MySQL Flexible Server provides up to 100% of your provisioned server storage as backup storage at no extra cost."
+  - id: C27
+    claim: "The choice between public access and virtual network integration is permanent; private endpoints can be added to public access servers."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-networking
+    quote: "After deploying a server with public or private access (via virtual network integration), you can't modify the connectivity mode. But in public access mode, you can enable or disable private endpoints as required and also disable public access if needed."
+  - id: C28
+    claim: "A VNet-integrated server cannot be moved to another virtual network or subnet."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-networking
+    quote: "After the Flexible Server is deployed to a virtual network and subnet, you can't move it to another virtual network or subnet."
+  - id: C29
+    claim: "The server IP address can change, so clients should not depend on it."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-networking
+    quote: "The server's IP address isn't guaranteed to remain static."
+  - id: C30
+    claim: "The private endpoint subresource is mysqlServer and the DNS zone is privatelink.mysql.database.azure.com."
+    url: https://learn.microsoft.com/azure/private-link/private-endpoint-dns
+    quote: "| Azure Database for MySQL - Flexible Server (Microsoft.DBforMySQL/flexibleServers) | mysqlServer | privatelink.mysql.database.azure.com | mysql.database.azure.com |"
+  - id: C31
+    claim: "MySQL 5.7 standard support ends 30 September 2026 and extended support ends 31 March 2029."
+    url: https://learn.microsoft.com/azure/mysql/concepts-version-policy
+    quote: "| March 20, 2018 | October 31, 2023 | September 30, 2026 | October 1, 2026 | March 31, 2029 |"
+  - id: C32
+    claim: "MySQL 8.0 standard support ends 31 January 2027 and extended support ends 31 May 2029."
+    url: https://learn.microsoft.com/azure/mysql/concepts-version-policy
+    quote: "| December 11, 2019 | April 30, 2026 | January 31, 2027 | February 1, 2027 | May 31, 2029 |"
+  - id: C33
+    claim: "Servers past standard support are enrolled in paid Extended Support automatically."
+    url: https://learn.microsoft.com/azure/mysql/concepts-version-policy
+    quote: "After the Standard Support end date, Azure Database for MySQL servers running on unsupported MySQL versions are automatically enrolled in Extended Support and are automatically charged for this service."
+  - id: C34
+    claim: "Extended Support is charged per vCore hour, so replicas and standbys add cost."
+    url: https://learn.microsoft.com/azure/mysql/concepts-version-policy
+    quote: "Extended Support is billed on a per vCore per hour basis. So, Read replicas and HA-enabled servers are billed according to the additional vCores consumed."
+  - id: C35
+    claim: "Innovation release servers are removed automatically 30 days after creation."
+    url: https://learn.microsoft.com/azure/mysql/concepts-version-policy
+    quote: "Each Innovation Release server has a 30-day lifecycle from the date of creation, after which it's automatically removed."
+  - id: C36
+    claim: "A major version upgrade cannot be reversed."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/how-to-upgrade
+    quote: "Upgrading the major MySQL version is irreversible."
+  - id: C37
+    claim: "A major version upgrade needs downtime even with high availability."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/how-to-upgrade
+    quote: "HA doesn't provide a zero-downtime major version upgrade. Schedule the upgrade during a planned downtime window."
+  - id: C38
+    claim: "Older read replicas must be upgraded before the primary."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/how-to-upgrade
+    quote: "Upgrade read replicas that use an older MySQL version before upgrading the primary server."
+  - id: C39
+    claim: "Storage ranges from 20 GiB to 16 TiB on Burstable and General Purpose, and up to 32 TiB on Memory-Optimized."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-service-tiers-storage
+    quote: "For Burstable and General Purpose service tiers, the storage range spans from a minimum of 20 GiB to a maximum of 16 TiB. For the Memory-Optimized service tier, storage support extends up to 32 TiB."
+  - id: C40
+    claim: "Storage can only grow."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-service-tiers-storage
+    quote: "You can only scale up storage, not down."
+  - id: C41
+    claim: "A server of 100 GiB or less becomes read-only when free storage drops below 5 per cent."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-service-tiers-storage
+    quote: "Servers with less than or equal to 100 GiB provisioned storage are marked read-only if the free storage is less than 5% of the provisioned storage size."
+  - id: C42
+    claim: "A server above 100 GiB becomes read-only when free storage drops below 5 GiB."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-service-tiers-storage
+    quote: "Servers with over 100 GiB provisioned storage are marked read-only when the free storage is less than 5 GiB."
+  - id: C43
+    claim: "Burstable is intended for non-production and does not qualify for 24/7 support or root cause analysis."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-service-tiers-storage
+    quote: "The burstable compute tier is designed for nonproduction workloads like development, staging, or testing environments and doesn't qualify for 24/7 support or root cause analysis (RCA)."
+  - id: C44
+    claim: "Scaling compute restarts the server and takes 60 to 120 seconds."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-service-tiers-storage
+    quote: "Compute scaling requires a restart and takes 60-120 seconds, while storage scaling doesn't."
+  - id: C45
+    claim: "lower_case_table_names cannot be changed after the server is initialised."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-limitations
+    quote: "Changing the `lower_case_table_names` setting after the server is initialized is prohibited."
+  - id: C46
+    claim: "Read replicas need the General Purpose or Memory-Optimized tier."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-read-replicas
+    quote: "The read replica feature is only available for Azure Database for MySQL Flexible Server instances in the General Purpose or Memory-Optimized pricing tiers."
+  - id: C47
+    claim: "Deleting the source turns its replicas into standalone writable servers."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-read-replicas
+    quote: "When you delete a source server, replication stops to all read replicas. These replicas automatically become standalone servers and can accept both reads and writes."
+  - id: C48
+    claim: "New servers use MySQL password authentication only by default."
+    url: https://learn.microsoft.com/azure/mysql/security/security-entra-authentication
+    quote: "By default, the authentication method is set to MySQL authentication only."
+  - id: C49
+    claim: "Setting aad_auth_only to ON enforces Microsoft Entra authentication only."
+    url: https://learn.microsoft.com/azure/mysql/security/security-entra-authentication
+    quote: "disables MySQL native authentication, and users and applications must authenticate by using Microsoft Entra. To enable this mode, set the server parameter `aad_auth_only` to `ON`."
+  - id: C50
+    claim: "Entra authentication needs a user-assigned managed identity as the server identity."
+    url: https://learn.microsoft.com/azure/mysql/security/security-entra-authentication
+    quote: "Azure Database currently supports only a user-assigned managed identity (UMI) for Azure Database for MySQL Flexible Server."
+  - id: C51
+    claim: "Only one Microsoft Entra administrator can be set per server."
+    url: https://learn.microsoft.com/azure/mysql/security/security-entra-authentication
+    quote: "You can configure only one Microsoft Entra administrator per Flexible Server at a time."
+  - id: C52
+    claim: "TLS 1.2 and 1.3 are supported and TLS 1.0 and 1.1 are refused."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/overview
+    quote: "The service supports encrypted connections that use TLS 1.2 (default) and TLS 1.3 (recommended on MySQL 8.0 and later). All incoming connections that use TLS 1.0 and TLS 1.1 are denied."
+  - id: C53
+    claim: "TLS enforcement can be turned off with a server parameter, so it needs a control."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/overview
+    quote: "You can turn off TLS enforcement by setting the `require_secure_transport` server parameter and then setting the minimum `tls_version` value for your server."
+  - id: C54
+    claim: "A customer-managed key vault must be in the same region as the server."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/security-customer-managed-key
+    quote: "The Key Vault and Azure Database for MySQL flexible server instance must reside in the same region."
+  - id: C55
+    claim: "Losing access to the customer-managed key stops all connections within 10 minutes."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/security-customer-managed-key
+    quote: "If the flexible server loses access to the customer-managed key in Key Vault, the server begins denying all connections within 10 minutes."
+  - id: C56
+    claim: "Scheduled maintenance cannot be opted out of."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-maintenance
+    quote: "No, opting out of scheduled maintenance isn't allowed."
+  - id: C57
+    claim: "Maintenance downtime is usually 10 to 30 seconds."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-maintenance
+    quote: "In most cases, the downtime during maintenance ranges from 10 to 30 seconds."
+  - id: C58
+    claim: "A stopped server restarts automatically after 30 days."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concept-servers
+    quote: "When you stop the server, it remains in that state for the next 30 days. If you don't manually start the server during that time, it's automatically started at the end of 30 days."
+  - id: C59
+    claim: "Server logs are off by default."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-monitor-mysql
+    quote: "The server logs feature is disabled by default."
+  - id: C60
+    claim: "An Azure Verified Module exists for Microsoft.DBforMySQL/flexibleServers."
+    url: https://learn.microsoft.com/azure/templates/microsoft.dbformysql/2024-12-30/flexibleservers
+    quote: "AVM Resource Module for DB for MySQL Flexible Server"
+  - id: C61
+    claim: "Scope: a managed relational database service based on MySQL Community Edition 5.7, 8.0 and 8.4."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/overview
+    quote: "It's based on the [MySQL Community Edition](https://www.mysql.com/products/community/) (available under the GPLv2 license) database engine, versions 5.7, 8.0, and 8.4."
+  - id: C62
+    claim: "Zone-redundant high availability is offered in only a subset of regions."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/overview
+    quote: "A subset of Azure regions that support multiple availability zones and zone-redundant premium file shares offer zone-redundant HA."
+  - id: C63
+    claim: "Read replicas are updated asynchronously."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/overview
+    quote: "Replicas are updated asynchronously via the MySQL engine's native [binary log (binlog) file position-based replication technology]"
+  - id: C64
+    claim: "Data at rest is encrypted by default with service-managed keys."
+    url: https://learn.microsoft.com/azure/mysql/security/security-overview
+    quote: "Azure Database for MySQL encrypts data at rest with service-managed keys by default."
+  - id: C65
+    claim: "Storage encryption cannot be disabled and covers data, backups and temporary files."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-backup-restore
+    quote: "The storage encryption is always on and can't be disabled."
+  - id: C66
+    claim: "Backup storage is locally redundant by default, and zone-redundant for servers with zone-redundant high availability."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-backup-restore
+    quote: "By default, Azure Database for MySQL Flexible Server uses locally redundant backup storage for servers with same-zone high availability (HA) or no high availability configuration, and it uses zone redundant backup storage"
+  - id: C67
+    claim: "Locally redundant backup storage can be moved to geo-redundant storage after creation."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-backup-restore
+    quote: "Additionally, you can move from locally redundant storage to geo-redundant storage after server creation."
+  - id: C68
+    claim: "Innovation Release versions lack high availability, replicas and automated backups."
+    url: https://learn.microsoft.com/azure/mysql/concepts-version-policy
+    quote: "Support for these versions includes core functionalities but excludes advanced features such as high availability (HA), replicas, and automated backups."
+  - id: C69
+    claim: "Only at least a Privileged Role Administrator can grant the server identity its Microsoft Graph permissions."
+    url: https://learn.microsoft.com/azure/mysql/security/security-entra-authentication
+    quote: "Only a user with at least the [Privileged Role Administrator](/en-us/azure/active-directory/roles/permissions-reference#privileged-role-administrator) role can grant these permissions."
+  - id: C70
+    claim: "Maximum values for parameters such as max_connections depend on the compute tier and size."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-limitations
+    quote: "Some parameters' minimum and maximum values (for example, `max_connections`, `join_buffer_size`, `query_cache_size`) are determined by the compute tier"
+  - id: C71
+    claim: "Maximum IOPS depends on compute size; the minimum is 360."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-service-tiers-storage
+    quote: "The minimum IOPS is 360 across all compute sizes, and the maximum IOPS is determined by the selected compute size."
+  - id: C72
+    claim: "MyISAM is not a supported storage engine."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-limitations
+    quote: "- [MyISAM](https://dev.mysql.com/doc/refman/5.7/en/myisam-storage-engine.html)"
+  - id: C73
+    claim: "Stop and start are not supported where read replicas are configured."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-limitations
+    quote: "Operations to stop and start the server are not supported with read replica configurations (both source and replicas)."
+  - id: C74
+    claim: "Premium SSD v2 storage is in public preview."
+    url: https://learn.microsoft.com/azure/mysql/whats-new/whats-new-2026
+    quote: "Azure Database for MySQL flexible server now supports Premium SSD v2 storage in public preview."
+  - id: C75
+    claim: "The azurerm provider resource for the server is azurerm_mysql_flexible_server."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/quickstart-create-terraform
+    quote: "Deploy Azure Database for MySQL - Flexible Server by using [azurerm_mysql_flexible_server](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/mysql_flexible_server)."
+  - id: C76
+    claim: "Databases are managed with azurerm_mysql_flexible_database."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/quickstart-create-terraform
+    quote: "Deploy a database by using [azurerm_mysql_flexible_database](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/mysql_flexible_database)."
+  - id: C77
+    claim: "The Microsoft Terraform quickstart was tested on old versions (AzureRM 3.20.0), so do not copy it as a current baseline."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/quickstart-create-terraform
+    quote: "[AzureRM Provider v.3.20.0](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs)"
+  - id: C78
+    claim: "Metric alerts can be configured; metrics have one-minute frequency and 30 days of history."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/overview
+    quote: "All Azure metrics have a one-minute frequency. Each metric provides 30 days of history."
+  - id: C79
+    claim: "Audit logging is enabled with the audit_log_enabled server parameter."
+    url: https://learn.microsoft.com/azure/mysql/security/security-overview
+    quote: "Set `audit_log_enabled` to `ON`, choose the audit event types that match your security and compliance requirements"
+  - id: C80
+    claim: "Audit logs are routed through diagnostic settings using the MySqlAuditLogs category."
+    url: https://learn.microsoft.com/azure/mysql/security/security-overview
+    quote: "Configure diagnostic settings to send the `MySqlAuditLogs` resource log category to a Log Analytics workspace, event hub, or storage account"
+  - id: C81
+    claim: "Compute billing stops when the server is stopped."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/overview
+    quote: "The compute tier billing stops immediately when the server stops."
+  - id: C82
+    claim: "The Microsoft Entra administrator can be a user or a group, and every member of a group administrator is a server administrator."
+    url: https://learn.microsoft.com/azure/mysql/security/security-entra-authentication
+    quote: "administrator sign-in can be a Microsoft Entra user or a Microsoft Entra group. When the administrator is a group account, any group member is a database server administrator."
+  - id: C83
+    claim: "The Directory Readers role can be assigned to the server's user-assigned identity instead of individual Graph permissions."
+    url: https://learn.microsoft.com/azure/mysql/security/security-entra-authentication
+    quote: "Alternatively, assign the [Directory Readers](/en-us/azure/active-directory/roles/permissions-reference#directory-readers) role to the user-assigned managed identity."
+unverified:
+  - "SLA percentages for each high availability configuration."
+  - "Prices and reservation terms."
+  - "What a restored server or replica keeps, and the path back to zone-redundant high availability."
+  - "Customer-managed key needs for geo-restore and cross-region replicas."
+  - "Resource lock scope, client certificate verification options and Terraform write-only password support."
+  - "AVM module version, inputs and maturity."
+  - "Azure Policy built-in definitions."
+  - "Single Server retirement date: the retirement page now redirects to the 2026 what's new page."
+  - "Custom port range: the networking page says 'between 250001 and 26000', which looks like a typo."
+  - "Source conflict: the reliability guide says geo-redundant backup is configured at server creation, while the backup page also describes changing to geo-redundant storage after creation on some servers."
+  - "Source conflict: the limitations page says automated migration between major versions is not supported, while the upgrade page describes an in-place major version upgrade."
+  - "Source tension: the backup page says backups of a deleted server cannot be recovered, and also that a deleted server can be recovered within five days. The dropped-server how-to says recovery works only while the backup still exists."
+  - "MySQL 8.4 support end dates: the version policy retirement table lists only 5.7 and 8.0."
+outline_errors:
+  - "No direct contradiction found."
+  - "If the outline justifies using the server name (FQDN) because failover changes the address: new high availability servers with public access or Private Link (from October 2025) use a dedicated load balancer. The advice to use the FQDN still holds."
+  - "The outline calls the backup article inconsistent on redundancy; the reliability guide and the redundancy section indicate zone-redundant storage with zone-redundant high availability and locally redundant storage by default otherwise."

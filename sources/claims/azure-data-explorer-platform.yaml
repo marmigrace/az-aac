@@ -1,0 +1,301 @@
+document: architecture/reference-architectures/data/azure-data-explorer-platform.md
+claims:
+  - id: C1
+    claim: "Clusters with no ingestion or queries for 5 days stop automatically, and the interval is fixed."
+    url: https://learn.microsoft.com/azure/data-explorer/auto-stop-clusters
+    quote: "Inactivity means clusters with no data ingestion or queries in the past 5 days. The interval is fixed at 5 days and can't be changed."
+  - id: C2
+    claim: "An auto-stopped cluster must be restarted by hand."
+    url: https://learn.microsoft.com/azure/data-explorer/auto-stop-clusters
+    quote: "Cluster behavior doesn't resume automatically. Restart the cluster manually."
+  - id: C3
+    claim: "Auto-stop is on by default."
+    url: https://learn.microsoft.com/azure/data-explorer/auto-stop-clusters
+    quote: "Azure Data Explorer clusters are created by default with the cluster property `enableAutoStop = true`."
+  - id: C4
+    claim: "A stopped cluster cannot be queried and cannot ingest."
+    url: https://learn.microsoft.com/azure/data-explorer/create-cluster-and-database
+    quote: "When the cluster is stopped, data isn't available for queries, and you can't ingest new data."
+  - id: C5
+    claim: "Restart takes about 10 minutes, and the hot cache takes longer to fill."
+    url: https://learn.microsoft.com/azure/data-explorer/create-cluster-and-database
+    quote: "When the cluster restarts, it takes about 10 minutes for it to become available (like when it was originally provisioned). It takes more time for data to load into the hot cache."
+  - id: C6
+    claim: "Virtual network injection is retired as of 1 February 2025."
+    url: https://learn.microsoft.com/azure/data-explorer/security-network-migrate-vnet-to-private-endpoint
+    quote: "By 1 February 2025, Azure Data Explorer retired Virtual Network Injection."
+  - id: C7
+    claim: "Zone support spreads compute across zones and stores data on zone-redundant storage."
+    url: https://learn.microsoft.com/azure/reliability/reliability-data-explorer
+    quote: "When you enable availability zone support, the service distributes compute nodes across multiple availability zones and stores data by using zone-redundant storage (ZRS)."
+  - id: C8
+    claim: "Zone support cannot be removed once configured."
+    url: https://learn.microsoft.com/azure/reliability/reliability-data-explorer
+    quote: "After a cluster is configured with availability zones, you can't change the cluster to not use availability zones."
+  - id: C9
+    claim: "Migrating an existing non-zonal cluster to zones is in preview."
+    url: https://learn.microsoft.com/azure/reliability/reliability-data-explorer
+    quote: "You can migrate an existing nonzonal cluster to use availability zones. This capability is in preview."
+  - id: C10
+    claim: "A zonal cluster pins compute only; its data stays on locally redundant storage."
+    url: https://learn.microsoft.com/azure/reliability/reliability-data-explorer
+    quote: "Your zone selection only applies to your compute nodes. For a zonal cluster, your storage data continues to use LRS, and might be stored in a different zone than your compute nodes."
+  - id: C11
+    claim: "A cluster lives in one region and is unavailable if that region fails."
+    url: https://learn.microsoft.com/azure/reliability/reliability-data-explorer
+    quote: "An Azure Data Explorer cluster is deployed into a single Azure region. If that region becomes unavailable, the cluster and its data are unavailable."
+  - id: C12
+    claim: "The service has no native backup and restore."
+    url: https://learn.microsoft.com/azure/reliability/reliability-data-explorer
+    quote: "Azure Data Explorer doesn't provide a native backup and restore capability."
+  - id: C13
+    claim: "The reliability guide describes accidental cluster or database deletion as unrecoverable."
+    url: https://learn.microsoft.com/azure/reliability/reliability-data-explorer
+    quote: "Accidental cluster or database deletion is an irrecoverable action."
+  - id: C14
+    claim: "A deleted cluster that was active for more than 14 days is soft deleted for 14 days."
+    url: https://learn.microsoft.com/azure/data-explorer/delete-cluster
+    quote: "If you delete a cluster that was active for more than 14 days, it enters a soft delete period for 14 days."
+  - id: C15
+    claim: "Recovering a soft-deleted cluster needs a support ticket."
+    url: https://learn.microsoft.com/azure/data-explorer/delete-cluster
+    quote: "To recover the cluster in the initial 14 days soft-delete period, open a support ticket."
+  - id: C16
+    claim: "The opt-out-of-soft-delete tag makes deletion immediate and permanent."
+    url: https://learn.microsoft.com/azure/data-explorer/delete-cluster
+    quote: "Once you set the tag, a deleted cluster doesn't enter the soft delete period and is permanently deleted immediately."
+  - id: C17
+    claim: "Microsoft advises a Delete lock, partly because infrastructure as code can delete and recreate a cluster when a read-only property changes."
+    url: https://learn.microsoft.com/azure/data-explorer/business-continuity-overview
+    quote: "This prevents accidental deletion and protects against infrastructure-as-code tools (such as Terraform) that may attempt to delete and recreate your cluster when modifying read-only properties."
+  - id: C18
+    claim: "Surviving a regional outage with no application outage needs several clusters in paired regions, each ingesting in parallel."
+    url: https://learn.microsoft.com/azure/data-explorer/business-continuity-overview
+    quote: "For critical application deployments with no tolerance for outages, you should use multiple Azure Data Explorer clusters across Azure paired regions."
+  - id: C19
+    claim: "Changing the soft-delete period applies to existing data as well as new data, so shortening it can remove data."
+    url: https://learn.microsoft.com/kusto/management/retention-policy
+    quote: "When altering the soft-delete period of a table or database, the new value applies to both existing and new data."
+  - id: C20
+    claim: "With recoverability enabled, data removed by retention can be recovered for 14 days."
+    url: https://learn.microsoft.com/kusto/management/retention-policy
+    quote: "will be recoverable for 14 days after it's been soft-deleted."
+  - id: C21
+    claim: "Purge is permanent."
+    url: https://learn.microsoft.com/kusto/concepts/data-purge
+    quote: "The purge process is final and irreversible. It isn't possible to undo this process or recover data that has been purged."
+  - id: C22
+    claim: "Queued ingestion batches by default at 5 minutes, 1000 items or 1 GB, with a 6 GB command limit."
+    url: https://learn.microsoft.com/azure/data-explorer/ingest-data-overview
+    quote: "By default, the maximum queued values are 5 minutes, 1000 items, or a total size of 1 GB. The data size limit for a queued ingestion command is 6 GB."
+  - id: C23
+    claim: "Queued data is held for up to 7 days and then dropped if the cluster cannot ingest it."
+    url: https://learn.microsoft.com/azure/data-explorer/ingest-data-overview
+    quote: "Queued ingestion ensures reliable data buffering for up to 7 days. However, if the cluster lacks sufficient capacity to complete ingestion within this retention window, data will be dropped once the 7-day limit is exceeded."
+  - id: C24
+    claim: "A streaming ingestion request is limited to 4 MB."
+    url: https://learn.microsoft.com/azure/data-explorer/ingest-data-streaming
+    quote: "The data size limit for a streaming ingestion request is 4 MB."
+  - id: C25
+    claim: "Concurrent streaming requests are limited to six per core."
+    url: https://learn.microsoft.com/azure/data-explorer/ingest-data-streaming
+    quote: "The number of concurrent ingestion requests is limited to six per core."
+  - id: C26
+    claim: "Enabling streaming ingestion reduces space for the hot cache even if unused."
+    url: https://learn.microsoft.com/azure/data-explorer/ingest-data-streaming
+    quote: "Enabling streaming ingestion on a cluster, even when data isn't ingested via streaming, uses part of the local SSD disk of the cluster machines for streaming ingestion data and reduces the storage available for hot cache."
+  - id: C27
+    claim: "An Event Hubs data connection uses keys unless a managed identity is specified."
+    url: https://learn.microsoft.com/azure/data-explorer/ingest-data-event-hub-overview
+    quote: "If a managed identity authentication is not specified for the data connection, the connection automatically defaults to key-based authentication."
+  - id: C28
+    claim: "Each data connection should have its own consumer group."
+    url: https://learn.microsoft.com/azure/data-explorer/ingest-data-event-hub-overview
+    quote: "Create a dedicated consumer group for every Azure Data Explorer data connection."
+  - id: C29
+    claim: "Backfill from Event Hubs is limited to events still within its retention period."
+    url: https://learn.microsoft.com/azure/data-explorer/create-event-hubs-connection
+    quote: "Only events retained by Event Hubs's retention period can be retrieved."
+  - id: C30
+    claim: "Production clusters have at least two engine and two data management nodes and carry the SLA."
+    url: https://learn.microsoft.com/azure/data-explorer/manage-cluster-choose-sku
+    quote: "Production clusters contain at least two nodes for the engine cluster and at least two nodes for the data management cluster. These clusters operate under the Azure Data Explorer SLA."
+  - id: C31
+    claim: "Dev/Test clusters are single node."
+    url: https://learn.microsoft.com/azure/data-explorer/manage-cluster-choose-sku
+    quote: "Dev/Test clusters contain a single node for the engine cluster and a single node for the data management cluster."
+  - id: C32
+    claim: "Dev/Test clusters have no redundancy and no SLA."
+    url: https://learn.microsoft.com/azure/data-explorer/manage-cluster-choose-sku
+    quote: "There's no redundancy or SLA for this cluster configuration."
+  - id: C33
+    claim: "Changing SKU can disrupt service for one to three minutes."
+    url: https://learn.microsoft.com/azure/data-explorer/manage-cluster-choose-sku
+    quote: "Changing or scaling up the cluster's SKU may cause a one to three-minute service disruption."
+  - id: C34
+    claim: "SKU availability varies by region and zone."
+    url: https://learn.microsoft.com/azure/data-explorer/manage-cluster-choose-sku
+    quote: "Not all SKUs are available in all regions or availability zones."
+  - id: C35
+    claim: "Compute is the largest cost driver."
+    url: https://learn.microsoft.com/azure/data-explorer/manage-cluster-choose-sku
+    quote: "Compute cost is the most significant part of a cluster's cost."
+  - id: C36
+    claim: "The limit is 20 clusters per region per subscription."
+    url: https://learn.microsoft.com/azure/azure-resource-manager/management/azure-subscription-service-limits
+    quote: "| Clusters per region per subscription | 20 |"
+  - id: C37
+    claim: "A cluster can hold up to 10,000 databases."
+    url: https://learn.microsoft.com/azure/azure-resource-manager/management/azure-subscription-service-limits
+    quote: "| Number of databases in a cluster | 10,000 |"
+  - id: C38
+    claim: "The default concurrent query limit is cores per node multiplied by 10."
+    url: https://learn.microsoft.com/kusto/concepts/query-limits
+    quote: "The default value of the limit depends on the SKU the database is running on, and is calculated as: `Cores-Per-Node x 10`."
+  - id: C39
+    claim: "The private endpoint subnet must be at least /28."
+    url: https://learn.microsoft.com/azure/data-explorer/security-network-private-endpoint
+    quote: "The absolute minimum size for the subnet is **/28** (14 usable IP addresses)."
+  - id: C40
+    claim: "The private endpoint subnet cannot be resized after deployment."
+    url: https://learn.microsoft.com/azure/data-explorer/security-network-private-endpoint
+    quote: "The size of the subnet that hosts a private endpoint for a cluster can't be changed after the subnet is deployed."
+  - id: C41
+    claim: "The private endpoint subresource is cluster and needs the regional Kusto zone plus blob, queue and table zones."
+    url: https://learn.microsoft.com/azure/private-link/private-endpoint-dns
+    quote: "| Azure Data Explorer (Microsoft.Kusto/Clusters) | cluster | privatelink.{regionName}.kusto.windows.net privatelink.blob.core.windows.net privatelink.queue.core.windows.net privatelink.table.core.windows.net |"
+  - id: C42
+    claim: "By default a cluster is reachable on public URLs by any valid identity."
+    url: https://learn.microsoft.com/azure/data-explorer/security-network-overview
+    quote: "Azure Data Explorer clusters are designed to be accessible using public URLs. Anyone with valid identity on a cluster can access it from any location."
+  - id: C43
+    claim: "Restricted outbound access does not cover ingestion."
+    url: https://learn.microsoft.com/azure/data-explorer/security-network-restrict-outbound-access
+    quote: "Restricted outbound access **does not apply to ingestion**."
+  - id: C44
+    claim: "The trustedExternalTenants property trusts all tenants by default."
+    url: https://learn.microsoft.com/azure/data-explorer/cross-tenant-query-and-commands
+    quote: "The default value for `trustedExternalTenants` is all tenants:"
+  - id: C45
+    claim: "An empty trustedExternalTenants array limits authentication to the cluster's own tenant."
+    url: https://learn.microsoft.com/azure/data-explorer/cross-tenant-query-and-commands
+    quote: "An empty array means that only identities of the clusters tenant are allowed to authenticate to this cluster."
+  - id: C46
+    claim: "Data is encrypted with a Microsoft-managed key by default."
+    url: https://learn.microsoft.com/azure/data-explorer/cluster-encryption-overview
+    quote: "By default, a Microsoft-managed key is used to encrypt your data."
+  - id: C47
+    claim: "The virtual machine cache disks are not encrypted by default."
+    url: https://learn.microsoft.com/azure/data-explorer/cluster-encryption-overview
+    quote: "When you create a cluster, its virtual machine cache storage isn't encrypted by default."
+  - id: C48
+    claim: "Double encryption can only be set at cluster creation."
+    url: https://learn.microsoft.com/azure/data-explorer/cluster-encryption-double
+    quote: "You can enable double encryption only during cluster creation."
+  - id: C49
+    claim: "Enabling disk encryption can make the cluster unavailable for up to 20 minutes."
+    url: https://learn.microsoft.com/azure/data-explorer/cluster-encryption-disk
+    quote: "Enabling disk encryption can take up to 20 minutes during which the cluster will be unavailable."
+  - id: C50
+    claim: "A customer-managed key vault must be in the cluster's region."
+    url: https://learn.microsoft.com/azure/data-explorer/security
+    quote: "The key vault must be in the same region as the cluster."
+  - id: C51
+    claim: "Revoking the customer-managed key suspends the cluster."
+    url: https://learn.microsoft.com/azure/data-explorer/security
+    quote: "When Azure Data Explorer identifies that access to a customer-managed key is revoked, it automatically suspends the cluster to delete any cached data."
+  - id: C52
+    claim: "Diagnostic logs are off by default."
+    url: https://learn.microsoft.com/azure/data-explorer/monitor-data-explorer
+    quote: "Diagnostic logs are disabled by default."
+  - id: C53
+    claim: "Command and query logs include query text, which may be sensitive."
+    url: https://learn.microsoft.com/azure/data-explorer/monitor-data-explorer
+    quote: "The command and query log data contains the query text."
+  - id: C54
+    claim: "Ingestion logs miss streaming, direct and query-based ingestion."
+    url: https://learn.microsoft.com/azure/data-explorer/monitor-data-explorer
+    quote: "Ingestion logs don't support streaming ingestion, direct ingestion to the **Cluster URI**, ingestion from query, or `.set-or-append` commands."
+  - id: C55
+    claim: "An Azure Verified Module for Terraform is listed for Microsoft.Kusto/clusters."
+    url: https://learn.microsoft.com/azure/templates/microsoft.kusto/2023-05-02/clusters
+    quote: "| [Kusto Clusters](https://github.com/Azure/terraform-azurerm-avm-res-kusto-cluster) | AVM Resource Module for Kusto Clusters |"
+  - id: C56
+    claim: "Scope: a fully managed analytics platform for near real-time analysis of high-volume data."
+    url: https://learn.microsoft.com/azure/data-explorer/data-explorer-overview
+    quote: "Azure Data Explorer is a fully managed, high-performance, big data analytics platform that makes it easy to analyze high volumes of data in near real time."
+  - id: C57
+    claim: "Every query and command must pass authentication and authorisation."
+    url: https://learn.microsoft.com/kusto/access-control/
+    quote: "Each query and command on an Azure Data Explorer resource, such as a cluster or database, must pass both authentication and authorization checks."
+  - id: C58
+    claim: "Programmatic clients authenticate with Microsoft Entra access tokens."
+    url: https://learn.microsoft.com/kusto/access-control/
+    quote: "To programmatically authenticate, a client must communicate with [Microsoft Entra ID](/en-us/azure/active-directory/fundamentals/active-directory-whatis) and request an access token specific to the Kusto service."
+  - id: C59
+    claim: "Applications can authenticate with an application key, which behaves like a password, so prefer managed identity."
+    url: https://learn.microsoft.com/kusto/access-control/
+    quote: "Application authentication with a Microsoft Entra application ID and a Microsoft Entra application key. The application ID and application key are like a username and password."
+  - id: C60
+    claim: "The database ingestors role can ingest but not query."
+    url: https://learn.microsoft.com/kusto/management/manage-database-security-roles
+    quote: "| `ingestors` | Ingest data to the database without access to query. |"
+  - id: C61
+    claim: "The viewer role cannot be limited to only some tables in a database."
+    url: https://learn.microsoft.com/kusto/management/manage-database-security-roles
+    quote: "It isn't possible to assign the `viewer` role for only some tables in the database."
+  - id: C62
+    claim: "Cluster-level roles are AllDatabasesAdmin, AllDatabasesViewer and AllDatabasesMonitor and apply across all databases."
+    url: https://learn.microsoft.com/azure/data-explorer/manage-cluster-permissions
+    quote: "You can assign three types of cluster roles: **AllDatabasesAdmin** for full administrative access, **AllDatabasesViewer** for read-only access to all data and metadata, and **AllDatabasesMonitor** for monitoring capabilities."
+  - id: C63
+    claim: "Group membership checks are cached, so removing a user from a group can take up to three hours to apply."
+    url: https://learn.microsoft.com/kusto/access-control/
+    quote: "Adding a user to a group can take up to 30 minutes to propagate. Removing a user from a group can take up to three hours."
+  - id: C64
+    claim: "The azurerm provider has cluster and database resources (azurerm_kusto_cluster, azurerm_kusto_database), linked from Microsoft Learn."
+    url: https://learn.microsoft.com/azure/data-explorer/automated-deploy-overview
+    quote: "[clusters](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/kusto_cluster), [databases](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/kusto_database)"
+  - id: C65
+    claim: "The KeepAlive metric shows whether the cluster responds to queries."
+    url: https://learn.microsoft.com/azure/data-explorer/monitor-data-explorer-reference
+    quote: "Sanity check indicates the cluster responds to queries"
+  - id: C66
+    claim: "The EventsDropped metric counts events a data connection drops permanently."
+    url: https://learn.microsoft.com/azure/data-explorer/monitor-data-explorer-reference
+    quote: "Number of events dropped permanently by data connection. An Ingestion result metric with a failure reason will be sent."
+  - id: C67
+    claim: "The CacheUtilization metric is deprecated; use the cache utilisation factor metric."
+    url: https://learn.microsoft.com/azure/data-explorer/monitor-data-explorer-reference
+    quote: "The metric is deprecated and presented for backward compatibility only, you should use the 'Cache utilization factor' metric instead."
+  - id: C68
+    claim: "The service markup is billed on engine vCPUs and is not charged for dev clusters."
+    url: https://learn.microsoft.com/azure/data-explorer/pricing-calculator
+    quote: "It's billed based on the number of engine vCPUs in the cluster and isn't charged for dev clusters."
+  - id: C69
+    claim: "Persistent storage is billed as locally redundant or, with availability zones, zone-redundant storage."
+    url: https://learn.microsoft.com/azure/data-explorer/pricing-calculator
+    quote: "The storage component is the persistent layer where all the data is stored compressed and is billed as Standard LRS or as Standard ZRS."
+  - id: C70
+    claim: "The batching policy article gives a default of 500 items, with 5 minutes and 1 GB."
+    url: https://learn.microsoft.com/kusto/management/batching-policy
+    quote: "Default values are as follows: **5 minutes** maximum delay time, **500** items, total size of **1 GB**."
+  - id: C71
+    claim: "Leader clusters, virtual-network-deployed clusters, start-for-free clusters and clusters with the setting off are not stopped automatically."
+    url: https://learn.microsoft.com/azure/data-explorer/auto-stop-clusters
+    quote: "The following cluster types aren't stopped automatically: Leader clusters. For more information, see follower databases. Clusters deployed in a Virtual Network Start-for-free clusters Clusters where the Auto-Stop setting is turned off"
+unverified:
+  - "SLA percentage."
+  - "Prices."
+  - "AVM module version, inputs and maturity."
+  - "Retirement dates for older compute SKUs."
+  - "Retirements beyond virtual network injection and the deprecated cache metric: no complete service retirement list was checked."
+  - "Azure Policy built-in definitions."
+  - "Optimized autoscale minimum and maximum instance limits."
+  - "Whether an Azure Delete lock leaves data commands inside the cluster unprotected."
+  - "Outbound private connectivity to sources, callout limits and minimum TLS version."
+  - "Continuous export, standby options, table-drop undo, audit log coverage and customer-managed key permissions, rotation and loss."
+  - "Source conflict: the delete-cluster page offers 14-day recovery by support ticket, while the reliability guide calls cluster deletion irrecoverable."
+  - "Source conflict: the ingestion overview gives a default batch of 1000 items, while the batching policy page (/kusto/management/batching-policy) gives 500."
+outline_errors:
+  - "No direct contradiction found."
