@@ -1,7 +1,7 @@
 ---
 type: reference-architecture
 maturity: guidance
-sources_checked: null
+sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
 
@@ -11,11 +11,11 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Maturity | Guidance; draft, not source-reviewed and not deployed |
+| Maturity | Guidance; draft, not deployed |
 | Version | 0.1 |
 | Domain | Networking; identity, compute, security and management dependencies |
 | Owner | Network platform owner recommended; appointment unverified |
-| Last reviewed | 2026-12-08, author draft from Microsoft Learn research; no independent review |
+| Last reviewed | 2026-12-08; Microsoft Learn sources checked on that date; no design review |
 
 Statements marked **Microsoft recommends** are Microsoft advice. Statements
 marked **Recommended** are this repository's design choices. Other cited
@@ -68,7 +68,12 @@ Do not use it, or assess another design first, where:
 - the host would sit in a Virtual WAN hub, which is not supported. Use a spoke
   network with IP-based connection. In a secured hub arrangement, the Bastion
   virtual network must have default route propagation disabled
-  ([FAQ](https://learn.microsoft.com/en-us/azure/bastion/bastion-faq));
+  ([FAQ](https://learn.microsoft.com/en-us/azure/bastion/bastion-faq)). Session
+  recording needs the target VM in the Bastion virtual network or in a directly
+  peered one
+  ([session recording](https://learn.microsoft.com/en-us/azure/bastion/session-recording)).
+  This design infers that targets reached only through a Virtual WAN hub cannot
+  be recorded;
 - the peered networks belong to subscriptions in different tenants
   ([FAQ](https://learn.microsoft.com/en-us/azure/bastion/bastion-faq));
 - Azure Private Link access to Bastion is required, which is not supported
@@ -122,7 +127,7 @@ requirement register exists for Bastion; the table moves to
 | --- | --- | --- |
 | BAS-SRC-001 | Request to author an Azure Bastion platform design | Not a versioned record; business requirements unverified |
 | BAS-SRC-002 | [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Repository guardrails; applicability assessed here |
-| BAS-SRC-003 | Microsoft Learn pages linked in this document | Researched 2026-12-08; this draft not independently checked |
+| BAS-SRC-003 | Microsoft Learn pages linked in this document | Checked 2026-12-08; not tested in Azure |
 
 | Requirement ID | Platform requirement and source | Target or acceptance criteria | Design and decision | Validation and evidence |
 | --- | --- | --- | --- | --- |
@@ -210,7 +215,7 @@ placement are not designed (BAS-OPEN-003).
 | BAS-DEC-001 | BAS-REQ-001, 006 | One dedicated host per region in a hub network, serving peered networks. Reduces hosts and cost; creates a shared dependency. | Recommended; [hub-spoke platform](hub-spoke-platform.md), [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) is Recommended and does not decide Bastion. | TBD |
 | BAS-DEC-002 | BAS-REQ-002 | Attach a network security group with the full documented rule set. A missed rule can break the service. | Recommended; repository VNet controls expect a group on this subnet. | TBD |
 | BAS-DEC-003 | BAS-REQ-003 | Time-bound role assignment and no shareable links unless approved. Adds an activation step. | Recommended; assignments untested. | TBD |
-| BAS-DEC-004 | BAS-REQ-004 | Always collect audit logs. Add session recording only where a stated requirement justifies Premium and its limits. | Recommended; requirement TBD. | TBD |
+| BAS-DEC-004 | BAS-REQ-004 | Always collect audit logs. Add session recording only where a stated requirement justifies Premium and its limits, including that targets must be in the Bastion virtual network or [directly peered](#session-recording) to it. | Recommended; requirement TBD. | TBD |
 | BAS-DEC-005 | BAS-REQ-005–006 | Choose SKU, zones and instance count from stated needs, before deployment where the setting cannot change later. | Adopter decision; no SKU chosen. | TBD |
 
 No ADR records a Bastion decision.
@@ -242,8 +247,10 @@ All rows are from the
 | Premium | As Standard | Adds session recording and private-only |
 
 You can upgrade a SKU, which takes about 10 minutes, but not downgrade: that
-needs deletion and redeployment. The maximum supported display resolution is
-1920 x 1080 ([FAQ](https://learn.microsoft.com/en-us/azure/bastion/bastion-faq)).
+needs deletion and redeployment
+([SKU comparison](https://learn.microsoft.com/en-us/azure/bastion/bastion-sku-comparison)).
+The maximum supported display resolution is 1920 x 1080
+([FAQ](https://learn.microsoft.com/en-us/azure/bastion/bastion-faq)).
 
 Per-instance capacity depends on the workload: Microsoft quotes 20 concurrent
 RDP or 40 concurrent SSH connections for medium workloads. Changing the
@@ -299,7 +306,9 @@ Zones with a `privatelink.` prefix are acceptable
 ([FAQ](https://learn.microsoft.com/en-us/azure/bastion/bastion-faq)). Check this
 against the
 [private connectivity platform](private-service-connectivity-platform.md) when
-the host shares a hub with central DNS links.
+the host shares a hub with central DNS links. Bastion is not supported with
+Azure Private DNS zones in national clouds
+([FAQ](https://learn.microsoft.com/en-us/azure/bastion/bastion-faq)).
 
 ### Network security group rules
 
@@ -361,6 +370,8 @@ Microsoft Entra ID sign-in
 - it needs the Virtual Machine Administrator Login or Virtual Machine User
   Login role and the `AADLoginForWindows` or `AADSSHLoginForLinux` VM extension;
 - Entra ID RDP cannot be used together with graphical session recording;
+- Entra ID authentication is not supported for IP-based RDP connections; for
+  IP-based SSH connections it is supported through the native client;
 - guest users cannot sign in to VMs with Entra ID
   ([FAQ](https://learn.microsoft.com/en-us/azure/bastion/bastion-faq)).
 
@@ -386,6 +397,9 @@ named use.
 Premium only. Behaviour from
 [session recording](https://learn.microsoft.com/en-us/azure/bastion/session-recording):
 
+- the target VM must be in the virtual network that contains the host, or in a
+  virtual network directly peered to it. This design infers that targets reached
+  only through a Virtual WAN hub cannot be recorded;
 - every session through a recording-enabled host is recorded;
 - recordings go to one container in one storage account at a time;
 - the storage account must not have immutability policies, and blob versioning
@@ -417,9 +431,11 @@ From [reliability in Bastion](https://learn.microsoft.com/en-us/azure/reliabilit
 - zone redundancy needs a Standard zone-redundant public IP address;
 - Bastion is a single-region service.
 
-**Microsoft recommends** Basic or higher, zone redundancy in supported regions,
-and a Bastion deployment in each region. Whether to accept a preview feature is
-an adopter decision. Check region support at deployment time.
+**Microsoft recommends** Basic or higher and zone redundancy in supported
+regions. Where the overall solution spans multiple regions with separate virtual
+networks in each, it recommends deploying Bastion into each region. Whether to
+accept a preview feature is an adopter decision. Check region support at
+deployment time.
 
 Existing sessions disconnect during maintenance on the Bastion resource
 ([FAQ](https://learn.microsoft.com/en-us/azure/bastion/bastion-faq)).
@@ -586,7 +602,7 @@ Recommended gates, not an agreed governance model.
 | Item ID | Related IDs | Gap or risk | Owner | Status |
 | --- | --- | --- | --- | --- |
 | BAS-OPEN-001 | BAS-REQ-001–006 | Requirements, targets, owners and register entry missing | Architecture and repository owners | Open |
-| BAS-OPEN-002 | BAS-SRC-003 | Independent source review not done; `sources_checked` unset | Evidence verifier | Open |
+| BAS-OPEN-002 | BAS-SRC-003 | Source check done 2026-12-08 and its findings applied; nothing tested in Azure | Evidence verifier | Closed |
 | BAS-OPEN-003 | BAS-DEC-001–005 | No component, deployment root, pattern or ADR | Engineering and architecture owners | Open |
 | BAS-OPEN-004 | BAS-THR-001–005 | No threat model or risk acceptance | Security owner | Open |
 | BAS-OPEN-005 | BAS-REQ-005 | No runbook, alert thresholds or break-glass method | Operations owner | Open |

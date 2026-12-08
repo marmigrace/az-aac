@@ -33,8 +33,8 @@ functions together in a single operational interface ([V-ABOUT]).
 Microsoft recommends Virtual WAN where you need multi-region global
 connectivity, SD-WAN, more than 30 branch sites, or transit between VPN and
 ExpressRoute ([V-CAF]). It recommends a self-managed hub-spoke where you need
-no full mesh, have fewer than 30 IPsec site-to-site tunnels, or need full
-control and granularity of routing ([V-CAF]).
+no full mesh, have fewer than 30 IPsec site-to-site tunnels per region, or need
+full control and granularity of routing ([V-CAF]).
 
 Do not choose this design where:
 
@@ -43,7 +43,7 @@ Do not choose this design where:
   breaks IPv4 connectivity for Azure resources ([V-FAQ]);
 - you need NAT Gateway in the hub. It is not supported there ([V-ARCH]);
 - you need Azure DDoS Network or IP Protection on hub public IP addresses.
-  Neither supports Virtual WAN. See the
+  Hub public IP addresses do not support DDoS Protection ([V-WAF]). See the
   [DDoS Protection platform](ddos-protection-platform.md).
 
 This design excludes workload networks inside spokes, application ingress,
@@ -110,6 +110,10 @@ Behaviour:
   not propagate between hubs ([V-FAQ]).
 - Shared services such as DNS and Bastion go in a spoke, using the virtual hub
   extension pattern ([V-ARCH]).
+- With a secured hub, `AzureBastionSubnet` must be in a virtual network whose
+  hub connection has `0.0.0.0/0` propagation disabled ([V-BAS]). Propagation is
+  on by default for virtual network connections, so turn it off for the Bastion
+  spoke.
 
 ### Compared with self-managed hub-spoke
 
@@ -142,8 +146,7 @@ Standard but cannot revert. Basic cannot adjust gateway scale units
   not overlap other hubs, on-premises networks or connected virtual networks
   ([V-HUB]).
 - The minimum is /24. Microsoft recommends /23 or larger ([V-HUB]).
-- With Azure Firewall, [V-HUB] requires at least /22. [V-ARCH] states only "at
-  least /24", so the sources conflict.
+- With Azure Firewall, the minimum is /22 ([V-HUB], [V-FAQ]).
 - This design recommends reserving /22 wherever a firewall could be added,
   because the range cannot be changed later. The cost is more reserved address
   space.
@@ -157,6 +160,15 @@ route tables and no static routes in `defaultRouteTable` to a virtual network
 connection ([V-RI]). Microsoft guidance also recommends custom route tables for
 segmentation ([V-WAF], [V-SEC]). Both cannot apply to one hub, so record the
 choice for each hub.
+
+Two limits restrict mixing models between hubs:
+
+- inter-hub traffic inspection requires routing intent on all hubs, so that
+  traffic is routed symmetrically ([V-RI]). This design infers that a mix of
+  models cannot deliver inter-hub inspection;
+- [V-RI] also says virtual WANs with custom route tables cannot use routing
+  intent. Test a mixed-model virtual WAN before relying on it (see
+  [conflicts](#source-conflicts-and-unchecked-items)).
 
 | Model | Fits when | Gives up |
 | --- | --- | --- |
@@ -178,9 +190,30 @@ Routing intent behaviour:
 - Forced tunnel mode does not support DNAT and can cause asymmetric routing
   ([V-ARCH]). It became generally available for Azure Firewall in November 2025
   and for NGFW NVAs and SaaS in May 2026 ([V-NEW]).
+- By default, on-premises traffic to private endpoints bypasses the routing
+  intent next hop. This causes asymmetric routing, which can lead to loss of
+  connectivity ([V-RI]). This design therefore requires route table network
+  policies to be enabled on private endpoint subnets.
+- ExpressRoute-to-ExpressRoute transit through the hub firewall needs a support
+  case and is not compatible with ExpressRoute Global Reach ([V-RI]).
+- Spoke route tables need "Propagate gateway routes" set to Yes ([V-RI]).
+- Among NVAs, only `checkpoint`, `fortinet-ngfw`, `fortinet-ngfw-and-sdwan` and
+  `cisco-tdv-vwan-nva` can be the next hop. Palo Alto Cloud NGFW can be the next
+  hop as SaaS ([V-RI]).
+- IPsec over ExpressRoute works with routing intent if Azure Firewall allows
+  traffic between the VPN tunnel endpoints. The maximum is 1 Gbps per tunnel
+  ([V-RI]).
 
-Known issue: traffic to Storage public endpoints in the same region bypasses hub
-routing. Microsoft's mitigation is Private Link ([V-NEW]).
+Known issues with Storage public endpoints in the same region ([V-NEW]):
+
+- from virtual networks, the issue affects routing to a security appliance
+  deployed in another Virtual WAN spoke. An appliance in the hub is a
+  mitigation;
+- from on-premises, traffic bypasses security appliances in the hub or a spoke.
+  When both private and internet routing policies are used, ExpressRoute
+  connections cannot reach storage account public IP addresses.
+
+Microsoft also gives Private Link as a mitigation ([V-NEW]).
 
 ### Limits and capacity
 
@@ -203,10 +236,11 @@ Documented limits as checked; confirm them again before design.
 
 Scaling behaviour: the hub router autoscales on spoke VMs and processed data,
 but not instantly; it can take up to 25 minutes. Set the minimum units to match
-the workload, because autoscale never goes below it ([V-HUB]). Changing scale
-units can cause TCP reconnects and affect private endpoints ([V-FAQ]), so
-Microsoft recommends scaling ahead of demand ([V-PL]). Treat gateway sizing as
-a manual task (see [conflicts](#source-conflicts-and-unchecked-items)).
+the workload, because autoscale never goes below it ([V-HUB]). Changing
+ExpressRoute gateway scale units can cause TCP reconnects and affect private
+endpoints ([V-FAQ]), so Microsoft recommends scaling ahead of demand ([V-PL]).
+For user VPN gateway changes, plan for downtime ([V-FAQ]). Treat gateway sizing
+as a manual task (see [conflicts](#source-conflicts-and-unchecked-items)).
 
 ### Zones and regional resilience
 
@@ -214,6 +248,10 @@ a manual task (see [conflicts](#source-conflicts-and-unchecked-items)).
   automatically where the region supports them ([V-FAQ]).
 - An existing firewall cannot be made zonal; delete and redeploy it. If a
   region gains zones later, recreate the gateways ([V-FAQ]).
+- Newer reliability guidance says new firewalls are zone-redundant by default
+  and that Azure is migrating existing nonzonal firewalls during 2026
+  ([V-FWREL]). It does not mention secured hubs. Check the zones of the deployed
+  firewall (see [conflicts](#source-conflicts-and-unchecked-items)).
 - If the region of the virtual WAN resource fails, hubs keep working but you
   cannot create new hubs ([V-FAQ]).
 - Redundant hubs in one region protect against gateway failure. Only multiple
@@ -241,10 +279,14 @@ a manual task (see [conflicts](#source-conflicts-and-unchecked-items)).
   Entra ID needs OpenVPN. Microsoft recommends Entra ID with Conditional Access
   and multifactor authentication, managed identities for pipelines, and custom
   roles where Network Contributor is too broad ([V-SEC]).
+- For user VPN with Entra ID, use the Microsoft-registered Azure VPN Client app
+  ([V-SEC]).
 - ExpressRoute private peering is not encrypted by default ([V-ARCH]).
   Microsoft recommends IPsec over ExpressRoute where encryption is needed
   ([V-SEC]). If the same prefixes are advertised on both paths, Azure uses
-  ExpressRoute without VPN protection ([V-ENC]).
+  ExpressRoute without VPN protection ([V-ENC]). With routing intent, the
+  firewall rule and per-tunnel limit under
+  [routing intent behaviour](#routing-and-segmentation-choose-per-hub) apply.
 - Microsoft recommends keeping pre-shared keys and certificates in Key Vault
   ([V-SEC]; see the
   [secrets platform](../security/secrets-key-management-platform.md)), avoiding
@@ -319,8 +361,8 @@ its own ADR.
 | Decision ID | Requirement IDs | Choice, rationale and trade-off | Status and evidence | Owner |
 | --- | --- | --- | --- | --- |
 | VWAN-DEC-001 | VWAN-REQ-001 | Standard Virtual WAN where the applicability tests above are met. Less hub operation; less routing control. | Recommended; [V-CAF], [V-WAF], [V-ARCH]. | Network and architecture owners. |
-| VWAN-DEC-002 | VWAN-REQ-002 | Choose routing intent or custom route tables for each hub before onboarding. This design leans to a secured hub with routing intent where central inspection is required. | Recommended; [V-RI], [V-SEC]. Adopter input. | Network and security owners. |
-| VWAN-DEC-003 | VWAN-REQ-003 | Scoped roles, Entra ID user VPN and IPsec where transport must be encrypted. Encryption adds setup and a routing risk. | Recommended; GR-002, [V-SEC], [V-ENC]. | Security owner. |
+| VWAN-DEC-002 | VWAN-REQ-002 | Choose routing intent or custom route tables for each hub before onboarding. This design leans to a secured hub with routing intent where central inspection is required, on all hubs where inter-hub traffic must be inspected. Gives up custom route tables and adds the [constraints above](#routing-and-segmentation-choose-per-hub). | Recommended; [V-RI], [V-SEC]. Adopter input. | Network and security owners. |
+| VWAN-DEC-003 | VWAN-REQ-003 | Scoped roles, Entra ID user VPN and IPsec where transport must be encrypted. Encryption adds setup and a routing risk; with routing intent it also needs a firewall rule and is limited to 1 Gbps per tunnel. | Recommended; GR-002, [V-SEC], [V-ENC]. | Security owner. |
 | VWAN-DEC-004 | VWAN-REQ-004 | Hubs in two regions where region loss must be survived; tested VPN backup for ExpressRoute. Adds cost and operation. | Recommended; [V-WAF], [V-DR]. | Network owner. |
 | VWAN-DEC-005 | VWAN-REQ-005 | Set minimum router units and gateway scale units ahead of demand; add hubs before per-hub limits. Headroom costs money. | Recommended; [V-HUB], [V-RI]. | Network and FinOps owners. |
 
@@ -407,7 +449,7 @@ which is a scaffold. State ownership, locking and backup are adopter inputs.
 
 | Requirement ID and guardrail ID | Checkov check | OPA policy and unit tests | Azure Policy definition and assignment | Coverage, gap and owner |
 | --- | --- | --- | --- | --- |
-| VWAN-REQ-002, GR-001 | None for Virtual WAN | None | None | Manual route and flow review; policy and network owners. |
+| VWAN-REQ-002, GR-001 | None for Virtual WAN | None | Built-in "Virtual Hubs should be protected with Azure Firewall" ([V-POL]); not assigned. | Manual route and flow review; policy and network owners. |
 | VWAN-REQ-003, GR-002 | None | None | None | Verify actual path encryption; security owner. |
 | VWAN-REQ-003, GR-003 | None | None | None | Tag controls for Virtual WAN resources needed; policy owner. |
 
@@ -418,7 +460,8 @@ Existing virtual network controls apply to spoke virtual networks only; see the
 
 | Topic | Conflict | Treatment here |
 | --- | --- | --- |
-| Hub address with firewall | /22 minimum ([V-HUB]) against "at least /24" ([V-ARCH]). | Reserve /22. |
+| Mixed routing models | The [V-RI] prerequisite is per hub (no custom route tables on the hub); its known limitations exclude virtual WANs with custom route tables. | Unresolved; test before relying on mixed hubs. |
+| Firewall zones | [V-FAQ] says delete and redeploy to make a firewall zonal; [V-FWREL] says Azure is migrating nonzonal firewalls and does not mention secured hubs. | Check the deployed firewall's zones. |
 | User VPN maximum throughput | [V-LIM] and [V-FAQ] say 200 Gbps; the [V-FAQ] table shows 200 scale units as 100 Gbps. | No maximum stated; confirm with Microsoft. |
 | User VPN instances | [V-DR] says scale units 1 to 20 deploy one instance; [V-FAQ] says two. | Unresolved. |
 | VPN per-tunnel throughput | [V-LIM] says 1 Gbps; the [V-FAQ] table reaches 2,300 Mbps at 20 scale units. | Test before relying on a figure. |
@@ -428,7 +471,7 @@ Existing virtual network controls apply to spoke virtual networks only; see the
 | Zone-redundant VPN gateway | [V-WAF] advises a zone-redundant SKU and links the virtual network gateway article; [V-FAQ] says hub gateways are zonal automatically. | Our reading: the advice does not apply to hub gateways. |
 
 Not checked: SLA document, pricing page, regional availability, NVA hub page,
-Insights page, user VPN Entra ID setup, Azure Policy built-in definitions, route
+Insights page, user VPN Entra ID setup, other Azure Policy built-in definitions, route
 map limits, firewall limits and performance, the Cloud Adoption Framework
 Virtual WAN topology page, a reliability guide (the expected address returned
 404), and whether network security groups or user-defined routes can be applied
@@ -478,26 +521,29 @@ environment are separate.
 
 Microsoft Learn, checked 2026-12-08:
 
-- [V-ABOUT]: Virtual WAN overview
-- [V-FAQ]: FAQ
-- [V-HUB]: hub settings
-- [V-GW]: gateway settings
-- [V-ER]: ExpressRoute in Virtual WAN
-- [V-RI]: routing intent and policies
-- [V-RBAC]: roles and permissions
-- [V-MON]: monitoring
-- [V-REF]: monitoring data reference
-- [V-NEW]: what's new and known issues
-- [V-DR]: disaster recovery design
-- [V-SEC]: secure Virtual WAN
-- [V-PRICE]: pricing concepts
-- [V-PL]: Private Link with Virtual WAN
-- [V-MAINT]: customer-controlled maintenance
-- [V-ENC]: VPN over ExpressRoute
-- [V-ARCH]: hub-spoke architecture with Virtual WAN
-- [V-WAF]: Well-Architected service guide
-- [V-CAF]: Cloud Adoption Framework network topology
-- [V-LIM]: service limits
+- [V-ABOUT] — Virtual WAN overview
+- [V-FAQ] — FAQ
+- [V-HUB] — hub settings
+- [V-GW] — gateway settings
+- [V-ER] — ExpressRoute in Virtual WAN
+- [V-RI] — routing intent and policies
+- [V-RBAC] — roles and permissions
+- [V-MON] — monitoring
+- [V-REF] — monitoring data reference
+- [V-NEW] — what's new and known issues
+- [V-DR] — disaster recovery design
+- [V-SEC] — secure Virtual WAN
+- [V-PRICE] — pricing concepts
+- [V-PL] — Private Link with Virtual WAN
+- [V-MAINT] — customer-controlled maintenance
+- [V-ENC] — VPN over ExpressRoute
+- [V-ARCH] — hub-spoke architecture with Virtual WAN
+- [V-WAF] — Well-Architected service guide
+- [V-CAF] — Cloud Adoption Framework network topology
+- [V-LIM] — service limits
+- [V-BAS] — Azure Bastion FAQ
+- [V-FWREL] — reliability in Azure Firewall
+- [V-POL] — networking built-in policy reference
 
 [V-ABOUT]: https://learn.microsoft.com/en-us/azure/virtual-wan/virtual-wan-about
 [V-FAQ]: https://learn.microsoft.com/en-us/azure/virtual-wan/virtual-wan-faq
@@ -519,3 +565,6 @@ Microsoft Learn, checked 2026-12-08:
 [V-WAF]: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-virtual-wan
 [V-CAF]: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/define-an-azure-network-topology
 [V-LIM]: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits#azure-virtual-wan-limits
+[V-BAS]: https://learn.microsoft.com/en-us/azure/bastion/bastion-faq
+[V-FWREL]: https://learn.microsoft.com/en-us/azure/reliability/reliability-firewall
+[V-POL]: https://learn.microsoft.com/en-us/azure/networking/policy-reference

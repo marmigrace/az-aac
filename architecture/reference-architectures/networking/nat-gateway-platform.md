@@ -1,7 +1,7 @@
 ---
 type: reference-architecture
 maturity: guidance
-sources_checked: null
+sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
 
@@ -11,11 +11,11 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Maturity | Guidance; draft, not source-reviewed and not deployed |
+| Maturity | Guidance; draft, not deployed |
 | Version | 0.1 |
 | Domain | Networking; security, governance and management dependencies |
 | Owner | Network platform owner recommended; appointment unverified |
-| Last reviewed | 2026-12-08, author draft from Microsoft Learn research; no independent review |
+| Last reviewed | 2026-12-08; Microsoft Learn sources checked on that date; no design review |
 
 Statements marked **Microsoft recommends** are Microsoft advice. Statements
 marked **Recommended** are this repository's design choices. Other cited
@@ -73,7 +73,9 @@ Do not use it, or assess another design first, where:
   ([resource](https://learn.microsoft.com/en-us/azure/nat-gateway/nat-gateway-resource));
 - the subnet is a gateway subnet, contains SQL Managed Instance or has Basic
   SKU resources
-  ([overview](https://learn.microsoft.com/en-us/azure/nat-gateway/nat-overview));
+  ([overview](https://learn.microsoft.com/en-us/azure/nat-gateway/nat-overview)).
+  Basic public IP addresses were retired on 30 September 2025
+  ([Basic IP guidance](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/public-ip-basic-upgrade-guidance));
 - the workload needs IP fragmentation, or connections that survive VM live
   migration
   ([resource](https://learn.microsoft.com/en-us/azure/nat-gateway/nat-gateway-resource));
@@ -128,7 +130,7 @@ requirement register exists for NAT Gateway; the table moves to
 | --- | --- | --- |
 | NAT-SRC-001 | Request to author a NAT Gateway platform design | Not a versioned record; business requirements unverified |
 | NAT-SRC-002 | [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Repository guardrails; applicability assessed here |
-| NAT-SRC-003 | Microsoft Learn pages linked in this document | Researched 2026-12-08; this draft not independently checked |
+| NAT-SRC-003 | Microsoft Learn pages linked in this document | Checked 2026-12-08; not tested in Azure |
 
 | Requirement ID | Platform requirement and source | Target or acceptance criteria | Design and decision | Validation and evidence |
 | --- | --- | --- | --- | --- |
@@ -253,8 +255,9 @@ and the
 - A gateway serves one virtual network and up to 800 subnets.
 - A Standard gateway cannot be upgraded to StandardV2.
 - StandardV2 needs StandardV2 public IP addresses; Standard public IPs and
-  custom (bring your own) prefixes are not supported. Public IPs with the
-  Internet routing preference are not supported.
+  custom (bring your own) prefixes are not supported.
+- Neither SKU supports public IP addresses with the Internet routing
+  preference.
 - Both SKUs are the same price.
 
 StandardV2 is not available in every region. Microsoft documents known issues:
@@ -374,7 +377,7 @@ From
 - **Microsoft recommends** StandardV2 for automatic zone redundancy in
   supported regions; flows in a failed zone drop and clients must retry;
 - a Standard gateway with no zone is nonzonal, which Microsoft does not
-  recommend; the portal default is no zone
+  recommend; the default is no zone
   ([overview](https://learn.microsoft.com/en-us/azure/nat-gateway/nat-overview));
 - the zone choice cannot be changed after deployment;
 - a failure of a zonal gateway's zone affects VMs in every zone that use it;
@@ -407,8 +410,9 @@ above 25% over 15 minutes, and Unavailable below 25%. A gateway can therefore
 raise the 90% alert while still reported healthy.
 
 Flow logs are StandardV2 only: category `NatGatewayFlowlogsV1`, sent through
-diagnostic settings with a one-minute window. They do not include failures to
-establish a connection, such as SNAT exhaustion
+diagnostic settings with a one-minute window. Their dropped-packet fields do not
+include failures to establish a connection, such as those caused by SNAT port
+exhaustion
 ([flow logs](https://learn.microsoft.com/en-us/azure/nat-gateway/nat-gateway-flow-logs)),
 so they do not replace the failed connection alert. Network Insights provides a
 topology view and dashboard. See the
@@ -564,7 +568,7 @@ Recommended gates, not an agreed governance model.
 | Item ID | Related IDs | Gap or risk | Owner | Status |
 | --- | --- | --- | --- | --- |
 | NAT-OPEN-001 | NAT-REQ-001–006 | Requirements, targets, owners and register entry missing | Architecture and repository owners | Open |
-| NAT-OPEN-002 | NAT-SRC-003 | Independent source review not done; `sources_checked` unset | Evidence verifier | Open |
+| NAT-OPEN-002 | NAT-SRC-003 | Source check done 2026-12-08 and its findings applied; nothing tested in Azure | Evidence verifier | Closed |
 | NAT-OPEN-003 | NAT-DEC-001–005 | No component, deployment root, pattern or ADR; Terraform support for StandardV2 unchecked | Engineering and architecture owners | Open |
 | NAT-OPEN-004 | NAT-THR-001–006 | No egress flow inventory, threat model or risk acceptance | Security owner | Open |
 | NAT-OPEN-005 | NAT-REQ-005 | No agreed thresholds or exhaustion runbook | Operations owner | Open |
