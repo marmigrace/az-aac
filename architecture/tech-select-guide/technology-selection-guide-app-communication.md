@@ -19,7 +19,7 @@ Match communication services to the channel, interaction pattern, and delivery r
 | --- | --- |
 | Azure SignalR Service | Staff email and Microsoft Teams, which are Microsoft 365 services |
 | New builds and migrations | Azure Communication Services, which [retires as a standalone offering](https://learn.microsoft.com/en-us/azure/communication-services/acs-retirement-and-breaking-changes-guide) on 30 September 2028. Some capabilities remain only with Teams-aligned services. This guide's rule is no new workloads, in line with Microsoft's recommendation; it is not a product block |
-|  | Detailed design for a chosen technology is covered by its [Reference Architecture](../reference-architectures/integration/azure-application-communication-platform.md) and Cloud Patterns. |
+| | Detailed design for a chosen technology is covered by its [Reference Architecture](../reference-architectures/integration/azure-application-communication-platform.md) and Cloud Patterns. |
 
 ## 2. Selection Guidance
 
@@ -64,7 +64,7 @@ No candidate is listed for voice or video. Notification Hubs [does not officiall
 
 | Technology | Channel | Direction | Suits |
 | --- | --- | --- | --- |
-| SignalR Service | WebSockets, with fallbacks, to connected clients | Server to client. Client-to-server messaging depends on service mode. In Serverless mode it requires an upstream endpoint, which Microsoft currently documents as public preview. Verify the selected mode and release status before relying on this path. Microsoft Learn: https://learn.microsoft.com/en-us/azure/azure-signalr/concept-service-mode and https://learn.microsoft.com/en-us/azure/azure-signalr/signalr-resource-faq | Dashboards, notifications and live status in an app |
+| SignalR Service | WebSockets, with fallbacks, to connected clients | Server to client. Client-to-server messaging depends on service mode. In Serverless mode it requires an upstream endpoint, which Microsoft currently documents as public preview. Verify the selected mode and release status before relying on this path. Microsoft Learn: <https://learn.microsoft.com/en-us/azure/azure-signalr/concept-service-mode> and <https://learn.microsoft.com/en-us/azure/azure-signalr/signalr-resource-faq> | Dashboards, notifications and live status in an app |
 
 ## 4. Applicability
 

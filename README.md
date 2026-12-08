@@ -1,10 +1,31 @@
 # Azure Architecture as Code
 
-`azure-aac` is a public collection of Azure architecture guidance, reusable
-Terraform examples, and policy-as-code controls. It is being built in phases;
-content and validation tooling will be added progressively.
+[![Validate](https://github.com/marmigrace/azure-aac/actions/workflows/validate.yml/badge.svg)](https://github.com/marmigrace/azure-aac/actions/workflows/validate.yml)
+[![Docs lint](https://github.com/marmigrace/azure-aac/actions/workflows/docs-lint.yml/badge.svg)](https://github.com/marmigrace/azure-aac/actions/workflows/docs-lint.yml)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
-## Principles
+Azure architecture guidance, Terraform examples and policy-as-code controls that any organisation can reuse.
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Prerequisites](#prerequisites)
+- [Install](#install)
+- [Usage](#usage)
+- [Repository Structure](#repository-structure)
+- [Testing](#testing)
+- [Contributing](#contributing)
+- [Security](#security)
+- [Licence](#licence)
+
+## Overview
+
+New here? Read [Start here](START-HERE.md). [Coverage](COVERAGE.md) shows what
+exists for each Azure resource.
+
+![Repository overview: requirements lead through decisions, reference architectures and patterns to Terraform modules, which guardrail policies check and runbooks operate](docs/diagrams/repository-overview.drawio.svg)
+
+Principles:
 
 - Use Terraform. Prefer pinned Azure Verified Modules (often `azapi`); use
   `azurerm` for resources written here.
@@ -12,36 +33,8 @@ content and validation tooling will be added progressively.
   across domains only in the reference landing zone.
 - Keep architecture guardrails traceable to shift-left checks and runtime
   Azure Policy.
-- Use public-safe examples only. Do not add credentials, tenant or subscription
-  identifiers, private addresses, or organisation-specific details.
 - Write in plain Australian English and verify Azure product claims against
   primary Microsoft Learn documentation.
-
-New here? Read [Start here](START-HERE.md).
-
-## Repository map
-
-- `architecture/` — foundations, reference architectures, patterns, ADRs,
-  selection guidance, capability registers, guardrails, and diagrams.
-- [Reusable service patterns](architecture/patterns/README.md) — domain
-  catalogue for selecting golden components and tracing guardrails; currently
-  a planned scaffold.
-- [Pattern template](template/pattern-template.md) and
-  [reference architecture template](template/reference-architecture-template.md)
-  — service-level pattern and technology-platform reference design guidance.
-- [Diagram standard](architecture/diagrams/README.md) and
-  [architecture icon catalogue](icons/README.md) — guidance and
-  publisher-verified assets for architecture diagrams.
-- `infra/terraform/modules/` — reusable service modules grouped by domain.
-- `infra/terraform/environments/reference-landing-zone/` — cross-domain
-  reference composition.
-- `infra/policy-as-code/` — Checkov, OPA, and Azure Policy controls.
-- `.claude/` — project agents, skills, and shared Claude Code settings.
-- `schemas/`, `scripts/`, and `.github/workflows/` — register and front matter
-  schemas, repository validators, pull request checks, and scheduled source
-  review and ACR guidance jobs.
-
-## Traceability
 
 Each requirement in `architecture/requirements/` traces through selection guide,
 ADR, reference architecture, pattern, Terraform, guardrail, validation and
@@ -49,22 +42,73 @@ runbook, or records the gap. `architecture/guardrails/coverage.yaml` states what
 each automated control does and does not check. `sources_checked` in a document's
 front matter is the date its cited sources were checked; it is not approval.
 
-## Project guidance
+The repository is being built in phases. Examples have not been verified end to
+end and are not a substitute for service-specific design, security review,
+operational readiness or validation in your own Azure environment.
 
-Read [AGENTS.md](AGENTS.md) for repository-wide authoring and engineering
-requirements. [CLAUDE.md](CLAUDE.md) describes Claude Code project commands and
-role-specific delegation.
+## Prerequisites
 
-Install the validator dependencies with `pip install -r scripts/requirements.txt`.
-`CLAUDE.md` lists the validation commands. Some need Terraform or OPA; `tflint`
-and `conftest` are not part of pull request checks.
+- Git and Python 3.12.
+- Terraform and OPA for infrastructure and policy checks.
+- Your own Azure subscription only if you deploy an example.
 
-## Status
+## Install
 
-This repository is under active scaffolding. The Azure Container Registry and
-networking work is partial and has not been verified end to end. Examples are not a substitute for
-service-specific design, security review, operational readiness, or validation
-in your own Azure environment.
+```sh
+git clone https://github.com/marmigrace/azure-aac.git
+cd azure-aac
+pip install -r scripts/requirements.txt
+```
+
+## Usage
+
+Pick a service in [Coverage](COVERAGE.md), then read its reference architecture
+and pattern. To try a Terraform example without touching Azure:
+
+```sh
+cd infra/terraform/examples/key-vault
+terraform init -backend=false
+terraform test
+```
+
+## Repository Structure
+
+- `architecture/` — foundations, reference architectures,
+  [patterns](architecture/patterns/README.md), ADRs, selection guidance,
+  registers, guardrails, runbooks and
+  [diagrams](architecture/diagrams/README.md).
+- `docs/diagrams/` — editable draw.io diagrams.
+- `infra/terraform/` — modules by domain, examples and the reference landing
+  zone.
+- `infra/policy-as-code/` — Checkov, OPA and Azure Policy controls.
+- `template/` and [`icons/`](icons/README.md) — document templates and diagram
+  icons.
+- `schemas/`, `scripts/` and `.github/` — register schemas, validators,
+  workflows and assistant guidance.
+- `.claude/` — project agents, skills and shared Claude Code settings.
+
+## Testing
+
+```sh
+python scripts/validate_docs.py
+python scripts/check_links.py
+python scripts/check_readme.py
+python -m pytest -q scripts/tests infra/policy-as-code
+```
+
+[CLAUDE.md](CLAUDE.md) lists every validation command. `tflint` and `conftest`
+are not part of pull request checks.
+
+## Contributing
+
+Pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and
+[AGENTS.md](AGENTS.md) first.
+
+## Security
+
+Report a vulnerability as described in [SECURITY.md](SECURITY.md). Never add
+credentials, tenant or subscription identifiers, private addresses or
+organisation-specific details.
 
 ## Licence
 
