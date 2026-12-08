@@ -1,0 +1,105 @@
+---
+type: recommendations
+maturity: guidance
+sources_checked: 2026-12-08
+review_by: 2027-06-08
+---
+
+# Virtual Network: Microsoft recommendations and our answer
+
+Generated from the YAML file beside this page. Do not edit by hand.
+
+Source: [Microsoft guidance for Virtual Network](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/virtual-network).
+Summaries are in our words; read the source before relying on a row.
+
+54 recommendations: 5 in code, 28 for you to do, 21 not covered.
+
+**In code** means code or a check here does it, at least in part: read the note.
+**You do it** means we give guidance or a runbook step only.
+
+## Reliability
+
+| ID | Microsoft recommends | Our answer | Evidence and gaps |
+| --- | --- | --- | --- |
+| VNET-MS-001 | Set reliability targets that include the shared network you depend on. | You do it | [hub-spoke-platform.md](../../architecture/reference-architectures/networking/hub-spoke-platform.md). We set no targets; they are yours. |
+| VNET-MS-002 | Analyse failure modes and remove single points of failure in network connections. | You do it | [hub-spoke-landing-zone.md](../../architecture/reference-architectures/networking/hub-spoke-landing-zone.md), [hybrid-connectivity-platform.md](../../architecture/reference-architectures/networking/hybrid-connectivity-platform.md). No failure mode analysis is done for you. |
+| VNET-MS-003 | Leave spare IP address space so workloads can scale. | You do it | [virtual-network.md](../../architecture/patterns/networking/virtual-network.md). The module checks prefix format, not size or headroom. |
+| VNET-MS-004 | Know the Azure networking limits that apply to your design. | You do it | [hub-spoke-landing-zone.md](../../architecture/reference-architectures/networking/hub-spoke-landing-zone.md), [private-service-connectivity-platform.md](../../architecture/reference-architectures/networking/private-service-connectivity-platform.md) |
+| VNET-MS-005 | Keep network diagrams that follow user flows. | You do it | [hub-spoke-landing-zone.md](../../architecture/reference-architectures/networking/hub-spoke-landing-zone.md). The reference design asks for diagrams; none shows your flows. |
+| VNET-MS-006 | Add zone or region redundancy to NAT gateways, public IPs, firewalls and networks where needed. | Not covered | No zone or region guidance for these in the VNet slice. |
+| VNET-MS-007 | Keep the network simple: fewer DNS zones and straightforward routing. | You do it | [hub-spoke-platform.md](../../architecture/reference-architectures/networking/hub-spoke-platform.md) |
+| VNET-MS-008 | Test network resilience by simulating connectivity failures. | Not covered | No fault injection or failover exercise is described. |
+| VNET-MS-009 | Monitor traffic flows for effects on reliability. | Not covered | No flow logging. Diagnostic settings send VNet logs and metrics only. |
+| VNET-MS-010 | Size networks and subnets for growth and avoid overlap with connected networks. | You do it | [virtual-network.md](../../architecture/patterns/networking/virtual-network.md), [variables.tf](../../infra/terraform/modules/networking/virtual-network/variables.tf). The module rejects overlap within one address list only. |
+| VNET-MS-011 | Use Standard SKU public IP addresses for zone resilience. | Not covered | The component creates no public IP addresses. |
+
+## Security
+
+| ID | Microsoft recommends | Our answer | Evidence and gaps |
+| --- | --- | --- | --- |
+| VNET-MS-012 | Adopt the Azure security baseline for Virtual Network. | Not covered | The baseline has not been mapped here. |
+| VNET-MS-013 | Review security group rules and address ranges regularly. | You do it | [virtual-network.md](../../architecture/runbooks/virtual-network.md). A drift review exists; no rule review frequency is set. |
+| VNET-MS-014 | Segment with security groups on subnets and send external traffic through inspection. | In code | [main.tf](../../infra/terraform/modules/networking/virtual-network/main.tf), [variables.tf](../../infra/terraform/modules/networking/virtual-network/variables.tf), [GR_001.rego](../../infra/policy-as-code/opa/vnet/GR_001.rego). Every non-reserved subnet needs a security group. Rules, routes and a firewall are yours. |
+| VNET-MS-015 | Grant network roles with least privilege. | You do it | [virtual-network.md](../../architecture/patterns/networking/virtual-network.md). No role assignments are created. |
+| VNET-MS-016 | Limit public IP addresses and prefer private connectivity. | Not covered | No check or guidance limits public IP addresses. |
+| VNET-MS-017 | Use Virtual Network encryption. | Not covered | The Microsoft module supports it; our module does not pass it through. |
+| VNET-MS-018 | Use Virtual Network Verifier to test reachability before production. | You do it | [virtual-network.md](../../architecture/runbooks/virtual-network.md). Path tests are required; Verifier itself is not described. |
+| VNET-MS-019 | Enable DDoS protection that suits your requirements. | Not covered | The Microsoft module supports a DDoS plan; our module does not pass it through. |
+| VNET-MS-020 | Protect segments with security groups, using application security groups where possible. | In code | [main.tf](../../infra/terraform/modules/networking/virtual-network/main.tf), [main.tf](../../infra/terraform/examples/virtual-network/main.tf), [GR_001.rego](../../infra/policy-as-code/opa/vnet/GR_001.rego). Association only. The example group has Azure default rules; no application security groups. |
+| VNET-MS-021 | Reach Azure services through private endpoints. | You do it | [hub-spoke-landing-zone.md](../../architecture/reference-architectures/networking/hub-spoke-landing-zone.md), [private-service-connectivity-platform.md](../../architecture/reference-architectures/networking/private-service-connectivity-platform.md). No private endpoint module for this slice. |
+| VNET-MS-022 | Consider a Network Security Perimeter for platform services outside the network. | Not covered | Not discussed. |
+
+## Cost Optimization
+
+| ID | Microsoft recommends | Our answer | Evidence and gaps |
+| --- | --- | --- | --- |
+| VNET-MS-023 | Plan high-volume data transfers, using peering and compression to limit cost. | You do it | [hub-spoke-landing-zone.md](../../architecture/reference-architectures/networking/hub-spoke-landing-zone.md). No transfer cost estimate. |
+| VNET-MS-024 | Include network components and cross-region transfer in the cost model. | You do it | [hub-spoke-landing-zone.md](../../architecture/reference-architectures/networking/hub-spoke-landing-zone.md), [virtual-network.md](../../architecture/patterns/networking/virtual-network.md) |
+| VNET-MS-025 | Review costs and remove capabilities you do not use. | Not covered | No review of unused network resources is described. |
+| VNET-MS-026 | Reuse private endpoints where you can to reduce cost. | You do it | [private-service-connectivity-platform.md](../../architecture/reference-architectures/networking/private-service-connectivity-platform.md) |
+| VNET-MS-027 | Match traffic inspection to the priority and security needs of each flow. | You do it | [network-security-inspection-platform.md](../../architecture/reference-architectures/networking/network-security-inspection-platform.md), [virtual-network.md](../../architecture/runbooks/virtual-network.md) |
+| VNET-MS-028 | Choose efficient protocols and compression in application code. | Not covered | Application design is outside this component. |
+| VNET-MS-029 | Use shared resources in a central network to avoid duplication. | You do it | [hub-spoke-platform.md](../../architecture/reference-architectures/networking/hub-spoke-platform.md), [hub-spoke-landing-zone.md](../../architecture/reference-architectures/networking/hub-spoke-landing-zone.md) |
+| VNET-MS-030 | Use peering for efficient network-to-network traffic without excessive peerings. | You do it | [hub-spoke-landing-zone.md](../../architecture/reference-architectures/networking/hub-spoke-landing-zone.md), [hub-spoke-platform.md](../../architecture/reference-architectures/networking/hub-spoke-platform.md). The module creates no peering. |
+| VNET-MS-031 | Remove public IP addresses you do not need. | Not covered | No check or runbook step. |
+
+## Operational Excellence
+
+| ID | Microsoft recommends | Our answer | Evidence and gaps |
+| --- | --- | --- | --- |
+| VNET-MS-032 | Make sure the team understands Azure networking concepts. | Not covered | No training guidance. |
+| VNET-MS-033 | Document the network design and changes, and keep it simple. | You do it | [virtual-network.md](../../architecture/runbooks/virtual-network.md), [virtual-network.md](../../architecture/patterns/networking/virtual-network.md) |
+| VNET-MS-034 | Use known design patterns and scan network configuration during builds. | In code | [GR_001.rego](../../infra/policy-as-code/opa/vnet/GR_001.rego), [GR_001_vnet_subnets.py](../../infra/policy-as-code/checkov/vnet/checks/GR_001_vnet_subnets.py). Subnet and tag checks only. Our CI tests the checks; run them on your own plans. |
+| VNET-MS-035 | Deploy all network components with infrastructure as code, in layers. | In code | [main.tf](../../infra/terraform/modules/networking/virtual-network/main.tf), [main.tf](../../infra/terraform/examples/virtual-network/main.tf). Network and subnets only; peering and private endpoints are not covered. |
+| VNET-MS-036 | Monitor the networking stack and alert on disruptions. | In code | [variables.tf](../../infra/terraform/modules/networking/virtual-network/variables.tf), [virtual-network.md](../../architecture/runbooks/virtual-network.md). Optional diagnostic settings; no alerts are created. |
+| VNET-MS-037 | Plan recovery for networking, which is hard to roll back. | You do it | [virtual-network.md](../../architecture/runbooks/virtual-network.md) |
+| VNET-MS-038 | Build disaster recovery networking, routes and rules before you need them. | You do it | [hub-spoke-platform.md](../../architecture/reference-architectures/networking/hub-spoke-platform.md), [hub-spoke-landing-zone.md](../../architecture/reference-architectures/networking/hub-spoke-landing-zone.md). Mentioned at design level only. |
+| VNET-MS-039 | Keep production and recovery address ranges separate. | You do it | [virtual-network.md](../../architecture/patterns/networking/virtual-network.md) |
+| VNET-MS-040 | Let a central team run shared networking. | You do it | [hub-spoke-platform.md](../../architecture/reference-architectures/networking/hub-spoke-platform.md), [hub-spoke-landing-zone.md](../../architecture/reference-architectures/networking/hub-spoke-landing-zone.md) |
+| VNET-MS-041 | Prefer fewer, larger networks and avoid oversized subnets. | You do it | [virtual-network.md](../../architecture/patterns/networking/virtual-network.md) |
+| VNET-MS-042 | Manage connectivity centrally with Azure Virtual Network Manager. | Not covered | Not discussed. |
+| VNET-MS-043 | Use flow logs, traffic analytics and connection monitor. | Not covered | None of the three is configured or described. |
+| VNET-MS-044 | Use service tags and application security groups instead of IP addresses in routes and rules. | Not covered | No rules or routes are written here. |
+| VNET-MS-045 | Use managed Virtual Network routing appliances where you need custom routing. | Not covered | Not discussed. |
+| VNET-MS-046 | Use central IP address management across many networks. | You do it | [virtual-network.md](../../architecture/patterns/networking/virtual-network.md). Address reservation is required; no tool is chosen. |
+| VNET-MS-047 | Use Network Watcher troubleshooting tools for connection problems. | Not covered | The runbook does not use them. |
+| VNET-MS-048 | Evaluate high-scale connected groups for large mesh estates. | Not covered | Not discussed. |
+
+## Performance Efficiency
+
+| ID | Microsoft recommends | Our answer | Evidence and gaps |
+| --- | --- | --- | --- |
+| VNET-MS-049 | Define latency and bandwidth targets. | You do it | [virtual-network.md](../../architecture/patterns/networking/virtual-network.md). No targets are set. |
+| VNET-MS-050 | Size subnets for projected growth and revisit as use changes. | You do it | [virtual-network.md](../../architecture/patterns/networking/virtual-network.md) |
+| VNET-MS-051 | Test latency and bandwidth with realistic data. | You do it | [virtual-network.md](../../architecture/patterns/networking/virtual-network.md). No test is supplied. |
+| VNET-MS-052 | Monitor traffic and latency across regions. | Not covered | No cross-region monitoring. |
+| VNET-MS-053 | Enable Network Watcher connection monitor. | Not covered | Not configured or described. |
+| VNET-MS-054 | Keep the address space large enough to scale. | You do it | [virtual-network.md](../../architecture/patterns/networking/virtual-network.md) |
+
+## Requirements not taken from this guide
+
+These entries in [the requirement register](../../architecture/requirements/vnet.yaml)
+meet no recommendation above. Each is our own choice or rests on another page;
+do not read it as a recommendation of this guide:
+
+VNET-REQ-003, VNET-REQ-005, VNET-REQ-006, VNET-REQ-007, VNET-REQ-009, VNET-REQ-012, VNET-REQ-014.

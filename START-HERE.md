@@ -13,6 +13,10 @@ Pick the line that matches what you want to do.
 | Operate a service | [Runbooks](architecture/runbooks/README.md) |
 | Contribute | [Contributing](CONTRIBUTING.md) |
 
+## What Microsoft recommends and what we do
+
+See the [recommendation tables](architecture/recommendations/README.md).
+
 ## Adopting this in your organisation
 
 Everything here is **recommended**, not approved for you. Record your region,
