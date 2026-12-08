@@ -13,14 +13,30 @@
 #                 pre-made group whose role assignments live on it. It ends by
 #                 checking the group is empty.
 #   --remove-leftovers  For a lost or cancelled run. First delete each management
-#                 lock in the group, then each Event Hubs namespace, then the
+#                 lock on an Event Hubs namespace, then each namespace, then the
 #                 private endpoints, links, zones and networks. It prints each
-#                 thing it removes. Every other guard still applies. Use it
+#                 thing it removes. A lock on the group itself, or on any other
+#                 resource, is not the kit's: the script refuses and leaves it. Every other guard still applies. Use it
 #                 when terraform destroy cannot run, for example after a kill -9
 #                 or a lost machine. It deletes data the namespace holds.
 #   The same values you gave prerequisites.sh. The subscription is the name or ID
 #   you expect to be signed in to. The script stops if it does not match.
 set -euo pipefail
+
+KIT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
+# shellcheck source=./lib.sh
+. "$KIT/lib.sh"
+# In CI, az errors carry object IDs and correlation GUIDs. Run the script again
+# through a pipe into scrub, so a workflow that runs it directly needs no filter.
+# A pipeline waits for scrub to finish, so the last line is never lost, and the
+# exit status is the inner script's own. Output, errors included, comes out on
+# stdout.
+if [[ ${CI:-} == "true" && -z ${TEARDOWN_SCRUBBED:-} ]]; then
+  set +e
+  TEARDOWN_SCRUBBED=1 bash "$KIT/teardown.sh" "$@" 2>&1 | scrub
+  status=${PIPESTATUS[0]}
+  exit "$status"
+fi
 
 keep_group=0
 leftovers=0
@@ -77,8 +93,12 @@ if [[ $marker != "aac-event-hubs-test" ]]; then
   exit 1
 fi
 
+# Read each list into a variable first. A failed list inside process
+# substitution would not stop set -e, and the type check would see nothing.
+listing=$(az resource list -g "$rg" --query "[].{type:type,name:name}" -o tsv --only-show-errors)
+types=$(az resource list -g "$rg" --query "[].type" -o tsv --only-show-errors)
 echo "Resources in $rg:" >&2
-az resource list -g "$rg" --query "[].{type:type,name:name}" -o tsv --only-show-errors >&2
+[[ -z $listing ]] || printf '%s\n' "$listing" >&2
 allowed="microsoft.network/virtualnetworks microsoft.network/privatednszones microsoft.network/privatednszones/virtualnetworklinks microsoft.network/privateendpoints microsoft.network/networkinterfaces"
 if ((leftovers)); then allowed="$allowed microsoft.eventhub/namespaces"; fi
 while IFS= read -r type; do
@@ -88,7 +108,7 @@ while IFS= read -r type; do
     echo "$rg holds a resource of type $type, which this kit does not create. Refusing to delete it." >&2
     exit 1
   fi
-done < <(az resource list -g "$rg" --query "[].type" -o tsv --only-show-errors)
+done <<<"$types"
 
 namespaces=$(az resource list -g "$rg" --resource-type Microsoft.EventHub/namespaces --query "length(@)" -o tsv --only-show-errors)
 if ((!leftovers)) && [[ $namespaces != "0" ]]; then
@@ -103,13 +123,33 @@ if ((!leftovers)) && [[ $locks != "0" ]]; then
 fi
 
 if ((leftovers)); then
+  # The kit's lock is the one the Event Hubs module puts on the namespace, so
+  # its scope is a namespace in this group. Any other lock, such as one on the group placed by
+  # its owner, is not the kit's. Check all of them before deleting anything.
+  lock_list=$(az lock list -g "$rg" --query "[].[id,name]" -o tsv --only-show-errors)
+  rg_lower=$(printf '%s' "$rg" | tr '[:upper:]' '[:lower:]')
+  kit_locks=""
+  foreign=""
+  while IFS=$'\t' read -r id name; do
+    [[ -n $id ]] || continue
+    lower=$(printf '%s' "$id" | tr '[:upper:]' '[:lower:]')
+    case $lower in
+      */resourcegroups/$rg_lower/providers/microsoft.eventhub/namespaces/*/providers/microsoft.authorization/locks/*)
+        kit_locks="${kit_locks}${id}"$'\t'"${name}"$'\n' ;;
+      *) foreign="${foreign} ${name}" ;;
+    esac
+  done <<<"$lock_list"
+  if [[ -n $foreign ]]; then
+    echo "$rg holds a lock the kit did not create, not on an Event Hubs namespace:$foreign. Refusing to remove it. Ask its owner to remove it, then run this again." >&2
+    exit 1
+  fi
   echo "Removing leftovers in $rg." >&2
   # Locks first, because a lock blocks the deletes after it.
   while IFS=$'\t' read -r id name; do
     [[ -n $id ]] || continue
     echo "Removing lock $name" >&2
     az lock delete --ids "$id" --only-show-errors
-  done < <(az lock list -g "$rg" --query "[].[id,name]" -o tsv --only-show-errors)
+  done <<<"$kit_locks"
   while IFS=$'\t' read -r id name; do
     [[ -n $id ]] || continue
     echo "Removing Event Hubs namespace $name" >&2

@@ -79,10 +79,15 @@ into this repository.
 A cancelled or timed-out job, a `kill -9` or a lost machine can leave the
 namespace, its private endpoint and its delete lock behind. Plain `teardown.sh`
 refuses while a namespace or lock exists. Run the same arguments with
-`--remove-leftovers`. It deletes each lock, then each namespace (and the events
-in it), then the private endpoints, links, zones and networks. It prints each
-thing it removes. The subscription, tag and allowed-type checks still apply, and
-the allowed types now include the Event Hubs namespace.
+`--remove-leftovers`. It deletes each lock on an Event Hubs namespace, then each
+namespace (and the events in it), then the private endpoints, links, zones and
+networks. It prints each thing it removes. The subscription, tag and
+allowed-type checks still apply, and the allowed types now include the Event
+Hubs namespace.
+
+A lock on the group itself, or on any resource that is not a namespace, is not
+the kit's. If one exists, `teardown.sh` stops before it deletes anything and
+names the lock. Ask the owner of the lock to remove it, then run it again.
 
 Locally, for a group the kit created:
 
@@ -117,8 +122,10 @@ destroy through Terraform after that. Use `--remove-leftovers`.
 | 8c | destroy | The lock does not block `terraform destroy`. The lock depends on the namespace, so Terraform removes it first | The saved destroy plan applies with the lock in place and `terraform state list` is empty. `ScopeLocked` is a FINDING, and the script then applies `lock=null` and destroys again |
 | 8d | delete-group | Nothing is left behind | `teardown.sh` succeeds and `az group exists` prints `false`. With `--keep-group`, the group holds no resources |
 
-In CI (`CI=true`) the scripts do not print the subscription name, and every log
-tail they print has subscription paths and GUIDs replaced.
+In CI (`CI=true`) the scripts do not print the subscription name. Every log
+tail they print has subscription paths and GUIDs replaced. `teardown.sh` also
+replaces them in everything it prints itself, so a workflow can run it directly.
+The replacement function is in `lib.sh`, which `run.sh` and `teardown.sh` load.
 
 `teardown.sh` refuses to delete anything unless the subscription matches, the
 group has the tag `created-by=aac-event-hubs-test`, no namespace or lock remains,
@@ -150,8 +157,10 @@ directory, so keep it until the run has finished.
 against stub `az`, `terraform`, `opa`, `checkov` and `jq` commands. No Azure call
 is made. Run it with `python -m pytest -q infra/policy-as-code`. It covers the
 happy path, a policy denial, a failure after apply, Ctrl-C, the three refusals,
-the `lock=null` fallback, `--keep-group`, a TERM and HUP, `--remove-leftovers`, a
-rerun after `kill -9`, and the hiding of GUIDs. The stubs prove the script's logic,
+the `lock=null` fallback, `--keep-group`, a TERM and HUP, `--remove-leftovers`
+(including a lock on the group and a foreign resource type), a Ctrl-C while
+`prerequisites.sh` runs, a failed resource list, a rerun after `kill -9`, and the
+hiding of GUIDs. The stubs prove the script's logic,
 not Azure's behaviour. Only a real run does that.
 
 ## Cost
