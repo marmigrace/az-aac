@@ -59,11 +59,8 @@ class GR001AksNetwork(BaseResourceCheck):
                     return CheckResult.FAILED
                 found += [(dig(pool, "enableNodePublicIP"), False) for pool in pools]
 
-        # An update only changes what it sets, so an unset value is not decided.
-        if self.entity_type == "azapi_update_resource":
-            found = [pair for pair in found if pair[0] is not ABSENT]
-            if not found:
-                return CheckResult.UNKNOWN
+        # Updates must state the values too: Checkov drops values that are unknown
+        # at plan time, so "not set" and "unknown" cannot be told apart.
         if all(value is required for value, required in found):
             return CheckResult.PASSED
         return CheckResult.FAILED
