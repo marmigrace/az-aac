@@ -28,14 +28,17 @@ Generic roles; no person or team is assigned.
 | Network owner | Address allocation, connectivity and outbound design |
 | Workload owner | Required flows and application testing |
 | Security owner | Flow and transport review, exceptions |
+| Service owner | With the network owner, private endpoints, DNS and public access for its service |
 | Governance owner | Tag values, policy scope and cost allocation |
 | Approver | Authorises changes; must be agreed before use |
 
 ## Prerequisites
 
 - An existing resource group and approved region.
-- A reserved address range that does not overlap connected or planned
-  networks. Keep real addresses out of this repository.
+- An address range that the network owner has reserved (VNET-REQ-004). Compare
+  it with every network this one connects to or is planned to connect to
+  (VNET-STD-001). Expected: no overlap. If it overlaps, get another range before
+  you continue. Keep real addresses out of this repository.
 - Approved tag values and a flow matrix.
 - A protected remote state backend; the
   [example root](../../infra/terraform/examples/virtual-network/README.md)
@@ -46,6 +49,8 @@ Generic roles; no person or team is assigned.
 
 ### Change the VNet
 
+This covers the VNet and its subnets only. See [Not covered](#not-covered).
+
 1. Run the local commands in the
    [example root guide](../../infra/terraform/examples/virtual-network/README.md)
    and [VNet control notes](../../infra/policy-as-code/VNet.md).
@@ -53,6 +58,12 @@ Generic roles; no person or team is assigned.
    the network owner's agreement.
 3. Create a plan, run the OPA and Checkov plan checks from the control notes,
    and confirm the expected VNet count yourself.
+   - The module rejects an `address_space` prefix that is not canonical IPv4
+     (VNET-REQ-003). It also rejects `address_space` prefixes that overlap or
+     repeat (VNET-REQ-012).
+   - The module checks that subnet prefixes are canonical IPv4, but not that
+     they are distinct. Compare them yourself and confirm none overlaps or
+     repeats (VNET-REQ-012).
 4. Review the plan, including any replacement or deletion and any subnet
    impact. Obtain approval, then apply that plan only.
 
@@ -72,22 +83,84 @@ to [default outbound access](https://learn.microsoft.com/en-us/azure/virtual-net
 Before changing an existing subnet, list its virtual machines and routes, and
 have the replacement outbound method working. Before a change:
 
-1. Record the approved flows and both directions of routing.
-2. Choose an explicit outbound method for any subnet that needs one. For API
-   versions released after 31 March 2026, new virtual networks default to
-   private subnets
+1. Record the ingress, egress and inter-segment flows in the flow matrix, with
+   both directions of routing (VNET-REQ-002). Get it approved. Check that every
+   flow the change adds or removes is in the approved matrix.
+2. Have the network owner compare each peering and route the change adds or
+   alters with the approved boundaries (VNET-REQ-001). These separate hub and
+   workload networks by workload, environment and trust. Expected: none connects
+   across a boundary unless the approved design allows it. If one does, stop.
+3. Choose an explicit, approved outbound method for each subnet that needs one
+   (VNET-REQ-009). Check that the change record names the method and its
+   approver. For API versions released after 31 March 2026, new virtual
+   networks default to private subnets
    ([default outbound access](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access)).
-3. Confirm only one configuration manages each subnet.
-4. Review [NSG](https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview)
+4. For spoke traffic that leaves Azure, route it through your approved firewall
+   or appliance with user-defined routes (VNET-STD-006). Skip this only if the
+   design records another approved egress path. The network owner manages the
+   route table and passes its ID to the module as `route_table_id`. The example
+   root cannot attach one.
+5. Confirm only one configuration manages each subnet.
+6. Review [NSG](https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview)
    and [routing](https://learn.microsoft.com/azure/virtual-network/virtual-networks-udr-overview)
-   behaviour; an absent rule or route does not mean deny.
+   behaviour. An absent rule or route does not mean deny.
+7. Apply the change as in [Change the VNet](#change-the-vnet).
+8. Where you did step 4, check the effective routes of a workload in the subnet.
+   Expected: traffic leaving Azure has your firewall or appliance as its next
+   hop (VNET-STD-006).
+9. Have the workload owner test each flow in the approved matrix (VNET-REQ-011).
+   Expected: each is permitted or denied as recorded. If not, stop and go to
+   [Failure and recovery](#failure-and-recovery).
+
+### Turn on flow logs
+
+The network owner turns on virtual network flow logs (VNET-STD-004). Storage and
+any traffic analytics have charges. The module does not create the flow log.
+
+1. Choose an existing storage account in the same region as the VNet. Nothing
+   checks the region, so confirm it yourself.
+2. Supply the `flow_log` input described in the
+   [example root guide](../../infra/terraform/examples/virtual-network/README.md),
+   with the retention your organisation sets. If you call the module directly,
+   create the flow log in your own configuration.
+3. Create a plan. Expected with the example root: it contains
+   `azurerm_network_watcher_flow_log.this[0]`.
+4. Apply the approved plan. Expected: the flow log is enabled and records arrive
+   in the storage account.
+
+### Check services reached from this network
+
+This runbook does not create or operate private endpoints, DNS or service access
+settings. Before a workload uses a supported Azure service from this network:
+
+1. Have the service owner and network owner connect it through a private
+   endpoint (VNET-REQ-008). Expected: the endpoint connection is approved. A
+   different route needs an approved exception.
+2. Resolve the service name from each intended client (VNET-REQ-015). Expected:
+   a private address.
+3. Have the service owner disable public network access (VNET-REQ-016).
+   Expected: the service shows it as disabled, or an approved exception is
+   recorded.
 
 ### Periodic review
 
-- Review drift, address use, flow approvals and exceptions.
-- Inspect effective routes and security rules where workloads exist.
-- Verify transport protection on workload paths with the security owner.
-- Compare effective tags with the approved catalogue and cost reports.
+Your organisation sets how often.
+
+1. As network owner, create a plan from the current configuration. Expected: no
+   changes. If there are changes, see "VNet changed outside Terraform" under
+   [Failure and recovery](#failure-and-recovery). The plan does not cover
+   separately managed dependencies.
+2. Inspect effective routes and security rules where workloads exist. Compare
+   them with the approved flow matrix and record differences.
+3. Review address use, flow approvals and exceptions.
+4. Have each workload and service owner test transport on its own paths, and the
+   security owner review the results (VNET-REQ-007). Expected: each path uses TLS
+   or another approved encrypted transport.
+5. Have the governance owner compare effective VNet tags with the approved
+   catalogue (VNET-REQ-006). Expected: every value is in the catalogue.
+6. Have the governance owner reconcile the tag values with cost reporting
+   (VNET-REQ-014). Expected: the reports use the same values, or each difference
+   has a recorded reason.
 
 ## Monitoring signals to define
 
@@ -118,6 +191,18 @@ No diagnostics or alerts are configured. Owners must define:
 - Treat address, subnet and connectivity changes as potentially disruptive;
   agree rollback or forward-fix steps before applying them.
 - A rollback must not weaken a guardrail. Use the exception process instead.
+
+## Not covered
+
+These are open gaps against the standard. The network owner must write each
+procedure.
+
+- Monitoring: no procedure exists. Only the signals to define are listed.
+- Change: nothing covers security group rules, route tables, peering, gateways,
+  private endpoints or DNS.
+- Drift review: the plan check covers only what this configuration manages. No
+  procedure reviews drift in the other dependencies.
+- Recovery: no procedure is agreed for the VNet or its dependencies.
 
 ## Evidence to keep
 

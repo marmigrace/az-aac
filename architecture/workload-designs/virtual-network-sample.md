@@ -69,8 +69,8 @@ requirement is met. No exception is recorded.
 | VNET-REQ-014 | Inherited | Reconciliation open |
 | VNET-REQ-015 | Inherited | No private DNS implementation |
 | VNET-REQ-016 | Inherited | Set and checked per service; open |
-| VNET-REQ-017 | Inherited | Untested runbook; owners open |
-| VNET-REQ-018 | Inherited | Untested runbook; owners and frequency open |
+| VNET-REQ-017 | Inherited | Partial, untested runbook; owners open |
+| VNET-REQ-018 | Inherited | Partial, untested runbook; owners and frequency open |
 | VNET-REQ-019 | Inherited | No agreed recovery procedure |
 
 ## Validation steps
