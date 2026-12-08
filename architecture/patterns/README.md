@@ -13,6 +13,10 @@ validation.
 
 ## Select and use a pattern
 
+Start with the [technology pattern catalogue](../pattern-catalogue.md): it
+shows when to use each pattern and which have Terraform. Change
+[its register](../pattern-catalogue.yaml), then regenerate the page.
+
 1. Start with platform capability requirements and, where useful, the
    [technology selection guides](../tech-select-guide/README.md). Check the
    pattern's applicability, alternatives, assumptions and trade-offs.

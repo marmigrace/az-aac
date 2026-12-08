@@ -1,0 +1,214 @@
+# Technology pattern catalogue: the one list of patterns you can choose from.
+# Shape: schemas/pattern-catalogue.schema.json.
+# name is <domain>-<service>-<variant> and is never reused.
+# terraform_root: null means design only. A root means code exists, not that it
+# is verified or ready for production. No entry is verified end to end in Azure,
+# and costs are not estimated.
+# needs lists entries that can supply an input, such as a subnet.
+# Every Terraform root also needs a subscription, a name, a location, the
+# required tags and an existing resource group.
+version: 1
+patterns:
+  - name: networking-vnet-standard
+    need: A network to put workloads in
+    pattern_doc: architecture/patterns/networking/virtual-network.md
+    terraform_root: infra/terraform/examples/virtual-network
+    maturity: buildable
+    context: >-
+      The network boundary for a hub or a workload spoke. The landing zone
+      design owns topology and traffic flows.
+    problem: >-
+      Gives workloads their own address space and a consistent, tagged starting
+      network.
+    apply_when: The network owner has chosen a separate hub or spoke boundary.
+    do_not_apply_when: >-
+      Another segmentation design fits better. A separate network is not needed
+      for every workload.
+    needs: []
+    you_supply:
+      - Address space
+    notes: >-
+      A network alone does not approve or block flows. Design network rules and
+      routes separately. Subnets are optional inputs.
+    sources:
+      - https://learn.microsoft.com/azure/virtual-network/virtual-networks-overview
+
+  - name: containers-acr-private
+    need: To store and serve container images
+    pattern_doc: architecture/patterns/containers/private-acr.md
+    terraform_root: infra/terraform/examples/container-registry
+    maturity: buildable
+    context: >-
+      The image store between your build process and your container runtime. It
+      is one registry, not a container platform.
+    problem: >-
+      Keeps images in a registry with public access and the admin account turned
+      off.
+    apply_when: >-
+      You need one private registry and can supply the private endpoint, DNS,
+      client paths, identities and release process.
+    do_not_apply_when: >-
+      You need public access, customer-managed keys, geo-replication or more
+      than one registry.
+    needs: []
+    you_supply: []
+    notes: The Terraform creates no private endpoint or DNS. Premium tier.
+    sources:
+      - https://learn.microsoft.com/azure/container-registry/container-registry-intro
+
+  - name: containers-aks-private
+    need: To run containers on Kubernetes
+    pattern_doc: architecture/patterns/containers/private-aks.md
+    terraform_root: infra/terraform/examples/kubernetes-service
+    maturity: guidance
+    context: A Kubernetes runtime in an existing virtual network, run by a platform team.
+    problem: >-
+      Runs containers on Kubernetes with a private API server and controlled
+      outbound traffic.
+    apply_when: >-
+      Linux workloads need Kubernetes, the API server must be private, and a
+      team can own node pools, upgrades and policy.
+    do_not_apply_when: >-
+      You want Azure to manage nodes, you need Windows nodes, or you do not need
+      Kubernetes.
+    needs:
+      - networking-vnet-standard
+    you_supply:
+      - Node subnet
+      - Managed identity
+      - Outbound type
+      - Administrator groups
+      - Node pools
+    notes: >-
+      Deviates from Microsoft's recommendation of AKS Automatic for most new
+      production workloads.
+    sources:
+      - https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service
+
+  - name: security-keyvault-private
+    need: To keep secrets and keys
+    pattern_doc: architecture/patterns/security/private-key-vault.md
+    terraform_root: infra/terraform/examples/key-vault
+    maturity: guidance
+    context: The secret and key store for one application, region and environment.
+    problem: >-
+      Keeps secrets, keys and certificates out of code and configuration,
+      reached privately and authorised by role.
+    apply_when: >-
+      An application needs a managed store, its clients have a private path to
+      Azure, and someone owns each item.
+    do_not_apply_when: >-
+      You are storing configuration or customer content, the target service
+      accepts Microsoft Entra sign-in, or you need a single-tenant hardware
+      security module.
+    needs:
+      - networking-vnet-standard
+    you_supply:
+      - Tenant
+      - Private endpoint subnet
+      - Private DNS zone
+    notes: Purge protection cannot be turned off.
+    sources:
+      - https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault
+
+  - name: integration-eventhubs-private
+    need: To take in an event stream
+    pattern_doc: architecture/patterns/integration/private-event-hubs.md
+    terraform_root: infra/terraform/examples/event-hubs
+    maturity: guidance
+    context: >-
+      The entry point for a time-ordered event stream. Processing and consumers
+      sit outside it.
+    problem: >-
+      Lets several consumers read the same stream independently over private
+      connections.
+    apply_when: The data is a stream and clients have a private path to Azure.
+    do_not_apply_when: >-
+      Each message is a command that must be completed, you are reacting to
+      single state changes, or you need long-term storage.
+    needs:
+      - networking-vnet-standard
+    you_supply:
+      - SKU and capacity
+      - Event hubs
+      - Private endpoint subnet
+      - Private DNS zone
+    notes: Needs Standard tier or higher. The module fixes TLS 1.2.
+    sources:
+      - https://learn.microsoft.com/azure/event-hubs/private-link-service
+
+  - name: data-postgresql-private
+    need: A PostgreSQL database
+    pattern_doc: architecture/patterns/data/private-postgresql-flexible-server.md
+    terraform_root: infra/terraform/examples/postgresql-flexible-server
+    maturity: guidance
+    context: One relational database server behind private connectivity, not a data platform.
+    problem: >-
+      A managed PostgreSQL database that survives loss of an availability zone
+      and is not reachable publicly.
+    apply_when: >-
+      The workload suits the managed service, needs private access and zone
+      resilience, and you can run networking, identity and operations.
+    do_not_apply_when: >-
+      You want Burstable compute, need regional recovery from this design, or
+      your region lacks zone-redundant support.
+    needs:
+      - networking-vnet-standard
+    you_supply:
+      - SKU, version and storage
+      - Entra administrator
+      - Private endpoint subnet
+      - Private DNS zone
+    notes: >-
+      Microsoft Entra authentication only. The standby serves no reads and is
+      not a backup.
+    sources:
+      - https://learn.microsoft.com/en-us/azure/postgresql/network/concepts-networking-private-link
+      - https://learn.microsoft.com/en-us/azure/reliability/reliability-azure-database-postgresql
+
+  - name: integration-eventgrid-standard
+    need: To route events to subscribers
+    pattern_doc: architecture/patterns/integration/event-grid-event-distribution.md
+    terraform_root: null
+    maturity: guidance
+    context: >-
+      Event routing between publishers and subscribers. Event formats and
+      handlers sit outside it.
+    problem: >-
+      Tells independent subscribers that something happened, and keeps
+      undeliverable events.
+    apply_when: >-
+      Publishers announce state changes, each subscriber handles them alone, and
+      handlers cope with repeats.
+    do_not_apply_when: >-
+      Order matters, you need a replayable stream, or push delivery must stay on
+      private addresses.
+    needs: []
+    you_supply: []
+    notes: >-
+      Choose push or pull delivery first, because it decides the network design.
+      Dead-lettering is off by default.
+    sources:
+      - https://learn.microsoft.com/azure/event-grid/choose-right-tier
+      - https://learn.microsoft.com/azure/event-grid/delivery-and-retry
+
+  - name: management-monitoring-central
+    need: To collect logs and alert centrally
+    pattern_doc: architecture/patterns/management/central-monitoring.md
+    terraform_root: null
+    maturity: guidance
+    context: The shared log and alert store that teams send telemetry to.
+    problem: Gives one place to query logs and route alerts.
+    apply_when: >-
+      Teams can share a workspace and agree access, retention, alert ownership
+      and cost split.
+    do_not_apply_when: >-
+      Data must not share a boundary, you are designing a security monitoring
+      system, or you only need long-term archive.
+    needs: []
+    you_supply: []
+    notes: >-
+      Resource logs are not collected until you set a diagnostic setting.
+      Private access is not decided.
+    sources:
+      - https://learn.microsoft.com/azure/azure-monitor/logs/workspace-design
