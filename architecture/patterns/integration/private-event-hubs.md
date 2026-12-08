@@ -162,10 +162,17 @@ zone layout, so the network owner must decide and record it.
 [variables.tf](../../../infra/terraform/modules/integration/event-hubs/variables.tf)
 is authoritative for names, types and validation.
 
+**Choose the tier with care. Changing `sku` between Standard and Premium replaces
+the namespace, which deletes its event hubs, consumer groups and retained
+events.** Reject any plan that replaces the namespace. To change tier, create a
+second namespace, move producers and consumers, drain or copy the events you
+need, then remove the old one. See
+[the module warning](../../../infra/terraform/modules/integration/event-hubs/README.md#changing-the-tier-can-delete-your-events).
+
 | Input | Type and default | Constraint | Operator reason |
 | --- | --- | --- | --- |
 | `name`, `location`, `resource_group_name`, `tags` | Strings and map; required | GR-003 tag keys | Identify, place and attribute the namespace |
-| `sku`, `capacity` | String and number; required | Standard (1 to 40) or Premium ([only 1, 2, 4, 6, 8, 10, 12 or 16 processing units](https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-scalability)). The module accepts any whole number from 1 to 16 for Premium, so check it yourself. Basic and Dedicated rejected | Demand and recovery need |
+| `sku`, `capacity` | String and number; required | Standard (1 to 40) or Premium ([only 1, 2, 4, 6, 8, 10, 12 or 16 processing units](https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-scalability)). The module rejects other values. Basic and Dedicated rejected. A change to or from Premium replaces the namespace (see below) | Demand and recovery need |
 | `event_hubs` | Map; required | Partitions 1 to 32 or 1 to 100, retention 1 to 7 or 1 to 90 days (Standard or Premium); consumer groups optional | Ordering, parallelism and replay need |
 | `private_endpoint_subnet_id`, `private_dns_zone_id` | Strings; required | Existing subnet in `location` and existing zone | Private path |
 | `maximum_throughput_units` | Number; default null (auto-inflate off) | Standard only; at most 20, below the Azure limit of 40 | Raise `capacity` to match any growth before the next apply |
