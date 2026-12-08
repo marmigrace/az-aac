@@ -144,3 +144,36 @@ run "missing_tag" {
   variables { tags = { owner = "team" } }
   expect_failures = [var.tags]
 }
+
+run "diagnostic_categories_and_storage_are_kept" {
+  command = plan
+  variables {
+    diagnostic_settings = {
+      logs = {
+        log_categories              = ["PostgreSQLLogs"]
+        log_groups                  = []
+        storage_account_resource_id = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.Storage/storageAccounts/stexampletest001"
+      }
+    }
+  }
+  assert {
+    condition = (
+      var.diagnostic_settings["logs"].log_categories == toset(["PostgreSQLLogs"]) &&
+      var.diagnostic_settings["logs"].storage_account_resource_id != null
+    )
+    error_message = "The chosen categories and storage account must not be dropped."
+  }
+}
+
+run "diagnostic_categories_and_groups_rejected" {
+  command = plan
+  variables {
+    diagnostic_settings = {
+      logs = {
+        log_categories        = ["PostgreSQLLogs"]
+        workspace_resource_id = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.OperationalInsights/workspaces/log-example-test-example-region-001"
+      }
+    }
+  }
+  expect_failures = [var.diagnostic_settings]
+}

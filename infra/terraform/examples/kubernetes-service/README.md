@@ -15,9 +15,13 @@ gives the Microsoft sources. Decide each one for production.
 | `availability_zones` | 1, 2, 3 | Use an empty list only in a region without zones |
 | `sku_tier` | `Standard` | `Standard` or `Premium` |
 | `defender_workspace_id` | None | Defender for Containers has a charge |
-| `diagnostic_settings` | None | Supply a Log Analytics workspace |
+| `diagnostic_settings` | None | Supply a Log Analytics workspace. Logs have a charge; read [cost and categories](../../modules/containers/kubernetes-service/README.md#diagnostic-logs-and-cost) |
 | `lock` | None | `{}` adds a CanNotDelete lock |
 | `enable_telemetry` | Off | Azure Verified Module usage telemetry |
+
+Some input changes cause an outage. Read
+[these changes](../../modules/containers/kubernetes-service/README.md#changes-that-cause-an-outage)
+before you apply to a running cluster.
 
 The module has no maintenance window input. Set one outside this root.
 

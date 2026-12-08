@@ -50,7 +50,7 @@ creates nothing with them as called here. Configure `azurerm` anyway.
 | `sku_name` | `standard` | [Azure CLI default](https://learn.microsoft.com/cli/azure/keyvault#az-keyvault-create). The Microsoft module's own default is `premium` |
 | Access for VM deployment, disk encryption and template deployment | Off, not configurable | The Microsoft module's defaults. [Setting descriptions](https://learn.microsoft.com/azure/templates/microsoft.keyvault/vaults) |
 | `diagnostic_settings` | None | Azure creates none until you ask. Microsoft [recommends audit logging](https://learn.microsoft.com/azure/key-vault/general/secure-key-vault): **set this for production** |
-| `diagnostic_settings` entry | `allLogs` and `AllMetrics` | The Microsoft module's defaults |
+| `diagnostic_settings` entry | `allLogs` and `AllMetrics` | The Microsoft module's defaults. To pick categories, set `log_categories` and `log_groups = []` |
 | `lock` | None | Set `{}` for a CanNotDelete lock on the vault only |
 | `enable_telemetry` | Off | The Microsoft module's own default is on |
 

@@ -44,7 +44,7 @@ rejects values above the published
 
 | Limit | Standard | Premium |
 | --- | --- | --- |
-| Capacity (throughput or processing units) | 40 | 16 |
+| Capacity (throughput or processing units) | 1 to 40 | [1, 2, 4, 6, 8, 10, 12 or 16](https://learn.microsoft.com/azure/event-hubs/event-hubs-scalability) |
 | Partitions per event hub | 32 | 100 |
 | Retention days | 7 | 90 |
 
@@ -55,6 +55,18 @@ Premium and Dedicated, you
 
 Basic is rejected because it has no private endpoints. Dedicated is not
 designed.
+
+## Changing the tier can delete your events
+
+**Changing `sku` between Standard and Premium replaces the namespace.** That
+deletes its event hubs, consumer groups and retained events. AzureRM 4.81.0
+forces replacement for any change to or from Premium. Changing `name`,
+`location` or `resource_group_name` also replaces it.
+
+Read every plan and reject one that replaces the namespace. To change tier,
+create a second namespace, move producers and consumers, drain or copy the
+events you need, then remove the old one. Do not rely on `lock` to stop a
+replacement: Terraform can remove its own lock first (inferred, not tested).
 
 ## Before you turn on auto-inflate
 

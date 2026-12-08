@@ -19,7 +19,7 @@ and [VNet policy notes](../../../../policy-as-code/VNet.md).
 | `address_space` | Yes | Canonical IPv4 CIDRs without overlaps. IPv6 is not supported here. |
 | `tags` | Yes | Nonblank `cost_centre`, `owner`, `environment`, `data_classification`; extra keys allowed. |
 | `subnets` | No | Per subnet: `name`, `address_prefixes`, `network_security_group_id`, optional `route_table_id`, `nat_gateway_id`, `delegation`. A security group is required except on Azure reserved subnets. Default outbound access is off. |
-| `diagnostic_settings` | No | Sends logs and metrics to a workspace or storage account you supply. |
+| `diagnostic_settings` | No | Sends logs and metrics to a workspace or storage account you supply. Defaults to `allLogs`; to pick categories, set `log_categories` and `log_groups = []`. |
 | `lock` | No | `CanNotDelete` only. |
 | `encryption_enforcement` | No | `AllowUnencrypted` or `DropUnencrypted`; off when null. Only some VM sizes encrypt, and `DropUnencrypted` needs a registered feature: check [VNet encryption](https://learn.microsoft.com/azure/virtual-network/virtual-network-encryption-overview). |
 | `ddos_protection_plan_id` | No | Existing DDoS protection plan; the plan has its own charge. |
@@ -59,7 +59,7 @@ external authentication, protected state and reviewed runtime inputs. Never
 commit actual addresses, credentials, state or plans. Tests use RFC 5737
 documentation-only prefixes; these are not deployment defaults.
 
-For offline module checks, with Terraform 1.7+ and provider download access:
+For offline module checks, with Terraform 1.9+ and provider download access:
 
 ```sh
 terraform init -backend=false
