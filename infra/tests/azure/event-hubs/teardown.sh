@@ -55,7 +55,7 @@ suffix=$2
 expected=$3
 [[ -n ${expected// /} ]] || { echo "The subscription must not be blank." >&2; exit 2; }
 [[ $location =~ ^[a-z0-9]+$ ]] || { echo "Location must be a region name such as australiaeast." >&2; exit 2; }
-[[ $suffix =~ ^[a-z0-9]{1,6}$ ]] || { echo "Suffix must be 1 to 6 lower-case letters or digits." >&2; exit 2; }
+[[ $suffix =~ ^[0-9]{3}$ ]] || { echo "Suffix must be a three-digit instance such as 001." >&2; exit 2; }
 
 if ! az account show --only-show-errors >/dev/null 2>&1; then
   echo "az account show failed. Sign in to the test subscription first." >&2
@@ -80,7 +80,7 @@ else
 fi
 
 # Keep this name in step with prerequisites.sh and the README.
-rg="rg-aactest-evh-test-${suffix}"
+rg="rg-aactest-evh-test-${location}-${suffix}"
 
 if [[ $(az group exists --name "$rg" --only-show-errors) != "true" ]]; then
   echo "Resource group $rg does not exist. Nothing to delete." >&2
