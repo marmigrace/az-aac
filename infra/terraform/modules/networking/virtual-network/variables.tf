@@ -7,12 +7,13 @@ variable "name" {
   }
 }
 
-variable "resource_group_name" {
-  type     = string
-  nullable = false
+variable "parent_id" {
+  description = "Resource ID of an existing resource group."
+  type        = string
+  nullable    = false
   validation {
-    condition     = length(trimspace(var.resource_group_name)) > 0 && var.resource_group_name == trimspace(var.resource_group_name)
-    error_message = "Provide an existing resource group name without surrounding whitespace."
+    condition     = can(regex("^/subscriptions/[^/]+/resourceGroups/[^/]*[^/ .]$", var.parent_id))
+    error_message = "Provide the resource ID of an existing resource group."
   }
 }
 
@@ -61,4 +62,76 @@ variable "tags" {
     ])
     error_message = "GR-003 requires nonblank cost_centre, owner, environment and data_classification tags."
   }
+}
+
+variable "subnets" {
+  description = "Subnets keyed by a stable name. Default outbound access is off."
+  type = map(object({
+    name                            = string
+    address_prefixes                = list(string)
+    network_security_group_id       = optional(string)
+    route_table_id                  = optional(string)
+    nat_gateway_id                  = optional(string)
+    delegation                      = optional(string)
+    default_outbound_access_enabled = optional(bool, false)
+  }))
+  default  = {}
+  nullable = false
+
+  validation {
+    condition     = length(distinct([for s in var.subnets : lower(s.name)])) == length(var.subnets)
+    error_message = "Subnet names must be unique."
+  }
+  validation {
+    condition = alltrue([for s in var.subnets : length(s.address_prefixes) > 0 && alltrue([
+      for p in s.address_prefixes : try(
+        can(cidrnetmask(p)) && p == "${cidrhost(p, 0)}/${tonumber(split("/", p)[1])}",
+        false
+      )
+    ])])
+    error_message = "Each subnet needs at least one canonical IPv4 CIDR prefix."
+  }
+  validation {
+    # Reserved subnets cannot take an NSG. Keep this list aligned with the
+    # GR-001 controls; see infra/policy-as-code/VNet.md.
+    condition = alltrue([for s in var.subnets :
+      contains(["GatewaySubnet", "AzureFirewallSubnet", "AzureFirewallManagementSubnet", "RouteServerSubnet"], s.name)
+      ? s.network_security_group_id == null
+      : try(can(regex("/providers/Microsoft.Network/networkSecurityGroups/[^/ ]+$", s.network_security_group_id)), false)
+    ])
+    error_message = "GR-001: every subnet needs a network security group ID, except Azure reserved subnets, which must not have one."
+  }
+}
+
+variable "diagnostic_settings" {
+  description = "Passed to the Azure Verified Module. Empty means none."
+  type = map(object({
+    name                        = optional(string)
+    log_groups                  = optional(set(string), ["allLogs"])
+    metric_categories           = optional(set(string), ["AllMetrics"])
+    workspace_resource_id       = optional(string)
+    storage_account_resource_id = optional(string)
+  }))
+  default  = {}
+  nullable = false
+}
+
+variable "lock" {
+  description = "Optional delete lock."
+  type = object({
+    kind = optional(string, "CanNotDelete")
+    name = optional(string)
+  })
+  default = null
+  validation {
+    condition     = var.lock == null ? true : var.lock.kind == "CanNotDelete"
+    error_message = "Only CanNotDelete is supported; ReadOnly blocks routine updates."
+  }
+}
+
+variable "enable_telemetry" {
+  description = "Azure Verified Module usage telemetry. The module's own default is true."
+  type        = bool
+  default     = false
+  nullable    = false
 }

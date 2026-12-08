@@ -1,6 +1,6 @@
 ---
 type: reference-architecture
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -11,7 +11,7 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status | Draft; not approved or deployable |
+| Maturity | Guidance; not deployable |
 | Version | 0.1 |
 | Domain | AI; data, networking, security and management dependencies |
 | Owner | Platform service owner, unverified |
@@ -21,10 +21,10 @@ review_by: 2027-06-08
 
 The programme request asks for a reusable search technology platform
 (SEA-SRC-001), not a workload-specific retrieval-augmented generation design
-or service guide. The proposed outcome is a governed index and query
+or service guide. The recommended outcome is a governed index and query
 capability with clear producer, consumer and operator boundaries. The request
 describes the programme as approved, but its approval record, scope, sponsor
-and measurable outcomes were not provided. This draft is not an approval.
+and measurable outcomes were not provided.
 
 ## Applicability and boundaries
 
@@ -43,16 +43,16 @@ is recommended.
 
 ### Platform service contract
 
-| Element | Proposed scope or gap | Owner and evidence |
+| Element | Recommended scope or gap | Owner and evidence |
 | --- | --- | --- |
 | Consumers and interfaces | Data producers administer or populate indexes; authorised applications query; operators manage the platform. API versions, access model and eligibility TBD. | Platform, data and consumer owners TBD |
 | Variants and prerequisites | Direct index/query and knowledge API paths are candidates, not supported variants. Data ownership, network, identity and classification prerequisites need agreement. | Platform and data owners TBD |
 | Expectations | Availability, query latency, freshness, throughput, support, retention, RTO and RPO TBD; no service commitment. | Service owner and agreement unverified |
-| Boundaries | Platform proposes service governance; data owners own source and index content and access decisions; consumers own queries and application behaviour. Escalation TBD. | Acceptance unverified |
+| Boundaries | Platform recommends service governance; data owners own source and index content and access decisions; consumers own queries and application behaviour. Escalation TBD. | Acceptance unverified |
 
 ## Requirements and traceability
 
-Request-derived requirements define draft scope rather than independently
+Request-derived requirements define scope rather than independently
 approved enterprise obligations. Repository guardrails apply within their
 scope; acceptance criteria and tests are missing unless stated.
 
@@ -61,7 +61,7 @@ scope; acceptance criteria and tests are missing unless stated.
 | SEA-SRC-001 | Public-safe programme request, 2026-12-08 | Scope supplied; approval record and requirement version unverified |
 | SEA-SRC-002 | [Domain register](../../capabilities/azure-domain-register.yaml), version 1; [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Repository source of truth; scope assessed below |
 | SEA-SRC-003 | [Azure AI Search overview](https://learn.microsoft.com/en-us/azure/search/search-what-is-azure-search) | Opened and checked 2026-12-08: "Azure AI Search is now Foundry IQ", covering classic search and agentic retrieval. Classic search is generally available; agentic retrieval is generally available with some preview capabilities and is region restricted. Feature, region and version support for the chosen configuration remain unverified. |
-| SEA-SRC-004 | [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md), 2026-12-07; [AI pattern index](../../patterns/ai/README.md) | ADR Proposed; AI patterns not documented or deployable |
+| SEA-SRC-004 | [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md), 2026-12-07; [AI pattern index](../../patterns/ai/README.md) | ADR Recommended; AI patterns not documented or deployable |
 
 Microsoft states that "Azure AI Search is now **Foundry IQ**" (SEA-SRC-003).
 The name covers both classic search and agentic retrieval. Classic search is
@@ -79,11 +79,11 @@ required capabilities, API version and region before recommending either.
 | SEA-REQ-006: Govern scale, cost and operations (001) | Capacity, latency and budget TBD | SEA-DEC-003; operating model | Representative query/ingest load evidence missing |
 
 Source suffixes refer to SEA-SRC IDs; requirement suffixes below refer to
-SEA-REQ IDs. This draft version 0.1 is the source of its SEA-REQ and SEA-DEC
+SEA-REQ IDs. This version 0.1 is the source of its SEA-REQ and SEA-DEC
 IDs. Linked files are authoritative for their own IDs; working-tree revision
 is unrecorded. No shared machine-readable traceability model or deployment/test
 evidence was identified. Repository owner to confirm provenance and revision.
-Each requirement maps to a proposed decision above and missing pattern,
+Each requirement maps to a recommended decision above and missing pattern,
 deployment, control and test evidence below.
 
 ## Platform architecture
@@ -92,15 +92,15 @@ deployment, control and test evidence below.
 
 **Diagram placeholder:** context and logical trust-boundary views
 for platform architects, following the [diagram standard](../../diagrams/README.md).
-Show external source data and producers, proposed Search service and indexes,
+Show external source data and producers, recommended Search service and indexes,
 query consumers, operators, identity, network/DNS, telemetry and governance.
 Show directional ingestion, query, management and monitoring flows; show the
 knowledge interface as an optional unverified variant. Mark every element
-proposed or external, region and paths unknown, and none implemented. Do not
+recommended or external, region and paths unknown, and none implemented. Do not
 place the service in a subnet. Editable source and rendered image are missing;
 owner, version and review TBD.
 
-Proposed flows: a producer supplies authorised data to an index through an
+Recommended flows: a producer supplies authorised data to an index through an
 agreed interface; a consumer submits queries and receives results; an operator
 manages service and index lifecycle; operational signals go to external
 monitoring. Source access, content processing, management, query and network
@@ -130,14 +130,14 @@ Existing baseline and target deployment are unknown.
 
 ## Technical design and decisions
 
-All decisions are draft-local proposals, not accepted ADRs. Versions, regions
+All decisions are design-local recommendations, not accepted ADRs. Versions, regions
 and data characteristics may change the choice and must be checked.
 
-| Decision ID | Requirements | Proposal and trade-off | Status / owner |
+| Decision ID | Requirements | Recommendation and trade-off | Status / owner |
 | --- | --- | --- | --- |
-| SEA-DEC-001 | 001, 003 | Assess direct index/query as a bounded base interface; assess knowledge APIs separately. Direct access offers explicit index control; another interface adds dependencies, and some of its capabilities are in preview. | Proposed; platform and data owners TBD |
-| SEA-DEC-002 | 002–003 | Assess least privilege and private paths for producers, queries, source access and operators; document public-path exceptions. Isolation adds integration and DNS complexity. | Proposed; security and network owners TBD; ADR-0001 Proposed |
-| SEA-DEC-003 | 004–006 | Agree index lifecycle, capacity, cost and recovery with data owners; central service simplifies governance but creates contention and shared failure exposure. | Proposed; service and data owners TBD |
+| SEA-DEC-001 | 001, 003 | Assess direct index/query as a bounded base interface; assess knowledge APIs separately. Direct access offers explicit index control; another interface adds dependencies, and some of its capabilities are in preview. | Recommended; platform and data owners TBD |
+| SEA-DEC-002 | 002–003 | Assess least privilege and private paths for producers, queries, source access and operators; document public-path exceptions. Isolation adds integration and DNS complexity. | Recommended; security and network owners TBD; ADR-0001 Recommended |
+| SEA-DEC-003 | 004–006 | Agree index lifecycle, capacity, cost and recovery with data owners; central service simplifies governance but creates contention and shared failure exposure. | Recommended; service and data owners TBD |
 
 ### Alternatives and variants
 
@@ -150,7 +150,7 @@ and data characteristics may change the choice and must be checked.
 ## Security and threat model
 
 No formal threat model or risk acceptance was found; security owner to assess
-with platform and data owners. The following mitigations are proposals.
+with platform and data owners. The following mitigations are recommendations.
 
 | Risk / asset and boundary | Requirements and controls | Mitigation / owner | Verification and residual risk |
 | --- | --- | --- | --- |
@@ -164,12 +164,12 @@ with platform and data owners. The following mitigations are proposals.
 | Requirements | Pattern / readiness | Fit and gap |
 | --- | --- | --- |
 | 001–006 | [AI pattern index](../../patterns/ai/README.md): none documented or deployable | No Search golden component or verified variants; platform and engineering owners must define and validate parameters and dependencies. |
-| 002–003 | [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md): Proposed | Network design input, not a service pattern or proof of service-specific support. |
+| 002–003 | [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md): Recommended | Network design input, not a service pattern or proof of service-specific support. |
 
 ## Well-Architected Framework and evidence
 
 Platform-level assessment, not certification. SEA-SRC-003 supports high-level
-service scope, not the proposals below.
+service scope, not the recommendations below.
 
 | Pillar | Requirements / decisions | Trade-off and evidence gap |
 | --- | --- | --- |
@@ -186,7 +186,7 @@ no independent review is claimed.
 
 ## Operating model and consumer lifecycle
 
-| Activity | Platform responsibility, proposed | Consumer / dependency responsibility and gap |
+| Activity | Platform responsibility, recommended | Consumer / dependency responsibility and gap |
 | --- | --- | --- |
 | Onboarding | Validate access, capacity and service prerequisites | Data owner supplies classification, source permissions and index contract; consumer validates query interface. Runbook missing |
 | Operations | Monitor service, ingestion failures, capacity, cost and incidents | Data owner monitors quality/freshness; consumer owns query behaviour. Targets and incident routing TBD |
@@ -205,7 +205,7 @@ GR-002 and GR-003. Existing ACR/VNet controls are not assumed to cover Search.
 
 | Requirement / guardrail | Checkov | OPA and unit tests | Azure Policy / assignment | Coverage and owner |
 | --- | --- | --- | --- | --- |
-| 002 / [GR-001](../../guardrails/GR-001-network-isolation.md) | Search-specific check not identified | Search-specific policy/test not identified | Definition and live assignment for this scope unverified | Manual flow and DNS review proposed; partial/missing lifecycle coverage; network and policy owners |
+| 002 / [GR-001](../../guardrails/GR-001-network-isolation.md) | Search-specific check not identified | Search-specific policy/test not identified | Definition and live assignment for this scope unverified | Manual flow and DNS review recommended; partial/missing lifecycle coverage; network and policy owners |
 | 003 / [GR-002](../../guardrails/GR-002-encryption-and-tls.md) | Search-specific check not identified | Search-specific policy/test not identified | Definition and assignment unverified | Encryption, TLS, identity and keys need service-specific evidence; security and policy owners |
 | 004 / [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Search-specific check not identified | Search-specific policy/test not identified | Definition and assignment unverified | Taggability, values and allocation need verification; FinOps and policy owners |
 
@@ -215,11 +215,11 @@ and scope through the repository owner.
 
 ## Promotion gates and acceptance
 
-Proposed gates require repository owner agreement; all remain open.
+Recommended gates require repository owner agreement; all remain open.
 
 | Gate | Required evidence | Reviewers / outcome |
 | --- | --- | --- |
-| Draft | Sources, contract, traceability and open issues reviewed | Platform architect and owner; unverified |
+| Design | Sources, contract, traceability and open issues reviewed | Platform architect and owner; unverified |
 | Architecture approval | Threat model, trade-offs, exceptions and responsibilities accepted separately | Architecture, security, engineering and operations; no acceptance |
 | Deployable | Pattern, root, controls, tests, versions and operating arrangements verified | Engineering, security and operations; no acceptance |
 | Environment authorisation | Separately verify actual region, configuration, policy assignments, handover and deployment authority | Environment and service owners; no evidence |
@@ -255,5 +255,5 @@ unrecorded.
 - [AI domain patterns](../../patterns/ai/README.md); no AI service guide or selection guide identified.
 - [ADR catalogue](../../adrs/README.md); no accepted Search-specific ADR identified.
 - [Guardrails](../../guardrails/); lifecycle gaps above.
-- [Azure AI Search overview](https://learn.microsoft.com/en-us/azure/search/search-what-is-azure-search), checked during drafting 2026-12-08.
+- [Azure AI Search overview](https://learn.microsoft.com/en-us/azure/search/search-what-is-azure-search), checked during authoring 2026-12-08.
 - No consuming workload architecture identified; consumers own composition.

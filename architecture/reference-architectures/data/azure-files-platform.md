@@ -1,6 +1,6 @@
 ---
 type: reference-architecture
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -11,16 +11,16 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status and version | Draft, 0.1 |
+| Status and version | Design, 0.1 |
 | Domain | Data; dependencies on networking, security, management and governance |
 | Owner | Platform service owner: unverified |
-| Last reviewed | Unverified; drafted 2026-12-08 |
+| Last reviewed | Unverified; written 2026-12-08 |
 
 ## Business need and platform outcome
 
-This draft proposes a shared managed file-share capability for multiple
+This design recommends a shared managed file-share capability for multiple
 workload teams, not a workload file hierarchy or application data model.
-The programme requested the draft (F-SRC-001); business case, approved
+The programme requested the design (F-SRC-001); business case, approved
 service catalogue, target estate, funding and deployment evidence are absent.
 
 ## Applicability and boundaries
@@ -37,28 +37,28 @@ baseline or target deployment is evidenced.
 
 ### Platform service contract
 
-| Element | Proposed scope or gap | Owner and evidence |
+| Element | Recommended scope or gap | Owner and evidence |
 | --- | --- | --- |
-| Consumers and interfaces | Workload teams with compatible SMB or NFS clients; protocol versions, OS support, eligible consumers and service management interfaces TBD. | Platform and consumer roles proposed; F-SRC-002. |
+| Consumers and interfaces | Workload teams with compatible SMB or NFS clients; protocol versions, OS support, eligible consumers and service management interfaces TBD. | Platform and consumer roles recommended; F-SRC-002. |
 | Variants and prerequisites | Candidate SMB and NFS share variants, subject to separate compatibility checks; platform support not yet agreed. Consumers provide client, authentication, performance, data protection and network needs. | Platform and security roles; agreement unverified. |
 | Expectations | Availability, support hours, throughput, capacity, RPO, RTO, retention and allocation targets are unverified. | Service and business owners to agree; no SLO evidence. |
-| Responsibilities | Platform proposes share provisioning, boundaries and operations; consumers own data and client permissions; enterprise teams provide external services. | Responsibility agreement unverified. |
+| Responsibilities | Platform recommends share provisioning, boundaries and operations; consumers own data and client permissions; enterprise teams provide external services. | Responsibility agreement unverified. |
 
 ## Requirements and traceability
 
 The programme request identifies the capability, not a signed requirements
-baseline. F-REQ-001–006 are **draft design requirements**, derived from the
+baseline. F-REQ-001–006 are **design requirements**, derived from the
 request and repository guidance, subject to owner agreement. Acceptance
 criteria and consumer workloads have not been supplied.
 
 | Source ID | Source and provenance | Verification |
 | --- | --- | --- |
 | F-SRC-001 | Programme request, 2026-12-08. | Request received; programme approval evidence not supplied. |
-| F-SRC-002 | [Microsoft Learn: Azure Files introduction](https://learn.microsoft.com/en-us/azure/storage/files/storage-files-introduction). | Checked during drafting 2026-12-08: managed shares and SMB/NFS with conditional compatibility only. Does not verify a specific client, identity, backup or region. |
+| F-SRC-002 | [Microsoft Learn: Azure Files introduction](https://learn.microsoft.com/en-us/azure/storage/files/storage-files-introduction). | Checked during authoring 2026-12-08: managed shares and SMB/NFS with conditional compatibility only. Does not verify a specific client, identity, backup or region. |
 | F-SRC-003 | [Domain register](../../capabilities/azure-domain-register.yaml), version 1; [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md). | Repository files inspected; revision unrecorded. GR-001 applies to connecting networks, not merely the data register. |
 | F-SRC-004 | [Template](../../../template/reference-architecture-template.md) and [pattern index](../../patterns/README.md). | Repository files inspected; revision unrecorded. |
 
-| ID | Draft requirement and source | Response and trace | Acceptance and validation |
+| ID | Requirement and source | Response and trace | Acceptance and validation |
 | --- | --- | --- | --- |
 | F-REQ-001 | Provide managed file-share interfaces to compatible consumers (F-SRC-001/002). | F-DEC-001; SMB/NFS candidates; pattern gap. | Client, protocol version and mount tests unverified; platform and consumer. |
 | F-REQ-002 | Define network, authentication and share-access boundaries (F-SRC-003). | F-DEC-002; GR-001/002; F-RISK-001/002. | Client access, DNS, transport and negative tests not run; security and network. |
@@ -67,11 +67,11 @@ criteria and consumer workloads have not been supplied.
 | F-REQ-005 | Define operations and consumer lifecycle (F-SRC-001/004). | F-DEC-005; operating model. | Support, runbooks, alerts and handover unverified; operations. |
 | F-REQ-006 | Trace implementation and controls before promotion (F-SRC-003/004). | F-DEC-005; deployment and guardrail table. | Implementation, tests and enforcement unverified; engineering and security. |
 
-Canonical requirement and decision records are this draft pending owner
+Canonical requirement and decision records are this pending owner
 agreement; no shared machine-readable traceability model or tested revision
-is evidenced. F-DEC records are local proposals, not ADRs. Guardrails and
+is evidenced. F-DEC records are local recommendations, not ADRs. Guardrails and
 register are canonical for their own IDs; the
-[ADR catalogue](../../adrs/README.md) records ADR-0001 as Proposed.
+[ADR catalogue](../../adrs/README.md) records ADR-0001 as Recommended.
 Files patterns, components, tests and deployment evidence are missing;
 engineering and security owners must establish provenance and versions.
 Links are not proof of implementation or approval.
@@ -82,7 +82,7 @@ Links are not proof of implementation or approval.
 
 **Diagram placeholder:** After owner agreement, create an editable
 context and logical flow view following the repository diagram standard.
-Show separate consumer and operator boundaries, proposed shared file
+Show separate consumer and operator boundaries, recommended shared file
 platform, protocol-labelled client paths, identity, DNS, network, monitoring
 and protection dependencies, trust crossings and optional components. No
 editable source or rendered diagram exists or has been visually inspected.
@@ -97,7 +97,7 @@ boundaries must be designed explicitly rather than assumed to isolate
 consumers. No element is asserted deployed.
 
 A second resource model, `Microsoft.FileShares`, is for NFS only. Check its
-feature, tooling and control support separately; this draft does not assess it.
+feature, tooling and control support separately; this does not assess it.
 
 ### Components, standards and interfaces
 
@@ -105,7 +105,7 @@ feature, tooling and control support separately; this draft does not assess it.
 | --- | --- | --- | --- |
 | Managed file shares and account | Shared file capability, F-REQ-001–004. | SMB or NFS as conditional candidates per F-SRC-002; account, client, version and feature compatibility unverified. | Platform; configuration evidence absent. |
 | Identity and share access | Consumer and operator authorisation, F-REQ-002. | Protocol-specific authentication and permissions need verification; GR-002 preference applies only where supported. | Identity/security and consumer; unverified. |
-| Network and DNS | Controlled client reachability, F-REQ-002. | GR-001 private endpoint and public-access defaults conditional on support; proposed [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md). | Network owner; client paths and name resolution unverified. |
+| Network and DNS | Controlled client reachability, F-REQ-002. | GR-001 private endpoint and public-access defaults conditional on support; recommended [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md). | Network owner; client paths and name resolution unverified. |
 | Protection and telemetry | Recovery and operations, F-REQ-003/005. | Backup, monitoring and key dependencies supplied as selected; compatibility with share protocol and configuration unverified. | Data protection, monitoring and platform; no configuration evidence. |
 
 ### Enterprise integration
@@ -120,15 +120,15 @@ feature, tooling and control support separately; this draft does not assess it.
 
 ## Technical design and decisions
 
-These are proposals, not accepted decisions or Microsoft requirements.
+These are recommendations, not accepted decisions or Microsoft requirements.
 
 | ID | Requirements | Choice, alternatives and trade-off | Status and owner |
 | --- | --- | --- | --- |
-| F-DEC-001 | F-REQ-001 | Offer only individually validated SMB or NFS variants; protocol choice depends on client, identity and feature needs. Other file services or object storage may fit better. | Proposed; platform architect, authority unverified. |
-| F-DEC-002 | F-REQ-002 | Apply GR-001/002 with protocol-appropriate encrypted transport and authorisation; private path where supported, with controlled exceptions. A restricted network alone does not authorise a client. | Proposed; security and network owners unverified. ADR-0001 is Proposed. |
-| F-DEC-003 | F-REQ-003 | Select share protection and recovery for agreed scenarios and protocol; redundancy alone is not a tested restore. More protection can add cost and constraints. | Proposed; service and data protection owners unverified. |
-| F-DEC-004 | F-REQ-004 | Select account, share performance and billing variants after profiling clients and validating compatibility; capacity and performance may increase cost. | Proposed; platform and finance owners unverified. |
-| F-DEC-005 | F-REQ-005/006 | Establish ownership, lifecycle and evidence before promotion; defer implementation to engineering. | Proposed; operations and engineering owners unverified. |
+| F-DEC-001 | F-REQ-001 | Offer only individually validated SMB or NFS variants; protocol choice depends on client, identity and feature needs. Other file services or object storage may fit better. | Recommended; platform architect, authority unverified. |
+| F-DEC-002 | F-REQ-002 | Apply GR-001/002 with protocol-appropriate encrypted transport and authorisation; private path where supported, with controlled exceptions. A restricted network alone does not authorise a client. | Recommended; security and network owners unverified. ADR-0001 is Recommended. |
+| F-DEC-003 | F-REQ-003 | Select share protection and recovery for agreed scenarios and protocol; redundancy alone is not a tested restore. More protection can add cost and constraints. | Recommended; service and data protection owners unverified. |
+| F-DEC-004 | F-REQ-004 | Select account, share performance and billing variants after profiling clients and validating compatibility; capacity and performance may increase cost. | Recommended; platform and finance owners unverified. |
+| F-DEC-005 | F-REQ-005/006 | Establish ownership, lifecycle and evidence before promotion; defer implementation to engineering. | Recommended; operations and engineering owners unverified. |
 
 ### Alternatives and variants
 
@@ -147,7 +147,7 @@ keys and telemetry. Trust boundaries include client-to-share,
 operator-to-management and platform-to-external dependencies. A formal
 threat model and risk acceptance are missing; security owner to lead review.
 
-| Risk | Requirements and controls | Proposed mitigation and owner | Test and residual risk |
+| Risk | Requirements and controls | Recommended mitigation and owner | Test and residual risk |
 | --- | --- | --- | --- |
 | F-RISK-001: unauthorised share or file access | F-REQ-002; GR-001/002 | Design protocol-specific authorisation, least privilege and network restrictions; security, platform and consumer. | Test authorised and denied clients and permissions; evidence absent. Identity mapping or configuration errors remain; acceptance unverified. |
 | F-RISK-002: interception or credential exposure | F-REQ-002; GR-002 | Verify approved encrypted transport and supported credential handling for each client/protocol; security and identity. | End-to-end protocol tests absent. Incompatible clients and credential theft remain; risk owner and acceptance unverified. |
@@ -165,7 +165,7 @@ threat model and risk acceptance are missing; security owner to lead review.
 Platform assessment only, not certification. The
 [WAF pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars)
 link was opened and checked 2026-12-08. F-SRC-002 supports
-managed shares and conditional protocols, not the operational proposals below.
+managed shares and conditional protocols, not the operational recommendations below.
 
 | Pillar | Requirements and decisions | Trade-off and evidence gap |
 | --- | --- | --- |
@@ -177,14 +177,14 @@ managed shares and conditional protocols, not the operational proposals below.
 
 ## Operating model and consumer lifecycle
 
-Roles are proposed, not accepted.
+Roles are recommended, not accepted.
 
 | Activity | Platform | Consumer or dependency | Evidence and action |
 | --- | --- | --- | --- |
 | Onboarding | Review client protocol, identity, access, network and protection inputs; agree contract. | Supply classification, client compatibility, usage and recovery needs; test mount and permissions. | Intake and acceptance unverified. |
 | Operations | Monitor share capacity, access, performance, cost and health; coordinate incidents and restoration. | Own client configuration, application alerts and data validation; enterprise teams support dependencies. | Runbooks, escalation, targets and restore exercises missing. |
 | Change and transition | Assess protocol/client, permission, dependency and control compatibility; plan migration, communication and rollback triggers. | Test mounts, file permissions and transfer; approve cutover. | Migration plan absent; destructive changes may not be reversible without verified recovery. |
-| Exceptions and deprecation | Record scope, risk, compensating controls, approver, review/expiry; propose notice and retirement process. | Risk owner accepts explicitly; consumer plans migration. | No exception approval or schedule evidenced. |
+| Exceptions and deprecation | Record scope, risk, compensating controls, approver, review/expiry; recommend notice and retirement process. | Risk owner accepts explicitly; consumer plans migration. | No exception approval or schedule evidenced. |
 | Offboarding | Revoke access and retire shares only after authorised retention/disposal and dependency review. | Data owner confirms export, retention, deletion and recovery obligations. | Procedure and evidence unverified. |
 
 ## Deployment and guardrails
@@ -193,7 +193,7 @@ Roles are proposed, not accepted.
 | --- | --- | --- | --- |
 | F-REQ-001–006 | Files pattern and component missing. | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a composition location, not a verified Files root; no Files Terragrunt entrypoint identified. State/backend, provider versions, identity, network, protection and operator inputs unverified. | No deployment or test evidence; engineering owner to coordinate. Cross-domain composition belongs in the reference landing zone; modules remain flat. |
 
-The repository policy inventory was inspected for this draft. Its ACR and
+The repository policy inventory was inspected for this design. Its ACR and
 VNet controls are scoped to those resources; they do not establish Files
 coverage. No storage-specific controls were found in that inventory.
 
@@ -213,7 +213,7 @@ Suggested gates require agreement with the repository owner; all remain open.
 
 | Gate | Evidence needed | Reviewers and outcome |
 | --- | --- | --- |
-| Draft | Sources, contract, requirements and gaps reviewed. | Platform architect and service owner: unverified. |
+| Design | Sources, contract, requirements and gaps reviewed. | Platform architect and service owner: unverified. |
 | Architecture approval | Architecture, threat model, security, protocol trade-offs, exceptions and operations accepted separately. | Architecture, security, engineering and operations: no acceptance evidence. |
 | Deployable | Pattern, root, versions, per-protocol tests, guardrails, dependencies and runbooks verified. | Engineering, security and operations: no acceptance evidence. |
 | Environment verification | Separately authorise and verify actual configuration, assignments, mounts, access and recovery in the intended environment. | Environment owner and operators: unverified; not a prerequisite for general architectural approval. |

@@ -109,7 +109,7 @@ independently verify its provenance and target backend, and do not apply an
 untrusted or stale plan. A fail-closed saved-plan provenance check would
 require a separately designed workflow.
 
-#### Proposed controlled workflow — not implemented or security-approved
+#### Recommended controlled workflow (not implemented)
 
 The owner-selected proposed community direction is to recommend a separate
 private deployment repository. This does not establish that one exists or

@@ -1,6 +1,7 @@
 ---
 type: reference-architecture
-status: outline
+maturity: guidance
+outline: true
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -9,15 +10,15 @@ review_by: 2027-06-08
 
 ## Status, scope and contract
 
-Outline draft 0.1, not a full reference design; 2026-12-08; data/analytics domain, integration, networking and
+Outline design 0.1, not a full reference design; 2026-12-08; data/analytics domain, integration, networking and
 security dependencies; owner and review unverified.
 [Shared baseline](selection-platform-common.md) defines S-REQ-001–006,
 source provenance, operational and control gaps and gates.
-Propose an event analytics capability, not a complete ingestion pipeline,
+Recommend an event analytics capability, not a complete ingestion pipeline,
 workload schema or monitoring platform.
 
 Consumers submit queries and supply event sources, identities, classification,
-volume and retention/recovery needs. Platform proposes cluster and database
+volume and retention/recovery needs. Platform recommends cluster and database
 administration; source owners operate ingestion, consumers own queries and
 data semantics, enterprise teams supply identity, network and monitoring.
 Query API/client versions, supported ingestion variants, SLOs, region,
@@ -33,7 +34,7 @@ consumer-to-database boundary; management is privileged and separate.
 External source delivery and downstream results are not owned by the cluster.
 Do not assume connectivity authorises ingestion or querying.
 
-| ID and requirements | Proposed choice and trade-off; no decision accepted |
+| ID and requirements | Recommended choice and trade-off; no decision accepted |
 | --- | --- |
 | DX-D1; S-REQ-001 | Consider KQL-oriented event exploration where query and ingestion needs fit; validate source connectors and client support instead of assuming universal streaming support. |
 | DX-D2; S-REQ-002 | Separate source, query and administrative grants; verify supported private access, DNS and public-access configuration. Extra isolation increases integration overhead. |

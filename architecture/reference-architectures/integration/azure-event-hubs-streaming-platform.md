@@ -1,6 +1,6 @@
 ---
 type: reference-architecture
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -11,16 +11,16 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status | Draft; proposals, not approved, deployable or Azure-verified |
+| Maturity | Guidance; not deployable or verified in Azure |
 | Version | 0.1 |
 | Domain | Integration; networking, security, governance and management dependencies |
-| Owner | Platform service owner proposed; appointment unverified |
-| Last reviewed | 2026-12-08, repository context; product overview checked during drafting |
+| Owner | Platform service owner recommended; appointment unverified |
+| Last reviewed | 2026-12-08, repository context; product overview checked during authoring |
 
 ## Business need and platform outcome
 
 The [programme](../../../TODO.md) requests a reusable Event Hubs streaming
-platform (EH-S01). The proposed outcome is a governed shared interface for
+platform (EH-S01). The recommended outcome is a governed shared interface for
 eligible producers and stream consumers, with explicit platform and consumer
 boundaries. Microsoft describes Event Hubs as an event streaming platform
 in EH-S03. A business sponsor, estate, baseline, target and measurable outcomes
@@ -30,8 +30,8 @@ are unverified. Programme agreement is not approval of this design.
 
 Consider this platform for event streaming; assess brokered messaging
 separately using the [integration selection guide](../../tech-select-guide/technology-selection-guide-integration.md)
-and [Service Bus draft](azure-service-bus-messaging-platform.md). The platform
-proposes shared service configuration and operating interfaces, not an
+and [Service Bus design](azure-service-bus-messaging-platform.md). The platform
+recommends shared service configuration and operating interfaces, not an
 analytics pipeline, workload solution, event schema or business workflow.
 Consumers own event interpretation, processing, business recovery and
 end-to-end validation.
@@ -49,12 +49,12 @@ library. Require consumers to use current SDKs.
 
 ### Platform service contract
 
-| Element | Proposed scope or gap | Owner and evidence |
+| Element | Recommended scope or gap | Owner and evidence |
 | --- | --- | --- |
 | Consumers and interfaces | Workload producers submit events and consumer teams read streams; operators manage the platform. Protocols, API/client versions, eligibility and onboarding interface are unverified. | Platform and consumer owners; agreement missing. |
 | Variants and prerequisites | Shared and separately isolated streaming services are candidates, not supported commitments. Consumers provide classification, access, rate and retention needs; enterprise identity, network and governance are external. Tier and regional support are unverified. | Platform, network, identity and consumer owners; evidence missing. |
 | Service expectations | Availability, support hours, response times, delivery and ordering expectations, capacity, retention, replay needs, RTO and RPO are TBD. No service commitment is offered. | Service owner; agreement missing. |
-| Ownership | Platform proposes service administration and shared operations; consumers own processing, progress tracking and payloads; enterprise teams provide dependencies. Provider escalation and exact hand-offs are TBD. | Roles proposed, not assigned. |
+| Ownership | Platform recommends service administration and shared operations; consumers own processing, progress tracking and payloads; enterprise teams provide dependencies. Provider escalation and exact hand-offs are TBD. | Roles recommended, not assigned. |
 
 ## Requirements and traceability
 
@@ -68,20 +68,20 @@ requirements, conditional on their scope, not evidence of enforcement.
 | EH-S01 | [Programme](../../../TODO.md), agreed for delivery 2026-12-08, and task request | Scope only; no versioned enterprise requirements record supplied. |
 | EH-S02 | [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Repository files; applicability assessed below, revision unverified. |
 | EH-S03 | [Event Hubs overview](https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-about) | Opened and checked 2026-12-08; supports event streaming. |
-| EH-S04 | [Domain register](../../capabilities/azure-domain-register.yaml) and [integration patterns](../../patterns/integration/README.md) | Register v1; Event Hubs module path planned; no integration pattern documented or deployable. |
+| EH-S04 | [Domain register](../../capabilities/azure-domain-register.yaml) and [integration patterns](../../patterns/integration/README.md) | Register v1; Event Hubs module path planned; [planned pattern](../../patterns/integration/private-event-hubs.md) exists with no Terraform, controls or tests. |
 | EH-S05 | [Event Hubs SDKs](https://learn.microsoft.com/en-us/azure/event-hubs/sdks) | Opened and checked 2026-12-08; current, legacy and retired client libraries. |
 
 | Requirement ID | Need and source | Acceptance criteria | Design, decision and pattern | Validation and evidence |
 | --- | --- | --- | --- | --- |
-| EH-REQ-001 | Provide streaming interfaces and ownership (EH-S01, EH-S03) | Eligible consumers, versions and contract TBD | Contract, EH-DEC-001; no pattern | Consumer access and interface tests missing; platform owner. |
-| EH-REQ-002 | Control paths and protect events and access (EH-S01, EH-S02) | GR-001/002 by scope; flows, access and encryption criteria TBD | EH-DEC-002; no pattern | Positive and negative access, network and protection evidence missing; security and network owners. |
-| EH-REQ-003 | Provide operable and recoverable service (EH-S01) | Availability, delivery, retention, replay needs, RTO, RPO and escalation TBD | EH-DEC-003; no pattern | Failure and recovery exercises and operational acceptance missing; operations owner. |
-| EH-REQ-004 | Manage capacity, performance and cost (EH-S01, EH-S02) | Event rates, throughput, latency, budget and approved GR-003 values TBD | EH-DEC-004; no pattern | Load and cost reconciliation missing; platform and finance owners. |
+| EH-REQ-001 | Provide streaming interfaces and ownership (EH-S01, EH-S03) | Eligible consumers, versions and contract TBD | Contract, EH-DEC-001; [planned pattern](../../patterns/integration/private-event-hubs.md): no Terraform, controls or tests | Consumer access and interface tests missing; platform owner. |
+| EH-REQ-002 | Control paths and protect events and access (EH-S01, EH-S02) | GR-001/002 by scope; flows, access and encryption criteria TBD | EH-DEC-002; [planned pattern](../../patterns/integration/private-event-hubs.md): no Terraform, controls or tests | Positive and negative access, network and protection evidence missing; security and network owners. |
+| EH-REQ-003 | Provide operable and recoverable service (EH-S01) | Availability, delivery, retention, replay needs, RTO, RPO and escalation TBD | EH-DEC-003; [planned pattern](../../patterns/integration/private-event-hubs.md): no Terraform, controls or tests | Failure and recovery exercises and operational acceptance missing; operations owner. |
+| EH-REQ-004 | Manage capacity, performance and cost (EH-S01, EH-S02) | Event rates, throughput, latency, budget and approved GR-003 values TBD | EH-DEC-004; [planned pattern](../../patterns/integration/private-event-hubs.md): no Terraform, controls or tests | Load and cost reconciliation missing; platform and finance owners. |
 | EH-REQ-005 | Trace changes, controls and evidence (EH-S01, EH-S02) | Review gates and version-specific evidence TBD | EH-DEC-005; deployment and guardrails | Engineering, security and operations reviews missing. |
 
 | Record | Version, provenance and source of truth | Related IDs and owner action |
 | --- | --- | --- |
-| Requirements and EH-DEC-001–005 | This draft v0.1, derived from EH-S01–04; enterprise authority unverified | EH-REQ-001–005; service owner to agree criteria and decision rights. |
+| Requirements and EH-DEC-001–005 | This design v0.1, derived from EH-S01–04; enterprise authority unverified | EH-REQ-001–005; service owner to agree criteria and decision rights. |
 | Pattern and component | EH-S04 register v1 and pattern index; `infra/terraform/modules/integration/event-hubs/` is a planned path, not an existing component | EH-REQ-001–005; engineering to identify a component and revision. |
 | Guardrails and controls | EH-S02 repository files; working-tree revision unverified; [control inventory](../../../infra/policy-as-code/README.md) | EH-REQ-002, 004–005; policy owner to establish applicable coverage. |
 | Deployment, tests and evidence | No Event Hubs entrypoint, test revision or results identified; [landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold | EH-REQ-001–005; engineering and operations to supply evidence. |
@@ -96,13 +96,13 @@ links and IDs do not prove implementation.
 
 **Diagram placeholders:** create a logical context view for platform
 architects and, after placement is agreed, a separate deployment view. Show
-proposed service and external boundaries, producer-to-platform and
+recommended service and external boundaries, producer-to-platform and
 platform-to-consumer event flows, management and control paths, identities,
 regions, connectivity, trust transitions and monitoring. Mark unknown,
-external and proposed elements; do not imply deployment. Editable source and
+external and recommended elements; do not imply deployment. Editable source and
 render are pending; follow the [diagram standard](../../diagrams/README.md).
 
-Proposed logical flow, not implementation:
+Recommended logical flow, not implementation:
 
 1. A consumer-owned producer crosses a network and authorisation boundary to
    submit events to the platform's streaming interface.
@@ -124,14 +124,14 @@ including regions and isolation, are unverified.
 
 | Building block | Platform role and requirements | Interface or dependency | Owner and evidence |
 | --- | --- | --- | --- |
-| Event Hubs streaming service | Proposed shared event streaming interface, EH-REQ-001–005 | Stream ingestion and consumption; EH-S03. Resource arrangement and client versions TBD. | Platform owner unassigned; no deployed evidence. |
+| Event Hubs streaming service | Recommended shared event streaming interface, EH-REQ-001–005 | Stream ingestion and consumption; EH-S03. Resource arrangement and client versions TBD. | Platform owner unassigned; no deployed evidence. |
 | Producer and stream reader | External workload integration, EH-REQ-001, 003–004 | Event contract, processing progress and failure handling supplied by consumer | Consumer owner unassigned; compatibility unverified. |
 | Identity and connectivity | Access and network boundary, EH-REQ-002 | External identity, permissions, routes and DNS; service-specific support unverified | Identity and network owners unassigned. |
 | Telemetry and governance | Operations and cost, EH-REQ-003–005 | External alerting, cost allocation, policy and incident processes | Operations and governance owners unassigned. |
 
 ### Enterprise integration
 
-| Area | Dependency and proposed responsibility | Evidence or gap |
+| Area | Dependency and recommended responsibility | Evidence or gap |
 | --- | --- | --- |
 | Landing zone | Enterprise owner provides placement and scopes; platform owner agrees dependencies. | [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffolding only. |
 | Identity | Identity owner supplies lifecycle and access; platform owner requests scoped permissions, consumer uses approved identity. | Auth methods, role scopes and managed-identity support unverified. |
@@ -139,18 +139,18 @@ including regions and isolation, are unverified.
 | Governance | Governance owner agrees policy scope, tags, exceptions and review. | Assignments, supported resource types and effects unverified. |
 | Monitoring | Operations owner agrees signals, retention, alerts and incident routes; consumers supply responders. | Interfaces, integration and runbooks unverified. |
 
-These are proposed responsibilities, not assigned owners or implemented
+These are recommended responsibilities, not assigned owners or implemented
 enterprise integrations.
 
 ## Technical design and decisions
 
 | Decision ID | Requirement IDs | Choice, rationale and trade-off | Status and evidence | Owner |
 | --- | --- | --- | --- | --- |
-| EH-DEC-001 | EH-REQ-001 | Propose a shared streaming contract with separately governed producers and readers; central ownership aids consistency but introduces shared dependencies. | Proposed; EH-S03; contract and isolation unapproved. | Platform owner unassigned. |
-| EH-DEC-002 | EH-REQ-002 | Propose least-privilege access and documented network paths; evaluate private access conditionally under GR-001. Isolation adds dependency and cost. | Proposed; [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) is Proposed, not accepted; product support unverified. | Security and network owners unassigned. |
-| EH-DEC-003 | EH-REQ-003 | Agree recovery, retention, replay needs and consumer progress responsibilities before onboarding; protection costs and consumer complexity depend on choices. | Proposed; product support, recovery design and exercise unverified. | Operations owner unassigned. |
-| EH-DEC-004 | EH-REQ-004 | Forecast event rates and allocate shared costs; isolation and capacity choices may increase expenditure. | Proposed; no measurements or budget. | Platform and finance owners unassigned. |
-| EH-DEC-005 | EH-REQ-005 | Require versioned engineering, control and operational evidence before promotion. | Proposed; no implementation or approval. | Engineering owner unassigned. |
+| EH-DEC-001 | EH-REQ-001 | Recommend a shared streaming contract with separately governed producers and readers; central ownership aids consistency but introduces shared dependencies. | Recommended; EH-S03; contract and isolation unapproved. | Platform owner unassigned. |
+| EH-DEC-002 | EH-REQ-002 | Recommend least-privilege access and documented network paths; evaluate private access conditionally under GR-001. Isolation adds dependency and cost. | Recommended; [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) is Recommended, not accepted; product support unverified. | Security and network owners unassigned. |
+| EH-DEC-003 | EH-REQ-003 | Agree recovery, retention, replay needs and consumer progress responsibilities before onboarding; protection costs and consumer complexity depend on choices. | Recommended; product support, recovery design and exercise unverified. | Operations owner unassigned. |
+| EH-DEC-004 | EH-REQ-004 | Forecast event rates and allocate shared costs; isolation and capacity choices may increase expenditure. | Recommended; no measurements or budget. | Platform and finance owners unassigned. |
+| EH-DEC-005 | EH-REQ-005 | Require versioned engineering, control and operational evidence before promotion. | Recommended; no implementation or approval. | Engineering owner unassigned. |
 
 Consequential placement, isolation and recovery choices may need an ADR;
 the [ADR catalogue](../../adrs/README.md) contains no accepted integration
@@ -161,7 +161,7 @@ accountable approver, review or expiry and dated approval; none is evidenced.
 
 | Alternative | IDs | Fit and trade-off |
 | --- | --- | --- |
-| Shared streaming service | EH-REQ-001–004, EH-DEC-001 | Proposed candidate for common governance; contention, isolation and allocation require assessment. |
+| Shared streaming service | EH-REQ-001–004, EH-DEC-001 | Recommended candidate for common governance; contention, isolation and allocation require assessment. |
 | Separately operated streaming services | EH-REQ-002–004, EH-DEC-001 | Candidate for differing trust or ownership needs; more operations and potential cost. No selection. |
 | Brokered messaging platform | EH-REQ-001, EH-DEC-001 | Consider [Service Bus](azure-service-bus-messaging-platform.md) for a messaging need; stream and message semantics must be assessed rather than assumed equivalent. |
 
@@ -173,7 +173,7 @@ producer/service, reader/service, operator/management and external dependency
 paths. A formal threat model and risk acceptance are missing; security owner
 to lead assessment.
 
-| Risk ID | Requirement and control | Proposed mitigation and owner | Tests and evidence | Residual risk |
+| Risk ID | Requirement and control | Recommended mitigation and owner | Tests and evidence | Residual risk |
 | --- | --- | --- | --- | --- |
 | EH-TH-001: unauthorised event access or injection | EH-REQ-002, [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md) | Restrict identities and paths; security, identity and network owners. | Permitted/denied access and path tests missing. | Compromise or misconfiguration; acceptance and owner unverified. |
 | EH-TH-002: event exposure in transit or at rest | EH-REQ-002, GR-002 | Assess classification, encryption, key lifecycle and transport; security and data owners. | Configuration and endpoint verification missing. | Product support and residual exposure unverified. |
@@ -183,7 +183,7 @@ to lead assessment.
 
 | Requirement | Pattern and readiness | Platform fit and gap |
 | --- | --- | --- |
-| EH-REQ-001–005 | [Integration patterns](../../patterns/integration/README.md): none documented or deployable | No golden Event Hubs component or supported variant; the registered module path is planned. Engineering owner to propose and validate one. |
+| EH-REQ-001–005 | [Private Event Hubs](../../patterns/integration/private-event-hubs.md), planned: no Terraform, controls or tests | No golden Event Hubs component or supported variant; the registered module path is planned. Engineering owner to recommend and validate one. |
 
 ## Well-Architected Framework and evidence
 
@@ -202,7 +202,7 @@ product sources; other product-specific behaviour needs verification.
 
 ## Operating model and consumer lifecycle
 
-| Activity | Proposed platform responsibility | Consumer or dependency responsibility | Evidence or action |
+| Activity | Recommended platform responsibility | Consumer or dependency responsibility | Evidence or action |
 | --- | --- | --- | --- |
 | Onboarding | Agree interface, isolation, access and support; assess capacity. | Supply owner, classification, rates, retention, semantics and test needs; validate integration. | Contract, supported clients and acceptance missing. |
 | Operations | Monitor service, capacity, cost and incidents; coordinate recovery and provider escalation. | Monitor processing progress and business failures; own downstream escalation and recovery. | Runbooks, support hours, targets and recovery exercise missing. |
@@ -212,8 +212,9 @@ product sources; other product-specific behaviour needs verification.
 
 ## Deployment and guardrails
 
-No Event Hubs pattern, implemented component, runnable root or Terragrunt
-entrypoint was identified. The register's module path is planned, not
+A planned [private Event Hubs pattern](../../patterns/integration/private-event-hubs.md)
+exists with no Terraform, controls or tests. No Event Hubs implemented
+component, runnable root or Terragrunt entrypoint was identified. The register's module path is planned, not
 deployable. Cross-domain composition belongs only in the
 [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md),
 currently scaffolding. State/backend, versions, inputs and dependency owners
@@ -221,7 +222,7 @@ are unverified; engineering and repository owner must agree them.
 
 | Requirement | Pattern and component | Root and dependencies | Evidence and owner |
 | --- | --- | --- | --- |
-| EH-REQ-001–005 | None documented; [integration pattern index](../../patterns/integration/README.md); registered Event Hubs module path planned. | No runnable Event Hubs root identified; identity, network, telemetry and governance external. | No build, test or Azure evidence; engineering owner. |
+| EH-REQ-001–005 | [Planned pattern](../../patterns/integration/private-event-hubs.md): no Terraform, controls or tests; registered Event Hubs module path planned. | No runnable Event Hubs root identified; identity, network, telemetry and governance external. | No build, test or Azure evidence; engineering owner. |
 
 The register lists GR-002 and GR-003 for integration. GR-001 also applies to
 workload and shared network paths in scope; private endpoint and public-access
@@ -241,11 +242,11 @@ command, tested revision or result is available for this service.
 
 ## Promotion gates and acceptance
 
-Proposed gates require agreement with the repository owner; all remain open.
+Recommended gates require agreement with the repository owner; all remain open.
 
 | Gate | Required evidence | Accountable review and outcome |
 | --- | --- | --- |
-| Draft review | Scope, sources, requirements, contract and open items reviewed. | Platform architect and service owner; unverified. |
+| Design review | Scope, sources, requirements, contract and open items reviewed. | Platform architect and service owner; unverified. |
 | Architecture approval | Design, trade-offs, threat model and exceptions accepted. | Architecture, security, engineering and operations each review separately; no acceptance evidenced. |
 | Deployable | Versioned component, entrypoint, controls, tests, dependencies and runbooks reviewed. | Engineering, security and operations separately; no acceptance evidenced. |
 | Environment deployment and operational acceptance | Separate authorisation, live configuration, assignment, connectivity and recovery evidence for the intended environment. | Environment owner, security and operations separately; no authorisation or acceptance evidenced. |
@@ -255,7 +256,7 @@ deployability; deployability does not prove deployment or operational acceptance
 
 ## Validation checklist
 
-On 2026-12-08 the author compared the draft's relative link targets with the
+On 2026-12-08 the author compared the design's relative link targets with the
 repository file inventory and inspected the template headings and pillar
 coverage. No automated link checker or tests were run; the working-tree
 revision is unverified. EH-S03, EH-S05 and the five-pillar URL were opened
@@ -283,9 +284,11 @@ and checked 2026-12-08. No Azure operations or review acceptance are evidenced.
 
 - [Integration selection guide](../../tech-select-guide/technology-selection-guide-integration.md);
   its detailed product claims require independent source verification.
-- [Identity platform draft](../security/platform-identity-access.md),
-  [private connectivity draft](../networking/private-service-connectivity-platform.md)
-  and [monitoring draft](../management/azure-monitor-platform.md): proposed dependencies.
-- No Event Hubs service guide, integration pattern or workload composition
+- [Identity platform design](../security/platform-identity-access.md),
+  [private connectivity design](../networking/private-service-connectivity-platform.md)
+  and [monitoring design](../management/azure-monitor-platform.md): recommended dependencies.
+- A planned [private Event Hubs pattern](../../patterns/integration/private-event-hubs.md)
+  exists with no Terraform, controls or tests.
+- No Event Hubs service guide or workload composition
   identified. EH-S03, EH-S05 and the five-pillar reference were opened and
   checked 2026-12-08.

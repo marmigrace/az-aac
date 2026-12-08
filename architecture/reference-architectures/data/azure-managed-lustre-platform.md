@@ -1,6 +1,7 @@
 ---
 type: reference-architecture
-status: outline
+maturity: guidance
+outline: true
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -9,7 +10,7 @@ review_by: 2027-06-08
 
 ## Status, scope and contract
 
-Outline draft 0.1, not a full reference design; 2026-12-08; data/parallel-file domain with compute, network and
+Outline design 0.1, not a full reference design; 2026-12-08; data/parallel-file domain with compute, network and
 security dependencies; owner and review unverified.
 [Shared baseline](selection-platform-common.md) supplies S-REQ-001–006,
 provenance, operations, control gaps and gates. This is an exception candidate
@@ -18,7 +19,7 @@ for parallel file workloads, not a complete HPC cluster or workload design.
 Consumers provide compatible compute clients, workload, capacity, data
 classification and recovery needs. Candidate interface is a Lustre client
 mount; client versions, supported deployments, import/export paths and service
-levels are unverified. Platform proposes filesystem lifecycle; compute and
+levels are unverified. Platform recommends filesystem lifecycle; compute and
 workload owners operate clients and jobs; data owners own source data,
 permissions and recovery acceptance. Provider and enterprise responsibilities,
 service expectations, current estate and target remain unagreed.
@@ -33,7 +34,7 @@ import/export crosses a separate storage boundary. Operators manage the
 filesystem separately from workload jobs. Verify filesystem access and client
 permissions independently from network reachability.
 
-| ID and requirements | Proposed choice and trade-off; no decision accepted |
+| ID and requirements | Recommended choice and trade-off; no decision accepted |
 | --- | --- |
 | ML-D1; S-REQ-001 | Consider parallel filesystem for suitable high-throughput jobs versus managed file shares; client and operational complexity may outweigh benefit for simple access. |
 | ML-D2; S-REQ-002 | Design compute-to-filesystem and external-storage paths, identity/permissions and encryption; verify protocol support and document exceptions. |

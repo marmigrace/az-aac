@@ -1,0 +1,27 @@
+flowchart LR
+  subgraph clientnet["Trust boundary: client network (external)"]
+    client["External: application and operator clients"]
+    dns["External: private DNS resolution"]
+  end
+
+  subgraph subnet["Trust boundary: private endpoint subnet (external)"]
+    pe["External: private endpoint"]
+  end
+
+  subgraph service["Trust boundary: Azure Database for PostgreSQL service, public access disabled"]
+    primary["Not in code: primary server, one availability zone"]
+    standby["Not in code: standby server, another availability zone"]
+    backup["Not in code: automated backups"]
+  end
+
+  identity["External: Microsoft Entra ID"]
+
+  client -->|"resolve server name"| dns
+  client -->|"PostgreSQL over TLS"| pe
+  pe -->|"Private Link connection"| primary
+  client -->|"request token"| identity
+  primary -->|"synchronous replication"| standby
+  primary -->|"back up"| backup
+
+  classDef notincode stroke-dasharray:5 5
+  class primary,standby,backup notincode

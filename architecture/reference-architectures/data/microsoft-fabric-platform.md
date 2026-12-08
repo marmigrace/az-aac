@@ -1,6 +1,7 @@
 ---
 type: reference-architecture
-status: outline
+maturity: guidance
+outline: true
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -9,16 +10,16 @@ review_by: 2027-06-08
 
 ## Status, scope and contract
 
-Outline draft 0.1, not a full reference design; 2026-12-08; SaaS analytics/data domain with tenant governance,
+Outline design 0.1, not a full reference design; 2026-12-08; SaaS analytics/data domain with tenant governance,
 identity, networking and management dependencies. This is the analytics
 guide's **exception candidate**, not an approved Azure default. Owner and
 review unverified. [Shared baseline](selection-platform-common.md) supplies
 S-REQ-001–006, provenance, guardrail and promotion gaps.
 
-Propose a shared SaaS analytics capability for data engineers and analysts,
+Recommend a shared SaaS analytics capability for data engineers and analysts,
 not an application, report or complete data estate. Consumers provide data
 classification, sources, tenant/workspace needs, licences and workload
-capacity profile. Platform and tenant administrators propose tenant and
+capacity profile. Platform and tenant administrators recommend tenant and
 workspace governance; consumers own data, semantic models and reports;
 provider and enterprise responsibilities require agreement. Product variants,
 tenant location, API/client versions, service expectations and estate
@@ -36,7 +37,7 @@ authorisation boundary. Capacity sharing is not workspace or data isolation.
 The tenant and external data stores have different administrators and
 lifecycle controls; validate each path and location.
 
-| ID and requirements | Proposed choice and trade-off; no decision accepted |
+| ID and requirements | Recommended choice and trade-off; no decision accepted |
 | --- | --- |
 | FB-D1; S-REQ-001 | Evaluate SaaS integration against independently selected analytics services; consolidated administration may simplify use but increases coupling and migration effort. |
 | FB-D2; S-REQ-002 | Agree tenant, workspace, data and external source permissions and network constraints separately; validate provider-supported controls rather than assume Azure resource policy applies to SaaS objects. |

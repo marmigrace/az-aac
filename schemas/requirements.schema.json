@@ -13,7 +13,7 @@
         "properties": {
           "id": { "type": "string", "pattern": "^[A-Z]+-REQ-[0-9]{3}$" },
           "statement": { "type": "string", "pattern": "\\bshall\\b" },
-          "status": { "enum": ["proposed"] },
+          "status": { "enum": ["recommended"] },
           "source": { "type": "string", "minLength": 1 },
           "selection_guide": { "$ref": "#/$defs/link" },
           "adr": { "$ref": "#/$defs/link" },

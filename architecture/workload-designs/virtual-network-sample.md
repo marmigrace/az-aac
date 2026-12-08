@@ -1,13 +1,13 @@
 ---
 type: workload-design
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
 
 # Sample design: spoke network for an order status service
 
-Fictitious workload for illustration. Not approved, deployed or tested.
+Fictitious workload for illustration. Not deployed or tested.
 
 ## Workload
 
@@ -20,7 +20,7 @@ here. Region, addresses, data classification, traffic, targets and budget are
 
 | Part | How the sample uses it | Supplied by |
 | --- | --- | --- |
-| [VNet pattern](../patterns/networking/virtual-network.md) | One spoke VNet | Pattern, planned |
+| [VNet pattern](../patterns/networking/virtual-network.md) | One spoke VNet | Pattern, buildable; not verified in Azure |
 | [Terraform example root](../../infra/terraform/examples/virtual-network/README.md) | Deploys the VNet module only | Repository example |
 | Subnets, NSGs, routes | From the approved flow matrix; prefixes TBD | Network owner, not implemented |
 | Peering to a hub | Only if the [landing-zone design](../reference-architectures/networking/hub-spoke-landing-zone.md) is chosen | Network owner, not implemented |
@@ -40,25 +40,35 @@ private subnets that need explicit outbound
 | `resource_group_name` | TBD; existing |
 | `location` | TBD |
 | `address_space` | TBD; reserved by the network owner |
+| `subnets` | TBD; name and prefixes for each, from the approved flow matrix |
 | `tags` | `cost_centre`, `owner`, `environment`, `data_classification`: approved values TBD |
 
 ## Requirement traceability
 
 "Inherited" means the design takes the requirement on. It does not mean the
-requirement is met. No exception is approved.
+requirement is met. No exception is recorded.
 
 | Requirement | Treatment | How, and what is open |
 | --- | --- | --- |
 | VNET-REQ-001 | Inherited | One spoke boundary; approval open |
-| VNET-REQ-002 | Inherited | Flow matrix and path tests open |
+| VNET-REQ-002 | Inherited | Flow matrix open |
 | VNET-REQ-003 | Inherited | Module input validation |
 | VNET-REQ-004 | Inherited | Address reservation open |
 | VNET-REQ-005 | Inherited | Module tag validation and VNet checks |
-| VNET-REQ-006 | Inherited | Catalogue and reconciliation open |
-| VNET-REQ-007 | Inherited | Application and service transport open |
-| VNET-REQ-008 | Inherited | No endpoint or DNS implementation |
+| VNET-REQ-006 | Inherited | Catalogue open |
+| VNET-REQ-007 | Inherited | Application and service transport open; the virtual network cannot prove it |
+| VNET-REQ-008 | Inherited | No endpoint implementation |
 | VNET-REQ-009 | Inherited | Outbound method open |
-| VNET-REQ-010 | Inherited | Draft runbook; owners and exercises open |
+| VNET-REQ-010 | Inherited | Monitoring signals and owners open |
+| VNET-REQ-011 | Inherited | Path tests open |
+| VNET-REQ-012 | Inherited | Module input validation |
+| VNET-REQ-013 | Inherited | Address inventory comparison open |
+| VNET-REQ-014 | Inherited | Reconciliation open |
+| VNET-REQ-015 | Inherited | No private DNS implementation |
+| VNET-REQ-016 | Inherited | Set and checked per service; open |
+| VNET-REQ-017 | Inherited | Untested runbook; owners open |
+| VNET-REQ-018 | Inherited | Untested runbook; owners and frequency open |
+| VNET-REQ-019 | Inherited | No agreed recovery procedure |
 
 ## Validation steps
 
@@ -83,4 +93,4 @@ Operate it using the [VNet runbook](../runbooks/virtual-network.md).
 - Provider behaviour for `default_outbound_access_enabled`, which is
   unverified.
 - No automated GR-001 or GR-002 check for virtual networks.
-- [ADR-0001](../adrs/0001-hub-spoke-private-link-networking.md) is Proposed.
+- [ADR-0001](../adrs/0001-hub-spoke-private-link-networking.md) is Recommended, not Accepted.

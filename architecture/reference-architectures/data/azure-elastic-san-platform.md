@@ -1,6 +1,7 @@
 ---
 type: reference-architecture
-status: outline
+maturity: guidance
+outline: true
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -9,7 +10,7 @@ review_by: 2027-06-08
 
 ## Status, scope and contract
 
-Outline draft 0.1, not a full reference design; 2026-12-08; data/block-storage domain with compute, networking
+Outline design 0.1, not a full reference design; 2026-12-08; data/block-storage domain with compute, networking
 and security dependencies; owner and review unverified.
 [Shared baseline](selection-platform-common.md) supplies S-REQ-001–006,
 provenance, lifecycle, control gaps and open promotion gates. This is the
@@ -19,7 +20,7 @@ default selection or application architecture.
 Consumers supply compatible hosts and iSCSI initiators, capacity, I/O,
 classification and recovery needs. Candidate interface is iSCSI to volumes;
 supported clients, multipath, authentication and interface versions need
-verification. Platform proposes SAN, pool and volume management; consumers
+verification. Platform recommends SAN, pool and volume management; consumers
 manage hosts, filesystems and application consistency; network, security and
 recovery teams provide dependencies. Service objectives, region, operational
 split and estate baseline/target unverified.
@@ -35,7 +36,7 @@ initiator-to-volume authorisation and network segmentation independently;
 shared capacity is not proof of isolation. Recovery and host orchestration
 remain separate dependencies.
 
-| ID and requirements | Proposed choice and trade-off; no decision accepted |
+| ID and requirements | Recommended choice and trade-off; no decision accepted |
 | --- | --- |
 | ES-D1; S-REQ-001 | Evaluate pooled SAN volumes against [managed disks](azure-managed-disks-platform.md); pooling may simplify shared capacity but adds network and host integration. |
 | ES-D2; S-REQ-002 | Design iSCSI paths, host identity/access, encryption and segmentation for actual supported configuration. Microsoft lists encryption in transit as not supported (ES-SRC-001): this is a [GR-002](../../guardrails/GR-002-encryption-and-tls.md) gap that needs an exception. |

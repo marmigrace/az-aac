@@ -1,6 +1,6 @@
 ---
 type: reference-architecture
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -11,26 +11,26 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status | Draft; proposed, not approved or deployable |
+| Maturity | Guidance; not deployable |
 | Version | 0.1 |
 | Domain | Management; data, identity, networking, security and governance dependencies |
 | Owner | Platform service owner, unassigned |
-| Last reviewed | Repository context, 2026-12-08; source checked during drafting on 2026-12-08; not independently verified by the author |
+| Last reviewed | Repository context, 2026-12-08; source checked during authoring on 2026-12-08; not independently verified by the author |
 
 ## Business need and platform outcome
 
 The approved 30-topic programme and request (SRC-001) call for a reusable
-backup platform architecture. The proposed outcome is a governed protection
+backup platform architecture. The recommended outcome is a governed protection
 and restore interface for platform consumers, not a workload recovery design.
 The Microsoft guidance (SRC-003) identifies RPO, RTO, scope, retention and
 vault ownership as backup strategy considerations. It was checked during
-drafting on 2026-12-08; not independently verified by the author.
+authoring on 2026-12-08; not independently verified by the author.
 The actual estate, sponsor, baseline and service outcomes are unverified.
 
 ## Applicability and boundaries
 
 Use where consumers can identify protectable assets, owners, recovery needs
-and retention obligations, and the proposed Azure service and vault choices
+and retention obligations, and the recommended Azure service and vault choices
 are verified for their asset types and regions. Other protection approaches
 may be needed for unsupported or incompatible assets. Backup is not a
 substitute for an independently designed and tested workload recovery plan,
@@ -46,12 +46,12 @@ coverage or target state is evidenced.
 
 ### Platform service contract
 
-| Element | Proposed scope or gap | Owner and evidence |
+| Element | Recommended scope or gap | Owner and evidence |
 | --- | --- | --- |
 | Consumers and interfaces | Platform and workload owners request protection, review status and request authorised restores; operators manage vaults and policies. Interfaces, API versions and eligible assets TBD. | Platform and consumer owners; agreement missing. |
 | Variants and prerequisites | Vault type, supported asset types, placement, isolation and policy variants require verification. Inventory, access, region, retention and recovery needs are consumer inputs. | Platform and workload owners; service support unverified. |
 | Service expectations | Coverage, success rate, support hours, RPO, RTO, restore performance and retention are TBD; no SLO or support commitment. | Service and workload owners; agreement missing. |
-| Ownership | Platform proposes vault and policy operations; consumers own protected assets and restore acceptance. Identity, network, governance and provider support boundaries remain external and unagreed. | All roles proposed, not assigned. |
+| Ownership | Platform recommends vault and policy operations; consumers own protected assets and restore acceptance. Identity, network, governance and provider support boundaries remain external and unagreed. | All roles recommended, not assigned. |
 
 ## Requirements and traceability
 
@@ -64,7 +64,7 @@ repository guidance, not evidence of enforcement.
 | --- | --- | --- |
 | SRC-001 | [Programme](../../../TODO.md) and public-safe task request | Programme agreed 2026-12-08; request is not a versioned requirements record. |
 | SRC-002 | [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Repository source; scope and resource applicability need verification. |
-| SRC-003 | [Azure Backup best practices](https://learn.microsoft.com/en-us/azure/backup/guidance-best-practices) | Checked during drafting on 2026-12-08; not independently verified by the author. Covers RPO, RTO, scope, retention and vault ownership. |
+| SRC-003 | [Azure Backup best practices](https://learn.microsoft.com/en-us/azure/backup/guidance-best-practices) | Checked during authoring on 2026-12-08; not independently verified by the author. Covers RPO, RTO, scope, retention and vault ownership. |
 | SRC-004 | [Management domain register](../../capabilities/azure-domain-register.yaml) and [patterns](../../patterns/management/README.md) | Register v1; no Backup module or management pattern identified. |
 
 | Requirement ID | Need and source | Acceptance criterion | Design and decision | Validation and evidence |
@@ -77,7 +77,7 @@ repository guidance, not evidence of enforcement.
 
 | Record | Version, provenance and source of truth | Related IDs and owner action |
 | --- | --- | --- |
-| Requirements and BAK-DEC-001–005 | This draft v0.1; request and sources above; enterprise source of truth unverified | BAK-REQ-001–005; platform owner to agree criteria and decision authority. |
+| Requirements and BAK-DEC-001–005 | This design v0.1; request and sources above; enterprise source of truth unverified | BAK-REQ-001–005; platform owner to agree criteria and decision authority. |
 | Pattern and component | SRC-004 register v1; no Backup pattern or component identified | BAK-REQ-001–005; engineering to define scope and revision. |
 | Guardrails and controls | SRC-002 files, working-tree revision unverified; [control inventory](../../../infra/policy-as-code/README.md) | BAK-REQ-003–005; policy owner to establish applicable coverage. |
 | Deployment, tests and evidence | No Backup root, test revision or results identified; [landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold | BAK-REQ-001–005; engineering and operations to supply evidence. |
@@ -91,12 +91,12 @@ revision and source of truth; links and IDs do not prove implementation.
 ### Topology and flows
 
 **Diagram placeholder:** create a logical context view and, when
-placement is agreed, a separate deployment view. Show proposed platform,
+placement is agreed, a separate deployment view. Show recommended platform,
 asset and trust boundaries, regions, vault and policy ownership, protection,
 restore, management and alert flows, external dependencies and directions.
 Editable source and render are pending; no diagram or deployment is evidenced.
 
-Proposed logical flow, not an implementation:
+Recommended logical flow, not an implementation:
 
 1. A consumer supplies an asset inventory and approved objectives; the
    platform owner checks compatibility and configures the selected protection
@@ -135,24 +135,24 @@ access, endpoints and interoperability are unverified.
 | --- | --- | --- |
 | Landing zone | Enterprise owner provides placement and governance scopes; platform owner selects vault placement; consumers identify assets and regions. | [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffold only. |
 | Identity | Identity owner provides lifecycle and access process; platform scopes administration and restore; consumer authorises asset recovery. | Roles, separation and denied-access tests TBD. |
-| Networking | Network owner supplies approved paths and DNS; platform and consumers validate service-specific connectivity. | GR-001 applies to relevant networks; [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) is Proposed, not accepted. |
+| Networking | Network owner supplies approved paths and DNS; platform and consumers validate service-specific connectivity. | GR-001 applies to relevant networks; [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) is Recommended, not accepted. |
 | Governance | Governance owner agrees scopes, tag values, policy and exceptions; platform maintains protection configuration. | Assignments, exception approval and coverage unverified. |
 | Monitoring | Platform monitors protection and restore status; consumers own workload validation; incident service owner provides routing. | Alert integration, recipients, service hours and runbooks missing. |
 
 ## Technical design and decisions
 
-All decisions are proposals with no accountable decision-maker or acceptance
+All decisions are recommendations with no accountable decision-maker or acceptance
 evidence. The [ADR catalogue](../../adrs/README.md) has relevant reliability,
 data protection and cost candidates, not an accepted Backup ADR. Ask the
 repository owner whether consequential choices need new ADRs.
 
-| Decision ID | Requirements | Proposal, rationale and trade-off | Status and owner |
+| Decision ID | Requirements | Recommendation, rationale and trade-off | Status and owner |
 | --- | --- | --- | --- |
-| BAK-DEC-001 | BAK-REQ-001/004 | Group protection by agreed ownership, region, isolation and supported asset/vault combinations. Shared vaults can simplify operations but concentrate access and impact. | Proposed; platform owner TBD; support unverified. |
-| BAK-DEC-002 | BAK-REQ-002/005 | Agree scope, RPO, RTO and retention per protection class and exercise restoration with consumers. More frequent protection or longer retention may increase cost. | Proposed; recovery owner TBD; SRC-003. |
-| BAK-DEC-003 | BAK-REQ-003 | Separate privileged protection and restore duties, apply GR-001/002 to relevant paths and protect deletion or policy changes where supported. Controls and compatibility require verification. | Proposed; security owner TBD. |
-| BAK-DEC-004 | BAK-REQ-004 | Forecast protected size, change rate, retention and recovery demand; attribute charges and review capacity. Estimates depend on service pricing and actual usage. | Proposed; finance and platform owners TBD. |
-| BAK-DEC-005 | BAK-REQ-005 | Inventory coverage, monitor failures and route incidents; version changes and test recovery before handover. Operating effort increases. | Proposed; operations owner TBD. |
+| BAK-DEC-001 | BAK-REQ-001/004 | Group protection by agreed ownership, region, isolation and supported asset/vault combinations. Shared vaults can simplify operations but concentrate access and impact. | Recommended; platform owner TBD; support unverified. |
+| BAK-DEC-002 | BAK-REQ-002/005 | Agree scope, RPO, RTO and retention per protection class and exercise restoration with consumers. More frequent protection or longer retention may increase cost. | Recommended; recovery owner TBD; SRC-003. |
+| BAK-DEC-003 | BAK-REQ-003 | Separate privileged protection and restore duties, apply GR-001/002 to relevant paths and protect deletion or policy changes where supported. Controls and compatibility require verification. | Recommended; security owner TBD. |
+| BAK-DEC-004 | BAK-REQ-004 | Forecast protected size, change rate, retention and recovery demand; attribute charges and review capacity. Estimates depend on service pricing and actual usage. | Recommended; finance and platform owners TBD. |
+| BAK-DEC-005 | BAK-REQ-005 | Inventory coverage, monitor failures and route incidents; version changes and test recovery before handover. Operating effort increases. | Recommended; operations owner TBD. |
 
 ### Alternatives and variants
 
@@ -173,7 +173,7 @@ operator and destination boundaries. This preliminary table is not a security
 review; security owner must produce a threat model and risk acceptance. All
 owners are unassigned.
 
-| Risk ID and controls | Proposed mitigation and owner | Tests, residual risk and disposition |
+| Risk ID and controls | Recommended mitigation and owner | Tests, residual risk and disposition |
 | --- | --- | --- |
 | BAK-RISK-001: unauthorised restore or disclosure, BAK-REQ-003, GR-001/002 | Scope access, encrypt approved paths and review destination authority; security and platform owners. | Denied restore, network and encryption tests missing; privileged misuse remains; acceptance unverified. |
 | BAK-RISK-002: deletion or tampering of copies or policies, BAK-REQ-002/003/005 | Separate privileges, monitor changes and assess supported deletion safeguards; security and operations owners. | Capability and recovery tests missing; compromise may defeat controls; acceptance unverified. |
@@ -185,13 +185,13 @@ owners are unassigned.
 | Requirements | Pattern and readiness | Platform fit and gap |
 | --- | --- | --- |
 | BAK-REQ-001–005 | [Management patterns](../../patterns/management/README.md): none documented or deployable | Vault, protection, restore and operational contract need patterns, constraints, tests and owners. |
-| BAK-REQ-003 | [Network guidance](../../reference-architectures/networking/hub-spoke-landing-zone.md), draft; ADR-0001 Proposed | Dependency only, not a selected or verified Backup endpoint pattern; service support and DNS need validation. |
+| BAK-REQ-003 | [Network guidance](../../reference-architectures/networking/hub-spoke-landing-zone.md), design; ADR-0001 Recommended | Dependency only, not a selected or verified Backup endpoint pattern; service support and DNS need validation. |
 
 ## Well-Architected Framework and evidence
 
 Platform-level assessment, not certification. SRC-003 provides strategy
-context; it was checked during drafting on 2026-12-08; not independently
-verified by the author. It is not evidence for all the proposals below. The
+context; it was checked during authoring on 2026-12-08; not independently
+verified by the author. It is not evidence for all the recommendations below. The
 other Microsoft Learn links were opened and checked 2026-12-08. Request an
 evidence-verifier review of service behaviour, limits and regional support
 before reliance.
@@ -206,7 +206,7 @@ before reliance.
 
 ## Operating model and consumer lifecycle
 
-Roles and activities are proposed, not accepted.
+Roles and activities are recommended, not accepted.
 
 | Activity | Platform responsibility | Consumer or dependency responsibility | Evidence or action |
 | --- | --- | --- | --- |
@@ -261,7 +261,7 @@ Example gates only, subject to owner agreement:
 
 | Gate | Evidence to obtain | Accountable reviewers and outcome |
 | --- | --- | --- |
-| Draft | Scope, sources, traceability, contract and open risks reviewed. | Platform architecture owner; no acceptance recorded. |
+| Design | Scope, sources, traceability, contract and open risks reviewed. | Platform architecture owner; no acceptance recorded. |
 | Architecture approval | Trade-offs, threat model, exceptions and ownership accepted separately. | Architecture, security, engineering and operations reviewers; all unverified. |
 | Deployable | Versioned pattern, root, inputs, tests, guardrails and operational arrangements reviewed. | Engineering, security and operations reviewers; all unverified. |
 
@@ -299,5 +299,5 @@ approval. No gate or reviewer acceptance has been agreed.
 - [WAF pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars):
   opened and checked 2026-12-08.
 - [Azure Backup best practices](https://learn.microsoft.com/en-us/azure/backup/guidance-best-practices):
-  checked during drafting on 2026-12-08; not independently verified by the
+  checked during authoring on 2026-12-08; not independently verified by the
   author. The check covers the limited claims in SRC-003.

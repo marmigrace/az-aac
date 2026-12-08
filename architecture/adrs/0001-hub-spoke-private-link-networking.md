@@ -1,6 +1,6 @@
 ---
 title: "Hub-spoke and Private Link networking"
-status: Proposed
+status: Recommended
 date: "2026-12-07"
 decision-makers:
   - "Architecture decision owner (role; confirm before acceptance)"

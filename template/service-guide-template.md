@@ -11,10 +11,18 @@
 
 | Field | Value |
 | --- | --- |
+| Maturity | Guidance / buildable / verified; match front matter |
 | Domain | <Domain from the Azure domain register> |
 | Azure service | <Official service name> |
 | Last reviewed | <YYYY-MM-DD> |
 | Microsoft Learn sources checked | <YYYY-MM-DD or unverified, with limitation> |
+
+Set the front matter `maturity` field to one level:
+
+- **guidance**: written from Microsoft guidance, with `sources_checked`.
+- **buildable**: Terraform, a deployment entrypoint and automated controls
+  exist.
+- **verified**: tested in Azure, with `verified_on` and `evidence`.
 
 ## Purpose and service scope
 

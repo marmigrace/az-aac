@@ -1,13 +1,13 @@
 ---
 type: runbook
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
 
 # Private Azure Container Registry runbook
 
-Draft. **No step in this runbook has been tested**, and nothing has been
+Maturity: guidance. **No step in this runbook has been tested**, and nothing has been
 deployed to Azure. ACR work is partial and not verified end to end.
 
 ## Scope
@@ -110,7 +110,7 @@ No diagnostics, thresholds or alert routes are configured. Owners must define:
 | Approved image is missing | Stop releases. Preserve audit records. Review purge tasks and recent deletions. Restore only from a source whose digest matches the record. |
 | Digest does not match | Stop the release and treat it as a security incident until explained. |
 | Unauthorised change or suspected compromise | Escalate to the security owner, restrict access and preserve evidence. |
-| Region or registry unavailable | No recovery design exists (ACR-REQ-006). Escalate; do not improvise a second state for the same resources. |
+| Region or registry unavailable | No recovery design exists (ACR-REQ-006, 018). Escalate; do not improvise a second state for the same resources. |
 
 Recovery objectives, retention and an image restore source are undefined.
 

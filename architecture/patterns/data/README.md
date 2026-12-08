@@ -1,7 +1,9 @@
 # Data patterns
 
-Scope: data storage and protection. No patterns are documented or deployable
-here yet.
+Scope: data storage and protection. No pattern is deployable here yet.
+
+- [Private, highly available PostgreSQL flexible server](private-postgresql-flexible-server.md):
+  guidance only, no Terraform yet; no controls.
 
 The [domain register](../../capabilities/azure-domain-register.yaml) lists
 `infra/terraform/modules/data/postgresql-flexible/` as a planned component path.

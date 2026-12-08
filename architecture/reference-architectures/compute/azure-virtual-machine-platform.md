@@ -1,6 +1,6 @@
 ---
 type: reference-architecture
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -11,32 +11,32 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status | Draft; proposed, not approved or deployable |
+| Maturity | Guidance; not deployable |
 | Version | 0.1 |
 | Domain | Compute; networking, security, management and governance dependencies |
-| Owner | Compute platform owner proposed; unassigned |
-| Last reviewed | 2026-12-08, repository context and drafting source check; no independent evidence-verifier review |
+| Owner | Compute platform owner recommended; unassigned |
+| Last reviewed | 2026-12-08, repository context and authoring source check; no independent evidence-verifier review |
 
 ## Business need and platform outcome
 
-The [programme](../../../TODO.md) and task request (VM-SRC-001) call for a reusable virtual machine platform. Propose a managed service contract for provisioning and operating individually managed virtual machines (VMs), not a workload solution. Microsoft describes VMs and the customer's responsibility for OS maintenance (VM-SRC-003). Business sponsor, current estate, service outcomes and target state are unverified.
+The [programme](../../../TODO.md) and task request (VM-SRC-001) call for a reusable virtual machine platform. Recommend a managed service contract for provisioning and operating individually managed virtual machines (VMs), not a workload solution. Microsoft describes VMs and the customer's responsibility for OS maintenance (VM-SRC-003). Business sponsor, current estate, service outcomes and target state are unverified.
 
 ## Applicability and boundaries
 
-Use when consumers need OS-level control and accept OS management responsibilities; consider the [compute selection guide](../../tech-select-guide/technology-selection-guide-compute.md) for other hosting models. A coordinated group with scaling needs should also be assessed against the [scale sets platform draft](azure-virtual-machine-scale-sets-platform.md). Neither draft establishes an approved hosting standard.
+Use when consumers need OS-level control and accept OS management responsibilities; consider the [compute selection guide](../../tech-select-guide/technology-selection-guide-compute.md) for other hosting models. A coordinated group with scaling needs should also be assessed against the [scale sets platform design](azure-virtual-machine-scale-sets-platform.md). Neither establishes an approved hosting standard.
 
-In scope: a proposed provisioning and lifecycle interface, supported image and size catalogue, access, disk protection, monitoring and recovery hand-offs. Excluded: application installation and design, workload topology, application availability, data classification and recovery acceptance. The platform and consumer must agree who patches each guest, protects data and responds to incidents; provider responsibilities follow applicable service terms, which have not been reviewed here.
+In scope: a recommended provisioning and lifecycle interface, supported image and size catalogue, access, disk protection, monitoring and recovery hand-offs. Excluded: application installation and design, workload topology, application availability, data classification and recovery acceptance. The platform and consumer must agree who patches each guest, protects data and responds to incidents; provider responsibilities follow applicable service terms, which have not been reviewed here.
 
 Assume an authorised landing zone, identity, network, telemetry, image sources and recovery service. Owners must confirm placement, quotas, regional/SKU and OS support, licences, funding and dependencies before onboarding. Failure to confirm these blocks selection and estimates. Existing baseline, target deployment and operational owners are unknown.
 
 ### Platform service contract
 
-| Element | Proposed interface, expectation or gap | Owner and evidence |
+| Element | Recommended interface, expectation or gap | Owner and evidence |
 | --- | --- | --- |
 | Consumers and interfaces | Platform and workload teams request, change and retire individual VMs; operators use a versioned management/deployment interface and consumers request authorised access. API versions, eligible clients and access methods TBD. | Compute and consumer owners; agreement missing. |
 | Variants and prerequisites | Candidate Linux or Windows guest, approved image, size, disk and placement choices; support matrix TBD. Consumer supplies owner, classification, licence, capacity, flows and recovery needs. | Compute, security and consumer owners; compatibility unverified. |
 | Service expectations | Availability, support hours, provisioning time, patch window, RPO/RTO and performance targets TBD; no SLO is agreed. | Service and consumer owners; acceptance missing. |
-| Ownership | Platform proposes infrastructure lifecycle and agreed guest baseline; consumer owns application, data and workload recovery acceptance. Guest patching, backup, access and provider escalation split requires explicit agreement. | Roles proposed, not assigned. |
+| Ownership | Platform recommends infrastructure lifecycle and agreed guest baseline; consumer owns application, data and workload recovery acceptance. Guest patching, backup, access and provider escalation split requires explicit agreement. | Roles recommended, not assigned. |
 
 ## Requirements and traceability
 
@@ -46,7 +46,7 @@ These are design needs derived from the programme and task, not approved enterpr
 | --- | --- | --- |
 | VM-SRC-001 | [Programme](../../../TODO.md) and task request | Programme agreed 2026-12-08; request is not a versioned requirements record. |
 | VM-SRC-002 | [Domain register](../../capabilities/azure-domain-register.yaml) v1; [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Repository files read 2026-12-08; GR-001 applies to workload and shared network paths even though not listed for compute in the register. |
-| VM-SRC-003 | [Azure VMs overview](https://learn.microsoft.com/en-us/azure/virtual-machines/overview) | Checked during drafting on 2026-12-08 for VMs and customer OS maintenance; no independent verifier review. |
+| VM-SRC-003 | [Azure VMs overview](https://learn.microsoft.com/en-us/azure/virtual-machines/overview) | Checked during authoring on 2026-12-08 for VMs and customer OS maintenance; no independent verifier review. |
 | VM-SRC-004 | [Compute patterns](../../patterns/compute/README.md), [ADR catalogue](../../adrs/README.md), [landing zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md) | Repository context read 2026-12-08; revisions unrecorded. |
 
 | Requirement ID | Need and source | Acceptance | Design and pattern | Validation and evidence |
@@ -59,7 +59,7 @@ These are design needs derived from the programme and task, not approved enterpr
 
 | Record | Version, provenance and source of truth | Related IDs and owner action |
 | --- | --- | --- |
-| VM-REQ-001–005, VM-DEC-001–005 | This draft v0.1; VM-SRC-001–004; enterprise source of truth and decision authority unverified. | Compute owner to agree criteria and review consequential choices. |
+| VM-REQ-001–005, VM-DEC-001–005 | This design v0.1; VM-SRC-001–004; enterprise source of truth and decision authority unverified. | Compute owner to agree criteria and review consequential choices. |
 | Pattern, component and deployment | VM-SRC-004; register v1 lists a planned VM module, but no compute pattern, module or deployment root identified. Landing zone is a scaffold. | VM-REQ-001–005; engineering to identify version, root and test evidence. |
 | Guardrails, controls and evidence | VM-SRC-002, working-tree revision unrecorded; [control inventory](../../../infra/policy-as-code/README.md). | VM-REQ-002, 004–005; policy owner to verify resource-specific coverage, tests and assignment. |
 
@@ -69,14 +69,14 @@ No shared machine-readable traceability model or canonical cross-artefact eviden
 
 ### Topology and flows
 
-**Diagram placeholder:** logical context and separate deployment view, showing proposed VM platform, guest, disks, consumer and operator boundaries, region and placement, identity, network, image, monitoring and recovery dependencies, directional flows and proposed versus external elements. Editable source and render are missing.
+**Diagram placeholder:** logical context and separate deployment view, showing recommended VM platform, guest, disks, consumer and operator boundaries, region and placement, identity, network, image, monitoring and recovery dependencies, directional flows and recommended versus external elements. Editable source and render are missing.
 
 1. A consumer requests a VM with approved inputs; an authorised operator or deployment interface crosses the identity boundary to the Azure management plane. Management permissions and deployment state require protection.
 2. The platform would provision a VM, network attachment and disk configuration in an agreed landing-zone scope. Image provenance, guest bootstrap and admin access cross a separate trust boundary and need validation.
 3. Guest ingress and egress cross workload network boundaries; consumers provide required paths and the network owner validates both allowed and denied flows. Private endpoints are not assumed to be VM network interfaces.
 4. Guest and platform telemetry flow to an external monitoring service; recovery data and restore requests cross to a separately operated protection service. The consumer validates restored workload data and function.
 
-Baseline and implemented topology are unknown. All building blocks below are proposals or externally supplied dependencies, not verified services.
+Baseline and implemented topology are unknown. All building blocks below are recommendations or externally supplied dependencies, not verified services.
 
 ### Components, standards and interfaces
 
@@ -92,23 +92,23 @@ Baseline and implemented topology are unknown. All building blocks below are pro
 | Area | Interface and responsibility | Evidence or gap |
 | --- | --- | --- |
 | Landing zone | Placement, policy scope and shared services supplied by landing-zone owner; compute owner specifies requirements. | [Scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md) only; baseline unknown. |
-| Identity | Identity owner supplies grants and lifecycle; compute owner limits administration; consumer owns workload grants. | [Identity platform draft](../security/platform-identity-access.md); unimplemented dependency for this design. |
-| Networking | Network owner supplies segmentation, DNS, ingress and egress; consumer supplies flows. | [Hub-spoke platform draft](../networking/hub-spoke-platform.md), [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) Proposed; actual topology and enforcement unknown. |
+| Identity | Identity owner supplies grants and lifecycle; compute owner limits administration; consumer owns workload grants. | [Identity platform design](../security/platform-identity-access.md); unimplemented dependency for this design. |
+| Networking | Network owner supplies segmentation, DNS, ingress and egress; consumer supplies flows. | [Hub-spoke platform design](../networking/hub-spoke-platform.md), [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) Recommended; actual topology and enforcement unknown. |
 | Governance | Governance owner agrees policy, tag values and exceptions; engineering implements controls. | GR-001–003; assignment and exceptions unknown. |
-| Monitoring and recovery | Operations routes alerts and coordinates recovery; consumers validate workload recovery. | [Monitor](../management/azure-monitor-platform.md) and [Backup](../management/azure-backup-platform.md) are drafts, not evidenced dependencies. |
-| Secrets and keys | Security owner provides key/secret lifecycle if needed; consumer identifies sensitive paths. | [Secrets platform draft](../security/secrets-key-management-platform.md); support and integration unknown. |
+| Monitoring and recovery | Operations routes alerts and coordinates recovery; consumers validate workload recovery. | [Monitor](../management/azure-monitor-platform.md) and [Backup](../management/azure-backup-platform.md) are designs, not evidenced dependencies. |
+| Secrets and keys | Security owner provides key/secret lifecycle if needed; consumer identifies sensitive paths. | [Secrets platform design](../security/secrets-key-management-platform.md); support and integration unknown. |
 
 ## Technical design and decisions
 
-Choices below are proposals, not accepted ADRs. Placement, OS support, disk and network capabilities, regional availability and limits require primary-source verification for each selected configuration. The [ADR catalogue](../../adrs/README.md) includes relevant candidates; ADR-0001 is Proposed, not a VM decision.
+Choices below are recommendations, not accepted ADRs. Placement, OS support, disk and network capabilities, regional availability and limits require primary-source verification for each selected configuration. The [ADR catalogue](../../adrs/README.md) includes relevant candidates; ADR-0001 is Recommended, not a VM decision.
 
 | Decision ID | Requirements | Choice, rationale and trade-off | Status and owner |
 | --- | --- | --- | --- |
-| VM-DEC-001 | VM-REQ-001 | Offer individually managed VMs through a constrained catalogue; enables distinct lifecycles but increases per-instance management. Alternatives: scale sets for group lifecycle or another hosting model. | Proposed; compute architect, authority unverified. |
-| VM-DEC-002 | VM-REQ-002 | Use explicit identity and network boundaries, protected images and disks; controlled access adds integration and operating effort. Avoid assuming a private endpoint provides VM isolation. | Proposed; security and network owners. |
-| VM-DEC-003 | VM-REQ-003 | Agree protection and restoration per consumer; placement or redundant VMs may improve resilience but cost more and do not establish workload recovery. | Proposed; recovery and consumer owners. |
-| VM-DEC-004 | VM-REQ-004 | Select catalogue sizes and disks against measured demand and cost; broad choice increases support and quota complexity. | Proposed; compute and finance owners. |
-| VM-DEC-005 | VM-REQ-005 | Version image, configuration and change interface with an explicit OS patch owner; image freshness reduces drift but requires testing and rollout planning. | Proposed; compute and operations owners. |
+| VM-DEC-001 | VM-REQ-001 | Offer individually managed VMs through a constrained catalogue; enables distinct lifecycles but increases per-instance management. Alternatives: scale sets for group lifecycle or another hosting model. | Recommended; compute architect, authority unverified. |
+| VM-DEC-002 | VM-REQ-002 | Use explicit identity and network boundaries, protected images and disks; controlled access adds integration and operating effort. Avoid assuming a private endpoint provides VM isolation. | Recommended; security and network owners. |
+| VM-DEC-003 | VM-REQ-003 | Agree protection and restoration per consumer; placement or redundant VMs may improve resilience but cost more and do not establish workload recovery. | Recommended; recovery and consumer owners. |
+| VM-DEC-004 | VM-REQ-004 | Select catalogue sizes and disks against measured demand and cost; broad choice increases support and quota complexity. | Recommended; compute and finance owners. |
+| VM-DEC-005 | VM-REQ-005 | Version image, configuration and change interface with an explicit OS patch owner; image freshness reduces drift but requires testing and rollout planning. | Recommended; compute and operations owners. |
 
 ### Alternatives and variants
 
@@ -122,7 +122,7 @@ Choices below are proposals, not accepted ADRs. Placement, OS support, disk and 
 
 Assets include images, guest credentials and configuration, disks, deployment state, telemetry and management privileges. Boundaries and directional flows are described above. No threat model or security review was identified; security owner to conduct assessment and identify risk acceptance authority.
 
-| Threat ID | Requirement and controls | Proposed mitigation and owner | Tests, residual risk and disposition |
+| Threat ID | Requirement and controls | Recommended mitigation and owner | Tests, residual risk and disposition |
 | --- | --- | --- | --- |
 | VM-TH-001: compromised operator or guest administration | VM-REQ-002; GR-001, GR-002 | Restrict grants and administration paths; identity and compute owners. | Allowed/denied access and credential tests missing; privilege misuse remains, risk owner and acceptance unknown. |
 | VM-TH-002: exposed guest or lateral movement | VM-REQ-002; GR-001 | Document and restrict ingress, egress and inter-segment paths; network and consumer owners. | Path and bypass tests missing; guest compromise remains, acceptance unknown. |
@@ -133,7 +133,7 @@ Assets include images, guest credentials and configuration, disks, deployment st
 
 | Requirement IDs | Pattern and readiness | Fit and gap |
 | --- | --- | --- |
-| VM-REQ-001–005 | [Compute patterns](../../patterns/compute/README.md): none documented or deployable. | No golden VM component, parameters or supported variants; engineering owner to propose. |
+| VM-REQ-001–005 | [Compute patterns](../../patterns/compute/README.md): none documented or deployable. | No golden VM component, parameters or supported variants; engineering owner to recommend. |
 | VM-REQ-002 | [VNet pattern](../../patterns/networking/virtual-network.md): planned; not end-to-end verified. | Potential network dependency only, not a VM implementation. Network and engineering owners to reconcile pattern status with existing component. |
 
 ## Well-Architected Framework and evidence
@@ -150,7 +150,7 @@ Platform lens only; not a certification. VM-SRC-003 supports only the stated VM 
 
 ## Operating model and consumer lifecycle
 
-| Activity | Proposed platform responsibility | Consumer or dependency responsibility | Evidence or action |
+| Activity | Recommended platform responsibility | Consumer or dependency responsibility | Evidence or action |
 | --- | --- | --- | --- |
 | Onboarding | Check catalogue, access, policy and capacity; agree guest support. | Supply owner, image, licence, flows, classification and recovery needs. | Contract, service versions and onboarding test missing. |
 | Operations | Monitor infrastructure and agreed guest baseline; coordinate patching, incidents, capacity, costs and restore. | Own application health, data and recovery acceptance; agree patch split and escalation. | Runbooks, support hours and restore exercise missing. |
@@ -172,15 +172,15 @@ The [register](../../capabilities/azure-domain-register.yaml) lists a planned VM
 | VM-REQ-002; [GR-002](../../guardrails/GR-002-encryption-and-tls.md), encryption and transport | No VM-specific check identified. | No VM-specific policy or test identified. | No VM-specific definition or assignment evidence identified. | Disk, guest transport and key lifecycle coverage unverified; security and policy owners. |
 | VM-REQ-004; [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md), cost tags | No VM-specific check identified. | No VM-specific policy or test identified. | No VM-specific definition or assignment evidence identified. | Confirm effective `cost_centre`, `owner`, `environment`, `data_classification` and approved values on taggable resources; policy and finance owners. |
 
-[Existing controls](../../../infra/policy-as-code/README.md) target other services and are not evidence of VM coverage. No control tests, live assignments or enforcement have been verified for this draft. Engineering and policy owners must establish lifecycle coverage and record commands, dates, results and tested revisions.
+[Existing controls](../../../infra/policy-as-code/README.md) target other services and are not evidence of VM coverage. No control tests, live assignments or enforcement have been verified for this design. Engineering and policy owners must establish lifecycle coverage and record commands, dates, results and tested revisions.
 
 ## Promotion gates and acceptance
 
-Proposed gates require repository-owner agreement; none is passed.
+Recommended gates require repository-owner agreement; none is passed.
 
 | Gate | Evidence sought | Reviewers and outcome |
 | --- | --- | --- |
-| Draft | Sources, contract, traceability and open risks reviewed. | Compute architect and repository owner; review missing. |
+| Design | Sources, contract, traceability and open risks reviewed. | Compute architect and repository owner; review missing. |
 | Architecture approval | Decisions, threat model, exceptions and operating responsibilities accepted separately. | Architecture, security, engineering and operations; all acceptance missing. |
 | Deployable | Versioned root, dependencies, tests, control coverage, state and runbooks reviewed. | Engineering, security and operations; evidence missing. |
 | Environment verification | Separately authorised environment-specific validation, assignment and operational handover. | Environment owner and operators; no authorisation or Azure evidence. |
@@ -208,6 +208,6 @@ Architecture approval does not prove deployability or deployment; deployability 
 
 - [Compute selection guide](../../tech-select-guide/technology-selection-guide-compute.md); no VM service guide identified.
 - [Compute pattern index](../../patterns/compute/README.md); no deployable VM pattern.
-- [Scale sets platform draft](azure-virtual-machine-scale-sets-platform.md); complementary group capability, not a deployed dependency.
-- [Azure VMs overview](https://learn.microsoft.com/en-us/azure/virtual-machines/overview), checked during drafting 2026-12-08 as described in VM-SRC-003.
+- [Scale sets platform design](azure-virtual-machine-scale-sets-platform.md); complementary group capability, not a deployed dependency.
+- [Azure VMs overview](https://learn.microsoft.com/en-us/azure/virtual-machines/overview), checked during authoring 2026-12-08 as described in VM-SRC-003.
 - [Azure Well-Architected Framework pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars): reference only; opened and checked 2026-12-08.

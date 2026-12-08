@@ -1,0 +1,29 @@
+flowchart LR
+  resources["External: Azure resources and activity log"]
+  agents["External: agent-monitored machines"]
+  operators["External: operators and workload teams"]
+  settings["External: diagnostic settings and data collection rules"]
+  subgraph subnet["Trust boundary: private endpoint subnet (external, optional)"]
+    pe["External: private endpoint"]
+  end
+  subgraph monitor["Trust boundary: Azure Monitor service"]
+    law["Not in code: Log Analytics workspace"]
+    alerts["Not in code: alert rules"]
+    actions["Not in code: action groups"]
+  end
+  ampls["External: Azure Monitor Private Link Scope"]
+  incident["External: incident tooling"]
+  resources -->|"emit"| settings
+  agents -->|"collect by rule"| settings
+  settings -->|"send"| law
+  operators -->|"query"| law
+  law -->|"evaluated by"| alerts
+  alerts -->|"trigger"| actions
+  actions -->|"notify"| incident
+  agents -.->|"private path"| pe
+  pe -.->|"Private Link"| ampls
+  ampls -.->|"includes"| law
+  classDef notincode stroke-width:4px
+  classDef external stroke-width:1px,stroke-dasharray:5 5
+  class law,alerts,actions notincode
+  class resources,agents,operators,settings,pe,ampls,incident external

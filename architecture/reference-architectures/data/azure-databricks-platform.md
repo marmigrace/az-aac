@@ -1,6 +1,7 @@
 ---
 type: reference-architecture
-status: outline
+maturity: guidance
+outline: true
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -9,10 +10,10 @@ review_by: 2027-06-08
 
 ## Status, scope and contract
 
-Outline draft 0.1, not a full reference design; 2026-12-08; data/analytics domain, with networking, security and
+Outline design 0.1, not a full reference design; 2026-12-08; data/analytics domain, with networking, security and
 management dependencies. Owner and review unverified. The
 [shared baseline](selection-platform-common.md) supplies S-REQ-001–006,
-provenance, control mapping, operations and open gates. This draft proposes a
+provenance, control mapping, operations and open gates. This design recommends a
 reusable engineering and analytics platform, not a workload pipeline, model
 or production deployment.
 
@@ -37,7 +38,7 @@ control. The control plane and serverless compute are in the Databricks
 account; classic compute runs in your Azure subscription (DB-SRC-002). Verify
 actual placement for the chosen configuration.
 
-| ID and requirements | Proposed choice and trade-off; no decision accepted |
+| ID and requirements | Recommended choice and trade-off; no decision accepted |
 | --- | --- |
 | DB-D1; S-REQ-001 | Offer workspace-based data engineering; compare SQL/analytics and machine-learning needs separately. Standardised compute reduces variation but constrains consumers. |
 | DB-D2; S-REQ-002 | Design identity, workspace, catalogue and storage permissions together; check supported private paths and DNS. Central governance adds dependencies and does not replace storage permissions. |
@@ -64,7 +65,7 @@ compute choices (DB-D4); scale and limits unverified.
 Onboard with access and storage compatibility tests; operate job, capacity
 and data-path alerts; migrate jobs and metadata with a tested cutover and
 rollback; offboard identities and retain data only as authorised. Shared
-baseline supplies the pattern, Terraform and guardrail gaps and proposed
+baseline supplies the pattern, Terraform and guardrail gaps and recommended
 promotion gates. No option-specific implementation or test evidence is
 established.
 

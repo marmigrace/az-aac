@@ -1,6 +1,6 @@
 ---
 name: azure-technology-reference-architecture
-description: Draft or update an Azure technology-platform reference architecture for platform architects, from requirements through patterns and engineering hand-off.
+description: Use when drafting or updating an Azure technology-platform reference architecture, its platform service contract, requirements or pattern mappings.
 ---
 
 # Azure technology reference architecture
@@ -90,6 +90,19 @@ those artefacts and hand implementation work to its owner. Use
     architecture, security, engineering and operational acceptance are
     separate from actual Azure deployment. Do not record approval or
     deployability without the relevant evidence.
+
+## Repository contract
+
+- Front matter: `type: reference-architecture`, `status`, `sources_checked`,
+  `review_by`. Set `sources_checked` only when every cited source was opened
+  and supports its claim (see `source-review`). A new document uses `null`.
+- Platform requirements live in `architecture/requirements/<slice>.yaml`
+  (see `requirements-register`). Do not keep a second list in the document.
+- Choose "Platform design" subsections to suit the technology.
+- Provide the diagrams the template requires, with source under
+  `architecture/diagrams/`.
+- Run `python scripts/validate_docs.py`, `python scripts/validate_requirements.py`
+  and `python scripts/check_links.py`.
 
 ## Handover
 

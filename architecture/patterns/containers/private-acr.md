@@ -1,6 +1,6 @@
 ---
 type: pattern
-status: planned
+maturity: buildable
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -11,7 +11,7 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status | Planned; independent security review reported an unverified policy issue; not verified end-to-end. ACR and networking work is partial and not yet verified end to end |
+| Maturity | Buildable; independent security review reported an unverified policy issue; not verified end-to-end. ACR and networking work is partial and not yet verified end to end |
 | Version | 0.5 |
 | Domain | [Containers](../../capabilities/azure-domain-register.yaml) |
 | Owner | Container platform owner; Terraform and policy engineering owners to confirm |
@@ -19,18 +19,105 @@ review_by: 2027-06-08
 
 ## Purpose and selection
 
-Provide a proposed golden component for **one** Premium Azure Container
+Provide a golden component for **one** Premium Azure Container
 Registry (ACR), with public network access and the admin account disabled and
 the required resource tags. It is not a complete container platform. The
 [registry selection guide](../../tech-select-guide/technology-selection-guide-container-registry.md)
-helps assess alternatives.
+helps assess alternatives. Platform facts about ACR are in the
+[platform reference architecture](../../reference-architectures/containers/azure-container-registry-platform.md#platform-design).
 
-| Requirement and source | Planned decision | Trade-off / verification |
+| Requirement and source | Recommended decision | Trade-off / verification |
 | --- | --- | --- |
-| Private access and disabled public access, [GR-001](../../guardrails/GR-001-network-isolation.md) | Premium registry; private endpoint and DNS supplied externally; disable public access separately | Premium supports Private Link; an endpoint does not itself disable public access. Test all client paths. See [ACR private endpoints](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-private-endpoints). |
-| Encryption and identity, [GR-002](../../guardrails/GR-002-encryption-and-tls.md) | Recommend service-managed encryption; use CMK only for a documented regulatory, contractual or risk requirement. This is a repository recommendation, not a Microsoft mandate. Use encrypted transport and least-privilege identities; disable the admin account. | ACR uses service-managed encryption at rest by default; Premium CMK must be enabled at registry creation and is unsupported by this module. Assess requirements before creation. ACR [supports access over HTTPS](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-intro#container-registry-security-and-access), but no ACR-specific minimum TLS statement was found, so the minimum TLS version is unverified: test the approved baseline and client identity. See [ACR encryption and keys](https://learn.microsoft.com/en-us/azure/container-registry/tutorial-customer-managed-keys) and [ACR authentication](https://learn.microsoft.com/azure/container-registry/container-registry-authentication). |
+| Private access and disabled public access, [GR-001](../../guardrails/GR-001-network-isolation.md) | Premium registry; private endpoint and DNS supplied externally; disable public access separately | Test all client paths. See [platform networking](../../reference-architectures/containers/azure-container-registry-platform.md#networking). |
+| Encryption and identity, [GR-002](../../guardrails/GR-002-encryption-and-tls.md) | Rely on service-managed encryption; disable the admin account; use encrypted transport and least-privilege identities supplied externally | CMK is unsupported by this module and the minimum TLS version is unverified. See [encryption](../../reference-architectures/containers/azure-container-registry-platform.md#promotion-and-encryption-assessment) and [identity](../../reference-architectures/containers/azure-container-registry-platform.md#identity-and-access). |
 | Cost metadata, [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Require its four exact tag keys on the registry | Operators supply approved, non-sensitive values and verify cost attribution. |
-| Artifact traceability, [ADR-0002](../../adrs/0002-immutable-container-promotion-acr.md) **Proposed** | External release process records and verifies a digest; deploy by digest where supported | Digest alone does not establish provenance or safety; neither promotion nor immutability is implemented by this component. |
+| Artifact traceability, [ADR-0002](../../adrs/0002-immutable-container-promotion-acr.md) **Recommended** | External release process records and verifies a digest; deploy by digest where supported | Digest alone does not establish provenance or safety; neither promotion nor immutability is implemented by this component. |
+
+### When to use
+
+Use it when you need one private Azure registry and can supply the private
+endpoint, DNS, client paths, identities and release process yourself.
+
+### When not to use
+
+Do not use it where any of these apply:
+
+- customer-managed keys are required;
+- public network access is needed;
+- more than one registry or geo-replication is needed from this component;
+- the promotion path depends on Azure-managed import with this registry;
+- hosted `az acr build` or service-side scanning is assumed to work.
+
+Anti-patterns:
+
+- Enabling public access to work around a connection failure.
+- Enabling the admin account or anonymous pull to work around a denied pull.
+- Changing the trusted-services bypass or adding a firewall opening without
+  the GR-001 assessment and exception process.
+- Treating a private endpoint as proof that public access is disabled.
+- Treating a tag, digest or lock alone as proof of trusted provenance.
+- Using either policy engine alone as a plan compliance check.
+
+### Use cases
+
+Illustrative, none tested:
+
+- A build identity pushes images and runtime identities pull them over private
+  paths.
+- A single registry serves both stages of a workload, so no copy is needed
+  (see the [sample workload design](../../workload-designs/acr-sample.md)).
+
+## Logical diagram
+
+**Private ACR component, logical view.** Maturity: buildable; not deployed.
+Version 0.5, 2026-12-08; owner as above.
+[Source](../../diagrams/private-acr-logical.mmd).
+
+```mermaid
+flowchart LR
+  subgraph inputs["Operator inputs (external)"]
+    values["External: name, location, resource group and tags"]
+  end
+
+  root["In source: single-service root"]
+
+  subgraph component["Component boundary: container registry module"]
+    module["In source: registry resource definition"]
+  end
+
+  subgraph subnet["Trust boundary: private endpoint subnet (external)"]
+    pe["External: private endpoint"]
+  end
+
+  subgraph service["Trust boundary: Azure Container Registry service, outside the subnet"]
+    acr["In source: one Premium registry, not deployed<br/>public access, admin and anonymous pull disabled<br/>trusted-services bypass None"]
+  end
+
+  clients["External: build, release and runtime clients"]
+  identity["External: identities and role assignments"]
+
+  values -->|"supply inputs"| root
+  root -->|"call"| module
+  module -->|"define"| acr
+  module -->|"output registry ID and login server"| root
+  clients -->|"push or pull"| pe
+  pe -->|"Private Link connection"| acr
+  clients -->|"authenticate"| identity
+
+  classDef insource stroke-width:4px
+  classDef external stroke-width:1px
+  class root,module,acr insource
+  class values,pe,clients,identity external
+```
+
+Legend: "In source" and a thick border mean the item exists in repository
+code; "External" means someone else must provide it. Nothing is deployed.
+
+Text description: an operator supplies inputs to the single-service root,
+which calls the module. The module defines one registry and returns its ID and
+login server. External clients authenticate with external identities and reach
+the registry service through an external private endpoint. The endpoint sits
+in a subnet; the registry service does not.
 
 ## Assumptions, dependencies and constraints
 
@@ -40,70 +127,21 @@ must not use sibling module calls.
 
 | Dependency | Owner / responsibility | Verification |
 | --- | --- | --- |
-| Private endpoint, network paths and DNS | Network/platform owners provide and operate them | Provide appropriate registry and data endpoint DNS records for intended clients; test resolution and reachability from build, release and runtime networks, including expected denials. Disable public access separately. Microsoft-hosted Azure DevOps agents do not support private endpoints; use a self-hosted agent with network line of sight where needed. [Private endpoints](https://learn.microsoft.com/azure/container-registry/container-registry-private-endpoints). |
-| Identity and RBAC | Identity/security and platform owners provision identities and least-privilege assignments | Prefer managed identity where supported; verify separate build/push, promotion and runtime/pull permissions, and negative access tests. ACR permissions depend on [role assignment mode](https://learn.microsoft.com/azure/container-registry/container-registry-rbac-built-in-roles-overview); actual mode and assignments are unverified. No admin credentials. |
-| Build, promotion and provenance | Build/release and security owners | Record approved digest and provenance; verify destination digest when copying. Assess the import bypass gap or validate an alternative controlled copy, as described below. |
+| Private endpoint, network paths and DNS | Network/platform owners provide and operate them | Provide appropriate registry and data endpoint DNS records for intended clients; test resolution and reachability from build, release and runtime networks, including expected denials. Disable public access separately. See [platform networking](../../reference-architectures/containers/azure-container-registry-platform.md#networking). |
+| Identity and RBAC | Identity/security and platform owners provision identities and least-privilege assignments | Verify separate build/push, promotion and runtime/pull permissions, and negative access tests. No admin credentials. See [identity and access](../../reference-architectures/containers/azure-container-registry-platform.md#identity-and-access). |
+| Build, promotion and provenance | Build/release and security owners | Record approved digest and provenance; verify destination digest when copying. Resolve the [promotion gap](#promotion-gap-for-network-restricted-registries). |
 | Runtime | Workload owner provides a compatible runtime | Verify it can authenticate, resolve and pull the approved digest over the intended path. |
 | TLS, encryption and operations | Security and platform owners | Verify service encryption, client and service TLS behaviour against the approved baseline; document any exception. Define monitoring, retention and recovery. |
 | Tags and policy | Resource and governance owners | Supply approved tag values; verify actual resource tags, policy scope and coverage. |
 
-Premium is chosen for private endpoint support; check current regional
-availability, limits, pricing and the private endpoint/DNS design before
-adoption. See [ACR service tiers](https://learn.microsoft.com/azure/container-registry/container-registry-skus)
-and [ACR private endpoints](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-private-endpoints).
-The [overview](https://learn.microsoft.com/azure/container-registry/container-registry-intro#container-registry-security-and-access)
-labels private endpoints preview, but the feature-specific documentation and
-[SKU features](https://learn.microsoft.com/azure/container-registry/container-registry-skus#sku-features-and-limits)
-describe support without that qualifier. The evidence-verifier identified this
-inconsistency on 2026-12-08; verify the target scenario before adoption rather
-than assuming a definitive lifecycle status.
 This pattern does not provide additional registries, geo-replication,
 customer-managed keys, networking, DNS, role assignments, pipelines or runtime.
-This module has no CMK support; assess any CMK requirement before registry
-creation and coordinate an alternative design with the repository owner.
-For CMK, assign key access, rotation, recovery and availability
-responsibilities. Do not assume an existing registry can enable CMK in place.
-
-### Effects of the private baseline
-
-Disabling public network access with the trusted-services bypass set to `None`
-also blocks trusted Azure services, including Defender for Cloud, from
-reaching the registry. `az acr build` no longer works without a dedicated
-agent pool or a firewall option. See
-[ACR private endpoints](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-private-endpoints).
-Security and build owners must decide how image scanning and image builds are
-met before adoption. This component supplies neither an agent pool nor a
-firewall rule, and any firewall opening or bypass change needs the GR-001
-assessment and exception process.
-
-### Promotion gap for network-restricted registries
-
-[ACR import](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-import-images)
-requires the trusted-services network bypass on a network-restricted source or
-target registry. This module fixes `network_rule_bypass_option` to `None`, so
-Azure-managed import involving this restricted registry is blocked under the
-baseline. Bypass alone is insufficient: Microsoft documents a maximum of 50
-manifests per imported image and requires a source ACR's home-region/global
-endpoint.
-Same-tenant import from a source with public access disabled uses its resource
-ID; cross-tenant import from such a source is unsupported. Any change to that
-fixed setting requires an authorised security
-assessment, engineering change, and any required guardrail exception; bypass
-is not equivalent to private-only traffic. Alternatively assess an external
-controlled-copy client over approved private paths to both registries. Verify
-DNS, reachability, pull/push permissions, intermediate storage, failure
-handling and destination digest; the tool and operating burden remain to be
-chosen. Document the scope, compensating controls, accountable approver and
-review or expiry for any required network exception. Neither option is
-provided or validated by this pattern. See the
-[platform assessment](../../reference-architectures/containers/azure-container-registry-platform.md#promotion-and-encryption-assessment)
-for trade-offs and owners.
 
 ## Golden component and parameters
 
 | Field | Contract / evidence |
 | --- | --- |
-| Implementation status | Module and root exist; overall pattern remains planned pending Azure and end-to-end verification |
+| Implementation status | Module and root exist; Azure and end-to-end verification are outstanding |
 | Terraform component | [Module and interface](../../../infra/terraform/modules/containers/container-registry/README.md); [resource configuration](../../../infra/terraform/modules/containers/container-registry/main.tf) |
 | Version or revision | Repository working tree; final revision and test evidence TBD |
 | Baseline in source | One Premium ACR; public network access, admin and anonymous pull disabled; trusted-services bypass `None`; GR-003 tags supplied as input. Deployed configuration has not been verified. |
@@ -111,8 +149,9 @@ for trade-offs and owners.
 ### Deployment entrypoint
 
 The [single-service root](../../../infra/terraform/examples/container-registry/README.md)
-calls the module. It is not a cross-domain composition and does not provide
-network or identity dependencies. Direct Terraform use of the root uses Terraform
+calls the module; the module is not a deployment root. The root is not a
+cross-domain composition and does not provide network or identity
+dependencies. Direct Terraform use of the root uses Terraform
 1.7+, the locked `azurerm` 4.x provider, an existing resource group,
 authorised Azure authentication and a runtime-supplied subscription ID. From
 `infra/terraform/examples/container-registry/`, initialise and validate using
@@ -125,10 +164,11 @@ orchestrates the same root with Terraform 1.10.5, Terragrunt 0.72.9 and an
 operator-provided existing Azure Storage backend. Its
 [operating guide](../../../infra/terraform/examples/container-registry/README.md#terragrunt-with-existing-azure-storage)
 specifies runtime backend inputs, Entra authentication, locking, state
-migration and approval. Actual backend initialisation and migration remain
-unverified. Protect state and plans and never commit
-them. No Azure deployment has been reported and end-to-end behaviour is
-unverified. Network, identity and release owners must supply dependencies.
+migration and approval. The backend owner is TBD, and actual backend
+initialisation and migration remain unverified. Protect state and plans and
+never commit them. No Azure deployment has been reported and end-to-end
+behaviour is unverified. Network, identity and release owners must supply
+dependencies.
 
 The backend hook checks current working backend metadata, not the backend
 embedded in a saved plan. The plan scanner also cannot establish plan
@@ -150,6 +190,36 @@ Module outputs are `id`, `name` and `login_server`; the root exposes
 consume the ID as appropriate. These outputs and configuration have not been
 verified against an actual deployment.
 
+## Implementation variants
+
+| Variant | When it fits | Status and impact |
+| --- | --- | --- |
+| Single-service root, direct Terraform | Local validation or a single operator | In source; defaults to local state. Not deployed. |
+| Same root through the Terragrunt unit | Shared state in an existing Azure Storage backend | In source; backend initialisation unverified. |
+| Customer-managed key | A documented regulatory, contractual or risk requirement | Not supported. Needs a separate design before registry creation, coordinated with the repository owner. |
+| Other SKU or network settings | None identified | Not supported; settings are fixed in source and a change needs engineering and architecture review. |
+
+## Design considerations
+
+| Domain | Consideration, trade-off or gap |
+| --- | --- |
+| Reliability | One registry, no replication or recovery configuration. Recovery targets are TBD. |
+| Security | Fixed settings reduce exposure but are only part of GR-001 and GR-002. An unanswered Azure Policy finding is recorded below. |
+| Cost Optimization | Premium and private networking incur cost; validate budget. |
+| Operational Excellence | Define registry monitoring, audit review, retention, recovery and incident ownership before use. |
+| Performance Efficiency | Validate pull capacity; demand and thresholds are TBD. |
+| Identity | The component creates no identities or role assignments. |
+| Network | The component creates no endpoint, DNS or routes. Bypass `None` also [affects trusted services and hosted builds](../../reference-architectures/containers/azure-container-registry-platform.md#effects-of-the-private-baseline). |
+| Data | Image locks, purge and retention are not configured. See [release and artefact protection](../../reference-architectures/containers/azure-container-registry-platform.md#release-and-artefact-protection). |
+| Operations | Use the [runbook](../../runbooks/acr.md), which is untested. |
+
+## Requirement inheritance
+
+[`private-acr.requirements.yaml`](private-acr.requirements.yaml) accounts for
+every requirement in the [ACR register](../../requirements/acr.yaml) as
+inherited or not applicable, with reasons. No exception is recorded.
+"Inherited" does not mean met or verified.
+
 ## Guardrail lifecycle mapping
 
 The [ACR control notes](../../../infra/policy-as-code/ACR.md) document partial,
@@ -157,18 +227,19 @@ ACR-only checks, not complete guardrail implementations. Local test reports
 are recorded below; Azure Policy definitions exist but are not assigned,
 deployed, schema-validated or
 evaluated in Azure. Each definition
-offers Audit, Deny or Disabled, defaulting to Audit; the effect at an actual
-assignment is unknown.
+offers Audit, Deny or Disabled, defaulting to Audit; the actual assignment,
+scope and effect are unknown.
 
 An independent read-only security review reported that the custom
 [GR-002 definition](../../../infra/policy-as-code/azure-policy/acr/GR-002-acr-admin.json)
 uses `notEquals false` for `adminUserEnabled`. With a Deny effect, this may
 deny a request that omits the admin property, even if an Azure default would
 otherwise apply. This omission/default behaviour is **unverified**, not an
-observed Azure outcome. The reviewer ran no tests. Before assignment, the
-policy owner must evaluate omitted, explicitly false and explicitly true
-values in non-production Azure across supported API versions, including the
-intended effect and request paths; record results and resolve the finding.
+observed Azure outcome, and the finding is **unanswered**. The reviewer ran no
+tests. Before assignment, the policy owner must evaluate omitted, explicitly
+false and explicitly true values in non-production Azure across supported API
+versions, including the intended effect and request paths; record results and
+resolve the finding.
 
 | Requirement | Checkov | OPA and unit tests | Azure Policy definition, assignment and effect | Gap and owner |
 | --- | --- | --- | --- | --- |
@@ -183,7 +254,8 @@ containing `${` as potentially unresolved. The unchanged Azure Policy
 definition has no explicit whitespace-only comparison; its actual whitespace
 behaviour is unverified in Azure. The policy owner must test it before reliance.
 Azure tag-key matching differs in case sensitivity from Terraform checks.
-Checkov source scans cannot resolve `var.tags`.
+Checkov source scans cannot resolve `var.tags`; an empty scan is not
+compliance evidence.
 
 For an ACR plan scan, the control notes require the
 [scanner](../../../infra/policy-as-code/acr/scan_plan.py) before either
@@ -207,7 +279,7 @@ The scanner covers only the partial ACR checks above, not full guardrail
 enforcement, other resources or Azure Policy assignment. It cannot verify
 saved-plan provenance, backend, target subscription or deployment.
 
-Run shift-left checks on proposed configuration and OPA
+Run shift-left checks on the configuration under review and OPA
 unit tests before deployment; verify policy assignment and effect at the
 intended scope, and monitor compliance and drift after deployment. Checks may
 not prove DNS, TLS clients, meaningful values or digest workflows. Owners must
@@ -239,7 +311,7 @@ that a real saved plan, backend or Azure resource was checked. No Azure backend
 initialisation, deployment, policy assignment or cloud evaluation occurred;
 the security review finding and integration validation remain unresolved.
 
-| Requirement | Planned positive and negative validation | Owner |
+| Requirement | Required positive and negative validation | Owner |
 | --- | --- | --- |
 | Registry contract | Review reported mock results; inspect plan and deployed resource for one Premium registry, public access, admin and anonymous pull disabled and bypass `None`; test invalid inputs. | Terraform engineer |
 | GR-001 | Resolve registry and data endpoints and reach the registry from approved client networks; verify public and unapproved paths are denied. | Network/platform owners |
@@ -248,29 +320,50 @@ the security review finding and integration validation remain unresolved.
 | Lifecycle controls | Test each Checkov check, OPA policy and unit test, and Azure Policy definition, assignment and effect against compliant and non-compliant cases. | Policy engineer |
 | Release integration | Assess and approve any import bypass or test an alternative; record source and destination digests, reject mismatch, and demonstrate runtime pull by approved digest. Test authorisation and failure handling. | Build/release, security and workload owners |
 
-## Limitations and operations
+## Operations
 
-Premium and private networking incur cost; validate pull capacity and budget.
 Define registry monitoring, audit review, retention, recovery and incident
-ownership before use. Protect approved artifacts using appropriate
-[image locks](https://learn.microsoft.com/azure/container-registry/container-registry-image-lock)
-only after testing lock/unlock authority and cleanup effects. Tag and manifest
-attributes are distinct; assess and test each intended protection. Locks are
-reversible operational controls, not universal or irreversible immutability.
-Lock both the tag and the manifest. `acr purge --include-locked` can unlock
-locked artefacts, so review purge tasks and who may run or change them
-([image locks](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-image-lock)).
-A digest
-identifies content but does not establish trusted provenance. An exception to a
-guardrail requires the documented approval and review process.
-Microsoft recommends unique deployment tags and locking in its
-[tagging guidance](https://learn.microsoft.com/azure/container-registry/container-registry-image-tag-version);
-digest promotion is the repository's proposal.
+ownership before use. Test lock and unlock authority and cleanup effects
+before relying on image locks; see
+[release and artefact protection](../../reference-architectures/containers/azure-container-registry-platform.md#release-and-artefact-protection).
+An exception to a guardrail requires the documented approval and review
+process.
 
 Coordinate through the repository owner with Terraform, policy, security and
 operational owners to obtain final test evidence and resolve the review finding
 and integration validation. Update evidence, control gaps and readiness only
 after review.
+
+## Known limitations
+
+- One registry only; no additional registries, geo-replication, networking,
+  DNS, role assignments, pipelines or runtime.
+- No CMK support. Assess any CMK requirement before registry creation.
+- No minimum TLS version is set or verified.
+- Guardrail checks are partial and no Azure Policy is assigned.
+- The GR-002 policy finding is unanswered.
+- No fail-closed saved-plan provenance workflow.
+- No Azure deployment or end-to-end verification.
+- Image scanning and image builds need another route; neither an agent pool
+  nor a firewall rule is supplied.
+- The module does not set the repository permission mode, ARM-audience token
+  policy, artefact export policy, untagged-manifest retention or soft delete.
+  No input exposes them; deployed values are unverified. Decide them using
+  [identity and access](../../reference-architectures/containers/azure-container-registry-platform.md#identity-and-access),
+  [export](../../reference-architectures/containers/azure-container-registry-platform.md#promotion-and-encryption-assessment),
+  [release protection](../../reference-architectures/containers/azure-container-registry-platform.md#release-and-artefact-protection) and
+  [recovery](../../reference-architectures/containers/azure-container-registry-platform.md#recovery). A change needs engineering and architecture
+  review.
+
+### Promotion gap for network-restricted registries
+
+This module fixes `network_rule_bypass_option` to `None`, so Azure-managed
+[ACR import](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-import-images)
+involving this restricted registry is blocked under the baseline. Neither an
+authorised bypass change nor an external controlled copy is provided or
+validated by this pattern. See the
+[platform assessment](../../reference-architectures/containers/azure-container-registry-platform.md#promotion-and-encryption-assessment)
+for import limits, options, exception requirements and owners.
 
 ## Related artefacts and sources
 
@@ -278,17 +371,26 @@ after review.
   [sample workload design](../../workload-designs/acr-sample.md),
   [requirement register](../../requirements/acr.yaml).
 - [Platform reference architecture](../../reference-architectures/containers/azure-container-registry-platform.md);
-  [workload-oriented draft](../../reference-architectures/containers/private-acr-image-release.md);
+  [workload-oriented reference](../../reference-architectures/containers/private-acr-image-release.md);
   [ACR service guide](../../service-guides/containers/azure-container-registry.md).
-- [ADR-0002, Proposed](../../adrs/0002-immutable-container-promotion-acr.md);
+- [ADR-0002, Recommended](../../adrs/0002-immutable-container-promotion-acr.md);
   [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md).
 - Microsoft Learn: [ACR overview](https://learn.microsoft.com/azure/container-registry/container-registry-intro),
+  [HTTPS support](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-intro#container-registry-security-and-access),
+  [private endpoints](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-private-endpoints),
   [image import](https://learn.microsoft.com/azure/container-registry/container-registry-import-images),
   [ACR authentication](https://learn.microsoft.com/azure/container-registry/container-registry-authentication),
+  [ACR encryption and keys](https://learn.microsoft.com/en-us/azure/container-registry/tutorial-customer-managed-keys),
+  [role assignment mode](https://learn.microsoft.com/azure/container-registry/container-registry-rbac-built-in-roles-overview),
+  [service tiers](https://learn.microsoft.com/azure/container-registry/container-registry-skus),
+  [SKU features](https://learn.microsoft.com/azure/container-registry/container-registry-skus#sku-features-and-limits),
+  [image locks](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-image-lock),
+  [image tagging](https://learn.microsoft.com/azure/container-registry/container-registry-image-tag-version),
   [Private Endpoint DNS](https://learn.microsoft.com/azure/private-link/private-endpoint-dns).
 - Evidence-verifier findings supplied on 2026-12-08 verify the specific
   Private Link, private DNS, public-access separation, import bypass,
-  at-rest encryption, HTTPS support and lock statements above against the
+  at-rest encryption, HTTPS support and lock statements, in this pattern or
+  the platform reference architecture, against the
   cited Microsoft sources. They do not verify deployment, control coverage,
   other linked claims or a minimum TLS version. Recheck current documentation
   and the target environment before implementation.

@@ -1,6 +1,7 @@
 ---
 type: reference-architecture
-status: outline
+maturity: guidance
+outline: true
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -9,16 +10,16 @@ review_by: 2027-06-08
 
 ## Status, scope and contract
 
-Outline draft 0.1, not a full reference design; 2026-12-08; data/block-storage domain with compute, security and
+Outline design 0.1, not a full reference design; 2026-12-08; data/block-storage domain with compute, security and
 management dependencies; owner and review unverified. The
-[VM draft](../compute/azure-virtual-machine-platform.md) covers VM disk
+[VM design](../compute/azure-virtual-machine-platform.md) covers VM disk
 protection hand-off, not disk variants, attachment and operational lifecycle;
-this draft complements it without changing compute ownership.
+this complements it without changing compute ownership.
 [Shared baseline](selection-platform-common.md) provides S-REQ-001–006,
 provenance, lifecycle, control and gate gaps.
 
 VM consumers request OS and data disk candidates and supply VM size, workload
-I/O, guest filesystem, classification and recovery needs. Platform proposes
+I/O, guest filesystem, classification and recovery needs. Platform recommends
 disk lifecycle and configuration; compute owner manages VM attachment and
 guest boundary; consumer owns application consistency and data validation;
 recovery and key teams own agreed dependencies. Disk types, interface
@@ -36,7 +37,7 @@ services are external; guest file permissions and application consistency
 remain consumer responsibilities. Do not model VM disk attachment as a
 Private Link endpoint.
 
-| ID and requirements | Proposed choice and trade-off; no decision accepted |
+| ID and requirements | Recommended choice and trade-off; no decision accepted |
 | --- | --- |
 | MD-D1; S-REQ-001 | Evaluate disk types and attachment against VM, zone, size and workload needs; higher performance can increase cost and compatibility constraints. Standard HDD as an OS disk retires on 8 September 2028 (MD-SRC-001). |
 | MD-D2; S-REQ-002 | Verify disk encryption, host and guest paths, key ownership and privileged management; apply network guardrails to actual VM and management flows, not a presumed disk endpoint. Server-side encryption is always on. Use encryption at host for new VMs: Azure Disk Encryption retires on 15 September 2028, after which disks it encrypted fail to unlock after reboot (MD-SRC-002). Private Link and `NetworkAccessPolicy` can restrict disk import and export (MD-SRC-001). |

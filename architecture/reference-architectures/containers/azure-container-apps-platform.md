@@ -1,6 +1,6 @@
 ---
 type: reference-architecture
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -11,16 +11,16 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status | Draft; not approved or verified end-to-end |
+| Maturity | Guidance; not verified end-to-end |
 | Version | 0.1 |
 | Domain | [Containers](../../capabilities/azure-domain-register.yaml); networking, identity, security and governance dependencies |
 | Owner | Platform owner unverified |
-| Last reviewed | 2026-12-08; repository context and drafting source check |
+| Last reviewed | 2026-12-08; repository context and authoring source check |
 
 ## Business need and platform outcome
 
 The programme request asks for a reusable Azure Container Apps platform
-architecture (SRC-001). The proposed outcome is a managed serverless container
+architecture (SRC-001). The recommended outcome is a managed serverless container
 service with a clear consumer and operating contract. This is not a workload,
 application or data design. Business sponsor, current baseline, future
 deployment and success measures are unverified.
@@ -37,30 +37,30 @@ consumer-specific service levels remain external.
 Assume landing-zone placement, identity, network, DNS, registry, telemetry and
 support can be supplied by enterprise owners. Validate each assumption before
 onboarding. Region, service variant, traffic, classification, quota and
-compliance requirements are unknown; this is a proposed direction, not an
+compliance requirements are unknown; this is a recommended direction, not an
 observed or implemented target.
 
 ### Platform service contract
 
-| Element | Proposed scope or gap | Owner and evidence |
+| Element | Recommended scope or gap | Owner and evidence |
 | --- | --- | --- |
 | Consumers and interfaces | Authorised teams submit container app configuration through agreed management interfaces; clients use separately approved ingress paths. Interface versions, eligibility and tenancy TBD. | Platform, identity and consumer owners; agreement missing. |
 | Variants and prerequisites | Assess environment, ingress and scaling choices for intended consumers; verify available variants and constraints, identity, registry, connectivity, quota and region. No variant is yet supported by contract. | Platform and dependency owners; configuration and compatibility unverified. |
 | Service expectations | Availability, support hours, response times, SLO, RTO, RPO, capacity and retention are TBD; no commitment. | Accountable owner and agreement unverified. |
-| Ownership | Platform proposes to operate the shared service, access and integrations; consumers own images, app configuration and workload recovery; enterprise teams own shared dependencies. | Handoffs and provider responsibilities unverified. |
+| Ownership | Platform recommends to operate the shared service, access and integrations; consumers own images, app configuration and workload recovery; enterprise teams own shared dependencies. | Handoffs and provider responsibilities unverified. |
 
 ## Requirements and traceability
 
-Requirements are draft design responses to the task and existing repository
+Requirements are design responses to the task and existing repository
 guardrails, not separately approved organisational targets. The request is
 not a versioned requirements record.
 In tables below, bare three-digit numbers denote ACA-REQ identifiers.
 
 | Source ID | Source and status |
 | --- | --- |
-| SRC-001 | Programme task, 2026-12-08: two platform drafts, contracts, traceability, threats, operations and evidence gaps; no approval of this design stated. |
+| SRC-001 | Programme task, 2026-12-08: two platform designs, contracts, traceability, threats, operations and evidence gaps; no approval of this design stated. |
 | SRC-002 | [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md): repository requirements, subject to actual resource and path applicability. |
-| SRC-003 | [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) and [ADR-0002](../../adrs/0002-immutable-container-promotion-acr.md), both Proposed, dated 2026-12-07. |
+| SRC-003 | [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) and [ADR-0002](../../adrs/0002-immutable-container-promotion-acr.md), both Recommended, dated 2026-12-07. |
 | SRC-004 | [Container Apps overview](https://learn.microsoft.com/en-us/azure/container-apps/overview): opened and checked 2026-12-08; describes managed serverless containers and ingress and scaling features. |
 
 | Requirement | Source and acceptance | Response and pattern | Validation / owner |
@@ -75,8 +75,8 @@ In tables below, bare three-digit numbers denote ACA-REQ identifiers.
 
 | Record | Version, provenance and source of truth | Trace and verification |
 | --- | --- | --- |
-| ACA-REQ-001–007 and ACA-DEC-001–007 | This draft 0.1; canonical requirements and approval record unverified. | Trace below; owner and acceptance missing. |
-| ADR-0001/0002 | Repository ADRs, 2026-12-07, Proposed; not accepted. | ACA-DEC-002/007; applicability needs review. |
+| ACA-REQ-001–007 and ACA-DEC-001–007 | This design 0.1; canonical requirements and approval record unverified. | Trace below; owner and acceptance missing. |
+| ADR-0001/0002 | Repository ADRs, 2026-12-07, Recommended; not accepted. | ACA-DEC-002/007; applicability needs review. |
 | Pattern and controls | [Pattern index](../../patterns/README.md), [control inventory](../../../infra/policy-as-code/README.md), working-tree revision unverified. | No Container Apps golden component identified; see deployment and guardrails. |
 | Tests and evidence | No Container Apps test report, tested revision or deployed evidence identified. | Engineering and security to establish evidence; shared machine-readable traceability model not identified. |
 
@@ -86,13 +86,13 @@ In tables below, bare three-digit numbers denote ACA-REQ identifiers.
 
 **Diagram placeholders — pending, not rendered.** Request a context
 and logical view for platform architects, and a deployment/network view once
-environment and connectivity decisions are confirmed. Show proposed platform
+environment and connectivity decisions are confirmed. Show recommended platform
 and external services, responsibility and trust boundaries, direction of
 flows, and unknown regions and paths. Editable source and rendered figures
 do not exist; owner and review date are unverified. Follow the
 [diagram standard](../../diagrams/README.md).
 
-Proposed flows, not evidence of deployment:
+Recommended flows, not evidence of deployment:
 
 1. An authorised operator manages platform environments; a consumer submits
    container configuration through the agreed management boundary.
@@ -112,14 +112,14 @@ available for each path or that an ingress choice secures all traffic.
 | Building block | Role and requirement | Interface / dependency | Owner and evidence |
 | --- | --- | --- | --- |
 | Container Apps platform and environment | Managed serverless container capability, ACA-REQ-001, 005–006 | Management and consumer configuration interfaces; environment variants and versions unverified. | Platform owner; SRC-004 supports only overview claims. |
-| Ingress and scaling | Proposed platform options, ACA-REQ-002, 006 | Client entry and scaling configuration; actual modes, limits and compatibility to verify. | Platform and network owners; no selected configuration. |
+| Ingress and scaling | Recommended platform options, ACA-REQ-002, 006 | Client entry and scaling configuration; actual modes, limits and compatibility to verify. | Platform and network owners; no selected configuration. |
 | Identity and connectivity | Trust, DNS and routes, ACA-REQ-002–003 | Enterprise identity, authorisation and network services; GR-002 prefers managed identity where supported. | Identity/network owners; capability and assignments unverified. |
-| Registry and release | Image supply, ACA-REQ-007 | External registry and release process; verify digest references and access. | Release/registry owners; [ACR platform](azure-container-registry-platform.md) is draft. |
+| Registry and release | Image supply, ACA-REQ-007 | External registry and release process; verify digest references and access. | Release/registry owners; [ACR platform](azure-container-registry-platform.md) is design. |
 | Telemetry and governance | Monitoring and allocation, ACA-REQ-004–006 | External signals, alert routes, tags and policy scopes. | Operations/governance owners; integration unverified. |
 
 ### Enterprise integration
 
-| Area | Dependency and proposed responsibility | Evidence or gap |
+| Area | Dependency and recommended responsibility | Evidence or gap |
 | --- | --- | --- |
 | Landing zone | Enterprise supplies placement and shared services; platform checks quota and region. | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffolding only. |
 | Identity | Identity owner supplies identities and access lifecycle; consumer requests least privilege. | Supported identity paths and assignments unverified. |
@@ -129,19 +129,19 @@ available for each path or that an ingress choice secures all traffic.
 
 ## Technical design and decisions
 
-All local decisions are **proposals**, not accepted ADRs. Decision-makers are
+All local decisions are **recommendations**, not accepted ADRs. Decision-makers are
 unconfirmed roles. Details beyond SRC-004 need current primary-source
 verification.
 
-| Decision ID | Requirements | Proposal, rationale and trade-off | Status / owner |
+| Decision ID | Requirements | Recommendation, rationale and trade-off | Status / owner |
 | --- | --- | --- | --- |
-| ACA-DEC-001 | 001, 005 | Define a managed container service contract and evaluate environment boundaries per trust and operating needs. Shared environments may reduce duplication but require isolation assessment. | Proposed; SRC-004; platform owner. |
+| ACA-DEC-001 | 001, 005 | Define a managed container service contract and evaluate environment boundaries per trust and operating needs. Shared environments may reduce duplication but require isolation assessment. | Recommended; SRC-004; platform owner. |
 | ACA-DEC-002 | 002 | Select ingress exposure, egress, DNS and segmentation after confirming context and service support; apply GR-001 and assess ADR-0001. | Open; network/platform owners. |
-| ACA-DEC-003 | 003 | Separate operator, consumer and runtime access and protect data and paths under GR-002; verify supported identity, encryption, key and TLS choices. | Proposed; security/identity owners. |
-| ACA-DEC-004 | 004 | Apply GR-003 tags to supported resources and establish attribution for others. | Proposed; governance owner. |
+| ACA-DEC-003 | 003 | Separate operator, consumer and runtime access and protect data and paths under GR-002; verify supported identity, encryption, key and TLS choices. | Recommended; security/identity owners. |
+| ACA-DEC-004 | 004 | Apply GR-003 tags to supported resources and establish attribution for others. | Recommended; governance owner. |
 | ACA-DEC-005 | 005 | Agree monitoring, recovery and change boundaries with consumers and enterprise operators; validate dependencies. | Open; operations owner. |
-| ACA-DEC-006 | 006 | Offer only verified scaling options and limits after representative testing; assess cost and capacity alongside responsiveness. | Proposed; platform owner. |
-| ACA-DEC-007 | 007 | Assess ADR-0002's recorded digest and provenance flow with an external registry; verify compatibility and delivery path. | Proposed ADR, not a runtime capability claim; release owner. |
+| ACA-DEC-006 | 006 | Offer only verified scaling options and limits after representative testing; assess cost and capacity alongside responsiveness. | Recommended; platform owner. |
+| ACA-DEC-007 | 007 | Assess ADR-0002's recorded digest and provenance flow with an external registry; verify compatibility and delivery path. | Recommended ADR, not a runtime capability claim; release owner. |
 
 ### Alternatives and variants
 
@@ -149,7 +149,7 @@ verification.
 | --- | --- | --- |
 | Shared environment | 001–003, 005; assess for consumers with compatible trust and operating needs. | Fewer shared services may simplify operations but increase shared-failure and isolation concerns; service behaviour unverified. |
 | Separate environments | 001–003, 005; assess where boundaries or lifecycle needs differ. | More resources and coordination; isolation and cost must be validated, not assumed. |
-| AKS | 001, 006; consider where a Kubernetes-facing interface or control need drives selection. | Different service contract and operating burden; compare [AKS draft](azure-kubernetes-service-platform.md); no selection approved. |
+| AKS | 001, 006; consider where a Kubernetes-facing interface or control need drives selection. | Different service contract and operating burden; compare [AKS design](azure-kubernetes-service-platform.md); no selection approved. |
 
 ## Security and threat model
 
@@ -158,11 +158,11 @@ consumer traffic, secrets and telemetry. Trust boundaries and flows are
 described above. No platform threat model or risk acceptance was identified;
 security owner must conduct one. The following are candidate threats only.
 
-| Threat | Requirements / controls | Proposed mitigation and owner | Tests / residual risk |
+| Threat | Requirements / controls | Recommended mitigation and owner | Tests / residual risk |
 | --- | --- | --- | --- |
 | ACA-TH-001: unauthorised management or tenant access | 001, 003; GR-002 | Separate privileges and review environment sharing; identity/security owners. | Negative access and isolation tests missing; residual risk acceptance unverified. |
 | ACA-TH-002: unintended ingress or egress | 002; GR-001 | Approve exposure and allowed paths, verify DNS and segmentation; network/platform owners. | Reachability and denial tests missing; exposure and exception acceptance unverified. |
-| ACA-TH-003: compromised image or pull identity | 003, 007; GR-002; ADR-0002 Proposed | Verify provenance and digest and protect pull path and identity; release/security owners. | Integration tests missing; digest does not establish trust. |
+| ACA-TH-003: compromised image or pull identity | 003, 007; GR-002; ADR-0002 Recommended | Verify provenance and digest and protect pull path and identity; release/security owners. | Integration tests missing; digest does not establish trust. |
 | ACA-TH-004: secret disclosure or service disruption | 003, 005; GR-002 | Assess secret handling, encrypted transport, telemetry and recovery; security/operations owners. | Configuration and recovery tests missing; risk owner and acceptance unverified. |
 
 ## Pattern selection
@@ -176,7 +176,7 @@ security owner must conduct one. The following are candidate threats only.
 ## Well-Architected Framework and evidence
 
 Platform-level assessment only, not certification. SRC-004 supports the
-overview, not detailed configuration or operational proposals below.
+overview, not detailed configuration or operational recommendations below.
 
 | Pillar | Requirements / decision | Trade-off and evidence gap |
 | --- | --- | --- |
@@ -198,7 +198,7 @@ remain unverified.
 | Onboarding | Define environment eligibility, access, ingress, capacity and hand-off. | Supply owner, image, network and scaling needs; test access. | Contract and onboarding runbook missing. |
 | Operations | Monitor service, scaling, capacity, incidents and cost; maintain and recover integrations. | Own workload behaviour and alerts; shared-service owners resolve dependencies. | Alert routes, on-call, support boundaries and exercises missing. |
 | Change and transition | Assess environment and interface compatibility, controls, dependency and consumer impact; stage change, communicate and define rollback triggers. | Test workload compatibility and migration. | Baseline, version compatibility and rollback feasibility unverified; define forward recovery where rollback is impossible. |
-| Exceptions and deprecation | Record scope, risk, compensating controls, approver and review/expiry; propose notice and retirement process. | Authorised risk owner accepts; consumers migrate. | No approved exception, schedule or acceptance. |
+| Exceptions and deprecation | Record scope, risk, compensating controls, approver and review/expiry; recommend notice and retirement process. | Authorised risk owner accepts; consumers migrate. | No approved exception, schedule or acceptance. |
 | Offboarding | Revoke access, retire resources and follow agreed retention/disposal process. | Authorise handover and removal of consumer assets. | Runbook and verification missing. |
 
 ## Deployment and guardrails
@@ -237,11 +237,11 @@ not prove live Azure assignment or runtime enforcement.
 
 ## Promotion gates and acceptance
 
-Proposed gates, subject to repository owner agreement; all remain open.
+Recommended gates, subject to repository owner agreement; all remain open.
 
 | Gate | Evidence / accountable reviewers |
 | --- | --- |
-| Draft review | Platform architect and repository owner review scope, sources, requirements and open items; acceptance missing. |
+| Design review | Platform architect and repository owner review scope, sources, requirements and open items; acceptance missing. |
 | Architecture approval | Architecture, security, engineering and operations independently review decisions, threat model, exceptions and responsibilities; acceptances missing. |
 | Deployable | Engineering, security and operations verify implementation, entrypoint, controls, tests and runbooks for intended use; evidence missing. |
 | Environment verification | Separately authorised operators verify placement, integrations, policy assignment and operations for the environment; no deployment requested or performed. |
@@ -276,9 +276,9 @@ does not prove live enforcement or operational acceptance.
 - [Compute selection guide](../../tech-select-guide/technology-selection-guide-compute.md);
   Container Apps-specific service guide and runtime pattern not identified.
 - [ACR service guide](../../service-guides/containers/azure-container-registry.md)
-  is draft; it concerns an optional external dependency.
-- [ADR catalogue](../../adrs/README.md); ADR-0001 and ADR-0002 are Proposed.
+  is design; it concerns an optional external dependency.
+- [ADR catalogue](../../adrs/README.md); ADR-0001 and ADR-0002 are Recommended.
 - [Container Apps overview](https://learn.microsoft.com/en-us/azure/container-apps/overview),
   opened and checked 2026-12-08 as stated in SRC-004.
 - No workload composition, Azure deployment, independent security review or
-  independent evidence-verifier review is claimed for this draft.
+  independent evidence-verifier review is claimed for this design.

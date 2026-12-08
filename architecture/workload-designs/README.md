@@ -1,7 +1,7 @@
 # Workload designs
 
 Fictitious, generic examples of how a workload uses golden components. They
-are not approved or deployed designs.
+are not deployed or tested designs.
 
 - [Private registry sample](acr-sample.md)
 - [Virtual network sample](virtual-network-sample.md)

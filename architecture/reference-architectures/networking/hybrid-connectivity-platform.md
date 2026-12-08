@@ -1,6 +1,6 @@
 ---
 type: reference-architecture
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -11,16 +11,16 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status | Draft; proposals only, not approved or deployable |
+| Maturity | Guidance; not deployable |
 | Version | 0.1 |
 | Domain | Networking; security, management and governance dependencies |
-| Owner | Network platform owner proposed; appointment unverified |
-| Last reviewed | 2026-12-08; drafting repository review |
+| Owner | Network platform owner recommended; appointment unverified |
+| Last reviewed | 2026-12-08; authoring repository review |
 
 ## Business need and platform outcome
 
 The [programme](../../../TODO.md) calls for a reusable hybrid connectivity
-capability. This draft proposes a platform interface between external networks
+capability. This design recommends a platform interface between external networks
 and Azure consumer networks, not a workload solution or a service commitment.
 Business sponsor, actual estate, requirements and accepted enterprise targets
 are unverified. No live environment, deployment or testing is documented here.
@@ -34,7 +34,7 @@ external network design, edge ingress and service-specific DNS are dependencies,
 not designed here. See [hub-and-spoke](hub-spoke-platform.md),
 [private service connectivity and DNS](private-service-connectivity-platform.md)
 and [network security and inspection](network-security-inspection-platform.md)
-for adjoining draft boundaries.
+for adjoining boundaries.
 
 Assume the network owner can reserve non-overlapping address space and that
 external owners supply routes, approved flows and provider contacts. The
@@ -47,14 +47,14 @@ addresses are specified.
 
 | Contract element | Agreed scope, expectation or gap | Owner and evidence |
 | --- | --- | --- |
-| Consumers and interfaces | Proposed connection requests, route and flow exchange, DNS hand-off and incident escalation; eligibility and interface versions TBD. | Network, consumer and external network owners; agreement unverified. |
+| Consumers and interfaces | Recommended connection requests, route and flow exchange, DNS hand-off and incident escalation; eligibility and interface versions TBD. | Network, consumer and external network owners; agreement unverified. |
 | Variants and prerequisites | Candidate VPN, provider connection or combined paths; region, connectivity, address plan, encryption and route policy must be assessed separately. | Network and provider owners; supported variants unverified. |
 | Service expectations | Availability, latency, throughput, support hours, RTO, RPO and change notice TBD; no SLO agreed. | Platform and consumer owners unconfirmed. |
 | Ownership and boundaries | Platform would operate Azure-side components; external/provider teams own their segments, consumers own workload flows and validation. | Escalation and accountability unverified. |
 
 ## Requirements and traceability
 
-These are draft responses to the programme and repository controls, not
+These are responses to the programme and repository controls, not
 accepted enterprise requirements. Acceptance criteria and a canonical shared
 machine-readable traceability model are unverified; repository owner to confirm.
 
@@ -62,7 +62,7 @@ machine-readable traceability model are unverified; repository owner to confirm.
 | --- | --- | --- |
 | HYC-SRC-001 | [Programme](../../../TODO.md), hybrid topic | Repository, 2026-12-08; detailed requirements unverified. |
 | HYC-SRC-002 | [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Repository guardrails; applicability below. |
-| HYC-SRC-003 | [Register](../../capabilities/azure-domain-register.yaml) v1 and [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) | ADR Proposed, 2026-12-07; neither confirms hybrid implementation. |
+| HYC-SRC-003 | [Register](../../capabilities/azure-domain-register.yaml) v1 and [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) | ADR Recommended, 2026-12-07; neither confirms hybrid implementation. |
 | HYC-SRC-004 | [VPN Gateway overview](https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-vpngateways) | Opened and checked 2026-12-08 for encrypted VPN. |
 | HYC-SRC-005 | [ExpressRoute introduction](https://learn.microsoft.com/en-us/azure/expressroute/expressroute-introduction) | Opened and checked 2026-12-08 for private connection via provider. Private connectivity does not establish encryption. |
 | HYC-SRC-006 | [ExpressRoute encryption](https://learn.microsoft.com/en-us/azure/expressroute/expressroute-about-encryption) | Opened and checked 2026-12-08: ExpressRoute traffic is not encrypted by default. |
@@ -77,8 +77,8 @@ machine-readable traceability model are unverified; repository owner to confirm.
 
 | Artefact or record and stable ID | Version or revision | Provenance and source of truth | Related IDs and links | Owner and verification |
 | --- | --- | --- | --- | --- |
-| HYC-REQ-001–005, HYC-DEC-001–004 | Draft 0.1 | This document; programme and guardrails above; approval record unknown. | Requirements, decisions and lifecycle tables. | Network owner to confirm. |
-| ADR-0001 | 2026-12-07 | [ADR](../../adrs/0001-hub-spoke-private-link-networking.md), Proposed; does not decide hybrid transport. | HYC-DEC-001–002. | Architecture owner; acceptance missing. |
+| HYC-REQ-001–005, HYC-DEC-001–004 | Design 0.1 | This document; programme and guardrails above; approval record unknown. | Requirements, decisions and lifecycle tables. | Network owner to confirm. |
+| ADR-0001 | 2026-12-07 | [ADR](../../adrs/0001-hub-spoke-private-link-networking.md), Recommended; does not decide hybrid transport. | HYC-DEC-001–002. | Architecture owner; acceptance missing. |
 | VNet pattern and component | Pattern 0.1; working revision unknown. | [Pattern](../../patterns/networking/virtual-network.md) says planned; [module](../../../infra/terraform/modules/networking/virtual-network/README.md) and [root](../../../infra/terraform/examples/virtual-network/README.md) exist. | HYC-REQ-001; status conflict, no gateway integration. | Repository/engineering owners reconcile and record tested revision. |
 | GR-001–003 | Guardrail files; revision unknown. | Intent is in HYC-SRC-002; [VNet control notes](../../../infra/policy-as-code/VNet.md) are partial and separate. | HYC-REQ-002–003, 005. | Policy owner to record applicable scope and evidence. |
 
@@ -89,7 +89,7 @@ machine-readable traceability model are unverified; repository owner to confirm.
 **Diagram placeholder:** show external network and provider
 boundaries, candidate VPN or provider connection, Azure gateway and hub,
 consumer spokes, optional separately owned inspection, DNS and management
-flows, direction and return paths. Mark every Azure building block proposed,
+flows, direction and return paths. Mark every Azure building block recommended,
 external dependencies separately owned and all uninspected paths explicit.
 Editable source and render are missing.
 
@@ -103,16 +103,16 @@ VPN encryption and ExpressRoute provider connectivity are distinct capabilities
 (HYC-SRC-004–005). ExpressRoute traffic is not encrypted by default
 (HYC-SRC-006), so GR-002 needs an explicit encryption design on that path.
 Neither option proves endpoint authorisation or end-to-end
-encryption. Existing Azure baseline is unknown; the target is only a proposal.
+encryption. Existing Azure baseline is unknown; the target is only a recommendation.
 
 ### Components, standards and interfaces
 
 | Building block or service | Platform role and requirement IDs | Interface, standard or dependency | Owner and evidence |
 | --- | --- | --- | --- |
 | VPN gateway or provider connection | Candidate hybrid transport; HYC-REQ-001, 004–005. | Provider hand-off, selected gateway and regional/SKU support; VPN configuration and compatibility need verification. | Network/provider owners; HYC-SRC-004–005, design unverified. |
-| Hub, routes and inspection | Controlled path to consumers; HYC-REQ-001–002. | Approved flows, route exchange and return paths; [hub draft](hub-spoke-platform.md) and [inspection draft](network-security-inspection-platform.md). | Network/security owners; no path evidence. |
+| Hub, routes and inspection | Controlled path to consumers; HYC-REQ-001–002. | Approved flows, route exchange and return paths; [hub design](hub-spoke-platform.md) and [inspection design](network-security-inspection-platform.md). | Network/security owners; no path evidence. |
 | Encryption and identity | Protect traffic and management; HYC-REQ-003. | Approved encrypted transport, key/certificate lifecycle, scoped access; workload endpoints remain consumer-owned. | Security/identity/consumer owners; GR-002, settings unverified. |
-| DNS, telemetry and tags | Resolution, operation and cost attribution; HYC-REQ-001, 004–005. | [DNS draft](private-service-connectivity-platform.md), incident destination and GR-003 values. | DNS/operations/governance owners; integration unverified. |
+| DNS, telemetry and tags | Resolution, operation and cost attribution; HYC-REQ-001, 004–005. | [DNS design](private-service-connectivity-platform.md), incident destination and GR-003 values. | DNS/operations/governance owners; integration unverified. |
 
 ### Enterprise integration
 
@@ -126,17 +126,17 @@ encryption. Existing Azure baseline is unknown; the target is only a proposal.
 
 ## Technical design and decisions
 
-All decisions are proposed, with accountable decision-makers unconfirmed.
+All decisions are recommended, with accountable decision-makers unconfirmed.
 Review consequential transport, routing and encryption choices for a future
 ADR; [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) is
-Proposed, not an accepted hybrid decision.
+Recommended, not an accepted hybrid decision.
 
 | Decision ID | Requirement IDs | Choice, rationale and trade-off | Status and evidence | Owner |
 | --- | --- | --- | --- | --- |
-| HYC-DEC-001 | HYC-REQ-001, 004–005 | Select VPN or provider connection against requirements rather than mandate one; shared transport reduces duplication but couples consumers. | Proposed; HYC-SRC-004–005; capacity and availability unverified. | Network/architecture. |
-| HYC-DEC-002 | HYC-REQ-001–002 | Explicit route and flow policy, including return and alternate paths; control increases coordination and complexity. | Proposed; GR-001. | Network/security. |
-| HYC-DEC-003 | HYC-REQ-003 | Verify encryption separately on every relevant segment and endpoint; private provider connectivity alone is not encryption. Additional encryption adds key management and possible overhead. | Proposed; GR-002, HYC-SRC-004–005. | Security/consumer. |
-| HYC-DEC-004 | HYC-REQ-004–005 | Assess independent failure domains, provider support, capacity and shared charges before choosing redundancy. | Proposed; targets and evidence missing. | Operations/network/FinOps. |
+| HYC-DEC-001 | HYC-REQ-001, 004–005 | Select VPN or provider connection against requirements rather than mandate one; shared transport reduces duplication but couples consumers. | Recommended; HYC-SRC-004–005; capacity and availability unverified. | Network/architecture. |
+| HYC-DEC-002 | HYC-REQ-001–002 | Explicit route and flow policy, including return and alternate paths; control increases coordination and complexity. | Recommended; GR-001. | Network/security. |
+| HYC-DEC-003 | HYC-REQ-003 | Verify encryption separately on every relevant segment and endpoint; private provider connectivity alone is not encryption. Additional encryption adds key management and possible overhead. | Recommended; GR-002, HYC-SRC-004–005. | Security/consumer. |
+| HYC-DEC-004 | HYC-REQ-004–005 | Assess independent failure domains, provider support, capacity and shared charges before choosing redundancy. | Recommended; targets and evidence missing. | Operations/network/FinOps. |
 
 Exceptions need scope, risk, compensating controls, accountable approver,
 review or expiry and evidence; none is approved here.
@@ -215,12 +215,12 @@ assignment or enforcement. Command, result, date and revision are missing.
 
 ## Promotion gates and acceptance
 
-Gates and decision rights are proposed, subject to repository owner agreement.
+Gates and decision rights are recommended, subject to repository owner agreement.
 Independent reviews are separate; no acceptance is recorded.
 
 | Example gate | Prompts for acceptance and evidence | Accountable reviewers and outcome |
 | --- | --- | --- |
-| Draft | Scope, source, requirements, contract and open risks ready for review? | Network architect and repository owner; unverified. |
+| Design | Scope, source, requirements, contract and open risks ready for review? | Network architect and repository owner; unverified. |
 | Architecture approval | Threat model, alternatives, exceptions and ownership reviewed independently? | Architecture, security, engineering and operations reviewers; each acceptance missing. |
 | Deployable | Component, root, tests, lifecycle controls and runbooks evidenced at a named revision? | Engineering, security and operations reviewers; each acceptance missing. |
 | Environment verification | Separately authorised checks of provider, paths, encryption and operations in the intended environment. | Environment owner and operators; authorisation and evidence missing. Not a prerequisite for general architecture approval. |
@@ -247,8 +247,8 @@ Independent reviews are separate; no acceptance is recorded.
   [networking patterns](../../patterns/networking/README.md);
   [ADR catalogue](../../adrs/README.md). Hybrid-specific service guide and
   pattern are gaps.
-- [Older workload draft](hub-spoke-landing-zone.md) is not this platform
-  design. Related platform drafts are linked under boundaries.
+- [Older workload design](hub-spoke-landing-zone.md) is not this platform
+  design. Related platform designs are linked under boundaries.
 - Microsoft Learn: HYC-SRC-004–006 above; [WAF pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars)
   linked for context. Opened and checked 2026-12-08; behaviour and limits
   unverified.

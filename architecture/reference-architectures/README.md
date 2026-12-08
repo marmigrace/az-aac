@@ -32,9 +32,9 @@ categories follow the domains in
 | [Networking](./networking/) | Network topology, connectivity and private service access |
 | [Security](./security/) | Security services and cross-domain security architecture |
 
-## Older workload-oriented drafts
+## Older workload-oriented designs
 
-These existing documents are older workload-oriented drafts, not platform RAs.
+These existing documents are older workload-oriented designs, not platform RAs.
 They have not been migrated to the platform reference design:
 
 - [Private registry and controlled image release](containers/private-acr-image-release.md)

@@ -31,3 +31,12 @@ variable "tags" {
   type     = map(string)
   nullable = false
 }
+
+variable "subnets" {
+  type = map(object({
+    name             = string
+    address_prefixes = list(string)
+  }))
+  default  = {}
+  nullable = false
+}

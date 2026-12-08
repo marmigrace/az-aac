@@ -1,6 +1,6 @@
 ---
 type: reference-architecture
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -9,9 +9,9 @@ review_by: 2027-06-08
 
 ## Document information
 
-Draft 0.1, 2026-12-08. Data domain; networking, security, provider and
+Design 0.1, 2026-12-08. Data domain; networking, security, provider and
 management dependencies. Accountable owner, baseline and deployment are
-unverified. This is a proposed technology boundary, not a workload design,
+unverified. This is a recommended technology boundary, not a workload design,
 deployment or approved exception.
 
 ## Business need, scope and contract
@@ -31,12 +31,12 @@ Edition in the
 Workload schema, application architecture and business
 continuity decisions remain with consumers.
 
-| Contract element | Proposal and gaps |
+| Contract element | Recommendation and gaps |
 | --- | --- |
 | Consumers and interfaces | Workload teams request Oracle database capacity and connectivity; database client and cloud management interfaces and versions are unagreed. |
 | Variants and prerequisites | Assess available Database@Azure offerings, region, capacity, Oracle and Azure accounts, tenancy, commercial subscription and network integration. Consumer supplies vendor certification, edition, feature, scale, data residency and recovery needs. Availability and release status must be verified. |
 | Expectations | SLO, support hours, capacity, RPO/RTO, retention and onboarding lead time are unverified; no service commitment exists. |
-| Ownership | Platform proposes Azure integration and service configuration; Oracle and Microsoft provider duties and support escalation must be confirmed contractually. Consumer owns data, schema, application and recovery acceptance; enterprise provides identity, connectivity, DNS, policy and monitoring. No hand-off is accepted. |
+| Ownership | Platform recommends Azure integration and service configuration; Oracle and Microsoft provider duties and support escalation must be confirmed contractually. Consumer owns data, schema, application and recovery acceptance; enterprise provides identity, connectivity, DNS, policy and monitoring. No hand-off is accepted. |
 
 ## Requirements and traceability
 
@@ -44,10 +44,10 @@ ODA-SRC-003 is [GR-001](../../guardrails/GR-001-network-isolation.md),
 [GR-002](../../guardrails/GR-002-encryption-and-tls.md) and
 [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md). Sources
 establish scope and repository intent, not approved workload targets.
-The IDs below are local to this draft v0.1; revision, canonical shared model
+The IDs below are local to this design v0.1; revision, canonical shared model
 and acceptance are unverified.
 
-| Requirement | Source, proposed decision and controls | Validation and owner |
+| Requirement | Source, recommended decision and controls | Validation and owner |
 | --- | --- | --- |
 | ODA-REQ-001: assess Oracle compatibility and provider contract | 001/002; ODA-DEC-001. | Consumer and vendor verify edition, RAC/Exadata, region and certification. |
 | ODA-REQ-002: protect client, admin and provider boundaries | 003; ODA-DEC-002, GR-001/002. | Security/network test paths, identity, TLS and keys. |
@@ -60,7 +60,7 @@ and acceptance are unverified.
 **Diagram placeholder:** create editable logical and trust-boundary views
 showing consumers, Azure network and management, Oracle provider and database
 infrastructure, identity, DNS, telemetry, backup and optional recovery paths.
-Label proposed versus external and show administrative and data flows
+Label recommended versus external and show administrative and data flows
 separately. No diagram or visual inspection exists.
 
 Clients connect across an agreed Azure-to-database network boundary; operators
@@ -70,7 +70,7 @@ organisational boundaries. Landing-zone, DNS, identity, monitoring and key
 services are external dependencies, not assumed implemented. Their compatibility
 and ownership need agreement.
 
-| Decision | Requirements | Proposal and trade-off |
+| Decision | Requirements | Recommendation and trade-off |
 | --- | --- | --- |
 | ODA-DEC-001 | 001 | Assess Oracle Database@Azure for Oracle-specific requirements, including Exadata and RAC only where supported in the chosen offering. Compare a VM alternative on certification, licensing, availability, portability and operational duties. Oracle and Microsoft describe the joint offering in the [Microsoft FAQ](https://learn.microsoft.com/en-us/azure/oracle/oracle-db/faq-oracle-database-azure); provider and commercial scope must be checked. |
 | ODA-DEC-002 | 002 | Design the provider network integration, address planning, DNS, identity, administrative access, encrypted client paths and key custody explicitly. GR-001 private endpoints are the default only where supported; document unsupported paths or justified exposure with compensating controls, approver and expiry. Private network placement does not replace database authorisation. |
@@ -91,7 +91,7 @@ Assets include database contents, backups, privileged accounts, keys,
 configuration and provider links. Client, management, backup, provider and
 monitoring flows cross trust boundaries. Formal threat review is outstanding.
 
-| Risk | Requirement and proposed mitigation | Evidence and residual risk |
+| Risk | Requirement and recommended mitigation | Evidence and residual risk |
 | --- | --- | --- |
 | ODA-RISK-001: cross-provider or privileged access compromise | 002; GR-001/002; security and provider owners restrict and audit access. | Network, identity and denial tests absent; risk acceptance unverified. |
 | ODA-RISK-002: backup, key or regional failure | 003; GR-002; data and provider owners define recovery and key custody. | Restore and failure tests absent; residual data loss remains possible. |
@@ -136,7 +136,7 @@ and expiry. Offboarding requires authorised export, retention, disposal, key
 and access removal and provider contract termination. All procedures and
 responsibilities remain unagreed.
 
-Proposed gates: platform owner reviews draft; architecture, security,
+Recommended gates: platform owner reviews design; architecture, security,
 engineering and operations separately approve design and threat model;
 engineering, security and operations verify deployability, tests and
 runbooks. Environment authorisation and live verification are separate.
@@ -150,7 +150,7 @@ No gate or exception acceptance is evidenced.
 | ODA-OPEN-004 | Engineering/policy/operations establish patterns, control lifecycle, deployment, diagrams and separate gate evidence. |
 
 Drafting validation: selection guide, template, register, guardrails
-and related data drafts were read. Cited Microsoft Learn sources were opened
+and related data designs were read. Cited Microsoft Learn sources were opened
 and checked 2026-12-08; no automated check, control test, deployment or Azure verification was performed.
 
 ### Validation checklist

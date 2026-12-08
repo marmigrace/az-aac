@@ -4,7 +4,7 @@ domains:
     description: >-
       Network topology, segmentation, connectivity, and private service access.
       The virtual-network module exists; private-link-dns is planned. The VNet
-      pattern remains planned and end-to-end verification is outstanding.
+      pattern is buildable and end-to-end verification is outstanding.
     adrs:
       - ADR-0001
     guardrails:

@@ -1,0 +1,115 @@
+# Azure Container Registry requirements mapped to Well-Architected Framework checklist codes.
+# The mapping is repository judgement, not a Microsoft assessment. See README.md.
+# Titles are shortened from the checklist wording.
+version: 1
+requirements_register: architecture/requirements/acr.yaml
+sources_checked: 2026-12-08
+service_guide:
+  url: null
+  note: No WAF service guide for Container Registry was listed in the service guide catalogue.
+codes:
+  "RE:04":
+    title: Define reliability and recovery targets
+    url: https://learn.microsoft.com/en-us/azure/well-architected/reliability/metrics
+  "RE:09":
+    title: Tested, documented disaster recovery plans
+    url: https://learn.microsoft.com/en-us/azure/well-architected/reliability/disaster-recovery
+  "SE:02":
+    title: Secure development lifecycle
+    url: https://learn.microsoft.com/en-us/azure/well-architected/security/secure-development-lifecycle
+  "SE:03":
+    title: Classify data and apply labels
+    url: https://learn.microsoft.com/en-us/azure/well-architected/security/data-classification
+  "SE:05":
+    title: Identity and access management
+    url: https://learn.microsoft.com/en-us/azure/well-architected/security/identity-access
+  "SE:06":
+    title: Isolate, filter and control network traffic
+    url: https://learn.microsoft.com/en-us/azure/well-architected/security/networking
+  "SE:07":
+    title: Encrypt data
+    url: https://learn.microsoft.com/en-us/azure/well-architected/security/encryption
+  "SE:08":
+    title: Harden workload components
+    url: https://learn.microsoft.com/en-us/azure/well-architected/security/harden-resources
+  "CO:02":
+    title: Create and maintain a cost model
+    url: https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/cost-model
+  "CO:03":
+    title: Collect and review cost data
+    url: https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/collect-review-cost-data
+  "CO:10":
+    title: Optimise data costs
+    url: https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/optimize-data-costs
+  "OE:02":
+    title: Standardise operations tasks
+    url: https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/formalize-operations-tasks
+  "OE:04":
+    title: Standardise development and quality practices
+    url: https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/tools-processes
+  "OE:06":
+    title: Build a workload supply chain
+    url: https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/workload-supply-chain
+  "OE:11":
+    title: Safe deployment practices
+    url: https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/safe-deployments
+  "PE:01":
+    title: Define performance targets
+    url: https://learn.microsoft.com/en-us/azure/well-architected/performance-efficiency/performance-targets
+  "PE:02":
+    title: Conduct capacity planning
+    url: https://learn.microsoft.com/en-us/azure/well-architected/performance-efficiency/capacity-planning
+  "PE:03":
+    title: Select the right services
+    url: https://learn.microsoft.com/en-us/azure/well-architected/performance-efficiency/select-services
+mappings:
+  - id: ACR-REQ-001
+    waf: ["OE:04"]
+    note: 'A documented contract with ownership boundaries is standardised documentation and role definition.'
+  - id: ACR-REQ-002
+    waf: ["SE:06"]
+  - id: ACR-REQ-003
+    waf: ["SE:07"]
+  - id: ACR-REQ-004
+    waf: ["CO:03", "SE:03"]
+    note: 'Tags support cost data; data_classification labels the resource.'
+  - id: ACR-REQ-005
+    waf: ["SE:02", "OE:06"]
+  - id: ACR-REQ-006
+    waf: ["RE:04"]
+  - id: ACR-REQ-007
+    waf: ["PE:01", "PE:02", "PE:03"]
+  - id: ACR-REQ-008
+    waf: ["SE:06", "SE:08"]
+  - id: ACR-REQ-009
+    waf: ["SE:05", "SE:08"]
+  - id: ACR-REQ-010
+    waf: ["SE:02", "OE:06"]
+    note: 'Locks protect the integrity of released artefacts.'
+  - id: ACR-REQ-011
+    waf: ["CO:03", "SE:03"]
+    note: 'An approved catalogue keeps cost and classification values consistent.'
+  - id: ACR-REQ-012
+    waf: ["SE:06"]
+    note: 'Name resolution is part of the private network path.'
+  - id: ACR-REQ-013
+    waf: ["SE:07"]
+  - id: ACR-REQ-014
+    waf: ["SE:05"]
+  - id: ACR-REQ-015
+    waf: ["SE:02", "OE:06"]
+  - id: ACR-REQ-016
+    waf: ["SE:02", "OE:06", "OE:11"]
+  - id: ACR-REQ-017
+    waf: ["CO:10"]
+    note: 'The checklist places retention under data costs; the requirement itself states no cost aim.'
+  - id: ACR-REQ-018
+    waf: ["RE:09"]
+  - id: ACR-REQ-019
+    waf: ["CO:02", "CO:03"]
+  - id: ACR-REQ-020
+    waf: ["SE:05", "SE:08"]
+  - id: ACR-REQ-021
+    waf: ["SE:05", "OE:02"]
+  - id: ACR-REQ-022
+    waf: ["CO:03"]

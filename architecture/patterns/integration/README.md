@@ -1,7 +1,11 @@
 # Integration patterns
 
-Scope: messaging and application integration. No patterns are documented or
-deployable here yet.
+Scope: messaging and application integration. No pattern is deployable yet.
+
+| Pattern | Maturity |
+| --- | --- |
+| [Private event streaming with Event Hubs](private-event-hubs.md) | Guidance only, no Terraform yet |
+| [Event distribution with Event Grid](event-grid-event-distribution.md) | Guidance only, no Terraform yet |
 
 The [domain register](../../capabilities/azure-domain-register.yaml) lists
 `infra/terraform/modules/integration/event-hubs/` as a planned component path.

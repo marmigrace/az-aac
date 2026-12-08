@@ -1,6 +1,6 @@
 ---
 type: reference-architecture
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -11,16 +11,16 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status | Draft; proposed, not approved or verified end-to-end |
+| Maturity | Guidance; not verified end-to-end |
 | Version | 0.1 |
 | Domain | Networking; security, governance and management dependencies |
-| Owner | Network platform owner proposed; appointment unverified |
+| Owner | Network platform owner recommended; appointment unverified |
 | Last reviewed | 2026-12-08; repository review and Microsoft source opened and checked |
 
 ## Business need and platform outcome
 
 The [programme](../../../TODO.md) requests reusable private service
-connectivity and DNS. The proposed platform outcome is an agreed path and
+connectivity and DNS. The recommended platform outcome is an agreed path and
 name-resolution interface between eligible consumer networks and supported
 services. It is not a workload application, data design or evidence that any
 consumer can connect. Business sponsor and measurable outcomes are unverified.
@@ -29,7 +29,7 @@ consumer can connect. Business sponsor and measurable outcomes are unverified.
 
 Use when consumers require private access to a service and the service, region,
 endpoint type and client network support the chosen design. This platform
-proposes endpoint lifecycle and DNS integration; service authentication,
+recommends endpoint lifecycle and DNS integration; service authentication,
 authorisation, data protection and workload composition remain with service
 and consumer owners. Hybrid connectivity, full DNS product selection, ingress
 and application design are outside scope.
@@ -44,14 +44,14 @@ needs a documented exception, not an assumed workaround.
 
 | Contract element | Agreed scope, expectation or gap | Owner and evidence |
 | --- | --- | --- |
-| Consumers and interfaces | Proposed eligible client networks, service names, endpoint requests, DNS resolution and approval hand-off; versions and eligibility TBD. | Network, DNS, service and consumer owners; agreement unverified. |
+| Consumers and interfaces | Recommended eligible client networks, service names, endpoint requests, DNS resolution and approval hand-off; versions and eligibility TBD. | Network, DNS, service and consumer owners; agreement unverified. |
 | Variants and prerequisites | Endpoint in a shared or consumer network; DNS zones, links and forwarding according to actual service and client design. Address capacity, routes and endpoint approval required. | Network and service owners; supported variants unverified. |
 | Service expectations | Availability, DNS response, support, capacity, RTO, RPO and recovery targets TBD; no commitment. | Owners and agreement unverified. |
 | Ownership and boundaries | Platform would operate agreed endpoint and DNS components; service owner controls service access and public setting; consumer verifies client behaviour. | Actual split, escalation and service-level agreements TBD. |
 
 ## Requirements and traceability
 
-These requirements are scoped to this draft and existing guardrails, not
+These requirements are scoped to this and existing guardrails, not
 invented enterprise approvals. Acceptance criteria, source-of-truth ownership
 and a shared machine-readable traceability model are unverified.
 
@@ -59,7 +59,7 @@ and a shared machine-readable traceability model are unverified.
 | --- | --- | --- |
 | PSC-SRC-001 | [Programme](../../../TODO.md), private connectivity and DNS topic. | Repository, 2026-12-08; business requirements unverified. |
 | PSC-SRC-002 | [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md). | Existing repository requirements; applicability assessed here. |
-| PSC-SRC-003 | [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md), [workload draft](hub-spoke-landing-zone.md), [networking register](../../capabilities/azure-domain-register.yaml). | ADR Proposed, 2026-12-07; draft 0.1 and register v1; not acceptance or deployment evidence. |
+| PSC-SRC-003 | [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md), [workload design](hub-spoke-landing-zone.md), [networking register](../../capabilities/azure-domain-register.yaml). | ADR Recommended, 2026-12-07; design 0.1 and register v1; not acceptance or deployment evidence. |
 | PSC-SRC-004 | [Microsoft private endpoint DNS integration](https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns-integration). | Opened and checked 2026-12-08; supports private endpoint DNS and peered-network design with caveats. |
 
 | Requirement ID | Platform requirement and source ID | Target or acceptance criteria | Design, decision and pattern links | Validation and evidence |
@@ -72,8 +72,8 @@ and a shared machine-readable traceability model are unverified.
 
 | Artefact or record and stable ID | Version or revision | Provenance and source of truth | Related IDs and existing links | Owner and verification |
 | --- | --- | --- | --- | --- |
-| PSC-REQ-001–005, PSC-DEC-001–003 | This draft 0.1 | Request and repository guardrails; approved requirements record unverified. | See requirements and lifecycle mappings. | Network owner to confirm. |
-| ADR-0001 | 2026-12-07 | [ADR](../../adrs/0001-hub-spoke-private-link-networking.md) is Proposed, not accepted. | PSC-DEC-001–002; decision owner unconfirmed. | Architecture owner to review. |
+| PSC-REQ-001–005, PSC-DEC-001–003 | This design 0.1 | Request and repository guardrails; approved requirements record unverified. | See requirements and lifecycle mappings. | Network owner to confirm. |
+| ADR-0001 | 2026-12-07 | [ADR](../../adrs/0001-hub-spoke-private-link-networking.md) is Recommended, not accepted. | PSC-DEC-001–002; decision owner unconfirmed. | Architecture owner to review. |
 | Endpoint/DNS pattern and module | Register v1 identifies planned path. | [Networking patterns](../../patterns/networking/README.md); no endpoint/DNS pattern or implementation identified. | PSC-REQ-001–002, 004. | Engineering and repository owners to agree boundary and version. |
 | VNet dependency | Pattern 0.1 says planned; [module source](../../../infra/terraform/modules/networking/virtual-network/README.md) and [root](../../../infra/terraform/examples/virtual-network/README.md) exist. | Conflicting records; revision and tests unverified. | PSC-REQ-001; VNet alone has no endpoint or DNS. | Repository/engineering owners reconcile. |
 | GR-001–003 and control/test evidence | Repository guardrails; working-tree revision unverified. | [VNet control notes](../../../infra/policy-as-code/VNet.md) are partial, not endpoint/DNS controls. | PSC-REQ-002–003, 005. | Policy owner to establish applicable coverage, command, date and revision. |
@@ -83,13 +83,13 @@ and a shared machine-readable traceability model are unverified.
 ### Topology and flows
 
 **Diagram placeholder — private connectivity and DNS logical
-view, draft.** Show consumer and peered networks, a separately placed private
+view, design.** Show consumer and peered networks, a separately placed private
 endpoint, DNS zone/resolution path and optional forwarding, external service,
 management/approval flows and trust boundaries. Distinguish shared and
-consumer ownership, proposals and external dependencies. Editable source and
+consumer ownership, recommendations and external dependencies. Editable source and
 render are missing; do not put the service itself inside the endpoint subnet.
 
-The Microsoft source checked during drafting discusses private endpoint DNS
+The Microsoft source checked during authoring discusses private endpoint DNS
 integration and peered networks, including caveats. Local design must evaluate
 those caveats for the chosen service and resolver rather than assuming one DNS
 zone or forwarding configuration fits all services or clients.
@@ -105,7 +105,7 @@ zone or forwarding configuration fits all services or clients.
 
 Private endpoint placement is a network interface decision, not a statement
 that the target service is deployed into that subnet. A private endpoint is
-not a service endpoint; this draft selects neither service endpoints nor
+not a service endpoint; this selects neither service endpoints nor
 public endpoints as equivalents. Endpoint creation alone does not prove DNS
 resolution, path reachability, service authorisation or disabled public
 access. No integrated baseline, endpoint deployment or tested connectivity is
@@ -132,7 +132,7 @@ particular DNS configuration is universally correct.
 
 | Building block or service | Platform role and requirement IDs | Interface, standard or dependency | Owner and evidence |
 | --- | --- | --- | --- |
-| Private endpoint | Proposed private path; PSC-REQ-001–003 | Service-specific resource, subresource, network placement and connection approval; service capability must be checked. | Network/service owners; no component or deployment evidence. |
+| Private endpoint | Recommended private path; PSC-REQ-001–003 | Service-specific resource, subresource, network placement and connection approval; service capability must be checked. | Network/service owners; no component or deployment evidence. |
 | DNS zones, links and resolver | Resolve intended service names; PSC-REQ-001, 004–005 | Service-specific zone/record and client resolution path; forwarding and on-premises dependencies where applicable. | DNS owner; PSC-SRC-004, configuration unverified. |
 | Service public setting and identity | Restrict alternate paths and authorise callers; PSC-REQ-002–003 | Separate service configuration and roles; endpoint does not supply these. | Service and identity owners; configuration unverified. |
 | Connectivity, telemetry and tags | Provide route, operations and attribution; PSC-REQ-001, 004–005 | [Hub platform](hub-spoke-platform.md), monitoring and governance dependencies. | Network/operations/governance owners; integration unverified. |
@@ -149,17 +149,17 @@ particular DNS configuration is universally correct.
 
 ## Technical design and decisions
 
-The [workload draft](hub-spoke-landing-zone.md) describes workload
-composition; this draft owns the shared endpoint and DNS contract.
+The [workload design](hub-spoke-landing-zone.md) describes workload
+composition; this owns the shared endpoint and DNS contract.
 [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) remains
-Proposed. Its private-access and public-disablement defaults are local
+Recommended. Its private-access and public-disablement defaults are local
 guardrail recommendations, not universal Microsoft product requirements.
 
 | Decision ID | Requirement IDs | Choice, rationale and trade-off | Status and evidence | Owner |
 | --- | --- | --- | --- | --- |
-| PSC-DEC-001 | PSC-REQ-001–003 | Default to private endpoints for supported services and disable public access where configurable, with separately approved exceptions. Private connectivity adds endpoint and operational costs; service authorisation remains required. | Proposed; ADR-0001 and GR-001/002; actual service support and settings unverified. | Network, service and security owners unconfirmed. |
-| PSC-DEC-002 | PSC-REQ-001, 004 | Design DNS with endpoint placement and every intended client resolution path. Shared DNS reduces duplication but increases blast radius and change coordination. | Proposed; PSC-SRC-004; no chosen resolver or tested records. | DNS/network owners unconfirmed. |
-| PSC-DEC-003 | PSC-REQ-004–005 | Measure DNS and endpoint capacity, monitor changes, tag supported resources and allocate shared costs. | Proposed; GR-003; targets and evidence missing. | Operations/FinOps owners unconfirmed. |
+| PSC-DEC-001 | PSC-REQ-001–003 | Default to private endpoints for supported services and disable public access where configurable, with separately approved exceptions. Private connectivity adds endpoint and operational costs; service authorisation remains required. | Recommended; ADR-0001 and GR-001/002; actual service support and settings unverified. | Network, service and security owners unconfirmed. |
+| PSC-DEC-002 | PSC-REQ-001, 004 | Design DNS with endpoint placement and every intended client resolution path. Shared DNS reduces duplication but increases blast radius and change coordination. | Recommended; PSC-SRC-004; no chosen resolver or tested records. | DNS/network owners unconfirmed. |
+| PSC-DEC-003 | PSC-REQ-004–005 | Measure DNS and endpoint capacity, monitor changes, tag supported resources and allocate shared costs. | Recommended; GR-003; targets and evidence missing. | Operations/FinOps owners unconfirmed. |
 
 Any exception must identify scope, reason, risk, compensating controls,
 approver, review or expiry and approval evidence; no exception is approved.
@@ -200,8 +200,8 @@ threat assessment and accepted residual risks were not identified.
 ## Well-Architected Framework and evidence
 
 This is a platform design lens, not certification. PSC-SRC-004 was checked
-during drafting for DNS integration context; recommendations and targets
-below are local proposals.
+during authoring for DNS integration context; recommendations and targets
+below are local recommendations.
 
 | Pillar | Requirement and decision IDs, and evidence | Trade-off or gap | Related service guidance |
 | --- | --- | --- | --- |
@@ -251,7 +251,7 @@ governance statuses.
 
 | Example gate | Prompts for acceptance and evidence | Accountable reviewers and outcome |
 | --- | --- | --- |
-| Draft | Are scope, requirements, service contract, sources and gaps reviewable? | Network/architecture owners; review unverified. |
+| Design | Are scope, requirements, service contract, sources and gaps reviewable? | Network/architecture owners; review unverified. |
 | Architecture approval | Are DNS, service, security, operations and residual risks accepted? | Architecture, security, service and operations reviewers; approvals missing. |
 | Deployable | Are implementations, dependencies, tests, controls and runbooks verified? | Engineering, security and operations reviewers; evidence missing. |
 
@@ -281,7 +281,7 @@ environment and does not prove a working endpoint.
 ## Related artefacts and sources
 
 - [Domain register](../../capabilities/azure-domain-register.yaml);
-  [hub platform](hub-spoke-platform.md); [workload draft](hub-spoke-landing-zone.md).
+  [hub platform](hub-spoke-platform.md); [workload design](hub-spoke-landing-zone.md).
 - [Networking pattern index](../../patterns/networking/README.md);
   [VNet pattern](../../patterns/networking/virtual-network.md);
   [networking selection guide](../../tech-select-guide/technology-selection-guide-networking.md)

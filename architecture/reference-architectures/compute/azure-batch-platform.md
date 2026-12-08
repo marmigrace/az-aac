@@ -1,6 +1,6 @@
 ---
 type: reference-architecture
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -11,17 +11,17 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status | Draft; exception candidate, not approved or deployable |
+| Maturity | Guidance; exception candidate, not deployable |
 | Version | 0.1 |
 | Domain | Compute; data, networking and operations dependencies |
-| Owner | Compute platform owner proposed; unassigned |
+| Owner | Compute platform owner recommended; unassigned |
 | Last reviewed | 2026-12-08; repository context only |
 
 ## Business need and applicability
 
 The [compute guide](../../tech-select-guide/technology-selection-guide-compute.md)
 identifies Azure Batch as an architecture-review candidate for batch or
-high-performance computing. This draft proposes a reusable job execution
+high-performance computing. This design recommends a reusable job execution
 platform, not a workload scheduler design or an approved exception. Validate
 job, parallelism, data, image, licence and network requirements against
 current service capabilities before selection. Baseline, target, region and
@@ -29,16 +29,16 @@ demand are unknown.
 
 ### Platform service contract
 
-| Element | Proposal or gap |
+| Element | Recommendation or gap |
 | --- | --- |
 | Consumers and interfaces | Authorised teams submit and monitor jobs and tasks through agreed APIs or tooling; interface versions, tenancy and eligibility TBD. |
 | Variants and prerequisites | Assess pool, node image, size, allocation, scaling and data-staging choices against quota, region and service support. Consumer provides task package, data access, dependencies, security classification and workload recovery needs. No variant agreed. Excluded (BT-SRC-004): Azure Disk Encryption for pools, which retires on 15 September 2028, and classic node communication, whose 31 March 2026 retirement date has passed. |
 | Expectations | Queue time, throughput, availability, support, retention, RPO/RTO and budget TBD; no SLO agreed. |
-| Ownership | Platform proposes account, pool and access governance; consumers own jobs, task logic and result verification; data and network owners provide dependencies. Node patching, provider boundary and incident hand-offs require agreement. |
+| Ownership | Platform recommends account, pool and access governance; consumers own jobs, task logic and result verification; data and network owners provide dependencies. Node patching, provider boundary and incident hand-offs require agreement. |
 
 ## Requirements and traceability
 
-BT-SRC-001: linked compute guide and drafting request; BT-SRC-002:
+BT-SRC-001: linked compute guide and authoring request; BT-SRC-002:
 [GR-001](../../guardrails/GR-001-network-isolation.md),
 [GR-002](../../guardrails/GR-002-encryption-and-tls.md) and
 [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md), read
@@ -48,7 +48,7 @@ BT-SRC-004:
 [Batch security best practices](https://learn.microsoft.com/azure/batch/security-best-practices).
 External sources were opened and checked 2026-12-08. Configuration-specific
 product claims, service limits and availability remain **unverified**. The
-drafting request is not an approved versioned requirement.
+authoring request is not an approved versioned requirement.
 
 | Requirement and source | Response | Acceptance and evidence gap |
 | --- | --- | --- |
@@ -66,10 +66,10 @@ revision and shared machine-readable traceability are unverified.
 **Diagram placeholders:** context and deployment views of job submitter,
 Batch account, pools/nodes, input/output storage, identity, network, telemetry
 and external services; show directional flows, trust and ownership boundaries
-and proposed versus external elements. Editable source and render missing;
+and recommended versus external elements. Editable source and render missing;
 follow [diagram standard](../../diagrams/README.md).
 
-Consumers submit jobs through a management boundary. Proposed pools provide
+Consumers submit jobs through a management boundary. Recommended pools provide
 compute nodes for tasks, which retrieve packages and input data and write
 results to external stores. Separate identities and network paths protect
 submission, node provisioning, data staging and output. Logs and metrics
@@ -84,12 +84,12 @@ none is evidence of a deployed platform.
 | Data and packages | External inputs, outputs and executable supply, BT-REQ-002/003; storage and provenance owners must validate access and recovery. |
 | Identity, network and monitoring | BT-REQ-002/005; enterprise supplies scoped access, DNS, paths, alerts and incident routing. |
 
-| Decision | Proposal and trade-off | Status |
+| Decision | Recommendation and trade-off | Status |
 | --- | --- | --- |
-| BT-DEC-001 | Constrain pool and image variants after workload review; a smaller catalogue simplifies support but limits specialised workloads. | Proposed; platform owner unconfirmed. |
-| BT-DEC-002 | Separate submission, node and data permissions; validate each path and secret lifecycle. | Proposed; security/network owners. |
-| BT-DEC-003 | Agree task retry, checkpoint and output recovery with consumers; retries can repeat side effects and incur cost. | Proposed; operations/consumer owners. |
-| BT-DEC-004 | Test pool capacity, queue time and cost under representative load; capacity headroom costs more. | Proposed; platform/FinOps owners. |
+| BT-DEC-001 | Constrain pool and image variants after workload review; a smaller catalogue simplifies support but limits specialised workloads. | Recommended; platform owner unconfirmed. |
+| BT-DEC-002 | Separate submission, node and data permissions; validate each path and secret lifecycle. | Recommended; security/network owners. |
+| BT-DEC-003 | Agree task retry, checkpoint and output recovery with consumers; retries can repeat side effects and incur cost. | Recommended; operations/consumer owners. |
+| BT-DEC-004 | Test pool capacity, queue time and cost under representative load; capacity headroom costs more. | Recommended; platform/FinOps owners. |
 
 Landing zone, governance, identity, data, network and telemetry are external
 dependencies with unagreed owners. No Batch pattern or component identified in
@@ -139,7 +139,7 @@ ACR controls, not Batch enforcement. No live assignment or test is inferred.
 
 ## Promotion gates and open items
 
-Proposed gates: **draft**—platform architect checks sources and contract;
+Recommended gates: **design**—platform architect checks sources and contract;
 **architecture**—architecture, security, engineering and operations review
 design, threats and exception; **deployable**—engineering and operations
 verify implementation, controls, tests and runbooks. Environment-specific

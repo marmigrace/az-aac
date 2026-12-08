@@ -1,6 +1,6 @@
 ---
 type: reference-architecture
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -11,15 +11,15 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status | Draft; proposed, not approved or deployable |
+| Maturity | Guidance; not deployable |
 | Version | 0.1 |
 | Domain | Containers; networking, identity, security and management dependencies |
-| Owner | Container platform owner proposed; accountable owner unverified |
-| Last reviewed | 2026-12-08; repository context and drafting source check, not an independent evidence review |
+| Owner | Container platform owner recommended; accountable owner unverified |
+| Last reviewed | 2026-12-08; repository context and authoring source check, not an independent evidence review |
 
 ## Business need and platform outcome
 
-The [programme](../../../TODO.md) and task request (ACI-SRC-001) call for a reusable container execution platform, not a workload architecture. The proposed outcome is a controlled interface for short-lived or other suitable container execution without operating VMs. The [Azure Container Instances overview](https://learn.microsoft.com/en-us/azure/container-instances/container-instances-overview) describes managed Linux and Windows container execution without VM administration or a higher-level service (ACI-SRC-003). Sponsor, baseline, targets and success measures are unverified.
+The [programme](../../../TODO.md) and task request (ACI-SRC-001) call for a reusable container execution platform, not a workload architecture. The recommended outcome is a controlled interface for short-lived or other suitable container execution without operating VMs. The [Azure Container Instances overview](https://learn.microsoft.com/en-us/azure/container-instances/container-instances-overview) describes managed Linux and Windows container execution without VM administration or a higher-level service (ACI-SRC-003). Sponsor, baseline, targets and success measures are unverified.
 
 ## Applicability and boundaries
 
@@ -29,23 +29,23 @@ Assume an authorised landing zone, identity, DNS, image registry, monitoring and
 
 ### Platform service contract
 
-| Element | Proposed scope or gap | Owner and evidence |
+| Element | Recommended scope or gap | Owner and evidence |
 | --- | --- | --- |
 | Consumers and interfaces | Authorised teams request container groups and supply approved configuration; operators use a versioned management/deployment interface. Client and API versions, tenancy and eligibility TBD. | Platform and consumer owners; agreement missing. |
 | Variants and prerequisites | Candidate Linux or Windows execution, isolated or shared groups and public or network-integrated paths, subject to verified service support. No variant is currently supported by contract. Supply image, registry access, capacity, flow and data requirements. | Platform, network, release and consumer owners; compatibility matrix missing. |
 | Service expectations | Availability, support hours, provisioning, restart, RTO/RPO, retention and capacity targets TBD; no SLO committed. | Accountable owner and agreement unverified. |
-| Ownership | Platform proposes provisioning and common access controls; consumers own image, configuration, workload data and recovery acceptance; enterprise owners provide dependencies. Runtime access and escalation boundary require agreement. | Handoffs and provider responsibilities unverified. |
+| Ownership | Platform recommends provisioning and common access controls; consumers own image, configuration, workload data and recovery acceptance; enterprise owners provide dependencies. Runtime access and escalation boundary require agreement. | Handoffs and provider responsibilities unverified. |
 
 ## Requirements and traceability
 
-These are draft design needs derived from the request and guardrails, not separately approved targets. Bare numbers in later tables denote ACI-REQ identifiers.
+These are design needs derived from the request and guardrails, not separately approved targets. Bare numbers in later tables denote ACI-REQ identifiers.
 
 | Source ID | Source and verification |
 | --- | --- |
 | ACI-SRC-001 | [Programme](../../../TODO.md), agreed 2026-12-08, and task request; no approval of this design. |
 | ACI-SRC-002 | [Domain register](../../capabilities/azure-domain-register.yaml) v1; [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md), read 2026-12-08. GR-001 applies to workload and shared network paths even though not listed for containers. |
 | ACI-SRC-003 | [ACI overview](https://learn.microsoft.com/en-us/azure/container-instances/container-instances-overview), opened and checked 2026-12-08 for managed Linux/Windows container execution without VM administration or a higher-level service. |
-| ACI-SRC-004 | [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md), [ADR-0002](../../adrs/0002-immutable-container-promotion-acr.md), Proposed 2026-12-07; [container patterns](../../patterns/containers/README.md) and [landing zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md), read 2026-12-08. |
+| ACI-SRC-004 | [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md), [ADR-0002](../../adrs/0002-immutable-container-promotion-acr.md), Recommended 2026-12-07; [container patterns](../../patterns/containers/README.md) and [landing zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md), read 2026-12-08. |
 
 | Requirement | Source and acceptance | Response / pattern | Validation and owner |
 | --- | --- | --- | --- |
@@ -57,8 +57,8 @@ These are draft design needs derived from the request and guardrails, not separa
 
 | Record | Version, provenance and source of truth | Trace and action |
 | --- | --- | --- |
-| ACI-REQ-001–005 and ACI-DEC-001–005 | This draft v0.1; enterprise requirements, decision authority and approval record unverified. | Platform owner to agree criteria and review choices. |
-| ADRs and patterns | ACI-SRC-004, repository working-tree revision unrecorded; both ADRs Proposed. | 002, 005; verify applicability, versions and dependencies. |
+| ACI-REQ-001–005 and ACI-DEC-001–005 | This design v0.1; enterprise requirements, decision authority and approval record unverified. | Platform owner to agree criteria and review choices. |
+| ADRs and patterns | ACI-SRC-004, repository working-tree revision unrecorded; both ADRs Recommended. | 002, 005; verify applicability, versions and dependencies. |
 | Controls and evidence | ACI-SRC-002; [control inventory](../../../infra/policy-as-code/README.md); tested revision unrecorded. | 002, 004–005; security and engineering to establish scoped coverage and evidence. |
 
 No shared machine-readable traceability model or canonical cross-artefact evidence record was identified. Repository owner to confirm provenance and tested revision; file existence is not deployment evidence.
@@ -67,23 +67,23 @@ No shared machine-readable traceability model or canonical cross-artefact eviden
 
 ### Topology and flows
 
-**Diagram placeholders:** context/logical view and, after networking selection, deployment/network view for platform architects. Show consumers, management and runtime boundaries, container groups, registry, identity, network, telemetry and external data services; include unknown region and directional flows, ownership and proposed versus external elements. Editable source and rendered figures are missing; follow the [diagram standard](../../diagrams/README.md).
+**Diagram placeholders:** context/logical view and, after networking selection, deployment/network view for platform architects. Show consumers, management and runtime boundaries, container groups, registry, identity, network, telemetry and external data services; include unknown region and directional flows, ownership and recommended versus external elements. Editable source and rendered figures are missing; follow the [diagram standard](../../diagrams/README.md).
 
-Proposed flows, not deployment evidence:
+Recommended flows, not deployment evidence:
 
 1. A consumer requests execution with an approved image and configuration; authorised operator or deployment identity crosses the Azure management-plane boundary. Protect configuration, state and permissions.
 2. The container execution service retrieves an image from an external registry using a supported identity and network path. Registry and runtime owners must validate DNS, reachability and pull authorisation; the management path is not automatically the image data path.
 3. Container groups exchange traffic with clients and external data/services only through agreed ingress and egress boundaries. Validate network mode, group communication, DNS and address lifecycle for the chosen variant; do not infer private access or fixed addresses.
 4. Runtime and platform telemetry goes to external monitoring; application data, if any, crosses a separate storage boundary. Operators need supported logs, diagnostics and incident access without assuming host or interactive shell access is always available.
 
-All elements are proposed or externally supplied. Regional placement, runtime isolation, endpoints, service-specific private connectivity and control/data paths remain unverified.
+All elements are recommended or externally supplied. Regional placement, runtime isolation, endpoints, service-specific private connectivity and control/data paths remain unverified.
 
 ### Components, standards and interfaces
 
 | Building block | Role and requirements | Interface / dependency | Owner and evidence |
 | --- | --- | --- | --- |
 | ACI and container groups | Managed container execution; 001, 003–004 | Management configuration, OS and resources; current versions, limits and group behaviour to verify. | Platform owner; overview SRC-003 only. |
-| Registry and release | Approved image supply; 005 | External registry and release process; verify identity, digest reference support and pull path. | Registry/release owners; [ACR platform](azure-container-registry-platform.md) draft. |
+| Registry and release | Approved image supply; 005 | External registry and release process; verify identity, digest reference support and pull path. | Registry/release owners; [ACR platform](azure-container-registry-platform.md) design. |
 | Identity and network | Management, image and workload trust paths; 002 | Enterprise access, DNS, routes and connectivity; verify actual runtime integrations. | Identity/network owners; assignments and modes unknown. |
 | Data and secrets | External data and sensitive configuration; 002–003 | Approved stores, encrypted transport and recovery; service integration and lifecycle unverified. | Consumer/security/data owners. |
 | Telemetry and governance | Incident and cost handling; 003–004 | Collection, retention, alert routing, tag catalogue and policy scopes externally supplied. | Operations/governance owners; evidence missing. |
@@ -94,21 +94,21 @@ All elements are proposed or externally supplied. Regional placement, runtime is
 | --- | --- | --- |
 | Landing zone | Enterprise supplies scope and shared services; platform checks region, quotas and placement. | [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) scaffold only. |
 | Identity | Identity owner provides scoped deployment and pull identities; consumer requests workload access. | Managed identity and registry integration for each configuration unverified. |
-| Networking | Network owner supplies flow matrix, DNS, egress and segmentation; consumer specifies traffic. | [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) Proposed; ACI network mode limitations and private pull path unverified. |
+| Networking | Network owner supplies flow matrix, DNS, egress and segmentation; consumer specifies traffic. | [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) Recommended; ACI network mode limitations and private pull path unverified. |
 | Governance | Governance owner agrees tags, policy scopes and exceptions; engineering implements controls. | GR-001–003; live assignments unknown. |
 | Monitoring and recovery | Operations routes platform alerts; consumer owns application telemetry and validates data recovery. | Runtime diagnostics, retention and restore runbooks unverified. |
 
 ## Technical design and decisions
 
-All local decisions are proposals; decision authority and acceptance are unverified. Product-specific behaviours and limits beyond SRC-003 require current primary-source verification.
+All local decisions are recommendations; decision authority and acceptance are unverified. Product-specific behaviours and limits beyond SRC-003 require current primary-source verification.
 
-| Decision ID | Requirements | Proposal, rationale and trade-off | Status / owner |
+| Decision ID | Requirements | Recommendation, rationale and trade-off | Status / owner |
 | --- | --- | --- | --- |
-| ACI-DEC-001 | 001, 003 | Offer a constrained container group interface where simple execution fits; avoids VM management but does not promise a higher-level orchestrator. | Proposed; platform owner. |
-| ACI-DEC-002 | 002 | Document and restrict management, ingress, egress, image and data paths under GR-001/002; assess ADR-0001 only where service supports the design. | Proposed; security/network owners. |
-| ACI-DEC-003 | 003 | Agree restart, monitoring, recovery and data ownership before onboarding; application recovery remains a consumer responsibility. | Proposed; operations/consumer owners. |
-| ACI-DEC-004 | 004 | Set catalogue limits only after regional, quota and representative testing; tag supported resources under GR-003. | Proposed; platform/FinOps owners. |
-| ACI-DEC-005 | 005 | Assess ADR-0002's proposed recorded digest and provenance process with an external registry; verify runtime and private pull compatibility. | Proposed; release/platform owners. |
+| ACI-DEC-001 | 001, 003 | Offer a constrained container group interface where simple execution fits; avoids VM management but does not promise a higher-level orchestrator. | Recommended; platform owner. |
+| ACI-DEC-002 | 002 | Document and restrict management, ingress, egress, image and data paths under GR-001/002; assess ADR-0001 only where service supports the design. | Recommended; security/network owners. |
+| ACI-DEC-003 | 003 | Agree restart, monitoring, recovery and data ownership before onboarding; application recovery remains a consumer responsibility. | Recommended; operations/consumer owners. |
+| ACI-DEC-004 | 004 | Set catalogue limits only after regional, quota and representative testing; tag supported resources under GR-003. | Recommended; platform/FinOps owners. |
+| ACI-DEC-005 | 005 | Assess ADR-0002's recommended recorded digest and provenance process with an external registry; verify runtime and private pull compatibility. | Recommended; release/platform owners. |
 
 ### Alternatives and variants
 
@@ -123,18 +123,18 @@ All local decisions are proposals; decision authority and acceptance are unverif
 
 Assets include images, registry permissions, deployment configuration and state, runtime identities, secrets, data and logs. Trust boundaries and flows are above. No threat model or risk acceptance was identified; security owner to assess.
 
-| Threat | Requirements / controls | Proposed mitigation and owner | Tests and residual risk |
+| Threat | Requirements / controls | Recommended mitigation and owner | Tests and residual risk |
 | --- | --- | --- | --- |
 | ACI-TH-001: unauthorised management or runtime access | 001–002; GR-002 | Separate deployment, pull and workload access; minimise privilege and verify supported operational access; identity/security owners. | Negative access and audit tests missing; privilege misuse remains unaccepted. |
 | ACI-TH-002: unexpected ingress, egress or lateral access | 002; GR-001 | Review exposure, DNS, group boundaries and allowed paths; network owner. | Reachability and denial tests missing; shared network risk unaccepted. |
-| ACI-TH-003: malicious or substituted image | 005; GR-002, ADR-0002 Proposed | Verify provenance, digest and pull permissions; release/security owners. | Runtime digest and integration tests missing; digest alone does not establish safety. |
+| ACI-TH-003: malicious or substituted image | 005; GR-002, ADR-0002 Recommended | Verify provenance, digest and pull permissions; release/security owners. | Runtime digest and integration tests missing; digest alone does not establish safety. |
 | ACI-TH-004: secret disclosure or data loss | 002–003; GR-002 | Protect configuration, logs and data paths; define external persistence and restore. | Secret, encryption and recovery tests missing; residual risk owner and acceptance unknown. |
 
 ## Pattern selection
 
 | Requirements | Pattern and readiness | Fit and gap |
 | --- | --- | --- |
-| 001–004 | [Container patterns](../../patterns/containers/README.md): no ACI runtime pattern. | No golden runtime component or supported variants; engineering owner to propose. |
+| 001–004 | [Container patterns](../../patterns/containers/README.md): no ACI runtime pattern. | No golden runtime component or supported variants; engineering owner to recommend. |
 | 005 | [Private ACR](../../patterns/containers/private-acr.md) v0.5, planned; not verified end-to-end. | External registry component only; Premium, private endpoint/DNS and pull identity dependencies; ACI compatibility and digest support unverified. |
 | 002 | [VNet pattern](../../patterns/networking/virtual-network.md), planned and not end-to-end verified. | Potential network dependency only; does not establish ACI subnet, routing, DNS or registry connectivity. Network owner to reconcile pattern and component status. |
 
@@ -175,15 +175,15 @@ No ACI pattern, module, Terraform root or Terragrunt unit was identified. The [l
 | 002, 005 / GR-002 encryption, TLS and identity | [ACR admin check](../../../infra/policy-as-code/checkov/acr/GR_002_acr_admin.py), registry only. | [ACR policy](../../../infra/policy-as-code/opa/acr/GR_002.rego), [test](../../../infra/policy-as-code/opa/acr/acr_test.rego), registry only. | [ACR definition](../../../infra/policy-as-code/azure-policy/acr/GR-002-acr-admin.json); assignment unverified. | Admin setting is not complete encryption, TLS or identity control; ACI coverage missing; security/policy owners. |
 | 004 / GR-003 tags | [ACR check](../../../infra/policy-as-code/checkov/acr/GR_003_acr_tags.py), registry only. | [ACR policy](../../../infra/policy-as-code/opa/acr/GR_003.rego), [test](../../../infra/policy-as-code/opa/acr/acr_test.rego), registry only. | [ACR definition](../../../infra/policy-as-code/azure-policy/acr/GR-003-acr-tags.json); assignment unverified. | Partial tag-key coverage, not ACI resources or approved values; policy owner. |
 
-See [ACR control inventory](../../../infra/policy-as-code/ACR.md) for scope and known issues. File existence does not prove equivalence, test success or enforcement. No tests were run for this draft; command, result, revision, date and live assignment evidence are missing. Route implementation gaps to Terraform/policy owners via repository owner.
+See [ACR control inventory](../../../infra/policy-as-code/ACR.md) for scope and known issues. File existence does not prove equivalence, test success or enforcement. No tests were run for this design; command, result, revision, date and live assignment evidence are missing. Route implementation gaps to Terraform/policy owners via repository owner.
 
 ## Promotion gates and acceptance
 
-Proposed only; repository owner must agree decision rights and evidence.
+Recommended only; repository owner must agree decision rights and evidence.
 
 | Gate | Required evidence / accountable reviewers |
 | --- | --- |
-| Draft review | Platform owner reviews scope, requirements, contract, sources and gaps; acceptance missing. |
+| Design review | Platform owner reviews scope, requirements, contract, sources and gaps; acceptance missing. |
 | Architecture approval | Architecture, security, engineering and operations separately review threat model, trade-offs and handoffs; all approvals missing. |
 | Deployable | Engineering, security and operations verify implementation, prerequisites, control coverage, tests and runbooks; evidence missing. |
 | Environment verification | Separately authorised operators verify region, quota, OS, pull path, runtime access, policy and recovery for the intended environment; no Azure operation authorised or performed. |
@@ -210,6 +210,6 @@ Architecture approval is not deployability, deployment or operational acceptance
 
 ## Related artefacts and sources
 
-- [Compute selection guide](../../tech-select-guide/technology-selection-guide-compute.md); [AKS](azure-kubernetes-service-platform.md), [Container Apps](azure-container-apps-platform.md) and [ACR](azure-container-registry-platform.md) drafts.
-- [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md), [ADR-0002](../../adrs/0002-immutable-container-promotion-acr.md) Proposed; [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md).
-- [Microsoft ACI overview](https://learn.microsoft.com/en-us/azure/container-instances/container-instances-overview), opened and checked 2026-12-08; [ACR service guide](../../service-guides/containers/azure-container-registry.md) draft. No ACI service guide, deployment evidence or workload composition identified.
+- [Compute selection guide](../../tech-select-guide/technology-selection-guide-compute.md); [AKS](azure-kubernetes-service-platform.md), [Container Apps](azure-container-apps-platform.md) and [ACR](azure-container-registry-platform.md) designs.
+- [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md), [ADR-0002](../../adrs/0002-immutable-container-promotion-acr.md) Recommended; [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md).
+- [Microsoft ACI overview](https://learn.microsoft.com/en-us/azure/container-instances/container-instances-overview), opened and checked 2026-12-08; [ACR service guide](../../service-guides/containers/azure-container-registry.md) design. No ACI service guide, deployment evidence or workload composition identified.

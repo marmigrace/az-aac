@@ -1,6 +1,6 @@
 ---
 name: golden-pattern-delivery
-description: Deliver a reusable Azure golden pattern linked to Terraform, Terragrunt and guardrail evidence.
+description: Use when creating or changing a reusable Azure golden pattern, its requirement inheritance, Terraform entrypoint or guardrail evidence.
 ---
 
 # Golden pattern delivery
@@ -28,6 +28,17 @@ replace the service guide, reference architecture or guardrail skills.
    partial control is not complete guardrail coverage.
 6. Validate compliant and non-compliant cases, parameter boundaries and the
    documented entrypoint with available tools. Report actual results,
-   independent review, unresolved gaps and ownership. Keep the pattern
-   planned until its readiness criteria are met; do not equate local tests
+   independent review, unresolved gaps and ownership. Keep `maturity: guidance`
+   until code and controls exist (`buildable`) or Azure testing is recorded
+   (`verified`); do not equate local tests
    with an Azure deployment or production readiness.
+7. Add `<pattern>.requirements.yaml` beside the pattern. Account for every
+   requirement in the register exactly once: `inherited`, `not-applicable` with
+   a reason, or `excepted` with the recorded exception. A pattern may tighten a
+   platform requirement, never loosen it.
+8. Update `architecture/guardrails/coverage.yaml`, the requirement register and
+   the runbook in the same change. Set front matter (`type: pattern`).
+9. Run `python scripts/validate_docs.py`,
+   `python scripts/validate_requirements.py`,
+   `python scripts/check_guardrail_coverage.py` and
+   `python scripts/check_links.py`.

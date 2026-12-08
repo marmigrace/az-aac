@@ -1,7 +1,10 @@
 # Management patterns
 
-Scope: monitoring and operational management. No patterns are documented or
-deployable here yet.
+Scope: monitoring and operational management. No pattern is deployable yet.
+
+| Pattern | Maturity |
+| --- | --- |
+| [Central monitoring](central-monitoring.md) | Guidance only, no Terraform yet |
 
 The [domain register](../../capabilities/azure-domain-register.yaml) lists
 `infra/terraform/modules/management/monitor/` as a planned component path.

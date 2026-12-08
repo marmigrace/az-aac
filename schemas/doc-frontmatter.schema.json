@@ -4,12 +4,69 @@
   "type": "object",
   "properties": {
     "type": {
-      "enum": ["reference-architecture", "pattern", "service-guide", "selection-guide", "guardrail", "runbook", "workload-design"]
+      "enum": [
+        "reference-architecture",
+        "pattern",
+        "service-guide",
+        "selection-guide",
+        "guardrail",
+        "runbook",
+        "workload-design"
+      ]
     },
-    "status": { "enum": ["outline", "draft", "planned", "proposed"] },
-    "sources_checked": { "type": ["string", "null"], "format": "date" },
-    "review_by": { "type": "string", "format": "date" }
+    "sources_checked": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "review_by": {
+      "type": "string",
+      "format": "date"
+    },
+    "maturity": {
+      "enum": [
+        "guidance",
+        "buildable",
+        "verified"
+      ],
+      "description": "guidance: written from Microsoft guidance. buildable: code and automated controls exist. verified: tested in Azure."
+    },
+    "outline": {
+      "type": "boolean"
+    },
+    "verified_on": {
+      "type": "string",
+      "format": "date"
+    },
+    "evidence": {
+      "type": "string",
+      "minLength": 1
+    }
   },
-  "required": ["type", "status", "sources_checked", "review_by"],
-  "additionalProperties": false
+  "required": [
+    "type",
+    "maturity",
+    "sources_checked",
+    "review_by"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "maturity": {
+            "const": "verified"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "verified_on",
+          "evidence"
+        ]
+      }
+    }
+  ]
 }

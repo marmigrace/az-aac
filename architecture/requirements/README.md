@@ -1,7 +1,7 @@
 # Requirement registers
 
-Each register traces proposed requirements for one slice through the delivery
-chain. No requirement here is approved.
+Each register traces recommended requirements for one slice through the
+delivery chain. The adopting organisation decides whether to accept them.
 
 | Register | Sample design | Runbook |
 | --- | --- | --- |
@@ -16,7 +16,9 @@ chain. No requirement here is approved.
 `source` names the repository file and section the requirement came from.
 Identifiers are stable. `ACR-REQ-001` to `007` keep the subjects used in the
 [ACR platform reference architecture](../reference-architectures/containers/azure-container-registry-platform.md);
-`008` to `011` separate out parts that can be checked, or not, on their own.
+`008` onwards separate out outcomes that can be checked, or not, on their own.
+In both registers, a split requirement keeps its ID for the first outcome and
+the other outcomes take new IDs at the end.
 
 ## How to read a stage
 
@@ -26,8 +28,9 @@ Identifiers are stable. `ACR-REQ-001` to `007` keep the subjects used in the
 - A `validation` entry is a test or policy file that checks configuration. It
   does not mean the test passed, the policy is assigned or anything was tested
   in Azure.
-- A `runbook` entry points to a draft, untested procedure.
-- An ADR entry can be a proposed decision; check the ADR status.
+- A `runbook` entry points to an untested procedure.
+- An ADR entry can be a Recommended decision that is not Accepted; check the
+  ADR status.
 
 Check registers with `python scripts/validate_requirements.py`. It checks the
 schema and that linked files exist, not whether a link is accurate.

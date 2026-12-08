@@ -1,6 +1,6 @@
 ---
 type: reference-architecture
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -9,9 +9,9 @@ review_by: 2027-06-08
 
 ## Document information
 
-Draft 0.1, 2026-12-08. Domain: networking; security and management
+Design 0.1, 2026-12-08. Domain: networking; security and management
 dependencies. Accountable owner and baseline deployment: unverified. This
-is a proposal for platform architects, not a deployment or approval.
+is a recommendation for platform architects, not a deployment or approval.
 
 ## Business need, scope and contract
 
@@ -24,23 +24,23 @@ outside this regional design; global exception candidates are assessed in
 the [edge platform](edge-connectivity-traffic-management-platform.md).
 Workload owners retain application authentication and backend design.
 
-| Contract element | Proposal and gaps |
+| Contract element | Recommendation and gaps |
 | --- | --- |
 | Consumers and interfaces | Workload teams request regional listeners, backend pools and health checks; clients use the agreed HTTP(S) or TCP/UDP interface. API versions and eligible consumers are unagreed. |
 | Variants and inputs | Application Gateway WAF v2 for HTTP(S); Standard Load Balancer for TCP/UDP. Supply region, ports, exposure, backend ownership, health path, certificate, capacity and recovery needs. Verify SKU, zones, protocol and region support. |
 | Expectations | Availability, latency, throughput, support hours and recovery targets are unverified; no service commitment is made. |
-| Responsibilities | Network platform proposes configuration and monitoring; consumer operates backends and supplies health semantics; security, DNS, certificate and landing-zone teams supply dependencies. Actual owners and escalation are unagreed. |
+| Responsibilities | Network platform recommends configuration and monitoring; consumer operates backends and supplies health semantics; security, DNS, certificate and landing-zone teams supply dependencies. Actual owners and escalation are unagreed. |
 
 ## Requirements and traceability
 
-Requirements are proposed from RT-SRC-001/002 and repository guardrails
+Requirements are recommended from RT-SRC-001/002 and repository guardrails
 RT-SRC-003: [GR-001](../../guardrails/GR-001-network-isolation.md),
 [GR-002](../../guardrails/GR-002-encryption-and-tls.md) and
 [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md). The guide is a
 selection source, not a workload requirements baseline. Acceptance criteria,
 source revisions and a shared traceability model are unverified.
 
-| ID and source | Requirement and proposed design decision | Validation and owner |
+| ID and source | Requirement and recommended design decision | Validation and owner |
 | --- | --- | --- |
 | RT-REQ-001; 001/002 | Separate web inspection from regional transport distribution; RT-DEC-001. | Consumer tests protocol, routes and feature compatibility; evidence absent. |
 | RT-REQ-002; 003 | Restrict paths and protect transport; RT-DEC-002, GR-001/002. | Network/security test allowed, denied and bypass paths, TLS and renewal; missing. |
@@ -48,9 +48,9 @@ source revisions and a shared traceability model are unverified.
 | RT-REQ-004; 003 | Plan capacity and allocation; RT-DEC-003, GR-003. | Network/finance load test, verify tags and cost; missing. |
 | RT-REQ-005; 002 | Establish operations and implementation evidence; RT-DEC-003. | Engineering/operations establish versioned pattern, tests and runbooks; missing. |
 
-RT-DEC-001–003 are proposals in this draft, not accepted ADRs.
+RT-DEC-001–003 are recommendations in this design, not accepted ADRs.
 [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) is
-Proposed and is relevant to network dependencies, not an ingress approval.
+Recommended and is relevant to network dependencies, not an ingress approval.
 Source of truth for implementations and tests, revisions and acceptance are
 unverified.
 
@@ -59,7 +59,7 @@ unverified.
 **Diagram placeholder:** create editable logical and trust-boundary views
 showing clients, regional frontend, gateway or load balancer, backends,
 health probes, management, telemetry, DNS and certificate dependencies.
-Label proposed, external and trust crossings; no figure or visual review exists.
+Label recommended, external and trust crossings; no figure or visual review exists.
 
 Clients resolve an agreed name and reach the chosen regional frontend;
 gateway or load balancer forwards to consumer backends. Health probes flow to
@@ -71,8 +71,8 @@ No actual topology or integration is evidenced.
 
 | ID | Choice and service-specific design; sources opened and checked 2026-12-08, behaviour untested |
 | --- | --- |
-| RT-DEC-001 | Propose Application Gateway WAF v2 for HTTP(S): plan listeners, host/path rules, backend HTTP settings, probes, TLS termination and, where required, re-encryption. Associate a WAF policy and tune rules using logs and controlled tests before enforcement. WAF does not protect the gateway's TCP/TLS proxy; it is not a UDP load balancer. Confirm the [gateway overview](https://learn.microsoft.com/azure/application-gateway/overview), [WAF overview](https://learn.microsoft.com/azure/web-application-firewall/ag/ag-overview) and [TCP/TLS proxy](https://learn.microsoft.com/en-us/azure/application-gateway/tcp-tls-proxy-overview). |
-| RT-DEC-001 | Propose Standard Load Balancer for regional Layer 4 TCP/UDP, using frontend, rule, backend pool and health probe. It does not terminate TLS or provide a web firewall; applications must protect their own protocol and credentials. Validate probe protocol, backend return path, outbound connectivity and zone design separately; do not assume an inbound rule supplies outbound access. See [Load Balancer overview](https://learn.microsoft.com/azure/load-balancer/load-balancer-overview). |
+| RT-DEC-001 | Recommend Application Gateway WAF v2 for HTTP(S): plan listeners, host/path rules, backend HTTP settings, probes, TLS termination and, where required, re-encryption. Associate a WAF policy and tune rules using logs and controlled tests before enforcement. WAF does not protect the gateway's TCP/TLS proxy; it is not a UDP load balancer. Confirm the [gateway overview](https://learn.microsoft.com/azure/application-gateway/overview), [WAF overview](https://learn.microsoft.com/azure/web-application-firewall/ag/ag-overview) and [TCP/TLS proxy](https://learn.microsoft.com/en-us/azure/application-gateway/tcp-tls-proxy-overview). |
+| RT-DEC-001 | Recommend Standard Load Balancer for regional Layer 4 TCP/UDP, using frontend, rule, backend pool and health probe. It does not terminate TLS or provide a web firewall; applications must protect their own protocol and credentials. Validate probe protocol, backend return path, outbound connectivity and zone design separately; do not assume an inbound rule supplies outbound access. See [Load Balancer overview](https://learn.microsoft.com/azure/load-balancer/load-balancer-overview). |
 | RT-DEC-002 | Choose internal or justified public frontend, document allowed paths and restrict direct backend bypass. GR-001 private-endpoint default applies only where supported; public exposure or unsupported controls need documented approval, compensating controls and expiry. GR-002 applies to client and backend paths; pass-through does not remove backend TLS responsibility. Network and security owners to verify. |
 | RT-DEC-003 | Select zone and capacity options against regional availability; test probe failure, backend drain, scale and recovery. WAF inspection, additional instances and logs add cost; health probes cannot detect every application failure. Consumer defines meaningful health and operations owns response. |
 
@@ -134,7 +134,7 @@ compensating controls, approval and expiry. Offboarding requires authorised
 removal of routes, access, certificates and logs under agreed retention.
 Runbooks and agreements are missing.
 
-Proposed gates: draft review by network owner; architecture approval by
+Recommended gates: design review by network owner; architecture approval by
 architecture, security, engineering and operations; deployability review by
 engineering, security and operations with pattern, tests and runbooks.
 Separate environment authorisation and live verification are required when
@@ -147,7 +147,7 @@ appropriate. All reviewers, outcomes and evidence remain unverified.
 | RT-OPEN-003 | Security and consumer complete threat model, flow, certificate, WAF and failure tests and accept residual risks. |
 | RT-OPEN-004 | Engineering/policy/operations establish pattern, control lifecycle, deployment, tests, diagrams and separate gate evidence. |
 
-Drafting validation: source guides, template, existing edge draft,
+Drafting validation: source guides, template, existing edge design,
 guardrails and pattern inventory were read. Cited external sources were opened
 and checked 2026-12-08. No automated check, control test, deployment or Azure
 verification was performed.

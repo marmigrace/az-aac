@@ -1,6 +1,7 @@
 ---
 type: reference-architecture
-status: outline
+maturity: guidance
+outline: true
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -9,7 +10,7 @@ review_by: 2027-06-08
 
 ## Status, scope and contract
 
-Outline draft 0.1, not a full reference design; 2026-12-08; data/storage domain with containers, compute, network
+Outline design 0.1, not a full reference design; 2026-12-08; data/storage domain with containers, compute, network
 and security dependencies; owner and review unverified.
 [Shared baseline](selection-platform-common.md) supplies S-REQ-001–006,
 provenance, operational lifecycle, control gaps and open gates. This is the
@@ -23,7 +24,7 @@ volumes. The current Azure Container Storage version, 2.x, supports only local
 NVMe and Azure Elastic SAN, configured through a StorageClass; storage pools
 are a version 1 concept. Version 2 does not support Azure Disks (CS-SRC-001).
 AKS version compatibility and other constraints are unverified. Storage
-platform proposes StorageClass and storage configuration;
+platform recommends StorageClass and storage configuration;
 cluster owner controls Kubernetes, consumer owns application consistency and
 data; backing storage and recovery have separate owners. Support,
 availability, region and objectives unagreed; baseline/target unknown.
@@ -39,7 +40,7 @@ pod I/O reaches the attached volume via the supported path. Kubernetes
 permissions, cloud management privileges and data access are different
 trust decisions. No underlying storage type or isolation is presumed.
 
-| ID and requirements | Proposed choice and trade-off; no decision accepted |
+| ID and requirements | Recommended choice and trade-off; no decision accepted |
 | --- | --- |
 | CS-D1; S-REQ-001 | Compare local NVMe and Elastic SAN variants with other AKS persistent-volume approaches; shared provisioning may simplify operations but ties consumers to cluster and storage compatibility. |
 | CS-D2; S-REQ-002 | Separate namespace claims, cluster administration, cloud resource access and backing-data controls; validate encryption and actual network paths per backing variant. |

@@ -15,26 +15,63 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Draft |
+| Maturity | Guidance / buildable / verified; match front matter |
 | Version | <Version> |
 | Domain | <Primary technology domain and related domains> |
 | Owner | <Accountable platform role or unverified> |
 | Last reviewed | <YYYY-MM-DD> |
 
-## Business need and platform outcome
+Set the front matter `maturity` field to one level:
 
-<Describe the business need in generic terms, the technology capability,
-intended platform consumers and expected outcome. Identify the source of each
-outcome or mark it unverified. Describe relevant application, data and
-business context only as dependencies or constraints.>
+- **guidance**: written from Microsoft guidance, with `sources_checked`.
+- **buildable**: Terraform, a deployment entrypoint and automated controls
+  exist.
+- **verified**: tested in Azure, with `verified_on` and `evidence`.
 
-## Applicability and boundaries
+## Problem
 
-<State when the capability fits, when it does not, and its scope, exclusions,
-consumers, interfaces and boundaries with other platforms and workload teams.
-Identify prerequisites, assumptions and constraints, their impact, owner and
-verification action. Distinguish shared platform responsibility from workload
-composition and workload-specific decisions.>
+<State the problem the platform capability addresses, in generic terms, who
+has it and the source. Do not describe the solution here. Describe
+application, data and business context only as dependencies or constraints.>
+
+## Drivers
+
+<List what forces a response, such as requirements, guardrails, constraints or
+risks. Give each a source or mark it unverified.>
+
+| Driver | Source | Status |
+| --- | --- | --- |
+| <Driver> | <Source ID or link> | <Agreed, recommended or unverified> |
+
+## Benefits
+
+<State the expected outcomes for platform consumers and operators. These are
+expectations until measured. Name the owner of each target, or mark it TBD.>
+
+## Scope
+
+### Applicability
+
+<State when the capability fits and when it does not. Identify prerequisites,
+assumptions and constraints, their impact, owner and verification action.>
+
+### Inclusions
+
+<List what this design covers: services, interfaces and responsibilities.>
+
+### Exclusions
+
+<List what this design does not cover and who covers it. Distinguish shared
+platform responsibility from workload composition and workload decisions.>
+
+### Backlog
+
+<List known work that is wanted but not yet designed. A backlog entry is not a
+commitment; mark priority and date TBD unless agreed.>
+
+| Backlog item | Related IDs | Owner and priority |
+| --- | --- | --- |
+| <Item> | <Requirement or open item IDs> | <Role and priority, or TBD> |
 
 ### Platform service contract
 
@@ -45,7 +82,7 @@ composition and workload-specific decisions.>
 | Service expectations | <Agreed SLOs or other measurable availability, support and recovery expectations; TBD if not agreed> | <Accountable role and agreement or unverified> |
 | Ownership and boundaries | <Platform, consumer and external-provider responsibilities, including support and escalation boundaries> | <Roles and agreement or unverified> |
 
-<A proposed interface or target is not an implemented service commitment.
+<A recommended interface or target is not an implemented service commitment.
 Record missing contract decisions and their impact in open items.>
 
 ## Requirements and traceability
@@ -80,30 +117,73 @@ components, applicable guardrails, tests and evidence. Record missing links,
 versions, sources of truth and conflicting records as gaps; do not treat a
 link or identifier as proof of implementation, enforcement or approval.>
 
-## Platform architecture
+## Diagrams
 
-### Topology and flows
+<Follow the [diagram standard](../architecture/diagrams/README.md). Keep
+editable source in `architecture/diagrams/`. Give each view a title, maturity,
+legend, related links and short text description. Show recommended, external and
+implemented elements distinctly, label single-direction arrows and mark trust
+boundaries. Do not include real identifiers or addresses.>
 
-<Provide a logical or deployment diagram showing technology services,
-infrastructure building blocks, consumers, external dependencies, regions and
-trust boundaries as applicable. Describe the direction and purpose of
-consumer, data, management and control flows, interfaces and trust
-transitions. Distinguish resources provided by the platform from external
-services, and implemented elements from proposals. Describe the baseline,
-target and gaps where evidenced; otherwise mark them unverified. Do not
-include real tenant, subscription, network or other environment-specific
-identifiers.>
+### Context and logical view
 
-### Components, standards and interfaces
+<Required. Show consumers, platform services, external dependencies and trust
+boundaries. Describe the direction and purpose of consumer, data, management
+and control flows, and the trust transitions.>
+
+### Deployment view
+
+<Required. Show where resources are placed (scopes, regions, networks), the
+deployment path and state. Do not place a PaaS service inside a subnet because
+its private endpoint is there. Mark unknown placement TBD.>
+
+## Variants and key decisions
+
+| Decision ID | Requirement IDs | Choice, rationale and trade-off | Status and evidence | Owner |
+| --- | --- | --- | --- | --- |
+| <DEC-001> | <IDs> | <Choice and alternatives; link an existing ADR if available> | <Recommended, accepted or unverified; evidence and date> | <Role or unverified> |
+
+Use the [ADR catalogue](../architecture/adrs/README.md) to identify existing
+records and candidates; create an ADR for a consequential choice when
+appropriate. Link its stable ID and actual status, accountable decision-maker,
+acceptance evidence and review date or gap. A candidate or Recommended ADR is
+not an accepted decision. Trace the decision to its requirements, selected
+patterns, applicable guardrail lifecycle controls, deployment entrypoints,
+tests, evidence and operational owner using the tables in this template.
+Mark missing links, implementation and evidence as gaps.
+
+### Alternatives and variants
+
+| Alternative or variant | Requirement and decision IDs | When it fits | Impact and reason for selection or rejection |
+| --- | --- | --- | --- |
+| <Option> | <IDs> | <Condition> | <Trade-off and evidence or unverified> |
+
+Distinguish recommendations from accepted decisions. Record exceptions separately
+with scope, rationale, risk, compensating controls, owner, review or expiry
+date and approval evidence. Missing approval is unverified.
+
+## Platform design
+
+<Choose the subsections that matter for this technology, for example tiers,
+networking, identity, data protection, scaling, recovery, release and
+observability. State each fact once, here, and link to it elsewhere. For each
+subsection give the design response to the requirements, limits, dependencies
+and sources. Say whether each statement is verified product behaviour, a
+recommendation or an assumption. Cover applicable standards and
+interoperability. Describe the baseline, target and gaps where evidenced;
+otherwise mark them unverified. Leave component settings to patterns,
+service behaviour detail to service guides, and application and data design
+to their owners.>
+
+### Building blocks and interfaces
 
 | Building block or service | Platform role and requirement IDs | Interface, standard or dependency | Owner and evidence |
 | --- | --- | --- | --- |
 | <Component> | <Capability and IDs> | <Contract, version or constraint; link existing guidance> | <Role and evidence or unverified> |
 
-<Identify applicable standards, interoperability and dependencies, including
-identity, connectivity and management interfaces. State whether each is a
-requirement, recommendation or assumption, with its source and verification
-status. Link service guides rather than duplicating service-level detail.>
+### <Technology-specific design topic>
+
+<One subsection per chosen topic.>
 
 ### Enterprise integration
 
@@ -119,38 +199,6 @@ status. Link service guides rather than duplicating service-level detail.>
 capabilities. Record assumptions, compatibility constraints, verification
 actions and unresolved integration ownership.>
 
-## Technical design and decisions
-
-<Describe the platform-wide design and relationships between building blocks:
-placement and deployment topology; identity and access; network and data
-paths; security boundaries; resilience and recovery; performance, capacity and
-cost; observability and management. Explain how each responds to the
-requirements, including limits and dependencies. Leave application and data
-design to the relevant owners.>
-
-| Decision ID | Requirement IDs | Choice, rationale and trade-off | Status and evidence | Owner |
-| --- | --- | --- | --- | --- |
-| <DEC-001> | <IDs> | <Choice and alternatives; link an existing ADR if available> | <Proposed, decided or unverified; evidence and date> | <Role or unverified> |
-
-Use the [ADR catalogue](../architecture/adrs/README.md) to identify existing
-records and candidates; create an ADR for a consequential choice when
-appropriate. Link its stable ID and actual status, accountable decision-maker,
-acceptance evidence and review date or gap. A candidate or Proposed ADR is
-not an accepted decision. Trace the decision to its requirements, selected
-patterns, applicable guardrail lifecycle controls, deployment entrypoints,
-tests, evidence and operational owner using the tables in this template.
-Mark missing links, implementation and evidence as gaps.
-
-Distinguish proposals from recorded decisions. Record exceptions separately
-with scope, rationale, risk, compensating controls, owner, review or expiry
-date and approval evidence. Missing approval is unverified.
-
-### Alternatives and variants
-
-| Alternative or variant | Requirement and decision IDs | When it fits | Impact and reason for selection or rejection |
-| --- | --- | --- | --- |
-| <Option> | <IDs> | <Condition> | <Trade-off and evidence or unverified> |
-
 ## Security and threat model
 
 <Identify assets, trust boundaries, flows and assumptions; link the existing
@@ -163,7 +211,7 @@ Policy files alone do not constitute a security review.>
 | --- | --- | --- | --- | --- |
 | <Threat and affected assets or flow> | <IDs and existing links or gap> | <Control, scope and role or unverified> | <Verification method and evidence or unverified> | <Risk, owner and acceptance evidence or unverified> |
 
-## Pattern selection
+## Patterns
 
 Select reusable service-level patterns from the
 [pattern index](../architecture/patterns/README.md). The platform design
@@ -172,11 +220,11 @@ validation. Each pattern owns its service-level golden component, parameter
 constraints, dependencies and guardrail mapping. Workload teams separately
 compose and validate their workloads against the platform interfaces.
 
-| Requirement ID | Pattern and readiness | Platform role and fit | Dependencies, parameters, variant or gap |
+| Pattern and readiness | Design parts used | Requirement IDs | Dependencies, parameters, variant or gap |
 | --- | --- | --- | --- |
-| <ID> | <Existing pattern link and status, or none available> | <Component and rationale> | <Constraints, operator inputs, gap and owner> |
+| <Existing pattern link and maturity, or none available> | <Links to Platform design subsections> | <IDs> | <Constraints, operator inputs, gap and owner> |
 
-A planned pattern or component is not deployable. Verify its implementation,
+A guidance-only pattern (no Terraform yet) is not deployable. Verify its implementation,
 tests and guardrail lifecycle evidence before relying on it.
 
 ## Well-Architected Framework and evidence
@@ -220,17 +268,20 @@ include credentials, real identifiers or private addresses. Modules are not
 deployment roots. Keep Terraform modules flat and independent; modules must
 not call sibling modules. Compose across domains only in
 `infra/terraform/environments/reference-landing-zone/` when available.
-Terragrunt must not bypass that boundary. Route implementation gaps to owners.>
+Terragrunt must not bypass that boundary. Route implementation gaps to owners.
+Where a pattern already records entrypoint or control detail, link to it and
+record only the platform-level gaps.>
 
 | Requirement ID | Pattern and component | Deployment root or Terragrunt entrypoint | Inputs, dependencies and version | Validation evidence, status and owner |
 | --- | --- | --- | --- | --- |
 | <ID> | <Existing links or gap> | <Existing link or unverified> | <Constraints and operator inputs> | <Evidence or unverified; owner> |
 
 <Map each applicable guardrail's stable ID and intent to its lifecycle
-controls. Record actual scope, manual or partial coverage, missing controls
-and test evidence including revision, command, result and date where
-available. File existence is not proof of equivalent coverage or enforcement;
-distinguish local checks from live Azure assignment and verification.>
+controls, here or by link to the pattern mapping. Record actual scope, manual
+or partial coverage, missing controls and test evidence including revision,
+command, result and date where available. File existence is not proof of
+equivalent coverage or enforcement; distinguish local checks from live Azure
+assignment and verification.>
 
 | Requirement ID and guardrail ID | Checkov check | OPA policy and unit tests | Azure Policy definition and assignment | Coverage, evidence, gap and owner |
 | --- | --- | --- | --- | --- |
@@ -240,13 +291,13 @@ distinguish local checks from live Azure assignment and verification.>
 
 <Agree gates, names, decision rights and evidence with the repository owner and
 accountable reviewers. The following progression is an example, subject to
-owner agreement, not an approved governance status model. Capture each
+owner agreement, and is separate from the `maturity` field. Capture each
 reviewer's acceptance or outstanding action and dated evidence; a missing
 acceptance remains unverified.>
 
 | Example gate | Prompts for acceptance and evidence | Accountable reviewers and outcome |
 | --- | --- | --- |
-| Draft | <Are scope, sources, requirements, contract, assumptions, traceability and open risks documented for review?> | <Owner and review evidence or gap> |
+| Review readiness | <Are scope, sources, requirements, contract, assumptions, traceability and open risks documented for review?> | <Owner and review evidence or gap> |
 | Architecture approval | <Have architecture, security, engineering and operations reviewers accepted the design and their responsibilities, including threat model, trade-offs and exceptions?> | <Each responsible role, decision and dated evidence or gap> |
 | Deployable | <Are the selected implementation, entrypoint, prerequisites, tests, guardrails, operational arrangements and version-specific evidence adequate for the intended use?> | <Engineering, security and operations roles and evidence or gap> |
 
@@ -265,8 +316,8 @@ as a prerequisite for architectural approval or general deployability.>
   their responsible owners; record missing targets and agreements.
 - [ ] Review the threat model, control ownership, tests and residual risks, or
   record gaps and owners.
-- [ ] Review platform interfaces, trust boundaries, integration flows and
-  operational responsibilities for the intended environment; record any
+- [ ] Review diagrams, platform interfaces, trust boundaries, integration flows
+  and operational responsibilities for the intended environment; record any
   separately required environment-specific verification.
 - [ ] Review all WAF pillars, trade-offs and primary sources; record gaps.
 - [ ] Verify selected patterns, deployment entrypoints, dependencies, tests

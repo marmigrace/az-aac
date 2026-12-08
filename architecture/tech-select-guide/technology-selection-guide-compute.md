@@ -1,6 +1,6 @@
 ---
 type: selection-guide
-status: draft
+maturity: guidance
 sources_checked: null
 review_by: 2027-01-08
 ---

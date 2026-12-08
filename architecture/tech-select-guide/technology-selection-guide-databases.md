@@ -1,6 +1,6 @@
 ---
 type: selection-guide
-status: draft
+maturity: guidance
 sources_checked: null
 review_by: 2027-01-08
 ---
@@ -42,7 +42,7 @@ Use the criteria and validation checks below to identify a candidate. Verify it 
 | Vendor support: the vendor certifies SQL Server but not SQL Managed Instance | SQL Server on Azure VMs |
 | None of the above fits, such as Oracle RAC or Exadata, scale-out across servers, or more storage than SQL Managed Instance offers | A architecture review. Candidates include Oracle AI Database@Azure (formerly Oracle Database@Azure), PostgreSQL elastic clusters and Azure SQL Database Hyperscale (as the larger-storage option: unverified) |
 
-Microsoft calls [Hyperscale](https://learn.microsoft.com/en-us/azure/azure-sql/database/service-tier-hyperscale) the recommended default tier for new OLTP workloads. Treating it as an exception here is a proposed deviation that needs a rationale from the owner.
+Microsoft calls [Hyperscale](https://learn.microsoft.com/en-us/azure/azure-sql/database/service-tier-hyperscale) the recommended default tier for new OLTP workloads. Treating it as an exception here is a recommended deviation that needs a rationale from the owner.
 
 ## 3. Technology Options
 

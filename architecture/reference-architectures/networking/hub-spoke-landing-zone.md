@@ -1,6 +1,6 @@
 ---
 type: reference-architecture
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -11,18 +11,18 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status | Draft; proposed design, not implemented or tested end-to-end. Related networking work is partial and not yet verified end to end |
+| Maturity | Guidance; not implemented or tested end-to-end. Related networking work is partial and not yet verified end to end |
 | Version | 0.1 |
 | Domain | Networking; governance, security and management |
 | Last reviewed | 2026-12-08 |
 
 ## Summary
 
-This reference proposes a generic landing zone for workloads that need shared
+This reference recommends a generic landing zone for workloads that need shared
 connectivity and separate network trust boundaries. A centrally operated hub
 connects to workload spokes; private service access, DNS, governance and
 operations are designed together. [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md)
-is proposed, not accepted. This document is a design starting point, not a
+is recommended, not accepted. This document is a design starting point, not a
 deployable or production-ready solution.
 
 ## Scope and assumptions
@@ -112,15 +112,15 @@ and [virtual network peering](https://learn.microsoft.com/azure/virtual-network/
 | Identity and access | Identity owner provides scoped access; workload owner uses managed identities where supported and authorises access at the target service. |
 | Monitoring and governance | Platform and governance owners define telemetry, alerts, policy scope and cost reporting; these are dependencies, not existing controls in this design. |
 
-### Applicable proposed golden patterns
+### Applicable recommended golden patterns
 
-These are **proposed names**, not deployable components. Only a single-VNet
+These are **recommended names**, not deployable components. Only a single-VNet
 [component pattern](../../patterns/networking/virtual-network.md) exists, and
 it is planned. Each needs a pattern contract, parameters, tests, operational
 ownership and applicable guardrail lifecycle evidence. The
 [pattern index](../../patterns/README.md) records current readiness.
 
-| Requirement | Proposed golden pattern and role | Dependencies and implementation gap |
+| Requirement | Recommended golden pattern and role | Dependencies and implementation gap |
 | --- | --- | --- |
 | GR-001: segmentation and connectivity | **Hub-and-spoke virtual network**: hub, spokes and approved connectivity | Network owner supplies address plan, peering, routing, rules and capacity. The [`networking/virtual-network` module](../../../infra/terraform/modules/networking/virtual-network/README.md) exists and creates one VNet only, with no subnets, peering or routes; it is not verified end to end. Inspection and egress also need a selected implementation. |
 | GR-001: private service access | **Private endpoint and DNS integration**: private access and client resolution | Service and network owners validate service support, endpoint placement, DNS links/resolution and public-access setting. The register's `networking/private-link-dns/` module is planned, not present. |
@@ -178,7 +178,7 @@ coverage and assignment here are unverified.
 
 ## Well-Architected Framework alignment
 
-This is a proposed workload-level assessment, not evidence of compliance. See
+This is a recommended workload-level assessment, not evidence of compliance. See
 the [five pillars](https://learn.microsoft.com/azure/well-architected/pillars).
 
 | Pillar | Design response | Trade-off or outstanding work |

@@ -1,6 +1,7 @@
 ---
 type: reference-architecture
-status: outline
+maturity: guidance
+outline: true
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -9,12 +10,12 @@ review_by: 2027-06-08
 
 ## Status, scope and contract
 
-Outline draft 0.1, not a full reference design; 2026-12-08; data domain, analytics, networking and security
+Outline design 0.1, not a full reference design; 2026-12-08; data domain, analytics, networking and security
 dependencies; owner and review unverified. This complements the existing
-[Blob draft](azure-blob-storage-platform.md), which explicitly excludes data
+[Blob design](azure-blob-storage-platform.md), which explicitly excludes data
 lake design. The [shared baseline](selection-platform-common.md) supplies
 S-REQ-001–006, source provenance, lifecycle, control gaps and open gates.
-Propose a reusable lake storage capability, not a workload data model or
+Recommend a reusable lake storage capability, not a workload data model or
 analytics engine.
 
 Data Lake Storage Gen2 is not a separate service. It is a set of capabilities
@@ -26,7 +27,7 @@ Consumers are analytics teams and compatible tools using candidate
 hierarchical namespace and object interfaces. API versions, eligible clients
 and simultaneous interface behaviour are unverified. Consumers supply data
 classification, directory, permission, performance and recovery needs;
-platform proposes account and namespace administration, data owners govern
+platform recommends account and namespace administration, data owners govern
 data and permissions, enterprise teams provide identity, networking and
 monitoring. Support, recovery and availability targets and baseline/target
 estate are unagreed.
@@ -42,9 +43,9 @@ permissions through privileged paths. Storage account boundaries, directory
 permissions and analytics-platform permissions are separate; permissions
 and endpoint resolution must be tested end to end.
 
-| ID and requirements | Proposed choice and trade-off; no decision accepted |
+| ID and requirements | Recommended choice and trade-off; no decision accepted |
 | --- | --- |
-| DL-D1; S-REQ-001 | Evaluate hierarchical namespace for directory-oriented analytics against the Blob object-only draft; namespace features and client semantics require compatibility checks. |
+| DL-D1; S-REQ-001 | Evaluate hierarchical namespace for directory-oriented analytics against the Blob object-only design; namespace features and client semantics require compatibility checks. |
 | DL-D2; S-REQ-002 | Design account, directory and data access with identity, network and encryption controls; finer-grained permissions add administration and risk of inconsistent grants. |
 | DL-D3; S-REQ-003 | Choose compatible protection and restore methods for namespace and data; redundancy is not a tested recovery. Feature combinations and recovery scope unverified. |
 | DL-D4; S-REQ-004/005/006 | Profile file sizes, parallel reads/writes, transactions and access patterns; optimise cost only after performance and access tests. |

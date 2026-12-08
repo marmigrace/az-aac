@@ -1,0 +1,34 @@
+flowchart LR
+  subgraph inputs["Operator inputs (external)"]
+    values["External: name, location, resource group and tags"]
+  end
+
+  root["In source: single-service root"]
+
+  subgraph component["Component boundary: container registry module"]
+    module["In source: registry resource definition"]
+  end
+
+  subgraph subnet["Trust boundary: private endpoint subnet (external)"]
+    pe["External: private endpoint"]
+  end
+
+  subgraph service["Trust boundary: Azure Container Registry service, outside the subnet"]
+    acr["In source: one Premium registry, not deployed<br/>public access, admin and anonymous pull disabled<br/>trusted-services bypass None"]
+  end
+
+  clients["External: build, release and runtime clients"]
+  identity["External: identities and role assignments"]
+
+  values -->|"supply inputs"| root
+  root -->|"call"| module
+  module -->|"define"| acr
+  module -->|"output registry ID and login server"| root
+  clients -->|"push or pull"| pe
+  pe -->|"Private Link connection"| acr
+  clients -->|"authenticate"| identity
+
+  classDef insource stroke-width:4px
+  classDef external stroke-width:1px
+  class root,module,acr insource
+  class values,pe,clients,identity external

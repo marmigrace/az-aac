@@ -15,5 +15,12 @@ the relevant section or quotation, and whether the source supports, contradicts,
 or leaves the claim uncertain. Note documentation dates or version limits when
 visible. Distinguish documented product behaviour from recommendations.
 
+Also note retirements, changed defaults and renamed products that affect the
+document, even where it makes no claim about them.
+
+When asked to check whole documents, give each one verdict: `VERIFIED` (every
+cited source opened and supports its claim), `PARTIAL` or `NOT CHECKED`, with
+the date checked and the number of sources opened out of the number cited.
+
 You may report suggested corrections, but do not edit repository files or
 present an unverified claim as fact.

@@ -1,6 +1,6 @@
 ---
 type: reference-architecture
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -11,10 +11,10 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status | Draft; exceptions not approved, not deployable or Azure-verified |
+| Maturity | Guidance; exception candidates, not deployable or verified in Azure |
 | Version | 0.1 |
 | Domain | Integration; security, networking, management and governance dependencies |
-| Owner | Application communication platform owner proposed; appointment unverified |
+| Owner | Application communication platform owner recommended; appointment unverified |
 | Last reviewed | 2026-12-08; repository context only |
 
 ## Business need and boundaries
@@ -24,7 +24,7 @@ selects SignalR Service for live application updates and identifies
 Notification Hubs and Web PubSub as architecture-review candidates for
 mobile push and WebSocket publish/subscribe respectively. These are distinct
 offerings, not a combined deployment or approved exceptions. The platform
-proposes reusable communication interfaces; application logic, user consent,
+recommends reusable communication interfaces; application logic, user consent,
 content, device registration and end-to-end business delivery remain with
 workload owners. Azure Communication Services, staff email and Teams are
 outside scope. Baseline, regions, existing estate and target are unknown.
@@ -36,9 +36,9 @@ outside scope. Baseline, regions, existing estate and target are unknown.
 | Consumers and interfaces | Application servers and compatible clients; negotiate, connect and send interfaces. Client and protocol versions TBD. | Application senders and mobile clients; device registration and push interfaces, dependent on external platform notification systems (PNS). | Application publishers and WebSocket clients; connection, messaging and management interfaces. Client protocol versions TBD. |
 | Variants and prerequisites | Select service mode and client library with workload owner; client-to-server path and upstream support require verification. | Workload supplies app registration, device lifecycle, consent, PNS configuration and credential ownership. PNS availability and platform rules are external dependencies. | Select client and messaging model, authentication, connection lifetime and any application event handler; verify product support. |
 | Expectations | Connections, latency, availability, recovery and support hours TBD. | Push acceptance, expiry, user-visible delivery and support targets TBD; no end-to-end delivery guarantee. | Connection count, message latency, availability, recovery and support hours TBD. |
-| Ownership | Platform proposes service administration; application owner handles authorisation, reconnect and state synchronisation. | Platform proposes service administration; app owner handles registrations, message content and PNS hand-offs. | Platform proposes service administration; app owner handles client authorisation, group membership and message semantics. |
+| Ownership | Platform recommends service administration; application owner handles authorisation, reconnect and state synchronisation. | Platform recommends service administration; app owner handles registrations, message content and PNS hand-offs. | Platform recommends service administration; app owner handles client authorisation, group membership and message semantics. |
 
-All contracts, owners and variants are proposed, not agreed. Identity,
+All contracts, owners and variants are recommended, not agreed. Identity,
 connectivity and monitoring depend on enterprise teams. Consumers must provide
 classification, traffic, client compatibility and recovery needs.
 
@@ -51,7 +51,7 @@ classification, traffic, client compatibility and recovery needs.
 | CM-S03 | [SignalR Service overview](https://learn.microsoft.com/en-us/azure/azure-signalr/signalr-overview), [service modes](https://learn.microsoft.com/en-us/azure/azure-signalr/concept-service-mode), [Notification Hubs overview](https://learn.microsoft.com/en-us/azure/notification-hubs/notification-hubs-push-notification-overview), [Web PubSub overview](https://learn.microsoft.com/en-us/azure/azure-web-pubsub/overview). Opened and checked 2026-12-08; configuration-specific behaviour, release status and client compatibility remain **unverified**. |
 | CM-S04 | [Integration patterns](../../patterns/integration/README.md), [domain register](../../capabilities/azure-domain-register.yaml) v1; no integration patterns documented. Working-tree revisions unrecorded. |
 
-| ID | Proposed need and source | Response, acceptance and evidence |
+| ID | Recommended need and source | Response, acceptance and evidence |
 | --- | --- | --- |
 | CM-R01 | Offer appropriate real-time and push interfaces (S01) | CM-D01; clients, versions, protocols and delivery semantics TBD; interoperability tests missing. |
 | CM-R02 | Protect client, operator and provider paths (S02) | CM-D02; identity, classification and network criteria TBD; negative-access tests missing. |
@@ -69,7 +69,7 @@ traceability authority are unverified.
 connected clients; sender to Notification Hubs to external PNS to devices;
 and publisher to Web PubSub to connected clients. Show negotiation, management,
 identity, monitoring, trust boundaries, external providers, unknown regions
-and proposed versus external components. Editable source and render are
+and recommended versus external components. Editable source and render are
 missing; follow the [diagram standard](../../diagrams/README.md).
 
 These flows are design candidates, not an implemented topology. Validate
@@ -83,7 +83,7 @@ new use. ASP.NET SignalR is deprecated.
 At Notification Hubs onboarding, check the Firebase Cloud Messaging migration
 guidance (CM-S03, Notification Hubs overview).
 
-| Decision | Requirements | Proposed choice and trade-off |
+| Decision | Requirements | Recommended choice and trade-off |
 | --- | --- | --- |
 | CM-D01 | R01 | Select SignalR for compatible clients requiring its application protocol; assess Web PubSub for WebSocket messaging without that library; assess Notification Hubs for mobile push through external PNS. Compatibility, supported features and exception approval remain unverified. Multiple offerings increase operating overhead. |
 | CM-D02 | R02 | Separate client connection authorisation, service administration and provider credentials. Protect device tokens and message content; use managed identity where supported or an approved secret lifecycle. Private connectivity, identity and public access controls are service- and SKU-specific and unverified. |
@@ -147,8 +147,8 @@ Support hours, runbooks and agreements are missing.
 
 ## Promotion gates and open items
 
-Proposed gates, subject to repository owner agreement: platform owner reviews
-draft scope and contracts; architecture, security and operations separately
+Recommended gates, subject to repository owner agreement: platform owner reviews
+scope and contracts; architecture, security and operations separately
 review architecture, threat model and exception risks; engineering, security
 and operations review deployability, implementation, controls, tests and
 handover. All decisions and dated evidence are missing. Environment

@@ -1,6 +1,6 @@
 ---
 type: reference-architecture
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -9,10 +9,10 @@ review_by: 2027-06-08
 
 ## Document information
 
-Draft 0.1, 2026-12-08; data domain with compute, networking, security and
+Design 0.1, 2026-12-08; data domain with compute, networking, security and
 management dependencies. Accountable service owner, baseline and deployment
-are unverified. This is a proposed database operating boundary, not a generic
-VM design, workload solution or approval. The [VM platform draft](../compute/azure-virtual-machine-platform.md)
+are unverified. This is a recommended database operating boundary, not a generic
+VM design, workload solution or approval. The [VM platform design](../compute/azure-virtual-machine-platform.md)
 describes the compute dependency, not database operations or acceptance.
 
 ## Business need, scope and service contract
@@ -24,19 +24,19 @@ certification or existing PL/SQL without a funded rebuild. The 2026-12-08
 request (DBVM-SRC-002) selects both for coverage, not deployment or
 exception acceptance. Application and data design remain with consumers.
 RAC/Exadata needs require separate review, including the
-[Oracle Database@Azure draft](oracle-database-at-azure-platform.md). Oracle
+[Oracle Database@Azure design](oracle-database-at-azure-platform.md). Oracle
 RAC is not certified or supported on Azure VMs, as stated for Oracle Database
 Enterprise Edition in the
 [Oracle VM reference architectures](https://learn.microsoft.com/en-us/azure/virtual-machines/workloads/oracle/oracle-reference-architecture).
 RAC is supported on Exadata in Oracle Database@Azure
 ([Microsoft FAQ](https://learn.microsoft.com/en-us/azure/oracle/oracle-db/faq-oracle-database-azure)).
 
-| Element | Proposal, dependencies and gap |
+| Element | Recommendation, dependencies and gap |
 | --- | --- |
 | Consumers and interfaces | Workload teams request database instances on VMs, administrative and SQL/Oracle client access. Engine, OS and client versions, eligibility and interface contracts are unagreed. |
 | Prerequisites | Consumer supplies vendor certification, database edition/version, extensions, workload and recovery profile, data classification and licence evidence. Platform and compute teams verify supported VM, disk, region, OS and network combinations. |
 | Expectations | Availability, RPO/RTO, support, capacity, retention and onboarding targets are unverified. No service commitment is made. |
-| Ownership | Compute team proposes VM/OS, disk, network and host operation; database platform proposes engine installation, patching, protection, HA and monitoring; consumer owns schema, data correctness, application jobs and recovery acceptance. Microsoft supplies Azure infrastructure, while database vendor support and split escalation must be agreed. Exact hand-offs and support contracts are unverified. |
+| Ownership | Compute team recommends VM/OS, disk, network and host operation; database platform recommends engine installation, patching, protection, HA and monitoring; consumer owns schema, data correctness, application jobs and recovery acceptance. Microsoft supplies Azure infrastructure, while database vendor support and split escalation must be agreed. Exact hand-offs and support contracts are unverified. |
 
 ## Requirements and traceability
 
@@ -44,7 +44,7 @@ The guide and request are sources for scope, not approved numerical targets.
 Repository controls are DBVM-SRC-003: [GR-001](../../guardrails/GR-001-network-isolation.md),
 [GR-002](../../guardrails/GR-002-encryption-and-tls.md) and
 [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md). All decisions
-are proposals; this draft is the local source of truth for its IDs at v0.1.
+are recommendations; this is the local source of truth for its IDs at v0.1.
 Repository revision, shared machine-readable model, owner and acceptance
 evidence are unverified.
 
@@ -61,7 +61,7 @@ evidence are unverified.
 **Diagram placeholder:** produce editable topology and trust-boundary views
 for each engine, including clients, VM/database, data/log disks, backups,
 optional standby, admin and monitoring flows, identity, network/DNS, key
-services and vendor support. Label all elements proposed or external; no
+services and vendor support. Label all elements recommended or external; no
 diagram or visual review exists.
 
 Client connections traverse controlled network and database authentication
@@ -71,7 +71,7 @@ destination; monitoring and audit events go to enterprise services. Optional
 replication crosses a separately approved inter-node path. Platform and
 enterprise dependencies, routes, placement and ownership are not evidenced.
 
-| Decision | Requirements | Proposal and trade-off |
+| Decision | Requirements | Recommendation and trade-off |
 | --- | --- | --- |
 | DBVM-DEC-001 | 001 | SQL Server VM: inventory edition, collation, Agent jobs, integrations and compatibility; assess SQL IaaS Agent extension and supported image/licence choices, without assuming registration alone configures backups or HA. [SQL Server on Azure VMs overview](https://learn.microsoft.com/en-us/azure/azure-sql/virtual-machines/windows/sql-server-on-azure-vm-iaas-what-is-overview). |
 | DBVM-DEC-001 | 001 | Oracle VM: confirm Oracle and application vendor support for database edition, OS, VM, features and version; inventory PL/SQL, scheduler, integrations and licensing. Assess database-aware backup and recovery and supported HA separately; Oracle RAC is not certified or supported on Azure VMs (applies to Enterprise Edition). [Oracle VM reference architectures](https://learn.microsoft.com/en-us/azure/virtual-machines/workloads/oracle/oracle-reference-architecture). |
@@ -93,7 +93,7 @@ Assets include database contents, logs, backups, privileged accounts and
 keys. Client, management, backup, replication and telemetry paths cross
 trust boundaries. Formal threat review and acceptance are missing.
 
-| Risk | Requirement and proposed mitigation | Evidence and residual risk |
+| Risk | Requirement and recommended mitigation | Evidence and residual risk |
 | --- | --- | --- |
 | DBVM-RISK-001: privileged or network compromise | 002; GR-001/002; security and database teams restrict access and protect credentials. | Access, port and TLS tests absent; residual risk owner unverified. |
 | DBVM-RISK-002: corruption, backup or key loss | 003; GR-002; database and data owners protect keys and test recovery chain. | Restore and key recovery evidence absent; data loss remains possible. |
@@ -141,7 +141,7 @@ compensation, accountable approval and expiry. Offboarding: obtain data-owner
 authorisation for export, retention, deletion, key and access removal and
 licence disposition. Runbooks, contracts and approvals are missing.
 
-Proposed gates, subject to owner agreement: draft review by platform owner;
+Recommended gates, subject to owner agreement: design review by platform owner;
 architecture, security, engineering and operations separately approve design
 and threat model; engineering, security and operations verify deployability,
 controls and runbooks. Environment authorisation and actual verification are
@@ -155,7 +155,7 @@ separate. No gate has evidence of acceptance.
 | DBVM-OPEN-004 | Engineering/policy/operations coordinate patterns, control lifecycle, deployment roots, diagrams and separate gate reviews. |
 
 Drafting validation: selection guide, template, register, guardrails
-and related data drafts were read. Cited Microsoft Learn sources were opened
+and related data designs were read. Cited Microsoft Learn sources were opened
 and checked 2026-12-08; no automated check, control test, deployment or Azure verification was performed.
 
 ### Validation checklist

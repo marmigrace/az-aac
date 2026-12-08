@@ -1,6 +1,6 @@
 ---
 type: reference-architecture
-status: draft
+maturity: guidance
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
@@ -11,17 +11,17 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status | Draft; proposed, not approved or deployable |
+| Maturity | Guidance; not deployable |
 | Version | 0.1 |
 | Domain | Compute; integration, security and operations dependencies |
-| Owner | Compute platform owner proposed; unassigned |
+| Owner | Compute platform owner recommended; unassigned |
 | Last reviewed | 2026-12-08; repository context only |
 
 ## Business need and applicability
 
 The [compute guide](../../tech-select-guide/technology-selection-guide-compute.md)
 identifies Functions for event-driven code and short-lived processes. This
-draft proposes a shared hosting and integration contract, not function,
+recommends a shared hosting and integration contract, not function,
 event schema or application design. Workloads must verify trigger behaviour,
 execution duration, dependencies and operating constraints for their chosen
 plan; the guide's illustrations are not universal limits. Sponsor, deployed
@@ -29,16 +29,16 @@ baseline, target and demand are unknown.
 
 ### Platform service contract
 
-| Element | Proposed interface or gap |
+| Element | Recommended interface or gap |
 | --- | --- |
 | Consumers and interfaces | Authorised teams deploy function apps and configure approved triggers and bindings through agreed interfaces. Clients, API versions and eligibility TBD. |
-| Variants and prerequisites | Candidate hosting plans and supported runtimes, including container hosting where appropriate, require compatibility checks. Proposed default for new serverless apps: the Flex Consumption plan, as Microsoft recommends (FN-SRC-004). The Consumption plan is legacy. Linux Consumption is excluded: it is retiring on 30 September 2028, and the source's table also describes it as retired. Consumers provide event source, runtime, identity, dependency, capacity and recovery needs. No variant is agreed. |
+| Variants and prerequisites | Candidate hosting plans and supported runtimes, including container hosting where appropriate, require compatibility checks. Recommended default for new serverless apps: the Flex Consumption plan, as Microsoft recommends (FN-SRC-004). The Consumption plan is legacy. Linux Consumption is excluded: it is retiring on 30 September 2028, and the source's table also describes it as retired. Consumers provide event source, runtime, identity, dependency, capacity and recovery needs. No variant is agreed. |
 | Expectations | Support hours, availability, latency, throughput, RPO/RTO and execution targets TBD; no SLO agreed. |
-| Ownership | Platform proposes hosting, deployment access and platform telemetry. Consumer owns code, trigger semantics, event handling and application recovery; source, storage and provider responsibilities must be agreed. |
+| Ownership | Platform recommends hosting, deployment access and platform telemetry. Consumer owns code, trigger semantics, event handling and application recovery; source, storage and provider responsibilities must be agreed. |
 
 ## Requirements and traceability
 
-FN-SRC-001: linked guide and drafting request; FN-SRC-002:
+FN-SRC-001: linked guide and authoring request; FN-SRC-002:
 [GR-001](../../guardrails/GR-001-network-isolation.md),
 [GR-002](../../guardrails/GR-002-encryption-and-tls.md),
 [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md), read
@@ -48,7 +48,7 @@ FN-SRC-004:
 [hosting options](https://learn.microsoft.com/azure/azure-functions/functions-scale).
 External sources were opened and checked 2026-12-08. Configuration-specific
 product behaviour, plan differences and support remain **unverified**. The
-drafting request is not a versioned requirement or approval.
+authoring request is not a versioned requirement or approval.
 
 | Requirement and source | Design response | Acceptance and evidence gap |
 | --- | --- | --- |
@@ -83,12 +83,12 @@ configuration-specific; consumer and source owners must verify them.
 | Identity, network and secrets | FN-REQ-002; enterprise owners supply scoped permissions, DNS, network paths and secrets. |
 | Telemetry and release | FN-REQ-005; external monitoring, deployment, registry if applicable and rollback dependencies are unverified. |
 
-| Decision | Proposal and trade-off | Status |
+| Decision | Recommendation and trade-off | Status |
 | --- | --- | --- |
-| FN-DEC-001 | Default new serverless apps to Flex Consumption (FN-SRC-004); confirm plan and runtime through trigger and dependency compatibility review, and record why another plan is needed. Simpler operations may restrict control. | Proposed; platform owner unconfirmed. |
-| FN-DEC-002 | Specify identity and path per trigger and downstream service; controls and plan-dependent connectivity require validation. | Proposed; security/network owners. |
-| FN-DEC-003 | Agree retry, idempotency, replay and state recovery with the event and consumer owners; retries may increase downstream load. | Proposed; operations/consumer owners. |
-| FN-DEC-004 | Measure scale, cold-start and cost for representative demand; provisioned capacity or different plans can change spend and latency. | Proposed; platform/FinOps owners. |
+| FN-DEC-001 | Default new serverless apps to Flex Consumption (FN-SRC-004); confirm plan and runtime through trigger and dependency compatibility review, and record why another plan is needed. Simpler operations may restrict control. | Recommended; platform owner unconfirmed. |
+| FN-DEC-002 | Specify identity and path per trigger and downstream service; controls and plan-dependent connectivity require validation. | Recommended; security/network owners. |
+| FN-DEC-003 | Agree retry, idempotency, replay and state recovery with the event and consumer owners; retries may increase downstream load. | Recommended; operations/consumer owners. |
+| FN-DEC-004 | Measure scale, cold-start and cost for representative demand; provisioned capacity or different plans can change spend and latency. | Recommended; platform/FinOps owners. |
 
 Landing-zone, governance, identity, DNS, monitoring, event and data services
 are externally supplied, not implemented here. No Functions pattern or
@@ -141,7 +141,7 @@ result is inferred.
 
 ## Promotion gates and open items
 
-Proposed gates: **draft**—platform architect checks scope, trace and sources;
+Recommended gates: **design**—platform architect checks scope, trace and sources;
 **architecture**—architecture, security, engineering and operations review
 threats and responsibility split; **deployable**—engineering and operations
 verify implementation, controls, tests and runbooks. Environment-specific
