@@ -15,7 +15,7 @@ review_by: 2027-06-08
 | Version | 0.1 |
 | Domain | Management; identity, networking, security and governance dependencies |
 | Owner | Platform service owner, unassigned |
-| Last reviewed | Repository context, 2026-12-08; source checked during authoring on 2026-12-08; not independently verified by the author |
+| Last reviewed | Repository context, 2026-12-08; sources checked by the author on 2026-12-08; no independent design review recorded |
 
 ## Business need and platform outcome
 
@@ -62,8 +62,9 @@ guidance, not proof of enforcement.
 | --- | --- | --- |
 | SRC-001 | [Programme](../../../TODO.md) and public-safe task request | Programme agreed 2026-12-08; request is not a versioned requirements record. |
 | SRC-002 | [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Repository source; applicability to paths and resources must be checked. |
-| SRC-003 | [Azure Monitor overview](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/overview) | Checked during authoring on 2026-12-08; not independently verified by the author. Covers collection, logs, metrics and distinct workspace types. |
+| SRC-003 | [Azure Monitor overview](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/overview) | Checked by the author on 2026-12-08; no independent design review recorded. Covers collection, logs, metrics and distinct workspace types. |
 | SRC-004 | [Management domain register](../../capabilities/azure-domain-register.yaml) and [patterns](../../patterns/management/README.md) | Register v1; planned monitor path; [planned pattern](../../patterns/management/central-monitoring.md) exists with no Terraform, controls or tests. |
+| SRC-005 | [HTTP Data Collector API](https://learn.microsoft.com/en-us/azure/azure-monitor/logs/data-collector-api) | Checked 2026-12-08. Covers end of support and lack of Private Link Scope support. |
 
 | Requirement ID | Need and source | Acceptance criterion | Design and decision | Validation and evidence |
 | --- | --- | --- | --- | --- |
@@ -108,11 +109,17 @@ Recommended logical flow, not an implementation:
 
 The Microsoft overview (SRC-003) describes Azure Monitor collection, logs and
 metrics, and distinct workspace types; they are not interchangeable by
-assumption. It was checked during authoring on 2026-12-08; not independently
-verified by the author. The appropriate resources, data paths, supported
+assumption. The author checked it on 2026-12-08; no independent design review
+is recorded. The appropriate resources, data paths, supported
 endpoints, regional placement, retention and versions are not yet selected
 or verified. No particular private access, failover or recovery behaviour is
 assumed.
+
+**Do not build on the legacy HTTP Data Collector API.** Support for it ended on
+14 September 2026, although ingestion continues to function, and it does not
+support Azure Monitor Private Link Scope (SRC-005). **Recommended:** require the
+Logs ingestion API for custom senders, and inventory legacy senders and plan
+their migration (MON-REQ-002, MON-REQ-003).
 
 ### Components, standards and interfaces
 
@@ -208,8 +215,8 @@ must produce a threat model and risk acceptance. All owners are unassigned.
 ## Well-Architected Framework and evidence
 
 Platform-level assessment, not certification. SRC-003 provides product
-context; it was checked during authoring on 2026-12-08; not independently
-verified by the author. It is not evidence for the choices below. The other
+context; the author checked it on 2026-12-08, with no independent design review
+recorded. It is not evidence for the choices below. The other
 Microsoft Learn links were opened and checked 2026-12-08. Request an
 evidence-verifier review of service behaviour, limits and regional support
 before reliance.
@@ -291,6 +298,7 @@ approval. No gate or reviewer acceptance has been agreed.
 
 - [ ] Agree sourced requirements, criteria, provenance and traceability.
 - [ ] Confirm contract, integrations, ownership and service expectations.
+- [ ] Inventory senders that use the legacy HTTP Data Collector API.
 - [ ] Review threat model, controls, tests and residual risk.
 - [ ] Verify all five WAF assessments and product behaviour.
 - [ ] Verify pattern, deployment root, lifecycle controls and evidence.
@@ -316,5 +324,7 @@ approval. No gate or reviewer acceptance has been agreed.
 - [WAF pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars):
   opened and checked 2026-12-08.
 - [Azure Monitor overview](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/overview):
-  checked during authoring on 2026-12-08; not independently verified by the
-  author. The check covers the limited claims in SRC-003.
+  checked by the author on 2026-12-08; no independent design review recorded.
+  The check covers the limited claims in SRC-003.
+- [SRC-005] — [HTTP Data Collector API](https://learn.microsoft.com/en-us/azure/azure-monitor/logs/data-collector-api):
+  checked 2026-12-08.

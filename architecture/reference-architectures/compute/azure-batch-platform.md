@@ -77,6 +77,13 @@ cross to external monitoring. Job scheduling, node connectivity, data
 movement and retry semantics must be checked for the chosen configuration;
 none is evidence of a deployed platform.
 
+**Batch is public by default** (BT-SRC-004). A Batch account has a publicly
+accessible endpoint, and pool nodes are assigned public IP addresses. Private
+endpoint use needs the account configured appropriately when it is created, with
+public network access disabled. Recommended for BT-DEC-002: disable public
+network access at account creation, use pools without public IP addresses and
+design an explicit outbound path for those nodes.
+
 | Component | Role and dependency |
 | --- | --- |
 | Account, jobs and tasks | Submission and execution control, BT-REQ-001/005; interface version and tenancy unverified. |
@@ -151,3 +158,7 @@ BT-OPEN-003: security/policy owners assess threats and control coverage.
 BT-OPEN-004: engineering/operations provide implementation, diagrams, job
 recovery and test evidence. All open; review dates unverified. No checks,
 cloud deployment or approval recorded.
+
+## Additional sources
+
+- [BT-SRC-004] — [Batch security best practices](https://learn.microsoft.com/en-us/azure/batch/security-best-practices)

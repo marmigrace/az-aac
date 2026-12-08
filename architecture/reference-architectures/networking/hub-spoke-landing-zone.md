@@ -115,14 +115,14 @@ and [virtual network peering](https://learn.microsoft.com/azure/virtual-network/
 ### Applicable recommended golden patterns
 
 These are **recommended names**, not deployable components. Only a single-VNet
-[component pattern](../../patterns/networking/virtual-network.md) exists, and
-it is planned. Each needs a pattern contract, parameters, tests, operational
+[component pattern](../../patterns/networking/virtual-network.md) exists; it is
+buildable but not verified end to end. Each needs a pattern contract, parameters, tests, operational
 ownership and applicable guardrail lifecycle evidence. The
 [pattern index](../../patterns/README.md) records current readiness.
 
 | Requirement | Recommended golden pattern and role | Dependencies and implementation gap |
 | --- | --- | --- |
-| GR-001: segmentation and connectivity | **Hub-and-spoke virtual network**: hub, spokes and approved connectivity | Network owner supplies address plan, peering, routing, rules and capacity. The [`networking/virtual-network` module](../../../infra/terraform/modules/networking/virtual-network/README.md) exists and creates one VNet only, with no subnets, peering or routes; it is not verified end to end. Inspection and egress also need a selected implementation. |
+| GR-001: segmentation and connectivity | **Hub-and-spoke virtual network**: hub, spokes and approved connectivity | Network owner supplies address plan, peering, routing, rules and capacity. The [`networking/virtual-network` module](../../../infra/terraform/modules/networking/virtual-network/README.md) exists and creates one VNet and the subnets you list. It can associate existing security groups, route tables, NAT gateways and a DDoS plan, but creates none of them and no peering; it is not verified end to end. Inspection and egress also need a selected implementation. |
 | GR-001: private service access | **Private endpoint and DNS integration**: private access and client resolution | Service and network owners validate service support, endpoint placement, DNS links/resolution and public-access setting. The register's `networking/private-link-dns/` module is planned, not present. |
 | GR-001/002/003: governance | **Landing zone policy guardrails**: scoped controls and exceptions | Governance and policy owners define assignments and enforcement; `governance/policy-guardrails/` is planned, not present. Existing ACR-specific controls are not evidence of landing-zone-wide coverage. |
 | GR-002/003: operations | **Landing zone monitoring and cost attribution**: telemetry and allocation | Management and governance owners select destinations, retention, alerting and allocation. `management/monitor/` and `governance/cost-management-export/` are planned, not present. |
@@ -202,8 +202,9 @@ the [five pillars](https://learn.microsoft.com/azure/well-architected/pillars).
 The only cross-domain composition location is
 [`infra/terraform/environments/reference-landing-zone/`](../../../infra/terraform/environments/reference-landing-zone/README.md).
 It is scaffolding with no deployable configuration. Future composition should
-connect independently owned, flat `azurerm` modules without sibling module
-calls. Operators must supply approved region, subscription scope at runtime,
+connect independently owned, flat modules without sibling module
+calls. Each module uses the provider it requires; the VNet module wraps an Azure
+Verified Module on AzAPI. Operators must supply approved region, subscription scope at runtime,
 address plan, routing and DNS decisions, identity and access, tags, state and
 service-specific inputs; no tenant identifiers, addresses or credentials
 belong in this document or source control.

@@ -30,6 +30,9 @@ here. Region, addresses, data classification, traffic, targets and budget are
 For API versions released after 31 March 2026, new virtual networks default to
 private subnets that need explicit outbound
 ([default outbound access](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access)).
+Tools that can specify older API versions, including Terraform, still leave
+`defaultOutboundAccess` as null, which implicitly allows outbound access. Set
+each subnet to private explicitly and check the saved plan.
 
 ### Inputs
 
@@ -92,5 +95,8 @@ Operate it using the [VNet runbook](../runbooks/virtual-network.md).
 - Subnet, rule, route, peering, outbound, endpoint and DNS implementation.
 - Provider behaviour for `default_outbound_access_enabled`, which is
   unverified.
-- No automated GR-001 or GR-002 check for virtual networks.
+- The automated GR-001 check for virtual networks is partial: it does not cover
+  NSG rules, routes, flows, reachability or `azurerm` subnets. There is no
+  automated GR-002 check. See the
+  [coverage register](../guardrails/coverage.yaml).
 - [ADR-0001](../adrs/0001-hub-spoke-private-link-networking.md) is Recommended, not Accepted.

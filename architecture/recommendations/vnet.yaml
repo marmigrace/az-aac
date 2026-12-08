@@ -118,13 +118,13 @@ recommendations:
   pillar: security
   section: checklist
   summary: Segment with security groups, route external traffic through a firewall, filter internet access
-    by name and use private endpoints.
+    by name and use private endpoints while blocking outbound connections.
   answer: in-code
   evidence:
   - infra/terraform/modules/networking/virtual-network/main.tf
   - infra/terraform/modules/networking/virtual-network/variables.tf
   - infra/policy-as-code/opa/vnet/GR_001.rego
-  note: Only security group association and default outbound access off are in code. Rules, routes, firewall,
+  note: Partial. Only security group association and default outbound access off are in code. Rules, routes, firewall,
     name filtering and private endpoints are yours.
   requirements:
   - VNET-REQ-001
@@ -197,7 +197,7 @@ recommendations:
   - infra/terraform/modules/networking/virtual-network/main.tf
   - infra/terraform/examples/virtual-network/main.tf
   - infra/policy-as-code/opa/vnet/GR_001.rego
-  note: Association only. The example group has Azure default rules; no application security groups.
+  note: Partial. Association only, with no rules of our own. The example group has Azure default rules; no application security groups.
 - id: VNET-MS-021
   pillar: security
   section: configuration
@@ -305,7 +305,7 @@ recommendations:
   evidence:
   - infra/policy-as-code/opa/vnet/GR_001.rego
   - infra/policy-as-code/checkov/vnet/checks/GR_001_vnet_subnets.py
-  note: Subnet and tag checks only. Our CI tests the checks; run them on your own plans.
+  note: Partial. Subnet and tag checks only; design patterns that minimise traffic are yours. Our CI tests the checks; run them on your own plans.
 - id: VNET-MS-035
   pillar: operational-excellence
   section: checklist

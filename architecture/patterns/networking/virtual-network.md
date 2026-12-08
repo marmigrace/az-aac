@@ -40,7 +40,7 @@ segmentation design may fit after security, operational and cost review.
 | --- | --- |
 | Azure scope and resource group | Platform owner supplies an existing resource group, approved region, runtime subscription selection and least-privilege deployment identity. Verify permissions, region, quotas and naming. |
 | Address management | Network owner reserves non-overlapping address space against connected VNets and hybrid networks, including growth. Local syntax validation cannot establish organisation-wide uniqueness. |
-| Subnets and rules | Network owner separately provides subnet definitions, NSGs, associations and route tables as required by the approved flow matrix. Prevent two Terraform configurations from managing the same subnets. |
+| Subnets and rules | Network owner supplies subnet definitions and security group and route table IDs as module inputs, as required by the approved flow matrix; the module creates the subnets and associations. The security groups, their rules and route tables are managed separately. Prevent two Terraform configurations from managing the same subnets. |
 | Peering and connectivity | Network owner separately approves and configures peering, gateway or other connectivity, egress and inspection. Explicitly review forwarded traffic, gateway transit, route propagation and both directions; do not infer authorisation from connectivity. |
 | DNS and private services | Network and service owners separately design DNS, private endpoints, service public-access settings and client resolution where required. No private endpoint or DNS integration is created here. |
 | Governance and operations | Governance owner supplies approved tag values and policy scope; security and workload owners approve flows, encryption, exceptions and monitoring. Terraform operator supplies protected state and change controls. |
@@ -65,6 +65,12 @@ private subnets, which need an explicit outbound method. See
 The module turns default outbound access off on every subnet. The network
 owner must design and test an explicit outbound method for any subnet that
 needs one, and can attach it with `route_table_id` or `nat_gateway_id`.
+
+**Warning for existing subnets:** a change to or from a private subnet takes
+effect on existing virtual machines only after they are stopped and deallocated.
+Configured routes with next hop type `Internet` break in a private subnet. Plan
+both before applying the module to a subnet that is in use; see the
+[runbook](../../runbooks/virtual-network.md#add-or-change-a-subnet-or-connection).
 
 ## Golden component and parameters
 
@@ -94,7 +100,7 @@ provide any required DNS configuration through an agreed separate mechanism.
 | `tags` | `map(string)`; require non-blank `cost_centre`, `owner`, `environment`, `data_classification`; permit additional approved keys | Provide approved, non-sensitive values; review effective tags and cost allocation. Presence validation alone cannot prove value quality. |
 
 The module exposes outputs `id`, `name`, `parent_id`, `location`,
-`address_space` and `subnet_ids` for separately managed network resources and composition.
+`address_space` and `subnet_ids` for use by separately managed resources and composition.
 Outputs expose network metadata; protect state and downstream access. Exact
 validation and provider compatibility need Terraform-owner review for the
 intended use. DNS configuration, peering or other

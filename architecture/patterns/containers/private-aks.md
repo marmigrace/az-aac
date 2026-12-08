@@ -161,7 +161,7 @@ standard.
 | Pod networking and policy | Azure CNI Overlay with Cilium | Pod connectivity; supports network policy | Required | Platform; workload teams write policies |
 | Egress | User-defined route and firewall | Controls outbound traffic | Required; external | Network |
 | Registry | Private container registry | Supplies images | Required; external | Registry owner |
-| Ingress | Not selected | Receives client traffic | Workload dependent | Platform and workload |
+| Ingress | Not selected; not application routing NGINX Ingress, whose [support has ended](https://learn.microsoft.com/en-us/azure/aks/app-routing) | Receives client traffic | Workload dependent | Platform and workload |
 
 | From | To | Interaction | Protocol and identity |
 | --- | --- | --- | --- |
@@ -189,7 +189,7 @@ standard.
 
 | Field | Value |
 | --- | --- |
-| Implementation status | Module and single-service root exist. Maturity stays guidance: nothing is deployed, and control coverage is as the [coverage register](../../guardrails/coverage.yaml) records |
+| Implementation status | Module and single-service root exist. Maturity stays guidance: no [requirement register](../README.md) exists. Nothing is deployed, and control coverage is as the [coverage register](../../guardrails/coverage.yaml) records |
 | Terraform component | [`infra/terraform/modules/containers/kubernetes-service/`](../../../infra/terraform/modules/containers/kubernetes-service/README.md) |
 | Version or revision | Wraps the Azure Verified Module `avm-res-containerservice-managedcluster` 0.9.0 with AzAPI; the module itself is not versioned. The Microsoft module is before version 1.0 and manages node pools through a preview API version |
 | Preconfigured baseline | In code: `Base` SKU, private cluster, public FQDN disabled, Run Command off, Microsoft Entra with Azure RBAC, local accounts off, OIDC issuer and workload identity, image cleaner, Azure Policy add-on, Key Vault secrets provider with rotation, Azure CNI Overlay with Cilium, Ubuntu nodes without public IPs, `stable` and `NodeImage` upgrade channels |
@@ -215,12 +215,20 @@ Types and validation are in
 | `node_subnet_id` | String; required | Existing subnet | Node placement |
 | `identity_id` | String; required | User-assigned identity | Network permissions |
 | `admin_group_object_ids` | List; required | At least one group | Cluster administration |
-| `outbound_type` | String; required | `userDefinedRouting` for this baseline; NAT gateway and load balancer values are also accepted | Egress path |
+| `outbound_type` | String; required | `userDefinedRouting` for this baseline; `userAssignedNATGateway` and `loadBalancer` are also accepted. The module also accepts `managedNATGateway`: **do not use it** (see below) | Egress path |
 | `system_node_pool`, `user_node_pool` | Objects; VM size required; counts default to 3 to 5 and 2 to 5 | At least two nodes each | Capacity from load testing |
 | `availability_zones` | List; default 1, 2 and 3 | Empty only in a region without zones | Zone placement |
 | `sku_tier` | String; default `Standard` | `Standard` or `Premium` | Service level and cost |
 | `defender_workspace_id` | String; default null (off) | Has a charge | Threat protection |
 | `diagnostic_settings`, `lock` | Default empty and null (off) | `CanNotDelete` locks only | Logs and delete protection |
+
+Microsoft says to use
+[`managedNATGateway` for AKS-managed virtual networks and
+`userAssignedNATGateway` for your own virtual network](https://learn.microsoft.com/en-us/azure/aks/egress-outboundtype).
+This module always uses an existing subnet, so `managedNATGateway` does not fit,
+although input validation allows it. Choose the outbound type before creating the
+cluster. **Changing it later disrupts network connectivity, changes the egress IP
+address and causes downtime for existing connections** (same source).
 
 The module outputs cluster ID, name, private FQDN, OIDC issuer URL and kubelet
 identity. It creates no registry, firewall, workspace, role assignment, backup or
@@ -231,7 +239,7 @@ policy assignment.
 | Variant | When it fits | Zone failure and recovery behaviour | Status and impact |
 | --- | --- | --- | --- |
 | AKS Standard mode, private, user-defined route | Baseline | Pools default to zones 1, 2 and 3; behaviour untested | In code; not deployed |
-| NAT gateway or load balancer egress | No central egress inspection is required | As for the baseline | Accepted by the module; deviates from the baseline and needs review under GR-001 |
+| User-assigned NAT gateway or load balancer egress | No central egress inspection is required | As for the baseline | Accepted by the module; deviates from the baseline and needs review under GR-001. Not a safe in-place change on a running cluster |
 | AKS Automatic, private | Managed operations are preferred | Unverified; test in the chosen region | Not designed here; not in code |
 | Network isolated cluster | No outbound internet allowed | Unverified | Not designed |
 | Multi-region | Regional failure must be tolerated | Not designed; Microsoft advises multiple regions for critical workloads | Workload design needed |
@@ -246,7 +254,7 @@ policy assignment.
 | Operational Excellence | The cluster uses the `stable` channel; Microsoft [recommends stable or regular for production](https://learn.microsoft.com/azure/architecture/operator-guides/aks/aks-upgrade-practices#enroll-clusters-in-automatic-upgrade-release-channels). Automatic upgrades can change the minor version, so test workload compatibility ahead of them. The module sets no planned maintenance window and has no input for one. Configure windows outside the module and check for drift. |
 | Performance Efficiency | The cluster autoscaler scales nodes only. Workload teams configure HPA, KEDA or VPA and load test scaling. |
 | Identity | Azure RBAC, workload identity and disabled local accounts are fixed. Federated credentials and role assignments are external. |
-| Network | Pod and service address ranges are not set; check that the defaults do not clash with connected networks. Private ingress is a gap. |
+| Network | Pod and service address ranges are not set; check that the defaults do not clash with connected networks. Private ingress is a gap. Do not design new ingress on the application routing add-on's NGINX Ingress: Microsoft's [support for its critical security patches ran through November 2026](https://learn.microsoft.com/en-us/azure/aks/app-routing). Choose a supported ingress route from current Microsoft guidance; none has been assessed for this pattern. |
 | Data | Persistent storage, encryption key choice and data recovery are not designed. |
 | Operations | No logs are collected by the module unless `diagnostic_settings` is set. Alerts and runbooks are not designed. |
 
@@ -320,6 +328,7 @@ no behaviour is verified in Azure:
 - [Private AKS Automatic cluster in a custom virtual network](https://learn.microsoft.com/en-us/azure/aks/automatic/quick-automatic-private-custom-network)
 - [Private AKS clusters](https://learn.microsoft.com/en-us/azure/aks/private-clusters)
 - [AKS outbound types](https://learn.microsoft.com/en-us/azure/aks/egress-outboundtype)
+- [Application routing add-on](https://learn.microsoft.com/en-us/azure/aks/app-routing)
 - [Default node images](https://learn.microsoft.com/azure/aks/node-images#default-node-images)
 - [AKS upgrade practices](https://learn.microsoft.com/azure/architecture/operator-guides/aks/aks-upgrade-practices)
 - [AKS Well-Architected guide](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service)

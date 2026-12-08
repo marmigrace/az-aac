@@ -66,9 +66,10 @@ requirements. Existing guardrails apply only within their documented scope.
 | K-S03 | [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md). | Repository files read 2026-12-08; intent is not evidence of enforcement. |
 | K-S04 | [ADR catalogue](../../adrs/README.md), secrets and keys candidate; [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md), Recommended 2026-12-07. | Repository files read 2026-12-08; neither is an accepted Key Vault decision. |
 | K-S05 | [Key Vault access control default](https://learn.microsoft.com/en-us/azure/key-vault/general/access-control-default) and [API version migration](https://learn.microsoft.com/en-us/azure/key-vault/general/migrate-api-version). | Checked 2026-12-08 for retirement of earlier control plane API versions and minimum tool versions. |
-| K-S06 | Microsoft [soft delete](https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview), [network security](https://learn.microsoft.com/en-us/azure/key-vault/general/network-security) and [secrets](https://learn.microsoft.com/en-us/azure/key-vault/secrets/about-secrets) pages. | Checked 2026-12-08 for retention and purge protection behaviour, trusted-service bypass and retrieval of expired secrets. |
+| K-S06 | Microsoft [soft delete](https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview), [network security](https://learn.microsoft.com/en-us/azure/key-vault/general/network-security) and [secrets](https://learn.microsoft.com/en-us/azure/key-vault/secrets/about-secrets) pages. | Checked 2026-12-08 for retention and purge protection behaviour, what recovery does not restore, name reuse, trusted-service bypass, Network Security Perimeter and retrieval of expired secrets. |
 | K-S07 | Microsoft [reliability](https://learn.microsoft.com/en-us/azure/reliability/reliability-key-vault) and [service limits](https://learn.microsoft.com/en-us/azure/key-vault/general/service-limits) pages. | Checked 2026-12-08 for recovery behaviour and transaction limits. |
 | K-S08 | [Microsoft application secrets guidance](https://learn.microsoft.com/en-us/azure/well-architected/security/application-secrets). | Checked 2026-12-08 for the cost of extra vaults. |
+| K-S09 | [Key Vault recovery](https://learn.microsoft.com/en-us/azure/key-vault/general/key-vault-recovery). | Checked 2026-12-08 for the irreversibility of purge protection. |
 
 | Requirement ID | Recommended requirement and source | Target or acceptance | Design and decision | Validation and evidence |
 | --- | --- | --- | --- | --- |
@@ -81,7 +82,7 @@ requirements. Existing guardrails apply only within their documented scope.
 
 | Artefact or record | Revision and source of truth | Related IDs and links | Owner and verification |
 | --- | --- | --- | --- |
-| K-R01–K-R06, K-D01–K-D04 | This design v0.1; recommended local traceability. Component requirements are in the [Key Vault register](../../requirements/key-vault.yaml). | K-S01–K-S08 and tables below. | Vault architect; owner confirmation pending. |
+| K-R01–K-R06, K-D01–K-D04 | This design v0.1; recommended local traceability. Component requirements are in the [Key Vault register](../../requirements/key-vault.yaml). | K-S01–K-S09 and tables below. | Vault architect; owner confirmation pending. |
 | GR-001–GR-003 | Repository guardrail files, revision unrecorded. | K-R02, K-R03, K-R06; lifecycle table below. | Security and policy owners; coverage and revision pending. |
 | ADR-0001 and secrets candidate | ADR-0001 Recommended, 2026-12-07; candidate in catalogue is not an ADR. | K-D02, K-D03. | Decision owners and acceptance evidence unverified. |
 | Pattern, deployment and evidence | [Private Key Vault pattern](../../patterns/security/private-key-vault.md), module and single-service root exist. No tested revision or Azure evidence. | K-R01–K-R06. | Engineering and service owners to provide records. |
@@ -141,20 +142,27 @@ Also recommended from K-S02: use Azure role-based access control (RBAC) rather
 than access policies, keep soft delete enabled with a retention period of 7 to
 90 days, and enable purge protection. Retention defaults to 90 days and can be
 set only when the vault is created. Purge protection is off by default and,
-once enabled, cannot be turned off (K-S06). Retention values for each vault
-remain to be agreed.
+once enabled, cannot be disabled or overridden by anyone, including Microsoft
+(K-S09). Retention values for each vault remain to be agreed.
+
+**Warning: recovering a deleted vault does not restore everything (K-S06).**
+Azure RBAC role assignments and Event Grid subscriptions are not restored and
+must be recreated. The vault name cannot be reused until the retention period
+expires.
 
 Key Vault control plane API versions before `2026-02-01` retire on
 27 February 2027; the data plane is not affected (K-S05). Engineering owners
 must check the API versions used by deployment tools and other control plane
 clients before then. Microsoft lists Azure CLI 2.90.0 or later and Az
-PowerShell 16.3.0 or later.
+PowerShell 16.3.0 or later. With the Terraform AzureRM provider, the provider
+version determines the API version (K-S05), so check the provider and Azure
+Verified Module versions each root uses, and check other tools separately.
 
 | Decision ID | Requirements | Choice, rationale and trade-off | Status and evidence | Recommended owner |
 | --- | --- | --- | --- | --- |
 | K-D01 | K-R01, K-R05 | Default to one vault per application, region and environment, and grant only required operations through Azure RBAC. Multiple vaults add management overhead but limit shared exposure. | Recommended; K-S02; no accepted ADR or access review. | Vault and security architects. |
 | K-D02 | K-R02, K-R04 | Assign each item an owner and rotation, recovery and disposal plan; adopt CMK only for a documented need and supported integration. Added control brings availability and operational dependencies. | Recommended; K-S03, K-S04; no acceptance or exercise. | Key/data owners and vault operations. |
-| K-D03 | K-R03 | Prefer supported private endpoints and disable public access where configurable, per GR-001 and Recommended ADR-0001; assess justified exceptions. Private DNS, connectivity and service integrations add complexity (repository judgement). Trusted-service bypass still applies with public access disabled (K-S06), so decide it explicitly. | Recommended; K-S02–K-S04, K-S06; no path or support test. | Network and vault owners. |
+| K-D03 | K-R03 | Prefer supported private endpoints and disable public access where configurable, per GR-001 and Recommended ADR-0001; assess justified exceptions. Private DNS, connectivity and service integrations add complexity (repository judgement). Trusted-service bypass still applies with public access disabled (K-S06), so decide it explicitly. Also assess Network Security Perimeter: its Secured by perimeter mode overrides that bypass (K-S06). | Recommended; K-S02–K-S04, K-S06; no path or support test. | Network and vault owners. |
 | K-D04 | K-R04–K-R06 | Define service tiers, telemetry, capacity and cost review with consumers before onboarding. Central operations improve consistency but create shared dependencies and cost. | Recommended; K-S01, K-S04; no targets or contract. | Vault service and operations owners. |
 
 Consequential isolation, lifecycle and key-control choices need an ADR
@@ -196,13 +204,13 @@ acceptance has been supplied. Mitigations below are recommendations.
 ## Well-Architected Framework and evidence
 
 Platform-level assessment only, not certification. Sources K-S02 and K-S05 to
-K-S08 were checked on 2026-12-08 for the statements they support. SKU and
+K-S09 were checked on 2026-12-08 for the statements they support. SKU and
 region availability, pricing, service level agreement values and other
 product-specific behaviour still need primary-source verification.
 
 | Pillar | Requirements, decisions and evidence | Trade-off or gap | Related guidance |
 | --- | --- | --- | --- |
-| Reliability | K-R02, K-R04, K-D02; no recovery test. | Vault, identity and network dependencies affect recovery; objectives TBD. Regional failover is Microsoft-triggered and not available in every region (K-S07). | K-S02, K-S07. |
+| Reliability | K-R02, K-R04, K-D02; no recovery test. | Vault, identity and network dependencies affect recovery; objectives TBD. Regional failover is Microsoft-triggered and is not available in every region. After failover the vault is read-only with limited actions, and recent changes can be lost because replication is asynchronous. Backups restore only to a vault in the same subscription and Azure geography (K-S07). | K-S02, K-S07. |
 | Security | K-R01–K-R03, K-D01–K-D03; K-S02. | Isolation and private paths increase operational complexity; no live control evidence. | K-S02. |
 | Cost Optimization | K-R06, K-D04; no cost baseline. | Private connectivity, monitoring and operations add cost; extra vaults add no vault cost. Pricing unverified. | K-S08; service pricing unverified. |
 | Operational Excellence | K-R02, K-R05, K-D02, K-D04; [runbook](../../runbooks/key-vault.md) untested. | Central lifecycle oversight adds coordination and audit costs. | K-S02 for least privilege and isolation. |
@@ -216,7 +224,7 @@ product-specific behaviour still need primary-source verification.
 | Operations | Monitor access and configuration, capacity, cost and incidents; coordinate recovery. | Item owner rotates, reviews access and validates dependent consumers; network and identity owners support dependencies. | [Runbook](../../runbooks/key-vault.md) untested; thresholds and alerts TBD. |
 | Change and transition | Assess version, client, key, network and permission impact; stage, communicate, test and set rollback triggers. | Test old/new access and coordinated cutover. | Plan and approvals missing; purged material cannot be restored, so agree replacement and recovery before change. Expired secrets can still be retrieved (K-S06). |
 | Exceptions and deprecation | Review scoped exceptions, compensating controls and expiry; agree notice and retirement period. | Obtain authorised risk acceptance and migrate dependencies. | No approved exception or schedule. |
-| Offboarding | Remove access, validate dependency removal and carry out authorised retention/disposal. | Confirm no remaining use and approve handover or disposal. | Retention, recovery and disposal evidence missing. |
+| Offboarding | Remove access, validate dependency removal and carry out authorised retention/disposal. Before deleting a vault, record its role assignments and event subscriptions, and note that its name stays reserved for the retention period (K-S06). | Confirm no remaining use and approve handover or disposal. | Retention, recovery and disposal evidence missing. |
 
 ## Deployment and guardrails
 
@@ -300,3 +308,5 @@ approval or general deployability.
 - [Key Vault access control default](https://learn.microsoft.com/en-us/azure/key-vault/general/access-control-default):
   checked 2026-12-08 as described in K-S05. Other pages are linked in K-S05 to
   K-S08.
+- [K-S09] — [Key Vault recovery](https://learn.microsoft.com/en-us/azure/key-vault/general/key-vault-recovery):
+  checked 2026-12-08 as described in K-S09.

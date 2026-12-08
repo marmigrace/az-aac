@@ -46,6 +46,14 @@ Private link limits include one Arc private link scope per virtual network, one
 scope per machine, and no support for Windows Admin Center or SSH remote access
 over the link. Other services need their own private endpoints.
 
+**A private link scope still allows public access by default**
+([private link security](https://learn.microsoft.com/en-us/azure/azure-arc/servers/private-link-security)).
+Where private-only access is intended, clear the public network access checkbox
+on the scope.
+The same virtual network and DNS zone cannot serve both Arc resources that use
+private link and those that do not, and a server and its scope must be in the
+same Azure region.
+
 ARC-T1: a cloud role holder runs code on a server through an extension; test
 denied actions (ARC-D1, D2). ARC-T2: a leaked onboarding credential registers
 unwanted machines. ARC-T3: loss of connectivity leaves servers unmanaged. The
@@ -86,3 +94,5 @@ index is not a Microsoft Learn page. Supported operating systems, regions,
 network endpoints and per-service pricing are **unverified**. ARC-OPEN-001:
 server and network owners agree scope and connectivity. ARC-OPEN-002: security
 agrees allowlists, roles and incident handling.
+
+- [ARC-SRC-001] — [Private link security for Arc-enabled servers](https://learn.microsoft.com/en-us/azure/azure-arc/servers/private-link-security)

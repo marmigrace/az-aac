@@ -195,7 +195,8 @@ flowchart TB
   deploy -->|"deploys"| workers
   deploy -.->|"redeploys content and settings"| replica
   endpoint -.->|"private link to"| account
-  workers -->|"collect jobs"| endpoint
+  workers -->|"collect jobs, with private link"| endpoint
+  workers -->|"collect jobs over 443, without private link"| account
   account -->|"diagnostic settings"| workspace
 ```
 
@@ -213,10 +214,10 @@ port 443.
 | --- | --- | --- | --- | --- |
 | AA-D1 | AA-REQ-002 | Use managed identities with least privilege, and separate accounts for environments or delegated duties. More accounts, within quota. | Recommended, following [AUTH] | TBD |
 | AA-D2 | AA-REQ-001, 006 | Run in the cloud sandbox by default. Use hybrid workers for private or local access, jobs over three hours, larger resources, elevation or executables. You then patch and secure those machines. Private Link does not support cloud jobs, so accounts that run them keep public access. | Recommended; [EXE], [HRW], [PL] | TBD |
-| AA-D3 | AA-REQ-004 | Keep runbooks in source control with review. Publish by pipeline for PowerShell 7 and Python, because built-in sync supports PowerShell 5.1 only. A pipeline needs building. | Recommended; [SC], [TYP] | TBD |
+| AA-D3 | AA-REQ-004 | Keep runbooks in source control with review. Publish by pipeline for PowerShell 7 and Python, because built-in sync supports PowerShell 5.1 only. Python 3.10 runbooks are currently supported only from the portal and REST API, so the pipeline publishes them through REST. A pipeline needs building. | Recommended; [SC], [TYP] | TBD |
 | AA-D4 | AA-REQ-003 | Make runbooks safe to rerun; alert on failed, suspended and stopped jobs, error streams and expected jobs that did not run. Adds development and rule upkeep. The missing-job alert is a design choice with no documented feature behind it. | Recommended; [LOG], [EXE] | TBD |
 | AA-D5 | AA-REQ-001, 004 | Write new runbooks for PowerShell 7.6 and inventory older runtimes. PowerShell 7.6 needs a runtime environment and has no source control sync. For webhook and alert-triggered runbooks, use 5.1 or first prove that payload parsing works, because PowerShell 7 receives invalid JSON from webhooks. | Recommended; [WH]; see [runtimes](#runtimes) | TBD |
-| AA-D6 | AA-REQ-002 | Treat webhooks as credentials: set an explicit expiry and validate requests in the runbook. Avoid them for highly sensitive actions. | Recommended, following [WH] | TBD |
+| AA-D6 | AA-REQ-002 | Treat webhooks as credentials: set an explicit expiry, keep URLs out of template and Terraform outputs and validate requests in the runbook. Avoid them for highly sensitive actions. | Recommended, following [WH] | TBD |
 | AA-D7 | AA-REQ-005 | Hold everything needed to rebuild an account in code and a secret store; add a second-region replica where objectives require it. Replicas add cost and drift. | Recommended; [REL], [DR] | TBD |
 
 No ADR records an Automation decision.
@@ -259,9 +260,9 @@ available only in the runtime environment experience [TYP].
 | Runtime | Position here | Reason |
 | --- | --- | --- |
 | PowerShell 7.6 | Use for new runbooks; test webhook payload parsing | The PowerShell lifecycle page gives support to 14 November 2028 [PSL]. Needs a runtime environment; no source control [TYP]. Webhook input caveat for PowerShell 7 [WH]. |
-| PowerShell 7.4 | Migrate; upstream support ended 10 November 2026 | **Conflict:** [PSL] gives end of support as 10 November 2026, and Automation support ends at community end of support [RT], but [TYP] still lists it as supported and recommends it. |
+| PowerShell 7.4 | Migrate; upstream support ended 10 November 2026 | **Conflict:** [PSL] gives end of support as 10 November 2026, and Automation support ends at community end of support or the underlying base operating system's end of support, whichever is first [RT], but [TYP] still lists it as supported and recommends it. |
 | PowerShell 5.1 | Existing, sync-dependent, webhook or alert-triggered runbooks | The only type source control sync supports [SC]. Microsoft recommends it for webhooks [WH]. |
-| Python 3.10 | Plan migration | Upstream end of life was 1 October 2026 [PYV] (not Microsoft Learn). [TYP] still lists it as supported. **Inference:** Automation support ends with community support [RT]. No replacement Python version is assessed here. |
+| Python 3.10 | Plan migration | Upstream end of life was 1 October 2026 [PYV] (not Microsoft Learn). Automation support ends at community end of support or the underlying base operating system's end of support, whichever is first [RT]. **Conflict:** [TYP] still lists it as supported. Publish only from the portal or REST API [TYP]. No replacement Python version is assessed here. |
 | Python 2.7 and 3.8, PowerShell 7.1 and 7.2 | Migrate | Unsupported by Automation after 30 September 2026 [NEW]. They may still run with reduced support, possibly limited to one instance [RT]. |
 
 AzureRM runbooks were discontinued from 1 February 2025 [NEW].
@@ -382,6 +383,11 @@ per subscription [OV]. From [LIM]:
   authentication. Input parameters, including the caller's payload, are logged
   with the job. **Microsoft recommends** not using webhooks for highly
   sensitive operations without another way to validate the request [WH].
+- The URL cannot be retrieved again after creation. Azure Resource Manager
+  template outputs are kept in deployment history and are readable by anyone
+  with Reader on the resource group, so do not return webhook URLs or secrets
+  as outputs [WH]. **Recommended:** keep them out of Terraform outputs too, and
+  save the URL to an approved secret store when you create it.
 - **A PowerShell 7 runbook started by webhook receives its input converted to
   invalid JSON. Microsoft recommends** using the webhook with a PowerShell 5
   runbook [WH]. **Inference:** alert action groups that start a runbook through

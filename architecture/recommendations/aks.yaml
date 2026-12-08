@@ -3,6 +3,9 @@
 version: 1
 service: Azure Kubernetes Service
 source_url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service
+other_sources:
+- https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/compute-decision-tree
+- https://learn.microsoft.com/en-us/azure/aks/app-routing
 sources_checked: '2026-12-08'
 review_by: '2027-06-08'
 recommendations:
@@ -28,12 +31,12 @@ recommendations:
 - id: AKS-MS-003
   pillar: reliability
   section: checklist
-  summary: Run application pods in user node pools, apart from system pods, with enough nodes in each.
+  summary: Run application pods in user node pools, apart from system pods, with at least two nodes in each user pool and three in the system pool.
   answer: in-code
   evidence:
   - infra/terraform/modules/containers/kubernetes-service/main.tf
   - infra/terraform/modules/containers/kubernetes-service/variables.tf
-  note: Partial. A tainted system pool and a separate user pool, at least two nodes each (defaults 3 and 2). VM sizes, capacity and pod placement are yours.
+  note: Partial. A tainted system pool and a separate user pool, at least two nodes each (defaults 3 and 2). The module accepts a system pool minimum of two, below Microsoft's minimum of three, so set at least three. Microsoft pages differ on user pools (the compute decision tree gives three per user pool); three is the safer reading. VM sizes, capacity and pod placement are yours.
 - id: AKS-MS-004
   pillar: reliability
   section: checklist
@@ -383,7 +386,7 @@ recommendations:
   evidence:
   - infra/terraform/modules/containers/kubernetes-service/main.tf
   - infra/terraform/modules/containers/kubernetes-service/variables.tf
-  note: Partial. The cluster autoscaler is on for both pools, down to at least two nodes each. Scale-in settings are not tuned or tested.
+  note: Partial. The cluster autoscaler is on for both pools, down to at least two nodes each. Keep the system pool minimum at three or more (see AKS-MS-003). Scale-in settings are not tuned or tested.
 - id: AKS-MS-049
   pillar: cost-optimization
   section: configuration
@@ -529,7 +532,7 @@ recommendations:
   summary: Manage ingress and layer 7 traffic with the Kubernetes Gateway API.
   answer: you-do-it
   evidence: *id001
-  note: The module configures no ingress or Gateway API. Private ingress is a gap.
+  note: The module configures no ingress or Gateway API. Private ingress is a gap. Do not build on application routing add-on NGINX Ingress. Microsoft's support for its critical security patches ran only through November 2026. Use a Gateway API implementation or Application Gateway for Containers.
 - id: AKS-MS-069
   pillar: performance-efficiency
   section: checklist

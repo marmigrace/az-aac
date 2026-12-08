@@ -64,6 +64,9 @@ checks. Kubernetes ingress is out of scope.
 | Application Gateway v2 | Layer 7 | HTTP, HTTPS, HTTP/2 and WebSocket. Its TCP and TLS proxy has no WAF | Yes, on the WAF tier | Yes | Yes |
 | Load Balancer, Standard | Layer 4 | Any TCP or UDP | No | No. TLS passes through to the backend | Yes |
 
+This guide does not compare cost or billing drivers. Assess them for each
+candidate before selecting.
+
 ## 4. Applicability
 
 ### 4.1 Selection Validation

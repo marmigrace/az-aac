@@ -44,7 +44,7 @@ Existing inventory, supported MCP metadata, baseline and target are unknown.
 | AC-S01 | Integration selection guide above, working tree; exception candidate and feature/owner checks, not approval. |
 | AC-S02 | [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md); conditional repository controls. |
 | AC-S03 | [API Center overview](https://learn.microsoft.com/en-us/azure/api-center/overview), [register and discover MCP servers](https://learn.microsoft.com/en-us/azure/api-center/register-discover-mcp-server). Opened and checked 2026-12-08; MCP server inventory is documented. Metadata fit and configuration-specific behaviour remain **unverified**. |
-| AC-S04 | [Integration patterns](../../patterns/integration/README.md), [domain register](../../capabilities/azure-domain-register.yaml) v1; no integration patterns documented. Working-tree revisions unrecorded. |
+| AC-S04 | [Integration patterns](../../patterns/integration/README.md), [domain register](../../capabilities/azure-domain-register.yaml) v1; no pattern for this service; none deployable. Working-tree revisions unrecorded. |
 
 | ID | Recommended need and source | Design, acceptance and evidence |
 | --- | --- | --- |
@@ -124,7 +124,7 @@ including upstream and provider escalation, are missing.
 
 | Trace | Pattern / implementation / validation |
 | --- | --- |
-| R01–R05 | AC-S04 has no integration pattern; no API Center component, deployable root, version, backend owner or test results identified. [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffolding. Engineering to confirm implementation and evidence. |
+| R01–R05 | AC-S04: no pattern for this service; none deployable. No API Center component, deployable root, version, backend owner or test results identified. [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffolding. Engineering to confirm implementation and evidence. |
 | R02 / GR-001 | Network boundary and conditional private access. Checkov, OPA with unit tests and Azure Policy coverage and assignment unverified; network and policy owners to test paths and exceptions. |
 | R02 / GR-002 | Data protection, TLS and identity or approved fallback. Checkov, OPA with unit tests, Azure Policy coverage and assignment unverified; security and policy owners to test applicable interfaces. |
 | R04–R05 / GR-003 | Tags where supported and cost attribution otherwise. Checkov, OPA with unit tests, Azure Policy coverage and assignment unverified; governance and policy owners to validate effective tags. |

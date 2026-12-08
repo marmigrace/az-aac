@@ -66,7 +66,9 @@ Do not use it, or assess another design first, where:
   ExpressRoute or VPN, which breaks the service
   ([FAQ](https://learn.microsoft.com/en-us/azure/bastion/bastion-faq));
 - the host would sit in a Virtual WAN hub, which is not supported. Use a spoke
-  network with IP-based connection. In a secured hub arrangement, the Bastion
+  network with IP-based connection, which needs the Standard SKU or higher
+  ([SKU comparison](https://learn.microsoft.com/en-us/azure/bastion/bastion-sku-comparison));
+  Basic does not provide it. In a secured hub arrangement, the Bastion
   virtual network must have default route propagation disabled
   ([FAQ](https://learn.microsoft.com/en-us/azure/bastion/bastion-faq)). Session
   recording needs the target VM in the Bastion virtual network or in a directly
@@ -369,14 +371,21 @@ Microsoft Entra ID sign-in
   preview;
 - it needs the Virtual Machine Administrator Login or Virtual Machine User
   Login role and the `AADLoginForWindows` or `AADSSHLoginForLinux` VM extension;
+- Entra ID RDP needs a target running Windows 10 version 20H2 or later,
+  Windows 11 version 21H2 or later, or Windows Server 2022 or later;
 - Entra ID RDP cannot be used together with graphical session recording;
 - Entra ID authentication is not supported for IP-based RDP connections; for
   IP-based SSH connections it is supported through the native client;
 - guest users cannot sign in to VMs with Entra ID
   ([FAQ](https://learn.microsoft.com/en-us/azure/bastion/bastion-faq)).
 
-Kerberos sign-in is available in the portal from Basic
-([RDP connection](https://learn.microsoft.com/en-us/azure/bastion/bastion-connect-vm-rdp-windows)).
+The
+[SKU comparison](https://learn.microsoft.com/en-us/azure/bastion/bastion-sku-comparison)
+shows Kerberos authentication for Developer as well as higher SKUs. An earlier
+statement that portal Kerberos sign-in starts at Basic, citing the
+[RDP connection](https://learn.microsoft.com/en-us/azure/bastion/bastion-connect-vm-rdp-windows)
+page, has not been reconciled with it (unverified). Plan on Basic or higher and
+test before relying on Developer.
 
 **Microsoft recommends**
 ([secure Bastion](https://learn.microsoft.com/en-us/azure/bastion/secure-bastion)):
@@ -409,6 +418,14 @@ Premium only. Behaviour from
   which is in preview;
 - viewing needs Storage Blob Data Reader, and the storage account needs a
   cross-origin (CORS) GET rule for the host's `bst-` DNS name.
+
+**The shared access signature is a long-lived credential.** Microsoft's steps
+grant it Read, Create, Write and List and set the expiry long into the future.
+It can still expire. This design infers that recording stops
+when it expires (unverified). **Recommended:** if this route is used, treat the
+URL as a secret, record its owner and expiry date, alert before expiry and
+rehearse replacement. Whether to use the preview managed identity instead is an
+adopter decision.
 
 The immutability restriction matters where recordings are compliance evidence:
 this destination does not by itself give tamper-proof retention. The security
@@ -521,7 +538,7 @@ threat model or risk acceptance exists.
 | BAS-THR-001: stolen identity used to reach VMs | BAS-REQ-003 | Time-bound roles, strong sign-in, privileged workstations; identity owner | Denied access tests missing | Guest compromise remains; acceptance TBD |
 | BAS-THR-002: unwanted network exposure or lateral movement | BAS-REQ-002, GR-001 | Full rule set, narrowed sources, target rules from the Bastion subnet only; network owner | Path tests missing | One host can reach every peered network its rules allow; acceptance TBD |
 | BAS-THR-003: shareable link or file transfer leaks access or data | BAS-REQ-003, GR-002 | Disable unless approved; security owner | Configuration review missing | Acceptance TBD |
-| BAS-THR-004: audit record missing or altered | BAS-REQ-004 | Diagnostic setting, restricted storage access; security owner | Query and playback tests missing | No immutability on the recording destination; acceptance TBD |
+| BAS-THR-004: audit record missing or altered | BAS-REQ-004 | Diagnostic setting, restricted storage access, protected and tracked recording SAS where used; security owner | Query and playback tests missing | No immutability on the recording destination; acceptance TBD |
 | BAS-THR-005: access path unavailable during an incident | BAS-REQ-005 | Zone and region choices, break-glass method; operations owner | Exercise missing | Recovery risk; acceptance TBD |
 
 ## Patterns
@@ -564,6 +581,15 @@ repository. The [VNet module](../../../infra/terraform/modules/networking/virtua
 can create `AzureBastionSubnet` and associate an existing security group; its
 [single-service root](../../../infra/terraform/examples/virtual-network/README.md)
 does not deploy Bastion.
+
+**Warning:** that root also attaches one security group with only Azure's default
+rules to every subnet that is not exempt, including `AzureBastionSubnet`. Those
+rules are not enough. Microsoft says every
+[Bastion rule](#network-security-group-rules) must exist, and that omitting any
+blocks the host from receiving platform updates
+([NSG access](https://learn.microsoft.com/en-us/azure/bastion/bastion-nsg)).
+Before deploying Bastion, give the subnet a security group that carries the full
+rule set, in place of the root's default group.
 
 | Requirement and guardrail | Checkov, OPA and Azure Policy coverage | Gap and owner |
 | --- | --- | --- |

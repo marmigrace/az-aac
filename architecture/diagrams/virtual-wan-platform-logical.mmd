@@ -9,10 +9,12 @@ flowchart LR
     hub1["Proposed: virtual hub, region A"]
     hub2["Proposed: virtual hub, region B"]
     fw["Optional: firewall or NVA in secured hub A"]
+    fw2["Optional: firewall or NVA in secured hub B"]
   end
   subgraph spokes["Trust boundary: consumer spoke networks"]
-    spoke1["Consumer: workload spoke"]
-    shared["Proposed: shared services spoke (DNS, Bastion)"]
+    spoke1["Consumer: workload spoke, region A"]
+    shared["Proposed: shared services spoke, region A (DNS, Bastion). 0.0.0.0/0 propagation disabled for Bastion"]
+    spoke2["Consumer: workload spoke, region B"]
   end
   branch -->|"IPsec VPN"| hub1
   onprem -->|"private peering, not encrypted by default"| hub1
@@ -23,7 +25,10 @@ flowchart LR
   fw -->|"allowed flows"| spoke1
   fw -->|"allowed flows"| shared
   fw -->|"allowed egress"| internet
+  hub2 -->|"routing intent"| fw2
+  fw2 -->|"allowed flows"| spoke2
+  fw2 -->|"allowed egress"| internet
   classDef proposed stroke-width:4px
   classDef external stroke-width:1px,stroke-dasharray:5 5
-  class hub1,hub2,fw,shared proposed
-  class branch,onprem,users,internet,spoke1 external
+  class hub1,hub2,fw,fw2,shared proposed
+  class branch,onprem,users,internet,spoke1,spoke2 external

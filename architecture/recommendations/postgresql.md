@@ -10,6 +10,10 @@ review_by: 2027-06-08
 Generated from the YAML file beside this page. Do not edit by hand.
 
 Source: [Microsoft guidance for Azure Database for PostgreSQL flexible server](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/postgresql).
+Also used: <https://learn.microsoft.com/en-us/azure/postgresql/overview>.
+Also used: <https://learn.microsoft.com/en-us/azure/backup/backup-azure-database-postgresql-flex-support-matrix>.
+Also used: <https://learn.microsoft.com/en-us/azure/postgresql/security/security-defender-for-cloud>.
+Also used: <https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-maintenance>.
 Summaries are in our words; read the source before relying on a row.
 
 48 recommendations: 5 in code, 23 for you to do, 20 not covered.
@@ -23,11 +27,11 @@ Summaries are in our words; read the source before relying on a row.
 | --- | --- | --- | --- |
 | PSQL-MS-001 | Get to know Microsoft's reliability, high availability, backup and regional recovery guidance for the service. | You do it | [private-postgresql-flexible-server.md](../../architecture/patterns/data/private-postgresql-flexible-server.md). The pattern links reliability and backup pages, not the geo-disaster recovery page. |
 | PSQL-MS-002 | Match reliability and recovery targets to the workload and pick a compute tier that can meet them. | You do it | [azure-database-for-postgresql-platform.md](../../architecture/reference-architectures/data/azure-database-for-postgresql-platform.md). No targets are set; they are yours. |
-| PSQL-MS-003 | Decide whether you need zone-redundant or zonal high availability. | You do it | [private-postgresql-flexible-server.md](../../architecture/patterns/data/private-postgresql-flexible-server.md), [variables.tf](../../infra/terraform/modules/data/postgresql-flexible-server/variables.tf). The module defaults to zone redundant; the decision is yours. Confirm region support and capacity. |
+| PSQL-MS-003 | Decide whether you need zone-redundant or zonal high availability. | You do it | [private-postgresql-flexible-server.md](../../architecture/patterns/data/private-postgresql-flexible-server.md), [variables.tf](../../infra/terraform/modules/data/postgresql-flexible-server/variables.tf). The module defaults to zone redundant; the decision is yours. The PostgreSQL overview says new zone-redundant deployments are temporarily blocked in several large regions, so the default can fail to deploy. Check its region list and capacity first. |
 | PSQL-MS-004 | Include database recovery in disaster recovery planning and exercises. | You do it | [private-postgresql-flexible-server.md](../../architecture/patterns/data/private-postgresql-flexible-server.md), [azure-database-for-postgresql-platform.md](../../architecture/reference-architectures/data/azure-database-for-postgresql-platform.md), [postgresql.md](../../architecture/runbooks/postgresql.md). Failover and restore tests are recommended and a restore runbook is untested. Regional recovery is not designed. |
 | PSQL-MS-005 | Add servers to your monitoring, with enhanced metrics and high availability health. | You do it | [private-postgresql-flexible-server.md](../../architecture/patterns/data/private-postgresql-flexible-server.md), [variables.tf](../../infra/terraform/modules/data/postgresql-flexible-server/variables.tf). diagnostic_settings is optional and empty by default. No enhanced metrics, thresholds or alerts. |
-| PSQL-MS-006 | Choose and configure the right high availability mode. | In code | [main.tf](../../infra/terraform/modules/data/postgresql-flexible-server/main.tf), [variables.tf](../../infra/terraform/modules/data/postgresql-flexible-server/variables.tf). Partial. High availability defaults to ZoneRedundant. It can be SameZone or null, zones are not set, and failover is untested. |
-| PSQL-MS-007 | Protect against region failure with geo-redundant backups, cross-region replicas or Azure Backup. | You do it | [private-postgresql-flexible-server.md](../../architecture/patterns/data/private-postgresql-flexible-server.md), [variables.tf](../../infra/terraform/modules/data/postgresql-flexible-server/variables.tf). geo_redundant_backup_enabled is optional and off by default, and is set only at creation. No replicas or Azure Backup. |
+| PSQL-MS-006 | Choose and configure the right high availability mode. | In code | [main.tf](../../infra/terraform/modules/data/postgresql-flexible-server/main.tf), [variables.tf](../../infra/terraform/modules/data/postgresql-flexible-server/variables.tf). Partial. High availability defaults to ZoneRedundant. It can be SameZone or null, zones are not set, and failover is untested. New zone-redundant deployments are blocked in some regions (see PSQL-MS-003). |
+| PSQL-MS-007 | Protect against region failure with geo-redundant backups, cross-region replicas or Azure Backup. | You do it | [private-postgresql-flexible-server.md](../../architecture/patterns/data/private-postgresql-flexible-server.md), [variables.tf](../../infra/terraform/modules/data/postgresql-flexible-server/variables.tf). geo_redundant_backup_enabled is optional and off by default, and is set only at creation. No replicas or Azure Backup. Azure Backup vaulted backup is currently weekly only, so up to a week of data can be lost, and it does not support Premium SSD v2. It does not replace geo-redundant backup or a replica where you need a shorter recovery point. |
 | PSQL-MS-008 | Test backup and restore regularly. | You do it | [private-postgresql-flexible-server.md](../../architecture/patterns/data/private-postgresql-flexible-server.md), [azure-database-for-postgresql-platform.md](../../architecture/reference-architectures/data/azure-database-for-postgresql-platform.md), [postgresql.md](../../architecture/runbooks/postgresql.md). A restore test and runbook are described; no frequency is set and neither has been run. |
 
 ## Security
@@ -45,7 +49,7 @@ Summaries are in our words; read the source before relying on a row.
 | PSQL-MS-017 | Use row-level security to limit which rows each role can see and change. | Not covered | Schema-level controls are not described. |
 | PSQL-MS-018 | Where compliance needs it, use customer-managed keys in Key Vault, including cross-tenant keys where relevant. | You do it | [private-postgresql-flexible-server.md](../../architecture/patterns/data/private-postgresql-flexible-server.md), [main.tf](../../infra/terraform/modules/data/postgresql-flexible-server/main.tf). The module has no customer-managed key input. The key mode is set only at creation; cross-tenant keys are not discussed. |
 | PSQL-MS-019 | For the highest security needs, use confidential computing to protect data in use. | Not covered | Not discussed. |
-| PSQL-MS-020 | Throttle connections from IP addresses with repeated failed sign-ins. | Not covered | The connection_throttling server parameter is not discussed. |
+| PSQL-MS-020 | Throttle connections from IP addresses with repeated failed sign-ins. | Not covered | Connection throttling is not discussed. Microsoft pages disagree on the server parameter name (the Well-Architected guide says connection_throttling; the Defender for Cloud page, marked preview, says connection_throttle), so the correct name is unverified; confirm it on a server. |
 | PSQL-MS-021 | Run security audits regularly. | Not covered | Access review is listed as an operator duty; no security audit is described. |
 
 ## Cost Optimization
@@ -63,7 +67,7 @@ Summaries are in our words; read the source before relying on a row.
 | PSQL-MS-030 | Consolidate databases and servers where practical. | You do it | [azure-database-for-postgresql-platform.md](../../architecture/reference-architectures/data/azure-database-for-postgresql-platform.md). Shared servers do not isolate consumers by themselves; weigh risk against cost. |
 | PSQL-MS-031 | Right-size the tier and SKU, using Azure Advisor suggestions. | You do it | [azure-database-for-postgresql-platform.md](../../architecture/reference-architectures/data/azure-database-for-postgresql-platform.md). Sizing after load testing is recommended. Azure Advisor is not mentioned. |
 | PSQL-MS-032 | Scale compute and storage as demand changes, noting storage cannot shrink. | Not covered | No scaling procedure, and the storage limit is not mentioned. |
-| PSQL-MS-033 | Stop the server when it is not needed. | Not covered | Start and stop is not discussed. |
+| PSQL-MS-033 | Stop the server when it is not needed. | Not covered | Start and stop is not discussed. A stopped server stays stopped for only seven days, then restarts and charges resume. |
 
 ## Operational Excellence
 

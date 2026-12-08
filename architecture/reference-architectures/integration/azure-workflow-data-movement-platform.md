@@ -45,7 +45,7 @@ existing estate are unknown.
 | WD-S01 | Integration selection guide above, working tree; establishes use cases and validation checks, not approved service targets. |
 | WD-S02 | [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md); conditional repository controls. |
 | WD-S03 | [Logic Apps hosting comparison](https://learn.microsoft.com/en-us/azure/logic-apps/single-tenant-overview-compare), [Data Factory introduction](https://learn.microsoft.com/en-us/azure/data-factory/introduction), [integration runtime](https://learn.microsoft.com/en-us/azure/data-factory/concepts-integration-runtime). Opened and checked 2026-12-08; service behaviour, prerequisites and feature support for the selected configuration remain **unverified**. |
-| WD-S04 | [Integration patterns](../../patterns/integration/README.md), [domain register](../../capabilities/azure-domain-register.yaml) v1; no integration patterns documented. Working-tree revisions unrecorded. |
+| WD-S04 | [Integration patterns](../../patterns/integration/README.md), [domain register](../../capabilities/azure-domain-register.yaml) v1; no pattern for these services; none deployable. Working-tree revisions unrecorded. |
 
 | ID | Recommended need and source | Response, acceptance and evidence |
 | --- | --- | --- |
@@ -89,12 +89,17 @@ system owners; do not infer product substitution. No service-specific ADR or
 integration pattern is identified; assess an ADR for consequential runtime,
 isolation and recovery choices.
 
-Microsoft recommends that new data integration work start with Data Factory in
-Microsoft Fabric (WD-S03, Data Factory introduction). This is a recommendation,
-not a retirement of Azure Data Factory. Assess Fabric Data Factory as an
-alternative. Choosing Azure Data Factory is a recommended deviation from that
-recommendation. It needs an owner decision with recorded rationale and
-trade-offs (WD-O05); none is recorded yet.
+Microsoft advises: "If you're new to data integration, start with Fabric Data
+Factory" (WD-S03, Data Factory introduction). The advice is addressed to
+newcomers, not to all new work, and does not retire Azure Data Factory. Assess
+Fabric Data Factory as an alternative. An organisation new to data integration
+that chooses Azure Data Factory departs from this advice. The owner decision
+needs recorded rationale and trade-offs (WD-O05); none is recorded yet.
+
+A failed service provider-based trigger in Logic Apps Standard might cause
+unnecessary scaling and dramatically increase billing (WD-S03, hosting
+comparison). Test each trigger's permissions before release and alert on trigger
+failures.
 
 ### Enterprise integration and security
 
@@ -121,7 +126,7 @@ Platform lens, not certification; WD-S03 was opened and checked 2026-12-08.
 | --- | --- | --- |
 | Reliability | R03/D03: exercise connector outage, retry and compensation; endpoint failures can outlive a workflow. | R03/D03: exercise source/destination failure and partial-load reconciliation; runtime is a dependency. |
 | Security | R02/D02: test trigger and connector access, secret rotation and outbound paths. | R02/D02: test runtime and store permissions, network paths and data protection. Service support unverified. |
-| Cost Optimization | R04/D04: forecast host and connector usage; isolation can raise cost. | R04/D04: assess pipeline and runtime demand and load windows; pricing unverified. |
+| Cost Optimization | R04/D04: forecast host and connector usage; isolation can raise cost, and failing triggers can drive scaling charges. | R04/D04: assess pipeline and runtime demand and load windows; pricing unverified. |
 | Operational Excellence | R05/D03: alert failed runs and coordinate connector owners; runbooks missing. | R05/D03: monitor pipeline failures, freshness and runtime health; escalation and retention TBD. |
 | Performance Efficiency | R04/D04: load-test action concurrency and downstream throttling. | R04/D04: test throughput, runtime placement and store limits against load window. |
 
@@ -139,7 +144,7 @@ Runbooks, support hours and hand-offs are missing.
 
 | Trace | Pattern / implementation / validation |
 | --- | --- |
-| R01–R05 | WD-S04 lists no integration pattern. No Logic Apps Standard or Data Factory deployment root, component version, state/backend owner or test result identified. [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold. Engineering to confirm implementation and evidence. |
+| R01–R05 | WD-S04: no pattern for these services; none deployable. No Logic Apps Standard or Data Factory deployment root, component version, state/backend owner or test result identified. [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold. Engineering to confirm implementation and evidence. |
 | R02 / GR-001 | Restrict workflow and runtime flows; conditional private paths and DNS. Checkov, OPA with unit tests and Azure Policy coverage and assignment unverified for both services; network and policy owners to test paths. |
 | R02 / GR-002 | Encryption, TLS and identity or approved fallback for each connector and store. Checkov, OPA with unit tests and Azure Policy coverage and assignment unverified; security and policy owners to test each path. |
 | R04–R05 / GR-003 | Tags where supported and other cost attribution where not. Checkov, OPA with unit tests and Azure Policy coverage and assignment unverified; FinOps and policy owners to verify. |
@@ -159,4 +164,4 @@ separate; approval is not deployment.
 | WD-O02 | Verify WD-S03, connector and runtime support, limits and regional availability; request evidence verification. | Evidence verifier via repository owner; open. |
 | WD-O03 | Complete threat model, implementation, control lifecycle coverage, tests and operational acceptance. | Security, engineering and operations; open. |
 | WD-O04 | Agree diagram, decisions, exceptions and source-of-truth revisions. | Repository and platform owners; open. |
-| WD-O05 | Decide between Data Factory in Microsoft Fabric and Azure Data Factory; record rationale and trade-offs for any deviation from the Microsoft recommendation. | Platform and data owners; open. |
+| WD-O05 | Decide between Data Factory in Microsoft Fabric and Azure Data Factory; record rationale and trade-offs, including any departure from Microsoft's advice to newcomers. | Platform and data owners; open. |

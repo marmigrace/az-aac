@@ -39,6 +39,9 @@ confidential information, credentials, or personal data in tag values.
   attribution method (for example, an approved parent or allocation mapping).
 - Correct missing, invalid, or stale values when ownership or cost allocation
   changes. Exceptions must have an accountable owner and review date.
+  Correcting a tag does not fix past cost data, because
+  [tags are not applied to historical data](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/understand-cost-mgt-data);
+  tag at creation.
 
 ## Evidence and operations
 
@@ -63,4 +66,6 @@ cost records in use.
 - Capability register: all domains.
 - Microsoft Learn: [Use tags to organise your Azure resources and management hierarchy](https://learn.microsoft.com/azure/azure-resource-manager/management/tag-resources).
 - Microsoft Learn: [Allocate Azure costs](https://learn.microsoft.com/azure/cost-management-billing/costs/allocate-costs)
-  (Enterprise Agreement and Microsoft Customer Agreement only).
+  (Enterprise Agreement and Microsoft Customer Agreement only; purchases,
+  including reservations and savings plans, are not supported).
+- Microsoft Learn: [Understand Cost Management data](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/understand-cost-mgt-data).

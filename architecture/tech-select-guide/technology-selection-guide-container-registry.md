@@ -62,6 +62,9 @@ checks.
 | Azure Container Registry | PaaS | Managed registry for container images used by Azure workloads. Validate access, image promotion, retention, and pull capacity. | [Microsoft Learn](https://learn.microsoft.com/azure/container-registry/container-registry-intro) |
 | GitHub Container Registry | SaaS | Registry option for container images managed alongside GitHub development workflows. | [GitHub documentation](https://docs.github.com/packages/working-with-a-github-packages-registry/working-with-the-container-registry) |
 
+This guide does not compare cost or billing drivers. Assess them for each
+candidate before selecting.
+
 ### 3.2 Selection Validation
 
 | Check | Evidence |

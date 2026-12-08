@@ -42,11 +42,11 @@ network's policies.
 
 | ID | Recommended choice and trade-off; no decision accepted |
 | --- | --- |
-| PP-D1 | Separate development, test and production environments. Do not run production workloads in the default environment: it gives all licensed users the maker role and has no backup guarantees. |
+| PP-D1 | Separate development, test and production environments. Do not run production workloads in the default environment: it gives all licensed users the maker role and has no backup guarantees. Do not base the development tier on unmanaged developer environments: new ones cannot be created from 15 November 2026, and existing ones are suspended from 15 December 2026. Dataverse for Teams environments also cannot be newly created from 15 November 2026, with suspension on 15 September 2027. Check existing estates now. |
 | PP-D2 | Apply [data policies](https://learn.microsoft.com/power-platform/admin/wp-data-loss-prevention) to control connectors. Changes can suspend existing apps and flows, and full enforcement can take up to 24 hours. |
 | PP-D3 | For private targets, use virtual network support. It requires [managed environments](https://learn.microsoft.com/power-platform/admin/vnet-support-setup-configure) and an associated Azure subscription. |
-| PP-D4 | Size dedicated delegated subnets before use, in the Azure regions mapped to the environment's location; two virtual networks in different regions where the location has two. Changing the range later disrupts the feature. |
-| PP-D5 | Control egress from the delegated subnet and resolve private names through the virtual network's DNS. Microsoft suggests a NAT gateway for internet-bound calls; a NAT gateway alone is not destination filtering, so decide on firewall rules. |
+| PP-D4 | Size dedicated delegated subnets before use, in the Azure regions mapped to the environment's location; two virtual networks in different regions where the location has two. Changing the range later disrupts the feature. Restoring across environments is allowed only where both connect to the same virtual network, so plan recovery targets accordingly. |
+| PP-D5 | Control egress from the delegated subnet and resolve private names through the virtual network's DNS. Microsoft suggests a NAT gateway for internet-bound calls; a NAT gateway alone is not destination filtering, so decide on firewall rules. Settle DNS server addresses before delegation: Microsoft warns that changing them can stop the environment working. |
 | PP-D6 | Where many consumers need the same backend, consider publishing it through [API Management](azure-api-management-platform.md) and a custom connector. This is a repository recommendation, not a Microsoft requirement. |
 
 Check each connector against the supported list: support is not universal. SQL
@@ -92,6 +92,7 @@ Microsoft Learn pages linked above were opened and checked 2026-12-08. The
 overview warns that calls to public resources start to break when network
 policy blocks them, while its FAQ says internet access is available by default;
 confirm actual egress in the target network. Inbound private access to Power
-Platform, connector limits, backup and recovery are **unverified**.
+Platform, connector limits, and backup and recovery beyond the restore
+restriction in PP-D4 are **unverified**.
 PP-OPEN-001: administrators agree environment and data policy strategy.
 PP-OPEN-002: network and service owners verify connectors, regions and egress.

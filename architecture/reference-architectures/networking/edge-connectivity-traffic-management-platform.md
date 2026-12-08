@@ -77,7 +77,7 @@ intent within its stated scope. Acceptance criteria and approvals are missing.
 | EDGE-REQ-001–005, EDGE-DEC-001–003 | This document v0.1; recommended local traceability. Shared machine-readable model and tested revision unverified. | EDGE-SRC-001–004; tables below. | Repository/network owners confirm provenance and acceptance. |
 | ADR-0001 | EDGE-SRC-003; Recommended, not an edge decision. | EDGE-DEC-002; private access conditional on support. | Architecture/network owners; acceptance missing. |
 | GR-001–003 | EDGE-SRC-002; revision unrecorded. | EDGE-REQ-002–003, 005; lifecycle table below. | Security/policy owners; actual scope and enforcement missing. |
-| VNet pattern and implementation | [Pattern](../../patterns/networking/virtual-network.md) v0.1 says planned; [module](../../../infra/terraform/modules/networking/virtual-network/README.md) and [single-service root](../../../infra/terraform/examples/virtual-network/README.md) exist. | EDGE-REQ-002 dependency only, not edge implementation. | Engineering/repository owners reconcile status and tested revision. |
+| VNet pattern and implementation | [Pattern](../../patterns/networking/virtual-network.md) v0.1, buildable; [module](../../../infra/terraform/modules/networking/virtual-network/README.md) and [single-service root](../../../infra/terraform/examples/virtual-network/README.md) exist. | EDGE-REQ-002 dependency only, not edge implementation. | Engineering/repository owners record tested revision. |
 | Edge pattern, deployment and evidence | None identified; source of truth, versions and evidence unverified. | EDGE-REQ-001–005. | Engineering and network owners to establish. |
 
 ## Platform architecture
@@ -163,7 +163,7 @@ threat model; the following are recommendations, not accepted residual risks.
 | Requirement | Pattern and readiness | Platform fit | Dependencies and gap |
 | --- | --- | --- | --- |
 | EDGE-REQ-001, 003–005 | No edge, certificate or traffic-management golden pattern identified. | Platform owns cross-component contract. | Network/engineering owners define variants, controls and tests. |
-| EDGE-REQ-002 | [VNet pattern](../../patterns/networking/virtual-network.md) says planned despite existing source. | Potential network dependency only, not an edge, route, origin isolation or DNS solution. | Reconcile status; origin topology and actual controls unverified. |
+| EDGE-REQ-002 | [VNet pattern](../../patterns/networking/virtual-network.md) is buildable. | Potential network dependency only, not an edge, route, origin isolation or DNS solution. | Origin topology and actual controls unverified. |
 
 ## Well-Architected Framework and evidence
 
@@ -193,7 +193,7 @@ behaviour require further verification.
 
 | Requirement | Pattern and component | Root / entrypoint | Inputs, version and evidence |
 | --- | --- | --- | --- |
-| EDGE-REQ-002 | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md), network dependency only. | [Single-service root](../../../infra/terraform/examples/virtual-network/README.md); no Terragrunt unit implemented. | Resource group, approved address allocation and tags; Terraform 1.7+, AzureRM 4.x per root. No test run or revision recorded here; engineering owner. |
+| EDGE-REQ-002 | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md), network dependency only. | [Single-service root](../../../infra/terraform/examples/virtual-network/README.md); no Terragrunt unit implemented. | Resource group, approved address allocation and tags; Terraform 1.9+, AzAPI 2.x and AzureRM 4.x per root. No test run or revision recorded here; engineering owner. |
 | EDGE-REQ-001–005 | No edge pattern or component identified. | [Landing-zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md) is not runnable. | Scope, domains, paths, versions and operator inputs unverified. Engineering and operations must agree protected backend, state ownership, locking, backup and recovery. |
 
 Modules remain flat and independent; cross-domain composition belongs only in
@@ -254,6 +254,10 @@ Diagrams, controls and Azure were not tested.
 - [Patterns](../../patterns/networking/README.md), [ADR catalogue](../../adrs/README.md), [domain register](../../capabilities/azure-domain-register.yaml); no edge-specific pattern or accepted ADR identified.
 - [Azure Front Door overview](https://learn.microsoft.com/en-us/azure/frontdoor/front-door-overview), EDGE-SRC-004.
 - [Azure Well-Architected Framework pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars); framework reference, opened and checked 2026-12-08.
+- Front Door [WAF](https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/afds-overview),
+  [Private Link](https://learn.microsoft.com/en-us/azure/frontdoor/private-link)
+  and [classic retirement](https://learn.microsoft.com/en-us/azure/frontdoor/classic-retirement-faq),
+  used in the exception candidate design below.
 - Workload compositions consuming this platform: none identified.
 
 ## Exception candidate design: Front Door and Traffic Manager
@@ -272,8 +276,22 @@ support boundaries and variant eligibility remain unagreed.
 | Azure Front Door | Global HTTP(S) reverse-proxy candidate: configure routes, origin groups and health probes, domain and certificates; assess WAF policy and origin access restrictions. The edge-to-origin path and any private-origin option must be checked for the chosen SKU and origin. Prevent direct-origin bypass separately; WAF does not replace origin authorisation. Origin health, TLS, caching and rule changes need consumer tests. [Front Door overview](https://learn.microsoft.com/en-us/azure/frontdoor/front-door-overview) and [Front Door WAF](https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/afds-overview). |
 | Azure Traffic Manager | DNS-based candidate: configure a profile, routing method, endpoint names and probes; clients connect to the selected endpoint rather than sending application traffic through Traffic Manager. It is not a reverse proxy, TLS terminator or WAF. DNS caching and client behaviour affect failover, so TTL is not a guaranteed recovery time. Endpoint protection and TLS remain with the workload. [Traffic Manager overview](https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-overview) and [how Traffic Manager works](https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-how-it-works). |
 
+**Tier matters.** Front Door Standard supports only custom WAF rules, so it gets
+no managed rule sets
+([Front Door WAF](https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/afds-overview)).
 Private Link connections to origins are available in Front Door Premium only
 ([Front Door Private Link](https://learn.microsoft.com/en-us/azure/frontdoor/private-link)).
+For private origins, also plan for these (same page):
+
+- public and private origins cannot be mixed in one origin group;
+- each private endpoint connection needs manual approval;
+- a rate limit of 7,200 requests per second applies, stated per Front Door
+  profile; check its exact scope against expected load.
+
+Front Door (classic) retires on 31 March 2027
+([classic retirement FAQ](https://learn.microsoft.com/en-us/azure/frontdoor/classic-retirement-faq)).
+Use only Standard or Premium for new designs, and plan migration of any classic
+profile before that date.
 
 The linked pages were opened and checked 2026-12-08. Behaviour in the intended
 context, including routing methods, probes, limits, origin support and

@@ -25,7 +25,13 @@ The [programme](../../../TODO.md) and task request (ACI-SRC-001) call for a reus
 
 Consider ACI when consumers need individual container execution and can accommodate its actual networking, lifecycle, scale and operational limits. Verify fit rather than assume it provides a scheduler, service platform, persistent storage, stable endpoints or orchestration equivalent to AKS or Container Apps. Builds, application logic, data stores, workload availability and workload-specific security remain external.
 
-Assume an authorised landing zone, identity, DNS, image registry, monitoring and support can be supplied. Verify Linux/Windows image compatibility and licensing, region, quotas, container group capacity, networking and service dependencies before onboarding. Public/private exposure, outbound access, subnet integration, DNS, address lifecycle, registry pull and runtime administration support are not established by the overview; confirm for each candidate variant. Baseline and implemented target are unknown.
+Assume an authorised landing zone, identity, DNS, image registry, monitoring and support can be supplied. Verify Linux/Windows image compatibility and licensing, region, quotas, container group capacity, networking and service dependencies before onboarding. Public/private exposure, subnet integration, DNS, address lifecycle, registry pull and runtime administration support are not established here; confirm for each candidate variant. Baseline and implemented target are unknown.
+
+Known limits from the overview (ACI-SRC-003):
+
+- A container group deployed into a virtual network must use a NAT gateway for outbound connectivity; this is the only supported configuration. A design that forces egress through a firewall with a user-defined route therefore does not fit (inference from that statement). Agree this before selecting a network-integrated group.
+- Multiple containers per group and volume mounting are currently restricted to Linux containers.
+- Credentials passed through the command line are stored as plain text in the service back end. Recommended: do not pass secrets that way.
 
 ### Platform service contract
 
@@ -44,7 +50,7 @@ These are design needs derived from the request and guardrails, not separately a
 | --- | --- |
 | ACI-SRC-001 | [Programme](../../../TODO.md), agreed 2026-12-08, and task request; no approval of this design. |
 | ACI-SRC-002 | [Domain register](../../capabilities/azure-domain-register.yaml) v1; [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md), read 2026-12-08. GR-001 applies to workload and shared network paths even though not listed for containers. |
-| ACI-SRC-003 | [ACI overview](https://learn.microsoft.com/en-us/azure/container-instances/container-instances-overview), opened and checked 2026-12-08 for managed Linux/Windows container execution without VM administration or a higher-level service. |
+| ACI-SRC-003 | [ACI overview](https://learn.microsoft.com/en-us/azure/container-instances/container-instances-overview), opened and checked 2026-12-08 for managed Linux/Windows container execution without VM administration or a higher-level service. An evidence review the same day added the outbound, Linux-only and credential limits. |
 | ACI-SRC-004 | [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md), [ADR-0002](../../adrs/0002-immutable-container-promotion-acr.md), Recommended 2026-12-07; [container patterns](../../patterns/containers/README.md) and [landing zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md), read 2026-12-08. |
 
 | Requirement | Source and acceptance | Response / pattern | Validation and owner |
@@ -53,7 +59,7 @@ These are design needs derived from the request and guardrails, not separately a
 | ACI-REQ-002 | Restrict network paths and protect identity and data, SRC-002; flows, access and exceptions TBD. | ACI-DEC-002; GR-001/002; network pattern may contribute. | Positive and negative network, identity, encryption and admin tests; security/network owners. |
 | ACI-REQ-003 | Operate and recover execution, SRC-001; availability, RTO, RPO and retention TBD. | ACI-DEC-003; recovery and runtime pattern gaps. | Restart, dependency and data restore exercises; operations/consumer owners. |
 | ACI-REQ-004 | Manage capacity, performance and cost allocation, SRC-001/002; quotas, budget and tag values TBD. | ACI-DEC-004; GR-003. | Load, limit, tagging and billing tests; platform/FinOps owners. |
-| ACI-REQ-005 | Control image supply and lifecycle, SRC-001/004; provenance and release criteria TBD. | ACI-DEC-005; [private ACR pattern](../../patterns/containers/private-acr.md) planned. | Validate pull identity, path, digest and provenance; release/platform owners. |
+| ACI-REQ-005 | Control image supply and lifecycle, SRC-001/004; provenance and release criteria TBD. | ACI-DEC-005; [private ACR pattern](../../patterns/containers/private-acr.md) buildable. | Validate pull identity, path, digest and provenance; release/platform owners. |
 
 | Record | Version, provenance and source of truth | Trace and action |
 | --- | --- | --- |
@@ -115,7 +121,7 @@ All local decisions are recommendations; decision authority and acceptance are u
 | Option | IDs and fit | Trade-off / status |
 | --- | --- | --- |
 | Linux or Windows containers | 001, 004–005; candidates where image, licence and regional support fit. | Limits, features and networking may differ; verify each combination, no variant approved. |
-| Public or network-integrated group | 002–003; assess reachability and exposure needs. | Service support, egress, address and DNS constraints must be checked; public exposure requires documented justification and any required exception. Neither selected. |
+| Public or network-integrated group | 002–003; assess reachability and exposure needs. | A network-integrated group needs a NAT gateway for outbound traffic. Service support, egress, address and DNS constraints must be checked; public exposure requires documented justification and any required exception. Neither selected. |
 | [AKS](azure-kubernetes-service-platform.md) | 001, 003–004; evaluate when Kubernetes-facing orchestration or controls are required. | Different API, operations and responsibility model; no equivalence or selection implied. |
 | [Container Apps](azure-container-apps-platform.md) | 001, 003–004; evaluate when a managed application platform is required. | Different ingress, scaling and environment contract; verify fit independently, no equivalence implied. |
 
@@ -135,8 +141,8 @@ Assets include images, registry permissions, deployment configuration and state,
 | Requirements | Pattern and readiness | Fit and gap |
 | --- | --- | --- |
 | 001–004 | [Container patterns](../../patterns/containers/README.md): no ACI runtime pattern. | No golden runtime component or supported variants; engineering owner to recommend. |
-| 005 | [Private ACR](../../patterns/containers/private-acr.md) v0.5, planned; not verified end-to-end. | External registry component only; Premium, private endpoint/DNS and pull identity dependencies; ACI compatibility and digest support unverified. |
-| 002 | [VNet pattern](../../patterns/networking/virtual-network.md), planned and not end-to-end verified. | Potential network dependency only; does not establish ACI subnet, routing, DNS or registry connectivity. Network owner to reconcile pattern and component status. |
+| 005 | [Private ACR](../../patterns/containers/private-acr.md) v0.5, buildable, not verified in Azure. | External registry component only; Premium, private endpoint/DNS and pull identity dependencies; ACI compatibility and digest support unverified. |
+| 002 | [VNet pattern](../../patterns/networking/virtual-network.md), buildable, not verified in Azure. | Potential network dependency only; does not establish ACI subnet, NAT gateway, routing, DNS or registry connectivity. |
 
 ## Well-Architected Framework and evidence
 

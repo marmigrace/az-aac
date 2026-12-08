@@ -75,7 +75,7 @@ was identified; the repository owner should confirm the source of truth.
 | --- | --- | --- | --- | --- |
 | HSN-REQ-001–005 and HSN-DEC-001–003 | This design 0.1 | Request and guardrails above; approval and canonical requirements record unverified. | See requirements and deployment tables. | Network owner to confirm. |
 | ADR-0001 | 2026-12-07 | [ADR record](../../adrs/0001-hub-spoke-private-link-networking.md), Recommended; decision-maker and acceptance unverified. | HSN-DEC-001–002; not an accepted decision. | Architecture owner to review. |
-| VNet pattern and implementation | Pattern 0.1; working-tree revision unverified. | [Pattern](../../patterns/networking/virtual-network.md) says planned; [module](../../../infra/terraform/modules/networking/virtual-network/README.md) and [single-service root](../../../infra/terraform/examples/virtual-network/README.md) now exist. Records conflict on existence. | HSN-REQ-001, 003; no end-to-end topology. | Repository and engineering owners reconcile status and tested revision. |
+| VNet pattern and implementation | Pattern 0.1; working-tree revision unverified. | [Pattern](../../patterns/networking/virtual-network.md), buildable; [module](../../../infra/terraform/modules/networking/virtual-network/README.md) and [single-service root](../../../infra/terraform/examples/virtual-network/README.md) exist. | HSN-REQ-001, 003; no end-to-end topology. | Repository and engineering owners record tested revision. |
 | GR-001–003 and test evidence | Guardrail files and [VNet control notes](../../../infra/policy-as-code/VNet.md); revisions unverified. | Guardrails are intent; code and any local test results are separate evidence. | HSN-REQ-002–003; lifecycle table below. | Policy owner to test and record command, date and revision. |
 
 ## Platform architecture
@@ -112,7 +112,7 @@ Azure deployment and tested connectivity are unverified.
 
 | Building block or service | Platform role and requirement IDs | Interface, standard or dependency | Owner and evidence |
 | --- | --- | --- | --- |
-| Hub and spoke VNets | Shared and consumer network boundaries; HSN-REQ-001–002 | Address plan, subnets and separate peering; [VNet pattern](../../patterns/networking/virtual-network.md) covers only one VNet. | Network owner recommended; integrated design unverified. |
+| Hub and spoke VNets | Shared and consumer network boundaries; HSN-REQ-001–002 | Address plan, subnets and separate peering; [VNet pattern](../../patterns/networking/virtual-network.md) covers only one VNet and its subnets. | Network owner recommended; integrated design unverified. |
 | Routing, rules and optional inspection | Govern paths; HSN-REQ-002–004 | Approved flow matrix, forward/return routes, rule and egress ownership. | Network and security owners; implementation unverified. |
 | DNS and private endpoints | External service connectivity; HSN-REQ-001–002 | [Companion design](private-service-connectivity-platform.md); service owner and client resolution dependencies. | Network and service owners; no tested integration. |
 | Identity, telemetry and cost | Access and operation; HSN-REQ-003–005 | Scoped management access, alerts, tags and allocation. | Enterprise owners; contracts unverified. |
@@ -168,7 +168,7 @@ acceptance was identified; security owner to lead assessment.
 
 | Requirement ID | Pattern and readiness | Platform role and fit | Dependencies, parameters, variant or gap |
 | --- | --- | --- | --- |
-| HSN-REQ-001–003 | [VNet golden component](../../patterns/networking/virtual-network.md), marked planned; source and root now exist. | One VNet only, not a hub-spoke deployment. | IPv4 address space, tags and existing resource group; subnet, peering and rules external. Reconcile status. |
+| HSN-REQ-001–003 | [VNet golden component](../../patterns/networking/virtual-network.md), buildable. | One VNet and its listed subnets, not a hub-spoke deployment. | IPv4 address space, tags, existing resource group and supplied security groups; peering, routes and rules external. |
 | HSN-REQ-002, 004 | No existing routing, inspection or hub-spoke component pattern identified. | Platform owns path and recovery integration. | Network/engineering owners must define contracts, controls and tests. |
 | HSN-REQ-005 | No shared capacity or cost pattern identified. | Platform measures and allocates shared usage. | FinOps and operations owners to agree measures and evidence. |
 
@@ -183,7 +183,7 @@ recommendations, not Microsoft mandates.
 | Reliability | HSN-REQ-004, HSN-DEC-001; HSN-SRC-004. | Shared failure domains; recovery targets and tests missing. | [Hub-spoke](https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke). |
 | Security | HSN-REQ-002–003, HSN-DEC-002; GR-001/002. | More controls and inspection increase complexity; tests missing. | HSN-SRC-004; flow controls are local guardrails. |
 | Cost Optimization | HSN-REQ-003, 005, HSN-DEC-003; GR-003. | Shared charges need allocation; budgets TBD. | No separately verified service pricing guidance. |
-| Operational Excellence | HSN-REQ-004, HSN-DEC-001; contract above. | Central team and incident hand-offs unconfirmed. | HSN-SRC-004; runbooks missing. |
+| Operational Excellence | HSN-REQ-004, HSN-DEC-001; contract above. | Central team and incident hand-offs unconfirmed. | HSN-SRC-004; only a [VNet runbook](../../runbooks/virtual-network.md) exists, none for hub-spoke operation. |
 | Performance Efficiency | HSN-REQ-005, HSN-DEC-003. | Shared paths may bottleneck; measure latency and capacity. | Service limits and regional availability unverified. |
 
 ## Operating model and consumer lifecycle
@@ -200,7 +200,7 @@ recommendations, not Microsoft mandates.
 
 | Requirement ID | Pattern and component | Deployment root or Terragrunt entrypoint | Inputs, dependencies and version | Validation evidence, status and owner |
 | --- | --- | --- | --- | --- |
-| HSN-REQ-001, 003 | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md); one VNet only. | [Single-service root](../../../infra/terraform/examples/virtual-network/README.md); no VNet Terragrunt unit identified. | Existing resource group, IPv4 allocation, region, tags, authorised identity and protected backend; Terraform 1.7+, AzureRM 4.x per root; tested revision unverified. | Source exists; local test results not verified during authoring; Azure unverified. Engineering owner. |
+| HSN-REQ-001, 003 | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md); one VNet and its listed subnets only. | [Single-service root](../../../infra/terraform/examples/virtual-network/README.md); no VNet Terragrunt unit identified. | Existing resource group, IPv4 allocation, region, tags, authorised identity and protected backend; Terraform 1.9+, AzAPI 2.x and AzureRM 4.x per root; tested revision unverified. | Source exists; local test results not verified during authoring; Azure unverified. Engineering owner. |
 | HSN-REQ-002, 004–005 | Hub integration, routes, rules, monitoring and recovery components not established. | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffold only. | Operators must agree state ownership, locking, backup, no local-state fallback and no duplicate resource management. | No integration deployment or tests; engineering and operations owners. |
 
 Cross-domain composition belongs only in the reference landing zone; modules
@@ -237,7 +237,7 @@ verification.
 - [ ] Confirm requirements, measurable criteria, sources and decision owners.
 - [ ] Agree contract, enterprise dependencies and all WAF trade-offs.
 - [ ] Review threat model, flow matrix, controls and residual risk.
-- [ ] Reconcile pattern and implementation status; test controls at a recorded revision.
+- [ ] Test the pattern, implementation and controls at a recorded revision.
 - [ ] Agree operations, migration, rollback, recovery and offboarding.
 - [ ] Obtain separate gate reviews and, if authorised, test permitted and denied paths in Azure.
 
@@ -246,7 +246,7 @@ verification.
 | Item ID | Related requirement, decision or guardrail ID | Gap or risk | Owner | Validation and evidence | Status |
 | --- | --- | --- | --- | --- | --- |
 | HSN-OPEN-001 | HSN-REQ-001–005, HSN-DEC-001 | Ownership, contract, flow requirements and targets not agreed. | Network and repository owners | Review with consumers; dated agreement TBD. | Open |
-| HSN-OPEN-002 | HSN-DEC-001–002 | ADR Recommended; workload and VNet pattern status differ from current source. | Architecture and engineering owners | Reconcile records and tested revision; approval TBD. | Open |
+| HSN-OPEN-002 | HSN-DEC-001–002 | ADR Recommended, not Accepted; no tested revision recorded for the buildable VNet pattern. | Architecture and engineering owners | Review the ADR and record a tested revision; approval TBD. | Open |
 | HSN-OPEN-003 | HSN-REQ-002–003, GR-001–003 | Partial controls; no live assignment or integrated flow evidence. | Policy and security owners | Test lifecycle and approved/denied flows after authorisation; evidence TBD. | Open |
 | HSN-OPEN-004 | HSN-REQ-004–005 | Recovery, monitoring, capacity and cost ownership unverified. | Operations and FinOps owners | Set targets and exercise restoration; evidence TBD. | Open |
 | HSN-OPEN-005 | HSN-SRC-004 | Source opened and checked 2026-12-08; limits and product behaviour unverified. | Evidence verifier/network owner | Check regional limits and behaviour before use; date TBD. | Open |
