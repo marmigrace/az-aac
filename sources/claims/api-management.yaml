@@ -1,0 +1,256 @@
+document: architecture/standards/api-management.md
+claims:
+- id: C1
+  claim: The Developer tier is not suitable for production.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-api-management
+  quote: This tier is designed for development and testing scenarios. It isn't suitable for production workloads.
+- id: C2
+  claim: Zone redundancy needs the Premium, Premium v2 or Standard v2 tier.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-api-management
+  quote: You must use the Premium (classic), Premium v2, or Standard v2 tiers to configure availability zone support.
+- id: C3
+  claim: On v2 tiers the zone configuration is fixed at creation.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-api-management
+  quote: You can't change the availability zone configuration after the instance is created.
+- id: C4
+  claim: Pin to one zone only when cross-zone latency is too high.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-api-management
+  quote: is too high for your needs and after you verify that the latency doesn't meet your requirements.
+- id: C5
+  claim: Backup works only on Developer, Basic, Standard and classic Premium.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-api-management
+  quote: Backup is supported in Developer, Basic, Standard, and Premium (classic) tiers. Backups expire after 30 days.
+- id: C6
+  claim: Code and APIOps are options for restoring configuration.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-api-management
+  quote: you can also consider customer-managed options such as APIOps tooling and infrastructure as code (IaC) solutions.
+- id: C7
+  claim: Disable public network access behind a private endpoint.
+  url: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  quote: When you connect clients through a private endpoint, turn off public network access so the gateway accepts traffic only from approved private connections.
+- id: C8
+  claim: Internal mode makes the gateway reachable only from your network.
+  url: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  quote: Deploy the gateway in internal virtual network mode when it should be reachable only from within your network.
+- id: C9
+  claim: Virtual network injection is available on Premium v2 and classic Developer and Premium.
+  url: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  quote: virtual network injection for Premium v2 or classic Developer and Premium instances
+- id: C10
+  claim: Authenticate with OAuth 2.0 or client certificates, not subscription keys.
+  url: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  quote: Authenticate callers with OAuth 2.0 or client certificates instead, and treat subscription keys only as coarse access control.
+- id: C11
+  claim: The all-access subscription key must not be in client apps.
+  url: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  quote: Limit the all-access subscription to authorized administrators and never embed its key in client apps
+- id: C12
+  claim: Use a managed identity for Key Vault and backends.
+  url: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  quote: Configure a system-assigned or user-assigned managed identity so the gateway authenticates to Key Vault, backends, and other Azure resources without stored credentials.
+- id: C13
+  claim: Reference secrets from Key Vault; workspaces cannot.
+  url: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  quote: Reference versionless Key Vault secret identifiers from named values instead of embedding credentials in policy definitions
+- id: C14
+  claim: Custom domain certificates belong in Key Vault.
+  url: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  quote: Use Key Vault certificates for your custom domain
+- id: C15
+  claim: Turn off old protocols.
+  url: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  quote: Turn off TLS 1.0, TLS 1.1, SSL 3.0, and weak cipher suites
+- id: C16
+  claim: Workspace gateways cannot change protocol settings.
+  url: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  quote: managed workspace gateways don't support changes to the default protocol or cipher configuration.
+- id: C17
+  claim: Expose APIs only over HTTPS or WSS.
+  url: https://learn.microsoft.com/en-us/security/benchmark/azure/baselines/api-management-security-baseline
+  quote: APIs should be available only through encrypted protocols, like HTTPS or WSS.
+- id: C18
+  claim: Send resource logs to a destination; Consumption has none.
+  url: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  quote: send API Management resource logs, including gateway request logs, to a Log Analytics workspace, event hub, or storage account
+- id: C19
+  claim: Alert on capacity, request and error metrics.
+  url: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  quote: Track gateway capacity and request and error metrics in Azure Monitor and alert on anomalies
+- id: C20
+  claim: Onboard REST APIs to Defender for APIs.
+  url: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  quote: Onboard the instance's REST APIs to Microsoft Defender for APIs to detect runtime threats
+- id: C21
+  claim: Back up the instance.
+  url: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  quote: regularly back up the API Management instance so you can restore its configuration
+- id: C22
+  claim: Add a delete lock in production.
+  url: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  quote: Add a delete lock to production API Management instances to prevent accidental deletion
+- id: C23
+  claim: Tag instances for ownership, environment and sensitivity.
+  url: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  quote: Apply resource tags to instances so you can track ownership, environment, and data sensitivity
+- id: C24
+  claim: Shared gateways need chargeback and quotas.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-api-management
+  quote: Use shared gateways when isolation requirements permit, but define chargeback, quotas, and governance boundaries
+- id: C25
+  claim: Subscriptions should not be scoped to all APIs.
+  url: https://learn.microsoft.com/en-us/security/benchmark/azure/baselines/api-management-security-baseline
+  quote: API Management subscriptions should be scoped to a product or an individual API instead of all APIs
+- id: C26
+  claim: Workspace named values cannot use Key Vault.
+  url: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  quote: Key Vault integration for named values isn't currently available in workspaces.
+- id: C27
+  claim: Consumption has no resource logs.
+  url: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  quote: The Consumption tier doesn't support resource log collection.
+- id: C28
+  claim: Basic v2 is designed for development and testing.
+  url: https://learn.microsoft.com/en-us/azure/api-management/v2-service-tiers-overview
+  quote: The Basic v2 tier is designed for development and testing scenarios, and it comes with an SLA.
+- id: C29
+  claim: Premium v2 injection gives a private gateway address.
+  url: https://learn.microsoft.com/en-us/azure/api-management/virtual-network-concepts
+  quote: The API Management gateway endpoint is accessible through the virtual network at a private IP address.
+- id: C30
+  claim: Premium v2 injection is set at creation.
+  url: https://learn.microsoft.com/en-us/azure/api-management/virtual-network-concepts
+  quote: Currently, you can configure settings for virtual network injection at the time you create the instance.
+- id: C31
+  claim: A workspace gateway can have private inbound access by injection.
+  url: https://learn.microsoft.com/en-us/azure/api-management/virtual-network-workspaces-resources
+  quote: 'Virtual network injection : private inbound access, private outbound access'
+- id: C32
+  claim: Workspace gateway networking is set at creation.
+  url: https://learn.microsoft.com/en-us/azure/api-management/virtual-network-workspaces-resources
+  quote: Currently, a workspace gateway can only be configured in a virtual network when the gateway is created
+- id: C33
+  claim: Workspace gateways have no inbound private endpoints.
+  url: https://learn.microsoft.com/en-us/azure/api-management/workspaces-overview
+  quote: Workspace gateways don't support inbound private endpoints.
+- id: C34
+  claim: Public access is disabled after a private endpoint exists.
+  url: https://learn.microsoft.com/en-us/azure/api-management/private-endpoint
+  quote: You can disable public network access in an existing API Management instance, not during the deployment process.
+- id: C35
+  claim: Internet-exposed API traffic should pass a web application firewall first.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-api-management
+  quote: Client traffic that targets internet-exposed APIs should first pass through a web application firewall
+- id: C36
+  claim: Backend calls should be authenticated.
+  url: https://learn.microsoft.com/en-us/azure/api-management/policy-reference
+  quote: Calls from API Management to backends should use some form of authentication, whether via certificates or credentials.
+- id: C37
+  claim: 'Workspaces page: workspaces can use the service identity.'
+  url: https://learn.microsoft.com/en-us/azure/api-management/workspaces-overview
+  quote: Workspaces support using managed identities by using the service's identity.
+- id: C38
+  claim: 'Retirement page: workspace APIs do not support managed identity.'
+  url: https://learn.microsoft.com/en-us/azure/api-management/breaking-changes/trusted-service-connectivity-retirement-march-2026
+  quote: since they do not support managed identity
+- id: C39
+  claim: A firewalled vault needs the system-assigned identity for named values.
+  url: https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-properties
+  quote: You must use the API Management instance's system-assigned managed identity to access the key vault.
+- id: C40
+  claim: Backup storage and custom hostname vaults need public access or trusted connectivity.
+  url: https://learn.microsoft.com/en-us/azure/api-management/breaking-changes/trusted-service-connectivity-retirement-march-2026
+  quote: For backup and restore and custom hostname certificates, you need to ensure the target key vault or storage account is publicly accessible or you need to preserve its trusted connectivity setting
+- id: C41
+  claim: Managed certificates are available again.
+  url: https://learn.microsoft.com/en-us/azure/api-management/configure-custom-domain
+  quote: Managed certificate creation resumed on December 1, 2026.
+- id: C42
+  claim: Backend certificate validation should stay on.
+  url: https://learn.microsoft.com/en-us/azure/api-management/policy-reference
+  quote: API Management should validate the backend server certificate for all API calls.
+- id: C43
+  claim: Defender for APIs skips self-hosted gateway and workspace APIs.
+  url: https://learn.microsoft.com/en-us/azure/api-management/protect-with-defender-for-apis
+  quote: Defender for APIs currently doesn't onboard APIs that are exposed via the API Management self-hosted gateway or managed via API Management workspaces
+- id: C44
+  claim: Defender for APIs applies to the listed tiers, not Consumption.
+  url: https://learn.microsoft.com/en-us/azure/api-management/protect-with-defender-for-apis
+  quote: 'APPLIES TO: Developer | Basic | Basic v2 | Standard | Standard v2 | Premium | Premium v2'
+- id: C45
+  claim: Onboard to Defender for APIs gradually.
+  url: https://learn.microsoft.com/en-us/azure/api-management/protect-with-defender-for-apis
+  quote: Use caution by gradually onboarding APIs while monitoring the utilization of your instance
+- id: C46
+  claim: Instances with workspace gateways cannot be backed up.
+  url: https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-disaster-recovery-backup-restore
+  quote: backup and restore aren't supported in API Management instances with associated workspace gateways
+- id: C47
+  claim: Back up regularly.
+  url: https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-disaster-recovery-backup-restore
+  quote: we recommend implementing regular backups and performing on-demand backups after you make changes
+- id: C48
+  claim: Backups expire after 30 days.
+  url: https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-disaster-recovery-backup-restore
+  quote: Each backup expires after 30 days.
+- id: C49
+  claim: A backup omits some settings.
+  url: https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-disaster-recovery-backup-restore
+  quote: Custom domain TLS/SSL certificates.
+- id: C50
+  claim: Firewalled backup storage must allow trusted services.
+  url: https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-disaster-recovery-backup-restore
+  quote: Ensure that the storage account grants access to trusted Azure services
+- id: C51
+  claim: Child resources inherit a lock.
+  url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
+  quote: When you apply a lock at a parent scope, all resources within that scope inherit the same lock.
+- id: C52
+  claim: Disable the direct management API.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-api-management
+  quote: Disable the deprecated direct management API
+- id: C53
+  claim: Close or disable the developer portal.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-api-management
+  quote: Disable developer portal if it's not in use. If the portal is in use, disable the sign-up experience
+- id: C54
+  claim: Disable username and password sign-in.
+  url: https://learn.microsoft.com/en-us/azure/api-management/policy-reference
+  quote: username and password authentication in API Management should be disabled.
+- id: C55
+  claim: Set a minimum control plane API version.
+  url: https://learn.microsoft.com/en-us/security/benchmark/azure/baselines/api-management-security-baseline
+  quote: the minimum API version should be set to 2019-12-01 or higher
+- id: C56
+  claim: Policies should inherit parent scope.
+  url: https://learn.microsoft.com/en-us/azure/api-management/policy-reference
+  quote: API Management policies should inherit parent scope policies using
+- id: C57
+  claim: The platform version should be stv2.
+  url: https://learn.microsoft.com/en-us/azure/api-management/policy-reference
+  quote: Azure API Management platform version should be stv2
+- id: C58
+  claim: Apply rate limits and quotas.
+  url: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  quote: Apply rate limits and quotas to protect backends
+- id: C59
+  claim: Require Conditional Access for administrators.
+  url: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  quote: Enforce Conditional Access for API Management administrators
+- id: C60
+  claim: Zone outages are not notified.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-api-management
+  quote: Microsoft doesn't automatically notify you when a zone is down.
+- id: C61
+  claim: Classic tiers can choose update timing.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-api-management
+  quote: you can customize when in the update process your instance receives an update
+- id: C62
+  claim: Soft-deleted instances are kept for 48 hours.
+  url: https://learn.microsoft.com/en-us/azure/api-management/soft-delete
+  quote: If you don't recover or purge your API Management instance within 48 hours, the instance is permanently deleted.
+unverified:
+- 'Whether managed identity works for workspace APIs: the workspaces page and the retirement page disagree.'
+- The lock effect on deleting API Management child resources is inferred from lock inheritance and was not tested.
+- Consumption and Basic v2 have no private inbound endpoint in the feature comparison table; table cells are not quoted.
+- Recommendation rows summarise the service guide in our words and are not quoted row by row.
+- No line was deployed or tested in Azure.

@@ -81,7 +81,7 @@ class CatalogueTests(unittest.TestCase):
         )
         self.assertIn(
             "| A store | [`data-one-private`](#data-one-private) "
-            "| [Yes](patterns/data/one.md) | No | guidance |",
+            "| No | [Yes](patterns/data/one.md) | No | guidance |",
             page,
         )
         for text in (
@@ -92,6 +92,70 @@ class CatalogueTests(unittest.TestCase):
             "<https://learn.microsoft.com/azure/x>",
         ):
             self.assertIn(text, page)
+
+    def test_an_entry_without_a_pattern_document_must_be_planned(self):
+        planned = entry(name="data-two-private", pattern_doc=None, maturity="planned")
+        claimed = entry(name="data-three-private", pattern_doc=None)
+        self.assertEqual(
+            self.errors(entry(), planned, claimed),
+            ["data-three-private: maturity is guidance, but there is no pattern document"],
+        )
+
+    def test_the_page_groups_by_domain_and_links_the_reference_architecture(self):
+        from check_pattern_catalogue import render
+
+        planned = entry(
+            pattern_doc=None,
+            maturity="planned",
+            reference_architecture="architecture/reference-architectures/data/one.md",
+            context="c",
+            problem="p",
+            apply_when="a",
+            do_not_apply_when="d",
+            you_supply=[],
+            notes="n",
+            sources=["https://learn.microsoft.com/azure/x"],
+        )
+        page = render({"patterns": [planned]})
+        self.assertIn("## Data", page)
+        self.assertIn(
+            "| A store | [`data-one-private`](#data-one-private) "
+            "| [Yes](reference-architectures/data/one.md) | No | No | planned |",
+            page,
+        )
+        self.assertIn("**You supply:** Not defined yet", page)
+
+    def test_an_entry_takes_the_decisions_of_its_resource(self):
+        from check_pattern_catalogue import decisions
+
+        resources = [
+            {"architecture": "a.md", "adrs": ["architecture/standards/decisions/0002-b.md"]},
+            {"patterns": [DOC], "adrs": ["architecture/standards/decisions/0001-a.md"]},
+            {"architecture": "other.md", "adrs": ["architecture/standards/decisions/0009-z.md"]},
+        ]
+        self.assertEqual(
+            decisions(entry(reference_architecture="a.md"), resources),
+            ["architecture/standards/decisions/0001-a.md", "architecture/standards/decisions/0002-b.md"],
+        )
+
+    def test_every_resource_in_the_coverage_register_has_an_entry(self):
+        self.write(
+            "architecture/resource-coverage.yaml",
+            "resources:\n  - name: Blob\n    architecture: ra/blob.md\n",
+        )
+        self.assertEqual(self.errors(entry()), ["Blob: not in the catalogue"])
+
+    def test_the_next_batch_is_the_first_planned_entries_as_document_paths(self):
+        from check_pattern_catalogue import next_batch
+
+        planned = [
+            entry(name=f"data-store{n}-standard", pattern_doc=None, maturity="planned")
+            for n in range(6)
+        ]
+        self.assertEqual(
+            next_batch({"patterns": [entry(), *planned]}),
+            [f"architecture/patterns/data/store{n}-standard.md" for n in range(4)],
+        )
 
 
 if __name__ == "__main__":

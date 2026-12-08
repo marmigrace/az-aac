@@ -1,0 +1,186 @@
+document: architecture/reference-architectures/compute/azure-virtual-machine-platform.md
+claims:
+  - id: C1
+    claim: 'You still maintain the VM, including patching.'
+    url: https://learn.microsoft.com/azure/virtual-machines/overview
+    quote: 'you still need to maintain the virtual machine by performing tasks, such as configuring, patching, and installing the software that runs on it.'
+  - id: C2
+    claim: 'Temporary storage data is lost on deallocate or delete.'
+    url: https://learn.microsoft.com/azure/virtual-machines/overview
+    quote: 'it''s lost when the VM is deallocated or deleted.'
+  - id: C3
+    claim: 'Trusted Launch is the default for new Generation 2 VMs after registration.'
+    url: https://learn.microsoft.com/azure/virtual-machines/overview
+    quote: 'any new Generation 2 VMs created through any client tools default to Trusted Launch with secure boot and vTPM enabled. Register for the TLaD'
+  - id: C4
+    claim: 'Zone resilience needs application replication and routing.'
+    url: https://learn.microsoft.com/azure/virtual-machines/overview
+    quote: 'deploy multiple VMs across availability zones and configure application replication and traffic routing.'
+  - id: C5
+    claim: 'Azure Hybrid Benefit reduces licence cost.'
+    url: https://learn.microsoft.com/azure/virtual-machines/overview
+    quote: 'The cost can be reduced through the Azure Hybrid Benefit'
+  - id: C6
+    claim: 'ADE disks fail to unlock after reboot from the retirement date.'
+    url: https://learn.microsoft.com/azure/virtual-machines/disk-encryption-overview
+    quote: 'On September 15, 2028, ADE-enabled workloads will continue to run, but encrypted disks will fail to unlock after VM reboots'
+  - id: C7
+    claim: 'All ADE VMs and backups must migrate.'
+    url: https://learn.microsoft.com/azure/virtual-machines/disk-encryption-overview
+    quote: 'All ADE-enabled VMs (including backups) must migrate to encryption at host before the retirement date'
+  - id: C8
+    claim: 'Encryption at host covers temp disks, caches and flows.'
+    url: https://learn.microsoft.com/azure/virtual-machines/disk-encryption-overview
+    quote: 'This option ensures that all temp disks and disk caches are encrypted at rest and flow encrypted to the storage clusters.'
+  - id: C9
+    claim: 'Confidential VM sizes are an option for confidential computing.'
+    url: https://learn.microsoft.com/azure/virtual-machines/disk-encryption-overview
+    quote: 'consider Confidential VM sizes with OS disk encryption for confidential computing workloads.'
+  - id: C10
+    claim: 'New virtual networks default to private subnets.'
+    url: https://learn.microsoft.com/azure/virtual-network/ip-services/default-outbound-access
+    quote: 'For the API released after March 31, 2026, new virtual networks default to using private subnets.'
+  - id: C11
+    claim: 'Older API versions leave the setting null.'
+    url: https://learn.microsoft.com/azure/virtual-network/ip-services/default-outbound-access
+    quote: 'will continue to set defaultOutboundAccess as null, which implicitly allows outbound access.'
+  - id: C12
+    claim: 'Windows activation and updates need explicit outbound.'
+    url: https://learn.microsoft.com/azure/virtual-network/ip-services/default-outbound-access
+    quote: 'Certain services don''t function on a virtual machine in a private subnet without an explicit method of egress (examples are Windows Activation and Windows Updates).'
+  - id: C13
+    claim: 'Configure explicit outbound before converting.'
+    url: https://learn.microsoft.com/azure/virtual-network/ip-services/default-outbound-access
+    quote: 'For an existing nonprivate subnet, plan and configure explicit outbound connectivity before you change the subnet to private.'
+  - id: C14
+    claim: 'Existing VMs must be deallocated.'
+    url: https://learn.microsoft.com/azure/virtual-network/ip-services/default-outbound-access
+    quote: 'Existing virtual machines must be stopped and deallocated for the change of a subnet'
+  - id: C15
+    claim: 'Internet next hop routes break.'
+    url: https://learn.microsoft.com/azure/virtual-network/ip-services/default-outbound-access
+    quote: 'any configured routes with next hop type Internet break in a Private subnet.'
+  - id: C16
+    claim: 'No in-place migration.'
+    url: https://learn.microsoft.com/azure/virtual-machines/disk-encryption-migrate
+    quote: 'You can''t directly convert ADE-encrypted disks to encryption at host. Migration requires creating new disks and VMs.'
+  - id: C17
+    claim: 'Linux OS disk ADE cannot be disabled.'
+    url: https://learn.microsoft.com/azure/virtual-machines/disk-encryption-migrate
+    quote: 'Azure doesn''t support disabling ADE on Linux OS disks.'
+  - id: C18
+    claim: 'Copies and snapshots keep the flag.'
+    url: https://learn.microsoft.com/azure/virtual-machines/disk-encryption-migrate
+    quote: 'Both snapshots and disk copies that use the Copy option retain this UDE flag.'
+  - id: C19
+    claim: 'Downtime is required.'
+    url: https://learn.microsoft.com/azure/virtual-machines/disk-encryption-migrate
+    quote: 'The migration process requires VM downtime for disk operations and VM recreation.'
+  - id: C20
+    claim: 'ADE history blocks encryption at host.'
+    url: https://learn.microsoft.com/azure/virtual-machines/disks-enable-host-based-encryption-portal
+    quote: 'Can''t be enabled on virtual machines (VMs) or virtual machine scale sets that currently or ever had Azure Disk Encryption enabled.'
+  - id: C21
+    claim: 'Registration must complete first.'
+    url: https://learn.microsoft.com/azure/virtual-machines/disks-enable-host-based-encryption-portal
+    quote: 'to confirm that the registration state is Registered before you enable encryption at host.'
+  - id: C22
+    claim: 'Some older sizes are unsupported.'
+    url: https://learn.microsoft.com/azure/virtual-machines/disks-enable-host-based-encryption-portal
+    quote: 'Some older VM sizes aren''t supported.'
+  - id: C23
+    claim: 'Retired series VMs are deallocated.'
+    url: https://learn.microsoft.com/azure/virtual-machines/sizes/lifecycle/retirements-and-capacity-restrictions
+    quote: 'At the retirement date, any remaining VMs in a retired series are deallocated, stop working'
+  - id: C24
+    claim: 'New subscriptions cannot deploy affected series.'
+    url: https://learn.microsoft.com/azure/virtual-machines/sizes/lifecycle/retirements-and-capacity-restrictions
+    quote: 'New subscriptions can''t deploy the affected VM series.'
+  - id: C25
+    claim: 'No extra quota for affected series.'
+    url: https://learn.microsoft.com/azure/virtual-machines/sizes/lifecycle/retirements-and-capacity-restrictions
+    quote: 'You can''t get more quota for affected VM series.'
+  - id: C26
+    claim: 'Restrictions begin July 2026.'
+    url: https://learn.microsoft.com/azure/virtual-machines/sizes/lifecycle/retirements-and-capacity-restrictions
+    quote: 'Capacity growth restrictions for the impacted VM series begin in July 2026.'
+  - id: C27
+    claim: 'Use Current sizes for new deployments.'
+    url: https://learn.microsoft.com/azure/virtual-machines/sizes/lifecycle/retirements-and-capacity-restrictions
+    quote: 'Use Current sizes for new deployments.'
+  - id: C28
+    claim: 'Move to Current or Extended families.'
+    url: https://learn.microsoft.com/azure/virtual-machines/sizes/lifecycle/retirements-and-capacity-restrictions
+    quote: 'modernize to Current or Extended VM families.'
+  - id: C29
+    claim: 'Savings plan is a commitment option.'
+    url: https://learn.microsoft.com/azure/virtual-machines/sizes/lifecycle/retirements-and-capacity-restrictions
+    quote: 'Azure Savings Plan for Compute remains available as a flexible commitment option'
+  - id: C30
+    claim: 'A zone failure can bring down a regional VM.'
+    url: https://learn.microsoft.com/azure/virtual-machines/availability
+    quote: 'A failure in any of the availability zones in a region has the potential to bring down a regional VM.'
+  - id: C31
+    claim: 'Availability set is set at creation only.'
+    url: https://learn.microsoft.com/azure/virtual-machines/windows/change-availability-set
+    quote: 'You can add a VM to an availability set only when you''re creating the VM.'
+  - id: C32
+    claim: 'The move method to a zone creates a new VM.'
+    url: https://learn.microsoft.com/azure/reliability/reliability-virtual-machines
+    quote: 'This process creates a new VM in the target availability zone and requires that you stop the VM during the move process.'
+  - id: C32A
+    claim: 'The preview migrate method shuts down, updates zone properties and restarts.'
+    url: https://learn.microsoft.com/azure/reliability/reliability-virtual-machines
+    quote: 'This process requires shutting down the virtual machine, updating the zone properties, and starting it again. This feature is currently in preview.'
+  - id: C33
+    claim: 'Maintenance can pause, migrate or reboot.'
+    url: https://learn.microsoft.com/azure/virtual-machines/maintenance-and-updates
+    quote: 'If the update doesn''t require a reboot, the VM is paused while the host is updated, or the VM is live-migrated to an already updated host.'
+  - id: C34
+    claim: 'Scheduled Events notify inside the VM.'
+    url: https://learn.microsoft.com/azure/virtual-machines/maintenance-and-updates
+    quote: 'Within a VM, you can get notifications about upcoming maintenance by using Scheduled Events'
+  - id: C35
+    claim: 'Guest shutdown leaves the VM stopped.'
+    url: https://learn.microsoft.com/azure/virtual-machines/states-billing
+    quote: 'This state can be result of invoking the PowerOff API operation or invoking shutdown from within the guest OS.'
+  - id: C36
+    claim: 'Disks and networking keep charging.'
+    url: https://learn.microsoft.com/azure/virtual-machines/states-billing
+    quote: 'Some Azure resources, such as Disks and Networking continue to incur charges.'
+  - id: C37
+    claim: 'Portal default deletes the OS disk with the VM.'
+    url: https://learn.microsoft.com/azure/virtual-machines/delete
+    quote: 'by default the OS disk is set to Delete with VM.'
+  - id: C38
+    claim: 'Detached resources keep charging.'
+    url: https://learn.microsoft.com/azure/virtual-machines/delete
+    quote: 'Resources that you Detach, like disks, will continue to incur charges as applicable.'
+  - id: C39
+    claim: 'Backups are retained after VM deletion.'
+    url: https://learn.microsoft.com/azure/virtual-machines/delete
+    quote: 'Azure Backup retains VM backups according to the backup policy, even after the VM is deleted.'
+  - id: C40
+    claim: 'Update Manager reports Windows and Linux compliance.'
+    url: https://learn.microsoft.com/azure/update-manager/overview
+    quote: 'you can monitor Windows and Linux update compliance across your machines'
+  - id: C41
+    claim: 'Bastion uses private IP addresses.'
+    url: https://learn.microsoft.com/azure/bastion/bastion-overview
+    quote: 'supports all VMs in the virtual network using private IP addresses.'
+  - id: C42
+    claim: 'Bastion bills from deployment.'
+    url: https://learn.microsoft.com/azure/bastion/bastion-overview
+    quote: 'Billing starts from the moment Bastion is deployed, regardless of usage.'
+  - id: C43
+    claim: 'Entra sign-in works for Linux SSH.'
+    url: https://learn.microsoft.com/entra/identity/devices/howto-vm-sign-in-azure-ad-linux
+    quote: 'to SSH into a Linux VM by using Microsoft Entra ID and OpenSSH certificate-based authentication.'
+  - id: C44
+    claim: 'Entra sign-in works for Windows RDP.'
+    url: https://learn.microsoft.com/entra/identity/devices/howto-vm-sign-in-azure-ad-windows
+    quote: 'to Remote Desktop Protocol (RDP) into supported versions of Windows Server.'
+  - id: C45
+    claim: 'Well-Architected pillars exist.'
+    url: https://learn.microsoft.com/azure/well-architected/pillars
+    quote: 'The Azure Well-Architected Framework pillars drive architectural excellence'

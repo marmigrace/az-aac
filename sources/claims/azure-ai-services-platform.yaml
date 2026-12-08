@@ -1,0 +1,457 @@
+document: architecture/reference-architectures/ai/azure-ai-services-platform.md
+claims:
+  - id: WAF-PILLARS
+    claim: The Well-Architected Framework pillars frame workload design.
+    url: https://learn.microsoft.com/azure/well-architected/pillars
+    quote: "The Azure Well-Architected Framework pillars drive architectural excellence at the fundamental level of a workload."
+  - id: C1
+    claim: "Foundry Tools are prebuilt and customisable APIs and models."
+    url: https://learn.microsoft.com/azure/ai-services/what-are-ai-services
+    quote: "Foundry Tools help developers and organizations rapidly create intelligent, cutting-edge, market-ready, and responsible applications with out-of-the-box and prebuilt and customizable APIs and models."
+  - id: C2
+    claim: "Many Foundry Tools can run in containers on premises."
+    url: https://learn.microsoft.com/azure/ai-services/what-are-ai-services
+    quote: "Many of the Foundry Tools can be deployed in containers for on-premises access and use."
+  - id: C3
+    claim: "Some services train custom models on your own data."
+    url: https://learn.microsoft.com/azure/ai-services/what-are-ai-services
+    quote: "Some services allow you to bring your own data, then train a model."
+  - id: C4
+    claim: "A Document Intelligence resource and its operations stay in one region."
+    url: https://learn.microsoft.com/azure/ai-services/document-intelligence/how-to-guides/disaster-recovery
+    quote: "From then on, your resource and all of its operations stay associated with that particular Azure region."
+  - id: C5
+    claim: "Regional resilience for Document Intelligence needs two resources and your own copying of custom models and classifiers."
+    url: https://learn.microsoft.com/azure/ai-services/document-intelligence/how-to-guides/disaster-recovery
+    quote: "Both approaches require at least two Document Intelligence resources in different regions and the ability to sync custom models and classifiers across regions."
+  - id: C6
+    claim: "Speech resource keys and data belong to one region."
+    url: https://learn.microsoft.com/azure/ai-services/speech-service/resiliency-and-recovery-plan
+    quote: "Speech resource keys are tied to a single region. When you acquire a key, you select a specific region, where your data, model and deployments reside."
+  - id: C7
+    claim: "Custom Speech has no automatic failover."
+    url: https://learn.microsoft.com/azure/ai-services/speech-service/resiliency-and-recovery-plan
+    quote: "Custom speech service doesn't support automatic failover."
+  - id: C8
+    claim: "Custom voice has no automatic failover."
+    url: https://learn.microsoft.com/azure/ai-services/speech-service/resiliency-and-recovery-plan
+    quote: "Custom voice doesn't support automatic failover. Handle real-time synthesis failures with these two options."
+  - id: C9
+    claim: "Custom Vision says parts of the service are kept across regions."
+    url: https://learn.microsoft.com/azure/ai-services/custom-vision-service/overview
+    quote: "As a part of Azure, Custom Vision Service has components that are maintained across multiple regions."
+  - id: C10
+    claim: "A deleted resource can be recovered only within 48 hours of deletion."
+    url: https://learn.microsoft.com/azure/ai-services/recover-purge-resources
+    quote: "The resource to be recovered must be deleted within the past 48 hours."
+  - id: C11
+    claim: "A deleted resource's name cannot be reused for 48 hours unless the resource is purged."
+    url: https://learn.microsoft.com/azure/ai-services/recover-purge-resources
+    quote: "Once you delete a resource, you can't create another one with the same name for 48 hours."
+  - id: C12
+    claim: "Restoring a resource that used customer-managed keys needs a deleted key vault restored first."
+    url: https://learn.microsoft.com/azure/ai-services/recover-purge-resources
+    quote: "If the deleted resource used customer-managed keys with Azure Key Vault and the key vault is also deleted, then you must restore the key vault before you restore the Foundry resource."
+  - id: C13
+    claim: "Purging is permanent and loses the resource's data and keys."
+    url: https://learn.microsoft.com/azure/ai-services/recover-purge-resources
+    quote: "Once a resource is purged, it's permanently deleted and can't be restored. You lose all data and keys associated with the resource."
+  - id: C15
+    claim: "Without soft delete and purge protection, deleting a customer-managed key makes the data unrecoverable."
+    url: https://learn.microsoft.com/azure/ai-services/content-safety/how-to/encrypt-data-at-rest
+    quote: "properties aren't enabled and you delete your key, you can't recover the data in your Foundry Tools resource."
+  - id: C16
+    claim: "Custom Vision keeps data in the chosen region, with one stated exception for North Central US."
+    url: https://learn.microsoft.com/azure/ai-services/custom-vision-service/overview
+    quote: "Custom Vision doesn't replicate data outside of the specified region, except for one region, NorthCentralUS"
+  - id: C17
+    claim: "Accounts accept connections from any network by default."
+    url: https://learn.microsoft.com/azure/ai-services/cognitive-services-virtual-networks
+    quote: "By default, Foundry Tools resources accept connections from clients on any network."
+  - id: C18
+    claim: "A deny rule also blocks other Azure services, the portal, and logging and metrics services."
+    url: https://learn.microsoft.com/azure/ai-services/cognitive-services-virtual-networks
+    quote: "Requests that are blocked include those from other Azure services, from the Azure portal, and from logging and metrics services."
+  - id: C19
+    claim: "Private endpoints are supported for these resources."
+    url: https://learn.microsoft.com/azure/ai-services/cognitive-services-virtual-networks
+    quote: "for your Foundry Tools resources to allow clients on a virtual network to securely access data over"
+  - id: C20
+    claim: "Speech needs a separate endpoint when used with private endpoints."
+    url: https://learn.microsoft.com/azure/ai-services/cognitive-services-virtual-networks
+    quote: "Clients on a virtual network that use the private endpoint use the same connection string for the Foundry Tools resource as clients connecting to the public endpoint. The exception is the Speech service, which requires a separate endpoint."
+  - id: C21
+    claim: "Private DNS must be set up for each endpoint suffix the workload uses."
+    url: https://learn.microsoft.com/azure/private-link/private-endpoint-dns
+    quote: "A Foundry resource can expose all three endpoints. Configure DNS for each endpoint that your workload uses."
+  - id: C22
+    claim: "Each resource has a limit of 100 virtual network rules."
+    url: https://learn.microsoft.com/azure/ai-services/cognitive-services-virtual-networks
+    quote: "Each Foundry Tools resource supports up to 100 virtual network rules, which can be combined with IP network rules."
+  - id: C23
+    claim: "Microsoft Entra authentication works only with a custom subdomain, not regional endpoints."
+    url: https://learn.microsoft.com/azure/ai-services/authentication
+    quote: "Microsoft Entra authentication always needs to be used together with custom subdomain name of your Azure resource."
+  - id: C24
+    claim: "Managed identities can authorise calls to these resources."
+    url: https://learn.microsoft.com/azure/ai-services/authentication
+    quote: "Foundry Tools support Microsoft Entra authentication with managed identities for Azure resources."
+  - id: C25
+    claim: "Key authentication can be disabled to enforce Microsoft Entra authentication."
+    url: https://learn.microsoft.com/azure/ai-services/disable-local-auth
+    quote: "Organizations can disable local authentication methods and enforce Microsoft Entra authentication instead."
+  - id: C26
+    claim: "Old keys can be accepted for up to several hours after key access is disabled."
+    url: https://learn.microsoft.com/azure/ai-services/disable-local-auth
+    quote: "Propagation typically completes within a few minutes, but it can take up to several hours depending on region, load, and gateway cache state."
+  - id: C27
+    claim: "A built-in Azure Policy covers disabling key access."
+    url: https://learn.microsoft.com/azure/ai-services/disable-local-auth
+    quote: "Azure AI Services resources should have key access disabled (disable local authentication)"
+  - id: C28
+    claim: "Customer-managed keys need a key vault in the same region and tenant as the resource."
+    url: https://learn.microsoft.com/azure/ai-services/content-safety/how-to/encrypt-data-at-rest
+    quote: "The Foundry Tools resource and the key vault must be in the same region and in the same Microsoft Entra tenant, but they can be in different subscriptions."
+  - id: C29
+    claim: "For Content Safety, customer-managed keys cannot be enabled at resource creation."
+    url: https://learn.microsoft.com/azure/ai-services/content-safety/how-to/encrypt-data-at-rest
+    quote: "It's not possible to enable customer-managed keys when you create the resource."
+  - id: C30
+    claim: "Revoking access to the customer-managed key blocks access to all data in the resource."
+    url: https://learn.microsoft.com/azure/ai-services/content-safety/how-to/encrypt-data-at-rest
+    quote: "Revoking access effectively blocks access to all data in the Foundry Tools resource, because the encryption key is inaccessible by Foundry Tools."
+  - id: C31
+    claim: "Content Safety encrypts persisted data automatically."
+    url: https://learn.microsoft.com/azure/ai-services/content-safety/how-to/encrypt-data-at-rest
+    quote: "Azure AI Content Safety automatically encrypts your data when it's persisted to the cloud."
+  - id: C32
+    claim: "The default rate limit is 10 transactions per second, raised by support request."
+    url: https://learn.microsoft.com/azure/ai-services/autoscale
+    quote: "By default, Foundry Tools resources have a default rate limit of 10 TPS."
+  - id: C33
+    claim: "Autoscale of rate limits is off by default for new resources."
+    url: https://learn.microsoft.com/azure/ai-services/autoscale
+    quote: "This feature is disabled by default for every new resource."
+  - id: C34
+    claim: "Autoscale is not available on the free tier."
+    url: https://learn.microsoft.com/azure/ai-services/autoscale
+    quote: "No, the autoscale feature isn't available to free tier subscriptions."
+  - id: C35
+    claim: "Many Foundry Tools have an F0 free tier."
+    url: https://learn.microsoft.com/azure/ai-services/what-are-ai-services
+    quote: "Many of the Foundry Tools have a free tier you can use to try the service."
+  - id: C36
+    claim: "Pricing tiers and billing follow transaction volume."
+    url: https://learn.microsoft.com/azure/ai-services/what-are-ai-services
+    quote: "are based on the number of transactions you send using your authentication information."
+  - id: C37
+    claim: "A custom subdomain cannot be changed once set."
+    url: https://learn.microsoft.com/azure/ai-services/cognitive-services-custom-subdomains
+    quote: "After a custom subdomain name is created and associated with a resource, it can't be changed."
+  - id: C38
+    claim: "Speech uses custom subdomains only with private endpoints."
+    url: https://learn.microsoft.com/azure/ai-services/cognitive-services-custom-subdomains
+    quote: "In all other cases, use regional endpoints with Speechs and associated SDKs."
+  - id: C39
+    claim: "Some listed services are retiring or retired and should not be used for new applications."
+    url: https://learn.microsoft.com/azure/ai-services/what-are-ai-services
+    quote: "These services are still available for existing applications but don't use them for new AI applications:"
+  - id: C40
+    claim: "Custom Vision is supported for existing customers until 25 September 2028."
+    url: https://learn.microsoft.com/azure/ai-services/custom-vision-service/overview
+    quote: "Microsoft will provide full support for all existing Azure Custom Vision customers until 9/25/2028."
+  - id: C41
+    claim: "Several Azure Language capabilities retire on 31 March 2029."
+    url: https://learn.microsoft.com/azure/foundry/how-to/develop/sdk-overview
+    quote: "On March 31, 2029, the following Azure Language capabilities will retire (end of support)."
+  - id: C42
+    claim: "Document Intelligence has older API versions with retirement dates; Microsoft advises moving to v4.0."
+    url: https://learn.microsoft.com/azure/ai-services/document-intelligence/overview
+    quote: "To avoid production disruption, migrate to v4.0 before the retirement dates in the preceding table."
+  - id: C43
+    claim: "The account resource type can be deployed with the AzAPI Terraform provider."
+    url: https://learn.microsoft.com/azure/templates/microsoft.cognitiveservices/accounts
+    quote: "The accounts resource type can be deployed with operations that target:"
+  - id: C44
+    claim: "The account resource has a publicNetworkAccess property."
+    url: https://learn.microsoft.com/azure/templates/microsoft.cognitiveservices/accounts
+    quote: "Whether or not public endpoint access is allowed for this account."
+  - id: C45
+    claim: "The account resource has a customSubDomainName property."
+    url: https://learn.microsoft.com/azure/templates/microsoft.cognitiveservices/accounts
+    quote: "Optional subdomain name used for token-based authentication."
+  - id: C46
+    claim: "Diagnostic settings provide resource logs for issue identification and debugging."
+    url: https://learn.microsoft.com/azure/ai-services/diagnostic-logging
+    quote: "These logs provide rich, frequent data about the operation of a resource that are used for issue identification and debugging."
+  - id: C47
+    claim: "Log data can take up to two hours to become queryable."
+    url: https://learn.microsoft.com/azure/ai-services/diagnostic-logging
+    quote: "It can take up to two hours before logging data is available to query and analyze"
+  - id: C48
+    claim: "Autoscale can raise the bill because more calls succeed."
+    url: https://learn.microsoft.com/azure/ai-services/autoscale
+    quote: "However, increased call rate limits mean more transactions are completed, and you may receive a higher bill."
+  - id: C49
+    claim: "Commitment tiers are not available on multi-service resources."
+    url: https://learn.microsoft.com/azure/ai-services/commitment-tier
+    quote: "You cannot use commitment tier pricing with a Foundry Tools or a Microsoft Foundry multi-service resource."
+  - id: C50
+    claim: "A purchased commitment plan is non-refundable."
+    url: https://learn.microsoft.com/azure/ai-services/commitment-tier
+    quote: "Once purchased, the commitment plan is non-refundable."
+  - id: C51
+    claim: "Provisioned deployments bill from creation to deletion."
+    url: https://learn.microsoft.com/azure/foundry/openai/concepts/provisioned-throughput
+    quote: "The meter starts when the deployment is created and stops when it's deleted."
+  - id: C52
+    claim: "Charges for provisioned deployments on a deleted resource continue until it is purged."
+    url: https://learn.microsoft.com/azure/ai-services/recover-purge-resources
+    quote: "Charges for provisioned deployments on a deleted resource continue until the resource is purged."
+  - id: C53
+    claim: "Anomaly Detector is marked as retired."
+    url: https://learn.microsoft.com/azure/ai-services/what-are-ai-services
+    quote: "Anomaly Detector (retired)"
+  - id: C54
+    claim: "Content Moderator is marked as retired."
+    url: https://learn.microsoft.com/azure/ai-services/what-are-ai-services
+    quote: "Content Moderator (retired)"
+  - id: C55
+    claim: "Language Understanding is marked as retired."
+    url: https://learn.microsoft.com/azure/ai-services/what-are-ai-services
+    quote: "Language Understanding (retired)"
+  - id: C56
+    claim: "Metrics Advisor is marked as retired."
+    url: https://learn.microsoft.com/azure/ai-services/what-are-ai-services
+    quote: "Metrics Advisor (retired)"
+  - id: C57
+    claim: "Personalizer is marked as retired."
+    url: https://learn.microsoft.com/azure/ai-services/what-are-ai-services
+    quote: "Personalizer (retired)"
+  - id: C58
+    claim: "QnA Maker is marked as retired."
+    url: https://learn.microsoft.com/azure/ai-services/what-are-ai-services
+    quote: "QnA Maker (retired)"
+  - id: C59
+    claim: "The overview lists Speech."
+    url: https://learn.microsoft.com/azure/ai-services/what-are-ai-services
+    quote: "Speech to text, text to speech, translation, and speaker recognition."
+  - id: C60
+    claim: "The overview lists Translator."
+    url: https://learn.microsoft.com/azure/ai-services/what-are-ai-services
+    quote: "Use AI-powered translation technology to translate more than 100 in-use, at-risk, and endangered languages and dialects."
+  - id: C61
+    claim: "The overview lists Language."
+    url: https://learn.microsoft.com/azure/ai-services/what-are-ai-services
+    quote: "Build apps with industry-leading natural language understanding capabilities."
+  - id: C62
+    claim: "The overview lists Vision."
+    url: https://learn.microsoft.com/azure/ai-services/what-are-ai-services
+    quote: "Analyze content in images and videos."
+  - id: C63
+    claim: "The overview lists Document Intelligence."
+    url: https://learn.microsoft.com/azure/ai-services/what-are-ai-services
+    quote: "Turn documents into intelligent data-driven solutions."
+  - id: C64
+    claim: "The overview lists Content Understanding."
+    url: https://learn.microsoft.com/azure/ai-services/what-are-ai-services
+    quote: "Analyze and comprehend various media content types."
+  - id: C65
+    claim: "The overview lists Content Safety."
+    url: https://learn.microsoft.com/azure/ai-services/what-are-ai-services
+    quote: "An AI service that detects unwanted contents."
+  - id: C66
+    claim: "The overview lists Custom Vision."
+    url: https://learn.microsoft.com/azure/ai-services/what-are-ai-services
+    quote: "Customize image recognition for your business."
+  - id: C67
+    claim: "The overview lists Immersive Reader."
+    url: https://learn.microsoft.com/azure/ai-services/what-are-ai-services
+    quote: "Help users read and comprehend text."
+  - id: C68
+    claim: "The overview lists Foundry IQ (Azure AI Search)."
+    url: https://learn.microsoft.com/azure/ai-services/what-are-ai-services
+    quote: "Bring AI-powered cloud search to your mobile and web apps."
+  - id: C69
+    claim: "Content Understanding generative features use your own model deployments."
+    url: https://learn.microsoft.com/azure/ai-services/content-understanding/overview
+    quote: "You bring your own deployments of supported generative models and text-embedding models"
+  - id: C70
+    claim: "Instant access calls models without a deployment."
+    url: https://learn.microsoft.com/azure/foundry/concepts/instant-models
+    quote: "call any supported model by name — no deployment required."
+  - id: C71
+    claim: "Instant access is limited to West US 3 during preview."
+    url: https://learn.microsoft.com/azure/foundry/concepts/instant-models
+    quote: "instant access models are available in projects in West US 3"
+  - id: C72
+    claim: "Model router Auto works without a deployment in every model router region."
+    url: https://learn.microsoft.com/azure/foundry/concepts/instant-models
+    quote: "without a deployment, works in every"
+  - id: C73
+    claim: "Instant access can be turned off by Azure Policy."
+    url: https://learn.microsoft.com/azure/foundry/concepts/instant-models
+    quote: "Administrators can turn off instant access at the subscription level through Azure Policy"
+  - id: C74
+    claim: "An empty modelAllowList shuts off instant access on an account."
+    url: https://learn.microsoft.com/azure/foundry/concepts/instant-models
+    quote: "Use this request body to effectively shut off instant model access"
+  - id: C75
+    claim: "Contributor and Cognitive Services Contributor can purge."
+    url: https://learn.microsoft.com/azure/ai-services/recover-purge-resources
+    quote: "permissions to purge resources, such as"
+  - id: C76
+    claim: "Contributor must be assigned at subscription level to purge."
+    url: https://learn.microsoft.com/azure/ai-services/recover-purge-resources
+    quote: "the role must be assigned at the subscription level"
+  - id: C77
+    claim: "A deleted resource group must be recreated before recovery."
+    url: https://learn.microsoft.com/azure/ai-services/recover-purge-resources
+    quote: "If the resource group was deleted, you must recreate it."
+  - id: C78
+    claim: "Customer-managed storage is restored before the resource."
+    url: https://learn.microsoft.com/azure/ai-services/recover-purge-resources
+    quote: "you must restore the storage account before you restore the Foundry resource."
+  - id: C79
+    claim: "A purged resource cannot be recovered."
+    url: https://learn.microsoft.com/azure/ai-services/recover-purge-resources
+    quote: "A purged resource can't be recovered."
+  - id: C80
+    claim: "The portal recovers deleted resources."
+    url: https://learn.microsoft.com/azure/ai-services/recover-purge-resources
+    quote: "Select one or more of the deleted resources and select Recover"
+  - id: C81
+    claim: "Recovery takes a couple of minutes."
+    url: https://learn.microsoft.com/azure/ai-services/recover-purge-resources
+    quote: "It can take a couple of minutes for your deleted resource to recover"
+  - id: C82
+    claim: "Disabling the system-assigned identity makes data under customer keys inaccessible."
+    url: https://learn.microsoft.com/azure/ai-services/content-safety/how-to/encrypt-data-at-rest
+    quote: "If you disable system-assigned managed identities, access to the key vault is removed and any data that's encrypted with the customer keys is no longer accessible."
+  - id: C83
+    claim: "Moving to another tenant can break customer-managed keys."
+    url: https://learn.microsoft.com/azure/ai-services/content-safety/how-to/encrypt-data-at-rest
+    quote: "the managed identity that's associated with the resource isn't transferred to the new tenant, so customer-managed keys might no longer work."
+  - id: C84
+    claim: "Key rotation requires updating the resource."
+    url: https://learn.microsoft.com/azure/ai-services/content-safety/how-to/encrypt-data-at-rest
+    quote: "When the key is rotated, you must update the Foundry Tools resource to use the new key URI."
+  - id: C85
+    claim: "Commitment plans for web and connected containers run for a calendar month."
+    url: https://learn.microsoft.com/azure/ai-services/commitment-tier
+    quote: "The commitment plans have a calendar month commitment period."
+  - id: C86
+    claim: "Auto-renewal can be turned off."
+    url: https://learn.microsoft.com/azure/ai-services/commitment-tier
+    quote: "set your resource's autorenewal to Do not auto-renew"
+  - id: C87
+    claim: "A plan must be ended before midnight UTC on the last day of the month."
+    url: https://learn.microsoft.com/azure/ai-services/commitment-tier
+    quote: "You have until midnight (UTC) on the last day of each month to end a commitment plan, and not be charged for the following month."
+  - id: C88
+    claim: "Disconnected container plans run for a calendar year."
+    url: https://learn.microsoft.com/azure/ai-services/commitment-tier
+    quote: "Commitment plans for disconnected containers have a calendar year commitment period."
+  - id: C89
+    claim: "Disconnected container plans are charged in full at purchase."
+    url: https://learn.microsoft.com/azure/ai-services/commitment-tier
+    quote: "When you purchase a commitment plan, you'll be charged the full price immediately."
+  - id: C90
+    claim: "Disconnected container plans can be ended until the last day of the commitment."
+    url: https://learn.microsoft.com/azure/ai-services/commitment-tier
+    quote: "You have until midnight (UTC) on the last day of your commitment, to end a commitment plan."
+  - id: C91
+    claim: "Azure Language Studio retires on 20 March 2027."
+    url: https://learn.microsoft.com/azure/foundry/how-to/develop/sdk-overview
+    quote: "On March 20, 2027, Azure Language Studio will retire"
+  - id: C92
+    claim: "The 2029 Language retirement list."
+    url: https://learn.microsoft.com/azure/foundry/how-to/develop/sdk-overview
+    quote: "Key Phrase Extraction Sentiment Analysis and Opinion Mining Custom Text Classification Conversational Language Understanding (CLU) Custom Question Answering (CQA) Orchestration Workflow Summarization (extractive and abstractive, for documents and conversations) Entity Linking"
+  - id: C93
+    claim: "Document Intelligence v2.1 retires on 15 September 2027."
+    url: https://learn.microsoft.com/azure/ai-services/document-intelligence/overview
+    quote: "v2.1 GA — retiring September 15, 2027"
+  - id: C94
+    claim: "Document Intelligence v3.0 retires on 30 March 2029."
+    url: https://learn.microsoft.com/azure/ai-services/document-intelligence/overview
+    quote: "v3.0 (2022-08-31) GA — retiring March 30, 2029"
+  - id: C95
+    claim: "Image Analysis 4.0 retires on 25 September 2028."
+    url: https://learn.microsoft.com/azure/ai-services/computer-vision/overview-image-analysis
+    quote: "The Image Analysis 4.0 service in Azure Vision in Foundry Tools is deprecated and will be retired on September 25, 2028, after which calls made to the service will fail."
+  - id: C96
+    claim: "Autoscale is listed for paid tiers of named services."
+    url: https://learn.microsoft.com/azure/ai-services/autoscale
+    quote: "Autoscale feature is available in the paid subscription tier of the following services"
+  - id: C97
+    claim: "Autoscale service list."
+    url: https://learn.microsoft.com/azure/ai-services/autoscale
+    quote: "Azure Vision Language (only available for sentiment analysis, key phrase extraction, named entity recognition, and text analytics for health) Anomaly Detector Content Moderator Custom Vision (Prediction) Immersive Reader LUIS Metrics Advisor Personalizer QnAMaker"
+  - id: C98
+    claim: "Speech needs a custom domain name for Microsoft Entra authentication."
+    url: https://learn.microsoft.com/azure/ai-services/speech-service/how-to-configure-azure-ad-auth
+    quote: "To configure your Speech resource for Microsoft Entra authentication, create a custom domain name and assign roles."
+  - id: C99
+    claim: "ConversationTranslator does not support Microsoft Entra authentication."
+    url: https://learn.microsoft.com/azure/ai-services/speech-service/how-to-configure-azure-ad-auth
+    quote: "doesn't support Microsoft Entra authentication."
+  - id: C100
+    claim: "Microsoft's authentication example assigns Cognitive Services User."
+    url: https://learn.microsoft.com/azure/ai-services/authentication
+    quote: "The last step is to assign the \"Cognitive Services User\" role"
+  - id: C101
+    claim: "Cognitive Services User can list keys."
+    url: https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/ai-machine-learning
+    quote: "Lets you read and list keys of Cognitive Services."
+  - id: C102
+    claim: "Cognitive Services Contributor can manage keys."
+    url: https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/ai-machine-learning
+    quote: "Lets you create, read, update, delete and manage keys of Cognitive Services."
+  - id: C103
+    claim: "Cognitive Services Language Owner actions include listing keys."
+    url: https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/ai-machine-learning
+    quote: "Has access to all Read, Test, Write, Deploy and Delete functions under Language portal Learn more Actions Description Microsoft.CognitiveServices /*/read Microsoft.CognitiveServices /accounts/listkeys/action List keys"
+  - id: C104
+    claim: "Foundry User actions include listing keys."
+    url: https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/ai-machine-learning
+    quote: "data actions for an Foundry project. Learn more Actions Description Microsoft.Authorization /*/read Read roles and role assignments Microsoft.CognitiveServices /*/read Microsoft.CognitiveServices /accounts/listkeys/action List keys"
+  - id: C105
+    claim: "Cognitive Services Speech User calls speech APIs."
+    url: https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/ai-machine-learning
+    quote: "Access to the real-time speech recognition and batch transcription APIs, real-time speech synthesis and long audio APIs"
+  - id: C106
+    claim: "Cognitive Services Language Reader has read and test access."
+    url: https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/ai-machine-learning
+    quote: "Has access to Read and Test functions under Language portal"
+  - id: C107
+    claim: "Cognitive Services Immersive Reader User creates reader sessions."
+    url: https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/ai-machine-learning
+    quote: "Provides access to create Immersive Reader sessions and call APIs"
+  - id: C108
+    claim: "A role definition can be listed to see its actions."
+    url: https://learn.microsoft.com/azure/role-based-access-control/role-definitions-list
+    quote: "To list details of a role, use"
+unverified:
+  - "Whether Speech customisation assets survive a regional outage: the earlier extract did not say what the repositories are or who runs them."
+  - "Account kind values and enforcement for the boundary with the Foundry design."
+  - "Outbound restriction, trusted services bypass and storage access per API."
+  - "Monitoring and Azure service paths under a deny rule."
+  - "TLS version enforced by the account and whether it is configurable."
+  - "Purge-on-destroy defaults in AzureRM, AzAPI and the Azure Verified Module."
+  - "Metric names per API, and which cost items bill while idle."
+  - "Availability zone behaviour and SLA terms for Foundry Tools accounts: no service-wide reliability guide was found."
+  - "Regional failover for Translator, Language, Vision, Content Safety and Content Understanding was not checked per API."
+  - "Data retention, processing location and responsible AI obligations per API."
+  - "Regional availability per API and per tier."
+  - "Rate limits per API, which can differ from the 10 TPS general default."
+  - "Customer-managed key support and required tier per API; only the Content Safety page was fetched."
+  - "AzureRM provider resource names and the Azure Verified Module inputs: not confirmed on Microsoft Learn."
+  - "Whether the built-in key access policy supports audit and deny effects: the fetched page names the policy but states no effects."
+  - "Current prices."
+  - "Effect of deleting an account on a commitment plan."
+  - "Fit of the candidate caller roles, roles for other services, and operator role names, including which can re-enable key authentication."
+  - "Whether Speech clients without private endpoints can use Microsoft Entra authentication."
+  - "Whether model router Auto can be called on an account with no project."
+  - "Role needed to recover a deleted account."
+  - "Effect of customer-managed key expiry, and the network path from the service to a firewalled key vault."

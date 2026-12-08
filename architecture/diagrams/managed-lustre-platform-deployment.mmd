@@ -6,7 +6,7 @@ flowchart TB
       subgraph subnet["Dedicated file system subnet"]
         fs["Recommended: file system, one zone, LRS disks"]
       end
-      endpoint["Optional: private endpoint for Blob"]
+      endpoint["Recommended: private endpoint for Blob"]
       egress["External: required outbound access"]
     end
     blob["Optional: dedicated Blob Storage account"]
@@ -24,7 +24,7 @@ flowchart TB
   fs -->|"TCP 988 and 1019-1023"| clients
   fs -->|"import and export"| endpoint
   endpoint -.->|"private link to"| blob
-  fs -->|"import and export without private endpoint"| blob
+  fs -->|"only with a GR-001 exception: no private endpoint"| blob
   fs -->|"platform dependencies"| egress
   fs -.->|"encryption key"| vault
   fs -.->|"diagnostic settings"| workspace

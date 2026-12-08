@@ -1,0 +1,393 @@
+document: architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+claims:
+  - id: WAF-PILLARS
+    claim: The Well-Architected Framework pillars frame workload design.
+    url: https://learn.microsoft.com/azure/well-architected/pillars
+    quote: "The Azure Well-Architected Framework pillars drive architectural excellence at the fundamental level of a workload."
+  - id: C1
+    claim: "An external tenant is only for apps published to consumers or business customers."
+    url: https://learn.microsoft.com/entra/external-id/external-identities-overview
+    quote: "configuration is exclusively for apps that you want to publish to consumers or business customers."
+  - id: C2
+    claim: "B2B collaboration guests are user objects in the employee directory."
+    url: https://learn.microsoft.com/entra/external-id/external-identities-overview
+    quote: "A user object is created for business guests in the same directory that you use for your employees."
+  - id: C3
+    claim: "External tenants do not support single sign-on to Microsoft 365 or other Microsoft SaaS apps."
+    url: https://learn.microsoft.com/entra/external-id/external-identities-overview
+    quote: "SSO to Microsoft 365 or to other Microsoft SaaS apps isn't supported."
+  - id: C4
+    claim: "Microsoft states a 99.99% availability SLA for Microsoft Entra."
+    url: https://learn.microsoft.com/entra/architecture/recoverability-tenant
+    quote: "Microsoft Entra has a 99.99% availability SLA as a distributed, cloud-native identity service"
+  - id: C5
+    claim: "The Entra SLA performance article applies to external tenants too."
+    url: https://learn.microsoft.com/entra/identity/monitoring-health/reference-sla-performance
+    quote: "This article applies to both workforce and external tenants."
+  - id: C6
+    claim: "Data is held in two or more Azure regions per geo-location."
+    url: https://learn.microsoft.com/entra/fundamentals/data-residency
+    quote: "Each geo-location uses two or more Azure regions to store the data."
+  - id: C7
+    claim: "Failures or slowness in extension APIs can affect sign-up and sign-in."
+    url: https://learn.microsoft.com/entra/architecture/deployment-external-operations
+    quote: "Any degradation in performance or availability of these APIs from malicious activity, or other failures, can affect related sign-up and sign-in flows."
+  - id: C8
+    claim: "A failed extension call for an OpenID Connect app returns an error and no token. This is from the general Microsoft identity platform troubleshooting page."
+    url: https://learn.microsoft.com/entra/identity-platform/custom-extension-troubleshoot
+    quote: "Microsoft Entra ID redirects the user back to the client application with an error. A token isn't minted."
+  - id: C9
+    claim: "Entra Backup and Recovery does not support external or B2C tenants."
+    url: https://learn.microsoft.com/entra/backup/backup-difference-report-recovery-model
+    quote: "Microsoft Entra External ID tenants and Azure AD B2C tenants aren't supported."
+  - id: C10
+    claim: "Soft-deleted users can be restored for 30 days."
+    url: https://learn.microsoft.com/entra/fundamentals/users-restore
+    quote: "After you delete a user, the account remains in a suspended state for 30 days."
+  - id: C11
+    claim: "Hard-deleted objects cannot be recovered."
+    url: https://learn.microsoft.com/entra/architecture/recoverability-overview
+    quote: "When an object is hard deleted, it can't be recovered. It must be re-created and reconfigured."
+  - id: C12
+    claim: "The tenant country or region cannot be changed after creation."
+    url: https://learn.microsoft.com/entra/external-id/customers/how-to-create-external-tenant-portal
+    quote: "Select your desired Country/Region. This selection can't be changed later."
+  - id: C13
+    claim: "Migration from B2C needs changes to every application."
+    url: https://learn.microsoft.com/entra/external-id/customers/plan-your-migration-from-b2c-to-external-id
+    quote: "Migration requires changes at the application level, not just the tenant level."
+  - id: C14
+    claim: "B2C custom policy logic must be rebuilt and exact parity is not guaranteed."
+    url: https://learn.microsoft.com/entra/external-id/customers/plan-your-migration-from-b2c-to-external-id
+    quote: "Custom policy logic must be recreated using custom authentication extensions. One-to-one parity isn't guaranteed."
+  - id: C15
+    claim: "Age gating is not currently supported."
+    url: https://learn.microsoft.com/entra/external-id/customers/plan-your-migration-from-b2c-to-external-id
+    quote: "Age gating isn't currently supported in Microsoft Entra External ID."
+  - id: C16
+    claim: "High Scale Compatibility mode targets tenants with over 5 million directory objects."
+    url: https://learn.microsoft.com/entra/external-id/customers/plan-your-migration-from-b2c-to-external-id
+    quote: "For very large Azure AD B2C tenants with over 5 million directory objects."
+  - id: C17
+    claim: "An external tenant cannot move to a subscription owned by a different workforce tenant."
+    url: https://learn.microsoft.com/entra/external-id/external-identities-pricing
+    quote: "Moving to a subscription in a different Microsoft Entra workforce tenant isn't currently supported."
+  - id: C18
+    claim: "Custom URL domains use a reverse proxy such as Azure Front Door."
+    url: https://learn.microsoft.com/entra/external-id/customers/enable-external-id-high-scale-compatibility-mode
+    quote: "are implemented using a reverse proxy such as Azure Front Door, which routes traffic from the custom domain to the underlying External ID endpoints."
+  - id: C19
+    claim: "WAF managed rules are not officially supported with custom domains; use custom rules only if they meet the need."
+    url: https://learn.microsoft.com/entra/external-id/customers/how-to-custom-url-domain
+    quote: "The WAF managed rules feature isn't officially supported as it can cause false positives"
+  - id: C20
+    claim: "The default ciamlogin.com domain stays reachable until blocked through a support ticket."
+    url: https://learn.microsoft.com/entra/external-id/customers/how-to-custom-url-domain
+    quote: "Submit a support ticket to request the blocking of access to the default domain."
+  - id: C21
+    claim: "Extension REST APIs must be publicly accessible."
+    url: https://learn.microsoft.com/entra/identity-platform/custom-extension-overview
+    quote: "The REST API must be publicly accessible."
+  - id: C22
+    claim: "Microsoft recommends MFA on all administrator accounts."
+    url: https://learn.microsoft.com/entra/external-id/customers/how-to-manage-admin-accounts
+    quote: "We recommend that you protect all administrator accounts with multifactor authentication (MFA)."
+  - id: C23
+    claim: "Microsoft recommends two cloud-only emergency access accounts."
+    url: https://learn.microsoft.com/entra/external-id/customers/how-to-manage-admin-accounts
+    quote: "Microsoft recommends that organizations have two cloud-only emergency access accounts permanently assigned"
+  - id: C24
+    claim: "ID Protection is not supported in external tenants."
+    url: https://learn.microsoft.com/entra/external-id/customers/concept-security-customers
+    quote: "ID Protection isn’t supported in external tenants."
+  - id: C25
+    claim: "Microsoft Graph automates External ID features, with a listed exception."
+    url: https://learn.microsoft.com/entra/external-id/external-identities-overview
+    quote: "All External ID features are also supported for automation through Microsoft Graph APIs, except the feature listed in the next section."
+  - id: C26
+    claim: "Certificates are preferred over client secrets for app authentication."
+    url: https://learn.microsoft.com/entra/external-id/customers/concept-security-customers
+    quote: "Prefer certificates over client secrets for app authentication to External ID"
+  - id: C27
+    claim: "Directory data is encrypted in transit between datacentres in a scale unit."
+    url: https://learn.microsoft.com/entra/fundamentals/data-protection-considerations
+    quote: "directory data in Microsoft Entra ID is signed and encrypted while in transit between datacenters in a scale unit."
+  - id: C28
+    claim: "Customer-facing web services use TLS."
+    url: https://learn.microsoft.com/entra/fundamentals/data-protection-considerations
+    quote: "Customer-facing web services are secured with the Transport Layer Security (TLS) protocol."
+  - id: C29
+    claim: "Per-IP request limit is 20 per second per external tenant."
+    url: https://learn.microsoft.com/entra/external-id/customers/reference-service-limits
+    quote: "Maximum requests per IP per external tenant | 20 per second"
+  - id: C30
+    claim: "The default object limit is 300,000 per tenant; support can raise it."
+    url: https://learn.microsoft.com/entra/external-id/customers/reference-service-limits
+    quote: "Total number of objects (user accounts and applications) per tenant. If you want to increase this limit, contact Microsoft Support. | 300,000"
+  - id: C31
+    claim: "Extensions share a limit of 50 requests per second across the tenant."
+    url: https://learn.microsoft.com/entra/external-id/customers/reference-service-limits
+    quote: "Maximum custom authentication extension requests per second, combined across all extensions in the tenant | 50"
+  - id: C32
+    claim: "Bring Your Own UX and Native Authentication API V2 are in preview."
+    url: https://learn.microsoft.com/entra/external-id/customers/concept-choose-authentication-approach
+    quote: "The Native Authentication API V2 and Bring Your Own UX (BYO UX) are in preview."
+  - id: C33
+    claim: "Go-Local is offered only for Australia and Japan."
+    url: https://learn.microsoft.com/entra/external-id/external-identities-pricing
+    quote: "Currently available only in Australia and Japan."
+  - id: C34
+    claim: "Azure AD B2C is not sold to new customers from 1 May 2025."
+    url: https://learn.microsoft.com/azure/active-directory-b2c/faq
+    quote: "Azure AD B2C will no longer be available to purchase for new customers, but current Azure AD B2C customers can continue using the product."
+  - id: C35
+    claim: "Microsoft will support Azure AD B2C until at least May 2030."
+    url: https://learn.microsoft.com/azure/active-directory-b2c/faq
+    quote: "We'll continue supporting Azure AD B2C until at least May 2030."
+  - id: C36
+    claim: "Azure AD External Identities P2 is retired in B2C tenants."
+    url: https://learn.microsoft.com/azure/active-directory-b2c/faq
+    quote: "Azure AD External Identities P2 has been retired in Azure AD B2C tenants. P2-only features are no longer available."
+  - id: C37
+    claim: "User Insights dashboards and their beta Graph endpoints were due to retire on 31 August 2026."
+    url: https://learn.microsoft.com/entra/external-id/customers/overview-customers-ciam
+    quote: "endpoints are being retired on August 31, 2026."
+  - id: C38
+    claim: "The external tenant is an ARM resource type that the AzAPI provider can deploy."
+    url: https://learn.microsoft.com/azure/templates/microsoft.azureactivedirectory/ciamdirectories
+    quote: "To create a Microsoft.AzureActiveDirectory/ciamDirectories resource, add the following Terraform to your template."
+  - id: C39
+    claim: "Sign-up logs and Azure Monitor for external tenants are in preview."
+    url: https://learn.microsoft.com/entra/external-id/customers/concept-supported-features-customers
+    quote: "Sign-up logs and Azure Monitor for external tenants are in preview."
+  - id: C40
+    claim: "Monitoring data is configured through the workforce tenant subscription."
+    url: https://learn.microsoft.com/entra/external-id/customers/how-to-azure-monitor
+    quote: "To enable monitoring in an external tenant, sign in to your workforce tenant to authenticate the subscription during configuration."
+  - id: C41
+    claim: "Log Analytics keeps logs 30 days by default, extendable to two years per this page."
+    url: https://learn.microsoft.com/entra/external-id/customers/how-to-azure-monitor
+    quote: "By default, logs are retained for 30 days, but you can increase the retention duration to up to two years."
+  - id: C42
+    claim: "Exported logs can contain personal data."
+    url: https://learn.microsoft.com/entra/external-id/customers/how-to-azure-monitor
+    quote: "be aware that these logs might contain personal data."
+  - id: C43
+    claim: "Billing is based on monthly active users."
+    url: https://learn.microsoft.com/entra/external-id/external-identities-pricing
+    quote: "The basic External ID billing model is based on monthly active users (MAU)"
+  - id: C44
+    claim: "SMS authentication is charged per event."
+    url: https://learn.microsoft.com/entra/external-id/external-identities-pricing
+    quote: "Additional charges for each SMS-based authentication event (text only; voice isn't supported)."
+  - id: C45
+    claim: "External tenants must be linked to a subscription owned by a workforce tenant."
+    url: https://learn.microsoft.com/entra/external-id/external-identities-pricing
+    quote: "External tenants must be linked to subscriptions that Microsoft Entra workforce tenants own."
+  - id: C46
+    claim: "Activity logs in an external tenant are retained for seven days (external tenant column of the comparison table)."
+    url: https://learn.microsoft.com/entra/external-id/customers/concept-supported-features-customers
+    quote: "Microsoft Entra data retention policies determine how long various types of logs (like audit, sign-in, and provisioning logs) are stored. | Seven days. |"
+  - id: C47
+    claim: "The request limit is 200 per second per external tenant."
+    url: https://learn.microsoft.com/entra/external-id/customers/reference-service-limits
+    quote: "Maximum requests per external tenant | 200 per second"
+  - id: C48
+    claim: "The request limit is 20 per second per external trial tenant."
+    url: https://learn.microsoft.com/entra/external-id/customers/reference-service-limits
+    quote: "Maximum requests per external trial tenant | 20 per second"
+  - id: C49
+    claim: "The maximum custom authentication extension timeout is 2,000 ms."
+    url: https://learn.microsoft.com/entra/external-id/customers/reference-service-limits
+    quote: "Maximum custom authentication extension timeout | 2,000 ms"
+  - id: C50
+    claim: "The maximum number of custom authentication extension retries is 1."
+    url: https://learn.microsoft.com/entra/external-id/customers/reference-service-limits
+    quote: "Maximum custom authentication extension retries | 1"
+  - id: C51
+    claim: "The security guidance names Cloudflare, Akamai or Azure WAF for tenant security against DDoS attacks."
+    url: https://learn.microsoft.com/entra/external-id/customers/concept-security-customers
+    quote: "Use Cloudflare, Akamai or Azure WAF for tenant security against DDoS attacks."
+  - id: C52
+    claim: "Confirm the custom domain works before the default domain is blocked."
+    url: https://learn.microsoft.com/entra/external-id/customers/how-to-custom-url-domain
+    quote: "Make sure your custom domain works properly before you request that the default domain be blocked."
+  - id: C53
+    claim: "Some features stop working once the default domain is blocked."
+    url: https://learn.microsoft.com/entra/external-id/customers/how-to-custom-url-domain
+    quote: "After the default domain is blocked, certain features will no longer work."
+  - id: C54
+    claim: "Smart lockout limits repeated sign-in attempts."
+    url: https://learn.microsoft.com/entra/external-id/customers/concept-security-customers
+    quote: "Mitigates brute force attacks by limiting the number of sign-in attempts"
+  - id: C55
+    claim: "Conditional Access policies can require MFA."
+    url: https://learn.microsoft.com/entra/external-id/customers/concept-security-customers
+    quote: "Configure policies to require MFA and manage sessions."
+  - id: C56
+    claim: "Passkeys are supported only with Microsoft-hosted authentication, subject to restrictions."
+    url: https://learn.microsoft.com/entra/external-id/customers/concept-supported-features-customers
+    quote: "Passkey sign-in or MFA | Supported, subject to passkey restrictions. | Not supported. | Not supported."
+  - id: C57
+    claim: "Arkose Labs and HUMAN Security integrations protect against sign-up fraud and bots."
+    url: https://learn.microsoft.com/entra/external-id/customers/concept-security-customers
+    quote: "to protect against sign-up fraud and block automated bot attacks."
+  - id: C58
+    claim: "Users cannot authenticate by SMS if the subscription expires or is cancelled."
+    url: https://learn.microsoft.com/entra/external-id/customers/concept-multifactor-authentication-customers
+    quote: "If your subscription expires or is canceled, end users will no longer be able to authenticate using SMS, which could block them from signing in depending on your MFA policy."
+  - id: C59
+    claim: "Only password local accounts can register a passkey; a custom domain and prior MFA are required."
+    url: https://learn.microsoft.com/entra/external-id/customers/concept-multifactor-authentication-customers
+    quote: "Only email + password and username + password local account users can register a passkey. Passkey registration requires a custom URL domain, and users must complete MFA before registering a passkey."
+  - id: C60
+    claim: "Native Authentication API and BYO UX support only email and SMS second factors."
+    url: https://learn.microsoft.com/entra/external-id/customers/concept-multifactor-authentication-customers
+    quote: "For the Native Authentication API and BYO UX, the supported second factors are email and SMS"
+  - id: C61
+    claim: "Email OTP first-factor users can use SMS or TOTP, not email OTP or passkey."
+    url: https://learn.microsoft.com/entra/external-id/customers/concept-multifactor-authentication-customers
+    quote: "You can enable SMS or TOTP for MFA. Passkey (FIDO2) isn't currently available for email one-time passcode users."
+  - id: C62
+    claim: "External identity provider users cannot use passkeys."
+    url: https://learn.microsoft.com/entra/external-id/customers/concept-multifactor-authentication-customers
+    quote: "Passkey (FIDO2) isn't currently available for users who sign in with an external identity provider."
+  - id: C63
+    claim: "Some SMS country codes are off by default."
+    url: https://learn.microsoft.com/entra/external-id/customers/concept-multifactor-authentication-customers
+    quote: "certain country codes are deactivated by default for SMS verification."
+  - id: C64
+    claim: "TOTP general availability timing."
+    url: https://learn.microsoft.com/entra/external-id/customers/concept-multifactor-authentication-customers
+    quote: "TOTP authentication in external tenants will become generally available at the end of November 2026."
+  - id: C65
+    claim: "A client x-forwarded-for header is used as the user IP for Conditional Access."
+    url: https://learn.microsoft.com/entra/external-id/customers/concept-custom-url-domain
+    quote: "If the client sends an x-forwarded-for header to Azure Front Door, External ID will use the originator's x-forwarded-for as the user's IP address for Conditional Access evaluation"
+  - id: C66
+    claim: "Native Authentication API V2 browser apps need a verified custom domain."
+    url: https://learn.microsoft.com/entra/external-id/customers/concept-custom-url-domain
+    quote: "The Native Authentication API V2 requires a tenant-verified custom domain for browser-based apps"
+  - id: C67
+    claim: "MFA logs UPN and SMS challenges, stored in North America and/or the geo location."
+    url: https://learn.microsoft.com/entra/fundamentals/data-residency
+    quote: "Microsoft Entra multifactor authentication logs the User Principal Name (UPN), voice-call telephone numbers, and SMS challenges."
+  - id: C68
+    claim: "External tenant data locations may differ."
+    url: https://learn.microsoft.com/entra/fundamentals/data-residency
+    quote: "the data locations and region availability may differ from those of Microsoft Entra ID"
+  - id: C69
+    claim: "The deployment guide states 30 days retention for sign-in and audit logs."
+    url: https://learn.microsoft.com/entra/architecture/deployment-external-operations
+    quote: "Microsoft Entra External ID stores sign-in and audit logs for 30 days."
+  - id: C70
+    claim: "Tenant SMS throttling limits."
+    url: https://learn.microsoft.com/entra/external-id/customers/reference-service-limits
+    quote: "Limits based on tenant | 500 texts | 1500 texts | 5,000 texts | No limit"
+  - id: C71
+    claim: "HSC mode can be reversed only by Microsoft support and has listed gaps."
+    url: https://learn.microsoft.com/entra/external-id/customers/enable-external-id-high-scale-compatibility-mode
+    quote: "can only be reversed by contacting Microsoft support. Before you call the enable API, confirm you've reviewed the HSC mode limitations"
+  - id: C72
+    claim: "Managed and workload identities are not available in External ID."
+    url: https://learn.microsoft.com/entra/architecture/deployment-external-operations
+    quote: "managed identities and workload identities aren't available in Microsoft Entra External ID."
+  - id: C73
+    claim: "Extension API must validate the token's calling application claim."
+    url: https://learn.microsoft.com/entra/identity-platform/custom-extension-overview
+    quote: "The bearer token contains an appid or azp claim."
+  - id: C74
+    claim: "Creating an external tenant needs at least the Tenant Creator role."
+    url: https://learn.microsoft.com/entra/external-id/customers/how-to-create-external-tenant-portal
+    quote: "assigned at least the Tenant Creator role scoped to the subscription or to a resource group within the subscription."
+  - id: C75
+    claim: "Registering an application needs at least Application Developer."
+    url: https://learn.microsoft.com/entra/external-id/customers/how-to-register-ciam-app
+    quote: "The Azure account must be at least an Application Developer."
+  - id: C76
+    claim: "An application can have only one user flow."
+    url: https://learn.microsoft.com/entra/external-id/customers/how-to-user-flow-add-application
+    quote: "An application can have only one user flow, but a user flow can be used by multiple applications."
+  - id: C77
+    claim: "A user flow defines sign-up and sign-in."
+    url: https://learn.microsoft.com/entra/external-id/customers/how-to-user-flow-sign-up-sign-in-customers
+    quote: "A user flow defines how customers sign up and sign in to your application"
+  - id: C78
+    claim: "Configuring Conditional Access and MFA needs at least Security Administrator."
+    url: https://learn.microsoft.com/entra/external-id/customers/how-to-multifactor-authentication-customers
+    quote: "An account with at least the Security Administrator role to configure Conditional Access policies and MFA."
+  - id: C79
+    claim: "Run user flow does not support SAML apps."
+    url: https://learn.microsoft.com/entra/external-id/customers/how-to-test-user-flows
+    quote: "This feature doesn't support SAML apps."
+  - id: C80
+    claim: "Customers can use external identity providers."
+    url: https://learn.microsoft.com/entra/external-id/customers/concept-authentication-methods-customers
+    quote: "They can also use an external identity provider (IdP), such as Facebook, Google, Apple, or another Microsoft Entra ID tenant."
+  - id: C81
+    claim: "B2B collaboration is a workforce tenant capability for partners and guests."
+    url: https://learn.microsoft.com/entra/external-id/what-is-b2b
+    quote: "collaboration capabilities that allow your workforce to work securely with business partners and guests."
+  - id: C82
+    claim: "Username sign-in is in preview."
+    url: https://learn.microsoft.com/entra/external-id/customers/concept-supported-features-customers
+    quote: "Username or alias sign-in is in preview."
+  - id: C83
+    claim: "The only listed ciamDirectories API version is preview, with four location values."
+    url: https://learn.microsoft.com/azure/templates/microsoft.azureactivedirectory/ciamdirectories
+    quote: "Can be one of 'United States', 'Europe', 'Asia Pacific', or 'Australia'."
+  - id: C84
+    claim: "Arkose Labs and HUMAN Security integrations are described for Microsoft-hosted sign-up flows."
+    url: https://learn.microsoft.com/entra/architecture/deployment-external-operations
+    quote: "detect and block bot-driven sign-ups and fake account creation in Microsoft-hosted sign-up flows"
+  - id: C85
+    claim: "A trial tenant without an Azure subscription is offered when creating an external tenant for the first time."
+    url: https://learn.microsoft.com/entra/external-id/customers/how-to-create-external-tenant-portal
+    quote: "If you're creating an external tenant for the first time, you have the option to create a trial tenant that doesn't require an Azure subscription."
+  - id: C86
+    claim: "Customer users in external tenants cannot consent to permissions; an administrator consents."
+    url: https://learn.microsoft.com/entra/external-id/customers/how-to-register-ciam-app
+    quote: "for external tenants, the customer users can't consent to permissions themselves."
+  - id: C87
+    claim: "Email OTP is enabled as an MFA method under Authentication methods."
+    url: https://learn.microsoft.com/entra/external-id/customers/how-to-multifactor-authentication-customers
+    quote: "Enable the email one-time passcode authentication method in your external tenant for all users."
+  - id: C88
+    claim: "SMS is enabled as an MFA method under Authentication methods."
+    url: https://learn.microsoft.com/entra/external-id/customers/how-to-multifactor-authentication-customers
+    quote: "Enable the SMS authentication method in your external tenant for all users."
+  - id: C89
+    claim: "Enabling TOTP needs at least Authentication Policy Administrator."
+    url: https://learn.microsoft.com/entra/external-id/customers/how-to-multifactor-authentication-customers
+    quote: "as at least an Authentication Policy Administrator"
+  - id: C90
+    claim: "Configuring passkey policies needs at least Authentication Policy Administrator."
+    url: https://learn.microsoft.com/entra/external-id/customers/how-to-sign-in-with-passkey
+    quote: "role to configure passkey policies."
+  - id: C91
+    claim: "Adding an admin account and assigning roles needs at least Privileged Role Administrator."
+    url: https://learn.microsoft.com/entra/external-id/customers/how-to-manage-admin-accounts
+    quote: "Sign in to the Microsoft Entra admin center as at least a Privileged Role Administrator"
+  - id: C92
+    claim: "Adding a custom domain name to the tenant needs at least Domain Name Administrator."
+    url: https://learn.microsoft.com/entra/external-id/customers/how-to-custom-url-domain
+    quote: "Sign in to the Microsoft Entra admin center as at least a Domain Name Administrator"
+  - id: C93
+    claim: "Running a user flow needs an application with a redirect URI."
+    url: https://learn.microsoft.com/entra/external-id/customers/how-to-test-user-flows
+    quote: "has a Redirect URI specified"
+unverified:
+  - "Effect on sign-in of a disabled or spending-capped billing subscription, and of a cancelled one for methods other than SMS."
+  - "Retrieving external tenant logs through Microsoft Graph, and any supported account or credential export."
+  - "How to request that a blocked default domain be unblocked, and the effect of a later domain change on issuer and redirect settings."
+  - "Whether the Entra 99.99% SLA terms cover external tenant sign-in specifically: the contractual SLA document was not fetched."
+  - "Cross-region failover behaviour, RPO and RTO for external tenants."
+  - "Backup or export mechanism for external tenant configuration (user flows, branding, policies)."
+  - "Private connectivity to external tenant sign-in endpoints."
+  - "Minimum TLS version enforced on ciamlogin.com endpoints, and customer-managed key support for external tenants."
+  - "Current prices and free monthly active user allowance."
+  - "Azure Verified Module coverage (not a Microsoft Learn page) and azuread or msgraph Terraform provider support for user flows and app registrations."
+  - "B2B collaboration configuration detail (cross-tenant access defaults, guest restrictions)."
+  - "Open conflict: how Azure WAF for tenant protection fits with WAF managed rules not being officially supported with custom domains."
+  - "How to remove or overwrite an incoming x-forwarded-for header at the proxy."
+  - "Conflict: external tenant log retention is seven days on the supported features page and 30 days in the deployment guide."

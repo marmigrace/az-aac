@@ -6,20 +6,23 @@ from repo_docs import ROOT, finish, front_matter, schema_errors
 TYPES = [
     ("architecture/reference-architectures/**/*.md", "reference-architecture"),
     ("architecture/patterns/**/*.md", "pattern"),
-    ("architecture/service-guides/**/*.md", "service-guide"),
     ("architecture/tech-select-guide/*.md", "selection-guide"),
-    ("architecture/guardrails/GR-*.md", "guardrail"),
+    ("architecture/standards/all-resources/GR-*.md", "guardrail"),
     ("architecture/runbooks/*.md", "runbook"),
     ("architecture/workload-designs/*.md", "workload-design"),
-    ("architecture/recommendations/*.md", "recommendations"),
+    ("architecture/standards/*.md", "resource-standard"),
 ]
 
 
 def documents():
     for pattern, kind in TYPES:
         for path in sorted(ROOT.glob(pattern)):
-            if path.name != "README.md" and not path.stem.endswith("-template"):
-                yield path, kind
+            if path.name == "README.md" or path.stem.endswith("-template"):
+                continue
+            # Only a standard with a Microsoft block records a source check.
+            if kind == "resource-standard" and front_matter(path) is None:
+                continue
+            yield path, kind
 
 
 def main():

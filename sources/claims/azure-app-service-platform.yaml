@@ -1,0 +1,206 @@
+document: architecture/reference-architectures/compute/azure-app-service-platform.md
+claims:
+  - id: C1
+    claim: "App Service runs several language stacks on Windows and Linux, or a custom container."
+    url: https://learn.microsoft.com/azure/app-service/overview
+    quote: "App Service supports a variety of web stacks: .NET, Java (in Java SE, Tomcat, and JBoss flavors), Node.js, Python, and PHP, and can run them on both Windows and Linux."
+  - id: C2
+    claim: "Managed identity pulls need a registry that allows ARM audience tokens."
+    url: https://learn.microsoft.com/azure/app-service/configure-custom-container
+    quote: "Your Azure Container Registry must allow ARM audience tokens for authentication in order to use managed identity to pull images."
+  - id: C3
+    claim: "A network-protected registry needs virtual network integration."
+    url: https://learn.microsoft.com/azure/app-service/configure-custom-container
+    quote: "To connect and pull from a registry inside a virtual network or on-premises, your app must integrate with a virtual network."
+  - id: C4
+    claim: "Linux custom containers have persistent storage disabled by default."
+    url: https://learn.microsoft.com/azure/app-service/configure-custom-container
+    quote: "By default, persistent storage is disabled on Linux custom containers."
+  - id: C5
+    claim: "Windows custom containers have persistent storage enabled by default."
+    url: https://learn.microsoft.com/azure/app-service/configure-custom-container
+    quote: "By default, persistent storage is enabled on Windows custom containers."
+  - id: C6
+    claim: "Linux data written outside persistent paths is lost on restart."
+    url: https://learn.microsoft.com/azure/app-service/configure-custom-container
+    quote: "Data that you write outside these paths isn't persistent during restarts."
+  - id: C7
+    claim: "The default container port is 80."
+    url: https://learn.microsoft.com/azure/app-service/configure-custom-container
+    quote: "By default, App Service assumes your custom container listens on port 80."
+  - id: C8
+    claim: "Docker Compose retires and sidecars succeed it."
+    url: https://learn.microsoft.com/azure/app-service/configure-custom-container
+    quote: "The Docker Compose feature will be retired on March 31, 2027. Sidecar containers succeed multi-container apps in App Service."
+  - id: C9
+    claim: "Free and Shared run on machines shared with other customers."
+    url: https://learn.microsoft.com/en-us/azure/app-service/overview-hosting-plans
+    quote: "Free and Shared, the two base tiers, run an app on the same Azure VM as other App Service apps, including apps of other customers."
+  - id: C10
+    claim: "Free and Shared cannot scale out."
+    url: https://learn.microsoft.com/en-us/azure/app-service/overview-hosting-plans
+    quote: "In the Free and Shared tiers, an app receives CPU minutes on a shared VM instance and can't scale out."
+  - id: C11
+    claim: "Apps in one plan share instances."
+    url: https://learn.microsoft.com/en-us/azure/app-service/overview-hosting-plans
+    quote: "If multiple apps are in the same App Service plan, they all share the same VM instances."
+  - id: C12
+    claim: "Dedicated tiers charge per instance."
+    url: https://learn.microsoft.com/en-us/azure/app-service/overview-hosting-plans
+    quote: "The App Service plan defines the number of VM instances that the apps are scaled to, so each VM instance is charged."
+  - id: C13
+    claim: "Managed Instance does not support containers."
+    url: https://learn.microsoft.com/en-us/azure/app-service/overview-hosting-plans
+    quote: "Managed Instance doesn't support Linux and containers."
+  - id: C14
+    claim: "HTTPS-only is off by default."
+    url: https://learn.microsoft.com/en-us/azure/app-service/overview-security
+    quote: "HTTPS-only redirect isn't on by default, so enable it explicitly"
+  - id: C15
+    claim: "Set minimum TLS 1.2 on app and SCM."
+    url: https://learn.microsoft.com/en-us/azure/app-service/overview-security
+    quote: "Configure the minimum TLS version for both your web app and SCM site."
+  - id: C16
+    claim: "Disable FTP or use FTPS only."
+    url: https://learn.microsoft.com/en-us/azure/app-service/overview-security
+    quote: "Disable FTP access or enforce FTPS-only mode when using FTP for deployments"
+  - id: C17
+    claim: "Keep secrets in Key Vault."
+    url: https://learn.microsoft.com/en-us/azure/app-service/overview-security
+    quote: "storing them in Azure Key Vault and accessing them using managed identities"
+  - id: C18
+    claim: "Private endpoints are limited to listed plans."
+    url: https://learn.microsoft.com/en-us/azure/app-service/overview-private-endpoint
+    quote: "hosted on the following App Service plans: Basic, Standard, PremiumV2, PremiumV3, PremiumV4, IsolatedV2"
+  - id: C19
+    claim: "Private endpoints are inbound only."
+    url: https://learn.microsoft.com/en-us/azure/app-service/overview-private-endpoint
+    quote: "The private endpoint is only used for incoming traffic to your app."
+  - id: C20
+    claim: "The SCM site needs its own DNS record."
+    url: https://learn.microsoft.com/en-us/azure/app-service/overview-private-endpoint
+    quote: "you must create a second record pointing to the private endpoint IP"
+  - id: C21
+    claim: "The default entry point is public."
+    url: https://learn.microsoft.com/en-us/azure/app-service/overview-access-restrictions
+    quote: "For all apps hosted on App Service, the default entry point is publicly available."
+  - id: C22
+    claim: "Access restrictions skip private endpoint traffic."
+    url: https://learn.microsoft.com/en-us/azure/app-service/overview-access-restrictions
+    quote: "Access restrictions don't apply to traffic entering through a private endpoint."
+  - id: C23
+    claim: "Integration is outbound only."
+    url: https://learn.microsoft.com/en-us/azure/app-service/overview-vnet-integration
+    quote: "Virtual network integration is used only to make outbound calls from your app into your virtual network."
+  - id: C24
+    claim: "Subnet size is fixed after assignment."
+    url: https://learn.microsoft.com/en-us/azure/app-service/overview-vnet-integration
+    quote: "Because subnet size can't be changed after assignment"
+  - id: C25
+    claim: "Integration needs a dedicated tier."
+    url: https://learn.microsoft.com/en-us/azure/app-service/overview-vnet-integration
+    quote: "Requires a Basic, Standard, Premium, Premium v2, Premium v3, Premium v4, or Elastic Premium App Service pricing tier."
+  - id: C26
+    claim: "Use imagePullTraffic to route pulls."
+    url: https://learn.microsoft.com/en-us/azure/app-service/configure-vnet-integration-routing
+    quote: "We recommend that you use the outboundVnetRouting.imagePullTraffic property"
+  - id: C27
+    claim: "vnetImagePullEnabled is legacy."
+    url: https://learn.microsoft.com/en-us/azure/app-service/configure-vnet-integration-routing
+    quote: "For backwards compatibility, the legacy vnetImagePullEnabled property"
+  - id: C28
+    claim: "Disabling basic authentication breaks dependent methods."
+    url: https://learn.microsoft.com/en-us/azure/app-service/configure-basic-auth-disable
+    quote: "When you disable basic authentication, deployment methods that depend on basic authentication no longer work."
+  - id: C29
+    claim: "Sign-in attempts are in audit logs."
+    url: https://learn.microsoft.com/en-us/azure/app-service/configure-basic-auth-disable
+    quote: "All successful and attempted logins are logged to the Azure Monitor AppServiceAuditLogs log type."
+  - id: C30
+    claim: "Unique hostnames are set at creation only."
+    url: https://learn.microsoft.com/en-us/azure/app-service/reference-dangling-subdomain-prevention
+    quote: "You configure secure unique default hostnames when you create the resource. You can't apply them to existing resources retroactively."
+  - id: C31
+    claim: "Update DNS before deleting the site."
+    url: https://learn.microsoft.com/en-us/azure/app-service/reference-dangling-subdomain-prevention
+    quote: "DNS records should be updated before the site deletion"
+  - id: C32
+    claim: "Zone redundancy needs two instances."
+    url: https://learn.microsoft.com/en-us/azure/reliability/reliability-app-service
+    quote: "Deploy a minimum of two instances in your plan."
+  - id: C33
+    claim: "App Service is single-region."
+    url: https://learn.microsoft.com/en-us/azure/reliability/reliability-app-service
+    quote: "App Service is a single-region service. If the region becomes unavailable, your application is also unavailable."
+  - id: C34
+    claim: "Linked database backup is being removed."
+    url: https://learn.microsoft.com/en-us/azure/reliability/reliability-app-service
+    quote: "Azure App Service custom backups will no longer support backing up linked databases"
+  - id: C35
+    claim: "Backup needs Basic or higher."
+    url: https://learn.microsoft.com/en-us/azure/reliability/reliability-app-service
+    quote: "When you use the Basic tier or higher, you can back up your App Service apps"
+  - id: C36
+    claim: "Health check needs two replicas."
+    url: https://learn.microsoft.com/en-us/azure/app-service/monitor-instances-health-check
+    quote: "To fully utilize Health check, your app should have at least two active replicas"
+  - id: C37
+    claim: "Health check changes restart the app."
+    url: https://learn.microsoft.com/en-us/azure/app-service/monitor-instances-health-check
+    quote: "Health check configuration changes restart your app."
+  - id: C38
+    claim: "Slots need Standard, Premium or Isolated."
+    url: https://learn.microsoft.com/en-us/azure/app-service/deploy-staging-slots
+    quote: "This approach is available if you run in the Standard, Premium, or Isolated tier of an App Service plan."
+  - id: C39
+    claim: "Auto swap is not supported on Linux or containers."
+    url: https://learn.microsoft.com/en-us/azure/app-service/deploy-staging-slots
+    quote: "Auto swap isn't supported in web apps on Linux and in Web App for Containers."
+  - id: C40
+    claim: "Unsupported runtimes get no security patches."
+    url: https://learn.microsoft.com/en-us/azure/app-service/language-support-policy
+    quote: "App Service can't provide security patches or related customer support for that runtime version past its end-of-support date."
+  - id: C41
+    claim: "Specific patch versions need a custom container."
+    url: https://learn.microsoft.com/en-us/azure/app-service/language-support-policy
+    quote: "If you need a specific minor or patch version, use a custom container"
+  - id: C42
+    claim: "Uploaded certificates need a manual binding update."
+    url: https://learn.microsoft.com/en-us/azure/app-service/configure-ssl-certificate
+    quote: "For an uploaded certificate, there's no automatic binding update."
+  - id: C43
+    claim: "Managed certificates do not support private DNS."
+    url: https://learn.microsoft.com/en-us/azure/app-service/configure-ssl-certificate
+    quote: "Doesn't support private DNS."
+  - id: C44
+    claim: "Adding a diagnostic setting restarts the app."
+    url: https://learn.microsoft.com/en-us/azure/app-service/troubleshoot-diagnostic-logs
+    quote: "When you add a diagnostic setting, App Service adds app settings to your app, which triggers an app restart."
+  - id: C45
+    claim: "Empty plans are still charged."
+    url: https://learn.microsoft.com/en-us/azure/app-service/app-service-plan-manage
+    quote: "App Service plans that have no apps associated with them still incur charges"
+  - id: C46
+    claim: "A plan's region cannot change."
+    url: https://learn.microsoft.com/en-us/azure/app-service/app-service-plan-manage
+    quote: "you can't change the region of an App Service plan"
+  - id: C47
+    claim: "Disabling ARM authentication breaks Web Apps pulls."
+    url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-disable-authentication-as-arm
+    quote: "Disabling ARM authentication on the registry will cause image pull failures."
+  - id: C48
+    claim: "Microsoft recommends ACR-scoped authentication only."
+    url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-disable-authentication-as-arm
+    quote: "disabled (recommended): Registry accepts only ACR-scoped Microsoft Entra authentication."
+  - id: C49
+    claim: "ABAC registries use the repository reader role, not AcrPull."
+    url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-rbac-abac-repository-permissions
+    quote: "Instead, in ABAC-enabled registries, use the Container Registry Repository Reader"
+  - id: C50
+    claim: "With persistent storage disabled, Linux /home writes are not kept."
+    url: https://learn.microsoft.com/azure/app-service/configure-custom-container
+    quote: "writes to the /home directory aren't persisted across app restarts or across multiple instances."
+  - id: C51
+    claim: "With persistent storage disabled, Windows C:\\home writes are not kept."
+    url: https://learn.microsoft.com/azure/app-service/configure-custom-container
+    quote: "writes to the C:\\home directory aren't persisted across app restarts or across multiple instances."

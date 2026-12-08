@@ -1,0 +1,24 @@
+flowchart LR
+  operators["External: operators and deployment pipeline"]
+  subgraph server["Customer-operated server outside Azure"]
+    workload["External: operating system and workload"]
+    agent["Recommended: Connected Machine agent with local allowlist"]
+    ext["Optional: approved extensions"]
+  end
+  egress["Recommended: controlled outbound path, proxy or firewall"]
+  pls["Optional: private link scope over ExpressRoute or VPN"]
+  arc["Azure: Arc-enabled server resource"]
+  core["External: Microsoft Entra ID, Azure Resource Manager and notification service"]
+  services["Optional: separately enabled Azure services"]
+
+  operators -->|"manage resource"| arc
+  agent -->|"outbound TCP 443"| egress
+  egress -->|"Arc service traffic"| arc
+  egress -.->|"Arc service traffic when private link is chosen"| pls
+  pls -.->|"private path"| arc
+  egress -->|"public endpoints, default route"| core
+  arc -->|"actions relayed through the agent"| agent
+  agent -->|"install and manage"| ext
+  ext -->|"act on the host"| workload
+  ext -.->|"service data"| egress
+  egress -.->|"extension service traffic"| services

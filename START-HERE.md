@@ -1,23 +1,73 @@
 # Start here
 
-Pick the line that matches what you want to do.
+## The layers
+
+| Layer | Answers | Use it when |
+| --- | --- | --- |
+| [Resource standard](architecture/standards/README.md) | What must this resource have? | You are provisioning it |
+| [Reference architecture](architecture/reference-architectures/README.md) | How does this platform work? | You are designing |
+| [Pattern](architecture/pattern-catalogue.md) | Which exact configuration do I build? | You have chosen the service |
+| Terraform (`infra/terraform/`) | How is the pattern built? | You are deploying |
+| [Guardrail](architecture/standards/all-resources/coverage.yaml) | Which musts are checked automatically? | You are checking a plan or deployment |
+| [Decision record (ADR)](architecture/standards/decisions/README.md) | Why was a debatable choice made? | You want to question or change it |
+
+## How standards and patterns fit together
+
+**Standard (the minimum) + design choices = pattern.**
+
+- A resource has one standard. It can have several patterns.
+- Every pattern accounts for every line of its **main resource's** standard.
+- Patterns differ in their choices, such as tier, size, zones and when to use
+  them. The reference architecture holds the facts behind those choices.
+- A pattern may be stricter than the standard, never looser.
+- Other resources in the pattern are supporting. The pattern links their
+  standards and does not list them line by line. Those standards still apply
+  when you provision them.
+
+For example, one PostgreSQL standard could serve three patterns:
+
+```text
+PostgreSQL standard (the same lines for all)
+ ├── Zone-redundant production
+ ├── Low-cost non-production
+ └── Read replica in a second region
+```
+
+These three show the idea. The
+[pattern catalogue](architecture/pattern-catalogue.md) lists the real ones.
+
+A pattern records each line of the standard once:
+
+| The pattern says | Meaning |
+| --- | --- |
+| Inherited | The pattern carries the line. This does not prove it is met. |
+| Not applicable | The line does not apply. The pattern gives the reason. |
+| Excepted | The exception is recorded and your organisation approves it. |
+
+A low-cost pattern can use an exception the standard allows, such as for
+non-production. It cannot silently drop a line.
+
+**Nothing checks this automatically yet.** Guardrails check only some musts.
+
+To build something:
+
+1. Pick a pattern from the [pattern catalogue](architecture/pattern-catalogue.md).
+   It is the menu. Not every item has a pattern or Terraform yet.
+2. Check it against each resource's
+   [standard](architecture/standards/README.md). Not every resource has a
+   standard yet.
+
+## Find what you need
 
 | I want to | Go to |
 | --- | --- |
 | See what exists for each resource | [Resource coverage](COVERAGE.md) |
 | Choose an Azure service | [Selection guides](architecture/tech-select-guide/README.md) |
-| Understand a platform design | [Reference architectures](architecture/reference-architectures/README.md) |
-| Reuse a buildable component | [Patterns](architecture/patterns/README.md) |
-| See why a choice was made | [Decisions](architecture/adrs/README.md) |
-| Trace a requirement | [Requirement registers](architecture/requirements/README.md) |
-| See what is enforced | [Guardrail coverage](architecture/guardrails/coverage.yaml) |
+| Compare with Microsoft's recommendations | [Resource standards](architecture/standards/README.md), under **Also advised by Microsoft** |
+| Trace a requirement | [Resource standards](architecture/standards/README.md) |
 | Operate a service | [Runbooks](architecture/runbooks/README.md) |
 | Name a resource | [Naming convention](architecture/naming-convention.md) |
 | Contribute | [Contributing](CONTRIBUTING.md) |
-
-## What Microsoft recommends and what we do
-
-See the [recommendation tables](architecture/recommendations/README.md).
 
 ## Adopting this in your organisation
 
@@ -29,13 +79,14 @@ Each document states a maturity:
 
 | Maturity | Meaning |
 | --- | --- |
+| Planned | On the pattern catalogue; the pattern is not written yet |
 | Guidance | Written from Microsoft guidance; `sources_checked` gives the date |
 | Buildable | Terraform and automated controls exist |
 | Verified | Tested in Azure, with date and evidence |
 
 How far each area goes:
 
-- Azure Container Registry and Virtual Network have requirement registers,
+- Azure Container Registry and Virtual Network have resource standards with proof links,
   Terraform and some automated checks. Neither is verified end to end.
 - Other domains are mostly Guidance reference architectures.
 - `sources_checked` shows when cited sources were read. It is not approval or

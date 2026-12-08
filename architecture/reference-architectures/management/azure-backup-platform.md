@@ -15,33 +15,85 @@ review_by: 2027-06-08
 | Version | 0.1 |
 | Domain | Management; data, identity, networking, security and governance dependencies |
 | Owner | Platform service owner, unassigned |
-| Last reviewed | Repository context, 2026-12-08; sources checked by the author on 2026-12-08; no independent design review recorded |
+| Last reviewed | Repository context, 2026-12-08. Sources checked by the author on 2026-12-08. No independent design review recorded |
+
+Azure Backup is the Azure service that protects data and restores it later. A
+vault manages the copies, called recovery points, and the policies that set when
+backups run and how long copies are kept. Some copies stay outside the vault,
+for example Azure Disk and Azure Files snapshot backups. This design is for a
+platform team that offers backup to workload teams. It is guidance only:
+nothing here is deployed or deployable.
+
+Decide these before the first protected item, because several cannot be undone:
+vault type, region, storage redundancy, network path and encryption key. Then
+follow [Start here](#start-here).
+
+Statements marked **Recommended** are this repository's design choices, not
+Microsoft requirements. Statements with an SRC key describe what that source
+says. That behaviour has not been tested in Azure.
+
+## Start here
+
+1. Collect the consumer inputs: asset list, owners, data residency, recovery
+   point objective (RPO, how much data loss is acceptable), recovery time
+   objective (RTO, how long recovery may take) and retention. It worked when a
+   named data owner has confirmed each value.
+2. Choose the [vault type and region](#vault-types-and-region). It worked when
+   every asset type is matched to a vault, and each Azure resource has a vault in
+   its region.
+3. Create the vault:
+   [Recovery Services vault](https://learn.microsoft.com/en-us/azure/backup/backup-create-rs-vault) or
+   [Backup vault](https://learn.microsoft.com/en-us/azure/backup/create-manage-backup-vault).
+4. Before you try to protect anything, set
+   [storage redundancy](#storage-redundancy),
+   [private endpoints](#network-path-and-encryption-key) and the
+   [encryption key](#network-path-and-encryption-key). It worked when the vault
+   properties show the recorded choices.
+5. Assign [roles](https://learn.microsoft.com/en-us/azure/backup/backup-rbac-rs-vault) and decide the
+   [deletion safeguards](#deletion-safeguards). It worked when a user without
+   the role is refused.
+6. Create the backup policy and enable protection. For virtual machines (VMs),
+   follow [back up Azure VMs](https://learn.microsoft.com/en-us/azure/backup/backup-azure-arm-vms-prepare). For disks,
+   follow [back up managed disks](https://learn.microsoft.com/en-us/azure/backup/backup-managed-disks). For blobs, follow
+   [configure blob backup](https://learn.microsoft.com/en-us/azure/backup/blob-backup-configure-manage). For other asset
+   types, start from the [Azure Backup support matrix](https://learn.microsoft.com/en-us/azure/backup/backup-support-matrix).
+7. Run the first backup. It worked when the job shows completed and a recovery
+   point is listed.
+8. Restore to a separate destination, for example with
+   [restore Azure VMs](https://learn.microsoft.com/en-us/azure/backup/backup-azure-arm-restore-vms). It worked when the
+   consumer confirms the data and application are correct.
+9. Set up [alerts](#monitoring-and-alerts). It worked when a test alert reaches
+   the responder.
 
 ## Business need and platform outcome
 
-The approved 30-topic programme and request (SRC-001) call for a reusable
-backup platform architecture. The recommended outcome is a governed protection
-and restore interface for platform consumers, not a workload recovery design.
+Workload data can be lost through mistakes, faults or attack. Teams need a
+consistent way to keep copies and restore them. **Recommended:** offer a
+governed protection and restore service to platform consumers. It is not a
+workload recovery design.
+
 The Microsoft guidance (SRC-003) identifies RPO, RTO, scope, retention and
-vault ownership as backup strategy considerations. The author checked it on
-2026-12-08; no independent design review is recorded.
-The actual estate, sponsor, baseline and service outcomes are unverified.
+vault ownership as backup strategy considerations. The actual estate, sponsor,
+baseline and service outcomes are unverified.
 
 ## Applicability and boundaries
 
-Use where consumers can identify protectable assets, owners, recovery needs
-and retention obligations, and the recommended Azure service and vault choices
-are verified for their asset types and regions. Other protection approaches
-may be needed for unsupported or incompatible assets. Backup is not a
-substitute for an independently designed and tested workload recovery plan,
-replication or disaster recovery. Application consistency, restore sequencing,
-legal requirements and workload acceptance belong to consumers.
+Use this design where consumers can identify protectable assets, owners,
+recovery needs and retention obligations. First verify that Azure Backup and
+the chosen vault support their asset types and regions. Unsupported or
+incompatible assets may need another protection approach.
+
+Backup is not a substitute for an independently designed and tested workload
+recovery plan, replication or disaster recovery. For replication, see the
+[Azure Site Recovery platform](azure-site-recovery-platform.md). Consumers own
+application consistency, restore sequencing, legal requirements and workload
+acceptance.
 
 Assume the landing zone, identity, network, incident service and cost
 governance are externally provided. Consumers must supply asset inventory,
-classification, change rate, recovery dependencies and authority to restore
-or dispose. Platform and dependency owners must verify these inputs, service
-support and operational capacity before selection; no existing protection
+classification, change rate, recovery dependencies and authority to restore or
+dispose. Platform and dependency owners must verify these inputs, service
+support and operational capacity before selection. No existing protection
 coverage or target state is evidenced.
 
 ### Platform service contract
@@ -50,23 +102,29 @@ coverage or target state is evidenced.
 | --- | --- | --- |
 | Consumers and interfaces | Platform and workload owners request protection, review status and request authorised restores; operators manage vaults and policies. Interfaces, API versions and eligible assets TBD. | Platform and consumer owners; agreement missing. |
 | Variants and prerequisites | Vault type, supported asset types, placement, isolation and policy variants require verification. Inventory, access, region, retention and recovery needs are consumer inputs. | Platform and workload owners; service support unverified. |
-| Service expectations | Coverage, success rate, support hours, RPO, RTO, restore performance and retention are TBD; no SLO or support commitment. | Service and workload owners; agreement missing. |
+| Service expectations | Coverage, success rate, support hours, RPO, RTO, restore performance and retention are TBD; no service level objective (SLO) or support commitment. | Service and workload owners; agreement missing. |
 | Ownership | Platform recommends vault and policy operations; consumers own protected assets and restore acceptance. Identity, network, governance and provider support boundaries remain external and unagreed. | All roles recommended, not assigned. |
 
 ## Requirements and traceability
 
 SRC-001 supplies requested architecture scope, not approved enterprise
-protection requirements. The following are design needs derived from the
-request and SRC-003; criteria and authority need owner agreement. SRC-002 is
-repository guidance, not evidence of enforcement.
+protection requirements. The design needs below come from the request and
+SRC-003. Owners must agree the criteria and authority. SRC-002 is repository
+guidance, not evidence of enforcement. GR means guardrail.
 
 | Source ID | Source | Verification |
 | --- | --- | --- |
 | SRC-001 | [Programme](../../../TODO.md) and public-safe task request | Programme agreed 2026-12-08; request is not a versioned requirements record. |
-| SRC-002 | [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Repository source; scope and resource applicability need verification. |
+| SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository source; scope and resource applicability need verification. |
 | SRC-003 | [Azure Backup best practices](https://learn.microsoft.com/en-us/azure/backup/guidance-best-practices) | Checked by the author on 2026-12-08; no independent design review recorded. Covers RPO, RTO, scope, retention, vault ownership, storage replication default and lock-in, retention reduction and stopping protection. |
-| SRC-004 | [Management domain register](../../capabilities/azure-domain-register.yaml) and [patterns](../../patterns/management/README.md) | Register v1; no Backup module or management pattern identified. |
+| SRC-004 | [Management patterns](../../patterns/management/README.md) | Checked 2026-12-08. Only a central monitoring pattern. No Backup module or pattern. |
 | SRC-005 | [Secure by default in Azure Backup](https://learn.microsoft.com/en-us/azure/backup/secure-by-default) | Checked 2026-12-08. Covers enforced soft delete, its retention period and charges, in Azure public regions. |
+| SRC-006 | [Backup FAQ](https://learn.microsoft.com/en-us/azure/backup/backup-azure-backup-faq) and [support matrix](https://learn.microsoft.com/en-us/azure/backup/backup-support-matrix) | FAQ checked 2026-12-08, support matrix read as search extracts only. Data sources per vault type, and redundancy and secondary region access. |
+| SRC-007 | [Create a Recovery Services vault](https://learn.microsoft.com/en-us/azure/backup/backup-create-rs-vault) and [create a Backup vault](https://learn.microsoft.com/en-us/azure/backup/create-manage-backup-vault) | Checked 2026-12-08. Region, storage redundancy and Cross Region Restore. |
+| SRC-008 | [Private endpoints, version 2](https://learn.microsoft.com/en-us/azure/backup/backup-azure-private-endpoints-concept), [version 1](https://learn.microsoft.com/en-us/azure/backup/private-endpoints-overview) and [setup](https://learn.microsoft.com/en-us/azure/backup/backup-azure-private-endpoints-configure-manage) | Checked 2026-12-08. Version 2 and setup read as search extracts only. |
+| SRC-009 | [Customer-managed keys, Recovery Services vault](https://learn.microsoft.com/en-us/azure/backup/encryption-at-rest-with-cmk) and [Backup vault](https://learn.microsoft.com/en-us/azure/backup/encryption-at-rest-with-cmk-for-backup-vault), and [encryption in Azure Backup](https://learn.microsoft.com/en-us/azure/backup/backup-encryption#data-readability-depends-on-key-access) | Checked 2026-12-08. |
+| SRC-010 | [Immutable vault](https://learn.microsoft.com/en-us/azure/backup/backup-azure-immutable-vault-concept) and [multi-user authorisation](https://learn.microsoft.com/en-us/azure/backup/multi-user-authorization-concept) | Checked 2026-12-08. |
+| SRC-011 | [Monitoring and alerts](https://learn.microsoft.com/en-us/azure/backup/monitoring-and-alerts-overview) and [built-in monitoring](https://learn.microsoft.com/en-us/azure/backup/backup-azure-monitoring-built-in-monitor) | Checked 2026-12-08 as search extracts only. |
 
 | Requirement ID | Need and source | Acceptance criterion | Design and decision | Validation and evidence |
 | --- | --- | --- | --- | --- |
@@ -79,7 +137,7 @@ repository guidance, not evidence of enforcement.
 | Record | Version, provenance and source of truth | Related IDs and owner action |
 | --- | --- | --- |
 | Requirements and BAK-DEC-001–005 | This design v0.1; request and sources above; enterprise source of truth unverified | BAK-REQ-001–005; platform owner to agree criteria and decision authority. |
-| Pattern and component | SRC-004 register v1; no Backup pattern or component identified | BAK-REQ-001–005; engineering to define scope and revision. |
+| Pattern and component | SRC-004; no Backup pattern or component identified | BAK-REQ-001–005; engineering to define scope and revision. |
 | Guardrails and controls | SRC-002 files, working-tree revision unverified; [control inventory](../../../infra/policy-as-code/README.md) | BAK-REQ-003–005; policy owner to establish applicable coverage. |
 | Deployment, tests and evidence | No Backup root, test revision or results identified; [landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold | BAK-REQ-001–005; engineering and operations to supply evidence. |
 
@@ -116,29 +174,177 @@ No vault type, region, replication choice, immutable protection or restore
 destination is assumed. Except where stated below, the selected service's
 capabilities, limits and recovery behaviour remain unverified.
 
+### Vault types and region
+
+Azure Backup has two vault types. The data source decides which one you need
+(SRC-006).
+
+| Asset to protect | Vault type |
+| --- | --- |
+| Azure VMs, SQL Server in Azure VMs, SAP HANA in Azure VMs, Azure Files | Recovery Services vault |
+| Azure Backup agent, Azure Backup Server, System Center Data Protection Manager | Recovery Services vault |
+| Azure Disks, Azure Blobs, Azure Database for PostgreSQL | Backup vault |
+| Azure Kubernetes Service (AKS). The FAQ labels it preview. Confirm its current status. | Backup vault |
+| Any other asset type | Unverified here. Check the support matrix. |
+
+A vault must be in the same region as the Azure resource it protects (SRC-003,
+SRC-007).
+One shared vault therefore cannot cover resources in several regions. For
+on-premises sources, the vault region is an input the adopting organisation
+supplies. Region rules for these sources are not verified here.
+
+### Storage redundancy
+
+**Choose vault storage redundancy before protecting anything.** The default is
+geo-redundant storage (GRS). You cannot change the option after you start
+protecting items, in either vault type (SRC-003, SRC-007). Accepting the
+default therefore fixes both the cost and the redundancy of that vault.
+
+GRS copies backup data to a second, paired region. The data owner must confirm
+that this meets data residency rules before first protection.
+
+| Option | Pick it when (Microsoft advice, SRC-003, SRC-007) | Trade-off |
+| --- | --- | --- |
+| Locally redundant storage (LRS) | Non-critical, non-production or development data, or Azure is not the primary backup store | Lowest cost. No copy in another zone or region. |
+| Zone-redundant storage (ZRS) | You need higher durability and data residency in one region | Confirm support for the vault type and region. No copy in another region. |
+| GRS | Mission-critical data that must survive loss of the primary region | Costs more. Copies data to the paired region. |
+
+GRS alone does not let you restore in the second region whenever you choose.
+Without Cross Region Restore (CRR), that data is accessible only after Microsoft
+declares a disaster in the primary region (SRC-006). CRR has these conditions
+(SRC-003, SRC-007):
+
+- It is opt-in, needs GRS and adds charges.
+- It covers only supported workloads and regions.
+- For a Recovery Services vault, you cannot revert it after protection starts.
+- Items can take up to 48 hours to appear in the second region.
+- For Azure VMs, the second region RPO can be up to 36 hours.
+- It may conflict with private-only access. The FAQ says CRR is not supported
+  when public network access is set to Deny (SRC-006). The version 2 private
+  endpoint page describes CRR with a second private endpoint (SRC-008). That
+  route is for version 2 only. Resolve this before you rely on both.
+- With version 1 private endpoints, CRR is not supported for SQL Server and SAP
+  HANA database backups (SRC-008).
+
+The vault redundancy setting does not apply to Azure Disk operational backups,
+which are snapshots in your subscription
+([disk backup overview](https://learn.microsoft.com/en-us/azure/backup/disk-backup-overview)).
+It also does not apply to Azure Files snapshot backups, which stay in the source
+storage account (SRC-007).
+
+### Network path and encryption key
+
+**Private endpoints** (private IP addresses in your virtual network) have these
+limits (SRC-008):
+
+- Only Recovery Services vaults support them. Backup vaults do not.
+- Create them before you register or try to protect any item. Otherwise you
+  need a new vault.
+- They carry SQL Server and SAP HANA backups in Azure VMs, agent and backup
+  server backups, and VM file recovery. VM disk backup does not need them.
+- For backup servers, they are supported only with System Center Data Protection
+  Manager 2022, Microsoft Azure Backup Server v4 and later.
+- They do not cover Microsoft Entra ID. Allow that outbound path separately.
+- Plan and test private DNS resolution.
+- Version 1 private endpoints do not support a customer-managed key in a
+  network-restricted key vault. Version 2 does.
+- You cannot upgrade a vault with version 1 private endpoints to version 2 in
+  place.
+- If you deny public access without a private endpoint, backups succeed but
+  restores fail for all workloads except VMs. VM file-level restore also fails.
+
+[GR-001](../../standards/all-resources/GR-001-network-isolation.md) makes
+private endpoints the default. Record an approved exception where a vault
+cannot have one.
+
+**Encryption.** Microsoft-managed keys encrypt backup data by default. You can
+use a customer-managed key (CMK) in Azure Key Vault instead (SRC-009).
+
+| Condition | Recovery Services vault | Backup vault |
+| --- | --- | --- |
+| When you can enable CMK | Only before you protect, or try to protect, any item | Before or after protecting items |
+| Reverting to Microsoft-managed keys | Not possible | Not possible |
+| Data not covered | Snapshot tier | Operational tier |
+
+- The key vault needs soft delete and purge protection.
+- A Recovery Services vault needs the key in the same region.
+- A Recovery Services vault with CMK might not work with the Azure Backup agent.
+  Microsoft says the feature does not support it.
+- A user-assigned identity for CMK on a Recovery Services vault is in preview.
+  Vaults that use a user-assigned identity for CMK do not support private
+  endpoints.
+- For both vault types, a user-assigned identity for CMK does not work with a
+  network-restricted key vault. Use the system-assigned identity there. On a
+  Backup vault, set CMK with that identity after you create the vault.
+- **Without access to the key, neither Azure Backup nor Microsoft can decrypt
+  the vault's backup data.** Protect the key, the vault identity and its
+  permissions for as long as any recovery point exists.
+
+See the [Key Vault standard](../../standards/key-vault.md) and
+[private Key Vault pattern](../../patterns/security/private-key-vault.md).
+
+### Soft delete
+
 **Soft delete is enforced in Azure public regions** (SRC-005). You cannot
 disable it for either vault type. Its retention period is 14 days by default and
-can be extended to 180 days; you are charged for any period beyond 14 days.
-Allow for this in offboarding, disposal dates and cost estimates. Behaviour in
-other clouds is unverified.
+can be extended to 180 days. You are charged for any period beyond 14 days. The
+period in force at the time of deletion applies. Allow for this in offboarding,
+disposal dates and cost estimates. Behaviour in other clouds is unverified.
 
-**Choose vault storage redundancy before protecting anything.** Storage
-replication defaults to geo-redundant (GRS), and the option cannot be changed
-after you start protecting items (SRC-003). Accepting the default therefore
-fixes both the cost and the redundancy of that vault. Applicability to each
-vault type is unverified; assume it applies until checked.
+**Soft delete does not protect everything** (SRC-005):
 
-**Two changes can destroy recovery points** (SRC-003):
+- Operational backups of blobs and Azure Files shares have no soft delete.
+- Log recovery points for SQL Server and SAP HANA have no recovery point soft
+  delete.
+- Operational disk backups and VM instant restore snapshots have soft delete,
+  but they can be accessed and deleted directly before the period ends.
+
+**Recommended:** treat deletion or retention reduction as immediately
+destructive for these operational backups and log recovery points. Do not count
+on soft delete to protect snapshots from direct deletion.
+
+**Two changes can destroy recovery points** (SRC-003, SRC-005). In Azure public
+regions, soft delete delays the loss:
 
 - If retention is reduced, the affected recovery points are marked for pruning
-  in the next clean-up job and then deleted.
+  in the next clean-up job. Soft delete then holds them for the vault's period.
+  To get them back, increase the retention in the policy before the period ends.
 - "Stop protection and delete backup data" removes the ability to restore the
-  VM or to resume backup.
+  VM or to resume backup. Soft delete holds the data for the vault's period.
+  Undelete the item to return it to "stop protection with retain data".
+
+When the soft-delete period ends, the loss is permanent. The exceptions above
+still apply. The best practices page (SRC-003) describes both changes without
+mentioning soft delete. This design follows the soft delete page (SRC-005).
 
 **Recommended:** keep backup data when stopping protection. Require explicit
 authorisation from the data owner before reducing retention or deleting backup
 data. Treat soft delete as a limited recovery window for deleted backup data,
 not as a reason to relax that authorisation.
+
+### Deletion safeguards
+
+Written authorisation does not stop a mistaken or compromised administrator.
+**Recommended:** assess both controls below before onboarding.
+
+| Control | What it does (SRC-010) | Limits |
+| --- | --- | --- |
+| Immutable vault | Blocks operations that lose recovery points. With the default, policy-based option, it blocks deleting data before expiry. On Recovery Services vaults it also blocks retention reduction. A specific duration protects for less, as below. | Does not apply to operational backups of blobs, files or disks. Applies to all data in the vault. |
+| Multi-user authorisation (MUA) | A Resource Guard, owned by a different person, must authorise critical vault operations. Supports both vault types. | Covers vaulted backups only, so it does not protect operational or snapshot backups. Does not cover actions taken directly on the data source. |
+
+- Choose how long recovery points stay immutable. **Enable based on backup
+  policy** (default) covers the whole policy retention. **Enable for specific
+  duration** covers only the number of days you set. After that, recovery points
+  can be deleted manually or by normal retention, even before policy retention
+  ends. Policy retention can be reduced, but not below that duration.
+- Immutability can be turned off while it is only enabled. **Locking it is
+  irreversible.** Test the effect and agree retention and cost before you lock.
+- For MUA, the vault administrator must not hold Contributor, Backup MUA Admin
+  or Backup MUA Operator on the Resource Guard.
+- Check which operations the Resource Guard covers. On Backup vaults, changing
+  a policy is not protected by default. Restore is not protected by default on
+  either vault type.
+- A Resource Guard in another subscription or tenant gives more separation.
 
 ### Components, standards and interfaces
 
@@ -160,22 +366,50 @@ access, endpoints and interoperability are unverified.
 | --- | --- | --- |
 | Landing zone | Enterprise owner provides placement and governance scopes; platform owner selects vault placement; consumers identify assets and regions. | [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffold only. |
 | Identity | Identity owner provides lifecycle and access process; platform scopes administration and restore; consumer authorises asset recovery. | Roles, separation and denied-access tests TBD. |
-| Networking | Network owner supplies approved paths and DNS; platform and consumers validate service-specific connectivity. | GR-001 applies to relevant networks; [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) is Recommended, not accepted. |
+| Networking | Network owner supplies approved paths and DNS; platform and consumers validate service-specific connectivity. | GR-001 applies to relevant networks; [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) is Recommended, not accepted. |
 | Governance | Governance owner agrees scopes, tag values, policy and exceptions; platform maintains protection configuration. | Assignments, exception approval and coverage unverified. |
-| Monitoring | Platform monitors protection and restore status; consumers own workload validation; incident service owner provides routing. | Alert integration, recipients, service hours and runbooks missing. |
+| Monitoring | Platform monitors protection and restore status; consumers own workload validation; incident service owner provides routing. | Alert integration, recipients, service hours and runbooks missing. See [monitoring and alerts](#monitoring-and-alerts). |
+
+### Monitoring and alerts
+
+- Azure Backup raises built-in Azure Monitor alerts for events such as backup
+  failure, restore failure and deletion of backup data (SRC-011).
+- Built-in alerts have gaps (SRC-011). For a Backup vault with soft delete, the
+  Delete Backup Data alert arrives only at purge, after the soft-delete
+  retention period. That is too late to undelete. Soft delete is enforced in
+  Azure public regions (SRC-005). The alert table also lists no Backup Failure
+  alert for Azure Blobs, Data Protection Manager or Azure Backup Server.
+- **Recommended:** confirm alert coverage for each workload and vault type.
+  Where there is no built-in alert, use another signal, such as job review or a
+  custom alert.
+- To send notifications, create an alert processing rule with an action group.
+  Do not rely on the older classic alerts, which are being deprecated.
+- Review jobs per vault, or across vaults in Resiliency, the Azure portal's
+  backup management view. Use Backup Reports with a Log Analytics workspace for
+  history.
+- A failure alert cannot find an asset that has no backup job. Compare the
+  inventory with the protectable resources view in Resiliency. For VMs, Azure
+  Backup also offers an audit-only Azure Policy (SRC-003).
+
+The [central monitoring pattern](../../patterns/management/central-monitoring.md)
+is guidance only. It is not a verified Backup monitoring design.
 
 ## Technical design and decisions
 
-All decisions are recommendations with no accountable decision-maker or acceptance
-evidence. The [ADR catalogue](../../adrs/README.md) has relevant reliability,
-data protection and cost candidates, not an accepted Backup ADR. Ask the
-repository owner whether consequential choices need new ADRs.
+All decisions are recommendations with no accountable decision-maker or
+acceptance evidence. An architecture decision record (ADR) records why a choice
+was made. The [ADR catalogue](../../standards/decisions/README.md) has relevant
+reliability, data protection and cost candidates, not an accepted Backup ADR.
+Ask the repository owner whether consequential choices need new ADRs.
+
+A protection class is a group of assets that share the same objectives, schedule
+and retention.
 
 | Decision ID | Requirements | Recommendation, rationale and trade-off | Status and owner |
 | --- | --- | --- | --- |
-| BAK-DEC-001 | BAK-REQ-001/004 | Group protection by agreed ownership, region, isolation and supported asset/vault combinations. Shared vaults can simplify operations but concentrate access and impact. | Recommended; platform owner TBD; support unverified. |
+| BAK-DEC-001 | BAK-REQ-001/004 | Pick the [vault type](#vault-types-and-region) from the data source and keep the vault in the region of each Azure resource it protects. Within a region, group protection by agreed ownership and isolation. Choose [redundancy](#storage-redundancy) and Cross Region Restore per vault. Shared vaults can simplify operations but concentrate access and impact. | Recommended; platform owner TBD; support per asset and region unverified; SRC-003, SRC-006, SRC-007. |
 | BAK-DEC-002 | BAK-REQ-002/005 | Agree scope, RPO, RTO and retention per protection class and exercise restoration with consumers. More frequent protection or longer retention may increase cost. | Recommended; recovery owner TBD; SRC-003. |
-| BAK-DEC-003 | BAK-REQ-003 | Separate privileged protection and restore duties, apply GR-001/002 to relevant paths and protect deletion or policy changes where supported. Soft delete is already enforced in Azure public regions (SRC-005); other controls and compatibility require verification. | Recommended; security owner TBD. |
+| BAK-DEC-003 | BAK-REQ-003 | Separate privileged protection and restore duties and apply GR-001/002 to relevant paths. Per vault, decide immutability (its option, any specific duration and whether to lock it, all before locking), multi-user authorisation, soft-delete period and encryption key. See [deletion safeguards](#deletion-safeguards). Soft delete is already enforced in Azure public regions (SRC-005), with exceptions. Compatibility per workload requires verification. | Recommended; security owner TBD; SRC-005, SRC-009, SRC-010. |
 | BAK-DEC-004 | BAK-REQ-004 | Forecast protected size, change rate, retention and recovery demand; attribute charges and review capacity. Estimates depend on service pricing and actual usage. | Recommended; finance and platform owners TBD. |
 | BAK-DEC-005 | BAK-REQ-005 | Inventory coverage, monitor failures and route incidents; version changes and test recovery before handover. Operating effort increases. | Recommended; operations owner TBD. |
 
@@ -184,7 +418,7 @@ repository owner whether consequential choices need new ADRs.
 | Option | IDs | Fit and trade-off |
 | --- | --- | --- |
 | Shared vault boundary | BAK-REQ-001–004, BAK-DEC-001 | May simplify shared ownership; assess access, blast radius, cost and supported asset combinations. |
-| Separate vault boundaries | BAK-REQ-001–004, BAK-DEC-001 | May fit isolation, region or ownership differences; adds configuration and operational overhead. |
+| Separate vault boundaries | BAK-REQ-001–004, BAK-DEC-001 | Required across regions. May also fit isolation or ownership differences. Adds configuration and operational overhead. |
 | Other protection or replication service | BAK-REQ-001/002, BAK-DEC-001/002 | Assess for unsupported or different recovery needs; separate contract and design required. Replication alone is not assumed to meet retention needs. |
 
 No exception is approved. Record scope, reason, residual risk, compensating
@@ -201,7 +435,7 @@ owners are unassigned.
 | Risk ID and controls | Recommended mitigation and owner | Tests, residual risk and disposition |
 | --- | --- | --- |
 | BAK-RISK-001: unauthorised restore or disclosure, BAK-REQ-003, GR-001/002 | Scope access, encrypt approved paths and review destination authority; security and platform owners. | Denied restore, network and encryption tests missing; privileged misuse remains; acceptance unverified. |
-| BAK-RISK-002: deletion or tampering of copies or policies, BAK-REQ-002/003/005 | Separate privileges, monitor changes and assess supported deletion safeguards; security and operations owners. | Capability and recovery tests missing; compromise may defeat controls; acceptance unverified. |
+| BAK-RISK-002: deletion or tampering of copies or policies, BAK-REQ-002/003/005 | Separate privileges, monitor changes and assess immutable vault, multi-user authorisation and soft-delete period; security and operations owners. | Capability and recovery tests missing; compromise may defeat controls; acceptance unverified. |
 | BAK-RISK-003: incomplete, stale or unusable recovery, BAK-REQ-001/002/005 | Reconcile inventory, inspect failures and exercise restore with consumers; recovery owner. | Coverage, consistency and RPO/RTO evidence missing; undetected gaps remain; acceptance unverified. |
 | BAK-RISK-004: retention or cost drift, BAK-REQ-002/004, GR-003 | Review retention, usage, effective tags and authorised disposal; finance and data owners. | Reconciliation and legal hold evidence missing; excess spend or data loss remains; acceptance unverified. |
 
@@ -209,17 +443,18 @@ owners are unassigned.
 
 | Requirements | Pattern and readiness | Platform fit and gap |
 | --- | --- | --- |
-| BAK-REQ-001–005 | [Management patterns](../../patterns/management/README.md): none documented or deployable | Vault, protection, restore and operational contract need patterns, constraints, tests and owners. |
+| BAK-REQ-001–005 | [Management patterns](../../patterns/management/README.md): no Backup pattern. Only central monitoring, guidance only | Vault, protection, restore and operational contract need patterns, constraints, tests and owners. |
 | BAK-REQ-003 | [Network guidance](../../reference-architectures/networking/hub-spoke-landing-zone.md), design; ADR-0001 Recommended | Dependency only, not a selected or verified Backup endpoint pattern; service support and DNS need validation. |
+
+No Backup [resource standard](../../standards/README.md) is written yet.
 
 ## Well-Architected Framework and evidence
 
-Platform-level assessment, not certification. SRC-003 provides strategy
-context; the author checked it on 2026-12-08, with no independent design review
-recorded. It is not evidence for all the recommendations below. The
-other Microsoft Learn links were opened and checked 2026-12-08. Request an
-evidence-verifier review of service behaviour, limits and regional support
-before reliance.
+This is a platform-level assessment against the Well-Architected Framework
+(WAF), not certification. SRC-003 gives strategy context. It is not evidence for
+all the recommendations below. Request an evidence-verifier review of service
+behaviour, limits and regional support before reliance. No independent design
+review is recorded.
 
 | Pillar | IDs and design response | Trade-off and evidence gap | Guidance |
 | --- | --- | --- | --- |
@@ -235,11 +470,11 @@ Roles and activities are recommended, not accepted.
 
 | Activity | Platform responsibility | Consumer or dependency responsibility | Evidence or action |
 | --- | --- | --- | --- |
-| Onboarding | Check service compatibility; set vault storage redundancy before first protection (default GRS, then fixed); agree vault, policy, access, alerting and allocation. | Supply asset inventory, classification, objectives, retention and restore authority. | Contract, coverage acceptance and runbook missing. |
+| Onboarding | Check service compatibility. Before first protection, set storage redundancy (default GRS, then fixed), private endpoints with DNS and the encryption key, where the vault type requires that order. Agree vault, policy, access, safeguards, alerting and allocation. Follow [Start here](#start-here). | Supply asset inventory, classification, objectives, retention and restore authority. | Contract, coverage acceptance and runbook missing. |
 | Operations | Review failed and missing protection, capacity, cost, changes and recovery exercises; coordinate incidents. | Validate recovered data and workload sequence; dependency owners maintain access and connectivity. | Support hours, escalation and exercise cadence TBD. |
-| Change and transition | Assess impact on coverage, copies, interfaces and retention; version, communicate and test migration with rollback triggers. | Test recovery and approve workload change; dependency owners confirm compatibility. | Plan and approvals missing; reducing retention deletes recovery points at the next clean-up (SRC-003), so require data owner authorisation first. |
+| Change and transition | Assess impact on coverage, copies, interfaces and retention; version, communicate and test migration with rollback triggers. | Test recovery and approve workload change; dependency owners confirm compatibility. | Plan and approvals missing; reducing retention prunes recovery points at the next clean-up (SRC-003). Soft delete holds them only for its period, with [exceptions](#soft-delete) (SRC-005). Require data owner authorisation first. |
 | Exceptions and deprecation | Record risk, approval and expiry; agree notice, support period and migration before retirement. | Authorised owner accepts risk and validates replacement recovery. | No exception, schedule or approval evidenced. |
-| Offboarding | Remove access and protection only after authorised retention, hold, handover and disposal decisions. Stop protection with data retained unless deletion is authorised; deleting backup data prevents restore (SRC-003). Disposal is not immediate while soft delete retains the data (SRC-005). | Confirm legal obligations, restore or transfer needs and deletion authority. | Evidence and runbook missing. |
+| Offboarding | Remove access and protection only after authorised retention, hold, handover and disposal decisions. Stop protection with data retained unless deletion is authorised; deleted backup data can be restored only by undeleting it within the soft-delete period, where soft delete applies (SRC-003, SRC-005). Disposal is not immediate while soft delete retains the data. A locked immutable vault blocks deletion while recovery points are immutable (SRC-010). | Confirm legal obligations, including any legal hold (an order to keep data), restore or transfer needs and deletion authority. | Evidence and runbook missing. |
 
 Recovery and retention assumptions: no numeric objective, schedule or period
 is assumed. Owners must decide eligible assets, recovery point selection,
@@ -247,34 +482,31 @@ retention and disposal, restore destination and order, dependencies, exercise
 frequency and success criteria. Confirm vault and policy configuration
 recovery separately from restoring consumer data. Estimate costs from
 protected size, change rate, retention, soft delete beyond 14 days, storage,
-restore, network and operations as applicable; pricing, quantities, allocation and budget are
-unverified. Validate the selected service's actual charging and recovery model.
+restore, network and operations as applicable. Pricing, quantities, allocation
+and budget are unverified. Validate the selected service's actual charging and recovery model.
 
 ## Deployment and guardrails
 
 No Backup module, runnable root or Terragrunt entrypoint is identified. The
-[register](../../capabilities/azure-domain-register.yaml) lists a planned
-Monitor path, not a Backup component. The
 [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md)
-is scaffolding only. Engineering must agree versions, inputs, region,
-identity, backend/state ownership, access, recovery and transition; modules
-must remain flat and independent, with cross-domain composition only in the
-reference landing zone. Terragrunt must not bypass that boundary.
+is scaffolding only. Engineering must agree versions, inputs, region, identity,
+backend and state ownership, access, recovery and transition. Modules must
+remain flat and independent, with cross-domain composition only in the reference
+landing zone. Terragrunt must not bypass that boundary.
 
 | Requirements | Pattern and component | Root, inputs and evidence |
 | --- | --- | --- |
-| BAK-REQ-001–005 | No management pattern or Backup component | Root and versions missing; inventory, vault type, region, access, retention, restore and cost inputs TBD. No test result or deployment; engineering owner. |
+| BAK-REQ-001–005 | No Backup pattern or component | Root and versions missing; inventory, vault type, region, access, retention, restore and cost inputs TBD. No test result or deployment; engineering owner. |
 
-The [control inventory](../../../infra/policy-as-code/README.md) describes
-ACR-scoped partial controls and VNet tag controls, not Backup coverage.
-No relevant Backup-specific lifecycle controls were identified. File
-existence does not demonstrate equivalent coverage or live enforcement.
+No control in the [control inventory](../../../infra/policy-as-code/README.md)
+covers Backup. File existence does not demonstrate equivalent coverage or live
+enforcement. OPA means Open Policy Agent.
 
 | Requirement and guardrail | Checkov | OPA and unit tests | Azure Policy and assignment | Coverage and owner |
 | --- | --- | --- | --- | --- |
-| BAK-REQ-003, [GR-001](../../guardrails/GR-001-network-isolation.md): controlled network paths | Backup-specific check missing | Policy and tests missing | Definition and assignment for this design unverified | Flow, private support and DNS tests missing; network and policy owners. |
-| BAK-REQ-003, [GR-002](../../guardrails/GR-002-encryption-and-tls.md): encryption and transport | Backup-specific check missing | Policy and tests missing | Definition and assignment for this design unverified | Service encryption, endpoint and key evidence missing; security and policy owners. |
-| BAK-REQ-004, [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md): taggable resources | Backup-specific check missing | Policy and tests missing | Definition and assignment for this design unverified | Tag support, values and attribution unverified; finance and policy owners. |
+| BAK-REQ-003, [GR-001](../../standards/all-resources/GR-001-network-isolation.md): controlled network paths | Backup-specific check missing | Policy and tests missing | No definition or assignment | Flow, private support and DNS tests missing; network and policy owners. |
+| BAK-REQ-003, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md): encryption and transport | Backup-specific check missing | Policy and tests missing | No definition or assignment | Service encryption, endpoint and key evidence missing; security and policy owners. |
+| BAK-REQ-004, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md): taggable resources | Backup-specific check missing | Policy and tests missing | No definition or assignment | Tag support, values and attribution unverified; finance and policy owners. |
 
 No local control test command, result, revision or live assignment evidence is
 available for this design. Coordinate control implementation with the
@@ -299,8 +531,18 @@ approval. No gate or reviewer acceptance has been agreed.
 
 - [ ] Agree sourced requirements, criteria, provenance and traceability.
 - [ ] Confirm contract, integrations, ownership and service expectations.
+- [ ] Confirm each vault's type matches its data sources, and its region matches
+  its Azure resources.
 - [ ] Confirm each vault's storage redundancy before its first protected item.
+- [ ] Confirm data residency for any geo-redundant vault.
+- [ ] Confirm private endpoints, DNS and encryption key before first protection,
+      or record the exception.
 - [ ] Confirm who can authorise retention reduction and backup data deletion.
+- [ ] Record the immutability, multi-user authorisation and soft-delete period
+      decisions.
+- [ ] See the first backup job completed and a recovery point listed.
+- [ ] Restore to a separate destination and have the consumer validate it.
+- [ ] Receive a failed-job alert and confirm unprotected assets are detected.
 - [ ] Review threat model, controls, tests and residual risk.
 - [ ] Verify all five WAF assessments and product behaviour.
 - [ ] Verify pattern, deployment root, lifecycle controls and evidence.
@@ -312,7 +554,7 @@ approval. No gate or reviewer acceptance has been agreed.
 | ID | Related IDs | Gap and impact | Owner and action | Status |
 | --- | --- | --- | --- | --- |
 | BAK-OPEN-001 | BAK-REQ-001/002 | Inventory, contract, owners, RPO/RTO and retention missing; protection cannot be assessed. | Platform and consumer owners: agree scope and criteria; date TBD. | Open |
-| BAK-OPEN-002 | BAK-DEC-001/002/003 | Vault, asset, region, deletion safeguards beyond enforced soft delete and restore capabilities unverified. | Architecture and evidence-verifier: check current Microsoft sources and document choices; date TBD. | Open |
+| BAK-OPEN-002 | BAK-DEC-001/002/003 | Support for each asset and region, deletion safeguards and restore capabilities not tested. AKS preview status and Cross Region Restore with private-only access need resolving. | Architecture and evidence-verifier: check current Microsoft sources and document choices; date TBD. | Open |
 | BAK-OPEN-003 | BAK-REQ-003/005 | Threat model, lifecycle controls and risk acceptance missing. | Security and policy owners: assess and test; date TBD. | Open |
 | BAK-OPEN-004 | BAK-REQ-001–005 | Pattern, root, state, tests, runbooks and evidence absent. | Repository owner coordinate engineering and operations; date TBD. | Open |
 | BAK-OPEN-005 | BAK-REQ-004 | Protected volume, pricing, budget and attribution unknown. | Platform and finance owners: estimate and reconcile; date TBD. | Open |
@@ -322,7 +564,9 @@ approval. No gate or reviewer acceptance has been agreed.
 
 - [Management pattern index](../../patterns/management/README.md);
   Backup service guide, selection guide and workload composition not identified.
-- [ADR catalogue](../../adrs/README.md); no Backup-specific accepted ADR.
+- [Azure Site Recovery platform](azure-site-recovery-platform.md) for replication
+  and disaster recovery.
+- [ADR catalogue](../../standards/decisions/README.md); no Backup-specific accepted ADR.
 - [WAF pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars):
   opened and checked 2026-12-08.
 - [Azure Backup best practices](https://learn.microsoft.com/en-us/azure/backup/guidance-best-practices):
@@ -330,3 +574,5 @@ approval. No gate or reviewer acceptance has been agreed.
   The check covers the limited claims in SRC-003.
 - [SRC-005] — [Secure by default in Azure Backup](https://learn.microsoft.com/en-us/azure/backup/secure-by-default):
   checked 2026-12-08.
+- SRC-006 to SRC-011 are listed under
+  [requirements and traceability](#requirements-and-traceability).

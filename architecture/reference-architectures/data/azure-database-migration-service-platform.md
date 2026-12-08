@@ -11,29 +11,104 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status and version | Design, 0.3 |
-| Domain | Data; dependencies on networking, security, management and governance |
+| Status and version | Design, 0.4 |
+| Domain | Data, with dependencies on networking, security, management and governance |
 | Owner | Platform service owner: unverified |
-| Last reviewed | Unverified; written 2026-12-08 |
+| Last reviewed | Unverified. Written 2026-12-08 |
 
 ## Business need and platform outcome
 
+This design describes a shared capability for moving databases to Azure with
+Azure Database Migration Service (DMS). It is for platform, data and
+application teams who plan such a move. The network, permission and cutover
+design covers SQL Server sources only.
+
 A reusable migration capability is recommended for teams that move supported
 database sources to Azure data platforms. It is a transition capability, not a
-data replication, backup or recovery service. No requirement source is recorded
-for this platform (DM-OPEN-007). The selection request behind the
-[shared baseline](selection-platform-common.md) covers only the analytics and
-storage guides, so it does not request a migration service. No business case,
-source estate, target estate, funding or approval evidence has been supplied.
+data replication, backup or recovery service.
+
+No requirement source is recorded for this platform (DM-OPEN-007). The
+selection request behind the [shared baseline](selection-platform-common.md)
+covers only the analytics and storage guides, so it does not request a
+migration service. No business case, source estate, target estate, funding or
+approval evidence has been supplied.
+
+## Start here
+
+This is the order to follow. Roles are recommended, not accepted. This
+repository has no migration runbook, so use the Microsoft page for your target
+as the procedure:
+
+| Target | Microsoft procedure |
+| --- | --- |
+| Azure SQL Database | [Offline tutorial][sqldb] |
+| SQL Server on Azure VMs | [Online tutorial][vm-on] or [offline tutorial][vm-off] |
+| SQL Managed Instance | [SQL Server migration in Azure Arc][arc-mi]. Compare it with DMS first (DM-D1). |
+
+1. Data architect: confirm source, target and mode in
+   [Supported scenarios](#supported-scenarios). Done when the scenario is listed
+   and DM-D1 is recorded.
+2. Database owner: assess compatibility and run the checks in
+   [Read before designing](#read-before-designing). Done when each blocker has an
+   action.
+3. Identity team and database owners: grant the
+   [roles and logins](#security-and-threat-model). Done when each login connects
+   with only those grants. Those cover the DMS route only. For the Azure Arc
+   route, use the permissions on the preparation page for your method:
+   [Managed Instance link][arc-link-prep] or
+   [Log Replay Service][arc-lrs-prep] (DM-OPEN-009).
+4. Network team: request the [network flows](#network-flows). Done when each
+   path passes a connection test. Those flows cover the DMS route only. For the
+   Azure Arc route, use the preparation page for your method, linked in step 3.
+   The Managed Instance link page lists its ports. The full set of Log Replay
+   Service paths is unverified (DM-OPEN-009).
+5. Platform:
+   - DMS route: create the migration service by following the procedure above.
+     Done when the service appears in the resource group and region you chose.
+   - Azure Arc route: enable the source SQL Server by Azure Arc, or register it
+     with Azure Arc ([Arc migration][arc-mi]). Done when you can open the
+     instance's **Database migration** pane.
+6. Platform:
+   - DMS route: if the path needs it, install and register the integration
+     runtime from the service's **Integration runtime** page. Done when the
+     portal shows the node ([online tutorial][vm-on]).
+   - Azure Arc route: prepare the environment for Managed Instance link or Log
+     Replay Service ([Arc migration][arc-mi]). Done when that method's
+     preparation steps are complete.
+7. All teams: rehearse with representative data. Done when timing,
+   [acceptance checks](#how-to-tell-the-migration-worked) and rollback have
+   results.
+8. Data owner: run the production migration and cutover.
+   - DMS route: follow [cutover](#backup-prerequisites-and-cutover). Done when
+     the status is Succeeded and the acceptance checks pass.
+   - Azure Arc route: start from the **Database migration** pane. At cutover:
+     1. Stop application writes ([Log Replay Service][lrs],
+        [Managed Instance link migration][link-mig]).
+     2. For Log Replay Service, upload the last log backup and confirm it is
+        restored ([Log Replay Service][lrs]). For Managed Instance link, confirm
+        there is no replication lag ([Arc migration][arc-mi]).
+     3. When the status shows **Ready for cutover**, select **Cutover**
+        ([Arc migration][arc-mi]). Done when the acceptance checks pass.
+9. Platform and database owners: clean up (DM-D3). Done when each temporary
+   grant, key, file and network opening is confirmed removed.
 
 ## Applicability and boundaries
 
 Use for planned migrations whose source, target and mode appear in
-[Supported scenarios](#supported-scenarios). This design does not cover
-compatibility assessment and remediation, application changes, login and job
-migration, target platform design, or ongoing replication. Plan those
-separately. Downtime tolerance, migration window, region and acceptance criteria
-are inputs the adopting organisation supplies.
+[Supported scenarios](#supported-scenarios). PostgreSQL, MySQL, MongoDB and
+Oracle sources are listed for selection only. They need their own network flows,
+permissions and cutover design (DM-OPEN-011).
+
+This design does not cover:
+
+- compatibility assessment and remediation
+- application changes
+- login and job migration
+- target platform design
+- ongoing replication.
+
+Plan those separately. Downtime tolerance, migration window, region and
+acceptance criteria are inputs the adopting organisation supplies.
 
 Assume shared identity, connectivity, DNS, governance and monitoring services
 can be provided. Their owners and readiness are unverified.
@@ -42,10 +117,40 @@ can be provided. Their owners and readiness are unverified.
 
 | Element | Recommended scope or gap | Owner and evidence |
 | --- | --- | --- |
-| Consumers and interfaces | Application and database teams request a migration of a listed source and target. Operating tool and API versions TBD. | Platform and consumer roles; agreement unverified. |
-| Variants and prerequisites | SQL migration service, or the instance-based service for non-SQL sources only. Source version, target, mode, network path, permissions and backup location are inputs. | Platform; confirm per migration. |
+| Consumers and interfaces | Application and database teams request a migration of a listed source and target. Operating tool and API versions TBD. | Platform and consumer roles. Agreement unverified. |
+| Variants and prerequisites | SQL migration service, or the instance-based service for non-SQL sources only. Source version, target, mode, network path, permissions and backup location are inputs. | Platform. Confirm per migration. |
 | Expectations | Support hours, throughput, downtime, rollback window and charge allocation are unagreed. | Service and business owners. |
 | Responsibilities | Platform provides the service, runtime, paths and access. Consumers own compatibility remediation, backups, data validation, cutover and rollback decisions. | Responsibility agreement unverified. |
+
+## Terms and service names
+
+| Name used here | What it is | Use it? |
+| --- | --- | --- |
+| Azure Database Migration Service (DMS) | The product name. It covers more than one resource type. | See the next rows. |
+| SQL migration service | Resource type `Microsoft.DataMigration/sqlMigrationServices` ([template reference][tmpl-sql]). It currently supports SQL modernisation to Azure ([overview][overview]). | Yes, for SQL Server sources. |
+| Instance-based service | Resource type `Microsoft.DataMigration/services`, an instance joined to a virtual network subnet ([template reference][tmpl-svc]). | Only for non-SQL sources. Do not use it for SQL Server sources. |
+| DMS (classic) | The older service, retired for SQL Server scenarios from 15 March 2026 ([retirement notice][classic]). Which resource type it covers is unverified (DM-OPEN-005). | Not for SQL Server. |
+
+| Term | Meaning |
+| --- | --- |
+| Offline migration | Application downtime starts when the migration starts ([DMS FAQ][faq]). |
+| Online migration | Downtime is limited to the cutover at the end ([DMS FAQ][faq]). |
+| Cutover | The point where applications move from the source to the target. |
+| Self-hosted integration runtime (runtime) | Software you install on your own Windows computer so DMS can reach your data. Download it and get its key from the migration service ([runtime guide][shir]). |
+| Data factory endpoint | The Azure address the runtime connects to. Each migration service creates a data factory ([SQL Database migration][sqldb]). |
+| Log Replay Service | A SQL Managed Instance migration method that restores backups from Blob Storage continuously ([Arc migration][arc-mi]). |
+| Managed Instance link | A SQL Managed Instance migration method that uses real-time replication ([Arc migration][arc-mi]). |
+| Transparent data encryption (TDE) | SQL Server encryption of database files and backups, protected by a certificate or key. |
+
+Runtime host requirements ([Data Factory runtime guide][adf-shir]):
+
+- 64-bit Windows 10, Windows 11 or Windows Server 2016 to 2025, with .NET
+  Framework 4.7.2 or later. A domain controller is not supported.
+- Recommended minimum of 4 cores at 2 GHz, 8 GB of RAM and 80 GB of free disk.
+- Administrator rights to install it, and a power plan that does not hibernate.
+
+Install it on a computer separate from the source SQL Server, but close to it
+([runtime guide][shir]).
 
 ## Read before designing
 
@@ -58,56 +163,56 @@ These points can lose data, force a restart or invalidate a plan.
 - Azure Data Studio was retired on 28 February 2026, and target-specific tools
   replace its Azure SQL migration extension ([Data Studio retirement][ads]).
   Remove both from old runbooks.
+- Computed columns are not migrated to Azure SQL Database
+  ([SQL Database migration][sqldb]). Before migrating, list them and plan how
+  to create them on the target.
 - In Azure SQL Database migrations, `NULL` values in columns that have default
   constraints arrive as the default value ([SQL Database migration][sqldb]).
   Reconcile values, not only row counts.
 - Data migration to Azure SQL Database continues after schema migration errors,
   unless the errors affect table objects. Tables with large blob columns can
   fail on timeouts ([SQL Database migration][sqldb]).
-- Stopping a Log Replay Service migration to SQL Managed Instance deletes the
-  restoring database, so it cannot be resumed. A job is cancelled automatically
-  after 30 days ([Log Replay Service][lrs]). Apply these limits to a migration
-  that Azure Arc runs through Log Replay Service. That Azure Arc creates a
-  Database Migration Service job for such a migration is unverified here; check
-  the [Arc troubleshooting page][arc-lrs].
+- Online migration to SQL Managed Instance does not support the `sql_variant`
+  data type ([online known issues][mi-issues]). Before choosing online mode,
+  search the source for columns of that type.
+- Log Replay Service limits apply to SQL Managed Instance migrations that use
+  it, including through Azure Arc. Stopping the migration deletes the restoring
+  database, so it cannot be resumed. A job is cancelled automatically after 30
+  days ([Log Replay Service][lrs]). Starting a Log Replay Service migration job
+  in Azure Arc automatically creates a DMS migration job
+  ([Arc troubleshooting][arc-lrs]). Whether these limits apply to an online
+  migration started directly in DMS is unverified (DM-OPEN-010).
 - During migration to SQL Managed Instance, non-critical updates are held for up
   to 36 hours. After that, or for a critical update, a disrupted migration
   resets to a full restore ([online known issues][mi-issues]).
-- PostgreSQL online migration does not process table DDL changes. Updates and
-  deletes on tables without a primary key give unpredictable results
-  ([PostgreSQL known issues][pg-issues]).
+- PostgreSQL online migration does not process table DDL (schema change)
+  statements. Updates and deletes on tables without a primary key give
+  unpredictable results ([PostgreSQL known issues][pg-issues]).
 - Deleting a migration service instance deletes customer data immediately,
   except service logs, which are kept for six months ([DMS FAQ][faq]). Export
   results first.
 
 ## Requirements and traceability
 
-These are design requirements. They reuse the S-REQ items of the
-[shared baseline](selection-platform-common.md) as a checklist only; those
-items are not evidence of a request for this platform. They are not approved
-enterprise obligations.
+These are design requirements, not approved enterprise obligations. They reuse
+the S-REQ items of the [shared baseline](selection-platform-common.md) as a
+checklist only. Those items are not evidence of a request for this platform.
 
 | ID | Requirement and checklist item | Response | Acceptance and validation |
 | --- | --- | --- | --- |
-| DM-REQ-001 | Migrate a confirmed source, target and mode (S-REQ-001). | DM-D1 | Scenario confirmed and rehearsed; no evidence. |
-| DM-REQ-002 | Limit access and network paths, and protect migration data (S-REQ-002; GR-001, GR-002). | DM-D2, DM-D3, DM-D6 | Allowed and denied access tested; no evidence. |
-| DM-REQ-003 | Meet downtime and data correctness needs, with a rollback point (S-REQ-003). | DM-D4, DM-D5 | Reconciliation and rollback rehearsal; no evidence. |
-| DM-REQ-004 | Plan capacity, duration and cost attribution (S-REQ-004; GR-003). | DM-D4 | Rehearsal timing and tag values; no evidence. |
-| DM-REQ-005 | Operate, monitor and decommission each migration (S-REQ-005). | DM-D3, DM-D5 | Runbooks and cleanup record; no evidence. |
+| DM-REQ-001 | Migrate a confirmed source, target and mode (S-REQ-001). | DM-D1 | Scenario confirmed and rehearsed. No evidence. |
+| DM-REQ-002 | Limit access and network paths, and protect migration data (S-REQ-002, GR-001, GR-002). | DM-D2, DM-D3, DM-D6 | Allowed and denied access tested. No evidence. |
+| DM-REQ-003 | Meet downtime and data correctness needs, with a rollback point (S-REQ-003). | DM-D4, DM-D5 | Reconciliation and rollback rehearsal. No evidence. |
+| DM-REQ-004 | Plan capacity, duration and cost attribution (S-REQ-004, GR-003). | DM-D4 | Rehearsal timing and tag values. No evidence. |
+| DM-REQ-005 | Operate, monitor and decommission each migration (S-REQ-005). | DM-D3, DM-D5 | Runbooks and cleanup record. No evidence. |
 | DM-REQ-006 | Trace implementation and controls before promotion (S-REQ-006). | [Deployment](#deployment-and-guardrails) | None exists. |
 
-DM-D records below are local recommendations, not ADRs.
+DM-D records below are local recommendations, not ADRs (architecture decision
+records).
 
 ## Supported scenarios
 
-Microsoft documents more than one service shape. The SQL migration service is
-the resource type `Microsoft.DataMigration/sqlMigrationServices`
-([template reference][tmpl-sql]) and currently supports SQL modernisation to
-Azure ([overview][overview]). A different type,
-`Microsoft.DataMigration/services`, is an instance joined to a virtual network
-subnet ([template reference][tmpl-svc]). Which resource type the retired
-"classic" name covers is unverified (DM-OPEN-005). Do not use the
-instance-based service for SQL Server sources.
+Choose the service from [Terms and service names](#terms-and-service-names).
 
 ### SQL Server sources
 
@@ -118,6 +223,11 @@ Supported sources are SQL Server 2008 and later ([DMS FAQ][faq]).
 | Azure SQL Database | Supported ([scenario status][status]) | Not available ([SQL Database migration][sqldb]) |
 | SQL Managed Instance | Supported ([scenario status][status]) | Supported ([scenario status][status]) |
 | SQL Server on Azure VMs | Supported ([scenario status][status]) | Supported ([scenario status][status]) |
+
+For SQL Managed Instance, Microsoft's list of migration tutorials points to SQL
+Server migration in Azure Arc, not to a DMS tutorial ([runtime guide][shir]).
+Arc offers Managed Instance link and Log Replay Service ([Arc
+migration][arc-mi]). Compare that route in DM-D1.
 
 Migration to Azure SQL Database through the Azure Arc portal experience is in
 preview ([preparation][arc-prep]). That status applies to the portal route, not
@@ -144,8 +254,8 @@ Online migration on the instance-based service needs the Premium tier
 ### Topology and flows
 
 [Editable source](../../diagrams/database-migration-service-platform-logical.mmd).
-Recommended logical view for SQL Server sources, version 0.3, 2026-12-08; owner
-TBD. Not rendered or visually reviewed; generic shapes.
+Recommended logical view for SQL Server sources, version 0.4, 2026-12-08. Owner
+TBD. Not rendered or visually reviewed. Generic shapes.
 
 ```mermaid
 flowchart LR
@@ -153,7 +263,7 @@ flowchart LR
   subgraph source["Trust boundary: source environment"]
     sql["External: source SQL Server"]
     share["Optional: backup file share"]
-    shir["Optional: self-hosted integration runtime host"]
+    shir["Integration runtime host: required for SQL Database and file share backups, not for blob backups"]
   end
   subgraph azure["Trust boundary: Azure subscription"]
     dms["Recommended: SQL migration service"]
@@ -166,61 +276,102 @@ flowchart LR
   shir -->|"outbound 443"| dms
   shir -->|"read backups, outbound 445"| share
   sql -->|"existing backup files"| share
-  shir -->|"upload backups, port unverified"| staging
+  shir -->|"upload backups, outbound 443"| staging
   staging -->|"restore"| vmmi
-  shir -->|"read data, port unverified"| sql
-  shir -->|"copy data, port unverified"| sqldb
+  shir -->|"connect and read, instance port"| sql
+  shir -->|"copy data, outbound 1433"| sqldb
 ```
 
 Text view: operators create and monitor migrations in the migration service.
-For SQL Managed Instance and SQL Server on Azure VMs, the service restores
-existing backups. Those backups come from a file share, through a self-hosted
-integration runtime, or already sit in a blob container. The view assumes the
-runtime host uploads the files from the share; verify this. For Azure SQL
-Database, the runtime host copies data from source to target. Only one of these
-paths applies to a given migration.
+Only one of these paths applies to a given migration:
+
+- SQL Managed Instance or SQL Server on Azure VMs, backups on a file share: the
+  runtime host reads the share, checks the backup set and uploads it to Blob
+  Storage ([online tutorial][vm-on]). The service restores it to the target.
+- The same targets, backups already in a blob container: the service restores
+  them. No runtime is needed ([online tutorial][vm-on]).
+- Azure SQL Database: the runtime host copies data from source to target.
+
+The cited online tutorial is for SQL Server on Azure VM targets. Both backup
+paths are unverified for SQL Managed Instance (DM-OPEN-009).
 
 ### Network flows
 
-Do not build firewall rules from the diagram alone. Complete every unverified
-cell first (DM-OPEN-009). Public or private routing is an input; GR-001 makes
-private the default where supported.
+Do not build firewall rules from the diagram alone. Public or private routing is
+an input. GR-001 makes private the default where supported. Domain names below
+are for the public cloud. For other clouds, the [online tutorial][vm-on] lists
+only the data factory endpoint. The
+[Data Factory runtime guide][adf-shir] also lists `*.servicebus.windows.net`
+names. Check the other-cloud names for the rest.
+
+The rows labelled "Backup:" are documented for SQL Server on Azure VM targets.
+Their ports, domains, share permissions and restore access are unverified for
+SQL Managed Instance (DM-OPEN-009).
 
 | Path and initiator | Destination | Port | Authentication | Route |
 | --- | --- | --- | --- | --- |
-| Backup: runtime host | Migration service's data factory endpoint | 443 outbound ([VM online tutorial][vm-on]) | Runtime registration key; unverified | Unverified |
-| Backup: runtime host | File share | 445 outbound ([VM online tutorial][vm-on]) | Share account | Source network |
-| Backup: runtime host, assumed | Staging blob container | Unverified | Storage account key unless another method is verified (DM-D3) | Input |
-| Backup: restore into the target | Staging blob container | Unverified | Unverified | Input; see the private endpoint rule below |
-| SQL Database: runtime host | Migration service | Unverified for this path | Runtime registration key; unverified | Unverified |
-| SQL Database: runtime host | Source SQL Server | Unverified; confirm the instance's port | Source login | Source network |
-| SQL Database: runtime host | Azure SQL Database | Unverified | Target login | Input |
+| Backup: runtime host | `{datafactory}.{region}.datafactory.azure.net` or `*.frontend.clouddatahub.net` | 443 outbound ([VM online tutorial][vm-on]) | Runtime registration key ([VM online tutorial][vm-on]) | Unverified |
+| Backup: runtime host | `download.microsoft.com`, for runtime updates | 443 outbound, not needed if auto-update is off ([VM online tutorial][vm-on]) | Unverified | Unverified |
+| Backup: runtime host | File share | 445 outbound ([VM online tutorial][vm-on]) | Windows account with read access ([VM online tutorial][vm-on]) | Source network |
+| Backup: runtime host | Source SQL Server | Instance port. The default is 1433 ([DMS FAQ][faq]) | Source login | Source network |
+| Backup: runtime host | Staging account, `*.core.windows.net` | 443 outbound ([VM online tutorial][vm-on]) | Storage account key unless another method is verified (DM-D3) | Input. See staging storage below |
+| Backup: source SQL Server service account | File share | Unverified | Needs read and write access ([VM online tutorial][vm-on]) | Source network |
+| Backup: restore into the target | Staging blob container | Outbound access needed ([VM offline tutorial][vm-off]). Port unverified | Unverified | Input. See staging storage below |
+| SQL Database: runtime host | Data factory endpoint, as in the first row | 443 outbound ([Data Factory runtime guide][adf-shir]) | Runtime registration key ([SQL Database migration][sqldb]) | Unverified |
+| SQL Database: runtime host | `download.microsoft.com`, for runtime updates | 443 outbound, not needed if auto-update is off ([Data Factory runtime guide][adf-shir]) | Unverified | Unverified |
+| SQL Database: runtime host | Source SQL Server | Instance port. The default is 1433 ([DMS FAQ][faq]) | Source login | Source network |
+| SQL Database: runtime host | `*.database.windows.net` | 1433 outbound ([Data Factory runtime guide][adf-shir]). A public or service endpoint with Redirect needs 1433 and 11000 to 11999, to all Azure SQL IP addresses in the region. On the Default policy, a host in Azure uses Redirect if its client supports TDS 7.4 or later ([connection policy][sql-conn]). A private endpoint with the Redirect policy needs 1433 to 65535 ([private endpoint][sql-pe]). | Target login. Server firewall must allow the host ([Data Factory runtime guide][adf-shir]) | Input |
+| Runtime host, connection tests and browsing | `*.servicebus.windows.net` | 443 outbound, not required with self-contained interactive authoring ([Data Factory runtime guide][adf-shir]) | Unverified | Unverified |
+| Runtime node to node, only with more than one node | The other runtime nodes | 8060 by default, or the port you configure ([Data Factory runtime guide][adf-shir]) | Unverified. A TLS certificate can secure it ([Data Factory runtime guide][adf-shir]) | Input |
+
+The Data Factory runtime guide is general guidance for the runtime. The DMS SQL
+Database tutorial does not list its ports.
+
+To complete a cell marked unverified or input (DM-OPEN-009):
+
+1. Platform: read the current Microsoft procedure for the target.
+2. Network team: ask for time-limited rehearsal rules, limited to the rows above
+   and to named hosts. Your security owner approves them.
+3. Platform and network team: run the rehearsal with firewall logging on. Record
+   each allowed and denied connection.
+4. Network team: build production rules only after every cell is completed.
+   Remove the rehearsal rules.
 
 ### Components and interfaces
 
 | Block | Product behaviour to design for | Requirements |
 | --- | --- | --- |
-| Backup and restore path | Managed Instance and VM targets use backup and restore ([DMS FAQ][faq]). The service does not take or start backups; it uses existing backup files ([VM online tutorial][vm-on]). | DM-REQ-001, 003 |
-| Integration runtime for file shares | Needed to reach backups on an on-premises network share ([runtime guide][shir]), with outbound port 445 to the share and 443 to the service's data factory endpoint ([VM online tutorial][vm-on]). Not needed when backups are already in a blob container ([VM online tutorial][vm-on]). | DM-REQ-002 |
-| Integration runtime for SQL Database | The runtime host is the compute for the data copy. Schema migration needs runtime version 5.37 or later ([SQL Database migration][sqldb]). | DM-REQ-004 |
-| Runtime scale | Up to 10 concurrent database migrations per runtime on one computer; scale to four nodes or use separate instances. A runtime created in Azure Data Factory cannot be reused ([runtime guide][shir]). | DM-REQ-004 |
-| Staging storage | Create the account in the same region as the migration service ([VM online tutorial][vm-on]). A private endpoint on it must be in the same virtual network as the SQL Server target ([VM online tutorial][vm-on]). | DM-REQ-002 |
+| Backup and restore path | Managed Instance and VM targets use backup and restore ([DMS FAQ][faq]). The service does not take or start backups. It uses existing backup files ([VM online tutorial][vm-on]). | DM-REQ-001, 003 |
+| Integration runtime for file shares | Needed to reach backups on an on-premises network share ([runtime guide][shir]). Not needed when backups are already in a blob container ([VM online tutorial][vm-on]). | DM-REQ-002 |
+| Integration runtime for SQL Database | Required. The runtime host is the compute for the data copy. Schema migration needs runtime version 5.37 or later ([SQL Database migration][sqldb]). | DM-REQ-004 |
+| Runtime scale | Up to 10 concurrent database migrations per runtime on one computer. Scale to four nodes or use separate instances. A runtime created in Azure Data Factory cannot be reused ([runtime guide][shir]). | DM-REQ-004 |
+| Staging storage | Use an account dedicated to migration. Create it in the same region as the migration service ([VM online tutorial][vm-on]). A private endpoint on it must be in the same virtual network as the SQL Server target. With a private endpoint and a file share, the tutorial puts the runtime on an Azure VM ([VM online tutorial][vm-on]). | DM-REQ-002 |
 | Service limits | Each service creates a data factory, so factory limits apply per service. Limit is 10,000 concurrent migrations per service ([SQL Database migration][sqldb]). | DM-REQ-004 |
-| VM target | At most 100 databases to the same Azure VM; existing databases cannot be overwritten; high availability and disaster recovery are not configured for you ([VM offline tutorial][vm-off]). | DM-REQ-001, 003 |
-| Instance-based service | Needs a virtual network ([DMS FAQ][faq]); VPN or ExpressRoute connectivity to on-premises sources is expected but unverified here. Network security group rules must not block port 443 to the `ServiceBus`, `Storage` and `AzureMonitor` service tags ([DMS FAQ][faq]). | DM-REQ-002 |
+| SQL Database limits | 100,000 tables per database. Table names with double-byte characters, database names with semicolons and some reserved database names are not supported ([SQL Database migration][sqldb]). | DM-REQ-001 |
+| VM target | At most 100 databases to the same Azure VM. Existing databases cannot be overwritten. High availability and disaster recovery are not configured for you ([VM offline tutorial][vm-off]). | DM-REQ-001, 003 |
+| Instance-based service | Needs a virtual network with ExpressRoute or VPN connectivity to on-premises sources. Network security group rules must not block port 443 to the `ServiceBus`, `Storage` and `AzureMonitor` service tags ([DMS FAQ][faq]). | DM-REQ-002 |
 
 A stopped service, or one inactive for 24 hours, is unavailable until restarted
-([DMS FAQ][faq]). Which service shape this applies to is unverified.
+([DMS FAQ][faq]). Which service type this applies to is unverified.
 
 ### Enterprise integration
 
 | Area | Dependency and responsibilities | Gap |
 | --- | --- | --- |
-| Landing zone | Enterprise team supplies placement; platform places the service and staging account. | Region and quotas unverified. |
-| Identity | Identity team supplies operator identities; database owners grant source and target logins. | Role design and review unverified. |
+| Landing zone | Enterprise team supplies placement. Platform places the service and staging account. | Region and quotas unverified. |
+| Identity | Identity team supplies operator identities. Database owners grant source and target logins. | Role design and review unverified. |
 | Networking | Network team provides paths, firewall rules and DNS to source, share, staging and target. | End-to-end tests missing. |
-| Governance | Governance sets tags and exceptions; consumers supply classification and residency needs. | Policy scope unverified. |
-| Monitoring | Operators watch migration status; the service returns the latest known status at each refresh ([VM online tutorial][vm-on]). | Diagnostic settings, metrics and alerts unverified. |
+| Governance | Governance sets tags and exceptions. Consumers supply classification and residency needs. | Policy scope unverified. |
+| Monitoring | Operators watch status on the service's **Monitor migrations** page. Each refresh returns the latest known status ([VM online tutorial][vm-on]). | Diagnostic settings, metrics and alerts for the service are unverified. |
+
+Recommended for the migration window, in addition to migration status:
+
+- Turn on database auditing at the source and target, and review use of the
+  high-privilege logins.
+- Alert on Activity Log events for role grants and for changes to the migration
+  service and staging account. Whether runtime key regeneration is logged there
+  is unverified.
+- Send staging account blob logs to a monitored destination (BLOB-STD-007).
 
 ## Technical design and decisions
 
@@ -228,26 +379,51 @@ These are recommendations, not accepted decisions or Microsoft requirements.
 
 | ID | Requirements | Choice, alternatives and trade-off | Status and owner |
 | --- | --- | --- | --- |
-| DM-D1 | DM-REQ-001 | Assess the source and confirm source version, target and mode first. For SQL Managed Instance, also compare other routes such as Managed Instance link and native restore. Check multiple log files: they are not supported for online migration to Managed Instance ([known issues][mi-issues]). | Recommended; data architect, authority unverified. |
-| DM-D2 | DM-REQ-002 | Design every path and prefer private connectivity (GR-001). Prefer backups already in blob storage where that avoids a runtime host. This moves the transfer step outside the service, so name its owner, identity and network path. | Recommended; network and security owners unverified. |
-| DM-D3 | DM-REQ-002, 005 | Use time-limited logins and grants. Use a managed identity for the staging account if support is verified (unverified here). Otherwise record the account key as the GR-002 fallback: approved secret store, named readers, rotation time and access monitoring. Afterwards remove logins, share access and the runtime, regenerate or revoke runtime registration keys, and delete exported certificate files. Rotate the staging account key, or delete the account if no longer needed ([VM online tutorial][vm-on]). | Recommended; security owner unverified. |
-| DM-D4 | DM-REQ-003, 004 | Choose offline where the downtime window covers the whole migration; writes stop before it starts and stay stopped until cutover or rollback. Choose online to shorten downtime to cutover where supported; it adds a longer running dependency and more restart exposure. Cutover time may differ by target service tier, including Business Critical Managed Instance (unverified); measure it in rehearsal. | Recommended; data and service owners unverified. |
-| DM-D5 | DM-REQ-003, 005 | Define reconciliation, cutover criteria and rollback point before starting. Keep the source recoverable until acceptance. This design does not return writes made on the target to the source. | Recommended; data owner unverified. |
-| DM-D6 | DM-REQ-002 | Protect migration data to at least the [baseline below](#migration-data-baseline). Record any shortfall as a GR-001 or GR-002 exception with approver and review or expiry date. | Recommended; security owner unverified. |
+| DM-D1 | DM-REQ-001 | Assess the source and confirm source version, target and mode first. For SQL Managed Instance, compare [Azure Arc migration][arc-mi], native restore and DMS. Managed Instance link needs SQL Server 2016 or later (Enterprise, Standard or Developer) on Windows Server 2016 or later, and a private connection. Log Replay Service supports SQL Server 2012 or later on Windows Server 2012 or later, and is not recommended for Business Critical targets. The Arc page also says database migration is available by default for Arc-enabled instances from SQL Server 2014. Whether a 2012 source can use the Arc route is unverified (DM-OPEN-010). Neither Arc method supports a failover cluster instance source ([Arc migration][arc-mi], [Arc troubleshooting][arc-lrs]). For online migration to SQL Managed Instance through DMS, check for multiple log files, which are not supported ([known issues][mi-issues]). | Recommended. Data architect, authority unverified. |
+| DM-D2 | DM-REQ-002 | Design every path and prefer private connectivity (GR-001). Prefer backups already in blob storage where that avoids a runtime host. This moves the transfer step outside the service, so name its owner, identity and network path. | Recommended. Network and security owners unverified. |
+| DM-D3 | DM-REQ-002, 005 | Use time-limited logins and grants. Use a managed identity for the staging account if support is verified (unverified here). Otherwise the account key is the GR-002 fallback, and needs a time-limited BLOB-STD-002 exception. Record an approved secret store, named readers, rotation time and access monitoring. Clean up as listed below. | Recommended. Security owner unverified. |
+| DM-D4 | DM-REQ-003, 004 | Choose offline where the downtime window covers the whole migration. Writes stop before it starts and stay stopped until cutover or rollback. Choose online to shorten downtime to cutover where supported. It adds a longer running dependency and more restart exposure. Cutover time may differ by target service tier, including Business Critical Managed Instance (unverified). Measure it in rehearsal. | Recommended. Data and service owners unverified. |
+| DM-D5 | DM-REQ-003, 005 | Define [acceptance checks](#how-to-tell-the-migration-worked), cutover criteria and rollback point before starting. Keep the source recoverable until acceptance. This design does not return writes made on the target to the source. | Recommended. Data owner unverified. |
+| DM-D6 | DM-REQ-002 | Protect migration data to at least the [baseline below](#migration-data-baseline). Record any shortfall as a GR-001 or GR-002 exception with approver and review or expiry date. | Recommended. Security owner unverified. |
+
+Cleanup after the migration (DM-D3). Confirm each removal:
+
+- Temporary logins and grants, including `db_owner`, `sysadmin`,
+  `CONTROL SERVER` and the Azure SQL server roles.
+- Share access, the runtime, and its registration keys (regenerate or revoke).
+- Exported certificate files.
+- Staging data. Rotate the staging account key, or delete the account if no
+  longer needed ([VM online tutorial][vm-on]).
+- Every temporary firewall, network security group (including port 445),
+  private endpoint, DNS and public access change on source, target and staging.
 
 ### Migration data baseline
 
 These are design requirements. Their compatibility with each migration path is
 unverified, so prove them in rehearsal.
 
-- Staging account: public network access disabled, or tightly restricted under a
-  GR-001 exception. No anonymous access.
+- Staging account: meet every line of the
+  [Blob Storage standard](../../standards/blob-storage.md). Record an approved
+  exception only where that line allows one. Nothing checks these lines
+  automatically.
+- Staging account network: public network access disabled, or tightly
+  restricted under a GR-001 exception (BLOB-STD-001). No anonymous access.
+- Staging account access: no Shared Key unless excepted (BLOB-STD-002). Require
+  secure transfer and TLS 1.2 or later (BLOB-STD-003). Send blob logs to a
+  monitored destination (BLOB-STD-007).
+- Staging cleanup: remove the delete lock (BLOB-STD-006) before deleting the
+  account. Soft delete and versioning (BLOB-STD-005, 010) can keep copies of
+  deleted backups, so set retention with the data owner.
 - Backup files: encrypt them where the chosen path supports it, and restrict
   who can read them.
-- File share: require SMB encryption.
+- File share: require SMB (Server Message Block) encryption.
 - Source and target connections: encrypt them and validate the server
   certificate. Do not use "trust server certificate". The service's TLS 1.2
   default does not by itself prove certificate validation.
+
+An Azure SQL Database or Managed Instance target also follows the
+[Azure SQL standard](../../standards/azure-sql.md). No resource standard is
+written for Database Migration Service.
 
 ### Backup prerequisites and cutover
 
@@ -256,13 +432,30 @@ database owner creates, checks and keeps them. Name who transfers them, with
 which identity and over which path, including when they go to blob storage
 outside the service.
 
-Before a backup-based migration, verify these against the current tutorial for
-the target. The product requirements are unverified here (DM-OPEN-008).
+Documented prerequisites for SQL Server on Azure VMs
+([online][vm-on] and [offline][vm-off] tutorials):
+
+- Provide full backups, and for online mode the later transaction log backups.
+- Do not append several backups to one backup media. Online migration to Managed
+  Instance has the same rule ([known issues][mi-issues]).
+- Give the source SQL Server service account read and write access to the SMB
+  share.
+- For one database, keep files flat in one folder, with no nested folders. For
+  several databases in one container, use a separate folder for each.
+- Register the target VM with the SQL Server IaaS Agent extension in Full mode.
+- A SQL Server 2012 or 2014 target needs backups in a blob container as page
+  blobs. Targets of SQL Server 2008 and older are not supported.
+- Keep the target VM powered on while the migration runs.
+
+Taking backups with `CHECKSUM` lets the restore validate them ([DMS FAQ][faq]).
+Before a backup-based migration, also verify these. They are unverified here
+(DM-OPEN-008):
 
 - The recovery model that online mode needs.
-- An unbroken chain of full and log backups, and the log backup schedule.
-- Checksum, file naming and folder layout rules, and where files must be put.
-- Other backup jobs that could break the chain.
+- An unbroken chain of full and log backups.
+- The log backup schedule, and other backup jobs that could break the chain.
+- File naming rules.
+- Which of the VM rules above apply to a Managed Instance target.
 
 Recommended sequence for offline migration to Managed Instance or a VM:
 
@@ -272,6 +465,10 @@ Recommended sequence for offline migration to Managed Instance or a VM:
 4. Reconcile, then cut over or roll back. Keep writes to the source stopped
    until that decision.
 
+For a VM target, the service completes its own cutover once all backups are
+restored ([VM offline tutorial][vm-off]). Keep applications off the target until
+reconciliation passes.
+
 For offline migration to Azure SQL Database, stop writes before the migration
 starts and keep them stopped until cutover or rollback.
 
@@ -280,24 +477,48 @@ Recommended sequence for online migration:
 1. Start from a full backup and keep log backups arriving.
 2. At cutover, stop application writes.
 3. Take the last log backup and place it with the others.
-4. Confirm that it has been restored.
-5. Complete the cutover, reconcile, then release the application.
+4. Set the source database to read-only ([VM online tutorial][vm-on]).
+5. Confirm that every backup shows **Restored**.
+6. Select **Complete cutover**, reconcile, then release the application.
+
+### How to tell the migration worked
+
+Migration status **Succeeded** is necessary but does not prove the data is
+correct. For backup paths, check file statuses too. **Ignored** means a file did
+not belong to a valid backup chain ([VM online tutorial][vm-on]).
+
+Recommended minimum acceptance checks:
+
+1. Compare object counts, including computed columns, between source and target.
+2. Compare row counts per table. For SQL Database, tables with no rows are
+   skipped and do not appear in monitoring ([SQL Database migration][sqldb]).
+3. Compare values or checksums. The [DMS FAQ][faq] gives a basic checksum query.
+4. Check `NULL` values in columns with default constraints (SQL Database).
+5. Review every schema and table error in the migration details.
+6. Run an application smoke test.
+
+The data owner supplies the pass criteria.
 
 ### Alternatives and variants
 
 | Option | IDs | Fit and trade-off |
 | --- | --- | --- |
 | SQL migration service | DM-D1 | SQL Server to Azure SQL targets. |
+| SQL Server migration in Azure Arc | DM-D1, D4 | Microsoft's listed tutorial route for Managed Instance ([runtime guide][shir]). Needs the source enabled or registered with Arc. Reverse migration is not available through it ([Arc migration][arc-mi]). |
 | Instance-based service | DM-D1 | Not for SQL Server sources. Use only for non-SQL scenarios listed above, after checking their retirement status. Needs a virtual network and, for some modes, the Premium tier. |
 | Migration service in Azure Database for PostgreSQL | DM-D1 | Microsoft's recommended route for PostgreSQL ([tutorial][pg-tut]). See the [PostgreSQL platform](azure-database-for-postgresql-platform.md). |
-| Native tools or replication | DM-D1, D4 | Consider when no scenario fits; outside this design. |
+| Native tools or replication | DM-D1, D4 | Consider when no scenario fits. Outside this design. |
 
 ## Security and threat model
 
-Assets are source data, backup files, migration logins, storage keys, the file
-share account password, integration runtime registration keys, any exported TDE
-certificate, private key file and password, the runtime host and logs. A formal
-threat model and risk acceptance are missing.
+Assets are:
+
+- source data, backup files and logs
+- migration logins, storage keys and the file share account password
+- the runtime host and its registration keys
+- any exported TDE certificate, private key file and password.
+
+A formal threat model and risk acceptance are missing.
 
 Product behaviour relevant to the assessment:
 
@@ -310,40 +531,49 @@ Product behaviour relevant to the assessment:
   operators who run and monitor migrations, use the narrower built-in role or a
   custom role, scoped to the service, target and staging account where the role
   allows it.
+- In the portal, the signed-in user needs Storage Blob Data Reader on the backup
+  container ([VM online tutorial][vm-on]).
 - For SQL Server on Azure VM migrations, source logins need `sysadmin`
   membership or `CONTROL SERVER` ([VM online tutorial][vm-on]).
 - For SQL Database data migration, the source login needs `db_datareader` and
   `VIEW ANY DEFINITION`, and the target login needs `db_owner`
   ([SQL Database migration][sqldb]).
+- For SQL Database schema migration, the source needs `db_owner`. The target
+  login must be a member of `##MS_DatabaseManager##`,
+  `##MS_DatabaseConnector##`, `##MS_DefinitionReader##` and
+  `##MS_LoginManager##` ([SQL Database migration][sqldb]). These are elevated
+  server roles, so remove them in cleanup (DM-D3).
 - Data in transit uses TLS 1.2 by default. Customer-managed keys are not
-  supported for the service's own data; service-managed keys encrypt it at rest.
+  supported for the service's own data. Service-managed keys encrypt it at rest.
   Service data stays in the region of the migration resource ([DMS FAQ][faq]).
-- Private endpoints are used where possible; otherwise public endpoints carry
+- Private endpoints are used where possible. Otherwise public endpoints carry
   communication between service layers ([DMS FAQ][faq]).
 - Metadata such as server names, database names and migration progress appears
-  in service logs ([DMS FAQ][faq]). Review names for sensitive content.
+  unencrypted in service logs ([DMS FAQ][faq]). Review names for sensitive
+  content.
 - Always Encrypted is not supported where individual rows are copied
   ([DMS FAQ][faq]).
-- Disable change data capture on the source before schema migration to SQL
+- Disable change data capture (CDC) on the source before schema migration to SQL
   Database, or CDC objects are copied ([SQL Database migration][sqldb]).
-  Disabling it affects consumers of the source change data; agree this first.
-- Transparent data encryption (TDE): the Managed Instance documentation says
-  encrypted databases can be migrated with the service
-  ([Managed Instance overview][mi]). For VM targets, migrate the certificate
-  before the data ([VM online tutorial][vm-on]). The feature table in the
-  [service overview][overview] shows no TDE support. Test before relying on it.
+  Disabling it affects consumers of the source change data. Agree this first.
+- TDE: the Managed Instance documentation says encrypted databases can be
+  migrated with the service ([Managed Instance overview][mi]). For VM targets,
+  migrate the certificate before the data ([VM online tutorial][vm-on]). The
+  feature table in the [service overview][overview] shows no TDE support. Test
+  before relying on it.
 
 | Risk | Requirements and controls | Recommended mitigation and owner | Test and residual risk |
 | --- | --- | --- | --- |
-| DM-T1: credentials, runtime keys, TDE key material, runtime host or backup files exposed. A leaked TDE key with a backup exposes the whole database. | DM-REQ-002; GR-001, GR-002 | Keep secrets and key files in an approved secret store, transfer them encrypted, harden the host, restrict share and storage, apply DM-D3 and DM-D6; security and platform. | Access tests absent; high-privilege logins remain a risk during migration. |
-| DM-T2: incomplete or inconsistent data at cutover | DM-REQ-003 | Stop writes as DM-D4 sets out; reconcile schema, rows and values; review errors (DM-D5); data owner. | Rehearsal absent; undetected differences remain. |
-| DM-T3: migration restarts or cannot finish in the window | DM-REQ-003, 004 | Time rehearsals and plan for a reset. The 30-day job limit is a Log Replay Service limit; whether it applies to Database Migration Service online migration is unverified. Platform and data owner. | Timing evidence absent. |
+| DM-T1: credentials, runtime keys, TDE key material, runtime host or backup files exposed. A leaked TDE key with a backup exposes the whole database. | DM-REQ-002, GR-001, GR-002 | Keep secrets and key files in an approved secret store, transfer them encrypted, harden the host, restrict share and storage, apply DM-D3 and DM-D6. Security and platform. | Access tests absent. High-privilege logins remain a risk during migration. |
+| DM-T2: incomplete or inconsistent data at cutover | DM-REQ-003 | Stop writes as DM-D4 sets out. Run the acceptance checks. Review errors (DM-D5). Data owner. | Rehearsal absent. Undetected differences remain. |
+| DM-T3: migration restarts or cannot finish in the window | DM-REQ-003, 004 | Time rehearsals and plan for a reset. The 30-day job limit is a Log Replay Service limit. Whether it applies to an online migration started directly in Database Migration Service is unverified. Platform and data owner. | Timing evidence absent. |
 
 ## Pattern selection
 
 | Requirements | Pattern and readiness | Fit and gap |
 | --- | --- | --- |
-| DM-REQ-001–006 | [Data patterns](../../patterns/data/README.md): none documented or deployable for migration. | Engineering and architecture owners decide whether a repeatable migration pattern is needed. |
+| DM-REQ-001–006 | [Data patterns](../../patterns/data/README.md): none documented or deployable for migration. The [pattern catalogue](../../pattern-catalogue.md) lists `data-migration-standard` as planned. | Engineering and architecture owners decide whether a repeatable migration pattern is needed. |
+| DM-REQ-002 | [Blob Storage pattern](../../patterns/data/blob-standard.md): guidance only, no module or policy controls. | A starting point for the staging account. Its fit with migration is not tested. |
 
 ## Well-Architected Framework and evidence
 
@@ -353,9 +583,9 @@ Platform assessment only, not certification
 | Pillar | Requirements and decisions | Trade-off and evidence gap |
 | --- | --- | --- |
 | Reliability | DM-REQ-003, DM-D4/D5 | Keep the source recoverable. Service availability and recovery behaviour unverified. |
-| Security | DM-REQ-002, DM-D2/D3/D6 | Migration needs high privilege; limit its duration. Tests missing. |
-| Cost Optimization | DM-REQ-004 | Count runtime host, staging storage, transfer and parallel running. The Premium 4-vCore instance is free for 183 days from creation, then charged ([tutorial][mysql-on]). The optional SQL Server instance tracking resource is free ([overview][overview]). SQL migration service pricing is unverified. |
-| Operational Excellence | DM-REQ-005, DM-D5 | Name a cutover owner and record results; runbooks missing. |
+| Security | DM-REQ-002, DM-D2/D3/D6 | Migration needs high privilege. Limit its duration. Tests missing. |
+| Cost Optimization | DM-REQ-004 | Count runtime host, staging storage, transfer and parallel running. For the instance-based service (non-SQL sources) only, Premium 4-vCore is free for 183 days from creation, then charged ([tutorial][mysql-on]). Delete it when finished. The optional SQL Server instance tracking resource is free ([overview][overview]). SQL migration service pricing is unverified. |
+| Operational Excellence | DM-REQ-005, DM-D5 | Name a cutover owner and record results. Runbooks missing. |
 | Performance Efficiency | DM-REQ-004, DM-D4 | Measure source load, runtime capacity and bandwidth in rehearsal. |
 
 ## Operating model and consumer lifecycle
@@ -366,29 +596,43 @@ Roles are recommended, not accepted.
 | --- | --- | --- | --- |
 | Onboarding | Confirm scenario, paths, permissions and runtime sizing. | Supply sizes, versions, features, downtime limit and classification. Own backups. | Intake unverified. |
 | Rehearsal | Run a representative migration and time it. | Remediate and test the application. | No rehearsal evidence. |
-| Offline migration | Confirm writes have stopped before starting; monitor and handle failures. | Stop writes before the final backup (Managed Instance, VM) or before the migration starts (SQL Database). Keep them stopped until cutover or rollback. | Runbook missing. |
-| Online migration and cutover | Monitor progress; confirm the last log backup is restored before completing cutover. | Keep log backups arriving; stop writes, take the last log backup, reconcile, decide cutover or rollback. | Runbook missing. |
+| Offline migration | Confirm writes have stopped before starting. Monitor and handle failures. | Stop writes before the final backup (Managed Instance, VM) or before the migration starts (SQL Database). Keep them stopped until cutover or rollback. | Runbook missing. |
+| Online migration and cutover | Monitor progress. Confirm the last log backup is restored before completing cutover. | Keep log backups arriving. Stop writes, take the last log backup, reconcile, decide cutover or rollback. | Runbook missing. |
 | Before production use | Confirm monitoring and alerts are live on the target. | Configure and test target backup and restore, high availability and disaster recovery. | No evidence. |
 | Exceptions | Record scope, risk, compensating controls, approver and expiry. | Risk owner accepts. | None evidenced. |
-| Decommission | Remove logins, share access, runtime and its keys, exported certificate files, staging data and service when retained records are exported. | Data owner authorises source retirement. | Procedure unverified. |
+| Decommission | Export retained records, then complete the DM-D3 cleanup list, including temporary network changes. Delete the service, so an instance-based service does not keep charging. | Data owner authorises source retirement. | Procedure unverified. |
+
+### Failure handling
+
+Safe default: the source stays authoritative until the data owner accepts the
+target. Whether a failed or interrupted migration can resume is unverified
+(DM-OPEN-012).
+
+| Failure | Recommended response |
+| --- | --- |
+| Runtime host stops or restarts | Check the node and migration status. Do not cut over. Restore the host or register another node, then confirm the backup or table statuses. Up to four nodes remove the single point of failure. Before adding a node, enable **Remote access to intranet** on the first node and allow the node-to-node flow in [Network flows](#network-flows) ([Data Factory runtime guide][adf-shir]). |
+| Migration fails or is cancelled | Keep writes on the source, or release the application back to it. Record the errors. Check what is left on the target before starting again. |
+| VM restore fails because a data file already exists | The tutorial's fix is to delete that file on the target and start again ([VM offline tutorial][vm-off]). Confirm first that the file belongs to the failed attempt. Deleting it cannot be undone. |
+| Acceptance checks fail | Do not release the application to the target. Roll back to the source. |
+| Downtime window will be exceeded | At the agreed decision time, the data owner chooses to continue or roll back. |
 
 ## Deployment and guardrails
 
 | Requirements | Component | Status and owner |
 | --- | --- | --- |
-| DM-REQ-006 | Terraform can declare `Microsoft.DataMigration/sqlMigrationServices` through the AzAPI provider ([template reference][tmpl-sql]). The AzureRM provider has `azurerm_database_migration_service` ([provider history][azurerm]); which resource type it creates is unverified. No Azure Verified Module has been identified; its existence is unverified. | This repository has no migration module, root or pipeline; engineering owner. |
+| DM-REQ-006 | Terraform can declare `Microsoft.DataMigration/sqlMigrationServices` through the AzAPI provider ([template reference][tmpl-sql]). The AzureRM provider has `azurerm_database_migration_service` ([provider history][azurerm]). Which resource type it creates is unverified. No Azure Verified Module has been identified. Its existence is unverified. | This repository has no migration module, root or pipeline. Engineering owner. |
 
 | Requirement and guardrail | Checkov | OPA and unit tests | Azure Policy and assignment | Coverage and owner |
 | --- | --- | --- | --- | --- |
-| DM-REQ-002, [GR-001](../../guardrails/GR-001-network-isolation.md) | Not found. | Not found. | Not evidenced. | Verify paths, runtime host and staging access manually. |
-| DM-REQ-002, [GR-002](../../guardrails/GR-002-encryption-and-tls.md) | Not found. | Not found. | Not evidenced. | Record the storage key fallback (DM-D3). If customer-managed keys are mandatory, the service's own data cannot meet this; record an exception or choose another route. |
-| DM-REQ-004, [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Not found. | Not found. | Not evidenced. | Check tags on the service, runtime host and storage. |
+| DM-REQ-002, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | Not found. | Not found. | Not evidenced. | Verify paths, runtime host and staging access manually. |
+| DM-REQ-002, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | Not found. | Not found. | Not evidenced. | Record the storage key fallback (DM-D3). If customer-managed keys are mandatory, the service's own data cannot meet this. Record an exception or choose another route. |
+| DM-REQ-004, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Not found. | Not found. | Not evidenced. | Check tags on the service, runtime host and storage. |
 
 Manual review is not an implemented control.
 
 ## Promotion gates and acceptance
 
-Suggested gates require agreement with the repository owner; all remain open.
+Suggested gates require agreement with the repository owner. All remain open.
 
 | Gate | Evidence needed | Reviewers |
 | --- | --- | --- |
@@ -399,14 +643,18 @@ Suggested gates require agreement with the repository owner; all remain open.
 
 ## Validation checklist
 
-- [ ] Confirm source, target, mode and service shape against current sources.
+- [ ] Confirm source, target, mode and service type against current sources.
+- [ ] Check for computed columns (SQL Database) and `sql_variant` (online
+  Managed Instance).
 - [ ] Confirm backup prerequisites, owner and transfer path.
 - [ ] Test network paths, logins, certificate validation and the runtime host.
-- [ ] Rehearse, time and reconcile with representative data.
+- [ ] Rehearse, time and run the acceptance checks with representative data.
 - [ ] Agree when writes stop, cutover criteria and rollback point.
 - [ ] Test target backup, restore, high availability, monitoring and alerts.
 - [ ] Remove logins, keys, certificate files, share access, runtime and staging
   data afterwards.
+- [ ] Remove and verify every temporary firewall, network security group,
+  private endpoint, DNS and public access change.
 
 ## Open items
 
@@ -415,28 +663,35 @@ Suggested gates require agreement with the repository owner; all remain open.
 | DM-OPEN-001 | Verify scenario, paths, private endpoint configuration and TDE handling. | Data and network owners | Open |
 | DM-OPEN-002 | Establish deployment and policy coverage, including provider resource mapping and module availability. | Engineering and policy owners | Open |
 | DM-OPEN-003 | Verify service availability, redundancy, SLA, recovery, regions, quotas and pricing. | Platform owner and evidence verifier | Open |
-| DM-OPEN-004 | Verify monitoring, built-in Azure Policy definitions and which shape auto pauses. | Operations and evidence verifier | Open |
+| DM-OPEN-004 | Verify monitoring, built-in Azure Policy definitions and which service type auto pauses. | Operations and evidence verifier | Open |
 | DM-OPEN-005 | Verify which resource type "classic" covers, retirement status of classic non-SQL scenarios and the preview or GA status of each non-SQL portal activity. | Evidence verifier | Open |
 | DM-OPEN-006 | Complete threat model and residual-risk acceptance. | Security owner | Open |
 | DM-OPEN-007 | Record the requirement source for this platform. | Repository and platform owners | Open |
-| DM-OPEN-008 | Verify backup prerequisites per target and mode, the cutover sequence and cutover time by service tier. | Data owner and evidence verifier | Open |
-| DM-OPEN-009 | Verify the upload path, ports, authentication (including managed identity for staging storage) and routes in the flow table. | Network, security and evidence verifier | Open |
-| DM-OPEN-010 | Verify the link between Azure Arc, Log Replay Service and Database Migration Service, and the instance-based service's on-premises connectivity requirement. | Evidence verifier | Open |
+| DM-OPEN-008 | Verify the recovery model, an unbroken chain of full and log backups, log backup schedule, file naming rules, Managed Instance backup rules, cutover sequence and cutover time by service tier. | Data owner and evidence verifier | Open |
+| DM-OPEN-009 | Verify the ports, authentication (including managed identity for staging storage) and routes still marked unverified or input in the flow table. Verify the backup path flows for SQL Managed Instance. Add the Azure Arc route roles, permissions, ports and paths for Managed Instance link and Log Replay Service, which this document does not cover. | Network, security and evidence verifier | Open |
+| DM-OPEN-010 | Verify whether Log Replay Service limits apply to an online migration started directly in DMS, and whether DMS still offers a new Managed Instance migration in the portal. Verify whether a SQL Server 2012 source can use the Azure Arc route. | Evidence verifier | Open |
+| DM-OPEN-011 | Design network flows, permissions and cutover for non-SQL sources before using them. | Data architect | Open |
+| DM-OPEN-012 | Verify resume and restart behaviour after runtime host loss, failure or cancellation. | Platform owner and evidence verifier | Open |
 
 ## Related artefacts and sources
 
 [Shared baseline](selection-platform-common.md),
-[ADR catalogue](../../adrs/README.md) and
+[ADR catalogue](../../standards/decisions/README.md) and
 [diagram standard](../../diagrams/README.md). Product statements cite the
 Microsoft Learn pages linked below, checked 2026-12-08 and not tested in Azure.
 Statements marked unverified have not been checked.
 
+[adf-shir]: https://learn.microsoft.com/azure/data-factory/create-self-hosted-integration-runtime
 [ads]: https://learn.microsoft.com/sql/tools/whats-happening-azure-data-studio
+[arc-link-prep]: https://learn.microsoft.com/sql/sql-server/azure-arc/migration-sql-mi-prepare-link
+[arc-lrs-prep]: https://learn.microsoft.com/sql/sql-server/azure-arc/migration-sql-mi-prepare-log-replay-service
 [arc-lrs]: https://learn.microsoft.com/sql/sql-server/azure-arc/migrate-to-azure-sql-managed-instance-troubleshoot
+[arc-mi]: https://learn.microsoft.com/sql/sql-server/azure-arc/migrate-to-azure-sql-managed-instance
 [arc-prep]: https://learn.microsoft.com/sql/sql-server/azure-arc/migration-sql-database-prepare
 [azurerm]: https://learn.microsoft.com/azure/developer/terraform/provider-history/provider-version-history-azurerm-2-0-0-to-2-99-0
 [classic]: https://learn.microsoft.com/azure/dms/how-to-migrate-ssis-packages-managed-instance
 [faq]: https://learn.microsoft.com/azure/dms/faq
+[link-mig]: https://learn.microsoft.com/azure/azure-sql/managed-instance/managed-instance-link-migrate
 [lrs]: https://learn.microsoft.com/azure/azure-sql/managed-instance/log-replay-service-migrate
 [mi]: https://learn.microsoft.com/azure/azure-sql/managed-instance/sql-managed-instance-paas-overview
 [mi-issues]: https://learn.microsoft.com/azure/dms/known-issues-azure-sql-db-managed-instance-online
@@ -448,6 +703,8 @@ Statements marked unverified have not been checked.
 [pg-tut]: https://learn.microsoft.com/azure/dms/tutorial-postgresql-azure-postgresql-online-portal
 [roles]: https://learn.microsoft.com/data-migration/sql-server/database/custom-roles
 [shir]: https://learn.microsoft.com/data-migration/sql-server/self-hosted-integration-runtime
+[sql-conn]: https://learn.microsoft.com/azure/azure-sql/database/connectivity-connection-policy
+[sql-pe]: https://learn.microsoft.com/azure/azure-sql/database/private-endpoint-overview
 [sqldb]: https://learn.microsoft.com/data-migration/sql-server/database/database-migration-service
 [status]: https://learn.microsoft.com/azure/dms/resource-scenario-status
 [tmpl-sql]: https://learn.microsoft.com/azure/templates/microsoft.datamigration/sqlmigrationservices

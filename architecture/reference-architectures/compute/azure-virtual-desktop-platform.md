@@ -7,212 +7,630 @@ review_by: 2027-06-08
 
 # Azure Virtual Desktop technology platform
 
+This is a design guide for a shared virtual desktop platform on Azure Virtual
+Desktop. Use it if your organisation needs to give users remote Windows desktops
+or applications. It cannot be deployed yet: this repository has no module or
+pattern for it. Begin at [Start here](#start-here).
+
 ## Document information
 
 | Field | Value |
 | --- | --- |
-| Maturity | Guidance; not deployable |
+| Maturity | Guidance, not deployable |
 | Version | 0.1 |
-| Domain | Compute; identity, networking, data, security and management dependencies |
-| Owner | Compute platform owner recommended; accountable owner unverified |
-| Last reviewed | 2026-12-08; repository context and authoring source check, not an independent evidence review |
+| Domain | Compute, with identity, networking, data, security and management dependencies |
+| Owner | Compute platform owner recommended. Accountable owner unverified. |
+| Last reviewed | 2026-12-08. The author checked repository context and Microsoft sources. This was not an independent evidence review. |
+
+Source checks mean the same thing throughout this document. The author read the
+cited Microsoft pages on 2026-12-08. AVD-SRC-005 was also recorded as an
+evidence review for client end of support. Nothing here was tested in Azure.
+
+## Start here
+
+**Act on these first if you already run virtual desktops.**
+
+- Azure Virtual Desktop (classic) was retired on 30 September 2026, and
+  connections are documented as blocked (AVD-SRC-003). Treat any remaining
+  classic estate as urgent remediation.
+- Windows Server 2016 extended support ends in January 2027. The
+  [lifecycle page](https://learn.microsoft.com/en-us/lifecycle/products/windows-server-2016)
+  shows 13 January 2027 06:59:59. Plan to finish before 12 January.
+- Windows 10 support ended on 14 October 2025. Windows 10 session hosts in Azure
+  Virtual Desktop are eligible for
+  [Extended Security Updates (ESU)](https://learn.microsoft.com/en-us/azure/virtual-desktop/understanding-extended-security-updates)
+  with no extra licence purchase. Entitlement is automatic for hosts that run
+  supported Windows 10 version 22H2 images. A host does not receive updates until
+  you enable the ESU policy with Intune or the registry.
+- Old Remote Desktop clients are out of support. See
+  [Applicability and boundaries](#applicability-and-boundaries).
+
+Recommended: build no new Windows 10 or Windows Server 2016 session hosts. Give
+every existing one a migration or ESU plan.
+
+Then work through these steps in order. Each step needs the output of the steps
+before it. The roles are generic, and your organisation names the people.
+
+| Step | Do this | Role | Done when |
+| --- | --- | --- | --- |
+| 1 | Name owners for platform, identity, network, security, data, operations, cost and consumers. | Platform owner | Each role has a named person. |
+| 2 | Confirm users, applications, licences, clients, region and demand. | Platform and licensing owners | Entitlement and a supported client are recorded for each user group. |
+| 3 | Choose host pool type and delivery type (AVD-DEC-001). | Compute and consumer owners | The choice and its reason are recorded. |
+| 4 | Choose how session hosts join a directory and where profiles live (AVD-DEC-006, AVD-DEC-007). | Identity and data owners | The combination is confirmed as supported for your users and cloud. |
+| 5 | Design network paths, access and data controls (AVD-DEC-002). | Network and security owners | Each [network path](#network-paths) has a rule, or an approved exception. |
+| 6 | Agree host updates, recovery, scaling and cost (AVD-DEC-003 to AVD-DEC-005). | Operations and FinOps owners | Targets, runbook owners and a scaling policy are recorded. |
+| 7 | Build a pilot in an authorised non-production environment. | Engineering owner | The pilot's build method and inputs are recorded. |
+| 8 | Run the [minimum acceptance tests](#minimum-acceptance-tests). | Operations, security and consumer owners | Each test has a dated result. |
+
+While no pattern exists, you can complete steps 1 to 6 as design work. For step
+7, the engineering owner chooses and records the build method. A pilot is not a
+production deployment and does not pass any [promotion gate](#promotion-gates-and-acceptance)
+by itself.
 
 ## Business need and platform outcome
 
-The [programme](../../../TODO.md) and task request (AVD-SRC-001) call for a reusable virtual desktop platform, not a desktop or application solution. The intended outcome is a governed service interface for delivering virtual desktops and applications to eligible consumers. The [Azure Virtual Desktop overview](https://learn.microsoft.com/en-us/azure/virtual-desktop/overview) describes desktop and application virtualisation (AVD-SRC-003). Business sponsor, existing estate, agreed outcomes and target state are unverified.
+The [programme](../../../TODO.md) and the authoring task request (AVD-SRC-001)
+call for a reusable virtual desktop platform. It is not a design for one desktop
+or application. The intended outcome is a governed service that delivers virtual
+desktops and applications to eligible users. Business sponsor, existing estate,
+agreed outcomes and target state are unverified.
+
+[Azure Virtual Desktop](https://learn.microsoft.com/en-us/azure/virtual-desktop/overview)
+is a desktop and app virtualisation service that runs on Azure (AVD-SRC-003).
+Responsibility is
+[split](https://learn.microsoft.com/en-us/azure/virtual-desktop/service-architecture-resilience):
+
+| Microsoft runs | You run |
+| --- | --- |
+| The web, broker and gateway services that list resources and connect users | Session hosts, images and applications |
+| The databases that hold connection information | Virtual network connectivity |
+| Resilience of those service components | Session host resilience, backup and recovery |
+| | User identities and access to the service |
+
+Terms used in this document:
+
+- A **session host** is a virtual machine (VM) that runs users' desktops or apps.
+- A [**host pool**](https://learn.microsoft.com/en-us/azure/virtual-desktop/terminology)
+  is a collection of session hosts registered to the service.
+- A **pooled** host pool shares its hosts. Several users can be on one host.
+- A **personal** host pool assigns each host to one user.
+- A **user profile** holds a user's settings and data in Windows.
+- **FSLogix** keeps a user profile in a container file that attaches at sign-in.
+- A **workspace** and an **application group** publish desktops and apps to users.
 
 ## Applicability and boundaries
 
-Consider this capability where remote access to virtual desktops or applications is needed and licensing, client, identity, network, region and operations requirements can be met. It is not a general replacement for all VM or container hosting. Workload teams own application compatibility, desktop experience, data classification and acceptance; platform teams recommend the common access, host and lifecycle contract. External identity, client devices, applications, profile storage, networking and monitoring remain dependencies.
+Consider this platform where users need remote access to virtual desktops or
+applications. You must also be able to meet its licensing, client, identity,
+network, region and operations requirements. It is not a general replacement for
+VM or container hosting.
 
-Assume enterprise owners can supply an authorised landing zone, identity, DNS, approved connectivity and support. Validate eligibility and licensing for users, OS images and any external access, region and quota, host capacity, operating system support, service dependencies and costs before onboarding. Azure Virtual Desktop (classic) was retired on 30 September 2026 and connections are documented as blocked (AVD-SRC-003). Treat any remaining classic estate as urgent remediation. No baseline, migration scope or target deployment is evidenced.
+Workload teams own application compatibility, desktop experience, data
+classification and acceptance. Platform teams recommend the common access, host
+and lifecycle contract. External identity, client devices, applications, profile
+storage, networking and monitoring remain dependencies.
 
-Check client software before onboarding. The Remote Desktop client for Windows (MSI) reached end of support on 27 March 2026 for public cloud environments (AVD-SRC-005). Recommended: require Windows App, exclude the old MSI and Microsoft Store Remote Desktop clients, and migrate any remaining users.
+Assume enterprise owners can supply an authorised landing zone, identity, DNS,
+approved connectivity and support. No baseline, migration scope or target
+deployment is evidenced.
+
+Before onboarding, validate eligibility, licensing, images, external access,
+region, quota, host capacity, operating system support, dependencies and cost.
+The [prerequisites](https://learn.microsoft.com/en-us/azure/virtual-desktop/prerequisites)
+include these limits:
+
+- Windows 10 and 11 Enterprise, including multi-session, need an eligible
+  per-user licence. External commercial use needs per-user access pricing.
+- Windows Server hosts need Remote Desktop Services licences. External
+  commercial use is not supported on Windows Server.
+- Session hosts cannot use Virtual Machine Scale Sets, Arm64 VMs, ephemeral OS
+  disks or Ultra disks for the OS disk.
+- 32-bit, N, KN and LTSC editions of Windows are not supported.
+- Round-trip latency from the client network to the host pool's Azure region
+  should be under 150 ms.
+
+Check client software before onboarding (AVD-SRC-005). The
+[Remote Desktop client for Windows (MSI)](https://learn.microsoft.com/en-us/previous-versions/remote-desktop-client/whats-new-windows)
+reached end of support on these dates:
+
+- 27 March 2026 for public cloud environments.
+- 28 September 2026 for Azure Government, Azure operated by 21Vianet and Azure
+  Virtual Desktop (classic).
+
+The Microsoft Store Remote Desktop app reached end of support in September 2025.
+Recommended: require Windows App, exclude both old clients, and migrate any
+remaining users.
 
 ### Platform service contract
 
 | Element | Recommended scope or gap | Owner and evidence |
 | --- | --- | --- |
-| Consumers and interfaces | Eligible teams request desktops or applications; end users connect using approved clients; operators manage the platform through agreed Azure management interfaces. Client, interface and API versions, tenancy and eligibility are TBD. | Platform, identity and consumer owners; agreement missing. |
-| Variants and prerequisites | Assess pooled versus personal host arrangements and desktop versus application delivery; eligibility, supported images, licences, session limits, profiles and regional compatibility need verification. No variant is approved. | Compute, licence, identity and consumer owners; support matrix missing. |
-| Service expectations | Availability, support hours, onboarding time, session performance, recovery time and retention targets are TBD; no SLO is committed. | Service owner and consumer agreement unverified. |
-| Ownership | Platform recommends host and access lifecycle; consumers own applications, data and user acceptance; enterprise owners supply identity, network and shared services. Agree guest patching, profile protection, client support and provider escalation explicitly. | Handoffs and provider responsibilities unverified. |
+| Consumers and interfaces | Eligible teams request desktops or applications. End users connect with approved clients. Operators manage the platform through agreed Azure management interfaces. Client, interface and API versions, tenancy and eligibility are TBD. | Platform, identity and consumer owners. Agreement missing. |
+| Variants and prerequisites | Assess pooled or personal hosts, and desktop or application delivery. Eligibility, supported images, licences, session limits, profiles and regional compatibility need verification. No variant is approved. | Compute, licence, identity and consumer owners. Support matrix missing. |
+| Service expectations | Availability, support hours, onboarding time, session performance, recovery time and retention targets are TBD. No service level objective (SLO) is committed. | Service owner. Consumer agreement unverified. |
+| Ownership | Platform recommends the host and access lifecycle. Consumers own applications, data and user acceptance. Enterprise owners supply identity, network and shared services. Agree guest patching, profile protection, client support and provider escalation explicitly. | Handoffs and provider responsibilities unverified. |
 
 ## Requirements and traceability
 
-The following are recommended design needs from the request and repository controls, not approved enterprise targets. Bare numbers in later tables refer to AVD-REQ identifiers. Guardrails apply by actual scope, not merely by register membership.
+These are recommended design needs from the request and repository controls. They
+are not approved enterprise targets. Guardrails apply by actual scope, not only
+by register membership.
 
-| Source ID | Source and verification |
+| Source ID | Source and what was checked |
 | --- | --- |
-| AVD-SRC-001 | [Programme](../../../TODO.md), agreed 2026-12-08, and task request; request is not a versioned requirements record. |
-| AVD-SRC-002 | [Domain register](../../capabilities/azure-domain-register.yaml) v1; [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md), repository context read 2026-12-08. GR-001 applies to relevant network paths although not listed under compute. |
-| AVD-SRC-003 | [Azure Virtual Desktop overview](https://learn.microsoft.com/en-us/azure/virtual-desktop/overview), checked during authoring 2026-12-08 for virtual desktops and apps, classic retirement on 30 September 2026 and blocked classic connections; not independently verified here. |
-| AVD-SRC-004 | [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md), Recommended 2026-12-07; [compute patterns](../../patterns/compute/README.md) and [landing zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md), read 2026-12-08. |
-| AVD-SRC-005 | [What's new in the Remote Desktop client for Windows](https://learn.microsoft.com/en-us/previous-versions/remote-desktop-client/whats-new-windows), evidence review 2026-12-08 for client end of support. |
+| AVD-SRC-001 | [Programme](../../../TODO.md), agreed 2026-12-08, and the authoring task request. The request is not a stored or versioned requirements record. |
+| AVD-SRC-002 |  [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) and [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md), read 2026-12-08. |
+| AVD-SRC-003 | [Azure Virtual Desktop overview](https://learn.microsoft.com/en-us/azure/virtual-desktop/overview): virtual desktops and apps, classic retirement and blocked classic connections. |
+| AVD-SRC-004 | [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md), Recommended 2026-12-07. [Compute patterns](../../patterns/compute/README.md) and [landing zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md), read 2026-12-08. |
+| AVD-SRC-005 | [What's new in the Remote Desktop client for Windows](https://learn.microsoft.com/en-us/previous-versions/remote-desktop-client/whats-new-windows): client end of support. |
+| AVD-SRC-006 | Other Microsoft Learn pages, linked where each claim is made. Quotes are in the [facts file](../../../sources/claims/azure-virtual-desktop-platform.yaml). |
 
-| Requirement | Source and acceptance | Response / pattern | Validation and owner |
-| --- | --- | --- | --- |
-| AVD-REQ-001 | Define reusable access and onboarding contract, SRC-001, 003; eligible users, clients and interfaces TBD. | AVD-DEC-001; host and access pattern gap. | Validate client, authorisation and onboarding; compute/identity owners. |
-| AVD-REQ-002 | Restrict access and paths and protect data, SRC-002; approved flows, encryption and exceptions TBD. | AVD-DEC-002; GR-001/002; network pattern may contribute. | Test allowed and denied access, transport and data protection; security/network owners. |
-| AVD-REQ-003 | Provide recoverable operation, SRC-001; availability, RTO, RPO, profile and app recovery criteria TBD. | AVD-DEC-003; recovery integration gap. | Failure and restore exercises; operations and consumer owners. |
-| AVD-REQ-004 | Manage capacity, cost and allocation, SRC-001/002; performance, budget and approved tag values TBD. | AVD-DEC-004; GR-003. | Load and capacity test, tag and cost reconciliation; compute/FinOps owners. |
-| AVD-REQ-005 | Define image, host and consumer lifecycle, SRC-001; support and patch ownership TBD. | AVD-DEC-005; compute pattern gap. | Patch, rollout, rollback and offboarding tests; operations owner. |
+| Requirement | Need | Source | Acceptance (your input) | Response | Validation and owner |
+| --- | --- | --- | --- | --- | --- |
+| AVD-REQ-001 | A reusable access and onboarding contract | AVD-SRC-001, AVD-SRC-003 | Eligible users, clients and interfaces TBD | AVD-DEC-001, AVD-DEC-006. Host and access pattern gap. | Validate client, authorisation and onboarding. Compute and identity owners. |
+| AVD-REQ-002 | Restricted access and paths, and protected data | AVD-SRC-002 | Approved flows, encryption and exceptions TBD | AVD-DEC-002, AVD-DEC-006, AVD-DEC-007. GR-001 and GR-002. Network pattern may contribute. | Test allowed and denied access, transport and data protection. Security and network owners. |
+| AVD-REQ-003 | Recoverable operation | AVD-SRC-001 | Availability, recovery time objective (RTO), recovery point objective (RPO), profile and app recovery TBD | AVD-DEC-003, AVD-DEC-007. Recovery integration gap. | Failure and restore exercises. Operations and consumer owners. |
+| AVD-REQ-004 | Managed capacity, cost and allocation | AVD-SRC-001, AVD-SRC-002 | Performance, budget and approved tag values TBD | AVD-DEC-004. GR-003. | Load and capacity test, tag and cost reconciliation. Compute and FinOps owners. |
+| AVD-REQ-005 | A defined image, host and consumer lifecycle | AVD-SRC-001 | Support and patch ownership TBD | AVD-DEC-005. Compute pattern gap. | Patch, rollout, rollback and offboarding tests. Operations owner. |
 
 | Record | Version, provenance and source of truth | Trace and action |
 | --- | --- | --- |
-| AVD-REQ-001–005 and AVD-DEC-001–005 | This design v0.1; canonical requirements, decision authority and approval record unverified. | Platform owner to agree criteria and review consequential decisions. |
-| ADR and patterns | AVD-SRC-004; repository working-tree revision unrecorded; ADR-0001 Recommended. | 002–005; verify applicability, pattern version and dependencies. |
-| Controls and evidence | AVD-SRC-002; [control inventory](../../../infra/policy-as-code/README.md); tested revision unrecorded. | 002, 004; security and engineering to establish service-specific coverage and evidence. |
+| AVD-REQ-001–005 and AVD-DEC-001–007 | This design v0.1. Canonical requirements, decision authority and approval record unverified. | Platform owner to agree criteria and review consequential decisions. |
+| ADR and patterns | AVD-SRC-004. Repository working-tree revision unrecorded. ADR-0001 is Recommended. | AVD-REQ-002 to AVD-REQ-005. Verify applicability, pattern version and dependencies. |
+| Controls and evidence | AVD-SRC-002 and [control inventory](../../../infra/policy-as-code/README.md). Tested revision unrecorded. | AVD-REQ-002, AVD-REQ-004. Security and engineering to establish service-specific coverage and evidence. |
 
-No shared machine-readable traceability model or canonical cross-artefact evidence record was identified. Repository owner to confirm source of truth and tested revision; a link is not evidence of deployment.
+No shared machine-readable traceability model or canonical cross-artefact
+evidence record was identified. The repository owner must confirm the source of
+truth and tested revision. A link is not evidence of deployment.
 
 ## Platform architecture
 
 ### Topology and flows
 
-**Diagram placeholders:** context/logical view and, after placement decisions, deployment/network view for platform architects. Show external clients and identity, recommended access service, host pools and session hosts, profiles, workload services, management, telemetry and recovery; regions, trust and ownership boundaries, directional flows and recommended versus external elements. Editable source and rendered figures are missing; follow the [diagram standard](../../diagrams/README.md).
+This logical view shows who initiates each connection. It is a recommendation,
+not a deployed system. Dotted lines are optional. A separate source file under
+`architecture/diagrams/` and a deployment view are still missing, as the
+[diagram standard](../../diagrams/README.md) requires.
 
-Recommended flows, not deployed evidence:
+```mermaid
+flowchart LR
+  user["User with approved client"]
+  entra["Microsoft Entra ID"]
+  service["Azure Virtual Desktop service (Microsoft runs it)"]
+  operator["Operator or deployment system"]
+  subgraph yours["Your network and subscription"]
+    hosts["Session hosts in a host pool"]
+    egress["Explicit, filtered outbound path"]
+    profiles["Profile storage"]
+    apps["Application and data services"]
+    dc["Domain controllers and DNS (if domain joined)"]
+  end
+  monitor["Monitoring"]
+  user -->|signs in| entra
+  user -->|lists and connects| service
+  hosts -->|outbound through| egress
+  egress -->|registers and connects| service
+  hosts --> profiles
+  hosts --> apps
+  hosts -.-> dc
+  operator -->|configures| service
+  operator -->|administers guest| hosts
+  hosts -->|logs and metrics| monitor
+  service -->|diagnostics| monitor
+```
 
-1. A user on an external client authenticates through enterprise identity and requests an authorised desktop or application via the Virtual Desktop service boundary. Confirm client and authentication paths, policy and any public service dependencies.
-2. The service connects the user to an eligible session host. The host accesses profile storage, application and data services across separately controlled network and identity boundaries. Network reachability alone does not grant authorisation.
-3. An operator or deployment system crosses the management-plane boundary to configure the service, hosts and assignments. Guest administration is a separate access path; validate supported methods, emergency access and required outbound service connectivity rather than assume direct inbound access is required.
-4. Hosts and service telemetry flow to external monitoring; protection and restoration of profiles and other data cross to separately owned services. Consumers validate application and user recovery.
+Recommended flows:
 
-Region placement, control/data paths, host management and supported private connectivity are unresolved; verify each path against current documentation. Do not equate private endpoints for supported dependencies with an entirely private Virtual Desktop service. Baseline and implemented topology are unknown.
+1. A user signs in with Microsoft Entra ID on an approved client and requests an
+   assigned desktop or application. Confirm client and authentication paths,
+   policy and any public service dependencies.
+2. The service connects the user to an eligible session host. Hosts and users
+   make a
+   [reverse connection](https://learn.microsoft.com/en-us/azure/virtual-desktop/prerequisites)
+   to the service, so no inbound port is needed.
+3. The host reaches profile storage, applications and data across separately
+   controlled network and identity boundaries. Network reachability alone does
+   not grant authorisation.
+4. An operator or deployment system configures the service, hosts and
+   assignments through the management plane. Guest administration is a separate
+   access path. Validate supported methods and emergency access.
+5. Hosts and the service send telemetry to monitoring. Profile and data
+   protection uses separately owned services. Consumers validate application and
+   user recovery.
+
+Baseline and implemented topology are unknown.
+
+### Network paths
+
+**Session hosts need an explicit outbound path.** For API versions released after
+31 March 2026, new virtual networks
+[default to private subnets](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access).
+VMs in them need an explicit outbound method. Without one, services such as
+Windows activation and Windows Update do not work. Tools that use older API
+versions can still allow implicit outbound access.
+
+Microsoft does not support deployments that block the
+[required FQDNs and endpoints](https://learn.microsoft.com/en-us/azure/virtual-desktop/required-fqdn-endpoint).
+An FQDN is a fully qualified domain name. Recommended, whichever tool you use:
+
+- Make session host subnets private.
+- Send outbound traffic through a firewall, or a NAT gateway with restrictive
+  rules.
+- Allow the required endpoints for your cloud. Do not intercept or proxy traffic
+  to the Azure platform addresses listed on that page.
+- Check each host with the Azure Virtual Desktop Agent URL Tool.
+
+The network owner confirms each path below.
+
+| Path | Recommended default | To confirm |
+| --- | --- | --- |
+| Client to service | Private Link where users reach your network, such as by VPN or ExpressRoute | Feed discovery, feed download and connection, below |
+| Session host to service | Private endpoint for the host pool connection | Required endpoints stay allowed |
+| Session host to internet and Microsoft services | Explicit, filtered outbound path | Required endpoints, plus Microsoft Entra ID and Microsoft 365 endpoints if used |
+| Session host to domain controllers and DNS | Only if domain joined | Routes, ports and name resolution |
+| Session host to profile storage | Private endpoint where the storage service supports it | Same region, DNS and identity-based access |
+| Direct UDP transport (DS Shortpath) | Your input | Whether it is used, and over which route |
+| Operator to session host | No public IP address and no inbound port 3389 from the internet | A controlled path, such as the [Bastion design](../networking/azure-bastion-platform.md) |
+| Telemetry to monitoring | Your input | Destinations and routes |
+
+[Private Link](https://learn.microsoft.com/en-us/azure/virtual-desktop/private-link-overview)
+supports Azure Virtual Desktop. GR-001 makes private endpoints the default where
+a service supports them. Recommended: use them, and test private DNS from the
+intended clients and hosts. Where public access stays, record the reason,
+compensating controls, approver and review date.
+
+| Connection | Private endpoint sub-resource | How many |
+| --- | --- | --- |
+| Initial feed discovery (finds the user's workspaces) | `global`, on a workspace | One for the whole Azure Virtual Desktop deployment |
+| Feed download (connection details) | `feed`, on a workspace | One per workspace |
+| Remote session, client and host | `connection`, on a host pool | One per host pool |
+
+Know these limits before you design:
+
+- The workspace used for initial feed discovery is always reachable from public
+  routes. A private-only setting on it is ignored.
+- Create a separate, empty workspace for initial feed discovery. **Deleting it
+  stops feed discovery for everyone.**
+- If you restrict ports, allow the full TCP range 1 to 65535 to the host pool
+  `connection` endpoint.
+- UDP over Private Link is blocked unless you opt in on the host pool. Opting in
+  requires turning off the public network Shortpath options.
+- Enable Private Link on each subscription first. Restart each host, or its agent
+  loader service, after changing a host pool's network configuration.
+
+Private endpoints do not make the whole service private. Microsoft is also
+renaming the Remote Desktop Protocol (RDP) streaming stack to Direct Stream (DS).
 
 ### Components, standards and interfaces
 
-| Building block | Role and requirement IDs | Interface or dependency | Owner and evidence |
+| Building block | Role and requirements | Interface or dependency | Owner and evidence |
 | --- | --- | --- | --- |
-| Virtual Desktop service and host pools | Brokered desktop/app capability; 001, 003 | Management plane and user clients; service and host-pool modes need current verification. | Platform; overview SRC-003 only. |
-| Session hosts and images | Guest capacity and lifecycle; 001, 004–005 | VM, OS image, licence, patch and access choices; validate compatibility. | Compute and consumer; operating split unagreed. |
-| Identity and client | Authentication, assignment and user access; 001–002 | Enterprise identity, conditional access and approved client; support and policy TBD. | Identity and endpoint owners; integration unverified. |
-| Profiles, application and data | External consumer dependencies; 002–003 | Storage and recovery, identity and network paths; profile solution not selected. | Data and consumer owners; compatibility and backup unverified. |
-| Telemetry and governance | Operations and cost; 003–005 | Alerting, access audit, tags and policy scopes supplied externally. | Operations and governance; evidence missing. |
+| Virtual Desktop service and host pools | Brokered desktop and app delivery. AVD-REQ-001, AVD-REQ-003. | Management plane and user clients. Host pool type and management approach need choosing. | Platform. Microsoft Learn only. |
+| Session hosts and images | Guest capacity and lifecycle. AVD-REQ-001, AVD-REQ-004, AVD-REQ-005. | VM, OS image, licence, patch and access choices. Validate compatibility. | Compute and consumer. Operating split unagreed. |
+| Identity and client | Authentication, assignment and user access. AVD-REQ-001, AVD-REQ-002. | Microsoft Entra ID, directory join, Conditional Access and approved client. Policy TBD. | Identity and endpoint owners. Integration unverified. |
+| Profiles, application and data | Consumer dependencies. AVD-REQ-002, AVD-REQ-003. | Storage, recovery, identity and network paths. Profile solution not selected (AVD-DEC-007). | Data and consumer owners. Compatibility and backup unverified. |
+| Telemetry and governance | Operations and cost. AVD-REQ-003 to AVD-REQ-005. | Alerting, access audit, tags and policy scopes supplied externally. | Operations and governance. Evidence missing. |
 
 ### Enterprise integration
 
 | Area | Interface and responsibility | Evidence or gap |
 | --- | --- | --- |
-| Landing zone | Enterprise supplies scope and shared services; platform checks region, host capacity and quota. | [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffold only. |
-| Identity | Identity owner supplies user and operator lifecycle; consumer identifies eligible users and approvals. | [Identity design](../security/platform-identity-access.md); assignments and client compatibility unverified. |
-| Networking | Network owner supplies DNS, routes, egress and segmentation; consumer identifies application paths. | [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) Recommended; service-specific flows and support unverified. |
-| Governance | Governance owner agrees tag catalogue, policy scopes and exceptions; engineering implements controls. | GR-001–003; live assignments unknown. |
-| Monitoring and recovery | Operations routes host, session and service incidents; storage and consumer owners define restore and validate user experience. | Runbooks, coverage and responsibility split unverified. |
+| Landing zone | Enterprise supplies scope and shared services. Platform checks region, host capacity and quota. | [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold only. |
+| Identity | Identity owner supplies the user and operator lifecycle. Consumer identifies eligible users and approvals. | [Identity design](../security/platform-identity-access.md). Assignments and client compatibility unverified. |
+| Networking | Network owner supplies DNS, routes, outbound access and segmentation. Consumer identifies application paths. | [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) Recommended. Actual flows unverified. |
+| Governance | Governance owner agrees tag catalogue, policy scopes and exceptions. Engineering implements controls. | GR-001 to GR-003. Live assignments unknown. |
+| Monitoring and recovery | Operations routes host, session and service incidents. Storage and consumer owners define restore and validate user experience. | Runbooks, coverage and responsibility split unverified. |
 
 ## Technical design and decisions
 
-All local decisions are recommendations; decision-maker authority and acceptance are unverified. Only the overview claims in SRC-003 have a reported product source check. Product-specific limitations, service configuration and supported variants require current primary-source checks.
+All decisions are recommendations. Decision-maker authority and acceptance are
+unverified. Product limits and supported variants can change, so check them again
+before you build.
 
-| Decision ID | Requirements | Recommendation, rationale and trade-off | Status / owner |
+| Decision ID | Requirements | Recommendation, reason and trade-off | Status and owner |
 | --- | --- | --- | --- |
-| AVD-DEC-001 | 001, 005 | Offer a governed virtual desktop and app interface with a tested catalogue; a narrow catalogue simplifies support but limits consumer choice. | Recommended; compute owner. |
-| AVD-DEC-002 | 002 | Separate user, operator and guest privileges; document every service, host and dependency path and apply GR-001/002. Private access is conditional on actual support. | Recommended; identity/security/network owners. |
-| AVD-DEC-003 | 003 | Agree host replacement, profile/data protection and restore responsibilities; spare capacity and resilient dependencies cost more and do not alone prove user recovery. | Recommended; operations and consumer owners. |
-| AVD-DEC-004 | 004 | Size and allocate capacity using measured concurrency and workload demand; tag supported resources under GR-003 and attribute other charges separately. | Recommended; compute/FinOps owners. |
-| AVD-DEC-005 | 005 | Version images and changes; define patch windows, validation, rollback and user communications. Maintenance can interrupt sessions. | Recommended; compute/operations owners. |
+| AVD-DEC-001 | AVD-REQ-001, AVD-REQ-005 | Offer a governed desktop and app service with a tested catalogue. A narrow catalogue simplifies support but limits choice. | Recommended. Compute owner. |
+| AVD-DEC-002 | AVD-REQ-002 | Separate user, operator and guest privileges. Require multifactor authentication. Document every path and apply GR-001 and GR-002. Use private endpoints by default. | Recommended. Identity, security and network owners. |
+| AVD-DEC-003 | AVD-REQ-003 | Agree host replacement, profile and data protection, and restore responsibilities. Spare capacity and resilient dependencies cost more and do not alone prove user recovery. | Recommended. Operations and consumer owners. |
+| AVD-DEC-004 | AVD-REQ-004 | Size from measured concurrency and workload demand. State a scaling and deallocation policy. Tag supported resources under GR-003 and attribute other charges separately. | Recommended. Compute and FinOps owners. |
+| AVD-DEC-005 | AVD-REQ-005 | Version images and changes. Define patch windows, validation, rollback and user communications. Maintenance can interrupt sessions. | Recommended. Compute and operations owners. |
+| AVD-DEC-006 | AVD-REQ-001, AVD-REQ-002 | Choose the session host join type before building. Prefer Microsoft Entra join where applications and profiles allow it, to remove domain controller dependencies. | Recommended. Identity owner. |
+| AVD-DEC-007 | AVD-REQ-002, AVD-REQ-003 | For pooled hosts, keep profiles in FSLogix containers on shared storage. Start the assessment with Azure Files. | Recommended. Data and identity owners. |
+
+**Deployment scope cannot be changed after creation.** The
+[deployment scope](https://learn.microsoft.com/en-us/azure/virtual-desktop/service-architecture-resilience)
+sets where host pool metadata is stored, as Geographical or Regional. You cannot
+mix the two across a host pool, workspace and application group. The portal is
+[changing its default](https://learn.microsoft.com/en-us/azure/virtual-desktop/whats-new)
+to Regional in regions that support both, expected for all customers by the end
+of January 2027. The architecture page still calls Geographical the default.
+Choose the scope explicitly, as your organisation's data location input.
 
 ### Alternatives and variants
 
-| Option | IDs and fit | Trade-off / status |
+| Host pool type | Pick it when | What you accept |
 | --- | --- | --- |
-| Pooled or personal hosts | 001, 003–005; evaluate shared capacity versus individual user needs. | Isolation, persistence, cost, licensing and recovery implications require service-specific verification; neither is selected. |
-| Desktop or application delivery | 001–002; assess user and app needs. | Different client and application validation; do not assume equivalent experience or access controls. |
-| Individual [VM platform](azure-virtual-machine-platform.md) or physical endpoint | 001, 004–005; consider where a virtual desktop service contract is unnecessary. | Different access, user experience and operating responsibilities; no equivalence or selection implied. |
+| Pooled | Users can share hosts and do not need their own machine. Aimed at lower cost. | Users can land on a different host each time, so profiles need shared storage. Update by redeploying from images. |
+| Personal | A user needs a dedicated desktop, for performance, data separation or state kept on the machine. | One user per host. Each desktop holds state that you must patch, back up and restore. |
+
+| Delivery type | Pick it when | What you accept |
+| --- | --- | --- |
+| Full desktop | Users need a whole Windows environment. | A wider set of tools to support and control. |
+| RemoteApp (individual apps) | Users need only specific applications. | Different client and application testing. Watermarking is not applied. |
+
+Neither choice is approved. Do not assume equivalent experience or access
+controls. Where a virtual desktop service is unnecessary, consider the
+[VM platform](azure-virtual-machine-platform.md) or a physical endpoint
+(AVD-REQ-001, AVD-REQ-004, AVD-REQ-005). Those have different access, user
+experience and operating responsibilities.
+
+### Session host join type
+
+Microsoft Entra ID always authenticates users to the service. Users need accounts
+in Microsoft Entra ID, and personal Microsoft accounts are not supported. See
+[prerequisites](https://learn.microsoft.com/en-us/azure/virtual-desktop/prerequisites)
+for the supported combinations.
+
+| Join type | Identity and network | Profile storage and recovery |
+| --- | --- | --- |
+| [Microsoft Entra join](https://learn.microsoft.com/en-us/azure/virtual-desktop/azure-ad-joined-session-hosts) | No line of sight to a domain controller is needed. | FSLogix on Azure Files uses Microsoft Entra Kerberos. Recovery depends on Microsoft Entra ID. |
+| Active Directory Domain Services (AD DS) | Hosts must reach domain controllers and DNS. Users must be synchronised to Microsoft Entra ID. | Profile storage is joined to the domain. Recovery also needs domain controllers. |
+| Microsoft Entra Domain Services | Hosts must reach the managed domain. These hosts cannot be managed with Intune. | Recovery also needs the managed domain. |
+
+Microsoft's pages differ on FSLogix with Microsoft Entra joined hosts. The
+prerequisites page says user accounts must be hybrid identities, held in both AD
+DS and Microsoft Entra ID. The
+[FSLogix guidance](https://learn.microsoft.com/en-us/fslogix/how-to-configure-profile-container-entra-id-hybrid)
+says cloud-only and external identities work with Azure Files, in the Azure cloud
+only. Confirm your case before you commit (AVD-OPEN-006).
+
+### Profile storage
+
+Personal hosts can keep the profile on the OS disk, so the VM must be protected.
+Pooled hosts should use FSLogix on shared storage, in the same region as the
+hosts. Compare the
+[storage options](https://learn.microsoft.com/en-us/azure/virtual-desktop/store-fslogix-profile).
+
+| Option | Pick it when | Backup to plan |
+| --- | --- | --- |
+| Azure Files ([design](../data/azure-files-platform.md)) | General use. Microsoft recommends it for most customers. | Azure Backup snapshot integration |
+| Azure NetApp Files ([design](../data/azure-netapp-files-platform.md)) | General purpose to enterprise scale. Check region availability and minimum capacity. | Snapshots and Azure NetApp Files backup |
+| Storage Spaces Direct | You accept running the file servers yourself. | Azure Backup snapshot integration |
+
+The data owner needs user count, profile size, sign-in peaks, region and identity
+type to size and choose. The April 2026 Windows Server update changes the default
+Kerberos encryption from RC4 to AES-SHA1. Profile shares not upgraded to
+AES-SHA1 might have access problems.
+
+### Host lifecycle and failure
+
+[Drain mode](https://learn.microsoft.com/en-us/azure/virtual-desktop/drain-mode)
+stops new sessions on a host. Use it before maintenance, then wait for sessions
+to end or sign users out after notice.
+
+| Topic | Pooled hosts | Personal hosts |
+| --- | --- | --- |
+| Update method to verify | Redeploy from a new image, by hand or with session host update | Windows Update, Configuration Manager or another distribution tool |
+| If a host fails (verify by test) | Its sessions end. Users reconnect to another host if capacity exists. | That user has no desktop until the host is repaired or restored. |
+| Protect | Image, profiles and application packages | The VM and its disks, plus any external profile or data |
+| Recovery options to assess | Rebuild hosts from the image | Azure Backup. Azure Site Recovery for another region. |
+| Who restores (your input) | Operations rebuilds hosts. Data owner restores profiles. | Operations restores the VM. User confirms the result. |
+
+[Session host update](https://learn.microsoft.com/en-us/azure/virtual-desktop/session-host-update)
+has conditions you must check first:
+
+- It needs a host pool with a session host configuration. Confirm it supports
+  your host pool type.
+- It is available only in the global Azure cloud.
+- It signs out remaining users after a notice period, and **deletes the original
+  VMs**. Manual changes on those hosts are lost.
+- Disable autoscale until the update finishes.
+- It cannot change the directory the hosts are joined to.
+
+For regional disaster recovery, see Microsoft's
+[multiregion guidance](https://learn.microsoft.com/en-us/azure/architecture/example-scenario/azure-virtual-desktop/azure-virtual-desktop-multi-region-bcdr).
+
+### Cost drivers and scaling
+
+| Driver | Behaviour |
+| --- | --- |
+| Session host compute | Varies with running hours and size. A [deallocated VM](https://learn.microsoft.com/en-us/cloud-computing/finops/best-practices/compute) has no compute charge. A VM shut down only from inside Windows still does. |
+| OS and data disks | Continue while hosts are deallocated. |
+| Profile storage | Depends on service, tier and billing model. Premium Azure Files bills provisioned size. |
+| Outbound path and private endpoints | Depends on the method chosen. Verify pricing. |
+| Log ingestion and retention | Varies with log volume and retention. |
+| Licences | Depends on user entitlement. External commercial use needs per-user access pricing. |
+
+Powering hosts to match demand is the main compute cost control. State one of
+these policies:
+
+- [Autoscale](https://learn.microsoft.com/en-us/azure/virtual-desktop/autoscale-scenarios)
+  turns hosts on and off by schedule and demand. Dynamic autoscaling, which can
+  also create and delete hosts, is in preview. It works only with pooled host
+  pools that have a session host configuration, and only in the global Azure
+  cloud.
+- [Start VM on Connect](https://learn.microsoft.com/en-us/azure/virtual-desktop/start-virtual-machine-connect)
+  starts a host when a user connects. The user waits longer.
+
+The FinOps owner approves the schedule, minimum capacity and deallocation rule.
 
 ## Security and threat model
 
-Assets include user sessions, host images and credentials, profiles, data, assignments and management state. Trust boundaries and flows are above. No threat model or risk acceptance was identified; security owner to conduct a review.
+Assets include user sessions, host images and credentials, profiles, data,
+assignments and management state. Trust boundaries and flows are above. No threat
+model or risk acceptance was identified. The security owner must do a review.
 
-| Threat | Requirements / controls | Recommended mitigation and owner | Tests and residual risk |
+Recommended defaults, with policy values set by your organisation:
+
+1. Require
+   [multifactor authentication with Conditional Access](https://learn.microsoft.com/en-us/azure/virtual-desktop/set-up-mfa)
+   for users and operators. It needs Microsoft Entra ID P1 or P2. With single
+   sign-on, cover both the Azure Virtual Desktop and Windows Cloud Login apps.
+   Disable legacy per-user multifactor authentication for Microsoft Entra joined
+   hosts. A profile share that uses Microsoft Entra Kerberos needs multifactor
+   authentication disabled for its storage account app.
+2. Give session hosts no public IP address and open no inbound port 3389 from the
+   internet.
+3. Encrypt new session hosts with encryption at host.
+4. Keep [device redirection](https://learn.microsoft.com/en-us/azure/virtual-desktop/security-recommendations)
+   off unless a recorded need exists.
+5. Send diagnostic and sign-in logs to monitoring, and assign someone to review
+   them.
+
+**Warning: do not use Azure Disk Encryption.** It
+[retires on 15 September 2028](https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-overview).
+Encryption at host cannot be enabled on a VM that ever had Azure Disk
+Encryption. Microsoft recommends
+[replacing those session hosts](https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-migrate)
+with new ones.
+
+New host pools have clipboard, drive, opaque low-level USB and printer
+redirection
+[disabled by default](https://learn.microsoft.com/en-us/azure/virtual-desktop/whats-new).
+Check older host pools. Also assess
+[screen capture protection](https://learn.microsoft.com/en-us/azure/virtual-desktop/screen-capture-protection)
+and [watermarking](https://learn.microsoft.com/en-us/azure/virtual-desktop/watermarking).
+Neither stops a photograph of a screen. With watermarking on, only clients that
+support it can connect.
+
+| Threat | Requirements and controls | Recommended mitigation and owner | Tests and residual risk |
 | --- | --- | --- | --- |
-| AVD-TH-001: unauthorised user or operator | 001–002; GR-002 | Separate least-privilege assignments, validate user and admin access; identity/security owners. | Negative access and session tests missing; credential compromise remains, acceptance unverified. |
-| AVD-TH-002: exposed host or lateral movement | 002; GR-001 | Document and restrict host, service and application flows, including admin access; network owner. | DNS, reachability and denial tests missing; compromised host risk unaccepted. |
-| AVD-TH-003: compromised image or unpatched guest | 001, 005; control gap | Verify provenance and assign patching and host replacement; compute owner. | Image and patch tests missing; residual risk owner and acceptance unknown. |
-| AVD-TH-004: profile loss or disclosure | 002–003; GR-002 | Protect storage, transport and restore access; data/security owners. | Encryption and restore evidence missing; key or storage failure remains unaccepted. |
+| AVD-TH-001: unauthorised user or operator | AVD-REQ-001, AVD-REQ-002. GR-002. | Multifactor authentication and separate least-privilege assignments. Identity and security owners. | Negative access and session tests missing. Credential compromise remains, acceptance unverified. |
+| AVD-TH-002: exposed host or lateral movement | AVD-REQ-002. GR-001. | No public IP address or inbound RDP. Restrict host, service, application and admin flows. Network owner. | DNS, reachability and denial tests missing. Compromised host risk not accepted. |
+| AVD-TH-003: compromised image or unpatched guest | AVD-REQ-001, AVD-REQ-005. Control gap. | Verify image provenance and assign patching and host replacement. Compute owner. | Image and patch tests missing. Residual risk owner and acceptance unknown. |
+| AVD-TH-004: profile loss or disclosure | AVD-REQ-002, AVD-REQ-003. GR-002. | Protect storage, transport and restore access. Encrypt host disks. Data and security owners. | Encryption and restore evidence missing. Key or storage failure risk not accepted. |
+| AVD-TH-005: data leaves through the session | AVD-REQ-002. Control gap. | Restrict redirection, set client device policy and assess screen capture protection. Security owner. | Test each allowed and denied redirection from managed and unmanaged devices. Residual risk not accepted. |
 
 ## Pattern selection
 
 | Requirements | Pattern and readiness | Fit and gap |
 | --- | --- | --- |
-| 001–005 | [Compute patterns](../../patterns/compute/README.md): none documented. | No Virtual Desktop golden component or supported configuration; engineering owner to recommend. |
-| 002 | [VNet pattern](../../patterns/networking/virtual-network.md), buildable, not verified in Azure. | Potential external network dependency only; does not establish host isolation, routes or service connectivity. |
-| 003 | No Virtual Desktop recovery pattern identified. | Profile, host and application recovery contracts and dependencies need separate design. |
+| AVD-REQ-001 to AVD-REQ-005 | [Compute patterns](../../patterns/compute/README.md): none documented. | No Virtual Desktop golden component or supported configuration. Engineering owner to recommend. |
+| AVD-REQ-002 | [VNet pattern](../../patterns/networking/virtual-network.md), buildable, not verified in Azure. | Possible network dependency only. It does not establish host isolation, routes or service connectivity. |
+| AVD-REQ-003 | No Virtual Desktop recovery pattern identified. | Profile, host and application recovery need separate design. |
 
 ## Well-Architected Framework and evidence
 
-Platform lens, not certification. [Microsoft WAF pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars) are a reference; opened and checked 2026-12-08.
+This is a platform view, not a certification. It uses the
+[Well-Architected Framework pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars).
 
-| Pillar | Requirements / decisions | Trade-off and evidence gap |
+| Pillar | Requirements and decisions | Trade-off and evidence gap |
 | --- | --- | --- |
-| Reliability | 003; DEC-003 | Host capacity, profile storage and identity may fail independently; recovery targets and exercises missing. |
-| Security | 002; DEC-002 | Tight access and segmentation add operational dependencies; client, host and management controls need threat review. |
-| Cost Optimization | 004; DEC-004 | Spare capacity and licence choices affect cost; utilisation, licence eligibility and allocation evidence missing. |
-| Operational Excellence | 005; DEC-005 | Image updates and host maintenance need coordinated windows, monitoring and rollback; runbooks missing. |
-| Performance Efficiency | 001, 004; DEC-001/004 | Concurrency, region, client connectivity and app demand affect experience; representative tests and capacity limits missing. |
+| Reliability | AVD-REQ-003. AVD-DEC-003. | Host capacity, profile storage and identity can fail independently. Recovery targets and exercises missing. |
+| Security | AVD-REQ-002. AVD-DEC-002. | Tight access and segmentation add operational dependencies. Client, host and management controls need threat review. |
+| Cost Optimization | AVD-REQ-004. AVD-DEC-004. | Spare capacity and licence choices affect cost. Utilisation, entitlement and allocation evidence missing. |
+| Operational Excellence | AVD-REQ-005. AVD-DEC-005. | Image updates and host maintenance need agreed windows, monitoring and rollback. Runbooks missing. |
+| Performance Efficiency | AVD-REQ-001, AVD-REQ-004. AVD-DEC-001, AVD-DEC-004. | Concurrency, region, client connectivity and app demand affect experience. Representative tests and capacity limits missing. |
 
 ## Operating model and consumer lifecycle
 
-| Activity | Platform responsibility | Consumer or dependency responsibility | Evidence / action |
+| Activity | Platform responsibility | Consumer or dependency responsibility | Evidence and action |
 | --- | --- | --- | --- |
-| Onboarding | Check identity, region, quotas, licence, supported image, client and network prerequisites; assign access. | Supply users, application, profile, classification and demand; verify entitlement. | Agreement, compatibility matrix and acceptance missing. |
-| Operations | Monitor capacity and session/host health, coordinate incidents and guest maintenance; manage access and cost. | Application and profile owners validate their services; identity/network owners handle dependencies. | Alerts, escalation, patch and recovery runbooks TBD. |
-| Change and transition | Assess client, image, OS, profile, licence and interface compatibility; stage, communicate and monitor rollout; define rollback triggers. | Test application and user experience; approve migration and recovery scope. | Classic estate unknown; any remaining classic estate needs urgent remediation, and its migration plan is missing. Rollback after irreversible data changes may require restore, verify first. |
-| Exceptions and deprecation | Record scope, risk, compensating controls, approver, review/expiry and notices. | Risk owner accepts any exception and plans migration. | No exception, schedule or approval evidenced. |
-| Offboarding | Remove assignments and retire hosts after authorisation; arrange retention and disposal. | Confirm data ownership, export, retention and closure. | Evidence and runbook missing. |
+| Onboarding | Check identity, region, deployment scope, quotas, licence, image, client, outbound access and redirection settings. Assign access. | Supply users, application, profile, classification and demand. Verify entitlement. | Agreement, compatibility matrix and acceptance missing. |
+| Operations | Monitor capacity, session and host health. Coordinate incidents and guest maintenance. Manage access and cost. | Application and profile owners validate their services. Identity and network owners handle dependencies. | Alerts, escalation, patch and recovery runbooks TBD. |
+| Change and transition | Assess client, image, OS, profile, licence and interface compatibility. Stage, communicate and monitor rollout. Define rollback triggers. | Test application and user experience. Approve migration and recovery scope. | Classic estate unknown. Any remaining classic estate needs urgent remediation, and its migration plan is missing. Rollback after irreversible data changes may require restore, so verify first. |
+| Exceptions and deprecation | Record scope, risk, compensating controls, approver, review or expiry date and notices. | Risk owner accepts any exception and plans migration. | No exception, schedule or approval evidenced. |
+| Offboarding | Remove assignments and retire hosts after authorisation. Arrange retention and disposal. | Confirm data ownership, export, retention and closure. | Evidence and runbook missing. |
+
+For monitoring,
+[enable diagnostics](https://learn.microsoft.com/en-us/azure/virtual-desktop/diagnostics-log-analytics)
+on each host pool, application group and workspace. Connections that never reach
+the service do not appear in those logs. Collect session host data separately
+with Azure Monitor Agent.
 
 ## Deployment and guardrails
 
-No Virtual Desktop module, runtime pattern, Terraform root or Terragrunt unit was identified. The register's VM path is planned, not a Virtual Desktop implementation. [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffold only. Cross-domain composition belongs there; modules are not roots. Engineering must define versions, interfaces, protected state/backend ownership and dependencies before implementation.
+No Virtual Desktop module, runtime pattern, Terraform root or Terragrunt unit was
+identified. The register's VM path is planned, and is not a Virtual Desktop
+implementation. The
+[reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md)
+is a scaffold only. Cross-domain composition belongs there, and modules are not
+roots. Engineering must define versions, interfaces, protected state and backend
+ownership, and dependencies before implementation.
 
-| Requirements | Pattern / component and entrypoint | Inputs and evidence |
+| Requirements | Pattern, component and entrypoint | Inputs and evidence |
 | --- | --- | --- |
-| 001–005 | No Virtual Desktop pattern, component or runnable root identified. | Hosts, images, licences, network, identity and operational inputs TBD; no tested revision or Azure evidence; engineering owner. |
-| 002 | VNet pattern above is buildable, not verified in Azure; no Virtual Desktop integration root identified. | Network owner to validate service paths; module existence does not establish connectivity or enforcement. |
+| AVD-REQ-001 to AVD-REQ-005 | No Virtual Desktop pattern, component or runnable root identified. | Hosts, images, licences, network, identity and operational inputs TBD. No tested revision or Azure evidence. Engineering owner. |
+| AVD-REQ-002 | VNet pattern above is buildable, not verified in Azure. No Virtual Desktop integration root identified. | Network owner to validate service paths. A module does not establish connectivity or enforcement. |
 
-| Requirements / guardrail | Checkov | OPA and tests | Azure Policy | Coverage and action |
+| Requirement and guardrail | Checkov | OPA and tests | Azure Policy | Coverage and action |
 | --- | --- | --- | --- | --- |
-| 002 / GR-001 network boundaries | No Virtual Desktop-specific check identified. | No Virtual Desktop-specific policy/test identified. | No Virtual Desktop-specific definition or assignment identified. | Document and test paths, private support and exceptions; network/policy owners. |
-| 002 / GR-002 encryption, TLS, identity | No Virtual Desktop-specific check identified. | No Virtual Desktop-specific policy/test identified. | No Virtual Desktop-specific definition or assignment identified. | Verify hosts, profiles and every transport path; security/policy owners. |
-| 004 / GR-003 tags | [VNet check](../../../infra/policy-as-code/checkov/vnet/checks/GR_003_vnet_tags.py) for VNet only. | [VNet policy](../../../infra/policy-as-code/opa/vnet/GR_003.rego) and [test](../../../infra/policy-as-code/opa/vnet/GR_003_test.rego), VNet only. | [VNet definition](../../../infra/policy-as-code/azure-policy/vnet/GR-003-vnet-tags.json); assignment unverified. | Partial dependency coverage, not Virtual Desktop resources or value quality; policy owner to verify. |
+| AVD-REQ-002, GR-001 network boundaries | [VNet check](../../../infra/policy-as-code/checkov/vnet/checks/GR_001_vnet_subnets.py) for VNet only. | [VNet policy](../../../infra/policy-as-code/opa/vnet/GR_001.rego) and [test](../../../infra/policy-as-code/opa/vnet/GR_001_test.rego), VNet only. | [VNet definition](../../../infra/policy-as-code/azure-policy/vnet/GR-001-vnet-subnets.json). Assignment unverified. | Partial. Checks subnet security group association and disabled default outbound access. Misses rules, routes, flows, reachability, `azurerm` subnets, `azapi_resource_action` and Virtual Desktop resources. Checkov can pass a plan with one unknown inline subnet, but OPA fails it ([coverage register](../../standards/all-resources/coverage.yaml)). |
+| AVD-REQ-002, GR-002 encryption, TLS, identity | No Virtual Desktop-specific check identified. | No Virtual Desktop-specific policy or test identified. | No Virtual Desktop-specific definition or assignment identified. | Verify hosts, profiles and every transport path. Security and policy owners. |
+| AVD-REQ-004, GR-003 tags | [VNet check](../../../infra/policy-as-code/checkov/vnet/checks/GR_003_vnet_tags.py) for VNet only. | [VNet policy](../../../infra/policy-as-code/opa/vnet/GR_003.rego) and [test](../../../infra/policy-as-code/opa/vnet/GR_003_test.rego), VNet only. | [VNet definition](../../../infra/policy-as-code/azure-policy/vnet/GR-003-vnet-tags.json). Assignment unverified. | Partial dependency coverage. Not Virtual Desktop resources or tag value quality. Policy owner to verify. |
 
-Control files are not proof of equivalence or enforcement. No tests were run for this design; command, result, revision, date and live assignment evidence are missing. Route implementation to Terraform/policy owners via repository owner.
+Control files are not proof of equivalence or enforcement. No tests were run for
+this design. Command, result, revision, date and live assignment evidence are
+missing. Route implementation to Terraform and policy owners through the
+repository owner.
 
 ## Promotion gates and acceptance
 
-Recommended only; repository owner must agree decision rights and evidence.
+These gates are recommended only. The repository owner must agree decision rights
+and evidence.
 
-| Gate | Required evidence / accountable reviewers |
+| Gate | Required evidence and accountable reviewers |
 | --- | --- |
-| Design review | Scope, requirements, contract, sources and open items reviewed by platform owner; acceptance missing. |
-| Architecture approval | Architecture, security, engineering and operations separately review design, threat model, exceptions and handoffs; all approvals missing. |
-| Deployable | Engineering, security and operations verify implementation, prerequisites, controls, tests and runbooks; evidence missing. |
-| Environment verification | Separately authorised operators verify region, licence, client, paths, policy assignment and recovery in intended environment; no Azure operation authorised or performed. |
+| Design review | Platform owner reviews scope, requirements, contract, sources and open items. Acceptance missing. |
+| Architecture approval | Architecture, security, engineering and operations separately review design, threat model, exceptions and handoffs. All approvals missing. |
+| Deployable | Engineering, security and operations verify implementation, prerequisites, controls, tests and runbooks. Evidence missing. |
+| Environment verification | Separately authorised operators verify region, licence, client, paths, policy assignment and recovery in the intended environment. No Azure operation authorised or performed. |
 
 Architecture approval is not deployability, deployment or operational acceptance.
 
 ## Validation checklist
 
 - [ ] Agree requirements, acceptance criteria, traceability and service contract.
-- [ ] Verify sources, region, licences, service capabilities, limits, and remediate any remaining classic estate urgently.
-- [ ] Review threat model, integration flows, guardrails and all WAF trade-offs.
-- [ ] Verify patterns, entrypoints, controls, test revision and live assignments separately.
-- [ ] Agree operations, recovery, consumer lifecycle and separate promotion approvals.
+- [ ] Verify sources, region, licences, service capabilities and limits.
+- [ ] Remediate any remaining classic estate urgently.
+- [ ] Review threat model, integration flows, guardrails and all pillar
+      trade-offs.
+- [ ] Verify patterns, entrypoints, controls, test revision and live assignments
+      separately.
+- [ ] Agree operations, recovery, consumer lifecycle and separate promotion
+      approvals.
+- [ ] Pass the minimum acceptance tests.
+
+### Minimum acceptance tests
+
+A deployment works only if all of these pass. Add your own targets for time and
+performance.
+
+1. Sign in as an authorised user from an approved client. The assigned desktop or
+   app opens, after multifactor authentication where policy requires it.
+2. Try an unassigned user and a blocked client. Both are refused.
+3. Check each session host registers and passes the Agent URL Tool.
+4. Resolve and connect from clients and hosts over the intended routes. Denied
+   routes fail.
+5. Sign out and sign in again, on another host if pooled. The profile persists as
+   intended.
+6. Try each redirection. Only approved ones work.
+7. Find the test connection and an admin change in monitoring.
+8. Drain and replace a host. Users keep working as agreed.
+9. Restore a profile, or a personal desktop, and have the user confirm it.
 
 ## Open items
 
-| Item | Related IDs | Gap / action | Owner | Status |
+| Item | Related requirements | Gap and action | Owner | Status |
 | --- | --- | --- | --- | --- |
-| AVD-OPEN-001 | 001, 004 | Confirm consumers, region, licences, supported clients and demand; obtain current Microsoft source and entitlement evidence. | Platform/licensing owner | Open |
-| AVD-OPEN-002 | 002 | Verify identity, connectivity, guest admin and service limitations; threat model and exceptions. | Security/network owner | Open |
-| AVD-OPEN-003 | 003, 005 | Agree profile protection, recovery targets, patching, urgent remediation of any remaining classic estate and rollback; exercise. | Operations/consumer owner | Open |
-| AVD-OPEN-004 | 001–005 | Establish pattern, controls, tested revision, policy scope and separate approvals. | Engineering/policy/repository owner | Open |
-| AVD-OPEN-005 | 001–005 | Cited links and WAF pillars opened and checked 2026-12-08; verify configuration-specific product claims and WAF evidence. | Evidence verifier / repository owner | Open |
+| AVD-OPEN-001 | AVD-REQ-001, AVD-REQ-004 | Confirm consumers, region, licences, supported clients and demand. Obtain entitlement evidence. | Platform and licensing owner | Open |
+| AVD-OPEN-002 | AVD-REQ-002 | Verify identity, connectivity, guest admin and service limitations. Complete threat model and exceptions. | Security and network owner | Open |
+| AVD-OPEN-003 | AVD-REQ-003, AVD-REQ-005 | Agree profile protection, recovery targets, patching, rollback and urgent remediation of any classic estate. Exercise them. | Operations and consumer owner | Open |
+| AVD-OPEN-004 | AVD-REQ-001 to AVD-REQ-005 | Establish pattern, controls, tested revision, policy scope and separate approvals. | Engineering, policy and repository owner | Open |
+| AVD-OPEN-005 | AVD-REQ-001 to AVD-REQ-005 | Get an independent evidence review of product claims and pillar evidence. | Evidence verifier and repository owner | Open |
+| AVD-OPEN-006 | AVD-REQ-001, AVD-REQ-002 | Resolve the conflicting Microsoft guidance on FSLogix identity types with Microsoft Entra joined hosts. | Identity owner and evidence verifier | Open |
 
 ## Related artefacts and sources
 
-- [Compute selection guide](../../tech-select-guide/technology-selection-guide-compute.md); [VM platform design](azure-virtual-machine-platform.md).
-- [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) Recommended; [guardrails](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md).
-- [Microsoft Azure Virtual Desktop overview](https://learn.microsoft.com/en-us/azure/virtual-desktop/overview), checked during authoring 2026-12-08. Service guide, deployment evidence and workload composition for this capability not identified.
-- [AVD-SRC-005] — [What's new in the Remote Desktop client for Windows](https://learn.microsoft.com/en-us/previous-versions/remote-desktop-client/whats-new-windows)
+- [Compute selection guide](../../tech-select-guide/technology-selection-guide-compute.md)
+  and [VM platform design](azure-virtual-machine-platform.md).
+- [Azure Monitor design](../management/azure-monitor-platform.md) and
+  [Azure Backup design](../management/azure-backup-platform.md).
+- [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) Recommended.
+- Guardrails [GR-001](../../standards/all-resources/GR-001-network-isolation.md),
+  [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) and
+  [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md).
+- [Microsoft Azure Virtual Desktop overview](https://learn.microsoft.com/en-us/azure/virtual-desktop/overview).
+- [AVD-SRC-005] — [What's new in the Remote Desktop client for Windows](https://learn.microsoft.com/en-us/previous-versions/remote-desktop-client/whats-new-windows).
+- Service guide, deployment evidence and workload composition for this platform
+  are not identified.

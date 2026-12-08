@@ -225,7 +225,7 @@ claims:
     url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-maintenance
     quote: "No, opting out of scheduled maintenance isn't allowed."
   - id: C57
-    claim: "Maintenance downtime is usually 10 to 30 seconds."
+    claim: "With near-zero-downtime maintenance on high availability servers, downtime is in most cases 10 to 30 seconds."
     url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-maintenance
     quote: "In most cases, the downtime during maintenance ranges from 10 to 30 seconds."
   - id: C58
@@ -332,12 +332,233 @@ claims:
     claim: "The Directory Readers role can be assigned to the server's user-assigned identity instead of individual Graph permissions."
     url: https://learn.microsoft.com/azure/mysql/security/security-entra-authentication
     quote: "Alternatively, assign the [Directory Readers](/en-us/azure/active-directory/roles/permissions-reference#directory-readers) role to the user-assigned managed identity."
+  - id: C84
+    claim: "Near-zero-downtime maintenance is a feature for high availability servers."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-maintenance
+    quote: "near-zero-downtime maintenance feature is a groundbreaking development for high-availability servers"
+  - id: C85
+    claim: "Near-zero-downtime maintenance needs primary keys on every table."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-maintenance
+    quote: "Ensuring that every table has a primary key is critical."
+  - id: C86
+    claim: "Maintenance downtime under 60 seconds is not guaranteed."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-maintenance
+    quote: "we don't guarantee that it will be less than 60 seconds in all circumstances."
+  - id: C87
+    claim: "The worst-case maintenance downtime is like a standalone server."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-maintenance
+    quote: "In the worst-case scenario, downtime might be similar to that of a standalone server."
+  - id: C88
+    claim: "Maintenance rescheduling is not available on Burstable."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-maintenance
+    quote: "Maintenance rescheduling isn't available for the Burstable compute tier."
+  - id: C89
+    claim: "The maintenance page refers to a preview stage for rescheduling."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-maintenance
+    quote: "We recommend that you monitor notifications closely during the preview stage"
+  - id: C90
+    claim: "Custom maintenance windows are not supported on Burstable."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-maintenance
+    quote: "no longer supports custom maintenance windows for Burstable-tier instances"
+  - id: C91
+    claim: "Server operations should be avoided during maintenance."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-maintenance
+    quote: "Avoid all server operations (modifications, configuration changes, starting/stopping) during Azure Database for MySQL maintenance."
+  - id: C92
+    claim: "A deleted server restore works only while the backup exists."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/how-to-restore-dropped-server
+    quote: "The recommended steps work only if the backup for the server is still available and not deleted from the system."
+  - id: C93
+    claim: "A deleted server can be restored only from its original subscription."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/how-to-restore-dropped-server
+    quote: "The server backup can be accessed and restored only from the Azure subscription where the server initially resided."
+  - id: C94
+    claim: "The original resource group must exist, or be recreated with the same name."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/how-to-restore-dropped-server
+    quote: "The resource group where the deleted server previously resided must exist."
+  - id: C95
+    claim: "Point-in-time restore keeps the original compute, storage, retention and redundancy."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-backup-restore
+    quote: "The new server has the original server's configuration for the compute tier, number of vCores, storage size, backup retention period, and backup redundancy option."
+  - id: C96
+    claim: "A restored server inherits tags and network settings."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-backup-restore
+    quote: "The restored server also inherits tags and settings such as virtual network and firewall from the source server."
+  - id: C97
+    claim: "Two parameters, time_zone and event_scheduler, are not copied on restore."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-backup-restore
+    quote: "Two server parameters reset to default values and aren't copied from the primary server after the restore operation"
+  - id: C98
+    claim: "Geo-redundancy is supported in paired regions."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-backup-restore
+    quote: "Geo redundancy is supported for servers hosted in any of the Azure paired regions."
+  - id: C99
+    claim: "Geo-redundant backup storage use is twice the locally redundant use."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-backup-restore
+    quote: "Backup storage used for a geo-redundant server is twice that of a locally redundant server."
+  - id: C100
+    claim: "Disabling high availability leaves backup storage zone-redundant."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-backup-restore
+    quote: "You can disable High Availability for a server after creation, but the backup storage remains zone-redundant."
+  - id: C101
+    claim: "Zone-redundant backup storage can become geo-redundant only through a restore or a new server."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-backup-restore
+    quote: "To move your backup storage from zone-redundant storage to geo-redundant storage, you have two options"
+  - id: C102
+    claim: "With the primary region down, geo-restore to the paired region needs geo-redundancy disabled."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-backup-restore
+    quote: "you can still geo-restore the source server to the geo-paired region by disabling the geo-redundancy option"
+  - id: C103
+    claim: "Zone-redundant high availability for an existing server needs a new server and a migration."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-high-availability
+    quote: "if you want to enable it for zone-redundant HA architecture, you need to create a new server with your desired configuration and migrate to it"
+  - id: C104
+    claim: "Offline methods include open-source dump tools."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-high-availability
+    quote: "You can migrate offline by using open-source tools such as"
+  - id: C105
+    claim: "Online migration is more complex than offline."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-high-availability
+    quote: "these approaches are more complex to implement than an offline migration"
+  - id: C106
+    claim: "Cross-region replica lag is typically several minutes or more."
+    url: https://learn.microsoft.com/azure/reliability/reliability-database-mysql
+    quote: "Replication lag is typically at least several minutes, but it can be much longer."
+  - id: C107
+    claim: "Promotion of a replica is irreversible."
+    url: https://learn.microsoft.com/azure/reliability/reliability-database-mysql
+    quote: "This procedure is irreversible, and the server can't be made into a replica again."
+  - id: C108
+    claim: "A replica inherits connectivity method and parameters at creation."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-read-replicas
+    quote: "Connectivity method and parameter settings are inherited from the source server to the replica when you create the replica."
+  - id: C109
+    claim: "A replica inherits the admin account and user accounts."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-read-replicas
+    quote: "The replica inherits the admin account from the source server. All user accounts on the source server are replicated to the read replicas."
+  - id: C110
+    claim: "Entra authentication must be configured on each replica."
+    url: https://learn.microsoft.com/azure/mysql/security/security-entra-authentication
+    quote: "To enable Entra authentication on a replica server, you need to apply the same configuration steps used on the primary server across all replica partners."
+  - id: C111
+    claim: "The server identity needs User.Read.All."
+    url: https://learn.microsoft.com/azure/mysql/security/security-entra-authentication
+    quote: "User.Read.All: Allows access to Microsoft Entra user information."
+  - id: C112
+    claim: "The server identity needs GroupMember.Read.All."
+    url: https://learn.microsoft.com/azure/mysql/security/security-entra-authentication
+    quote: "GroupMember.Read.All: Allows access to Microsoft Entra group information."
+  - id: C113
+    claim: "The server identity needs Application.Read.All."
+    url: https://learn.microsoft.com/azure/mysql/security/security-entra-authentication
+    quote: "Application.Read.ALL: Allows access to Microsoft Entra service principal"
+  - id: C114
+    claim: "Removing the Entra administrator disables all Entra logins."
+    url: https://learn.microsoft.com/azure/mysql/security/security-entra-authentication
+    quote: "all Microsoft Entra logins are disabled for the server"
+  - id: C115
+    claim: "Entra database users are created with CREATE AADUSER."
+    url: https://learn.microsoft.com/azure/mysql/security/security-how-to-entra
+    quote: "CREATE AADUSER 'user1@yourtenant.onmicrosoft.com';"
+  - id: C116
+    claim: "The key vault needs 90-day retention."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/security-customer-managed-key
+    quote: "Set the retention period to 90 days."
+  - id: C117
+    claim: "The customer-managed key has no expiry date set."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/security-customer-managed-key
+    quote: "The expiration date isn't set."
+  - id: C118
+    claim: "With geo-redundant backup, a restored server needs an identity and key in the paired region."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/security-customer-managed-key
+    quote: "you must configure the restore server with the managed identity and key to which the identity has access and that resides in the server's geo-paired region."
+  - id: C119
+    claim: "With geo-redundant backup, a replica needs an identity and key in the paired region."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/security-customer-managed-key
+    quote: "you must configure the replica with the managed identity and key to which the identity has access and which resides in the server's geo-paired region."
+  - id: C120
+    claim: "The key is revalidated on restored and replica servers."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/security-customer-managed-key
+    quote: "revalidate the CMK in the data encryption settings"
+  - id: C121
+    claim: "A Modify policy can make a major upgrade fail."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/how-to-upgrade
+    quote: "an Azure Policy with the Modify effect (such as a tag policy) can add property changes to the upgrade request, and the upgrade then fails"
+  - id: C122
+    claim: "Portal validation is in preview for 8.0 to 8.4."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/how-to-upgrade
+    quote: "Online validation is currently in preview for 8.0 to 8.4 major version upgrade."
+  - id: C123
+    claim: "Take an on-demand backup before a major upgrade."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/how-to-upgrade
+    quote: "Trigger an on-demand backup before you perform a major version upgrade on your production server."
+  - id: C124
+    claim: "Returning to the old version means restoring a backup to a new server."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/how-to-upgrade
+    quote: "To return to that version, restore a backup taken before the upgrade to a new server."
+  - id: C125
+    claim: "Oracle's upgrade checker is recommended."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/how-to-upgrade
+    quote: "strongly consider using the official Oracle MySQL Upgrade checker tool"
+  - id: C126
+    claim: "CONNECTION_V2 audit events include unsuccessful attempts."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-monitor-mysql
+    quote: "Connection initiation (successful or unsuccessful attempt error code)"
+  - id: C127
+    claim: "The metric storage_percent exists."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-monitor-mysql-reference
+    quote: "storage_percent"
+  - id: C128
+    claim: "The metric active_connections exists."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-monitor-mysql-reference
+    quote: "active_connections"
+  - id: C129
+    claim: "The metric aborted_connections exists."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-monitor-mysql-reference
+    quote: "aborted_connections"
+  - id: C130
+    claim: "The metric cpu_percent exists."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-monitor-mysql-reference
+    quote: "cpu_percent"
+  - id: C131
+    claim: "The metric memory_percent exists."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-monitor-mysql-reference
+    quote: "memory_percent"
+  - id: C132
+    claim: "The metric io_consumption_percent exists."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-monitor-mysql-reference
+    quote: "io_consumption_percent"
+  - id: C133
+    claim: "The metric cpu_credits_remaining exists."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-monitor-mysql-reference
+    quote: "cpu_credits_remaining"
+  - id: C134
+    claim: "The metric replication_lag exists."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-monitor-mysql-reference
+    quote: "replication_lag"
+  - id: C135
+    claim: "The metric HA_IO_status exists."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-monitor-mysql-reference
+    quote: "HA_IO_status"
+  - id: C136
+    claim: "The metric HA_SQL_status exists."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-monitor-mysql-reference
+    quote: "HA_SQL_status"
+  - id: C137
+    claim: "The metric HA_replication_lag exists."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-monitor-mysql-reference
+    quote: "HA_replication_lag"
+  - id: C138
+    claim: "The metric backup_storage_used exists."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-monitor-mysql-reference
+    quote: "backup_storage_used"
 unverified:
   - "SLA percentages for each high availability configuration."
   - "Prices and reservation terms."
-  - "What a restored server or replica keeps, and the path back to zone-redundant high availability."
-  - "Customer-managed key needs for geo-restore and cross-region replicas."
-  - "Resource lock scope, client certificate verification options and Terraform write-only password support."
+  - "What geo-restore keeps, whether private endpoint, DNS, alerts, lock and diagnostic settings carry over to a restored server or replica, and a tested path back to zone-redundant high availability."
+  - "Customer-managed key needs for regions outside the geo-pair, and any test of geo-restore or cross-region replicas with the key."
+  - "Resource lock scope, client certificate verification options and the provider and Terraform versions needed for write-only passwords."
+  - "Terraform behaviour (decreasing storage.size_gb forces a new resource, changing geo_redundant_backup_enabled forces a new server, administrator_password_wo exists) and the module registry name come from GitHub and Terraform Registry pages, which the claims script does not check."
   - "AVM module version, inputs and maturity."
   - "Azure Policy built-in definitions."
   - "Single Server retirement date: the retirement page now redirects to the 2026 what's new page."

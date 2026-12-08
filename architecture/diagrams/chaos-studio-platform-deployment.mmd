@@ -1,5 +1,6 @@
 flowchart TB
   deploy["Recommended: reviewed pipeline using AzAPI, protected state"]
+  assign["Recommended: separate, constrained role assignment step"]
   subgraph wsregion["Supported Workspace region (adopter input)"]
     workspace["Recommended: Workspace per application and environment"]
     identity["Recommended: managed identity"]
@@ -8,13 +9,15 @@ flowchart TB
     subgraph scope["Scope: subscription, resource group or service group"]
       resources["External: target resources"]
       vm["Optional: VM with managed identity, chaos agent and outbound path"]
+      loadtest["Optional: Azure Load Testing resource"]
     end
     monitor["External: monitoring"]
   end
 
   deploy -->|"deploys"| workspace
-  deploy -->|"assigns roles on scope"| identity
+  assign -->|"assigns approved roles on targets"| identity
   workspace -.->|"scoped to"| scope
   identity -->|"acts on"| resources
+  identity -->|"starts load test"| loadtest
   vm -->|"TCP 443"| workspace
   resources -.->|"telemetry"| monitor

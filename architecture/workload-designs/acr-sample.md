@@ -106,4 +106,4 @@ Operate it using the [ACR runbook](../runbooks/acr.md).
 - The [GR-002 Azure Policy finding](../patterns/containers/private-acr.md#guardrail-lifecycle-mapping)
   before any assignment.
 - Minimum TLS version, which is unverified.
-- [ADR-0002](../adrs/0002-immutable-container-promotion-acr.md) is Recommended, not Accepted.
+- [ADR-0002](../standards/decisions/0002-immutable-container-promotion-acr.md) is Recommended, not Accepted.

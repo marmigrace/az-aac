@@ -7,38 +7,140 @@ review_by: 2027-06-08
 
 # Azure Kubernetes Service technology platform
 
+This is a design for a shared Azure Kubernetes Service (AKS) platform that
+several workload teams use. It is for platform teams deciding whether to offer
+Kubernetes, and how. It is guidance only. Nothing has been deployed and no
+choice here is approved.
+
 ## Document information
 
 | Field | Value |
 | --- | --- |
-| Maturity | Guidance; not verified end-to-end |
+| Maturity | Guidance, not verified end-to-end |
 | Version | 0.1 |
-| Domain | [Containers](../../capabilities/azure-domain-register.yaml); networking, identity, security and governance dependencies |
+| Domain | Containers, with networking, identity, security and governance dependencies |
 | Owner | Platform owner unverified |
-| Last reviewed | 2026-12-08; repository context and authoring source check |
+| Last reviewed | 2026-12-08, repository context and authoring source check |
+
+## Start here
+
+### Choose the mode first
+
+AKS has two modes. In **Automatic**, Azure manages more of the cluster, such as
+nodes, scaling and upgrades. In **Standard**, you configure and operate more
+yourself.
+
+| Question | Answer |
+| --- | --- |
+| What does Microsoft recommend? | Automatic for most teams and workloads ([AKS overview](https://learn.microsoft.com/en-us/azure/aks/what-is-aks)). |
+| When should you pick Automatic? | You want Azure to manage infrastructure operations, and your workloads pass compatibility checks. |
+| When should you pick Standard? | You need custom networking, Windows node pools, VM sizes not yet available in Automatic, or existing automation built on manual cluster management. |
+| What can this repository build today? | Standard only. No Automatic pattern, module or control exists. The built module also has Linux pools only. |
+| Is it reasonable to accept Standard only because the code exists? | It is a documented deviation, not a finding that Automatic is unsuitable. Assess Automatic first if you do not need the extra control. |
+| Who signs the deviation? | The adopting organisation names the person. Recommended: the platform owner. |
+| Can you change mode later? | It depends on the direction. Microsoft lists [Standard to Automatic with managed system node pools as preview, and Automatic with managed system node pools to Standard as supported](https://learn.microsoft.com/azure/aks/automatic/aks-automatic-sku-migration). Previews are not meant for production. |
+
+### Steps
+
+These steps are for the built Standard cluster. They do not make it ready for
+production.
+
+1. Platform owner: check [fit](#applicability-and-boundaries) and record the
+   mode decision. Done when a named person has signed it.
+2. Engineering: gather the inputs. They are subscription, name, resource group,
+   region, node subnet, user-assigned identity, outbound type, administrator
+   groups, node pool VM sizes and tags. See the
+   [single-service root](../../../infra/terraform/examples/kubernetes-service/README.md).
+3. Network, DNS and identity owners: supply the "before apply" rows in the
+   [prerequisites](#prerequisites-for-the-built-cluster).
+4. Engineering: in `infra/terraform/examples/kubernetes-service`, run
+   `terraform init -backend=false`, `terraform validate` and `terraform test`.
+   Done when all pass. The tests use mock providers and do not contact Azure.
+5. Engineering: stop here until deployment is authorised. The repository has no
+   documented deployment steps. Define them, configure an approved remote
+   backend, and never commit state, plans or real IDs.
+6. Platform and dependency owners: after apply, complete the "after apply"
+   rows. Then run the
+   [checks](#check-the-cluster-after-deployment).
+
+### Prerequisites for the built cluster
+
+The module creates no ingress, registry, firewall, private DNS zone, role
+assignment, policy assignment or backup.
+
+| Item | When | Who supplies it and what to know |
+| --- | --- | --- |
+| Resource group, region, VM sizes and quota | Before apply | Subscription and platform owners. Check zone support, VM size availability and quota. |
+| Node subnet | Before apply | Network owner. One existing subnet for both pools. Its size is not decided. Plan for scaling and upgrades. NSG rules are not designed. |
+| Egress route and firewall | Before apply, for `userDefinedRouting` | Network owner. Allow the [AKS required outbound rules](https://learn.microsoft.com/en-us/azure/aks/outbound-rules-control-egress). |
+| NAT gateway | Before apply, for `userAssignedNATGateway` | Network owner. [Create the NAT gateway](https://learn.microsoft.com/en-us/azure/aks/egress-outboundtype) and associate it with the node subnet. |
+| User-assigned cluster identity with rights on the subnet and route table | Before apply | Identity owner. Exact roles are unverified. Keep least privilege. |
+| Administrator group | Before apply | Identity owner. At least one Microsoft Entra group object ID. |
+| Private DNS | Before apply if you use custom DNS servers | DNS and network owners. The module sets no zone, so AKS is expected to create one in the node resource group. Custom DNS must [resolve it](https://learn.microsoft.com/en-us/azure/aks/private-clusters), and nodes must reach those servers on UDP and TCP 53. |
+| Log Analytics workspace | Before apply, if you set logs or Defender | Operations and security owners. Both carry a charge. |
+| Operator path to the private API | Before you can manage the cluster | Network and platform owners. See the options below. |
+| Maintenance window | After apply, before production use | Platform owner. Set it outside the module. |
+| Other role assignments | After apply | Identity owner. |
+| Private registry path and `AcrPull` for the kubelet identity | After apply, before workloads | Registry and network owners. The example root outputs only the cluster ID and private FQDN, so read the kubelet identity from the cluster. |
+| Policy assignments, pod security and network policies | After apply, before workloads | Security and governance owners. |
+| Ingress | Before workloads that need inbound traffic | Platform and workload owners. Not designed. |
+| Backup | Before workloads hold data you must recover | Operations owner. Not designed. |
+
+Run Command is off, so you cannot use it to reach the private API. You need
+network and DNS access to the private endpoint. Microsoft lists these
+[connection options](https://learn.microsoft.com/en-us/azure/aks/private-cluster-connect).
+None is chosen or tested here:
+
+- A VM in the cluster virtual network, outside the node subnet.
+- A peered network, with the private DNS zone linked to it.
+- ExpressRoute or VPN.
+- A private endpoint to the cluster, with its own private DNS records.
+- Azure Cloud Shell deployed into a connected virtual network.
+- Azure Bastion native client tunnelling, which is in **preview**.
+
+Azure DevOps Microsoft-hosted agents are not supported with private clusters.
+Use self-hosted agents on a connected network. Do not make the API server
+public to work around a connection or DNS failure.
+
+### Check the cluster after deployment
+
+These are recommended checks. None has been run.
+
+| Check | It worked if |
+| --- | --- |
+| From the operator path, run `kubectl get nodes` | At least three system and two user nodes show `Ready`. |
+| Run `nslookup` on the cluster private FQDN from each management network | It resolves to a private IP address. |
+| Read the cluster with `az aks show` | It is private, the public FQDN is off and `disableLocalAccounts` is `true`. |
+| Run `az aks get-credentials` with `--admin` | It fails with a message that [static credentials are not allowed](https://learn.microsoft.com/azure/aks/local-accounts). |
+| Try the API from an unapproved network and with an unauthorised identity | Both are refused. |
+| Deploy a test image by digest from the private registry | The pod runs and the digest matches the approved record. |
+| Send traffic to an approved and a denied outbound destination | The first succeeds. The second is denied and logged. |
+| Read tags on the cluster and both node pools | The four required tags have approved values. |
+| If you set `diagnostic_settings`, query the workspace | Control plane logs arrive. |
 
 ## Business need and platform outcome
 
 Several workload teams may need a reusable Kubernetes platform (SRC-001, a
-design assumption). The recommended outcome is an operable container platform service with an
-explicit consumer contract, rather than a design for any one application.
-Business sponsor, baseline, target deployment, demand and measures of success
-are unverified.
+design assumption). The recommended outcome is a container platform service that
+can be operated, with an explicit consumer contract. It is not a design for any
+one application. Business sponsor, baseline, target deployment, demand and
+measures of success are unverified.
 
 ## Applicability and boundaries
 
-Consider AKS when consumers need a Kubernetes platform and accept the
-associated platform interfaces and operational responsibilities. Consider
+Consider AKS when consumers need a Kubernetes platform and accept its platform
+interfaces and operating duties. Consider
 [Azure Container Apps](azure-container-apps-platform.md) when a managed
 serverless container service is a better fit. Neither choice is approved.
 Application topology, data design, build pipelines and workload-specific
 availability are outside scope.
 
-Assume enterprise landing-zone placement, network, DNS, identity, image
-registry, telemetry and support services can be supplied. Owners must confirm
-their availability and compatibility; their absence blocks a usable service.
-Region, classification, demand, compliance obligations and current deployed
-baseline are unknown. This design recommends a target direction, not a deployment.
+This design assumes others can supply landing-zone placement, network, DNS,
+identity, image registry, telemetry and support services. Owners must confirm
+they are available and compatible. Without them there is no usable service.
+Region, classification, demand, compliance obligations and the current deployed
+baseline are unknown. This design recommends a target direction, not a
+deployment.
 
 ### Built baseline
 
@@ -50,347 +152,457 @@ Automatic. It has not been deployed.
 | Area | Baseline |
 | --- | --- |
 | API access | Private cluster, public FQDN off, Run Command off |
-| Identity | Microsoft Entra with Azure RBAC, local accounts off, workload identity, user-assigned cluster identity |
+| Identity | Microsoft Entra with Azure role-based access control (RBAC), local accounts off, workload identity, user-assigned cluster identity |
 | Nodes and network | System and user pools in one existing subnet, Azure CNI Overlay with Cilium |
-| Egress | Operator input (`outbound_type`); the pattern recommends a user-defined route |
-| Upgrades | `stable` and `NodeImage` channels; no maintenance window |
+| Pod traffic | The Cilium policy engine is on, but no network policies are written. Pod traffic is not restricted. |
+| Pod security | Azure Policy add-on on, but nothing is assigned. No pod security standard or deployment safeguards. |
+| Secrets | Key Vault secrets provider with rotation. You supply the vault, roles and provider classes. |
+| Egress | Operator input (`outbound_type`). The pattern recommends a user-defined route. |
+| Upgrades | `stable` and `NodeImage` channels, no maintenance window |
+| Monitoring | No resource logs unless you set `diagnostic_settings`. No workspace or alerts. Defender for Containers is off. |
 | Not built | Ingress, registry, firewall, private DNS zone, role and policy assignments, backup |
 
 The [private AKS pattern](../../patterns/containers/private-aks.md) records the
-settings and the deviation from Automatic. The adopting organisation decides
-whether to accept it.
+settings and the deviation from Automatic, which is AKS-DEC-001's starting
+point. The adopting organisation decides whether to accept it.
+
+The [AKS resource standard](../../standards/aks.md) says what any AKS cluster
+here must meet. The module does not meet all of it for you. You must set the
+lines marked "You set it", including:
+
+- AKS-STD-006, control plane logs to Log Analytics.
+- AKS-STD-007, at least the Baseline Pod Security Standards.
+- AKS-STD-010, managed identity and workload identity instead of stored secrets.
+- AKS-STD-011, Microsoft Defender for Containers.
 
 ### Platform service contract
 
 | Element | Recommended scope or gap | Owner and evidence |
 | --- | --- | --- |
-| Consumers and interfaces | Platform operators manage the service; authorised workload teams use a Kubernetes-facing deployment and management interface. Access methods, API versions, tenancy and eligibility are unverified. | Platform, identity and consumer owners to agree; no contract evidence. |
-| Variants and prerequisites | Assess Automatic first; assess Standard for specific control needs. Service compatibility, placement, identity, registry, DNS, networking, quota and tooling are prerequisites to verify. | Platform and dependency owners; no supported variant is agreed. |
-| Service expectations | Availability, support hours, response times, SLO, RTO, RPO, capacity and maintenance windows are TBD; no commitment. | Accountable owner and agreement unverified. |
-| Ownership | Platform recommends to operate shared infrastructure and access; consumers own workloads, image and application recovery; enterprise teams supply shared services. Provider boundary and escalation require confirmation. | Roles and hand-offs unverified. |
+| Consumers and interfaces | Platform operators manage the service. Authorised workload teams use a Kubernetes interface to deploy and manage. Access methods, API versions, tenancy and eligibility are unverified. | Platform, identity and consumer owners to agree. No contract evidence. |
+| Variants and prerequisites | Assess Automatic first. Assess Standard for specific control needs. Verify service compatibility, placement, identity, registry, DNS, networking, quota and tooling. | Platform and dependency owners. No supported variant is agreed. |
+| Service expectations | Availability, support hours, response times, service level objective (SLO), recovery time objective (RTO), recovery point objective (RPO), capacity and maintenance windows are TBD. No commitment. | Accountable owner and agreement unverified. |
+| Ownership | Recommended: the platform team operates shared infrastructure and access. Consumers own workloads, images and application recovery. Enterprise teams supply shared services. | Roles, hand-offs, provider boundary and escalation need confirmation. |
+
+Roles used in this document. Named people are an input from your organisation.
+
+| Role | Supplies or decides |
+| --- | --- |
+| Platform owner | Mode, service contract, capacity, upgrades and cluster operation |
+| Network and DNS owners | Subnet, routes, firewall, DNS and management path |
+| Identity owner | Cluster identity, administrator groups, role assignments and access reviews |
+| Security owner | Threat review, policies, Defender and risk acceptance route |
+| Registry and release owners | Registry, image pull access and release evidence |
+| Operations owner | Monitoring, alerts, runbooks, backup and recovery |
+| Governance owner | Tags, policy scope, cost allocation and exceptions |
+| Subscription owner | Resource group, provider registration and quota |
+| Engineering | Terraform inputs, state, tests and deployment steps |
 
 ## Requirements and traceability
 
-The request is not a versioned requirements record.
-These are design requirements and existing repository guardrail
-requirements, not invented organisational targets.
-In tables below, bare three-digit numbers denote AKS-REQ identifiers.
+The request is not a versioned requirements record. These are design
+requirements and existing repository guardrail requirements, not invented
+organisational targets. "Input" marks a value the adopting organisation
+supplies. A bare number such as 002 means AKS-REQ-002:
+
+001 consumer service, 002 network paths, 003 data and identity, 004 cost tags,
+005 recovery and operations, 006 capacity, performance and cost, 007 image
+consumption.
 
 | Source ID | Source and status |
 | --- | --- |
-| SRC-001 | Design assumption: a reusable Kubernetes platform for several workload teams, with contract, traceability, threats and operations. No approval record; approval is an adopter input. |
-| SRC-002 | [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md): repository requirements; applicability depends on actual resources and paths. |
-| SRC-003 | [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) and [ADR-0002](../../adrs/0002-immutable-container-promotion-acr.md), both Recommended, dated 2026-12-07. |
-| SRC-004 | [AKS overview](https://learn.microsoft.com/en-us/azure/aks/what-is-aks): opened and checked 2026-12-08; Microsoft recommends Automatic for most teams and Standard for specific control requirements, including Windows node pools. |
-
-"Input" marks a value the adopting organisation supplies.
+| SRC-001 | Design assumption: a reusable Kubernetes platform for several workload teams, with contract, traceability, threats and operations. No approval record. Approval is an adopter input. |
+| SRC-002 | Repository requirements: [GR-001 network isolation](../../standards/all-resources/GR-001-network-isolation.md), [GR-002 encryption and TLS](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003 cost tags](../../standards/all-resources/GR-003-mandatory-finops-tags.md). Applicability depends on actual resources and paths. |
+| SRC-003 | [ADR-0001 hub-spoke and Private Link](../../standards/decisions/0001-hub-spoke-private-link-networking.md) and [ADR-0002 container promotion](../../standards/decisions/0002-immutable-container-promotion-acr.md). Both Recommended, dated 2026-12-07. |
+| SRC-004 | [AKS overview](https://learn.microsoft.com/en-us/azure/aks/what-is-aks), opened 2026-12-08. Microsoft recommends Automatic for most teams, and Standard for specific control needs, including Windows node pools. |
+| SRC-005 | [Compute selection guide](../../tech-select-guide/technology-selection-guide-compute.md), repository guidance. |
+| SRC-006 | [AKS Automatic overview](https://learn.microsoft.com/en-us/azure/aks/intro-aks-automatic), opened 2026-12-08. |
+| SRC-007 | [Application routing add-on](https://learn.microsoft.com/en-us/azure/aks/app-routing), opened 2026-12-08. NGINX support date and tenancy warning. |
+| SRC-008 | [Application routing Gateway API](https://learn.microsoft.com/en-us/azure/aks/app-routing-gateway-api), opened 2026-12-08. Limitations. |
+| SRC-009 | [AKS automatic upgrade](https://learn.microsoft.com/en-us/azure/aks/auto-upgrade-cluster), opened 2026-12-08. Maintenance windows and platform-initiated upgrades. |
+| SRC-010 | [AKS resource standard](../../standards/aks.md), repository guidance. |
 
 | Requirement | Statement and source | Target or acceptance criterion | Response and pattern | Validation / owner |
 | --- | --- | --- | --- | --- |
-| AKS-REQ-001 | Reusable service and consumer interface, SRC-001. | Consumer workloads pass compatibility tests. Input: eligibility and supported versions. | AKS-DEC-001; contract; [private AKS pattern](../../patterns/containers/private-aks.md). | Not run; platform owner. |
-| AKS-REQ-002 | Controlled network paths, SRC-002. | Approved flows succeed and others are denied. Input: flows and exceptions. | AKS-DEC-002; GR-001; private AKS pattern. | Not run; network owner. |
-| AKS-REQ-003 | Protect data and identities, SRC-002. | Unauthorised access and local credentials are denied. Input: TLS, key and access criteria. | AKS-DEC-003; GR-002. | Not run; security and identity owners. |
-| AKS-REQ-004 | Apply cost metadata to taggable resources, SRC-002. | Required tags present and cost reconciles to an owner. Input: tag values and allocation. | AKS-DEC-004; GR-003. | Not run; governance owner. |
-| AKS-REQ-005 | Recoverable service and operations, SRC-001. | A recovery exercise meets the targets. Input: SLO, RTO, RPO and retention. | AKS-DEC-005; operating model. | Not run; operations owner. |
-| AKS-REQ-006 | Capacity, performance and cost management, SRC-001. | Load test passes within budget. Input: demand and budget. | AKS-DEC-005; WAF assessment. | Not run; platform owner. |
-| AKS-REQ-007 | Controlled image consumption, SRC-001 and SRC-003. | The deployed digest matches the approved record. Input: release criteria. | AKS-DEC-006; external [private ACR pattern](../../patterns/containers/private-acr.md), buildable, not verified in Azure. | Not run; release and platform owners. |
+| AKS-REQ-001 | Reusable service and consumer interface, SRC-001. | Consumer workloads pass compatibility tests. Input: eligibility and supported versions. | AKS-DEC-001, the contract and the [private AKS pattern](../../patterns/containers/private-aks.md). | Not run. Platform owner. |
+| AKS-REQ-002 | Controlled network paths, SRC-002. | Approved flows succeed and others are denied. Input: flows and exceptions. | AKS-DEC-002, GR-001 network isolation and the private AKS pattern. | Not run. Network owner. |
+| AKS-REQ-003 | Protect data and identities, SRC-002. | Unauthorised access and local credentials are denied. Input: TLS, key and access criteria. | AKS-DEC-003 and GR-002 encryption and TLS. | Not run. Security and identity owners. |
+| AKS-REQ-004 | Apply cost metadata to taggable resources, SRC-002. | Required tags present and cost reconciles to an owner. Input: tag values and allocation. | AKS-DEC-004 and GR-003 cost tags. | Not run. Governance owner. |
+| AKS-REQ-005 | Recoverable service and operations, SRC-001. | A recovery exercise meets the targets. Input: SLO, RTO, RPO and retention. | AKS-DEC-005 and the operating model. | Not run. Operations owner. |
+| AKS-REQ-006 | Capacity, performance and cost management, SRC-001. | Load test passes within budget. Input: demand and budget. | AKS-DEC-005 and the Well-Architected assessment. | Not run. Platform owner. |
+| AKS-REQ-007 | Controlled image consumption, SRC-001 and SRC-003. | The deployed digest matches the approved record. Input: release criteria. | AKS-DEC-006 and the external [private ACR pattern](../../patterns/containers/private-acr.md), buildable, not verified in Azure. | Not run. Release and platform owners. |
 
 | Record | Version, provenance and source of truth | Trace and verification |
 | --- | --- | --- |
-| AKS-REQ-001–007 and AKS-DEC-001–006 | This design 0.1; canonical requirements and approval record unverified. | Trace below; accountable owners and acceptance missing. |
-| ADR-0001/0002 | Repository ADRs, 2026-12-07, Recommended; not approved. | AKS-DEC-002/006; validate applicability. |
-| Pattern and controls | [Pattern index](../../patterns/README.md), [control inventory](../../../infra/policy-as-code/README.md), working-tree revision unverified. | An AKS module and single-service root exist; see deployment and guardrails. |
-| Tests and evidence | Mock-provider tests exist for the AKS module and root. No AKS test report, tested revision or deployed evidence identified. | Engineering and security to establish evidence; no shared machine-readable traceability model identified. |
+| AKS-REQ-001 to 007 and AKS-DEC-001 to 006 | This design 0.1. Canonical requirements and approval record unverified. | Trace below. Accountable owners and acceptance missing. |
+| ADR-0001 and ADR-0002 | Repository ADRs, 2026-12-07, Recommended, not approved. | AKS-DEC-002 and 006. Validate applicability. |
+| Pattern and controls | [Pattern index](../../patterns/README.md), [control inventory](../../../infra/policy-as-code/README.md). Working-tree revision unverified. | An AKS module and single-service root exist. See deployment and guardrails. |
+| Tests and evidence | Mock-provider tests exist for the AKS module and root. No AKS test report, tested revision or deployed evidence identified. | Engineering and security to establish evidence. No shared machine-readable traceability model identified. |
 
 ## Platform architecture
 
 ### Topology and flows
 
-**Diagram placeholders — pending, not rendered.** Request a context
-and logical view for platform architects, plus a deployment/network view after
-the placement decision. Show recommended versus external elements, trust
-boundaries, regions only when known, direction and purpose of flows, and
-unknowns. Editable source and rendered figures do not yet exist; diagram
-owner and review date are unverified. Follow the
-[diagram standard](../../diagrams/README.md).
+**Diagram placeholders: pending, not rendered.** Request a context and logical
+view for platform architects. Add a deployment and network view after the
+placement decision. Show recommended versus external elements, trust
+boundaries, direction and purpose of flows, unknowns, and regions only when
+known. Editable source and rendered figures do not yet exist. Diagram owner and
+review date are unverified. Follow the
+[diagram standard](../../diagrams/README.md). The pattern has a
+[logical view of one cluster](../../patterns/containers/private-aks.md#logical-diagram).
 
 Recommended logical flows, not deployed paths:
 
 1. Operators cross the enterprise identity and management boundary to manage
-   the platform; consumers cross a separately authorised boundary to deploy.
-2. The runtime obtains approved images from an external registry through
+   the platform. Consumers cross a separately authorised boundary to deploy.
+2. The runtime gets approved images from an external registry through
    independently supplied identity, DNS and connectivity.
-3. Consumer traffic crosses an ingress boundary; egress and inter-consumer
+3. Consumer traffic crosses an ingress boundary. Egress and inter-consumer
    paths cross network trust boundaries. Exposure and segmentation are not
    decided.
-4. Platform signals flow to external telemetry and incident services; policy
+4. Platform signals flow to external telemetry and incident services. Policy
    and governance systems evaluate resources within agreed scopes.
 
 The built baseline settles private API access for Standard mode. Network
 topology, ingress, egress rules, regional layout and the management path remain
-unresolved, as do all of these for Automatic. A private endpoint is not assumed
-to be available for every AKS path.
+unresolved. All of these, and API access, are unresolved for Automatic. Do not
+assume a private endpoint is available for every AKS path.
 
-**Do not use NGINX ingress from the application routing add-on.** Microsoft
-provided critical security patches for those resources only through November
-2026, which has passed (AKS-SRC-005). The same page says not to use the managed
-NGINX ingress controller as a security boundary between tenants sharing a
-cluster. Recommended: use Gateway API or another supported ingress, and migrate
-existing NGINX ingress now. For AKS Automatic, Gateway API through the
-application routing add-on applies to new clusters starting on AKS 1.36
-(AKS-AUTO-SRC-002). The AKS overview still lists managed NGINX for Automatic
-(SRC-004); because the pages disagree, check what each cluster runs and plan
-migration for Automatic clusters created before 1.36.
+**Do not use NGINX ingress from the application routing add-on.** This add-on is
+an AKS feature that runs a managed ingress controller. Microsoft provided
+critical security patches for its NGINX resources only through November 2026,
+which has passed (SRC-007).
+
+- **Who is affected:** any cluster running that NGINX controller. The built
+  module installs no ingress, so a cluster is affected only if someone added it.
+- **How to check:** run `kubectl get pods -n app-routing-system` and
+  `kubectl get ingress --all-namespaces`. The add-on's default ingress class is
+  `webapprouting.kubernetes.azure.com`.
+- **Tenancy:** do not use managed NGINX as a security boundary between tenants
+  that share a cluster (SRC-007).
+- **Replacement:** use a Gateway API implementation or another supported
+  ingress, and migrate existing NGINX ingress now. Gateway API is the Kubernetes
+  successor to the Ingress API. Microsoft names the application routing Gateway
+  API implementation and Application Gateway for Containers (SRC-007).
+- **Check limits first:** the application routing Gateway API implementation
+  cannot configure request header or body size limits, Lua scripts or rate
+  limiting. It cannot be enabled with the Istio service mesh add-on at the same
+  time. It does not manage egress (SRC-008).
+- **Exposure:** Microsoft's example Gateway creates an external load balancer.
+  For private ingress, configure an internal one (SRC-008).
+
+For Automatic, new clusters on AKS 1.36 or later use Gateway API through
+application routing by default. Earlier versions use managed NGINX (SRC-006).
+The AKS overview still lists managed NGINX for Automatic without a version
+(SRC-004). Check what each cluster runs, and plan migration for Automatic
+clusters that use NGINX.
 
 ### Components, standards and interfaces
 
 | Building block | Role and requirement | Interface / dependency | Owner and evidence |
 | --- | --- | --- | --- |
-| AKS | Kubernetes platform, AKS-REQ-001, 005–006 | Management and Kubernetes interfaces; versions and service-specific constraints unverified. | Platform owner; SRC-004 supports the mode starting point only. |
-| Identity and access | Operator, consumer and runtime trust, AKS-REQ-003 | Enterprise identity, authorisation and lifecycle; prefer managed identity where supported under GR-002. | Identity/security owners; support and assignments unverified. |
-| Connectivity | API, ingress, egress, DNS and registry paths, AKS-REQ-002 | Network and DNS services; protocols and topology TBD. | Network owner; no flow design or tests. |
-| Registry and release | Image supply, AKS-REQ-007 | External registry and release process; verify digest references and access. | Release and registry owners; [ACR platform](azure-container-registry-platform.md) is design. |
-| Telemetry and governance | Monitoring and allocation, AKS-REQ-004–006 | External signals, alert routes, tags and policy scopes. | Operations/governance owners; integration unverified. |
+| AKS | Kubernetes platform, AKS-REQ-001, 005 and 006 | Management and Kubernetes interfaces. Versions and service-specific constraints unverified. | Platform owner. SRC-004 supports the mode starting point only. |
+| Identity and access | Operator, consumer and runtime trust, AKS-REQ-003 | Enterprise identity, authorisation and lifecycle. Prefer managed identity where supported, under GR-002. | Identity and security owners. Support and assignments unverified. |
+| Connectivity | API, ingress, egress, DNS and registry paths, AKS-REQ-002 | Network and DNS services. Protocols and topology TBD. | Network owner. No flow design or tests. |
+| Registry and release | Image supply, AKS-REQ-007 | External registry and release process. Verify digest references and access. | Release and registry owners. [ACR platform](azure-container-registry-platform.md) is design. |
+| Telemetry and governance | Monitoring and allocation, AKS-REQ-004 to 006 | External signals, alert routes, tags and policy scopes. | Operations and governance owners. Integration unverified. |
 
 ### Enterprise integration
 
 | Area | Dependency and recommended responsibility | Evidence or gap |
 | --- | --- | --- |
-| Landing zone | Enterprise supplies placement and shared services; platform checks quotas and regional compatibility. | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffolding only. |
-| Identity | Identity owner supplies identities and access lifecycle; consumers request only required access. | Roles, federation, credentials and access review unverified. |
-| Networking | Network owner designs allowed paths, DNS, routing, segmentation and egress; platform and consumers validate. | Day-0 API and data paths undecided; ADR-0001 Recommended. |
-| Governance | Governance owner agrees scopes, tags, exceptions and policies; platform supplies inventory. | Assignment, exceptions and effect unverified. |
-| Monitoring | Operations supplies telemetry, retention, alert routing and escalation; consumers supply workload signals. | Runbooks and integration unverified. |
+| Landing zone | Enterprise supplies placement and shared services. Platform checks quotas and regional compatibility. | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffolding only. |
+| Identity | Identity owner supplies identities and access lifecycle. Consumers request only required access. | Roles, federation, credentials and access review unverified. |
+| Networking | Network owner designs allowed paths, DNS, routing, segmentation and egress. Platform and consumers validate. | Day-0 (before creation) API and data paths undecided. ADR-0001 Recommended. |
+| Governance | Governance owner agrees scopes, tags, exceptions and policies. Platform supplies inventory. | Assignment, exceptions and effect unverified. |
+| Monitoring | Operations supplies telemetry, retention, alert routing and escalation. Consumers supply workload signals. | Runbooks and integration unverified. |
 
 ## Technical design and decisions
 
-All local decisions below are **recommendations**, not accepted ADRs. Decision-makers
-are unconfirmed platform roles. Product features, mode differences and
-compatibility beyond SRC-004 need current primary-source verification.
+All local decisions below are **recommendations**, not accepted ADRs.
+Decision-makers are unconfirmed platform roles. Check product features, mode
+differences and compatibility beyond the cited sources against current primary
+sources.
 
 | Decision ID | Requirements | Recommendation, rationale and trade-off | Status / owner |
 | --- | --- | --- | --- |
-| AKS-DEC-001 | 001, 006 | Start compatibility assessment with Automatic, Microsoft's recommended starting point for most teams; consider Standard for specific control requirements. Validate required features and operations before selection. | Recommended; SRC-004; platform owner. |
-| AKS-DEC-002 | 002 | Decide Day-0 API access, network model, ingress, egress, DNS and segmentation only after context and supported options are confirmed. Apply GR-001 and assess recommended ADR-0001. | Open; network/platform owners; no approved topology. |
-| AKS-DEC-003 | 003 | Separate operator, consumer and runtime privileges; protect data and paths under GR-002. Verify service support, key ownership and TLS baseline. | Recommended; security/identity owners. |
-| AKS-DEC-004 | 004 | Supply GR-003 tags on taggable resources; investigate attribution for unsupported resources. | Recommended; governance owner. |
-| AKS-DEC-005 | 005–006 | Agree topology, capacity, monitoring, recovery, upgrade and budget with consumers; test representative demand. More redundancy and operational controls may increase cost. | Open; platform/operations owners. |
-| AKS-DEC-006 | 007 | Assess recommended ADR-0002's recorded digest and provenance flow with an external registry; verify runtime compatibility and delivery path. | Recommended ADR, not a runtime capability claim; release owner. |
+| AKS-DEC-001 | 001, 006 | Start the compatibility assessment with Automatic, Microsoft's recommended starting point for most teams. Consider Standard for specific control needs. Validate required features and operations before selection. See [choose the mode](#choose-the-mode-first). | Recommended. SRC-004. Platform owner. |
+| AKS-DEC-002 | 002 | Decide Day-0 API access, network model, ingress, egress, DNS and segmentation only after context and supported options are confirmed. Apply GR-001 and assess recommended ADR-0001. | Open. Network and platform owners. No approved topology. |
+| AKS-DEC-003 | 003 | Separate operator, consumer and runtime privileges. Protect data and paths under GR-002. Verify service support, key ownership and TLS baseline. | Recommended. Security and identity owners. |
+| AKS-DEC-004 | 004 | Supply GR-003 tags on taggable resources. Investigate attribution for unsupported resources. | Recommended. Governance owner. |
+| AKS-DEC-005 | 005, 006 | Agree topology, capacity, monitoring, recovery, upgrade and budget with consumers. Test representative demand. More redundancy and operational controls may increase cost. | Open. Platform and operations owners. |
+| AKS-DEC-006 | 007 | Assess recommended ADR-0002's recorded digest and provenance flow with an external registry. Verify runtime compatibility and delivery path. | Recommended ADR, not a runtime capability claim. Release owner. |
 
 ### Alternatives and variants
 
 | Option | IDs and fit | Trade-off / status |
 | --- | --- | --- |
-| AKS Automatic | 001, 006; Microsoft-recommended starting point for most teams, subject to compatibility. | Check capabilities, limits and operational control for the intended context; not selected. |
-| AKS Standard | 001, 006; assess where specific control requirements exist. Use Standard for Windows node pools (SRC-004). | Additional control may require different operating responsibilities; details unverified, not selected. |
-| Container Apps | 001, 005–006; consider serverless platform consumers instead of Kubernetes-facing requirements. | Different contract and responsibilities; compare [design](azure-container-apps-platform.md), no selection approved. |
+| AKS Automatic | 001, 006. Microsoft-recommended starting point for most teams, subject to compatibility. | Check capabilities, limits and operational control for your context. Not selected. |
+| AKS Standard | 001, 006. Assess where specific control requirements exist. Use Standard for Windows node pools (SRC-004). | More control may need different operating duties. Details unverified. Not selected. |
+| Container Apps | 001, 005, 006. Consider for serverless platform consumers who do not need Kubernetes interfaces. | Different contract and duties. Compare the [design](azure-container-apps-platform.md). No selection approved. |
 
 ### Automatic variant: recommended service design
 
-The [compute selection guide](../../tech-select-guide/technology-selection-guide-compute.md)
-identifies AKS Automatic as the Kubernetes exception candidate, subject to
-architecture justification. This subsection expands AKS-DEC-001; it does
-not approve that exception or establish a supported service. Its source is
-the guide (AKS-AUTO-SRC-001), alongside
-SRC-002 and SRC-004 above. The primary
-[AKS Automatic overview](https://learn.microsoft.com/en-us/azure/aks/intro-aks-automatic)
-(AKS-AUTO-SRC-002) was opened and checked 2026-12-08. Windows node pools need
-AKS Standard ([what is AKS](https://learn.microsoft.com/en-us/azure/aks/what-is-aks)).
-The [pattern](../../patterns/containers/private-aks.md#aks-automatic-and-why-this-pattern-does-not-use-it)
+The compute selection guide (SRC-005) names AKS Automatic as the Kubernetes
+exception candidate, subject to architecture justification. This subsection
+expands AKS-DEC-001. It does not approve that exception or establish a supported
+service. It also draws on SRC-002, SRC-004 and SRC-006. Windows node pools need
+AKS Standard (SRC-004). The
+[pattern](../../patterns/containers/private-aks.md#aks-automatic-and-why-this-pattern-does-not-use-it)
 summarises the Automatic behaviour cited from Microsoft Learn. Behaviour,
 restrictions, region, versions and limits stated only in this subsection are
-**unverified**; request evidence verification before selecting a variant.
+**unverified**. Request evidence verification before you select a variant.
 
-| Requirement | Recommended response and acceptance gap |
+| Area and requirements | Recommended response and acceptance gap |
 | --- | --- |
-| AKS-AUTO-REQ-001; AKS-AUTO-SRC-001/002, AKS-REQ-001/006 | Offer an Automatic-specific Kubernetes interface and compatibility catalogue. Verify supported cluster configuration, APIs, workload features and regional quota; consumer and platform owners. |
-| AKS-AUTO-REQ-002; AKS-AUTO-SRC-001/002, AKS-REQ-002/003 | Document Automatic networking, identity and isolation choices and their constraints. Test API, ingress, egress, DNS, inter-workload and denied access; network/security owners. |
-| AKS-AUTO-REQ-003; AKS-AUTO-SRC-001/002, AKS-REQ-005/006 | Agree the provider/platform/consumer split for provisioning, scaling, upgrades and recovery. Verify maintenance behaviour, version compatibility and failure recovery; operations/platform owners. |
-| AKS-AUTO-REQ-004; AKS-AUTO-SRC-001, AKS-REQ-004/007 | Govern image supply, cost and capacity. Test pull identity, provenance, resource limits, load and attribution; release/FinOps owners. |
+| Compatibility (001, 006) | Offer an Automatic-specific Kubernetes interface and compatibility catalogue. Verify cluster configuration, APIs, workload features and regional quota. Consumer and platform owners. |
+| Network and identity (002, 003) | Document Automatic networking, identity and isolation choices and their limits. Test API, ingress, egress, DNS, inter-workload and denied access. Network and security owners. |
+| Operating split (005, 006) | Agree who provisions, scales, upgrades and recovers: provider, platform or consumer. Verify maintenance behaviour, version compatibility and failure recovery. Operations and platform owners. |
+| Images and cost (004, 007) | Govern image supply, cost and capacity. Test pull identity, provenance, resource limits, load and attribution. Release and cost management owners. |
 
 Contract variant: authorised teams would submit Kubernetes workloads to an
-Automatic cluster; they supply images, resource requests, access, service
-dependencies, availability and recovery needs. The platform owner would
-govern cluster onboarding, tenant boundaries, configuration and operations;
-consumers own workload manifests, images, alerts and data recovery. Provider
-versus operator responsibilities for node provisioning, scaling, patching
-and upgrades must be confirmed from current documentation and service terms.
-Interface versions, eligibility, support hours, SLO, RTO, RPO and capacity
-commitments remain unagreed.
+Automatic cluster. They supply images, resource requests, access, service
+dependencies, availability and recovery needs. The platform owner would govern
+onboarding, tenant boundaries, configuration and operations. Consumers own
+workload manifests, images, alerts and data recovery. Confirm provider and
+operator duties for node provisioning, scaling, patching and upgrades from
+current documentation and service terms. Interface versions, eligibility,
+support hours, SLO, RTO, RPO and capacity commitments remain unagreed.
 
-Recommended flow: operators configure the cluster through the Azure management
-boundary; authorised consumers deploy through the Kubernetes API. The runtime
-pulls images across a separate registry boundary, serves client traffic through
-an approved ingress path and reaches external services through controlled
-egress. Cluster and workload signals reach external monitoring. Network
-topology, node configuration, isolation and which controls can be customised
-in Automatic are unresolved; namespace separation alone is not evidence of
-adequate isolation for a regulated boundary.
+Recommended flow:
+
+1. Operators configure the cluster through the Azure management boundary.
+2. Authorised consumers deploy through the Kubernetes API.
+3. The runtime pulls images across a separate registry boundary.
+4. It serves client traffic through an approved ingress path and reaches
+   external services through controlled egress.
+5. Cluster and workload signals reach external monitoring.
+
+Network topology, node configuration, isolation and which controls you can
+customise in Automatic are unresolved. Namespace separation alone is not
+evidence of adequate isolation for a regulated boundary.
 
 | Design area | Automatic-specific assessment and trade-off |
 | --- | --- |
-| Configuration and nodes | Compare the permitted node, scheduling and configuration choices with workload requirements before selecting Automatic. Managed defaults may reduce administration while limiting customisation; confirm what is provider-managed rather than assuming it. |
-| Network and identity | Map management plane, API, ingress, egress, DNS, image pull and inter-workload flows to actual supported settings. Test isolation and GR-001/002 exceptions for the selected mode and region. |
-| Scaling and capacity | Determine how workload resource requests and platform/node scaling interact for the chosen version. Test scale-out, quota exhaustion, cold capacity and cost; no scaling behaviour or target is established here. |
-| Maintenance and resilience | Verify who initiates and controls node and cluster upgrades, maintenance windows and disruption handling. Exercise workload readiness, availability and recovery with consumers; do not assume upgrade rollback is available. |
-| Security and operations | Validate supported policies, logging, runtime protection, workload identities and release paths. Monitor workload and platform signals separately; agree incident routing and access to diagnostics. |
+| Configuration and nodes | Compare the permitted node, scheduling and configuration choices with workload requirements. Managed defaults may reduce administration but limit customisation. Confirm what the provider manages. Do not assume it. |
+| Network and identity | Map management plane, API, ingress, egress, DNS, image pull and inter-workload flows to supported settings. Test isolation and GR-001 and GR-002 exceptions for the mode and region. |
+| Scaling and capacity | Find out how workload resource requests and node scaling interact for your version. Test scale-out, quota exhaustion, cold capacity and cost. No scaling behaviour or target is established here. |
+| Maintenance and resilience | Verify who starts and controls node and cluster upgrades, maintenance windows and disruption handling. Exercise readiness, availability and recovery with consumers. Do not assume upgrade rollback is available. |
+| Security and operations | Validate supported policies, logging, runtime protection, workload identities and release paths. Monitor workload and platform signals separately. Agree incident routing and access to diagnostics. |
 
 Compare Standard if a verified Automatic limitation blocks an essential
-control, and Container Apps if Kubernetes-facing operations are unnecessary.
-The [WAF assessment](#well-architected-framework-and-evidence), threat
-table and operating model below apply to this variant, but each must be
-revalidated for the chosen mode. No Automatic pattern exists. The
-[private AKS pattern](../../patterns/containers/private-aks.md) and its Terraform
-module build an AKS Standard mode cluster (`Base` SKU, `Standard` tier), and the
-pattern records this as a deviation from AKS-DEC-001's starting point. No
-Automatic-specific deployment root or control exists. No mode-specific control
-or environment test has been run.
+control. Compare Container Apps if Kubernetes operations are unnecessary. The
+[Well-Architected assessment](#well-architected-framework-and-evidence), threat
+table and operating model also apply to this variant. Revalidate each for the
+chosen mode. No Automatic-specific deployment root or control exists. No
+mode-specific control or environment test has been run.
 
-**Automatic gates and open items:** platform and consumers must establish
-compatibility and a service contract; evidence owner must check
-AKS-AUTO-SRC-002 and applicable mode limitations; security and network owners
-must review trust boundaries and exceptions; engineering and operations must
-provide implementation, upgrade, recovery, load and control evidence. These
-are inputs to the separate design, architecture and deployability gates below,
-not approvals. Mode-specific diagrams must extend the existing placeholders
-with node-management, maintenance and responsibility boundaries; editable
-source and render are missing.
+**Automatic gates and open items.** These feed the
+[gates](#promotion-gates-and-acceptance). They are not approvals.
+
+- Platform and consumers must establish compatibility and a service contract.
+- The evidence owner must check SRC-006 and applicable mode limitations.
+- Security and network owners must review trust boundaries and exceptions.
+- Engineering and operations must provide implementation, upgrade, recovery,
+  load and control evidence.
+- Mode-specific diagrams must extend the existing placeholders with node
+  management, maintenance and responsibility boundaries. Editable source and
+  render are missing.
 
 ## Security and threat model
 
 Assets include platform configuration, management and Kubernetes access,
-identities, images, consumer traffic and telemetry. Trust boundaries and flows
-are described above. No platform threat model or risk acceptance was found;
-security owner must conduct one. These are candidate threats, not a completed
-review.
+identities, secrets, images, consumer traffic and telemetry. Trust boundaries
+and flows are described above. No platform threat model or risk acceptance was
+found, so the security owner must produce one. These are candidate threats, not
+a completed review.
 
 | Threat | Requirements / controls | Recommended mitigation and owner | Tests / residual risk |
 | --- | --- | --- | --- |
-| AKS-TH-001: unauthorised management or consumer access | 001, 003; GR-002 | Separate identities and least privilege; identity/security owners. | Negative access and audit tests missing; privilege escalation risk and acceptance unverified. |
-| AKS-TH-002: exposed API or unintended lateral/egress path | 002; GR-001 | Approve flows and restrict paths; network/platform owners. | Reachability and denial tests missing; exposure and exception acceptance unverified. |
-| AKS-TH-003: compromised image or pull path | 003, 007; GR-002; ADR-0002 Recommended | Verify provenance and digest and protect pull identity/transport; release/security owners. | Integration and security tests missing; digest alone does not establish trust. |
-| AKS-TH-004: data disclosure or service disruption | 003, 005; GR-002 | Assess encryption, keys, telemetry and recovery; security/operations owners. | Configuration and recovery tests missing; residual risk owner and acceptance unverified. |
+| AKS-TH-001: unauthorised management or consumer access | 001, 003. GR-002 | Separate identities and least privilege. Identity and security owners. | Negative access and audit tests missing. Privilege escalation risk and acceptance unverified. |
+| AKS-TH-002: exposed API, or unintended lateral or egress path | 002. GR-001 | Approve flows and restrict paths. Network and platform owners. | Reachability and denial tests missing. Exposure and exception acceptance unverified. |
+| AKS-TH-003: compromised image or pull path | 003, 007. GR-002. ADR-0002 Recommended | Verify provenance and digest, and protect pull identity and transport. Release and security owners. | Integration and security tests missing. A digest alone does not establish trust. |
+| AKS-TH-004: data disclosure or service disruption | 003, 005. GR-002 | Assess encryption, keys, telemetry and recovery. Security and operations owners. | Configuration and recovery tests missing. Residual risk owner and acceptance unverified. |
+| AKS-TH-005: secret exposed in manifests, images or the cluster | 003. AKS-STD-010 | Keep secrets in Key Vault, reached with workload identity. Put no secrets in manifests. Security owner and consumers. | Tests missing. The vault, roles and provider classes are not supplied. |
+| AKS-TH-006: one tenant reaches another in a shared cluster | 002, 003 | Do not treat namespaces as a strong boundary. Use separate clusters where strong isolation is required. Apply default-deny network policy. Platform and security owners. | No policy is written and no test run. Tenancy model not decided. |
 
 ## Pattern selection
 
 | Requirements | Pattern / readiness | Fit and gap |
 | --- | --- | --- |
-| 001–006 | [Private AKS](../../patterns/containers/private-aks.md), guidance; AKS Standard mode, as built by the [module](../../../infra/terraform/modules/containers/kubernetes-service/README.md). | Deviates from the Automatic starting point; platform owner to accept or assess Automatic. No deployment readiness. |
-| 002–004 | [Virtual Network](../../patterns/networking/virtual-network.md), buildable, not verified in Azure. | Assess only if a VNet is needed; it does not establish routing, DNS or isolation. Network owner must confirm integration. |
-| 007; 002–003 | [Private ACR](../../patterns/containers/private-acr.md), buildable, not verified in Azure. | Optional external registry, not AKS implementation; endpoint, DNS, identity and release inputs remain external. Its fixed import bypass and CMK limitations require review. |
+| 001 to 006 | [Private AKS](../../patterns/containers/private-aks.md), guidance. AKS Standard mode, as built by the [module](../../../infra/terraform/modules/containers/kubernetes-service/README.md). | Deviates from the Automatic starting point. Platform owner to accept it or assess Automatic. No deployment readiness. |
+| 002 to 004 | [Virtual Network](../../patterns/networking/virtual-network.md), buildable, not verified in Azure. | Assess only if you need a virtual network. It does not establish routing, DNS or isolation. Network owner must confirm integration. |
+| 007, 002, 003 | [Private ACR](../../patterns/containers/private-acr.md), buildable, not verified in Azure. | Optional external registry, not part of the AKS code. Endpoint, DNS, identity and release inputs stay external. Review its fixed import bypass and customer-managed key (CMK) limitations. |
 
 ## Well-Architected Framework and evidence
 
-Platform-level assessment only, not certification. SRC-004 supports the
-starting-point decision, not the detailed operating recommendations below.
+This is a platform-level assessment only, not certification. SRC-004 supports
+the starting-point decision, not the detailed operating recommendations below.
 
 | Pillar | Requirements / decision | Trade-off and evidence gap |
 | --- | --- | --- |
-| Reliability | 005; AKS-DEC-005 | Recovery and regional design versus cost; targets and exercises missing. |
-| Security | 002–003, 007; AKS-DEC-002/003/006 | Isolation versus access and operational complexity; threat review and tests missing. |
-| Cost Optimisation | 004, 006; AKS-DEC-004/005 | Capacity and resilience choices affect spend; budget and attribution unverified. |
-| Operational Excellence | 001, 005; AKS-DEC-001/005 | Mode choice affects operating contract; ownership, upgrade and incident runbooks missing. |
-| Performance Efficiency | 006; AKS-DEC-001/005 | Capacity versus cost; quotas, load profiles and performance evidence missing. |
+| Reliability | 005. AKS-DEC-005 | Recovery and regional design versus cost. Targets and exercises missing. |
+| Security | 002, 003, 007. AKS-DEC-002, 003 and 006 | Isolation versus access and operational complexity. Threat review and tests missing. |
+| Cost Optimization | 004, 006. AKS-DEC-004 and 005 | Capacity and resilience choices affect spend. Budget and attribution unverified. |
+| Operational Excellence | 001, 005. AKS-DEC-001 and 005 | Mode choice affects the operating contract. Ownership, upgrade and incident runbooks missing. |
+| Performance Efficiency | 006. AKS-DEC-001 and 005 | Capacity versus cost. Quotas, load profiles and performance evidence missing. |
 
-Pillar lens: [Microsoft Well-Architected Framework](https://learn.microsoft.com/azure/well-architected/pillars);
-service guidance: SRC-004. Cited sources were opened and checked 2026-12-08.
-Detailed service behaviour, regional availability, limits and current versions
-remain unverified.
+Cost drivers for the built cluster. No estimate or budget exists.
+
+- At least three system nodes and two user nodes. The module accepts no lower
+  minimum, so this is a fixed floor.
+- Node VM sizes and any nodes the autoscaler adds.
+- The `Standard` or `Premium` cluster tier.
+- The external firewall or egress service, and the registry.
+- Resource logs, where `kube-audit` can cost a lot.
+- Defender for Containers.
+
+Pillar lens: [Microsoft Well-Architected Framework](https://learn.microsoft.com/azure/well-architected/pillars).
+Service guidance: SRC-004 and the Microsoft
+[AKS service guide](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service).
+The [resource standard](../../standards/aks.md#also-advised-by-microsoft) lists
+how the repository answers that guide, including what is not covered. Detailed
+service behaviour, regional availability, limits and current versions remain
+unverified. SRC-004 and the pillars page are recorded as checked 2026-12-08.
 
 ## Operating model and consumer lifecycle
 
 | Activity | Platform responsibility | Consumer / dependency responsibility | Evidence |
 | --- | --- | --- | --- |
-| Onboarding | Define eligibility, access, capacity and hand-off. | Supply owners, image, connectivity and support needs; test access. | Contract and onboarding runbook missing. |
-| Operations | Monitor platform, capacity, security events and cost; triage, maintain and recover. | Own workloads and workload alerts; shared-service owners resolve dependencies. | Alerts, on-call, support boundaries and recovery exercises missing. |
-| Change and transition | Assess mode and version compatibility, controls, dependencies and consumer impact; stage rollout, communicate and define rollback triggers. | Test workload compatibility and migration. | Baseline, migration plan, supported versions and rollback feasibility unverified; define forward recovery where rollback is impossible. |
-| Exceptions and deprecation | Record scope, risk, compensating controls, approver and review/expiry; recommend notice and retirement process. | Risk owner accepts where authorised; consumers migrate. | No approved exception, schedule or acceptance. |
-| Offboarding | Revoke access, retire platform resources and follow agreed retention/disposal process. | Authorise handover and removal of consumer assets. | Runbook and verification missing. |
+| Onboarding | Define eligibility, access, capacity and hand-off. | Supply owners, image, connectivity and support needs. Test access. | Contract and onboarding runbook missing. |
+| Operations | Monitor platform, capacity, security events and cost. Triage, maintain and recover. | Own workloads and workload alerts. Shared-service owners resolve dependencies. | Alerts, on-call, support boundaries and recovery exercises missing. |
+| Change and transition | Assess mode and version compatibility, controls, dependencies and consumer impact. Stage rollout, communicate and define rollback triggers. | Test workload compatibility and migration. | Baseline, migration plan, supported versions and rollback feasibility unverified. Define forward recovery where rollback is impossible. |
+| Exceptions and deprecation | Record scope, risk, compensating controls, approver and review or expiry date. Recommend a notice and retirement process. | Risk owner accepts where authorised. Consumers migrate. | No approved exception, schedule or acceptance. |
+| Offboarding | Revoke access, retire platform resources and follow the agreed retention and disposal process. | Authorise handover and removal of consumer assets. | Runbook and verification missing. |
+
+### Upgrades happen automatically
+
+The built cluster upgrades itself, including minor versions, and has no
+maintenance window. Before production use:
+
+- Set a maintenance window. Microsoft highly recommends one for AKS Standard
+  and says to make it four hours or more (SRC-009). The module has no input for
+  it, so configure it outside the module and check for drift.
+- Test workload compatibility ahead of channel upgrades.
+- Name an owner who keeps clusters on a supported Kubernetes version.
+  Recommended: the platform owner.
+
+**From 1 June 2027,** AKS upgrades any cluster still on an unsupported version
+after its 60-day platform support grace period (SRC-009). That upgrade does not
+follow your maintenance window and does not stop for deprecated API use. It can
+override a Pod Disruption Budget, so workloads might be disrupted.
+
+### Failure behaviour and limits
+
+| Event or limit | Behaviour | Owner |
+| --- | --- | --- |
+| Zone loss | Both pools default to zones 1, 2 and 3. Behaviour is untested. | Platform |
+| Region loss | Not designed. Microsoft advises multiple regions for critical workloads. | Platform and workload |
+| Egress firewall or route lost, or a rule missing | Can break the cluster or workloads. Untested. | Network |
+| Registry or DNS loss | Untested. | Registry and DNS |
+| API server private endpoint deleted or changed | The [cluster stops functioning](https://learn.microsoft.com/en-us/azure/aks/private-clusters). | Network and platform |
+| Node maximum reached | Default maximum is five nodes per pool, a starting value to replace with your own. Behaviour at the limit is untested. | Platform |
+| Subnet addresses or VM quota used up | Subnet size is not decided. Untested. | Network and subscription |
 
 ## Deployment and guardrails
 
 An [AKS module](../../../infra/terraform/modules/containers/kubernetes-service/README.md)
 and [single-service root](../../../infra/terraform/examples/kubernetes-service/README.md)
-exist; no Terragrunt unit does. They build the private AKS Standard mode cluster
-that the pattern describes, with its own system and user node pools, and have
+exist. No Terragrunt unit does. They build the private AKS Standard mode cluster
+that the pattern describes, with its own system and user node pools. They have
 mock-provider tests only. The root exposes the module's production inputs.
-Nothing has been deployed, so maturity stays guidance. State and backend ownership are
-unverified. Engineering must define and test these. Cross-domain composition belongs only in the
+Nothing has been deployed, so maturity stays guidance. State and backend
+ownership are unverified, and engineering must define and test them.
+
+Cross-domain composition belongs only in the
 [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md),
-currently a scaffold. External [ACR root](../../../infra/terraform/examples/container-registry/README.md)
-is registry-only, not an AKS entrypoint. Its protected state and dependencies
-are the registry operator's responsibility.
+currently a scaffold. The external
+[ACR root](../../../infra/terraform/examples/container-registry/README.md) is
+registry-only, not an AKS entrypoint. The registry operator is responsible for
+its protected state and dependencies.
+
+**Changes that can cause an outage.** Decide the outbound type and node subnet
+before you create the cluster. Changing the outbound type disrupts connectivity,
+changes the egress IP address and causes downtime. Treat a node subnet change as
+a cluster rebuild. Changing the user pool VM size **deletes the old pool
+first**. Read
+[changes that cause an outage](../../../infra/terraform/modules/containers/kubernetes-service/README.md#changes-that-cause-an-outage)
+before you apply to a running cluster.
 
 | Requirements | Pattern / component / entrypoint | Inputs, evidence and owner |
 | --- | --- | --- |
-| 001–006 | [Private AKS pattern](../../patterns/containers/private-aks.md), guidance; AKS Standard mode module and single-service root. | Operator supplies region, network, outbound path, identity, administrator groups, VM sizes and tags. Mode decision and protected backend TBD; engineering owner. |
-| 002–004 | Optional VNet pattern, buildable, not verified in Azure. | Address management and external network dependencies TBD; network/engineering owners check control notes before use. |
-| 007 | Optional private ACR pattern, buildable, and registry-only root above. | Existing resource group, name, location and tags; network and identity external. Local reports are in the pattern, tested revision missing; no runtime integration evidence. |
+| 001 to 006 | [Private AKS pattern](../../patterns/containers/private-aks.md), guidance. AKS Standard mode module and single-service root. | Operator supplies region, network, outbound path, identity, administrator groups, VM sizes and tags. Mode decision and protected backend TBD. Engineering owner. |
+| 002 to 004 | Optional VNet pattern, buildable, not verified in Azure. | Address management and external network dependencies TBD. Network and engineering owners check control notes before use. |
+| 007 | Optional private ACR pattern, buildable, and the registry-only root above. | Existing resource group, name, location and tags. Network and identity external. Local reports are in the pattern, tested revision missing. No runtime integration evidence. |
 
-AKS control coverage for GR-001, GR-002 and GR-003 is recorded in the
-[guardrail coverage register](../../guardrails/coverage.yaml), entry
-`containers/kubernetes-service`. Read it rather than assuming coverage from
-this document. Controls for a separately supplied registry or VNet do not cover
-AKS.
+AKS guardrail coverage is partial. The
+[guardrail coverage register](../../standards/all-resources/coverage.yaml), entry
+`containers/kubernetes-service`, is the record.
+[AKS guardrail coverage](../../../infra/policy-as-code/AKS.md) explains it.
+Controls for a separately supplied registry or VNet do not cover AKS.
 
-| Requirement / guardrail | Platform gap and owner |
-| --- | --- |
-| 002 / [GR-001](../../guardrails/GR-001-network-isolation.md) | API, ingress, egress, DNS and isolation need design and tests; network and policy owners. |
-| 003 / [GR-002](../../guardrails/GR-002-encryption-and-tls.md) | Encryption, TLS and identity criteria; security and policy owners. |
-| 004 / [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Taggable resources, approved values and attribution; governance and policy owners. |
+| Guardrail | Automated cover | Platform gap and owner |
+| --- | --- | --- |
+| [GR-001 network isolation](../../standards/all-resources/GR-001-network-isolation.md) (002) | Partial: private cluster and node public IPs disabled. The Azure Policy definition checks the private cluster only. | API, ingress, egress, DNS and isolation need design and tests. Network and policy owners. |
+| [GR-002 encryption and TLS](../../standards/all-resources/GR-002-encryption-and-tls.md) (003) | **None.** No Checkov, OPA or Azure Policy control. | Encryption, TLS and identity criteria. Security and policy owners. |
+| [GR-003 cost tags](../../standards/all-resources/GR-003-mandatory-finops-tags.md) (004) | Partial: tag keys with non-blank values on the cluster and node pools. The Azure Policy definition checks the cluster only and does not reject whitespace-only values. | Taggable resources, approved values and attribution. Governance and policy owners. |
 
-No live Azure Policy assignment or enforcement is evidenced.
+The checks do not match `azurerm_kubernetes_cluster`, its node pools or
+`azapi_resource_action`, so those pass unchecked. Checkov can pass a plan with
+unknown inline node pools, while OPA fails it. No live Azure Policy assignment
+or enforcement is evidenced.
 
 ## Promotion gates and acceptance
 
-Recommended gates, subject to repository owner agreement; all remain open.
+These gates are recommended, subject to repository owner agreement. All remain
+open.
 
 | Gate | Evidence / accountable reviewers |
 | --- | --- |
-| Design review | Platform architect and repository owner review scope, sources, requirements and open items; acceptance missing. |
-| Architecture approval | Architecture, security, engineering and operations independently review decisions, threat model, exceptions and responsibilities; acceptances missing. |
-| Deployable | Engineering, security and operations verify implementation, entrypoint, controls, tests and runbooks for intended use; evidence missing. |
-| Environment verification | Separately authorised operators verify placement, integrations, policy assignment and operations for the environment; no deployment requested or performed. |
+| Design review | Platform architect and repository owner review scope, sources, requirements and open items. Acceptance missing. |
+| Architecture approval | Architecture, security, engineering and operations independently review decisions, threat model, exceptions and responsibilities. Acceptances missing. |
+| Deployable | Engineering, security and operations verify implementation, entrypoint, controls, tests and runbooks for intended use. Evidence missing. |
+| Environment verification | Separately authorised operators verify placement, integrations, policy assignment and operations for the environment. No deployment requested or performed. |
 
-Architecture approval does not prove deployability or deployment; deployability
-does not prove live enforcement or operational acceptance.
+Architecture approval does not prove deployability or deployment.
+Deployability does not prove live enforcement or operational acceptance.
 
 ## Validation checklist
 
 - [ ] Confirm requirements, owners, acceptance criteria and trace provenance.
 - [ ] Verify mode compatibility, Day-0 API access, network, identity and interfaces.
 - [ ] Review threats, guardrails, controls, tests and residual risks.
-- [ ] Check all WAF pillars, capacity, operations, recovery and lifecycle.
+- [ ] Check all Well-Architected pillars, capacity, operations, recovery and lifecycle.
 - [ ] Verify patterns, roots, state, policy scope and separate gate acceptances.
-- [ ] Produce and inspect the requested diagrams; validate links and sources.
+- [ ] Produce and inspect the requested diagrams. Validate links and sources.
 
 ## Open items
 
 | ID | Related IDs | Gap / action | Owner | Evidence / status |
 | --- | --- | --- | --- | --- |
-| AKS-OPEN-001 | 001, AKS-DEC-001 | Confirm consumers, mode compatibility, region, limits and versions using current primary sources. | Platform and evidence-verifier | Review and source dates missing; open. |
-| AKS-OPEN-002 | 002–003, AKS-DEC-002/003 | Decide Day-0 API access, network, egress, identity, TLS and key responsibilities. | Network and security owners | Approved flows and tests missing; open. |
-| AKS-OPEN-003 | 004–006, AKS-DEC-004/005 | Agree targets, capacity, costs, support, recovery and ownership. | Platform/operations/governance | Agreement and exercises missing; open. |
-| AKS-OPEN-004 | 001–007 | Agree whether to accept the pattern's AKS Standard mode or design Automatic, and add lifecycle controls and a security assessment. | Engineering/security | Tests, threat model and acceptance missing; open. |
-| AKS-OPEN-005 | 007, AKS-DEC-006 | Verify registry path, identity, digest and provenance integration. | Release/registry owners | Integration evidence missing; open. |
+| AKS-OPEN-001 | 001, AKS-DEC-001 | Confirm consumers, mode compatibility, region, limits and versions using current primary sources. | Platform owner and evidence verifier | Review and source dates missing. Open. |
+| AKS-OPEN-002 | 002, 003, AKS-DEC-002 and 003 | Decide Day-0 API access, management path, network, egress, identity, TLS and key responsibilities. | Network and security owners | Approved flows and tests missing. Open. |
+| AKS-OPEN-003 | 004 to 006, AKS-DEC-004 and 005 | Agree targets, capacity, costs, support, recovery and ownership. | Platform, operations and governance owners | Agreement and exercises missing. Open. |
+| AKS-OPEN-004 | 001 to 007 | Agree whether to accept the pattern's AKS Standard mode or design Automatic. Add lifecycle controls and a security assessment. | Engineering and security | Tests, threat model and acceptance missing. Open. |
+| AKS-OPEN-005 | 007, AKS-DEC-006 | Verify registry path, identity, digest and provenance integration. | Release and registry owners | Integration evidence missing. Open. |
+| AKS-OPEN-006 | 005, AKS-DEC-005 | Set a maintenance window and name the owner of supported versions before 1 June 2027. | Platform owner | No window or owner. Open. |
 
 ## Related artefacts and sources
 
-- [Domain register](../../capabilities/azure-domain-register.yaml), version 1:
-  the containers domain lists the `kubernetes-service` module.
-- [Compute selection guide](../../tech-select-guide/technology-selection-guide-compute.md);
-  AKS-specific service guide not identified. A guidance-level
-  [private AKS pattern](../../patterns/containers/private-aks.md) and an
-  [AKS module](../../../infra/terraform/modules/containers/kubernetes-service/README.md)
-  exist.
-- [ACR service guide](../../service-guides/containers/azure-container-registry.md)
-  is design; it concerns an optional external dependency.
-- [ADR catalogue](../../adrs/README.md); ADR-0001 and ADR-0002 are Recommended.
-- [AKS overview](https://learn.microsoft.com/en-us/azure/aks/what-is-aks),
-  opened and checked 2026-12-08 as stated in SRC-004.
-- [AKS-AUTO-SRC-002] — [AKS Automatic overview](https://learn.microsoft.com/en-us/azure/aks/intro-aks-automatic)
-- [AKS-SRC-005] — [Application routing add-on](https://learn.microsoft.com/en-us/azure/aks/app-routing),
-  used for the NGINX support date and tenancy warning (evidence review
-  2026-12-08).
-- No workload composition, Azure deployment, independent security review or
-  independent evidence-verifier review is claimed for this design.
+The source table under
+[requirements and traceability](#requirements-and-traceability) lists the
+sources by ID.
+
+- [Private AKS pattern](../../patterns/containers/private-aks.md), guidance, and
+  the [AKS module](../../../infra/terraform/modules/containers/kubernetes-service/README.md).
+- [AKS resource standard](../../standards/aks.md).
+- [Compute selection guide](../../tech-select-guide/technology-selection-guide-compute.md).
+  No AKS service guide was identified in this repository.
+- [Container Registry standard](../../standards/container-registry.md). It
+  concerns an optional external dependency.
+- [ADR catalogue](../../standards/decisions/README.md). ADR-0001 and ADR-0002
+  are Recommended.
+
+No workload composition, Azure deployment, independent security review or
+independent evidence-verifier review is claimed for this design.

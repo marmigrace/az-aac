@@ -1,0 +1,257 @@
+document: architecture/patterns/integration/servicebus-standard.md
+claims:
+  - id: C1
+    claim: "Service Bus offers queues for point-to-point messaging and topics with subscriptions for publish and subscribe."
+    url: https://learn.microsoft.com/azure/reliability/reliability-service-bus
+    quote: "Service Bus supports queues for point-to-point communication and topics with subscriptions for publish-subscribe messaging patterns."
+  - id: C2
+    claim: "Delivery is at least once, so consumers must tolerate duplicates."
+    url: https://learn.microsoft.com/azure/reliability/reliability-service-bus
+    quote: "Service Bus provides at-least-once delivery, so a message might be delivered more than once. Design message consumers to be idempotent"
+  - id: C3
+    claim: "Ordering is guaranteed only within one partition."
+    url: https://learn.microsoft.com/azure/reliability/reliability-service-bus
+    quote: "Service Bus only guarantees ordering within a single partition."
+  - id: C4
+    claim: "The Basic tier supports queues only."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/service-bus-premium-messaging
+    quote: "Service Bus offers three tiers that differ in the capabilities they provide:\n\n- **Basic** - Supports queues only."
+  - id: C5
+    claim: "Standard adds topics, sessions, transactions and duplicate detection on shared capacity billed per operation."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/service-bus-premium-messaging
+    quote: "Adds topics and subscriptions, sessions, transactions, and duplicate detection, on shared capacity billed per operation."
+  - id: C6
+    claim: "Premium uses dedicated messaging units and supports large messages up to 100 MB."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/service-bus-premium-messaging
+    quote: "Provides dedicated messaging units with resource isolation for predictable throughput and latency, large messages up to 100 MB"
+  - id: C7
+    claim: "Microsoft describes Premium as the tier for production workloads that need predictable latency and throughput."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/service-bus-performance-improvements
+    quote: "Suited for production environments with varied throughput requirements where predictable latency and throughput are required."
+  - id: C8
+    claim: "Microsoft describes Standard as suited to development, test or low throughput workloads that tolerate throttling."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/service-bus-performance-improvements
+    quote: "Suited for developer/test environments or low throughput scenarios where the applications are **not sensitive** to throttling."
+  - id: C9
+    claim: "A Premium namespace is bought in 1, 2, 4, 8 or 16 messaging units."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/service-bus-premium-messaging
+    quote: "You can purchase 1, 2, 4, 8 or 16 messaging units for each Service Bus Premium namespace."
+  - id: C10
+    claim: "All tiers support availability zones, and zone redundancy is automatic in regions that have zones."
+    url: https://learn.microsoft.com/azure/reliability/reliability-service-bus
+    quote: "Service Bus supports zone-redundant deployments in all service tiers. When you create a Service Bus namespace in a supported region, zone redundancy is automatically enabled at no extra cost."
+  - id: C11
+    claim: "The zoneRedundant property is deprecated and can read false on a zone-redundant namespace, so a policy must not rely on it."
+    url: https://learn.microsoft.com/azure/reliability/reliability-service-bus
+    quote: "the `zoneRedundant` property is deprecated. This property might appear as `false` even when zone redundancy is enabled."
+  - id: C12
+    claim: "Zone failure causes no data loss because replication across zones is synchronous."
+    url: https://learn.microsoft.com/azure/reliability/reliability-service-bus
+    quote: "No data loss occurs during a zone failure because Service Bus synchronously replicates messages across zones before acknowledgment."
+  - id: C13
+    claim: "The availability SLA is higher for Premium, partitioned namespaces in zonal regions."
+    url: https://learn.microsoft.com/azure/reliability/reliability-service-bus
+    quote: "The availability SLA is higher when your namespace meets the following criteria:\n- It uses the Premium tier.\n- It's located in a region that has availability zones.\n- It uses partitioning."
+  - id: C14
+    claim: "Both built-in multiregion features need Premium."
+    url: https://learn.microsoft.com/azure/reliability/reliability-service-bus
+    quote: "Service Bus provides two types of multiregion support, both of which require Premium tier namespaces:"
+  - id: C15
+    claim: "Microsoft never starts failover or promotion; the operator must."
+    url: https://learn.microsoft.com/azure/reliability/reliability-service-bus
+    quote: "Microsoft doesn't automatically initiate failover or promotion, even if your primary region is down."
+  - id: C16
+    claim: "Metadata Geo-Disaster Recovery does not replicate messages."
+    url: https://learn.microsoft.com/azure/reliability/reliability-service-bus
+    quote: "Geo-Disaster Recovery enables continuity of operations that have the same configuration but **doesn't replicate message data**."
+  - id: C17
+    claim: "Metadata Geo-Disaster Recovery does not copy entity role assignments to the secondary."
+    url: https://learn.microsoft.com/azure/reliability/reliability-service-bus
+    quote: "Microsoft Entra role-based access control (RBAC) assignments to entities in the primary namespace don't replicate to the secondary namespace."
+  - id: C18
+    claim: "Geo-Replication currently allows only one secondary region."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/service-bus-geo-replication
+    quote: "Currently only a single secondary region is supported."
+  - id: C19
+    claim: "Geo-Replication cannot be combined with Geo-Disaster Recovery."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/service-bus-geo-replication
+    quote: "You can't use this feature in combination with the [Azure Service Bus Geo-Disaster Recovery](service-bus-geo-dr) feature."
+  - id: C20
+    claim: "Geo-Replication does not support large messages yet, and failover resets auto-delete on idle timers."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/service-bus-geo-replication
+    quote: "Large messages aren't supported yet.\n- When you perform a failover, the timer for entities that have auto-delete on idle enabled is reset and starts over."
+  - id: C21
+    claim: "A forced promotion can lose unreplicated data or metadata."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/service-bus-geo-replication
+    quote: "When using **Forced** promotion, the service might lose any data or metadata that isn't replicated."
+  - id: C22
+    claim: "Synchronous Geo-Replication makes writes depend on the secondary region."
+    url: https://learn.microsoft.com/azure/reliability/reliability-service-bus
+    quote: "It also requires that the secondary region be available to accept the write operation, so an outage in the secondary region causes the write operation to fail."
+  - id: C23
+    claim: "Asynchronous replication throttles the primary when lag passes the configured maximum."
+    url: https://learn.microsoft.com/azure/reliability/reliability-service-bus
+    quote: "If the asynchronous replication lag increases beyond the maximum that you specify, the primary region starts to throttle incoming requests"
+  - id: C24
+    claim: "Service Bus has no backup or restore for message data."
+    url: https://learn.microsoft.com/azure/reliability/reliability-service-bus
+    quote: "Service Bus automatically maintains replicas of message data but doesn't provide any backup and restore capabilities for that data."
+  - id: C25
+    claim: "A namespace is reachable from the internet by default, subject to authentication."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/network-security
+    quote: "By default, users can access Service Bus namespaces from the internet as long as the request comes with valid authentication and authorization."
+  - id: C26
+    claim: "Private endpoints are a Premium feature."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/private-link-service
+    quote: "This feature is supported with the **premium** tier of Azure Service Bus."
+  - id: C27
+    claim: "Virtual network service endpoints are Premium only."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/network-security
+    quote: "Virtual networks are supported only in [Premium-tier](service-bus-premium-messaging) Service Bus namespaces."
+  - id: C28
+    claim: "Private clients must resolve the namespace through the privatelink.servicebus.windows.net zone."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/private-link-service
+    quote: "The client must resolve the namespace to the private IP through the `privatelink.servicebus.windows.net` private DNS zone."
+  - id: C29
+    claim: "With public access disabled, the public endpoint still answers DNS and TCP, so tests must check the application layer."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/private-link-service
+    quote: "The traffic is blocked at the application layer, not at the TCP layer."
+  - id: C30
+    claim: "Private endpoints can stop other Azure services reaching the namespace unless trusted services are allowed."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/private-link-service
+    quote: "Implementing private endpoints can prevent other Azure services from interacting with Service Bus."
+  - id: C31
+    claim: "Shared access key authentication can be turned off with disableLocalAuth so that only Entra ID is used."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/disable-local-authentication
+    quote: "You can disable local authentication for a Service Bus namespace by setting the `disableLocalAuth` property to `true`"
+  - id: C32
+    claim: "Data access can be split into Sender, Receiver and Owner roles."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/disable-local-authentication
+    quote: "Microsoft Entra role-based access control (RBAC) lets you assign specific roles (`Azure Service Bus Data Sender`, `Azure Service Bus Data Receiver`, `Azure Service Bus Data Owner`)"
+  - id: C33
+    claim: "A built-in Azure Policy audits or denies namespaces with local authentication enabled."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/disable-local-authentication
+    quote: "This policy evaluates Service Bus namespaces and flags any that have `disableLocalAuth` set to `false` or unset."
+  - id: C34
+    claim: "Standard and Premium encrypt data at rest with Microsoft-managed keys."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/service-bus-premium-messaging
+    quote: "All Service Bus data is encrypted at rest using Microsoft-managed keys in both the Standard and Premium tiers."
+  - id: C35
+    claim: "Customer-managed keys can be enabled only on a new or empty namespace."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/configure-customer-managed-key
+    quote: "The encryption can only be enabled for new or empty namespaces. If the namespace contains any queues or topics, then the encryption operation fails."
+  - id: C36
+    claim: "Revoking the customer-managed key makes the namespace inoperable."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/configure-customer-managed-key
+    quote: "Once the encryption key is revoked, the Service Bus service on the encrypted namespace becomes inoperable."
+  - id: C37
+    claim: "The key vault for customer-managed keys needs soft delete and purge protection."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/configure-customer-managed-key
+    quote: "Using customer-managed keys with Azure Service Bus requires that the vault have two required properties configured. They are: **Soft Delete** and **Do Not Purge**."
+  - id: C38
+    claim: "Namespaces accept TLS 1.2 and above, and a higher minimum can be set."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/transport-layer-security-enforce-minimum-version
+    quote: "Azure Service Bus namespaces permit clients to send and receive data with TLS 1.2 and above."
+  - id: C39
+    claim: "Standard and Basic messages are limited to 256 KB; Premium single messages can be up to 100 MB over AMQP."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/service-bus-quotas
+    quote: "256 KB | 256 KB | AMQP protocol: Up to 100 MB for single message."
+  - id: C40
+    claim: "A queue or topic cannot exceed 80 GB."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/service-bus-quotas
+    quote: "up to a maximum of **80 GB**, which is the largest supported value and can't be increased beyond it."
+  - id: C41
+    claim: "A namespace is limited to 5,000 concurrent AMQP connections and further requests are rejected."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/service-bus-quotas
+    quote: "Number of concurrent connections on a namespace | AMQP: 5,000. | Subsequent requests for additional connections are rejected."
+  - id: C42
+    claim: "Premium namespace partition count is fixed at creation."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/service-bus-quotas
+    quote: "Set during namespace creation and can't be changed afterward. The number of messaging units must be a multiple of the number of partitions."
+  - id: C43
+    claim: "Expired messages are dropped unless dead-lettering on expiry is enabled."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/message-expiration
+    quote: "If you leave the option disabled, expired messages are dropped."
+  - id: C44
+    claim: "A CanNotDelete lock does not stop AutoDeleteOnIdle deleting an entity."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/message-expiration
+    quote: "on the namespace or at a higher level doesn't prevent entities with `AutoDeleteOnIdle` from being deleted."
+  - id: C45
+    claim: "The dead-letter queue is never cleaned up automatically, so someone must own it."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/service-bus-dead-letter-queues
+    quote: "There's no automatic cleanup of the DLQ. Messages remain in the DLQ until you explicitly retrieve them from the DLQ and complete the dead-letter message."
+  - id: C46
+    claim: "ReceiveAndDelete mode risks losing messages."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/service-bus-performance-improvements
+    quote: "This performance gain comes at the risk of losing messages."
+  - id: C47
+    claim: "The Standard to Premium migration tool does not support downgrading."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/service-bus-migrate-standard-premium
+    quote: "The migration tool doesn't support downgrading."
+  - id: C48
+    claim: "Standard to Premium migration does not copy message data."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/service-bus-migrate-standard-premium
+    quote: "The message data that was committed to the standard namespace isn't copied from the standard namespace to the premium namespace."
+  - id: C49
+    claim: "Three older Service Bus libraries were retired on 30 September 2026."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/service-bus-performance-improvements
+    quote: "The Azure Service Bus libraries `WindowsAzure.ServiceBus`, `Microsoft.Azure.ServiceBus`, and `com.microsoft.azure.servicebus` were retired on September 30, 2026."
+  - id: C50
+    claim: "The SBMP protocol was retired on 30 September 2026."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/service-bus-performance-improvements
+    quote: "The Service Bus Messaging Protocol (SBMP) was also retired on September 30, 2026. Use AMQP for Service Bus messaging."
+  - id: C51
+    claim: "The namespace resource type is Microsoft.ServiceBus/namespaces, which Terraform can create with AzAPI."
+    url: https://learn.microsoft.com/azure/templates/microsoft.servicebus/namespaces
+    quote: "To create a Microsoft.ServiceBus/namespaces resource, add the following Terraform to your template."
+  - id: C52
+    claim: "An Azure Verified Module for Terraform exists for the namespace."
+    url: https://learn.microsoft.com/azure/templates/microsoft.servicebus/namespaces
+    quote: "[Service Bus Namespace](https://github.com/Azure/terraform-azurerm-avm-res-servicebus-namespace) | AVM Resource Module for Service Bus Namespace"
+  - id: C53
+    claim: "publicNetworkAccess is enabled by default, so Terraform must set it."
+    url: https://learn.microsoft.com/azure/templates/microsoft.servicebus/namespaces
+    quote: "This determines if traffic is allowed over public network. By default it is enabled."
+  - id: C54
+    claim: "Platform metrics are collected without configuration."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/monitor-service-bus
+    quote: "Azure Monitor collects platform metrics automatically. No configuration is required."
+  - id: C55
+    claim: "Resource logs are not stored until a diagnostic setting routes them."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/monitor-service-bus
+    quote: "Resource logs aren't collected and stored until you create a *diagnostic setting* and route the logs to one or more locations."
+  - id: C56
+    claim: "Microsoft suggests scaling up above 60 per cent memory use on Premium."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/service-bus-premium-messaging
+    quote: "Because memory usage can rise quickly, **scale up** when memory usage is **above 60%** to help prevent interruptions to message processing."
+  - id: C57
+    claim: "Premium is billed hourly on the highest number of messaging units allocated in that hour."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/service-bus-premium-messaging
+    quote: "The billing meters for Service Bus are hourly, based on the highest number of messaging units allocated during each hour."
+  - id: C58
+    claim: "Geo-Replication charges messaging units in every replica, plus replicated data."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/service-bus-geo-replication
+    quote: "each replica runs on the same number of MUs as configured on the primary, and you're charged for the total MUs across all replicas."
+  - id: C59
+    claim: "First-in, first-out processing of queue or subscription messages needs sessions."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/message-sessions
+    quote: "To achieve FIFO processing when processing messages from Service Bus queues or subscriptions, use sessions."
+  - id: C60
+    claim: "Private endpoints are regional, so create one in each region's virtual network."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/service-bus-geo-replication
+    quote: "Private endpoints are regional resources. For high availability, deploy your application across multiple regions and create a private endpoint in each region's virtual network."
+  - id: C61
+    claim: "With Geo-Replication, use one privatelink.servicebus.windows.net zone per region, linked to that region's network only."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/service-bus-geo-replication
+    quote: "Use one privatelink.servicebus.windows.net private DNS zone per region, linked to that region's virtual network only."
+unverified:
+  - "That a topic message matching no subscription is discarded, that a full entity rejects sends, and that dead-lettered messages count towards entity size."
+  - "Whether duplicate detection and sessions are fixed at entity creation; allowed partition counts; partitioning limits on Geo-Replication, Geo-Disaster Recovery or migration."
+  - "Whether synchronous replication prevents all message loss at promotion; how the namespace name or Geo-Disaster Recovery alias resolves through private endpoints after promotion or failover."
+  - "Diagnostic log category names and tier availability; automatic scaling of messaging units; the tier that customer-managed keys need."
+  - "The catalogue name 'standard' does not say which tier the pattern uses. Private endpoints need Premium, so the author must not read 'standard' as the Standard tier."
+  - "Prices and the numeric SLA percentages: the pricing page and SLA documents are outside Microsoft Learn and were not fetched."
+  - "Regional availability of the service, Premium capacity and Geo-Replication in any chosen region."
+  - "The azurerm provider resource names for namespaces, queues, topics and subscriptions: Terraform Registry, not checked. The pinned version of the Azure Verified Module and the resource types it creates were not checked."
+  - "The retirement date for TLS 1.0 and 1.1 on Service Bus: only Q&A answers were found, which are not primary documentation."
+  - "Whether all retirement notices for Service Bus are covered: only the SDK libraries and SBMP were confirmed from product documentation."

@@ -16,7 +16,7 @@ Operation of one registry built from the
 [private ACR pattern](../patterns/containers/private-acr.md). Private endpoint,
 DNS, routes, identities, role assignments, build, release and runtime are
 external dependencies. Requirements are in the
-[ACR register](../requirements/acr.yaml).
+[Container Registry standard](../standards/container-registry.md).
 
 ## Roles
 

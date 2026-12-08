@@ -1,0 +1,71 @@
+# Placeholders only. Copy to overlay/<your-name>/ before editing.
+# No tooling reads this file yet.
+version: 1
+organisation: TBD
+
+regions:
+  primary: TBD
+  secondary: TBD
+  data_residency: TBD
+
+naming:
+  convention: TBD # for example <resource-type>-<workload>-<environment>-<region>
+  workload_codes: TBD
+
+# Keys are the GR-003 minimum set. Add the values your organisation approves.
+tag_catalogue:
+  cost_centre: []
+  owner: []
+  environment: []
+  data_classification: []
+
+address_plan:
+  status: TBD
+  owner_role: TBD
+  allocations: []
+
+recovery_targets:
+  # One entry for each service or tier.
+  - service: TBD
+    rto: TBD
+    rpo: TBD
+    owner_role: TBD
+
+decision_owners:
+  architecture: TBD
+  network: TBD
+  security: TBD
+  platform: TBD
+  cost: TBD
+
+adr_decisions:
+  # decision: pending | accepted | rejected
+  - adr: ADR-0001
+    decision: pending
+    decided_by_role: TBD
+    date: TBD
+    evidence: TBD
+    notes: TBD # if rejected, say what you do instead
+  - adr: ADR-0002
+    decision: pending
+    decided_by_role: TBD
+    date: TBD
+    evidence: TBD
+    notes: TBD
+
+exceptions: []
+# - id: ORG-EXC-001
+#   applies_to: TBD # base requirement or guardrail ID
+#   scope: TBD
+#   reason: TBD
+#   compensating_control: TBD
+#   owner_role: TBD
+#   approval_evidence: TBD
+#   review_by: TBD
+
+extra_requirements: []
+# - id: ORG-REQ-001
+#   statement: TBD
+#   source: TBD
+#   owner_role: TBD
+#   validation: TBD

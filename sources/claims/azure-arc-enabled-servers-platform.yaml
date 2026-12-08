@@ -1,0 +1,445 @@
+document: architecture/reference-architectures/compute/azure-arc-enabled-servers-platform.md
+claims:
+  - id: WAF-PILLARS
+    claim: The Well-Architected Framework pillars frame workload design.
+    url: https://learn.microsoft.com/azure/well-architected/pillars
+    quote: "The Azure Well-Architected Framework pillars drive architectural excellence at the fundamental level of a workload."
+  - id: C1
+    claim: "Arc-enabled servers manages Windows and Linux physical servers and VMs hosted outside Azure."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/overview
+    quote: "Azure Arc-enabled servers lets you manage Windows and Linux physical servers and virtual machines hosted outside of Azure, on your corporate network or with another cloud provider."
+  - id: C2
+    claim: "It is not designed or supported for managing VMs running in Azure."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/overview
+    quote: "Azure Arc-enabled servers isn't designed or supported to enable management of virtual machines running in Azure."
+  - id: C3
+    claim: "Actions taken on the Azure resource are relayed through the agent on each server."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/security-overview
+    quote: "The data you see and actions you take in Azure are relayed via the Azure Connected Machine agent installed on each managed server."
+  - id: C4
+    claim: "You remain responsible for securing the server and its infrastructure."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/security-overview
+    quote: "Securing the server itself, including the compute, storage, and networking infrastructure used to run the server."
+  - id: C5
+    claim: "Microsoft does not recommend Arc for short-lived servers or VDI VMs."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/prerequisites
+    quote: "Microsoft doesn't recommend running Azure Arc on short-lived (ephemeral) servers or virtual desktop infrastructure (VDI) VMs."
+  - id: C6
+    claim: "Customers have no disaster recovery options to configure."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/agent-overview
+    quote: "There are no customer-enabled disaster recovery options for Arc-enabled servers."
+  - id: C7
+    claim: "An Arc outage affects management only, not the workload."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/agent-overview
+    quote: "An outage of Azure Arc will not affect the customer workload itself; only management of the applicable servers via Arc will be impaired."
+  - id: C8
+    claim: "Where a geography has one supporting region, there is no regional failover."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/security-data-privacy
+    quote: "In these situations, data is still replicated for backup purposes to another region in that geography but won't be able to fail over to another region during an outage."
+  - id: C9
+    claim: "Agents show Disconnected while a regional failover is under way."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/agent-overview
+    quote: "The Connected Machine agent is disconnected during this period and shows a status of Disconnected until the failover is complete."
+  - id: C10
+    claim: "A machine disconnected for 45 days might expire."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/overview
+    quote: "If a machine remains disconnected for 45 days, its status might change to Expired."
+  - id: C11
+    claim: "An expired machine must be disconnected and reconnected by a server administrator."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/overview
+    quote: "An expired machine can't be managed through Azure Arc until a server administrator disconnects and then reconnects it to Azure."
+  - id: C12
+    claim: "Extension operations queue for at most six hours while a server is disconnected."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/troubleshoot-connectivity
+    quote: "These operations are queued on the service for up to 6 hours, and can only be executed when connectivity is restored."
+  - id: C13
+    claim: "Local tools remain a contingency when connectivity is lost."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/troubleshoot-connectivity
+    quote: "When connectivity is unavailable, you can still use local tools deployed on your machines, such as Windows Admin Center and Configuration Manager."
+  - id: C14
+    claim: "Machine data is replicated to another region in the same geography."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/security-data-privacy
+    quote: "When you select the region to store your data, that data is automatically replicated to another region in that same geography to protect against a regional outage."
+  - id: C15
+    claim: "Data at rest stays within the Azure geography of the chosen region."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/overview
+    quote: "Data at rest is stored within the Azure geography containing the region you specify"
+  - id: C16
+    claim: "The Azure Monitor agent caches logs for only five minutes when disconnected, so longer outages risk gaps."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/troubleshoot-connectivity
+    quote: "it continues to run even when disconnected, with logs cached for up to 5 minutes."
+  - id: C17
+    claim: "The agent communicates outbound over TCP 443."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/network-requirements
+    quote: "The Azure Connected Machine agent for Linux and Windows securely communicates outbound to Azure Arc over TCP port 443."
+  - id: C18
+    claim: "Microsoft says to use TLS 1.2 and 1.3."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/network-requirements
+    quote: "To ensure the security of data in transit to Azure, configure your machines to use TLS 1.2 and 1.3."
+  - id: C19
+    claim: "Private link needs ExpressRoute or site-to-site VPN."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/private-link-security
+    quote: "An active ExpressRoute circuit or site-to-site VPN connection between your on-premises network and an Azure virtual network."
+  - id: C20
+    claim: "A private link scope allows public access by default."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/private-link-security
+    quote: "By default, this checkbox is selected, which allows machines or servers to communicate over both private and public networks."
+  - id: C21
+    claim: "Only one Arc private link scope can be associated with a virtual network."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/private-link-security
+    quote: "At most, one Azure Arc private link scope can be associated with a virtual network."
+  - id: C22
+    claim: "A machine can connect to only one private link scope."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/private-link-security
+    quote: "An Azure Arc-enabled machine or server resource can connect to only one Azure Arc-enabled servers private link scope."
+  - id: C23
+    claim: "Entra ID and Resource Manager traffic does not use the Arc private link scope."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/private-link-security
+    quote: "Network traffic to Microsoft Entra ID and Azure Resource Manager doesn't traverse the Azure Arc private link scope and continues to use your default network route to the internet."
+  - id: C24
+    claim: "Windows Admin Center and SSH remote access are not supported over private link."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/private-link-security
+    quote: "Remote access to the server by using Windows Admin Center or SSH isn't supported over a private link at this time."
+  - id: C25
+    claim: "One virtual network or DNS zone cannot serve both private link and non-private-link Arc resources."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/private-link-security
+    quote: "You can't use the same virtual network/DNS zone for both Azure Arc resources that use private links and ones that don't use private links."
+  - id: C26
+    claim: "The server and its private link scope must be in the same region."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/private-link-security
+    quote: "The Azure Arc-enabled server and the Azure Arc private link scope must be in the same Azure region as each other."
+  - id: C27
+    claim: "Onboarding needs the Azure Connected Machine Onboarding or Contributor role on the resource group."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/prerequisites
+    quote: "To onboard machines, you must have the Azure Connected Machine Onboarding or Contributor role for the resource group where you're managing the servers."
+  - id: C28
+    claim: "The onboarding credential is not needed after connection."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/security-onboarding
+    quote: "If the onboarding credential expires or is deleted, the server continues to be connected to Azure."
+  - id: C29
+    claim: "A stolen onboarding credential can register outside servers into your scope."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/security-onboarding
+    quote: "they could use the credential to onboard servers outside of your organization to Azure Arc within your subscription/resource group."
+  - id: C30
+    claim: "Microsoft advises certificates rather than secrets for onboarding service principals."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/security-onboarding
+    quote: "If you choose to use a service principal, you should use certificates instead of secrets"
+  - id: C31
+    claim: "The agent gives each machine a managed identity."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/security-overview
+    quote: "Providing a managed identity for the agent and other apps to use when authenticating with Azure"
+  - id: C32
+    claim: "Subscription and management group administrators should be treated as local administrators on Tier 0 servers."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/security-overview
+    quote: "You should treat any subscription or management group admin as equivalent to a local administrator on Tier 0 assets"
+  - id: C33
+    claim: "Local allow and block lists cannot be overridden from Azure."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/security-extensions
+    quote: "This ensures that nobody, not even a user with Owner or Global Administrator permissions in Azure, can override your security rules"
+  - id: C34
+    claim: "With no allow or block list, every extension is allowed."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/security-extensions
+    quote: "If no allow list or block list is configured on the agent, all extensions are allowed."
+  - id: C35
+    claim: "Custom Script and Run Command scripts run as Local System or root by default."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/security-extensions
+    quote: "meaning these scripts have unrestricted access to the machine."
+  - id: C36
+    claim: "The agent stores a private key on disk; full disk encryption is strongly recommended."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/security-onboarding
+    quote: "To prevent offline attacks, we strongly recommend the use of full disk encryption"
+  - id: C37
+    claim: "Protected extension settings are not kept in Azure and are encrypted on the machine."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/security-extensions
+    quote: "Protected settings aren't persisted in Azure and are encrypted at rest on your local machine."
+  - id: C38
+    claim: "Tags are stored as plain text, so they must not hold sensitive data."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/security-onboarding
+    quote: "tags for Azure Arc-enabled servers are stored as plain text. Don't put sensitive information in tags."
+  - id: C39
+    claim: "The 800-instance resource group limit applies to the Azure Arc Private Link Scope resource type."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/overview
+    quote: "you can deploy in a resource group or subscription. The standard 800 instance limit per resource group limit does apply to the Azure Arc Private Link Scope resource type."
+  - id: C40
+    claim: "The agent does not run on 32-bit architectures, and Arm64 support is partial."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/prerequisites
+    quote: "x86-64 (64-bit) architecture is fully supported, while only some features may be supported on Arm64."
+  - id: C41
+    claim: "Windows 10 and 11 are supported only in server-like use."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/prerequisites
+    quote: "are supported on Windows 10 and 11 client operating systems only when using those computers in a server-like environment."
+  - id: C42
+    claim: "Cloning a connected image gives clones the same resource ID and leaves them disconnected."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/agent-overview
+    quote: "If you clone your machines from a connected golden image, each new machine uses the same Azure resource ID and that leads to a disconnected state."
+  - id: C43
+    claim: "Extensions already installed are not removed when an allow or block list is set."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/security-extensions
+    quote: "If an extension is already installed on your server before you configure an allow list or block list, it isn't removed."
+  - id: C44
+    claim: "Extensions have automatic upgrade enabled by default."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/security-onboarding
+    quote: "By default, every extension you deploy to an Azure Arc-enabled server has automatic extension upgrades enabled."
+  - id: C45
+    claim: "Only agent versions from the last year are supported."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/agent-overview
+    quote: "within the last year are officially supported by the product group."
+  - id: C46
+    claim: "The agent does not update itself."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/security-onboarding
+    quote: "The Azure Connected Machine agent doesn't update itself. You must update it using your preferred update management tool."
+  - id: C47
+    claim: "After an operating system's cut-off date no new agent versions are released for it."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/prerequisites
+    quote: "Microsoft stops releasing new versions of the Azure Connected Machine Agent for that operating system version."
+  - id: C48
+    claim: "A private link scope can be defined with the AzAPI Terraform provider, with public network access set as a property."
+    url: https://learn.microsoft.com/azure/templates/microsoft.hybridcompute/privatelinkscopes
+    quote: "Indicates whether machines associated with the private link scope can also use public Azure Arc service endpoints."
+  - id: C49
+    claim: "Machine extensions are a resource type that can be deployed with AzAPI."
+    url: https://learn.microsoft.com/azure/templates/microsoft.hybridcompute/machines/extensions
+    quote: "The machines/extensions resource type can be deployed with operations that target:"
+  - id: C50
+    claim: "The agent sends a heartbeat every five minutes."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/overview
+    quote: "The Connected Machine agent sends a regular heartbeat message to the service every five minutes."
+  - id: C51
+    claim: "Resource Health alerts can notify when a server disconnects."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/troubleshoot-connectivity
+    quote: "to notify you when an Arc-enabled server becomes disconnected."
+  - id: C52
+    claim: "The Activity log records actions on Arc servers."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/security-data-privacy
+    quote: "You can use the Azure Activity log to track actions taken on an Azure Arc-enabled server."
+  - id: C53
+    claim: "Azure services used on Arc servers are charged at their own prices."
+    url: https://learn.microsoft.com/azure/azure-arc/overview
+    quote: "Any Azure service that is used on Azure Arc-enabled servers, such as Microsoft Defender for Cloud or Azure Monitor, will be charged as per the pricing for that service."
+  - id: C54
+    claim: "Core control plane functions have no extra cost."
+    url: https://learn.microsoft.com/azure/azure-arc/overview
+    quote: "The following Azure Arc control plane functionality is offered at no extra cost:"
+  - id: C55
+    claim: "The extension service is limited to a share of CPU that differs by operating system."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/agent-overview
+    quote: "The Extension service can use up to 5% of the CPU on Windows machines and 30% of the CPU on Linux machines"
+  - id: C56
+    claim: "Automatic agent upgrades are offered in preview."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/agent-overview
+    quote: "or enable automatic agent upgrades (preview)"
+  - id: C57
+    claim: "azcmagent disconnect deletes the Azure resource and resets the local agent."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/azcmagent-disconnect
+    quote: "Deletes the Azure Arc-enabled server resource in the cloud and resets the configuration of the local agent."
+  - id: C58
+    claim: "--force-local-only disconnects without deleting the Azure resource."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/azcmagent-disconnect
+    quote: "Disconnects the server without deleting the resource in Azure."
+  - id: C59
+    claim: "On Azure Local VMs, plain disconnect can delete the VM."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/azcmagent-disconnect
+    quote: "Using the command without the --force-local-only flag can cause your Azure Local VM to be deleted both from Azure and on-premises."
+  - id: C60
+    claim: "A server restored as a second instance behaves inconsistently with the original."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/prerequisites
+    quote: "If two agents use the same source ID, you'll encounter inconsistent behaviors when both agents try to act as one Azure resource."
+  - id: C61
+    claim: "Cloned machines are cleared locally and connected under a unique name."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/agent-overview
+    quote: "run azcmagent disconnect --force-local-only on each cloned machine, then rerun azcmagent connect using an appropriate credential to connect the machines to the cloud using a unique resource name."
+  - id: C62
+    claim: "Extensions and guest configuration policies might change the agent configuration."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/security-extensions
+    quote: "Extensions and guest configuration policies execute in privileged contexts on your server, and as such might be able to change the agent configuration."
+  - id: C63
+    claim: "Microsoft recommends disabling guest configuration on locked-down agents."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/security-extensions
+    quote: "Disable Guest Configuration to prevent the use of custom Guest Configuration policies that could change the agent configuration."
+  - id: C64
+    claim: "Custom lists cannot be changed in monitor mode."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/security-extensions
+    quote: "While in monitor mode, you can't modify the extension allow list or block list."
+  - id: C65
+    claim: "Microsoft updates the monitor mode allow list."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/security-extensions
+    quote: "As new extensions become available, Microsoft updates the monitor mode allow list."
+  - id: C66
+    claim: "A block list can block script-capable extensions including Run Command."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/security-extensions
+    quote: "this command blocks extensions that have the capability of running arbitrary scripts"
+  - id: C67
+    claim: "Lists can be set before connection."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/security-extensions
+    quote: "Allow lists and block lists can be configured anytime after the agent is installed, including before the agent is connected to Azure."
+  - id: C68
+    claim: "Config commands set and list local properties."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/azcmagent-config
+    quote: "azcmagent config set incomingconnections.enabled false"
+  - id: C69
+    claim: "Machine configuration policies run as Local System or root."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/security-machine-configuration
+    quote: "Machine Configuration policies run in the Local System context on Windows or root on Linux"
+  - id: C70
+    claim: "Monitor mode disables remote connectivity and machine configuration."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/security-machine-configuration
+    quote: "Monitor mode, which applies a Microsoft-managed extension allowlist, disables remote connectivity, and disables the machine configuration agent."
+  - id: C71
+    claim: "Examples of Tier 0 assets."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/security-overview
+    quote: "Tier 0 assets such as an Active Directory Domain Controller, Certificate Authority server, or highly sensitive business application server"
+  - id: C72
+    claim: "A disconnected server cannot receive tokens or metadata."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/troubleshoot-connectivity
+    quote: "the service can't receive Microsoft Entra tokens or IMDS metadata while a server is disconnected. Any services dependent on these items will be disrupted."
+  - id: C73
+    claim: "Guest assignments are deleted after 14 days."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/troubleshoot-connectivity
+    quote: "After 14 days, assignments are deleted and aren't reassigned to the machine."
+  - id: C74
+    claim: "The final compatible agent version is serviced for 12 months."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/prerequisites
+    quote: "Microsoft continues to support and service the final compatible agent version for 12 months after the final agent release."
+  - id: C75
+    claim: "ESUs for Windows Server 2012 and 2012 R2 have ended."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/prerequisites
+    quote: "ESUs for these versions end on October 13, 2026."
+  - id: C76
+    claim: "Final agent version for Ubuntu 20.04 is 1.69."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/prerequisites
+    quote: "Ubuntu 20.04 ❌ ❌ October 2026 1.69"
+  - id: C77
+    claim: "Resource providers to register."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/prerequisites
+    quote: "Microsoft.Compute (for Azure Update Manager and automatic extension upgrades)"
+  - id: C78
+    claim: "Automatic agent upgrade is off unless enabled."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/azcmagent-connect
+    quote: "automatic upgrades are disabled unless another automatic upgrade method is configured later."
+  - id: C79
+    claim: "No limit on servers and extensions per resource group."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/overview
+    quote: "There's no limit to the number of Arc-enabled servers and VM extensions you can deploy in a resource group or subscription."
+  - id: C80
+    claim: "Failover within the geography."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/agent-overview
+    quote: "the system will fail over to another region in the same Azure geography (if one exists)."
+  - id: C81
+    claim: "Overview residency statement."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/overview
+    quote: "Azure Arc-enabled servers stores customer data."
+  - id: C82
+    claim: "Overview same-region statement."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/overview
+    quote: "For regions with data residency requirements, customer data is always kept within the same region."
+  - id: C83
+    claim: "Agent overview residency statement."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/agent-overview
+    quote: "or store any customer data."
+  - id: C84
+    claim: "Agent overview metadata statement."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/agent-overview
+    quote: "Customer metadata isn't stored or processed outside the region the customer deploys the service instance in."
+  - id: C85
+    claim: "Machine configuration CPU limit."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/agent-overview
+    quote: "The Machine Configuration (formerly Guest Configuration) service can use up to 5% of the CPU to evaluate policies."
+  - id: C86
+    claim: "Per-extension CPU limits."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/agent-overview
+    quote: "AzureMonitorLinuxAgent Linux 60% AzureMonitorWindowsAgent Windows 100% LinuxOsUpdateExtension Linux 60% MDE.Linux Linux 60% MicrosoftDnsAgent Windows 100% MicrosoftMonitoringAgent Windows 60% OmsAgentForLinux Linux 60%"
+  - id: C87
+    claim: "Windows group that can request tokens, and Linux group."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/managed-identity-authentication
+    quote: "On Windows, you must be a member of the local Administrators group or the Hybrid Agent Extension Applications group. On Linux, you must be a member of the himds group."
+  - id: C88
+    claim: "Notification service endpoints are always required and public."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/network-requirements
+    quote: "guestnotificationservice.azure.com, *.guestnotificationservice.azure.com Notification service for extension and connectivity scenarios. Always. Public."
+  - id: C89
+    claim: "Service Bus notification endpoints are always required and public."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/network-requirements
+    quote: "*.servicebus.windows.net Notification service for extension and connectivity scenarios. Always. Public."
+  - id: C90
+    claim: "Private DNS zones for Arc private link."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/private-link-security
+    quote: "\"privatelink.his.arc.azure.com\", \"privatelink.guestconfiguration.azure.com\""
+  - id: C91
+    claim: "On-premises DNS must forward to Azure."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/private-link-security
+    quote: "your on-premises DNS server must forward queries to Azure DNS to resolve the private endpoint addresses."
+  - id: C92
+    claim: "Proxy bypass may be needed."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/private-link-security
+    quote: "You might also need to configure a proxy bypass for the Azure Arc services if your private endpoint isn't accessible from your proxy server."
+  - id: C93
+    claim: "Onboarding script holds the credential and needs protection."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/security-onboarding
+    quote: "It's important to protect the onboarding credential so it isn't accidentally captured in logs"
+  - id: C94
+    claim: "Reinstalling the OS does not delete the resource."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/security-onboarding
+    quote: "This won't automatically delete the Azure resource associated with the machine."
+  - id: C95
+    claim: "Uninstalling does not remove extensions."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/uninstall-agent
+    quote: "Uninstalling the Azure Connected Machine agent doesn't automatically remove extensions"
+  - id: C96
+    claim: "reconnect keeps the existing resource."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/azcmagent-reconnect
+    quote: "Restores the server's connection to its existing Azure Arc-enabled server resource without deleting and recreating the resource."
+  - id: C97
+    claim: "Identity reset does not inherit role assignments."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/azcmagent-reconnect
+    quote: "The new identity doesn't inherit the previous identity's role assignments."
+  - id: C98
+    claim: "Update Manager is not charged in listed cases."
+    url: https://learn.microsoft.com/azure/update-manager/update-manager-faq
+    quote: "Microsoft Defender for Servers Plan 2 is enabled for the subscription that hosts the Azure Arc-enabled server. However, if you're using Defender through a security connector, you're charged."
+  - id: C99
+    claim: "Windows Server Management benefits need attestation or pay-as-you-go."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/windows-server-management-overview
+    quote: "customers need to explicitly attest for their Azure Arc-enabled servers or enroll in Windows Server pay-as-you-go."
+  - id: C100
+    claim: "Machine configuration cost is in the Azure Policy pricing guide."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/overview
+    quote: "For cost information, see the Azure Policy"
+  - id: C101
+    claim: "No-extra-cost list."
+    url: https://learn.microsoft.com/azure/azure-arc/overview
+    quote: "Resource organization through Azure management groups and tags Searching and indexing through Azure Resource Graph Access and security through Azure Role-based access control (RBAC) Environments and automation through templates and extensions"
+  - id: C102
+    claim: "Extensions can be managed locally while a machine is disconnected."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/azcmagent-extension
+    quote: "These commands can be run even when a machine is in a disconnected state."
+  - id: C103
+    claim: "The extension manager must be stopped before local extension commands."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/azcmagent-extension
+    quote: "The extension manager must be stopped before running any of these commands."
+  - id: C104
+    claim: "azcmagent extension remove --all removes all extensions."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/azcmagent-extension
+    quote: "Removes all extensions from the machine."
+  - id: C105
+    claim: "Later cut-off for Ubuntu 24.04."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/prerequisites
+    quote: "Ubuntu 24.04 ✅ ✅ May 2029"
+  - id: C106
+    claim: "Later cut-off for RHEL 8."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/prerequisites
+    quote: "Red Hat Enterprise Linux (RHEL) 8 ✅ ❌ August 2029"
+  - id: C107
+    claim: "Later cut-off for Windows Server 2016."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/prerequisites
+    quote: "Windows Server 2016 ✅ ❌ February 2030"
+unverified:
+  - "SLA terms and availability zone behaviour for Arc-enabled servers."
+  - "Microsoft pages differ on customer data: the overview says Arc-enabled servers stores customer data; the agent overview says it does not store any customer data."
+  - "Encryption at rest of machine metadata held by the service, including customer-managed key support."
+  - "AzureRM provider resource names for Arc and any Azure Verified Module status: not confirmed on Microsoft Learn."
+  - "Built-in Azure Policy definitions for Arc machines were not checked."
+  - "Current per-service prices."
+  - "Which geographies have only one supporting region, and the current list of supported regions."
+  - "Effects of moving a machine or deleting a connected resource, and what must be restored after disconnect and connect."
+  - "Whether azcmagent reconnect works for an Expired server."
+  - "How to remove or reconnect the resource of an Azure Local virtual machine after azcmagent disconnect --force-local-only."

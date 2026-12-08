@@ -1,0 +1,114 @@
+document: architecture/standards/service-bus.md
+claims:
+- id: C1
+  claim: Private endpoints need the Premium tier.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
+  quote: Private endpoints, virtual network rules, Geo-Replication, and customer-managed key encryption
+    require Premium-tier namespaces.
+- id: C2
+  claim: Application identities should get the narrowest data role.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
+  quote: 'Grant each principal the narrowest built-in role: Azure Service Bus Data Sender to send, Azure
+    Service Bus Data Receiver to receive, and Azure Service Bus Data Owner only for full control.'
+- id: C3
+  claim: Resource logs are captured with diagnostic settings.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
+  quote: Create diagnostic settings to capture Service Bus resource logs
+- id: C4
+  claim: Production namespaces should be locked.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
+  quote: Apply an Azure Resource Manager CanNotDelete or ReadOnly lock to production Service Bus namespaces
+- id: C5
+  claim: Public network access can be turned off in favour of private endpoints.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/private-link-service
+  quote: select Disabled if you want the namespace to be accessed only via private endpoints.
+- id: C6
+  claim: Private clients resolve the namespace through a private DNS zone.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/private-link-service
+  quote: The client must resolve the namespace to the private IP through the privatelink.servicebus.windows.net
+    private DNS zone.
+- id: C7
+  claim: Local authentication can be disabled so only Entra ID is used.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/disable-local-authentication
+  quote: This article explains how to disable SAS key authentication (or local authentication) and use
+    only Microsoft Entra ID for authentication.
+- id: C8
+  claim: The namespace minimum TLS version can be set to 1.2 or 1.3.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/transport-layer-security-configure-minimum-version
+  quote: set the MinimumTlsVersion version property to 1.2 or 1.3
+- id: C9
+  claim: Zone redundancy is automatic in supported regions.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-service-bus
+  quote: When you create a Service Bus namespace in a supported region, zone redundancy is automatically
+    enabled at no extra cost.
+- id: C10
+  claim: The service guide advises alerts on counts, size, errors and throttling, plus CPU and memory
+    for Premium.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus
+  quote: for growing active and dead-letter message counts, entity size approaching its quota, server
+    errors, and throttled requests. For Premium, include CPU and memory.
+- id: C11
+  claim: Tags are key-value metadata on Azure resources. The four keys and the must are repository rules (GR-003).
+  url: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
+  quote: "Azure resource tags add metadata to your Azure resources through key-value pairs (tag name: tag value)."
+- id: C12
+  claim: The security baseline lists no Microsoft Defender plan for Service Bus.
+  url: https://learn.microsoft.com/en-us/security/benchmark/azure/baselines/service-bus-security-baseline
+  quote: Service has an offering-specific Microsoft Defender solution to monitor and alert on security
+    issues. Learn more . Supported Enabled By Default Configuration Responsibility False Not Applicable
+    Not Applicable
+- id: C13
+  claim: Premium namespaces do not support express entities.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-premium-messaging
+  quote: express entities aren't supported in premium namespaces.
+- id: C14
+  claim: SBMP is retired.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-performance-improvements
+  quote: The Service Bus Messaging Protocol (SBMP) was also retired on September 30, 2026.
+- id: C15
+  claim: The default action is Allow, so it must be set to Deny when rules are added.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-ip-filtering
+  quote: "The default value of the defaultAction is Allow. When you add virtual network or firewall rules, make sure you set the defaultAction to Deny."
+- id: C16
+  claim: Trusted services can be let through and should always have a managed identity.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-ip-filtering
+  quote: "When enabling trusted Microsoft services, always assign a Managed Identity."
+- id: C17
+  claim: Runtime audit logs are Premium only.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/monitor-service-bus-reference
+  quote: "Runtime audit logs are currently available only in the premium tier."
+- id: C18
+  claim: ReplicationLagDuration is the metric for time-based replication alerts.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/monitor-service-bus-reference
+  quote: "Use ReplicationLagDuration for time-based alerts"
+- id: C19
+  claim: A ReadOnly lock blocks updates.
+  url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
+  quote: "ReadOnly means authorized users can read a resource, but they can't delete or update it."
+- id: C20
+  claim: A CanNotDelete lock also blocks deleting role assignments.
+  url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
+  quote: "A cannot-delete lock on a resource or resource group prevents the deletion of Azure RBAC assignments."
+- id: C21
+  claim: A namespace lock does not stop auto-delete on idle.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-expiration
+  quote: "Setting the Azure Resource Manager lock-level to CanNotDelete, on the namespace or at a higher level doesn't prevent entities with AutoDeleteOnIdle from being deleted."
+- id: C22
+  claim: Autoscale of messaging units applies to Premium.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/automate-update-messaging-units
+  quote: "This article applies only to the premium tier of Azure Service Bus."
+- id: C23
+  claim: The service guide advises deploying in a region with availability zones.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus
+  quote: "Deploy namespaces in a region that supports availability zones."
+- id: C24
+  claim: Role assignments should be scoped to an entity where possible.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
+  quote: "Scope the assignment to a specific queue, topic, or subscription rather than the whole namespace when possible."
+- id: C25
+  claim: Unavoidable shared access policies should be narrowly scoped.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
+  quote: "Scope each shared access policy to a single queue or topic, grant only the Listen or Send rights the client needs"
+unverified:
+- Nothing was deployed or tested in Azure.
+- The effect of a ReadOnly lock on Service Bus scaling, promotion and entity changes is inferred, not tested.

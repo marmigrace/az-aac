@@ -12,15 +12,17 @@ flowchart LR
   end
   keys["Optional: customer-managed key in Key Vault"]
   logs["External: Azure Monitor and alerts"]
-  second["Optional: second cluster in a paired region"]
-  outbound["To verify: approved private outbound path from the cluster"]
+  second["Optional: second cluster in a paired region, with its own private endpoint and DNS"]
+  outbound["To prove: approved outbound path from the cluster"]
 
   sources -->|"send data"| pe
-  ingest -.->|"reach private source"| outbound
-  outbound -.->|"connection approved by source owner"| hubs
+  ingest -.->|"reach restricted source"| outbound
+  outbound -.->|"access approved by source owner"| hubs
   hubs -->|"data connection, managed identity"| ingest
   sources -.->|"publish events"| hubs
   sources -.->|"parallel ingestion"| second
+  hubs -.->|"own data connection and consumer group"| second
+  consumers -.->|"redirect on failover"| second
   consumers -->|"query"| pe
   operators -->|"query-plane administration"| pe
   operators -->|"Azure resource management"| cluster

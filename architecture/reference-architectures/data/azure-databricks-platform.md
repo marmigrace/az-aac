@@ -11,17 +11,36 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status and version | Design, 0.3 |
-| Domain | Data and analytics; dependencies on networking, security, management and governance |
+| Status and version | Design, 0.4 |
+| Domain | Data and analytics, with dependencies on networking, security, management and governance |
 | Owner | Platform service owner: unverified |
-| Last reviewed | Unverified; written 2026-12-08 |
+| Last reviewed | Unverified (written 2026-12-08) |
 
 ## Business need and platform outcome
 
-A reusable data engineering and analytics capability is recommended for
-workload teams. The design was selected from the analytics guide (S-SRC-001).
-No business case, baseline, target estate, funding or approval has been
-supplied.
+This is a design for a shared Azure Databricks platform. Workload teams use it
+for data engineering and analytics. It uses workspaces and classic compute
+(virtual machines in your Azure subscription). It is guidance, not a tested or
+approved deployment.
+
+**Use it** if the analytics selection guide confirms Azure Databricks and you run
+the platform for several teams.
+
+**Decide first**, because some of these are hard or impossible to change:
+
+1. Workspace, catalog and administrator boundaries (DB-D5).
+2. Subnet size (DB-D2).
+3. Region, recovery targets and workspace storage redundancy (DB-D3).
+
+**Then** read the data loss warnings below and follow the setup order in
+[Deployment and guardrails](#deployment-and-guardrails).
+
+**Know this gap.** Serverless compute (compute that runs in the Databricks
+account) is on by default in most workspaces. This design does not offer it, and
+no verified setting blocks all of it (DB-D1, DB-T3).
+
+The design was selected from the analytics guide (S-SRC-001). No business case,
+baseline, target estate, funding or approval has been supplied.
 
 ## Applicability and boundaries
 
@@ -29,36 +48,56 @@ Use the
 [analytics selection guide](../../tech-select-guide/technology-selection-guide-analytics.md)
 to confirm fit. This is not a workload pipeline, a data model, a machine
 learning design or a production deployment. Consumers own data meaning, code,
-classification and recovery requirements. Assume enterprise identity,
-connectivity, DNS, governance and monitoring can be provided; their readiness is
-unverified.
+classification and recovery requirements. The design assumes enterprise
+identity, connectivity, DNS, governance and monitoring can be provided. Their
+readiness is unverified.
 
 The [shared baseline](selection-platform-common.md) defines S-REQ-001–006,
 source provenance, lifecycle activities, control gaps and gates. The shared
 baseline's statement that sources were checked does not extend to this document.
+
+### Terms used
+
+| Term | Meaning here |
+| --- | --- |
+| Account | The top level for managing Azure Databricks across your organisation. |
+| Workspace | The environment where users work. The Azure resource you deploy. |
+| Control plane | The Databricks-run services behind a workspace. |
+| Classic compute | Clusters and warehouses that run in your Azure subscription. |
+| Serverless compute | Compute that runs in the Databricks account. |
+| Unity Catalog and metastore | Unity Catalog governs permissions on data. A metastore is its regional top-level store of that metadata. |
+| Workspace storage account | The storage account Databricks creates for each workspace, in a managed resource group (one that Databricks controls). It holds system data, the DBFS root and in some cases a workspace catalog ([storage firewall](https://learn.microsoft.com/azure/databricks/security/network/storage/firewall-support)). |
+| DBFS root | The legacy Databricks File System area. It is one part of the workspace storage account, not the whole account. |
+| VNet injection | Running classic compute in a virtual network that you own. |
+| Secure cluster connectivity | A setting that gives classic compute no public IP addresses. |
+| Private Link | Private network connections. Inbound covers users to the workspace. Compute plane (also called classic or back-end) covers clusters to the control plane. |
+| Access mode | A compute setting that controls how users share it and whether Unity Catalog is enforced. |
+| Compute policy | Rules that limit what compute users can create. |
+| Init script | A script that runs on each cluster node as it starts. |
 
 ### Platform service contract
 
 | Element | Recommended scope or gap | Owner and evidence |
 | --- | --- | --- |
 | Consumers and interfaces | Data engineers and analysts use workspace and compute interfaces. API, client and compute variants TBD. | Platform and consumer roles recommended. |
-| Variants and prerequisites | Classic compute, network and encryption options are candidates. Serverless compute is not offered yet (DB-D1). Region, identity, network, classification, workload profile and recovery needs are inputs the adopting organisation supplies. | Platform, security and consumer roles; agreement unverified. |
-| Expectations | Availability, support hours, job timeliness, RPO, RTO, retention and cost allocation targets are unverified. | Service and business owners to agree. |
-| Responsibilities | Platform recommends workspace, network and governance configuration; data owners control data and permissions; enterprise teams provide dependencies. | Responsibility agreement unverified. |
+| Variants and prerequisites | Classic compute, network and encryption options are candidates. Serverless compute is not offered yet, but it is not fully blocked (DB-D1). Region, identity, network, classification, workload profile and recovery needs are inputs the adopting organisation supplies. | Platform, security and consumer roles. Agreement unverified. |
+| Expectations | Availability, support hours, job timeliness, RPO (recovery point objective), RTO (recovery time objective), retention and cost allocation targets are unverified. | Service and business owners to agree. |
+| Responsibilities | The platform team recommends workspace, network and governance configuration. Data owners control data and permissions. Enterprise teams provide dependencies. | Responsibility agreement unverified. |
 
 ## Requirements and traceability
 
 S-REQ-001–006 are recommended design needs from the shared baseline, not signed
-requirements. Decisions DB-D1–D5 are local recommendations, not ADRs.
+requirements. Decisions DB-D1–D5 are local recommendations, not ADRs
+(architecture decision records).
 
 | Requirement | Response in this design | Acceptance and validation |
 | --- | --- | --- |
-| S-REQ-001 | DB-D1, DB-D5: compute variants and workspace boundaries. | Client and workload tests not run; platform and consumer. |
-| S-REQ-002 | DB-D2, DB-D5: identity, data access, network, encryption and administration; DB-T1, DB-T3, DB-T4. | Allowed and denied access, DNS and egress tests not run; security and network. |
-| S-REQ-003 | DB-D3: deletion, zone and region failure, recovery; DB-T2. | RPO, RTO and rebuild test unverified; data and service owners. |
-| S-REQ-004 | DB-D4: capacity, limits and cost. | Workload profile and benchmark absent; platform and finance. |
-| S-REQ-005 | DB-D4 and operating model. | Runbooks, alerts and support unverified; operations. |
-| S-REQ-006 | Deployment and guardrails. | No implementation or control evidence; engineering and security. |
+| S-REQ-001 | DB-D1, DB-D5: compute variants and workspace boundaries. | Client and workload tests not run. Platform and consumer. |
+| S-REQ-002 | DB-D2, DB-D5: identity, data access, network, encryption and administration. DB-T1, DB-T3, DB-T4. | Allowed and denied access, DNS and egress tests not run. Security and network. |
+| S-REQ-003 | DB-D3: deletion, zone and region failure, recovery. DB-T2. | RPO, RTO and rebuild test unverified. Data and service owners. |
+| S-REQ-004 | DB-D4: capacity, limits and cost. | Workload profile and benchmark absent. Platform and finance. |
+| S-REQ-005 | DB-D4 and operating model. | Runbooks, alerts and support unverified. Operations. |
+| S-REQ-006 | Deployment and guardrails. | No implementation or control evidence. Engineering and security. |
 
 ## Data loss, irreversible choices and replacement
 
@@ -79,6 +118,11 @@ Read this before the design detail.
   volumes
   ([delete a workspace](https://learn.microsoft.com/azure/databricks/admin/workspace/delete-workspace)).
   Do not force delete without the data owner's written authorisation.
+- **Web sign-in.** With inbound Private Link, deleting the workspace that hosts
+  the `browser_authentication` endpoint breaks web sign-in for other workspaces
+  that depend on it
+  ([Private Link concepts](https://learn.microsoft.com/azure/databricks/security/network/concepts/private-link)).
+  Check this before any workspace deletion.
 - **Charges after deletion.** Serverless serving endpoints stay provisioned and
   keep accruing charges through the 7-day soft-delete period
   ([delete a workspace](https://learn.microsoft.com/azure/databricks/admin/workspace/delete-workspace)).
@@ -89,20 +133,34 @@ Read this before the design detail.
 - **Replication copies corruption.** Corrupted data replicated for disaster
   recovery is corrupted in both regions
   ([disaster recovery](https://learn.microsoft.com/azure/databricks/admin/disaster-recovery)).
-- **Subnet ranges.** Subnet CIDR ranges cannot be changed after deployment
+- **Subnet ranges.** Subnet CIDR (address) ranges cannot be changed after
+  deployment
   ([VNet injection](https://learn.microsoft.com/azure/databricks/security/network/classic/vnet-inject)).
-  The same page says to ask the account team for a subnet CIDR increase when you
-  need more capacity
+  Do not edit a range, and do not delete the workspace to get more addresses.
+  Microsoft documents how to replace the subnets, or move to a new virtual
+  network, on the existing workspace
+  ([update network configuration](https://learn.microsoft.com/azure/databricks/security/network/classic/update-workspaces)):
+  - Check that the workspace is not configured with Azure Load Balancer. If it
+    is, contact the account team before any change.
+  - Stop all clusters and jobs first.
+  - Terraform is not supported for this change. Plan how to reconcile your
+    Terraform code and state, and review every plan for workspace replacement.
+  - A virtual network move breaks compute plane Private Link. Delete the old
+    private endpoint and its private DNS zone, then create new ones.
+
+  You can also ask the account team for a subnet CIDR increase
   ([VNet injection](https://learn.microsoft.com/azure/databricks/security/network/classic/vnet-inject)).
-  Do not plan on that request. Size for growth, and review every plan for
-  workspace replacement.
+  Do not plan on that request. Size for growth.
 - **Tier.** New workspaces must be Premium from 1 April 2026, and remaining
   Standard workspaces are upgraded automatically in phases from 1 October 2026
   ([Standard tier](https://learn.microsoft.com/azure/databricks/admin/account-settings/standard-tier)).
-  Use Premium and check the bills of upgraded workspaces.
+  Use Premium and check the bills of upgraded workspaces. Also check their
+  serverless exposure (DB-T3).
 - **Runtime end of life.** New workloads cannot start on an end-of-life runtime,
   and existing workloads on it fail
   ([runtime releases](https://learn.microsoft.com/azure/databricks/release-notes/runtime/databricks-runtime-ver)).
+  A version can be removed at any time after support ends, without notice. Upgrade
+  before end of support.
 - **Deprecated storage.** DBFS root and DBFS mounts are deprecated for storing
   and accessing data
   ([high-level architecture](https://learn.microsoft.com/azure/databricks/getting-started/high-level-architecture)).
@@ -112,11 +170,11 @@ Read this before the design detail.
 
 ### Topology and flows
 
-Logical view, version 0.3, 2026-12-08, guidance maturity, owner unverified. It
+Logical view, version 0.4, 2026-12-08, guidance maturity, owner unverified. It
 answers where management, compute and data cross trust boundaries. Editable
 source:
 [databricks-platform-logical.mmd](../../diagrams/databricks-platform-logical.mmd).
-Solid arrows are primary flows; dotted arrows are supporting or optional flows.
+Solid arrows are primary flows. Dotted arrows are supporting or optional flows.
 The diagram has not been rendered or visually inspected, and shows no deployed
 component.
 
@@ -125,10 +183,10 @@ flowchart LR
   users["External: engineers, analysts and applications"]
   operators["External: operators and deployment pipeline"]
   entra["External: Microsoft Entra ID"]
-  inbound["Recommended: inbound private connectivity and private DNS"]
+  inbound["Recommended: inbound private endpoints and private DNS"]
   subgraph account["Trust boundary: Azure Databricks account"]
     control["Control plane"]
-    serverless["Deferred: serverless compute plane, not offered"]
+    serverless["Not offered: serverless compute plane, on by default"]
     metastore["Recommended: Unity Catalog metastore"]
   end
   subgraph subscription["Trust boundary: customer Azure subscription"]
@@ -136,7 +194,8 @@ flowchart LR
     wsstorage["Workspace storage"]
   end
   data["External: data storage and sources"]
-  egress["Recommended: explicit outbound path"]
+  egress["Recommended: outbound path with firewall filtering"]
+  destinations["External: approved destinations"]
   logs["External: Azure Monitor and alerts"]
 
   users -->|"workspace access"| inbound
@@ -144,23 +203,27 @@ flowchart LR
   inbound -->|"private connection"| control
   operators -->|"Azure resource management"| subscription
   entra -.->|"identities and sign-in"| account
-  classic -->|"secure cluster connectivity"| control
+  classic -->|"compute plane Private Link"| control
   control -.->|"manage"| serverless
   metastore -.->|"data permissions"| classic
   metastore -.->|"data permissions"| serverless
-  classic -->|"read and write"| data
+  classic -->|"read and write, private endpoints"| data
   serverless -.->|"read and write"| data
   classic -.->|"other outbound traffic"| egress
+  egress -.->|"allowed only"| destinations
+  classic -.->|"private endpoints"| wsstorage
   control -.->|"workspace data"| wsstorage
   subscription -.->|"diagnostic logs"| logs
 ```
 
 Text view: people and applications reach a workspace in the control plane,
-by default over private connectivity. Classic compute in your subscription then
-reads and writes data. Serverless compute is shown but not offered yet.
-Operators use a separate privileged path. Treat workspace, compute, catalog and
-storage permissions as separate trust decisions; network reachability alone does
-not authorise data access. Compute plane Private Link is not drawn.
+by default over private connectivity. Classic compute in your subscription
+reaches the control plane over compute plane Private Link. It reads and writes
+data and workspace storage over private endpoints. Other outbound traffic passes
+a filtering firewall. Serverless compute is not offered, but users may still
+reach it. Operators use a separate privileged path. Treat workspace, compute,
+catalog and storage permissions as separate trust decisions. Network
+reachability alone does not authorise data access.
 
 The account is the top-level construct for managing Azure Databricks across the
 organisation. The control plane and serverless compute are in the Databricks
@@ -172,21 +235,21 @@ account, and classic compute runs in your Azure subscription
 | Block | Role and requirement | Interface or dependency | Owner |
 | --- | --- | --- | --- |
 | Account and workspace | S-REQ-001, 005. | Resource type `Microsoft.Databricks/workspaces` ([template reference](https://learn.microsoft.com/azure/templates/microsoft.databricks/workspaces)). | Platform |
-| Compute | Job and query execution, S-REQ-001, 004. | Classic; serverless deferred. | Platform and consumers |
+| Compute | Job and query execution, S-REQ-001, 004. | Classic. Serverless deferred. | Platform and consumers |
 | Metastore | Data governance, S-REQ-002. | One metastore can serve several workspaces in the same region ([high-level architecture](https://learn.microsoft.com/azure/databricks/getting-started/high-level-architecture)). | Platform and data owners |
-| Data and workspace storage | S-REQ-002, 003. | External data storage is designed separately; see the [Data Lake Storage Gen2 design](azure-data-lake-storage-gen2-platform.md). | Data owners and platform |
-| Network and DNS | S-REQ-002. | VNet injection, secure cluster connectivity and private connectivity; GR-001 and [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) (Recommended). | Network |
-| Secret store | External credentials, S-REQ-002. | Managed secret store (DB-D2). | Security and platform |
-| Monitoring | S-REQ-005. | System tables and diagnostic logs. | Monitoring and platform |
+| Data and workspace storage | S-REQ-002, 003. | External data storage is designed separately. See the [Data Lake Storage Gen2 design](azure-data-lake-storage-gen2-platform.md). | Data owners and platform |
+| Network and DNS | S-REQ-002. | VNet injection, secure cluster connectivity and private connectivity. GR-001 and [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) (Recommended). See the [virtual network pattern](../../patterns/networking/virtual-network.md) and [standard](../../standards/virtual-network.md). | Network |
+| Secret store | External credentials, S-REQ-002. | Managed secret store (DB-D2). See the [Key Vault pattern](../../patterns/security/private-key-vault.md) and [standard](../../standards/key-vault.md). | Security and platform |
+| Monitoring | S-REQ-005. | System tables (Databricks-hosted operational data) and diagnostic logs. | Monitoring and platform |
 
 ### Enterprise integration
 
 | Area | Dependency and responsibilities | Gap |
 | --- | --- | --- |
 | Landing zone | Enterprise team supplies subscription placement and governance scope. | Region and workspace boundaries are organisation inputs (DB-D5). |
-| Identity | Identity team provides identities and groups; platform assigns workspace and catalog access. | Role holders, access review and emergency access unverified. |
-| Networking | Network team provides virtual network, outbound path and DNS. | Address plan and end-to-end resolution unverified. |
-| Governance | Governance sets policy and exceptions; consumers supply classification and cost owner. | Tag catalogue and exceptions unverified. |
+| Identity | Identity team provides identities and groups. Platform assigns workspace and catalog access. | Role holders, access review and emergency access unverified. |
+| Networking | Network team provides virtual network, outbound path, firewall and DNS. | Address plan, required destinations and end-to-end resolution unverified. |
+| Governance | Governance sets policy and exceptions. Consumers supply classification and cost owner. | Tag catalogue and exceptions unverified. |
 | Monitoring | Monitoring team provides collection and routing. | Retention and alert routing unverified. |
 
 ## Technical design and decisions
@@ -201,25 +264,69 @@ constrain consumers.
 
 | Option | Behaviour | Fit and trade-off |
 | --- | --- | --- |
-| Classic compute | Runs in your Azure subscription ([high-level architecture](https://learn.microsoft.com/azure/databricks/getting-started/high-level-architecture)). | Offered. More network control; you design and operate the virtual network. |
-| Serverless compute | Runs in the Databricks account ([high-level architecture](https://learn.microsoft.com/azure/databricks/getting-started/high-level-architecture)). | Not offered until its egress and private data access controls are verified (DB-OPEN-003). Less infrastructure to run, but different trust, network and quota boundaries. |
+| Classic compute | Runs in your Azure subscription ([high-level architecture](https://learn.microsoft.com/azure/databricks/getting-started/high-level-architecture)). | Offered. More network control. You design and operate the virtual network. |
+| Serverless compute | Runs in the Databricks account ([high-level architecture](https://learn.microsoft.com/azure/databricks/getting-started/high-level-architecture)). | Not offered until its egress and private data access controls are tested (DB-OPEN-003). Less infrastructure to run, but different trust, network and quota boundaries. |
+
+For analysts who need SQL, a workspace admin creates a pro SQL warehouse. Its
+compute is in your subscription
+([warehouse types](https://learn.microsoft.com/azure/databricks/compute/sql-warehouse/warehouse-types)).
+Select the type explicitly, because serverless is the default in the user
+interface where it is supported. Creating a warehouse needs workspace admin or
+unrestricted cluster creation permission
+([create a warehouse](https://learn.microsoft.com/azure/databricks/compute/sql-warehouse/create)).
+
+#### Serverless is on by default
+
+Serverless compute is available by default in most workspaces and needs no
+enablement. A workspace with Unity Catalog in a supported region has it
+automatically
+([serverless compute](https://learn.microsoft.com/azure/databricks/compute/serverless/)).
+"Not offered" does not switch it off. Apply both controls:
+
+1. A workspace admin removes all-user groups from **Default Interactive
+   Compute** and **Default Automated Compute**
+   ([manage serverless](https://learn.microsoft.com/azure/databricks/compute/serverless/manage-serverless-compute)).
+   Test that a normal user cannot start a serverless notebook or job. Check
+   existing jobs first, because they fail without access.
+2. An account admin sets the default network policy to restricted access
+   ([network policies](https://learn.microsoft.com/azure/databricks/security/network/serverless-network-security/network-policies),
+   [manage policies](https://learn.microsoft.com/azure/databricks/security/network/serverless-network-security/manage-network-policies)).
+   Check that no workspace has a more open policy assigned. Test that a denied
+   destination fails and appears in `system.access.outbound_network`.
+
+These controls leave gaps:
+
+- The first control does not cover SQL warehouses, Model Serving, Databricks
+  Apps and several other features. Background compute is exempt. Access checks
+  might fail open during a service disruption
+  ([manage serverless](https://learn.microsoft.com/azure/databricks/compute/serverless/manage-serverless-compute)).
+- The second control limits where serverless can connect. It does not stop it
+  starting. Unity Catalog external locations and the workspace storage account
+  stay reachable. Support for Databricks Apps is limited.
+- No verified setting turns off every serverless product (DB-OPEN-008).
+
+#### Compute policies and runtimes
 
 Control compute with compute policies. Access mode and policy behaviour is
 unverified (DB-OPEN-006).
 
 - Allow only access modes that enforce Unity Catalog.
 - Remove unrestricted compute creation from users.
-- Block storage keys and SAS tokens in compute and notebook configuration.
+- Block storage keys and SAS (shared access signature) tokens in compute and
+  notebook configuration.
 - Disable legacy data access paths, including the legacy Hive metastore.
 - Cap compute size, require auto termination and set tags.
 
-Prefer long-term support runtimes for scheduled production jobs. Their support
-ends three years after general availability
+Prefer a Databricks Runtime version that has reached long-term support (LTS) for
+scheduled production jobs. From Runtime 19, a version gets new features under the
+same number for about six months before it becomes LTS. Clusters receive those
+updates when they restart. LTS support ends three years after general
+availability
 ([runtime releases](https://learn.microsoft.com/azure/databricks/release-notes/runtime/databricks-runtime-ver)).
 
 ### DB-D2: identity, data access, network and encryption (S-REQ-002)
 
-**Identity and secrets.**
+#### Identity and secrets
 
 - Sync identities from Microsoft Entra ID with automatic identity management,
   which Databricks recommends
@@ -230,31 +337,63 @@ ends three years after general availability
   lifetime and monitor creation. Test that an unapproved user cannot create one.
 - Run production jobs and pipelines as service principals or managed
   identities, not as people.
-- Keep external credentials in a managed secret store, such as Key Vault-backed
-  secret scopes (support unverified), with least-privilege access and rotation
-  (GR-002).
+- Keep external credentials in a managed secret store, with least-privilege
+  access and rotation (GR-002). A Key Vault-backed secret scope is a candidate.
+  It needs the vault access policy permission model and does not support Azure
+  role-based access control
+  ([secret scopes](https://learn.microsoft.com/azure/databricks/security/secrets/workspace-secret-scopes)).
+  The documented setup also allows trusted Microsoft services through the vault
+  firewall. Check both against your Key Vault standard before use. Behaviour with
+  public access disabled is untested.
 - Have Unity Catalog reach storage with an Azure managed identity
   ([managed identities](https://learn.microsoft.com/azure/databricks/connect/unity-catalog/cloud-storage/azure-managed-identities)).
   A managed identity needs no credentials to maintain or rotate
   ([managed identities](https://learn.microsoft.com/azure/databricks/connect/unity-catalog/cloud-storage/azure-managed-identities)).
 - Restrict direct storage permissions so they do not bypass catalog permissions.
 
-**User and API access.**
+#### User and API access
 
 Assume a workspace is reachable from the internet unless configured otherwise
 (unverified).
 
 | Option | Fit and trade-off |
 | --- | --- |
-| Public network access disabled, with inbound Private Link | Default under GR-001. Needs private DNS and a network path for every user and pipeline. |
+| Public network access disabled, with inbound and compute plane Private Link | Default under GR-001. Needs private DNS and a network path for every user and pipeline. |
 | Public access limited by IP access lists or an equivalent ingress control | Exception only, with reason, approver and review date. Support and behaviour unverified. |
 
-The private DNS zone is `privatelink.azuredatabricks.net`
-([Private Link](https://learn.microsoft.com/azure/databricks/security/network/classic/private-link-standard)).
-Inbound Private Link requirements and name resolution are untested and
-unverified (DB-OPEN-003).
+The default needs **both** Private Link connections. With public access disabled,
+clusters must reach the control plane privately. Inbound Private Link on its own
+needs public access enabled
+([Private Link concepts](https://learn.microsoft.com/azure/databricks/security/network/concepts/private-link)).
 
-**Network for classic compute.**
+Both need the Premium plan, VNet injection and secure cluster connectivity. Set
+the workspace's required network security group rules to
+`NoAzureDatabricksRules`. Create these endpoints:
+
+| Endpoint sub-resource | Where | Purpose |
+| --- | --- | --- |
+| `databricks_ui_api` | Transit virtual network (where user traffic enters) | Users and API clients. |
+| `browser_authentication` | Transit virtual network | Web single sign-on. |
+| `databricks_ui_api` | A separate subnet in the workspace virtual network (`/27` is the guide) | Clusters to the control plane. |
+
+- Only one `browser_authentication` endpoint can exist per region and private
+  DNS zone
+  ([Private Link concepts](https://learn.microsoft.com/azure/databricks/security/network/concepts/private-link)).
+- Host it on a dedicated workspace in each production region. Add a delete lock,
+  disable its public access and run no workloads in it
+  ([inbound Private Link](https://learn.microsoft.com/azure/databricks/security/network/front-end/front-end-private-connect)).
+- The private DNS zone is `privatelink.azuredatabricks.net`
+  ([Private Link](https://learn.microsoft.com/azure/databricks/security/network/classic/private-link-standard)).
+- Stop all compute before adding Private Link to an existing workspace.
+- The web interface still loads static files from public content delivery
+  network domains. Allow them
+  ([Private Link concepts](https://learn.microsoft.com/azure/databricks/security/network/concepts/private-link)).
+- Test: from the connected network, `nslookup` of the workspace URL returns the
+  private address, and sign-in works. Test that public access fails.
+
+This design has not been tested (DB-OPEN-003).
+
+#### Network for classic compute
 
 - Use VNet injection. The virtual network must be in the workspace's region and
   subscription. Subnets cannot be shared between workspaces or hold other
@@ -263,37 +402,123 @@ unverified (DB-OPEN-003).
 - Do not modify or delete the network security group rules that Databricks
   requires
   ([VNet injection](https://learn.microsoft.com/azure/databricks/security/network/classic/vnet-inject)).
+- Delegate both subnets to `Microsoft.Databricks/workspaces`. The workspace
+  creator needs Network Contributor on the virtual network, or the subnet join
+  and write actions
+  ([VNet injection](https://learn.microsoft.com/azure/databricks/security/network/classic/vnet-inject)).
 - Enable secure cluster connectivity, which leaves no open inbound ports and no
   public IP addresses on classic compute
   ([secure cluster connectivity](https://learn.microsoft.com/azure/databricks/security/network/classic/secure-cluster-connectivity)).
-  Databricks plans to require it for all classic workspaces; no date is
+  Databricks plans to require it for all classic workspaces. No date is
   verified
   ([secure cluster connectivity](https://learn.microsoft.com/azure/databricks/security/network/classic/secure-cluster-connectivity)).
-- Provide explicit outbound connectivity, such as a NAT gateway. New virtual
-  networks after 31 March 2026 need it
+
+**Subnet size.** The virtual network is `/16` to `/24`. Use `/26` or larger for
+each of the two subnets. `/28` is possible but not recommended. Azure reserves
+five addresses in each subnet
+([subnet sizing](https://learn.microsoft.com/azure/databricks/security/network/classic/network-sizing)).
+The figures below are the subnet's address count minus five:
+
+| Size of each of the two subnets | Most nodes running at once, all clusters together |
+| --- | --- |
+| `/26` | 59 |
+| `/25` | 123 |
+| `/24` | 251 |
+| `/23` | 507 |
+
+For example, a peak of 100 nodes, counting drivers, needs two `/25` subnets. Add
+your growth allowance. Leave room for private endpoint subnets. Two `/25` subnets
+fill a `/24` virtual network and leave none.
+
+**Outbound traffic.**
+
+- Provide explicit outbound connectivity, such as a NAT (network address
+  translation) gateway. New virtual networks after 31 March 2026 need it
   ([VNet injection](https://learn.microsoft.com/azure/databricks/security/network/classic/vnet-inject)).
-  Budget for the NAT gateway or firewall on this path.
-- Do not apply TLS inspection to traffic between clusters and the control plane;
-  it causes cluster failures
+- A NAT gateway gives connectivity only. It does not meet DB-T3. Route outbound
+  traffic through a firewall that allows only approved destinations, or record an
+  approved GR-001 exception
+  ([isolated environment](https://learn.microsoft.com/azure/databricks/security/network/deployment-architecture/isolated-environment)).
+- Use user-defined routes to send traffic to the firewall
+  ([isolated environment](https://learn.microsoft.com/azure/databricks/security/network/deployment-architecture/isolated-environment)).
+  Required Databricks destinations must stay reachable
+  ([routes](https://learn.microsoft.com/azure/databricks/security/network/classic/udr),
+  [regional addresses and domains](https://learn.microsoft.com/azure/databricks/resources/ip-domain-region)).
+  The list for your region and workload is not yet written (DB-OPEN-007). Test
+  firewall rules outside production first.
+- Budget for the NAT gateway and firewall on this path.
+- Do not apply TLS inspection to traffic between clusters and the control plane.
+  It causes cluster failures
   ([managed security](https://learn.microsoft.com/azure/databricks/security/network/deployment-architecture/managed-security)).
   Record any inspection exception under GR-001 and GR-002.
 - For classic compute plane Private Link, use the Premium plan and a
   VNet-injected workspace
   ([Private Link](https://learn.microsoft.com/azure/databricks/security/network/classic/private-link-standard)).
 
-**Workspace storage network.** Enable the workspace storage firewall with its
-private endpoints, or record an exception (GR-001). Its default exposure,
-firewall option and prerequisites are unverified (DB-OPEN-003).
+**Data, sources and secrets.** Under GR-001, reach data storage, data sources and
+Key Vault through private endpoints with private DNS, with public access
+disabled. Record an exception where a service cannot. Test name resolution and
+access from a cluster node.
 
-**Encryption between worker nodes.** Data exchanged between worker nodes in a
-cluster is not encrypted by default
-([keys](https://learn.microsoft.com/azure/databricks/security/keys)). An init
-script can enable encryption on the Premium tier
+#### Workspace storage network
+
+By default the workspace storage account accepts authenticated connections from
+all networks
+([storage firewall](https://learn.microsoft.com/azure/databricks/security/network/storage/firewall-support)).
+Enable the workspace storage firewall with its private endpoints, or record an
+exception (GR-001). It needs:
+
+- The Premium plan, VNet injection and secure cluster connectivity.
+- A separate private endpoint subnet, `/28` or larger.
+- Private endpoints for both the `dfs` and `blob` sub-resources.
+- A private path for outside clients that read the account, including tools
+  that download query results directly.
+
+**Warning.** Enabling the firewall with Azure CLI or PowerShell permanently
+deletes the access connector in the managed resource group. Unity Catalog
+external locations that use it lose access until you remap them
+([storage firewall](https://learn.microsoft.com/azure/databricks/security/network/storage/firewall-support)).
+Before you use either tool, the platform team must:
+
+1. Note all external locations mapped to that connector.
+2. Create a replacement access connector outside the managed resource group.
+   Grant it the roles those external locations require.
+
+After enabling the firewall, remap those locations to the replacement connector
+and test that they can be read.
+
+#### Encryption between worker nodes
+
+Data exchanged between worker nodes in a cluster is not encrypted by default
 ([keys](https://learn.microsoft.com/azure/databricks/security/keys)). GR-002
-applies: enable it, or record an approved exception. Enforce the script through
-compute policy and test it.
+applies: enable encryption, or record an approved exception.
 
-**Encryption at rest.** Managed disks use Microsoft-managed keys by default
+| Option | Fit and trade-off |
+| --- | --- |
+| Azure virtual network encryption | Assess first. It needs supported virtual machine sizes with Accelerated Networking. It currently allows unencrypted traffic to unsupported machines ([virtual network encryption](https://learn.microsoft.com/azure/virtual-network/virtual-network-encryption-overview)). Confirm encryption with virtual network flow logs. Not tested with Databricks. |
+| Databricks init script ([procedure and example](https://learn.microsoft.com/azure/databricks/security/keys/encrypt-otw)) | Premium plan. Record the residual risk below. Queries can be slower. |
+
+The example script derives its shared secret from a keystore file in DBFS. Any
+user with DBFS access can retrieve the secret from a notebook. If you rotate the
+secret, restart all running clusters
+([encrypt worker traffic](https://learn.microsoft.com/azure/databricks/security/keys/encrypt-otw)).
+
+New workspaces have no access to DBFS root and mounts
+([disable DBFS root](https://learn.microsoft.com/azure/databricks/dbfs/disable-dbfs-root-mounts)).
+So the example may not work unchanged. Init scripts stored on DBFS can no longer
+be used
+([init scripts](https://learn.microsoft.com/azure/databricks/init-scripts/)).
+
+If you use the script:
+
+1. Store it in a supported location where only platform administrators can write.
+2. Keep it in source control and alert on changes.
+3. Enforce it through compute policy.
+4. Test it. The Databricks page gives no verification step (DB-OPEN-006).
+
+#### Encryption at rest
+
+Managed disks use Microsoft-managed keys by default
 ([keys](https://learn.microsoft.com/azure/databricks/security/keys)). The Premium
 tier has three customer-managed key features
 ([keys](https://learn.microsoft.com/azure/databricks/security/keys)):
@@ -304,7 +529,7 @@ tier has three customer-managed key features
 | Managed disks | Disks of classic compute. |
 | DBFS root or workspace storage | The workspace storage account. |
 
-Keys can come from Key Vault or Managed HSM
+Keys can come from Key Vault or Managed HSM (hardware security module)
 ([keys](https://learn.microsoft.com/azure/databricks/security/keys)). Where a
 serverless workspace uses customer-managed keys, only the managed services key
 applies
@@ -318,7 +543,7 @@ the minimum TLS version are unverified.
 Agree RPO and RTO for the workspace, jobs, metadata and data together.
 Rebuilding compute does not recover data.
 
-**Zone failure.**
+#### Zone failure
 
 - In regions with availability zones, the control plane runs in several zones
   and fails over within about 15 minutes
@@ -326,42 +551,64 @@ Rebuilding compute does not recover data.
 - If the driver node is lost, the cluster and job restart completely
   ([reliability](https://learn.microsoft.com/azure/reliability/reliability-databricks)).
   Make jobs safe to rerun.
-- Workspace storage defaults to geo-redundant storage; configure ZRS or GZRS,
-  where available, for zone resilience
+- Workspace storage defaults to geo-redundant storage (GRS). Use zone-redundant
+  (ZRS) or geo-zone-redundant (GZRS) storage, where available, for zone
+  resilience
   ([reliability](https://learn.microsoft.com/azure/reliability/reliability-databricks)).
 
 Redundancy and cross-region copying are organisation inputs, including data
-residency: the default keeps a copy in another region. GZRS keeps a
+residency, because the default keeps a copy in another region. GZRS keeps a
 second-region copy and ZRS does not. Set redundancy only through the supported
-workspace deployment setting, never by editing the managed account. The method,
-and whether a later change is safe or replaces the workspace, are unverified
-(DB-OPEN-005).
+workspace deployment setting, never by editing the managed account.
 
-**Region failure.** Azure Databricks is a single-region service: if the region
-is unavailable, so is the workspace
+Choose ZRS or GZRS when you create the workspace. Moving an existing workspace
+from GRS or LRS (locally redundant storage) to ZRS or GZRS needs an Azure support
+request. The conversion has no downtime
+([storage redundancy](https://learn.microsoft.com/azure/databricks/admin/workspace/workspace-storage-redundancy)).
+Workspaces created before 6 March 2023 do not support ZRS or GZRS.
+
+#### Region failure
+
+Azure Databricks is a single-region service: if the region is unavailable, so is
+the workspace
 ([reliability](https://learn.microsoft.com/azure/reliability/reliability-databricks)).
+Do not rely on GRS to copy workspace root storage to another region for disaster
+recovery
+([disaster recovery](https://learn.microsoft.com/azure/databricks/admin/disaster-recovery)).
 
-Microsoft recommends managed disaster recovery for cross-region recovery
-([managed DR](https://learn.microsoft.com/azure/databricks/admin/managed-disaster-recovery)).
+Azure Databricks recommends managed disaster recovery (DR) for cross-region
+recovery
+([disaster recovery](https://learn.microsoft.com/azure/databricks/admin/disaster-recovery)).
 This design does not make it the default because access is gated. Revisit that
 once access is granted.
 
 | Option | Behaviour | Fit and trade-off |
 | --- | --- | --- |
-| Redeploy from code | Keep infrastructure, jobs, code and permissions in source control. | Lowest standing cost; longest recovery. Metadata and data recovery still need design. |
-| Own secondary workspace | A second workspace and replication that you design and operate. | Shorter recovery; added cost and effort. |
-| Managed disaster recovery | Gated; apply through the account team ([managed DR](https://learn.microsoft.com/azure/databricks/admin/managed-disaster-recovery)). It does not create or replicate your cloud storage, and its exclusions include managed volumes, secrets, ML models and Model Serving endpoints ([managed DR](https://learn.microsoft.com/azure/databricks/admin/managed-disaster-recovery)). | Do not assume access. Design storage replication and the excluded items separately. |
+| Redeploy from code | Keep infrastructure, jobs, code and permissions in source control. | Lowest standing cost and longest recovery. Metadata and data recovery still need design. |
+| Own secondary workspace | A second workspace and replication that you design and operate. | Shorter recovery, with added cost and effort. |
+| Managed disaster recovery | Gated. Apply through the account team ([managed DR](https://learn.microsoft.com/azure/databricks/admin/managed-disaster-recovery)). It does not create or replicate your cloud storage. Its exclusions include managed volumes, secrets, ML (machine learning) models and Model Serving endpoints ([managed DR](https://learn.microsoft.com/azure/databricks/admin/managed-disaster-recovery)). | Do not assume access. Design storage replication and the excluded items separately. |
 
-**Data and metadata recovery.** The customer defines the RPO for its data in its
-own storage and sources
+Check these managed DR limits before you choose it
+([managed DR](https://learn.microsoft.com/azure/databricks/admin/managed-disaster-recovery)):
+
+- You cannot run compute on the secondary workspace while it is enabled.
+- Writes to a replicated managed table from engines other than Azure Databricks
+  might not replicate and can be lost during failover.
+- Tables with row filters or column masks fail to replicate. The failures hold up
+  the RPO until you remove those tables from scope. Replication for them is in
+  Private Preview.
+
+#### Data and metadata recovery
+
+The customer defines the RPO for its data in its own storage and sources
 ([disaster recovery](https://learn.microsoft.com/azure/databricks/admin/disaster-recovery)).
 Recovery must be separate from replication. These are candidates, each
 unverified for this use (DB-OPEN-005):
 
 | Item | Candidate mechanism and limit |
 | --- | --- |
-| Tables | Delta table history, with retention that meets the RPO; assume `VACUUM` removes older versions. Add an independent copy. |
-| Files and volumes | Storage soft delete and an independent copy. Storage point-in-time restore does not apply to hierarchical namespace accounts; see the [Data Lake Storage Gen2 design](azure-data-lake-storage-gen2-platform.md). |
+| Tables | Delta table history, with retention that meets the RPO. Assume `VACUUM` removes older versions. Add an independent copy. |
+| Files and volumes | Storage soft delete and an independent copy. Storage point-in-time restore does not apply to hierarchical namespace accounts. See the [Data Lake Storage Gen2 design](azure-data-lake-storage-gen2-platform.md). |
 | Catalog metadata and permissions | Definitions and grants as code. |
 | Jobs and workspace objects | Source control and redeployment. |
 
@@ -370,26 +617,26 @@ destructive job.
 
 ### DB-D4: capacity, cost and lifecycle (S-REQ-004–006)
 
-**Capacity.**
+#### Capacity
 
 - Profile workloads before choosing compute size and type.
-- Check subscription vCPU quota and VM size availability in each region,
-  including any recovery region. Alert on quota use and name who requests
-  increases.
+- Check subscription vCPU quota and virtual machine size availability in each
+  region, including any recovery region. Alert on quota use and name who
+  requests increases.
 - For Databricks limits that are not fixed, request increases through the
   account team
   ([limits](https://learn.microsoft.com/azure/databricks/resources/limits)).
-- Serverless SQL warehouse quotas apply per region across all workspaces in the
-  account
+- If anyone uses serverless SQL warehouses, their quotas apply per region across
+  all workspaces in the account
   ([serverless quotas](https://learn.microsoft.com/azure/databricks/admin/account-settings/serverless-quotas)).
 
-**Cost.**
+#### Cost
 
 - Classic compute cost includes Databricks units (DBUs) plus virtual machine,
   disk and network costs. For serverless services, the DBU cost already includes
   the virtual machine cost
   ([cost optimisation](https://learn.microsoft.com/azure/databricks/lakehouse-architecture/cost-optimization/best-practices)).
-- Also estimate storage, the NAT gateway or firewall, Private Link, log
+- Also estimate storage, the NAT gateway and firewall, Private Link, log
   ingestion and any secondary region. Prices are unverified.
 - Enable cluster auto termination to avoid paying for idle time
   ([cost optimisation](https://learn.microsoft.com/azure/databricks/lakehouse-architecture/cost-optimization/best-practices)).
@@ -411,15 +658,15 @@ The adopting organisation chooses these boundaries before onboarding.
 | Workspace option | Fit and trade-off |
 | --- | --- |
 | Per environment | Recommended minimum: separates production. Consumers share a workspace and need catalog and compute controls. |
-| Per environment and domain | Clearer ownership and cost; more networks, address space and operation. |
-| Per environment and consumer | Strongest separation; highest overhead. |
+| Per environment and domain | Clearer ownership and cost, with more networks, address space and operation. |
+| Per environment and consumer | Strongest separation and highest overhead. |
 
 | Catalog and managed table storage option | Fit and trade-off |
 | --- | --- |
-| Shared managed location for the metastore | Least setup; weak separation of data, keys and cost. |
-| Managed location per catalog | Recommended: separates storage permissions, recovery and cost by domain or environment; more accounts or containers to run. Product support unverified (DB-OPEN-006). |
+| Shared managed location for the metastore | Least setup, but weak separation of data, keys and cost. |
+| Managed location per catalog | Recommended: separates storage permissions, recovery and cost by domain or environment, with more accounts or containers to run. Product support unverified (DB-OPEN-006). |
 
-Workspaces in the same region can share a metastore, so catalog permissions and
+Workspaces in the same region can share a metastore. So catalog permissions and
 bindings, not workspace separation alone, must isolate data. Binding behaviour
 is unverified.
 
@@ -438,23 +685,45 @@ logs. A formal threat model and risk acceptance are missing.
 
 | Risk | Requirements and controls | Recommended mitigation and owner | Test and residual risk |
 | --- | --- | --- | --- |
-| DB-T1: unauthorised notebook, job or storage access | S-REQ-002; GR-001/002 | Entra identities, OAuth, catalog permissions, compute policies, restricted storage roles and private paths; security and platform. | Test allowed and denied access at each boundary and from each permitted compute type. Confirm users cannot create non-enforcing compute or read storage directly. Compromised identities remain. |
-| DB-T2: destructive jobs, deletion or compromised credentials | S-REQ-002/003 | Least privilege, restricted workspace and storage deletion, resource locks where they do not block the service, tested data recovery; data and security owners. | Test isolation and restore. Lock compatibility is unverified; changes after the last recovery point are lost. |
-| DB-T3: data exfiltration from compute | S-REQ-002; GR-001 | Controlled outbound path, approved destinations, audit review and no serverless compute yet; security and network. | Test denied destinations for classic compute. Misuse of approved destinations remains. |
-| DB-T4: compromised account, metastore or workspace administrator | S-REQ-002; GR-001/002 | Few named holders, time-bound access, emergency access and admin change alerts; security owner. | Review holders and test alerts. A compromised administrator can change tenant-wide or data-wide controls. |
+| DB-T1: unauthorised notebook, job or storage access | S-REQ-002; GR-001/002 | Entra identities, OAuth, catalog permissions, compute policies, restricted storage roles and private paths. Security and platform. | Test allowed and denied access at each boundary and from each permitted compute type. Confirm users cannot create non-enforcing compute or read storage directly. Compromised identities remain. |
+| DB-T2: destructive jobs, deletion or compromised credentials | S-REQ-002/003 | Least privilege, restricted workspace and storage deletion, resource locks where they do not block the service, tested data recovery. Data and security owners. | Test isolation and restore. Lock compatibility is unverified. Changes after the last recovery point are lost. |
+| DB-T3: data exfiltration from compute | S-REQ-002; GR-001 | Filtering firewall with approved destinations for classic compute. Serverless access restrictions and restricted network policy (DB-D1). Audit review. Security and network. | Test denied destinations for classic and serverless compute. **Open exposure:** serverless is not fully blocked, including in Standard workspaces upgraded to Premium that meet its requirements. Misuse of approved destinations remains. |
+| DB-T4: compromised account, metastore or workspace administrator | S-REQ-002; GR-001/002 | Few named holders, time-bound access, emergency access and admin change alerts. Security owner. | Review holders and test alerts. A compromised administrator can change tenant-wide or data-wide controls. |
 
-**Audit logging.** Use the `system.access.audit` system table, which Databricks
-recommends for account audit logs
+### Audit logging
+
+Use both sources:
+
+1. The `system.access.audit` system table, which Databricks recommends for
+   account audit logs
+   ([audit log delivery](https://learn.microsoft.com/azure/databricks/admin/account-settings/audit-log-delivery)).
+2. A diagnostic setting on each workspace, sending to a protected monitoring
+   destination. Diagnostic logs need the Premium plan
+   ([audit log delivery](https://learn.microsoft.com/azure/databricks/admin/account-settings/audit-log-delivery))
+   and omit account-level events
+   ([audit logs](https://learn.microsoft.com/azure/databricks/admin/account-settings/audit-logs)).
+   Do not rely on them alone.
+
+Databricks highly discourages moving audit data off the platform, because it can
+expose sensitive data and put the deployment at risk
 ([audit log delivery](https://learn.microsoft.com/azure/databricks/admin/account-settings/audit-log-delivery)).
-Azure diagnostic logs need the Premium plan
-([audit log delivery](https://learn.microsoft.com/azure/databricks/admin/account-settings/audit-log-delivery))
-and omit account-level events
-([audit logs](https://learn.microsoft.com/azure/databricks/admin/account-settings/audit-logs)).
-Do not rely on them alone. Restrict who can read the audit table. The adopting
-organisation supplies audit retention. System table retention and delay are
-unverified; export audit records if retention is too short. Alert on admin
-grants, token creation, network setting changes and workspace or catalog
-deletion.
+Diagnostic settings do move it. Give every export destination restricted access
+and a named owner.
+
+Restrict who can read the audit table. The adopting organisation supplies audit
+retention. The audit table keeps 395 days free, and account admins can set 30 to
+3,650 days for supported tables
+([system tables](https://learn.microsoft.com/azure/databricks/admin/system-tables/)).
+System table delay is unverified.
+
+Alert on these events:
+
+| Event | Source that records it |
+| --- | --- |
+| Account-level admin grants and network policy changes | `system.access.audit` only. Diagnostic logs omit them. |
+| Unity Catalog permission changes (`updatePermissions`) and catalog deletion | `system.access.audit` only. Diagnostic settings do not offer Unity Catalog events. |
+| Workspace admin changes, workspace object permission changes and token creation | Diagnostic logs or `system.access.audit`. |
+| Azure network setting changes and workspace deletion | Azure Activity Log (unverified for this use). |
 
 ## Pattern selection
 
@@ -468,9 +737,9 @@ Platform assessment only, not certification.
 
 | Pillar | Decisions | Trade-off and evidence gap |
 | --- | --- | --- |
-| Reliability | DB-D3 | A second region adds cost and effort; failover and restore untested. |
-| Security | DB-D2, DB-D5 | Private paths and central governance add dependencies; negative tests missing. |
-| Cost Optimization | DB-D4 | Auto termination adds startup delay; budgets and allocation unknown. |
+| Reliability | DB-D3 | A second region adds cost and effort. Failover and restore untested. |
+| Security | DB-D2, DB-D5 | Private paths and central governance add dependencies. Negative tests missing. |
+| Cost Optimization | DB-D4 | Auto termination adds startup delay. Budgets and allocation unknown. |
 | Operational Excellence | DB-D3, DB-D4 | Source control, runtime upgrades and runbooks not evidenced. |
 | Performance Efficiency | DB-D1, DB-D4 | No benchmark of data layout, concurrency or compute choice. |
 
@@ -481,7 +750,7 @@ Roles are recommended, not accepted. The shared baseline lifecycle applies.
 **Monitoring.** Enable system tables for billing, compute, workflow and audit
 data
 ([operational excellence](https://learn.microsoft.com/azure/databricks/lakehouse-architecture/operational-excellence/best-practices)).
-Microsoft does not automatically notify you of a zone outage; use the Azure
+Microsoft does not automatically notify you of a zone outage. Use the Azure
 Databricks status page and subscribe to status updates
 ([reliability](https://learn.microsoft.com/azure/reliability/reliability-databricks)).
 As a local recommendation, also set Azure Service Health alerts.
@@ -493,31 +762,63 @@ As a local recommendation, also set Azure Service Health alerts.
 | Quota pressure | Azure quota monitoring and Databricks limits. |
 | Cost | Azure Cost Management and billing system tables. |
 | Runtime end of support | Runtime release notes against the compute inventory. |
-| Audit events | `system.access.audit` and Azure Activity Log. |
+| Audit events | See [Audit logging](#audit-logging). |
 
 System table delay may make them unsuitable for urgent alerts. The adopting
 organisation supplies thresholds and alert routing.
 
 | Activity | Platform | Consumer or data owner |
 | --- | --- | --- |
-| Onboard | Assign workspace, compute policy, catalog and storage access. | Supply classification, workload profile and recovery needs; test access. |
+| Onboard | Assign workspace, compute policy, catalog and storage access. | Supply classification, workload profile and recovery needs. Test access. |
 | Operate | Monitor health, capacity, cost and audit events. | Own jobs, data quality and application alerts. |
-| Change | Plan runtime upgrades; review plans for replacement. | Test jobs, libraries and rollback. |
-| Offboard | Revoke access; remove compute and endpoints; delete only with authorisation. | Data owner authorises export, retention and disposal. |
+| Change | Plan runtime upgrades. Review plans for replacement. | Test jobs, libraries and rollback. |
+| Offboard | Revoke access. Remove compute and endpoints. Check the workspace does not host web sign-in. Delete only with authorisation. | Data owner authorises export, retention and disposal. |
 
 ## Deployment and guardrails
+
+### Setup order
+
+This order is a recommendation and has not been run. The tool and the
+least-privilege role for several steps are unverified (DB-OPEN-002).
+
+| Step | Do this | Who | It worked when |
+| --- | --- | --- | --- |
+| 1 | Choose DB-D5 boundaries, region, redundancy, subnet size and recovery targets. | Platform, security and data owners | Choices are recorded with an approver. |
+| 2 | Establish account admins and sync identities. | Account admin | Expected groups appear in the account. |
+| 3 | Restrict the default serverless network policy. | Account admin | The policy shows restricted access. |
+| 4 | Build the virtual network, subnets, outbound path, firewall and private DNS zones. | Network team | Routes and DNS links match the design. |
+| 5 | Deploy the Premium workspace with VNet injection, secure cluster connectivity and chosen redundancy. | Deployment identity (see below) | Workspace is running. |
+| 6 | Create the Private Link endpoints, then disable public access. | Network and platform | `nslookup` is private, sign-in works, public access fails. |
+| 7 | Enable the workspace storage firewall. With Azure CLI or PowerShell, read the [access connector warning](#workspace-storage-network) first. | Platform | A test cluster starts and public access to storage fails. |
+| 8 | Attach the metastore. Create the storage credential, external location and catalog, with private endpoints to data storage. | Account or metastore admin, plus a role assigner | The catalog appears and a cluster reads it. |
+| 9 | Restrict serverless access, set compute policies, disable tokens, set up secrets and worker encryption. | Workspace admin | The denial tests in the checklist pass. |
+| 10 | Add diagnostic settings and enable system tables. | Platform and monitoring | A test event appears in both sources. |
+| 11 | Grant consumer access and run the validation checklist. | Platform and consumers | Allowed access works and denied access fails. |
+
+### Terraform
 
 A workspace can be deployed with the `azurerm` provider
 ([Terraform workspace](https://learn.microsoft.com/azure/databricks/dev-tools/terraform/azure-workspace)),
 and an AzAPI form exists
 ([template reference](https://learn.microsoft.com/azure/templates/microsoft.databricks/workspaces)).
 
-The Databricks-maintained Terraform templates in the
-[Terraform quickstart](https://learn.microsoft.com/azure/databricks/getting-started/starter-journey/infra-setup/create-workspaces/azure/terraform)
-need Contributor at subscription scope; resource group Contributor is not enough
-because of the managed resource group. Role assignments in a deployment also
-need Owner, User Access Administrator or equivalent. The general least-privilege
-role for other deployments is unverified. Recommendations:
+Databricks maintains templates, linked from the
+[Terraform quickstart](https://learn.microsoft.com/azure/databricks/getting-started/starter-journey/infra-setup/create-workspaces/azure/terraform).
+Neither meets this design on its own.
+
+| Template | Covers | Does not give you |
+| --- | --- | --- |
+| Workspace and catalog | Virtual network, NAT gateway, workspace with secure cluster connectivity, metastore, access connector, storage and catalog. | Private Link, firewall filtering. |
+| Private Link | Compute plane Private Link, private endpoints for workspace storage, a serverless connectivity configuration and optional metastore assignment. | Inbound Private Link. The web interface stays public. |
+
+Neither description includes identity sync, compute policies, token controls,
+serverless restrictions or diagnostic settings.
+
+The templates need Contributor at subscription scope. Resource group Contributor
+is not enough because of the managed resource group. Templates that create role
+assignments also need Owner, or Contributor plus User Access Administrator. The
+general least-privilege role for other deployments is unverified.
+Recommendations:
 
 - Use a dedicated subscription or the narrowest workable custom role.
 - Use workload identity federation, with no stored secret.
@@ -526,11 +827,13 @@ role for other deployments is unverified. Recommendations:
 This repository implements no Databricks module. Azure Verified Module support
 and version are unverified.
 
+### Guardrails
+
 | Requirement and guardrail | Coverage | Owner |
 | --- | --- | --- |
-| S-REQ-002; [GR-001](../../guardrails/GR-001-network-isolation.md) | No Databricks Checkov, OPA or Azure Policy control established; assignment not evidenced. | Network and policy |
-| S-REQ-002; [GR-002](../../guardrails/GR-002-encryption-and-tls.md) | Same gap. | Security and engineering |
-| S-REQ-004; [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Same gap. | Governance and engineering |
+| S-REQ-002; [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | No Databricks Checkov, OPA or Azure Policy control established. Assignment not evidenced. | Network and policy |
+| S-REQ-002; [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | Same gap. | Security and engineering |
+| S-REQ-004; [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Same gap. | Governance and engineering |
 
 ## Promotion gates and acceptance
 
@@ -544,9 +847,14 @@ with no reviewer acceptance.
 - [ ] Review boundaries, administrators, threat model and residual risk.
 - [ ] Confirm region, compute and feature support with current sources.
 - [ ] Size subnets and prove the outbound path before deployment.
-- [ ] Confirm vCPU quota and VM sizes in each region.
+- [ ] Confirm vCPU quota and virtual machine sizes in each region.
 - [ ] Test private DNS, allowed and denied access, and that public access fails
   or matches the approved exception.
+- [ ] From a cluster node, test resolution of data storage and Key Vault, and
+  that a denied destination fails.
+- [ ] As a normal user, test that serverless notebooks and jobs cannot start and
+  that no serverless warehouse can be created. Record what still can.
+- [ ] Test that serverless traffic to a denied destination fails.
 - [ ] Test compute policies, personal access token denial and worker traffic
   encryption.
 - [ ] Test data restore and the chosen region recovery option.
@@ -559,24 +867,28 @@ with no reviewer acceptance.
 | ID | Gap and action | Owner |
 | --- | --- | --- |
 | DB-OPEN-001 | Choose the DB-D5 workspace and catalog options and name administrator holders. | Platform and security owners |
-| DB-OPEN-002 | Identify a pattern, deployment root and controls, including module version, provider argument support and built-in Azure Policy definitions. | Engineering and policy owners |
-| DB-OPEN-003 | Verify inbound Private Link and IP access controls, private DNS resolution, serverless network controls, workspace storage firewall, minimum TLS version, key loss behaviour and resource lock compatibility. | Network, security and evidence verifier |
+| DB-OPEN-002 | Identify a pattern, deployment root and controls, including module version, provider argument support, built-in Azure Policy definitions, setup tools and bootstrap roles. | Engineering and policy owners |
+| DB-OPEN-003 | Test inbound and compute plane Private Link, private DNS resolution, serverless network controls and the workspace storage firewall. Verify IP access controls, minimum TLS version, key loss behaviour and resource lock compatibility. | Network, security and evidence verifier |
 | DB-OPEN-004 | Verify region and feature availability, control plane placement, SLA percentage, prices, the bill effect of the tier upgrade and the secure cluster connectivity date. | Platform and evidence verifier |
-| DB-OPEN-005 | Design and verify data, metadata and workspace recovery, and how workspace storage redundancy is set or changed. | Data and platform owners |
-| DB-OPEN-006 | Verify access modes, compute policy controls, legacy path settings, secret scopes, token controls and catalog storage and binding behaviour. | Security, platform and evidence verifier |
+| DB-OPEN-005 | Design and verify data, metadata and workspace recovery. | Data and platform owners |
+| DB-OPEN-006 | Verify access modes, compute policy controls, legacy path settings, secret scopes, token controls, catalog storage and binding behaviour, and a test for worker traffic encryption. | Security, platform and evidence verifier |
+| DB-OPEN-007 | List the outbound destinations the firewall must allow for the region and workloads. | Network and platform owners |
+| DB-OPEN-008 | Find and verify a way to block every serverless product, or obtain risk acceptance for DB-T3. | Security owner |
 
 ## Related artefacts and sources
 
 - [Shared design baseline](selection-platform-common.md)
 - [Analytics selection guide](../../tech-select-guide/technology-selection-guide-analytics.md)
-- [ADR catalogue](../../adrs/README.md) and [data patterns](../../patterns/data/README.md)
-- DB-SRC-001 — [Azure Databricks introduction](https://learn.microsoft.com/azure/databricks/introduction/):
-  further reading; no statement in this design rests on it.
-- DB-SRC-002 — [High-level architecture](https://learn.microsoft.com/azure/databricks/getting-started/high-level-architecture)
-- DB-SRC-003 — [Standard tier](https://learn.microsoft.com/azure/databricks/admin/account-settings/standard-tier)
+- [ADR catalogue](../../standards/decisions/README.md) and [data patterns](../../patterns/data/README.md)
+- DB-SRC-001: [Azure Databricks introduction](https://learn.microsoft.com/azure/databricks/introduction/).
+  Further reading. No statement in this design rests on it.
+- DB-SRC-002: [High-level architecture](https://learn.microsoft.com/azure/databricks/getting-started/high-level-architecture)
+- DB-SRC-003: [Standard tier](https://learn.microsoft.com/azure/databricks/admin/account-settings/standard-tier)
 
-Product statements rest on the Microsoft Learn pages linked beside them, with
-quotes recorded in `sources/claims/azure-databricks-platform.yaml`. Some
-statements added at review have no quote yet; that file lists them under
-`unverified`. The pages were not opened while writing, so `sources_checked` is
-not set. No Azure deployment, test or independent review is evidenced.
+Product statements rest on the Microsoft Learn pages linked beside them.
+AI agents drafted this document and collected quotes into
+`sources/claims/azure-databricks-platform.yaml`. A script checks that each quote
+is on its page. It does not check that the quote supports the whole statement,
+and not every statement has a quote. No person has checked the sources, so
+`sources_checked` is not set. Before you rely on a statement, open its page and
+read it. No Azure deployment, test or independent review is evidenced.

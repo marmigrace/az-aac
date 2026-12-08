@@ -5,7 +5,7 @@ import re
 
 from repo_docs import ROOT, finish, load_yaml, schema_errors
 
-REGISTER = "architecture/guardrails/coverage.yaml"
+REGISTER = "architecture/standards/all-resources/coverage.yaml"
 # Control name to its folder under infra/policy-as-code.
 CONTROLS = {"checkov": "checkov", "opa": "opa", "opa_test": "opa", "azure_policy": "azure-policy"}
 
@@ -72,7 +72,7 @@ def folder_errors(services):
 def main():
     register = load_yaml(ROOT / REGISTER)
     errors = schema_errors(register, "guardrail-coverage.schema.json", REGISTER)
-    guardrails = sorted(p.name[:6] for p in ROOT.glob("architecture/guardrails/GR-*.md"))
+    guardrails = sorted(p.name[:6] for p in ROOT.glob("architecture/standards/all-resources/GR-*.md"))
     modules = sorted(
         m.relative_to(ROOT / "infra/terraform/modules").as_posix()
         for m in ROOT.glob("infra/terraform/modules/*/*/")

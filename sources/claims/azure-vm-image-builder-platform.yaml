@@ -1,0 +1,481 @@
+document: architecture/reference-architectures/compute/azure-vm-image-builder-platform.md
+claims:
+  - id: VMIB-001
+    claim: "Image Builder is a managed service built on HashiCorp Packer."
+    url: https://learn.microsoft.com/azure/virtual-machines/image-builder-overview
+    quote: "VM Image Builder, which is built on HashiCorp Packer, gives you the benefits of a managed service."
+  - id: VMIB-002
+    claim: "Images start from Marketplace or custom sources and can go to Compute Gallery, managed images or VHDs."
+    url: https://learn.microsoft.com/azure/virtual-machines/image-builder-overview
+    quote: "VM Image Builder lets you start with Windows or Linux images either from Azure Marketplace or as existing custom images, and then add your own customizations. You can also specify where you want your resulting images to be hosted in Azure Compute Gallery (formerly Shared Image Gallery), as managed images or as VHDs."
+  - id: VMIB-003
+    claim: "Only generalised source images are supported."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-json
+    quote: "Azure Image Builder only supports generalized images as source images, specialized images aren't supported at this time."
+  - id: VMIB-004
+    claim: "Managed images are a legacy target; use Compute Gallery for production."
+    url: https://learn.microsoft.com/azure/reliability/reliability-vm-image-builder
+    quote: "which are a legacy distribution target. This article doesn't cover managed images. For production scenarios, use Azure Compute Gallery."
+  - id: VMIB-005
+    claim: "The service is offered only in listed regions, but images can be distributed elsewhere."
+    url: https://learn.microsoft.com/azure/virtual-machines/image-builder-overview
+    quote: "You can still distribute images outside these regions."
+  - id: VMIB-006
+    claim: "Image Builder offers no availability SLA."
+    url: https://learn.microsoft.com/azure/reliability/reliability-vm-image-builder
+    quote: "Azure VM Image Builder doesn't provide an availability service-level agreement (SLA)."
+  - id: VMIB-007
+    claim: "Builds are not zone resilient."
+    url: https://learn.microsoft.com/azure/reliability/reliability-vm-image-builder
+    quote: "VM Image Builder doesn't support availability zones and doesn't provide a zone-resilience guarantee for image templates or build operations."
+  - id: VMIB-008
+    claim: "The service is single-region with no built-in failover."
+    url: https://learn.microsoft.com/azure/reliability/reliability-vm-image-builder
+    quote: "Azure VM Image Builder is a single-region service and doesn't provide built-in multiregion failover."
+  - id: VMIB-009
+    claim: "Building through a regional outage means running independent build environments in several regions."
+    url: https://learn.microsoft.com/azure/reliability/reliability-vm-image-builder
+    quote: "If you need to keep building images during a region outage, you're responsible for deploying and operating independent build environments in multiple regions."
+  - id: VMIB-010
+    claim: "Gallery replicas default to locally redundant storage; choose ZRS per target region for zone resilience."
+    url: https://learn.microsoft.com/azure/reliability/reliability-vm-image-builder
+    quote: "The default is locally redundant storage (LRS), which isn't resilient to zone failures."
+  - id: VMIB-011
+    claim: "Gallery replication is asynchronous and a version is usable in a region only once replicated."
+    url: https://learn.microsoft.com/azure/reliability/reliability-vm-image-builder
+    quote: "Replication is asynchronous, and you can use an image version in a target region only after replication to that region finishes."
+  - id: VMIB-012
+    claim: "If the gallery home region is down, gallery resources cannot be created or updated."
+    url: https://learn.microsoft.com/azure/reliability/reliability-vm-image-builder
+    quote: "if the region that contains the gallery resource is unavailable, you can't create or update gallery resources."
+  - id: VMIB-013
+    claim: "A VHD in the service-managed storage account is deleted with the image template."
+    url: https://learn.microsoft.com/azure/reliability/reliability-vm-image-builder
+    quote: "When you delete the image template, the service also deletes the VHD."
+  - id: VMIB-014
+    claim: "Unplanned geo-failover of VHD storage can lose data not yet replicated."
+    url: https://learn.microsoft.com/azure/reliability/reliability-vm-image-builder
+    quote: "Geo-replication is asynchronous, so an unplanned failover might lose data that wasn't replicated."
+  - id: VMIB-015
+    claim: "The service is not a backup process; keep definitions in source control."
+    url: https://learn.microsoft.com/azure/reliability/reliability-vm-image-builder
+    quote: "Azure VM Image Builder doesn't replace your backup and recovery process."
+  - id: VMIB-016
+    claim: "The service runs a container instance that deploys a build VM on a separate subnet."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-networking
+    quote: "and the build VM must be placed on a separate subnet."
+  - id: VMIB-017
+    claim: "Without an existing virtual network, the overview says a public IP and NSG are deployed."
+    url: https://learn.microsoft.com/azure/virtual-machines/image-builder-overview
+    quote: "If you build an image without using an existing virtual network, VM Image Builder also deploys a public IP and network security group"
+  - id: VMIB-018
+    claim: "The networking page says no public IP is deployed for direct connectivity."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-networking
+    quote: "AIB does not deploy a public IP for direct connectivity"
+  - id: VMIB-019
+    claim: "Bringing both subnets is recommended for most scenarios."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-networking
+    quote: "This topology is the recommended option for most scenarios because it gives you full control over both subnets"
+  - id: VMIB-020
+    claim: "The virtual network must be in the service region."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-networking
+    quote: "The virtual network must be in the same region as the VM Image Builder service region."
+  - id: VMIB-021
+    claim: "The container instance subnet must differ from the build subnet and be delegated to Container Instances."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-json
+    quote: "This subnet must be delegated to the ACI service so that it can be used to deploy ACI resources."
+  - id: VMIB-022
+    claim: "Allow-listing service IPs on storage firewalls is unsupported."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-networking
+    quote: "IP-based allow-listing of AIB service IPs on storage account firewalls isn't a supported configuration."
+  - id: VMIB-023
+    claim: "Customer-supplied subnets need explicit outbound access where builds use it, because new networks default to private subnets after 31 March 2026."
+    url: https://learn.microsoft.com/azure/virtual-machines/image-builder-api-update-release-notes
+    quote: "After March 31, 2026, new virtual networks in Azure will default to creation of private subnets which can no longer use default outbound access connectivity."
+  - id: VMIB-024
+    claim: "A user-assigned identity with image permissions is needed to distribute images."
+    url: https://learn.microsoft.com/azure/virtual-machines/image-builder-overview
+    quote: "you need to create an Azure user-assigned identity that has permissions to read and write images."
+  - id: VMIB-025
+    claim: "The template identity is not added to the build VM automatically."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-json
+    quote: "By default, the identity you created for the image template resource won't automatically be added to the build VM."
+  - id: VMIB-026
+    claim: "The staging resource group is sensitive: access to it exposes the template and build VM identities."
+    url: https://learn.microsoft.com/azure/virtual-machines/image-builder-best-practices
+    quote: "VM Image Builder delegates privileges associated with the template identity and the build VM identity to resources in this resource group."
+  - id: VMIB-027
+    claim: "Access to an image template lets a principal change the images it creates."
+    url: https://learn.microsoft.com/azure/virtual-machines/image-builder-best-practices
+    quote: "A principal that has access to your image template can run, delete, or tamper with it."
+  - id: VMIB-028
+    claim: "Credentials must not be placed in templates or customiser files."
+    url: https://learn.microsoft.com/azure/virtual-machines/image-builder-best-practices
+    quote: "Do not put any credentials in the image template or in files used for Shell, PowerShell, and File Customizers & Validators."
+  - id: VMIB-029
+    claim: "End-to-end encryption at rest of the build VM needs a build size with no local temporary disk."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-json
+    quote: "Require end to end encryption at rest of the build VM, you need to specify the support build VM size that doesn't use local temporary disks."
+  - id: VMIB-030
+    claim: "A Key Vault with public access disabled is not supported."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-troubleshoot
+    quote: "The preceding policy violation error is a result of using an Azure key vault with public access disabled. At this time, VM Image Builder doesn't support this configuration."
+  - id: VMIB-031
+    claim: "Gallery images encrypted with customer-managed keys cannot return to platform-managed keys."
+    url: https://learn.microsoft.com/azure/virtual-machines/image-version-encryption
+    quote: "After you've used your own keys to encrypt an image, you can't go back to using platform-managed keys for encrypting those images."
+  - id: VMIB-032
+    claim: "Compute Gallery images are encrypted at rest with 256-bit AES by default."
+    url: https://learn.microsoft.com/azure/virtual-machines/image-version-encryption
+    quote: "These images are automatically encrypted through server-side 256-bit encryption"
+  - id: VMIB-033
+    claim: "Build timeout defaults to 240 minutes, with a 6 minute minimum and 960 minute maximum."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-json
+    quote: "the default value is used, which is 240 minutes or four hours. The minimum value is 6 minutes, and the maximum value is 960 minutes or 16 hours."
+  - id: VMIB-034
+    claim: "Builds need the Microsoft.ContainerInstance resource provider registered and enough Container Instances quota."
+    url: https://learn.microsoft.com/azure/reliability/reliability-vm-image-builder
+    quote: "To run image builds, register the Microsoft.ContainerInstance resource provider and ensure that your subscription has sufficient Container Instances quota."
+  - id: VMIB-035
+    claim: "The File customiser suits only files under 20 MB."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-troubleshoot
+    quote: "customizer is suitable only for small (less than 20 MB) file downloads."
+  - id: VMIB-036
+    claim: "Submitting over an existing image template fails because update and upgrade are not supported."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-troubleshoot
+    quote: "Update/Upgrade of image templates is currently not supported"
+  - id: VMIB-037
+    claim: "The template resource is immutable and cannot be moved."
+    url: https://learn.microsoft.com/azure/virtual-machines/image-builder-overview
+    quote: "The image template resource is immutable, and it contains links to resources and the staging resource group. Therefore, this resource type doesn't support being moved."
+  - id: VMIB-038
+    claim: "Default build size is Standard_D1_v2 for Gen1 and Standard_D2ds_v4 for Gen2."
+    url: https://learn.microsoft.com/azure/virtual-machines/image-builder-overview
+    quote: "for Gen1 images and Standard_D2ds_v4 for Gen2 images, along with the storage and networking"
+  - id: VMIB-039
+    claim: "TrustedLaunchSupported works only when both source and distributed image are of that type."
+    url: https://learn.microsoft.com/azure/virtual-machines/image-builder-overview
+    quote: "it's important that the source and distribute must both be TrustedLaunchSupported for it to be supported."
+  - id: VMIB-040
+    claim: "The output keeps the source Hyper-V generation."
+    url: https://learn.microsoft.com/azure/virtual-machines/image-builder-overview
+    quote: "Keep in mind that the distributed image is always in the same generation as the provided image."
+  - id: VMIB-041
+    claim: "The staging resource group and storage account remain after a build until the template is deleted."
+    url: https://learn.microsoft.com/azure/virtual-machines/image-builder-overview
+    quote: "When the build finishes, all resources are deleted, except for the staging resource group and the storage account."
+  - id: VMIB-042
+    claim: "Lock image templates against accidental deletion."
+    url: https://learn.microsoft.com/azure/virtual-machines/image-builder-best-practices
+    quote: "To prevent image templates from being accidentally deleted, use resource locks on them."
+  - id: VMIB-043
+    claim: "API version 2024-02-01 and later rejects wrongly cased or unknown fields."
+    url: https://learn.microsoft.com/azure/virtual-machines/image-builder-api-update-release-notes
+    quote: "VM Image Builder API version 2024-02-01 and later enforces case sensitivity for all fields."
+  - id: VMIB-044
+    claim: "Automatic triggers stop after repeated consecutive build failures."
+    url: https://learn.microsoft.com/azure/virtual-machines/image-builder-api-update-release-notes
+    quote: "Automatic image creation via triggers is deactivated if the image template build fails multiple times consecutively."
+  - id: VMIB-045
+    claim: "Scripts that change firewall, SSH or WinRM can disconnect the build."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-troubleshoot
+    quote: "enabling or configuring a firewall in the script can block the previously mentioned ports."
+  - id: VMIB-046
+    claim: "VHD outputs can no longer provision VMs after unmanaged disk retirement."
+    url: https://learn.microsoft.com/azure/virtual-machines/image-builder-api-update-release-notes
+    quote: "After the unmanaged disks retirement, you will still be able to use AIB to create VHD artifacts, but those VHDs will not be able to provision new VMs."
+  - id: VMIB-047
+    claim: "API version 2019-05-01-preview is deprecated but still supported."
+    url: https://learn.microsoft.com/azure/virtual-machines/image-builder-api-update-release-notes
+    quote: "The following API is deprecated but still supported:"
+  - id: VMIB-048
+    claim: "The resource type is Microsoft.VirtualMachineImages/imageTemplates, usable through the AzAPI provider."
+    url: https://learn.microsoft.com/azure/templates/microsoft.virtualmachineimages/imagetemplates
+    quote: "type = \"Microsoft.VirtualMachineImages/imageTemplates@2025-10-01\""
+  - id: VMIB-049
+    claim: "Microsoft lists an Azure Verified Module for image templates."
+    url: https://learn.microsoft.com/azure/templates/microsoft.virtualmachineimages/imagetemplates
+    quote: "AVM Resource Module for Virtual Machine Image Template"
+  - id: VMIB-050
+    claim: "Diagnose failed builds from lastRunStatus and the customisation log."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-troubleshoot
+    quote: "For image build failures, get the error from lastRunStatus, and then review the details in the customization.log file."
+  - id: VMIB-051
+    claim: "Build logs are kept in the staging resource group storage account."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-troubleshoot
+    quote: "the customization and validation logs are stored in a container within the storage account in the staging resource group"
+  - id: VMIB-052
+    claim: "Use Azure Service Health to watch incidents affecting the build region."
+    url: https://learn.microsoft.com/azure/reliability/reliability-vm-image-builder
+    quote: "to monitor planned maintenance and service incidents that might affect your build region."
+  - id: VMIB-053
+    claim: "Compute, networking and storage are charged at normal Azure rates."
+    url: https://learn.microsoft.com/azure/virtual-machines/image-builder-overview
+    quote: "You'll incur some compute, networking, and storage costs when you create, build, and store images by using VM Image Builder."
+  - id: VMIB-054
+    claim: "Replication to other regions can incur egress charges."
+    url: https://learn.microsoft.com/azure/virtual-machines/image-builder-overview
+    quote: "VM Image Builder distributes the image to your chosen regions, which might incur network egress charges."
+  - id: VMIB-055
+    claim: "Azure Hybrid Benefit for Windows Server is not supported."
+    url: https://learn.microsoft.com/azure/virtual-machines/image-builder-overview
+    quote: "The Azure Image Builder service currently does not support Azure Hybrid Benefit for Windows Server at this time."
+  - id: VMIB-056
+    claim: "A supplied container instance subnet must allow outbound access to the internet and to the build subnet."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-json
+    quote: "This subnet must allow outbound access to the Internet and to the subnet specified in subnetId."
+  - id: VMIB-057
+    claim: "With added NSG rules, the container instance subnet needs outbound internet ports 443 and 445."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-json
+    quote: "To the Internet on port 443 (for provisioning the container image). To the Internet on port 445 (for mounting file share from Azure Storage)."
+  - id: VMIB-058
+    claim: "The build subnet must allow inbound SSH or WinRM from the container instance subnet."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-json
+    quote: "To Port 22 (for ssh/Linux) and Port 5986 (for WinRM/Windows) from the subnet specified in containerInstanceSubnetId"
+  - id: VMIB-059
+    claim: "The build subnet needs outbound access where build or validation scripts need it."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-json
+    quote: "If any customization or validation scripts running in the build or validation VMs need outbound access then this subnet should also allow such access."
+  - id: VMIB-060
+    claim: "For firewalled artefact storage, allow the container instance subnet on the storage account firewall."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-networking
+    quote: "Allow-list the ACI subnet in the storage account firewall."
+  - id: VMIB-061
+    claim: "The container instance subnet and the storage account must be reachable from each other."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-networking
+    quote: "The ACI subnet and the storage account must be reachable from each other over the network."
+  - id: VMIB-062
+    claim: "TrustedLaunch and ConfidentialVM images are not supported as source images."
+    url: https://learn.microsoft.com/azure/virtual-machines/image-builder-overview
+    quote: "TrustedLaunch Not supported as a source image ConfidentialVM Not supported as a source image"
+  - id: VMIB-063
+    claim: "The unmanaged disk migration deadline linked from the release notes was 31 March 2026."
+    url: https://learn.microsoft.com/azure/virtual-machines/image-builder-api-update-release-notes
+    quote: "Migrate your Azure unmanaged disks by March 31, 2026"
+  - id: VMIB-064
+    claim: "You can supply your own staging resource group."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-json
+    quote: "You can create your own resource group and specify it in the stagingResourceGroup section or have Image Builder create one on your behalf."
+  - id: VMIB-065
+    claim: "A supplied staging resource group must be unused by another template, empty, in the template region and grant the template identity Contributor or Owner. The design uses Contributor only."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-json
+    quote: "The staging resource group specified cannot be associated with another image template, must be empty (no resources inside), in the same region as the image template, and have either \"Contributor\" or \"Owner\" RBAC applied to the identity assigned to the Azure Image Builder image template resource."
+  - id: VMIB-066
+    claim: "excludeFromLatest stops an image version being used as the latest version."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-json
+    quote: "allows you to mark the image version you create not be used as the latest version in the gallery definition"
+  - id: VMIB-067
+    claim: "API 2024-02-01 added updates to vmProfile."
+    url: https://learn.microsoft.com/azure/virtual-machines/image-builder-api-update-release-notes
+    quote: "This version adds support for updating the vmProfile property"
+  - id: VMIB-068
+    claim: "The Dv2 series retires on 1 May 2028."
+    url: https://learn.microsoft.com/azure/virtual-machines/sizes/lifecycle/retirements-and-capacity-restrictions
+    quote: "Dv2-series Announced 03/31/25 05/01/28"
+  - id: VMIB-069
+    claim: "New subscriptions cannot deploy the capacity-restricted series."
+    url: https://learn.microsoft.com/azure/virtual-machines/sizes/lifecycle/retirements-and-capacity-restrictions
+    quote: "New subscriptions can't deploy the affected VM series."
+  - id: VMIB-070
+    claim: "Capacity growth restrictions begin in July 2026."
+    url: https://learn.microsoft.com/azure/virtual-machines/sizes/lifecycle/retirements-and-capacity-restrictions
+    quote: "Capacity growth restrictions for the impacted VM series begin in July 2026."
+  - id: VMIB-071
+    claim: "Use Current VM sizes for new deployments."
+    url: https://learn.microsoft.com/azure/virtual-machines/sizes/lifecycle/retirements-and-capacity-restrictions
+    quote: "Use Current sizes for new deployments."
+  - id: VMIB-072
+    claim: "The template reference suggests Standard_D2_v2 or equivalent for Windows builds."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-json
+    quote: "Running Windows builds, you should use \"Standard_D2_v2\" or equivalent VM size."
+  - id: VMIB-073
+    claim: "A CMK-encrypted gallery image version cannot be the source of another version."
+    url: https://learn.microsoft.com/azure/virtual-machines/image-version-encryption
+    quote: "ACG Image version source encrypted with CMK cannot be used as source to create another ACG Image version."
+  - id: VMIB-074
+    claim: "Resources in a staging group the service did not create are deleted with the template, given permission."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-json
+    quote: "those resources will be deleted after the image template is deleted, given the Image Builder service has the appropriate permissions or role required to delete resources."
+  - id: VMIB-075
+    claim: "From API 2025-03-03 new image definitions default to Gen2 and TrustedLaunchSupported (preview section)."
+    url: https://learn.microsoft.com/azure/virtual-machines/azure-compute-gallery
+    quote: "Starting with API 2025-03-03, all new Compute Gallery image definitions default to"
+  - id: VMIB-076
+    claim: "Trusted Launch validation is in preview."
+    url: https://learn.microsoft.com/azure/virtual-machines/azure-compute-gallery
+    quote: "Trusted Launch validation for Azure Compute Gallery images is currently in preview."
+  - id: VMIB-077
+    claim: "NSG default rules generally allow the required accesses."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-json
+    quote: "allow these accesses. However, if you add more security rules to your NSGs then the following accesses must still be allowed"
+  - id: VMIB-078
+    claim: "A separate build VM identity needs the template identity to hold Managed Identity Operator on it."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-json
+    quote: "must have the \"Managed Identity Operator\" role assignment on all the user assigned identities"
+  - id: VMIB-079
+    claim: "The template identity needs subnet join permission on the container instance subnet."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-json
+    quote: "must have permission to perform 'Microsoft.Network/virtualNetworks/subnets/join/action' action on this subnet's scope."
+  - id: VMIB-080
+    claim: "Supplying the container instance subnet needs API 2024-02-01 or later."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-networking
+    quote: "This option, including the containerInstanceSubnetId subfield, is available starting with API version 2024-02-01."
+  - id: VMIB-081
+    claim: "Microsoft advises at least three replicas for production images."
+    url: https://learn.microsoft.com/azure/virtual-machines/azure-compute-gallery
+    quote: "Keep a minimum of three replicas for production images."
+  - id: VMIB-082
+    claim: "Gallery limit of 100 galleries."
+    url: https://learn.microsoft.com/azure/virtual-machines/azure-compute-gallery
+    quote: "You can have a maximum of 100 galleries per subscription, per region."
+  - id: VMIB-083
+    claim: "Gallery limit of 1,000 image definitions."
+    url: https://learn.microsoft.com/azure/virtual-machines/azure-compute-gallery
+    quote: "You can have a maximum of 1,000 image definitions per subscription, per region."
+  - id: VMIB-084
+    claim: "Gallery limit of 10,000 image versions."
+    url: https://learn.microsoft.com/azure/virtual-machines/azure-compute-gallery
+    quote: "You can have a maximum of 10,000 image versions per subscription, per region."
+  - id: VMIB-085
+    claim: "At most 100 replicas per image version."
+    url: https://learn.microsoft.com/azure/virtual-machines/azure-compute-gallery
+    quote: "You can have a maximum 100 replicas per image version."
+  - id: VMIB-086
+    claim: "Use gallery-level resource locks against accidental deletion."
+    url: https://learn.microsoft.com/azure/virtual-machines/azure-compute-gallery
+    quote: "To prevent accidental deletion of images, use resource locks at the gallery level."
+  - id: VMIB-087
+    claim: "BlockDeletionBeforeEndOfLife blocks deletion before end of support."
+    url: https://learn.microsoft.com/azure/virtual-machines/azure-compute-gallery
+    quote: "To block deletion of the image before its end-of-support date, set BlockDeletionBeforeEndOfLife"
+  - id: VMIB-088
+    claim: "allowDeletionOfReplicatedLocations false protects replicated regions."
+    url: https://learn.microsoft.com/azure/virtual-machines/azure-compute-gallery
+    quote: "set safetyProfile.allowDeletionOfReplicatedLocations to false on image versions."
+  - id: VMIB-089
+    claim: "Replication status is visible per region."
+    url: https://learn.microsoft.com/azure/virtual-machines/azure-compute-gallery
+    quote: "While the replication is happening, you can view its status per region."
+  - id: VMIB-090
+    claim: "The template identity needs read access to storage containers."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-permissions-cli
+    quote: "If you're accessing Azure storage, then the user-assigned identity you create needs permissions to read private or public containers."
+  - id: VMIB-091
+    claim: "Storage Blob Data Reader is used for private containers."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-permissions-cli
+    quote: "--role \"Storage Blob Data Reader\""
+  - id: VMIB-092
+    claim: "The template identity is used only at submission and is not available to the build VM."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-permissions-cli
+    quote: "VM Image Builder only uses the identity at the time that you submit the image template. The build VM doesn't have access to the identity during image build."
+  - id: VMIB-093
+    claim: "Distribution to a gallery needs gallery actions."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-permissions-cli
+    quote: "Microsoft.Compute/galleries/images/versions/write"
+  - id: VMIB-094
+    claim: "Distribution needs image actions in the distribution resource group."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-permissions-cli
+    quote: "needs the following Azure Actions permissions in the distribution resource group"
+  - id: VMIB-095
+    claim: "A Windows source with a pre-existing staging group and network needs Contributor for the first-party service principal."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-json
+    quote: "You will need to assign the contributor role to the resource group for the service principal corresponding to Azure Image Builder's first party app"
+  - id: VMIB-096
+    claim: "Without that grant the build fails with a disk authorisation error."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-troubleshoot
+    quote: "This error happens when you try to specify a preexisting resource group and virtual network to the VM Image Builder service with a Windows source image."
+  - id: VMIB-097
+    claim: "Azure Policy must not block required staging resources."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-troubleshoot
+    quote: "Be sure to verify that Azure Policy doesn't prevent VM Image Builder from creating or using necessary resources."
+  - id: VMIB-098
+    claim: "The service needs to create a storage account without a firewall."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-troubleshoot
+    quote: "Create a storage account without a firewall."
+  - id: VMIB-099
+    claim: "Triggers deactivate after consecutive failures and reactivate after a successful manual build."
+    url: https://learn.microsoft.com/azure/virtual-machines/image-builder-triggers-how-to
+    quote: "Once a manual build succeeds, the automatic triggers are reactivated."
+  - id: VMIB-100
+    claim: "A healthy trigger reports Healthy and active."
+    url: https://learn.microsoft.com/azure/virtual-machines/image-builder-triggers-how-to
+    quote: "the code should say Healthy and the message should say Trigger is active."
+  - id: VMIB-101
+    claim: "Limit of 100 triggers per region per subscription."
+    url: https://learn.microsoft.com/azure/virtual-machines/image-builder-triggers-how-to
+    quote: "There's a limit of 100 triggers per region per subscription."
+  - id: VMIB-102
+    claim: "A successfully created template has provisioningState Succeeded."
+    url: https://learn.microsoft.com/azure/virtual-machines/image-builder-triggers-how-to
+    quote: "The image template should have \"Succeeded\" in the provisioningState"
+  - id: VMIB-103
+    claim: "Triggers were released as preview."
+    url: https://learn.microsoft.com/azure/virtual-machines/image-builder-api-update-release-notes
+    quote: "Triggers are now available in preview to set up automatic image builds."
+  - id: VMIB-104
+    claim: "A source version of latest is evaluated at build time."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-json
+    quote: "the version is evaluated when the image build takes place, not when the template is submitted."
+  - id: VMIB-105
+    claim: "sha256Checksum is validated by Image Builder."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-json
+    quote: "you generate this value locally, and then Image Builder will checksum and validate."
+  - id: VMIB-106
+    claim: "A gallery image version can be a source for a new version."
+    url: https://learn.microsoft.com/azure/virtual-machines/image-version
+    quote: "or an image version in another gallery."
+  - id: VMIB-116
+    claim: "Listed image version sources are in the same gallery or another gallery in the same subscription."
+    url: https://learn.microsoft.com/azure/virtual-machines/image-version
+    quote: "Other image versions either in the same gallery or another gallery in the same subscription."
+  - id: VMIB-107
+    claim: "Purchase plan information must match for third-party descended images."
+    url: https://learn.microsoft.com/azure/virtual-machines/image-version
+    quote: "the plan information must match exactly the plan information from the third-party image."
+  - id: VMIB-108
+    claim: "Failed validation blocks distribution by default."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-json
+    quote: "By default, if validation fails and this property is set to false, the output image(s) won't be distributed."
+  - id: VMIB-109
+    claim: "The Gen2 default size series has local temporary storage."
+    url: https://learn.microsoft.com/azure/virtual-machines/sizes/general-purpose/ddsv4-series
+    quote: "Local temporary storage Supported"
+  - id: VMIB-110
+    claim: "Providers to register include these."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder
+    quote: "az provider register -n Microsoft.VirtualMachineImages"
+  - id: VMIB-111
+    claim: "VM Image Builder does not create the gallery or image definition."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder
+    quote: "VM Image Builder doesn't create the gallery and image definition for you."
+  - id: VMIB-112
+    claim: "RBAC propagation can take up to about 30 minutes."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder
+    quote: "relies on RBAC propagation, which can take up to ~30 minutes"
+  - id: VMIB-113
+    claim: "Each build might deploy one container instance of four cores."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-troubleshoot
+    quote: "Each image build might deploy up to one temporary Azure Container Instances resource (of four standard cores)"
+  - id: VMIB-114
+    claim: "Logs are in the packerlogs container."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-troubleshoot
+    quote: "choose the packerlogs container."
+  - id: VMIB-115
+    claim: "Run state values."
+    url: https://learn.microsoft.com/python/api/azure-mgmt-imagebuilder/azure.mgmt.imagebuilder.models.imagetemplatelastrunstatus
+    quote: "\"Running\", \"Canceling\", \"Succeeded\", \"PartiallySucceeded\", \"Failed\", and \"Canceled\"."
+unverified:
+  - "Which Key Vault and which build types the public access limitation affects."
+  - "Effect of deleting a gallery image version on consumers, recovery, the effect of deletion protections, and promotion and withdrawal methods."
+  - "Whether staging storage account network exposure can be reduced."
+  - "Private endpoint support for artefact storage, the build VM path to it, which component reads files and when, and pipeline identity permissions."
+  - "Current support status of triggers."
+  - "Whether a public IP is deployed when no virtual network is supplied: the overview and networking pages differ. Check actual resources."
+  - "Windows-specific network topology behaviour; the networking page is marked as applying to Linux VMs."
+  - "Encryption options, including customer-managed keys, for the staging storage account, build disks and template resource."
+  - "Minimum TLS settings."
+  - "A service-specific limit on image templates or concurrent builds per subscription."
+  - "Diagnostic settings, platform metrics or alerts for the image template resource."
+  - "No retirement announcement for VM Image Builder itself was found; that is not a support commitment."
+  - "azurerm provider support for image templates and the pinned version and inputs of the AVM Terraform module."
+  - "Azure Policy, Checkov or OPA coverage specific to image templates."

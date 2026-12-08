@@ -1,0 +1,30 @@
+flowchart LR
+  customer["External: customer or business customer"]
+  app["External: application"]
+  admins["External: identity administrators"]
+  proxy["Optional: custom domain reverse proxy"]
+  subgraph tenant["Trust boundary: external tenant"]
+    signin["Not in code: sign-up and sign-in flows"]
+    directory["Not in code: customer directory"]
+  end
+  extension["Optional: publicly accessible extension API"]
+  idp["Optional: external identity provider"]
+  subgraph workforce["Trust boundary: workforce tenant subscription"]
+    billing["External: linked billing subscription"]
+    monitor["Optional, preview: Azure Monitor and Log Analytics"]
+  end
+  customer -->|"use"| app
+  app -->|"request sign-in"| signin
+  customer -->|"authenticate, default domain"| signin
+  customer -.->|"authenticate, custom domain"| proxy
+  proxy -.->|"forward"| signin
+  admins -->|"manage"| signin
+  signin -->|"read and write accounts"| directory
+  signin -.->|"call during flow"| extension
+  signin -.->|"federate sign-in"| idp
+  tenant -->|"billed through"| billing
+  tenant -.->|"send logs"| monitor
+  classDef notincode stroke-width:4px
+  classDef external stroke-width:1px,stroke-dasharray:5 5
+  class signin,directory notincode
+  class customer,app,admins,proxy,extension,idp,billing,monitor external

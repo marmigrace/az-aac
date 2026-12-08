@@ -1,9 +1,13 @@
 # Policy as code
 
 This directory contains automated controls corresponding to
-[architecture guardrails](../../architecture/guardrails/). Each `GR-xxx`
+[architecture guardrails](../../architecture/standards/all-resources/). Each `GR-xxx`
 guardrail must have aligned Checkov, OPA with `*_test.rego` unit tests, and
 Azure Policy definitions.
+
+These controls check only some of the musts in the
+[resource standards](../../architecture/standards/README.md). They do not check
+that a pattern meets a standard.
 
 The [ACR-scoped controls](ACR.md) include Checkov checks, OPA policies and
 unit tests, and Azure Policy definitions for selected aspects of GR-001,
