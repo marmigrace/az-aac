@@ -63,18 +63,18 @@ criteria and actual consumer needs are missing.
 
 | ID | Requirement and source | Design, decision, pattern and guardrail trace | Acceptance and validation |
 | --- | --- | --- | --- |
-| PG-REQ-001 | Offer a managed PostgreSQL service interface (PG-SRC-001/002). | PG-DEC-001; flexible server block; [planned pattern](../../patterns/data/private-postgresql-flexible-server.md): no Terraform, controls or tests. | Engine, extension and client compatibility tests unverified; platform and consumer. |
-| PG-REQ-002 | Bound connectivity, access and data protection (PG-SRC-003). | PG-DEC-002; GR-001/002; PG-RISK-001/002; [planned pattern](../../patterns/data/private-postgresql-flexible-server.md): no Terraform, controls or tests. | Positive and negative access, DNS, transport and encryption tests absent; security and network. |
-| PG-REQ-003 | Define availability and recovery by consumer need (PG-SRC-001/004). | PG-DEC-003; protection block; [planned pattern](../../patterns/data/private-postgresql-flexible-server.md): no Terraform, controls or tests; GR-002 for encryption. | RPO/RTO, failure scenarios and restore test unverified; service and data owners. |
-| PG-REQ-004 | Plan performance, capacity and cost attribution (PG-SRC-003/004). | PG-DEC-004; GR-003; [planned pattern](../../patterns/data/private-postgresql-flexible-server.md): no Terraform, controls or tests. | Load profile, limits, budgets and effective tags unverified; platform and finance. |
-| PG-REQ-005 | Define operations and consumer lifecycle (PG-SRC-001/004). | PG-DEC-005; operating model; [planned pattern](../../patterns/data/private-postgresql-flexible-server.md): no Terraform, controls or tests. | Runbooks, support and handover unverified; operations. |
-| PG-REQ-006 | Trace implementation and controls before promotion (PG-SRC-003/004). | PG-DEC-005; deployment and guardrail tables; [planned pattern](../../patterns/data/private-postgresql-flexible-server.md): no Terraform, controls or tests. | Components, tests and enforcement unverified; engineering and security. |
+| PG-REQ-001 | Offer a managed PostgreSQL service interface (PG-SRC-001/002). | PG-DEC-001; flexible server block; [pattern](../../patterns/data/private-postgresql-flexible-server.md): guidance; module exists, no automated policy checks. | Engine, extension and client compatibility tests unverified; platform and consumer. |
+| PG-REQ-002 | Bound connectivity, access and data protection (PG-SRC-003). | PG-DEC-002; GR-001/002; PG-RISK-001/002; [pattern](../../patterns/data/private-postgresql-flexible-server.md): guidance; module exists, no automated policy checks. | Positive and negative access, DNS, transport and encryption tests absent; security and network. |
+| PG-REQ-003 | Define availability and recovery by consumer need (PG-SRC-001/004). | PG-DEC-003; protection block; [pattern](../../patterns/data/private-postgresql-flexible-server.md): guidance; module exists, no automated policy checks; GR-002 for encryption. | RPO/RTO, failure scenarios and restore test unverified; service and data owners. |
+| PG-REQ-004 | Plan performance, capacity and cost attribution (PG-SRC-003/004). | PG-DEC-004; GR-003; [pattern](../../patterns/data/private-postgresql-flexible-server.md): guidance; module exists, no automated policy checks. | Load profile, limits, budgets and effective tags unverified; platform and finance. |
+| PG-REQ-005 | Define operations and consumer lifecycle (PG-SRC-001/004). | PG-DEC-005; operating model; [pattern](../../patterns/data/private-postgresql-flexible-server.md): guidance; module exists, no automated policy checks. | Runbooks, support and handover unverified; operations. |
+| PG-REQ-006 | Trace implementation and controls before promotion (PG-SRC-003/004). | PG-DEC-005; deployment and guardrail tables; [pattern](../../patterns/data/private-postgresql-flexible-server.md): guidance; module exists, no automated policy checks. | Components, tests and enforcement unverified; engineering and security. |
 
 | Record and stable ID | Version and source of truth | Provenance, downstream links and verification |
 | --- | --- | --- |
 | PG-SRC-001–004, PG-REQ-001–006, PG-DEC-001–005 | This design, 0.1, pending owner agreement; repository revision unrecorded. | Local recommendations, not approved requirements or ADRs; platform architect to review. |
 | ADR-0001, GR-001–003 | Linked repository records; revision unrecorded. | ADR-0001 is Recommended; guardrails state intent, not live enforcement. Security and network to verify applicability. |
-| Pattern, deployment, tests and evidence | A [planned pattern](../../patterns/data/private-postgresql-flexible-server.md) exists with no Terraform, controls or tests. No implemented component identified; planned path in PG-SRC-003; versions and authoritative evidence unverified. | PG-REQ-001–006 map to gaps below; engineering and policy owners to establish provenance and evidence. |
+| Pattern, deployment, tests and evidence | A guidance-level [pattern](../../patterns/data/private-postgresql-flexible-server.md), module and single-service root exist, with mock-provider tests and no automated policy checks. PG-SRC-003 lists a different module path; authoritative evidence unverified. | PG-REQ-001–006 map to gaps below; engineering and policy owners to establish provenance and evidence. |
 
 No shared machine-readable traceability model is evidenced. The repository
 owner should confirm the canonical model and revisions; links do not establish
@@ -105,7 +105,7 @@ component is asserted deployed.
 
 | Building block | Platform role and requirements | Interface, standard or dependency | Owner and evidence |
 | --- | --- | --- | --- |
-| PostgreSQL flexible server | Managed database capability; PG-REQ-001/003/004. | PostgreSQL clients, engine versions, extensions, server isolation and capacity combinations need validation; PG-SRC-002 establishes managed service only. | Platform; configuration absent. |
+| PostgreSQL flexible server | Managed database capability; PG-REQ-001/003/004. | PostgreSQL clients, engine versions, extensions, server isolation and capacity combinations need validation; PG-SRC-002 establishes managed service only. | Platform; a [module](../../../infra/terraform/modules/data/postgresql-flexible-server/README.md) sets a baseline configuration, not deployed. |
 | Identity and access | Separate administrative and consumer access; PG-REQ-002. | GR-002 least privilege and managed identity preference where supported; database roles, supported authentication and secure fallback require verification. | Identity, security and platform; unverified. |
 | Network and DNS | Controlled paths; PG-REQ-002. | GR-001 and recommended [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md); service network modes, private endpoint support, DNS and public-access controls require product-specific verification. | Network; no client path tests. |
 | Protection and telemetry | Recovery and operations; PG-REQ-003/005. | Protection configuration, key ownership, monitoring and alert routing depend on selected options and enterprise services; compatibility unverified. | Platform, data protection and monitoring; evidence absent. |
@@ -162,7 +162,7 @@ model and residual-risk acceptance are missing; security owner to lead.
 
 | Requirements | Pattern and readiness | Platform fit and gap |
 | --- | --- | --- |
-| PG-REQ-001–006 | [Private PostgreSQL flexible server](../../patterns/data/private-postgresql-flexible-server.md), planned: no Terraform, controls or tests. | The register lists a planned `postgresql-flexible` module, not an implemented golden component; parameters and variants are undefined. Architecture and engineering to define and verify; network, identity and protection remain external dependencies. |
+| PG-REQ-001–006 | [Private PostgreSQL flexible server](../../patterns/data/private-postgresql-flexible-server.md), guidance; module exists, no automated policy checks. | The `postgresql-flexible-server` module exists (the register still lists `postgresql-flexible`); it is not verified in Azure. Architecture and engineering to agree variants and verify; network, identity and protection remain external dependencies. |
 
 ## Well-Architected Framework and evidence
 
@@ -195,7 +195,7 @@ Responsibilities are recommended, not accepted.
 
 | Requirements | Pattern and component | Root, inputs and dependencies | Status and owner |
 | --- | --- | --- | --- |
-| PG-REQ-001–006 | [Planned pattern](../../patterns/data/private-postgresql-flexible-server.md): no Terraform, controls or tests; `infra/terraform/modules/data/postgresql-flexible/` is planned in the register, not present. | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffolding, not a deployable PostgreSQL root. No PostgreSQL Terragrunt entrypoint identified. State/backend ownership, provider versions, engine, identity, network, protection and operator inputs unverified. | No deployment or test evidence; engineering to coordinate. Modules stay flat; cross-domain composition belongs in the reference landing zone. |
+| PG-REQ-001–006 | [Pattern](../../patterns/data/private-postgresql-flexible-server.md), guidance; [module](../../../infra/terraform/modules/data/postgresql-flexible-server/README.md) without automated policy checks. | [Single-service root](../../../infra/terraform/examples/postgresql-flexible-server/README.md); operator supplies engine version, size, storage, Entra administrator, subnet, DNS zone and tags. The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffolding. No PostgreSQL Terragrunt entrypoint identified. State/backend ownership unverified. | Mock-provider tests only; no deployment evidence; engineering to coordinate. Modules stay flat; cross-domain composition belongs in the reference landing zone. |
 
 The inspected policy inventory contains ACR and VNet resource-specific
 controls, not PostgreSQL database controls. None establishes PostgreSQL
@@ -207,8 +207,8 @@ coverage; no control test was run for this design.
 | PG-REQ-002/003, [GR-002](../../guardrails/GR-002-encryption-and-tls.md): encryption, TLS and identity | PostgreSQL check not found. | PostgreSQL policy and tests not found. | PostgreSQL definition and live assignment not evidenced. | Service-specific configuration and key lifecycle unverified; security and engineering. |
 | PG-REQ-004, [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md): cost tags | PostgreSQL check not found. | PostgreSQL policy and tests not found. | PostgreSQL definition and live assignment not evidenced. | Tag support, effective values and allocation unverified; governance and engineering. |
 
-No test command, result, revision, live assignment or enforcement evidence
-is available. Coordinate control implementation with the repository owner;
+No control test command, result, revision, live assignment or enforcement
+evidence is available. Coordinate control implementation with the repository owner;
 manual review is not an implemented control.
 
 ## Promotion gates and acceptance
@@ -243,13 +243,13 @@ source verification or Azure validation was run; revision unrecorded.
 | PG-OPEN-001 | PG-REQ-001–006 | Confirm programme approval record, baseline, targets, contract, acceptance criteria and accountable owners. | Programme and platform | Open; evidence and review date unverified. |
 | PG-OPEN-002 | PG-DEC-001–004 | Request evidence-verifier review of engine versions, extensions, authentication, network modes, tiers, regional availability, HA and restore against current Microsoft Learn. | Evidence verifier and platform | Open; no independent verification result. |
 | PG-OPEN-003 | PG-RISK-001–004 | Complete threat model, isolation and recovery tests and residual-risk acceptance. | Security and data owners | Open; evidence absent. |
-| PG-OPEN-004 | PG-REQ-006 | Develop pattern, deployment root and guardrail lifecycle coverage through responsible owners. | Engineering and policy owners | Open; evidence absent. |
+| PG-OPEN-004 | PG-REQ-006 | Verify the pattern and deployment root, and develop guardrail lifecycle coverage, through responsible owners. | Engineering and policy owners | Open; evidence absent. |
 | PG-OPEN-005 | PG-REQ-005 | Agree operations, service expectations, ownership, diagrams and promotion gates. | Operations and platform | Open; no acceptance or rendered figure. |
 
 ## Related artefacts and sources
 
 - [Database selection guide](../../tech-select-guide/technology-selection-guide-databases.md); its service assertions need independent verification.
-- [Private PostgreSQL pattern](../../patterns/data/private-postgresql-flexible-server.md): planned, with no Terraform, controls or tests. [Service guides](../../service-guides/README.md); Microsoft's [PostgreSQL service guide](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/postgresql) is answered row by row in the [recommendation table](../../recommendations/postgresql.md).
+- [Private PostgreSQL pattern](../../patterns/data/private-postgresql-flexible-server.md): guidance; a module exists, with no automated policy checks. [Service guides](../../service-guides/README.md); Microsoft's [PostgreSQL service guide](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/postgresql) is answered row by row in the [recommendation table](../../recommendations/postgresql.md).
 - [ADR catalogue](../../adrs/README.md); [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) Recommended; [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md).
 - Workload compositions and deployment evidence: not identified.
 - [PostgreSQL overview](https://learn.microsoft.com/en-us/azure/postgresql/overview): checked during authoring 2026-12-08, scope above.
@@ -284,4 +284,5 @@ checks: **Reliability** exercise failover and restore for each variant;
 and incident escalation; **Performance Efficiency** benchmark skew,
 cross-node queries, storage and connections. PG-OPEN-003–005 retain the
 unresolved threat, pattern, guardrail lifecycle, deployment, operational
-acceptance and diagram gaps; no test or deployment is evidenced.
+acceptance and diagram gaps; no Azure test or deployment is evidenced. The
+PostgreSQL module does not build elastic clusters.

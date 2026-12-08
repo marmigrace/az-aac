@@ -2,6 +2,26 @@
 # every control is partial and none has been verified in Azure.
 version: 1
 services:
+  containers/kubernetes-service:
+    GR-001:
+      status: none
+      gaps: No automated network isolation check.
+    GR-002:
+      status: none
+      gaps: No automated encryption or TLS check.
+    GR-003:
+      status: none
+      gaps: No automated tag check.
+  data/postgresql-flexible-server:
+    GR-001:
+      status: none
+      gaps: No automated network isolation check.
+    GR-002:
+      status: none
+      gaps: No automated encryption or TLS check.
+    GR-003:
+      status: none
+      gaps: No automated tag check.
   containers/container-registry:
     GR-001:
       status: partial
