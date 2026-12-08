@@ -166,6 +166,9 @@ if sub == "plan":
     elif "lock=null" in a: kind, msg = "unlock", "Plan: 0 to add, 0 to change, 1 to destroy."
     elif st["drift"]: kind, msg = "fix", "Plan: 0 to add, 1 to change, 0 to destroy."
     else: kind, msg = "create", "Plan: 7 to add, 0 to change, 0 to destroy."
+    # Real Terraform colours the summary line unless told not to.
+    if "-no-color" not in a and "-no-color" not in os.environ.get("TF_CLI_ARGS_plan", ""):
+        msg = msg.replace("Plan:", "\\x1b[1mPlan:\\x1b[0m \\x1b[0m").replace("\\x1b[0m ", "\\x1b[0m", 2)
     open(planfile(), "w").write(kind); print(msg); sys.exit(0)
 if sub == "show":
     kind = open(a[-1]).read()
@@ -276,6 +279,9 @@ def kit(tmp_path):
     )
     for key in [k for k in env if k.startswith("SC_")]:
         del env[key]
+    # GitHub sets CI=true, which changes what the scripts print. Tests that want
+    # that behaviour set it themselves.
+    env.pop("CI", None)
     return type("Kit", (), {"stubs": stubs, "work": work, "env": env})
 
 
