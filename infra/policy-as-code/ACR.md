@@ -4,6 +4,7 @@ These controls are **partial**, independent ACR controls, not implementations
 of the entire guardrails. They target managed `azurerm_container_registry`
 resources in Terraform/plan JSON and `Microsoft.ContainerRegistry/registries`
 in Azure Policy. They do not scan other services. No policy is assigned here.
+Checkov and OPA do not match registries declared with `azapi` or other tools.
 
 | Guardrail | Checkov ID | OPA denial | Azure definition | Checked aspect only |
 | --- | --- | --- | --- | --- |
@@ -59,7 +60,9 @@ invoke either engine directly on a plan as a compliance check: empty input
 can return a successful exit without checking any resource. The scanner
 invokes a trusted `terraform show -json` on the saved plan and refuses a
 failed show, invalid JSON, duplicate keys, missing or incomplete plan metadata,
-or an inventory mismatch. It checks managed ACRs in nested planned modules
+or an inventory mismatch. It also rejects an `azapi_resource` or
+`azapi_update_resource` registry, and an `azapi` resource of unknown type,
+because neither engine checks them. It checks managed ACRs in nested planned modules
 against the corresponding resource changes, including known, consistent
 policy values. Only after validation does it run both engines on the same
 private temporary snapshot. It requires all three Checkov checks to pass

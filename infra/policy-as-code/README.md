@@ -13,8 +13,8 @@ other services require separate controls and evidence. Azure Policy
 definitions are not assigned automatically, and their custom evaluation has
 not been verified in Azure.
 
-[AKS](AKS.md), [PostgreSQL](PostgreSQL.md) and [Event Hubs](EventHubs.md) also
-have partial controls. Each page states what is covered and what is not. Other
+[AKS](AKS.md), [PostgreSQL](PostgreSQL.md), [Event Hubs](EventHubs.md) and
+[virtual networks](VNet.md) also have partial controls. Each page states what is covered and what is not. Other
 guardrail implementations remain gaps.
 A pattern must identify applicable controls, evidence and remaining gaps;
 it must not claim enforcement until verified.

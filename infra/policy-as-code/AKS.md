@@ -43,12 +43,12 @@ outside these plan checks.
 
 ## Differences between the controls
 
-- A full resource must set each checked value. An update resource is checked
-  only for the values it sets. Checkov reports `UNKNOWN`, not a pass, for an
-  update that sets none of them.
-- Checkov cannot see which plan values are unknown. It can miss unknown inline
-  node pools, or an unknown value in an update resource. OPA fails these. Run
-  OPA on the plan; a Checkov run alone does not decide them.
+- A full resource must set each checked value. OPA checks an update resource
+  only for the values it sets or cannot know. Checkov fails an update resource
+  that does not state them.
+- Checkov cannot see which plan values are unknown. It can pass a cluster
+  whose inline node pool list, or one entry in it, is unknown. OPA fails these.
+  Run OPA on the plan; a Checkov run alone does not decide them.
 - A resource whose type is unknown fails both, because it could be a cluster.
 - Not matched: `azurerm_kubernetes_cluster`,
   `azurerm_kubernetes_cluster_node_pool`, `azapi_resource_action` and other

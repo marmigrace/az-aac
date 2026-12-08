@@ -18,10 +18,15 @@ uses the Azure Verified Module
 
 ## Differences between the controls
 
-- OPA requires both TLS parameters to be declared. It matches them to a server
-  by module, because `server_id` is unknown until apply. A server and its
-  parameters declared in different modules fail. Checkov checks only the
-  parameters that are declared, so a missing parameter does not fail Checkov.
+- OPA requires both TLS parameters to be declared for each server, in the same
+  module instance. A known `server_id` must be that server's ID. For a new
+  server `server_id` is unknown until apply, so the parameter is matched by
+  module. Two new servers in one module instance therefore fail: use one
+  module instance for each server. An unknown `server_id` that points at a
+  server outside the module still counts, which the plan does not show.
+  Checkov checks only the parameters that are declared, so a missing parameter
+  does not fail Checkov. Checkov also misses a parameter name taken from
+  another resource's output; OPA fails it.
 - Both treat a private endpoint as a PostgreSQL endpoint when its target
   subresource is unknown. Checkov also does this when no subresource is
   visible, because it cannot see which values are unknown.

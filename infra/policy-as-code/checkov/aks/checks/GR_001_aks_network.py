@@ -36,8 +36,9 @@ class GR001AksNetwork(BaseResourceCheck):
 
     def scan_resource_conf(self, conf):
         kind = unwrap(conf.get("type"))
-        # A type that is missing or unresolved could be a cluster: fail it.
-        if not isinstance(kind, str) or "${" in kind.split("@")[0]:
+        # A type that is missing or unresolved could be a cluster: fail it. A
+        # plan can show an unknown type as a marker or a reference, with no "/".
+        if not isinstance(kind, str) or "${" in kind.split("@")[0] or "/" not in kind.split("@")[0]:
             return CheckResult.FAILED
         kind = kind.split("@")[0].lower()
         if kind not in (CLUSTER, POOL):

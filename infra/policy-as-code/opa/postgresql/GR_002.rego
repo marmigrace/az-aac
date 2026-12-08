@@ -34,13 +34,27 @@ deny contains msg if {
 
 module_of(resource) := object.get(resource, "module_address", "")
 
-# server_id is unknown until apply, so a parameter is matched to a server by
-# module: each module instance needs one of each parameter per server in it.
+server_id(resource) := lower(resource.change.after.server_id) if is_string(resource.change.after.server_id)
+
+# A known server_id must be this server's ID.
+covers(server, config) if server_id(config) == lower(server.change.after.id)
+
+# server_id is unknown until apply for a new server, so the parameter is matched
+# by module. That is only unambiguous with one server in the module instance.
+covers(server, config) if {
+	not server_id(config)
+	count({s.address | some s in servers; module_of(s) == module_of(server)}) == 1
+}
+
 deny contains msg if {
 	some server in servers
 	some name, _ in allowed
-	path := module_of(server)
-	declared := count({c.address | some c in configurations; module_of(c) == path; parameter(c) == name})
-	declared < count({s.address | some s in servers; module_of(s) == path})
-	msg := sprintf("GR-002 %s: %s must be set explicitly in the same module", [server.address, name])
+	declared := {c.address |
+		some c in configurations
+		module_of(c) == module_of(server)
+		parameter(c) == name
+		covers(server, c)
+	}
+	count(declared) == 0
+	msg := sprintf("GR-002 %s: %s must be set explicitly for this server in the same module", [server.address, name])
 }
