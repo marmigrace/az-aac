@@ -66,7 +66,7 @@ Meet these whatever you provision. Policy code checks parts of them. See [what i
 | Arc-enabled servers | Not written |
 | VM Image Builder | Not written |
 | DevTest Labs | Not written |
-| Event Hubs | [10 musts](event-hubs.md) |
+| Event Hubs | [11 musts](event-hubs.md) |
 | Event Grid | Not written |
 | Service Bus | [12 musts](service-bus.md) |
 | API Management | [12 musts](api-management.md) |

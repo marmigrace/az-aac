@@ -11,13 +11,15 @@ if (!resources.length) throw new Error('args.resources must list resource names'
 // False when several workflows run side by side: one later step registers them all.
 const register = !input || input.register !== false
 
-const RULES = 'Follow .claude/skills/resource-standard/SKILL.md and template/resource-standard-template.yaml exactly.'
+const RULES = 'Follow .claude/skills/resource-standard/SKILL.md and template/resource-standard-template.yaml exactly. Write version: 2.'
 const PLAIN = 'Write by .claude/skills/plain-writing/SKILL.md, keeping every not, only, unless and unverified.'
 const CHECKLISTS = ['reliability', 'security', 'cost-optimization', 'operational-excellence', 'performance-efficiency']
   .map(pillar => `https://learn.microsoft.com/en-us/azure/well-architected/${pillar}/checklist`).join(' ')
-const WAF = `Every must and also_required line needs a waf list of codes from the five design review checklists (${CHECKLISTS}); [] only when no code fits.`
+const WAF = `Every requirement needs a waf list of codes from the five design review checklists (${CHECKLISTS}); [] only when no code fits.`
 
-const SHARED = 'Other writers work at the same time. Do not edit architecture/resource-coverage.yaml, sources/registry.yaml or architecture/standards/README.md. ' +
+const DEFAULTS = 'Give defaults and aligns as the skill says: never invent a value or a control identifier, and quote every default source in the claims file.'
+
+const SHARED ='Other writers work at the same time. Do not edit architecture/resource-coverage.yaml, sources/registry.yaml or architecture/standards/README.md. ' +
   'Write your page with check_resource_standards.py --write <slug>, never --write alone. Ignore errors about other standards and about README.md being out of date.'
 
 const WRITTEN = {
@@ -53,6 +55,7 @@ const results = await pipeline(
   resources,
   name => agent(`Write the resource standard for "${name}". ${RULES} ${PLAIN}
 ${WAF} Fetch those checklist pages, consider all five pillars and assign the codes yourself. Do not add a weak code to hide a pillar gap.
+${DEFAULTS}
 Include the microsoft block when a Well-Architected service guide or a product best practice page lists recommendations, one row per recommendation, honest answers.
 Edit only architecture/standards/<slug>.yaml, its generated page and sources/claims/<slug>.yaml. ${SHARED} Run check_claims.py on your page until it and the standards check pass for your files.`,
     { label: `write:${name}`, phase: 'Write', schema: WRITTEN, model: 'sonnet' }),
@@ -60,9 +63,9 @@ Edit only architecture/standards/<slug>.yaml, its generated page and sources/cla
     if (!made || !made.written) return { name, made }
     const page = `architecture/standards/${made.slug}.yaml (resource "${name}")`
     const reviews = await parallel([
-      () => agent(`Read only. Check every line of ${page}, musts and microsoft rows, against its source: fetch each page. Report unsupported or overstated lines, wrong set_by or checked_by (read the code), and quotes in sources/claims/${made.slug}.yaml that do not support their claim.`,
+      () => agent(`Read only. Check every line of ${page}, requirements and microsoft rows, against its source: fetch each page. Report unsupported or overstated lines, a basis of microsoft-recommends where the page does not recommend the outcome, property names in verify that Microsoft Learn does not show, wrong set_by or checked_by (read the code), a default value its source does not state, an aligns identifier you cannot find on a primary or Microsoft page or that does not fit its line, and quotes in sources/claims/${made.slug}.yaml that do not support their claim.`,
         { label: `facts:${made.slug}`, phase: 'Review', schema: REVIEW, agentType: 'evidence-verifier', model: 'sonnet' }),
-      () => agent(`Read only. You are a senior Azure architect covering security, reliability, operations and cost. For ${page}, read the Microsoft service guide, security baseline and reliability page yourself. Report missing musts, lines that should not be musts, lines nobody can test, conflicts with the repository's patterns, modules or checks, and recommendations missing from the microsoft block. Then check each of the five Well-Architected pillars against its checklist (${CHECKLISTS}): report codes that do not fit their line, missing codes, and a pillar with no line that should have one or whose gap is hidden by a weak code. Rules: .claude/skills/resource-standard/SKILL.md.`,
+      () => agent(`Read only. You are a senior Azure architect covering security, reliability, operations and cost. For ${page}, read the Microsoft service guide, security baseline and reliability page yourself. Report missing requirements, wrong levels (must or should), rows with two outcomes, not_applicable reasons that are wrong, lines nobody can test, conflicts with the repository's patterns, modules or checks, and recommendations missing from the microsoft block. Then check each of the five Well-Architected pillars against its checklist (${CHECKLISTS}): report codes that do not fit their line, missing codes, and a pillar with no line that should have one or whose gap is hidden by a weak code. Rules: .claude/skills/resource-standard/SKILL.md.`,
         { label: `architect:${made.slug}`, phase: 'Review', schema: REVIEW, model: 'sonnet' }),
     ])
     return { name, made, findings: reviews.filter(Boolean).flatMap(r => r.findings), reviewers: reviews.filter(Boolean).length }

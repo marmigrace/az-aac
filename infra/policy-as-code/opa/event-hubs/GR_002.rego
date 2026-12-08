@@ -2,6 +2,8 @@ package eventhubs.guardrails
 
 import rego.v1
 
+# Guardrail GR-002. Requirements: EH-STD-004, EH-STD-005.
+
 deny contains msg if {
 	some namespace in namespaces
 	not set_to(namespace, ["minimum_tls_version"], {"1.2", "1.3"})

@@ -19,7 +19,7 @@ Use Kubernetes when its orchestration capabilities are required; compare its ope
 
 | In scope | Out of scope |
 | --- | --- |
-| New builds and migrations | Detailed design for a chosen technology is covered by its Reference Architecture ([App Service](../reference-architectures/compute/azure-app-service-platform.md), [virtual machines](../reference-architectures/compute/azure-virtual-machine-platform.md), [scale sets](../reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md), [Functions](../reference-architectures/compute/azure-functions-platform.md), [AKS](../reference-architectures/containers/azure-kubernetes-service-platform.md), [Container Instances](../reference-architectures/containers/azure-container-instances-platform.md)) and Cloud Patterns. |
+| New builds and migrations | Detailed design for a chosen technology is covered by its Reference Architecture ([App Service](../reference-architectures/compute/azure-app-service-platform.md), [virtual machines](../reference-architectures/compute/azure-virtual-machine-platform.md), [scale sets](../reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md), [Functions](../reference-architectures/compute/azure-functions-platform.md), [AKS](../reference-architectures/containers/azure-kubernetes-service-platform.md), [Container Instances](../reference-architectures/containers/azure-container-instances-platform.md)) and patterns. |
 
 ## 2. Selection Guidance
 

@@ -11,6 +11,14 @@ Run commands from the repository root.
 - `python scripts/validate_docs.py`
 - `python scripts/check_resource_standards.py` (`--write` regenerates the
   standard pages)
+- `python scripts/check_pattern_standards.py` (`--accept <pattern.md>` after
+  reading the pattern against its standard)
+- `python scripts/check_traceability.py` (`--accept <module path or runbook>` after
+  someone other than the author reviews it against its standard)
+- `python scripts/check_as_built.py <service> --terraform-dir <dir>` (after a
+  test deployment, read-only, uses your Azure CLI sign-in)
+- `actionlint -shellcheck= -pyflakes= .github/workflows/*.yml`
+- `python scripts/check_plain_writing.py` (`--write` lowers the baseline)
 - `python scripts/check_resource_coverage.py` (`--write` regenerates `COVERAGE.md`)
 - `python scripts/check_pattern_catalogue.py` (`--write` regenerates the
   pattern catalogue page; `--next` prints the next patterns to write)
@@ -50,7 +58,9 @@ Use the `reference-architecture` workflow; it handles both. For patterns:
 3. Do not call a run done unless it returns `COMPLETE`. Report `stillOpen`,
    `failedChecks` and `unresolved` to a person.
 4. Commit the listed documents, facts files, diagrams, registers and generated
-   pages. A person approves sources and merges.
+   pages, `scripts/requirements_reviewed.json` and
+   `scripts/check_pattern_standards.py` if its pending list changed. A person approves
+   sources and merges.
 
 ## Subagent delegation
 

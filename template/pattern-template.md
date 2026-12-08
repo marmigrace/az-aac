@@ -1,205 +1,120 @@
-# <Service pattern name>
+---
+type: pattern
+maturity: guidance
+sources_checked: null  # the date the cited pages were last checked
+review_by: '2000-01-01'  # replace: usually six months after the check
+---
 
-> Template: replace prompts with public-safe, verified content. This pattern
-> describes a reusable service-level configuration and its golden Terraform
-> component, not an end-to-end workload. Link to resource standards for service
-> behaviour and platform reference architectures for capability composition
-> and platform facts; do not repeat them here.
-> Workload composition is separate. When
-> copying this template, update its relative links for the destination and
-> check that they resolve.
+# <What the reader builds, in plain words>
 
-## Document information
+<Maturity>, version <n>, <YYYY-MM-DD>. Owner role: <role>. <What has never been
+planned, deployed or tested.>
 
-| Field | Value |
-| --- | --- |
-| Maturity | Guidance / buildable / verified; match front matter and justify with evidence below |
-| Version | <Version> |
-| Domain | <Domain, as named in [resource coverage](../architecture/resource-coverage.yaml)> |
-| Owner | <Accountable team or role> |
-| Last reviewed | <YYYY-MM-DD> |
+> Delete this note. A pattern is one repeatable configuration of one service.
+> The reader decides whether to use it, builds it and runs it. Aim for under
+> 200 lines outside the diagram. Link to the reference architecture, resource
+> standard and runbook instead of repeating them. Keep every fact that prevents
+> data loss. Maturity is `guidance` (written from Microsoft guidance),
+> `buildable` (Terraform, an entrypoint and automated controls exist) or
+> `verified` (tested in Azure, with `verified_on` and `evidence`). None means
+> production-ready. Keep the section headings: checks and links depend on them.
+> Update relative links after copying.
 
-Set the front matter `maturity` field to one level:
+## Use this pattern?
 
-- **guidance**: written from Microsoft guidance, with `sources_checked`.
-- **buildable**: Terraform, a deployment entrypoint and automated controls
-  exist.
-- **verified**: tested in Azure, with `verified_on` and `evidence`.
+<What the reader gets, in two or three sentences, and the settings it fixes.
+Link the Terraform component, or say none exists.>
 
-Buildable does not mean tested in Azure or that control coverage is complete.
-No level means production-ready; deployment still requires local validation.
-Record gaps and owners.
+<What the reader does not get.>
 
-## Purpose and selection
+<When to use it, with the selection guide link.>
 
-<Describe the service-level outcome. Link to relevant selection guidance,
-resource standards and ADRs where available.>
-
-| Requirement and source | Pattern decision | Alternative or trade-off |
+| Do not use it when | Why | Instead |
 | --- | --- | --- |
-| <Requirement, source and verification action> | <How the pattern meets it> | <When another choice fits> |
+| <Situation> | <What breaks> | <Alternative> |
 
-### When to use
+<Main cost drivers.>
 
-<State the conditions under which this pattern fits.>
+### What you supply
 
-### When not to use
+<Name the runnable root these inputs belong to. A module alone is not one.>
 
-| Anti-pattern or unsuitable situation | Why not | Use instead |
+| Input | What to give | From |
 | --- | --- | --- |
-| <Tempting use or workaround> | <What it breaks> | <Alternative> |
+| <Variable> | <Allowed values and default> | <Role> |
+| Deployer identity | <Permissions needed, or say they are not defined> | <Role> |
+| State backend | <Backend and what needs separate state> | <Role> |
 
-### Use cases
+### Decide before you create it
 
-<Give short generic use cases. Do not imply a use case has been tested.>
+<Every setting or action that deletes data, replaces a resource or cannot be
+changed later. Write "none found" and what you checked. Never leave it out.>
+
+| Choice | What is lost | How to avoid it |
+| --- | --- | --- |
+| <Choice> | <Loss, with its source> | <Check before applying> |
 
 ## Logical diagram
 
-<Follow the [diagram standard](../architecture/diagrams/README.md). Keep the
-source in `architecture/diagrams/` and embed the same content. Give a title,
-maturity, legend and short text description. Show what the component creates,
-what is external and the trust boundaries.>
-
-| Component | Azure choice | What it does | Required or optional | Owner role |
-| --- | --- | --- | --- | --- |
-| <Capability> | <Service or feature> | <Job> | <Required / condition> | <Role> |
-
-| From | To | Interaction | Protocol and identity |
-| --- | --- | --- | --- |
-| <Source> | <Target> | <What happens> | <Protocol, authentication or TBD> |
+<Title, maturity, version and owner. Follow the
+[diagram standard](../architecture/diagrams/README.md): source in
+`architecture/diagrams/`, the same content inline, what is created, what is
+external, trust boundaries, a legend and one sentence in words.>
 
 ## Assumptions, dependencies and constraints
 
-<State prerequisites, assumptions, supported regions or service capabilities
-only with current evidence, and dependencies the operator must provide.
-Include identities, permissions, networking, DNS, policy and other service
-dependencies as applicable. Separate dependencies from what the component
-creates. Identify cross-domain dependencies without making sibling module
-calls.>
+<Assumptions in one sentence.>
 
-| Dependency | Provided by / owner | Constraint and verification |
+| Dependency or constraint | Provided by | How to check |
 | --- | --- | --- |
-| <Dependency> | <Component, environment or operator> | <Condition and evidence> |
+| <Network, DNS, identity, tool version or other service> | <Role> | <What the reader sees when it works> |
 
-## Golden component and parameters
+## Build it
 
-| Field | Value |
-| --- | --- |
-| Implementation status | <Guidance only, no Terraform yet / implemented; evidence and gaps> |
-| Terraform component | <Repository-relative path; link only if it exists> |
-| Version or revision | <Verified version/revision or TBD> |
-| Preconfigured baseline | <Defaults and required guardrail settings, with evidence> |
+<Say whether the steps were tested. Numbered steps, each starting with a verb,
+with exact commands and "It worked if". Save the plan, check that file, apply
+that file. Say which plans to reject. Include what must be done outside the
+code and how to test that refused access is refused. Never include credentials,
+real identifiers or private addresses.>
 
-### Deployment entrypoint
-
-A reusable module alone is not a runnable Terraform root configuration.
-Identify the root configuration that calls the component, or the exact
-deployment mechanism that supplies a runnable root. Link existing paths
-relative to this document; label missing paths as not yet created.
-
-| Field | Value |
-| --- | --- |
-| Root configuration or deployment mechanism | <Repository-relative path and link if present; explain how it invokes the component> |
-| Terragrunt orchestration | <Unit path and Terraform root it invokes, or none; distinguish orchestrator from component> |
-| Prerequisites | <Required tools and versions, permissions, dependencies and operator-supplied configuration> |
-| State and migration | <Existing backend, authentication, locking and unique state key; ownership and safe migration procedure, or not verified> |
-| Deployment steps | <Exact commands or mechanism, including working directory; no credentials or real identifiers> |
-| Verification evidence | <Test result, date and revision for this entrypoint and mechanism, or not verified; owner and gaps> |
-
-Where Terragrunt is provided, distinguish offline checks from actual backend
-initialisation and Azure deployment. Document whether it provisions backend
-resources, how missing backend configuration fails, and any unverified
-behaviour. Do not copy real backend coordinates, credentials, state or plans
-into the repository. Require plan review and approval before deployment.
-
-Keep the component flat at `infra/terraform/modules/<domain>/<service>/` and
-independent: modules must not call sibling modules. Cross-domain composition
-belongs only in `infra/terraform/environments/reference-landing-zone/` when
-available. Identify the implementation owner and hand off missing Terraform
-or policy work; an intended path is not a deployable component.
-
-| Parameter | Type and default | Allowed values / constraints | Required operator input and reason |
-| --- | --- | --- | --- |
-| <Name> | <Type and default or required> | <Range, validation and guardrail impact> | <Input and requirement> |
-
-<Document outputs and their consumers and which changes would invalidate the
-golden baseline. Do not include credentials, real identifiers or private
-addresses.>
-
-## Implementation variants
-
-| Variant | When it fits | Zone failure and recovery behaviour | Status and impact |
-| --- | --- | --- | --- |
-| <Baseline or variant> | <Condition> | <Documented behaviour with source, or unverified> | <Implemented, not supported or not designed; review needed> |
-
-## Design considerations
-
-<Component-level considerations only. Link to the reference architecture for
-platform facts. Write "none identified" or record a gap; do not leave a domain
-out silently.>
-
-| Domain | Consideration, trade-off or gap |
-| --- | --- |
-| Reliability | <Consideration> |
-| Security | <Consideration> |
-| Cost Optimization | <Consideration> |
-| Operational Excellence | <Consideration> |
-| Performance Efficiency | <Consideration> |
-| Identity | <Consideration> |
-| Network | <Consideration> |
-| Data | <Consideration> |
-| Operations | <Consideration> |
+1. <Step. It worked if ...>
 
 ## Requirement inheritance
 
-<Link the main resource's standard. Account for every `must` and `also_required`
-line exactly once: inherited where the pattern carries it, not applicable with a
-reason otherwise, and excepted only for a recorded exception. Inherited does not
-mean the line is met or verified. Cite IDs; do not repeat the wording. Then link
-the standards of supporting resources without listing their lines. They still
-apply.>
+<Link the main resource's standard. Record every requirement ID in it exactly
+once. Inherited means the code or this pattern carries it, not that it is met.
+For each one, a setting, build step or operating task above or below must
+deliver it, or the reason says it cannot be met. Use Not applicable with a
+reason, Excepted only for a recorded exception, and Not followed only for a
+`should`, with why. Cite IDs, not the wording. Link the coverage register for
+guardrail controls. Someone other than the writer then checks each line and runs
+`python scripts/check_pattern_standards.py --accept <this file>`.>
 
-## Guardrail lifecycle mapping
+Inherited with no further note: <IDs that need no reason>.
 
-For **each applicable guardrail**, link the architecture requirement and map
-the same stable identifier and intent through all stages. The
-[guardrails](../architecture/standards/all-resources/) are requirements, not proof of
-automated coverage. Link artefacts only when they exist; otherwise state
-missing. Record coverage gaps and exceptions rather than implying
-equivalence from names alone.
+| ID | Disposition | Reason |
+| --- | --- | --- |
+| <ID> | <Inherited, Not applicable, Excepted or Not followed> | <How, or why> |
 
-| Guardrail and requirement | Checkov check and evidence | OPA policy and unit tests | Azure Policy definition, assignment and effect | Status, gaps and owner |
-| --- | --- | --- | --- | --- |
-| <GR-xxx and link> | <Path, test result or missing> | <Policy and `*_test.rego` paths, test result or missing> | <Definition and assignment evidence, or missing; scope and effect> | <Verified / partial / gap; owner> |
+## Run it
 
-<Explain when checks run, what they cover and cannot cover, how runtime
-compliance and drift are monitored, and how exceptions are approved,
-compensated, reviewed and expired. Record any manual verification required.>
+<Who owns what. Then the alerts and the changes that need care.>
 
-## Tests and validation
+| Alert | Signal | Note |
+| --- | --- | --- |
+| <Condition> | <Metric or log, with the runbook link> | <Trap to avoid> |
 
-| Requirement or control | Test and expected result | Evidence / status | Owner |
-| --- | --- | --- | --- |
-| <Parameter, baseline or dependency> | <Positive and negative test, including commands where available> | <Result and revision, or not run> | <Role> |
-| <Guardrail> | <Checkov, OPA unit tests and Azure Policy validation appropriate to scope> | <Results or gaps> | <Role> |
+| Change | How to do it safely |
+| --- | --- |
+| <Scaling, retention, removal or other change> | <Order and approval> |
 
-<Describe deployment validation in a suitable environment, including
-configuration, dependency integration, monitoring and expected failures.
-Record date, version and evidence without sensitive environment details.>
+<Link the runbook for recovery and say whether it was tested.>
 
-## Operations
+## Gaps and limits
 
-<State required operator configuration, monitoring, recovery, ownership and
-review actions. Record approved exceptions and their review or expiry dates.>
+<What is unverified, not designed, not checked by policy or not tested.>
 
-## Known limitations
+## Sources
 
-<State unsupported cases, gaps, residual risks, and cost and performance
-limits.>
-
-## Related artefacts and sources
-
-- Reference architectures using this pattern: <Links when available>
-- Resource standard, selection guide and ADRs: <Links when available>
-- Microsoft Learn: <Primary sources for each Azure product behaviour or
-  constraint; date checked and unresolved verification>
+<Cite Microsoft Learn inline. Add here only the standard, ADRs or checks not
+already linked, and anything that could not be verified.>

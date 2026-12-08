@@ -19,8 +19,10 @@ gives the Microsoft sources. Decide each one for production.
 | --- | --- | --- |
 | `maximum_throughput_units` | Not set | Auto-inflate, Standard only. Read the [capacity warning](../../modules/integration/event-hubs/README.md#before-you-turn-on-auto-inflate) first |
 | `trusted_service_access_enabled` | Off | Enable only with an approved exception |
-| `lock` | None | `{}` adds a CanNotDelete lock |
+| `lock` | CanNotDelete lock | EH-STD-009. `lock = null` removes it and needs an approved exception |
 | `enable_telemetry` | Off | Azure Verified Module usage telemetry |
+
+The root outputs `id` (the namespace ID), `name` and `event_hub_ids`.
 
 This root creates no role assignments, diagnostic settings or alerts.
 
