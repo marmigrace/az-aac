@@ -279,6 +279,9 @@ def kit(tmp_path):
     )
     for key in [k for k in env if k.startswith("SC_")]:
         del env[key]
+    # GitHub sets CI=true, which changes what the scripts print. Tests that want
+    # that behaviour set it themselves.
+    env.pop("CI", None)
     return type("Kit", (), {"stubs": stubs, "work": work, "env": env})
 
 
