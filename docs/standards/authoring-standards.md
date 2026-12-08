@@ -33,6 +33,21 @@ State a rule once and link to it.
 | `.claude/skills/`, `.claude/agents/` | Claude Code procedures and roles |
 | `.github/skills/`, `.github/agents/` | Copilot procedures and roles |
 
+## Markdown or YAML
+
+Ask who reads it first.
+
+| Use | When | Examples |
+| --- | --- | --- |
+| Markdown | A person reads it to understand or decide: explanation, trade-offs, steps, diagrams | Reference architectures, patterns, ADRs, runbooks |
+| YAML | A script, check or workflow reads it, or it is a list of entries with the same fields | Registers, requirements, coverage, facts files |
+| Both | A person browses a YAML register. Generate the Markdown from the YAML and check it matches | `COVERAGE.md` from `architecture/resource-coverage.yaml` |
+
+- Keep each fact in one file. Never maintain the same list by hand in both.
+- Give every YAML register a JSON Schema in `schemas/` and a check.
+- Put only a few machine-read fields, such as type, maturity and dates, in
+  Markdown front matter.
+
 ## README
 
 Follow the [README rules](../../.github/skills/readme-and-diagrams/references/standard-readme.md).
