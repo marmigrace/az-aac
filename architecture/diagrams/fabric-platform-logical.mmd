@@ -1,0 +1,24 @@
+flowchart LR
+  users["External: engineers, analysts and report consumers"]
+  admins["External: tenant and platform administrators"]
+  pipeline["External: deployment pipeline and Git repository"]
+  entra["External: Microsoft Entra ID"]
+  sources["External: data sources"]
+  subgraph tenant["Trust boundary: Microsoft Fabric tenant (SaaS)"]
+    subgraph ws["Recommended: workspace per data product and environment"]
+      items["Recommended: items such as lakehouse, warehouse and reports"]
+      onelake["Recommended: OneLake data"]
+    end
+  end
+  capacity["Recommended: F capacity in an Azure subscription"]
+  logs["External: activity log export and alerting"]
+
+  users -->|"sign in and use"| tenant
+  admins -->|"tenant and workspace settings"| tenant
+  admins -->|"manage capacity"| capacity
+  entra -.->|"authentication"| tenant
+  items -->|"connect and ingest"| sources
+  items -->|"read and write"| onelake
+  pipeline -->|"item definitions"| ws
+  capacity -.->|"compute for assigned workspaces"| ws
+  tenant -.->|"activity and capacity signals"| logs
