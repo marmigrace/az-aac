@@ -65,6 +65,15 @@ def render(register, known):
         "Generated from the YAML file beside this page. Do not edit by hand.",
         "",
         f"Source: [Microsoft guidance for {register['service']}]({register['source_url']}).",
+        *(
+            []
+            if register.get("service_guide", True)
+            else [
+                "There is no Well-Architected service guide for this service, so these rows",
+                "come from the pages above and below, not from a service guide.",
+            ]
+        ),
+        *(f"Also used: <{url}>." for url in register.get("other_sources", [])),
         "Summaries are in our words; read the source before relying on a row.",
         "",
         f"{len(rows)} recommendations: {counts['in-code']} in code, "
@@ -88,16 +97,17 @@ def render(register, known):
             lines.append(
                 f"| {row['id']} | {cell(row['summary'])} | {ANSWERS[row['answer']]} | {detail} |"
             )
-    used = {name for r in rows for name in r.get("requirements", [])}
-    own = sorted(known - used)
-    lines += ["", "## Requirements not taken from this guide", ""]
-    lines += [
-        f"These entries in [the requirement register](../../{register['requirement_register']})",
-        "meet no recommendation above. Each is our own choice or rests on another page;",
-        "do not read it as a recommendation of this guide:",
-        "",
-        ", ".join(own) + "." if own else "None.",
-    ]
+    if "requirement_register" in register:
+        used = {name for r in rows for name in r.get("requirements", [])}
+        own = sorted(known - used)
+        lines += ["", "## Requirements not taken from this guide", ""]
+        lines += [
+            f"These entries in [the requirement register](../../{register['requirement_register']})",
+            "meet no recommendation above. Each is our own choice or rests on another page;",
+            "do not read it as a recommendation of this guide:",
+            "",
+            ", ".join(own) + "." if own else "None.",
+        ]
     return "\n".join(lines) + "\n"
 
 
@@ -110,8 +120,10 @@ def main():
         if found:
             errors += found
             continue
-        requirements = load_yaml(ROOT / register["requirement_register"])["requirements"]
-        known = {r["id"] for r in requirements}
+        known = set()
+        if "requirement_register" in register:
+            requirements = load_yaml(ROOT / register["requirement_register"])["requirements"]
+            known = {r["id"] for r in requirements}
         errors += [f"{label}: {e}" for e in row_errors(register, known, ROOT)]
         table, text = path.with_suffix(".md"), render(register, known)
         if "--write" in sys.argv:

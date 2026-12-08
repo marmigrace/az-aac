@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Microsoft recommendation register",
   "type": "object",
-  "required": ["version", "service", "source_url", "sources_checked", "review_by", "requirement_register", "recommendations"],
+  "required": ["version", "service", "source_url", "sources_checked", "review_by", "recommendations"],
   "additionalProperties": false,
   "properties": {
     "version": { "const": 1 },
@@ -11,6 +11,8 @@
     "sources_checked": { "type": "string", "format": "date" },
     "review_by": { "type": "string", "format": "date" },
     "requirement_register": { "type": "string", "pattern": "^architecture/requirements/[a-z-]+\\.yaml$" },
+    "service_guide": { "type": "boolean" },
+    "other_sources": { "type": "array", "items": { "type": "string", "pattern": "^https://learn\\.microsoft\\.com/" } },
     "recommendations": {
       "type": "array",
       "minItems": 1,
