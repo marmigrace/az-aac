@@ -14,8 +14,12 @@ terraform {
 }
 
 locals {
+  # EH-STD-001: public network access is off. With no IP or virtual network rule,
+  # Azure keeps the default action at Allow even when Deny is sent, so sending
+  # Deny changes every later plan. A change that opens a public path must send
+  # Deny with at least one rule.
   network_rulesets = {
-    default_action                 = "Deny"
+    default_action                 = "Allow"
     public_network_access_enabled  = false
     trusted_service_access_enabled = var.trusted_service_access_enabled
   }

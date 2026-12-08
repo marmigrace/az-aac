@@ -8,8 +8,9 @@ review_by: 2027-06-08
 # Private event streaming with Azure Event Hubs
 
 Buildable, version 0.5, 2026-12-09. Owner role: platform owner (recommended, not
-appointed). Never planned or deployed against Azure. Buildable means the
-Terraform, tests and partial controls exist. It does not mean tested in Azure.
+appointed). An earlier module version was test deployed and torn down on
+2026-12-09. The current version has not been deployed. Buildable means the
+Terraform, tests and partial controls exist. It does not mean proven in Azure.
 
 ## Use this pattern?
 
@@ -17,13 +18,21 @@ You get one Event Hubs namespace, its event hubs, consumer groups and a private
 endpoint. The
 [Terraform module](../../../infra/terraform/modules/integration/event-hubs/README.md)
 wraps the Azure Verified Module `avm-res-eventhub-namespace` 0.2.0. It turns off
-public network access and shared access signature (SAS) keys. It denies network
-access by default, requires Transport Layer Security (TLS) 1.2 and tags both
-resources. It also puts a `CanNotDelete` lock on the namespace
+public network access and shared access signature (SAS) keys. It requires
+Transport Layer Security (TLS) 1.2 and tags both resources. It also puts a
+`CanNotDelete` lock on the namespace
 ([GR-001](../../standards/all-resources/GR-001-network-isolation.md),
 [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md),
 [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md)). The
 namespace gets a system-assigned identity with no roles.
+
+Do not rely on the network rules default action to block the public path. Public
+network access set to `Disabled` does that. The module sends default action
+`Allow`, because Microsoft says
+[`Deny` has no effect without an IP or network rule](https://learn.microsoft.com/azure/event-hubs/event-hubs-ip-filtering)
+(unverified here: no recorded claim). The earlier version sent `Deny`, and the
+test deployment read back `Allow`. An approved public path needs `Deny` and at
+least one IP or network rule.
 
 You do not get a subnet, DNS zone, role assignments, diagnostic setting, alerts
 or checkpoint store. You also get no stream processing, event schemas, consumers
