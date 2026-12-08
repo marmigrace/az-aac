@@ -122,6 +122,7 @@ possible, a check.
 | `scripts/check_traceability.py` | Each requirement a module sets has a test named after it that checks the planned resource. Every other requirement is cited in the runbook or the pattern steps. Cited IDs exist, no ID disappears, and a reworded requirement flags its module and runbook. A requirement proved only by must-fail runs is flagged. Where the module cannot expose a setting, a requirement-named test in a Python file listed in `proven_by` counts |
 | `scripts/check_as_built.py` | After a deployment, reads each resource back from Azure and records a pass or fail per requirement, with no Azure IDs. Run by hand, not in CI |
 | `scripts/tests/test_templates.py` | Template front matter, headings and one-way choice sections |
+| `actionlint` in `.github/workflows/validate.yml` | Workflow syntax, expressions and which contexts each key may read |
 | `.github/workflows/docs-lint.yml` | Markdown lint, diagrams, offline links |
 
 Agent front matter, tool grants and action pinning are checked in review only.
