@@ -48,15 +48,21 @@ variables {
   }
 }
 
-run "EH_STD_001_public_access_off_and_default_deny" {
+# The module has no public path, so the default action is Allow, which is what
+# Azure holds (see main.tf).
+run "EH_STD_001_public_access_off" {
   command = apply
   assert {
     condition     = nonsensitive(module.namespace.resource.public_network_access_enabled) == false
     error_message = "EH-STD-001: public network access must be off."
   }
   assert {
-    condition     = nonsensitive(module.namespace.resource.network_rulesets[0].public_network_access_enabled) == false && nonsensitive(module.namespace.resource.network_rulesets[0].default_action) == "Deny"
-    error_message = "EH-STD-001: the network rules must default to Deny with public access off."
+    condition     = nonsensitive(module.namespace.resource.network_rulesets[0].public_network_access_enabled) == false
+    error_message = "EH-STD-001: public network access must be off in the network rules."
+  }
+  assert {
+    condition     = nonsensitive(module.namespace.resource.network_rulesets[0].default_action) == "Allow"
+    error_message = "EH-STD-001: with no public path, send the default action Azure holds (Allow), or every later plan shows a change."
   }
 }
 

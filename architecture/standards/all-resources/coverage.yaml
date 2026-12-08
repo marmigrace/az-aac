@@ -50,8 +50,8 @@ services:
   integration/event-hubs:
     GR-001:
       status: partial
-      checks: Public network access disabled and network rules deny by default.
-      gaps: Private endpoint existence, DNS, trusted-services bypass, IP and VNet rules, routing and reachability. Azure defaultAction alias is unverified. Namespaces and changes declared with azapi or other tools are not matched.
+      checks: Public network access disabled on the namespace and its network rules. OPA also requires default action Deny when it is not disabled.
+      gaps: Private endpoint existence, DNS, trusted-services bypass, IP and VNet rules, routing and reachability. Namespaces and changes declared with azapi or other tools are not matched.
       checkov: infra/policy-as-code/checkov/event-hubs/checks/GR_001_event_hubs_network.py
       opa: infra/policy-as-code/opa/event-hubs/GR_001.rego
       opa_test: infra/policy-as-code/opa/event-hubs/GR_001_test.rego

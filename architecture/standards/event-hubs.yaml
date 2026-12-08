@@ -3,8 +3,8 @@ resource: Event Hubs
 musts:
   - id: EH-STD-001
     waf: ["SE:06", "SE:08"]
-    must: "Turn off public network access. Keep the network rules default action at Deny (repository defence in depth)."
-    unless: "An approved GR-001 exception allows a public path, with at least one IP or network rule. A recorded exception also needs a skip of the repository policy check."
+    must: "Turn off public network access. If an approved GR-001 exception opens a public path, set the network rules default action to Deny."
+    unless: "An approved GR-001 exception allows a public path. It then needs default action Deny and at least one IP or network rule. A recorded exception also needs a skip of the repository policy check."
     source: https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-ip-filtering
     set_by: infra/terraform/modules/integration/event-hubs
     checked_by: GR-001
@@ -288,7 +288,7 @@ microsoft:
     evidence:
     - infra/terraform/modules/integration/event-hubs/main.tf
     - infra/terraform/modules/integration/event-hubs/variables.tf
-    note: Partial. Public access off, default action Deny, a private endpoint and no trusted-services bypass by default; not deployed. Security groups are yours. A network security perimeter does not support geo-disaster recovery, and IP or network rules with no entries allow traffic even with Deny, so keep public access disabled.
+    note: Partial. Public access off, a private endpoint and no trusted-services bypass by default. A test deployment on 2026-12-09, since torn down, is not a production proof. It sent default action Deny and read back Allow, with public access Disabled and no IP or network rules, so the module now sends Allow. Security groups are yours. A network security perimeter does not support geo-disaster recovery, and IP or network rules with no entries allow traffic even with Deny, so keep public access disabled.
   - id: EH-MS-020
     pillar: security
     section: checklist

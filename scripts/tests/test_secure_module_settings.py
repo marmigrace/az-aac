@@ -279,7 +279,7 @@ EVENT_HUBS_CALL = expected(
 
 EVENT_HUBS_LOCALS = expected(
     network_rulesets="""{
-      default_action                 = "Deny"
+      default_action                 = "Allow"
       public_network_access_enabled  = false
       trusted_service_access_enabled = var.trusted_service_access_enabled
     }""",

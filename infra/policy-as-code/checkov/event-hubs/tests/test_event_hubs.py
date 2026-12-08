@@ -54,7 +54,7 @@ class PlanTest(unittest.TestCase):
     def test_network(self):
         self.assert_scan("plan-pass", "CKV_AAC_EH_001", [NAMESPACE_ADDRESS], [])
         self.assert_scan("plan-fail", "CKV_AAC_EH_001", [], [NAMESPACE_ADDRESS])
-        self.assert_unknown_scan("CKV_AAC_EH_001", [], [NAMESPACE_ADDRESS, NESTED_ADDRESS])
+        self.assert_unknown_scan("CKV_AAC_EH_001", [NESTED_ADDRESS], [NAMESPACE_ADDRESS])
 
     def test_encryption_and_authentication(self):
         self.assert_scan("plan-pass", "CKV_AAC_EH_002", [NAMESPACE_ADDRESS], [])
@@ -84,13 +84,15 @@ class OpaPlanTest(unittest.TestCase):
 class UnitTest(unittest.TestCase):
     def test_network_values_must_be_explicit(self):
         check = load("GR_001_event_hubs_network")
-        rules = {"default_action": ["Deny"], "public_network_access_enabled": [False]}
+        rules = {"default_action": ["Allow"], "public_network_access_enabled": [False]}
         good = {"public_network_access_enabled": [False], "network_rulesets": [rules]}
         self.assertEqual(check.scan_resource_conf(good), CheckResult.PASSED)
+        deny = {**rules, "default_action": ["Deny"]}
+        self.assertEqual(check.scan_resource_conf({**good, "network_rulesets": [deny]}), CheckResult.PASSED)
         bad = [{"public_network_access_enabled": value} for value in ([True], [0], ["${var.x}"], ["a.b.c"])]
         bad += [{"network_rulesets": value} for value in (
-            [{**rules, "default_action": ["Allow"]}], [{**rules, "public_network_access_enabled": [True]}],
-            [{"public_network_access_enabled": [False]}], [rules, rules], ["true_after_unknown"], [])]
+            [{**rules, "public_network_access_enabled": [True]}], [{**deny, "public_network_access_enabled": [True]}],
+            [{"default_action": ["Deny"]}], [rules, rules], ["true_after_unknown"], [])]
         for override in bad:
             with self.subTest(override=override):
                 self.assertEqual(check.scan_resource_conf({**good, **override}), CheckResult.FAILED)
