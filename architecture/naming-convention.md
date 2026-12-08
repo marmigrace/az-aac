@@ -75,4 +75,6 @@ Use Microsoft's list for anything else.
 ## How the Terraform applies it
 
 You pass every primary resource name in. Names the code derives from yours are
-described in each module's README. Nothing checks names automatically.
+described in each module's README. `scripts/check_names.py` checks the names in
+this repository's Azure test kits and workflows. Nothing checks the names you
+pass in your own deployment.

@@ -27,7 +27,7 @@ infra/tests/azure/event-hubs/run.sh australiaeast 001 "<subscription name or ID>
 ```
 
 Run it from the repository root, with `bash` or directly. The arguments are the
-region, a suffix of 1 to 6 lower-case letters or digits, the subscription you
+region, a three-digit instance suffix such as `001`, the subscription you
 expect to be signed in to, and the work directory. The suffix changes the
 namespace name, which is global, so use another such as `002` if Azure says it is
 taken. The subscription is never written to a file.
@@ -37,7 +37,7 @@ default profile may be another subscription), the work directory is inside the
 repository, or the signed-in subscription does not match.
 
 To use a pre-made resource group that you must keep, add `--keep-group` at the
-end. The group must be called `rg-aactest-evh-test-<suffix>` and carry the tag
+end. The group must be called `rg-aactest-evh-test-<location>-<suffix>` and carry the tag
 `created-by=aac-event-hubs-test`. The test then empties the group and leaves it.
 
 ### How to read the result
@@ -93,7 +93,7 @@ Locally, for a group the kit created:
 
 ```sh
 infra/tests/azure/event-hubs/teardown.sh <location> <suffix> "<subscription name or ID>" --remove-leftovers
-az group exists --name rg-aactest-evh-test-<suffix>
+az group exists --name rg-aactest-evh-test-<location>-<suffix>
 ```
 
 It worked when the second command prints `false`.

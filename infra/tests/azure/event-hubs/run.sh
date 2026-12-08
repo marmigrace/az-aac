@@ -5,7 +5,7 @@
 #
 # Usage: ./run.sh <location> <suffix> <subscription> <work-dir> [--keep-group]
 #   location      Azure region name, for example australiaeast
-#   suffix        1 to 6 lower-case letters or digits, for example 001
+#   suffix        three-digit instance, for example 001
 #   subscription  Name or ID of the test subscription you expect to be signed in to
 #   work-dir      A directory outside the repository. Holds the copy of the code,
 #                 the Terraform state, the plans, the logs and evidence.md
@@ -38,7 +38,7 @@ suffix=$2
 expected=$3
 work_in=$4
 [[ $location =~ ^[a-z0-9]+$ ]] || refuse "location must be a region name such as australiaeast."
-[[ $suffix =~ ^[a-z0-9]{1,6}$ ]] || refuse "suffix must be 1 to 6 lower-case letters or digits."
+[[ $suffix =~ ^[0-9]{3}$ ]] || refuse "suffix must be a three-digit instance such as 001."
 [[ -n ${expected// /} ]] || refuse "the subscription must not be blank."
 [[ -n ${work_in// /} ]] || refuse "the work directory must not be blank."
 
@@ -89,7 +89,7 @@ if [[ -x $REPO/.venv/bin/python ]]; then PY=$REPO/.venv/bin/python; else PY=pyth
 if command -v checkov >/dev/null 2>&1; then CHECKOV=checkov; else CHECKOV=$REPO/.venv/bin/checkov; fi
 
 # Keep these names in step with prerequisites.sh, teardown.sh and the README.
-RG_NAME="rg-aactest-evh-test-${suffix}"
+RG_NAME="rg-aactest-evh-test-${location}-${suffix}"
 TFDIR="$WORK/terraform/examples/event-hubs"
 MARKER=aac-event-hubs-test
 OPA_DATA="$REPO/infra/policy-as-code/opa"
@@ -187,7 +187,7 @@ step2() {
     -var "location=$location"
     -var "resource_group_name=$RG_NAME"
     -var "name=evhns-aactest-test-$location-$suffix"
-    -var "event_hubs={\"evh-aactest-test-$suffix\"={partition_count=1,message_retention_days=1}}"
+    -var "event_hubs={\"evh-aactest-test-$location-$suffix\"={partition_count=1,message_retention_days=1}}"
     -var "private_endpoint_subnet_id=$SUBNET_ID"
     -var "private_dns_zone_id=$DNS_ZONE_ID"
   )

@@ -116,6 +116,7 @@ possible, a check.
 | Check | Covers |
 | --- | --- |
 | `scripts/check_assistant_files.py` | Skill name, description and length; pinned `npx` in workflows and skills |
+| `scripts/check_names.py` | Names in the Azure test kits and workflows follow the naming convention |
 | `scripts/check_readme.py` | Root README section order |
 | `scripts/check_plain_writing.py` | No new semicolons or em dashes in prose |
 | `scripts/check_pattern_standards.py` | Every requirement recorded, and reviewed again when its wording changes |
