@@ -1,0 +1,53 @@
+package vnet.guardrails
+
+import rego.v1
+
+good_tags := {"cost_centre": "shared", "owner": "team", "environment": "test", "data_classification": "internal"}
+
+plan(values) := {"planned_values": {"root_module": {"child_modules": [{"resources": [{
+	"address": "module.network.azurerm_virtual_network.this",
+	"mode": "managed",
+	"type": "azurerm_virtual_network",
+	"values": values,
+}]}]}}}
+
+test_compliant_nested_vnet if {
+	result := deny with input as plan({"tags": good_tags})
+	count(result) == 0
+}
+
+test_missing_empty_or_unknown_each_tag if {
+	every key in required_tags {
+		every tags in [
+			object.remove(good_tags, {key}),
+			object.union(good_tags, {key: ""}),
+			object.union(good_tags, {key: null}),
+		] {
+			result := deny with input as plan({"tags": tags})
+			count(result) == 1
+			some msg in result
+			contains(msg, sprintf("GR-003 module.network.azurerm_virtual_network.this: tag %s", [key]))
+		}
+	}
+}
+
+test_null_or_missing_tags if {
+	every values in [{}, {"tags": null}, {"tags": "unknown"}] {
+		result := deny with input as plan(values)
+		count(result) == 4
+	}
+}
+
+test_whitespace_is_nonempty if {
+	result := deny with input as plan({"tags": object.union(good_tags, {"owner": " "})})
+	count(result) == 0
+}
+
+test_other_resources_and_data_sources_ignored if {
+	other := {"planned_values": {"root_module": {"resources": [
+		{"address": "other", "mode": "managed", "type": "azurerm_storage_account", "values": {}},
+		{"address": "data.vnet", "mode": "data", "type": "azurerm_virtual_network", "values": {}},
+	]}}}
+	result := deny with input as other
+	count(result) == 0
+}

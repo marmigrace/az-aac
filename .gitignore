@@ -1,8 +1,14 @@
 # Claude Code local settings
 .claude/settings.local.json
+.claude/tdd-guard/
 
 # Terraform working data and state
 .terraform/
+.terragrunt-cache/
+.eval-state/
+terragrunt-debug.tfvars.json
+/infra/terragrunt/examples/container-registry/.terraform.lock.hcl
+/infra/terraform/examples/container-registry/backend-migration.tf
 *.tfstate
 *.tfstate.*
 *.tfvars

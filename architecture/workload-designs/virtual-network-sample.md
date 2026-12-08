@@ -1,0 +1,86 @@
+---
+type: workload-design
+status: draft
+sources_checked: 2026-12-08
+review_by: 2027-06-08
+---
+
+# Sample design: spoke network for an order status service
+
+Fictitious workload for illustration. Not approved, deployed or tested.
+
+## Workload
+
+A containerised "order status" web service needs one workload spoke. It pulls
+images from a private registry and calls other services that are not chosen
+here. Region, addresses, data classification, traffic, targets and budget are
+**TBD**.
+
+## Composition
+
+| Part | How the sample uses it | Supplied by |
+| --- | --- | --- |
+| [VNet pattern](../patterns/networking/virtual-network.md) | One spoke VNet | Pattern, planned |
+| [Terraform example root](../../infra/terraform/examples/virtual-network/README.md) | Deploys the VNet module only | Repository example |
+| Subnets, NSGs, routes | From the approved flow matrix; prefixes TBD | Network owner, not implemented |
+| Peering to a hub | Only if the [landing-zone design](../reference-architectures/networking/hub-spoke-landing-zone.md) is chosen | Network owner, not implemented |
+| Outbound | Explicit method TBD | Network owner, not implemented |
+| Private endpoints and DNS | For the registry and other supported services | Network and service owners, not implemented |
+
+For API versions released after 31 March 2026, new virtual networks default to
+private subnets that need explicit outbound
+([default outbound access](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access)).
+
+### Inputs
+
+| Input | Sample value |
+| --- | --- |
+| `subscription_id` | Supplied at runtime; never committed |
+| `name` | TBD |
+| `resource_group_name` | TBD; existing |
+| `location` | TBD |
+| `address_space` | TBD; reserved by the network owner |
+| `tags` | `cost_centre`, `owner`, `environment`, `data_classification`: approved values TBD |
+
+## Requirement traceability
+
+"Inherited" means the design takes the requirement on. It does not mean the
+requirement is met. No exception is approved.
+
+| Requirement | Treatment | How, and what is open |
+| --- | --- | --- |
+| VNET-REQ-001 | Inherited | One spoke boundary; approval open |
+| VNET-REQ-002 | Inherited | Flow matrix and path tests open |
+| VNET-REQ-003 | Inherited | Module input validation |
+| VNET-REQ-004 | Inherited | Address reservation open |
+| VNET-REQ-005 | Inherited | Module tag validation and VNet checks |
+| VNET-REQ-006 | Inherited | Catalogue and reconciliation open |
+| VNET-REQ-007 | Inherited | Application and service transport open |
+| VNET-REQ-008 | Inherited | No endpoint or DNS implementation |
+| VNET-REQ-009 | Inherited | Outbound method open |
+| VNET-REQ-010 | Inherited | Draft runbook; owners and exercises open |
+
+## Validation steps
+
+None of these has been run for this design.
+
+1. Run `terraform init -backend=false -lockfile=readonly`,
+   `terraform validate` and `terraform test` in
+   `infra/terraform/examples/virtual-network/`, and `terraform test` for the
+   module.
+2. Run the local checks in the [VNet control notes](../../infra/policy-as-code/VNet.md).
+3. Check a saved plan with Checkov and OPA and confirm the expected VNet count.
+4. After separate authorisation, deploy to non-production with the external
+   controls and test permitted and denied paths, outbound, DNS and effective
+   tags.
+
+Operate it using the [VNet runbook](../runbooks/virtual-network.md).
+
+## Open items
+
+- Region, addresses, flows, targets, budget and owners.
+- Subnet, rule, route, peering, outbound, endpoint and DNS implementation.
+- Provider behaviour for `default_outbound_access_enabled`, which is
+  unverified.
+- No automated GR-001 or GR-002 check for virtual networks.
+- [ADR-0001](../adrs/0001-hub-spoke-private-link-networking.md) is Proposed.

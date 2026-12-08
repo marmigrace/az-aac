@@ -1,0 +1,28 @@
+{
+  "properties": {
+    "displayName": "GR-001 ACR public network access disabled",
+    "description": "ACR public access only; does not establish private endpoint, DNS, routing or connectivity.",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "Container Registry",
+      "guardrail": "GR-001"
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "metadata": { "displayName": "Effect" },
+        "allowedValues": ["Audit", "Deny", "Disabled"],
+        "defaultValue": "Audit"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          { "field": "type", "equals": "Microsoft.ContainerRegistry/registries" },
+          { "field": "Microsoft.ContainerRegistry/registries/publicNetworkAccess", "notEquals": "Disabled" }
+        ]
+      },
+      "then": { "effect": "[parameters('effect')]" }
+    }
+  }
+}

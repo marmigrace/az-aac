@@ -1,0 +1,229 @@
+# Virtual Network requirement register. All requirements are proposed.
+# Sample workload design: architecture/workload-designs/virtual-network-sample.md
+# Read architecture/requirements/README.md before relying on any link.
+version: 1
+slice: VNET
+requirements:
+  - id: VNET-REQ-001
+    statement: Hub and workload networks shall be separated by the boundaries the network owner selects for workload, environment and trust.
+    status: proposed
+    source: architecture/adrs/0001-hub-spoke-private-link-networking.md, section "Decision"; architecture/patterns/networking/virtual-network.md, section "Purpose and selection"
+    selection_guide:
+      gap: The networking guide covers ingress and load balancing, not network boundaries.
+    adr:
+      - architecture/adrs/0001-hub-spoke-private-link-networking.md
+    reference_architecture:
+      - architecture/reference-architectures/networking/hub-spoke-platform.md
+      - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
+    pattern:
+      - architecture/patterns/networking/virtual-network.md
+    terraform:
+      - infra/terraform/modules/networking/virtual-network/main.tf
+    guardrail:
+      - architecture/guardrails/GR-001-network-isolation.md
+    validation:
+      gap: No test or policy checks that boundaries match an approved design.
+    runbook:
+      - architecture/runbooks/virtual-network.md
+
+  - id: VNET-REQ-002
+    statement: Ingress, egress and inter-segment flows shall be documented, approved and tested for both permitted and denied paths.
+    status: proposed
+    source: architecture/guardrails/GR-001-network-isolation.md, section "Required controls"
+    selection_guide:
+      gap: The networking guide does not cover flow approval.
+    adr:
+      - architecture/adrs/0001-hub-spoke-private-link-networking.md
+    reference_architecture:
+      - architecture/reference-architectures/networking/hub-spoke-platform.md
+      - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
+    pattern:
+      - architecture/patterns/networking/virtual-network.md
+    terraform:
+      gap: No module manages subnets, NSGs, routes or peering.
+    guardrail:
+      - architecture/guardrails/GR-001-network-isolation.md
+    validation:
+      gap: No automated network isolation check (see architecture/guardrails/coverage.yaml).
+    runbook:
+      - architecture/runbooks/virtual-network.md
+
+  - id: VNET-REQ-003
+    statement: Address prefixes supplied to the VNet component shall be canonical IPv4 prefixes that do not overlap or repeat.
+    status: proposed
+    source: architecture/patterns/networking/virtual-network.md, section "Module interface"
+    selection_guide:
+      gap: The networking guide does not cover addressing.
+    adr:
+      gap: No ADR covers address validation.
+    reference_architecture:
+      gap: The reference architectures cover estate address allocation, not component input validation.
+    pattern:
+      - architecture/patterns/networking/virtual-network.md
+    terraform:
+      - infra/terraform/modules/networking/virtual-network/variables.tf
+    guardrail:
+      gap: No guardrail covers address input validation.
+    validation:
+      - infra/terraform/modules/networking/virtual-network/tests/baseline.tftest.hcl
+    runbook:
+      - architecture/runbooks/virtual-network.md
+
+  - id: VNET-REQ-004
+    statement: Address space shall be reserved by the network owner and shall not overlap connected or planned networks.
+    status: proposed
+    source: architecture/patterns/networking/virtual-network.md, section "Assumptions, dependencies and boundaries"
+    selection_guide:
+      gap: The networking guide does not cover addressing.
+    adr:
+      gap: ADR-0001 lists address allocation as a follow-up; no standard is decided.
+    reference_architecture:
+      - architecture/reference-architectures/networking/hub-spoke-platform.md
+      - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
+    pattern:
+      - architecture/patterns/networking/virtual-network.md
+    terraform:
+      gap: The module cannot see other networks.
+    guardrail:
+      gap: No guardrail covers address allocation.
+    validation:
+      gap: No check compares prefixes with an address inventory.
+    runbook:
+      - architecture/runbooks/virtual-network.md
+
+  - id: VNET-REQ-005
+    statement: The virtual network shall carry the cost_centre, owner, environment and data_classification tags with non-blank values.
+    status: proposed
+    source: architecture/guardrails/GR-003-mandatory-finops-tags.md, section "Minimum tag set"
+    selection_guide:
+      gap: The networking guide does not cover tags.
+    adr:
+      gap: No ADR covers tagging.
+    reference_architecture:
+      - architecture/reference-architectures/networking/hub-spoke-platform.md
+      - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
+    pattern:
+      - architecture/patterns/networking/virtual-network.md
+    terraform:
+      - infra/terraform/modules/networking/virtual-network/variables.tf
+      - infra/terraform/modules/networking/virtual-network/main.tf
+    guardrail:
+      - architecture/guardrails/GR-003-mandatory-finops-tags.md
+    validation:
+      # Checkov, OPA and Azure Policy accept whitespace-only values; the Terraform module rejects them.
+      - infra/policy-as-code/checkov/vnet/checks/GR_003_vnet_tags.py
+      - infra/policy-as-code/checkov/vnet/tests/test_vnet.py
+      - infra/policy-as-code/opa/vnet/GR_003.rego
+      - infra/policy-as-code/opa/vnet/GR_003_test.rego
+      - infra/policy-as-code/azure-policy/vnet/GR-003-vnet-tags.json
+      - infra/terraform/modules/networking/virtual-network/tests/baseline.tftest.hcl
+    runbook:
+      - architecture/runbooks/virtual-network.md
+
+  - id: VNET-REQ-006
+    statement: Virtual network tag values shall come from the approved catalogue and shall be reconciled with cost reporting.
+    status: proposed
+    source: architecture/guardrails/GR-003-mandatory-finops-tags.md, section "Evidence and operations"
+    selection_guide:
+      gap: The networking guide does not cover tags.
+    adr:
+      gap: No ADR covers tagging.
+    reference_architecture:
+      - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
+    pattern:
+      - architecture/patterns/networking/virtual-network.md
+    terraform:
+      gap: The module accepts any non-blank value.
+    guardrail:
+      - architecture/guardrails/GR-003-mandatory-finops-tags.md
+    validation:
+      gap: No check validates values against a catalogue or reconciles costs.
+    runbook:
+      - architecture/runbooks/virtual-network.md
+
+  - id: VNET-REQ-007
+    statement: Data in transit on workload and connectivity paths shall use TLS or another approved encrypted transport.
+    status: proposed
+    source: architecture/guardrails/GR-002-encryption-and-tls.md, section "Required controls"
+    selection_guide:
+      gap: The networking guide does not set a transport encryption baseline.
+    adr:
+      - architecture/adrs/0001-hub-spoke-private-link-networking.md
+    reference_architecture:
+      - architecture/reference-architectures/networking/hub-spoke-platform.md
+      - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
+    pattern:
+      - architecture/patterns/networking/virtual-network.md
+    terraform:
+      gap: The module configures no encryption or TLS.
+    guardrail:
+      - architecture/guardrails/GR-002-encryption-and-tls.md
+    validation:
+      gap: No automated encryption or TLS check (see architecture/guardrails/coverage.yaml).
+    runbook:
+      - architecture/runbooks/virtual-network.md
+
+  - id: VNET-REQ-008
+    statement: Supported Azure services shall be reached through private endpoints with private DNS resolution, and their public network access shall be disabled unless an exception is approved.
+    status: proposed
+    source: architecture/adrs/0001-hub-spoke-private-link-networking.md, section "Decision"
+    selection_guide:
+      gap: The networking guide does not cover private service access.
+    adr:
+      - architecture/adrs/0001-hub-spoke-private-link-networking.md
+    reference_architecture:
+      - architecture/reference-architectures/networking/private-service-connectivity-platform.md
+      - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
+    pattern:
+      gap: No private endpoint and DNS pattern exists; the VNet component creates neither.
+    terraform:
+      gap: No private endpoint or DNS module exists.
+    guardrail:
+      - architecture/guardrails/GR-001-network-isolation.md
+    validation:
+      gap: No VNet-side check of private endpoints or DNS. The ACR public access check is covered by ACR-REQ-008.
+    runbook:
+      gap: The VNet runbook does not operate private endpoints or DNS.
+
+  - id: VNET-REQ-009
+    statement: Each subnet that needs outbound connectivity shall have an explicit, approved outbound method.
+    status: proposed
+    source: architecture/patterns/networking/virtual-network.md, section "Default outbound access"; architecture/guardrails/GR-001-network-isolation.md, section "Required controls"
+    selection_guide:
+      gap: The networking guide does not cover outbound connectivity.
+    adr:
+      gap: ADR-0001 does not choose an outbound method.
+    reference_architecture:
+      - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
+    pattern:
+      - architecture/patterns/networking/virtual-network.md
+    terraform:
+      gap: No module manages subnets or outbound resources.
+    guardrail:
+      - architecture/guardrails/GR-001-network-isolation.md
+    validation:
+      gap: No check of subnet outbound configuration or default outbound access.
+    runbook:
+      - architecture/runbooks/virtual-network.md
+
+  - id: VNET-REQ-010
+    statement: The network owner shall maintain monitoring, change, drift review and recovery procedures for the virtual network and its dependencies.
+    status: proposed
+    source: architecture/patterns/networking/virtual-network.md, section "Limitations and operations"
+    selection_guide:
+      gap: The networking guide does not cover operations of a virtual network.
+    adr:
+      gap: No ADR decides operating procedures.
+    reference_architecture:
+      - architecture/reference-architectures/networking/hub-spoke-platform.md
+      - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
+    pattern:
+      - architecture/patterns/networking/virtual-network.md
+    terraform:
+      gap: No monitoring or recovery resources are implemented.
+    guardrail:
+      gap: No guardrail covers VNet operations as a whole.
+    validation:
+      gap: No exercise or test of these procedures exists.
+    runbook:
+      - architecture/runbooks/virtual-network.md

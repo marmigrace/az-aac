@@ -1,0 +1,88 @@
+---
+type: workload-design
+status: draft
+sources_checked: 2026-12-08
+review_by: 2027-06-08
+---
+
+# Sample design: private registry for an order status service
+
+Fictitious workload for illustration. Not approved, deployed or tested.
+
+## Workload
+
+A containerised "order status" web service. It is built once, promoted through
+test and production, and pulled by a runtime that is not chosen here. Data
+classification, region, demand, availability and recovery targets, and budget
+are **TBD**.
+
+## Composition
+
+| Part | How the sample uses it | Supplied by |
+| --- | --- | --- |
+| [Private ACR pattern](../patterns/containers/private-acr.md) | One registry for the workload's images; both stages use the same registry, so no copy is needed | Pattern, planned |
+| [Terraform example root](../../infra/terraform/examples/container-registry/README.md) | Deploys the registry module only | Repository example |
+| Private endpoint, DNS, routes | Build and runtime paths; addresses TBD | Network owner, not implemented |
+| Identities and roles | Separate push and pull identities | Identity owner, not implemented |
+| Build agent and scanning | A client with line of sight; method TBD | Build and security owners |
+| Release | Records digest and provenance, deploys by digest | Release owner, not implemented |
+
+The baseline blocks trusted services, including Defender for Cloud, and
+`az acr build` does not work without a dedicated agent pool or a firewall
+option
+([private endpoints](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-private-endpoints)).
+
+### Inputs
+
+| Input | Sample value |
+| --- | --- |
+| `subscription_id` | Supplied at runtime; never committed |
+| `name` | TBD; globally unique |
+| `resource_group_name` | TBD; existing |
+| `location` | TBD |
+| `tags` | `cost_centre`, `owner`, `environment`, `data_classification`: approved values TBD |
+
+## Requirement traceability
+
+"Inherited" means the design takes the requirement on. It does not mean the
+requirement is met. No exception is approved.
+
+| Requirement | Treatment | How, and what is open |
+| --- | --- | --- |
+| ACR-REQ-001 | Inherited | Pattern interface; consumer agreement open |
+| ACR-REQ-002 | Inherited | External endpoint and DNS; untested |
+| ACR-REQ-003 | Inherited | Service-managed encryption; roles and TLS baseline open |
+| ACR-REQ-004 | Inherited | Module tag validation and ACR checks |
+| ACR-REQ-005 | Inherited | Digest and provenance record; copy verification does not arise with one registry |
+| ACR-REQ-006 | Inherited | Recovery targets and design open |
+| ACR-REQ-007 | Inherited | Demand and budget open |
+| ACR-REQ-008 | Inherited | Fixed in the module |
+| ACR-REQ-009 | Inherited | Fixed in the module |
+| ACR-REQ-010 | Inherited | Lock tag and manifest manually; review purge tasks |
+| ACR-REQ-011 | Inherited | Catalogue and reconciliation open |
+
+## Validation steps
+
+None of these has been run for this design.
+
+1. Run `terraform init -backend=false -lockfile=readonly`,
+   `terraform validate` and `terraform test` in
+   `infra/terraform/examples/container-registry/`, and `terraform test` for the
+   module.
+2. Run the local checks in the [ACR control notes](../../infra/policy-as-code/ACR.md).
+3. Scan the saved plan with the mandatory plan scanner.
+4. After separate authorisation, deploy to non-production and test approved and
+   denied paths, DNS, identities, TLS and effective tags.
+5. Test digest-based release, lock and unlock, and recovery.
+
+Operate it using the [ACR runbook](../runbooks/acr.md).
+
+## Open items
+
+- Runtime, region, targets, budget and owners.
+- Private endpoint, DNS and identity implementation.
+- Build agent and image scanning method under the private baseline.
+- The [GR-002 Azure Policy finding](../patterns/containers/private-acr.md#guardrail-lifecycle-mapping)
+  before any assignment.
+- Minimum TLS version, which is unverified.
+- [ADR-0002](../adrs/0002-immutable-container-promotion-acr.md) is Proposed.

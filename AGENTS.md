@@ -19,11 +19,19 @@ identifiers and intent aligned.
 
 ## Language and documentation
 
-- Write in plain Australian English. Use Australian spelling, clear headings,
-  and direct language.
+- Write naturally in plain Australian English for the intended audience. Use
+  clear headings and direct language; explain necessary jargon and avoid filler.
+- Follow applicable Microsoft guidance across Azure architecture, ADRs,
+  patterns, service guides, infrastructure, controls, operations and
+  validation. Base community defaults on that guidance. Where guidance is
+  unavailable, conflicting or cannot be verified, record the gap and do not
+  present a recommendation as a Microsoft requirement. Document justified
+  deviations and their trade-offs.
 - Prefer primary Microsoft Learn documentation for Azure product claims. Link
-  to the relevant source and distinguish verified behaviour from design
-  recommendations.
+  directly to the relevant source, check that it supports the claim, and
+  distinguish verified behaviour from design recommendations. Mark claims
+  unverified when their sources cannot be checked.
+- Do not invent references, requirements, decisions, approvals, or evidence.
 - State assumptions, limitations, and operational responsibilities. Do not
   imply an example is production-ready without documenting what operators must
   configure and verify.
@@ -33,6 +41,8 @@ identifiers and intent aligned.
 ## Engineering practices
 
 - Make small, reviewable changes and follow existing repository conventions.
+- Read the relevant context and reuse existing guidance or implementation before
+  adding new tools, dependencies, or abstractions.
 - Validate changes with the narrowest relevant repository check. Do not claim a
   check passed unless it was run successfully.
 - Keep secrets, state files, local settings, generated output, and environment-

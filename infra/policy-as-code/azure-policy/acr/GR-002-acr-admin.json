@@ -1,0 +1,28 @@
+{
+  "properties": {
+    "displayName": "GR-002 ACR local admin disabled",
+    "description": "ACR admin account only; not a TLS, encryption or managed identity role assignment control.",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "Container Registry",
+      "guardrail": "GR-002"
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "metadata": { "displayName": "Effect" },
+        "allowedValues": ["Audit", "Deny", "Disabled"],
+        "defaultValue": "Audit"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          { "field": "type", "equals": "Microsoft.ContainerRegistry/registries" },
+          { "field": "Microsoft.ContainerRegistry/registries/adminUserEnabled", "notEquals": false }
+        ]
+      },
+      "then": { "effect": "[parameters('effect')]" }
+    }
+  }
+}

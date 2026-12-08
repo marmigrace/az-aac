@@ -1,0 +1,101 @@
+version: 1
+domains:
+  networking:
+    description: >-
+      Network topology, segmentation, connectivity, and private service access.
+      The virtual-network module exists; private-link-dns is planned. The VNet
+      pattern remains planned and end-to-end verification is outstanding.
+    adrs:
+      - ADR-0001
+    guardrails:
+      - GR-001
+      - GR-002
+      - GR-003
+    terraform_modules:
+      - infra/terraform/modules/networking/virtual-network/
+      - infra/terraform/modules/networking/private-link-dns/
+  compute:
+    description: >-
+      Virtual machine and related compute capabilities. The module path is
+      planned.
+    adrs: []
+    guardrails:
+      - GR-002
+      - GR-003
+    terraform_modules:
+      - infra/terraform/modules/compute/virtual-machine/
+  containers:
+    description: >-
+      Container image registry and promotion capabilities. The module path
+      exists; the component is unverified in Azure and controls are partial.
+    adrs:
+      - ADR-0002
+    guardrails:
+      - GR-001
+      - GR-002
+      - GR-003
+    terraform_modules:
+      - infra/terraform/modules/containers/container-registry/
+  data:
+    description: >-
+      Data storage capabilities and associated protection. The module path is
+      planned.
+    adrs: []
+    guardrails:
+      - GR-002
+      - GR-003
+    terraform_modules:
+      - infra/terraform/modules/data/postgresql-flexible/
+  integration:
+    description: >-
+      Messaging and application integration capabilities. The module path is
+      planned.
+    adrs: []
+    guardrails:
+      - GR-002
+      - GR-003
+    terraform_modules:
+      - infra/terraform/modules/integration/event-hubs/
+  ai:
+    description: >-
+      Managed AI service capabilities. The module path is planned.
+    adrs: []
+    guardrails:
+      - GR-002
+      - GR-003
+    terraform_modules:
+      - infra/terraform/modules/ai/azure-openai/
+  security:
+    description: >-
+      Security services and cross-domain security architecture. The module path
+      is planned.
+    adrs:
+      - ADR-0001
+    guardrails:
+      - GR-001
+      - GR-002
+      - GR-003
+    terraform_modules:
+      - infra/terraform/modules/security/key-vault/
+  management:
+    description: >-
+      Monitoring and operational management capabilities. The module path is
+      planned.
+    adrs: []
+    guardrails:
+      - GR-002
+      - GR-003
+    terraform_modules:
+      - infra/terraform/modules/management/monitor/
+  governance:
+    description: >-
+      Policy assignment and resource governance capabilities. The module path
+      is planned.
+    adrs: []
+    guardrails:
+      - GR-001
+      - GR-002
+      - GR-003
+    terraform_modules:
+      - infra/terraform/modules/governance/policy-guardrails/
+      - infra/terraform/modules/governance/cost-management-export/
