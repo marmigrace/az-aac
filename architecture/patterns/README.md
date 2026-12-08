@@ -1,0 +1,67 @@
+# Reusable service patterns
+
+A pattern describes a repeatable service-level design and maps it to a
+preconfigured golden Terraform component and its guardrails. Engineers can
+select a pattern for a requirement and check its constraints and readiness.
+A [platform reference architecture](../reference-architectures/README.md)
+defines a reusable technology capability and selects service patterns for its
+building blocks; deployment composes verified components through an
+appropriate entrypoint. Service guides explain individual services. A pattern
+is not an end-to-end workload design: workload composition is separate and
+uses platform capabilities and patterns for application-specific flows and
+validation.
+
+## Select and use a pattern
+
+1. Start with platform capability requirements and, where useful, the
+   [technology selection guides](../tech-select-guide/README.md). Check the
+   pattern's applicability, alternatives, assumptions and trade-offs.
+2. Check its dependencies, supported parameter values, limitations and
+   operational responsibilities against the platform. Trace each applicable
+   requirement to its guardrail and lifecycle evidence.
+3. Use a pattern only after verifying its implementation, tests and guardrail
+   coverage for the intended configuration. Link it from the platform RA and
+   record platform-level decisions and validation there. Separately, workload
+   owners validate their composition and consumer-specific choices.
+
+**Maturity:** No pattern is verified end-to-end or marked deployable. The ACR
+and VNet patterns are buildable; the others are guidance only, no Terraform
+yet. ACR and networking work is partial and not yet verified end to end. The
+[domain register](../capabilities/azure-domain-register.yaml) lists both
+existing and planned paths: the ACR module exists, but a path alone is not
+evidence of control coverage or deployment readiness. The
+[VNet module](../../infra/terraform/modules/networking/virtual-network/README.md)
+also exists. Each pattern's front matter `maturity` records one level:
+`guidance` (written from Microsoft guidance, with `sources_checked`),
+`buildable` (Terraform, entrypoint and automated controls exist) or `verified`
+(tested in Azure, with `verified_on` and `evidence`). Buildable does not mean
+tested in Azure or that control coverage is complete. Even a verified pattern
+requires environment-specific validation and operational ownership.
+
+## Domains
+
+| Domain | Pattern scope |
+| --- | --- |
+| [Networking](networking/README.md) | Topology, segmentation and connectivity |
+| [Compute](compute/README.md) | Virtual machines and related compute |
+| [Containers](containers/README.md) | Container registries and promotion |
+| [Data](data/README.md) | Data storage and protection |
+| [Integration](integration/README.md) | Messaging and application integration |
+| [AI](ai/README.md) | Managed AI services |
+| [Security](security/README.md) | Security services and security architecture |
+| [Management](management/README.md) | Monitoring and operational management |
+| [Governance](governance/README.md) | Policy and resource governance |
+
+Use the [pattern template](../../template/pattern-template.md) to write a
+pattern. Keep Terraform modules flat and independent under
+`infra/terraform/modules/<domain>/<service>/`; they must not call sibling
+modules. Compose across domains only in
+`infra/terraform/environments/reference-landing-zone/` when available.
+Dependencies on other domains belong in the pattern contract and the
+reference composition, not nested module calls.
+
+Each applicable guardrail needs a traceable lifecycle mapping to its Checkov
+check, OPA policy and unit tests, and Azure Policy definition. Record missing
+or unverified coverage explicitly; an architecture requirement alone does
+not demonstrate enforcement. Coordinate implementation and control changes
+with their owners.

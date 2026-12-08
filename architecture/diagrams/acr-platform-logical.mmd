@@ -1,0 +1,44 @@
+flowchart LR
+  subgraph clients["Trust boundary: consumer networks (external)"]
+    build["External: build client"]
+    release["External: release process"]
+    runtime["External: runtime"]
+  end
+
+  subgraph vnet["Trust boundary: virtual network (external)"]
+    subgraph subnet["Private endpoint subnet"]
+      pe["External: private endpoint"]
+    end
+  end
+
+  subgraph service["Trust boundary: Azure Container Registry service, outside the subnet"]
+    acr["In source: Premium registry, not deployed"]
+  end
+
+  subgraph enterprise["Enterprise services (external)"]
+    dns["External: private DNS"]
+    identity["External: identities and role assignments"]
+    monitor["Recommended: monitoring and alerting"]
+    governance["Recommended: policy assignment"]
+  end
+
+  operator["External: authorised operator"]
+  record["Recommended: digest and provenance record"]
+
+  build -->|"push image"| pe
+  release -->|"verify digest"| pe
+  runtime -->|"pull by digest"| pe
+  pe -->|"Private Link connection"| acr
+  clients -->|"resolve registry and data endpoint names"| dns
+  clients -->|"authenticate"| identity
+  release -.->|"record digest"| record
+  operator -.->|"manage through management plane"| acr
+  acr -.->|"send signals"| monitor
+  governance -.->|"evaluate configuration"| acr
+
+  classDef insource stroke-width:4px
+  classDef external stroke-width:1px
+  classDef recommended stroke-dasharray:4 4
+  class acr insource
+  class build,release,runtime,pe,dns,identity,operator external
+  class monitor,governance,record recommended

@@ -1,0 +1,49 @@
+# What is automated, per Terraform module and guardrail. No entry is "complete":
+# every control is partial and none has been verified in Azure.
+version: 1
+services:
+  containers/container-registry:
+    GR-001:
+      status: partial
+      checks: Public network access disabled.
+      gaps: Private endpoint, DNS, routing and reachability.
+      checkov: infra/policy-as-code/checkov/acr/GR_001_acr_public_access.py
+      opa: infra/policy-as-code/opa/acr/GR_001.rego
+      opa_test: infra/policy-as-code/opa/acr/acr_test.rego
+      azure_policy: infra/policy-as-code/azure-policy/acr/GR-001-acr-public-access.json
+    GR-002:
+      status: partial
+      checks: Local admin account disabled. This is not an encryption or TLS check.
+      gaps: No automated encryption or TLS check.
+      checkov: infra/policy-as-code/checkov/acr/GR_002_acr_admin.py
+      opa: infra/policy-as-code/opa/acr/GR_002.rego
+      opa_test: infra/policy-as-code/opa/acr/acr_test.rego
+      azure_policy: infra/policy-as-code/azure-policy/acr/GR-002-acr-admin.json
+    GR-003:
+      status: partial
+      checks: Four required tag keys with non-blank values.
+      gaps: Approved values and content; Azure definition does not reject whitespace.
+      checkov: infra/policy-as-code/checkov/acr/GR_003_acr_tags.py
+      opa: infra/policy-as-code/opa/acr/GR_003.rego
+      opa_test: infra/policy-as-code/opa/acr/acr_test.rego
+      azure_policy: infra/policy-as-code/azure-policy/acr/GR-003-acr-tags.json
+  networking/virtual-network:
+    GR-001:
+      status: partial
+      checks: Subnet NSG association and default outbound access disabled, for azapi subnets and inline VNet subnets.
+      gaps: NSG rules, routes, flows, reachability and azurerm subnets.
+      checkov: infra/policy-as-code/checkov/vnet/checks/GR_001_vnet_subnets.py
+      opa: infra/policy-as-code/opa/vnet/GR_001.rego
+      opa_test: infra/policy-as-code/opa/vnet/GR_001_test.rego
+      azure_policy: infra/policy-as-code/azure-policy/vnet/GR-001-vnet-subnets.json
+    GR-002:
+      status: none
+      gaps: No automated encryption or TLS check.
+    GR-003:
+      status: partial
+      checks: Required tag keys on the virtual network.
+      gaps: Approved values and other resources.
+      checkov: infra/policy-as-code/checkov/vnet/checks/GR_003_vnet_tags.py
+      opa: infra/policy-as-code/opa/vnet/GR_003.rego
+      opa_test: infra/policy-as-code/opa/vnet/GR_003_test.rego
+      azure_policy: infra/policy-as-code/azure-policy/vnet/GR-003-vnet-tags.json

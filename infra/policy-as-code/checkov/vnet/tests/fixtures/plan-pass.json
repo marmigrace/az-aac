@@ -1,0 +1,56 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.10.5",
+  "planned_values": {
+    "root_module": {
+      "resources": [
+        {
+          "address": "azurerm_virtual_network.example",
+          "mode": "managed",
+          "type": "azurerm_virtual_network",
+          "name": "example",
+          "provider_name": "registry.terraform.io/hashicorp/azurerm",
+          "schema_version": 0,
+          "values": {
+            "name": "example",
+            "resource_group_name": "example",
+            "location": "example-region",
+            "address_space": ["192.0.2.0/24"],
+            "tags": {
+              "cost_centre": "shared",
+              "owner": "team",
+              "environment": "test",
+              "data_classification": "internal"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "resource_changes": [
+    {
+      "address": "azurerm_virtual_network.example",
+      "mode": "managed",
+      "type": "azurerm_virtual_network",
+      "name": "example",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": ["create"],
+        "before": null,
+        "after": {
+          "name": "example",
+          "resource_group_name": "example",
+          "location": "example-region",
+          "address_space": ["192.0.2.0/24"],
+          "tags": {
+            "cost_centre": "shared",
+            "owner": "team",
+            "environment": "test",
+            "data_classification": "internal"
+          }
+        },
+        "after_unknown": {}
+      }
+    }
+  ]
+}

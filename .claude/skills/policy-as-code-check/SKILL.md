@@ -1,6 +1,6 @@
 ---
 name: policy-as-code-check
-description: Implement and reconcile shift-left and runtime Azure policy for a guardrail.
+description: Use when adding or changing a Checkov check, OPA policy or Azure Policy definition for a guardrail.
 ---
 
 # Policy-as-code check
@@ -17,5 +17,11 @@ controls.
 4. Keep policy scope and exceptions explicit. Do not broaden an exception or
    weaken a control without recording the decision in the human-readable
    guardrail.
-5. Run available Checkov, Conftest/OPA, and schema or coverage validation.
-   Report unavailable tools and failures plainly.
+5. Record what each control checks and misses in
+   `architecture/guardrails/coverage.yaml`, and update `validation` links in the
+   requirement registers. A control that does not test the guardrail's intent
+   is recorded as a gap, not as coverage.
+6. Run `opa test infra/policy-as-code/opa`,
+   `python -m pytest -q infra/policy-as-code` and
+   `python scripts/check_guardrail_coverage.py`. Report unavailable tools and
+   failures plainly.

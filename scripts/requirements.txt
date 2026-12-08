@@ -1,0 +1,4 @@
+checkov==3.4.14
+jsonschema>=4.23,<5
+pytest>=8,<10
+pyyaml>=6,<7

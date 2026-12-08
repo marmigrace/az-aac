@@ -1,0 +1,120 @@
+# VNet-scoped guardrail coverage
+
+These are partial controls for virtual networks and their subnets, not full
+implementations of the guardrails. No Azure Policy assignment is created.
+
+The [VNet module](../terraform/modules/networking/virtual-network/README.md)
+uses the Azure Verified Module
+`Azure/avm-res-network-virtualnetwork/azurerm` 0.23.0, which creates
+`azapi_resource` virtual networks and subnets. On 2026-12-08, OPA and Checkov
+were run against offline plans of the module: both passed a compliant plan and
+flagged a subnet with default outbound access enabled. Nothing was deployed.
+
+| Guardrail | Coverage and gap |
+| --- | --- |
+| GR-001 | `CKV_AAC_VNET_001`, OPA `GR-001` denials and `azure-policy/vnet/GR-001-vnet-subnets.json` check that each subnet has an NSG, except the reserved subnets listed below, and that `defaultOutboundAccess` is `false` on every subnet. They do not check NSG rules, routes, peering, DNS, approved flows, default deny or reachability. |
+| GR-002 | No VNet check is supplied. This module does not configure encryption or TLS. AzureRM 4.81.0 exposes a VNet `encryption` block; Microsoft documents [VNet encryption](https://learn.microsoft.com/azure/virtual-network/virtual-network-encryption-overview), but it has workload/SKU restrictions and permits unencrypted traffic with the currently supported GA enforcement. Its policy alias has not been verified. This is not a general encrypted-transport or TLS check. Owners must assess compatibility and verify actual paths and endpoints. |
+| GR-003 | `CKV_AAC_VNET_003`, OPA `GR-003` denials, and `azure-policy/vnet/GR-003-vnet-tags.json` check four required tag values are present and non-empty. They do not prove approved, meaningful, non-sensitive values or cost attribution. They treat whitespace-only values as non-empty; the Terraform module rejects them. |
+
+Terraform and OPA use exact case-sensitive tag keys; Azure tag key operations
+are [case-insensitive](https://learn.microsoft.com/azure/azure-resource-manager/management/tag-resources).
+Review effective tags, exact spelling, all other taggable resources and
+cost allocation separately. Checkov conservatively rejects strings containing
+`${` as unresolved; OPA treats known strings literally. Unknown or absent
+tags fail these checks. Checkov cannot resolve `var.tags` from module source
+alone; scan a resolved plan. OPA expects Terraform **show plan JSON** and
+walks nested `planned_values` modules. Ensure the plan is valid and complete
+and independently check the expected VNet count; empty or malformed input can
+produce no denials. Protect plan files and JSON as sensitive.
+
+## What each control matches
+
+| Control | GR-001 subnets | GR-003 VNet tags |
+| --- | --- | --- |
+| Checkov | `azapi_resource` of type `Microsoft.Network/virtualNetworks/subnets@...`, and subnets inline in an `azapi_resource` VNet body | `azurerm_virtual_network`, and `azapi_resource` of type `Microsoft.Network/virtualNetworks@...` |
+| OPA | The same, read from `resource_changes` | The same, read from `planned_values` |
+| Azure Policy | `Microsoft.Network/virtualNetworks` inline subnets and `virtualNetworks/subnets` | `Microsoft.Network/virtualNetworks` |
+
+Not matched by the Terraform-side GR-001 controls: `azurerm_subnet`, inline
+`subnet` blocks on `azurerm_virtual_network`, `azapi_update_resource`, other
+templates or tools, and any `azapi_resource` whose `type` cannot be resolved.
+A clean result for those is not evidence of compliance.
+
+Differences between the controls:
+
+- OPA counts an NSG ID that is unknown until apply as associated, using
+  `after_unknown`. Checkov cannot see `after_unknown`, so in a plan an NSG with
+  no visible ID is neither passed nor failed (`UNKNOWN`). This includes a literal
+  empty object. Run OPA on the plan; a Checkov run alone does not decide it.
+- Both Checkov VNet checks fail an `azapi_resource` whose resource type is a
+  variable, because it could be a virtual network.
+- A Checkov source scan only shows that an NSG expression is present, not that
+  it resolves to a value. It fails a `body` it cannot resolve. Scan a plan.
+- Reserved subnet names match exactly in Checkov and OPA. Azure Policy string
+  conditions are not case-sensitive.
+- The controls check association only, not that the NSG exists or has rules.
+
+### Reserved subnets exempt from the NSG requirement
+
+| Subnet | Source |
+| --- | --- |
+| `GatewaySubnet` | Microsoft Learn: NSGs are [not supported](https://learn.microsoft.com/azure/vpn-gateway/vpn-gateway-about-vpn-gateway-settings). |
+| `RouteServerSubnet` | Microsoft Learn: association is [not supported](https://learn.microsoft.com/azure/route-server/route-server-faq). |
+| `AzureFirewallSubnet` | Microsoft Learn: subnet NSGs are [not required and are disabled](https://learn.microsoft.com/azure/firewall/firewall-faq). |
+| `AzureFirewallManagementSubnet` | No Microsoft Learn statement found. It is in the default exclusions of Microsoft's [Azure Landing Zones policy](https://github.com/Azure/Azure-Landing-Zones-Library/blob/main/platform/alz/policy_definitions/Deny-Subnet-Without-Nsg.alz_policy_definition.json). |
+
+The exemption covers the NSG requirement only. Whether Azure accepts
+`defaultOutboundAccess = false` on each reserved or service-managed subnet is
+unverified; Microsoft states that
+[private subnets are not applicable](https://learn.microsoft.com/azure/virtual-network/ip-services/default-outbound-access)
+to delegated or managed subnets that host PaaS services.
+
+## Test fixtures
+
+`plan-avm-pass.json` and `plan-avm-fail.json` are trimmed from a real
+`terraform show -json` plan (Terraform 1.17.3) that called the Azure Verified
+Module 0.23.0 directly with placeholder IDs and made no Azure deployment. They
+were not produced through this repository's module. The `azapi-pass` and
+`azapi-fail` source fixtures and the OPA unit test inputs are hand-written.
+
+## Local checks
+
+From the repository root, with Checkov and OPA installed:
+
+```sh
+python -m unittest discover -s infra/policy-as-code/checkov/vnet/tests -v
+checkov -d infra/policy-as-code/checkov/vnet/tests/fixtures/pass --framework terraform --external-checks-dir infra/policy-as-code/checkov/vnet/checks --check CKV_AAC_VNET_003 --skip-download
+checkov -f infra/policy-as-code/checkov/vnet/tests/fixtures/plan-pass.json --framework terraform_plan --external-checks-dir infra/policy-as-code/checkov/vnet/checks --check CKV_AAC_VNET_003 --skip-download
+checkov -f infra/policy-as-code/checkov/vnet/tests/fixtures/plan-avm-pass.json --framework terraform_plan --external-checks-dir infra/policy-as-code/checkov/vnet/checks --check CKV_AAC_VNET_001,CKV_AAC_VNET_003 --skip-download
+opa test infra/policy-as-code/opa/vnet -v
+terraform show -json <plan-file> | opa eval --stdin-input --data infra/policy-as-code/opa/vnet --fail-defined 'data.vnet.guardrails.deny[_]'
+```
+
+The `fail` Checkov fixture is expected to return a nonzero result when
+substituted for `pass`. Scan an actual resolved plan with Checkov's
+`terraform_plan` framework and the same external check. Fixtures use only
+RFC 5737 documentation prefixes and are not deployable inputs.
+
+## Azure Policy evidence and limitations
+
+The GR-001 definition uses `All` mode so that child subnets are evaluated. Its
+aliases are those used by Microsoft's built-in
+[Subnets should be private](https://github.com/Azure/azure-policy/blob/master/built-in-policies/policyDefinitions/Network/PrivateSubnetOnly_Audit.json)
+policy and the Azure Landing Zones NSG policy linked above. Consider those
+before assigning this custom definition.
+
+Both definitions have a configurable Audit/Deny/Disabled effect, default
+Audit. The GR-003 definition uses `Indexed` mode. Neither is deployed, assigned, schema-validated or
+tested in Azure. The owner must review scope, effects, exceptions and
+non-production evaluation before relying on them; default Audit does not
+prevent creation. The following paragraph is about the GR-003 definition.
+
+The [ARM VNet reference](https://learn.microsoft.com/azure/templates/microsoft.network/virtualnetworks)
+documents the resource type. The [Azure Policy rule documentation](https://learn.microsoft.com/azure/governance/policy/concepts/definition-structure-policy-rule)
+documents `tags['<tagName>']`, `exists` and `equals`; Microsoft's
+[built-in tag policy](https://github.com/Azure/azure-policy/blob/master/built-in-policies/policyDefinitions/Tags/RequireTag_Deny.json)
+uses tag fields for existence. These are generic fields, not VNet property
+aliases; no VNet-specific alias is asserted here. The combined custom rule,
+empty strings, case behaviour and applicable API versions remain unverified
+in Azure. Verify current aliases and product behaviour for any future
+VNet encryption control rather than inferring an alias from a REST property.
