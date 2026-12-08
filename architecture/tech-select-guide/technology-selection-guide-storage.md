@@ -19,7 +19,7 @@ Choose storage by data type, access patterns, performance, durability, and recov
 | --- | --- |
 | Blob Storage, including Data Lake Storage Gen2, Azure Files, Azure NetApp Files and managed disks | Logs, metrics and traces, which go to the landing zone's Log Analytics workspace |
 | | Data transfer appliances, such as Azure Data Box and Azure Stack Edge |
-| | Detailed design for a chosen technology is covered by its Reference Architecture ([Blob Storage](../reference-architectures/data/azure-blob-storage-platform.md), [Data Lake Storage Gen2](../reference-architectures/data/azure-data-lake-storage-gen2-platform.md), [Azure Files](../reference-architectures/data/azure-files-platform.md), [NetApp Files](../reference-architectures/data/azure-netapp-files-platform.md), [managed disks](../reference-architectures/data/azure-managed-disks-platform.md)) and Cloud Patterns. |
+| | Detailed design for a chosen technology is covered by its Reference Architecture ([Blob Storage](../reference-architectures/data/azure-blob-storage-platform.md), [Data Lake Storage Gen2](../reference-architectures/data/azure-data-lake-storage-gen2-platform.md), [Azure Files](../reference-architectures/data/azure-files-platform.md), [NetApp Files](../reference-architectures/data/azure-netapp-files-platform.md), [managed disks](../reference-architectures/data/azure-managed-disks-platform.md)) and patterns. |
 
 ## 2. Selection Guidance
 

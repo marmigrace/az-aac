@@ -1,0 +1,478 @@
+"""Tests for infra/tests/azure/event-hubs/run.sh, with stub az, terraform, opa,
+checkov, jq and as-built commands. Nothing here calls Azure.
+
+The test file lives here because CI collects only scripts/tests and
+infra/policy-as-code. The stubs keep a small pretend subscription in
+state.json and write every call to calls.log, in order. The real
+prerequisites.sh and teardown.sh run against the stub az.
+"""
+
+import json
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import pytest
+
+REPO = Path(__file__).resolve().parents[4]
+RUN = REPO / "infra/tests/azure/event-hubs/run.sh"
+REAL_JQ = shutil.which("jq")
+
+pytestmark = pytest.mark.skipif(
+    not (REAL_JQ and shutil.which("rsync") and shutil.which("git") and shutil.which("bash")),
+    reason="needs bash, jq, rsync and git",
+)
+
+COMMON = '''
+import json, os, sys
+D = os.environ["STUB_DIR"]
+def log(name, args):
+    with open(os.path.join(D, "calls.log"), "a") as f:
+        f.write(name + " " + " ".join(args) + "\\n")
+def load():
+    p = os.path.join(D, "state.json")
+    if os.path.exists(p):
+        return json.load(open(p))
+    return {"group": False, "tag": False, "res": [], "lock": False, "drift": False}
+def save(st):
+    json.dump(st, open(os.path.join(D, "state.json"), "w"))
+def opt(args, name):
+    return args[args.index(name) + 1] if name in args else None
+'''
+
+AZ = '''
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from common import *
+a = sys.argv[1:]
+log("az", a)
+st = load()
+env = os.environ
+GUID = "00000000-0000-0000-0000-000000000001"
+TYPES = {"vnet": "Microsoft.Network/virtualNetworks", "zone": "Microsoft.Network/privateDnsZones",
+         "link": "Microsoft.Network/privateDnsZones/virtualNetworkLinks", "ns": "Microsoft.EventHub/namespaces",
+         "pe": "Microsoft.Network/privateEndpoints", "nic": "Microsoft.Network/networkInterfaces"}
+def out(text): print(text)
+if a[:2] == ["account", "show"]:
+    out(env.get("SC_SUB_NAME", "stub-subscription") if opt(a, "--query") == "name" else GUID); sys.exit(0)
+if a[:2] == ["provider", "show"]:
+    out("Registered"); sys.exit(0)
+if a[:2] == ["group", "exists"]:
+    out("true" if st["group"] else "false"); sys.exit(0)
+if a[:2] == ["group", "show"]:
+    if not st["group"]: sys.exit(1)
+    out("aac-event-hubs-test" if st["tag"] and "created-by" in (opt(a, "--query") or "") else ""); sys.exit(0)
+if a[:2] == ["group", "create"]:
+    st["group"] = True; st["tag"] = "created-by=aac-event-hubs-test" in a; save(st); sys.exit(0)
+if a[:2] == ["group", "delete"]:
+    if env.get("SC_GROUP_DELETE_FAILS"): sys.exit(1)
+    st.update(group=False, tag=False, res=[], lock=False); save(st); sys.exit(0)
+if a[0] == "network":
+    kind = {"vnet": "vnet", "zone": "zone"}.get(a[2])
+    if a[2] == "vnet" and a[3] == "subnet": kind, verb, name = "subnet", a[4], opt(a, "-n")
+    elif a[2] == "private-dns" and a[3] == "zone": kind, verb, name = "zone", a[4], opt(a, "-n")
+    elif a[2] == "private-dns" and a[3] == "link": kind, verb, name = "link", a[5], opt(a, "-n")
+    else: kind, verb, name = "vnet", a[3], opt(a, "-n")
+    if a[1] == "vnet" and a[2] == "subnet": kind, verb, name = "subnet", a[3], opt(a, "-n")
+    if a[1] == "vnet" and a[2] != "subnet": kind, verb, name = "vnet", a[2], opt(a, "-n")
+    if a[1] == "private-dns" and a[2] == "zone": kind, verb, name = "zone", a[3], opt(a, "-n")
+    if a[1] == "private-dns" and a[2] == "link": kind, verb, name = "link", a[4], opt(a, "-n")
+    if verb == "create":
+        if kind not in st["res"]: st["res"].append(kind)
+        save(st); sys.exit(0)
+    if kind not in st["res"]: sys.exit(1)
+    if opt(a, "--query") == "id":
+        base = "/subscriptions/" + GUID + "/resourceGroups/rg/providers/Microsoft.Network/"
+        out(base + {"subnet": "virtualNetworks/v/subnets/", "zone": "privateDnsZones/", "vnet": "virtualNetworks/", "link": "x/"}[kind] + name)
+    sys.exit(0)
+if a[:2] == ["resource", "list"]:
+    present = [TYPES[k] for k in st["res"] if k in TYPES]
+    q = opt(a, "--query")
+    rt = opt(a, "--resource-type")
+    if q == "length(@)":
+        out(len([t for t in present if rt is None or t == rt])); sys.exit(0)
+    if q == "[].type":
+        [out(t) for t in present]; sys.exit(0)
+    if q == "[].[id,name]":
+        [out("id:%s\tname-%s" % (k, k)) for k in st["res"] if k in TYPES and (rt is None or TYPES[k] == rt)]; sys.exit(0)
+    if q == "[].id":
+        [out("id:" + k) for k in st["res"] if k in TYPES and (rt is None or TYPES[k] == rt)]; sys.exit(0)
+    [out(t + "\\tname") for t in present]; sys.exit(0)
+if a[:2] == ["resource", "delete"]:
+    kind = opt(a, "--ids").split(":", 1)[1]
+    st["res"] = [r for r in st["res"] if r != kind and not (kind == "vnet" and r == "subnet") and not (kind == "pe" and r == "nic")]; save(st); sys.exit(0)
+if a[:2] == ["lock", "delete"]:
+    st["lock"] = False; save(st); sys.exit(0)
+if a[:2] == ["lock", "list"]:
+    if opt(a, "--query") == "[].[id,name]":
+        if st["lock"]: out("id:lock\tlock-name")
+    elif opt(a, "--query") == "length(@)": out(1 if st["lock"] else 0)
+    elif st["lock"]: out("CanNotDelete")
+    sys.exit(0)
+if a[:3] == ["eventhubs", "namespace", "delete"]:
+    if st["lock"] and not env.get("SC_LOCK_NOT_ENFORCED"):
+        sys.stderr.write("(ScopeLocked) The scope cannot perform delete operation because following scope(s) are locked\\n"); sys.exit(1)
+    st["res"] = [r for r in st["res"] if r not in ("ns", "pe", "nic")]; save(st); sys.exit(0)
+if a[:3] == ["eventhubs", "namespace", "show"]:
+    if "ns" not in st["res"]: sys.exit(1)
+    out(opt(a, "--name")); sys.exit(0)
+if a[:3] == ["eventhubs", "namespace", "update"]:
+    st["drift"] = True; save(st); out("false"); sys.exit(0)
+sys.stderr.write("unexpected az call: %s\\n" % a); sys.exit(99)
+'''
+
+TERRAFORM = '''
+import os, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from common import *
+chdir = next((x for x in sys.argv[1:] if x.startswith("-chdir=")), "")
+a = [x for x in sys.argv[1:] if not x.startswith("-chdir=")]
+log("terraform", a)
+st = load()
+sub = a[0]
+def planfile(): return next(x for x in a if x.startswith("-out=")).split("=", 1)[1]
+if sub == "init":
+    print("Terraform has been successfully initialized!"); sys.exit(0)
+if sub == "plan":
+    if "-detailed-exitcode" in a:
+        if st["drift"]:
+            print("~ local_authentication_enabled = true -> false\\nPlan: 0 to add, 1 to change, 0 to destroy."); sys.exit(2)
+        print("No changes."); sys.exit(0)
+    if "-destroy" in a: kind, msg = "destroy", "Plan: 0 to add, 0 to change, 7 to destroy."
+    elif "lock=null" in a: kind, msg = "unlock", "Plan: 0 to add, 0 to change, 1 to destroy."
+    elif st["drift"]: kind, msg = "fix", "Plan: 0 to add, 1 to change, 0 to destroy."
+    else: kind, msg = "create", "Plan: 7 to add, 0 to change, 0 to destroy."
+    open(planfile(), "w").write(kind); print(msg); sys.exit(0)
+if sub == "show":
+    kind = open(a[-1]).read()
+    types = ["azurerm_eventhub_namespace", "azurerm_eventhub", "azurerm_private_endpoint", "azurerm_management_lock"]
+    action = ["delete"] if kind == "destroy" else ["create"]
+    changes = [{"address": "module.eh.module.namespace.%s.this" % t, "mode": "managed", "type": t, "change": {"actions": action}} for t in types]
+    print(json.dumps({"resource_changes": changes})); sys.exit(0)
+if sub == "apply":
+    kind = open(a[-1]).read()
+    if kind == "create":
+        if os.environ.get("SC_LEAK"):
+            g = "-".join(["11111111", "2222", "3333", "4444", "555555555555"]); sys.stderr.write("Error: denied on /subscriptions/" + g + "/resourceGroups/x for " + g + "\\n"); sys.exit(1)
+        if "ns" in st["res"]:
+            sys.stderr.write("Error: the namespace already exists\\n"); sys.exit(1)
+        st["tf_owner"] = chdir
+        st["res"] += [r for r in ("ns", "pe", "nic") if r not in st["res"]]; st["lock"] = True; save(st)
+        print("Apply complete! Resources: 7 added, 0 changed, 0 destroyed.")
+        if os.environ.get("SC_SLEEP_IN_APPLY"):
+            open(os.path.join(D, "ready"), "w").write("x"); time.sleep(60)
+        sys.exit(0)
+    if kind == "fix":
+        st["drift"] = False; save(st); print("Apply complete! Resources: 0 added, 1 changed, 0 destroyed."); sys.exit(0)
+    if kind == "unlock":
+        st["lock"] = False; save(st); print("Apply complete! Resources: 0 added, 0 changed, 1 destroyed."); sys.exit(0)
+    if kind == "destroy":
+        if st.get("tf_owner") != chdir:
+            print("Destroy complete! Resources: 0 destroyed."); sys.exit(0)
+        if st["lock"] and os.environ.get("SC_SCOPELOCKED_DESTROY"):
+            sys.stderr.write("Error: ScopeLocked: the scope is locked\\n"); sys.exit(1)
+        st["res"] = [r for r in st["res"] if r not in ("ns", "pe", "nic")]; st["lock"] = False; save(st)
+        print("Destroy complete! Resources: 7 destroyed."); sys.exit(0)
+if sub == "output":
+    if "-raw" in a: print("evhns-aactest-test-australiaeast-001"); sys.exit(0)
+    print('id = "x"\\nname = "evhns-aactest-test-australiaeast-001"\\nevent_hub_ids = {}'); sys.exit(0)
+if sub == "state":
+    if "ns" in st["res"] and st.get("tf_owner") == chdir: print("module.eh.azurerm_eventhub_namespace.this")
+    sys.exit(0)
+sys.stderr.write("unexpected terraform call: %s\\n" % a); sys.exit(99)
+'''
+
+OPA = '''
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from common import *
+a = sys.argv[1:]
+log("opa", a)
+src = opt(a, "--input") or ""
+if src.endswith("plan.json"):
+    if os.environ.get("SC_OPA_DENY_PLAN"):
+        print('{"result": [{"expressions": [{"value": "GR-001 x: public access"}]}]}'); sys.exit(1)
+    print("{}"); sys.exit(0)
+if any(x.endswith("approved.json") for x in a):
+    if os.environ.get("SC_OPA_APPROVED_FAILS"): print('"EH-STD-011 x: still denied"'); sys.exit(1)
+    print("{}"); sys.exit(0)
+print('"EH-STD-011 a: deletes"\\n"EH-STD-011 b: deletes"'); sys.exit(1)
+'''
+
+CHECKOV = '''
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from common import *
+log("checkov", sys.argv[1:])
+print("Passed checks: 9, Failed checks: 0, Skipped checks: 0")
+'''
+
+AS_BUILT = '''
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from common import *
+a = sys.argv[1:]
+log("as_built", a)
+st = load()
+bad = st["drift"] or os.environ.get("SC_ASBUILT_FAIL")
+text = "# As-built evidence: event-hubs\\n\\n| Requirement | Outcome |\\n| --- | --- |\\n| EH-STD-004 | %s |\\n" % ("failed: SAS keys are on" if bad else "passed")
+open(opt(a, "--evidence"), "w").write(text)
+print(text)
+sys.exit(1 if bad else 0)
+'''
+
+JQ = '#!/bin/bash\necho "jq $*" >> "$STUB_DIR/calls.log"\nexec "%s" "$@"\n' % REAL_JQ
+
+
+def make_stubs(directory):
+    directory.mkdir()
+    (directory / "common.py").write_text(COMMON)
+    for name, body in {"az": AZ, "terraform": TERRAFORM, "opa": OPA, "checkov": CHECKOV, "as_built": AS_BUILT}.items():
+        path = directory / name
+        path.write_text("#!%s\n%s" % (sys.executable, body))
+        path.chmod(0o755)
+    jq = directory / "jq"
+    jq.write_text(JQ)
+    jq.chmod(0o755)
+
+
+@pytest.fixture
+def kit(tmp_path):
+    stubs = tmp_path / "stubs"
+    make_stubs(stubs)
+    work = tmp_path / "work"
+    env = dict(os.environ)
+    env.update(
+        PATH="%s:%s" % (stubs, env["PATH"]),
+        STUB_DIR=str(stubs),
+        AZURE_CONFIG_DIR=str(tmp_path / "azprofile"),
+        AS_BUILT_COMMAND=str(stubs / "as_built"),
+    )
+    for key in [k for k in env if k.startswith("SC_")]:
+        del env[key]
+    return type("Kit", (), {"stubs": stubs, "work": work, "env": env})
+
+
+def run(kit, work=None, extra=(), **kwargs):
+    return subprocess.run(
+        ["bash", str(RUN), "australiaeast", "001", "stub-subscription", str(work or kit.work), *extra],
+        env=kit.env, capture_output=True, text=True, timeout=180, **kwargs,
+    )
+
+
+def calls(kit):
+    path = kit.stubs / "calls.log"
+    return path.read_text().splitlines() if path.exists() else []
+
+
+def group_exists(kit):
+    path = kit.stubs / "state.json"
+    return bool(path.exists() and json.loads(path.read_text())["group"])
+
+
+def index_of(lines, text):
+    return next(i for i, line in enumerate(lines) if text in line)
+
+
+def test_happy_path_runs_every_step_in_order_and_tears_down_once(kit):
+    done = run(kit)
+    assert done.returncode == 0, done.stderr + done.stdout
+    steps = [line.split(":")[0] for line in done.stdout.splitlines() if line.startswith("STEP")]
+    assert steps == [
+        "STEP 1 prerequisites", "STEP 2 plan", "STEP 3 policy-checks", "STEP 4 apply", "STEP 5 as-built",
+        "STEP 6 lock-refuses-delete", "STEP 7 drift", "STEP 8a destroy-plan-denied", "STEP 8b approved-removal",
+        "STEP 8c destroy", "STEP 8d delete-group",
+    ]
+    assert "FAIL" not in done.stdout and "FINDING" not in done.stdout
+    assert "lock did not block terraform destroy" in done.stdout
+    log = calls(kit)
+    assert sum("group delete" in line for line in log) == 1
+    assert done.stderr.count("Teardown starts.") == 1
+    assert index_of(log, "terraform init") < index_of(log, "terraform apply") < index_of(log, "namespace delete")
+    assert not group_exists(kit)
+    evidence = (kit.work / "evidence.md").read_text()
+    assert "/subscriptions/" not in evidence and "00000000-0000" not in evidence
+    assert "EH-STD-004" in evidence and "Commit:" in evidence
+
+
+def test_step_3_denial_means_no_apply_and_the_group_is_still_deleted(kit):
+    kit.env["SC_OPA_DENY_PLAN"] = "1"
+    done = run(kit)
+    assert done.returncode == 1
+    assert "STEP 3 policy-checks: FAIL" in done.stdout
+    log = calls(kit)
+    assert not any(line.startswith("terraform apply") for line in log)
+    assert sum("group delete" in line for line in log) == 1
+    assert not group_exists(kit)
+
+
+def test_failure_after_apply_still_destroys_and_tears_down(kit):
+    kit.env["SC_ASBUILT_FAIL"] = "1"
+    done = run(kit)
+    assert done.returncode == 1
+    assert "STEP 5 as-built: FAIL" in done.stdout
+    log = calls(kit)
+    applies = [line for line in log if line.startswith("terraform apply")]
+    assert len(applies) == 2  # the plan, then the destroy plan
+    assert "STEP 8a" not in done.stdout  # the failure path skips the OPA proof
+    assert "STEP 8c destroy: PASS" in done.stdout
+    assert not group_exists(kit)
+
+
+@pytest.mark.parametrize("sig,message", [
+    (signal.SIGINT, "Interrupted"), (signal.SIGTERM, "Terminated"), (signal.SIGHUP, "Hung up"),
+])
+def test_signal_after_apply_still_tears_down(kit, sig, message):
+    kit.env["SC_SLEEP_IN_APPLY"] = "1"
+    process = subprocess.Popen(
+        ["bash", str(RUN), "australiaeast", "001", "stub-subscription", str(kit.work)],
+        env=kit.env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True,
+    )
+    ready = kit.stubs / "ready"
+    deadline = time.time() + 90
+    while not ready.exists() and time.time() < deadline:
+        time.sleep(0.2)
+    assert ready.exists()
+    os.killpg(process.pid, sig)
+    stdout, stderr = process.communicate(timeout=120)
+    assert process.returncode != 0
+    assert message in stderr
+    assert "STEP 8c destroy: PASS" in stdout
+    assert not group_exists(kit)
+    assert sum("group delete" in line for line in calls(kit)) == 1
+
+
+def test_azure_config_dir_unset_is_refused_before_any_az_call(kit):
+    del kit.env["AZURE_CONFIG_DIR"]
+    done = run(kit)
+    assert done.returncode == 2
+    assert "AZURE_CONFIG_DIR" in done.stderr
+    assert calls(kit) == []
+
+
+def test_work_dir_inside_the_repository_is_refused(kit):
+    inside = REPO / "zz-run-sh-test-work-dir"
+    done = run(kit, work=inside)
+    assert done.returncode == 2
+    assert "inside the repository" in done.stderr
+    assert not inside.exists()
+    assert calls(kit) == []
+
+
+def test_subscription_mismatch_is_refused_before_anything_is_created(kit):
+    kit.env["SC_SUB_NAME"] = "some-other-subscription"
+    done = run(kit)
+    assert done.returncode == 2
+    assert "not the one you named" in done.stderr
+    assert not any("create" in line or "terraform" in line for line in calls(kit))
+    assert not group_exists(kit)
+
+
+def test_destroy_blocked_by_scope_locked_uses_the_lock_null_fallback(kit):
+    kit.env["SC_SCOPELOCKED_DESTROY"] = "1"
+    done = run(kit)
+    assert done.returncode == 3, done.stderr + done.stdout
+    assert "STEP 8c destroy: FINDING" in done.stdout
+    assert "FAIL" not in done.stdout
+    assert any(line.startswith("terraform plan") and "lock=null" in line for line in calls(kit))
+    assert not group_exists(kit)
+    assert "FINDING" in (kit.work / "evidence.md").read_text()
+
+
+def test_keep_group_empties_the_pre_made_group_and_does_not_delete_it(kit):
+    # A pre-made group with the tag, as in the CI test subscription.
+    (kit.stubs / "state.json").write_text(json.dumps({"group": True, "tag": True, "res": [], "lock": False, "drift": False}))
+    done = run(kit, extra=["--keep-group"])
+    assert done.returncode == 0, done.stderr + done.stdout
+    assert "STEP 8d empty-group: PASS" in done.stdout
+    log = calls(kit)
+    assert not any("group delete" in line or "group create" in line for line in log)
+    assert any(line.startswith("az resource delete") for line in log)
+    state = json.loads((kit.stubs / "state.json").read_text())
+    assert state["group"] is True and state["res"] == []
+
+
+def state_of(kit):
+    return json.loads((kit.stubs / "state.json").read_text())
+
+
+LEFTOVERS = {
+    "group": True, "tag": True, "lock": True, "drift": False,
+    "res": ["vnet", "subnet", "zone", "link", "ns", "pe", "nic"],
+}
+
+
+def teardown(kit, *flags):
+    return subprocess.run(
+        ["bash", str(RUN.parent / "teardown.sh"), "australiaeast", "001", "stub-subscription", *flags],
+        env=kit.env, capture_output=True, text=True, timeout=120,
+    )
+
+
+def test_backstop_removes_a_leftover_namespace_and_lock_and_keeps_an_empty_group(kit):
+    (kit.stubs / "state.json").write_text(json.dumps(LEFTOVERS))
+    refused = teardown(kit, "--keep-group")
+    assert refused.returncode == 1  # without the option it still refuses
+    done = teardown(kit, "--remove-leftovers", "--keep-group")
+    assert done.returncode == 0, done.stderr
+    assert "Removing lock" in done.stderr and "Removing Event Hubs namespace" in done.stderr
+    state = state_of(kit)
+    assert state["group"] is True and state["res"] == [] and state["lock"] is False
+    log = calls(kit)
+    assert not any("group delete" in line for line in log)
+    assert index_of(log, "lock delete") < index_of(log, "resource delete --ids id:ns")
+
+
+def test_remove_leftovers_refuses_a_group_without_the_tag_or_with_foreign_types(kit):
+    (kit.stubs / "state.json").write_text(json.dumps(dict(LEFTOVERS, tag=False)))
+    assert teardown(kit, "--remove-leftovers").returncode == 1
+    assert not any(line.startswith("az lock delete") for line in calls(kit))
+
+
+def test_rerun_after_sigkill_fails_cleanly_and_remove_leftovers_recovers(kit):
+    kit.env["SC_SLEEP_IN_APPLY"] = "1"
+    first = subprocess.Popen(
+        ["bash", str(RUN), "australiaeast", "001", "stub-subscription", str(kit.work)],
+        env=kit.env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True,
+    )
+    ready = kit.stubs / "ready"
+    deadline = time.time() + 90
+    while not ready.exists() and time.time() < deadline:
+        time.sleep(0.2)
+    assert ready.exists()
+    os.killpg(first.pid, signal.SIGKILL)
+    first.communicate(timeout=60)
+    assert group_exists(kit) and state_of(kit)["lock"] is True
+
+    del kit.env["SC_SLEEP_IN_APPLY"]
+    second = run(kit, work=kit.work.parent / "work2")
+    assert second.returncode == 1
+    assert "STEP 4 apply: FAIL" in second.stdout
+    assert "STILL EXISTS" in second.stderr
+    assert group_exists(kit)  # nothing deleted that the run did not make
+
+    recovered = teardown(kit, "--remove-leftovers")
+    assert recovered.returncode == 0, recovered.stderr
+    assert not group_exists(kit)
+
+
+def test_log_tails_hide_guids_and_subscription_paths(kit):
+    kit.env["SC_LEAK"] = "1"
+    kit.env["CI"] = "true"
+    done = run(kit)
+    text = done.stdout + done.stderr
+    assert "STEP 4 apply: FAIL" in text
+    assert "<guid>" in text and "/subscriptions/<sub>" in text
+    assert not re.search(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}", text)
+    assert "stub-subscription" not in text  # CI=true hides the subscription name
+
+
+def test_the_subscription_name_is_shown_outside_ci(kit):
+    kit.env.pop("CI", None)
+    done = run(kit)
+    assert "Subscription in use: stub-subscription" in done.stderr

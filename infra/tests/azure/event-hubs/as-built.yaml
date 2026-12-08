@@ -1,0 +1,53 @@
+# What scripts/check_as_built.py reads back from Azure for each Event Hubs
+# requirement. Every requirement in the standard is either checked here or
+# listed under not_checked with the reason.
+standard: architecture/standards/event-hubs.yaml
+resource_output: id
+api_version: "2024-01-01"
+checks:
+  - requirement: EH-STD-001
+    path: properties.publicNetworkAccess
+    equals: Disabled
+  - requirement: EH-STD-001
+    read: /networkRuleSets/default
+    path: properties.defaultAction
+    equals: Deny
+  - requirement: EH-STD-002
+    read: /privateEndpointConnections
+    path: value
+    any:
+      path: properties.privateLinkServiceConnectionState.status
+      equals: Approved
+  - requirement: EH-STD-003
+    read: /networkRuleSets/default
+    path: properties.trustedServiceAccessEnabled
+    equals: false
+  - requirement: EH-STD-004
+    path: properties.disableLocalAuth
+    equals: true
+  - requirement: EH-STD-005
+    path: properties.minimumTlsVersion
+    equals: "1.2"
+  - requirement: EH-STD-007
+    path: tags
+    keys_not_empty: [cost_centre, owner, environment, data_classification]
+  - requirement: EH-STD-008
+    path: sku.name
+    in: [Standard, Premium]
+  - requirement: EH-STD-009
+    read: /providers/Microsoft.Authorization/locks
+    api_version: "2020-05-01"
+    path: value
+    any:
+      all:
+        - path: properties.level
+          equals: CanNotDelete
+        - path: id
+          starts_with: "{resource}/providers/Microsoft.Authorization/locks/"
+notes:
+  EH-STD-002: approved connection only, DNS resolution is not read back
+  EH-STD-007: namespace tags only, private endpoint tags are proved at plan time
+not_checked:
+  EH-STD-006: the test deploys no log destination, pattern step 6 proves it
+  EH-STD-010: alerts are pattern step 7, the test deploys none
+  EH-STD-011: a plan-time control, proved by the policy step on the real plan

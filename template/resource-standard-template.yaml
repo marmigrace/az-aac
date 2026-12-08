@@ -1,4 +1,4 @@
-# Resource standard template.
+# Resource standard template, version 2.
 #
 # A standard answers one question: if you provision this resource, what must it
 # have? Copy this file to architecture/standards/<slug>.yaml, replace every
@@ -7,65 +7,128 @@
 #   python scripts/check_resource_standards.py --write
 #
 # That writes <slug>.md and the standards index. Do not edit those by hand.
+# A value the adopting organisation supplies is written [your: what it is], such
+# as [your: log retention days]. Do not pick it for them. Quote a YAML value that
+# contains one, because of the colon.
 
-version: 1
+version: 2
 
 # The resource name exactly as architecture/resource-coverage.yaml has it. Point
 # that row's `standard:` field at the new file.
 resource: <Resource name>
 
-# Musts: the lines an adopter has to meet, or record an approved exception to.
-#   - At most 12. A longer list is guidance, not a standard.
-#   - id: <SLUG>-STD-nnn, never reused.
-#   - must: starts with a verb and can be tested: someone can look at the
-#     resource and say yes or no.
-#   - unless: the only accepted reason not to meet the line. Leave it out when
-#     there is none.
-#   - source: the Microsoft Learn page that supports the line.
-#   - set_by: the repository path that applies the line by default. Use null
-#     when the adopter has to set it, including when code offers an input but
-#     does not set it by default.
-#   - checked_by: the guardrail ID, only if a check covers this line. Otherwise
-#     null. A guardrail on the same topic is not enough.
-#   - waf: required. The Azure Well-Architected Framework design review checklist
+# The date the source pages were read, and when to read them again. The page's
+# front matter carries both, so the weekly change and review checks cover it.
+sources_checked: '2026-01-01'
+review_by: '2026-07-01'
+
+# Every topic needs a requirement below or a reason here that none applies,
+# never both. Topics: network, identity, encryption, resilience, recovery,
+# monitoring, threat, lifecycle, change, cost. Omit this block when every topic
+# has a requirement.
+not_applicable:
+  identity: <Why no identity requirement applies>
+  encryption: <Why no encryption requirement applies>
+  resilience: <Why no resilience requirement applies>
+  monitoring: <Why no monitoring requirement applies>
+  threat: <Why no threat protection requirement applies>
+  lifecycle: <Why no lifecycle requirement applies>
+  change: <Why no change requirement applies>
+  cost: <Why no cost requirement applies>
+
+# One list, no cap. One row is one outcome.
+#   - id: <SLUG>-STD-nnn (or -REQ-nnn kept from version 1). Never renumber or
+#     reuse an ID.
+#   - topic: one of the topics above.
+#   - level: must or should, as in MoSCoW. To deviate from a must you need an
+#     approved exception. To deviate from a should you record the reason. There
+#     is no could or won't: optional advice stays in the microsoft list. The
+#     level is this repository's judgement, not Microsoft's.
+#   - statement: one sentence, one outcome, at most 160 characters. It starts
+#     with a verb (the script lists the verbs it accepts), ends with a full stop
+#     and does not say "our", "repository" or "Microsoft". Do not join two
+#     outcomes with "and".
+#   - rationale: one sentence: the risk if the requirement is not met.
+#   - when: optional. The condition under which the requirement applies.
+#   - verify: what to inspect and the passing value or record. Check each
+#     property name on Microsoft Learn. Never invent one.
+#   - exception: optional. The accepted ground and what still applies. Without
+#     it the page says "Approved exception only" for a must and "Record why" for
+#     a should.
+#   - basis: microsoft-recommends only when the source page recommends this
+#     outcome. Otherwise our-choice, including when the page only describes the
+#     feature.
+#   - source: the Microsoft Learn page. Required for microsoft-recommends.
+#   - waf: required. Azure Well-Architected Framework design review checklist
 #     codes the line addresses, wholly or in part, such as "SE:06". Use [] only
 #     when no code fits. The mapping is repository judgement, not a Microsoft
-#     assessment, and a code does not mean the advice is met. Consider all five
-#     pillars: the page shows "No line" for a pillar nothing maps to.
-musts:
-  - id: EXAMPLE-STD-001
-    waf: ["SE:06"]
-    must: "Turn off public network access."
-    unless: "The resource serves anonymous public traffic by design."
-    source: https://learn.microsoft.com/en-us/azure/
-    set_by: null
-    checked_by: null
-    # Optional: proven_by: [<repository test or runbook>]
-    # Optional: replaces: [EXAMPLE-REQ-001], requirement IDs this must now covers.
-
-# Optional. Requirements you also have to meet that are not one of the musts, for
-# example an operating duty that cannot be read off the resource.
-#   - id: <SLUG>-REQ-nnn, never reused
-#   - statement: one outcome, using "must"
+#     assessment, and a code does not mean the advice is met.
+#   - default: the value to start from, on every line that has a setting or an
+#     interval, threshold, version, count or retention. The adopter can override
+#     any of them. Business values (budget, recovery and performance targets) get
+#     no default: keep [your: ...].
+#       value: true or false, a number, a word, or a list of these.
+#       unit: optional, such as days or instances.
+#       input: the snake_case name a Terraform variable would use. Unique in the
+#         file.
+#       source: the page that gives the value, on learn.microsoft.com, nist.gov,
+#         apra.gov.au or cisecurity.org, or our-choice when none gives one.
+#         Prefer Microsoft, then NIST, CIS or APRA. Where they differ, take the
+#         stricter and say so in note. A page needs a claim that quotes it in
+#         sources/claims/<slug>.yaml.
+#       note: optional, one line. Required for our-choice: the reason.
+#   - aligns: control identifiers only, each read on a primary or Microsoft
+#     page: "MCSB v1.0 PA-4", "NIST SP 800-53 Rev. 5 AC-2",
+#     "CIS Azure Foundations 3.0.0 9.1", "APRA CPS 234 para 15" (or CPS 230).
+#     Never copy CIS text. Leave out what you have not read. The mapping is
+#     repository judgement, not an assessment or evidence of compliance, and
+#     APRA standards apply only to organisations APRA regulates.
+#
+# Optional fields: leave out the whole line rather than writing null.
+#   - set_by: the repository path that applies the line by default. Leave it out
+#     when the adopter has to set it, including when code offers an input but
+#     does not set it by default.
+#   - checked_by: the guardrail ID, only if a check covers this line. A
+#     guardrail on the same topic is not enough.
 #   - proven_by: repository tests and runbooks. A link is not a passed test.
-#   - gap: what nothing proves yet
-#   - waf: required, as for a must
-also_required:
-  - id: EXAMPLE-REQ-002
+#   - replaces: older requirement IDs this line now covers.
+#   - gap: what nothing sets, checks or proves yet.
+requirements:
+  - id: EXAMPLE-STD-001
+    topic: network
+    level: must
+    statement: Turn off public network access.
+    rationale: Anyone on the internet could try to reach the resource.
+    verify: '`<property>` is `<passing value>`.'
+    exception: >-
+      The resource serves anonymous public traffic by design. Filtering and
+      logging still apply.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/
+    waf: ["SE:06"]
+    default:
+      value: Disabled
+      input: public_network_access
+      source: our-choice
+      note: <Why this value, or give the page that states it>
+  - id: EXAMPLE-STD-002
+    topic: recovery
+    level: should
+    statement: "Rehearse recovery every [your: recovery rehearsal interval]."
+    rationale: A restore that was never tried can fail when it is needed.
+    when: The resource holds data that cannot be rebuilt from code.
+    verify: A dated rehearsal record inside the interval, with its result.
+    basis: our-choice
     waf: ["RE:09"]
-    statement: "Recovery of the resource must be rehearsed."
-    gap: "No rehearsal has been run."
+    gap: No rehearsal has been run.
 
-# Optional. What Microsoft advises beyond the musts, and this repository's answer
-# to each recommendation, including what it does not cover. Leave the whole block
-# out until someone has compared the source page row by row.
+# Optional. What Microsoft advises beyond the requirements, and this
+# repository's answer to each recommendation, including what it does not cover.
+# Leave the whole block out until someone has compared the source page row by
+# row.
 microsoft:
   # The Well-Architected service guide where there is one.
   source_url: https://learn.microsoft.com/en-us/azure/well-architected/
-  # The date the source pages were read, and when to read them again. The page's
-  # front matter carries both, so the weekly change and review checks cover it.
-  sources_checked: '2026-01-01'
-  review_by: '2026-07-01'
   # Set to false when there is no Well-Architected service guide.
   service_guide: true
   # Other Microsoft Learn pages the rows come from.
@@ -80,8 +143,8 @@ microsoft:
   #     you-do-it (guidance or a runbook step only) or not-covered
   #   - evidence: repository files; required unless not-covered
   #   - note: the gaps; required when not-covered
-  #   - requirements: IDs from this file (also_required, or a must's replaces)
-  #     that meet the row
+  #   - requirements: IDs from this file (an id, or one it replaces) that meet
+  #     the row
   recommendations:
     - id: EXAMPLE-MS-001
       pillar: security

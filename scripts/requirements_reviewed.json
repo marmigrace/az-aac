@@ -1,0 +1,32 @@
+{
+  "architecture/patterns/integration/private-event-hubs.md": {
+    "EH-STD-001": "9421881c2015",
+    "EH-STD-002": "26cb887f8cd2",
+    "EH-STD-003": "6c68ba5ee59c",
+    "EH-STD-004": "20e5ee6868af",
+    "EH-STD-005": "3546bbcac72d",
+    "EH-STD-006": "f40b549359d0",
+    "EH-STD-007": "f7b9551ccf2f",
+    "EH-STD-008": "942a9938b092",
+    "EH-STD-009": "d51a47b9fe7d",
+    "EH-STD-010": "64292dd7beb7",
+    "EH-STD-011": "c943d5efc2d0"
+  },
+  "architecture/runbooks/event-hubs.md": {
+    "EH-STD-004": "20e5ee6868af",
+    "EH-STD-006": "f40b549359d0",
+    "EH-STD-009": "d51a47b9fe7d",
+    "EH-STD-010": "64292dd7beb7",
+    "EH-STD-011": "c943d5efc2d0"
+  },
+  "infra/terraform/modules/integration/event-hubs": {
+    "EH-STD-001": "9421881c2015",
+    "EH-STD-002": "26cb887f8cd2",
+    "EH-STD-003": "6c68ba5ee59c",
+    "EH-STD-004": "20e5ee6868af",
+    "EH-STD-005": "3546bbcac72d",
+    "EH-STD-007": "f7b9551ccf2f",
+    "EH-STD-008": "942a9938b092",
+    "EH-STD-009": "d51a47b9fe7d"
+  }
+}

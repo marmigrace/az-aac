@@ -1,4 +1,15 @@
-mock_provider "azurerm" {}
+mock_provider "azurerm" {
+  mock_resource "azurerm_eventhub_namespace" {
+    defaults = {
+      id = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.EventHub/namespaces/evhns-example-test-example-region-001"
+    }
+  }
+  mock_resource "azurerm_eventhub" {
+    defaults = {
+      id = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.EventHub/namespaces/evhns-example-test-example-region-001/eventhubs/evh"
+    }
+  }
+}
 mock_provider "azapi" {}
 
 variables {
@@ -21,25 +32,41 @@ variables {
   }
 }
 
-run "module_wiring" {
-  command = plan
+# The root outputs the namespace ID itself, so a pattern need not derive it from
+# an event hub ID. The mock gives the namespace this ID when it is applied.
+run "namespace_id_is_output" {
+  command = apply
   assert {
-    condition     = output.name == var.name
-    error_message = "The root must pass the namespace name through."
+    condition     = endswith(output.id, "/providers/Microsoft.EventHub/namespaces/evhns-example-test-example-region-001")
+    error_message = "The root must output the ID of the namespace."
+  }
+  assert {
+    condition     = length(output.event_hub_ids) == 1
+    error_message = "The root must output one ID per event hub."
   }
 }
 
-# A test cannot read child module inputs, so this only proves that non-default
-# values plan. scripts/tests/test_secure_module_settings.py checks the wiring.
+# A test cannot read child module inputs, so this proves only that non-default
+# values apply. scripts/tests/test_secure_module_settings.py checks the wiring.
 run "non_default_inputs_plan" {
-  command = plan
+  command = apply
   variables {
     maximum_throughput_units       = 4
     trusted_service_access_enabled = true
-    lock                           = {}
+    lock                           = { name = "lock-example" }
   }
   assert {
     condition     = output.name == var.name
-    error_message = "Non-default values must plan."
+    error_message = "Non-default values must apply."
+  }
+}
+
+# Dropping the lock needs an approved exception (EH-STD-009).
+run "lock_opt_out_applies" {
+  command = apply
+  variables { lock = null }
+  assert {
+    condition     = output.name == var.name
+    error_message = "An explicit null lock must apply."
   }
 }

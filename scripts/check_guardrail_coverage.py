@@ -99,6 +99,9 @@ def main():
         *policy.glob("azure-policy/**/*.json"),
     ]
     for path in found:
+        # A control named after a requirement, not a guardrail: check_traceability.py checks it.
+        if re.match(r"[A-Z0-9]+_(STD|REQ)_\d{3}(_test)?\.rego$", path.name):
+            continue
         if path.relative_to(ROOT).as_posix() not in claimed:
             errors.append(f"{path.relative_to(ROOT)}: control not in {REGISTER}")
     finish(errors, "guardrail coverage")
