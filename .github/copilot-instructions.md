@@ -3,6 +3,10 @@
 Public-safe Azure architecture guidance, Terraform examples and policy-as-code
 controls. [AGENTS.md](../AGENTS.md) is the full rule set; follow it.
 
+Before changing a README, diagram, skill, agent, prompt, instruction file or
+workflow, read the
+[authoring standards](../docs/standards/authoring-standards.md).
+
 ## Layout
 
 - `architecture/` — guidance, registers, guardrails and diagrams.

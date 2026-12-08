@@ -50,6 +50,12 @@ mark them as such instead of choosing them.
 - Use Markdown for human guidance, YAML for registers, JSON Schema for
   validation contracts, and Terraform for infrastructure definitions.
 
+## Authoring standards
+
+Before writing or changing a README, diagram, skill, agent, prompt, instruction
+file or workflow, read
+[docs/standards/authoring-standards.md](docs/standards/authoring-standards.md).
+
 ## Engineering practices
 
 - Make small, reviewable changes and follow existing repository conventions.

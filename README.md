@@ -77,7 +77,8 @@ terraform test
   [patterns](architecture/patterns/README.md), ADRs, selection guidance,
   registers, guardrails, runbooks and
   [diagrams](architecture/diagrams/README.md).
-- `docs/diagrams/` — editable draw.io diagrams.
+- `docs/` — [authoring standards](docs/standards/authoring-standards.md) and
+  editable draw.io diagrams.
 - `infra/terraform/` — modules by domain, examples and the reference landing
   zone.
 - `infra/policy-as-code/` — Checkov, OPA and Azure Policy controls.
