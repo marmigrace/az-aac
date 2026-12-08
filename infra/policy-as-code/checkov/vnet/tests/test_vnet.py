@@ -61,9 +61,12 @@ class VnetTagsTest(unittest.TestCase):
         self.assertEqual(self.result({"tags": [{**TAGS, "owner": " "}]}), CheckResult.PASSED)
 
     def test_other_azapi_types_are_not_evaluated(self):
-        for kind in (SUBNET_TYPE, "Microsoft.Network/networkSecurityGroups@2024-07-01", "${var.type}", None):
+        for kind in (SUBNET_TYPE, "Microsoft.Network/networkSecurityGroups@2024-07-01", None):
             with self.subTest(kind=kind):
                 self.assertEqual(self.result({"type": [kind]}), CheckResult.UNKNOWN)
+
+    def test_unresolved_resource_type_fails(self):
+        self.assertEqual(self.result({"type": ["${var.type}"], "tags": [TAGS]}), CheckResult.FAILED)
 
     def test_azapi_type_match_ignores_case(self):
         self.assertEqual(self.result({"type": [VNET_TYPE.lower()]}), CheckResult.FAILED)
@@ -93,6 +96,24 @@ class VnetSubnetsTest(unittest.TestCase):
         for value in (None, {"id": None}, {"id": ""}, {}):
             with self.subTest(value=value):
                 self.assertEqual(self.subnet(networkSecurityGroup=value), CheckResult.FAILED)
+
+    def test_nsg_without_a_visible_id_is_not_a_pass(self):
+        # A plan hides an ID that is unknown until apply, so it looks like "{}".
+        marked = {"__startline__": 1, "__endline__": 1}
+        self.assertEqual(self.subnet(networkSecurityGroup=marked), CheckResult.UNKNOWN)
+        self.assertEqual(self.subnet(networkSecurityGroup=marked, defaultOutboundAccess=True), CheckResult.FAILED)
+        good = {"name": "a", "properties": {"networkSecurityGroup": marked, "defaultOutboundAccess": False}}
+        bad = {"name": "b", "properties": {"defaultOutboundAccess": False}}
+        for subnets, expected in (([good], CheckResult.UNKNOWN), ([good, bad], CheckResult.FAILED)):
+            conf = {"type": [VNET_TYPE], "body": [{"properties": {"subnets": subnets}}]}
+            self.assertEqual(self.check.scan_resource_conf(conf), expected)
+
+    def test_unresolved_resource_type_fails(self):
+        for kind in ("${var.type}", "Microsoft.Network/${var.kind}@2024-07-01"):
+            with self.subTest(kind=kind):
+                self.assertEqual(self.check.scan_resource_conf({"type": [kind]}), CheckResult.FAILED)
+        conf = {"type": ["Microsoft.Network/routeTables@${var.api}"]}
+        self.assertEqual(self.check.scan_resource_conf(conf), CheckResult.UNKNOWN)
 
     def test_default_outbound_must_be_false(self):
         for value in (True, None, "${var.unknown}"):
@@ -131,7 +152,8 @@ class VnetSubnetsTest(unittest.TestCase):
 
     def test_avm_plan_fixtures(self):
         passed = scan(TESTS / "fixtures/plan-avm-pass.json", "terraform_plan", "CKV_AAC_VNET_001")
-        self.assertEqual((len(passed["passed"]), passed["failed"]), (4, []))
+        # One subnet's NSG ID is unknown until apply, so it is not counted as a pass.
+        self.assertEqual((len(passed["passed"]), passed["failed"]), (3, []))
         failed = scan(TESTS / "fixtures/plan-avm-fail.json", "terraform_plan", "CKV_AAC_VNET_001")
         self.assertEqual(len(failed["failed"]), 1)
 
