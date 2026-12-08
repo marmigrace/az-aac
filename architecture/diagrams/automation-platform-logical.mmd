@@ -1,0 +1,22 @@
+flowchart LR
+  source["External: source control and pipeline"]
+  triggers["External: schedules, alerts and webhook callers"]
+  subgraph control["Trust boundary: privileged automation"]
+    account["Recommended: Automation account and runbooks"]
+    cloud["Recommended: cloud sandbox jobs"]
+    worker["Optional: hybrid worker group"]
+    identity["Recommended: managed identities"]
+  end
+  targets["External: Azure resources"]
+  private["External: private and non-Azure resources"]
+  logs["External: Log Analytics and alerts"]
+
+  source -->|"publish reviewed runbooks"| account
+  triggers -->|"start jobs"| account
+  account -->|"run"| cloud
+  worker -->|"collect jobs, TCP 443"| account
+  cloud -->|"use"| identity
+  worker -->|"use"| identity
+  cloud -->|"act on"| targets
+  worker -->|"act on"| private
+  account -.->|"job and audit logs"| logs

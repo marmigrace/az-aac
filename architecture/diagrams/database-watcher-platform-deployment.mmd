@@ -1,0 +1,17 @@
+flowchart TB
+  subgraph tenant["One Microsoft Entra tenant"]
+    subgraph sub["Watcher subscription (adopter input)"]
+      watcher["Retiring: watcher and its identity"]
+      mpe["Optional: managed private endpoints"]
+      vault["Optional: Key Vault for SQL authentication"]
+      alerts["Existing: alert rules and action groups"]
+    end
+    store["Existing: Data Explorer cluster or Fabric Real-Time Analytics"]
+    sql["External: SQL targets in any subscription"]
+  end
+
+  watcher -->|"collect"| sql
+  watcher -->|"ingest"| store
+  watcher -->|"private option"| mpe
+  watcher -->|"read secret"| vault
+  alerts -->|"query"| store
