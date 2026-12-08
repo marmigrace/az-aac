@@ -1,7 +1,7 @@
 ---
 type: runbook
 maturity: guidance
-sources_checked: 2026-12-08
+sources_checked: null
 review_by: 2027-06-08
 ---
 
@@ -20,10 +20,17 @@ regional steps apply only if you have designed and set up one of them.
 
 The [Terraform module](../../infra/terraform/modules/integration/event-hubs/main.tf)
 manages the namespace and its system-assigned identity, event hubs, added
-consumer groups, private endpoint and optional lock. It does not manage diagnostic settings, role assignments,
-alerts, Capture, customer-managed keys or regional recovery. A change made in
+consumer groups and private endpoint. It creates a `CanNotDelete` lock by
+default (EH-STD-009). It does not manage diagnostic settings (EH-STD-006), role
+assignments, alerts (EH-STD-010), Capture, customer-managed keys or regional
+recovery. No source check is recorded for this runbook. A change made in
 the portal or CLI can differ from state. Plan before the next apply, and stop if
-the plan replaces or destroys a namespace or event hub.
+the plan replaces or destroys a namespace or event hub (EH-STD-011, see the
+[policy page](../../infra/policy-as-code/EventHubs.md#requirement-controls)).
+The lock does not stop `terraform destroy`, because Terraform removes it first (inferred from the dependency, the test run will confirm).
+Only that policy check on a saved plan does. The reason for EH-STD-011 is a
+repository position. No Microsoft page says whether deleted events can be
+recovered. Event Hubs is [not a database, and Capture is the archive](https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-features).
 
 ## Roles
 
@@ -31,11 +38,13 @@ Generic roles; no person or team is assigned.
 
 | Role | Responsibility |
 | --- | --- |
-| Platform operator | Namespace capacity, configuration, promotion and failover |
-| Producer and consumer owners | Clients, checkpoints, retries, idempotency and replay |
+| Platform owner | Namespace capacity, configuration, promotion and failover |
+| Workload owner | Clients, checkpoints, retries, idempotency and replay |
+| Monitoring owner | Diagnostic setting, alerts and recipients |
 | Network owner | Private endpoints, DNS and client paths in each region |
 | Identity and security owner | Role assignments, keys and exceptions |
 | Data owner | Accepts possible event loss and validates the result |
+| Governance owner | Sets the tag values |
 | Approver | Authorises capacity changes, promotion, failover and removal; adopter input |
 
 ## Prerequisites
@@ -45,41 +54,52 @@ Generic roles; no person or team is assigned.
 - A record of the tier and the recovery option in use. They decide which steps
   apply.
 - Azure permissions to read metrics and logs and to change the namespace.
-- A diagnostic setting that sends resource logs to a workspace.
+- A diagnostic setting that sends resource logs to a workspace (EH-STD-006).
   [Resource logs are not collected until one exists](https://learn.microsoft.com/azure/event-hubs/monitor-event-hubs).
 - [Azure Service Health alerts](https://learn.microsoft.com/azure/reliability/reliability-event-hubs).
   Microsoft does not automatically notify you of zone or region outages.
+  No EH-STD requires this. It answers EH-MS-004.
+- Alerts on throttling and consumer lag (EH-STD-010), created from the signals
+  below.
 
 ## Signals
 
 Microsoft's
 [monitoring page](https://learn.microsoft.com/azure/event-hubs/monitor-event-hubs)
-gives example alerts, not thresholds for your workload. **Every threshold is
+gives example alerts, not thresholds for your workload. EH-STD-010 requires
+alerts on the throttling and consumer lag rows. **Every threshold is
 your input.** Metric names come from the
 [monitoring reference](https://learn.microsoft.com/azure/event-hubs/monitor-event-hubs-reference).
 
 | Concern | Metric or log | Limit |
 | --- | --- | --- |
-| Throttling and quotas | `ThrottledRequests`, `QuotaExceededErrors` | Split by `EntityName` and `OperationResult` |
+| Throttling and quotas (EH-STD-010) | `ThrottledRequests`, `QuotaExceededErrors` | Split by `EntityName` and `OperationResult` |
 | Errors | `ServerErrors`, `UserErrors` | `DiagnosticErrorLogs` gives messages |
 | Traffic and capacity | `IncomingBytes`, `IncomingMessages`, `OutgoingBytes`, `OutgoingMessages`, `ActiveConnections`, `Size` | Compare with purchased capacity |
 | Namespace load | `NamespaceCpuUsage`, `NamespaceMemoryUsage` | Premium |
-| Consumer lag | `ConsumerLag` in `ApplicationMetricsLogs` | Premium and Dedicated; no platform metric |
+| Consumer lag (EH-STD-010) | `ConsumerLag` in `ApplicationMetricsLogs` | Premium and Dedicated, as a log search alert. No tier has a lag metric. Standard has no signal |
 | Replication | `ReplicationLagCount`, `ReplicationLagDuration` | Geo-replication |
 | Capture | `CaptureBacklog` | Only with Capture |
-| Authentication failures | No dedicated metric found | The Well-Architected guide names `RequestsAuthenticationError`, which the monitoring reference does not list. Do not alert on it. `UserErrors` split by `OperationResult` is an unverified substitute |
+| Authentication failures | No dedicated metric found | No EH-STD requires an alert (EH-MS-032). The Well-Architected guide names `RequestsAuthenticationError`, which the monitoring reference does not list. Do not alert on it. `UserErrors` split by `OperationResult` is an unverified substitute |
 
 Do not use the deprecated upper-case metrics, such as `INMSGS`.
 
 ## Consumer lag
 
+This section covers the lag alert required by EH-STD-010.
+
 1. Measure it.
    - Premium and Dedicated: query `ConsumerLag` by consumer group and partition.
      For Kafka it is commit lag, and nothing is emitted if no group committed on
      that partition in the last hour. For AMQP it is delivery lag, which ignores
-     checkpoints. **No records does not mean no lag.**
-   - Basic and Standard: have the consumer measure its own lag. This is our
-     inference; we have not checked a Microsoft procedure.
+     checkpoints. **No records does not mean no lag**, so the log search alert
+     must also fire when no records arrive. It needs a diagnostic setting to
+     Log Analytics. Read on 2026-12-09 in the
+     [monitoring data reference](https://learn.microsoft.com/en-us/azure/event-hubs/monitor-event-hubs-reference),
+     not a recorded source check.
+   - Basic and Standard: no tier has a lag metric and these tiers have no lag log
+     category, so there is no platform signal. Having the consumer emit its own
+     lag is our recommendation, not Microsoft guidance.
 2. Check for throttling (next section). Egress throttling raises no exception,
    so compare outgoing volume with capacity.
 3. Check consumer health, downstream failures and the checkpoint store.
@@ -90,8 +110,7 @@ Do not use the deprecated upper-case metrics, such as `INMSGS`.
    [also applies to existing events](https://learn.microsoft.com/azure/event-hubs/event-hubs-features),
    so do not shorten it during an incident. If you lengthen it outside
    Terraform, set `message_retention_days` to match before the next apply.
-   Otherwise the apply restores the old value, and events can expire (the effect
-   on existing events was not rechecked in the latest review).
+   Otherwise the apply restores the old value, and events can expire.
 6. Add partitions only on Premium or Dedicated, and only with approval. The
    count cannot be reduced, and
    [adding partitions changes how keys map to partitions](https://learn.microsoft.com/azure/event-hubs/dynamically-add-partitions).
@@ -104,6 +123,8 @@ Do not use the deprecated upper-case metrics, such as `INMSGS`.
 7. Expect reprocessing after a restart; processing must be idempotent.
 
 ## Throttling
+
+This section covers the throttling alert required by EH-STD-010.
 
 1. Check `ThrottledRequests` and `QuotaExceededErrors` by `EntityName` and
    `OperationResult`, and read `DiagnosticErrorLogs`.
@@ -135,13 +156,16 @@ Do not use the deprecated upper-case metrics, such as `INMSGS`.
 
 ## Zone failure
 
-Event Hubs is
+No EH-STD covers zone or regional recovery. They are design choices recorded
+as EH-MS-004 and EH-MS-010 to EH-MS-012 in the resource standard.
+
+Basic, Standard and Premium namespaces are
 [zone redundant automatically in supported regions](https://learn.microsoft.com/azure/reliability/reliability-event-hubs),
 with no failover step. Expect possible short interruption, keep clients
-retrying and verify send and receive. Microsoft states that
-[all service tiers support zone redundancy](https://learn.microsoft.com/en-us/azure/reliability/reliability-event-hubs).
-Dedicated needs at least three capacity units. Confirm that your namespace has
-it before you need it.
+retrying and verify send and receive. For Dedicated, you must
+[request zone redundancy at cluster creation](https://learn.microsoft.com/azure/reliability/reliability-event-hubs#configure-availability-zone-support),
+with at least three capacity units. It cannot be enabled on an existing
+namespace that lacks it. Confirm that your namespace has it before you need it.
 
 ## Regional failover: geo-replication
 
@@ -242,6 +266,9 @@ back is not supported. Until Microsoft resolves this:
    synchronise.
 3. In an approved window, fail over to it and repeat the checks above. Events do
    not move, so drain consumers first.
+4. Retiring the old namespace needs the lock lifted. That is a temporary manual
+   action by the person named as who may lift it, not an EH-STD-009 exception.
+   Restore the lock on any namespace you keep.
 
 ## Deleted namespace
 
@@ -252,7 +279,7 @@ That is a lack of documentation, not proof. Plan on rebuilding.
    says [deletion is irreversible and recovery is not always
    possible](https://learn.microsoft.com/azure/azure-resource-manager/management/delete-resource-group).
 2. Assume events are lost and old checkpoints are invalid (our inference). Tell
-   the data owner and consumer owners.
+   the data owner and workload owner.
 3. Delete leftover
    [diagnostic settings](https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings)
    before recreating, or they can apply to the new resource.
@@ -260,9 +287,10 @@ That is a lack of documentation, not proof. Plan on rebuilding.
    subscription needs a
    [four-hour wait](https://learn.microsoft.com/azure/event-hubs/event-hubs-faq);
    timing for the same subscription is not documented.
-5. Check each item. This list is ours, not a Microsoft procedure: namespace
-   settings, event hubs, partitions, retention, consumer groups, schemas, SAS
-   rules (new keys), managed identity, role assignments, private endpoint and
+5. Check that no SAS rules exist, because none are expected (EH-STD-004). Then
+   check each item. This list is ours, not a Microsoft procedure: namespace
+   settings, event hubs, partitions, retention, consumer groups, schemas,
+   managed identity, role assignments, private endpoint and
    DNS, network rules, diagnostics, Capture, geo pairing and alerts. Create the
    private endpoint before any geo-disaster recovery pairing: creating one on a
    paired primary fails.
@@ -271,12 +299,19 @@ That is a lack of documentation, not proof. Plan on rebuilding.
 Captured files remain only as far as the storage account kept them. We have not
 checked a procedure to replay events from Capture.
 
-To reduce the risk, consider a
-[`CanNotDelete` lock](https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources),
-which the module's `lock` input sets; it is off by default.
+To reduce the risk, the [Event Hubs resource standard](../standards/event-hubs.md)
+requires a
+[`CanNotDelete` lock](https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources)
+on the namespace (EH-STD-009). The module creates it by default. A plan with
+`lock = null` fails the policy rule, and no recorded-exception route exists yet.
+Removing or replacing a namespace needs the lock lifted. That is a temporary
+manual action by the person named as who may lift it, not an EH-STD-009
+exception. The lock refuses a delete by Azure CLI or portal. It does not stop
+`terraform destroy`, which removes the lock first (inferred from the dependency, the test run will confirm).
 It does not protect data operations, and it also blocks deleting role
-assignments in its scope. This is general Azure Resource Manager behaviour, not
-an Event Hubs recommendation.
+assignments in its scope. This is general Azure Resource Manager behaviour. The
+requirement is this repository's, not an Event Hubs recommendation from
+Microsoft.
 
 ## Rollback
 

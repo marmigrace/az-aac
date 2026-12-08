@@ -140,14 +140,17 @@ variable "trusted_service_access_enabled" {
 }
 
 variable "lock" {
+  description = "EH-STD-009: a CanNotDelete lock on the namespace. Omit it to get the lock. Set it to null only with an approved exception."
   type = object({
     kind = optional(string, "CanNotDelete")
     name = optional(string)
   })
-  default = null
+  default = {
+    kind = "CanNotDelete"
+  }
   validation {
     condition     = var.lock == null ? true : var.lock.kind == "CanNotDelete"
-    error_message = "Only CanNotDelete is supported."
+    error_message = "EH-STD-009: only CanNotDelete is supported. Set lock = null only with an approved exception."
   }
 }
 

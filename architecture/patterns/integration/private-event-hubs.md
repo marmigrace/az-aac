@@ -1,64 +1,125 @@
 ---
 type: pattern
-maturity: guidance
-sources_checked: 2026-12-08
+maturity: buildable
+sources_checked: null
 review_by: 2027-06-08
 ---
 
 # Private event streaming with Azure Event Hubs
 
-## Document information
+Buildable, version 0.5, 2026-12-09. Owner role: platform owner (recommended, not
+appointed). Never planned or deployed against Azure. Buildable means the
+Terraform, tests and partial controls exist. It does not mean tested in Azure.
 
-| Field | Value |
-| --- | --- |
-| Maturity | Guidance. A Terraform module with mock-provider tests exists; nothing is deployed. Control coverage is in the [coverage register](../../standards/all-resources/coverage.yaml) |
-| Version | 0.2 |
-| Domain | Integration |
-| Owner | Integration platform owner (recommended role; not appointed) |
-| Last reviewed | 2026-12-08; documents, module source and Microsoft Learn sources only |
+## Use this pattern?
 
-## Purpose and selection
+You get one Event Hubs namespace, its event hubs, consumer groups and a private
+endpoint. The
+[Terraform module](../../../infra/terraform/modules/integration/event-hubs/README.md)
+wraps the Azure Verified Module `avm-res-eventhub-namespace` 0.2.0. It turns off
+public network access and shared access signature (SAS) keys. It denies network
+access by default, requires Transport Layer Security (TLS) 1.2 and tags both
+resources. It also puts a `CanNotDelete` lock on the namespace
+([GR-001](../../standards/all-resources/GR-001-network-isolation.md),
+[GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md),
+[GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md)). The
+namespace gets a system-assigned identity with no roles.
 
-Provide one Event Hubs namespace and its event hubs, reached over private
-endpoints and authorised with Microsoft Entra ID. It does not include stream
-processing, event schemas or consumer applications. The
-[integration selection guide](../../tech-select-guide/technology-selection-guide-integration.md)
-helps choose between events, messages and streams; platform context is in the
-[streaming platform reference architecture](../../reference-architectures/integration/azure-event-hubs-streaming-platform.md).
-
-| Requirement and source | Recommended decision | Alternative or trade-off |
-| --- | --- | --- |
-| Private access, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | Standard tier or higher, private endpoints, public network access disabled. [Private endpoints are not supported in Basic](https://learn.microsoft.com/azure/event-hubs/private-link-service) | Some Azure services need the trusted-services bypass, which is a recorded exception decision. |
-| Identity, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | Entra ID with least-privilege data roles; [disable SAS authentication](https://learn.microsoft.com/azure/event-hubs/authenticate-shared-access-signature) | Clients that can only use SAS keys need an approved exception. If this namespace receives diagnostic data, see the untested risk under dependencies. |
-| Transport, GR-002 | [Minimum TLS version](https://learn.microsoft.com/azure/event-hubs/transport-layer-security-configure-minimum-version) 1.2 | The module fixes 1.2 and cannot select 1.3. If your baseline needs 1.3, do not use the module without an approved exception or another way to set it. |
-| Cost metadata, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Require its four tag keys on taggable resources | Operators supply approved values. |
-
-### When to use
+You do not get a subnet, DNS zone, role assignments, diagnostic setting, alerts
+or checkpoint store. You also get no stream processing, event schemas, consumers
+or
+[built-in dead-letter queue](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-event-hubs).
+Changing the module's settings needs architecture review.
 
 Use it for a time-ordered event stream that several consumers read
-independently, where clients have a private network path to Azure.
+independently, over a private network path. See the
+[integration selection guide](../../tech-select-guide/technology-selection-guide-integration.md).
+`EH-STD` numbers are requirements in the
+[Event Hubs resource standard](../../standards/event-hubs.md).
 
-### When not to use
-
-| Unsuitable situation | Why not | Use instead |
+| Do not use it when | Why | Instead |
 | --- | --- | --- |
-| Commands or work items needing per-message settlement | A stream is read by position, not completed per message | Assess [Service Bus](../../reference-architectures/integration/azure-service-bus-messaging-platform.md) |
-| Reacting to discrete state changes | Routing and per-subscriber delivery are needed | [Event distribution pattern](event-grid-event-distribution.md) |
-| Long-term storage of events | [Event Hubs is not designed for it](https://learn.microsoft.com/azure/reliability/reliability-event-hubs) | A data store; assess Capture |
-| Enabling public access to fix a connection failure | Breaks GR-001 | Fix DNS, routing or the endpoint |
+| You need per-message settlement, per-subscriber routing of state changes or long-term storage | A stream is read by position and is [not a long-term store](https://learn.microsoft.com/azure/reliability/reliability-event-hubs) | [Service Bus](../../reference-architectures/integration/azure-service-bus-messaging-platform.md), [event distribution](event-grid-event-distribution.md) or a data store. Capture is the feature that copies events to storage |
+| A client can only use SAS keys, or needs a public path | The module hard-codes both off, so that client cannot use this module at all | Another way to deploy, with an approved exception (EH-STD-004 for SAS, GR-001 for a public path). Fix connection failures in DNS or routing, not with public access |
+| Your baseline needs TLS 1.3 | The module fixes 1.2 and cannot select 1.3 | Another way to set it, or an approved exception to use 1.2 |
 
-### Use cases
+Estimate capacity hours,
+[ingress events on Standard](https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-quotas),
+the private endpoint, logs and the checkpoint store.
 
-Illustrative, none tested:
+### What you supply
 
-- Application and device telemetry streamed to several processors.
-- Kafka clients that connect to a managed endpoint, subject to compatibility
-  testing.
+Two roles need a definition. The **data owner** is the person who accepts loss of
+events and approves any retention reduction or removal. The **governance owner**
+is the person who sets the tag values. Both are adopter input. No one is
+appointed here.
+
+These are the variables of the
+[single-service root](../../../infra/terraform/examples/event-hubs/README.md),
+plus two things it needs. The module's
+[variables.tf](../../../infra/terraform/modules/integration/event-hubs/variables.tf)
+holds the validation rules.
+
+| Input | What to give | From |
+| --- | --- | --- |
+| `subscription_id` (root only), `resource_group_name`, `location` | Target subscription, existing resource group and region | Platform owner |
+| `name` | 6 to 50 letters, numbers or hyphens. Starts with a letter and does not end with a hyphen | Platform owner |
+| `tags` | Non-blank `cost_centre`, `owner`, `environment` and `data_classification` | Governance owner |
+| `sku`, `capacity` | `Standard` with 1 to 40 throughput units (TUs), or `Premium` with [1, 2, 4, 6, 8, 10, 12 or 16 processing units (PUs)](https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-scalability) | Platform owner |
+| `event_hubs` | At least one entry, keyed by hub name: 1 to 256 letters, numbers, `.`, `-` or `_`, with a letter or number at each end | Workload owner |
+| `partition_count` and `message_retention_days`, per hub | Standard: 1 to 32 partitions and 1 to 7 days. Premium: 1 to 100 partitions and 1 to 90 days | Workload owner. The data owner approves any retention reduction |
+| `consumer_groups`, per hub | Optional. One per independent consumer application, 1 to 50 of the same characters. Not `$Default` | Workload owner |
+| `private_endpoint_subnet_id`, `private_dns_zone_id` | IDs of an existing subnet in `location` and an existing `privatelink.servicebus.windows.net` zone (the Azure public cloud name) | Network owner |
+| `lock` | Default: a `CanNotDelete` lock on the namespace (EH-STD-009). `lock = null` fails the EH-STD-009 policy rule, and no recorded-exception route exists yet (see [Gaps and limits](#gaps-and-limits)). Lifting the lock to remove a namespace is a temporary manual action by the person you name as who may lift it. It is not an EH-STD-009 exception. On an existing deployment, the first plan after upgrading adds the lock and replaces nothing. The lock depends on the namespace, so `terraform destroy` removes the lock first and the lock does not block it (inferred from the dependency, the test run will confirm). Only a delete by Azure CLI or portal is refused. Only the EH-STD-011 policy check on a saved plan stops a Terraform destroy or replacement. See the [module README](../../../infra/terraform/modules/integration/event-hubs/README.md#the-lock) | Platform owner |
+| `maximum_throughput_units` | Default null. A value turns on auto-inflate, which raises TUs automatically. Standard only, from `capacity` to 20 (Azure limit 40) | Platform owner |
+| `trusted_service_access_enabled` | Default false. True only with an approved exception (EH-STD-003) | Identity and security owner |
+| `enable_telemetry` | Default false. Azure Verified Module usage telemetry | Platform owner |
+| Deployer identity | Rights to create the resources and the lock. Locks need [`Microsoft.Authorization/locks/*`](https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources#who-can-create-or-delete-locks), which Owner and User Access Administrator include. Other roles are not defined here | Identity and security owner |
+| State backend | An approved remote backend, with separate state for each namespace | Platform owner |
+
+Replace every value in this example:
+
+```hcl
+event_hubs = {
+  evh-example = {
+    partition_count        = 4
+    message_retention_days = 7
+    consumer_groups        = ["evhcg-example"]
+  }
+}
+```
+
+Also supply data classification and residency, peak event rates, payload size,
+recovery time and point objectives, alert thresholds, approvers and an
+escalation path.
+
+### Decide before you create it
+
+| Choice | What is lost | How to avoid it |
+| --- | --- | --- |
+| `sku`, `name`, `location`, `resource_group_name` | A change [replaces the namespace](../../../infra/terraform/modules/integration/event-hubs/README.md#changing-the-tier-can-delete-your-events) and deletes its event hubs, consumer groups and events. [Standard cannot migrate to Premium](https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-premium-overview) | Do not edit these on an existing namespace. Build a second one with its own separate state, move clients, drain or copy events, then remove the old one |
+| `event_hubs` keys and consumer groups | Removing or renaming one destroys it, including a hub's events (inferred from code, untested) | Reject plans that destroy them |
+| Partitions | [Fixed on Standard](https://learn.microsoft.com/azure/event-hubs/event-hubs-features#architecture). Premium can only increase them, which [remaps keys](https://learn.microsoft.com/azure/event-hubs/dynamically-add-partitions) and can break ordering. Order holds [only within a partition](https://learn.microsoft.com/azure/reliability/reliability-event-hubs) | Allow at least one per parallel consumer instance. [Size them first](../../reference-architectures/integration/azure-event-hubs-streaming-platform.md#tier-and-partition-choices) |
+| Retention | Events go when it expires, read or not. A change [also applies to existing events](https://learn.microsoft.com/azure/event-hubs/event-hubs-features) | Cover your longest consumer outage and replay window |
+| Zone redundancy | It cannot be enabled on an existing namespace that lacks it. Basic, Standard and Premium are [zone redundant automatically in supported regions](https://learn.microsoft.com/azure/reliability/reliability-event-hubs). Dedicated must request it at cluster creation, with at least three capacity units | Choose the region first. The [Well-Architected guide](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-event-hubs) disagrees on tiers, so confirm after deployment |
+| Customer-managed keys and double encryption | Keys need [Premium or Dedicated and a new or empty namespace](https://learn.microsoft.com/azure/event-hubs/configure-customer-managed-key). [Double encryption cannot be added later](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-event-hubs) | This module applies neither. If you need them, deploy another way |
+| Deletion | We found [no documented restore](../../runbooks/event-hubs.md#deleted-namespace). The lock does not protect data. Terraform removes it before a destroy or replacement, so the lock does not stop either (inferred, untested) | Reject plans that replace or destroy. Only the EH-STD-011 policy check on a saved plan stops them |
+
+To choose a tier, see
+[tier and partition choices](../../reference-architectures/integration/azure-event-hubs-streaming-platform.md#tier-and-partition-choices).
+The module does not check
+[quotas](https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-quotas)
+for event hubs per namespace, consumer groups per hub or total Premium
+partitions.
 
 ## Logical diagram
 
-**Private event streaming with Azure Event Hubs, logical view.** Maturity: guidance; not deployed. Version 0.2,
-2026-12-08; owner as above. [Source](../../diagrams/private-event-hubs-logical.mmd).
+**Private event streaming with Azure Event Hubs, logical view.** Maturity:
+buildable. Version 0.5, 2026-12-09, platform owner.
+[Source](../../diagrams/private-event-hubs-logical.mmd). Related:
+[reference architecture](../../reference-architectures/integration/azure-event-hubs-streaming-platform.md)
+and [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md)
+(recommended, not accepted).
 
 ```mermaid
 flowchart LR
@@ -87,218 +148,198 @@ flowchart LR
   class producers,consumers,identity,dns external
 ```
 
-Legend: "In code" marks what the module is designed to configure; nothing is
-verified in Azure. "External" is supplied by someone else. Subgraphs mark trust
-boundaries.
-
-Text description: producers and consumers resolve the namespace through external
-private DNS, get tokens from Microsoft Entra ID, and send and receive through
-the private endpoint, which the module creates in an external subnet. The
-namespace and event hubs run in the Event Hubs service, not in the subnet.
-
-| Component | Azure choice | What it does | Required or optional | Owner role |
-| --- | --- | --- | --- | --- |
-| Namespace | Event Hubs namespace, Standard or higher | Capacity, network and identity settings | Required | Integration platform |
-| Event hub | Event hub with consumer groups | Holds the partitioned stream | Required | Integration platform; workload agrees settings |
-| Private connectivity | Private endpoint and DNS zone group created by the module; private DNS zone and its links external | Private path and name resolution | Required | Network platform |
-| Capture | Event Hubs Capture to storage | Keeps a copy of events | Optional | Data owner |
-
-| From | To | Interaction | Protocol and identity |
-| --- | --- | --- | --- |
-| Producer | Event hub | Send events | AMQP, Kafka or HTTPS over TLS; Entra identity with Azure Event Hubs Data Sender |
-| Consumer | Event hub | Receive and checkpoint | AMQP or Kafka over TLS; Entra identity with Azure Event Hubs Data Receiver |
+Legend: "In code" is what the module is designed to configure. "External" comes
+from someone else. Subgraphs are trust boundaries. In words, clients resolve the
+name, get a token and connect through the private endpoint to the namespace.
 
 ## Assumptions, dependencies and constraints
 
-[Role assignments](https://learn.microsoft.com/azure/event-hubs/authorize-access-azure-active-directory) can be
-scoped to the namespace, event hub or consumer group; use the narrowest that
-works. The [private endpoint](https://learn.microsoft.com/azure/event-hubs/private-link-service) must be in the same
-region as its virtual network; the namespace can be elsewhere. With public
-access disabled, DNS lookups and TCP connections to the public endpoint can
-still succeed because traffic is blocked at the application layer.
+This pattern assumes one region and clients that can use Microsoft Entra ID.
 
-| Dependency | Provided by / owner | Constraint and verification |
+| Dependency or constraint | Provided by | How to check |
 | --- | --- | --- |
-| Subnet, `privatelink.servicebus.windows.net` zone, zone links and routes | Network owner | Resolve to a private address from every client network; test expected denials. |
-| Identities and role assignments | Identity and workload owners | Verify send and receive separately, and that unauthorised access fails. |
-| Consumer checkpoint store | Workload owner | Needs its own network, identity and recovery design. |
-| Azure services sending to the namespace | Platform and security owners | Private endpoints can block them. [Diagnostic settings need the trusted-services bypass](https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings) when network restrictions apply. |
+| Terraform 1.9 or later (below 2.0), AzureRM 4.12 or later (below 5.0) and AzAPI 2.12 or later (below 3.0) | Platform owner | The local checks in step 1 pass |
+| A subnet in `location` meeting the [Virtual Network standard](../../standards/virtual-network.md), the `privatelink.servicebus.windows.net` zone, zone links and routes | Network owner | The namespace name resolves to a private address from every client network |
+| Client outbound ports: [Advanced Message Queuing Protocol (AMQP) 5671 and 5672, HTTPS 443, Kafka 9093](https://learn.microsoft.com/azure/event-hubs/event-hubs-faq#what-ports-do-i-need-to-open-on-the-firewall). Microsoft Entra tokens also need 443 | Network owner | Send and receive from each client network |
+| Client identities with the `Azure Event Hubs Data Sender` or `Azure Event Hubs Data Receiver` [role](https://learn.microsoft.com/azure/event-hubs/authorize-access-azure-active-directory) | Identity and security owner | Allowed access works and wrong-role access fails |
+| [Current SDKs](../../reference-architectures/integration/azure-event-hubs-streaming-platform.md#applicability-and-boundaries) in clients | Workload owner | Test each library and protocol you use |
+| A checkpoint store with its own network, identity and recovery design ([Blob Storage standard](../../standards/blob-storage.md) if used) | Workload owner | A restarted consumer resumes correctly |
+| A monitored log destination and alert recipients | Monitoring owner | Logs and alerts arrive |
+| Azure services that send to this namespace. [Private endpoints can block them](https://learn.microsoft.com/azure/event-hubs/private-link-service). [Diagnostic settings need the trusted-services bypass](https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings) | Identity and security owner | See [Gaps and limits](#gaps-and-limits) before relying on it |
 
-**Untested risk:** diagnostic settings that stream to an event hub
-[use a SAS authorisation rule](https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings)
-with Manage, Send and Listen permissions. We found no Microsoft statement on
-whether this works when SAS (local) authentication is disabled. Test it before
-relying on this namespace as a diagnostic destination. Do not turn SAS back on
-without an approved exception.
+## Build it
 
-With geo-replication,
-[Microsoft advises a private endpoint in each region and a separate
-`privatelink.servicebus.windows.net` zone per region](https://learn.microsoft.com/azure/event-hubs/geo-replication),
-linked only to that region's virtual network. This differs from one shared zone
-in a hub.
-[ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) does not settle
-zone layout, so the network owner must decide and record it.
+These steps are untested. No commands are supplied for backend setup, role
+assignments, diagnostics or alerts.
 
-## Golden component and parameters
+1. **Prepare.** Agree the inputs and decisions. Check
+   [quotas](https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-quotas),
+   including message size. Run these in `infra/terraform/examples/event-hubs/`.
+   It worked if all pass. They use mock providers.
 
-| Field | Value |
-| --- | --- |
-| Implementation status | Module and single-service root exist. Maturity stays guidance: no [requirement inheritance](../README.md) is recorded. Nothing is deployed, and control coverage is as the [coverage register](../../standards/all-resources/coverage.yaml) records |
-| Terraform component | [`infra/terraform/modules/integration/event-hubs/`](../../../infra/terraform/modules/integration/event-hubs/README.md) |
-| Version or revision | Wraps the Azure Verified Module `avm-res-eventhub-namespace` 0.2.0; the module itself is not versioned |
-| Preconfigured baseline | In code: Standard or Premium, public network access off, network rules deny by default, tagged private endpoint, SAS disabled, minimum TLS 1.2, required tags, system-assigned identity with no roles granted, consumer groups, trusted-services bypass off by default |
+   ```sh
+   terraform init -backend=false
+   terraform validate
+   terraform test
+   ```
 
-### Deployment entrypoint
+2. **Plan and check.** Put the values from "What you supply" in a
+   `terraform.tfvars` file that is kept out of git. `subscription_id` goes in
+   that file too. Configure the backend, initialise and save the plan.
 
-| Field | Value |
-| --- | --- |
-| Root configuration or deployment mechanism | [Single-service root](../../../infra/terraform/examples/event-hubs/README.md) |
-| Terragrunt orchestration | None exists |
-| Prerequisites | Terraform 1.9 or later (below 2.0), AzureRM 4.12 or later (below 5.0) and AzAPI 2.12 or later (below 3.0). Permissions not defined |
-| State and migration | Gap: backend, locking, state key and ownership not defined |
-| Deployment steps | Gap: the root README covers local validation and tests only; do not deploy from this document |
-| Verification evidence | Mock-provider tests exist. No plan or deployment against Azure has been run |
+   ```sh
+   terraform plan -var-file=terraform.tfvars -out=<file>
+   terraform show -json <file> > plan.json
+   ```
 
-[variables.tf](../../../infra/terraform/modules/integration/event-hubs/variables.tf)
-is authoritative for names, types and validation.
+   - It worked if the plan creates the namespace, each event hub and listed
+     consumer group, the private endpoint and the lock.
+   - Reject a plan that replaces or destroys a namespace or event hub
+     (EH-STD-011). A policy rule rejects both cases. The data owner's approval is
+     your input, and
+     [the policy page](../../../infra/policy-as-code/EventHubs.md#requirement-controls)
+     says how it is recorded. Reject a plan that removes a consumer group unless
+     the data owner approves. No policy rule checks this.
+   - Reject any reduction of `message_retention_days` that the data owner has not
+     approved.
+   - Run the policy checks on `plan.json` from the repository root. The
+     [policy page](../../../infra/policy-as-code/EventHubs.md) has the
+     approved-removals form. A plan with no matching resource also passes, so
+     confirm the namespace is in the plan.
 
-**Choose the tier with care. Changing `sku` between Standard and Premium replaces
-the namespace, which deletes its event hubs, consumer groups and retained
-events.** Reject any plan that replaces the namespace. To change tier, create a
-second namespace, move producers and consumers, drain or copy the events you
-need, then remove the old one. See
-[the module warning](../../../infra/terraform/modules/integration/event-hubs/README.md#changing-the-tier-can-delete-your-events).
+     ```sh
+     checkov -f plan.json --framework terraform_plan \
+       --external-checks-dir infra/policy-as-code/checkov/event-hubs/checks \
+       --check 'CKV_AAC_*' --skip-download
+     opa eval --input plan.json --data infra/policy-as-code/opa \
+       --fail-defined 'data[_].guardrails.deny[_]'
+     ```
+   - Both files are sensitive. Never commit them, state or real IDs.
 
-| Input | Type and default | Constraint | Operator reason |
-| --- | --- | --- | --- |
-| `name`, `location`, `resource_group_name`, `tags` | Strings and map; required | GR-003 tag keys | Identify, place and attribute the namespace |
-| `sku`, `capacity` | String and number; required | Standard (1 to 40) or Premium ([only 1, 2, 4, 6, 8, 10, 12 or 16 processing units](https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-scalability)). The module rejects other values. Basic and Dedicated rejected. A change to or from Premium replaces the namespace (see below) | Demand and recovery need |
-| `event_hubs` | Map; required | Partitions 1 to 32 or 1 to 100, retention 1 to 7 or 1 to 90 days (Standard or Premium); consumer groups optional | Ordering, parallelism and replay need |
-| `private_endpoint_subnet_id`, `private_dns_zone_id` | Strings; required | Existing subnet in `location` and existing zone | Private path |
-| `maximum_throughput_units` | Number; default null (auto-inflate off) | Standard only; at most 20, below the Azure limit of 40 | Raise `capacity` to match any growth before the next apply |
-| `trusted_service_access_enabled` | Boolean; default false | Enable only with approval | Dependency on a trusted service |
-| `lock` | Object; default null (off) | `CanNotDelete` only; set for production (recommendation) | Delete protection |
-| `enable_telemetry` | Boolean; default false | None | Module usage telemetry |
+3. **Apply that file** once authorised under the
+   [promotion gates](../../reference-architectures/integration/azure-event-hubs-streaming-platform.md#promotion-gates-and-acceptance).
+   It worked if the namespace, private endpoint and lock exist.
 
-The module does not check these
-[service quotas](https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-quotas),
-so check them before planning: Premium limits partitions to 200 per processing
-unit across the namespace; Standard allows 10 event hubs per namespace and 20
-consumer groups per event hub.
+   ```sh
+   terraform apply <file>
+   ```
 
-Outputs are `id`, `name` and `event_hub_ids`. The module has no input for TLS
-version, diagnostic settings, customer-managed keys, role assignments, Capture
-or regional recovery. Diagnostic settings and customer-managed keys are accepted
-by the Microsoft module but not applied. Create diagnostic settings separately.
-A change to the baseline above needs architecture review.
+4. **Confirm
+   [zone redundancy](https://learn.microsoft.com/azure/reliability/reliability-event-hubs#configure-availability-zone-support).**
+   It worked if `zoneRedundant` is `true`. If it is `false`, stop before sending
+   data.
+5. **Assign data roles** at the narrowest scope that works: namespace, event hub
+   or consumer group. The `id` output gives the namespace scope and
+   `event_hub_ids` gives the hub scopes. The portal cannot assign at consumer
+   group scope.
+6. **Create a diagnostic setting** to a monitored workspace (EH-STD-006). Logs
+   are
+   [not collected without one](https://learn.microsoft.com/azure/event-hubs/monitor-event-hubs).
+   Include `DiagnosticErrorLogs`, plus `ApplicationMetricsLogs` on Premium.
+   - Use the root's `id` output as the namespace to attach it to.
+   - It worked if records arrive. They
+     [should start within 90 minutes](https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings).
+7. **Create the throttling and consumer lag [alerts](#run-it)** (EH-STD-010).
+   Read on 2026-12-09 in the
+   [monitoring data reference](https://learn.microsoft.com/en-us/azure/event-hubs/monitor-event-hubs-reference),
+   not a recorded source check:
+   throttling is a metric alert on `ThrottledRequests`. No tier has a consumer
+   lag metric. On Premium and Dedicated, lag is the `ConsumerLag` field of the
+   `ApplicationMetricsLogs` log category. It needs the step 6 diagnostic setting
+   and a log search alert, which must also fire when no records arrive. Standard
+   has no lag signal. Our recommendation, not Microsoft guidance, is that the
+   consumer emits its own lag metric. This pattern does not supply that. It
+   worked if each alert reaches a responder.
+8. **Test**, then rehearse the [runbook](../../runbooks/event-hubs.md) outside
+   production. It worked if every result matches.
 
-## Implementation variants
-
-| Variant | When it fits | Zone failure and recovery behaviour | Status and impact |
-| --- | --- | --- | --- |
-| Single region, Standard or Premium | Baseline | [Zone redundancy is automatic in supported regions](https://learn.microsoft.com/azure/reliability/reliability-event-hubs), in all service tiers; no region failover. Confirm that your namespace has it | In the module; not deployed or tested |
-| Geo-replication, Premium or Dedicated | Low tolerance for event loss | Replicates metadata and events; promotion is manual; private networking needed in each region. Forced promotion with asynchronous replication can lose events | Not designed |
-| Metadata geo-disaster recovery, Standard or higher | Events can be lost or recovered later | [Replicates metadata only](https://learn.microsoft.com/azure/event-hubs/event-hubs-geo-dr), not events, Entra role assignments or registered schemas. Failover is manual and one way. Both namespaces need private endpoints before pairing, and creating one on the primary fails while paired | Not designed |
-| Dedicated | Isolation or scale need | Zone support needs at least three capacity units | Not designed |
-
-Microsoft pages conflict on returning to the original region after metadata
-geo-disaster recovery. The [runbook](../../runbooks/event-hubs.md) uses a new,
-empty namespace.
-
-## Design considerations
-
-| Domain | Consideration, trade-off or gap |
-| --- | --- |
-| Reliability | Ordering is [guaranteed only within a partition](https://learn.microsoft.com/azure/reliability/reliability-event-hubs). Recovery targets are a gap. |
-| Security | Private path does not replace identity or authorisation. |
-| Cost Optimization | Capacity, Capture, replication and private endpoints add cost; estimate before use. |
-| Operational Excellence | Monitoring, alerts and ownership are gaps; see [central monitoring](../management/central-monitoring.md). |
-| Performance Efficiency | Demand, partition count and capacity are gaps. |
-| Identity | The module always creates a system-assigned identity on the namespace and grants it no roles. It creates no role assignments for producers or consumers. |
-| Network | The module creates the private endpoint and its DNS zone group, not the subnet, DNS zone, zone links or routes. |
-| Data | Classification, residency and retention are workload inputs. Customer-managed keys are not designed, and the module cannot apply them. [They need Premium or Dedicated and a new or empty namespace](https://learn.microsoft.com/azure/event-hubs/configure-customer-managed-key), so decide before creation: adding them later can mean a new namespace and moving clients. |
-| Operations | Consumers can reprocess after a restart; processing must be idempotent. |
+   | Test | Expected result |
+   | --- | --- |
+   | Resolve the namespace name from a client network | A private address |
+   | Send and receive with each client library and protocol, including Kafka if used | Both succeed |
+   | Use SAS, then a wrong role | Both refused |
+   | From a network with no private path to the namespace, make a real request. DNS and TCP can [still succeed](https://learn.microsoft.com/azure/event-hubs/private-link-service) | Refused |
+   | Make a real request below TLS 1.2, because [a handshake alone can look accepted](https://learn.microsoft.com/azure/event-hubs/transport-layer-security-configure-minimum-version#test-the-minimum-tls-version-from-a-client) | Rejected |
+   | Restart a consumer | No duplicate side effects |
+   | Delete a disposable, non-production namespace that has the lock, by Azure CLI or portal | Refused |
 
 ## Requirement inheritance
 
-This pattern does not yet record how it meets each line of a resource
-standard. This is a gap. The table in Purpose and selection lists recommended
-needs, not registered requirements.
+"Inherited" means the module or this pattern carries the requirement, not that it
+is met. All are recommended, not accepted.
 
-## Guardrail lifecycle mapping
+Inherited with no further note: EH-STD-001, EH-STD-004, EH-STD-005, EH-STD-007,
+EH-STD-008.
 
-The [guardrail coverage register](../../standards/all-resources/coverage.yaml), entry
-`integration/event-hubs`, records which Checkov, OPA and Azure Policy controls
-exist and their gaps. The module's input validation and mock tests are not
-guardrail controls.
-
-| Guardrail | Intent for this pattern | Owner |
+| ID | Disposition | Reason |
 | --- | --- | --- |
-| [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | Public access off, private paths and DNS | Network and policy |
-| [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | TLS baseline and identity-only access | Security and policy |
-| [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Four required tags | Governance and policy |
+| EH-STD-002 | Inherited | The module creates the private endpoint. You supply the subnet, zone, links and routes. |
+| EH-STD-003 | Inherited | The module defaults the bypass to off. Keep it off without an approved exception. |
+| EH-STD-006 | Inherited | You do it (step 6): create the diagnostic setting. |
+| EH-STD-009 | Inherited | The module creates the lock by default. A plan with `lock = null` fails the policy rule, and no recorded-exception route exists yet. |
+| EH-STD-010 | Inherited | You do it (step 7): create a metric alert on `ThrottledRequests` and a lag alert. No tier has a lag metric. Premium and Dedicated have a lag log category. On Standard the consumer emitting its own lag is our recommendation, which this pattern does not supply. An authentication failure alert is not required, because no verified signal exists. |
+| EH-STD-011 | Inherited | A policy rule rejects a plan that deletes or replaces the namespace or an event hub. The reason is a repository position. No Microsoft page says whether deleted events can be recovered. Event Hubs is [not a database, and Capture is the archive](https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-features). The data owner's approval is your input, recorded as the [policy page](../../../infra/policy-as-code/EventHubs.md#requirement-controls) describes. |
 
-Microsoft also publishes
-[built-in Azure Policy definitions for Event Hubs](https://learn.microsoft.com/azure/event-hubs/policy-reference),
-including public access, private link, local authentication and TLS, which
-relate to GR-001 and GR-002. They have not been mapped, assigned or tested
-here, and some are previews.
+The [coverage register](../../standards/all-resources/coverage.yaml), entry
+`integration/event-hubs`, records the partial GR-001 to GR-003 controls.
 
-Live assignment, runtime compliance, drift monitoring and exception handling are
-not set up; follow each guardrail's exception rules.
+## Run it
 
-## Tests and validation
+The workload owner owns checkpoints, retries and idempotent processing. The
+platform owner watches capacity and errors and reviews role assignments.
+Thresholds, recipients and who triggers recovery are your inputs.
 
-None of these has been run against Azure. The module's mock-provider tests do
-not replace them.
+| Alert | [Signal](../../runbooks/event-hubs.md#signals) | Note |
+| --- | --- | --- |
+| Throttling (EH-STD-010) | Metric alert on `ThrottledRequests`, also `QuotaExceededErrors` (read 2026-12-09, not a recorded check) | Split by `EntityName` and `OperationResult` |
+| Consumer lag (EH-STD-010) | Premium and Dedicated: log search alert on `ConsumerLag` in `ApplicationMetricsLogs` (read 2026-12-09, not a recorded check), which also fires when no records arrive. Standard: no platform signal (same reading). The consumer emitting its own lag is our recommendation, and this pattern does not supply it | [No records does not mean no lag](../../runbooks/event-hubs.md#consumer-lag) |
+| Authentication failures | See [Gaps and limits](#gaps-and-limits) | Not required by EH-STD-010 |
+| Zone or region outage | [Azure Service Health](https://learn.microsoft.com/azure/reliability/reliability-event-hubs) | Microsoft does not notify you automatically |
 
-| Requirement or control | Recommended test and expected result | Evidence / status | Owner |
-| --- | --- | --- | --- |
-| Private access | Send and receive from approved networks; public and unapproved paths fail | Not run | Network owner |
-| Identity | Entra access succeeds by role; SAS and wrong-role access fail | Not run | Security owner |
-| TLS | Client below the minimum version is rejected | Not run | Security owner |
-| Recovery | Consumer restart reprocesses without duplicate side effects | Not run | Workload owner |
-| Guardrails | Compliant and non-compliant cases for Checkov, OPA and Azure Policy | See the [coverage register](../../standards/all-resources/coverage.yaml) | Policy engineer |
+Make every change through a saved, checked plan (step 2). Portal or CLI changes
+can differ from state.
 
-## Operations
+| Change | How to do it safely |
+| --- | --- |
+| Capacity | Change `capacity`, never `sku`. [Auto-inflate does not scale back down](https://learn.microsoft.com/azure/event-hubs/event-hubs-auto-inflate), so first set `capacity` to the current value, or the apply can reduce it |
+| More partitions (Premium) | Get approval, keep `partition_count` in step, then restart event processor instances |
+| Retention | The data owner approves any reduction. Do not shorten it during an incident. After a change outside Terraform, match `message_retention_days` before the next apply |
+| Remove an event hub, consumer group or role assignment | The data owner approves any lost events. Removing a hub also needs the EH-STD-011 approval ([how it is recorded](../../../infra/policy-as-code/EventHubs.md#requirement-controls)). Lift the lock, then restore it. Lifting the lock is a temporary manual action by the person named as who may lift it, not an EH-STD-009 exception. It [blocks role assignment deletion](../../runbooks/event-hubs.md#deleted-namespace). [Child resources inherit it](https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources), so we infer it blocks removing hubs and groups too |
 
-The platform owner must configure monitoring for throttling, capacity,
-errors and consumer lag, review role assignments, and agree who triggers any
-regional promotion. Consumers own checkpoints, retries and idempotency.
-The [operations and recovery runbook](../../runbooks/event-hubs.md) covers lag,
-throttling, failover and a deleted namespace. It is untested, and thresholds,
-recovery targets and approvals are your inputs.
+Who may lift the lock is your input. For recovery, use the
+[operations and recovery runbook](../../runbooks/event-hubs.md). It is untested.
+It uses the same role names as this pattern, plus an approver who authorises
+changes.
 
-## Known limitations
+## Gaps and limits
 
-- No Azure tests or recorded requirement inheritance. The module has not been planned or
-  deployed against Azure.
-- The module cannot select TLS 1.3, create diagnostic settings or apply
-  customer-managed keys, and caps auto-inflate at 20 throughput units.
-- Capture, Schema Registry, customer-managed keys and multi-region are not
-  designed. Customer-managed keys can be set only on a new or empty Premium or
-  Dedicated namespace.
-- Diagnostic streaming into a namespace with SAS disabled is untested.
-- Azure service integrations that need the trusted-services bypass are not
-  assessed.
+- **Diagnostic data sent into this namespace is untested.** Azure Monitor uses a
+  SAS rule with Manage, Send and Listen permissions. We found no Microsoft
+  statement that this works with SAS off. Do not turn SAS on without an approved
+  exception.
+- **EH-STD-009 has no recorded-exception route yet.** A plan with `lock = null`
+  fails `EH_STD_009.rego` by design. Lifting the lock to remove a namespace is a
+  temporary manual action, not an exception.
+- **Authentication failures have no verified alert signal.** EH-STD-010 does not
+  require an alert for them. `UserErrors` split by `OperationResult` is an
+  unverified substitute.
+- **Not designed:** geo-replication (Premium and Dedicated), metadata
+  geo-disaster recovery (copies no events or role assignments), Dedicated,
+  Capture and Schema Registry. See
+  [regional recovery](../../reference-architectures/integration/azure-event-hubs-streaming-platform.md#regional-recovery).
+- **No procedure** covers decommissioning, poison events, replay from Capture or
+  checkpoint store recovery.
+- **No policy check** covers private endpoint existence, DNS or the
+  trusted-services bypass. None is recorded for diagnostic logs or alerts. The
+  lock (EH-STD-009) has a policy rule. The Azure Verified Module does not expose
+  the lock, so three module test runs read only the input. The proof is
+  `infra/policy-as-code/opa/tests/test_event_hubs_lock_plan.py`, which runs the
+  rule on a hand-built plan with and without the lock. TLS 1.2 (EH-STD-005) has a planned-resource test.
+- **No Azure Policy definition is assigned**, and no drift monitoring is set up.
+- **No sizing, load test or cost estimate exists.**
 
-## Related artefacts and sources
+## Sources
 
-- [Streaming platform reference architecture](../../reference-architectures/integration/azure-event-hubs-streaming-platform.md)
-- [Integration selection guide](../../tech-select-guide/technology-selection-guide-integration.md)
-- [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md)
-- Microsoft Learn, opened 2026-12-08 and not verified in a deployment:
-  [Private endpoints for Event Hubs](https://learn.microsoft.com/azure/event-hubs/private-link-service),
-  [Authorise with Microsoft Entra ID](https://learn.microsoft.com/azure/event-hubs/authorize-access-azure-active-directory),
-  [Shared access signatures and disabling local authentication](https://learn.microsoft.com/azure/event-hubs/authenticate-shared-access-signature),
-  [Minimum TLS version](https://learn.microsoft.com/azure/event-hubs/transport-layer-security-configure-minimum-version),
-  [Reliability in Event Hubs](https://learn.microsoft.com/azure/reliability/reliability-event-hubs),
-  [Diagnostic settings](https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings),
-  [Geo-replication](https://learn.microsoft.com/azure/event-hubs/geo-replication),
-  [Geo-disaster recovery](https://learn.microsoft.com/azure/event-hubs/event-hubs-geo-dr),
-  [Customer-managed keys](https://learn.microsoft.com/azure/event-hubs/configure-customer-managed-key),
-  [Built-in policy definitions](https://learn.microsoft.com/azure/event-hubs/policy-reference),
-  [Scalability](https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-scalability),
-  [Quotas and limits](https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-quotas).
-- [Operations and recovery runbook](../../runbooks/event-hubs.md) and
-  [Microsoft recommendations and our answer](../../standards/event-hubs.md#also-advised-by-microsoft)
+Microsoft statements link to their Microsoft Learn pages. Our answers to other
+Microsoft recommendations are in the
+[resource standard](../../standards/event-hubs.md#also-advised-by-microsoft).

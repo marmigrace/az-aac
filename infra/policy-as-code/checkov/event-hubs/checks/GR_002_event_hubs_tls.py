@@ -1,3 +1,4 @@
+# Guardrail GR-002. Requirements: EH-STD-004, EH-STD-005, from architecture/standards/event-hubs.yaml.
 from checkov.common.models.enums import CheckCategories, CheckResult
 from checkov.terraform.checks.resource.base_resource_check import BaseResourceCheck
 

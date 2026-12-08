@@ -5,7 +5,8 @@
     "mode": "All",
     "metadata": {
       "category": "Event Hub",
-      "guardrail": "GR-002"
+      "guardrail": "GR-002",
+      "requirementIds": ["EH-STD-004", "EH-STD-005"]
     },
     "parameters": {
       "effect": {
