@@ -6,6 +6,8 @@ from checkov.terraform.checks.resource.base_resource_check import BaseResourceCh
 NSG_EXEMPT = ("GatewaySubnet", "AzureFirewallSubnet", "AzureFirewallManagementSubnet", "RouteServerSubnet")
 VNET = "microsoft.network/virtualnetworks@"
 SUBNET = "microsoft.network/virtualnetworks/subnets@"
+# Checkov's marker for unknown values when EVAL_TF_PLAN_AFTER_UNKNOWN is set.
+UNKNOWN_MARKER = "true_after_unknown"
 
 
 def unwrap(value):
@@ -21,6 +23,8 @@ def nsg_result(value):
         return CheckResult.FAILED
     if "id" in nsg:
         identifier = unwrap(nsg["id"])
+        if identifier == UNKNOWN_MARKER:
+            return CheckResult.UNKNOWN
         if isinstance(identifier, str) and identifier != "":
             return CheckResult.PASSED
         return CheckResult.FAILED
@@ -42,8 +46,15 @@ def subnet_result(name, properties):
 
 
 def unresolved_type(kind):
-    """True when the resource type itself, before "@", is not known."""
-    return isinstance(kind, str) and "${" in kind.split("@")[0]
+    """True when the resource type itself, before "@", is not known.
+
+    A plan scan shows an unknown type as missing, as a marker or as the address
+    it references. None of these is a "Namespace/type" name.
+    """
+    if not isinstance(kind, str):
+        return True
+    name = kind.split("@")[0]
+    return "/" not in name or "${" in name
 
 
 class GR001VnetSubnets(BaseResourceCheck):
@@ -52,24 +63,30 @@ class GR001VnetSubnets(BaseResourceCheck):
             name="GR-001 VNet subnets must have an NSG and default outbound access disabled",
             id="CKV_AAC_VNET_001",
             categories=(CheckCategories.NETWORKING,),
-            supported_resources=("azapi_resource",),
+            supported_resources=("azapi_resource", "azapi_update_resource"),
         )
 
     def scan_resource_conf(self, conf):
         kind = unwrap(conf.get("type"))
         if unresolved_type(kind):
             return CheckResult.FAILED
-        if not isinstance(kind, str) or not kind.lower().startswith((VNET, SUBNET)):
+        if not kind.lower().startswith((VNET, SUBNET)):
             return CheckResult.UNKNOWN
+        update = self.entity_type == "azapi_update_resource"
         body = unwrap(conf.get("body"))
         properties = unwrap(body.get("properties")) if isinstance(body, dict) else None
+        # A VNet update may change only other things, such as tags.
+        if update and kind.lower().startswith(VNET) and isinstance(body, dict) and "properties" not in body:
+            return CheckResult.UNKNOWN
         if not isinstance(properties, dict):
             return CheckResult.FAILED
         if kind.lower().startswith(SUBNET):
             return subnet_result(conf.get("name"), properties)
         subnets = unwrap(properties.get("subnets"))
         if subnets is None:
-            return CheckResult.PASSED
+            # A plan drops an unknown subnet list, so never report a pass for a
+            # plan or an update; OPA reads after_unknown and decides.
+            return CheckResult.UNKNOWN if update or "__change_actions__" in conf else CheckResult.PASSED
         if isinstance(subnets, dict):  # one inline subnet, unwrapped above
             subnets = [subnets]
         if not isinstance(subnets, list):

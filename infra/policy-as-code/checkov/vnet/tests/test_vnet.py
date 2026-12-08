@@ -42,7 +42,8 @@ class VnetTagsTest(unittest.TestCase):
     def setUpClass(cls):
         cls.check = load("GR_003_vnet_tags")
 
-    def result(self, conf):
+    def result(self, conf, entity=None):
+        self.check.entity_type = entity or ("azapi_resource" if "type" in conf else "azurerm_virtual_network")
         return self.check.scan_resource_conf(conf)
 
     def test_compliant_and_invalid_tags(self):
@@ -57,16 +58,30 @@ class VnetTagsTest(unittest.TestCase):
             for conf in ({}, {"tags": ["${var.tags}"]}, {"tags": [None]}):
                 self.assertEqual(self.result({**extra, **conf}), CheckResult.FAILED)
 
-    def test_whitespace_is_nonempty_but_not_approved(self):
-        self.assertEqual(self.result({"tags": [{**TAGS, "owner": " "}]}), CheckResult.PASSED)
+    def test_whitespace_only_value_fails(self):
+        for value in (" ", "\t\n", "true_after_unknown"):
+            with self.subTest(value=value):
+                self.assertEqual(self.result({"tags": [{**TAGS, "owner": value}]}), CheckResult.FAILED)
+
+    def test_update_resource_tags_are_in_the_body(self):
+        for body, expected in (({"tags": TAGS}, CheckResult.PASSED), ({"tags": None}, CheckResult.FAILED),
+                               ({"tags": {"owner": "team"}}, CheckResult.FAILED), ({}, CheckResult.FAILED)):
+            with self.subTest(body=body):
+                conf = {"type": [VNET_TYPE], "body": [body]}
+                self.assertEqual(self.result(conf, "azapi_update_resource"), expected)
+        self.assertIn("azapi_update_resource", self.check.supported_resources)
 
     def test_other_azapi_types_are_not_evaluated(self):
-        for kind in (SUBNET_TYPE, "Microsoft.Network/networkSecurityGroups@2024-07-01", None):
+        for kind in (SUBNET_TYPE, "Microsoft.Network/networkSecurityGroups@2024-07-01"):
             with self.subTest(kind=kind):
                 self.assertEqual(self.result({"type": [kind]}), CheckResult.UNKNOWN)
 
     def test_unresolved_resource_type_fails(self):
-        self.assertEqual(self.result({"type": ["${var.type}"], "tags": [TAGS]}), CheckResult.FAILED)
+        # Missing, marked and referenced types are all unknown at plan time.
+        for kind in ("${var.type}", None, "true_after_unknown", "terraform_data.x.output"):
+            with self.subTest(kind=kind):
+                self.assertEqual(self.result({"type": [kind], "tags": [TAGS]}), CheckResult.FAILED)
+        self.assertEqual(self.result({"tags": [TAGS]}, "azapi_resource"), CheckResult.FAILED)
 
     def test_azapi_type_match_ignores_case(self):
         self.assertEqual(self.result({"type": [VNET_TYPE.lower()]}), CheckResult.FAILED)
@@ -109,7 +124,8 @@ class VnetSubnetsTest(unittest.TestCase):
             self.assertEqual(self.check.scan_resource_conf(conf), expected)
 
     def test_unresolved_resource_type_fails(self):
-        for kind in ("${var.type}", "Microsoft.Network/${var.kind}@2024-07-01"):
+        for kind in ("${var.type}", "Microsoft.Network/${var.kind}@2024-07-01",
+                     None, "true_after_unknown", "terraform_data.x.output"):
             with self.subTest(kind=kind):
                 self.assertEqual(self.check.scan_resource_conf({"type": [kind]}), CheckResult.FAILED)
         conf = {"type": ["Microsoft.Network/routeTables@${var.api}"]}
@@ -146,14 +162,38 @@ class VnetSubnetsTest(unittest.TestCase):
         self.assertEqual(vnet({"subnets": [good, bad]}), CheckResult.FAILED)
         self.assertEqual(vnet({"subnets": "${var.subnets}"}), CheckResult.FAILED)
 
+    def test_plan_without_visible_inline_subnets_is_not_a_pass(self):
+        # A plan drops an unknown subnet list, so it looks the same as no list.
+        for properties in ({}, {"subnets": [None]}, {"subnets": [[None]]}):
+            with self.subTest(properties=properties):
+                conf = {"type": [VNET_TYPE], "body": [{"properties": properties}], "__change_actions__": ["create"]}
+                self.assertEqual(self.check.scan_resource_conf(conf), CheckResult.UNKNOWN)
+
+    def test_unknown_marker_is_not_an_nsg_id(self):
+        self.assertEqual(self.subnet(networkSecurityGroup={"id": "true_after_unknown"}), CheckResult.UNKNOWN)
+
+    def test_update_resources(self):
+        self.assertIn("azapi_update_resource", self.check.supported_resources)
+        self.check.entity_type = "azapi_update_resource"
+        self.addCleanup(setattr, self.check, "entity_type", "azapi_resource")
+        for properties in ({"defaultOutboundAccess": True}, {"networkSecurityGroup": None}, {}):
+            with self.subTest(properties=properties):
+                self.assertEqual(self.check.scan_resource_conf(
+                    {"type": [SUBNET_TYPE], "body": [{"properties": properties}]}), CheckResult.FAILED)
+        for body in ({"tags": TAGS}, {"properties": {"enableVmProtection": True}}):
+            with self.subTest(body=body):
+                self.assertEqual(self.check.scan_resource_conf(
+                    {"type": [VNET_TYPE], "body": [body]}), CheckResult.UNKNOWN)
+
     def test_other_types_are_not_evaluated(self):
         conf = {"type": ["Microsoft.Network/routeTables@2024-07-01"], "body": [{}]}
         self.assertEqual(self.check.scan_resource_conf(conf), CheckResult.UNKNOWN)
 
     def test_avm_plan_fixtures(self):
         passed = scan(TESTS / "fixtures/plan-avm-pass.json", "terraform_plan", "CKV_AAC_VNET_001")
-        # One subnet's NSG ID is unknown until apply, so it is not counted as a pass.
-        self.assertEqual((len(passed["passed"]), passed["failed"]), (3, []))
+        # Not counted as passes: the subnet whose NSG ID is unknown until apply,
+        # and the VNet, whose plan shows no inline subnet list.
+        self.assertEqual((len(passed["passed"]), passed["failed"]), (2, []))
         failed = scan(TESTS / "fixtures/plan-avm-fail.json", "terraform_plan", "CKV_AAC_VNET_001")
         self.assertEqual(len(failed["failed"]), 1)
 

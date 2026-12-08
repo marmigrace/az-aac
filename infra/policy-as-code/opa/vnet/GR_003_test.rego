@@ -38,9 +38,11 @@ test_null_or_missing_tags if {
 	}
 }
 
-test_whitespace_is_nonempty if {
-	result := deny with input as plan({"tags": object.union(good_tags, {"owner": " "})})
-	count(result) == 0
+test_whitespace_only_value_denied if {
+	every value in [" ", "\t\n"] {
+		result := deny with input as plan({"tags": object.union(good_tags, {"owner": value})})
+		count(result) == 1
+	}
 }
 
 test_other_resources_and_data_sources_ignored if {
@@ -75,4 +77,28 @@ test_azapi_child_and_other_types_ignored if {
 	] {
 		tag_denials(azapi_plan(kind, null)) == 0
 	}
+}
+
+azapi_change(type, after, unknown) := {"resource_changes": [{
+	"address": "azapi_update_resource.x",
+	"mode": "managed",
+	"type": type,
+	"change": {"after": after, "after_unknown": unknown},
+}]}
+
+test_unknown_resource_type_denied if {
+	every type in ["azapi_resource", "azapi_update_resource"] {
+		tag_denials(azapi_change(type, {}, {"type": true})) == 1
+	}
+}
+
+test_update_cannot_remove_tags if {
+	vnet_type := "Microsoft.Network/virtualNetworks@2024-07-01"
+	update := "azapi_update_resource"
+	tag_denials(azapi_change(update, {"type": vnet_type, "body": {"tags": null}}, {})) == 4
+	tag_denials(azapi_change(update, {"type": vnet_type, "body": {"tags": {"owner": "team"}}}, {})) == 3
+	tag_denials(azapi_change(update, {"type": vnet_type, "body": {}}, {"body": {"tags": true}})) == 4
+	tag_denials(azapi_change(update, {"type": vnet_type}, {"body": true})) == 4
+	tag_denials(azapi_change(update, {"type": vnet_type, "body": {"tags": good_tags}}, {})) == 0
+	tag_denials(azapi_change(update, {"type": vnet_type, "body": {"properties": {}}}, {})) == 0
 }

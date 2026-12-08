@@ -48,6 +48,22 @@ OPA_PASS = {"result": [{"expressions": [{"value": []}]}]}
 
 
 class PlanValidationTest(unittest.TestCase):
+    def test_azapi_registry_beside_expected_registry_rejected(self):
+        def with_azapi(kind, values):
+            data = plan()
+            data["planned_values"]["root_module"]["resources"].append(
+                {"address": f"{kind}.x", "mode": "managed", "type": kind, "name": "x",
+                 "provider_name": "registry.terraform.io/azure/azapi", "values": values})
+            return data
+
+        registry = "Microsoft.ContainerRegistry/registries@2025-04-01"
+        for kind in ("azapi_resource", "azapi_update_resource"):
+            for values in ({"type": registry}, {"type": registry.lower()}, {}):
+                with self.subTest(kind=kind, values=values), self.assertRaises(scanner.ScanError):
+                    scanner.validate_plan(with_azapi(kind, values), [ADDRESS])
+        scanner.validate_plan(with_azapi("azapi_resource", {
+            "type": "Microsoft.ContainerRegistry/registries/replications@2025-04-01"}), [ADDRESS])
+
     def test_compliant_and_nested_instances(self):
         scanner.validate_plan(plan(), [ADDRESS])
         nested, address = nested_plan()

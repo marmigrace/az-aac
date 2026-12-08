@@ -39,7 +39,7 @@ class AcrChecks(unittest.TestCase):
         check = load("GR_003_acr_tags")
         tags = dict(cost_centre="shared", owner="team", environment="test", data_classification="internal")
         self.assertEqual(check.scan_resource_conf({"tags": [tags]}), CheckResult.PASSED)
-        for changes in ({"owner": ""}, {"owner": "${var.owner}"}, {"owner": None}):
+        for changes in ({"owner": ""}, {"owner": "${var.owner}"}, {"owner": None}, {"owner": "true_after_unknown"}):
             self.assertEqual(check.scan_resource_conf({"tags": [{**tags, **changes}]}), CheckResult.FAILED)
         self.assertEqual(check.scan_resource_conf({"tags": [{k: v for k, v in tags.items() if k != "owner"}]}), CheckResult.FAILED)
         self.assertEqual(check.scan_resource_conf({}), CheckResult.FAILED)
