@@ -214,6 +214,7 @@ assignments, diagnostics or alerts.
      opa eval --input plan.json --data infra/policy-as-code/opa \
        --fail-defined 'data[_].guardrails.deny[_]'
      ```
+
    - Both files are sensitive. Never commit them, state or real IDs.
 
 3. **Apply that file** once authorised under the
