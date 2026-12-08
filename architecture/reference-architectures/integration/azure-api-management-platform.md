@@ -216,7 +216,7 @@ selection; no independent review is claimed.
 
 | Requirement | Pattern / component | Root, inputs and dependencies | Evidence / owner |
 | --- | --- | --- | --- |
-| R01–R05 | No APIM pattern or module identified; the register's Event Hubs path is planned, not APIM. | No runnable APIM root or Terragrunt unit identified. Cross-domain composition belongs in the [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md), currently scaffolding. Identity, networking, telemetry and governance are external. | Versions, region, inputs, state/backend ownership and tests TBD; engineering and repository owner. |
+| R01–R05 | No APIM pattern or module identified; the register's integration module path is Event Hubs, not APIM. | No runnable APIM root or Terragrunt unit identified. Cross-domain composition belongs in the [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md), currently scaffolding. Identity, networking, telemetry and governance are external. | Versions, region, inputs, state/backend ownership and tests TBD; engineering and repository owner. |
 
 The register lists GR-002 and GR-003 for integration; GR-001 applies to
 workload and shared network paths in scope. The

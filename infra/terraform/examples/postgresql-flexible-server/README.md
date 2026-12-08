@@ -4,6 +4,8 @@ Calls only the [PostgreSQL module](../../modules/data/postgresql-flexible-server
 Supply every required variable at runtime. Configure an approved remote backend
 before any deployment, and never commit state, plans or real IDs.
 
+Derived name: the private endpoint is `pep-<name>`.
+
 ## Defaults to check
 
 Optional variables have the module's defaults. The

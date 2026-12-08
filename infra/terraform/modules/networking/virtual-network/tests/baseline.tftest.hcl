@@ -2,14 +2,14 @@
 mock_provider "azapi" {
   mock_resource "azapi_resource" {
     defaults = {
-      id = "/subscriptions/mock-subscription/resourceGroups/example/providers/Microsoft.Network/virtualNetworks/example-vnet"
+      id = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.Network/virtualNetworks/vnet-example-test-example-region-001"
     }
   }
 }
 
 variables {
-  name          = "example-vnet"
-  parent_id     = "/subscriptions/mock-subscription/resourceGroups/example"
+  name          = "vnet-example-test-example-region-001"
+  parent_id     = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001"
   location      = "example-region"
   address_space = ["192.0.2.0/25", "192.0.2.128/25"]
   tags = {
@@ -47,9 +47,9 @@ run "subnets" {
   variables {
     subnets = {
       app = {
-        name                      = "app"
+        name                      = "snet-app-test-example-region-001"
         address_prefixes          = ["192.0.2.0/27"]
-        network_security_group_id = "/subscriptions/mock-subscription/resourceGroups/example/providers/Microsoft.Network/networkSecurityGroups/example"
+        network_security_group_id = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.Network/networkSecurityGroups/nsg-example-test-example-region-001"
       }
       gateway = {
         name             = "GatewaySubnet"
@@ -88,9 +88,9 @@ run "default_outbound_opt_in" {
   variables {
     subnets = {
       app = {
-        name                            = "app"
+        name                            = "snet-app-test-example-region-001"
         address_prefixes                = ["192.0.2.0/27"]
-        network_security_group_id       = "/subscriptions/mock-subscription/resourceGroups/example/providers/Microsoft.Network/networkSecurityGroups/example"
+        network_security_group_id       = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.Network/networkSecurityGroups/nsg-example-test-example-region-001"
         default_outbound_access_enabled = true
       }
     }
@@ -106,7 +106,7 @@ run "lock_and_diagnostics" {
   variables {
     lock = {}
     diagnostic_settings = {
-      logs = { workspace_resource_id = "/subscriptions/mock-subscription/resourceGroups/example/providers/Microsoft.OperationalInsights/workspaces/example" }
+      logs = { workspace_resource_id = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.OperationalInsights/workspaces/log-example-test-example-region-001" }
     }
   }
   assert {
@@ -132,7 +132,7 @@ run "read_only_lock_rejected" {
 run "subnet_without_nsg" {
   command = plan
   variables {
-    subnets = { app = { name = "app", address_prefixes = ["192.0.2.0/27"] } }
+    subnets = { app = { name = "snet-app-test-example-region-001", address_prefixes = ["192.0.2.0/27"] } }
   }
   expect_failures = [var.subnets]
 }
@@ -152,7 +152,7 @@ run "reserved_subnet_rejects_nsg" {
       gateway = {
         name                      = "GatewaySubnet"
         address_prefixes          = ["192.0.2.0/27"]
-        network_security_group_id = "/subscriptions/mock-subscription/resourceGroups/example/providers/Microsoft.Network/networkSecurityGroups/example"
+        network_security_group_id = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.Network/networkSecurityGroups/nsg-example-test-example-region-001"
       }
     }
   }
@@ -162,7 +162,7 @@ run "reserved_subnet_rejects_nsg" {
 run "nsg_id_wrong_type" {
   command = plan
   variables {
-    subnets = { app = { name = "app", address_prefixes = ["192.0.2.0/27"], network_security_group_id = "example" } }
+    subnets = { app = { name = "snet-app-test-example-region-001", address_prefixes = ["192.0.2.0/27"], network_security_group_id = "example" } }
   }
   expect_failures = [var.subnets]
 }
@@ -214,7 +214,7 @@ run "parent_id_is_not_a_group_name" {
 
 run "parent_id_with_trailing_space" {
   command = plan
-  variables { parent_id = "/subscriptions/mock-subscription/resourceGroups/example " }
+  variables { parent_id = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001 " }
   expect_failures = [var.parent_id]
 }
 
@@ -297,11 +297,11 @@ run "subnet_outbound_path_and_delegation" {
   variables {
     subnets = {
       app = {
-        name                      = "app"
+        name                      = "snet-app-test-example-region-001"
         address_prefixes          = ["192.0.2.0/27"]
-        network_security_group_id = "/subscriptions/mock-subscription/resourceGroups/example/providers/Microsoft.Network/networkSecurityGroups/example"
-        route_table_id            = "/subscriptions/mock-subscription/resourceGroups/example/providers/Microsoft.Network/routeTables/example"
-        nat_gateway_id            = "/subscriptions/mock-subscription/resourceGroups/example/providers/Microsoft.Network/natGateways/example"
+        network_security_group_id = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.Network/networkSecurityGroups/nsg-example-test-example-region-001"
+        route_table_id            = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.Network/routeTables/rt-example-test-example-region-001"
+        nat_gateway_id            = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.Network/natGateways/ng-example-test-example-region-001"
         delegation                = "Microsoft.App/environments"
       }
     }
@@ -328,7 +328,7 @@ run "encryption_and_ddos" {
   command = plan
   variables {
     encryption_enforcement  = "AllowUnencrypted"
-    ddos_protection_plan_id = "/subscriptions/mock-subscription/resourceGroups/example/providers/Microsoft.Network/ddosProtectionPlans/example"
+    ddos_protection_plan_id = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.Network/ddosProtectionPlans/example"
   }
   assert {
     condition = (

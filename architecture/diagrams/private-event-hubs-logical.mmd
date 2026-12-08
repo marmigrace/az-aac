@@ -3,11 +3,11 @@ flowchart LR
   consumers["External: consumers and checkpoint store"]
   identity["External: Microsoft Entra ID and role assignments"]
   subgraph subnet["Trust boundary: private endpoint subnet (external)"]
-    pe["External: private endpoint"]
+    pe["In code: private endpoint"]
   end
   subgraph service["Trust boundary: Event Hubs service, outside the subnet"]
-    ns["Not in code: namespace<br/>public network access and local auth disabled"]
-    hub["Not in code: event hub, partitions and consumer groups"]
+    ns["In code: namespace with system-assigned identity<br/>public network access and local auth disabled"]
+    hub["In code: event hubs, partitions and consumer groups"]
   end
   dns["External: private DNS zone"]
   producers -->|"send"| pe
@@ -18,7 +18,7 @@ flowchart LR
   consumers -->|"get token"| identity
   producers -.->|"resolve name"| dns
   consumers -.->|"resolve name"| dns
-  classDef notincode stroke-width:4px
+  classDef incode stroke-width:4px
   classDef external stroke-width:1px,stroke-dasharray:5 5
-  class ns,hub notincode
-  class producers,consumers,identity,pe,dns external
+  class pe,ns,hub incode
+  class producers,consumers,identity,dns external

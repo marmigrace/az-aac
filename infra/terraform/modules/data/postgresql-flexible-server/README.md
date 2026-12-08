@@ -42,6 +42,8 @@ current size before you apply, and reject any plan that replaces the server.
 
 ## Inputs and responsibilities
 
+**Derived name:** the private endpoint is `pep-<name>`.
+
 **You supply:** resource group, subnet, private DNS zone, Entra administrator,
 size, version, storage and tags. It creates no databases, alerts or policy
 assignments, and sets only the two TLS server parameters.

@@ -53,8 +53,9 @@ domains:
       - infra/terraform/modules/data/postgresql-flexible-server/
   integration:
     description: >-
-      Messaging and application integration capabilities. The module path is
-      planned.
+      Messaging and application integration capabilities. The Event Hubs module
+      exists and is unverified in Azure; see
+      architecture/guardrails/coverage.yaml for controls.
     adrs: []
     guardrails:
       - GR-002

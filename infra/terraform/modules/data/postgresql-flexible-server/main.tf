@@ -46,6 +46,7 @@ locals {
 
   private_endpoints = {
     server = {
+      name                          = "pep-${var.name}"
       subnet_resource_id            = var.private_endpoint_subnet_id
       private_dns_zone_resource_ids = [var.private_dns_zone_id]
       tags                          = var.tags

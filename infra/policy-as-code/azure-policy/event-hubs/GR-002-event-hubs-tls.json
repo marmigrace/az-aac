@@ -1,0 +1,74 @@
+{
+  "properties": {
+    "displayName": "GR-002 Event Hubs minimum TLS 1.2, local authentication disabled and no shared access rules",
+    "description": "Checks minimum TLS version, local authentication and added authorization rules; not encryption at rest, ciphers, client behaviour or role assignments.",
+    "mode": "All",
+    "metadata": {
+      "category": "Event Hub",
+      "guardrail": "GR-002"
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Effect"
+        },
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "defaultValue": "Audit"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "anyOf": [
+          {
+            "allOf": [
+              {
+                "field": "type",
+                "equals": "Microsoft.EventHub/namespaces"
+              },
+              {
+                "anyOf": [
+                  {
+                    "field": "Microsoft.EventHub/namespaces/minimumTlsVersion",
+                    "exists": "false"
+                  },
+                  {
+                    "field": "Microsoft.EventHub/namespaces/minimumTlsVersion",
+                    "less": "1.2"
+                  },
+                  {
+                    "field": "Microsoft.EventHub/namespaces/disableLocalAuth",
+                    "notEquals": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "allOf": [
+              {
+                "field": "type",
+                "equals": "Microsoft.EventHub/namespaces/authorizationRules"
+              },
+              {
+                "field": "name",
+                "notEquals": "RootManageSharedAccessKey"
+              }
+            ]
+          },
+          {
+            "field": "type",
+            "equals": "Microsoft.EventHub/namespaces/eventhubs/authorizationRules"
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

@@ -4,11 +4,12 @@ Scope: messaging and application integration. No pattern is deployable yet.
 
 | Pattern | Maturity |
 | --- | --- |
-| [Private event streaming with Event Hubs](private-event-hubs.md) | Guidance only, no Terraform yet |
+| [Private event streaming with Event Hubs](private-event-hubs.md) | Guidance; Terraform module exists, not deployed |
 | [Event distribution with Event Grid](event-grid-event-distribution.md) | Guidance only, no Terraform yet |
 
-The [domain register](../../capabilities/azure-domain-register.yaml) lists
-`infra/terraform/modules/integration/event-hubs/` as a planned component path.
+The [Event Hubs module](../../../infra/terraform/modules/integration/event-hubs/README.md)
+has mock-provider tests only; its control coverage is in the
+[coverage register](../../guardrails/coverage.yaml).
 Assess [GR-002](../../guardrails/GR-002-encryption-and-tls.md) and
 [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md), plus workload
 guardrails. Document producer and consumer access, connectivity and delivery

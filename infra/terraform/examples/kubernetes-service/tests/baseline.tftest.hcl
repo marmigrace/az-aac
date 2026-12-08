@@ -3,11 +3,11 @@ mock_provider "random" {}
 
 variables {
   subscription_id        = "mock-subscription"
-  name                   = "example-aks"
-  resource_group_name    = "example"
+  name                   = "aks-example-test-example-region-001"
+  resource_group_name    = "rg-example-test-example-region-001"
   location               = "example-region"
-  node_subnet_id         = "/subscriptions/mock-subscription/resourceGroups/example/providers/Microsoft.Network/virtualNetworks/example/subnets/aks"
-  identity_id            = "/subscriptions/mock-subscription/resourceGroups/example/providers/Microsoft.ManagedIdentity/userAssignedIdentities/example"
+  node_subnet_id         = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.Network/virtualNetworks/vnet-example-test-example-region-001/subnets/snet-aks-test-example-region-001"
+  identity_id            = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-example-test-example-region-001"
   admin_group_object_ids = ["00000000-0000-0000-0000-000000000000"]
   outbound_type          = "userDefinedRouting"
   system_node_pool       = { vm_size = "example-size" }
@@ -27,9 +27,9 @@ run "non_default_inputs_plan" {
   variables {
     availability_zones    = ["1"]
     sku_tier              = "Premium"
-    defender_workspace_id = "/subscriptions/mock-subscription/resourceGroups/example/providers/Microsoft.OperationalInsights/workspaces/example"
+    defender_workspace_id = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.OperationalInsights/workspaces/log-example-test-example-region-001"
     diagnostic_settings = {
-      example = { workspace_resource_id = "/subscriptions/mock-subscription/resourceGroups/example/providers/Microsoft.OperationalInsights/workspaces/example" }
+      example = { workspace_resource_id = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.OperationalInsights/workspaces/log-example-test-example-region-001" }
     }
     # enable_telemetry stays off: mock providers cannot build its resource IDs.
     lock = {}

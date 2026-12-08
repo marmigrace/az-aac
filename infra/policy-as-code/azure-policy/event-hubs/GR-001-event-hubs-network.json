@@ -1,0 +1,66 @@
+{
+  "properties": {
+    "displayName": "GR-001 Event Hubs public access disabled and network rules deny by default",
+    "description": "Checks public network access and the network rule default action; not private endpoint, DNS, routing, trusted-services bypass or reachability.",
+    "mode": "All",
+    "metadata": {
+      "category": "Event Hub",
+      "guardrail": "GR-001"
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Effect"
+        },
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "defaultValue": "Audit"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "anyOf": [
+          {
+            "allOf": [
+              {
+                "field": "type",
+                "equals": "Microsoft.EventHub/namespaces"
+              },
+              {
+                "field": "Microsoft.EventHub/namespaces/publicNetworkAccess",
+                "notEquals": "Disabled"
+              }
+            ]
+          },
+          {
+            "allOf": [
+              {
+                "field": "type",
+                "equals": "Microsoft.EventHub/namespaces/networkRuleSets"
+              },
+              {
+                "anyOf": [
+                  {
+                    "field": "Microsoft.EventHub/namespaces/networkRuleSets/publicNetworkAccess",
+                    "notEquals": "Disabled"
+                  },
+                  {
+                    "field": "Microsoft.EventHub/namespaces/networkRuleSets/defaultAction",
+                    "notEquals": "Deny"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

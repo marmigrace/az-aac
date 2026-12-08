@@ -3,11 +3,11 @@ mock_provider "azapi" {}
 mock_provider "random" {}
 
 variables {
-  name                   = "example-aks"
-  parent_id              = "/subscriptions/mock-subscription/resourceGroups/example"
+  name                   = "aks-example-test-example-region-001"
+  parent_id              = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001"
   location               = "example-region"
-  node_subnet_id         = "/subscriptions/mock-subscription/resourceGroups/example/providers/Microsoft.Network/virtualNetworks/example/subnets/aks"
-  identity_id            = "/subscriptions/mock-subscription/resourceGroups/example/providers/Microsoft.ManagedIdentity/userAssignedIdentities/example"
+  node_subnet_id         = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.Network/virtualNetworks/vnet-example-test-example-region-001/subnets/snet-aks-test-example-region-001"
+  identity_id            = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-example-test-example-region-001"
   admin_group_object_ids = ["00000000-0000-0000-0000-000000000000"]
   outbound_type          = "userDefinedRouting"
   system_node_pool       = { vm_size = "example-size" }
