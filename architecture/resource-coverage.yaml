@@ -200,6 +200,12 @@ resources:
 - name: Secrets and keys (Key Vault)
   domain: Security
   architecture: architecture/reference-architectures/security/secrets-key-management-platform.md
+  patterns:
+  - architecture/patterns/security/private-key-vault.md
+  module: infra/terraform/modules/security/key-vault
+  recommendations: architecture/recommendations/key-vault.yaml
+  requirements: architecture/requirements/key-vault.yaml
+  runbook: architecture/runbooks/key-vault.md
 - name: Defender for Cloud
   domain: Security
   architecture: architecture/reference-architectures/security/cloud-security-posture-threat-protection-platform.md
@@ -246,12 +252,16 @@ resources:
   architecture: architecture/reference-architectures/governance/management-groups-subscriptions-platform.md
 - name: Bastion
   domain: Networking
+  architecture: architecture/reference-architectures/networking/azure-bastion-platform.md
 - name: NAT Gateway
   domain: Networking
+  architecture: architecture/reference-architectures/networking/nat-gateway-platform.md
 - name: Virtual WAN
   domain: Networking
+  architecture: architecture/reference-architectures/networking/virtual-wan-platform.md
 - name: DDoS Protection
   domain: Networking
+  architecture: architecture/reference-architectures/networking/ddos-protection-platform.md
 supporting:
 - architecture/reference-architectures/containers/private-acr-image-release.md
 - architecture/reference-architectures/data/selection-platform-common.md

@@ -1,0 +1,21 @@
+flowchart TB
+  subgraph region["Azure region (adopter input)"]
+    subgraph hub["Hub virtual network (external)"]
+      subgraph subnet["AzureBastionSubnet, /26 or larger"]
+        host["Recommended: Bastion host"]
+      end
+    end
+    subgraph spoke["Peered virtual network (external)"]
+      vm["External: virtual machines"]
+    end
+    nsg["Recommended: network security group"]
+    pip["Recommended: Standard static public IP, omitted for private-only"]
+    workspace["External: Log Analytics workspace"]
+    storage["Optional: recording storage account"]
+  end
+
+  nsg -.->|"associated with"| subnet
+  pip -.->|"attached to"| host
+  host -->|"connect over peering"| vm
+  host -.->|"diagnostic setting"| workspace
+  host -.->|"write recordings"| storage

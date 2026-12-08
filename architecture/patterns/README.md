@@ -25,8 +25,8 @@ validation.
    owners validate their composition and consumer-specific choices.
 
 **Maturity:** No pattern is verified end-to-end or marked deployable. The ACR
-and VNet patterns are buildable; the others are guidance only. AKS, Event Hubs
-and PostgreSQL have Terraform; their control coverage is in the
+and VNet patterns are buildable; the others are guidance only. AKS, Event Hubs,
+Key Vault and PostgreSQL have Terraform; their control coverage is in the
 [coverage register](../guardrails/coverage.yaml). ACR and networking work is partial and not yet verified end to end. The
 [domain register](../capabilities/azure-domain-register.yaml) lists both
 existing and planned paths: the ACR module exists, but a path alone is not

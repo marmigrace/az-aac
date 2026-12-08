@@ -73,8 +73,8 @@ domains:
       - infra/terraform/modules/ai/azure-openai/
   security:
     description: >-
-      Security services and cross-domain security architecture. The module path
-      is planned.
+      Security services and cross-domain security architecture. The Key Vault
+      module exists, with no policy controls and no Azure test.
     adrs:
       - ADR-0001
     guardrails:

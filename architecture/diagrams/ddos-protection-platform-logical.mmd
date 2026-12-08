@@ -1,0 +1,24 @@
+%% DDoS Protection platform, logical view. Guidance 0.1, 2026-12-08. Nothing shown is implemented.
+%% Related: ../reference-architectures/networking/ddos-protection-platform.md
+flowchart LR
+  clients["External: internet clients and attackers"]
+  subgraph vnet["Trust boundary: protected virtual network"]
+    pip["Proposed: protected public IP"]
+    waf["Optional: web application firewall"]
+    app["Consumer: workload"]
+  end
+  metrics["Proposed: metrics and alerts"]
+  logs["External: log workspace and SIEM"]
+  ops["External: operations and response team"]
+  support["External: Rapid Response (Network Protection only)"]
+  clients -->|"inbound traffic, L3/L4 mitigation"| pip
+  pip -->|"web traffic"| waf
+  waf -->|"allowed requests"| app
+  pip -->|"emits"| metrics
+  pip -->|"diagnostic setting"| logs
+  metrics -->|"notify"| ops
+  ops -->|"severity A request"| support
+  classDef proposed stroke-width:4px
+  classDef external stroke-width:1px,stroke-dasharray:5 5
+  class pip,metrics proposed
+  class clients,app,logs,ops,support external

@@ -7,6 +7,7 @@ delivery chain. The adopting organisation decides whether to accept them.
 | --- | --- | --- |
 | [ACR](acr.yaml) | [ACR sample](../workload-designs/acr-sample.md) | [ACR](../runbooks/acr.md) |
 | [Virtual Network](vnet.yaml) | [VNet sample](../workload-designs/virtual-network-sample.md) | [Virtual Network](../runbooks/virtual-network.md) |
+| [Key Vault](key-vault.yaml) | None | [Key Vault](../runbooks/key-vault.md) |
 
 ## The chain
 
@@ -17,7 +18,7 @@ delivery chain. The adopting organisation decides whether to accept them.
 Identifiers are stable. `ACR-REQ-001` to `007` keep the subjects used in the
 [ACR platform reference architecture](../reference-architectures/containers/azure-container-registry-platform.md);
 `008` onwards separate out outcomes that can be checked, or not, on their own.
-In both registers, a split requirement keeps its ID for the first outcome and
+In the ACR and VNet registers, a split requirement keeps its ID for the first outcome and
 the other outcomes take new IDs at the end.
 
 ## How to read a stage

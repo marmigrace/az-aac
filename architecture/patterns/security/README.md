@@ -1,10 +1,11 @@
 # Security patterns
 
-Scope: security services and cross-domain security architecture. No patterns
-are documented or deployable here yet.
+Scope: security services and cross-domain security architecture.
 
-The [domain register](../../capabilities/azure-domain-register.yaml) lists
-`infra/terraform/modules/security/key-vault/` as a planned component path.
+| Pattern | Maturity |
+| --- | --- |
+| [Private secrets and key store with Azure Key Vault](private-key-vault.md) | Guidance. A Terraform module exists; no policy controls and no Azure test |
+
 Check [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) and
 assess [GR-001](../../guardrails/GR-001-network-isolation.md),
 [GR-002](../../guardrails/GR-002-encryption-and-tls.md) and

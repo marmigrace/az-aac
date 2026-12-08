@@ -1,0 +1,25 @@
+flowchart LR
+  app["External: application with managed identity"]
+  operator["External: operators and deployment tooling"]
+  identity["External: Microsoft Entra ID and role assignments"]
+  arm["External: Azure Resource Manager"]
+  dns["External: private DNS zone"]
+  logs["External: Log Analytics workspace"]
+  subgraph subnet["Trust boundary: private endpoint subnet (external)"]
+    pe["In code: private endpoint"]
+  end
+  subgraph service["Trust boundary: Key Vault service, outside the subnet"]
+    vault["In code: vault<br/>public network access disabled, Azure RBAC"]
+  end
+  app -->|"get token"| identity
+  app -.->|"resolve name"| dns
+  app -->|"secret and key operations"| pe
+  operator -->|"data operations"| pe
+  operator -->|"manage vault"| arm
+  arm -->|"control plane"| vault
+  pe -->|"Private Link"| vault
+  vault -.->|"audit logs, only if set"| logs
+  classDef incode stroke-width:4px
+  classDef external stroke-width:1px,stroke-dasharray:5 5
+  class pe,vault incode
+  class app,operator,identity,arm,dns,logs external
