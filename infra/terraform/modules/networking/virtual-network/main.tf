@@ -27,6 +27,15 @@ module "virtual_network" {
   diagnostic_settings = var.diagnostic_settings
   lock                = var.lock
 
+  encryption = var.encryption_enforcement == null ? null : {
+    enabled     = true
+    enforcement = var.encryption_enforcement
+  }
+  ddos_protection_plan = var.ddos_protection_plan_id == null ? null : {
+    id     = var.ddos_protection_plan_id
+    enable = true
+  }
+
   subnets = {
     for key, subnet in var.subnets : key => {
       name                            = subnet.name

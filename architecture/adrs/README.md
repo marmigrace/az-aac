@@ -19,8 +19,9 @@ Change the priority or direction if those assumptions do not hold.
 | --- | --- | --- |
 | [ADR-0001: Hub-spoke and Private Link networking](0001-hub-spoke-private-link-networking.md) | Recommended | Reference topology, private access, DNS and network exceptions. Do not recast these as a new platform-wide decision without examining this record. |
 | [ADR-0002: Immutable container promotion with Azure Container Registry](0002-immutable-container-promotion-acr.md) | Recommended | Build once, promote and deploy by digest, with controlled locking where suitable. Release lifecycle choices below must not duplicate or imply acceptance of this record. |
+| [ADR-0003: Private, Entra-only Azure Database for PostgreSQL baseline](0003-private-entra-only-postgresql-baseline.md) | Recommended | Private endpoint, Microsoft Entra only, high availability, key mode and geo-redundant backup for one flexible server. |
 
-Both records describe recommended choices, even where their decision sections
+These records describe recommended choices, even where their decision sections
 use directive language. The adopting organisation decides whether to accept
 them. Confirm their decision-makers and status before relying on them. The
 older [ACR workload reference](../reference-architectures/containers/private-acr-image-release.md)

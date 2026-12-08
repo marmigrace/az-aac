@@ -4,6 +4,7 @@ Pick the line that matches what you want to do.
 
 | I want to | Go to |
 | --- | --- |
+| See what exists for each resource | [Resource coverage](COVERAGE.md) |
 | Choose an Azure service | [Selection guides](architecture/tech-select-guide/README.md) |
 | Understand a platform design | [Reference architectures](architecture/reference-architectures/README.md) |
 | Reuse a buildable component | [Patterns](architecture/patterns/README.md) |
@@ -11,7 +12,12 @@ Pick the line that matches what you want to do.
 | Trace a requirement | [Requirement registers](architecture/requirements/README.md) |
 | See what is enforced | [Guardrail coverage](architecture/guardrails/coverage.yaml) |
 | Operate a service | [Runbooks](architecture/runbooks/README.md) |
+| Name a resource | [Naming convention](architecture/naming-convention.md) |
 | Contribute | [Contributing](CONTRIBUTING.md) |
+
+## What Microsoft recommends and what we do
+
+See the [recommendation tables](architecture/recommendations/README.md).
 
 ## Adopting this in your organisation
 

@@ -11,6 +11,7 @@ TYPES = [
     ("architecture/guardrails/GR-*.md", "guardrail"),
     ("architecture/runbooks/*.md", "runbook"),
     ("architecture/workload-designs/*.md", "workload-design"),
+    ("architecture/recommendations/*.md", "recommendations"),
 ]
 
 

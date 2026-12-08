@@ -1,0 +1,146 @@
+# IDs are placeholders. Mock providers make no Azure calls.
+mock_provider "azurerm" {}
+mock_provider "azapi" {}
+mock_provider "random" {}
+
+variables {
+  name                = "pgsql-example-test-example-region-001"
+  resource_group_name = "rg-example-test-example-region-001"
+  location            = "example-region"
+  sku_name            = "GP_Standard_D4ds_v5"
+  server_version      = "16"
+  storage_mb          = 131072
+  entra_administrator = {
+    tenant_id      = "00000000-0000-0000-0000-000000000000"
+    object_id      = "00000000-0000-0000-0000-000000000000"
+    principal_name = "example-database-admins"
+  }
+  private_endpoint_subnet_id = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.Network/virtualNetworks/vnet-example-test-example-region-001/subnets/snet-data-test-example-region-001"
+  private_dns_zone_id        = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.Network/privateDnsZones/privatelink.postgres.database.azure.com"
+  tags = {
+    cost_centre         = "shared"
+    owner               = "team"
+    environment         = "test"
+    data_classification = "internal"
+  }
+}
+
+run "secure_defaults" {
+  command = plan
+  assert {
+    condition = (
+      local.authentication.active_directory_auth_enabled == true &&
+      local.authentication.password_auth_enabled == false &&
+      local.high_availability.mode == "ZoneRedundant" &&
+      local.private_endpoints["server"].subnet_resource_id == var.private_endpoint_subnet_id &&
+      local.ad_administrator["primary"].principal_type == "Group"
+    )
+    error_message = "Entra only, zone redundant and reached by private endpoint."
+  }
+  assert {
+    condition     = var.enable_telemetry == false && var.backup_retention_days == 7 && var.geo_redundant_backup_enabled == false
+    error_message = "Telemetry is off and backup settings are explicit."
+  }
+  assert {
+    condition     = var.maintenance_window == null
+    error_message = "Azure's system-managed maintenance schedule is the default."
+  }
+}
+
+run "private_endpoint_name" {
+  command = plan
+  assert {
+    condition     = local.private_endpoints["server"].name == "pep-${var.name}"
+    error_message = "The private endpoint is named pep-<server name>."
+  }
+}
+
+run "old_tls_rejected" {
+  command = plan
+  variables { ssl_min_protocol_version = "TLSv1.1" }
+  expect_failures = [var.ssl_min_protocol_version]
+}
+
+run "old_server_version_rejected" {
+  command = plan
+  variables { server_version = "14" }
+  expect_failures = [var.server_version]
+}
+
+run "bad_maintenance_day" {
+  command = plan
+  variables { maintenance_window = { day_of_week = "7", start_hour = 0, start_minute = 0 } }
+  expect_failures = [var.maintenance_window]
+}
+
+run "bad_maintenance_hour" {
+  command = plan
+  variables { maintenance_window = { day_of_week = "0", start_hour = 24, start_minute = 0 } }
+  expect_failures = [var.maintenance_window]
+}
+
+run "bad_maintenance_minute" {
+  command = plan
+  variables { maintenance_window = { day_of_week = "0", start_hour = 0, start_minute = 60 } }
+  expect_failures = [var.maintenance_window]
+}
+
+run "bad_principal_type" {
+  command = plan
+  variables {
+    entra_administrator = {
+      tenant_id      = "00000000-0000-0000-0000-000000000000"
+      object_id      = "00000000-0000-0000-0000-000000000000"
+      principal_name = "example-database-admins"
+      principal_type = "Application"
+    }
+  }
+  expect_failures = [var.entra_administrator]
+}
+
+run "non_default_values_accepted" {
+  command = plan
+  variables {
+    server_version           = "15"
+    ssl_min_protocol_version = "TLSv1.3"
+    storage_autogrow_enabled = true
+    maintenance_window       = { day_of_week = "6", start_hour = 23, start_minute = 59 }
+  }
+  assert {
+    condition     = local.server_configuration["ssl_min_protocol_version"].config == "TLSv1.3" && local.server_configuration["require_secure_transport"].config == "on"
+    error_message = "TLS 1.3 must be selectable with encrypted connections still required."
+  }
+}
+
+run "no_high_availability" {
+  command = plan
+  variables { high_availability_mode = null }
+  assert {
+    condition     = local.high_availability == null
+    error_message = "High availability must be removable for non-production."
+  }
+}
+
+run "burstable_rejected" {
+  command = plan
+  variables { sku_name = "B_Standard_B1ms" }
+  expect_failures = [var.sku_name]
+}
+
+run "short_retention" {
+  command = plan
+  variables { backup_retention_days = 1 }
+  expect_failures = [var.backup_retention_days]
+}
+
+run "bad_subnet" {
+  command = plan
+  variables { private_endpoint_subnet_id = "example" }
+  expect_failures = [var.private_endpoint_subnet_id]
+}
+
+run "missing_tag" {
+  command = plan
+  variables { tags = { owner = "team" } }
+  expect_failures = [var.tags]
+}

@@ -1,0 +1,1057 @@
+{
+ "format_version": "1.2",
+ "terraform_version": "1.17.3",
+ "planned_values": {
+  "root_module": {
+   "resources": [],
+   "child_modules": [
+    {
+     "address": "module.k",
+     "resources": [],
+     "child_modules": [
+      {
+       "address": "module.k.module.cluster",
+       "resources": [
+        {
+         "address": "module.k.module.cluster.azapi_resource.this",
+         "mode": "managed",
+         "type": "azapi_resource",
+         "name": "this",
+         "provider_name": "registry.terraform.io/azure/azapi",
+         "schema_version": 2,
+         "values": {
+          "body": {
+           "extendedLocation": null,
+           "kind": null,
+           "properties": {
+            "aadProfile": {
+             "adminGroupObjectIDs": [
+              "00000000-0000-0000-0000-000000000000"
+             ],
+             "clientAppID": null,
+             "enableAzureRBAC": true,
+             "managed": true,
+             "serverAppID": null,
+             "serverAppSecret": null,
+             "tenantID": null
+            },
+            "addonProfiles": {
+             "azureKeyvaultSecretsProvider": {
+              "config": {
+               "enableSecretRotation": "true",
+               "rotationPollInterval": null
+              },
+              "enabled": true
+             },
+             "azurepolicy": {
+              "config": null,
+              "enabled": true
+             }
+            },
+            "agentPoolProfiles": [
+             {
+              "availabilityZones": [
+               "1",
+               "2",
+               "3"
+              ],
+              "enableAutoScaling": true,
+              "enableNodePublicIP": true,
+              "maxCount": 5,
+              "minCount": 3,
+              "mode": "System",
+              "name": "system",
+              "nodeTaints": [
+               "CriticalAddonsOnly=true:NoSchedule"
+              ],
+              "osSKU": "Ubuntu",
+              "osType": "Linux",
+              "tags": {
+               "cost_centre": "shared"
+              },
+              "vmSize": "example-size",
+              "vnetSubnetID": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/virtualNetworks/example/subnets/aks"
+             }
+            ],
+            "apiServerAccessProfile": {
+             "authorizedIPRanges": null,
+             "disableRunCommand": true,
+             "enablePrivateCluster": false,
+             "enablePrivateClusterPublicFQDN": false,
+             "enableVnetIntegration": null,
+             "privateDNSZone": null,
+             "subnetId": null
+            },
+            "autoUpgradeProfile": {
+             "nodeOSUpgradeChannel": "NodeImage",
+             "upgradeChannel": "stable"
+            },
+            "disableLocalAccounts": true,
+            "enableRBAC": true,
+            "networkProfile": {
+             "networkDataplane": "cilium",
+             "networkPlugin": "azure",
+             "networkPluginMode": "overlay",
+             "networkPolicy": "cilium",
+             "outboundType": "userDefinedRouting"
+            },
+            "oidcIssuerProfile": {
+             "enabled": true
+            },
+            "securityProfile": {
+             "azureKeyVaultKms": null,
+             "customCATrustCertificates": null,
+             "defender": null,
+             "imageCleaner": {
+              "enabled": true,
+              "intervalHours": 168
+             },
+             "imageIntegrity": null,
+             "workloadIdentity": {
+              "enabled": true
+             }
+            }
+           },
+           "sku": {
+            "name": "Base",
+            "tier": "Standard"
+           }
+          },
+          "create_headers": null,
+          "create_query_parameters": null,
+          "delete_headers": null,
+          "delete_query_parameters": null,
+          "identity": [
+           {
+            "identity_ids": [
+             "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.ManagedIdentity/userAssignedIdentities/example"
+            ],
+            "type": "UserAssigned"
+           }
+          ],
+          "ignore_body_changes": null,
+          "ignore_casing": false,
+          "ignore_missing_property": true,
+          "ignore_null_property": true,
+          "ignore_other_items_in_list": null,
+          "list_unique_id_property": null,
+          "location": "example-region",
+          "locks": null,
+          "name": "example-aks",
+          "parent_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example",
+          "read_headers": null,
+          "read_query_parameters": null,
+          "replace_triggers_external_values": null,
+          "replace_triggers_refs": [
+           "properties.nodeResourceGroup",
+           "properties.agentPoolProfiles[0].vnetSubnetID"
+          ],
+          "response_export_values": [
+           "properties.addonProfiles.ingressApplicationGateway.identity",
+           "properties.addonProfiles.azureKeyvaultSecretsProvider",
+           "properties.currentKubernetesVersion",
+           "properties.fqdn",
+           "properties.identityProfile.kubeletidentity",
+           "properties.ingressProfile.applicationLoadBalancer.identity",
+           "properties.ingressProfile.webAppRouting.identity",
+           "properties.maxAgentPools",
+           "properties.networkProfile.loadBalancerProfile.effectiveOutboundIPs",
+           "properties.networkProfile.natGatewayProfile.effectiveOutboundIPs",
+           "properties.nodeResourceGroup",
+           "properties.oidcIssuerProfile.issuerURL",
+           "properties.privateFQDN"
+          ],
+          "retry": null,
+          "schema_validation_enabled": false,
+          "sensitive_body": null,
+          "sensitive_body_version": null,
+          "tags": {
+           "cost_centre": "shared"
+          },
+          "timeouts": null,
+          "type": "Microsoft.ContainerService/managedClusters@2026-03-01",
+          "update_headers": null,
+          "update_query_parameters": null
+         },
+         "sensitive_values": {
+          "body": {
+           "properties": {
+            "aadProfile": {
+             "adminGroupObjectIDs": [
+              false
+             ]
+            },
+            "addonProfiles": {
+             "azureKeyvaultSecretsProvider": {
+              "config": {}
+             },
+             "azurepolicy": {}
+            },
+            "agentPoolProfiles": [
+             {
+              "availabilityZones": [
+               false,
+               false,
+               false
+              ],
+              "nodeTaints": [
+               false
+              ],
+              "tags": {}
+             }
+            ],
+            "apiServerAccessProfile": {},
+            "autoUpgradeProfile": {},
+            "networkProfile": {},
+            "oidcIssuerProfile": {},
+            "securityProfile": {
+             "imageCleaner": {},
+             "workloadIdentity": {}
+            }
+           },
+           "sku": {}
+          },
+          "identity": [
+           {
+            "identity_ids": [
+             false
+            ]
+           }
+          ],
+          "replace_triggers_refs": [
+           false,
+           false
+          ],
+          "response_export_values": [
+           false,
+           false,
+           false,
+           false,
+           false,
+           false,
+           false,
+           false,
+           false,
+           false,
+           false,
+           false,
+           false
+          ],
+          "tags": {}
+         }
+        },
+        {
+         "address": "module.k.module.cluster.azapi_update_resource.default_agent_pool[0]",
+         "mode": "managed",
+         "type": "azapi_update_resource",
+         "name": "default_agent_pool",
+         "index": 0,
+         "provider_name": "registry.terraform.io/azure/azapi",
+         "schema_version": 2,
+         "values": {
+          "body": {
+           "properties": {
+            "availabilityZones": [
+             "1",
+             "2",
+             "3"
+            ],
+            "enableAutoScaling": true,
+            "enableNodePublicIP": true,
+            "maxCount": 5,
+            "minCount": 3,
+            "mode": "System",
+            "nodeTaints": [
+             "CriticalAddonsOnly=true:NoSchedule"
+            ],
+            "osSKU": "Ubuntu",
+            "osType": "Linux",
+            "tags": {
+             "cost_centre": "shared"
+            },
+            "vmSize": "example-size",
+            "vnetSubnetID": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/virtualNetworks/example/subnets/aks"
+           }
+          },
+          "ignore_casing": false,
+          "ignore_missing_property": true,
+          "ignore_other_items_in_list": null,
+          "list_unique_id_property": null,
+          "locks": [
+           null
+          ],
+          "name": "system",
+          "read_headers": null,
+          "read_override": null,
+          "read_query_parameters": null,
+          "replace_triggers_external_values": null,
+          "response_export_values": [],
+          "retry": null,
+          "sensitive_body": null,
+          "sensitive_body_version": null,
+          "timeouts": null,
+          "type": "Microsoft.ContainerService/managedClusters/agentpools@2026-01-02-preview",
+          "update_headers": null,
+          "update_query_parameters": null
+         },
+         "sensitive_values": {
+          "body": {
+           "properties": {
+            "availabilityZones": [
+             false,
+             false,
+             false
+            ],
+            "nodeTaints": [
+             false
+            ],
+            "tags": {}
+           }
+          },
+          "locks": [
+           false
+          ],
+          "response_export_values": []
+         }
+        }
+       ],
+       "child_modules": [
+        {
+         "address": "module.k.module.cluster.module.nodepools[\"user\"]",
+         "resources": [
+          {
+           "address": "module.k.module.cluster.module.nodepools[\"user\"].azapi_resource.this[0]",
+           "mode": "managed",
+           "type": "azapi_resource",
+           "name": "this",
+           "index": 0,
+           "provider_name": "registry.terraform.io/azure/azapi",
+           "schema_version": 2,
+           "values": {
+            "body": {
+             "properties": {
+              "artifactStreamingProfile": null,
+              "availabilityZones": [
+               "1",
+               "2",
+               "3"
+              ],
+              "capacityReservationGroupID": null,
+              "count": null,
+              "creationData": null,
+              "enableAutoScaling": true,
+              "enableEncryptionAtHost": null,
+              "enableFIPS": null,
+              "enableNodePublicIP": true,
+              "enableOSDiskFullCaching": null,
+              "enableUltraSSD": null,
+              "gatewayProfile": null,
+              "gpuInstanceProfile": null,
+              "gpuProfile": null,
+              "hostGroupID": null,
+              "kubeletConfig": null,
+              "kubeletDiskType": null,
+              "linuxOSConfig": null,
+              "localDNSProfile": null,
+              "maxCount": 5,
+              "maxPods": null,
+              "messageOfTheDay": null,
+              "minCount": 2,
+              "mode": "User",
+              "networkProfile": null,
+              "nodeCustomizationProfile": null,
+              "nodeImageVersion": null,
+              "nodeInitializationTaints": null,
+              "nodeLabels": null,
+              "nodePublicIPPrefixID": null,
+              "nodeTaints": null,
+              "orchestratorVersion": null,
+              "osDiskSizeGB": null,
+              "osDiskType": null,
+              "osSKU": "Ubuntu",
+              "osType": null,
+              "podIPAllocationMode": null,
+              "podSubnetID": null,
+              "proximityPlacementGroupID": null,
+              "scaleDownMode": null,
+              "scaleSetEvictionPolicy": null,
+              "scaleSetPriority": null,
+              "securityProfile": null,
+              "spotMaxPrice": null,
+              "tags": {
+               "cost_centre": "shared"
+              },
+              "type": null,
+              "upgradeSettings": null,
+              "upgradeSettingsBlueGreen": null,
+              "upgradeStrategy": null,
+              "virtualMachinesProfile": null,
+              "vmSize": "example-size",
+              "vnetSubnetID": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/virtualNetworks/example/subnets/aks",
+              "windowsProfile": null,
+              "workloadRuntime": null
+             }
+            },
+            "create_headers": null,
+            "create_query_parameters": null,
+            "delete_headers": null,
+            "delete_query_parameters": null,
+            "identity": [],
+            "ignore_body_changes": null,
+            "ignore_casing": false,
+            "ignore_missing_property": true,
+            "ignore_null_property": true,
+            "ignore_other_items_in_list": null,
+            "list_unique_id_property": null,
+            "location": null,
+            "locks": [
+             null
+            ],
+            "name": "user",
+            "read_headers": null,
+            "read_query_parameters": null,
+            "replace_triggers_external_values": null,
+            "replace_triggers_refs": [
+             "properties.vmSize"
+            ],
+            "response_export_values": [
+             "properties.currentOrchestratorVersion",
+             "properties.localDNSProfile.state",
+             "properties.nodeImageVersion",
+             "properties.provisioningState",
+             "type"
+            ],
+            "retry": null,
+            "schema_validation_enabled": false,
+            "sensitive_body": null,
+            "sensitive_body_version": null,
+            "tags": null,
+            "timeouts": null,
+            "type": "Microsoft.ContainerService/managedClusters/agentPools@2026-01-02-preview",
+            "update_headers": null,
+            "update_query_parameters": null
+           },
+           "sensitive_values": {
+            "body": {
+             "properties": {
+              "availabilityZones": [
+               false,
+               false,
+               false
+              ],
+              "tags": {}
+             }
+            },
+            "identity": [],
+            "locks": [
+             false
+            ],
+            "replace_triggers_refs": [
+             false
+            ],
+            "response_export_values": [
+             false,
+             false,
+             false,
+             false,
+             false
+            ]
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "resource_changes": [
+  {
+   "address": "module.k.module.cluster.azapi_resource.this",
+   "module_address": "module.k.module.cluster",
+   "mode": "managed",
+   "type": "azapi_resource",
+   "name": "this",
+   "provider_name": "registry.terraform.io/azure/azapi",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "body": {
+      "extendedLocation": null,
+      "kind": null,
+      "properties": {
+       "aadProfile": {
+        "adminGroupObjectIDs": [
+         "00000000-0000-0000-0000-000000000000"
+        ],
+        "clientAppID": null,
+        "enableAzureRBAC": true,
+        "managed": true,
+        "serverAppID": null,
+        "serverAppSecret": null,
+        "tenantID": null
+       },
+       "addonProfiles": {
+        "azureKeyvaultSecretsProvider": {
+         "config": {
+          "enableSecretRotation": "true",
+          "rotationPollInterval": null
+         },
+         "enabled": true
+        },
+        "azurepolicy": {
+         "config": null,
+         "enabled": true
+        }
+       },
+       "agentPoolProfiles": [
+        {
+         "availabilityZones": [
+          "1",
+          "2",
+          "3"
+         ],
+         "enableAutoScaling": true,
+         "enableNodePublicIP": true,
+         "maxCount": 5,
+         "minCount": 3,
+         "mode": "System",
+         "name": "system",
+         "nodeTaints": [
+          "CriticalAddonsOnly=true:NoSchedule"
+         ],
+         "osSKU": "Ubuntu",
+         "osType": "Linux",
+         "tags": {
+          "cost_centre": "shared"
+         },
+         "vmSize": "example-size",
+         "vnetSubnetID": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/virtualNetworks/example/subnets/aks"
+        }
+       ],
+       "apiServerAccessProfile": {
+        "authorizedIPRanges": null,
+        "disableRunCommand": true,
+        "enablePrivateCluster": false,
+        "enablePrivateClusterPublicFQDN": false,
+        "enableVnetIntegration": null,
+        "privateDNSZone": null,
+        "subnetId": null
+       },
+       "autoUpgradeProfile": {
+        "nodeOSUpgradeChannel": "NodeImage",
+        "upgradeChannel": "stable"
+       },
+       "disableLocalAccounts": true,
+       "enableRBAC": true,
+       "networkProfile": {
+        "networkDataplane": "cilium",
+        "networkPlugin": "azure",
+        "networkPluginMode": "overlay",
+        "networkPolicy": "cilium",
+        "outboundType": "userDefinedRouting"
+       },
+       "oidcIssuerProfile": {
+        "enabled": true
+       },
+       "securityProfile": {
+        "azureKeyVaultKms": null,
+        "customCATrustCertificates": null,
+        "defender": null,
+        "imageCleaner": {
+         "enabled": true,
+         "intervalHours": 168
+        },
+        "imageIntegrity": null,
+        "workloadIdentity": {
+         "enabled": true
+        }
+       }
+      },
+      "sku": {
+       "name": "Base",
+       "tier": "Standard"
+      }
+     },
+     "create_headers": null,
+     "create_query_parameters": null,
+     "delete_headers": null,
+     "delete_query_parameters": null,
+     "identity": [
+      {
+       "identity_ids": [
+        "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.ManagedIdentity/userAssignedIdentities/example"
+       ],
+       "type": "UserAssigned"
+      }
+     ],
+     "ignore_body_changes": null,
+     "ignore_casing": false,
+     "ignore_missing_property": true,
+     "ignore_null_property": true,
+     "ignore_other_items_in_list": null,
+     "list_unique_id_property": null,
+     "location": "example-region",
+     "locks": null,
+     "name": "example-aks",
+     "parent_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example",
+     "read_headers": null,
+     "read_query_parameters": null,
+     "replace_triggers_external_values": null,
+     "replace_triggers_refs": [
+      "properties.nodeResourceGroup",
+      "properties.agentPoolProfiles[0].vnetSubnetID"
+     ],
+     "response_export_values": [
+      "properties.addonProfiles.ingressApplicationGateway.identity",
+      "properties.addonProfiles.azureKeyvaultSecretsProvider",
+      "properties.currentKubernetesVersion",
+      "properties.fqdn",
+      "properties.identityProfile.kubeletidentity",
+      "properties.ingressProfile.applicationLoadBalancer.identity",
+      "properties.ingressProfile.webAppRouting.identity",
+      "properties.maxAgentPools",
+      "properties.networkProfile.loadBalancerProfile.effectiveOutboundIPs",
+      "properties.networkProfile.natGatewayProfile.effectiveOutboundIPs",
+      "properties.nodeResourceGroup",
+      "properties.oidcIssuerProfile.issuerURL",
+      "properties.privateFQDN"
+     ],
+     "retry": null,
+     "schema_validation_enabled": false,
+     "sensitive_body": null,
+     "sensitive_body_version": null,
+     "tags": {
+      "cost_centre": "shared"
+     },
+     "timeouts": null,
+     "type": "Microsoft.ContainerService/managedClusters@2026-03-01",
+     "update_headers": null,
+     "update_query_parameters": null
+    },
+    "after_unknown": {
+     "body": {
+      "properties": {
+       "aadProfile": {
+        "adminGroupObjectIDs": [
+         false
+        ]
+       },
+       "addonProfiles": {
+        "azureKeyvaultSecretsProvider": {
+         "config": {}
+        },
+        "azurepolicy": {}
+       },
+       "agentPoolProfiles": [
+        {
+         "availabilityZones": [
+          false,
+          false,
+          false
+         ],
+         "nodeTaints": [
+          false
+         ],
+         "tags": {}
+        }
+       ],
+       "apiServerAccessProfile": {},
+       "autoUpgradeProfile": {},
+       "dnsPrefix": true,
+       "networkProfile": {},
+       "oidcIssuerProfile": {},
+       "securityProfile": {
+        "imageCleaner": {},
+        "workloadIdentity": {}
+       }
+      },
+      "sku": {}
+     },
+     "id": true,
+     "identity": [
+      {
+       "identity_ids": [
+        false
+       ],
+       "principal_id": true,
+       "tenant_id": true
+      }
+     ],
+     "output": true,
+     "replace_triggers_refs": [
+      false,
+      false
+     ],
+     "response_export_values": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "tags": {}
+    },
+    "before_sensitive": false,
+    "after_sensitive": {
+     "body": {
+      "properties": {
+       "aadProfile": {
+        "adminGroupObjectIDs": [
+         false
+        ]
+       },
+       "addonProfiles": {
+        "azureKeyvaultSecretsProvider": {
+         "config": {}
+        },
+        "azurepolicy": {}
+       },
+       "agentPoolProfiles": [
+        {
+         "availabilityZones": [
+          false,
+          false,
+          false
+         ],
+         "nodeTaints": [
+          false
+         ],
+         "tags": {}
+        }
+       ],
+       "apiServerAccessProfile": {},
+       "autoUpgradeProfile": {},
+       "networkProfile": {},
+       "oidcIssuerProfile": {},
+       "securityProfile": {
+        "imageCleaner": {},
+        "workloadIdentity": {}
+       }
+      },
+      "sku": {}
+     },
+     "identity": [
+      {
+       "identity_ids": [
+        false
+       ]
+      }
+     ],
+     "replace_triggers_refs": [
+      false,
+      false
+     ],
+     "response_export_values": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "tags": {}
+    }
+   }
+  },
+  {
+   "address": "module.k.module.cluster.azapi_update_resource.default_agent_pool[0]",
+   "module_address": "module.k.module.cluster",
+   "mode": "managed",
+   "type": "azapi_update_resource",
+   "name": "default_agent_pool",
+   "index": 0,
+   "provider_name": "registry.terraform.io/azure/azapi",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "body": {
+      "properties": {
+       "availabilityZones": [
+        "1",
+        "2",
+        "3"
+       ],
+       "enableAutoScaling": true,
+       "enableNodePublicIP": true,
+       "maxCount": 5,
+       "minCount": 3,
+       "mode": "System",
+       "nodeTaints": [
+        "CriticalAddonsOnly=true:NoSchedule"
+       ],
+       "osSKU": "Ubuntu",
+       "osType": "Linux",
+       "tags": {
+        "cost_centre": "shared"
+       },
+       "vmSize": "example-size",
+       "vnetSubnetID": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/virtualNetworks/example/subnets/aks"
+      }
+     },
+     "ignore_casing": false,
+     "ignore_missing_property": true,
+     "ignore_other_items_in_list": null,
+     "list_unique_id_property": null,
+     "locks": [
+      null
+     ],
+     "name": "system",
+     "read_headers": null,
+     "read_override": null,
+     "read_query_parameters": null,
+     "replace_triggers_external_values": null,
+     "response_export_values": [],
+     "retry": null,
+     "sensitive_body": null,
+     "sensitive_body_version": null,
+     "timeouts": null,
+     "type": "Microsoft.ContainerService/managedClusters/agentpools@2026-01-02-preview",
+     "update_headers": null,
+     "update_query_parameters": null
+    },
+    "after_unknown": {
+     "body": {
+      "properties": {
+       "availabilityZones": [
+        false,
+        false,
+        false
+       ],
+       "nodeTaints": [
+        false
+       ],
+       "tags": {}
+      }
+     },
+     "id": true,
+     "locks": [
+      true
+     ],
+     "output": true,
+     "parent_id": true,
+     "resource_id": true,
+     "response_export_values": []
+    },
+    "before_sensitive": false,
+    "after_sensitive": {
+     "body": {
+      "properties": {
+       "availabilityZones": [
+        false,
+        false,
+        false
+       ],
+       "nodeTaints": [
+        false
+       ],
+       "tags": {}
+      }
+     },
+     "locks": [
+      false
+     ],
+     "response_export_values": []
+    }
+   }
+  },
+  {
+   "address": "module.k.module.cluster.module.nodepools[\"user\"].azapi_resource.this[0]",
+   "module_address": "module.k.module.cluster.module.nodepools[\"user\"]",
+   "mode": "managed",
+   "type": "azapi_resource",
+   "name": "this",
+   "index": 0,
+   "provider_name": "registry.terraform.io/azure/azapi",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "body": {
+      "properties": {
+       "artifactStreamingProfile": null,
+       "availabilityZones": [
+        "1",
+        "2",
+        "3"
+       ],
+       "capacityReservationGroupID": null,
+       "count": null,
+       "creationData": null,
+       "enableAutoScaling": true,
+       "enableEncryptionAtHost": null,
+       "enableFIPS": null,
+       "enableNodePublicIP": true,
+       "enableOSDiskFullCaching": null,
+       "enableUltraSSD": null,
+       "gatewayProfile": null,
+       "gpuInstanceProfile": null,
+       "gpuProfile": null,
+       "hostGroupID": null,
+       "kubeletConfig": null,
+       "kubeletDiskType": null,
+       "linuxOSConfig": null,
+       "localDNSProfile": null,
+       "maxCount": 5,
+       "maxPods": null,
+       "messageOfTheDay": null,
+       "minCount": 2,
+       "mode": "User",
+       "networkProfile": null,
+       "nodeCustomizationProfile": null,
+       "nodeImageVersion": null,
+       "nodeInitializationTaints": null,
+       "nodeLabels": null,
+       "nodePublicIPPrefixID": null,
+       "nodeTaints": null,
+       "orchestratorVersion": null,
+       "osDiskSizeGB": null,
+       "osDiskType": null,
+       "osSKU": "Ubuntu",
+       "osType": null,
+       "podIPAllocationMode": null,
+       "podSubnetID": null,
+       "proximityPlacementGroupID": null,
+       "scaleDownMode": null,
+       "scaleSetEvictionPolicy": null,
+       "scaleSetPriority": null,
+       "securityProfile": null,
+       "spotMaxPrice": null,
+       "tags": {
+        "cost_centre": "shared"
+       },
+       "type": null,
+       "upgradeSettings": null,
+       "upgradeSettingsBlueGreen": null,
+       "upgradeStrategy": null,
+       "virtualMachinesProfile": null,
+       "vmSize": "example-size",
+       "vnetSubnetID": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example/providers/Microsoft.Network/virtualNetworks/example/subnets/aks",
+       "windowsProfile": null,
+       "workloadRuntime": null
+      }
+     },
+     "create_headers": null,
+     "create_query_parameters": null,
+     "delete_headers": null,
+     "delete_query_parameters": null,
+     "identity": [],
+     "ignore_body_changes": null,
+     "ignore_casing": false,
+     "ignore_missing_property": true,
+     "ignore_null_property": true,
+     "ignore_other_items_in_list": null,
+     "list_unique_id_property": null,
+     "location": null,
+     "locks": [
+      null
+     ],
+     "name": "user",
+     "read_headers": null,
+     "read_query_parameters": null,
+     "replace_triggers_external_values": null,
+     "replace_triggers_refs": [
+      "properties.vmSize"
+     ],
+     "response_export_values": [
+      "properties.currentOrchestratorVersion",
+      "properties.localDNSProfile.state",
+      "properties.nodeImageVersion",
+      "properties.provisioningState",
+      "type"
+     ],
+     "retry": null,
+     "schema_validation_enabled": false,
+     "sensitive_body": null,
+     "sensitive_body_version": null,
+     "tags": null,
+     "timeouts": null,
+     "type": "Microsoft.ContainerService/managedClusters/agentPools@2026-01-02-preview",
+     "update_headers": null,
+     "update_query_parameters": null
+    },
+    "after_unknown": {
+     "body": {
+      "properties": {
+       "availabilityZones": [
+        false,
+        false,
+        false
+       ],
+       "tags": {}
+      }
+     },
+     "id": true,
+     "identity": [],
+     "locks": [
+      true
+     ],
+     "output": true,
+     "parent_id": true,
+     "replace_triggers_refs": [
+      false
+     ],
+     "response_export_values": [
+      false,
+      false,
+      false,
+      false,
+      false
+     ]
+    },
+    "before_sensitive": false,
+    "after_sensitive": {
+     "body": {
+      "properties": {
+       "availabilityZones": [
+        false,
+        false,
+        false
+       ],
+       "tags": {}
+      }
+     },
+     "identity": [],
+     "locks": [
+      false
+     ],
+     "replace_triggers_refs": [
+      false
+     ],
+     "response_export_values": [
+      false,
+      false,
+      false,
+      false,
+      false
+     ]
+    }
+   }
+  }
+ ]
+}

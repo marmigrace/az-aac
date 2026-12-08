@@ -33,7 +33,17 @@ unnecessary operational complexity.
 
 ### 2.2 Decision Tree
 
-Use the criteria and validation checks below to identify a candidate. Verify it against workload requirements and authoritative product documentation.
+Apply to each image use. Stop at the first yes. The result is a starting
+candidate; confirm it with the [selection validation](#32-selection-validation)
+checks.
+
+1. Is a developer only building and running images locally? **No registry**.
+   Anything kept goes through CI.
+2. Is the image deployed to an Azure workload, including an unchanged vendor
+   image? **Azure Container Registry**.
+3. Is the image used only in development, build and tooling, where a
+   GitHub-native home is wanted? **GitHub Container Registry**.
+4. None of these: architecture review.
 
 ### 2.3 Alternatives and Exceptions
 

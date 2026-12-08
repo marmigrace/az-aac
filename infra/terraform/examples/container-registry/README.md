@@ -231,8 +231,8 @@ an existing backend's working data:
 ```sh
 cd infra/terragrunt/examples/container-registry
 export TERRAGRUNT_DOWNLOAD="$(mktemp -d "${TMPDIR:-/tmp}/acr-tg-offline.XXXXXXXX")"
-export ACR_BACKEND_RESOURCE_GROUP=offline-test
-export ACR_BACKEND_STORAGE_ACCOUNT=offlinetest
+export ACR_BACKEND_RESOURCE_GROUP=rg-offline-test-australiaeast-001
+export ACR_BACKEND_STORAGE_ACCOUNT=stofflinetest001
 export ACR_BACKEND_CONTAINER=offline-test
 export ACR_BACKEND_KEY=offline-test/acr.tfstate
 terragrunt init -backend=false -lockfile=readonly
@@ -262,8 +262,8 @@ For static input checks, also run:
 
 ```sh
 export TF_VAR_subscription_id=mock-subscription
-export TF_VAR_name=exampleacr
-export TF_VAR_resource_group_name=example
+export TF_VAR_name=crexampletestaustraliaeast001
+export TF_VAR_resource_group_name=rg-example-test-australiaeast-001
 export TF_VAR_location=australiaeast
 export TF_VAR_tags='{"cost_centre":"shared","owner":"platform","environment":"test","data_classification":"internal"}'
 terragrunt validate-inputs --terragrunt-strict-validate

@@ -1,0 +1,101 @@
+# Event Hubs module
+
+Creates one Azure Event Hubs namespace, its event hubs and consumer groups, and
+a private endpoint. It uses the Azure Verified Module
+[`Azure/avm-res-eventhub-namespace/azurerm`](https://registry.terraform.io/modules/Azure/avm-res-eventhub-namespace/azurerm/0.2.0)
+0.2.0 (Terraform 1.9+). The module is before version 1.0. It creates no
+consumer groups, so this module creates them with `azurerm`.
+
+**Always on:** public network access off, network rules deny by default, private
+endpoint with a private DNS zone and the namespace's tags, shared access
+signature (SAS) authentication disabled so that clients use Microsoft Entra ID,
+minimum TLS 1.2. Telemetry is off by default.
+
+## Resources created
+
+| Terraform resource type | Azure resource type | Tagged | When |
+| --- | --- | --- | --- |
+| `azurerm_eventhub_namespace` (includes the network rule set) | `Microsoft.EventHub/namespaces` | Yes | Always |
+| `azurerm_eventhub` | `Microsoft.EventHub/namespaces/eventhubs` | No tags | One per event hub |
+| `azurerm_eventhub_consumer_group` | `Microsoft.EventHub/namespaces/eventhubs/consumergroups` | No tags | One per listed group |
+| `azurerm_private_endpoint` (includes the DNS zone group) | `Microsoft.Network/privateEndpoints` | Yes | Always |
+| `azurerm_management_lock` | `Microsoft.Authorization/locks` | No tags | Only with `lock` |
+
+The Microsoft module uses `azapi` only for telemetry and for private endpoint
+locks and role assignments, which this module does not use.
+
+## Defaults to check
+
+| Setting | Default | Basis |
+| --- | --- | --- |
+| Public network access | Off, not configurable | Hardening. The [Azure default is on](https://learn.microsoft.com/azure/event-hubs/event-hubs-ip-filtering); use [private endpoints](https://learn.microsoft.com/azure/event-hubs/private-link-service) |
+| Network rule default action | `Deny`, not configurable | Hardening, and the Microsoft module's default. The [Azure default is `Allow`](https://learn.microsoft.com/azure/event-hubs/event-hubs-ip-filtering) |
+| SAS (local) authentication | Disabled, not configurable | Hardening. Microsoft [recommends Entra ID](https://learn.microsoft.com/azure/event-hubs/authenticate-shared-access-signature); Azure leaves SAS on unless disabled |
+| Minimum TLS version | 1.2, not configurable | [Azure default](https://learn.microsoft.com/azure/event-hubs/transport-layer-security-configure-minimum-version). See limits below |
+| Trusted-services bypass | Off | Recommended by the [pattern](../../../../../architecture/patterns/integration/private-event-hubs.md). Some [Azure services need it](https://learn.microsoft.com/azure/event-hubs/private-link-service) |
+| Auto-inflate | Off | [Standard tier only](https://learn.microsoft.com/azure/event-hubs/event-hubs-auto-inflate). Azure default is off |
+| Consumer groups | None besides `$Default` | Azure [creates `$Default`](https://learn.microsoft.com/azure/event-hubs/event-hubs-features) on every event hub |
+| Lock | Off | Set `{}` for a CanNotDelete lock on the namespace |
+| Telemetry | Off | The Microsoft module's own default is on |
+
+You choose the tier, capacity, partition counts and retention. The module
+rejects values above the published
+[tier limits](https://learn.microsoft.com/azure/event-hubs/event-hubs-quotas):
+
+| Limit | Standard | Premium |
+| --- | --- | --- |
+| Capacity (throughput or processing units) | 40 | 16 |
+| Partitions per event hub | 32 | 100 |
+| Retention days | 7 | 90 |
+
+Azure also limits event hubs per namespace, consumer groups per event hub and
+total partitions per Premium namespace. The module does not check those. Outside
+Premium and Dedicated, you
+[cannot change the partition count later](https://learn.microsoft.com/azure/event-hubs/event-hubs-features).
+
+Basic is rejected because it has no private endpoints. Dedicated is not
+designed.
+
+## Before you turn on auto-inflate
+
+Auto-inflate raises capacity but
+[does not lower it](https://learn.microsoft.com/azure/event-hubs/event-hubs-auto-inflate).
+Terraform keeps the `capacity` you give it, so expect the next plan to ask for
+the smaller value. Raise `capacity` to the current value before you apply.
+
+## Limits of the Microsoft module (0.2.0)
+
+- **TLS 1.3 cannot be selected.** The module fixes `minimum_tls_version` at 1.2,
+  and AzureRM 4.81.0 does not accept 1.3. If your baseline requires 1.3, do not
+  use this module without an approved exception or another way to set it.
+- **A system-assigned identity is always added** to the namespace. This module
+  grants it no roles.
+- **Diagnostic settings are not offered.** The Microsoft module accepts
+  `diagnostic_settings` but creates nothing from it. Create them separately.
+- **Auto-inflate stops at 20 throughput units**, below the Azure limit of 40.
+- It sets `namespace_name` on `azurerm_eventhub`, which AzureRM marks as
+  deprecated and plans to remove in version 5.0.
+- Customer-managed keys are accepted but not applied. Capture, schema registry
+  and multi-region are not offered here.
+
+## Inputs and responsibilities
+
+**Derived name:** the private endpoint is `pep-<name>`.
+
+**You supply:** resource group, region, name, tags, tier, capacity, event hubs,
+subnet and private DNS zone (`privatelink.servicebus.windows.net` in Azure
+public cloud). The private endpoint is created in `location`, so the subnet must
+be [in that region](https://learn.microsoft.com/azure/event-hubs/private-link-service).
+
+It creates no DNS zones, role assignments, alerts or policy assignments. Grant
+producers and consumers the narrowest
+[Event Hubs data role](https://learn.microsoft.com/azure/event-hubs/authorize-access-azure-active-directory)
+yourself. Consumers own checkpoint storage.
+
+**Outputs:** `id`, `name`, `event_hub_ids`.
+
+Tests use mock providers. `scripts/tests/test_secure_module_settings.py` pins
+the arguments passed to the Microsoft module; update it only after a security
+review. No plan or deployment against Azure has been run. The
+[policy checks](../../../../policy-as-code/EventHubs.md) for this module are
+partial.

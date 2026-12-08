@@ -6,6 +6,10 @@ Place data-domain reference architecture documents and diagrams in this director
 - [Azure Files platform](azure-files-platform.md)
 - [Azure SQL platform](azure-sql-platform.md)
 - [Azure Database for PostgreSQL platform](azure-database-for-postgresql-platform.md)
+- [Azure Database for MySQL flexible server platform](azure-database-for-mysql-platform.md) — outline, not a full reference design.
+- [SQL Server enabled by Azure Arc platform](sql-server-enabled-by-azure-arc-platform.md) — outline, not a full reference design.
+- [Azure Database Migration Service platform](azure-database-migration-service-platform.md) — outline, not a full reference design.
+- [Redis on Azure (Azure Managed Redis) platform](azure-managed-redis-platform.md) — outline, not a full reference design.
 - [Azure Databricks platform](azure-databricks-platform.md) — outline, not a full reference design.
 - [Azure Data Explorer platform](azure-data-explorer-platform.md) — outline, not a full reference design.
 - [Microsoft Fabric platform](microsoft-fabric-platform.md) — outline, not a full reference design; exception candidate.
@@ -21,5 +25,5 @@ Place data-domain reference architecture documents and diagrams in this director
   — shared guidance, not an independently offered service.
 
 The SQL design includes Managed Instance and the Hyperscale exception; the
-PostgreSQL design includes Flexible Server and the elastic clusters exception.
+PostgreSQL design covers Flexible Server, with elastic clusters as assessment only.
 Variant support and product behaviour remain unverified.

@@ -128,6 +128,26 @@ negative responses and recovery from every relevant resolver context before
 relying on a shared zone. These are local design checks, not claims that one
 particular DNS configuration is universally correct.
 
+### Azure DNS Private Resolver
+
+[Azure DNS Private Resolver](https://learn.microsoft.com/azure/dns/dns-private-resolver-overview)
+is a managed service for DNS resolution between Azure virtual networks and
+on-premises environments, without running custom DNS servers. Microsoft states:
+
+- An inbound endpoint gives on-premises or other private clients an IP address
+  to forward queries to, for example to resolve Azure private DNS zones.
+- An outbound endpoint and a forwarding ruleset send matching queries from
+  linked virtual networks to other DNS servers. The longest suffix match wins.
+- Resolution between Azure and on-premises needs ExpressRoute or a VPN.
+- Each endpoint needs its own delegated subnet, from /28 to /24.
+- A resolver uses one virtual network in its own region. Encrypted virtual
+  networks, IPv6-enabled subnets and ExpressRoute FastPath are not supported.
+
+Recommended: consider it where hybrid or conditional forwarding is needed,
+instead of self-managed DNS servers. Agree DNS ownership, endpoint placement,
+regional failover and forwarding loops before use. Limits, regions and cost
+need checking. No resolver is deployed or implemented in this repository.
+
 ### Components, standards and interfaces
 
 | Building block or service | Platform role and requirement IDs | Interface, standard or dependency | Owner and evidence |

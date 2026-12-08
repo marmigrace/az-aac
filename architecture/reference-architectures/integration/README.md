@@ -11,3 +11,6 @@ Place integration-domain reference architecture documents and diagrams in this d
   — Logic Apps Standard and Data Factory are separate offerings.
 - [Azure application communication platform](azure-application-communication-platform.md)
   — SignalR Service, Notification Hubs and Web PubSub are separate offerings.
+- [Azure App Configuration platform](azure-app-configuration-platform.md)
+- [Power Platform integration with Azure](power-platform-azure-integration-platform.md)
+  — SaaS platform outside Azure resource management.

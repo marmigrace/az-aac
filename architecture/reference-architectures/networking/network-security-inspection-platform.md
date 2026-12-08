@@ -120,6 +120,30 @@ the target is only a recommendation.
 | Governance | GR-001–003, policy scopes and exceptions. | Governance/security review controls; consumers document impact. | Coverage and assignment unverified. |
 | Monitoring | Inspection logs, alerts, retention and incidents. | Operations supplies collection and escalation; security and consumers triage. | Telemetry, privacy and support agreement missing. |
 
+## Network security groups
+
+A [network security group (NSG)](https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview)
+filters inbound and outbound traffic for Azure resources in virtual networks.
+It is the distributed segment control to consider alongside, or instead of,
+central inspection (NSI-DEC-002). Microsoft's overview states:
+
+- Rules have priorities from 100 to 4096. Lower numbers are processed first,
+  and processing stops at the first match.
+- NSGs are stateful. Rule changes affect new connections only.
+- Default rules allow traffic within the virtual network, inbound from the
+  Azure load balancer and outbound to the internet, then deny the rest. You
+  cannot remove them, but higher-priority rules can override them.
+- Service tags and application security groups reduce explicit address lists.
+- Azure Virtual Network Manager security admin rules are evaluated before NSG
+  rules.
+- NSG flow logs retire on 30 September 2027; use virtual network flow logs
+  (see [Network Watcher](../management/network-watcher-platform.md)).
+
+Recommended: define rules from the approved flow matrix, deny what is not
+required, name an owner for each NSG and exception, and check service port
+requirements before applying an NSG to a service subnet. An NSG is not payload
+inspection. Effective rules and enforcement here are unverified.
+
 ## Technical design and decisions
 
 All decisions are recommended, with accountable decision-makers unconfirmed.

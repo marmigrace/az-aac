@@ -122,6 +122,27 @@ Editable source and rendered diagram do not yet exist.
 | Governance | Role design, separation of duties and exceptions. | Governance and security owners agree approvals and review cadence. | Scope and approval authority unverified. |
 | Monitoring | Access, grant and trust events, retention and incident routing. | Monitoring owner operates collection; security responds; resource owners investigate. | Event coverage and destinations unverified. |
 
+## Managed identities
+
+[Managed identities for Azure resources](https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/overview)
+let supported Azure compute and hosting resources get Microsoft Entra tokens
+without managing credentials. The target must support Entra authentication.
+Microsoft states:
+
+- A system-assigned identity belongs to one resource and is deleted with it.
+- A user-assigned identity is a separate resource that several resources can
+  share. It must be deleted explicitly.
+- An identity has no use until it is authorised on the target.
+- A managed identity can be a federated credential on an Entra application.
+- Microsoft recommends user-assigned identities for Microsoft services.
+
+Recommended (I-D02): choose the type by lifecycle and isolation. Use
+user-assigned identities where access must exist before deployment or survive
+resource replacement; use system-assigned identities where one resource needs
+its own. Sharing an identity shares its permissions, so name an owner, grant
+least privilege and remove unused identities and role assignments. Service
+support must be checked for each integration.
+
 ## Technical design and decisions
 
 The following are recommended community defaults informed by I-S02 and the

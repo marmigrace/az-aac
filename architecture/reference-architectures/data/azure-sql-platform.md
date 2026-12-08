@@ -289,3 +289,30 @@ recovery ownership; **Performance Efficiency** benchmark concurrency, IO,
 storage growth and replica lag. Existing SQL-OPEN-003–005 cover threat,
 control lifecycle, diagrams, operations and gate evidence; no implementation,
 test or approval is established.
+
+## SQL Managed Instance
+
+These points were checked 2026-12-08 against the
+[overview](https://learn.microsoft.com/azure/azure-sql/managed-instance/sql-managed-instance-paas-overview)
+and [connectivity architecture](https://learn.microsoft.com/azure/azure-sql/managed-instance/connectivity-architecture-overview).
+They narrow the unverified statement above for these points only.
+
+- **Network:** the instance needs a subnet delegated to
+  `Microsoft.Sql/managedInstances`, with at least 32 addresses, a network
+  security group and a route table. The default endpoint is VNet-local on port
+  1433. A public endpoint (port 3342) is optional; keep it off under GR-001
+  unless an exception is approved. Private endpoints carry client traffic only,
+  not failover group or Managed Instance link replication.
+- **Constraints:** virtual network encryption and NAT gateway are not
+  supported, and IPv6 configurations can fail or make the instance unavailable.
+  Check Azure Policy deny rules and DNS overrides against the service's
+  requirements.
+- **Tiers and availability:** General Purpose and Business Critical. Local
+  redundancy is the default; zone redundancy must be enabled. Plan failover
+  groups or geo-restore for regional recovery.
+- **Exit:** native backups restore only to Managed Instance, or to SQL Server
+  2022 or 2025 according to the instance update policy.
+
+Terraform: an Azure Verified Module,
+[avm-res-sql-managedinstance](https://registry.terraform.io/modules/Azure/avm-res-sql-managedinstance/azurerm/latest),
+exists. This repository does not implement it.

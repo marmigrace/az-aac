@@ -24,7 +24,13 @@ Where more than one option fits, compare operational responsibility, service mod
 
 ### 2.2 Decision Tree
 
-Use the criteria and validation checks below to identify a candidate. Verify it against workload requirements and authoritative product documentation.
+[State what to apply the tree to.] Stop at the first yes. The result is a
+starting candidate, confirmed by the selection validation checks. Build the
+questions only from criteria stated in this guide, and keep them in step.
+
+1. [Hard constraint question]? [Technology or architecture review]
+2. [Next question]? [Technology]
+3. None of these: architecture review.
 
 ### 2.3 Alternatives and Exceptions
 

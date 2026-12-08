@@ -1,0 +1,167 @@
+{
+ "format_version": "1.2",
+ "terraform_version": "1.17.3",
+ "planned_values": {
+  "root_module": {
+   "child_modules": [
+    {
+     "address": "module.event_hubs",
+     "child_modules": [
+      {
+       "address": "module.event_hubs.module.namespace",
+       "resources": [
+        {
+         "address": "module.event_hubs.module.namespace.azurerm_eventhub_namespace.this[0]",
+         "mode": "managed",
+         "type": "azurerm_eventhub_namespace",
+         "name": "this",
+         "provider_name": "registry.terraform.io/hashicorp/azurerm",
+         "values": {
+          "name": "example-eventhubs"
+         }
+        },
+        {
+         "address": "module.event_hubs.module.namespace.azurerm_eventhub_namespace.nested[0]",
+         "mode": "managed",
+         "type": "azurerm_eventhub_namespace",
+         "name": "nested",
+         "provider_name": "registry.terraform.io/hashicorp/azurerm",
+         "values": {
+          "name": "example-eventhubs",
+          "public_network_access_enabled": false,
+          "local_authentication_enabled": false,
+          "minimum_tls_version": "1.2",
+          "network_rulesets": [
+           {
+            "public_network_access_enabled": false,
+            "trusted_service_access_enabled": false
+           }
+          ],
+          "tags": {
+           "cost_centre": "shared",
+           "owner": "team",
+           "environment": "test",
+           "data_classification": "internal"
+          }
+         }
+        },
+        {
+         "address": "module.event_hubs.module.namespace.azurerm_private_endpoint.this[\"namespace\"]",
+         "mode": "managed",
+         "type": "azurerm_private_endpoint",
+         "name": "this",
+         "provider_name": "registry.terraform.io/hashicorp/azurerm",
+         "values": {
+          "name": "pep-example",
+          "private_service_connection": [
+           {
+            "is_manual_connection": false,
+            "name": "pse-example"
+           }
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "resource_changes": [
+  {
+   "address": "module.event_hubs.module.namespace.azurerm_eventhub_namespace.this[0]",
+   "mode": "managed",
+   "type": "azurerm_eventhub_namespace",
+   "name": "this",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "module_address": "module.event_hubs.module.namespace",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "name": "example-eventhubs"
+    },
+    "after_unknown": {
+     "public_network_access_enabled": true,
+     "local_authentication_enabled": true,
+     "minimum_tls_version": true,
+     "network_rulesets": true,
+     "tags": true
+    }
+   }
+  },
+  {
+   "address": "module.event_hubs.module.namespace.azurerm_eventhub_namespace.nested[0]",
+   "mode": "managed",
+   "type": "azurerm_eventhub_namespace",
+   "name": "nested",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "module_address": "module.event_hubs.module.namespace",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "name": "example-eventhubs",
+     "public_network_access_enabled": false,
+     "local_authentication_enabled": false,
+     "minimum_tls_version": "1.2",
+     "network_rulesets": [
+      {
+       "public_network_access_enabled": false,
+       "trusted_service_access_enabled": false
+      }
+     ],
+     "tags": {
+      "cost_centre": "shared",
+      "owner": "team",
+      "environment": "test",
+      "data_classification": "internal"
+     }
+    },
+    "after_unknown": {
+     "network_rulesets": [
+      {
+       "default_action": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "address": "module.event_hubs.module.namespace.azurerm_private_endpoint.this[\"namespace\"]",
+   "mode": "managed",
+   "type": "azurerm_private_endpoint",
+   "name": "this",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "module_address": "module.event_hubs.module.namespace",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "name": "pep-example",
+     "private_service_connection": [
+      {
+       "is_manual_connection": false,
+       "name": "pse-example"
+      }
+     ]
+    },
+    "after_unknown": {
+     "tags": true,
+     "private_service_connection": [
+      {
+       "subresource_names": true
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

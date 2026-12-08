@@ -30,13 +30,24 @@ operational requirements.
 
 ### 2.2 Decision Tree
 
-Apply the decision tree separately to each analytics need, including distinct preparation, batch-serving or streaming/low-latency query needs. The result is a starting candidate, confirmed by the selection validation checks.
+Apply the decision tree separately to each analytics need, including distinct
+preparation, batch-serving or streaming/low-latency query needs. Stop at the
+first yes. The result is a starting candidate, confirmed by the
+[selection validation](#41-selection-validation) checks.
+
+1. Is one SaaS platform for all analytics required? Architecture review
+   (candidate: Microsoft Fabric).
+2. Is it near real-time analysis or low-latency query of high-volume event, log
+   or telemetry data? **Azure Data Explorer**.
+3. Is it large-scale data processing, data engineering in a lakehouse or
+   machine learning? **Azure Databricks**.
+4. None of these: architecture review.
 
 ### 2.3 Alternatives and Exceptions
 
 | What the defaults can't provide | Use instead |
 | --- | --- |
-| None of the above fits, such as one SaaS platform for all analytics | A architecture review. Candidates include Microsoft Fabric |
+| None of the above fits, such as one SaaS platform for all analytics | An architecture review. Candidates include Microsoft Fabric |
 
 ## 3. Technology Options
 
