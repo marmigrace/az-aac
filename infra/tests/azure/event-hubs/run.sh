@@ -43,6 +43,8 @@ work_in=$4
 [[ -n ${work_in// /} ]] || refuse "the work directory must not be blank."
 
 KIT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
+# shellcheck source=./lib.sh
+. "$KIT/lib.sh"
 REPO=$(cd "$KIT/../../../.." && pwd -P)
 
 # Guard 1: the default CLI profile may be a different subscription.
@@ -111,12 +113,6 @@ record() { # step name status note
   esac
 }
 
-# Replace subscription paths and GUIDs before anything from a log reaches the
-# terminal or a CI log.
-scrub() {
-  sed -E -e 's#/subscriptions/[^[:space:]"]*#/subscriptions/<sub>#g' \
-    -e 's/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/<guid>/g'
-}
 show_tail() { tail -n 15 "$1" | scrub >&2; }
 
 tf() { terraform -chdir="$TFDIR" "$@"; }
@@ -139,16 +135,22 @@ count_011() { grep -o '"EH-STD-011 ' "$1" | wc -l | tr -d ' '; }
 # ---------------------------------------------------------------- step 1
 step1() {
   local log=$WORK/step1.log out rc tag
+  # Set this before the call. A signal while prerequisites.sh runs leaves the
+  # group made but this script unaware, so cleanup would skip teardown.sh.
+  # teardown.sh exits 0 for a missing group and refuses one without the tag.
+  CREATED=1
   out=$("$KIT/prerequisites.sh" "$location" "$suffix" "$expected" 2>"$log")
   rc=$?
   if ((rc != 0)); then
-    tag=$(az group show --name "$RG_NAME" --query "tags.\"created-by\"" -o tsv --only-show-errors 2>/dev/null || true)
-    [[ $tag == "$MARKER" ]] && CREATED=1
+    # If the group exists and is not ours, prerequisites.sh refused it. Leave it
+    # alone and do not tell the person to delete it.
+    if tag=$(az group show --name "$RG_NAME" --query "tags.\"created-by\"" -o tsv --only-show-errors 2>/dev/null) && [[ $tag != "$MARKER" ]]; then
+      CREATED=0
+    fi
     show_tail "$log"
     record 1 prerequisites FAIL "prerequisites.sh stopped. It made nothing it did not tag."
     return 1
   fi
-  CREATED=1
   eval "$out"
   if ! grep -q 'Prerequisites are ready\.' "$log"; then
     record 1 prerequisites FAIL "the script did not end with 'Prerequisites are ready.'"
@@ -175,7 +177,10 @@ step2() {
     record 2 plan FAIL "copying the code failed."
     return 1
   fi
-  TF_VAR_subscription_id=$(az account show --query id -o tsv)
+  if ! TF_VAR_subscription_id=$(az account show --query id -o tsv --only-show-errors 2>/dev/null) || [[ -z $TF_VAR_subscription_id ]]; then
+    record 2 plan FAIL "az account show could not read the subscription ID."
+    return 1
+  fi
   export TF_VAR_subscription_id
   VARS=(
     -var-file="$KIT/event-hubs.tfvars.json"
@@ -282,7 +287,11 @@ step5() {
 # ---------------------------------------------------------------- step 6
 step6() {
   local out rc level
-  NS=$(tf output -raw name)
+  if ! NS=$(tf output -raw name 2>"$WORK/step6-output.log") || [[ -z $NS ]]; then
+    show_tail "$WORK/step6-output.log"
+    record 6 lock-refuses-delete FAIL "terraform output could not read the namespace name."
+    return 1
+  fi
   out=$(az eventhubs namespace delete --resource-group "$RG_NAME" --name "$NS" </dev/null 2>&1)
   rc=$?
   if ((rc == 0)); then
