@@ -274,7 +274,7 @@ recommendations:
   summary: Limit what containers can do and avoid root and privilege escalation.
   answer: you-do-it
   evidence: *id001
-  note: The module sets no pod security standard. The pattern relies on AKS Automatic, which the module does not build.
+  note: The module sets no pod security standard. AKS Automatic would enforce a baseline; with this cluster it is yours.
 - id: AKS-MS-034
   pillar: security
   section: configuration
@@ -368,7 +368,7 @@ recommendations:
   evidence:
   - architecture/patterns/containers/private-aks.md
   - infra/terraform/modules/containers/kubernetes-service/main.tf
-  note: The module does not turn on node auto-provisioning; it uses two fixed pools with the cluster autoscaler. The pattern recommends AKS Automatic.
+  note: The module does not turn on node auto-provisioning; it uses two fixed pools with the cluster autoscaler. The pattern records this as a deviation.
 - id: AKS-MS-047
   pillar: cost-optimization
   section: configuration
@@ -412,7 +412,7 @@ recommendations:
   evidence:
   - infra/terraform/modules/containers/kubernetes-service/main.tf
   - infra/terraform/modules/containers/kubernetes-service/variables.tf
-  note: Partial. A Terraform module and single-service root exist. No state backend, pipeline or deployment; AKS Automatic is not built.
+  note: Partial. A Terraform module and single-service root exist. No state backend, pipeline or deployment.
 - id: AKS-MS-053
   pillar: operational-excellence
   section: checklist
@@ -496,7 +496,7 @@ recommendations:
   - architecture/patterns/containers/private-aks.md
   - architecture/reference-architectures/containers/azure-kubernetes-service-platform.md
   - infra/terraform/modules/containers/kubernetes-service/main.tf
-  note: The pattern recommends AKS Automatic, but the module builds a Base cluster with its own node pools.
+  note: Documented deviation. The pattern and module use a Base SKU, Standard tier cluster with its own node pools. Adopting AKS Automatic needs a separate design.
 - id: AKS-MS-064
   pillar: operational-excellence
   section: configuration
@@ -510,7 +510,7 @@ recommendations:
   answer: in-code
   evidence:
   - infra/terraform/modules/containers/kubernetes-service/main.tf
-  note: Partial. Patch channel for the cluster and NodeImage for nodes. Minor version upgrades, maintenance windows and compatibility tests are yours.
+  note: Partial. Stable channel for the cluster and NodeImage for nodes. Upgrades can change the minor version; maintenance windows and compatibility tests are yours.
 - id: AKS-MS-066
   pillar: operational-excellence
   section: configuration

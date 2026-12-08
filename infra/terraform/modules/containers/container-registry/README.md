@@ -5,6 +5,15 @@ It fixes public access, local admin, anonymous pull and trusted-services
 network bypass to disabled. It creates no identities, role assignments,
 network resources, diagnostic settings, policies, or other modules.
 
+## Fixed settings to check
+
+| Setting | Value | Basis |
+| --- | --- | --- |
+| SKU | Premium | [Private endpoints need Premium](https://learn.microsoft.com/azure/container-registry/container-registry-private-link) |
+| Public network access | Off | Differs from the Azure default; follows Microsoft guidance to restrict access |
+| Local admin, anonymous pull | Off | Same as the Azure default |
+| Trusted services bypass | None | Differs from the Azure default; see the effect on image import below |
+
 ## Interface
 
 | Input | Type | Meaning |

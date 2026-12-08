@@ -51,13 +51,19 @@ run "secure_defaults" {
       local.system_pool.min_count == 3 &&
       local.user_pool.mode == "User" &&
       local.user_pool.min_count == 2 &&
-      length(local.system_pool.availability_zones) == 3
+      length(local.system_pool.availability_zones) == 3 &&
+      local.system_pool.os_sku == "Ubuntu" &&
+      local.user_pool.os_sku == "Ubuntu"
     )
     error_message = "Separate zonal system and user pools without public IPs."
   }
   assert {
     condition     = var.enable_telemetry == false && var.sku_tier == "Standard"
     error_message = "Telemetry is off and the tier has an uptime SLA by default."
+  }
+  assert {
+    condition     = local.auto_upgrade_profile.upgrade_channel == "stable" && local.auto_upgrade_profile.node_os_upgrade_channel == "NodeImage"
+    error_message = "Use the stable cluster channel and the NodeImage node OS channel."
   }
 }
 

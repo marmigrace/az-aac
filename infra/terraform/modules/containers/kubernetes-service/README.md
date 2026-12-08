@@ -8,7 +8,7 @@ pools through a preview API version.
 **Always on:** private API server without a public name, Run Command off,
 Microsoft Entra with Azure RBAC, local accounts off, workload identity, Azure
 Policy add-on, Key Vault secrets provider with rotation, image cleaner, Azure
-CNI overlay with Cilium, patch and node image upgrades, separate system and
+CNI overlay with Cilium, stable channel and node image upgrades, separate system and
 user pools without node public IPs. Telemetry is off.
 
 **You supply:** an existing resource group, node subnet, outbound path,
@@ -17,6 +17,21 @@ sizes and tags. It creates no registry, firewall, private DNS zone, workspace,
 role assignment, backup or policy assignment.
 
 `defender_workspace_id`, `diagnostic_settings` and `lock` are optional and off.
+
+## Defaults to check
+
+| Setting | Default | Basis |
+| --- | --- | --- |
+| Node OS | Ubuntu | [AKS default](https://learn.microsoft.com/azure/aks/node-images#default-node-images) |
+| Pricing tier | Standard | [Recommendation table](../../../../../architecture/recommendations/aks.md): use a tier with an uptime SLA |
+| Availability zones | 1, 2, 3 | Recommendation table; use an empty list in a region without zones |
+| Minimum system nodes | 3 | [Microsoft recommends three](https://learn.microsoft.com/azure/aks/use-system-pools) |
+| Minimum user nodes | 2 | Value used by the [AKS baseline architecture](https://learn.microsoft.com/azure/architecture/reference-architectures/containers/aks/baseline-aks#node-and-pod-scalability) |
+| Maximum nodes | 5 per pool | No Microsoft default. A starting value: set your own |
+| Cluster upgrade channel | `stable` | [Microsoft recommends stable or regular for production](https://learn.microsoft.com/azure/architecture/operator-guides/aks/aks-upgrade-practices#enroll-clusters-in-automatic-upgrade-release-channels). Set a maintenance window |
+| Node OS upgrade channel | `NodeImage` | [AKS default](https://learn.microsoft.com/azure/aks/auto-upgrade-node-os-image#channels-for-node-os-image-upgrades) |
+| Image cleaner interval | 168 hours | Value chosen here; check it suits your registry |
+| Defender, diagnostics, lock | Off | Turn on when you supply a workspace or want the lock |
 
 Terraform state can hold cluster credentials. Protect it.
 

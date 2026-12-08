@@ -113,17 +113,13 @@ variable "geo_redundant_backup_enabled" {
 }
 
 variable "maintenance_window" {
+  description = "Custom window in UTC. Null keeps Azure's system-managed schedule."
   type = object({
     day_of_week  = string
     start_hour   = number
     start_minute = number
   })
-  default = {
-    day_of_week  = "0"
-    start_hour   = 0
-    start_minute = 0
-  }
-  nullable = false
+  default = null
 }
 
 variable "diagnostic_settings" {

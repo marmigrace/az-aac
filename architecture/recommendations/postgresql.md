@@ -12,7 +12,7 @@ Generated from the YAML file beside this page. Do not edit by hand.
 Source: [Microsoft guidance for Azure Database for PostgreSQL flexible server](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/postgresql).
 Summaries are in our words; read the source before relying on a row.
 
-48 recommendations: 6 in code, 22 for you to do, 20 not covered.
+48 recommendations: 5 in code, 23 for you to do, 20 not covered.
 
 **In code** means code or a check here does it, at least in part: read the note.
 **You do it** means we give guidance or a runbook step only.
@@ -74,7 +74,7 @@ Summaries are in our words; read the source before relying on a row.
 | PSQL-MS-036 | Collect logs and metrics, and base runbooks on the Microsoft troubleshooting guides. | You do it | [private-postgresql-flexible-server.md](../../architecture/patterns/data/private-postgresql-flexible-server.md), [azure-database-for-postgresql-platform.md](../../architecture/reference-architectures/data/azure-database-for-postgresql-platform.md), [variables.tf](../../infra/terraform/modules/data/postgresql-flexible-server/variables.tf). diagnostic_settings is optional and empty by default. There is no runbook and the guides are not linked. |
 | PSQL-MS-037 | Keep PostgreSQL versions current, running pre-upgrade checks and testing upgrades outside production. | You do it | [azure-database-for-postgresql-platform.md](../../architecture/reference-architectures/data/azure-database-for-postgresql-platform.md). Compatibility assessment is recommended; pre-upgrade validation checks are not mentioned. |
 | PSQL-MS-038 | Use Azure Backup policies, alone or with built-in backups, for longer retention. | You do it | [azure-database-for-postgresql-platform.md](../../architecture/reference-architectures/data/azure-database-for-postgresql-platform.md). Long-term backup options and limits are summarised; no policy is designed. |
-| PSQL-MS-039 | Set a custom maintenance window for service updates. | In code | [main.tf](../../infra/terraform/modules/data/postgresql-flexible-server/main.tf), [variables.tf](../../infra/terraform/modules/data/postgresql-flexible-server/variables.tf). Partial. A custom window defaults to Sunday 00:00. That is a placeholder choice; set the day and time your workload can accept. |
+| PSQL-MS-039 | Set a custom maintenance window for service updates. | You do it | [private-postgresql-flexible-server.md](../../architecture/patterns/data/private-postgresql-flexible-server.md), [variables.tf](../../infra/terraform/modules/data/postgresql-flexible-server/variables.tf). maintenance_window defaults to null, which keeps Azure's system-managed schedule. Microsoft says to use a custom schedule for production, so set one your workload can accept. |
 | PSQL-MS-040 | Monitor server health and performance, using enhanced metrics where useful. | You do it | [private-postgresql-flexible-server.md](../../architecture/patterns/data/private-postgresql-flexible-server.md), [azure-database-for-postgresql-platform.md](../../architecture/reference-architectures/data/azure-database-for-postgresql-platform.md), [variables.tf](../../infra/terraform/modules/data/postgresql-flexible-server/variables.tf). diagnostic_settings is optional and empty by default. Signals, alerts and enhanced metrics are not designed. |
 
 ## Performance Efficiency

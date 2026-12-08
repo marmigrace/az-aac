@@ -27,6 +27,13 @@ and [VNet policy notes](../../../../policy-as-code/VNet.md).
 
 Outputs: `id`, `name`, `parent_id`, `location`, `address_space`, `subnet_ids`.
 
+## Defaults to check
+
+| Setting | Default | Basis |
+| --- | --- | --- |
+| Subnet default outbound access | Off | [Microsoft guidance for private subnets](https://learn.microsoft.com/azure/virtual-network/ip-services/default-outbound-access). Provide an outbound path |
+| Encryption, DDoS plan, diagnostics, lock | Off | Same as the Azure default; turn on where you need them |
+
 Not checked here: subnet prefixes against the VNet address space or each
 other (Azure rejects those at deployment), address reservations, security group
 rules and region availability. A subnet with outbound access off needs a NAT
