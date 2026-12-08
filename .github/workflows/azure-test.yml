@@ -3,26 +3,31 @@ name: Azure test
 # Deploys an example to a test subscription, or removes it. A person starts it.
 # Setup: infra/tests/azure/README.md.
 #
-# apply and destroy run in the GitHub environment "azure-test". The workflow
-# cannot require approval by itself: the repository owner sets that protection
-# rule, and limits the environment to the main branch, in GitHub settings.
+# apply and destroy run in the GitHub environment "azure-test", which is limited
+# to the main branch. Required reviewers are not available on this repository's
+# plan, so the approval is that only the repository owner can start a run.
 # A job in an environment signs in with a different OIDC subject
 # (repo:OWNER/REPO:environment:azure-test), so the managed identity needs a
 # second federated credential for it. Limit the environment to main first.
+#
+# For integration-eventhubs-private, choose apply. One run plans, checks policy,
+# deploys, reads back as built, tests drift and always tears down. A last step
+# runs even when the job is cancelled, and removes anything left behind.
 #
 # apply makes its own plan and applies that, not the plan from an earlier
 # "plan" run. Approval happens before the job starts, so before that plan.
 on:
   workflow_dispatch:
     inputs:
-      service:
-        description: Example to test
+      pattern:
+        description: Pattern to deploy (buildable patterns with a test kit, from the pattern catalogue)
         type: choice
         required: true
         options:
-          - virtual-network
+          - integration-eventhubs-private
+          - networking-vnet-standard
       action:
-        description: plan, then apply, then destroy
+        description: plan, then apply, then destroy. For Event Hubs, apply runs the whole test and always tears down
         type: choice
         required: true
         default: plan
@@ -36,7 +41,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: azure-test-${{ inputs.service }}
+  group: azure-test-${{ inputs.pattern }}
   cancel-in-progress: false
 
 jobs:
@@ -54,12 +59,25 @@ jobs:
       # The identity has rights on resource groups only.
       ARM_RESOURCE_PROVIDER_REGISTRATIONS: none
       TFSTATE_ACCOUNT: ${{ secrets.TFSTATE_ACCOUNT }}
-      SERVICE: ${{ inputs.service }}
+      # The example folder of the chosen pattern. A test keeps this map, the
+      # options above and the catalogue's terraform_root in step.
+      SERVICE: ${{ fromJSON('{"integration-eventhubs-private":"event-hubs","networking-vnet-standard":"virtual-network"}')[inputs.pattern] }}
       TF_IN_AUTOMATION: "true"
     defaults:
       run:
-        working-directory: infra/terraform/examples/${{ inputs.service }}
+        working-directory: infra/terraform/examples/${{ fromJSON('{"integration-eventhubs-private":"event-hubs","networking-vnet-standard":"virtual-network"}')[inputs.pattern] }}
     steps:
+      - name: Event Hubs runs only as apply
+        if: inputs.pattern == 'integration-eventhubs-private' && inputs.action != 'apply'
+        working-directory: .
+        run: |
+          echo "::error::Choose apply for integration-eventhubs-private. One run plans, checks, deploys, tests and always tears down, so plan and destroy on their own do nothing."
+          exit 1
+      # Keep the Azure CLI sign-in in this job's temporary folder, not the
+      # runner's home folder. Job-level env cannot read the runner context.
+      - name: Use a job-only Azure CLI folder
+        working-directory: .
+        run: echo "AZURE_CONFIG_DIR=$RUNNER_TEMP/azprofile" >> "$GITHUB_ENV"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -68,6 +86,7 @@ jobs:
           terraform_version: "1.17.3"
           terraform_wrapper: false
       - name: Use remote state
+        if: inputs.pattern != 'integration-eventhubs-private'
         run: |
           cat > backend.tf <<EOF
           terraform {
@@ -84,17 +103,62 @@ jobs:
           # This job holds a cloud token: use only the locked providers.
           terraform init -input=false -lockfile=readonly
       - name: Plan
-        if: inputs.action != 'destroy'
+        if: inputs.pattern != 'integration-eventhubs-private' && inputs.action != 'destroy'
         run: >-
           terraform plan -input=false -out=tf.plan
           -var-file="../../../tests/azure/$SERVICE.tfvars.json"
           -var="subscription_id=$ARM_SUBSCRIPTION_ID"
       - name: Apply
-        if: inputs.action == 'apply'
+        if: inputs.pattern != 'integration-eventhubs-private' && inputs.action == 'apply'
         run: terraform apply -input=false tf.plan
       - name: Destroy
-        if: inputs.action == 'destroy'
+        if: inputs.pattern != 'integration-eventhubs-private' && inputs.action == 'destroy'
         run: >-
           terraform destroy -input=false -auto-approve
           -var-file="../../../tests/azure/$SERVICE.tfvars.json"
           -var="subscription_id=$ARM_SUBSCRIPTION_ID"
+      # Event Hubs: one script plans, checks policy, applies, reads back as
+      # built, tests drift and always tears down. State stays on the runner.
+      # The identity can change only the pre-made group rg-aactest-evh-test-ci,
+      # so teardown empties that group and keeps it.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: inputs.pattern == 'integration-eventhubs-private' && inputs.action == 'apply'
+        with:
+          python-version: "3.12"
+      - name: Install checks
+        if: inputs.pattern == 'integration-eventhubs-private' && inputs.action == 'apply'
+        working-directory: .
+        # Exact versions and wheels only, so no package runs build code while
+        # this job can request an Azure token.
+        run: "pip install --only-binary=:all: -r scripts/requirements.txt"
+      - uses: open-policy-agent/setup-opa@b2b258e089860efaadaaf71bf6e3aecb4a3eeff1 # v2.4.0
+        if: inputs.pattern == 'integration-eventhubs-private' && inputs.action == 'apply'
+        with:
+          version: "1.23.0"
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        if: inputs.pattern == 'integration-eventhubs-private' && inputs.action == 'apply'
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Run the Event Hubs test
+        if: inputs.pattern == 'integration-eventhubs-private' && inputs.action == 'apply'
+        working-directory: .
+        run: >-
+          infra/tests/azure/event-hubs/run.sh australiaeast ci
+          "$ARM_SUBSCRIPTION_ID" "$RUNNER_TEMP/work" --keep-group
+      # Runs even when the job is cancelled or times out. It removes the lock,
+      # the namespace and everything else the test made, and fails loudly if
+      # anything is left.
+      - name: Remove anything the test left
+        if: always() && inputs.pattern == 'integration-eventhubs-private' && inputs.action == 'apply'
+        working-directory: .
+        run: >-
+          infra/tests/azure/event-hubs/teardown.sh australiaeast ci
+          "$ARM_SUBSCRIPTION_ID" --remove-leftovers --keep-group
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && inputs.pattern == 'integration-eventhubs-private' && inputs.action == 'apply'
+        with:
+          name: event-hubs-evidence
+          path: ${{ runner.temp }}/work/evidence.md
+          if-no-files-found: warn

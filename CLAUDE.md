@@ -17,6 +17,7 @@ Run commands from the repository root.
   someone other than the author reviews it against its standard)
 - `python scripts/check_as_built.py <service> --terraform-dir <dir>` (after a
   test deployment, read-only, uses your Azure CLI sign-in)
+- `actionlint -shellcheck= -pyflakes= .github/workflows/*.yml`
 - `python scripts/check_plain_writing.py` (`--write` lowers the baseline)
 - `python scripts/check_resource_coverage.py` (`--write` regenerates `COVERAGE.md`)
 - `python scripts/check_pattern_catalogue.py` (`--write` regenerates the
