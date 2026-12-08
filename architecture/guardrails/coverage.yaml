@@ -117,3 +117,13 @@ services:
       opa: infra/policy-as-code/opa/vnet/GR_003.rego
       opa_test: infra/policy-as-code/opa/vnet/GR_003_test.rego
       azure_policy: infra/policy-as-code/azure-policy/vnet/GR-003-vnet-tags.json
+  security/key-vault:
+    GR-001:
+      status: none
+      gaps: No automated check. The module disables public access, denies by default and creates a private endpoint.
+    GR-002:
+      status: none
+      gaps: No automated encryption or TLS check. The module sets neither.
+    GR-003:
+      status: none
+      gaps: No automated check. The module requires the four tags on its inputs.

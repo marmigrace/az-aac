@@ -1,0 +1,24 @@
+%% DDoS Protection platform, deployment view for Network Protection. Guidance 0.1, 2026-12-08.
+%% Nothing shown is implemented. Related: ../reference-architectures/networking/ddos-protection-platform.md
+flowchart TB
+  pipeline["Proposed: Terraform pipeline"]
+  state["External: protected Terraform state"]
+  subgraph tenant["Boundary: one tenant"]
+    subgraph platform["Scope: platform subscription"]
+      plan["Proposed: DDoS protection plan"]
+    end
+    subgraph consumer["Scope: consumer subscriptions and regions"]
+      perimeter["Consumer: spoke or perimeter network with public IPs"]
+      selfhub["Optional: self-managed hub network"]
+    end
+    vwanhub["External: Virtual WAN hub, not supported"]
+  end
+  pipeline -->|"read and write"| state
+  pipeline -->|"deploy"| plan
+  plan -->|"protects when associated"| perimeter
+  plan -->|"protects when associated"| selfhub
+  vwanhub -->|"hub connection"| perimeter
+  classDef proposed stroke-width:4px
+  classDef external stroke-width:1px,stroke-dasharray:5 5
+  class pipeline,plan proposed
+  class state,perimeter,selfhub,vwanhub external

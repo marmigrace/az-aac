@@ -1,0 +1,288 @@
+# Microsoft recommendations for Azure Key Vault and this repository's answer.
+# Edit this file, then run: python scripts/check_recommendations.py --write
+# Microsoft publishes no Well-Architected service guide for Key Vault. The rows
+# come from product and Well-Architected pages; the pillar grouping is this
+# repository's, not Microsoft's.
+version: 1
+service: Azure Key Vault
+service_guide: false
+source_url: https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault
+sources_checked: '2026-12-08'
+review_by: '2027-06-08'
+requirement_register: architecture/requirements/key-vault.yaml
+other_sources:
+- https://learn.microsoft.com/en-us/azure/well-architected/security/application-secrets
+- https://learn.microsoft.com/en-us/azure/reliability/reliability-key-vault
+- https://learn.microsoft.com/en-us/azure/key-vault/general/service-limits
+- https://learn.microsoft.com/en-us/azure/key-vault/general/overview-throttling
+- https://learn.microsoft.com/en-us/azure/key-vault/general/rbac-guide
+- https://learn.microsoft.com/en-us/azure/key-vault/general/backup
+- https://learn.microsoft.com/en-us/azure/key-vault/general/autorotation
+- https://learn.microsoft.com/en-us/azure/key-vault/general/alert
+recommendations:
+- id: KV-MS-001
+  pillar: reliability
+  section: configuration
+  summary: Use the Standard or Premium tier.
+  answer: in-code
+  evidence:
+  - infra/terraform/modules/security/key-vault/variables.tf
+  note: The module accepts only standard or premium, defaulting to standard; not deployed. The pillar grouping on this page is this repository's, not Microsoft's.
+- id: KV-MS-002
+  pillar: reliability
+  section: configuration
+  summary: Turn on soft delete and purge protection to stop accidental or malicious deletion.
+  answer: in-code
+  evidence:
+  - infra/terraform/modules/security/key-vault/main.tf
+  - infra/terraform/modules/security/key-vault/variables.tf
+  note: Soft delete is on; purge protection is on by default and irreversible. Retention defaults to 90 days and cannot be changed after creation. Not deployed.
+  requirements:
+  - KV-REQ-004
+  - KV-REQ-005
+- id: KV-MS-003
+  pillar: reliability
+  section: checklist
+  summary: For critical workloads, consider a multiregion strategy.
+  answer: you-do-it
+  evidence:
+  - architecture/patterns/security/private-key-vault.md
+  - architecture/runbooks/key-vault.md
+  note: Not designed. Brazil South, Brazil Southeast, West US 3 and unpaired regions have no Microsoft cross-region replication.
+  requirements:
+  - KV-REQ-012
+- id: KV-MS-004
+  pillar: reliability
+  section: checklist
+  summary: Retry with exponential backoff and cache secrets in memory where possible.
+  answer: you-do-it
+  evidence:
+  - architecture/patterns/security/private-key-vault.md
+  - architecture/runbooks/key-vault.md
+  note: Client behaviour is the consumer's.
+  requirements:
+  - KV-REQ-011
+- id: KV-MS-005
+  pillar: reliability
+  section: checklist
+  summary: Use a separate vault for each security or availability domain.
+  answer: you-do-it
+  evidence:
+  - architecture/patterns/security/private-key-vault.md
+  note: The pattern recommends one vault per application, region and environment.
+  requirements:
+  - KV-REQ-003
+- id: KV-MS-006
+  pillar: reliability
+  section: checklist
+  summary: Test restores regularly and include secret recovery in disaster recovery plans.
+  answer: you-do-it
+  evidence:
+  - architecture/runbooks/key-vault.md
+  note: Recovery steps are written; none has been tested.
+  requirements:
+  - KV-REQ-010
+- id: KV-MS-007
+  pillar: security
+  section: checklist
+  summary: Use one vault per application, region and environment, and per tenant in multitenant solutions.
+  answer: you-do-it
+  evidence:
+  - architecture/patterns/security/private-key-vault.md
+  - architecture/reference-architectures/security/secrets-key-management-platform.md
+  requirements:
+  - KV-REQ-003
+- id: KV-MS-008
+  pillar: security
+  section: configuration
+  summary: Use managed identities for application and service connections.
+  answer: you-do-it
+  evidence:
+  - architecture/patterns/security/private-key-vault.md
+  note: The module creates no identities for consumers.
+- id: KV-MS-009
+  pillar: security
+  section: configuration
+  summary: Use Azure RBAC, not legacy access policies.
+  answer: in-code
+  evidence:
+  - infra/terraform/modules/security/key-vault/main.tf
+  note: Legacy access policies are off with no input to turn them on. Not deployed. Switching an existing vault to RBAC invalidates its access policies and can cause outages.
+  requirements:
+  - KV-REQ-002
+- id: KV-MS-010
+  pillar: security
+  section: configuration
+  summary: Assign roles at vault scope rather than on individual keys, secrets or certificates.
+  answer: you-do-it
+  evidence:
+  - architecture/patterns/security/private-key-vault.md
+  note: The module creates no role assignments.
+  requirements:
+  - KV-REQ-008
+- id: KV-MS-011
+  pillar: security
+  section: configuration
+  summary: Give people least privilege through just-in-time roles with approval, multifactor authentication and Conditional Access.
+  answer: you-do-it
+  evidence:
+  - architecture/patterns/security/private-key-vault.md
+  note: Recommended in the pattern; Privileged Identity Management and Conditional Access are not designed.
+  requirements:
+  - KV-REQ-008
+- id: KV-MS-012
+  pillar: security
+  section: configuration
+  summary: Disable public network access and use private endpoints.
+  answer: in-code
+  evidence:
+  - infra/terraform/modules/security/key-vault/main.tf
+  note: Public access off, network rules deny by default and a private endpoint. Trusted-services bypass is off by default; it applies even with public access disabled. You supply the subnet, DNS zone and links. Not deployed.
+  requirements:
+  - KV-REQ-001
+- id: KV-MS-013
+  pillar: security
+  section: configuration
+  summary: Pin clients to TLS 1.2 or 1.3.
+  answer: you-do-it
+  evidence:
+  - architecture/patterns/security/private-key-vault.md
+  note: The module sets no TLS minimum.
+- id: KV-MS-014
+  pillar: security
+  section: configuration
+  summary: Turn on audit logging and alert on the logs.
+  answer: you-do-it
+  evidence:
+  - architecture/runbooks/key-vault.md
+  - infra/terraform/modules/security/key-vault/variables.tf
+  note: The module creates no diagnostic setting by default and no alerts.
+  requirements:
+  - KV-REQ-006
+- id: KV-MS-015
+  pillar: security
+  section: configuration
+  summary: Enable Microsoft Defender for Key Vault.
+  answer: you-do-it
+  evidence:
+  - architecture/patterns/security/private-key-vault.md
+  - architecture/runbooks/key-vault.md
+  note: Paid, and not configured by the module. Its response guidance still mentions access policies.
+- id: KV-MS-016
+  pillar: security
+  section: configuration
+  summary: Use Event Grid to react to vault events.
+  answer: you-do-it
+  evidence:
+  - architecture/runbooks/key-vault.md
+  note: No subscription is created.
+- id: KV-MS-017
+  pillar: security
+  section: configuration
+  summary: Use Azure Policy to govern vault configuration.
+  answer: not-covered
+  note: No Key Vault definition, assignment, Checkov check or OPA policy exists. Built-in definitions are listed by Microsoft; their effects were not checked.
+- id: KV-MS-018
+  pillar: security
+  section: checklist
+  summary: Rotate secrets and keys, automate rotation and be able to rotate in an emergency.
+  answer: you-do-it
+  evidence:
+  - architecture/runbooks/key-vault.md
+  note: Secret rotation is not built in. No automation exists. Microsoft suggests keys at least every two years and gives 60 to 90 days as an example for secrets.
+  requirements:
+  - KV-REQ-009
+- id: KV-MS-019
+  pillar: security
+  section: checklist
+  summary: Do not store configuration or customer data in the vault.
+  answer: you-do-it
+  evidence:
+  - architecture/patterns/security/private-key-vault.md
+- id: KV-MS-020
+  pillar: security
+  section: checklist
+  summary: Store certificates as certificate objects, not as secrets.
+  answer: you-do-it
+  evidence:
+  - architecture/patterns/security/private-key-vault.md
+- id: KV-MS-021
+  pillar: security
+  section: configuration
+  summary: Restrict backup and restore permissions and alert on their use.
+  answer: you-do-it
+  evidence:
+  - architecture/runbooks/key-vault.md
+  note: No role design or alert exists. A backup copy cannot be revoked.
+- id: KV-MS-022
+  pillar: cost-optimization
+  section: checklist
+  summary: Separate vaults freely, because extra vaults carry no vault charge.
+  answer: you-do-it
+  evidence:
+  - architecture/patterns/security/private-key-vault.md
+  note: Private endpoints, logging and operations still add cost. Pricing was not checked.
+  requirements:
+  - KV-REQ-003
+- id: KV-MS-023
+  pillar: cost-optimization
+  section: checklist
+  summary: Weigh the higher cost of HSM protection before choosing it.
+  answer: you-do-it
+  evidence:
+  - architecture/patterns/security/private-key-vault.md
+  - infra/terraform/modules/security/key-vault/variables.tf
+  note: The module defaults to standard.
+- id: KV-MS-024
+  pillar: operational-excellence
+  section: checklist
+  summary: Document recovery and a manual fallback for rotation.
+  answer: you-do-it
+  evidence:
+  - architecture/runbooks/key-vault.md
+  note: Untested.
+  requirements:
+  - KV-REQ-009
+  - KV-REQ-010
+- id: KV-MS-025
+  pillar: operational-excellence
+  section: configuration
+  summary: Alert on availability, latency, saturation and error codes.
+  answer: you-do-it
+  evidence:
+  - architecture/runbooks/key-vault.md
+  note: Microsoft's example thresholds are recorded; no alert is created.
+  requirements:
+  - KV-REQ-013
+- id: KV-MS-026
+  pillar: operational-excellence
+  section: checklist
+  summary: Back up vault items, and back up secrets only with a critical business justification.
+  answer: you-do-it
+  evidence:
+  - architecture/patterns/security/private-key-vault.md
+  - architecture/runbooks/key-vault.md
+  note: Microsoft conflict. The secure Key Vault page says to enable native backup; the backup page limits secret backup to critical need. Record a decision per vault. No backup is configured.
+- id: KV-MS-027
+  pillar: performance-efficiency
+  section: checklist
+  summary: Cache, spread traffic across vaults and regions and stagger deployments to stay within limits.
+  answer: you-do-it
+  evidence:
+  - architecture/runbooks/key-vault.md
+  note: Use the service limits page for figures; the reliability and throttling pages give some that conflict with it.
+  requirements:
+  - KV-REQ-011
+- id: KV-MS-028
+  pillar: performance-efficiency
+  section: checklist
+  summary: Do public-key operations locally with cached public key material.
+  answer: not-covered
+  note: Client cryptography design is not described.
+- id: KV-MS-029
+  pillar: performance-efficiency
+  section: checklist
+  summary: Prefer Microsoft Entra authentication to the target service over stored credentials.
+  answer: you-do-it
+  evidence:
+  - architecture/patterns/security/private-key-vault.md

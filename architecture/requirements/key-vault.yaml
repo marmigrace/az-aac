@@ -1,0 +1,300 @@
+# Key Vault requirement register. All requirements are recommended.
+# Read architecture/requirements/README.md before relying on any link.
+version: 1
+slice: KV
+requirements:
+  - id: KV-REQ-001
+    statement: The vault shall be reached through a private endpoint with public network access disabled.
+    status: recommended
+    source: architecture/patterns/security/private-key-vault.md, section "Purpose and selection"
+    selection_guide:
+      gap: No selection guide covers secret and key stores.
+    adr:
+      - architecture/adrs/0001-hub-spoke-private-link-networking.md
+    reference_architecture:
+      - architecture/reference-architectures/security/secrets-key-management-platform.md
+    pattern:
+      - architecture/patterns/security/private-key-vault.md
+    terraform:
+      - infra/terraform/modules/security/key-vault/main.tf
+    guardrail:
+      - architecture/guardrails/GR-001-network-isolation.md
+    validation:
+      - infra/terraform/modules/security/key-vault/tests/baseline.tftest.hcl
+      - scripts/tests/test_secure_module_settings.py
+    runbook:
+      - architecture/runbooks/key-vault.md
+
+  - id: KV-REQ-002
+    statement: Data access shall be authorised with Azure RBAC.
+    status: recommended
+    source: architecture/patterns/security/private-key-vault.md, section "Purpose and selection"
+    selection_guide:
+      gap: No selection guide covers secret and key stores.
+    adr:
+      gap: No ADR covers the permission model.
+    reference_architecture:
+      - architecture/reference-architectures/security/secrets-key-management-platform.md
+    pattern:
+      - architecture/patterns/security/private-key-vault.md
+    terraform:
+      - infra/terraform/modules/security/key-vault/main.tf
+    guardrail:
+      gap: No guardrail covers the vault permission model.
+    validation:
+      - infra/terraform/modules/security/key-vault/tests/baseline.tftest.hcl
+      - scripts/tests/test_secure_module_settings.py
+    runbook:
+      - architecture/runbooks/key-vault.md
+
+  - id: KV-REQ-003
+    statement: Each application, region and environment shall have its own vault.
+    status: recommended
+    source: architecture/reference-architectures/security/secrets-key-management-platform.md, section "Technical design and decisions"
+    selection_guide:
+      gap: No selection guide covers secret and key stores.
+    adr:
+      gap: No ADR covers vault boundaries.
+    reference_architecture:
+      - architecture/reference-architectures/security/secrets-key-management-platform.md
+    pattern:
+      - architecture/patterns/security/private-key-vault.md
+    terraform:
+      gap: The module creates one vault; it cannot decide how vaults are divided.
+    guardrail:
+      gap: No guardrail covers vault boundaries.
+    validation:
+      gap: No check reviews vault boundaries.
+    runbook:
+      gap: Vault boundaries are a design decision, not an operating step.
+
+  - id: KV-REQ-004
+    statement: Purge protection shall be enabled on every vault that is not a throwaway test vault.
+    status: recommended
+    source: architecture/patterns/security/private-key-vault.md, section "Golden component and parameters"
+    selection_guide:
+      gap: No selection guide covers secret and key stores.
+    adr:
+      gap: No ADR covers deletion protection.
+    reference_architecture:
+      - architecture/reference-architectures/security/secrets-key-management-platform.md
+    pattern:
+      - architecture/patterns/security/private-key-vault.md
+    terraform:
+      - infra/terraform/modules/security/key-vault/variables.tf
+    guardrail:
+      gap: No guardrail covers deletion protection.
+    validation:
+      - infra/terraform/modules/security/key-vault/tests/baseline.tftest.hcl
+    runbook:
+      - architecture/runbooks/key-vault.md
+
+  - id: KV-REQ-005
+    statement: The soft delete retention period shall be chosen before the vault is created.
+    status: recommended
+    source: architecture/patterns/security/private-key-vault.md, section "Golden component and parameters"
+    selection_guide:
+      gap: No selection guide covers secret and key stores.
+    adr:
+      gap: No ADR covers retention.
+    reference_architecture:
+      - architecture/reference-architectures/security/secrets-key-management-platform.md
+    pattern:
+      - architecture/patterns/security/private-key-vault.md
+    terraform:
+      - infra/terraform/modules/security/key-vault/variables.tf
+    guardrail:
+      gap: No guardrail covers retention.
+    validation:
+      gap: Input validation limits the range but cannot show the value was chosen.
+    runbook:
+      - architecture/runbooks/key-vault.md
+
+  - id: KV-REQ-006
+    statement: Vault audit events shall be sent to a monitored destination.
+    status: recommended
+    source: architecture/patterns/security/private-key-vault.md, section "Operations"
+    selection_guide:
+      gap: No selection guide covers secret and key stores.
+    adr:
+      gap: No ADR covers audit logging.
+    reference_architecture:
+      - architecture/reference-architectures/security/secrets-key-management-platform.md
+    pattern:
+      - architecture/patterns/security/private-key-vault.md
+    terraform:
+      gap: The module accepts diagnostic settings but creates none by default.
+    guardrail:
+      gap: No guardrail covers audit logging.
+    validation:
+      gap: No check requires a diagnostic setting.
+    runbook:
+      - architecture/runbooks/key-vault.md
+
+  - id: KV-REQ-007
+    statement: The vault and its private endpoint shall carry the four required tags.
+    status: recommended
+    source: architecture/guardrails/GR-003-mandatory-finops-tags.md
+    selection_guide:
+      gap: No selection guide covers secret and key stores.
+    adr:
+      gap: No ADR covers tags.
+    reference_architecture:
+      - architecture/reference-architectures/security/secrets-key-management-platform.md
+    pattern:
+      - architecture/patterns/security/private-key-vault.md
+    terraform:
+      - infra/terraform/modules/security/key-vault/variables.tf
+    guardrail:
+      - architecture/guardrails/GR-003-mandatory-finops-tags.md
+    validation:
+      - infra/terraform/modules/security/key-vault/tests/baseline.tftest.hcl
+    runbook:
+      gap: Tagging is a deployment setting, not an operating step.
+
+  - id: KV-REQ-008
+    statement: Data roles shall be assigned at vault scope with the narrowest role that works.
+    status: recommended
+    source: architecture/patterns/security/private-key-vault.md, section "Assumptions, dependencies and constraints"
+    selection_guide:
+      gap: No selection guide covers secret and key stores.
+    adr:
+      gap: No ADR covers role assignment.
+    reference_architecture:
+      - architecture/reference-architectures/security/secrets-key-management-platform.md
+    pattern:
+      - architecture/patterns/security/private-key-vault.md
+    terraform:
+      gap: The module creates no role assignments.
+    guardrail:
+      gap: No guardrail covers role scope.
+    validation:
+      gap: No access test or review exists.
+    runbook:
+      - architecture/runbooks/key-vault.md
+
+  - id: KV-REQ-009
+    statement: Each secret, key and certificate shall have a named owner with a tested rotation procedure.
+    status: recommended
+    source: architecture/reference-architectures/security/secrets-key-management-platform.md, section "Technical design and decisions"
+    selection_guide:
+      gap: No selection guide covers secret and key stores.
+    adr:
+      gap: No ADR covers item lifecycle.
+    reference_architecture:
+      - architecture/reference-architectures/security/secrets-key-management-platform.md
+    pattern:
+      - architecture/patterns/security/private-key-vault.md
+    terraform:
+      gap: The module creates no secrets, keys, certificates or rotation policies.
+    guardrail:
+      - architecture/guardrails/GR-002-encryption-and-tls.md
+    validation:
+      gap: No rotation exercise has been run.
+    runbook:
+      - architecture/runbooks/key-vault.md
+
+  - id: KV-REQ-010
+    statement: Recovery of deleted vaults and items shall be rehearsed.
+    status: recommended
+    source: architecture/reference-architectures/security/secrets-key-management-platform.md, section "Operating model and consumer lifecycle"
+    selection_guide:
+      gap: No selection guide covers secret and key stores.
+    adr:
+      gap: No ADR covers recovery.
+    reference_architecture:
+      - architecture/reference-architectures/security/secrets-key-management-platform.md
+    pattern:
+      - architecture/patterns/security/private-key-vault.md
+    terraform:
+      gap: Rehearsal is an operating activity.
+    guardrail:
+      gap: No guardrail covers recovery.
+    validation:
+      gap: No recovery exercise has been run.
+    runbook:
+      - architecture/runbooks/key-vault.md
+
+  - id: KV-REQ-011
+    statement: Consumers shall tolerate vault throttling through caching and retry with exponential backoff.
+    status: recommended
+    source: architecture/patterns/security/private-key-vault.md, section "Design considerations"
+    selection_guide:
+      gap: No selection guide covers secret and key stores.
+    adr:
+      gap: No ADR covers client behaviour.
+    reference_architecture:
+      - architecture/reference-architectures/security/secrets-key-management-platform.md
+    pattern:
+      - architecture/patterns/security/private-key-vault.md
+    terraform:
+      gap: Client behaviour is outside the module.
+    guardrail:
+      gap: No guardrail covers client behaviour.
+    validation:
+      gap: No load test exists.
+    runbook:
+      - architecture/runbooks/key-vault.md
+
+  - id: KV-REQ-012
+    statement: Regional loss of a vault shall be covered by a recovery design that meets agreed targets.
+    status: recommended
+    source: architecture/patterns/security/private-key-vault.md, section "Implementation variants"
+    selection_guide:
+      gap: No selection guide covers secret and key stores.
+    adr:
+      gap: No ADR covers regional recovery.
+    reference_architecture:
+      - architecture/reference-architectures/security/secrets-key-management-platform.md
+    pattern:
+      - architecture/patterns/security/private-key-vault.md
+    terraform:
+      gap: No multiregion design exists.
+    guardrail:
+      gap: No guardrail covers recovery.
+    validation:
+      gap: Targets are not set and nothing has been exercised.
+    runbook:
+      - architecture/runbooks/key-vault.md
+
+  - id: KV-REQ-013
+    statement: Alerts for vault availability, latency, saturation and errors shall reach a named responder.
+    status: recommended
+    source: architecture/runbooks/key-vault.md, section "Signals and alerts"
+    selection_guide:
+      gap: No selection guide covers secret and key stores.
+    adr:
+      gap: No ADR covers alerting.
+    reference_architecture:
+      - architecture/reference-architectures/security/secrets-key-management-platform.md
+    pattern:
+      - architecture/patterns/security/private-key-vault.md
+    terraform:
+      gap: The module creates no alerts.
+    guardrail:
+      gap: No guardrail covers alerting.
+    validation:
+      gap: No alert has been created or tested.
+    runbook:
+      - architecture/runbooks/key-vault.md
+
+  - id: KV-REQ-014
+    statement: Tools that manage the vault shall use control plane API version 2026-02-01 or later before 27 February 2027.
+    status: recommended
+    source: architecture/reference-architectures/security/secrets-key-management-platform.md, section "Technical design and decisions"
+    selection_guide:
+      gap: No selection guide covers secret and key stores.
+    adr:
+      gap: No ADR covers API versions.
+    reference_architecture:
+      - architecture/reference-architectures/security/secrets-key-management-platform.md
+    pattern:
+      - architecture/patterns/security/private-key-vault.md
+    terraform:
+      - infra/terraform/modules/security/key-vault/README.md
+    guardrail:
+      gap: No guardrail covers API versions.
+    validation:
+      gap: No check reads the API versions that other tooling uses.
+    runbook:
+      - architecture/runbooks/key-vault.md
