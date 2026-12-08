@@ -115,6 +115,10 @@ record() { # step name status note
 
 show_tail() { tail -n 15 "$1" | scrub >&2; }
 
+# CI runners get coloured Terraform output, and the colour codes sit inside the
+# lines this script reads, such as "Plan: N to add".
+export TF_CLI_ARGS_init=-no-color TF_CLI_ARGS_plan=-no-color TF_CLI_ARGS_apply=-no-color
+export TF_CLI_ARGS_destroy=-no-color TF_CLI_ARGS_output=-no-color
 tf() { terraform -chdir="$TFDIR" "$@"; }
 # Redirect inside the function, not on the call. Bash 3.2 (macOS) skips the
 # INT trap when a function call carries a redirection and Ctrl-C arrives.
