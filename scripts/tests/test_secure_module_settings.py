@@ -340,10 +340,58 @@ def test_event_hubs_module_writes_only_the_consumer_groups():
     }
 
 
+KEY_VAULT_CALL = expected(
+    source='"Azure/avm-res-keyvault-vault/azurerm"',
+    version='"0.13.2"',
+    name="var.name",
+    parent_id="var.parent_id",
+    location="var.location",
+    tenant_id="var.tenant_id",
+    tags="var.tags",
+    sku_name="var.sku_name",
+    soft_delete_retention_days="var.soft_delete_retention_days",
+    purge_protection_enabled="var.purge_protection",
+    legacy_access_policies_enabled="false",
+    public_network_access_enabled="false",
+    network_acls="local.network_acls",
+    private_endpoints="local.private_endpoints",
+    private_endpoints_manage_dns_zone_group="true",
+    enabled_for_deployment="false",
+    enabled_for_disk_encryption="false",
+    enabled_for_template_deployment="false",
+    diagnostic_settings="var.diagnostic_settings",
+    lock="var.lock",
+    enable_telemetry="var.enable_telemetry",
+)
+
+KEY_VAULT_LOCALS = expected(
+    network_acls="""{
+      default_action = "Deny"
+      bypass         = var.trusted_service_access_enabled ? "AzureServices" : "None"
+    }""",
+    private_endpoints="""{
+      vault = {
+        name                          = "pep-${var.name}"
+        subnet_resource_id            = var.private_endpoint_subnet_id
+        private_dns_zone_resource_ids = [var.private_dns_zone_id]
+        tags                          = var.tags
+      }
+    }""",
+)
+
+
+def test_key_vault_module_call_and_locals_are_unchanged():
+    calls, local_values = module_calls_and_locals("modules/security/key-vault")
+    assert list(calls) == ["vault"]
+    assert calls["vault"] == KEY_VAULT_CALL
+    assert local_values == KEY_VAULT_LOCALS
+
+
 def test_nothing_outside_main_tf_can_change_the_settings():
     for module_directory in (
         "modules/data/postgresql-flexible-server",
         "modules/containers/kubernetes-service",
+        "modules/security/key-vault",
     ):
         directory = TERRAFORM / module_directory
         assert not list(directory.glob("*override.tf*"))
@@ -389,6 +437,15 @@ def test_postgresql_example_passes_every_module_input():
 def test_event_hubs_example_passes_every_module_input():
     assert_example_passes_every_input(
         "event-hubs", "modules/integration/event-hubs", {}
+    )
+
+
+def test_key_vault_example_passes_every_module_input():
+    # The root builds parent_id from the subscription and resource group.
+    assert_example_passes_every_input(
+        "key-vault",
+        "modules/security/key-vault",
+        {"parent_id": "local.parent_id"},
     )
 
 

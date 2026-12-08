@@ -4,7 +4,7 @@ Generated from [architecture/resource-coverage.yaml](architecture/resource-cover
 
 ✓ present, ○ outline only, – none. Present does not mean complete, reviewed or approved. `partial` policy checks are listed in [guardrail coverage](architecture/guardrails/coverage.yaml). Recommendations is the Microsoft service guide and Well-Architected mapping. Ownership and approval are the adopting organisation's, so they are not tracked here.
 
-**73 resources:** 42 full, 27 outline and 4 missing reference architectures, 7 patterns, 5 Terraform modules, 5 with policy checks, 5 recommendation tables, 4 runbooks, 0 tested in Azure.
+**73 resources:** 46 full, 27 outline and 0 missing reference architectures, 8 patterns, 6 Terraform modules, 5 with policy checks, 6 recommendation tables, 5 runbooks, 0 tested in Azure.
 
 ## Networking
 
@@ -17,10 +17,10 @@ Generated from [architecture/resource-coverage.yaml](architecture/resource-cover
 | Hybrid connectivity (incl. ExpressRoute) | ✓ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
 | Edge traffic management | ✓ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
 | Regional traffic management | ✓ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
-| Bastion | – | – | – | – | – | – | – | – | – | – | – | – |
-| NAT Gateway | – | – | – | – | – | – | – | – | – | – | – | – |
-| Virtual WAN | – | – | – | – | – | – | – | – | – | – | – | – |
-| DDoS Protection | – | – | – | – | – | – | – | – | – | – | – | – |
+| Bastion | ✓ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
+| NAT Gateway | ✓ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
+| Virtual WAN | ✓ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
+| DDoS Protection | ✓ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
 
 ## Containers
 
@@ -98,7 +98,7 @@ Generated from [architecture/resource-coverage.yaml](architecture/resource-cover
 | Resource | RA | Patterns | Terraform | Deploy root | Policy checks | Recommendations | Requirements | ADRs | Runbook | Service guide | Sources checked | Tested in Azure |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | Identity and access (incl. managed identities) | ✓ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
-| Secrets and keys (Key Vault) | ✓ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
+| Secrets and keys (Key Vault) | ✓ | 1 | ✓ | ✓ | – | ✓ | ✓ | – | ✓ | – | 2026-12-08 | – |
 | Defender for Cloud | ✓ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
 | Entra External ID | ○ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
 

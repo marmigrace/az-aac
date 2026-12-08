@@ -1,0 +1,29 @@
+%% Virtual WAN platform, logical view. Guidance 0.1, 2026-12-08. Nothing shown is implemented.
+%% Related: ../reference-architectures/networking/virtual-wan-platform.md
+flowchart LR
+  branch["External: branch sites"]
+  onprem["External: on-premises via ExpressRoute"]
+  users["External: remote users"]
+  internet["External: internet"]
+  subgraph wan["Responsibility boundary: one Standard virtual WAN (proposed)"]
+    hub1["Proposed: virtual hub, region A"]
+    hub2["Proposed: virtual hub, region B"]
+    fw["Optional: firewall or NVA in secured hub A"]
+  end
+  subgraph spokes["Trust boundary: consumer spoke networks"]
+    spoke1["Consumer: workload spoke"]
+    shared["Proposed: shared services spoke (DNS, Bastion)"]
+  end
+  branch -->|"IPsec VPN"| hub1
+  onprem -->|"private peering, not encrypted by default"| hub1
+  users -->|"user VPN"| hub1
+  hub1 -->|"full mesh"| hub2
+  hub2 -->|"full mesh"| hub1
+  hub1 -->|"routing intent"| fw
+  fw -->|"allowed flows"| spoke1
+  fw -->|"allowed flows"| shared
+  fw -->|"allowed egress"| internet
+  classDef proposed stroke-width:4px
+  classDef external stroke-width:1px,stroke-dasharray:5 5
+  class hub1,hub2,fw,shared proposed
+  class branch,onprem,users,internet,spoke1 external
