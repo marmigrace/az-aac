@@ -18,8 +18,8 @@ Choose storage by data type, access patterns, performance, durability, and recov
 | In scope | Out of scope |
 | --- | --- |
 | Blob Storage, including Data Lake Storage Gen2, Azure Files, Azure NetApp Files and managed disks | Logs, metrics and traces, which go to the landing zone's Log Analytics workspace |
-|  | Data transfer appliances, such as Azure Data Box and Azure Stack Edge |
-|  | Detailed design for a chosen technology is covered by its Reference Architecture ([Blob Storage](../reference-architectures/data/azure-blob-storage-platform.md), [Data Lake Storage Gen2](../reference-architectures/data/azure-data-lake-storage-gen2-platform.md), [Azure Files](../reference-architectures/data/azure-files-platform.md), [NetApp Files](../reference-architectures/data/azure-netapp-files-platform.md), [managed disks](../reference-architectures/data/azure-managed-disks-platform.md)) and Cloud Patterns. |
+| | Data transfer appliances, such as Azure Data Box and Azure Stack Edge |
+| | Detailed design for a chosen technology is covered by its Reference Architecture ([Blob Storage](../reference-architectures/data/azure-blob-storage-platform.md), [Data Lake Storage Gen2](../reference-architectures/data/azure-data-lake-storage-gen2-platform.md), [Azure Files](../reference-architectures/data/azure-files-platform.md), [NetApp Files](../reference-architectures/data/azure-netapp-files-platform.md), [managed disks](../reference-architectures/data/azure-managed-disks-platform.md)) and Cloud Patterns. |
 
 ## 2. Selection Guidance
 
@@ -75,7 +75,7 @@ Microsoft runs the platform for Blob Storage, Azure Files and Azure NetApp Files
 | Technology | Data | Access | Suits |
 | --- | --- | --- | --- |
 | Blob Storage | Unstructured objects | HTTPS REST API | Documents and images, backup, archive, data lake |
-| Azure Files | Files | SMB 3.1.1 and HTTPS. NFS 4.1 is generally available on SSD shares; NFS on HDD shares is in preview ([NFS file shares](https://learn.microsoft.com/en-us/azure/storage/files/files-nfs-protocol)). Azure Files does not provide SMB and NFS access to the same share; Azure NetApp Files supports dual-protocol volumes. Confirm NFS version and identity mapping. Microsoft Learn: https://learn.microsoft.com/en-us/azure/storage/files/files-smb-protocol and https://learn.microsoft.com/en-us/azure/azure-netapp-files/dual-protocol-permission-behaviors | Windows and Linux file servers, shared volumes for containers |
+| Azure Files | Files | SMB 3.1.1 and HTTPS. NFS 4.1 is generally available on SSD shares; NFS on HDD shares is in preview ([NFS file shares](https://learn.microsoft.com/en-us/azure/storage/files/files-nfs-protocol)). Azure Files does not provide SMB and NFS access to the same share; Azure NetApp Files supports dual-protocol volumes. Confirm NFS version and identity mapping. Microsoft Learn: <https://learn.microsoft.com/en-us/azure/storage/files/files-smb-protocol> and <https://learn.microsoft.com/en-us/azure/azure-netapp-files/dual-protocol-permission-behaviors> | Windows and Linux file servers, shared volumes for containers |
 | Azure NetApp Files | Files | NFS, SMB | Enterprise NAS, SAP and high-performance workloads |
 | Managed disks | Block | Attached to a virtual machine | Operating system and data disks for applications on virtual machines |
 
@@ -83,7 +83,7 @@ Microsoft runs the platform for Blob Storage, Azure Files and Azure NetApp Files
 
 | Technology | Encryption at rest | Ways to save |
 | --- | --- | --- |
-| Azure Files | On by default | Choose HDD or SSD media by workload performance needs. Provisioned v2 is Microsoft's recommended billing model for new file shares; eligible HDD shares also support pay-as-you-go. Compare capacity, IOPS, throughput and transaction costs. NFS is generally available on SSD; NFS on HDD is in preview ([NFS file shares](https://learn.microsoft.com/en-us/azure/storage/files/files-nfs-protocol)). Microsoft Learn: https://learn.microsoft.com/en-au/azure/storage/files/understanding-billing |
+| Azure Files | On by default | Choose HDD or SSD media by workload performance needs. Provisioned v2 is Microsoft's recommended billing model for new file shares; eligible HDD shares also support pay-as-you-go. Compare capacity, IOPS, throughput and transaction costs. NFS is generally available on SSD; NFS on HDD is in preview ([NFS file shares](https://learn.microsoft.com/en-us/azure/storage/files/files-nfs-protocol)). Microsoft Learn: <https://learn.microsoft.com/en-au/azure/storage/files/understanding-billing> |
 | Azure NetApp Files | On by default | Service level matched to the performance needed |
 | Managed disks | On by default. Azure Disk Encryption retires on 15 September 2028 ([disk encryption options](https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-overview)). Microsoft recommends encryption at host, which also covers temp disks, caches and data in transit to storage | Standard SSD where Premium SSD performance isn't needed |
 

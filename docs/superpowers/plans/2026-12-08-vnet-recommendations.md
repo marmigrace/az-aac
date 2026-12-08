@@ -31,6 +31,7 @@
 **Files:** Create `scripts/check_recommendations.py`, `schemas/recommendations.schema.json`, `scripts/tests/test_recommendations.py`; modify `schemas/doc-frontmatter.schema.json`, `scripts/validate_docs.py`, `.github/workflows/validate.yml`, `CLAUDE.md`.
 
 **Interfaces:**
+
 - `row_errors(register: dict, known: set[str], root: Path) -> list[str]`
 - `render(register: dict, known: set[str]) -> str`
 - `main()`; `--write` regenerates the tables.
