@@ -22,6 +22,14 @@ Microsoft states that tags set on a cluster
 [do not apply to node pools](https://learn.microsoft.com/azure/aks/use-tags),
 so the module sets `var.tags` on both node pools.
 
+## Updates to AKS resources
+
+The Checkov checks fail any `azapi_update_resource` on a cluster or node pool
+that does not state the checked values, even if the update leaves them alone.
+Checkov drops values that are unknown at plan time, so it cannot tell the two
+apart. The OPA policies read `after_unknown` and judge only what an update sets
+or cannot know.
+
 ## Why GR-002 has no check
 
 The module configures no TLS or disk encryption setting for the cluster, so

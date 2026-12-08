@@ -67,11 +67,8 @@ class GR003AksTags(BaseResourceCheck):
                 for pool in map(unwrap, pools):
                     found.append(get(pool, "tags") if isinstance(pool, dict) else None)
 
-        # An update only changes what it sets, so unset tags are not decided.
-        if update:
-            found = [tags for tags in found if tags is not ABSENT]
-            if not found:
-                return CheckResult.UNKNOWN
+        # Updates must state the tags too: Checkov drops values that are unknown
+        # at plan time, so "not set" and "unknown" cannot be told apart.
         if all(tagged(tags) for tags in found):
             return CheckResult.PASSED
         return CheckResult.FAILED

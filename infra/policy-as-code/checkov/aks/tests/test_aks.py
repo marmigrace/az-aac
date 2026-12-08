@@ -49,7 +49,7 @@ class PlanTest(unittest.TestCase):
 
     def test_tags(self):
         self.assert_scan("plan-avm-pass", "CKV_AAC_AKS_003", [CLUSTER, POOL, UPDATE], [])
-        # The module sets no tags on the user node pool. This is a real finding.
+        # This fixture is a plan with an untagged user node pool.
         self.assert_scan("plan-avm-module-asis", "CKV_AAC_AKS_003", [CLUSTER, UPDATE], [POOL])
         self.assert_scan("plan-avm-fail", "CKV_AAC_AKS_003", [], [CLUSTER, POOL, UPDATE])
 
@@ -87,7 +87,9 @@ class UnitTest(unittest.TestCase):
                 self.assertEqual(run(CLUSTER_TYPE, properties), CheckResult.FAILED)
         for value, expected in ((False, CheckResult.PASSED), (True, CheckResult.FAILED), (None, CheckResult.FAILED)):
             self.assertEqual(run(POOL_TYPE, {"enableNodePublicIP": value}), expected)
-        self.assertEqual(run(CLUSTER_TYPE, {"kubernetesVersion": "1"}, "azapi_update_resource"), CheckResult.UNKNOWN)
+        # Checkov drops values unknown at plan time, so a missing value must fail.
+        self.assertEqual(run(CLUSTER_TYPE, {"kubernetesVersion": "1"}, "azapi_update_resource"), CheckResult.FAILED)
+        self.assertEqual(run(POOL_TYPE, {}, "azapi_update_resource"), CheckResult.FAILED)
         self.assertEqual(run(POOL_TYPE, {"enableNodePublicIP": False}, "azapi_update_resource"), CheckResult.PASSED)
         self.assertEqual(run(POOL_TYPE, {"enableNodePublicIP": True}, "azapi_update_resource"), CheckResult.FAILED)
         self.assertEqual(run("Microsoft.Authorization/locks@2020-05-01", {}), CheckResult.UNKNOWN)
@@ -103,7 +105,7 @@ class UnitTest(unittest.TestCase):
         self.assertEqual(cluster(tags=[TAGS], body=[{"properties": {"agentPoolProfiles": [{"name": "a"}]}}]), CheckResult.FAILED)
         self.assertEqual(check.scan_resource_conf({"type": [POOL_TYPE], "body": [{"properties": {}}]}), CheckResult.FAILED)
         check.entity_type = "azapi_update_resource"
-        self.assertEqual(check.scan_resource_conf({"type": [POOL_TYPE], "body": [{"properties": {}}]}), CheckResult.UNKNOWN)
+        self.assertEqual(check.scan_resource_conf({"type": [POOL_TYPE], "body": [{"properties": {}}]}), CheckResult.FAILED)
         self.assertEqual(check.scan_resource_conf({"type": [POOL_TYPE], "body": [{"properties": {"tags": TAGS}}]}), CheckResult.PASSED)
         self.assertEqual(check.scan_resource_conf({"type": [POOL_TYPE], "body": ["${var.body}"]}), CheckResult.FAILED)
 
