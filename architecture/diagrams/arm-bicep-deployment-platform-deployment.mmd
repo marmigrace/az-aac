@@ -1,0 +1,20 @@
+flowchart TB
+  pipeline["Recommended: deployment pipeline"]
+  endpoint["External: management.azure.com, global endpoint"]
+  subgraph mg["Management group (adopter input)"]
+    mgstack["Optional: management group stack"]
+    subgraph sub["Subscription"]
+      substack["Recommended: subscription stack, includes the resource group"]
+      spec["Optional: template spec"]
+      subgraph rg["Resource group, location holds metadata"]
+        rgstack["Optional: resource group stack, group deletion bypasses deny"]
+        res["External: workload resources"]
+      end
+    end
+  end
+
+  pipeline -->|"deploy"| endpoint
+  endpoint -->|"apply at chosen scope"| mg
+  substack -.->|"manages group and resources"| res
+  rgstack -.->|"manages"| res
+  spec -.->|"supplies template"| pipeline

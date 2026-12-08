@@ -1,0 +1,23 @@
+flowchart LR
+  author["External: deployment owner"]
+  repo["Recommended: template repository"]
+  reviewer["External: reviewer"]
+  subgraph pipe["Trust boundary: pipeline"]
+    pipeline["Recommended: pipeline with deployment identity"]
+  end
+  subgraph azure["Trust boundary: Azure control plane"]
+    arm["External: Azure Resource Manager"]
+    stack["Recommended: deployment stack"]
+    resources["External: managed resources"]
+  end
+  vault["Optional: Key Vault parameter"]
+  activity["External: activity log and alerts"]
+
+  author -->|"commit"| repo
+  reviewer -->|"approve change and preview"| repo
+  repo -->|"release"| pipeline
+  pipeline -->|"validate, what-if, deploy over HTTPS"| arm
+  arm -->|"create or update"| stack
+  stack -.->|"manage, delete or detach, deny"| resources
+  arm -->|"read secret"| vault
+  arm -.->|"record operations"| activity

@@ -4,7 +4,7 @@ Generated from [architecture/resource-coverage.yaml](architecture/resource-cover
 
 ✓ present, ○ outline only, – none. Present does not mean complete, reviewed or approved. `partial` policy checks are listed in [guardrail coverage](architecture/guardrails/coverage.yaml). Recommendations is the Microsoft service guide and Well-Architected mapping. Ownership and approval are the adopting organisation's, so they are not tracked here.
 
-**73 resources:** 46 full, 27 outline and 0 missing reference architectures, 8 patterns, 6 Terraform modules, 5 with policy checks, 6 recommendation tables, 5 runbooks, 0 tested in Azure.
+**73 resources:** 52 full, 21 outline and 0 missing reference architectures, 8 patterns, 6 Terraform modules, 5 with policy checks, 6 recommendation tables, 5 runbooks, 0 tested in Azure.
 
 ## Networking
 
@@ -109,12 +109,12 @@ Generated from [architecture/resource-coverage.yaml](architecture/resource-cover
 | Azure Monitor (incl. Application Insights) | ✓ | 1 | – | – | – | – | – | – | – | – | 2026-12-08 | – |
 | Backup | ✓ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
 | Site Recovery | ✓ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
-| Network Watcher | ○ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
-| Automation | ○ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
-| Chaos Studio | ○ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
-| Portal dashboards | ○ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
-| Database watcher (retiring) | ○ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
-| ARM and Bicep deployment | ○ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
+| Network Watcher | ✓ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
+| Automation | ✓ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
+| Chaos Studio | ✓ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
+| Portal dashboards | ✓ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
+| Database watcher (retiring) | ✓ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
+| ARM and Bicep deployment | ✓ | – | – | – | – | – | – | – | – | – | 2026-12-08 | – |
 
 ## Governance
 

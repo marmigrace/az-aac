@@ -1,0 +1,20 @@
+flowchart TB
+  deploy["Recommended: reviewed pipeline and protected state"]
+  subgraph primary["Primary region (adopter input)"]
+    account["Recommended: Automation account per environment or duty"]
+    subgraph vnet["Virtual network (external)"]
+      workers["Optional: hybrid worker VMs, two or more"]
+      endpoint["Optional: private endpoints, hybrid-only accounts, no cloud jobs"]
+    end
+    workspace["External: Log Analytics workspace"]
+  end
+  subgraph secondary["Secondary region (adopter input)"]
+    replica["Optional: replica Automation account"]
+  end
+
+  deploy -->|"deploys"| account
+  deploy -->|"deploys"| workers
+  deploy -.->|"redeploys content and settings"| replica
+  endpoint -.->|"private link to"| account
+  workers -->|"collect jobs"| endpoint
+  account -->|"diagnostic settings"| workspace

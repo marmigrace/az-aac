@@ -1,0 +1,22 @@
+flowchart LR
+  operator["External: authorised operator or pipeline"]
+  subgraph control["Trust boundary: fault injection control"]
+    workspace["Recommended: Chaos Studio Workspace and Scenarios"]
+    identity["Recommended: Workspace managed identity"]
+  end
+  subgraph targets["Trust boundary: workload under test (external)"]
+    resources["External: target resources in scope"]
+    agent["Optional: agent on target VM that has a managed identity"]
+  end
+  health["External: workload health signals"]
+  recovery["External: recovery owner and runbooks"]
+  report["Recommended: restricted run report store"]
+
+  operator -->|"validate, run, cancel"| workspace
+  workspace -->|"uses"| identity
+  identity -->|"service-direct actions"| resources
+  agent -->|"outbound TCP 443"| workspace
+  resources -.->|"telemetry"| health
+  operator -->|"download and file report"| report
+  health -.->|"stop decision"| operator
+  recovery -->|"restore state"| resources
