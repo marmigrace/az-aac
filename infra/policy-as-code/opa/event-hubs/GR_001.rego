@@ -27,15 +27,28 @@ deny contains msg if {
 	msg := sprintf("GR-001 %s: public network access must be explicitly disabled", [namespace.address])
 }
 
-closed_rules(namespace) if {
+rules_closed(namespace) if {
 	object.get(namespace.change.after_unknown, "network_rulesets", false) != true
 	count(namespace.change.after.network_rulesets) == 1
-	set_to(namespace, ["network_rulesets", 0, "default_action"], {"Deny"})
 	set_to(namespace, ["network_rulesets", 0, "public_network_access_enabled"], {false})
 }
 
 deny contains msg if {
 	some namespace in namespaces
-	not closed_rules(namespace)
-	msg := sprintf("GR-001 %s: network rules must default to Deny with public access disabled", [namespace.address])
+	not rules_closed(namespace)
+	msg := sprintf("GR-001 %s: network rules must explicitly disable public access", [namespace.address])
+}
+
+public_access_off(namespace) if {
+	set_to(namespace, ["public_network_access_enabled"], {false})
+	rules_closed(namespace)
+}
+
+# default_action has no effect while public access is off. It is required once a
+# public path is open, so an approved exception for that path does not cover it.
+deny contains msg if {
+	some namespace in namespaces
+	not public_access_off(namespace)
+	not set_to(namespace, ["network_rulesets", 0, "default_action"], {"Deny"})
+	msg := sprintf("GR-001 %s: network rules must default to Deny when public access is not disabled", [namespace.address])
 }

@@ -13,20 +13,21 @@ def unwrap(value):
 class GR001EventHubsNetwork(BaseResourceCheck):
     def __init__(self):
         super().__init__(
-            name="GR-001 Event Hubs public network access must be disabled and network rules must deny by default",
+            name="GR-001 Event Hubs public network access must be disabled on the namespace and in its network rules",
             id="CKV_AAC_EH_001",
             categories=(CheckCategories.NETWORKING,),
             supported_resources=("azurerm_eventhub_namespace",),
         )
 
     def scan_resource_conf(self, conf):
-        # Missing, unknown and unresolved values are never False or "Deny", so they fail.
+        # Missing, unknown and unresolved values are never False, so they fail.
+        # default_action is not read: it has no effect while public access is off,
+        # and any open public path already fails here.
         rules = unwrap(conf.get("network_rulesets"))
         if (
             unwrap(conf.get("public_network_access_enabled")) is False
             and isinstance(rules, dict)
             and unwrap(rules.get("public_network_access_enabled")) is False
-            and unwrap(rules.get("default_action")) == "Deny"
         ):
             return CheckResult.PASSED
         return CheckResult.FAILED
