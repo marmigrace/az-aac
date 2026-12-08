@@ -46,7 +46,7 @@ def opt(args, name):
 '''
 
 AZ = '''
-import os, sys
+import os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
 a = sys.argv[1:]
@@ -56,7 +56,14 @@ env = os.environ
 GUID = "00000000-0000-0000-0000-000000000001"
 TYPES = {"vnet": "Microsoft.Network/virtualNetworks", "zone": "Microsoft.Network/privateDnsZones",
          "link": "Microsoft.Network/privateDnsZones/virtualNetworkLinks", "ns": "Microsoft.EventHub/namespaces",
-         "pe": "Microsoft.Network/privateEndpoints", "nic": "Microsoft.Network/networkInterfaces"}
+         "pe": "Microsoft.Network/privateEndpoints", "nic": "Microsoft.Network/networkInterfaces",
+         "kv": "Microsoft.KeyVault/vaults"}
+NS_LOCK = "/subscriptions/" + GUID + "/resourceGroups/rg-aactest-evh-test-001/providers/Microsoft.EventHub/namespaces/ns/providers/Microsoft.Authorization/locks/lock-ns"
+OTHER_LOCK = "/subscriptions/" + GUID + "/resourceGroups/rg-other/providers/Microsoft.EventHub/namespaces/ns/providers/Microsoft.Authorization/locks/lock-other"
+GROUP_LOCK = "/subscriptions/" + GUID + "/resourceGroups/rg-aactest-evh-test-001/providers/Microsoft.Authorization/locks/owner-lock"
+LEAK = "-".join(["11111111", "2222", "3333", "4444", "555555555555"])
+if env.get("SC_ACCOUNT_ID_STDERR") and a[:2] == ["account", "show"] and "--only-show-errors" not in a:
+    sys.stderr.write("WARNING: object " + LEAK + " in /subscriptions/" + LEAK + "\\n")
 def out(text): print(text)
 if a[:2] == ["account", "show"]:
     out(env.get("SC_SUB_NAME", "stub-subscription") if opt(a, "--query") == "name" else GUID); sys.exit(0)
@@ -68,10 +75,13 @@ if a[:2] == ["group", "show"]:
     if not st["group"]: sys.exit(1)
     out("aac-event-hubs-test" if st["tag"] and "created-by" in (opt(a, "--query") or "") else ""); sys.exit(0)
 if a[:2] == ["group", "create"]:
-    st["group"] = True; st["tag"] = "created-by=aac-event-hubs-test" in a; save(st); sys.exit(0)
+    st["group"] = True; st["tag"] = "created-by=aac-event-hubs-test" in a; save(st)
+    if env.get("SC_SLEEP_AFTER_GROUP_CREATE"):
+        open(os.path.join(D, "ready"), "w").write("x"); time.sleep(60)
+    sys.exit(0)
 if a[:2] == ["group", "delete"]:
     if env.get("SC_GROUP_DELETE_FAILS"): sys.exit(1)
-    st.update(group=False, tag=False, res=[], lock=False); save(st); sys.exit(0)
+    st.update(group=False, tag=False, res=[], lock=False, glock=False); save(st); sys.exit(0)
 if a[0] == "network":
     kind = {"vnet": "vnet", "zone": "zone"}.get(a[2])
     if a[2] == "vnet" and a[3] == "subnet": kind, verb, name = "subnet", a[4], opt(a, "-n")
@@ -91,6 +101,9 @@ if a[0] == "network":
         out(base + {"subnet": "virtualNetworks/v/subnets/", "zone": "privateDnsZones/", "vnet": "virtualNetworks/", "link": "x/"}[kind] + name)
     sys.exit(0)
 if a[:2] == ["resource", "list"]:
+    if env.get("SC_LEAK_ON_LIST"):
+        sys.stderr.write("ERROR: denied on /subscriptions/" + LEAK + "/resourceGroups/x, correlation " + LEAK + "\\n"); sys.exit(1)
+    if env.get("SC_TYPE_LIST_FAILS") and opt(a, "--query") == "[].type": sys.exit(1)
     present = [TYPES[k] for k in st["res"] if k in TYPES]
     q = opt(a, "--query")
     rt = opt(a, "--resource-type")
@@ -107,12 +120,16 @@ if a[:2] == ["resource", "delete"]:
     kind = opt(a, "--ids").split(":", 1)[1]
     st["res"] = [r for r in st["res"] if r != kind and not (kind == "vnet" and r == "subnet") and not (kind == "pe" and r == "nic")]; save(st); sys.exit(0)
 if a[:2] == ["lock", "delete"]:
-    st["lock"] = False; save(st); sys.exit(0)
+    if opt(a, "--ids") == NS_LOCK: st["lock"] = False
+    elif opt(a, "--ids") == OTHER_LOCK: st["olock"] = False
+    else: st["glock"] = False
+    save(st); sys.exit(0)
 if a[:2] == ["lock", "list"]:
+    held = ([(NS_LOCK, "lock-ns")] if st["lock"] else []) + ([(GROUP_LOCK, "owner-lock")] if st.get("glock") else []) + ([(OTHER_LOCK, "lock-other")] if st.get("olock") else [])
     if opt(a, "--query") == "[].[id,name]":
-        if st["lock"]: out("id:lock\tlock-name")
-    elif opt(a, "--query") == "length(@)": out(1 if st["lock"] else 0)
-    elif st["lock"]: out("CanNotDelete")
+        [out(i + "\\t" + n) for i, n in held]
+    elif opt(a, "--query") == "length(@)": out(len(held))
+    elif held: out("CanNotDelete")
     sys.exit(0)
 if a[:3] == ["eventhubs", "namespace", "delete"]:
     if st["lock"] and not env.get("SC_LOCK_NOT_ENFORCED"):
@@ -137,6 +154,8 @@ st = load()
 sub = a[0]
 def planfile(): return next(x for x in a if x.startswith("-out=")).split("=", 1)[1]
 if sub == "init":
+    if "-lockfile=readonly" not in a:
+        sys.stderr.write("Error: the dependency lock file would change\\n"); sys.exit(1)
     print("Terraform has been successfully initialized!"); sys.exit(0)
 if sub == "plan":
     if "-detailed-exitcode" in a:
@@ -179,6 +198,8 @@ if sub == "apply":
         st["res"] = [r for r in st["res"] if r not in ("ns", "pe", "nic")]; st["lock"] = False; save(st)
         print("Destroy complete! Resources: 7 destroyed."); sys.exit(0)
 if sub == "output":
+    if "-raw" in a and os.environ.get("SC_OUTPUT_LEAK"):
+        g = "-".join(["11111111", "2222", "3333", "4444", "555555555555"]); sys.stderr.write("Error: no state for /subscriptions/" + g + " " + g + "\\n"); sys.exit(1)
     if "-raw" in a: print("evhns-aactest-test-australiaeast-001"); sys.exit(0)
     print('id = "x"\\nname = "evhns-aactest-test-australiaeast-001"\\nevent_hub_ids = {}'); sys.exit(0)
 if sub == "state":
@@ -428,10 +449,141 @@ def test_backstop_removes_a_leftover_namespace_and_lock_and_keeps_an_empty_group
     assert index_of(log, "lock delete") < index_of(log, "resource delete --ids id:ns")
 
 
-def test_remove_leftovers_refuses_a_group_without_the_tag_or_with_foreign_types(kit):
+def no_delete_was_called(kit):
+    return not any(
+        line.startswith(("az lock delete", "az resource delete", "az group delete")) for line in calls(kit)
+    )
+
+
+def test_remove_leftovers_refuses_a_group_without_the_tag(kit):
     (kit.stubs / "state.json").write_text(json.dumps(dict(LEFTOVERS, tag=False)))
-    assert teardown(kit, "--remove-leftovers").returncode == 1
-    assert not any(line.startswith("az lock delete") for line in calls(kit))
+    done = teardown(kit, "--remove-leftovers")
+    assert done.returncode == 1
+    assert "lacks the tag" in done.stderr
+    assert no_delete_was_called(kit)
+
+
+def test_remove_leftovers_refuses_a_tagged_group_holding_a_foreign_type_before_any_delete(kit):
+    (kit.stubs / "state.json").write_text(json.dumps(dict(LEFTOVERS, res=LEFTOVERS["res"] + ["kv"])))
+    done = teardown(kit, "--remove-leftovers")
+    assert done.returncode == 1
+    assert "Microsoft.KeyVault/vaults" in done.stderr and "does not create" in done.stderr
+    assert no_delete_was_called(kit)
+    assert state_of(kit)["lock"] is True
+
+
+def test_a_failed_resource_type_list_stops_teardown_before_any_delete(kit):
+    # The type guard must not pass because the list failed and showed nothing.
+    (kit.stubs / "state.json").write_text(json.dumps(dict(LEFTOVERS, res=["vnet", "kv"], lock=False)))
+    kit.env["SC_TYPE_LIST_FAILS"] = "1"
+    done = teardown(kit)
+    assert done.returncode != 0
+    assert no_delete_was_called(kit)
+    assert group_exists(kit)
+
+
+def test_remove_leftovers_deletes_only_the_namespace_lock_and_refuses_a_lock_on_the_group(kit):
+    (kit.stubs / "state.json").write_text(json.dumps(dict(LEFTOVERS, glock=True)))
+    done = teardown(kit, "--remove-leftovers", "--keep-group")
+    assert done.returncode == 1
+    assert "lock the kit did not create" in done.stderr and "owner-lock" in done.stderr
+    assert no_delete_was_called(kit)  # nothing is removed before the refusal
+    state = state_of(kit)
+    assert state["glock"] is True and state["lock"] is True and state["group"] is True
+
+
+def test_remove_leftovers_refuses_a_namespace_lock_from_another_group_before_any_delete(kit):
+    (kit.stubs / "state.json").write_text(json.dumps(dict(LEFTOVERS, olock=True)))
+    done = teardown(kit, "--remove-leftovers")
+    assert done.returncode == 1
+    assert "lock-other" in done.stderr and "Refusing to remove it" in done.stderr
+    assert no_delete_was_called(kit)
+    assert state_of(kit)["olock"] is True
+
+
+def test_teardown_under_ci_never_loses_its_last_line_and_works_by_any_path(kit):
+    # The old form lost the last line to a race, so repeat it.
+    (kit.stubs / "state.json").write_text(json.dumps(dict(LEFTOVERS, glock=True)))
+    kit.env["CI"] = "true"
+    # A slow sed makes the old exec-with-process-substitution form lose the last
+    # line every time. A pipeline waits for scrub, so the new form keeps it.
+    slow = kit.stubs / "slow"
+    slow.mkdir()
+    (slow / "sed").write_text('#!/bin/bash\nsleep 0.3\nexec /usr/bin/sed "$@"\n')
+    (slow / "sed").chmod(0o755)
+    kit.env["PATH"] = "%s:%s" % (slow, kit.env["PATH"])
+    for i in range(20):
+        if i % 2:
+            cmd = ["bash", str(RUN.parent / "teardown.sh")]
+            cwd = None
+        else:
+            cmd = ["bash", "./teardown.sh"]
+            cwd = str(RUN.parent)
+        # Send output to a file and read it the moment the script exits. A pipe
+        # held open by a scrub process would hide a lost last line.
+        captured = kit.stubs / "captured.txt"
+        with open(captured, "w") as handle:
+            done = subprocess.run(
+                cmd + ["australiaeast", "001", "stub-subscription", "--remove-leftovers"],
+                env=kit.env, stdout=handle, stderr=handle, timeout=120, cwd=cwd,
+            )
+        text = captured.read_text()
+        assert done.returncode == 1, text
+        last = text.rstrip("\n").splitlines()[-1]
+        assert "Refusing to remove it" in last, text
+        assert "<guid>" not in last and not re.search(r"[0-9a-f]{8}-[0-9a-f]{4}-", text)
+
+
+def test_teardown_under_ci_scrubs_az_errors_and_keeps_its_exit_status(kit):
+    (kit.stubs / "state.json").write_text(json.dumps(LEFTOVERS))
+    kit.env["CI"] = "true"
+    kit.env["SC_LEAK_ON_LIST"] = "1"
+    done = teardown(kit)
+    text = done.stdout + done.stderr
+    assert done.returncode != 0
+    assert "<guid>" in text and "/subscriptions/<sub>" in text
+    assert not re.search(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}", text)
+    assert "stub-subscription" not in text
+
+
+def test_a_signal_while_prerequisites_runs_still_runs_teardown(kit):
+    kit.env["SC_SLEEP_AFTER_GROUP_CREATE"] = "1"
+    process = subprocess.Popen(
+        ["bash", str(RUN), "australiaeast", "001", "stub-subscription", str(kit.work)],
+        env=kit.env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True,
+    )
+    ready = kit.stubs / "ready"
+    deadline = time.time() + 90
+    while not ready.exists() and time.time() < deadline:
+        time.sleep(0.2)
+    assert ready.exists()
+    os.killpg(process.pid, signal.SIGINT)
+    stdout, stderr = process.communicate(timeout=120)
+    assert process.returncode != 0
+    assert "Teardown starts." in stderr
+    assert any("group delete" in line for line in calls(kit))
+    assert not group_exists(kit)
+
+
+def test_an_untagged_group_that_prerequisites_refuses_is_left_alone_and_not_reported_as_ours(kit):
+    (kit.stubs / "state.json").write_text(json.dumps({"group": True, "tag": False, "res": [], "lock": False, "drift": False}))
+    done = run(kit)
+    assert done.returncode == 1
+    assert group_exists(kit)
+    assert not any("group delete" in line for line in calls(kit))
+    assert "STILL EXISTS" not in done.stderr
+
+
+def test_az_and_terraform_errors_outside_the_log_tails_are_scrubbed_in_ci(kit):
+    kit.env["CI"] = "true"
+    kit.env["SC_ACCOUNT_ID_STDERR"] = "1"
+    kit.env["SC_OUTPUT_LEAK"] = "1"
+    done = run(kit)
+    text = done.stdout + done.stderr
+    assert not re.search(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}", text)
+    assert "/subscriptions/" not in text.replace("/subscriptions/<sub>", "")
+    assert "STEP 6 lock-refuses-delete: FAIL" in done.stdout
+    assert not group_exists(kit)
 
 
 def test_rerun_after_sigkill_fails_cleanly_and_remove_leftovers_recovers(kit):
