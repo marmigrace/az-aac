@@ -2,9 +2,9 @@
 
 This test builds the [Event Hubs example](../../../terraform/examples/event-hubs/README.md)
 in a test subscription, reads it back, breaks one setting by hand, tries to
-delete the locked namespace, and then deletes everything. One command,
-[`run.sh`](run.sh), does all of it and checks each result. Nothing here runs in
-a workflow yet.
+delete the locked namespace, and then deletes everything. One command does all of
+it and checks each result: the [shared runner](../run.sh) with the service
+`event-hubs`. The Azure test workflow runs it through [`run.sh`](run.sh).
 
 ## What this deletes
 
@@ -23,7 +23,7 @@ Checkov. `az` must be signed in, and the providers `Microsoft.EventHub`,
 
 ```sh
 export AZURE_CONFIG_DIR=<your profile directory for the test subscription>
-infra/tests/azure/event-hubs/run.sh australiaeast 001 "<subscription name or ID>" <work directory outside the repository>
+infra/tests/azure/run.sh event-hubs australiaeast 001 "<subscription name or ID>" <work directory outside the repository>
 ```
 
 Run it from the repository root, with `bash` or directly. The arguments are the
@@ -34,7 +34,9 @@ taken. The subscription is never written to a file.
 
 It refuses to start, and changes nothing, if `AZURE_CONFIG_DIR` is unset (your
 default profile may be another subscription), the work directory is inside the
-repository, or the signed-in subscription does not match.
+repository, the signed-in subscription does not match, or the resource group
+already holds a resource. Clear leftovers as in
+[A run was cancelled](#a-run-was-cancelled).
 
 To use a pre-made resource group that you must keep, add `--keep-group` at the
 end. The group must be called `rg-aactest-evh-test-<location>-<suffix>` and carry the tag
@@ -92,7 +94,7 @@ names the lock. Ask the owner of the lock to remove it, then run it again.
 Locally, for a group the kit created:
 
 ```sh
-infra/tests/azure/event-hubs/teardown.sh <location> <suffix> "<subscription name or ID>" --remove-leftovers
+infra/tests/azure/teardown.sh event-hubs <location> <suffix> "<subscription name or ID>" --remove-leftovers
 az group exists --name rg-aactest-evh-test-<location>-<suffix>
 ```
 
@@ -119,23 +121,27 @@ destroy through Terraform after that. Use `--remove-leftovers`.
 | 7 | drift | A hand change (SAS keys on) is caught by plan and by the as-built check, then fixed | The plan exits 2, as-built fails EH-STD-004, the fix plan shows `1 to change, 0 to destroy`, then plan exits 0 and as-built exits 0 |
 | 8a | destroy-plan-denied | EH-STD-011 stops a destroy plan | OPA exits 1 with exactly two `EH-STD-011` denials |
 | 8b | approved-removal | The approval file lets it through | `approved.json` has two entries, each with `address`, `approved_by` (`test run`) and `change` (`disposable test`), and OPA exits 0 |
-| 8c | destroy | The lock does not block `terraform destroy`. The lock depends on the namespace, so Terraform removes it first | The saved destroy plan applies with the lock in place and `terraform state list` is empty. `ScopeLocked` is a FINDING, and the script then applies `lock=null` and destroys again |
+| 8c | destroy | Everything can be removed. Child resources inherit the namespace lock, and Terraform does not delete them after the lock, so the runner removes the lock first | `lock=null` applies, the saved destroy plan applies and `terraform state list` is empty |
 | 8d | delete-group | Nothing is left behind | `teardown.sh` succeeds and `az group exists` prints `false`. With `--keep-group`, the group holds no resources |
 
 In CI (`CI=true`) the scripts do not print the subscription name. Every log
 tail they print has subscription paths and GUIDs replaced. `teardown.sh` also
 replaces them in everything it prints itself, so a workflow can run it directly.
-The replacement function is in `lib.sh`, which `run.sh` and `teardown.sh` load.
+The replacement function is in [`../lib.sh`](../lib.sh). What differs for Event
+Hubs is in [`service.sh`](service.sh).
 
 `teardown.sh` refuses to delete anything unless the subscription matches, the
 group has the tag `created-by=aac-event-hubs-test`, no namespace or lock remains,
 and the group holds only a virtual network, private DNS zone, its link, private
 endpoint and its network interface. It prints what it found.
 
-Step 8a to 8c cover the module README claim that only a Terraform destroy
-check (EH-STD-011) stops a destroy, and that the lock stops only the CLI and the
-portal. A FINDING at 6 or 8c means the documents are wrong and the owner should
-correct them.
+A real run showed that Azure refuses `terraform destroy` with `ScopeLocked` while
+the lock is there. That is expected, so the runner applies `lock=null` before it
+destroys. A FINDING at 6 means the documents are wrong and the owner should correct
+them.
+
+If step 8c fails, `teardown.sh` still runs. It refuses while the namespace or its
+lock remains and tells you. Clear them as in [A run was cancelled](#a-run-was-cancelled).
 
 ## Choices you make
 
@@ -153,11 +159,11 @@ directory, so keep it until the run has finished.
 
 ## Tests of the script
 
-`infra/policy-as-code/opa/tests/test_event_hubs_run_script.py` runs `run.sh`
+`infra/policy-as-code/opa/tests/test_event_hubs_run_script.py` runs the kit
 against stub `az`, `terraform`, `opa`, `checkov` and `jq` commands. No Azure call
 is made. Run it with `python -m pytest -q infra/policy-as-code`. It covers the
 happy path, a policy denial, a failure after apply, Ctrl-C, the three refusals,
-the `lock=null` fallback, `--keep-group`, a TERM and HUP, `--remove-leftovers`
+the lock removal before destroy, `--keep-group`, a TERM and HUP, `--remove-leftovers`
 (including a lock on the group and a foreign resource type), a Ctrl-C while
 `prerequisites.sh` runs, a failed resource list, a rerun after `kill -9`, and the
 hiding of GUIDs. The stubs prove the script's logic,

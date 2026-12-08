@@ -21,26 +21,28 @@ def deployable():
         if row.get("maturity") != "buildable" or not root:
             continue
         folder = Path(root).name
-        tests = ROOT / "infra/tests/azure"
-        if (tests / folder / "run.sh").exists() or (tests / f"{folder}.tfvars.json").exists():
+        if (ROOT / "infra/tests/azure" / folder / "service.sh").exists():
             found[row["name"]] = folder
     return found
 
 
-def test_dropdown_lists_every_deployable_pattern_and_nothing_else():
+def test_dropdown_lists_all_and_every_deployable_pattern():
     workflow = load_yaml(WORKFLOW)
     on = workflow.get("on") or workflow[True]
     options = on["workflow_dispatch"]["inputs"]["pattern"]["options"]
-    assert sorted(options) == sorted(deployable())
+    assert sorted(options) == sorted(["all", *deployable()])
 
 
-def test_each_pattern_maps_to_its_own_example_folder():
-    text = WORKFLOW.read_text(encoding="utf-8")
-    maps = {json.dumps(json.loads(m), sort_keys=True) for m in re.findall(r"fromJSON\('(\{[^']+\})'\)", text.replace('\\"', '"'))}
-    assert maps == {json.dumps(deployable(), sort_keys=True)}
+def test_each_option_runs_its_own_example_folder():
+    (raw,) = re.findall(r"fromJSON\('(\{[^']+\})'\)", WORKFLOW.read_text(encoding="utf-8"))
+    matrix = json.loads(raw)
+    assert sorted(matrix.pop("all")) == sorted(deployable().values())
+    assert matrix == {name: [folder] for name, folder in deployable().items()}
 
 
-EVENT_HUBS = "inputs.pattern == 'integration-eventhubs-private'"
+def test_services_run_one_at_a_time_and_one_failure_does_not_stop_the_rest():
+    strategy = load_yaml(WORKFLOW)["jobs"]["test"]["strategy"]
+    assert strategy["max-parallel"] == 1 and strategy["fail-fast"] is False
 
 
 def steps():
@@ -54,13 +56,6 @@ def step(name):
     return found[0]
 
 
-def test_event_hubs_plan_or_destroy_fails_before_anything_else():
-    first = steps()[0]
-    assert first["name"] == "Event Hubs runs only as apply"
-    assert EVENT_HUBS in first["if"] and "inputs.action != 'apply'" in first["if"]
-    assert "exit 1" in first["run"]
-
-
 def test_azure_cli_folder_is_set_before_sign_in():
     names = [s.get("name") or s.get("uses", "") for s in steps()]
     folder = names.index("Use a job-only Azure CLI folder")
@@ -71,10 +66,18 @@ def test_azure_cli_folder_is_set_before_sign_in():
 
 def test_leftovers_are_removed_even_after_a_cancel_or_failure():
     backstop = step("Remove anything the test left")
-    assert backstop["if"].startswith("always()") and EVENT_HUBS in backstop["if"]
+    assert backstop["if"].startswith("always()")
     assert "teardown.sh" in backstop["run"] and "--remove-leftovers" in backstop["run"]
     names = [s.get("name") for s in steps()]
-    assert names.index("Remove anything the test left") > names.index("Run the Event Hubs test")
+    assert names.index("Remove anything the test left") > names.index("Run the test")
+
+
+def test_nothing_is_deleted_from_a_group_that_was_not_empty():
+    """The backstop deletes everything in the group, so the empty check gates it."""
+    names = [s.get("name") for s in steps()]
+    assert names.index("Check the test group is empty") < names.index("Run the test")
+    assert step("Check the test group is empty")["id"] == "empty"
+    assert "steps.empty.outcome == 'success'" in step("Remove anything the test left")["if"]
 
 
 def test_checks_install_exact_wheels_only():

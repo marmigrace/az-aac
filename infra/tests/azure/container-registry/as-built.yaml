@@ -1,0 +1,44 @@
+# What scripts/check_as_built.py reads back from Azure for each Container
+# Registry requirement. Every requirement in the standard is either checked here
+# or listed under not_checked with the reason.
+standard: architecture/standards/container-registry.yaml
+resource_output: registry_id
+api_version: "2023-07-01"
+checks:
+  - requirement: ACR-STD-001
+    path: sku.name
+    equals: Premium
+  - requirement: ACR-STD-003
+    path: properties.publicNetworkAccess
+    equals: Disabled
+  - requirement: ACR-STD-004
+    path: properties.adminUserEnabled
+    equals: false
+  - requirement: ACR-STD-005
+    path: properties.anonymousPullEnabled
+    equals: false
+  - requirement: ACR-STD-008
+    path: tags
+    keys_not_empty: [cost_centre, owner, environment, data_classification]
+not_checked:
+  ACR-STD-002: neither the module nor the example creates a private endpoint
+  ACR-STD-006: the module creates no diagnostic setting and the test deploys no workspace
+  ACR-STD-007: the module creates no lock, so the test cannot prove one
+  ACR-STD-009: Defender for Containers is a subscription plan, which the test does not change
+  ACR-REQ-001: a consumer contract is a document, not an Azure setting
+  ACR-REQ-003: the test reads no encryption setting, and the module sets none
+  ACR-REQ-005: the test releases no image
+  ACR-REQ-006: no recovery objectives are agreed
+  ACR-REQ-007: no demand criteria are agreed and the test runs no load
+  ACR-REQ-010: the test pushes no image to lock
+  ACR-REQ-011: there is no approved tag catalogue to compare
+  ACR-REQ-012: the test deploys no private endpoint, DNS or clients
+  ACR-REQ-013: no minimum TLS setting is established for the registry
+  ACR-REQ-014: the module creates no role assignments
+  ACR-REQ-015: the test copies no image
+  ACR-REQ-016: the test deploys no workload from an image
+  ACR-REQ-017: no retention period is agreed
+  ACR-REQ-018: a recovery test needs images and agreed objectives
+  ACR-REQ-019: no budget is agreed
+  ACR-REQ-021: documented authority is a document, not an Azure setting
+  ACR-REQ-022: no cost report to reconcile against
