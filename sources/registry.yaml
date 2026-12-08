@@ -319,9 +319,11 @@ candidates:
     cited_in:
       - architecture/reference-architectures/compute/azure-arc-enabled-servers-platform.md
   - url: "https://learn.microsoft.com/azure/azure-cache-for-redis/cache-whats-new"
+    checked_on: 2026-12-08
     cited_in:
       - architecture/reference-architectures/data/azure-managed-redis-platform.md
   - url: "https://learn.microsoft.com/azure/azure-cache-for-redis/retirement-faq"
+    checked_on: 2026-12-08
     cited_in:
       - architecture/reference-architectures/data/azure-managed-redis-platform.md
   - url: "https://learn.microsoft.com/azure/azure-functions/dotnet-isolated-process-guide"
@@ -1132,9 +1134,11 @@ candidates:
       - architecture/reference-architectures/integration/azure-workflow-data-movement-platform.md
       - architecture/tech-select-guide/technology-selection-guide-integration.md
   - url: "https://learn.microsoft.com/azure/databricks/admin/account-settings/standard-tier"
+    checked_on: 2026-12-08
     cited_in:
       - architecture/reference-architectures/data/azure-databricks-platform.md
   - url: "https://learn.microsoft.com/azure/databricks/getting-started/high-level-architecture"
+    checked_on: 2026-12-08
     cited_in:
       - architecture/reference-architectures/data/azure-databricks-platform.md
   - url: "https://learn.microsoft.com/azure/databricks/introduction"
@@ -1851,24 +1855,31 @@ candidates:
       - architecture/guardrails/GR-001-network-isolation.md
       - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
   - url: "https://learn.microsoft.com/azure/redis/architecture"
+    checked_on: 2026-12-08
     cited_in:
       - architecture/reference-architectures/data/azure-managed-redis-platform.md
   - url: "https://learn.microsoft.com/azure/redis/entra-for-authentication"
+    checked_on: 2026-12-08
     cited_in:
       - architecture/reference-architectures/data/azure-managed-redis-platform.md
   - url: "https://learn.microsoft.com/azure/redis/how-to-persistence"
+    checked_on: 2026-12-08
     cited_in:
       - architecture/reference-architectures/data/azure-managed-redis-platform.md
   - url: "https://learn.microsoft.com/azure/redis/how-to-scale"
+    checked_on: 2026-12-08
     cited_in:
       - architecture/reference-architectures/data/azure-managed-redis-platform.md
   - url: "https://learn.microsoft.com/azure/redis/migrate/migrate-basic-standard-premium-overview"
+    checked_on: 2026-12-08
     cited_in:
       - architecture/reference-architectures/data/azure-managed-redis-platform.md
   - url: "https://learn.microsoft.com/azure/redis/overview"
+    checked_on: 2026-12-08
     cited_in:
       - architecture/reference-architectures/data/azure-managed-redis-platform.md
   - url: "https://learn.microsoft.com/azure/redis/private-link"
+    checked_on: 2026-12-08
     cited_in:
       - architecture/reference-architectures/data/azure-managed-redis-platform.md
   - url: "https://learn.microsoft.com/azure/reliability/reliability-automation"
@@ -1925,6 +1936,7 @@ candidates:
       - architecture/reference-architectures/security/secrets-key-management-platform.md
       - architecture/runbooks/key-vault.md
   - url: "https://learn.microsoft.com/azure/reliability/reliability-managed-redis"
+    checked_on: 2026-12-08
     cited_in:
       - architecture/reference-architectures/data/azure-managed-redis-platform.md
   - url: "https://learn.microsoft.com/azure/reliability/reliability-nat-gateway"
@@ -2494,6 +2506,7 @@ candidates:
       - architecture/reference-architectures/data/azure-sql-platform.md
       - architecture/reference-architectures/data/microsoft-fabric-platform.md
       - architecture/reference-architectures/data/selection-platform-common.md
+      - architecture/reference-architectures/data/sql-server-enabled-by-azure-arc-platform.md
       - architecture/reference-architectures/governance/azure-cost-management-allocation-platform.md
       - architecture/reference-architectures/governance/azure-policy-governance-platform.md
       - architecture/reference-architectures/integration/azure-api-management-platform.md
@@ -2880,6 +2893,7 @@ candidates:
     cited_in:
       - architecture/runbooks/key-vault.md
   - url: "https://learn.microsoft.com/sql/sql-server/azure-arc/configure-least-privilege"
+    checked_on: 2026-12-08
     cited_in:
       - architecture/reference-architectures/data/sql-server-enabled-by-azure-arc-platform.md
   - url: "https://learn.microsoft.com/sql/sql-server/azure-arc/migrate-to-azure-sql-managed-instance-troubleshoot"
@@ -2893,6 +2907,7 @@ candidates:
     cited_in:
       - architecture/reference-architectures/data/azure-database-migration-service-platform.md
   - url: "https://learn.microsoft.com/sql/sql-server/azure-arc/overview"
+    checked_on: 2026-12-08
     cited_in:
       - architecture/reference-architectures/data/sql-server-enabled-by-azure-arc-platform.md
   - url: "https://learn.microsoft.com/sql/sql-server/end-of-support/sql-server-end-of-support-overview"
@@ -2937,3 +2952,186 @@ candidates:
       - infra/terraform/modules/data/postgresql-flexible-server/README.md
   - url: "https://registry.terraform.io/modules/Azure/avm-res-dbformysql-flexibleserver/azurerm/latest"
     cited_in: []
+  - url: "https://learn.microsoft.com/azure/azure-arc/servers/troubleshoot-connectivity"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/sql-server-enabled-by-azure-arc-platform.md
+  - url: "https://learn.microsoft.com/azure/databricks/admin/account-settings/audit-log-delivery"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/azure-databricks-platform.md
+  - url: "https://learn.microsoft.com/azure/databricks/admin/account-settings/audit-logs"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/azure-databricks-platform.md
+  - url: "https://learn.microsoft.com/azure/databricks/admin/account-settings/serverless-quotas"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/azure-databricks-platform.md
+  - url: "https://learn.microsoft.com/azure/databricks/admin/disaster-recovery"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/azure-databricks-platform.md
+  - url: "https://learn.microsoft.com/azure/databricks/admin/managed-disaster-recovery"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/azure-databricks-platform.md
+  - url: "https://learn.microsoft.com/azure/databricks/admin/workspace/delete-workspace"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/azure-databricks-platform.md
+  - url: "https://learn.microsoft.com/azure/databricks/admin/workspace/serverless-workspaces"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/azure-databricks-platform.md
+  - url: "https://learn.microsoft.com/azure/databricks/connect/unity-catalog/cloud-storage/azure-managed-identities"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/azure-databricks-platform.md
+  - url: "https://learn.microsoft.com/azure/databricks/dev-tools/terraform/azure-workspace"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/azure-databricks-platform.md
+  - url: "https://learn.microsoft.com/azure/databricks/getting-started/starter-journey/infra-setup/create-workspaces/azure/terraform"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/azure-databricks-platform.md
+  - url: "https://learn.microsoft.com/azure/databricks/lakehouse-architecture/cost-optimization/best-practices"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/azure-databricks-platform.md
+  - url: "https://learn.microsoft.com/azure/databricks/lakehouse-architecture/operational-excellence/best-practices"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/azure-databricks-platform.md
+  - url: "https://learn.microsoft.com/azure/databricks/release-notes/runtime/databricks-runtime-ver"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/azure-databricks-platform.md
+  - url: "https://learn.microsoft.com/azure/databricks/resources/limits"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/azure-databricks-platform.md
+  - url: "https://learn.microsoft.com/azure/databricks/security/auth"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/azure-databricks-platform.md
+  - url: "https://learn.microsoft.com/azure/databricks/security/keys"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/azure-databricks-platform.md
+  - url: "https://learn.microsoft.com/azure/databricks/security/network/classic/private-link-standard"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/azure-databricks-platform.md
+  - url: "https://learn.microsoft.com/azure/databricks/security/network/classic/secure-cluster-connectivity"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/azure-databricks-platform.md
+  - url: "https://learn.microsoft.com/azure/databricks/security/network/classic/vnet-inject"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/azure-databricks-platform.md
+  - url: "https://learn.microsoft.com/azure/databricks/security/network/deployment-architecture/managed-security"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/azure-databricks-platform.md
+  - url: "https://learn.microsoft.com/azure/redis/best-practices-development"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-redis-platform.md
+  - url: "https://learn.microsoft.com/azure/redis/best-practices-memory-management"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-redis-platform.md
+  - url: "https://learn.microsoft.com/azure/redis/how-to-encryption"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-redis-platform.md
+  - url: "https://learn.microsoft.com/azure/redis/monitor-diagnostic-settings"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-redis-platform.md
+  - url: "https://learn.microsoft.com/azure/redis/tls-configuration"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-redis-platform.md
+  - url: "https://learn.microsoft.com/azure/redis/troubleshoot-insufficient-capacity"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-redis-platform.md
+  - url: "https://learn.microsoft.com/azure/reliability/reliability-databricks"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/azure-databricks-platform.md
+  - url: "https://learn.microsoft.com/azure/templates/microsoft.azurearcdata/sqlserverinstances"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/sql-server-enabled-by-azure-arc-platform.md
+  - url: "https://learn.microsoft.com/azure/templates/microsoft.cache/redisenterprise"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-redis-platform.md
+  - url: "https://learn.microsoft.com/azure/templates/microsoft.databricks/workspaces"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/azure-databricks-platform.md
+  - url: "https://learn.microsoft.com/azure/well-architected/service-guides/azure-managed-redis"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-redis-platform.md
+  - url: "https://learn.microsoft.com/sql/relational-databases/security/purview-access-policies-retirement"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/sql-server-enabled-by-azure-arc-platform.md
+  - url: "https://learn.microsoft.com/sql/sql-server/azure-arc/backup-local"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/sql-server-enabled-by-azure-arc-platform.md
+  - url: "https://learn.microsoft.com/sql/sql-server/azure-arc/data-collection"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/sql-server-enabled-by-azure-arc-platform.md
+  - url: "https://learn.microsoft.com/sql/sql-server/azure-arc/delete-from-azure-arc"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/sql-server-enabled-by-azure-arc-platform.md
+  - url: "https://learn.microsoft.com/sql/sql-server/azure-arc/entra-authentication-setup-tutorial"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/sql-server-enabled-by-azure-arc-platform.md
+  - url: "https://learn.microsoft.com/sql/sql-server/azure-arc/extended-security-updates"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/sql-server-enabled-by-azure-arc-platform.md
+  - url: "https://learn.microsoft.com/sql/sql-server/azure-arc/manage-availability-group"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/sql-server-enabled-by-azure-arc-platform.md
+  - url: "https://learn.microsoft.com/sql/sql-server/azure-arc/manage-license-billing"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/sql-server-enabled-by-azure-arc-platform.md
+  - url: "https://learn.microsoft.com/sql/sql-server/azure-arc/manage-pay-as-you-go-transition"
+    cited_in:
+      - architecture/reference-architectures/data/sql-server-enabled-by-azure-arc-platform.md
+  - url: "https://learn.microsoft.com/sql/sql-server/azure-arc/point-in-time-restore"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/sql-server-enabled-by-azure-arc-platform.md
+  - url: "https://learn.microsoft.com/sql/sql-server/azure-arc/prerequisites"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/sql-server-enabled-by-azure-arc-platform.md
+  - url: "https://learn.microsoft.com/sql/sql-server/azure-arc/security-overview"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/sql-server-enabled-by-azure-arc-platform.md
+  - url: "https://learn.microsoft.com/sql/sql-server/azure-arc/sql-monitoring"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/sql-server-enabled-by-azure-arc-platform.md
+  - url: "https://learn.microsoft.com/sql/sql-server/azure-arc/support-for-fci"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/reference-architectures/data/sql-server-enabled-by-azure-arc-platform.md

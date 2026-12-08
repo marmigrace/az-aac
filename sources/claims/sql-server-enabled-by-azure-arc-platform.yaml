@@ -1,0 +1,275 @@
+document: architecture/reference-architectures/data/sql-server-enabled-by-azure-arc-platform.md
+claims:
+  - id: C1
+    claim: "The service extends Azure services to SQL Server instances that run outside Azure."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/overview
+    quote: "SQL Server enabled by Azure Arc extends Azure services to SQL Server instances hosted outside of Azure:"
+  - id: C2
+    claim: "SQL Server 2014 and later is supported."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/overview
+    quote: "SQL Server 2014 (12.x) and later versions."
+  - id: C3
+    claim: "The Arc-enabled server and the SQL Server resource need the same region to onboard and work."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/overview
+    quote: "For successful onboarding and functioning, assign the same region to both the Arc-enabled Server and your Arc-enabled SQL Server instance."
+  - id: C4
+    claim: "From the Azure portal, only planned manual failover of an availability group is available."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/manage-availability-group
+    quote: "Currently, manual planned failover is the only mode of failover supported"
+  - id: C5
+    claim: "Arc features do not support availability groups on failover cluster instances."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/manage-availability-group
+    quote: "SQL Server enabled by Azure Arc features are not supported for availability groups on failover cluster instances."
+  - id: C6
+    claim: "The portal view of a failover cluster instance can be stale until the next hourly upload."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/support-for-fci
+    quote: "Information reflects the state at Inventory upload time. The view doesn't reflect changes or failovers after that time."
+  - id: C7
+    claim: "All nodes of a failover cluster instance should be in one resource group."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/support-for-fci
+    quote: "All the Windows and SQL Server instances that are part of the failover clustering should be in same resource group."
+  - id: C8
+    claim: "Automated backups go to local storage or network shares, not to Azure."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/backup-local
+    quote: "The Azure extension for SQL Server can perform backups automatically to local storage or network shares."
+  - id: C9
+    claim: "Automated backups are off by default."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/backup-local
+    quote: "Automated backups are disabled by default."
+  - id: C10
+    claim: "Automated backup retention is set between 1 and 35 days."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/backup-local
+    quote: "number of days to retain the backup files. Use a number between 1 and 35."
+  - id: C11
+    claim: "Dropping a database deletes its automated backups at once."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/backup-local
+    quote: "Dropping a database immediately deletes the automated backups for that database, irrespective of the retention period."
+  - id: C12
+    claim: "Databases not in the full recovery model are skipped by automated backups."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/backup-local
+    quote: "Databases that aren't in full recovery model aren't automatically backed up."
+  - id: C13
+    claim: "Automated backups do not work on an instance that hosts an availability group replica."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/backup-local
+    quote: "Automated backups aren't supported on any instance that hosts an availability group (AG) replica."
+  - id: C14
+    claim: "Automated backup to URL is not available."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/backup-local
+    quote: "Automatic backup to URL isn't currently available."
+  - id: C15
+    claim: "Point-in-time restore creates a new database on the same instance, so it does not cover loss of the host."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/point-in-time-restore
+    quote: "This article demonstrates how to restore a database to a point-in-time as a new database on the same instance of SQL Server enabled by Azure Arc."
+  - id: C16
+    claim: "Point-in-time restore needs backups taken by the Arc automated backup feature."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/point-in-time-restore
+    quote: "The process described in this article requires the backup be taken by an automated backup from an instance of SQL Server enabled by Azure Arc."
+  - id: C17
+    claim: "The agent and extension need only outbound HTTPS on TCP 443."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/overview
+    quote: "using only outbound HTTPS traffic on TCP port 443 using Transport Layer Security (TLS)"
+  - id: C18
+    claim: "Private Link cannot be used for the data processing endpoint that receives inventory and usage."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/prerequisites
+    quote: "You can't use Azure Private Link connections to the Azure Arc data processing service."
+  - id: C19
+    claim: "The prerequisites page asks operators to confirm access to two further domains."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/prerequisites
+    quote: "Confirm connectivity access to the following two domains:"
+  - id: C20
+    claim: "Microsoft Entra authentication does not use the Arc agent proxy setting."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/entra-authentication-setup-tutorial
+    quote: "Microsoft Entra ID authentication doesn't utilize the Arc agent proxy setting."
+  - id: C21
+    claim: "While a server is disconnected it cannot get Microsoft Entra tokens, and dependent services are disrupted."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/troubleshoot-connectivity
+    quote: "can't receive Microsoft Entra tokens or IMDS metadata while a server is disconnected. Any services dependent on these items will be disrupted."
+  - id: C22
+    claim: "After 45 to 90 days disconnected, the machine identity expires and the agent cannot reconnect."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/troubleshoot-connectivity
+    quote: "After 45 to 90 days of being disconnected, the Microsoft Entra management ID expires"
+  - id: C23
+    claim: "The installing user or service principal needs local administrator rights on the operating system."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/prerequisites
+    quote: "Local administrator permission on the operating system to install and configure the agent"
+  - id: C24
+    claim: "The SQL Server service account must be sysadmin on each instance."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/prerequisites
+    quote: "The SQL Server service account must be a member of the sysadmin fixed server role on each SQL Server instance."
+  - id: C25
+    claim: "The prerequisites page describes a condition in which the extension fails to provision."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/prerequisites
+    quote: "the Azure extension for SQL Server fails to provision successfully."
+  - id: C26
+    claim: "Least privilege mode is on by default from extension 1.1.3518.465, and in 1.1.3453.436."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/configure-least-privilege
+    quote: "Least privilege isn't enabled by default in versions earlier than 1.1.3453.436 or in versions 1.1.3464.439, 1.1.3494.451, and 1.1.3500.453."
+  - id: C27
+    claim: "Linux does not support least privilege mode."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/configure-least-privilege
+    quote: "Least privilege isn't currently supported on Linux."
+  - id: C28
+    claim: "Run Command runs scripts as Local System or root, giving full access to the host and its instances."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/security-overview
+    quote: "Run Command executes scripts as Local System (Windows) or root (Linux) on the host machine."
+  - id: C29
+    claim: "Microsoft Entra authentication needs SQL Server 2022 or later."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/overview
+    quote: "This feature requires SQL Server 2022 (16.x) or later."
+  - id: C30
+    claim: "For SQL Server 2022, the Entra authentication certificate is held in Azure Key Vault and downloaded to the host by the agent."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/entra-authentication-setup-tutorial
+    quote: "which is stored in Azure Key Vault (AKV). The Azure Arc agent downloads the certificate to the SQL Server instance host."
+  - id: C31
+    claim: "Changing the Entra admin in the portal leaves the previous login as sysadmin until it is dropped manually."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/entra-authentication-setup-tutorial
+    quote: "changing the Microsoft Entra admin in the Azure portal doesn't remove the previous login that remains as a"
+  - id: C32
+    claim: "Entra-authenticated connections are always encrypted; SQL and Windows authenticated connections do not require it."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/entra-authentication-setup-tutorial
+    quote: "Connections authenticated by Microsoft Entra ID are always encrypted."
+  - id: C33
+    claim: "Microsoft states the service stores no customer data and collects no personal or end-user identifiable information."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/data-collection
+    quote: "SQL Server enabled by Azure Arc does not collect any personally identifiable information (PII) or end-user identifiable information or store any customer data."
+  - id: C34
+    claim: "Inventory, including database metadata, is uploaded every hour."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/security-overview
+    quote: "Every hour the Azure Extension for SQL Server service uploads an inventory to the Data Processing Service."
+  - id: C35
+    claim: "Only extensions released in the last 12 months are supported."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/prerequisites
+    quote: "Only extensions released within the last 12 months are supported."
+  - id: C36
+    claim: "The overview recommends minimum system requirements."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/overview
+    quote: "the following minimum system requirements are recommended:"
+  - id: C37
+    claim: "The agent and extension cannot be installed as part of sysprep image creation."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/overview
+    quote: "Installing the Arc agent and SQL Server extension can't be done as part of sysprep image creation."
+  - id: C38
+    claim: "The licence type must be supplied when the extension is installed."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/manage-license-billing
+    quote: "The license type is a required parameter when you install the Azure Extension for SQL Server."
+  - id: C39
+    claim: "Usage is metered on at least four cores per operating system environment."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/manage-license-billing
+    quote: "software usage is metered based on the total number of virtual cores available to the OSE. The minimum is four cores per OSE."
+  - id: C40
+    claim: "A physical core licence with unlimited virtualisation has a minimum of 16 physical cores."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/manage-license-billing
+    quote: "The minimum size of the license is 16 physical cores."
+  - id: C41
+    claim: "Standard edition is billed for at most 24 virtual cores."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/manage-license-billing
+    quote: "The Standard edition is limited to a maximum of 24 virtual cores, even if the OSE is configured with more virtual cores."
+  - id: C42
+    claim: "Pay-as-you-go tolerates up to 30 consecutive days of disconnection."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/manage-license-billing
+    quote: "Built-in resilience tolerates intermittent connectivity disruptions for up to 30 consecutive days without affecting billing accuracy."
+  - id: C43
+    claim: "The licensing page says pay-as-you-go expires after more than 30 days disconnected and use is no longer authorised."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/manage-license-billing
+    quote: "If the machine stays disconnected for more than 30 days, the pay-as-you-go subscription expires, and you're no longer authorized to use the software."
+  - id: C44
+    claim: "Passive availability group and failover cluster instances can be free with Software Assurance or pay-as-you-go."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/manage-license-billing
+    quote: "can benefit from free passive instances of SQL Server for high availability and disaster recovery (HADR) configurations."
+  - id: C45
+    claim: "Passive instances for log shipping or mirroring are not detected automatically."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/manage-license-billing
+    quote: "Passive instances for other disaster recovery technologies like log shipping or mirroring aren't automatically detected at this time."
+  - id: C46
+    claim: "Extended Security Updates need active Software Assurance or pay-as-you-go."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/extended-security-updates
+    quote: "To subscribe to ESUs, you must have active Software Assurance or enable a pay-as-you-go billing for SQL Server software."
+  - id: C47
+    claim: "Subscribing to ESUs after support starts adds a charge back to the start of the current ESU year."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/extended-security-updates
+    quote: "your next month's bill includes a bill-back charge from the beginning of the current ESU year"
+  - id: C48
+    claim: "Moving an Arc machine with an ESU subscription to another Azure location ends the subscription."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/extended-security-updates
+    quote: "If the Arc enabled machine with an active ESU subscription is moved to a different Azure location, the subscription is terminated."
+  - id: C49
+    claim: "Monitoring is free during preview and its later price is not set."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/sql-monitoring
+    quote: "During the feature preview, monitoring is available for free. Fees for this feature after general availability are to be determined."
+  - id: C50
+    claim: "Monitoring is turned on by default once its prerequisites are met."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/sql-monitoring
+    quote: "The portal enables the monitoring feature and data collection by default when you meet all prerequisites."
+  - id: C51
+    claim: "Monitoring does not support failover cluster instances."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/sql-monitoring
+    quote: "Failover cluster instances aren't supported at this time."
+  - id: C52
+    claim: "Defender for Cloud and best practices assessment need the Azure Monitor agent and a Log Analytics workspace."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/overview
+    quote: "require the Azure Monitoring agent (AMA) extension to be installed and connected to an Azure Log Analytics workspace"
+  - id: C53
+    claim: "Resource Health alerts can report a disconnected Arc-enabled server."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/troubleshoot-connectivity
+    quote: "to notify you when an Arc-enabled server becomes disconnected"
+  - id: C54
+    claim: "Opt out of automatic installation with a tag before uninstalling the extension."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/delete-from-azure-arc
+    quote: "Before you uninstall Azure Extension for SQL Server, opt out of automatic installation of the extension by adding the following tag and value"
+  - id: C55
+    claim: "Uninstalling leaves tables created by the agent behind."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/delete-from-azure-arc
+    quote: "Tables created by the agent remain after you uninstall the extension."
+  - id: C56
+    claim: "Without least privilege mode, removing the extension leaves the SYSTEM login for manual removal."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/delete-from-azure-arc
+    quote: "You must manually remove the login from each user database."
+  - id: C57
+    claim: "Purview access policies for SQL, including on Arc-enabled SQL Server 2022, retire on 30 October 2027."
+    url: https://learn.microsoft.com/sql/relational-databases/security/purview-access-policies-retirement
+    quote: "Microsoft Purview access policies for SQL, which include DevOps policies, data owner policies, and self-service policies, retire on October 30, 2027."
+  - id: C58
+    claim: "After retirement, access granted by those policies is removed."
+    url: https://learn.microsoft.com/sql/relational-databases/security/purview-access-policies-retirement
+    quote: "After that date, SQL no longer enforces them and removes any access granted through them."
+  - id: C59
+    claim: "The instance resource type is Microsoft.AzureArcData/sqlServerInstances, shown for Terraform with the AzAPI provider."
+    url: https://learn.microsoft.com/azure/templates/microsoft.azurearcdata/sqlserverinstances
+    quote: "To create a Microsoft.AzureArcData/sqlServerInstances resource, add the following Terraform to your template."
+  - id: C60
+    claim: "Subscriptions must register the Microsoft.HybridCompute and Microsoft.AzureArcData resource providers."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/security-overview
+    quote: "For Azure extension for SQL Server to function, register the following 2 RPs:"
+unverified:
+  # Entries starting "No quote" were reported by a source review. The document marks them unquoted.
+  - "No quote (overview, prerequisites): containers, Business Intelligence edition and SQL Server in Azure virtual machines are unsupported; SQL Server must be 64-bit; Windows hosts need Windows Server 2016 or later."
+  - "No quote (overview): Linux lacks best practices assessment, automated backups, point-in-time restore, Defender, monitoring and automatic updates; automated backups and restore are Windows only."
+  - "No quote (prerequisites): the two further domains are aka.ms and a web.core.windows.net wildcard (see C19)."
+  - "No quote (prerequisites): provisioning fails if hardening removes or restricts the NT AUTHORITY SYSTEM login (see C25)."
+  - "No quote (overview): the recommended minimum available resources are 2 cores and 512 MB of RAM (see C36)."
+  - "No quote (backup-local, licensing): automated backups are preview."
+  - "No quote (point-in-time-restore): restore is preview ('As a preview feature'); some tables omit the label."
+  - "No quote (support-for-fci, licensing): automated backups and restore are unsupported on failover cluster instances and unavailable with a licence only type."
+  - "No quote (manage-pay-as-you-go-transition): after more than 30 days disconnected, recurring billing from the last known configuration backfills 30 days and charges hourly until reconnection; a VM ID change risks double billing."
+  - "Conflict not resolved: the licensing page (C43) says pay-as-you-go expires after 30 days disconnected; the transition page says billing continues."
+  - "No quote (extended-security-updates): connectivity loss suspends the ESU subscription; certificate expiry terminates it, with bill-back on a new subscription; a physical core ESU licence cannot change scope or add cores after activation."
+  - "No quote (licensing): unlimited virtualisation is Enterprise only and unavailable on listed providers' infrastructure, where attempting it incurs virtual core charges."
+  - "No quote (licensing): on Linux pay-as-you-go, passive instances are not detected and are billed as active."
+  - "No quote (monitoring): prerequisites are Windows newer than 2012 R2, Standard or Enterprise, SQL Server 2016 SP1 or later, and Software Assurance or pay-as-you-go."
+  - "No quote (licensing, data-collection): best practices assessment is unavailable with licence only; migration assessment runs automatically."
+  - "No quote (delete-from-azure-arc): delete the SQL Server - Azure Arc resource and dependents after uninstalling; Contributor role required."
+  - "No quote (monitoring, security overview): the monitoring wildcard *.<region>.arcdataservices.com covers telemetry.<region>.arcdataservices.com."
+  - "Conflict not resolved (configure-least-privilege, overview): on by default from listed versions, but the overview settings table shows Disabled."
+  - "When the extension is installed automatically, and which licence type that sets."
+  - "Entra authentication setup requirements (application registration, permissions, identity method) for each SQL Server version."
+  - "SQL Server log and differential chain behaviour with two backup tools; dependencies on the SYSTEM login; whether local agent controls block Run Command; billing effects of offboarding steps."
+  - "Licence type effects not listed above: Azure charges and ESU or passive eligibility for a SQL Server subscription."
+  - "Encryption in transit beyond TLS (minimum version) and encryption at rest or customer-managed keys for the Azure-side inventory data."
+  - "Data residency of inventory and telemetry held in Azure."
+  - "A service level agreement for the Arc control plane or data processing service."
+  - "Recovery time or recovery point objectives for Arc automated backups, and encryption of those backup files."
+  - "Backup of the Arc resource configuration and its regional failover behaviour."
+  - "Behaviour of billing and Entra authentication during an Azure regional outage."
+  - "An azurerm resource or Azure Verified Module for sqlServerInstances or the SQL Server extension."
+  - "Retirement dates for extension versions or SQL Server versions in Arc, other than the Purview policy retirement."
+  - "Current prices for pay-as-you-go, ESU, Defender for SQL and Log Analytics."
