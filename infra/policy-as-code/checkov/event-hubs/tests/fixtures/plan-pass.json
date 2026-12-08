@@ -135,6 +135,28 @@
     },
     "after_unknown": {}
    }
+  },
+  {
+   "address": "module.event_hubs.module.namespace.azurerm_management_lock.this[0]",
+   "mode": "managed",
+   "type": "azurerm_management_lock",
+   "name": "this",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "module_address": "module.event_hubs.module.namespace",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "lock_level": "CanNotDelete",
+     "name": "lock-example"
+    },
+    "after_unknown": {
+     "id": true,
+     "scope": true
+    }
+   }
   }
  ]
 }

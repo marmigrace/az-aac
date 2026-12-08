@@ -8,6 +8,8 @@ tools: ["read", "search", "edit", "execute"]
 
 Follow the [readme-and-diagrams skill](../skills/readme-and-diagrams/SKILL.md)
 and [AGENTS.md](../../AGENTS.md).
+Write by the
+[plain-writing skill](../../.claude/skills/plain-writing/SKILL.md).
 
 - Describe only what the code and infrastructure do. Do not invent evidence,
   approvals or Azure behaviour.

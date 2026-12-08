@@ -77,7 +77,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 
 | I need | Name | Reference architecture | Pattern doc | Terraform | Maturity |
 | --- | --- | --- | --- | --- | --- |
-| To take in an event stream | [`integration-eventhubs-private`](#integration-eventhubs-private) | [Yes](reference-architectures/integration/azure-event-hubs-streaming-platform.md) | [Yes](patterns/integration/private-event-hubs.md) | [Yes](../infra/terraform/examples/event-hubs/README.md) | guidance |
+| To take in an event stream | [`integration-eventhubs-private`](#integration-eventhubs-private) | [Yes](reference-architectures/integration/azure-event-hubs-streaming-platform.md) | [Yes](patterns/integration/private-event-hubs.md) | [Yes](../infra/terraform/examples/event-hubs/README.md) | buildable |
 | To route events to subscribers | [`integration-eventgrid-standard`](#integration-eventgrid-standard) | [Yes](reference-architectures/integration/azure-event-grid-platform.md) | [Yes](patterns/integration/event-grid-event-distribution.md) | No | guidance |
 | To exchange messages between applications through a broker | [`integration-servicebus-standard`](#integration-servicebus-standard) | [Yes](reference-architectures/integration/azure-service-bus-messaging-platform.md) | [Yes](patterns/integration/servicebus-standard.md) | No | guidance |
 | To publish and govern APIs through a gateway | [`integration-apim-standard`](#integration-apim-standard) | [Yes](reference-architectures/integration/azure-api-management-platform.md) | No | No | planned |
@@ -535,7 +535,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 - **When to apply:** The data is a stream and clients have a private path to Azure.
 - **When not to apply:** Each message is a command that must be completed, you are reacting to single state changes, or you need long-term storage.
 - **You supply:** SKU and capacity, Event hubs, Private endpoint subnet, Private DNS zone
-- **Notes:** Needs Standard tier or higher. The module fixes TLS 1.2.
+- **Notes:** Needs Standard tier or higher. The module fixes TLS 1.2 and creates a CanNotDelete lock by default.
 - **Source:** <https://learn.microsoft.com/azure/event-hubs/private-link-service>
 
 ### integration-eventgrid-standard

@@ -8,6 +8,13 @@ musts:
     source: https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-ip-filtering
     set_by: infra/terraform/modules/integration/event-hubs
     checked_by: GR-001
+    proven_by:
+      - infra/terraform/modules/integration/event-hubs/tests/baseline.tftest.hcl
+      - infra/policy-as-code/checkov/event-hubs/checks/GR_001_event_hubs_network.py
+      - infra/policy-as-code/checkov/event-hubs/tests/test_event_hubs.py
+      - infra/policy-as-code/opa/event-hubs/GR_001.rego
+      - infra/policy-as-code/opa/event-hubs/GR_001_test.rego
+      - infra/policy-as-code/azure-policy/event-hubs/GR-001-event-hubs-network.json
   - id: EH-STD-002
     waf: ["SE:06"]
     must: "Connect clients through a private endpoint with private DNS."
@@ -15,6 +22,8 @@ musts:
     source: https://learn.microsoft.com/en-us/azure/event-hubs/private-link-service
     set_by: infra/terraform/modules/integration/event-hubs
     checked_by: null
+    proven_by:
+      - infra/terraform/modules/integration/event-hubs/tests/baseline.tftest.hcl
   - id: EH-STD-003
     waf: ["SE:06", "SE:08"]
     must: "Turn off the trusted Microsoft services bypass (repository choice)."
@@ -22,6 +31,8 @@ musts:
     source: https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings
     set_by: infra/terraform/modules/integration/event-hubs
     checked_by: null
+    proven_by:
+      - infra/terraform/modules/integration/event-hubs/tests/baseline.tftest.hcl
   - id: EH-STD-004
     waf: ["SE:05", "SE:08"]
     must: "Disable shared access signature (SAS) authentication so clients use Microsoft Entra ID."
@@ -29,12 +40,24 @@ musts:
     source: https://learn.microsoft.com/en-us/azure/event-hubs/authenticate-shared-access-signature
     set_by: infra/terraform/modules/integration/event-hubs
     checked_by: GR-002
+    proven_by:
+      - infra/policy-as-code/checkov/event-hubs/checks/GR_002_event_hubs_tls.py
+      - infra/policy-as-code/checkov/event-hubs/tests/test_event_hubs.py
+      - infra/policy-as-code/opa/event-hubs/GR_002.rego
+      - infra/policy-as-code/opa/event-hubs/GR_002_test.rego
+      - infra/policy-as-code/azure-policy/event-hubs/GR-002-event-hubs-tls.json
   - id: EH-STD-005
     waf: ["SE:07"]
     must: "Require TLS 1.2 or later on the namespace."
     source: https://learn.microsoft.com/en-us/azure/event-hubs/transport-layer-security-configure-minimum-version
     set_by: infra/terraform/modules/integration/event-hubs
     checked_by: GR-002
+    proven_by:
+      - infra/terraform/modules/integration/event-hubs/tests/baseline.tftest.hcl
+      - infra/policy-as-code/checkov/event-hubs/checks/GR_002_event_hubs_tls.py
+      - infra/policy-as-code/opa/event-hubs/GR_002.rego
+      - infra/policy-as-code/opa/event-hubs/GR_002_test.rego
+      - infra/policy-as-code/azure-policy/event-hubs/GR-002-event-hubs-tls.json
   - id: EH-STD-006
     waf: ["OE:07"]
     must: "Send diagnostic logs to a monitored destination."
@@ -47,24 +70,48 @@ musts:
     source: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
     set_by: infra/terraform/modules/integration/event-hubs
     checked_by: GR-003
+    proven_by:
+      - infra/terraform/modules/integration/event-hubs/tests/baseline.tftest.hcl
+      - infra/policy-as-code/checkov/event-hubs/checks/GR_003_event_hubs_tags.py
+      - infra/policy-as-code/opa/event-hubs/GR_003.rego
+      - infra/policy-as-code/opa/event-hubs/GR_003_test.rego
+      - infra/policy-as-code/azure-policy/event-hubs/GR-003-event-hubs-tags.json
   - id: EH-STD-008
     waf: ["SE:06"]
     must: "Use the Standard tier or higher. Basic does not support private endpoints."
     source: https://learn.microsoft.com/en-us/azure/event-hubs/private-link-service
-    set_by: null
+    set_by: infra/terraform/modules/integration/event-hubs
     checked_by: null
+    proven_by:
+      - infra/terraform/modules/integration/event-hubs/tests/baseline.tftest.hcl
   - id: EH-STD-009
     waf: ["RE:07"]
-    must: "Put a CanNotDelete lock on the namespace."
+    must: "Put a CanNotDelete lock on the namespace. The module creates it by default (repository choice)."
+    unless: "An approved exception allows no lock."
     source: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
-    set_by: null
+    set_by: infra/terraform/modules/integration/event-hubs
     checked_by: null
+    proven_by:
+      - infra/terraform/modules/integration/event-hubs/tests/baseline.tftest.hcl
+      - infra/policy-as-code/opa/event-hubs/EH_STD_009.rego
+      - infra/policy-as-code/opa/event-hubs/EH_STD_009_test.rego
+      - infra/policy-as-code/opa/tests/test_event_hubs_lock_plan.py
   - id: EH-STD-010
     waf: ["OE:07", "RE:10", "PE:04"]
-    must: "Set alerts on throttling, consumer lag and authentication failures."
-    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-event-hubs
+    must: "Alert on throttling (ThrottledRequests metric) and on consumer lag, including when lag data stops. Authentication failure alerts are not required (see EH-MS-032)."
+    source: https://learn.microsoft.com/en-us/azure/event-hubs/monitor-event-hubs-reference
     set_by: null
     checked_by: null
+  - id: EH-STD-011
+    waf: ["RE:07"]
+    must: "Reject a plan that deletes or replaces the namespace or an event hub unless the data owner approves (repository position: deleted events are not recoverable, and Capture is the archive)."
+    unless: "The data owner approves the removal in writing and an approved exception is recorded."
+    source: https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-features
+    set_by: null
+    checked_by: null
+    proven_by:
+      - infra/policy-as-code/opa/event-hubs/EH_STD_011.rego
+      - infra/policy-as-code/opa/event-hubs/EH_STD_011_test.rego
 microsoft:
   source_url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-event-hubs
   sources_checked: '2026-12-08'
@@ -129,7 +176,7 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/runbooks/event-hubs.md
-    note: Signals are listed. No thresholds or alerts exist, lag has no platform metric and the module creates no diagnostic settings.
+    note: Signals are listed. No thresholds or alerts exist, no tier has a lag metric, Premium and Dedicated have a lag log category and Standard has nothing, and the module creates no diagnostic settings. EH-STD-010 requires alerts on throttling and consumer lag, and you create them.
   - id: EH-MS-007
     pillar: reliability
     section: checklist
@@ -209,7 +256,7 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/runbooks/event-hubs.md
-    note: No alerts or action groups exist and thresholds are yours. No authentication failure metric was found.
+    note: No alerts or action groups exist and thresholds are yours. EH-STD-010 requires throttling and consumer lag alerts only. Alerts on connection and authentication failures are not required, because no authentication failure metric was found (see EH-MS-032).
   - id: EH-MS-016
     pillar: security
     section: checklist
@@ -337,7 +384,7 @@ microsoft:
     section: configuration
     summary: Send logs to Log Analytics and Sentinel and alert on repeated authentication failures.
     answer: not-covered
-    note: No Sentinel connection or alert exists. The guide's metric RequestsAuthenticationError is not in the monitoring reference; do not use it.
+    note: No Sentinel connection or authentication failure alert exists, and EH-STD-010 does not require one because we found no verified signal. The guide's metric RequestsAuthenticationError is not in the monitoring reference; do not use it. UserErrors split by OperationResult is an unverified substitute. Add the requirement when a signal is verified.
   - id: EH-MS-033
     pillar: security
     section: configuration

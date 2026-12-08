@@ -2,6 +2,8 @@ package eventhubs.guardrails
 
 import rego.v1
 
+# Guardrail GR-001. Requirements: EH-STD-001.
+
 # resource_changes, not planned_values, because after_unknown is needed to fail
 # closed on values that are not known until apply. Deletions have a null "after".
 managed(type) := {resource |

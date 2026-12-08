@@ -1,3 +1,10 @@
+---
+type: reference-architecture
+maturity: guidance
+sources_checked: null  # the date the cited pages were last checked
+review_by: '2000-01-01'  # replace: usually six months after the check
+---
+
 # <Azure technology platform or capability reference design>
 
 > Template: replace prompts with public-safe, verified content. This design
@@ -27,6 +34,16 @@ Set the front matter `maturity` field to one level:
 - **buildable**: Terraform, a deployment entrypoint and automated controls
   exist.
 - **verified**: tested in Azure, with `verified_on` and `evidence`.
+
+## Data loss and one-way choices
+
+<Say this before any design detail. List every action or setting that deletes
+data, replaces a resource or cannot be changed later, what is lost, and how to
+avoid it. Write "none found" with what you checked, never leave it out.>
+
+| Choice or action | What happens | How to avoid or recover |
+| --- | --- | --- |
+| <Setting or action> | <Data loss, replacement or lock-in, with its source> | <Check before applying> |
 
 ## Problem
 

@@ -18,7 +18,7 @@ Select an integration service by interaction pattern, delivery semantics, and op
 | In scope | Out of scope |
 | --- | --- |
 | API Management, Logic Apps Standard, Service Bus, Event Grid, Event Hubs and Data Factory | Integration code that runs on Functions or App Service, which the Compute guide covers |
-| | Detailed design for a chosen technology is covered by its Reference Architecture ([API Management](../reference-architectures/integration/azure-api-management-platform.md), [workflow and data movement](../reference-architectures/integration/azure-workflow-data-movement-platform.md), [Service Bus](../reference-architectures/integration/azure-service-bus-messaging-platform.md), [Event Grid](../reference-architectures/integration/azure-event-grid-platform.md), [Event Hubs](../reference-architectures/integration/azure-event-hubs-streaming-platform.md)) and Cloud Patterns. |
+| | Detailed design for a chosen technology is covered by its Reference Architecture ([API Management](../reference-architectures/integration/azure-api-management-platform.md), [workflow and data movement](../reference-architectures/integration/azure-workflow-data-movement-platform.md), [Service Bus](../reference-architectures/integration/azure-service-bus-messaging-platform.md), [Event Grid](../reference-architectures/integration/azure-event-grid-platform.md), [Event Hubs](../reference-architectures/integration/azure-event-hubs-streaming-platform.md)) and patterns. |
 
 ## 2. Selection Guidance
 

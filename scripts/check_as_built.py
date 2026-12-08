@@ -1,0 +1,164 @@
+"""Read back what Azure built and compare it with the resource standard.
+
+Read-only. It runs `terraform output -json` in the deployed root, then
+`az rest --method get` for each read in the service's as-built mapping
+(infra/tests/azure/<service>/as-built.yaml). It writes evidence with a
+pass or fail per requirement and never an Azure ID.
+
+    python scripts/check_as_built.py event-hubs --terraform-dir <dir> [--evidence <file>]
+
+Use the Azure CLI profile you deploy with (AZURE_CONFIG_DIR).
+"""
+
+import argparse
+import datetime
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from check_pattern_standards import requirements  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+UNSAFE = re.compile(
+    r"/subscriptions/|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.I
+)
+MISSING = object()
+
+
+def value(doc, path):
+    for key in path.split(".") if path else []:
+        if not isinstance(doc, dict) or key not in doc:
+            return MISSING
+        doc = doc[key]
+    return doc
+
+
+def explain(check, doc):
+    """None when the check holds, otherwise why not."""
+    found = value(doc, check.get("path", ""))
+    shown = "missing" if found is MISSING else json.dumps(found)
+    if "equals" in check:
+        if found != check["equals"]:
+            return f"{check['path']} is {shown.strip(chr(34))}, expected {json.dumps(check['equals']).strip(chr(34))}"
+    elif "in" in check:
+        if found not in check["in"]:
+            return f"{check['path']} is {shown}, expected one of {check['in']}"
+    elif "keys_not_empty" in check:
+        tags = found if isinstance(found, dict) else {}
+        absent = [k for k in check["keys_not_empty"] if not tags.get(k)]
+        if absent:
+            return f"{check['path']} has no value for {', '.join(absent)}"
+    elif "starts_with" in check:
+        # Azure resource IDs are not case-sensitive.
+        if not isinstance(found, str) or not found.lower().startswith(check["starts_with"].lower()):
+            return f"{check['path']} does not start with the expected scope"
+    elif "all" in check:
+        reasons = [r for part in check["all"] if (r := explain(part, doc))]
+        if reasons:
+            return reasons[0]
+    elif "any" in check:
+        if not isinstance(found, list) or not any(explain(check["any"], item) is None for item in found):
+            return f"no item in {check['path']} matches every condition"
+    else:
+        raise ValueError(f"check has no test: {check}")
+    return None
+
+
+def holds(check, doc):
+    return explain(check, doc) is None
+
+
+def fill(spec, resource):
+    """Put the deployed resource ID where the mapping says {resource}."""
+    if isinstance(spec, dict):
+        return {key: fill(item, resource) for key, item in spec.items()}
+    if isinstance(spec, list):
+        return [fill(item, resource) for item in spec]
+    return spec.replace("{resource}", resource) if isinstance(spec, str) else spec
+
+
+def results(spec, standard, get):
+    """{requirement: outcome}. get(read, api_version) returns the ARM document."""
+    found = {}
+    cache = {}
+    for check in spec["checks"]:
+        rid = check["requirement"]
+        key = (check.get("read", ""), check.get("api_version", spec.get("api_version")))
+        if key not in cache:
+            cache[key] = get(*key)
+        reason = explain(check, cache[key])
+        if reason and not found.get(rid, "").startswith("failed"):
+            found[rid] = f"failed: {reason}"
+        found.setdefault(rid, "passed")
+    for rid, why in spec.get("not_checked", {}).items():
+        found.setdefault(rid, f"not checked as built: {why}")
+    for rid in uncovered(spec, standard):
+        found[rid] = "not checked as built: no check written"
+    for rid, note in spec.get("notes", {}).items():
+        if found.get(rid) == "passed":
+            found[rid] = f"passed ({note})"
+    return {rid: found[rid] for rid in sorted(found)}
+
+
+def uncovered(spec, standard):
+    named = {c["requirement"] for c in spec["checks"]} | set(spec.get("not_checked", {}))
+    return sorted(r["id"] for r in requirements(standard) if r["id"] not in named)
+
+
+def safe(text):
+    if UNSAFE.search(text):
+        raise ValueError("evidence would hold an Azure ID or GUID")
+    return text
+
+
+def run(command, cwd=None):
+    done = subprocess.run(command, cwd=cwd, capture_output=True, text=True)
+    if done.returncode:
+        sys.exit(f"{command[0]} failed: {done.stderr.strip()[:300]}")
+    return done.stdout
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("service")
+    parser.add_argument("--terraform-dir", required=True, type=Path)
+    parser.add_argument("--evidence", type=Path)
+    args = parser.parse_args()
+
+    spec = yaml.safe_load((ROOT / f"infra/tests/azure/{args.service}/as-built.yaml").read_text())
+    standard = yaml.safe_load((ROOT / spec["standard"]).read_text())
+    outputs = json.loads(run(["terraform", "output", "-json"], cwd=args.terraform_dir))
+    resource = outputs[spec["resource_output"]]["value"]
+
+    def get(read, api_version):
+        url = f"https://management.azure.com{resource}{read}?api-version={api_version}"
+        return json.loads(run(["az", "rest", "--method", "get", "--url", url]))
+
+    found = results(fill(spec, resource), standard, get)
+    commit = run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT).strip()
+    lines = [
+        f"# As-built evidence: {args.service}",
+        "",
+        f"- Date: {datetime.date.today().isoformat()}",
+        f"- Commit: {commit}",
+        f"- Standard: {spec['standard']}",
+        "",
+        "| Requirement | Outcome |",
+        "| --- | --- |",
+        *[f"| {rid} | {outcome} |" for rid, outcome in found.items()],
+        "",
+    ]
+    text = safe("\n".join(lines))
+    if args.evidence:
+        args.evidence.write_text(text)
+    print(text)
+    return 1 if any(o.startswith("failed") for o in found.values()) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
