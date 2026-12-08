@@ -113,7 +113,7 @@ and capability. Targets and acceptance evidence are missing unless stated.
 | Source ID | Source and provenance | Status |
 | --- | --- | --- |
 | FND-SRC-001 | Public-safe scope request for this design, 2026-12-08 | Scope supplied. Approval record and requirements version unverified |
-| FND-SRC-002 |  [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository source of truth. Applicability assessed below |
+| FND-SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository source of truth. Applicability assessed below |
 | FND-SRC-003 | [Microsoft Foundry overview](https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry) | Checked during authoring 2026-12-08: models, agents and project management. Not an independent review |
 | FND-SRC-004 | [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md), dated 2026-12-07. [AI pattern index](../../patterns/ai/README.md) | The architecture decision record (ADR) is Recommended, not accepted. AI patterns are not documented or deployable |
 | FND-SRC-005 | [Model deployment types](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types) | Checked 2026-12-08: processing location by deployment type, and restriction with Azure Policy |

@@ -29,15 +29,15 @@ approved service. To begin, go to [Start here](#start-here).
 2. Make these decisions, in this order. The roles are recommended and nobody is
    assigned. TBD means to be decided.
 
-| Decision | Recommended role | Where to read |
-| --- | --- | --- |
-| Whether you need a customer-managed encryption key (CMK). **Fixed when the registry is created**, and this module does not support it | Security owner | [Encryption](#promotion-and-encryption-assessment) |
-| Registry name, region and resource group. **Changing any of them replaces the registry** | Platform owner | [Recovery](#recovery) |
-| How images are built and scanned | Security and build owners | [Private baseline](#effects-of-the-private-baseline) |
-| Role assignment mode, repository tokens and accepted token audience | Identity and security owners | [Identity and access](#identity-and-access) |
-| Whether and how images are copied between registries, and whether to disable export | Release, network and security owners | [Promotion](#promotion-and-encryption-assessment) |
-| Soft delete, retention and an image restore source | Operations owner with platform and consumer owners | [Recovery](#recovery) |
-| Break-glass release when your build pipeline is unavailable | Adopter decision, no role recommended | [Release protection](#release-and-artefact-protection) |
+   | Decision | Recommended role | Where to read |
+   | --- | --- | --- |
+   | Whether you need a customer-managed encryption key (CMK). **Fixed when the registry is created**, and this module does not support it | Security owner | [Encryption](#promotion-and-encryption-assessment) |
+   | Registry name, region and resource group. **Changing any of them replaces the registry** | Platform owner | [Recovery](#recovery) |
+   | How images are built and scanned | Security and build owners | [Private baseline](#effects-of-the-private-baseline) |
+   | Role assignment mode, repository tokens and accepted token audience | Identity and security owners | [Identity and access](#identity-and-access) |
+   | Whether and how images are copied between registries, and whether to disable export | Release, network and security owners | [Promotion](#promotion-and-encryption-assessment) |
+   | Soft delete, retention and an image restore source | Operations owner with platform and consumer owners | [Recovery](#recovery) |
+   | Break-glass release when your build pipeline is unavailable | Adopter decision, no role recommended | [Release protection](#release-and-artefact-protection) |
 
 3. Collect the [runbook prerequisites](../../runbooks/acr.md#prerequisites). No
    runbook step has been tested.

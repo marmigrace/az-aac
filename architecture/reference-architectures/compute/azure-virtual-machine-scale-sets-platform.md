@@ -80,7 +80,7 @@ These design needs come from the request and repository guidance. They are not a
 | Source ID | Source and provenance | Verification |
 | --- | --- | --- |
 | SS-SRC-001 | [Programme](../../../TODO.md) and task request | Programme agreed 2026-12-08. The request is not a versioned requirements record. |
-| SS-SRC-002 |  [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository files read 2026-12-08. |
+| SS-SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository files read 2026-12-08. |
 | SS-SRC-003 | [Scale sets overview](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/overview) | Checked during authoring 2026-12-08 for scalable VM groups and orchestration mode chosen at creation. No independent verifier review. |
 | SS-SRC-004 | [Compute patterns](../../patterns/compute/README.md), [ADR catalogue](../../standards/decisions/README.md), [landing zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md) | Repository context read 2026-12-08. Revisions unrecorded. |
 | SS-SRC-005 | [Orchestration modes](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-orchestration-modes) | Checked 2026-12-08: Microsoft recommends Flexible, the mode cannot be changed after creation, and the feature limits of each mode. |

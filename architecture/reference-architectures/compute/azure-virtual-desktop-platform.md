@@ -159,7 +159,7 @@ by register membership.
 | Source ID | Source and what was checked |
 | --- | --- |
 | AVD-SRC-001 | [Programme](../../../TODO.md), agreed 2026-12-08, and the authoring task request. The request is not a stored or versioned requirements record. |
-| AVD-SRC-002 |  [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) and [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md), read 2026-12-08. |
+| AVD-SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) and [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md), read 2026-12-08. |
 | AVD-SRC-003 | [Azure Virtual Desktop overview](https://learn.microsoft.com/en-us/azure/virtual-desktop/overview): virtual desktops and apps, classic retirement and blocked classic connections. |
 | AVD-SRC-004 | [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md), Recommended 2026-12-07. [Compute patterns](../../patterns/compute/README.md) and [landing zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md), read 2026-12-08. |
 | AVD-SRC-005 | [What's new in the Remote Desktop client for Windows](https://learn.microsoft.com/en-us/previous-versions/remote-desktop-client/whats-new-windows): client end of support. |

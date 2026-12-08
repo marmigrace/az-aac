@@ -429,7 +429,7 @@ Plan for downtime: large restores
 [can take up to 48 hours](https://learn.microsoft.com/power-platform/admin/backup-restore-environments).
 A failed restore disables the target. Retry with the same target.
 
-**A. Backup from the past seven days: restore over production**
+**A. Backup from the past seven days: restore over production:**
 
 1. [Change the production environment to sandbox](https://learn.microsoft.com/power-platform/admin/backup-restore-environments).
    Changing the type affects backup retention. After this change, only backups
@@ -448,7 +448,7 @@ A failed restore disables the target. Retry with the same target.
 7. [Turn off administration mode](https://learn.microsoft.com/power-platform/admin/admin-mode). Confirm an ordinary user can
    sign in and complete a test.
 
-**B. Backup that may be older than seven days: restore to a separate sandbox**
+**B. Backup that may be older than seven days: restore to a separate sandbox:**
 
 1. [Keep the environment as production](https://learn.microsoft.com/power-platform/admin/backup-restore-environments).
 2. Restore to the prepared sandbox.
