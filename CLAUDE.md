@@ -18,6 +18,8 @@ Run commands from the repository root.
 - `python scripts/check_as_built.py <service> --terraform-dir <dir>` (after a
   test deployment, read-only, uses your Azure CLI sign-in)
 - `actionlint -shellcheck= -pyflakes= .github/workflows/*.yml`
+- `npx --yes markdownlint-cli2@0.24.1 "**/*.md" "!.claude/**" "!node_modules/**" "!.venv/**"`
+  (CI's version may report slightly differently)
 - `python scripts/check_plain_writing.py` (`--write` lowers the baseline)
 - `python scripts/check_resource_coverage.py` (`--write` regenerates `COVERAGE.md`)
 - `python scripts/check_pattern_catalogue.py` (`--write` regenerates the
