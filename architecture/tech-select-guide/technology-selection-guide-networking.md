@@ -18,8 +18,8 @@ Select network services based on traffic origin, protocol, exposure, and require
 | In scope | Out of scope |
 | --- | --- |
 | New builds and migrations | Global load balancing across regions, such as Front Door and Traffic Manager, which needs an architecture review |
-|  | Detailed design for a chosen technology is covered by its [Reference Architecture](../reference-architectures/networking/regional-traffic-management-platform.md) and Cloud Patterns. |
-|  | Ingress to Kubernetes workloads, which requires workload-specific design |
+| | Detailed design for a chosen technology is covered by its [Reference Architecture](../reference-architectures/networking/regional-traffic-management-platform.md) and Cloud Patterns. |
+| | Ingress to Kubernetes workloads, which requires workload-specific design |
 
 ## 2. Selection Guidance
 
@@ -54,7 +54,7 @@ checks. Kubernetes ingress is out of scope.
 
 | Technology | Service model | Description | Microsoft Learn |
 | --- | --- | --- | --- |
-| Azure Application Gateway with WAF | PaaS | Layer 7 web load balancer with WAF on supported web listeners; also supports TCP/TLS Layer 4 proxying without WAF. Microsoft Learn: https://learn.microsoft.com/en-us/azure/application-gateway/tcp-tls-proxy-overview | [Microsoft Learn](https://learn.microsoft.com/azure/application-gateway/overview) |
+| Azure Application Gateway with WAF | PaaS | Layer 7 web load balancer with WAF on supported web listeners; also supports TCP/TLS Layer 4 proxying without WAF. Microsoft Learn: <https://learn.microsoft.com/en-us/azure/application-gateway/tcp-tls-proxy-overview> | [Microsoft Learn](https://learn.microsoft.com/azure/application-gateway/overview) |
 | Azure Load Balancer | PaaS | Layer 4 load balancer, Standard SKU, regional tier within a region. A [global tier](https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/load-balancing-overview) exists and is out of scope here | [Microsoft Learn](https://learn.microsoft.com/azure/load-balancer/load-balancer-overview) |
 
 ### 3.2 Traffic and Security

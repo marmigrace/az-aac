@@ -68,5 +68,5 @@ security, reliability, operations, or cost assessment.
 - [Storage](./technology-selection-guide-storage.md)
 - [Guide template](./technology-selection-guide-template.md)
 
-The [selection workflow](./technology-selection-guide-workflow.drawio) is
-provided as an editable Draw.io source.
+The [selection workflow](../../docs/diagrams/technology-selection-guide-workflow.drawio.svg) is
+provided as an editable Draw.io SVG.
