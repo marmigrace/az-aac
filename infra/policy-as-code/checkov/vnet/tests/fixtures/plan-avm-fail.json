@@ -1,0 +1,474 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.17.3",
+  "planned_values": {
+    "root_module": {
+      "child_modules": [
+        {
+          "resources": [
+            {
+              "address": "module.fail.azapi_resource.vnet",
+              "mode": "managed",
+              "type": "azapi_resource",
+              "name": "vnet",
+              "provider_name": "registry.terraform.io/azure/azapi",
+              "schema_version": 2,
+              "values": {
+                "body": {
+                  "extendedLocation": null,
+                  "properties": {
+                    "addressSpace": {
+                      "addressPrefixes": [
+                        "198.51.100.0/24"
+                      ]
+                    },
+                    "bgpCommunities": null,
+                    "ddosProtectionPlan": null,
+                    "dhcpOptions": null,
+                    "enableDdosProtection": false,
+                    "enableVmProtection": false,
+                    "encryption": null,
+                    "flowTimeoutInMinutes": null
+                  }
+                },
+                "create_headers": null,
+                "create_query_parameters": null,
+                "delete_headers": null,
+                "delete_query_parameters": null,
+                "identity": [],
+                "ignore_body_changes": null,
+                "ignore_casing": false,
+                "ignore_missing_property": true,
+                "ignore_null_property": false,
+                "ignore_other_items_in_list": null,
+                "list_unique_id_property": null,
+                "location": "example-region",
+                "locks": null,
+                "name": "example-fail",
+                "parent_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example",
+                "read_headers": null,
+                "read_query_parameters": null,
+                "replace_triggers_external_values": null,
+                "replace_triggers_refs": null,
+                "response_export_values": [],
+                "retry": {
+                  "error_message_regex": [
+                    "ReferencedResourceNotProvisioned"
+                  ],
+                  "interval_seconds": 10,
+                  "max_interval_seconds": 180,
+                  "multiplier": 1.5,
+                  "randomization_factor": 0.5
+                },
+                "schema_validation_enabled": true,
+                "sensitive_body": null,
+                "sensitive_body_version": null,
+                "tags": {
+                  "owner": ""
+                },
+                "timeouts": {
+                  "create": "30m",
+                  "delete": "30m",
+                  "read": "5m",
+                  "update": "30m"
+                },
+                "type": "Microsoft.Network/virtualNetworks@2024-07-01",
+                "update_headers": null,
+                "update_query_parameters": null
+              },
+              "sensitive_values": {
+                "body": {
+                  "properties": {
+                    "addressSpace": {
+                      "addressPrefixes": [
+                        false
+                      ]
+                    }
+                  }
+                },
+                "identity": [],
+                "response_export_values": [],
+                "retry": {
+                  "error_message_regex": [
+                    false
+                  ]
+                },
+                "tags": {},
+                "timeouts": {}
+              }
+            }
+          ],
+          "address": "module.fail",
+          "child_modules": [
+            {
+              "resources": [
+                {
+                  "address": "module.fail.module.subnet[\"open\"].azapi_resource.subnet[0]",
+                  "mode": "managed",
+                  "type": "azapi_resource",
+                  "name": "subnet",
+                  "index": 0,
+                  "provider_name": "registry.terraform.io/azure/azapi",
+                  "schema_version": 2,
+                  "values": {
+                    "body": {
+                      "properties": {
+                        "addressPrefix": null,
+                        "addressPrefixes": [
+                          "198.51.100.0/27"
+                        ],
+                        "defaultOutboundAccess": true,
+                        "delegations": [],
+                        "natGateway": null,
+                        "networkSecurityGroup": null,
+                        "privateEndpointNetworkPolicies": "Enabled",
+                        "privateLinkServiceNetworkPolicies": "Enabled",
+                        "routeTable": null,
+                        "serviceEndpointPolicies": null,
+                        "serviceEndpoints": null,
+                        "sharingScope": null
+                      }
+                    },
+                    "create_headers": null,
+                    "create_query_parameters": null,
+                    "delete_headers": null,
+                    "delete_query_parameters": null,
+                    "identity": [],
+                    "ignore_body_changes": null,
+                    "ignore_casing": false,
+                    "ignore_missing_property": false,
+                    "ignore_null_property": false,
+                    "ignore_other_items_in_list": null,
+                    "list_unique_id_property": {
+                      "properties.serviceEndpoints": "service"
+                    },
+                    "location": null,
+                    "locks": [
+                      null
+                    ],
+                    "name": "open",
+                    "read_headers": null,
+                    "read_query_parameters": null,
+                    "replace_triggers_external_values": null,
+                    "replace_triggers_refs": null,
+                    "response_export_values": [
+                      "properties.addressPrefixes",
+                      "properties.addressPrefix"
+                    ],
+                    "retry": {
+                      "error_message_regex": [
+                        "ReferencedResourceNotProvisioned"
+                      ],
+                      "interval_seconds": 10,
+                      "max_interval_seconds": 180,
+                      "multiplier": 1.5,
+                      "randomization_factor": 0.5
+                    },
+                    "schema_validation_enabled": true,
+                    "sensitive_body": null,
+                    "sensitive_body_version": null,
+                    "tags": null,
+                    "timeouts": {
+                      "create": "30m",
+                      "delete": "30m",
+                      "read": "5m",
+                      "update": "30m"
+                    },
+                    "type": "Microsoft.Network/virtualNetworks/subnets@2024-07-01",
+                    "update_headers": null,
+                    "update_query_parameters": null
+                  },
+                  "sensitive_values": {
+                    "body": {
+                      "properties": {
+                        "addressPrefixes": [
+                          false
+                        ],
+                        "delegations": []
+                      }
+                    },
+                    "identity": [],
+                    "list_unique_id_property": {},
+                    "locks": [
+                      false
+                    ],
+                    "response_export_values": [
+                      false,
+                      false
+                    ],
+                    "retry": {
+                      "error_message_regex": [
+                        false
+                      ]
+                    },
+                    "timeouts": {}
+                  }
+                }
+              ],
+              "address": "module.fail.module.subnet[\"open\"]"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "resource_changes": [
+    {
+      "address": "module.fail.azapi_resource.vnet",
+      "module_address": "module.fail",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "vnet",
+      "provider_name": "registry.terraform.io/azure/azapi",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "body": {
+            "extendedLocation": null,
+            "properties": {
+              "addressSpace": {
+                "addressPrefixes": [
+                  "198.51.100.0/24"
+                ]
+              },
+              "bgpCommunities": null,
+              "ddosProtectionPlan": null,
+              "dhcpOptions": null,
+              "enableDdosProtection": false,
+              "enableVmProtection": false,
+              "encryption": null,
+              "flowTimeoutInMinutes": null
+            }
+          },
+          "create_headers": null,
+          "create_query_parameters": null,
+          "delete_headers": null,
+          "delete_query_parameters": null,
+          "identity": [],
+          "ignore_body_changes": null,
+          "ignore_casing": false,
+          "ignore_missing_property": true,
+          "ignore_null_property": false,
+          "ignore_other_items_in_list": null,
+          "list_unique_id_property": null,
+          "location": "example-region",
+          "locks": null,
+          "name": "example-fail",
+          "parent_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example",
+          "read_headers": null,
+          "read_query_parameters": null,
+          "replace_triggers_external_values": null,
+          "replace_triggers_refs": null,
+          "response_export_values": [],
+          "retry": {
+            "error_message_regex": [
+              "ReferencedResourceNotProvisioned"
+            ],
+            "interval_seconds": 10,
+            "max_interval_seconds": 180,
+            "multiplier": 1.5,
+            "randomization_factor": 0.5
+          },
+          "schema_validation_enabled": true,
+          "sensitive_body": null,
+          "sensitive_body_version": null,
+          "tags": {
+            "owner": ""
+          },
+          "timeouts": {
+            "create": "30m",
+            "delete": "30m",
+            "read": "5m",
+            "update": "30m"
+          },
+          "type": "Microsoft.Network/virtualNetworks@2024-07-01",
+          "update_headers": null,
+          "update_query_parameters": null
+        },
+        "after_unknown": {
+          "body": {
+            "properties": {
+              "addressSpace": {
+                "addressPrefixes": [
+                  false
+                ]
+              }
+            }
+          },
+          "id": true,
+          "identity": [],
+          "output": true,
+          "response_export_values": [],
+          "retry": {
+            "error_message_regex": [
+              false
+            ]
+          },
+          "tags": {},
+          "timeouts": {}
+        },
+        "before_sensitive": false,
+        "after_sensitive": {
+          "body": {
+            "properties": {
+              "addressSpace": {
+                "addressPrefixes": [
+                  false
+                ]
+              }
+            }
+          },
+          "identity": [],
+          "response_export_values": [],
+          "retry": {
+            "error_message_regex": [
+              false
+            ]
+          },
+          "tags": {},
+          "timeouts": {}
+        }
+      }
+    },
+    {
+      "address": "module.fail.module.subnet[\"open\"].azapi_resource.subnet[0]",
+      "module_address": "module.fail.module.subnet[\"open\"]",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "subnet",
+      "index": 0,
+      "provider_name": "registry.terraform.io/azure/azapi",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "body": {
+            "properties": {
+              "addressPrefix": null,
+              "addressPrefixes": [
+                "198.51.100.0/27"
+              ],
+              "defaultOutboundAccess": true,
+              "delegations": [],
+              "natGateway": null,
+              "networkSecurityGroup": null,
+              "privateEndpointNetworkPolicies": "Enabled",
+              "privateLinkServiceNetworkPolicies": "Enabled",
+              "routeTable": null,
+              "serviceEndpointPolicies": null,
+              "serviceEndpoints": null,
+              "sharingScope": null
+            }
+          },
+          "create_headers": null,
+          "create_query_parameters": null,
+          "delete_headers": null,
+          "delete_query_parameters": null,
+          "identity": [],
+          "ignore_body_changes": null,
+          "ignore_casing": false,
+          "ignore_missing_property": false,
+          "ignore_null_property": false,
+          "ignore_other_items_in_list": null,
+          "list_unique_id_property": {
+            "properties.serviceEndpoints": "service"
+          },
+          "location": null,
+          "locks": [
+            null
+          ],
+          "name": "open",
+          "read_headers": null,
+          "read_query_parameters": null,
+          "replace_triggers_external_values": null,
+          "replace_triggers_refs": null,
+          "response_export_values": [
+            "properties.addressPrefixes",
+            "properties.addressPrefix"
+          ],
+          "retry": {
+            "error_message_regex": [
+              "ReferencedResourceNotProvisioned"
+            ],
+            "interval_seconds": 10,
+            "max_interval_seconds": 180,
+            "multiplier": 1.5,
+            "randomization_factor": 0.5
+          },
+          "schema_validation_enabled": true,
+          "sensitive_body": null,
+          "sensitive_body_version": null,
+          "tags": null,
+          "timeouts": {
+            "create": "30m",
+            "delete": "30m",
+            "read": "5m",
+            "update": "30m"
+          },
+          "type": "Microsoft.Network/virtualNetworks/subnets@2024-07-01",
+          "update_headers": null,
+          "update_query_parameters": null
+        },
+        "after_unknown": {
+          "body": {
+            "properties": {
+              "addressPrefixes": [
+                false
+              ],
+              "delegations": []
+            }
+          },
+          "id": true,
+          "identity": [],
+          "list_unique_id_property": {},
+          "locks": [
+            true
+          ],
+          "output": true,
+          "parent_id": true,
+          "response_export_values": [
+            false,
+            false
+          ],
+          "retry": {
+            "error_message_regex": [
+              false
+            ]
+          },
+          "timeouts": {}
+        },
+        "before_sensitive": false,
+        "after_sensitive": {
+          "body": {
+            "properties": {
+              "addressPrefixes": [
+                false
+              ],
+              "delegations": []
+            }
+          },
+          "identity": [],
+          "list_unique_id_property": {},
+          "locks": [
+            false
+          ],
+          "response_export_values": [
+            false,
+            false
+          ],
+          "retry": {
+            "error_message_regex": [
+              false
+            ]
+          },
+          "timeouts": {}
+        }
+      }
+    }
+  ]
+}

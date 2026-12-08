@@ -1,0 +1,16 @@
+# Policy as code
+
+This directory contains automated controls corresponding to
+[architecture guardrails](../../architecture/guardrails/). Each `GR-xxx`
+guardrail must have aligned Checkov, OPA with `*_test.rego` unit tests, and
+Azure Policy definitions.
+
+The [ACR-scoped controls](ACR.md) include Checkov checks, OPA policies and
+unit tests, and Azure Policy definitions for selected aspects of GR-001,
+GR-002 and GR-003. They are partial controls, not complete guardrail coverage:
+private network paths and DNS, TLS and encryption, approved tag values, and
+other services require separate controls and evidence. Azure Policy
+definitions are not assigned automatically, and their custom evaluation has
+not been verified in Azure. Other guardrail implementations remain gaps.
+A pattern must identify applicable controls, evidence and remaining gaps;
+it must not claim enforcement until verified.

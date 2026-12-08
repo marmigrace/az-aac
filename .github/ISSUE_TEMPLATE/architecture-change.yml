@@ -1,0 +1,26 @@
+name: Architecture change
+description: Add or correct a design, pattern, decision or guide
+body:
+  - type: input
+    id: artefact
+    attributes:
+      label: File or Azure service
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What should change, and why
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Microsoft Learn source, if it is a product claim
+  - type: checkboxes
+    id: safe
+    attributes:
+      label: Public safety
+      options:
+        - label: This contains no credentials, identifiers, addresses or organisation-specific details.
+          required: true

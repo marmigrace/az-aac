@@ -1,0 +1,498 @@
+# Azure Container Registry requirement register. All requirements are recommended.
+# ACR-REQ-001 to 007 keep the subjects used in the platform reference architecture.
+# Sample workload design: architecture/workload-designs/acr-sample.md
+# Read architecture/requirements/README.md before relying on any link.
+version: 1
+slice: ACR
+requirements:
+  - id: ACR-REQ-001
+    statement: The registry platform shall publish a consumer contract that states its interface, inputs, outputs, external dependencies and ownership boundaries.
+    status: recommended
+    source: architecture/reference-architectures/containers/azure-container-registry-platform.md, section "Requirements and traceability"
+    selection_guide:
+      gap: The guide compares registries; it defines no consumer contract.
+    adr:
+      gap: No ADR decides the registry service contract.
+    reference_architecture:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+    pattern:
+      - architecture/patterns/containers/private-acr.md
+    terraform:
+      - infra/terraform/modules/containers/container-registry/outputs.tf
+      - infra/terraform/modules/containers/container-registry/variables.tf
+    guardrail:
+      gap: No guardrail covers the consumer contract.
+    validation:
+      gap: No test checks the contract or consumer hand-off.
+    runbook:
+      - architecture/runbooks/acr.md
+
+  - id: ACR-REQ-002
+    statement: Build, release and runtime clients shall reach the registry and its data endpoints through approved private network paths.
+    status: recommended
+    source: architecture/guardrails/GR-001-network-isolation.md, section "Required controls"; architecture/patterns/containers/private-acr.md, section "Assumptions, dependencies and constraints"
+    selection_guide:
+      gap: The guide names network access as a criterion only; it gives no private path guidance.
+    adr:
+      - architecture/adrs/0001-hub-spoke-private-link-networking.md
+    reference_architecture:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+      - architecture/reference-architectures/containers/private-acr-image-release.md
+    pattern:
+      gap: Not applicable to the private ACR pattern; the platform and network owner supply the private endpoint and routes.
+    terraform:
+      gap: No module creates the private endpoint or routes.
+    guardrail:
+      - architecture/guardrails/GR-001-network-isolation.md
+    validation:
+      gap: No test or policy checks endpoint, routing or reachability.
+    runbook:
+      - architecture/runbooks/acr.md
+
+  - id: ACR-REQ-003
+    statement: Registry data shall be encrypted at rest to an approved baseline.
+    status: recommended
+    source: architecture/guardrails/GR-002-encryption-and-tls.md, section "Required controls"; architecture/reference-architectures/containers/azure-container-registry-platform.md, section "Requirements and traceability"
+    selection_guide:
+      gap: The guide sets no encryption design.
+    adr:
+      gap: No ADR decides encryption at rest.
+    reference_architecture:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+      - architecture/reference-architectures/containers/private-acr-image-release.md
+    pattern:
+      gap: Not applicable to the private ACR pattern; the component relies on service default encryption and the platform owns the baseline.
+    terraform:
+      gap: The module supports no customer-managed key and relies on service default encryption.
+    guardrail:
+      - architecture/guardrails/GR-002-encryption-and-tls.md
+    validation:
+      gap: No test checks encryption at rest. The GR-002 ACR checks cover the admin account only (see ACR-REQ-009).
+    runbook:
+      gap: The runbook has no encryption step.
+
+  - id: ACR-REQ-004
+    statement: The registry shall carry the cost_centre, owner, environment and data_classification tags with non-blank values.
+    status: recommended
+    source: architecture/guardrails/GR-003-mandatory-finops-tags.md, section "Minimum tag set"
+    selection_guide:
+      gap: The guide does not cover tags.
+    adr:
+      gap: No ADR covers tagging.
+    reference_architecture:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+    pattern:
+      - architecture/patterns/containers/private-acr.md
+    terraform:
+      - infra/terraform/modules/containers/container-registry/variables.tf
+      - infra/terraform/modules/containers/container-registry/main.tf
+    guardrail:
+      - architecture/guardrails/GR-003-mandatory-finops-tags.md
+    validation:
+      - infra/policy-as-code/checkov/acr/GR_003_acr_tags.py
+      - infra/policy-as-code/checkov/tests/test_acr.py
+      - infra/policy-as-code/opa/acr/GR_003.rego
+      - infra/policy-as-code/opa/acr/acr_test.rego
+      - infra/policy-as-code/azure-policy/acr/GR-003-acr-tags.json
+      - infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl
+    runbook:
+      - architecture/runbooks/acr.md
+
+  - id: ACR-REQ-005
+    statement: The release process shall record the image digest and provenance of each release.
+    status: recommended
+    source: architecture/adrs/0002-immutable-container-promotion-acr.md, section "Decision"
+    selection_guide:
+      - architecture/tech-select-guide/technology-selection-guide-container-registry.md
+    adr:
+      - architecture/adrs/0002-immutable-container-promotion-acr.md
+    reference_architecture:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+      - architecture/reference-architectures/containers/private-acr-image-release.md
+    pattern:
+      gap: Not applicable to the private ACR pattern; no release or promotion pattern exists.
+    terraform:
+      gap: No release pipeline or digest record is implemented.
+    guardrail:
+      gap: No guardrail covers digest or provenance.
+    validation:
+      gap: No test checks digest or provenance recording.
+    runbook:
+      - architecture/runbooks/acr.md
+
+  - id: ACR-REQ-006
+    statement: The registry service shall have agreed recovery objectives.
+    status: recommended
+    source: architecture/reference-architectures/containers/azure-container-registry-platform.md, section "Recommended acceptance criteria"
+    selection_guide:
+      gap: The guide does not cover recovery.
+    adr:
+      gap: No ADR decides recovery objectives.
+    reference_architecture:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+    pattern:
+      gap: Not applicable to the private ACR pattern; no recovery pattern exists.
+    terraform:
+      gap: Recovery objectives are an agreement, and the module has no replication or recovery configuration.
+    guardrail:
+      gap: No guardrail covers recovery.
+    validation:
+      gap: No objectives are agreed, so nothing can be tested.
+    runbook:
+      gap: The runbook records that recovery objectives are undefined.
+
+  - id: ACR-REQ-007
+    statement: The registry shall be sized to meet agreed demand and performance criteria.
+    status: recommended
+    source: architecture/reference-architectures/containers/azure-container-registry-platform.md, section "Recommended acceptance criteria"
+    selection_guide:
+      - architecture/tech-select-guide/technology-selection-guide-container-registry.md
+    adr:
+      gap: No ADR covers capacity.
+    reference_architecture:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+    pattern:
+      gap: Not applicable to the private ACR pattern; the platform sizes and measures the registry.
+    terraform:
+      gap: The module fixes the Premium tier and manages no capacity.
+    guardrail:
+      gap: No guardrail covers capacity or performance.
+    validation:
+      gap: No load test exists, and no thresholds are agreed.
+    runbook:
+      - architecture/runbooks/acr.md
+
+  - id: ACR-REQ-008
+    statement: The registry shall have public network access disabled.
+    status: recommended
+    source: architecture/guardrails/GR-001-network-isolation.md, section "Scope and application"; architecture/patterns/containers/private-acr.md, section "Golden component and parameters"
+    selection_guide:
+      gap: The guide does not cover public access settings.
+    adr:
+      - architecture/adrs/0001-hub-spoke-private-link-networking.md
+    reference_architecture:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+      - architecture/reference-architectures/containers/private-acr-image-release.md
+    pattern:
+      - architecture/patterns/containers/private-acr.md
+    terraform:
+      - infra/terraform/modules/containers/container-registry/main.tf
+    guardrail:
+      - architecture/guardrails/GR-001-network-isolation.md
+    validation:
+      - infra/policy-as-code/checkov/acr/GR_001_acr_public_access.py
+      - infra/policy-as-code/checkov/tests/test_acr.py
+      - infra/policy-as-code/opa/acr/GR_001.rego
+      - infra/policy-as-code/opa/acr/acr_test.rego
+      - infra/policy-as-code/azure-policy/acr/GR-001-acr-public-access.json
+      - infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl
+    runbook:
+      - architecture/runbooks/acr.md
+
+  - id: ACR-REQ-009
+    statement: The registry shall have the admin account disabled.
+    status: recommended
+    source: architecture/patterns/containers/private-acr.md, section "Golden component and parameters"
+    selection_guide:
+      gap: The guide does not cover this setting.
+    adr:
+      gap: No ADR decides this setting.
+    reference_architecture:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+      - architecture/reference-architectures/containers/private-acr-image-release.md
+    pattern:
+      - architecture/patterns/containers/private-acr.md
+    terraform:
+      - infra/terraform/modules/containers/container-registry/main.tf
+    guardrail:
+      - architecture/guardrails/GR-002-encryption-and-tls.md
+    validation:
+      - infra/policy-as-code/checkov/acr/GR_002_acr_admin.py
+      - infra/policy-as-code/checkov/tests/test_acr.py
+      - infra/policy-as-code/opa/acr/GR_002.rego
+      - infra/policy-as-code/opa/acr/acr_test.rego
+      - infra/policy-as-code/azure-policy/acr/GR-002-acr-admin.json
+      - infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl
+    runbook:
+      - architecture/runbooks/acr.md
+
+  - id: ACR-REQ-010
+    statement: Approved release content shall have both its tag and its manifest locked.
+    status: recommended
+    source: architecture/adrs/0002-immutable-container-promotion-acr.md, section "Decision"
+    selection_guide:
+      gap: The guide does not cover image locks.
+    adr:
+      - architecture/adrs/0002-immutable-container-promotion-acr.md
+    reference_architecture:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+      - architecture/reference-architectures/containers/private-acr-image-release.md
+    pattern:
+      gap: Not applicable to the private ACR pattern; locking is a platform and release operation.
+    terraform:
+      gap: No lock configuration is implemented.
+    guardrail:
+      gap: No guardrail covers image locks.
+    validation:
+      gap: No test checks lock state.
+    runbook:
+      - architecture/runbooks/acr.md
+
+  - id: ACR-REQ-011
+    statement: Registry tag values shall come from the approved catalogue.
+    status: recommended
+    source: architecture/guardrails/GR-003-mandatory-finops-tags.md, section "Evidence and operations"
+    selection_guide:
+      gap: The guide does not cover tags.
+    adr:
+      gap: No ADR covers tagging.
+    reference_architecture:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+    pattern:
+      gap: Not applicable to the private ACR pattern; governance owns the tag catalogue.
+    terraform:
+      gap: The module accepts any non-blank value.
+    guardrail:
+      - architecture/guardrails/GR-003-mandatory-finops-tags.md
+    validation:
+      gap: No check validates values against a catalogue; no catalogue exists here.
+    runbook:
+      - architecture/runbooks/acr.md
+
+  - id: ACR-REQ-012
+    statement: Registry and data endpoint names shall resolve to private endpoint addresses for build, release and runtime clients.
+    status: recommended
+    source: architecture/guardrails/GR-001-network-isolation.md, section "Required controls"; architecture/patterns/containers/private-acr.md, section "Assumptions, dependencies and constraints"
+    selection_guide:
+      gap: The guide does not cover private DNS.
+    adr:
+      - architecture/adrs/0001-hub-spoke-private-link-networking.md
+    reference_architecture:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+      - architecture/reference-architectures/containers/private-acr-image-release.md
+    pattern:
+      gap: Not applicable to the private ACR pattern; the platform and network owner supply private DNS.
+    terraform:
+      gap: No module creates private DNS zones or records.
+    guardrail:
+      - architecture/guardrails/GR-001-network-isolation.md
+    validation:
+      gap: No test or policy checks name resolution.
+    runbook:
+      - architecture/runbooks/acr.md
+
+  - id: ACR-REQ-013
+    statement: Registry data in transit shall be encrypted to an approved baseline.
+    status: recommended
+    source: architecture/guardrails/GR-002-encryption-and-tls.md, section "Required controls"
+    selection_guide:
+      gap: The guide sets no transport baseline.
+    adr:
+      - architecture/adrs/0002-immutable-container-promotion-acr.md
+    reference_architecture:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+      - architecture/reference-architectures/containers/private-acr-image-release.md
+    pattern:
+      gap: Not applicable to the private ACR pattern; the platform owns the transport baseline.
+    terraform:
+      gap: The module configures no TLS setting.
+    guardrail:
+      - architecture/guardrails/GR-002-encryption-and-tls.md
+    validation:
+      gap: No test checks TLS. The minimum TLS version for ACR is unverified.
+    runbook:
+      gap: The runbook has no transport encryption step.
+
+  - id: ACR-REQ-014
+    statement: Build, release and runtime identities shall have no more registry access than their tasks need.
+    status: recommended
+    source: architecture/reference-architectures/containers/azure-container-registry-platform.md, section "Requirements and traceability"
+    selection_guide:
+      gap: The guide names the identity model as a criterion only; it sets no access design.
+    adr:
+      - architecture/adrs/0002-immutable-container-promotion-acr.md
+    reference_architecture:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+      - architecture/reference-architectures/containers/private-acr-image-release.md
+    pattern:
+      gap: Not applicable to the private ACR pattern; the platform and identity owner supply identities and roles.
+    terraform:
+      gap: The module configures no identities or role assignments.
+    guardrail:
+      gap: GR-002 requires least privilege only for credentials used where managed identity is unsupported.
+    validation:
+      gap: No test checks role assignments.
+    runbook:
+      - architecture/runbooks/acr.md
+
+  - id: ACR-REQ-015
+    statement: The release process shall verify that the digest of any copied image matches the approved digest.
+    status: recommended
+    source: architecture/adrs/0002-immutable-container-promotion-acr.md, section "Decision"
+    selection_guide:
+      gap: The guide does not cover copy verification.
+    adr:
+      - architecture/adrs/0002-immutable-container-promotion-acr.md
+    reference_architecture:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+      - architecture/reference-architectures/containers/private-acr-image-release.md
+    pattern:
+      gap: Not applicable to the private ACR pattern; no release or promotion pattern exists.
+    terraform:
+      gap: No copy or verification step is implemented.
+    guardrail:
+      gap: No guardrail covers copy verification.
+    validation:
+      gap: No test checks copy verification.
+    runbook:
+      - architecture/runbooks/acr.md
+
+  - id: ACR-REQ-016
+    statement: Deployments shall reference the approved image digest where the platform supports it.
+    status: recommended
+    source: architecture/adrs/0002-immutable-container-promotion-acr.md, section "Decision"
+    selection_guide:
+      gap: The guide does not cover deployment by digest.
+    adr:
+      - architecture/adrs/0002-immutable-container-promotion-acr.md
+    reference_architecture:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+      - architecture/reference-architectures/containers/private-acr-image-release.md
+    pattern:
+      gap: Not applicable to the private ACR pattern; no release or promotion pattern exists.
+    terraform:
+      gap: No deployment pipeline or digest control is implemented.
+    guardrail:
+      gap: No guardrail covers deployment by digest.
+    validation:
+      gap: No test checks deployment by digest.
+    runbook:
+      - architecture/runbooks/acr.md
+
+  - id: ACR-REQ-017
+    statement: The registry service shall apply an agreed retention period to release content.
+    status: recommended
+    source: architecture/reference-architectures/containers/azure-container-registry-platform.md, section "Recommended acceptance criteria"
+    selection_guide:
+      gap: The guide names retention as a thing to validate only.
+    adr:
+      gap: ADR-0002 requires retention planning but agrees no period.
+    reference_architecture:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+    pattern:
+      gap: Not applicable to the private ACR pattern; the platform owns retention.
+    terraform:
+      gap: The module has no retention configuration.
+    guardrail:
+      gap: No guardrail covers retention.
+    validation:
+      gap: No retention period is agreed or tested.
+    runbook:
+      gap: The runbook records that retention is undefined.
+
+  - id: ACR-REQ-018
+    statement: The registry service shall have a tested recovery procedure.
+    status: recommended
+    source: architecture/reference-architectures/containers/azure-container-registry-platform.md, section "Recommended acceptance criteria"
+    selection_guide:
+      gap: The guide does not cover recovery.
+    adr:
+      gap: No ADR decides a recovery design.
+    reference_architecture:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+    pattern:
+      gap: Not applicable to the private ACR pattern; no recovery pattern exists.
+    terraform:
+      gap: The module has no replication or recovery configuration.
+    guardrail:
+      gap: No guardrail covers recovery.
+    validation:
+      gap: No recovery test or exercise exists.
+    runbook:
+      - architecture/runbooks/acr.md
+
+  - id: ACR-REQ-019
+    statement: Registry cost shall stay within the agreed budget.
+    status: recommended
+    source: architecture/reference-architectures/containers/azure-container-registry-platform.md, section "Recommended acceptance criteria"
+    selection_guide:
+      gap: The guide does not cover cost or budget.
+    adr:
+      gap: No ADR covers budget.
+    reference_architecture:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+    pattern:
+      gap: Not applicable to the private ACR pattern; the platform budgets the registry.
+    terraform:
+      gap: The module manages no budget.
+    guardrail:
+      gap: No guardrail covers budget.
+    validation:
+      gap: No cost check exists, and no budget is agreed.
+    runbook:
+      - architecture/runbooks/acr.md
+
+  - id: ACR-REQ-020
+    statement: The registry shall have anonymous pull disabled.
+    status: recommended
+    source: architecture/patterns/containers/private-acr.md, section "Golden component and parameters"
+    selection_guide:
+      gap: The guide does not cover this setting.
+    adr:
+      gap: No ADR decides this setting.
+    reference_architecture:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+      - architecture/reference-architectures/containers/private-acr-image-release.md
+    pattern:
+      - architecture/patterns/containers/private-acr.md
+    terraform:
+      - infra/terraform/modules/containers/container-registry/main.tf
+    guardrail:
+      gap: No guardrail covers anonymous pull.
+    validation:
+      - infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl
+    runbook:
+      - architecture/runbooks/acr.md
+
+  - id: ACR-REQ-021
+    statement: Lock, unlock, purge and retention authority for release content shall be documented.
+    status: recommended
+    source: architecture/adrs/0002-immutable-container-promotion-acr.md, section "Decision"
+    selection_guide:
+      gap: The guide does not cover lock or purge authority.
+    adr:
+      - architecture/adrs/0002-immutable-container-promotion-acr.md
+    reference_architecture:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+      - architecture/reference-architectures/containers/private-acr-image-release.md
+    pattern:
+      gap: Not applicable to the private ACR pattern; lock authority is a platform and release operation.
+    terraform:
+      gap: No lock or purge permissions are implemented.
+    guardrail:
+      gap: No guardrail covers lock or purge authority.
+    validation:
+      gap: No test checks documented authority or purge tasks.
+    runbook:
+      - architecture/runbooks/acr.md
+
+  - id: ACR-REQ-022
+    statement: Registry tag values shall be reconciled with cost reporting.
+    status: recommended
+    source: architecture/guardrails/GR-003-mandatory-finops-tags.md, section "Evidence and operations"
+    selection_guide:
+      gap: The guide does not cover tags.
+    adr:
+      gap: No ADR covers tagging.
+    reference_architecture:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+    pattern:
+      gap: Not applicable to the private ACR pattern; governance owns cost reconciliation.
+    terraform:
+      gap: Reconciliation is an operating activity, not a module setting.
+    guardrail:
+      - architecture/guardrails/GR-003-mandatory-finops-tags.md
+    validation:
+      gap: No check reconciles costs.
+    runbook:
+      - architecture/runbooks/acr.md

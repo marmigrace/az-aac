@@ -12,7 +12,7 @@ Use this skill when creating or changing a module under
    documentation conventions.
 2. Keep the module one level deep in its Azure technical domain. Provide
    `main.tf`, `variables.tf`, `outputs.tf`, and `README.md`.
-3. Use `azurerm` resources and explicit typed inputs, validation, and outputs.
+3. Prefer a pinned Azure Verified Module; otherwise use `azurerm` resources and explicit typed inputs, validation, and outputs.
    Avoid embedded environment-specific identifiers, secrets, and state.
 4. Do not call another module from this module. Cross-domain composition is
    allowed only in `infra/terraform/environments/reference-landing-zone/`.

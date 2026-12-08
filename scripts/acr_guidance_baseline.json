@@ -1,0 +1,17 @@
+{
+  "algorithm": "learn-content-text-links-v1",
+  "sources": {
+    "private-endpoints": {
+      "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-private-endpoints",
+      "sha256": "fd8ba22868a6dbdbdc78141cdd3716fc591c121b2a240b390164e478d136c8b0"
+    },
+    "import-images": {
+      "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-import-images",
+      "sha256": "42669210ce7c5f759dc4ede2a3dc23d612948f7084f344a2218dc8688989a18c"
+    },
+    "customer-managed-keys": {
+      "url": "https://learn.microsoft.com/en-us/azure/container-registry/tutorial-customer-managed-keys",
+      "sha256": "d85ac7b3efd779b16df93c6b20cc3a12d10e9c9e5e6a6ae6e11ec7f209771714"
+    }
+  }
+}

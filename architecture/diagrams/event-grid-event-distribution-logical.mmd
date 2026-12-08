@@ -1,0 +1,24 @@
+flowchart LR
+  publisher["External: publisher"]
+  identity["External: managed identities and role assignments"]
+  subgraph push["Variant A: push, Event Grid basic"]
+    topic["Not in code: custom topic and event subscription"]
+  end
+  subgraph pull["Variant B: pull, Event Grid namespace"]
+    nstopic["Not in code: namespace topic and queue subscription"]
+  end
+  handler["External: push destination, reached by public endpoint"]
+  consumer["External: pull consumer in a private network"]
+  dead["External: Blob Storage dead-letter container"]
+  publisher -->|"publish"| topic
+  publisher -->|"publish CloudEvents"| nstopic
+  topic -->|"push, not over a private endpoint"| handler
+  consumer -->|"receive and settle, private endpoint"| nstopic
+  topic -->|"dead-letter"| dead
+  nstopic -->|"dead-letter"| dead
+  topic -.->|"use identity"| identity
+  nstopic -.->|"use identity"| identity
+  classDef notincode stroke-width:4px
+  classDef external stroke-width:1px,stroke-dasharray:5 5
+  class topic,nstopic notincode
+  class publisher,identity,handler,consumer,dead external

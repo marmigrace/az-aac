@@ -1,0 +1,10 @@
+resource "azurerm_container_registry" "example" {
+  public_network_access_enabled = false
+  admin_enabled                 = false
+  tags = {
+    cost_centre         = "shared"
+    owner               = " \t "
+    environment         = "test"
+    data_classification = "internal"
+  }
+}

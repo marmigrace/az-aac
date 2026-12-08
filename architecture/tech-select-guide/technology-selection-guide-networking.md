@@ -1,0 +1,80 @@
+---
+type: selection-guide
+maturity: guidance
+sources_checked: 2026-12-08
+review_by: 2027-06-08
+---
+
+# Technology Selection Guide - Networking
+
+## 1. Business Context
+
+### 1.1 Drivers & Objectives
+
+Select network services based on traffic origin, protocol, exposure, and required security controls.
+
+### 1.2 Scope
+
+| In scope | Out of scope |
+| --- | --- |
+| New builds and migrations | Global load balancing across regions, such as Front Door and Traffic Manager, which needs an architecture review |
+|  | Detailed design for a chosen technology is covered by its [Reference Architecture](../reference-architectures/networking/regional-traffic-management-platform.md) and Cloud Patterns. |
+|  | Ingress to Kubernetes workloads, which requires workload-specific design |
+
+## 2. Selection Guidance
+
+### 2.1 Selection Principles
+
+Traffic is routed first by where it comes from, then by protocol.
+
+### 2.2 Decision Tree
+
+Use the criteria and validation checks below to identify a candidate. Verify it against workload requirements and authoritative product documentation.
+
+### 2.3 Alternatives and Exceptions
+
+| What the defaults can't provide | Use instead |
+| --- | --- |
+| None of the above fits, such as internet traffic that isn't web or API, routing across regions or a content delivery network in Azure | A architecture review. Candidates include Azure Front Door and Traffic Manager |
+
+## 3. Technology Options
+
+### 3.1 Options Summary
+
+| Technology | Service model | Description | Microsoft Learn |
+| --- | --- | --- | --- |
+| Azure Application Gateway with WAF | PaaS | Layer 7 web load balancer with WAF on supported web listeners; also supports TCP/TLS Layer 4 proxying without WAF. Microsoft Learn: https://learn.microsoft.com/en-us/azure/application-gateway/tcp-tls-proxy-overview | [Microsoft Learn](https://learn.microsoft.com/azure/application-gateway/overview) |
+| Azure Load Balancer | PaaS | Layer 4 load balancer, Standard SKU, regional tier within a region. A [global tier](https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/load-balancing-overview) exists and is out of scope here | [Microsoft Learn](https://learn.microsoft.com/azure/load-balancer/load-balancer-overview) |
+
+### 3.2 Traffic and Security
+
+| Technology | Layer | Traffic | Web application firewall | TLS termination | Zone redundancy |
+| --- | --- | --- | --- | --- | --- |
+| Application Gateway v2 | Layer 7 | HTTP, HTTPS, HTTP/2 and WebSocket. Its TCP and TLS proxy has no WAF | Yes, on the WAF tier | Yes | Yes |
+| Load Balancer, Standard | Layer 4 | Any TCP or UDP | No | No. TLS passes through to the backend | Yes |
+
+## 4. Applicability
+
+### 4.1 Selection Validation
+
+| Check | Evidence |
+| --- | --- |
+| Every feature the design needs is available on the chosen service | Feature list checked against Microsoft Learn |
+| An accountable team can operate and support the service | Service ownership and support plan |
+
+### 4.2 Use Cases
+
+These are illustrations.
+
+| Scenario | Candidate | Reason |
+| --- | --- | --- |
+| HTTP or HTTPS traffic needs Layer 7 routing and web application firewall controls | Application Gateway with WAF | Supports Layer 7 routing and WAF capabilities |
+| TCP or UDP traffic needs regional load distribution | Azure Load Balancer | Provides Layer 4 load balancing |
+
+## 5. References
+
+| Reference | What it supports |
+| --- | --- |
+| [Load-balancing options](https://learn.microsoft.com/azure/architecture/guide/technology-choices/load-balancing-overview) | Decision tree logic and service comparison |
+| [What is Azure Application Gateway?](https://learn.microsoft.com/azure/application-gateway/overview) | Application Gateway features |
+| [What is Azure Load Balancer?](https://learn.microsoft.com/azure/load-balancer/load-balancer-overview) | Load Balancer features |

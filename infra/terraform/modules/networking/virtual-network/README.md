@@ -1,0 +1,62 @@
+# Virtual Network module
+
+Creates one virtual network and its subnets with the Azure Verified Module
+[`Azure/avm-res-network-virtualnetwork/azurerm`](https://registry.terraform.io/modules/Azure/avm-res-network-virtualnetwork/azurerm/0.23.0)
+0.23.0 (AzAPI provider, Terraform 1.9+). The module is before version 1.0, so
+read its release notes before changing the pinned version. It creates no
+network security groups, route tables, NAT gateways, peering, DNS or private
+endpoints. See the
+[pattern](../../../../../architecture/patterns/networking/virtual-network.md)
+and [VNet policy notes](../../../../policy-as-code/VNet.md).
+
+## Interface
+
+| Input | Required | Behaviour |
+| --- | --- | --- |
+| `name` | Yes | Azure VNet naming syntax, 2-64 characters. |
+| `parent_id` | Yes | Resource ID of an existing resource group. |
+| `location` | Yes | Nonblank region name. |
+| `address_space` | Yes | Canonical IPv4 CIDRs without overlaps. IPv6 is not supported here. |
+| `tags` | Yes | Nonblank `cost_centre`, `owner`, `environment`, `data_classification`; extra keys allowed. |
+| `subnets` | No | Per subnet: `name`, `address_prefixes`, `network_security_group_id`, optional `route_table_id`, `nat_gateway_id`, `delegation`. A security group is required except on Azure reserved subnets. Default outbound access is off. |
+| `diagnostic_settings` | No | Sends logs and metrics to a workspace or storage account you supply. |
+| `lock` | No | `CanNotDelete` only. |
+| `enable_telemetry` | No | Defaults to `false`; the Microsoft module defaults to `true`. |
+
+Outputs: `id`, `name`, `parent_id`, `location`, `address_space`, `subnet_ids`.
+
+Not checked here: subnet prefixes against the VNet address space or each
+other (Azure rejects those at deployment), address reservations, security group
+rules and region availability. A subnet with outbound access off needs a NAT
+gateway, route table or other explicit path before it can reach the internet.
+
+**Upgrading from the earlier `azurerm_virtual_network` version:** with no state
+migration, Terraform plans to destroy and recreate the network. Import or move
+state and review the plan first.
+
+## Security and verification
+
+The VNet is not proof of isolation: owners must design and test approved
+flows, subnet security, routing, DNS, peering and egress separately before
+workloads use it. It does not configure workload TLS or VNet encryption.
+See the [policy notes](../../../../policy-as-code/VNet.md) for precise
+GR-001/002/003 gaps. Azure's optional
+[VNet encryption](https://learn.microsoft.com/azure/virtual-network/virtual-network-encryption-overview)
+has compatibility restrictions and does not by itself prove every path is
+encrypted; assess it and workload transport independently.
+
+Use the [single-service root](../../../examples/virtual-network/README.md),
+external authentication, protected state and reviewed runtime inputs. Never
+commit actual addresses, credentials, state or plans. Tests use RFC 5737
+documentation-only prefixes; these are not deployment defaults.
+
+For offline module checks, with Terraform 1.7+ and provider download access:
+
+```sh
+terraform init -backend=false
+terraform validate
+terraform test
+```
+
+Run from this module directory. Tests use a mock provider, including a mock
+apply; they do not contact Azure or validate Azure behaviour.

@@ -7,7 +7,12 @@ examples. Keep all examples generic: never add credentials, subscription or
 tenant identifiers, private endpoints or addresses, employer-specific names, or
 internal project codes.
 
-Use Terraform with the `azurerm` provider for infrastructure. Keep Terraform
+Use Terraform for infrastructure. Prefer an
+[Azure Verified Module](https://azure.github.io/Azure-Verified-Modules/) where
+one fits, pinned to an exact version, with the provider that module requires
+(often `azapi`). Use `azurerm` for resources written in this repository. A
+policy check must match the resource types the module really creates. Keep
+Terraform
 modules flat beneath `infra/terraform/modules/<domain>/<service>/`. Modules
 must not call sibling modules. Compose across domains only in
 `infra/terraform/environments/reference-landing-zone/`.
@@ -17,13 +22,28 @@ Treat architecture guardrails as a complete lifecycle: each
 policy and `*_test.rego` unit tests, and Azure Policy definition. Keep their
 identifiers and intent aligned.
 
+## Organisation neutral
+
+Write for any organisation using Azure. Use generic roles, not team, board or
+product names from one organisation. Region, naming, tag values, targets,
+approvals and risk acceptance are inputs the adopting organisation supplies;
+mark them as such instead of choosing them.
+
 ## Language and documentation
 
-- Write in plain Australian English. Use Australian spelling, clear headings,
-  and direct language.
+- Write naturally in plain Australian English for the intended audience. Use
+  clear headings and direct language; explain necessary jargon and avoid filler.
+- Follow applicable Microsoft guidance across Azure architecture, ADRs,
+  patterns, service guides, infrastructure, controls, operations and
+  validation. Base community defaults on that guidance. Where guidance is
+  unavailable, conflicting or cannot be verified, record the gap and do not
+  present a recommendation as a Microsoft requirement. Document justified
+  deviations and their trade-offs.
 - Prefer primary Microsoft Learn documentation for Azure product claims. Link
-  to the relevant source and distinguish verified behaviour from design
-  recommendations.
+  directly to the relevant source, check that it supports the claim, and
+  distinguish verified behaviour from design recommendations. Mark claims
+  unverified when their sources cannot be checked.
+- Do not invent references, requirements, decisions, approvals, or evidence.
 - State assumptions, limitations, and operational responsibilities. Do not
   imply an example is production-ready without documenting what operators must
   configure and verify.
@@ -33,6 +53,8 @@ identifiers and intent aligned.
 ## Engineering practices
 
 - Make small, reviewable changes and follow existing repository conventions.
+- Read the relevant context and reuse existing guidance or implementation before
+  adding new tools, dependencies, or abstractions.
 - Validate changes with the narrowest relevant repository check. Do not claim a
   check passed unless it was run successfully.
 - Keep secrets, state files, local settings, generated output, and environment-
