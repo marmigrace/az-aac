@@ -1,0 +1,114 @@
+document: architecture/reference-architectures/ai/azure-ai-gateway-platform.md
+claims:
+  - id: WAF-PILLARS
+    claim: The Well-Architected Framework pillars frame workload design.
+    url: https://learn.microsoft.com/azure/well-architected/pillars
+    quote: "The Azure Well-Architected Framework pillars drive architectural excellence at the fundamental level of a workload."
+  - id: C1
+    claim: "AI gateway is a set of API Management capabilities."
+    url: https://learn.microsoft.com/azure/api-management/genai-gateway-capabilities
+    quote: "in Azure API Management is a set of capabilities that help you manage your AI backends effectively."
+  - id: C2
+    claim: "Capability availability varies by tier."
+    url: https://learn.microsoft.com/azure/api-management/genai-gateway-capabilities
+    quote: "Capability availability varies by API Management service tier."
+  - id: C3
+    claim: "The unified model API (preview) puts several backends behind one OpenAI-compatible endpoint."
+    url: https://learn.microsoft.com/azure/api-management/genai-gateway-capabilities
+    quote: "It exposes multiple backends through a single OpenAI-compatible endpoint, handles format translation automatically"
+  - id: C4
+    claim: "AI gateway in Foundry (preview) configures token quotas and rate limits in Foundry."
+    url: https://learn.microsoft.com/azure/api-management/genai-gateway-capabilities
+    quote: "Configure token quotas and rate limits directly in the Foundry interface"
+  - id: C5
+    claim: "The backend circuit breaker uses Retry-After."
+    url: https://learn.microsoft.com/azure/api-management/genai-gateway-capabilities
+    quote: "features dynamic trip duration, applying values from the"
+  - id: C6
+    claim: "The token limit policy counts separately at each gateway."
+    url: https://learn.microsoft.com/azure/api-management/llm-token-limit-policy
+    quote: "It doesn't aggregate token counts across the entire instance."
+  - id: C7
+    claim: "Concurrent requests can temporarily exceed the limit."
+    url: https://learn.microsoft.com/azure/api-management/llm-token-limit-policy
+    quote: "concurrent or near-concurrent requests can temporarily exceed the configured token limit."
+  - id: C8
+    claim: "The policy applies to listed tiers, not Consumption."
+    url: https://learn.microsoft.com/azure/api-management/llm-token-limit-policy
+    quote: "Developer | Basic | Basic v2 | Standard | Standard v2 | Premium | Premium v2"
+  - id: C9
+    claim: "Anthropic Messages is currently supported in v2 tiers."
+    url: https://learn.microsoft.com/azure/api-management/llm-token-limit-policy
+    quote: "Anthropic Messages API (currently supported in API Management v2 tiers)"
+  - id: C10
+    claim: "A rate limit returns 429 and a quota returns 403."
+    url: https://learn.microsoft.com/azure/api-management/llm-token-limit-policy
+    quote: "When a specified quota is exceeded, the caller receives a"
+  - id: C11
+    claim: "Global deployment types may process data in any Azure region."
+    url: https://learn.microsoft.com/azure/foundry/foundry-models/concepts/deployment-types
+    quote: "May be processed in any Azure region"
+  - id: C12
+    claim: "Azure Policy can restrict deployment types."
+    url: https://learn.microsoft.com/azure/foundry/foundry-models/concepts/deployment-types
+    quote: "Use the following policy to disable access to a specific Foundry deployment type."
+  - id: C13
+    claim: "Retired models return 410 Gone."
+    url: https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirements
+    quote: "All inference requests return"
+  - id: C14
+    claim: "Provisioned deployments are not upgraded automatically."
+    url: https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirements
+    quote: "Provisioned deployments are NOT auto-upgraded."
+  - id: C15
+    claim: "NoAutoUpgrade stops the deployment at retirement."
+    url: https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirements
+    quote: "deployment stops working at retirement"
+  - id: C16
+    claim: "Batch deployments need side-by-side migration."
+    url: https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirements
+    quote: "Batch deployments follow the side-by-side (multi-deployment) migration approach"
+  - id: C17
+    claim: "Preview deployments are upgraded or terminated."
+    url: https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirements
+    quote: "all preview deployments are either upgraded or terminated."
+  - id: C18
+    claim: "The classic analytics dashboard retires on 15 March 2027."
+    url: https://learn.microsoft.com/azure/api-management/breaking-changes/analytics-dashboard-retirement-march-2027
+    quote: "Effective 15 March 2027, the dashboard and reports associated with API Management built-in analytics will be retired."
+  - id: C19
+    claim: "Instant access needs no deployment."
+    url: https://learn.microsoft.com/azure/foundry/concepts/instant-models
+    quote: "Instant access to models lets you call any supported model by name"
+  - id: C20
+    claim: "Instant access draws on global quota."
+    url: https://learn.microsoft.com/azure/foundry/concepts/instant-models
+    quote: "Instant access draws from a per-model global quota pool assigned to your subscription."
+  - id: C21
+    claim: "Administrators can turn instant access off through Azure Policy."
+    url: https://learn.microsoft.com/azure/foundry/concepts/instant-models
+    quote: "Administrators can turn off instant access at the subscription level through Azure Policy"
+  - id: C22
+    claim: "Local authentication can be disabled with a property."
+    url: https://learn.microsoft.com/azure/ai-services/disable-local-auth
+    quote: "to disable local authentication."
+  - id: C23
+    claim: "Disabling keys can take hours to take effect."
+    url: https://learn.microsoft.com/azure/ai-services/disable-local-auth
+    quote: "it can take up to several hours depending on region, load, and gateway cache state."
+  - id: C24
+    claim: "API Management can use managed identity for Foundry model deployments."
+    url: https://learn.microsoft.com/azure/api-management/api-management-authenticate-authorize-ai-apis
+    quote: "use a managed identity in Microsoft Entra ID to authenticate."
+  - id: C25
+    claim: "A named value can use a key vault reference."
+    url: https://learn.microsoft.com/azure/api-management/api-management-authenticate-authorize-ai-apis
+    quote: "For more security, optionally use a"
+  - id: C26
+    claim: "The Consumption tier bills per execution."
+    url: https://learn.microsoft.com/azure/api-management/api-management-key-concepts
+    quote: "A serverless gateway for managing APIs that scales based on demand and bills per execution."
+  - id: C27
+    claim: "Premium v2 supports virtual network injection."
+    url: https://learn.microsoft.com/azure/api-management/api-management-key-concepts
+    quote: "Premium v2 also supports virtual network injection"

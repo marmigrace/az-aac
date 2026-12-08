@@ -1,5 +1,5 @@
 flowchart TB
-  deploy["Recommended: reviewed pipeline and protected state"]
+  deploy["Recommended: reviewed pipeline, operator tooling and protected state"]
   subgraph primary["Primary region (adopter input)"]
     account["Recommended: standard GPv2 account, hierarchical namespace, ZRS or GZRS"]
     subgraph vnet["Virtual network (external)"]
@@ -12,11 +12,13 @@ flowchart TB
     target["Optional: alternate restore account"]
     workspace["External: Log Analytics workspace"]
   end
-  subgraph secondary["Paired region (adopter input)"]
+  subgraph secondary["Paired region (set by the primary region)"]
     replica["Optional: geo-replicated copy (GZRS)"]
   end
 
   deploy -->|"deploys"| account
+  deploy -->|"private path, Entra ID"| pedfs
+  deploy -->|"private path, Entra ID"| peblob
   clients -->|"HTTPS"| pedfs
   clients -->|"HTTPS"| peblob
   pedfs -.->|"private link to"| account

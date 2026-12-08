@@ -13,7 +13,7 @@ review_by: 2027-06-08
 | --- | --- |
 | Maturity | Buildable; module and single-service root exist, no end-to-end verification. Networking work is partial and not yet verified end to end |
 | Version | 0.1 |
-| Domain | [Networking](../../capabilities/azure-domain-register.yaml) |
+| Domain | Networking |
 | Owner | Network platform owner; Terraform and policy owners to confirm |
 | Last reviewed | 2026-12-08 |
 
@@ -22,14 +22,14 @@ review_by: 2027-06-08
 Recommend one reusable Azure Virtual Network (VNet) for a hub or workload spoke.
 The [landing-zone reference](../../reference-architectures/networking/hub-spoke-landing-zone.md)
 owns the topology and end-to-end flows; this component provides only a VNet
-resource and its address space. [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md)
+resource and its address space. [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md)
 is Recommended, not Accepted. See Microsoft's [VNet overview](https://learn.microsoft.com/azure/virtual-network/virtual-networks-overview).
 
 | Requirement | Recommended decision | Trade-off and verification |
 | --- | --- | --- |
-| [GR-001](../../guardrails/GR-001-network-isolation.md): defined boundaries and approved flows | Use a separate VNet where the network owner has selected a hub or spoke boundary. | A VNet alone neither approves flows nor enforces all segmentation; independently design and test subnet, NSG, routing and connectivity controls. |
-| [GR-002](../../guardrails/GR-002-encryption-and-tls.md): protect data in transit | Workload and connectivity owners provide approved encrypted transport on applicable paths. | This component does not configure TLS or prove encryption of workload traffic. |
-| [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md): cost metadata | Require the four exact tag keys with operator-approved values on the VNet. | Validate actual tags and cost allocation; this does not tag external resources. |
+| [GR-001](../../standards/all-resources/GR-001-network-isolation.md): defined boundaries and approved flows | Use a separate VNet where the network owner has selected a hub or spoke boundary. | A VNet alone neither approves flows nor enforces all segmentation; independently design and test subnet, NSG, routing and connectivity controls. |
+| [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md): protect data in transit | Workload and connectivity owners provide approved encrypted transport on applicable paths. | This component does not configure TLS or prove encryption of workload traffic. |
+| [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md): cost metadata | Require the four exact tag keys with operator-approved values on the VNet. | Validate actual tags and cost allocation; this does not tag external resources. |
 
 A separate VNet is not automatically needed for every workload. A different
 segmentation design may fit after security, operational and cost review.
@@ -135,9 +135,9 @@ test success, Azure assignment or complete guardrail coverage.
 
 | Guardrail and scope | Checkov | OPA and unit tests | Azure Policy definition and assignment | Gap and owner |
 | --- | --- | --- | --- | --- |
-| [GR-001](../../guardrails/GR-001-network-isolation.md): boundaries and approved flows | [Checkov check](../../../infra/policy-as-code/checkov/vnet/checks/GR_001_vnet_subnets.py): security group associated, default outbound off. | [OPA policy](../../../infra/policy-as-code/opa/vnet/GR_001.rego) and [tests](../../../infra/policy-as-code/opa/vnet/GR_001_test.rego). | [Definition](../../../infra/policy-as-code/azure-policy/vnet/GR-001-vnet-subnets.json); assignment, scope and effect unverified. | Partial: does not check rules, routes, flows or reachability. Network and policy owners verify those manually. |
-| [GR-002](../../guardrails/GR-002-encryption-and-tls.md): encrypted paths and data | VNet-specific coverage not present; TLS is outside this resource. | VNet-specific coverage and tests not present. | Applicable definition and assignment for dependent services not established. | Security, workload and policy owners must assess dependent endpoints and transports, validate encryption and TLS, and document service-specific controls. Do not imply this VNet enforces TLS. |
-| [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md): four mandatory tags | [Checkov check](../../../infra/policy-as-code/checkov/vnet/checks/GR_003_vnet_tags.py) and [tests](../../../infra/policy-as-code/checkov/vnet/tests/test_vnet.py). | [OPA policy](../../../infra/policy-as-code/opa/vnet/GR_003.rego) and [tests](../../../infra/policy-as-code/opa/vnet/GR_003_test.rego). | [Definition](../../../infra/policy-as-code/azure-policy/vnet/GR-003-vnet-tags.json); assignment, scope and effect unverified. | Partial: checks presence and non-empty values, not approved values or attribution; whitespace-only values pass these controls. Governance and policy owners must test and verify actual tags and costs. |
+| [GR-001](../../standards/all-resources/GR-001-network-isolation.md): boundaries and approved flows | [Checkov check](../../../infra/policy-as-code/checkov/vnet/checks/GR_001_vnet_subnets.py): security group associated, default outbound off. | [OPA policy](../../../infra/policy-as-code/opa/vnet/GR_001.rego) and [tests](../../../infra/policy-as-code/opa/vnet/GR_001_test.rego). | [Definition](../../../infra/policy-as-code/azure-policy/vnet/GR-001-vnet-subnets.json); assignment, scope and effect unverified. | Partial: does not check rules, routes, flows or reachability. Network and policy owners verify those manually. |
+| [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md): encrypted paths and data | VNet-specific coverage not present; TLS is outside this resource. | VNet-specific coverage and tests not present. | Applicable definition and assignment for dependent services not established. | Security, workload and policy owners must assess dependent endpoints and transports, validate encryption and TLS, and document service-specific controls. Do not imply this VNet enforces TLS. |
+| [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md): four mandatory tags | [Checkov check](../../../infra/policy-as-code/checkov/vnet/checks/GR_003_vnet_tags.py) and [tests](../../../infra/policy-as-code/checkov/vnet/tests/test_vnet.py). | [OPA policy](../../../infra/policy-as-code/opa/vnet/GR_003.rego) and [tests](../../../infra/policy-as-code/opa/vnet/GR_003_test.rego). | [Definition](../../../infra/policy-as-code/azure-policy/vnet/GR-003-vnet-tags.json); assignment, scope and effect unverified. | Partial: checks presence and non-empty values, not approved values or attribution; whitespace-only values pass these controls. Governance and policy owners must test and verify actual tags and costs. |
 
 Before deployment, run applicable shift-left checks on a complete,
 appropriately resolved configuration or plan and test the policy rules with
@@ -196,7 +196,7 @@ is attributable.
 ## Related artefacts and sources
 
 - [Landing-zone reference](../../reference-architectures/networking/hub-spoke-landing-zone.md),
-  [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md),
+  [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md),
   [networking selection guide](../../tech-select-guide/technology-selection-guide-networking.md).
 - Microsoft Learn: [Virtual Network overview](https://learn.microsoft.com/azure/virtual-network/virtual-networks-overview),
   [NSG overview](https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview),
@@ -209,7 +209,7 @@ is attributable.
 - Microsoft Learn: [default outbound access](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access).
 - Operating and example documents: [runbook](../../runbooks/virtual-network.md),
   [sample workload design](../../workload-designs/virtual-network-sample.md),
-  [requirement register](../../requirements/vnet.yaml).
+  [resource standard](../../standards/virtual-network.md).
 
 Sources were opened and checked 2026-12-08. Recheck current product documentation, provider behaviour and applicable
 policy aliases before implementation; these links are not evidence of an Azure

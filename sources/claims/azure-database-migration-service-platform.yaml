@@ -235,7 +235,7 @@ claims:
   - id: C59
     claim: "Some metadata, including server and database names and migration progress, appears unencrypted in service logs."
     url: https://learn.microsoft.com/azure/dms/faq
-    quote: "Some metadata, including but not limited to logical server names and database names, as well as migration status and migration progress appear in service logs"
+    quote: "Some metadata, including but not limited to logical server names and database names, as well as migration status and migration progress appear in service logs that isn't encrypted."
   - id: C60
     claim: "Always Encrypted is not supported where individual rows are copied."
     url: https://learn.microsoft.com/azure/dms/faq
@@ -272,10 +272,222 @@ claims:
     claim: "The feature table on the service overview page shows no TDE support."
     url: https://learn.microsoft.com/azure/dms/dms-overview
     quote: "TDE support | No"
+  - id: C69
+    claim: "The runtime uploads backups from the share to storage on 443 to *.core.windows.net."
+    url: https://learn.microsoft.com/data-migration/sql-server/virtual-machines/database-migration-service-online
+    quote: "Used by the self-hosted integration runtime that connects to the Azure Storage account to upload database backups from your network share"
+  - id: C70
+    claim: "The runtime needs download.microsoft.com for updates unless auto-update is disabled."
+    url: https://learn.microsoft.com/data-migration/sql-server/virtual-machines/database-migration-service-online
+    quote: "If you disable autoupdate, you can skip configuring this domain."
+  - id: C71
+    claim: "The runtime reads the backups, checks the backup set and uploads them."
+    url: https://learn.microsoft.com/data-migration/sql-server/virtual-machines/database-migration-service-online
+    quote: "You need a self-hosted integration runtime to access your source database backups, check the validity of the backup set, and upload backups to Azure storage account."
+  - id: C72
+    claim: "Use a dedicated storage account for migration."
+    url: https://learn.microsoft.com/data-migration/sql-server/virtual-machines/database-migration-service-online
+    quote: "Always use a dedicated storage account for migration."
+  - id: C73
+    claim: "Appending several backups to one backup media is not supported."
+    url: https://learn.microsoft.com/data-migration/sql-server/virtual-machines/database-migration-service-online
+    quote: "Appending multiple backups such as full and transaction logs into a single backup media"
+  - id: C74
+    claim: "The source SQL Server service account needs read and write access to the share."
+    url: https://learn.microsoft.com/data-migration/sql-server/virtual-machines/database-migration-service-online
+    quote: "has read and write permissions on the SMB network share that contains database backup files."
+  - id: C75
+    claim: "The portal user needs Storage Blob Data Reader on the backup container."
+    url: https://learn.microsoft.com/data-migration/sql-server/virtual-machines/database-migration-service-online
+    quote: "Storage Blob Data Reader"
+  - id: C76
+    claim: "At online cutover the source database is put in read-only mode."
+    url: https://learn.microsoft.com/data-migration/sql-server/virtual-machines/database-migration-service-online
+    quote: "Put the source database in read-only mode."
+  - id: C77
+    claim: "The Ignored status marks a file outside a valid backup chain."
+    url: https://learn.microsoft.com/data-migration/sql-server/virtual-machines/database-migration-service-online
+    quote: "The backup file was ignored because it doesn't belong to a valid database backup chain."
+  - id: C78
+    claim: "Backups for one database must be in a flat folder."
+    url: https://learn.microsoft.com/data-migration/sql-server/virtual-machines/database-migration-service-offline
+    quote: "You can't nest these folders, as nesting isn't supported."
+  - id: C79
+    claim: "The target VM extension must be in Full mode."
+    url: https://learn.microsoft.com/data-migration/sql-server/virtual-machines/database-migration-service-offline
+    quote: "in the target Azure VM is in"
+  - id: C80
+    claim: "SQL Server 2012 or 2014 targets need backups in a blob container."
+    url: https://learn.microsoft.com/data-migration/sql-server/virtual-machines/database-migration-service-offline
+    quote: "you need to store your source database backup files on an Azure Storage blob container instead of using the network share option"
+  - id: C81
+    claim: "The target VM must stay powered on."
+    url: https://learn.microsoft.com/data-migration/sql-server/virtual-machines/database-migration-service-offline
+    quote: "while the SQL Server migration is in progress."
+  - id: C82
+    claim: "The target VM must be allowed outbound to the storage account."
+    url: https://learn.microsoft.com/data-migration/sql-server/virtual-machines/database-migration-service-offline
+    quote: "to allow outbound connection to your storage account."
+  - id: C83
+    claim: "Offline VM migration cuts over automatically after all backups are restored."
+    url: https://learn.microsoft.com/data-migration/sql-server/virtual-machines/database-migration-service-offline
+    quote: "Azure DMS initiates an automatic migration cutover"
+  - id: C84
+    claim: "Computed columns are not migrated to Azure SQL Database."
+    url: https://learn.microsoft.com/data-migration/sql-server/database/database-migration-service
+    quote: "Computed columns don't get migrated."
+  - id: C85
+    claim: "Schema migration needs db_owner on the source and server-level roles on the target."
+    url: https://learn.microsoft.com/data-migration/sql-server/database/database-migration-service
+    quote: "For schema migration, minimum permissions on the source SQL Server is"
+  - id: C86
+    claim: "Tables with no rows are skipped and not listed."
+    url: https://learn.microsoft.com/data-migration/sql-server/database/database-migration-service
+    quote: "Database Migration Service optimizes migration by skipping tables with no data (0 rows)."
+  - id: C87
+    claim: "Online migration to SQL Managed Instance does not support sql_variant."
+    url: https://learn.microsoft.com/azure/dms/known-issues-azure-sql-db-managed-instance-online
+    quote: "data types isn't supported."
+  - id: C88
+    claim: "Microsoft lists the Azure Arc migration experience for SQL Server to Managed Instance."
+    url: https://learn.microsoft.com/data-migration/sql-server/self-hosted-integration-runtime
+    quote: "SQL Server migration experience in Azure Arc"
+  - id: C89
+    claim: "Log Replay Service is not recommended for Business Critical targets."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/migrate-to-azure-sql-managed-instance
+    quote: "Not recommended for Business Critical SQL managed instance targets."
+  - id: C90
+    claim: "Reverse migration is not available through the Arc experience."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/migrate-to-azure-sql-managed-instance
+    quote: "Reverse migration isn't available through the SQL Server migration in Azure Arc experience."
+  - id: C91
+    claim: "Failover cluster instance sources are not supported by either Arc method."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/migrate-to-azure-sql-managed-instance
+    quote: "Migrating from a SQL Server failover cluster instance (FCI) isn't currently supported by either migration method."
+  - id: C92
+    claim: "Managed Instance link needs a private connection."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/migrate-to-azure-sql-managed-instance-troubleshoot
+    quote: "The Managed Instance link doesn't work over a public network"
+  - id: C93
+    claim: "Starting a Log Replay Service job in Azure Arc creates a DMS migration job."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/migrate-to-azure-sql-managed-instance-troubleshoot
+    quote: "Starting an LRS migration job in Azure Arc automatically creates a Database Migration Service (DMS) migration job"
+  - id: C94
+    claim: "The instance-based service network provides ExpressRoute or VPN connectivity to on-premises sources."
+    url: https://learn.microsoft.com/azure/dms/faq
+    quote: "which provides site-to-site connectivity to your on-premises source servers"
+  - id: C95
+    claim: "The default SQL Server port is 1433."
+    url: https://learn.microsoft.com/azure/dms/faq
+    quote: "By default, it's port 1433"
+  - id: C96
+    claim: "A CHECKSUM backup is validated by the restore."
+    url: https://learn.microsoft.com/azure/dms/faq
+    quote: "If the backup is taken with the CHECKSUM option, the DMS restore operation automatically performs the validation."
+  - id: C97
+    claim: "The recommended minimum runtime host is 4 cores, 8 GB RAM and 80 GB disk."
+    url: https://learn.microsoft.com/azure/data-factory/create-self-hosted-integration-runtime
+    quote: "4 cores, 8 GB of RAM, and 80 GB of available hard drive space"
+  - id: C98
+    claim: "Runtime installation on a domain controller is not supported."
+    url: https://learn.microsoft.com/azure/data-factory/create-self-hosted-integration-runtime
+    quote: "Installation of the self-hosted integration runtime on a domain controller isn't supported."
+  - id: C99
+    claim: "Copy to or from Azure SQL Database needs outbound 1433."
+    url: https://learn.microsoft.com/azure/data-factory/create-self-hosted-integration-runtime
+    quote: "Required only when you copy from or to Azure SQL Database"
+  - id: C100
+    claim: "Up to four runtime nodes remove the single point of failure."
+    url: https://learn.microsoft.com/azure/data-factory/create-self-hosted-integration-runtime
+    quote: "Higher availability of the self-hosted integration runtime so that it's no longer the single point of failure"
+  - id: C101
+    claim: "Redirect with a private endpoint needs outbound 1433 to 65535."
+    url: https://learn.microsoft.com/azure/azure-sql/database/private-endpoint-overview
+    quote: "over port range 1433 through 65535."
+  - id: C102
+    claim: "The Well-Architected Framework has pillars, listed on this page."
+    url: https://learn.microsoft.com/azure/well-architected/pillars
+    quote: "The Azure Well-Architected Framework pillars drive architectural excellence at the fundamental level of a workload."
+  - id: C103
+    claim: "Managed Instance link needs SQL Server 2016 or later on Windows Server 2016 or later."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/migrate-to-azure-sql-managed-instance
+    quote: "SQL Server 2016 and later on Windows Server 2016 and later"
+  - id: C104
+    claim: "Log Replay Service supports SQL Server 2012 or later on Windows Server 2012 or later."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/migrate-to-azure-sql-managed-instance
+    quote: "SQL Server 2012 and later on Windows Server 2012 and later"
+  - id: C105
+    claim: "Database migration is available by default for Arc-enabled instances from SQL Server 2014."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/migrate-to-azure-sql-managed-instance
+    quote: "Database migration is available by default for all SQL Server instances enabled by Azure Arc, starting with SQL Server 2014"
+  - id: C106
+    claim: "The Arc route needs the source enabled or registered with Azure Arc."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/migrate-to-azure-sql-managed-instance
+    quote: "Your SQL Server instance must be"
+  - id: C107
+    claim: "The Arc route needs the environment prepared for the chosen method."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/migrate-to-azure-sql-managed-instance
+    quote: "ensure that you prepare your environment for your chosen migration method"
+  - id: C108
+    claim: "In the Arc route, cut over when the status shows Ready for cutover."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/migrate-to-azure-sql-managed-instance
+    quote: "After the migration finishes, the migration status shows"
+  - id: C109
+    claim: "A public or service endpoint with Redirect needs 1433 and 11000 to 11999 to Azure SQL addresses in the region."
+    url: https://learn.microsoft.com/azure/azure-sql/database/connectivity-connection-policy
+    quote: "allow outbound communication from the client to all Azure SQL IP addresses in the region on ports 1433 and 11000 through 11999"
+  - id: C110
+    claim: "On the Default policy, clients in Azure that support TDS 7.4 or later use Redirect."
+    url: https://learn.microsoft.com/azure/azure-sql/database/connectivity-connection-policy
+    quote: "Connections originating from Azure use Redirect when the client supports TDS 7.4 or later."
+  - id: C111
+    claim: "Enable Remote access to intranet on the first node before adding another."
+    url: https://learn.microsoft.com/azure/data-factory/create-self-hosted-integration-runtime
+    quote: "Before you add another node for high availability and scalability, ensure that the"
+  - id: C112
+    claim: "Remote access uses port 8060 or a configured port."
+    url: https://learn.microsoft.com/azure/data-factory/create-self-hosted-integration-runtime
+    quote: "you can manually open port 8060 or the user-configured port"
+  - id: C113
+    claim: "A TLS certificate can secure node-to-node communication."
+    url: https://learn.microsoft.com/azure/data-factory/create-self-hosted-integration-runtime
+    quote: "For node-to-node communication for state synchronization"
+  - id: C114
+    claim: "The Data Factory runtime guide lists download.microsoft.com for runtime updates."
+    url: https://learn.microsoft.com/azure/data-factory/create-self-hosted-integration-runtime
+    quote: "Required by the self-hosted integration runtime for downloading the updates. If you disabled autoupdate, you can skip configuring this domain."
+  - id: C115
+    claim: "In Log Replay Service continuous mode, stop the application and SQL Server workload before cutover."
+    url: https://learn.microsoft.com/azure/azure-sql/managed-instance/log-replay-service-migrate
+    quote: "ensure that your application and SQL Server workload have been stopped to prevent any new backup files from being generated."
+  - id: C116
+    claim: "Log Replay Service cutover starts after the last log-tail backup is restored."
+    url: https://learn.microsoft.com/azure/azure-sql/managed-instance/log-replay-service-migrate
+    quote: "When the last log-tail backup has been restored on your managed instance, initiate the manual cutover to complete the migration."
+  - id: C117
+    claim: "For Managed Instance link migration, stop the source workload before cutover."
+    url: https://learn.microsoft.com/azure/azure-sql/managed-instance/managed-instance-link-migrate
+    quote: "Stop the workload on the primary SQL Server database so the secondary database on SQL Managed Instance catches up."
+  - id: C118
+    claim: "Managed Instance link cutover needs the secondary fully synchronised."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/migrate-to-azure-sql-managed-instance
+    quote: "requires the secondary replica to be fully synchronized with the primary replica before the failover executes."
+  - id: C119
+    claim: "The Arc Managed Instance link preparation page lists the permissions and network ports for that method."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/migration-sql-mi-prepare-link
+    quote: "This section describes the permissions that you need to migrate your SQL Server instance to SQL Managed Instance through the Azure portal."
+  - id: C120
+    claim: "The Arc Log Replay Service preparation page lists the permissions for that method."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/migration-sql-mi-prepare-log-replay-service
+    quote: "To migrate with LRS, you need one of the following permissions on the SQL Managed Instance target"
 unverified:
-  - "That Azure Arc starting a Log Replay Service migration creates a Database Migration Service job: reported from a search excerpt of the Arc troubleshooting page, wording not confirmed."
-  - "VPN or ExpressRoute connectivity requirement for the instance-based service: the C56 quote does not cover it."
-  - "Backup prerequisites, upload path, ports, authentication and routes, managed identity for staging storage, and cutover time by service tier."
+  - "Whether Log Replay Service limits apply to an online migration started directly in DMS, and whether DMS still offers a new Managed Instance migration in the portal."
+  - "Whether a SQL Server 2012 source can use the Azure Arc route, which the Arc page says is available by default from SQL Server 2014."
+  - "Whether the backup path ports, domains, share permissions and restore access documented for SQL Server on Azure VMs apply to SQL Managed Instance."
+  - "Recovery model, unbroken chain of full and log backups, log backup schedule, file naming rules, which VM backup rules apply to Managed Instance, and cutover time by service tier."
+  - "Restore and share-write ports, staging and restore authentication, managed identity for staging storage, and routes."
+  - "Resume or restart behaviour after runtime host loss, failure or cancellation."
+  - "Whether runtime key regeneration appears in the Azure Activity Log."
   - "Which resource type the retired 'classic' name covers."
   - "Availability zones, redundancy, SLA and recovery behaviour of the migration service itself."
   - "Pricing of the current SQL migration service (the pricing page is not on Microsoft Learn)."

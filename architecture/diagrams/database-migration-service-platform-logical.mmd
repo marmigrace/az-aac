@@ -3,7 +3,7 @@ flowchart LR
   subgraph source["Trust boundary: source environment"]
     sql["External: source SQL Server"]
     share["Optional: backup file share"]
-    shir["Optional: self-hosted integration runtime host"]
+    shir["Integration runtime host: required for SQL Database and file share backups, not for blob backups"]
   end
   subgraph azure["Trust boundary: Azure subscription"]
     dms["Recommended: SQL migration service"]
@@ -16,7 +16,7 @@ flowchart LR
   shir -->|"outbound 443"| dms
   shir -->|"read backups, outbound 445"| share
   sql -->|"existing backup files"| share
-  shir -->|"upload backups, port unverified"| staging
+  shir -->|"upload backups, outbound 443"| staging
   staging -->|"restore"| vmmi
-  shir -->|"read data, port unverified"| sql
-  shir -->|"copy data, port unverified"| sqldb
+  shir -->|"connect and read, instance port"| sql
+  shir -->|"copy data, outbound 1433"| sqldb

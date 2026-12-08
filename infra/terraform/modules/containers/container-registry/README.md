@@ -85,7 +85,7 @@ setting requires an authorised security assessment of the network bypass,
 or use an approved alternative promotion path. Do not assume trusted-service
 bypass is equivalent to private-only traffic.
 
-Follow [ADR-0002](../../../../../architecture/adrs/0002-immutable-container-promotion-acr.md):
+Follow [ADR-0002](../../../../../architecture/standards/decisions/0002-immutable-container-promotion-acr.md):
 record and verify promoted digests, deploy by digest, and explicitly manage
 image locks, retention and recovery. No registry setting here makes images
 immutable or proves provenance.

@@ -2,10 +2,14 @@
 
 An Azure technology platform reference architecture (RA) describes a reusable
 platform capability for platform architects: technology services and
-infrastructure building blocks, standards, interfaces, topology, flows,
+infrastructure building blocks, interfaces, topology, flows,
 requirements, trade-offs and operating boundaries. Business, application and
 data concerns provide context and dependencies, not full designs. Use the
 [reference architecture template](../../template/reference-architecture-template.md).
+
+An RA explains how the platform works. What each resource must have is in the
+[resource standards](../standards/README.md). Why a debatable choice was made
+is in the [decision records](../standards/decisions/README.md).
 
 The platform RA selects [service patterns](../patterns/README.md) for its
 requirements; those patterns describe reusable service-level components and
@@ -18,7 +22,7 @@ alone proves deployment or production readiness.
 
 Organise platform designs under the matching domain directory. These
 categories follow the domains in
-[`../capabilities/azure-domain-register.yaml`](../capabilities/azure-domain-register.yaml).
+[`../resource-coverage.yaml`](../resource-coverage.yaml).
 
 | Domain | Scope |
 | --- | --- |

@@ -1,0 +1,474 @@
+document: architecture/reference-architectures/integration/azure-app-configuration-platform.md
+claims:
+  # Scope
+  - id: C1
+    claim: "App Configuration centrally manages application settings and feature flags."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/overview
+    quote: "Azure App Configuration provides a service to centrally manage application settings and feature flags."
+  - id: C2
+    claim: "It complements Key Vault, which stores application secrets."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/overview
+    quote: "App Configuration complements Azure Key Vault, which is used to store application secrets."
+  - id: C3
+    claim: "An application reading a reference loads the data from the source and needs permission there."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/howto-best-practices
+    quote: "When your application reads a reference, it loads the actual data from the referenced source, assuming it has the necessary permission to the source."
+  - id: C4
+    claim: "Access permission is controlled at store level."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/faq
+    quote: "You control who can access App Configuration at a per-store level. Use a separate store for each environment that requires different permissions."
+
+  # Availability
+  - id: C5
+    claim: "Stores in supported regions are zone redundant automatically."
+    url: https://learn.microsoft.com/azure/reliability/reliability-app-configuration
+    quote: "App Configuration automatically provides zone redundancy by distributing each store across multiple availability zones in regions that support availability zones."
+  - id: C6
+    claim: "No data loss or downtime is expected for a zone failure."
+    url: https://learn.microsoft.com/azure/reliability/reliability-app-configuration
+    quote: "No data loss is expected during a zone failure because of the synchronous replication between zones."
+  - id: C7
+    claim: "A store is regional and cross-region failover is not available by default."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/concept-disaster-recovery
+    quote: "A region-wide outage affects all stores in that region, and failover between regions isn't available by default."
+  - id: C8
+    claim: "The service does not route traffic between regions; the application controls replica use."
+    url: https://learn.microsoft.com/azure/reliability/reliability-app-configuration
+    quote: "App Configuration doesn't automatically route traffic between regions."
+  - id: C9
+    claim: "Providers fail over automatically; other clients must switch replica themselves."
+    url: https://learn.microsoft.com/azure/reliability/reliability-app-configuration
+    quote: "If you don't use App Configuration providers, you're responsible for switching your application to a healthy replica."
+  - id: C10
+    claim: "Free and Developer have no SLA; Standard and Premium do, with a higher figure when geo-replicated."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/faq
+    quote: "The Standard tier has an SLA of 99.9% availability and 99.95% availability with geo-replication enabled. The Premium tier has an SLA of 99.9% availability and 99.99% availability with geo-replication enabled."
+
+  # Data loss and recovery
+  - id: C11
+    claim: "Cross-region replication is asynchronous and eventually consistent."
+    url: https://learn.microsoft.com/azure/reliability/reliability-app-configuration
+    quote: "Data replicates asynchronously and is eventually consistent."
+  - id: C12
+    claim: "Recent changes on a failed replica can be unavailable until it recovers."
+    url: https://learn.microsoft.com/azure/reliability/reliability-app-configuration
+    quote: "If a replica fails, recent changes made on that replica might not yet be replicated to other replicas."
+  - id: C13
+    claim: "Replicas are not a backup against unwanted changes or deletions; export for an independent copy."
+    url: https://learn.microsoft.com/azure/reliability/reliability-app-configuration
+    quote: "Replicas improve availability, but they don't provide a historical recovery point for unwanted configuration changes or deletions."
+  - id: C14
+    claim: "Soft delete is automatic in Standard and Premium."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/concept-soft-delete
+    quote: "It's automatically enabled for all stores in the Standard and Premium tiers."
+  - id: C15
+    claim: "Retention is set only at store creation."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/concept-soft-delete
+    quote: "You can set this value only when you create the store, and you can't change it afterward."
+  - id: C16
+    claim: "Purge protection cannot be disabled once enabled."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/concept-soft-delete
+    quote: "After you enable purge protection on a store, you can't disable it."
+  - id: C17
+    claim: "Recovery does not restore role assignments, managed identities, Event Grid subscriptions or private endpoints."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/concept-soft-delete
+    quote: "Recovering a soft-deleted App Configuration store doesn't restore these services. You must recreate them."
+  - id: C18
+    claim: "Revision history is 7 days in Free and Developer and 30 days in Standard and Premium."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/faq
+    quote: "In the Free and Developer tiers, this history is stored for seven days. In the Standard and Premium tiers, this history is stored for 30 days."
+
+  # Networking
+  - id: C19
+    claim: "Adding a private endpoint denies public network data requests by default."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/concept-private-endpoint
+    quote: "By default, when you add a private endpoint to your App Configuration store, all requests for your App Configuration data over the public network are denied."
+  - id: C20
+    claim: "Service endpoints are not supported."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/concept-private-endpoint
+    quote: "App Configuration doesn't support service endpoints, but you can create private endpoints in subnets that use service endpoints."
+  - id: C21
+    claim: "One private endpoint reaches all replicas but might not keep connectivity in a regional outage."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/concept-private-endpoint
+    quote: "However, private endpoints are regional resources. As a result, this approach might not ensure connectivity during a regional outage."
+  - id: C22
+    claim: "Private endpoints need the Developer, Standard or Premium tier."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/concept-private-endpoint
+    quote: "Enabling private endpoints requires an App Configuration store with a Developer, Standard, or Premium tier."
+  - id: C23
+    claim: "With private-only access, deployments reaching data over public networks are blocked."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/quickstart-deployment-overview
+    quote: "When you restrict an App Configuration resource to private network access, deployments that access App Configuration data through public networks are blocked."
+
+  # Identity
+  - id: C24
+    claim: "Disabling access keys deletes all keys and breaks clients that use them."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/howto-disable-access-key-authentication
+    quote: "Disabling access key authentication deletes all access keys. If any running applications are using access keys for authentication, they'll begin to fail once access key authentication is disabled."
+  - id: C25
+    claim: "Access keys are enabled by default."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/howto-disable-access-key-authentication
+    quote: "Access key is enabled by default. You can use access keys in your code to authenticate requests."
+  - id: C26
+    claim: "Applications that write need App Configuration Data Owner."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/concept-enable-rbac
+    quote: "If your application also needs to write data to your App Configuration store, assign it the App Configuration Data Owner role."
+  - id: C27
+    claim: "Contributor-type control plane roles can enable keys and read them, giving data access."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/concept-enable-rbac
+    quote: "It can enable access key authentication and read the resource's access keys."
+  - id: C28
+    claim: "A data role assignment can take up to 15 minutes to propagate."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/concept-enable-rbac
+    quote: "allow up to 15 minutes for the permission to propagate before accessing data stored in App Configuration by using this identity."
+  - id: C29
+    claim: "In local ARM authentication mode, disabling keys also stops key-value access from ARM, Bicep and Terraform."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/quickstart-deployment-overview
+    quote: "Key-value data access inside an ARM template, Bicep, and Terraform is disabled if access key authentication is disabled."
+
+  # Encryption
+  - id: C30
+    claim: "Sensitive information is encrypted at rest with a Microsoft AES-256 key by default."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/concept-customer-managed-keys
+    quote: "App Configuration encrypts sensitive information at rest by using a 256-bit Advanced Encryption Standard (AES) encryption key provided by Microsoft."
+  - id: C31
+    claim: "Customer-managed keys use a Key Vault key and the store's managed identity."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/concept-customer-managed-keys
+    quote: "App Configuration uses a managed identity assigned to the App Configuration store to authenticate with Microsoft Entra ID."
+  - id: C32
+    claim: "Losing authorisation to unwrap the key makes data unreadable."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/concept-customer-managed-keys
+    quote: "The identity assigned to the App Configuration store is no longer authorized to unwrap the store's encryption key."
+  - id: C33
+    claim: "Customer-managed keys, soft delete and geo-replication need Standard or Premium."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/faq
+    quote: "The Standard and Premium tiers offer more functionalities, including Private Link support, encryption with customer-managed keys, soft delete protection, and geo-replication capability."
+
+  # Limits and SKUs
+  - id: C34
+    claim: "Request quotas are 1,000 per day Free, 6,000 per hour Developer, 30,000 per hour Standard and none for Premium."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/faq
+    quote: "Free tier stores are limited to 1,000 requests per day, Developer tier stores to 6,000 requests per hour, Standard tier stores to 30,000 requests per hour, and Premium tier stores have no request limits"
+  - id: C35
+    claim: "Standard allows 300 read and 60 write requests per second; Premium 450 and 100."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/faq
+    quote: "Premium tier stores support run rate up to 450 RPS for read operations and up to 100 RPS for write operations."
+  - id: C36
+    claim: "A single key-value is limited to 10 KB."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/faq
+    quote: "There's a limit of 10 KB for a single key-value, including attributes such as label, content-type, tags, and other metadata."
+  - id: C37
+    claim: "Free is limited to three stores per region per subscription; other tiers are unlimited."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/faq
+    quote: "Each subscription is limited to three configuration stores per region in the Free tier."
+  - id: C38
+    claim: "Storage per store is 10 MB Free, 500 MB Developer, 1 GB Standard and 4 GB Premium, plus equal snapshot storage."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/faq
+    quote: "In the Premium tier, each configuration store can use up to 4 GB of regular storage and an additional 4 GB of snapshot storage."
+  - id: C39
+    claim: "Downgrade to a non-production tier is not supported."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/faq
+    quote: "However, downgrading to a non-production tier, such as the Free tier, isn't supported."
+  - id: C40
+    claim: "Microsoft recommends Standard or Premium for production."
+    url: https://learn.microsoft.com/azure/reliability/reliability-app-configuration
+    quote: "SKU: Use the Standard or Premium SKU."
+  - id: C58
+    claim: "For mission-critical use Microsoft recommends Premium with its included replica across regions."
+    url: https://learn.microsoft.com/azure/reliability/reliability-app-configuration
+    quote: "For mission-critical scenarios: Use the Premium SKU and configure the included replica to replicate across multiple regions."
+  - id: C59
+    claim: "Microsoft recommends turning on soft delete and purge protection for production."
+    url: https://learn.microsoft.com/azure/reliability/reliability-app-configuration
+    quote: "Turn on soft delete and purge protection"
+
+  # Deployment risks
+  - id: C41
+    claim: "Wrong configuration changes can cause downtime; use progressive exposure and avoid direct production edits."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/howto-best-practices
+    quote: "Incorrect or accidental configuration changes can frequently cause application downtime."
+  - id: C42
+    claim: "Roll back by redeploying the last-known-good snapshot."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/howto-best-practices
+    quote: "If issues are detected, you can roll back the change by redeploying the last-known-good (LKG) snapshot."
+  - id: C43
+    claim: "A connection string in a client application can expose the store access key publicly."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/howto-best-practices
+    quote: "if you're using the connection string in a client application, you risk exposing the access key of your App Configuration store to the public."
+  - id: C44
+    claim: "Azure Front Door delivery to client applications is in preview."
+    url: https://learn.microsoft.com/azure/reliability/reliability-app-configuration
+    quote: "you can optionally use App Configuration with Azure Front Door (preview) to enable caching and global traffic acceleration."
+  - id: C45
+    claim: "Configuration delivered through Front Door is public and unauthenticated."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/concept-hyperscale-client-configuration
+    quote: "Configuration exposed through Azure Front Door is publicly accessible without authentication, making proper security controls essential."
+
+  # Retirements
+  - id: C46
+    claim: "Control plane preview API versions are deprecated 90 days after a newer version is released."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/concept-preview-api-life-cycle
+    quote: "The Azure App Configuration control plane preview APIs (all control plane APIs that end in -preview) are deprecated 90 days after a newer preview, or stable, API version is released."
+  - id: C47
+    claim: "A deprecated preview API version stops working."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/concept-preview-api-life-cycle
+    quote: "After an API version is deprecated, it will no longer function!"
+
+  # Terraform resources
+  - id: C48
+    claim: "The store resource Microsoft.AppConfiguration/configurationStores has a property that disables non-Entra authentication."
+    url: https://learn.microsoft.com/azure/templates/microsoft.appconfiguration/configurationstores
+    quote: "Disables all authentication methods other than AAD authentication."
+  - id: C49
+    claim: "The store resource exposes a purge protection property."
+    url: https://learn.microsoft.com/azure/templates/microsoft.appconfiguration/configurationstores
+    quote: "Property specifying whether protection against purge is enabled for this configuration store."
+  - id: C50
+    claim: "Replicas are a child resource deployable with AzAPI."
+    url: https://learn.microsoft.com/azure/templates/microsoft.appconfiguration/configurationstores/replicas
+    quote: "To create a Microsoft.AppConfiguration/configurationStores/replicas resource, add the following Terraform to your template."
+
+  # Monitoring
+  - id: C51
+    claim: "Resource logs are not collected until a diagnostic setting routes them."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/monitor-app-configuration
+    quote: "Resource Logs (including audit logs and HTTP request logs) aren't collected and stored until you create a diagnostic setting and route them to one or more locations"
+  - id: C52
+    claim: "Audit logs do not include data plane reads."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/monitor-app-configuration
+    quote: "Audit logs don't include data plane read operations."
+  - id: C53
+    claim: "An alert on request quota usage above 80 percent is recommended."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/monitor-app-configuration
+    quote: "The configuration store has consumed over 80% of the request quota."
+
+  # Cost
+  - id: C54
+    claim: "Excess requests can cause throttling or overage charges."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/howto-best-practices
+    quote: "Excessive requests to App Configuration can result in throttling or overage charges."
+  - id: C55
+    claim: "Each replica region is billed separately, with no egress charge for replication."
+    url: https://learn.microsoft.com/azure/reliability/reliability-app-configuration
+    quote: "Each geo-replicated region is billed separately according to the pricing for the respective tier and region. No data egress charges apply for cross-region replication."
+  - id: C56
+    claim: "Soft-deleted stores are not charged."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/concept-soft-delete
+    quote: "There are no charges for soft-deleted stores. After you recover a soft-deleted store, the usual charges apply."
+  - id: C57
+    claim: "Standard has a daily charge including 200,000 requests a day, with overage beyond that."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/faq
+    quote: "Standard tier stores have a daily usage charge, which includes the first 200,000 requests each day."
+  - id: C60
+    claim: "Customer-managed keys need a vault with soft delete and purge protection."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/concept-customer-managed-keys
+    quote: "An instance of Key Vault that has the soft-delete and purge-protection features enabled."
+  - id: C61
+    claim: "A permanently deleted managed key stops decryption."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/concept-customer-managed-keys
+    quote: "The managed key is permanently deleted."
+  - id: C62
+    claim: "An expired key version in use stops decryption."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/concept-customer-managed-keys
+    quote: "The managed key version that's in use expires."
+  - id: C63
+    claim: "Omitting the key version with automatic rotation mitigates expiry."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/concept-customer-managed-keys
+    quote: "you can omit the key version when you configure managed-key encryption and set up automatic key rotation in Key Vault."
+  - id: C64
+    claim: "The store identity needs get, wrap and unwrap on the key."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/concept-customer-managed-keys
+    quote: "the managed identity needs access to the `GET`, `WRAP`, and `UNWRAP` actions for keys."
+  - id: C65
+    claim: "Metrics can be filtered by authentication scheme."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/monitor-app-configuration
+    quote: "AuthenticationScheme can be filtered by \"AAD\" or \"HMAC\" authentication."
+  - id: C66
+    claim: "Access key ID identifies the key used."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/monitor-app-configuration
+    quote: "If you authenticate with an access key, you can retrieve the access key ID to determine which key was used."
+  - id: C67
+    claim: "Aggregated HTTP logs can lose caller detail."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/monitor-app-configuration
+    quote: "some caller identity details may be lost as part of the aggregation process."
+  - id: C68
+    claim: "Throttled request metric exists."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/monitor-app-configuration
+    quote: "Throttled HTTP Request Count (HTTP status code 429 Responses)"
+  - id: C69
+    claim: "Storage, quota, replication and snapshot metrics exist."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/monitor-app-configuration
+    quote: "Daily Storage Usage Request Quota Usage Replication Latency Snapshot Storage Size"
+  - id: C70
+    claim: "Activity logs show control plane operations."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/monitor-app-configuration
+    quote: "show all control plane CRUD operations for your App Configuration resource."
+  - id: C71
+    claim: "Enabling access keys again makes new keys."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/howto-disable-access-key-authentication
+    quote: "Enabling access key authentication again generates a new set of access keys and any applications attempting to use the old access keys will still fail."
+  - id: C72
+    claim: "Disabled keys give an empty key list."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/howto-disable-access-key-authentication
+    quote: "there will be no access keys, and the list operation will return an empty list."
+  - id: C73
+    claim: "A deleted Standard or Premium store name is reserved."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/faq
+    quote: "When a Standard or Premium tier App Configuration store is deleted, its name is reserved for the retention period."
+  - id: C74
+    claim: "Purge protection means waiting out retention."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/faq
+    quote: "If the purge protection is enabled, you must wait for the retention period to elapse."
+  - id: C75
+    claim: "Allow an hour after purge."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/faq
+    quote: "should allow for one hour between purging a configuration store and performing the subsequent create."
+  - id: C76
+    claim: "Communication uses TLS 1.2 or 1.3."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/faq
+    quote: "All network communication is over TLS 1.2 or TLS 1.3."
+  - id: C77
+    claim: "Premium includes a replica and request allowance."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/faq
+    quote: "The first 800,000 requests for the origin and the first 800,000 requests for the replica each day are included in the daily charge."
+  - id: C78
+    claim: "Data Reader for read-only applications."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/concept-enable-rbac
+    quote: "If your application only needs to read data from your App Configuration store, assign it the App Configuration Data Reader role."
+  - id: C79
+    claim: "Azure Policy is recommended to keep keys disabled."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/concept-enable-rbac
+    quote: "use Azure Policy to enforce that access key authentication is disabled"
+  - id: C80
+    claim: "Role assignment needs Owner or User Access Administrator."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/concept-enable-rbac
+    quote: "Only users with Owner or User Access Administrator roles can make role assignments."
+  - id: C81
+    claim: "Pass-through is recommended for data in deployment."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/quickstart-deployment-overview
+    quote: "we recommend that you set your configuration store's Azure Resource Manager authentication mode to Pass-through."
+  - id: C82
+    claim: "Local mode is for backward compatibility."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/quickstart-deployment-overview
+    quote: "The Local authentication mode is provided for backward compatibility."
+  - id: C83
+    claim: "Private data deployments need an ARM private link."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/quickstart-deployment-overview
+    quote: "Set up an Azure Resource Management private link"
+  - id: C84
+    claim: "They need ARM private network access on the store."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/quickstart-deployment-overview
+    quote: "In your App Configuration resource, enable Azure Resource Manager private network access."
+  - id: C85
+    claim: "They must run through the private link."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/quickstart-deployment-overview
+    quote: "Run deployments accessing App Configuration data through the configured Azure Resource Manager private link."
+  - id: C86
+    claim: "Replica DNS record name format."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/concept-private-endpoint
+    quote: "<AppConfigurationStoreName>-<ReplicaName>.privatelink.azconfig.io"
+  - id: C87
+    claim: "Do not connect by the privatelink URL."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/concept-private-endpoint
+    quote: "Don't connect to the store by using its `privatelink` subdomain URL."
+  - id: C88
+    claim: "Private endpoint limits per tier."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/concept-private-endpoint
+    quote: "Free 0 Developer 1 Standard 10 Premium 40"
+  - id: C89
+    claim: "All replicas accept reads and writes."
+    url: https://learn.microsoft.com/azure/reliability/reliability-app-configuration
+    quote: "All replicas can accept both read and write operations."
+  - id: C90
+    claim: "A recovered replica is synced."
+    url: https://learn.microsoft.com/azure/reliability/reliability-app-configuration
+    quote: "After the region recovers, App Configuration syncs the replica with the other replicas without your intervention."
+  - id: C91
+    claim: "No automatic notification of a region outage."
+    url: https://learn.microsoft.com/azure/reliability/reliability-app-configuration
+    quote: "Microsoft doesn't automatically notify you when a region is down."
+  - id: C92
+    claim: "Front Door integration is the recommended client approach."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/howto-best-practices
+    quote: "Recommended approach: Azure Front Door integration"
+  - id: C93
+    claim: "A custom proxy is the alternative."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/howto-best-practices
+    quote: "Alternative approach: Custom proxy service"
+  - id: C94
+    claim: "Providers include failover and caching."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/howto-best-practices
+    quote: "including automatic replica discovery, replica failover, startup retries with customizable timeouts, configuration caching"
+  - id: C95
+    claim: "Export without a label takes only unlabelled items."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/howto-import-export-data
+    quote: "If you don't select a label, only key-values without labels will be exported."
+  - id: C96
+    claim: "KVSet keeps all key-value properties."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/howto-import-export-data
+    quote: "contains all properties of an App Configuration key-value, including key, value, label, content type, and tags."
+  - id: C97
+    claim: "Strict import deletes key-values."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/howto-import-export-data
+    quote: "any key-values in the store that are not included in the configuration file are deleted"
+  - id: C98
+    claim: "CLI retention range."
+    url: https://learn.microsoft.com/cli/azure/appconfig
+    quote: "Number of days to retain the soft delete enabled App Configuration store after deleting. Must be a positive integer between 0 and 7."
+  - id: C99
+    claim: "CLI data commands default to key authentication."
+    url: https://learn.microsoft.com/cli/azure/appconfig/kv
+    quote: "Default value: key"
+  - id: C100
+    claim: "Resolve option resolves Key Vault references."
+    url: https://learn.microsoft.com/cli/azure/appconfig/kv
+    quote: "Resolve the content of key vault reference."
+  - id: C101
+    claim: "Network security perimeter is in preview."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/concept-network-security-perimeter
+    quote: "Network security perimeter for Azure App Configuration (preview)"
+  - id: C102
+    claim: "Same perimeter allows the store to reach the vault."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/concept-network-security-perimeter
+    quote: "When both resources are within the same perimeter, communication between them is automatically allowed."
+  - id: C103
+    claim: "Trusted services table lists those known to bypass the firewall."
+    url: https://learn.microsoft.com/azure/key-vault/general/overview-vnet-service-endpoints
+    quote: "This table reflects services known at the time of publication; newly onboarded services may not yet appear here."
+  - id: C104
+    claim: "The private DNS zone name."
+    url: https://learn.microsoft.com/azure/private-link/private-endpoint-dns
+    quote: "configurationStores privatelink.azconfig.io azconfig.io"
+  - id: C105
+    claim: "A private zone can answer NXDOMAIN."
+    url: https://learn.microsoft.com/azure/private-link/private-endpoint-dns
+    quote: "the Private DNS Zone will respond to the DNS query with a NXDOMAIN"
+  - id: C106
+    claim: "Built-in local authentication policy exists."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/policy-reference
+    quote: "App Configuration stores should have local authentication methods disabled"
+  - id: C107
+    claim: "ARM private link applies at root management group."
+    url: https://learn.microsoft.com/azure/azure-resource-manager/management/create-private-link-access-portal
+    quote: "you can only apply private link management access at the level of the root management group"
+  - id: C108
+    claim: "A snapshot is immutable."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/concept-snapshots
+    quote: "A snapshot is a named, immutable subset of an App Configuration store's key-values."
+  - id: C109
+    claim: "A Terraform Azure Verified Module is listed."
+    url: https://learn.microsoft.com/azure/templates/microsoft.appconfiguration/configurationstores
+    quote: "AVM Resource Module for App Configuration Store"
+unverified:
+  - "Prices per tier: the pricing page is not Microsoft Learn and was not read."
+  - "Any TLS retirement date specific to App Configuration."
+  - "Published recovery time or recovery point objective for regional failure."
+  - "Regional availability of the service, including replica regions."
+  - "azurerm provider resource names and Azure Verified Module version and inputs: not checked."
+  - "Service-level retirements other than preview API versions: only the preview API life cycle page was checked."
+  - "What a configuration export carries beyond key-values and feature flags."
+  - "Default soft-delete retention and default ARM authentication mode."
+  - "Network path from a store to a customer-managed key in a vault with public network access disabled. App Configuration is not named in the Key Vault trusted services table."
+  - "How conflicting writes to different replicas resolve."
+  - "Metrics or logs for replica health, key expiry, failed key access and purge."
+  - "Permissions needed to create the private endpoint and the diagnostic setting."

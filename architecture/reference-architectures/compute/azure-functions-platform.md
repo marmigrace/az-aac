@@ -7,155 +7,479 @@ review_by: 2027-06-08
 
 # Azure Functions platform
 
+This is guidance for offering [Azure Functions](https://learn.microsoft.com/azure/azure-functions/functions-overview)
+to several teams as a shared platform service. Azure Functions runs your code
+when an event happens, without you managing servers. Nothing here can be
+deployed from this repository.
+
+**Use it if** you run, or plan to run, event-driven code and need agreed
+hosting, access, network and operating rules. It does not design your functions,
+event schemas or application.
+
+**Decide these first:**
+
+1. Who owns the platform, and who owns each app.
+2. Which hosting plan and runtime. The default for new serverless apps is the
+   Flex Consumption plan.
+3. How callers, triggers and storage are authenticated and reached.
+4. How you release, roll back and recover.
+5. What it may cost, and who watches the spend.
+
+Then follow [Start here](#start-here).
+
+**Check these before you design or change anything:**
+
+- By default, a Flex Consumption deployment or configuration change restarts all
+  instances. Running executions are
+  [forcefully terminated](https://learn.microsoft.com/azure/azure-functions/flex-consumption-site-updates).
+- You cannot move an existing app into or out of Flex Consumption in place. You
+  create a new app and redeploy the code.
+- Function apps on the end-of-life v3 runtime on Linux Consumption
+  [stop running after 30 September 2026](https://learn.microsoft.com/azure/azure-functions/functions-versions).
+  That date has passed.
+
 ## Document information
 
 | Field | Value |
 | --- | --- |
-| Maturity | Guidance; not deployable |
+| Maturity | Guidance. Not deployable |
 | Version | 0.1 |
-| Domain | Compute; integration, security and operations dependencies |
-| Owner | Compute platform owner recommended; unassigned |
-| Last reviewed | 2026-12-08; repository context only |
+| Domain | Compute, with integration, security and operations dependencies |
+| Owner | Compute platform owner recommended. Unassigned |
+| Last reviewed | 2026-12-08. Repository context and the cited pages. Independent source check pending |
 
 ## Business need and applicability
 
 The [compute guide](../../tech-select-guide/technology-selection-guide-compute.md)
 identifies Functions for event-driven code and short-lived processes. This
-recommends a shared hosting and integration contract, not function,
-event schema or application design. Workloads must verify trigger behaviour,
-execution duration, dependencies and operating constraints for their chosen
-plan; the guide's illustrations are not universal limits. Sponsor, deployed
-baseline, target and demand are unknown.
+document recommends a shared hosting and integration contract. It does not cover
+function, event schema or application design.
+
+Each workload team must check trigger behaviour, execution duration,
+dependencies and operating constraints for its chosen plan. The guide's examples
+are not universal limits. The sponsor, deployed baseline, target and demand are
+unknown. Your organisation supplies them.
+
+### How Functions works
+
+| Term | Meaning |
+| --- | --- |
+| Function app | The Azure resource that holds and runs your functions |
+| Trigger | The event that starts a function, such as an HTTP request, timer or queue message |
+| Binding | A declared connection that reads data into a function or writes it out |
+| Hosting plan | How the app gets compute, scales and is billed |
+| Flex Consumption | The serverless hosting plan Microsoft recommends. Linux only |
+| Isolated worker model | .NET code runs in its own process, separate from the Functions host |
+| Host storage | The storage account every function app needs to operate |
+| Cold start | The delay while a new instance starts |
+| Idempotent | Processing the same event twice has the same result as processing it once |
+| Dead-letter or poison queue | Where a message goes after it repeatedly fails |
 
 ### Platform service contract
 
 | Element | Recommended interface or gap |
 | --- | --- |
-| Consumers and interfaces | Authorised teams deploy function apps and configure approved triggers and bindings through agreed interfaces. Clients, API versions and eligibility TBD. |
-| Variants and prerequisites | Candidate hosting plans and supported runtimes, including container hosting where appropriate, require compatibility checks. Recommended default for new serverless apps: the Flex Consumption plan, as Microsoft recommends (FN-SRC-004). The Consumption plan is legacy. Linux Consumption is excluded: it is retiring on 30 September 2028, and the source's table also describes it as retired. Flex Consumption supports Linux only and has no deployment slots (FN-SRC-004), so Windows or .NET Framework apps need another plan. Also excluded: the .NET in-process model, whose support ended on 10 November 2026 (FN-SRC-005); move such apps to the isolated worker model. Consumers provide event source, runtime, identity, dependency, capacity and recovery needs. No variant is agreed. |
-| Expectations | Support hours, availability, latency, throughput, RPO/RTO and execution targets TBD; no SLO agreed. |
-| Ownership | Platform recommends hosting, deployment access and platform telemetry. Consumer owns code, trigger semantics, event handling and application recovery; source, storage and provider responsibilities must be agreed. |
+| Consumers and interfaces | Authorised teams deploy function apps and configure approved triggers and bindings through agreed interfaces. Clients, API versions and eligibility TBD |
+| Variants and prerequisites | See the rules and plan tables below. Consumers provide event source, runtime, identity, dependency, capacity and recovery needs. No variant is agreed |
+| Expectations | Support hours, availability, latency, throughput, recovery time and recovery point objectives (RTO and RPO) and execution targets TBD. No service level objective agreed |
+| Ownership | The platform team is recommended to own hosting, deployment access and platform telemetry. The consumer owns code, trigger semantics, event handling and application recovery. Source, storage and provider responsibilities must be agreed |
+
+Sharing happens at the subscription, network and monitoring level. A Flex
+Consumption plan holds only one app, so each app has its own plan.
+
+**Plan and runtime rules:**
+
+- For new serverless apps, use Flex Consumption, as
+  [Microsoft recommends](https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale).
+- Check every candidate plan and runtime, including container hosting where
+  appropriate, for compatibility.
+- The Consumption plan is legacy.
+- Do not create new apps on Linux Consumption. Microsoft's table calls it
+  "Retired", while the same page says it is retiring on 30 September 2028.
+- Move existing Linux Consumption apps to Flex Consumption before that date.
+  Apps on Windows Consumption are not currently affected by it.
+- Only runtime 4.x is
+  [supported](https://learn.microsoft.com/azure/azure-functions/functions-versions).
+  Support for 1.x ended on 14 September 2026, and 2.x and 3.x are unsupported.
+  Migrate those apps now.
+- Do not use the .NET in-process model. Its support ended on 10 November 2026
+  ([supported languages](https://learn.microsoft.com/azure/azure-functions/supported-languages), FN-SRC-007).
+  Move such apps to the isolated worker model.
+- Target .NET 10 or later, or .NET Framework 4.8.1 on a plan that supports
+  Windows. Check end-of-support dates on
+  [supported languages](https://learn.microsoft.com/azure/azure-functions/supported-languages).
+- Microsoft pages differ. The supported languages table lists .NET 11, .NET 10
+  and .NET Framework 4.8.1. The
+  [isolated worker guide](https://learn.microsoft.com/azure/azure-functions/dotnet-isolated-process-guide)
+  and [Flex Consumption page](https://learn.microsoft.com/azure/azure-functions/flex-consumption-plan)
+  still list .NET 8 and 9.
+- Linux Consumption apps must move to Flex Consumption before they can use
+  .NET 10 or later.
+
+**Check these Flex Consumption limits before you choose it**
+([source](https://learn.microsoft.com/azure/azure-functions/flex-consumption-plan)):
+
+- Linux only. Windows and .NET Framework apps need another plan.
+- No deployment slots.
+- One app per plan.
+- Not available in all regions.
+- The Blob storage trigger supports only the Event Grid source.
+- No in-place migration to or from another plan.
+
+**Choose a plan:**
+
+| Plan | Choose it when | Operating system | Deployment slots, including production |
+| --- | --- | --- | --- |
+| Flex Consumption | New serverless apps with variable load | Linux | None |
+| Premium | Apps run nearly continuously, need prewarmed instances or larger instances, or share a plan | Linux or Windows | 3 |
+| Dedicated (App Service) | You have spare App Service capacity, or need predictable billing or manual scale | Linux or Windows | 1 to 20, by tier |
+| Container Apps | You want to control the container image, or run beside other containers | Linux containers | Not supported |
+| Consumption (legacy) | Existing apps that depend on Windows | Windows (Linux retired or retiring) | 2 |
+
+| Plan | Private endpoint in, virtual network out | Execution timeout, default and maximum | Billing basis |
+| --- | --- | --- | --- |
+| Flex Consumption | Both | 30 minutes, unbounded | Executions, active instance memory, always-ready instances |
+| Premium | Both | 30 minutes, unbounded | Core and memory time, at least one warm instance |
+| Dedicated | Both | 30 minutes, unbounded with Always On | App Service plan rates |
+| Container Apps | No private endpoint listed. Outbound is managed by the environment | 30 minutes, unbounded with at least one replica | Container Apps plan |
+| Consumption | Neither | 5 minutes, 10 minutes | Executions, time and memory |
+
+Source: [hosting options](https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale).
+On every plan, an HTTP triggered function has at most 230 seconds to respond.
+"Unbounded" is not a promise to finish. Scale-in and platform updates give
+running executions a limited grace period.
+
+## Start here
+
+No step below is automated in this repository. Use the linked Microsoft Learn
+pages to carry them out. Work in a non-production environment.
+
+1. **Confirm fit.** Read the plan tables and Flex limits above. Done when the
+   trigger, duration, region and runtime are all supported, and recorded.
+2. **Name owners** for the platform, app, event source, security, network,
+   operations and cost. Done when each has a name in your records.
+3. **Choose the plan and runtime** (FN-DEC-001). Done when the choice and any
+   reason for not using Flex Consumption are recorded.
+4. **Set up host storage, identity and network** (FN-DEC-002). Done when the app
+   starts using a managed identity and private names resolve to private
+   addresses.
+5. **Deploy a test function** from a versioned pipeline run. Done when the
+   function appears in the app. A successful deployment alone does not prove the
+   package is valid.
+6. **Fire its trigger**, and also try a caller that must be refused. Done when
+   the allowed call runs once and the refused call fails.
+7. **Check telemetry.** Done when you can find that execution, and a forced
+   failure, in your monitoring.
+8. **Roll back once** (see [Operating model](#operating-model-deployment-and-guardrails)).
+   Done when the previous version runs again and passes steps 6 and 7.
 
 ## Requirements and traceability
 
-FN-SRC-001: linked guide and authoring request; FN-SRC-002:
-[GR-001](../../guardrails/GR-001-network-isolation.md),
-[GR-002](../../guardrails/GR-002-encryption-and-tls.md),
-[GR-003](../../guardrails/GR-003-mandatory-finops-tags.md), read
-2026-12-08. FN-SRC-003:
-[Functions overview](https://learn.microsoft.com/azure/azure-functions/functions-overview);
-FN-SRC-004:
-[hosting options](https://learn.microsoft.com/azure/azure-functions/functions-scale).
-External sources were opened and checked 2026-12-08. Configuration-specific
-product behaviour, plan differences and support remain **unverified**. The
-authoring request is not a versioned requirement or approval.
+- FN-SRC-001: the linked compute guide and the authoring request.
+- FN-SRC-002: [GR-001](../../standards/all-resources/GR-001-network-isolation.md),
+  [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) and
+  [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md), read 2026-12-08.
+- FN-SRC-003: [Functions overview](https://learn.microsoft.com/azure/azure-functions/functions-overview).
+- FN-SRC-004: [hosting options](https://learn.microsoft.com/azure/azure-functions/functions-scale).
 
-| Requirement and source | Design response | Acceptance and evidence gap |
-| --- | --- | --- |
-| FN-REQ-001; 001, 003–004: provide a versioned execution and event interface. | FN-DEC-001, contract. | Verify runtimes, triggers, plan, region and limits; platform/consumer owners. |
-| FN-REQ-002; 002: protect identities, event paths and data. | FN-DEC-002; GR-001/002. | Test allowed/denied access, encryption and transport; security/network owners. |
-| FN-REQ-003; 001: establish recovery and delivery responsibilities. | FN-DEC-003. | Agree RTO/RPO, retry and replay ownership; exercise failure and recovery; operations/consumer owners. |
-| FN-REQ-004; 001–002: manage scale, spend and attribution. | FN-DEC-004; GR-003. | Load, concurrency, budget and tag tests missing; platform/FinOps owners. |
-| FN-REQ-005; 001: operate deployment and dependency changes. | FN-DEC-003/004. | Version, rollback and monitoring runbooks missing; operations/release owners. |
+Other pages are listed under [Additional sources](#additional-sources). The
+author read them on 2026-12-08, and quotes are held in
+`sources/claims/azure-functions-platform.yaml`. No independent check or source
+approval has happened. Behaviour in your configuration remains **unverified**.
+The authoring request is not a versioned requirement or approval.
 
-IDs are local to v0.1; canonical enterprise requirements, repository revision
-and machine-readable traceability are unverified. Acceptance is not agreed.
+| Requirement and source | Design response | Passes when | Owners |
+| --- | --- | --- | --- |
+| FN-REQ-001 (FN-SRC-001, FN-SRC-003, FN-SRC-004): provide a versioned execution and event interface | FN-DEC-001, contract | Each chosen runtime, trigger, plan, region and limit is recorded, and a test trigger runs on them | Platform and consumer |
+| FN-REQ-002 (FN-SRC-002): protect identities, event paths and data | FN-DEC-002, GR-001, GR-002 | Allowed access succeeds, denied access fails, and encryption and transport settings match the approved baseline | Security and network |
+| FN-REQ-003 (FN-SRC-001): establish recovery and delivery responsibilities | FN-DEC-003 | RTO, RPO, retry and replay owners are agreed, and a failure and recovery exercise meets them | Operations and consumer |
+| FN-REQ-004 (FN-SRC-001, FN-SRC-002): manage scale, spend and attribution | FN-DEC-004, GR-003 | A load test stays within agreed concurrency and budget, and required tags are present | Platform and FinOps |
+| FN-REQ-005 (FN-SRC-001): operate deployment and dependency changes | FN-DEC-003, FN-DEC-004 | A rollback and an alert have each been exercised from a written runbook | Operations and release |
+
+All of this evidence is missing. The IDs are local to v0.1. Enterprise
+requirement IDs, the repository revision and machine-readable traceability are
+unverified. Acceptance is not agreed.
 
 ## Platform architecture and decisions
 
-**Diagram placeholders:** context and deployment views showing event sources,
-function app and hosting plan, storage, identity, network, monitoring and
-external data dependencies, trust boundaries and directional flows; editable
-source and render missing. Follow the [diagram standard](../../diagrams/README.md).
+```mermaid
+flowchart LR
+  operator["External: operators, consumer teams and release pipeline"]
+  source["External: HTTP callers and event sources"]
+  entra["External: Microsoft Entra ID"]
+  subgraph app["Trust boundary: function app on a hosting plan"]
+    fn["Recommended: functions<br/>managed identity"]
+  end
+  storage["Recommended: host and deployment storage"]
+  data["External: data services and Key Vault"]
+  monitor["External: Application Insights and monitoring"]
+  operator -->|"configure and deploy"| app
+  source -->|"request or event"| fn
+  fn -->|"get token"| entra
+  fn -->|"state and packages"| storage
+  fn -->|"read and write"| data
+  fn -.->|"telemetry"| monitor
+```
 
-Operators and consumers cross the management boundary to configure and deploy
-the app. Events cross a source-to-trigger boundary, then execution accesses
-external data and secrets over independently controlled paths. Telemetry flows
-to an external operations service. Storage and event infrastructure are
-dependencies, not assumed to be supplied by this platform. Trigger delivery,
-duplicates, ordering, retries, dead-lettering and replay are source- and
-configuration-specific; consumer and source owners must verify them.
+Logical view, v0.1, 2026-12-08. Owner unassigned. Operators and consumer teams
+configure and deploy the app. Callers and event sources start functions. The functions use an
+identity to reach storage, data and secrets, and send telemetry to monitoring.
+The diagram is not evidence of any deployment. Context and deployment views,
+network boundaries, a separate source file and a rendered image are still
+missing. Follow the [diagram standard](../../diagrams/README.md).
+
+Each connection is controlled separately: management, event delivery, data and
+secrets. Storage and event infrastructure are dependencies. This platform does
+not assume it supplies them. Delivery, duplicates, ordering, retries,
+dead-lettering and replay depend on the source and its configuration. Consumer
+and source owners must verify them.
 
 | Component | Role and dependency |
 | --- | --- |
-| Function app and hosting plan | Execution interface and capacity, FN-REQ-001/004; runtime, version, scale, duration and networking support unverified. |
-| Trigger, binding and storage | Event and state interfaces, FN-REQ-001/003; compatibility, storage ownership and failure semantics TBD. |
-| Identity, network and secrets | FN-REQ-002; enterprise owners supply scoped permissions, DNS, network paths and secrets. |
-| Telemetry and release | FN-REQ-005; external monitoring, deployment, registry if applicable and rollback dependencies are unverified. |
+| Function app and hosting plan | Execution interface and capacity (FN-REQ-001, FN-REQ-004). Runtime, version, scale, duration and networking support to be verified per workload |
+| Trigger, binding and storage | Event and state interfaces (FN-REQ-001, FN-REQ-003). Compatibility, storage ownership and failure behaviour TBD |
+| Identity, network and secrets | FN-REQ-002. Enterprise owners supply scoped permissions, DNS, network paths and secrets |
+| Telemetry and release | FN-REQ-005. External monitoring, deployment, registry if applicable and rollback dependencies are unverified |
 
 | Decision | Recommendation and trade-off | Status |
 | --- | --- | --- |
-| FN-DEC-001 | Default new serverless apps to Flex Consumption (FN-SRC-004); confirm plan and runtime through trigger and dependency compatibility review, and record why another plan is needed. Flex is Linux only and without deployment slots, so plan release rollback another way. Simpler operations may restrict control. | Recommended; platform owner unconfirmed. |
-| FN-DEC-002 | Specify identity and path per trigger and downstream service; controls and plan-dependent connectivity require validation. | Recommended; security/network owners. |
-| FN-DEC-003 | Agree retry, idempotency, replay and state recovery with the event and consumer owners; retries may increase downstream load. | Recommended; operations/consumer owners. |
-| FN-DEC-004 | Measure scale, cold-start and cost for representative demand; provisioned capacity or different plans can change spend and latency. | Recommended; platform/FinOps owners. |
+| FN-DEC-001 | Default new serverless apps to Flex Consumption. Confirm plan and runtime through a trigger and dependency compatibility review, and record why another plan is needed. It is Linux only with no deployment slots. Simpler operations may restrict control | Recommended. Platform owner unconfirmed |
+| FN-DEC-002 | Use managed identity, private access and authenticated callers by default, as set out below. More setup, and deployment must be able to reach a private app | Recommended. Security and network owners |
+| FN-DEC-003 | Agree retry, idempotency, replay, state recovery, zone redundancy and region recovery with event and consumer owners. Retries may increase downstream load | Recommended. Operations and consumer owners |
+| FN-DEC-004 | Measure scale, cold start and cost for representative demand. Set a maximum instance count. Always-ready capacity or another plan changes spend and latency | Recommended. Platform and FinOps owners |
 
-Landing-zone, governance, identity, DNS, monitoring, event and data services
-are externally supplied, not implemented here. No Functions pattern or
-component identified in [compute patterns](../../patterns/compute/README.md);
-if images are used, assess the buildable, not verified in Azure,
-[private ACR pattern](../../patterns/containers/private-acr.md) separately.
+### FN-DEC-002: identity and network defaults
+
+**What you get if you change nothing.** Clients can connect over HTTP or HTTPS.
+With no access restriction rules, the app accepts traffic from any address. HTTP
+functions require an access key unless set to `anonymous`
+([securing Functions](https://learn.microsoft.com/azure/azure-functions/security-concepts)).
+Flex Consumption deployment storage uses a connection string by default
+([deployment settings](https://learn.microsoft.com/azure/azure-functions/flex-consumption-how-to#configure-deployment-settings)).
+
+**Recommended defaults:**
+
+| Path | Default |
+| --- | --- |
+| Inbound to the app | Disable public network access and use a private endpoint where the plan and trigger allow it |
+| HTTP callers | Authenticate with Microsoft Entra ID, through App Service authentication or API Management. Keys alone are not enough |
+| Outbound | Use virtual network integration to reach private dependencies |
+| Host and deployment storage | Private access and [managed identity](https://learn.microsoft.com/azure/azure-functions/manage-connections), with shared key access disabled where all uses allow it |
+| Triggers and bindings | Identity-based connections where the extension supports them |
+| Other secrets | Key Vault references, with rotation. Record why identity could not be used. See [secrets and key management](../security/secrets-key-management-platform.md) |
+| Transport | HTTPS only, minimum TLS 1.2 or higher (GR-002) |
+| Management endpoints | Disable FTP and remote debugging, restrict the `scm` deployment endpoint, and isolate the `/admin` endpoints |
+
+A public webhook or any other public access is an exception under GR-001. Record
+the reason, compensating controls, accountable approver and review or expiry
+date.
+
+**Conditions to check:**
+
+- The Consumption plan has no private endpoint or outbound virtual network
+  support
+  ([networking options](https://learn.microsoft.com/azure/azure-functions/functions-networking-options)).
+- A private endpoint covers inbound traffic only. Virtual network integration
+  covers outbound only.
+- With network restrictions in place, deployment must come from inside the
+  virtual network or an allowed address.
+- Flex Consumption needs a dedicated subnet of at least /27, delegated to
+  `Microsoft.App/environments`. Register the `Microsoft.App` resource provider.
+  You cannot change the subnet size after assignment.
+- Managed identity for host storage is fully supported on Flex Consumption and
+  Dedicated. Premium and Consumption need a workaround for Azure Files.
+- Blob, Event Hubs, Durable Functions and timer triggers rely on host storage.
+  Check their extension versions support managed identity.
+- Azure Files mounts on Flex Consumption authenticate with a storage account
+  access key.
+
+**Test it.** From an allowed client, call the app and expect success. Call from a
+public network, without a token, and with the wrong identity, and expect refusal.
+Confirm each private name resolves to a private address from the app and the
+client.
+
+### FN-DEC-003: failure and recovery
+
+- Make functions idempotent where possible, so retries do not duplicate effects.
+- Azure Functions is a
+  [single-region service](https://learn.microsoft.com/azure/reliability/reliability-functions).
+  For region recovery, you deploy to a second region and build the failover.
+- Zone redundancy is available on Flex Consumption, Premium and Dedicated, not
+  Consumption. Region support varies.
+- For Flex Consumption and Premium, host storage must use zone-redundant storage
+  (ZRS).
+- On Flex Consumption, zone redundancy keeps at least two always-ready instances
+  for each scaling function or group. The app no longer scales to zero.
+- On Premium, you can enable zone redundancy only when you create the plan.
+- Whether your workload needs zone or region resilience is your organisation's
+  decision.
+
+### Limits to verify for FN-DEC-004
+
+The platform owner is recommended to check these against the
+[Flex Consumption page](https://learn.microsoft.com/azure/azure-functions/flex-consumption-plan)
+before onboarding. Values can change.
+
+| Limit (Flex Consumption) | Value read 2026-12-08 |
+| --- | --- |
+| Instance memory | 512 MB, 2,048 MB or 4,096 MB |
+| Maximum instance count | Settable from 1 to 1,000. It applies to each function group and excludes always-ready instances |
+| Regional compute quota, shared by all Flex apps in a subscription | 250 cores (512,000 MB) by default. Lower for trial and student subscriptions. An increase can be requested |
+| App start | Times out after 30 seconds |
+
+Set a maximum instance count on every app to protect downstream services. Allow
+for the number of function groups when you calculate it. On Premium, HTTP
+triggers restricted to a private endpoint scale to at most 20 instances.
+
+Landing zone, governance, identity, DNS, monitoring, event and data services are
+supplied externally. This repository does not implement them here. No Functions
+pattern or component is identified in
+[compute patterns](../../patterns/compute/README.md). If you use container
+images, assess the [private ACR pattern](../../patterns/containers/private-acr.md)
+separately. It is buildable but not verified in Azure.
 
 ## Security and Well-Architected assessment
 
-Threat model and risk acceptance missing. Compromised event or deployment
-identity could cause malicious executions (FN-REQ-002/005); identity and
-release owners should test scoped access and provenance. Event loss, duplicates
-or replay can corrupt state (FN-REQ-003); consumer and event owners should
-test failure paths and reconcile data. Secrets or payloads in logs threaten
-confidentiality (FN-REQ-002); security and operations owners must review
-telemetry and access. Residual risks and accountable approver unverified.
+The threat model and risk acceptance are missing. Residual risks and the
+accountable approver are unverified.
+
+| Threat | Requirement | Who tests what |
+| --- | --- | --- |
+| A public or key-only HTTP endpoint is invoked by an unwanted caller | FN-REQ-002 | Security and network owners test refusal of public and unauthenticated calls |
+| A compromised event or deployment identity causes malicious executions | FN-REQ-002, FN-REQ-005 | Identity and release owners test scoped access and package provenance |
+| Event loss, duplicates or replay corrupt state | FN-REQ-003 | Consumer and event owners test failure paths and reconcile data |
+| Secrets or payloads in logs break confidentiality | FN-REQ-002 | Security and operations owners review telemetry and access |
+
+Your code must also validate data from every trigger and input binding. The
+platform does not do it.
 
 | Pillar | Response and gap |
 | --- | --- |
-| Reliability | FN-REQ-003: test retries, recovery and dependency failures; targets and evidence missing. |
-| Security | FN-REQ-002: restrict access and protect event/data paths; integrations and threat review unverified. |
-| Cost Optimization | FN-REQ-004: compare plan and execution costs; demand and budget unknown. |
-| Operational Excellence | FN-REQ-005: version runtime and deployment, monitor triggers and failures; runbooks missing. |
-| Performance Efficiency | FN-REQ-004: measure startup, concurrency and downstream capacity; plan limits unverified. |
+| Reliability | FN-REQ-003: test retries, recovery and dependency failures. Targets and evidence missing |
+| Security | FN-REQ-002: apply the FN-DEC-002 defaults. Integrations and threat review unverified |
+| Cost Optimization | FN-REQ-004: build a budget from the cost drivers below. Demand and budget unknown |
+| Operational Excellence | FN-REQ-005: version runtime and deployment, monitor triggers and failures. Runbooks missing |
+| Performance Efficiency | FN-REQ-004: measure startup, concurrency and downstream capacity against the limits above |
+
+### Cost drivers
+
+The FinOps owner is recommended to own the estimate. Prices are not given here.
+
+| Driver | Charge type | Your choice |
+| --- | --- | --- |
+| Flex executions and active instance memory | Usage. On demand has monthly free grants | Instance size and concurrency |
+| Flex always-ready instances, including those zone redundancy adds | Standing baseline plus usage. No free grants | How many, if any |
+| Premium plan | Standing baseline (at least one warm instance) plus usage from scale-out | Plan size and instance count |
+| Dedicated plan | Standing | Plan size and instance count |
+| Host and deployment storage | Billed separately | Redundancy |
+| Application Insights telemetry | Usage | Log levels, [sampling](https://learn.microsoft.com/azure/azure-monitor/app/opentelemetry-sampling) and retention |
+| Bandwidth and the services behind triggers and bindings | Billed separately | Sources and data paths |
+| Private endpoints and other network components | Not checked | Network design |
+
+Sources: [Flex Consumption billing](https://learn.microsoft.com/azure/azure-functions/flex-consumption-plan),
+[Premium billing](https://learn.microsoft.com/azure/azure-functions/functions-scale)
+and [other related costs](https://learn.microsoft.com/azure/azure-functions/functions-consumption-costs).
 
 ## Operating model, deployment and guardrails
 
-Onboarding: consumer supplies triggers, dependencies and ownership; platform
-checks compatibility and permissions. Operations: monitor executions,
-backlogs, failures and spend with event-source owners. Change: test runtime,
-trigger and binding versions; roll back code and coordinate replay or data
-repair where rollback alone is insufficient. Offboarding: stop event delivery,
-revoke grants and arrange data retention or disposal. Runbooks, support,
-escalation and exception review are unagreed.
+Runbooks, support, escalation and exception review are not agreed.
 
-No Functions component or runnable root identified; the
-[landing-zone root](../../../infra/terraform/environments/reference-landing-zone/README.md)
-is scaffolding only. Engineering must determine implementation, state owner,
+1. **Onboard.** The consumer supplies triggers, dependencies and ownership. The
+   platform team checks compatibility and permissions.
+2. **Operate.** Monitor executions, backlogs, failures and spend with event
+   source owners.
+3. **Change.** Test runtime, trigger and binding versions before release. On any
+   plan, roll back code if a release fails. Coordinate replay or data repair where
+   rollback alone is not enough. A procedure is given below for Flex Consumption
+   only.
+4. **Offboard.** Stop event delivery, revoke access, and arrange data retention
+   or disposal.
+
+### Release and roll back on Flex Consumption
+
+Choose a site update strategy
+([source](https://learn.microsoft.com/azure/azure-functions/flex-consumption-site-updates)):
+
+- **Recreate** (default): faster. It causes brief downtime and terminates running
+  executions. Use it when interruption is acceptable or the change is breaking.
+- **Rolling update**
+  ([public preview](https://learn.microsoft.com/azure/azure-functions/flex-consumption-plan)):
+  no downtime, and running executions can finish within the grace period. An app
+  running on one instance still has brief downtime, similar to recreate. Changes
+  must be backward compatible.
+
+There is no feature that rolls back a site update. To
+[recover from a bad deployment](https://learn.microsoft.com/azure/azure-functions/functions-rollback-deployments),
+re-run the last successful pipeline run.
+
+1. Keep deployments in a pipeline, with dependency versions locked. Put app
+   settings in source control and apply them in the deployment. The platform
+   cannot restore app settings, so without this a re-run rolls back code only.
+2. Re-run the last successful run. It rebuilds from that commit and uses current
+   secrets.
+3. Restore resource configuration separately if it changed outside the pipeline,
+   such as networking or identity.
+4. Check that the previous behaviour is back by firing a test trigger.
+5. Coordinate replay or data repair where code rollback is not enough.
+
+### Implementation and guardrails
+
+No Functions component or runnable root exists. The
+[landing zone root](../../../infra/terraform/environments/reference-landing-zone/README.md)
+is scaffolding only. Engineering must decide the implementation, state owner,
 inputs, versions and tests.
 
-| Guardrail and requirement | Checkov / OPA and tests / Azure Policy | Gap and owner |
+| Guardrail and requirement | Checkov, OPA and tests, Azure Policy | Gap and owner |
 | --- | --- | --- |
-| GR-001, FN-REQ-002 | No Functions-specific lifecycle coverage identified. | Check triggers, DNS, egress, access and assignment; policy/network owners. |
-| GR-002, FN-REQ-002 | No Functions-specific lifecycle coverage identified. | Verify encryption, TLS and identity for all dependencies; security/policy owners. |
-| GR-003, FN-REQ-004 | No Functions-specific lifecycle coverage identified. | Verify tags and cost allocation; governance/policy owners. |
+| GR-001, FN-REQ-002 | No Functions-specific coverage identified | Check triggers, DNS, egress, access and assignment. Policy and network owners |
+| GR-002, FN-REQ-002 | No Functions-specific coverage identified | Verify encryption, TLS and identity for all dependencies. Security and policy owners |
+| GR-003, FN-REQ-004 | No Functions-specific coverage identified | Verify tags and cost allocation. Governance and policy owners |
 
-[Control inventory](../../../infra/policy-as-code/README.md) describes
-partial ACR coverage, not Functions enforcement. No live assignment or test
+The [control inventory](../../../infra/policy-as-code/README.md) lists partial
+controls for ACR, AKS, PostgreSQL, Event Hubs and virtual networks, and none for
+Functions. The [virtual network GR-001 control](../../../infra/policy-as-code/VNet.md)
+may apply to an integration subnet. It checks only for a network security group
+and disabled default outbound access, and does not match every resource type. Its
+fit with a delegated Functions subnet is unverified. No live assignment or test
 result is inferred.
 
 ## Promotion gates and open items
 
-Recommended gates: **design**—platform architect checks scope, trace and sources;
-**architecture**—architecture, security, engineering and operations review
-threats and responsibility split; **deployable**—engineering and operations
-verify implementation, controls, tests and runbooks. Environment-specific
-deployment verification is separate; all acceptance is missing.
+These gates are recommended. All acceptance is missing.
 
-FN-OPEN-001: platform and consumers agree contract, triggers and targets.
-FN-OPEN-002: evidence owner verify FN-SRC-003/004 and plan-specific behaviour.
-FN-OPEN-003: security/policy owners assess threats and controls.
-FN-OPEN-004: engineering/operations provide diagrams, implementation,
-recovery and test evidence. All open; review dates unverified. No checks,
-cloud deployment or approval recorded.
+| Gate | Who | Checks |
+| --- | --- | --- |
+| Design | Platform architect | Scope, traceability and sources |
+| Architecture | Architecture, security, engineering and operations | Threats and responsibility split |
+| Deployable | Engineering and operations | Implementation, controls, tests and runbooks |
+
+Verifying a deployment in a particular environment is a separate step.
+
+| Open item | Action |
+| --- | --- |
+| FN-OPEN-001 | Platform and consumers agree the contract, triggers and targets |
+| FN-OPEN-002 | Evidence owner independently checks FN-SRC-003 to FN-SRC-016 and plan-specific behaviour |
+| FN-OPEN-003 | Security and policy owners assess threats and controls |
+| FN-OPEN-004 | Engineering and operations provide diagrams, implementation, recovery and test evidence |
+| FN-OPEN-005 | Evidence owner confirms the status of Linux Consumption and of .NET 8 and 9, where Microsoft pages differ. Also the status of rolling updates: the Flex Consumption plan page says public preview, but the site update page does not and refers to regions where they are generally available |
+
+All are open, and review dates are unverified. No checks, cloud deployment or
+approval is recorded.
 
 ## Additional sources
 
 - [FN-SRC-004] — [Hosting options](https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale)
 - [FN-SRC-005] — [.NET isolated worker guide](https://learn.microsoft.com/en-us/azure/azure-functions/dotnet-isolated-process-guide)
-  (evidence review 2026-12-08, for the in-process end of support date).
+- [FN-SRC-006] — [Flex Consumption plan](https://learn.microsoft.com/azure/azure-functions/flex-consumption-plan)
+- [FN-SRC-007] — [Supported languages](https://learn.microsoft.com/azure/azure-functions/supported-languages)
+  (including the in-process end of support date)
+- [FN-SRC-008] — [Runtime versions](https://learn.microsoft.com/azure/azure-functions/functions-versions)
+- [FN-SRC-009] — [Networking options](https://learn.microsoft.com/azure/azure-functions/functions-networking-options)
+- [FN-SRC-010] — [Securing Azure Functions](https://learn.microsoft.com/azure/azure-functions/security-concepts)
+- [FN-SRC-011] — [Connections](https://learn.microsoft.com/azure/azure-functions/manage-connections)
+  and [Flex deployment settings](https://learn.microsoft.com/azure/azure-functions/flex-consumption-how-to#configure-deployment-settings)
+- [FN-SRC-012] — [Site update strategies](https://learn.microsoft.com/azure/azure-functions/flex-consumption-site-updates)
+- [FN-SRC-013] — [Recover from a bad deployment](https://learn.microsoft.com/azure/azure-functions/functions-rollback-deployments)
+- [FN-SRC-014] — [Reliability in Azure Functions](https://learn.microsoft.com/azure/reliability/reliability-functions)
+- [FN-SRC-015] — [Consumption-based costs](https://learn.microsoft.com/azure/azure-functions/functions-consumption-costs)
+- [FN-SRC-016] — [Sampling with OpenTelemetry](https://learn.microsoft.com/azure/azure-monitor/app/opentelemetry-sampling)

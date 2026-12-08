@@ -13,7 +13,7 @@ review_by: 2027-06-08
 | --- | --- |
 | Maturity | Guidance. A Terraform module with mock-provider tests exists. It has no policy controls and has not been tested in Azure |
 | Version | 0.1 |
-| Domain | [Security](../../capabilities/azure-domain-register.yaml) |
+| Domain | Security |
 | Owner | Secrets and key platform owner (recommended role; not appointed) |
 | Last reviewed | 2026-12-08; documents, module source and Microsoft Learn sources only |
 
@@ -31,10 +31,10 @@ organisation decides whether to accept them. No ADR records them yet.
 | Requirement and source | Recommended decision | Alternative or trade-off |
 | --- | --- | --- |
 | Isolation, [secure Key Vault guidance](https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault) | One vault per application, region and environment, and per tenant in a multitenant application | A shared vault is fewer resources to run, but widens what one grant or failure affects |
-| Private access, [GR-001](../../guardrails/GR-001-network-isolation.md) | Private endpoint, public network access disabled | Azure services that need the trusted-services bypass are a recorded exception decision |
+| Private access, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | Private endpoint, public network access disabled | Azure services that need the trusted-services bypass are a recorded exception decision |
 | Authorisation, [secure Key Vault guidance](https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault) | Azure RBAC, not legacy access policies; managed identities for applications | Microsoft says [both permission models remain fully supported](https://learn.microsoft.com/en-us/azure/key-vault/general/access-control-default). This pattern does not offer access policies |
 | Deletion protection | Soft delete and purge protection on | Purge protection cannot be turned off, so a deleted vault keeps its name until retention ends |
-| Cost metadata, [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | The four required tags | Operators supply approved values |
+| Cost metadata, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | The four required tags | Operators supply approved values |
 
 ### When to use
 
@@ -241,24 +241,38 @@ copy cannot be revoked. Treat backup as a recorded decision per vault.
 
 ## Requirement inheritance
 
-[private-key-vault.requirements.yaml](private-key-vault.requirements.yaml)
-accounts for every entry in the
-[Key Vault requirement register](../../requirements/key-vault.yaml). All
-entries are recommended, not accepted.
+IDs are those of the [resource standard](../../standards/key-vault.md): an
+`also_required` line, or the old ID a must replaced. "Inherited" means the
+component or pattern carries it, not that it is met or verified.
+All entries are recommended, not accepted.
+
+Inherited with no further note: KV-REQ-001, KV-REQ-002, KV-REQ-004, KV-REQ-005, KV-REQ-007.
+
+| ID | Disposition | Reason |
+| --- | --- | --- |
+| KV-REQ-003 | Inherited | Pattern level only. The component creates one vault and cannot decide how vaults are divided. |
+| KV-REQ-006 | Inherited | Pattern level only. The component accepts diagnostic settings and creates none by default. |
+| KV-REQ-008 | Not applicable | Outside the component. It creates no role assignments; identity and application owners grant them. |
+| KV-REQ-009 | Not applicable | Outside the component. It creates no secrets, keys or certificates; item owners handle lifecycle. |
+| KV-REQ-010 | Not applicable | Handled by the platform. Rehearsal is an operating activity. |
+| KV-REQ-011 | Not applicable | Outside the component. Caching and retry belong to consumer applications. |
+| KV-REQ-012 | Not applicable | Handled by the platform. The component has no multiregion or recovery configuration. |
+| KV-REQ-013 | Not applicable | Handled by the platform. The component creates no alerts. |
+| KV-REQ-014 | Inherited | Component level only. The component creates the vault with API version 2026-02-01; other tooling is the operator's. |
 
 ## Guardrail lifecycle mapping
 
 **There are no Checkov checks, OPA policies or Azure Policy definitions for Key
-Vault.** The [coverage register](../../guardrails/coverage.yaml), entry
+Vault.** The [coverage register](../../standards/all-resources/coverage.yaml), entry
 `security/key-vault`, records every guardrail as `none`. The module's input
 validation and tests are not guardrail controls. A future check must match the
 `azapi_resource` types the module creates, not `azurerm_key_vault`.
 
 | Guardrail | Intent for this pattern | Status | Owner |
 | --- | --- | --- | --- |
-| [GR-001](../../guardrails/GR-001-network-isolation.md) | Public access off, private path and DNS | No control | Network and policy |
-| [GR-002](../../guardrails/GR-002-encryption-and-tls.md) | TLS baseline on clients, identity-based access, key and secret lifecycle | No control | Security and policy |
-| [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Four required tags | No control | Governance and policy |
+| [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | Public access off, private path and DNS | No control | Network and policy |
+| [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | TLS baseline on clients, identity-based access, key and secret lifecycle | No control | Security and policy |
+| [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Four required tags | No control | Governance and policy |
 
 Microsoft publishes
 [built-in Azure Policy definitions for Key Vault](https://learn.microsoft.com/en-us/azure/key-vault/policy-reference),
@@ -310,8 +324,8 @@ Check any other tooling that manages the vault. Microsoft lists
 
 - [Reference architecture](../../reference-architectures/security/secrets-key-management-platform.md),
   [runbook](../../runbooks/key-vault.md),
-  [Microsoft recommendations and our answer](../../recommendations/key-vault.md)
-  and [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md)
+  [Microsoft recommendations and our answer](../../standards/key-vault.md#also-advised-by-microsoft)
+  and [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md)
   (Recommended). No Key Vault ADR or selection guide exists.
 - Microsoft publishes no Well-Architected service guide for Key Vault. The
   pillar grouping in the recommendations register is this repository's.

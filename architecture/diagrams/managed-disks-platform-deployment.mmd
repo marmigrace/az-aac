@@ -17,6 +17,7 @@ flowchart TB
   subgraph second["Recovery region (adopter input)"]
     copy["Optional: copied snapshots"]
     replica["Optional: disks replicated by Site Recovery"]
+    des2["Required for Site Recovery with customer-managed keys: disk encryption set and key vault"]
   end
 
   deploy -->|"deploys and configures"| disks
@@ -26,6 +27,7 @@ flowchart TB
   disks -->|"snapshot"| snaps
   snaps -->|"cross-region copy"| copy
   disks -->|"Site Recovery replication"| replica
+  replica -.->|"uses"| des2
   client -->|"import or export"| pe
   pe -->|"private link"| access
   access -.->|"controls export of"| disks

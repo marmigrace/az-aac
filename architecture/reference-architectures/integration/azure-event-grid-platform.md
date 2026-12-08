@@ -15,144 +15,312 @@ review_by: 2027-06-08
 | Version | 0.1 |
 | Domain | Integration; security, networking, management and governance dependencies |
 | Owner | Platform service owner recommended; appointment unverified |
-| Last reviewed | 2026-12-08; repository context only |
+| Last reviewed | 2026-12-08; repository context and Microsoft Learn pages, nothing tested in Azure |
 
 ## Business need and boundaries
 
-The [integration selection guide](../../tech-select-guide/technology-selection-guide-integration.md)
-identifies Event Grid for discrete events and a file-arrival example. The
-recommended platform offers a reusable event-routing capability, not a workload
-implementation, stream-processing system or business command broker. Workload
-owners define events, handlers and business outcomes; compare
-[Service Bus](azure-service-bus-messaging-platform.md) and
-[Event Hubs](azure-event-hubs-streaming-platform.md) for other semantics.
-The existing estate, baseline, regions, target and service owners are unknown.
+Azure Event Grid is a managed publish-subscribe service. A **publisher** sends an
+**event**, a notice that something happened, to a **topic**. Each **event
+subscription** on the topic selects events and makes them available to a
+**handler**, the subscriber that acts on them. Sending one event to several
+subscriptions is called **fan-out**.
+
+Use this document if you run or adopt a shared platform for routing **discrete
+events**. A discrete event reports one state change that a handler can react to
+on its own. The
+[integration selection guide](../../tech-select-guide/technology-selection-guide-integration.md)
+gives a file landing in Blob Storage and starting processing as an example.
+
+| Need | Service |
+| --- | --- |
+| React to a discrete event, such as a file arriving | Event Grid |
+| A business command that a receiver must act on, or ordered processing | Assess [Service Bus](azure-service-bus-messaging-platform.md), not Event Grid |
+| A time-ordered stream that consumers replay, such as telemetry | Assess [Event Hubs](azure-event-hubs-streaming-platform.md), not Event Grid |
+
+The recommended platform offers a reusable event-routing capability. It is not a
+workload implementation, stream-processing system or business command broker.
+Event Grid also has an MQTT broker for device messaging (MQTT is a lightweight
+publish-subscribe protocol). The MQTT broker is **out of scope** here.
+
+Workload owners define events, handlers and business outcomes. The existing
+estate, baseline, regions, target and service owners are unknown.
+
+### Start here
+
+The repository has no Event Grid Terraform, policy controls, tests or runbooks.
+It cannot deploy this platform for you, and any build you make is unverified.
+
+1. Check the table above. Continue only if your need is discrete events.
+2. Collect the inputs below. You are ready when each has a value and a named
+   person.
+
+   | Input | Ask |
+   | --- | --- |
+   | Event source, schema (the shape of an event), volume and handlers | Source and handler owners |
+   | Targets, region and isolation needs | Platform and consumer owners |
+   | Network path, private DNS (name resolution) and identity | Network and identity owners |
+   | Storage account for undeliverable events, and its retention | Storage owner |
+
+3. [Choose the delivery model](#platform-architecture-and-decisions). It decides
+   the network design.
+4. Follow the
+   [event distribution pattern](../../patterns/integration/event-grid-event-distribution.md).
+   It is guidance only.
+5. Apply the event loss checklist below.
+6. Run the [minimum checks](#requirements-and-traceability) and keep the results.
+7. Take the results to the [promotion gates](#promotion-gates-and-open-items).
 
 ### Platform service contract
 
 | Element | Recommended scope and dependency | Owner and evidence |
 | --- | --- | --- |
 | Consumers and interfaces | Publishers, subscribers and operators; event publishing, delivery and management interfaces. Event schemas and API versions TBD. | Platform and workload owners; agreement missing. |
-| Variants and prerequisites | System and custom event sources, topics and subscriptions are candidates; choose source, handler, event schema, identity, network path and destination ownership per use. Namespace versus other resource models and their support must be verified. | Platform, source and handler owners; support unverified. |
-| Expectations | Delivery, availability, latency, throughput, retention, support hours, RTO and RPO TBD. | Service owner; no agreement. |
-| Boundary | Platform manages shared routing configuration; publishers own event content and handlers own processing, idempotency and destination recovery. External teams supply identity, connectivity, storage and monitoring. | All hand-offs recommended, not accepted. |
+| Variants and prerequisites | System and custom event sources, topics and subscriptions are candidates. Choose source, handler, event schema, identity, network path and destination ownership per use. Support for your chosen resource model must be verified. | Platform, source and handler owners; support unverified. |
+| Expectations | Delivery, availability, latency, throughput, retention, support hours, recovery time objective (RTO) and recovery point objective (RPO) TBD. | Service owner; no agreement. |
+| Boundary | Platform manages shared routing configuration; publishers own event content and handlers own processing, idempotency (a repeated event causes no extra effect) and destination recovery. External teams supply identity, connectivity, storage and monitoring. | All hand-offs recommended, not accepted. |
 
 ## Requirements and traceability
 
 | Source | Provenance and verification |
 | --- | --- |
 | EG-S01 | Integration selection guide above, repository working tree; establishes scope and validation checks, not approved service targets. |
-| EG-S02 | [GR-001](../../guardrails/GR-001-network-isolation.md), [GR-002](../../guardrails/GR-002-encryption-and-tls.md), [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md); repository guardrails apply conditionally. |
-| EG-S03 | [Event Grid overview](https://learn.microsoft.com/en-us/azure/event-grid/overview), [delivery and retry](https://learn.microsoft.com/en-us/azure/event-grid/delivery-and-retry), [namespace dead-lettering](https://learn.microsoft.com/en-us/azure/event-grid/dead-letter-event-subscriptions-namespace-topics). Opened and checked 2026-12-08; applicability to the chosen configuration **unverified**. |
-| EG-S04 | [Integration patterns](../../patterns/integration/README.md), [domain register](../../capabilities/azure-domain-register.yaml) v1; a [pattern](../../patterns/integration/event-grid-event-distribution.md) exists as guidance, with no Terraform, controls or tests. Working-tree revisions unrecorded. |
+| EG-S02 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md); repository guardrails apply conditionally. No Event Grid service standard exists in `architecture/standards/`. |
+| EG-S03 | [Event Grid overview](https://learn.microsoft.com/en-us/azure/event-grid/overview), [choose a tier](https://learn.microsoft.com/en-us/azure/event-grid/choose-right-tier), [pull delivery](https://learn.microsoft.com/en-us/azure/event-grid/pull-delivery-overview), [delivery and retry](https://learn.microsoft.com/en-us/azure/event-grid/delivery-and-retry), [namespace dead-lettering](https://learn.microsoft.com/en-us/azure/event-grid/dead-letter-event-subscriptions-namespace-topics), [delivery over private link](https://learn.microsoft.com/en-us/azure/event-grid/consume-private-endpoints), [private endpoints for topics and domains](https://learn.microsoft.com/en-us/azure/event-grid/configure-private-endpoints), [private endpoints for namespaces](https://learn.microsoft.com/en-us/azure/event-grid/configure-private-endpoints-pull), [delivery with managed identity](https://learn.microsoft.com/en-us/azure/event-grid/managed-service-identity), [delivery authentication](https://learn.microsoft.com/en-us/azure/event-grid/security-authentication). Opened and checked 2026-12-08; applicability to the chosen configuration **unverified**. |
+| EG-S04 | [Integration patterns](../../patterns/integration/README.md); a [pattern](../../patterns/integration/event-grid-event-distribution.md) exists as guidance, with no Terraform, controls or tests. Working-tree revisions unrecorded. |
 
 The following are recommended design needs, not approved enterprise requirements.
 
 | ID | Need and source | Recommended response / acceptance and evidence |
 | --- | --- | --- |
-| EG-R01 | Route discrete events with explicit interfaces (S01) | EG-D01; source, schema and subscriber contracts TBD; publish/filter/delivery tests missing. |
-| EG-R02 | Protect event flows and identities (S02) | EG-D02; authorised flows, encryption and negative-access tests TBD. |
-| EG-R03 | Handle failed delivery and recovery (S01) | EG-D03; retry limits, dead-letter handling and recovery targets TBD; failure exercise missing. |
-| EG-R04 | Operate within capacity and cost bounds (S01, S02) | EG-D04; volume, latency, cost and allocation criteria TBD; load and cost tests missing. |
-| EG-R05 | Evidence controls and changes (S02, S04) | Deployment and gates below; ownership, control coverage and test records missing. |
+| EG-R01 | Route discrete events with explicit interfaces (EG-S01) | EG-D01; source, schema and subscriber contracts TBD; publish/filter/delivery tests missing. |
+| EG-R02 | Protect event flows and identities (EG-S02) | EG-D02; authorised flows, encryption and negative-access tests TBD. |
+| EG-R03 | Handle failed delivery and recovery (EG-S01) | EG-D03; retry limits, dead-letter handling and recovery targets TBD; failure exercise missing. |
+| EG-R04 | Operate within capacity and cost bounds (EG-S01, EG-S02) | EG-D04; volume, latency, cost and allocation criteria TBD; load and cost tests missing. |
+| EG-R05 | Evidence controls and changes (EG-S02, EG-S04) | Deployment and gates below; ownership, control coverage and test records missing. |
 
-IDs in this are local; source-of-truth revisions, cross-artefact model
-and acceptance evidence are unverified. Platform owner to agree the criteria.
+IDs in this document are local. Source-of-truth revisions, cross-artefact model
+and acceptance evidence are unverified. The platform owner is to agree the
+criteria.
+
+**Minimum checks.** These are recommended and none has been run. They do not
+replace the acceptance criteria above.
+
+| Check | Expected result |
+| --- | --- |
+| Publish an event that matches a subscription filter | It reaches the handler |
+| Publish an event that does not match the filter | The handler does not receive it |
+| Force a permanent delivery failure, and separately let an event expire | Each event appears in the dead-letter container |
+| Make the dead-letter store unavailable in a test environment | An alert fires before events are dropped |
+| Publish with an unauthorised identity | The publish is refused |
+| With private pull, pull privately and then over the public path | The private pull works and public access fails |
+| Deliver the same event twice, and deliver events out of order | The handler gives one correct business outcome |
 
 ## Platform architecture and decisions
 
-**Diagram placeholder:** context and logical trust-boundary views, then a
-deployment view when placement is known: publishers, Event Grid source/topic
-and subscriptions, handlers, dead-letter storage, operators, identity,
-network/DNS and monitoring. Show event, management and telemetry directions,
-trust transitions, regions and recommended versus external components. Editable
-source and render are missing; follow the [diagram standard](../../diagrams/README.md).
+**Diagram placeholder:** the platform context and logical trust-boundary views
+are missing, with no editable source or render. Add a deployment view when
+placement is known. Show publishers, Event Grid source/topic and subscriptions,
+handlers, dead-letter storage, operators, identity, network/DNS and monitoring.
+Show event, management and telemetry directions, trust transitions, regions and
+recommended versus external components. Follow the
+[diagram standard](../../diagrams/README.md). The
+[pattern's logical view](../../patterns/integration/event-grid-event-distribution.md#logical-diagram)
+covers only event distribution.
 
-Recommended flow: a source publishes to an event route; subscriptions select
-events for separately owned handlers; failed deliveries follow a configured
-failure path if supported. Operators manage routes separately and monitoring
-receives operational signals. For push subscriptions (EG-S03), delivery is
-at least once with no order guarantee. Dead-lettering is off by default.
-Without it, Event Grid **drops events** that it cannot deliver. Some errors are
-never retried, including 400, 413 and 403, and also 401 for webhooks. An
-enabled dead-letter store can still lose events: if it is unavailable for four
-hours, the event is dropped. Require dead-lettering and an alert on the store's
-availability. The retry defaults are 30 delivery attempts and a 1440-minute
-event time to live. Private links apply to receiving events only
-with pull delivery, not push delivery (EG-S03). Namespace topic behaviour is
-separate: do not apply the push defaults to it. Source types and behaviour for
-the chosen model and configuration remain **unverified**. No configuration is
-represented as implemented.
+Recommended flow:
+
+1. A source publishes to an event route (a topic and its subscriptions).
+2. Subscriptions select events for separately owned handlers.
+3. Failed deliveries follow a configured failure path, if supported.
+4. Operators manage routes separately. Monitoring receives operational signals.
+
+No configuration is represented as implemented.
+
+### Choose the delivery model
+
+With **push delivery**, Event Grid sends events to the handler. With **pull
+delivery**, the handler connects to Event Grid and reads them. Pull delivery
+exists only on **namespaces**, the Event Grid resource that holds namespace
+topics. Microsoft calls namespaces the standard tier. Custom, system, domain and
+partner topics form the basic tier, which delivers by push.
+
+| Question | Push, basic tier | Pull, namespace topic |
+| --- | --- | --- |
+| Choose it when | You need Azure system or partner events, or handlers that accept push | A consumer must receive privately or control when it reads |
+| Event sources | Custom application, Azure system and partner events | Your own application events only, in CloudEvents 1.0 (an open event format) |
+| Azure system events, including the Blob Storage file example | Supported | **Not supported** |
+| Receive over a private endpoint | **Not supported** | Supported |
+| Maximum retention | 1 day | 7 days |
+| Dead-lettering | See the push behaviour below | Blob Storage only. See the namespace behaviour below |
+
+Namespace topics can also push, for example to Event Hubs. That push cannot use
+a private endpoint either. Microsoft pages differ on which other destinations
+namespace push supports, so treat those as **unverified**.
+
+Recommended: use pull where the consumer must receive privately and the events
+are your own. Otherwise use push where its sources and handlers fit. Source types
+and behaviour for the chosen model and configuration remain **unverified**.
+
+### Network paths
+
+Publishing and delivery are separate paths. Secure each one.
+
+- A consumer can receive over a private endpoint only with pull delivery.
+  Push delivery cannot use a private endpoint.
+- Custom topics and domains accept private endpoints for publishing into them
+  only. A client in a private network can publish to, or pull from, a namespace
+  through its private endpoint.
+- System topics do not support private endpoints.
+- Disable public network access where the resource supports it.
+- Private endpoints are not supported on dual-stack (IPv4 and IPv6) namespaces
+  while dual stack is in **preview**.
+
+If you need push, record a [GR-001](../../standards/all-resources/GR-001-network-isolation.md)
+exception for the public delivery path. Include compensating controls and a
+review or expiry date. Use managed identity (an Azure-managed credential) for
+delivery where the destination supports it.
+
+One option is to push from a custom topic or domain, with managed identity, to
+Event Hubs, Service Bus or Storage. The consumer then reads over a private link.
+The first hop still uses public address space.
+
+### Prevent event loss
+
+**Dead-lettering** saves undeliverable events to a Blob Storage container. For
+push subscriptions on custom, system, domain and partner topics, it is off by
+default. Without it, Event Grid **drops events** that it cannot deliver.
+
+For those push subscriptions:
+
+- Delivery is at least once with no order guarantee.
+- Some errors are never retried, including 400, 413 and 403, and also 401 for
+  webhooks.
+- The retry defaults are 30 delivery attempts and a 1440-minute event time to
+  live.
+- An enabled dead-letter store can still lose events. If it is unavailable for
+  four hours, the event is dropped.
+- Dead-lettered events are also dropped if the dead-letter destination is not
+  found.
+
+For namespace topics, do not apply the push defaults above:
+
+- Rejected events are dropped if no dead-letter destination is available.
+- If the blob write still fails after the maximum retry period, the event is
+  **dropped**. The period is configurable, up to two days.
+
+| Action, on every subscription | Owner (recommended) | Test |
+| --- | --- | --- |
+| Enable dead-lettering | Platform owner, with storage owner | A forced failure appears in the container |
+| Alert on the store's availability, and on deletion or change of the container | Operations and storage owners | The alert fires before events are dropped |
+| Handle errors that are never retried | Handler owner | A rejected request is dead-lettered and investigated |
+| Set retry limits and time to live to cover handler recovery time | Platform and handler owners | An expired event is dead-lettered |
+| Alert on delivery failures, dropped events and dead-letter growth | Operations owner | Each alert reaches the named responder |
+| Name a role to review, replay and purge dead-lettered events | Platform owner names it, workload owner recommended | A test event is replayed, then purged |
+
+Nothing replays dead-lettered events for you. No alert thresholds are agreed.
+
+### Decisions
 
 | Decision | Requirements | Recommendation and trade-off; status |
 | --- | --- | --- |
-| EG-D01 | R01 | Separate routes and handler contracts by ownership; filtering reduces unwanted deliveries but adds configuration. Choose event schema and model after compatibility review. Recommended. |
-| EG-D02 | R02 | Restrict publisher, subscriber and management paths; prefer supported identity and private access per guardrails. Connectivity, identity support and DNS vary by model and are unverified. Recommended. |
-| EG-D03 | R03 | Design duplicate-tolerant handlers and a monitored failure path; validate retry, dead-letter storage, expiry, replay and ordering for the chosen resource model. More resilience adds storage and operational effort. Recommended; no delivery guarantee asserted. |
-| EG-D04 | R04–R05 | Forecast event and fan-out volumes, monitor delivery failure and cost, and rehearse route changes. Thresholds, price and alerts TBD. Recommended. |
+| EG-D01 | EG-R01 | Separate routes and handler contracts by ownership. Filtering reduces unwanted deliveries but adds configuration. Choose push or pull with the table above, and the event schema after compatibility review. Recommended. |
+| EG-D02 | EG-R02 | Restrict publisher, subscriber and management paths. Prefer supported identity and private access per guardrails. Push needs a recorded GR-001 exception. Identity support and DNS vary by model and are unverified. Recommended. |
+| EG-D03 | EG-R03 | Design duplicate-tolerant handlers and a monitored failure path. Validate retry, dead-letter storage, expiry, replay and ordering for the chosen resource model. More resilience adds storage and operational effort. Recommended; no delivery guarantee asserted. |
+| EG-D04 | EG-R04, EG-R05 | Forecast event and fan-out volumes, monitor delivery failure and cost, and rehearse route changes. Thresholds, price and alerts TBD. Recommended. |
 
 Alternative: choose a different messaging service when command processing or
-stream retention is the actual need; selection requires owner review, not
-automatic substitution. No service-specific ADR is identified. An
+stream retention is the actual need. Selection requires owner review, not
+automatic substitution. No service-specific architecture decision record (ADR)
+is identified. An
 [Event Grid distribution pattern](../../patterns/integration/event-grid-event-distribution.md)
-exists as guidance, with no Terraform, controls or tests.
-Consequential model, isolation and recovery choices need an owner-led ADR
-assessment; [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md)
+exists as guidance, with no Terraform, controls or tests. Consequential model,
+isolation and recovery choices need an owner-led ADR assessment.
+[ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md)
 is Recommended, not an accepted network decision.
 
 ### Enterprise integration and security
 
-Landing-zone owner supplies placement and policy scopes; identity owner
-provides identity lifecycle; network owner provides approved routes and DNS;
-monitoring owner provides collection, retention and incident routing. Storage
-owner provides any dead-letter destination; handler teams own recovery and
-business correctness. Availability, role assignments, connectivity and
-hand-offs are unverified. Relevant assets are event payloads, route
-configuration and credentials; trust boundaries cross source, service,
-handler, storage and management interfaces. Risks include unauthorised
-publishing, event leakage and unnoticed delivery failure. Apply EG-D02–D03;
-security owner must complete a threat model, access and failure tests and
-record residual risk and acceptance. None is evidenced.
+Other teams supply these. Availability, role assignments, connectivity and
+hand-offs are unverified.
+
+| Supplier | Provides |
+| --- | --- |
+| Landing-zone owner | Placement and policy scopes |
+| Identity owner | Identity lifecycle |
+| Network owner | Approved routes and DNS |
+| Monitoring owner | Collection, retention and incident routing |
+| Storage owner | Any dead-letter destination |
+| Handler teams | Recovery and business correctness |
+
+Recommended controls, none of them verified:
+
+- Grant publish, delivery, dead-letter, consume and management permissions
+  separately.
+- Authenticate webhook callers. Microsoft documents Microsoft Entra ID tokens or
+  a client secret in a query parameter. Protect and rotate any secret.
+- Use managed identity for delivery and dead-lettering where supported. For
+  namespace dead-lettering, the identity needs Storage Blob Data Contributor on
+  the storage account.
+- Restrict network access to the dead-letter storage account, and test that
+  writes still succeed.
+- Dead-lettered events contain payloads. Classify them, and have the storage
+  owner own their retention.
+
+Relevant assets are event payloads, route configuration and credentials. Trust
+boundaries cross source, service, handler, storage and management interfaces.
+Risks include unauthorised publishing, event leakage and unnoticed delivery
+failure. Apply EG-D02 and EG-D03. The security owner must complete a threat
+model, access and failure tests, and record residual risk and acceptance. None is
+evidenced.
 
 ## Well-Architected assessment
 
-Platform lens, not certification; EG-S03 was opened and checked 2026-12-08.
+Platform lens, not certification. EG-S03 was opened and checked 2026-12-08.
 
 | Pillar | Response and trade-off |
 | --- | --- |
-| Reliability | R03/D03: exercise handler outage and recovery; dead-letter storage and downstream recovery add dependencies. |
-| Security | R02/D02: test publisher and management access, encryption and network denials; product feature support unverified. |
-| Cost Optimization | R04/D04: review events, fan-out and storage cost; prices and budget unverified. |
-| Operational Excellence | R05/D04: monitor delivery failures, route changes and ownership; runbooks and alert routing missing. |
-| Performance Efficiency | R04/D04: load-test peak ingress, fan-out and handler capacity; limits and latency targets unverified. |
+| Reliability | EG-R03, EG-D03: exercise handler outage and recovery; dead-letter storage and downstream recovery add dependencies. |
+| Security | EG-R02, EG-D02: test publisher and management access, encryption and network denials; product feature support unverified. |
+| Cost Optimization | EG-R04, EG-D04: review tier or delivery model, events, fan-out, private endpoints and dead-letter storage cost; prices and budget unverified. |
+| Operational Excellence | EG-R05, EG-D04: monitor delivery failures, route changes and ownership; runbooks and alert routing missing. |
+| Performance Efficiency | EG-R04, EG-D04: load-test peak ingress, fan-out and handler capacity; limits and latency targets unverified. |
 
 ## Operations, deployment and guardrails
 
-Onboarding: platform agrees source, handler, access and event contract with
-consumer owners. Operations: platform monitors routes and failure paths;
-handler owners remediate business failures and storage owners support retained
-events. Change: version and test schema/filter changes, communicate impact and
-rehearse rollback; replay and rollback feasibility are unverified. Exceptions
-need scope, risk, compensating controls, approver and review date. Offboarding
-requires access removal, route retirement and agreed retention/disposal.
+| Activity | What happens |
+| --- | --- |
+| Onboarding | Platform agrees source, handler, access and event contract with consumer owners. |
+| Operations | Platform monitors routes and failure paths, including dropped events and dead-letter growth. Handler owners remediate business failures. Storage owners support retained events. The named role replays and purges dead-lettered events. |
+| Change | Version and test schema/filter changes, communicate impact and rehearse rollback. Replay and rollback feasibility are unverified. |
+| Exceptions | Record scope, risk, compensating controls, approver and review date. |
+| Offboarding | Remove access, retire routes and apply agreed retention and disposal. |
+
 Runbooks, support hours and hand-offs are missing.
+
+The repository has **no** Checkov check, OPA policy, unit test or Azure Policy
+definition for Event Grid. No control checks these guardrails. Live Azure Policy
+assignment in any environment is unverified.
 
 | Trace | Pattern / implementation / validation |
 | --- | --- |
-| R01–R05 | [Pattern](../../patterns/integration/event-grid-event-distribution.md): guidance, with no Terraform, controls or tests. No service-specific deployment root, component version, state/backend owner or test result identified. [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold, not deployment evidence. Engineering owner to supply implementation and tests. |
-| R02 / GR-001 | Explicit paths, conditional private access and DNS. Checkov, OPA with unit tests and Azure Policy coverage, assignment and results for this service unverified; network and policy owners to assess and test allowed/denied paths. |
-| R02 / GR-002 | Encryption and TLS, identity or approved fallback. Checkov, OPA with unit tests, Azure Policy coverage and live assignment unverified; security and policy owners to test applicable paths. |
-| R04–R05 / GR-003 | Required tags on supported resources and allocation for others. Checkov, OPA with unit tests, Azure Policy coverage and assignment unverified; FinOps and policy owners to verify resource support and effective tags. |
+| EG-R01 to EG-R05 | [Pattern](../../patterns/integration/event-grid-event-distribution.md): guidance, with no Terraform, controls or tests. No service-specific deployment root, component version, state/backend owner or test result identified. [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold, not deployment evidence. Engineering owner to supply implementation and tests. |
+| EG-R02 / GR-001 | Explicit paths, conditional private access and DNS. Controls missing, live assignment unverified. Network and policy owners to assess and test allowed and denied paths. |
+| EG-R02 / GR-002 | Encryption and Transport Layer Security (TLS), identity or approved fallback. Controls missing, live assignment unverified. Security and policy owners to test applicable paths. |
+| EG-R04, EG-R05 / GR-003 | Required tags on supported resources and allocation for others. Controls missing, live assignment unverified. FinOps (cloud cost management) and policy owners to verify resource support and effective tags. |
 
 ## Promotion gates and open items
 
-Recommended gates, subject to repository owner agreement: **design review** by
-platform owner for scope and criteria; **architecture approval** separately by
-architecture, security and operations for threat model, trade-offs and
-exceptions; **deployable** review by engineering, security and operations for
-implementation, tests, controls and runbooks. Each decision and dated evidence
-is missing. Environment deployment and live control verification require
-separate authorisation; approval does not imply deployment.
+Recommended gates, subject to repository owner agreement:
+
+| Gate | Who reviews | What |
+| --- | --- | --- |
+| **Design review** | Platform owner | Scope and criteria |
+| **Architecture approval** | Architecture, security and operations, separately | Threat model, trade-offs and exceptions |
+| **Deployable** review | Engineering, security and operations | Implementation, tests, controls and runbooks |
+
+Each decision and dated evidence is missing. Environment deployment and live
+control verification require separate authorisation. Approval does not imply
+deployment.
 
 | Item | Gap and action | Owner / status |
 | --- | --- | --- |

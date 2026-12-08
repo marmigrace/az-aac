@@ -8,11 +8,13 @@ flowchart TB
   end
 
   subgraph subscription["Trust boundary: Azure subscription, selected at run time, region TBD"]
-    arm["External: Azure management plane"]
-    state["External: protected state backend"]
     subgraph rg["External: existing resource group"]
       acr["In source: Premium registry, not deployed"]
     end
+  end
+
+  subgraph supplied["Externally supplied: subscription placement is an adopter input"]
+    state["External: protected state backend"]
     subgraph vnet["External: virtual network"]
       subgraph subnet["Private endpoint subnet"]
         pe["External: private endpoint"]
@@ -21,6 +23,8 @@ flowchart TB
     dns["External: private DNS"]
     policy["Recommended: Azure Policy assignment"]
   end
+
+  arm["External: Azure management plane"]
 
   operator -->|"run"| terragrunt
   terragrunt -->|"orchestrate"| root

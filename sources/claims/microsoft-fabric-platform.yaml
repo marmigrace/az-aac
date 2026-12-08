@@ -247,15 +247,263 @@ claims:
   - id: C62
     claim: "Standalone Power BI Copilot and App Copilot retire on 15 January 2027."
     url: https://learn.microsoft.com/fabric/iq/connectors/copilot-power-bi-fabric
-    quote: "Standalone Power BI Copilot and App Copilot are fully retired. Retirement removes the standalone entry point"
+    quote: "January 15, 2027 Standalone Power BI Copilot and App Copilot are fully retired."
   - id: C63
     claim: "Disaster recovery for Power BI is supported whether the capacity switch is on or off."
     url: https://learn.microsoft.com/fabric/security/reliability-fabric
     quote: "BCDR for Power BI is always supported, regardless of whether the switch is on or off."
+  - id: C64
+    claim: "The default workspace retention is seven days, from 7 to 90."
+    url: https://learn.microsoft.com/fabric/admin/retention-recovery
+    quote: "The default retention period for collaborative workspaces is seven days. You can change the retention period (from 7 to 90 days)"
+  - id: C65
+    claim: "My workspace retention is fixed at 30 days."
+    url: https://learn.microsoft.com/fabric/admin/retention-recovery
+    quote: "The retention period for personal workspaces ( My workspaces ) is fixed at 30 days."
+  - id: C66
+    claim: "Shorter retention can make deleted workspaces immediately purgeable."
+    url: https://learn.microsoft.com/fabric/admin/retention-recovery
+    quote: "Decreasing the retention period can make an already deleted workspace eligible for immediate permanent deletion."
+  - id: C67
+    claim: "Unsupported item types are irreversibly deleted."
+    url: https://learn.microsoft.com/fabric/admin/retention-recovery
+    quote: "You can't recover unsupported item types because Fabric irreversibly deletes them."
+  - id: C68
+    claim: "Explicit item recovery settings are preserved."
+    url: https://learn.microsoft.com/fabric/admin/retention-recovery
+    quote: "Fabric preserves settings that an admin explicitly configured, whether item recovery was explicitly turned on or off."
+  - id: C69
+    claim: "Shared permissions are not restored."
+    url: https://learn.microsoft.com/fabric/admin/retention-recovery
+    quote: "Shared item permissions aren't restored after soft-delete and recovery."
+  - id: C70
+    claim: "Git sync can re-create a soft-deleted item without data."
+    url: https://learn.microsoft.com/fabric/admin/retention-recovery
+    quote: "a Git sync or pipeline deployment might re-create an item that was previously soft-deleted. The version created by Git contains only the item definition and doesn't include data."
+  - id: C71
+    claim: "Deleting a workspace loses its SQL databases."
+    url: https://learn.microsoft.com/fabric/database/sql/backup
+    quote: "If you delete a workspace, all databases on that workspace are also deleted and can't be recovered."
+  - id: C72
+    claim: "SQL database restore only from live databases, same workspace."
+    url: https://learn.microsoft.com/fabric/database/sql/backup
+    quote: "You can only restore database backups from the live SQL databases. You can only restore database backups within the same workspace."
+  - id: C73
+    claim: "SQL database has no geo-replicated backups."
+    url: https://learn.microsoft.com/fabric/database/sql/backup
+    quote: "There are no geo-replicated backups."
+  - id: C74
+    claim: "SQL database retention goes up to 35 days."
+    url: https://learn.microsoft.com/fabric/database/sql/backup
+    quote: "The default retention period for the backups in a backup chain is 7 days, but this can be extended up to 35 days."
+  - id: C75
+    claim: "Items of a deleted capacity cannot be used."
+    url: https://learn.microsoft.com/fabric/admin/capacity-settings
+    quote: "These Fabric items can still be seen in OneLake catalog and in the workspace list, but can't be opened or used."
+  - id: C76
+    claim: "Autoscale is not available for Fabric capacities."
+    url: https://learn.microsoft.com/fabric/admin/capacity-settings
+    quote: "Autoscale isn't available for Fabric capacities."
+  - id: C77
+    claim: "Runtime 2.0 is GA, end of support 31 August 2028."
+    url: https://learn.microsoft.com/fabric/data-engineering/lifecycle
+    quote: "Runtime 2.0 based on Apache Spark 4.1 GA August 31, 2028"
+  - id: C78
+    claim: "Copilot default changes on 8 December 2026."
+    url: https://learn.microsoft.com/fabric/iq/connectors/copilot-power-bi-fabric
+    quote: "The standalone Power BI Copilot tenant setting switches to off by default, and Users can access Microsoft Copilot available in Power BI and Fabric switches to on by default."
+  - id: C79
+    claim: "The Copilot integration is in preview."
+    url: https://learn.microsoft.com/fabric/iq/connectors/copilot-power-bi-fabric
+    quote: "This feature is in preview."
+  - id: C80
+    claim: "Premium Copilot can bring in Microsoft 365 context."
+    url: https://learn.microsoft.com/fabric/iq/connectors/copilot-power-bi-fabric
+    quote: "Users with Copilot (Premium) can also use Work IQ to bring relevant context from Microsoft 365, such as emails, meetings, chats, and documents, into the same conversation."
+  - id: C81
+    claim: "Chat data answering outside US or EU needs cross-geography processing."
+    url: https://learn.microsoft.com/fabric/iq/connectors/copilot-power-bi-fabric
+    quote: "For Chat data answering in Fabric tenants outside the United States or European Union, also enable Data sent to Azure OpenAI can be processed outside your capacity"
+  - id: C82
+    claim: "Report pane Copilot is not retiring."
+    url: https://learn.microsoft.com/fabric/iq/connectors/copilot-power-bi-fabric
+    quote: "Copilot in the Power BI report pane isn't retiring as part of this transition."
+  - id: C83
+    claim: "Capacity overage is on by default for new capacities."
+    url: https://learn.microsoft.com/fabric/enterprise/capacity-overage-overview
+    quote: "Capacity overage is enabled by default when you create a Fabric capacity."
+  - id: C84
+    claim: "Overage bills at three times pay-as-you-go."
+    url: https://learn.microsoft.com/fabric/enterprise/capacity-overage-overview
+    quote: "capacity overage charges at three times the pay-as-you-go rate"
+  - id: C85
+    claim: "The overage threshold is not a hard cap."
+    url: https://learn.microsoft.com/fabric/enterprise/capacity-overage-overview
+    quote: "The configured threshold isn't a hard spending cap."
+  - id: C86
+    claim: "Overage thresholds use quota."
+    url: https://learn.microsoft.com/fabric/enterprise/capacity-overage-overview
+    quote: "Overage thresholds use Fabric quota"
+  - id: C87
+    claim: "Enabling overage during throttling bills carry forward."
+    url: https://learn.microsoft.com/fabric/enterprise/capacity-overage-overview
+    quote: "Fabric charges you for all cumulative carry forward at the time you switch on capacity overage."
+  - id: C88
+    claim: "Surge protection rejects background operations early."
+    url: https://learn.microsoft.com/fabric/enterprise/surge-protection
+    quote: "Capacity-level surge protection rejects new background operations as a capacity approaches its configured usage threshold"
+  - id: C89
+    claim: "Surge protection does not apply to F0."
+    url: https://learn.microsoft.com/fabric/enterprise/surge-protection
+    quote: "It doesn't apply to F0 capacities."
+  - id: C90
+    claim: "Interactive delay is 20 seconds."
+    url: https://learn.microsoft.com/fabric/enterprise/throttling
+    quote: "The first phase of throttling applies 20-second delays to new interactive operations."
+  - id: C91
+    claim: "Background operations run during interactive rejection."
+    url: https://learn.microsoft.com/fabric/enterprise/throttling
+    quote: "During this phase, background operations can start and run."
+  - id: C92
+    claim: "In-flight operations are not throttled."
+    url: https://learn.microsoft.com/fabric/enterprise/throttling
+    quote: "Throttling only affects operations requested after the capacity starts throttling."
+  - id: C93
+    claim: "Real-Time Intelligence skips the delay stage."
+    url: https://learn.microsoft.com/fabric/enterprise/throttling
+    quote: "Real-Time Intelligence doesn't apply the first stage of throttling"
+  - id: C94
+    claim: "Pausing ends throttling immediately."
+    url: https://learn.microsoft.com/fabric/enterprise/pause-resume
+    quote: "pausing it stops the throttling and returns your capacity to a healthy state immediately."
+  - id: C95
+    claim: "Disaster recovery adds billed storage and operations."
+    url: https://learn.microsoft.com/fabric/security/reliability-fabric
+    quote: "This feature consumes more storage and transactions, which are billed as BCDR Storage and BCDR Operations respectively."
+  - id: C96
+    claim: "Soft-deleted data is billed like active data."
+    url: https://learn.microsoft.com/fabric/onelake/onelake-consumption
+    quote: "soft-deleted data is billed at the same rate as active data."
+  - id: C97
+    claim: "Power BI disaster recovery is default only in supported pairs."
+    url: https://learn.microsoft.com/fabric/security/reliability-fabric
+    quote: "If a region is paired with a region that supports Power BI , disaster recovery capabilities are included by default."
+  - id: C98
+    claim: "Failover typically takes under an hour."
+    url: https://learn.microsoft.com/fabric/security/reliability-fabric
+    quote: "it typically takes less than one hour."
+  - id: C99
+    claim: "Portal is read-only after failover."
+    url: https://learn.microsoft.com/fabric/security/reliability-fabric
+    quote: "All write operations, such as creating or modifying a workspace, are paused."
+  - id: C100
+    claim: "Lakehouse and warehouse cannot be opened after failover."
+    url: https://learn.microsoft.com/fabric/security/reliability-fabric
+    quote: "You can't open these items, but you can access files through OneLake APIs or tools."
+  - id: C101
+    claim: "KQL is inaccessible after failover."
+    url: https://learn.microsoft.com/fabric/security/reliability-fabric
+    quote: "You can't access KQL databases and query sets after failover."
+  - id: C102
+    claim: "Recovery capacity region advice."
+    url: https://learn.microsoft.com/fabric/security/reliability-fabric
+    quote: "select a region outside your primary geo to increase the likelihood of compute service availability."
+  - id: C103
+    claim: "There is experience-specific recovery guidance."
+    url: https://learn.microsoft.com/fabric/security/experience-specific-guidance
+    quote: "This article provides experience-specific guidance for recovering your Fabric data in the event of a regional disaster."
+  - id: C104
+    claim: "Unsupported items block outbound protection."
+    url: https://learn.microsoft.com/fabric/security/workspace-outbound-access-protection-overview
+    quote: "If a workspace contains unsupported artifacts, workspace admins can't enable outbound access protection until those artifacts are removed."
+  - id: C105
+    claim: "Other Power BI items lack outbound protection."
+    url: https://learn.microsoft.com/fabric/security/workspace-outbound-access-protection-overview
+    quote: "Power BI items other than semantic models and interactive reports don't yet support outbound access protection."
+  - id: C106
+    claim: "Outbound protection blocks Git by default."
+    url: https://learn.microsoft.com/fabric/cicd/cicd-security
+    quote: "By default, workspace OAP blocks Git integration"
+  - id: C107
+    claim: "Microsoft advises public endpoints for most workspaces."
+    url: https://learn.microsoft.com/azure/architecture/guide/fabric/fabric-secure-federated-access
+    quote: "For most workspaces, retain Fabric public endpoints and use Microsoft Entra Conditional Access as the primary identity-based inbound access control."
+  - id: C108
+    claim: "Unsupported items block workspace inbound restriction."
+    url: https://learn.microsoft.com/fabric/security/security-workspace-level-private-links-support
+    quote: "If a workspace contains any unsupported item types, inbound public access can't be restricted for the workspace"
+  - id: C109
+    claim: "Semantic models block workspace private links."
+    url: https://learn.microsoft.com/fabric/security/security-workspace-level-private-links-support
+    quote: "If a workspace contains any Power BI semantic models, you can't enable workspace-level private links for that workspace."
+  - id: C110
+    claim: "Item sharing is unsupported with workspace links."
+    url: https://learn.microsoft.com/fabric/security/security-workspace-level-private-links-support
+    quote: "Item sharing isn't supported."
+  - id: C111
+    claim: "Policy API stays subject to tenant restrictions."
+    url: https://learn.microsoft.com/fabric/security/security-workspace-level-private-links-support
+    quote: "Tenant-level network restrictions still apply."
+  - id: C112
+    claim: "Workspace admin can change the inbound rule by API."
+    url: https://learn.microsoft.com/fabric/security/security-workspace-level-private-links-overview
+    quote: "a workspace admin can use the communication policy API to modify the inbound access rule."
+  - id: C113
+    claim: "Fabric admin enables workspace inbound rules."
+    url: https://learn.microsoft.com/fabric/security/security-workspace-level-private-links-set-up
+    quote: "A Fabric administrator must enable the tenant setting Configure workspace-level inbound network rules"
+  - id: C114
+    claim: "Tenant private link needs a Fabric administrator with Azure permissions."
+    url: https://learn.microsoft.com/fabric/security/security-private-links-use
+    quote: "To configure private endpoints, you must be a Fabric administrator and have permissions in Azure"
+  - id: C115
+    claim: "IP firewall does not support Power BI, Copilot or OneLake security."
+    url: https://learn.microsoft.com/fabric/security/security-workspace-level-firewall-overview
+    quote: "Following Fabric items are not supported: Databricks Unity Catalog mirrored item OneLake security Power BI and Copilot experiences"
+  - id: C116
+    claim: "No pipeline copy with Warehouse under private link."
+    url: https://learn.microsoft.com/fabric/security/security-private-links-overview
+    quote: "copying data from and into a Data Warehouse isn't currently possible when Fabric's private link is enabled."
+  - id: C117
+    claim: "Metrics app does not support private link."
+    url: https://learn.microsoft.com/fabric/security/security-private-links-overview
+    quote: "The Microsoft Fabric Capacity Metrics app doesn't support Private Link."
+  - id: C118
+    claim: "Copilot is unsupported with private link."
+    url: https://learn.microsoft.com/fabric/security/security-private-links-overview
+    quote: "Copilot isn't currently supported for Private Link or closed network environments."
+  - id: C119
+    claim: "Trial capacity does not work over private link."
+    url: https://learn.microsoft.com/fabric/security/security-private-links-overview
+    quote: "trial capacity doesn't work."
+  - id: C120
+    claim: "Other mirrored databases pause."
+    url: https://learn.microsoft.com/fabric/security/security-private-links-overview
+    quote: "active mirrored databases enter a paused state, and mirroring can't be started."
+  - id: C121
+    claim: "Email subscriptions unsupported when public access blocked."
+    url: https://learn.microsoft.com/fabric/security/security-private-links-overview
+    quote: "Email subscriptions aren't supported when the tenant setting Block Public Internet Access is enabled"
+  - id: C122
+    claim: "Publish to web creates unauthenticated reports."
+    url: https://learn.microsoft.com/fabric/admin/service-admin-portal-export-sharing
+    quote: "Publicly published reports don't require authentication to view them."
+  - id: C123
+    claim: "Git ignores unsupported items."
+    url: https://learn.microsoft.com/fabric/cicd/git-integration/intro-to-git-integration
+    quote: "it can still be connected, but the unsupported items are ignored."
+  - id: C124
+    claim: "The Well-Architected Framework has pillars."
+    url: https://learn.microsoft.com/azure/well-architected/pillars
+    quote: "The Azure Well-Architected Framework pillars drive architectural excellence at the fundamental level of a workload."
 unverified:
-  - "State after regional failover and the customer recovery steps per item type."
-  - "Sharing, publishing, export, external access and loss prevention setting names, scope and defaults."
-  - "Workspace retention default and range, surge protection, autoscale or overage options, and disaster recovery and soft delete consumption."
+  - "Recovery steps per item type are documented but not tested."
+  - "Sharing, publishing, export, external access and loss prevention setting scope and defaults, other than the Copilot default."
+  - "Expected disaster recovery and soft delete consumption amounts."
+  - "What happens to items after the deleted-capacity window, and to Power BI items when a capacity is deleted."
+  - "Recovery of administrator access after a failed tenant private link or DNS, and the pipeline runner network path."
+  - "Whether SQL database loss on workspace deletion still applies under current workspace retention."
+  - "Network, gateway and log export charges."
   - "That the capacity ARM API rejects Entra groups as administrators: seen only in the Azure Verified Module README on GitHub, not on Microsoft Learn."
   - "Fabric service level agreement and published recovery time or recovery point objectives for the service as a whole."
   - "List prices for F SKUs and OneLake storage (the pricing page is not on Microsoft Learn)."

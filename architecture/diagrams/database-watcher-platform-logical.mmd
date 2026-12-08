@@ -14,5 +14,6 @@ flowchart LR
   rules -->|"query"| store
   store -.->|"export before deletion"| archive
   targets -.->|"enable performance monitoring"| hub
+  hub -.->|"source if chosen, DW-D6"| newalerts
   newalerts -.->|"replace"| rules
   users -.->|"validate signals"| hub

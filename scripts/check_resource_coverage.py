@@ -6,21 +6,19 @@ from repo_docs import ROOT, finish, front_matter, load_yaml
 
 REGISTER = "architecture/resource-coverage.yaml"
 OUTPUT = "COVERAGE.md"
-SINGLE = ("architecture", "module", "recommendations", "requirements", "runbook", "service_guide")
+SINGLE = ("architecture", "module", "standard", "runbook")
 HEADINGS = (
     "Resource", "RA", "Patterns", "Terraform", "Deploy root", "Policy checks",
-    "Recommendations", "Requirements", "ADRs", "Runbook", "Service guide",
+    "Standard", "ADRs", "Runbook",
     "Sources checked", "Tested in Azure",
 )
 GLOBS = (
     "architecture/reference-architectures/*/*.md",
     "architecture/patterns/*/*.md",
     "infra/terraform/modules/*/*",
-    "architecture/recommendations/*.yaml",
+    "architecture/standards/*.yaml",
     "architecture/runbooks/*.md",
-    "architecture/service-guides/*/*.md",
-    "architecture/requirements/*.yaml",
-    "architecture/adrs/0*[1-9]-*.md",
+    "architecture/standards/decisions/0*[1-9]-*.md",
 )
 
 
@@ -72,11 +70,9 @@ def row_cells(row, coverage, root):
         tick(module),
         tick(example),
         "partial" if any(e["status"] != "none" for e in entries.values()) else "–",
-        tick(row.get("recommendations")),
-        tick(row.get("requirements")),
+        tick(row.get("standard")),
         str(len(row.get("adrs") or []) or "–"),
         tick(row.get("runbook")),
-        tick(row.get("service_guide")),
         str(meta.get("sources_checked") or "–"),
         tick(verified),
     ]
@@ -97,15 +93,16 @@ def render(register, coverage, root):
         "",
         "✓ present, ○ outline only, – none. Present does not mean complete, reviewed or "
         "approved. `partial` policy checks are listed in "
-        "[guardrail coverage](architecture/guardrails/coverage.yaml). Recommendations is the "
-        "Microsoft service guide and Well-Architected mapping. Ownership and approval are the "
+        "[guardrail coverage](architecture/standards/all-resources/coverage.yaml). Standard is the "
+        "[resource standard](architecture/standards/README.md): what you must have and, where "
+        "compared, what Microsoft also advises. Ownership and approval are the "
         "adopting organisation's, so they are not tracked here.",
         "",
         f"**{len(cells)} resources:** {count(1, '✓')} full, {count(1, '○')} outline and "
         f"{count(1, '–')} missing reference architectures, "
         f"{sum(int(c[2]) for c in cells if c[2] != '–')} patterns, {count(3)} Terraform modules, "
-        f"{count(5)} with policy checks, {count(6)} recommendation tables, "
-        f"{count(9)} runbooks, {count(12)} tested in Azure.",
+        f"{count(5)} with policy checks, {count(6)} resource standards, "
+        f"{count(8)} runbooks, {count(10)} tested in Azure.",
     ]
     domain = None
     for name, c in sorted(rows, key=lambda r: list(dict.fromkeys(d for d, _ in rows)).index(r[0])):
@@ -124,7 +121,7 @@ def render(register, coverage, root):
 
 def main():
     register = load_yaml(ROOT / REGISTER)
-    coverage = load_yaml(ROOT / "architecture/guardrails/coverage.yaml")
+    coverage = load_yaml(ROOT / "architecture/standards/all-resources/coverage.yaml")
     found = errors(register, ROOT)
     table = render(register, coverage, ROOT)
     output = ROOT / OUTPUT

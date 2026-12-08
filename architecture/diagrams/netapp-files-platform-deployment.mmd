@@ -13,6 +13,7 @@ flowchart TB
     ad["External: domain controllers and DNS"]
   end
   subgraph secondary["Secondary region (adopter input)"]
+    account2["Optional: NetApp account, capacity pool and AD connection"]
     remote["Optional: replica volume in a delegated subnet"]
     ad2["External: domain controllers and DNS"]
   end
@@ -21,6 +22,9 @@ flowchart TB
   deploy -->|"deploys"| volume
   clients -->|"mount"| volume
   account -.->|"provides capacity"| volume
+  deploy -->|"deploys"| account2
+  account2 -.->|"provides capacity"| remote
+  account2 -.->|"AD connection"| ad2
   volume -->|"cross-zone replication"| zonecopy
   volume -->|"cross-region replication"| remote
   volume -->|"backup"| vault

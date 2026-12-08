@@ -4,21 +4,30 @@ flowchart LR
   pipeline["External: deployment pipeline and Git repository"]
   entra["External: Microsoft Entra ID"]
   sources["External: data sources"]
+  subgraph client["Recommended: client virtual network"]
+    pe["Recommended: private endpoint and private DNS"]
+  end
   subgraph tenant["Trust boundary: Microsoft Fabric tenant (SaaS)"]
     subgraph ws["Recommended: workspace per data product and environment"]
       items["Recommended: items such as lakehouse, warehouse and reports"]
       onelake["Recommended: OneLake data"]
     end
+    egress["Recommended: outbound access protection with approved exceptions"]
   end
+  gateway["Where needed: virtual network data gateway"]
   capacity["Recommended: F capacity in an Azure subscription"]
   logs["External: activity log export and alerting"]
 
-  users -->|"sign in and use"| tenant
-  admins -->|"tenant and workspace settings"| tenant
+  users -->|"sign in and use"| pe
+  admins -->|"tenant and workspace settings"| pe
+  pipeline -->|"item definitions, path unverified"| pe
+  pe -->|"private link"| tenant
   admins -->|"manage capacity"| capacity
   entra -.->|"authentication"| tenant
-  items -->|"connect and ingest"| sources
+  items -->|"outbound requests"| egress
+  egress -->|"approved connections"| sources
+  egress -->|"approved gateway connections"| gateway
+  gateway --> sources
   items -->|"read and write"| onelake
-  pipeline -->|"item definitions"| ws
   capacity -.->|"compute for assigned workspaces"| ws
   tenant -.->|"activity and capacity signals"| logs

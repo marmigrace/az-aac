@@ -11,9 +11,9 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Maturity | Guidance. A Terraform module with mock-provider tests builds this cluster; nothing is deployed. Control coverage is in the [coverage register](../../guardrails/coverage.yaml) |
+| Maturity | Guidance. A Terraform module with mock-provider tests builds this cluster; nothing is deployed. Control coverage is in the [coverage register](../../standards/all-resources/coverage.yaml) |
 | Version | 0.2 |
-| Domain | [Containers](../../capabilities/azure-domain-register.yaml); networking, identity, security and governance dependencies |
+| Domain | Containers; networking, identity, security and governance dependencies |
 | Owner | Platform owner unverified; Terraform and policy engineering owners to confirm |
 | Last reviewed | 2026-12-08; module code and Microsoft Learn sources only |
 
@@ -30,10 +30,10 @@ Check the need for Kubernetes against the
 | Requirement and source | Recommended decision | Trade-off / verification |
 | --- | --- | --- |
 | Build from code that exists and has tests | AKS Standard mode (`Base` SKU), `Standard` tier, one system and one user node pool | A documented deviation from Microsoft's recommendation of AKS Automatic. The operator owns more settings. |
-| Private management path, [GR-001](../../guardrails/GR-001-network-isolation.md) | Private cluster; public FQDN disabled; Run Command off | Operators and pipelines need a connected network and private DNS. |
+| Private management path, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | Private cluster; public FQDN disabled; Run Command off | Operators and pipelines need a connected network and private DNS. |
 | Controlled egress, GR-001 | User-defined route to an external firewall or appliance | The module does not fix this. The operator sets `outbound_type`, and builds and maintains the route and rules. |
-| Identity, [GR-002](../../guardrails/GR-002-encryption-and-tls.md) | Microsoft Entra ID with Azure RBAC, local accounts off, workload identity and a user-assigned cluster identity | Role assignments and access reviews are external. |
-| Cost metadata, [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Four mandatory tags on the cluster | Tags on AKS-managed resources are unverified. |
+| Identity, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | Microsoft Entra ID with Azure RBAC, local accounts off, workload identity and a user-assigned cluster identity | Role assignments and access reviews are external. |
+| Cost metadata, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Four mandatory tags on the cluster | Tags on AKS-managed resources are unverified. |
 
 ### AKS Automatic and why this pattern does not use it
 
@@ -189,7 +189,7 @@ standard.
 
 | Field | Value |
 | --- | --- |
-| Implementation status | Module and single-service root exist. Maturity stays guidance: no [requirement register](../README.md) exists. Nothing is deployed, and control coverage is as the [coverage register](../../guardrails/coverage.yaml) records |
+| Implementation status | Module and single-service root exist. Maturity stays guidance: no [requirement inheritance](../README.md) is recorded. Nothing is deployed, and control coverage is as the [coverage register](../../standards/all-resources/coverage.yaml) records |
 | Terraform component | [`infra/terraform/modules/containers/kubernetes-service/`](../../../infra/terraform/modules/containers/kubernetes-service/README.md) |
 | Version or revision | Wraps the Azure Verified Module `avm-res-containerservice-managedcluster` 0.9.0 with AzAPI; the module itself is not versioned. The Microsoft module is before version 1.0 and manages node pools through a preview API version |
 | Preconfigured baseline | In code: `Base` SKU, private cluster, public FQDN disabled, Run Command off, Microsoft Entra with Azure RBAC, local accounts off, OIDC issuer and workload identity, image cleaner, Azure Policy add-on, Key Vault secrets provider with rotation, Azure CNI Overlay with Cilium, Ubuntu nodes without public IPs, `stable` and `NodeImage` upgrade channels |
@@ -276,23 +276,23 @@ policy assignment.
 
 ## Requirement inheritance
 
-No requirement register exists for this slice yet, so there is no
-`private-aks.requirements.yaml`. No requirement is claimed as inherited, met or
-verified. The solution architect must create the register before this pattern
-can progress. The `AKS-REQ` identifiers in the reference architecture are not
-a register.
+This pattern does not yet record how it meets each line of a resource
+standard, so no requirement is claimed as inherited, met or verified. The
+solution architect must record this before the pattern can progress. The
+`AKS-REQ` identifiers in the reference architecture are not lines of a
+standard.
 
 ## Guardrail lifecycle mapping
 
-The [guardrail coverage register](../../guardrails/coverage.yaml), entry
+The [guardrail coverage register](../../standards/all-resources/coverage.yaml), entry
 `containers/kubernetes-service`, records which Checkov, OPA and Azure Policy
 controls exist and their gaps.
 
 | Guardrail | Intent for this pattern | Owner |
 | --- | --- | --- |
-| [GR-001](../../guardrails/GR-001-network-isolation.md) | Private API, controlled ingress and egress | Policy and network |
-| [GR-002](../../guardrails/GR-002-encryption-and-tls.md) | Encryption, TLS and identity | Security and policy |
-| [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Mandatory tags | Governance and policy |
+| [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | Private API, controlled ingress and egress | Policy and network |
+| [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | Encryption, TLS and identity | Security and policy |
+| [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Mandatory tags | Governance and policy |
 
 The module's input validation and mock tests are not guardrail controls, and
 turning on the Azure Policy add-on assigns nothing. Existing ACR and virtual
@@ -307,7 +307,7 @@ and exception handling are not designed.
 | Egress | Required destinations succeed; others are denied and logged | Not run | Network |
 | Access | Authorised roles succeed; others and local credentials are denied | Not run | Identity |
 | Image pull | Pull succeeds over the private path | Not run | Registry |
-| Guardrails | Compliant and non-compliant cases for each engine | See the [coverage register](../../guardrails/coverage.yaml) | Policy engineering |
+| Guardrails | Compliant and non-compliant cases for each engine | See the [coverage register](../../standards/all-resources/coverage.yaml) | Policy engineering |
 | Upgrade and recovery | Workload stays within agreed targets | Not run; targets not agreed | Operations |
 
 ## Operations
@@ -323,7 +323,7 @@ No runbook exists. No exception is recorded.
 - The module has mock-provider tests and an offline plan only. Nothing has been
   deployed.
 - Control coverage is limited to what the
-  [coverage register](../../guardrails/coverage.yaml) records.
+  [coverage register](../../standards/all-resources/coverage.yaml) records.
 - It deviates from Microsoft's recommendation of AKS Automatic.
 - Private ingress, enterprise private DNS, backup, threat protection and zone
   behaviour are unresolved.
@@ -332,9 +332,9 @@ No runbook exists. No exception is recorded.
 ## Related artefacts and sources
 
 - [AKS platform reference architecture](../../reference-architectures/containers/azure-kubernetes-service-platform.md)
-- [Recommendation table](../../recommendations/aks.md)
-- [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md) and
-  [ADR-0002](../../adrs/0002-immutable-container-promotion-acr.md), both Recommended
+- [Resource standard and Microsoft advice](../../standards/aks.md#also-advised-by-microsoft)
+- [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) and
+  [ADR-0002](../../standards/decisions/0002-immutable-container-promotion-acr.md), both Recommended
 
 Microsoft Learn sources, recorded as checked on the front matter date. They were
 not opened again for later edits, no independent evidence check is claimed, and

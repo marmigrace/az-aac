@@ -1,0 +1,529 @@
+document: architecture/reference-architectures/data/azure-managed-redis-platform.md
+claims:
+  - id: C1
+    claim: "Azure Managed Redis is a Microsoft-operated in-memory data store based on Redis Enterprise."
+    url: https://learn.microsoft.com/azure/redis/overview
+    quote: "Azure Managed Redis provides an in-memory data store based on the Redis Enterprise software."
+  - id: C2
+    claim: "High availability places at least two nodes and replicates data between them."
+    url: https://learn.microsoft.com/azure/reliability/reliability-managed-redis
+    quote: "When you use high availability, Azure Managed Redis ensures that the instance has at least two nodes and automatically replicates data between them."
+  - id: C3
+    claim: "Zone redundancy needs high availability and a supported region."
+    url: https://learn.microsoft.com/azure/reliability/reliability-managed-redis
+    quote: "To make a cache zone redundant, you must deploy it in a supported region and set it to use the high availability configuration."
+  - id: C4
+    claim: "High availability cannot be reversed, so zone redundancy cannot be turned off."
+    url: https://learn.microsoft.com/azure/reliability/reliability-managed-redis
+    quote: "You can't turn off zone redundancy on existing instances because you can't reverse high availability after you apply it to a cache."
+  - id: C5
+    claim: "A zone failover can cause about 10 to 15 seconds of downtime."
+    url: https://learn.microsoft.com/azure/reliability/reliability-managed-redis
+    quote: "A small amount of downtime, typically 10 to 15 seconds, might occur while shards fail over to nodes in healthy zones."
+  - id: C6
+    claim: "An instance without high availability has no replication and no availability SLA."
+    url: https://learn.microsoft.com/azure/redis/architecture
+    quote: "This configuration means that your Redis instance doesn't have replication enabled and doesn't have access to the availability SLA."
+  - id: C7
+    claim: "The SLA covers connectivity to the endpoints, not data loss."
+    url: https://learn.microsoft.com/azure/reliability/reliability-managed-redis
+    quote: "The SLA for Azure Managed Redis covers connectivity to the cache endpoints. It doesn't cover protection from data loss."
+  - id: C8
+    claim: "Maintenance fails over to new nodes and can interrupt client connections."
+    url: https://learn.microsoft.com/azure/reliability/reliability-managed-redis
+    quote: "During maintenance, Azure Managed Redis automatically creates new nodes and fails over."
+  - id: C9
+    claim: "The overview page says high availability can be disabled, which conflicts with the architecture and reliability pages."
+    url: https://learn.microsoft.com/azure/redis/overview
+    quote: "You can disable high availability in an Azure Managed Redis instance. Disabling high availability lowers the price but results in data loss and downtime."
+  - id: C10
+    claim: "The architecture page says high availability cannot be disabled on an existing instance."
+    url: https://learn.microsoft.com/azure/redis/architecture
+    quote: "You can't disable high availability in an instance that you already created."
+  - id: C11
+    claim: "The application owner is responsible for failover between geo-replicated instances."
+    url: https://learn.microsoft.com/azure/reliability/reliability-managed-redis
+    quote: "You're responsible for setting up your client applications to redirect requests to a healthy instance if any regional instance fails."
+  - id: C12
+    claim: "Instances in a geo-replication group need the same tier and size."
+    url: https://learn.microsoft.com/azure/reliability/reliability-managed-redis
+    quote: "Active geo-replication requires Azure Managed Redis instances that use the same tier and size in every participating region."
+  - id: C13
+    claim: "Persisted files cannot be restored to another instance and do not protect against corruption or deletion."
+    url: https://learn.microsoft.com/azure/reliability/reliability-managed-redis
+    quote: "You can't restore data files to another instance, and you can't access the files. Data persistence doesn't protect you from data corruption or accidental deletion."
+  - id: C14
+    claim: "Exported files can be restored to the same or a different instance."
+    url: https://learn.microsoft.com/azure/reliability/reliability-managed-redis
+    quote: "You can restore exported files to the same cache instance or a different cache instance."
+  - id: C15
+    claim: "There is no built-in export scheduler."
+    url: https://learn.microsoft.com/azure/reliability/reliability-managed-redis
+    quote: "The service doesn't include a built-in import or export scheduler"
+  - id: C16
+    claim: "Persistence needs high availability and is not supported with active geo-replication."
+    url: https://learn.microsoft.com/azure/redis/how-to-persistence
+    quote: "Data Persistence requires a cache to have High availability enabled. The Data persistence feature isn't supported when you use active geo-replication."
+  - id: C17
+    claim: "RDB and AOF persistence cannot both be on."
+    url: https://learn.microsoft.com/azure/redis/how-to-persistence
+    quote: "No, you can enable RDB or AOF, but not both at the same time."
+  - id: C18
+    claim: "A zone failure can lose data that has not replicated, typically seconds of it."
+    url: https://learn.microsoft.com/azure/reliability/reliability-managed-redis
+    quote: "Any data that hasn't been replicated to shards in another zone might be lost during a zone failure."
+  - id: C19
+    claim: "A region failure can lose recent writes that have not replicated."
+    url: https://learn.microsoft.com/azure/reliability/reliability-managed-redis
+    quote: "Asynchronous replication between regions can result in the loss of recent writes to the failed region if those writes haven't replicated to other regions."
+  - id: C20
+    claim: "Adding an existing instance to a geo-replication group clears its data and causes downtime."
+    url: https://learn.microsoft.com/azure/reliability/reliability-managed-redis
+    quote: "When you add an existing instance to an active geo-replication group, the platform needs to clear the data in the instance, and you experience a small amount of downtime."
+  - id: C21
+    claim: "Changing an OSS or Enterprise cluster policy needs the cache deleted and recreated."
+    url: https://learn.microsoft.com/azure/redis/how-to-scale
+    quote: "To switch to a different clustering policy, you must delete the Redis cache and recreate it with the desired configuration."
+  - id: C22
+    claim: "Changing between Microsoft-managed and customer-managed keys disrupts the service."
+    url: https://learn.microsoft.com/azure/redis/how-to-encryption
+    quote: "Changing between MMK and CMK on an existing cache instance triggers a long-running maintenance operation. Don't use this operation in production because it causes a service disruption."
+  - id: C23
+    claim: "Disabling or expiring an old key within two hours of rotation can take the cache offline."
+    url: https://learn.microsoft.com/azure/redis/how-to-encryption
+    quote: "Disable or expire the key only after this two-hour window. Otherwise, you risk the cache going offline because of lost access to the key."
+  - id: C24
+    claim: "Changing the access key setting terminates existing client connections."
+    url: https://learn.microsoft.com/azure/redis/entra-for-authentication
+    quote: "When you change the Access Keys Authentication setting for a cache, the system terminates all existing client connections that use access keys or Microsoft Entra ID."
+  - id: C25
+    claim: "Capacity limits in some regions can restrict which SKUs you can scale to."
+    url: https://learn.microsoft.com/azure/redis/how-to-scale
+    quote: "Some regions might have capacity constraints that limit which SKUs you can scale to at a given time."
+  - id: C26
+    claim: "Scaling a heavily loaded cache can cause timeouts and can fail."
+    url: https://learn.microsoft.com/azure/redis/how-to-scale
+    quote: "This contention can increase latency, cause timeouts and connection errors, and make the scaling operation take much longer to complete or fail."
+  - id: C27
+    claim: "Scaling can change the instance IP address, which breaks IP-based client or firewall configuration."
+    url: https://learn.microsoft.com/azure/redis/how-to-scale
+    quote: "In some cases when scaling, the underlying IP address of the Redis instance can change."
+  - id: C28
+    claim: "With the default volatile-lru policy, nothing is evicted if no key has a time to live."
+    url: https://learn.microsoft.com/azure/redis/best-practices-memory-management
+    quote: "If no keys have a TTL value, then the system doesn't evict any keys."
+  - id: C29
+    claim: "Clients connect to the cache host name on port 10000."
+    url: https://learn.microsoft.com/azure/redis/private-link
+    quote: "Your application should connect to <cachename>.<region>.redis.azure.net on port 10000."
+  - id: C30
+    claim: "The OSS cluster policy also uses node ports in the 85xx range."
+    url: https://learn.microsoft.com/azure/redis/architecture
+    quote: "Connecting to individual nodes uses ports in the 85XX range."
+  - id: C31
+    claim: "Private endpoint is the recommended network protection."
+    url: https://learn.microsoft.com/azure/redis/private-link
+    quote: "Using private endpoint to connect to a virtual network is the recommended solution for securing your Azure Managed Redis resource at the networking layer."
+  - id: C32
+    claim: "API versions before 2025-07-01 were due to be deprecated in October 2026 when publicNetworkAccess arrived."
+    url: https://learn.microsoft.com/azure/redis/private-link
+    quote: "Since this change is a security-related breaking change, API versions before 2025-07-01 will be deprecated in October 2026."
+  - id: C33
+    claim: "Deleting all private endpoints returns the cache to public access."
+    url: https://learn.microsoft.com/azure/redis/private-link
+    quote: "If you delete all private endpoints on your Azure Managed Redis cache, networking defaults to have public network access."
+  - id: C34
+    claim: "NSG and route rules apply to private endpoint traffic only with subnet network policies enabled."
+    url: https://learn.microsoft.com/azure/redis/private-link
+    quote: "To enforce Network Security Group (NSG) and User-Defined Route (UDR) rules on private endpoint traffic, you must enable network policies on the subnet."
+  - id: C35
+    claim: "New caches use Microsoft Entra ID authentication by default."
+    url: https://learn.microsoft.com/azure/redis/entra-for-authentication
+    quote: "Azure Managed Redis caches use Microsoft Entra ID by default. When you create a new cache, managed identity is enabled."
+  - id: C36
+    claim: "Microsoft Entra groups are not supported."
+    url: https://learn.microsoft.com/azure/redis/entra-for-authentication
+    quote: "Microsoft Entra groups aren't supported."
+  - id: C37
+    claim: "Clients must refresh Entra tokens and re-authenticate before expiry."
+    url: https://learn.microsoft.com/azure/redis/entra-for-authentication
+    quote: "client applications must periodically refresh the Microsoft Entra token before expiry."
+  - id: C38
+    claim: "Users get full access to commands and keys unless restricted, and custom permissions are preview."
+    url: https://learn.microsoft.com/azure/redis/entra-for-authentication
+    quote: "By default, users receive full access to all commands and keys. To restrict a user's permissions, see Configure custom data access permissions (preview)."
+  - id: C39
+    claim: "Only TLS 1.2 and 1.3 are supported."
+    url: https://learn.microsoft.com/azure/redis/tls-configuration
+    quote: "Azure Managed Redis only supports TLS 1.2 and 1.3."
+  - id: C40
+    claim: "Data held in memory is not encrypted."
+    url: https://learn.microsoft.com/azure/redis/how-to-encryption
+    quote: "Data in a Redis server is stored in memory by default. This data isn't encrypted."
+  - id: C41
+    claim: "Disks are encrypted with Microsoft-managed keys by default in all tiers."
+    url: https://learn.microsoft.com/azure/redis/how-to-encryption
+    quote: "also known as Microsoft-managed keys (MMKs), by default to encrypt data on disk in all tiers."
+  - id: C42
+    claim: "Customer-managed keys need a user-assigned managed identity."
+    url: https://learn.microsoft.com/azure/redis/how-to-encryption
+    quote: "To connect to Azure Key Vault, use only user assigned managed identity. System assigned managed identity isn't supported."
+  - id: C43
+    claim: "The customer-managed key vault must be in the same region as the cache."
+    url: https://learn.microsoft.com/azure/redis/how-to-encryption
+    quote: "The Azure Key Vault resource containing the customer managed key must be in the same region as the cache resource."
+  - id: C44
+    claim: "A cache is limited to 84 private links."
+    url: https://learn.microsoft.com/azure/redis/private-link
+    quote: "Azure Managed Redis caches are limited to 84 private links."
+  - id: C45
+    claim: "About 20 per cent of memory is reserved for non-cache operations."
+    url: https://learn.microsoft.com/azure/redis/architecture
+    quote: "approximately 20% of the available memory is reserved as a buffer for noncache operations"
+  - id: C46
+    claim: "The non-clustered policy applies only to caches of 25 GB or less."
+    url: https://learn.microsoft.com/azure/redis/architecture
+    quote: "It applies only to caches sized 25 GB and smaller."
+  - id: C47
+    claim: "RediSearch cannot be used with the OSS cluster policy."
+    url: https://learn.microsoft.com/azure/redis/architecture
+    quote: "You can't use OSS clustering policy with the RediSearch module"
+  - id: C48
+    claim: "Each SKU has its own maximum number of client connections."
+    url: https://learn.microsoft.com/azure/redis/overview
+    quote: "Each SKU has a maximum number of client connections. This limit increases with higher performance tiers and larger instance sizes."
+  - id: C49
+    claim: "Scaling cannot move between in-memory tiers and Flash Optimized."
+    url: https://learn.microsoft.com/azure/redis/how-to-scale
+    quote: "You can't scale from the Memory Optimized, Balanced, or Compute Optimized tiers to the Flash Optimized tier, or vice versa."
+  - id: C50
+    claim: "The architecture page says scale-down is not supported; this conflicts with the scaling page."
+    url: https://learn.microsoft.com/azure/redis/architecture
+    quote: "Scaling down isn't currently supported on Azure Managed Redis."
+  - id: C51
+    claim: "The scaling page allows scale-down to certain SKUs only."
+    url: https://learn.microsoft.com/azure/redis/how-to-scale
+    quote: "To maintain compatibility with number of shards and vCPU, you're allowed to scale down only to certain SKUs."
+  - id: C52
+    claim: "Geo-replicated caches cannot scale down."
+    url: https://learn.microsoft.com/azure/redis/how-to-scale
+    quote: "Scaling down to a smaller memory size or smaller shard count isn't supported for geo-replicated caches."
+  - id: C53
+    claim: "The OSS cluster policy needs a client library that supports the Redis Cluster API."
+    url: https://learn.microsoft.com/azure/redis/architecture
+    quote: "the OSS clustering policy requires your client library to support the Redis Cluster API."
+  - id: C54
+    claim: "Multi-key commands can fail with CROSSSLOT errors."
+    url: https://learn.microsoft.com/azure/redis/architecture
+    quote: "you might see CROSSSLOT exceptions on commands that operate on multiple keys."
+  - id: C55
+    claim: "There are four tiers with different performance and price."
+    url: https://learn.microsoft.com/azure/redis/overview
+    quote: "Four tiers of Azure Managed Redis are available, each with different performance characteristics and price levels."
+  - id: C56
+    claim: "In-memory sizes over 350 GB are preview."
+    url: https://learn.microsoft.com/azure/redis/overview
+    quote: "All in-memory tiers that use over 350 GB of storage are in preview"
+  - id: C57
+    claim: "Flash Optimized A2000 and A4500 are preview."
+    url: https://learn.microsoft.com/azure/redis/overview
+    quote: "Flash Optimized tiers A2000 and A4500 are in preview."
+  - id: C58
+    claim: "Balanced B0 and B1 do not support active geo-replication."
+    url: https://learn.microsoft.com/azure/redis/overview
+    quote: "The Balanced B0 and B1 SKU options don't support active geo-replication."
+  - id: C59
+    claim: "Basic, Standard and Premium Azure Cache for Redis retire on 30 September 2028."
+    url: https://learn.microsoft.com/azure/azure-cache-for-redis/retirement-faq
+    quote: "All instances of Azure Cache for Redis tiers (Basic, Standard, and Premium) will be retired on September 30, 2028."
+  - id: C60
+    claim: "Remaining Basic, Standard and Premium instances are disabled from 1 October 2028."
+    url: https://learn.microsoft.com/azure/azure-cache-for-redis/retirement-faq
+    quote: "All remaining Azure Cache for Redis Basic, Standard, and Premium instances are disabled starting October 1, 2028."
+  - id: C61
+    claim: "Enterprise and Enterprise Flash retire on 31 March 2027."
+    url: https://learn.microsoft.com/azure/azure-cache-for-redis/retirement-faq
+    quote: "All instances of Azure Cache for Redis Enterprise and Enterprise Flash tiers will be retired on March 31, 2027."
+  - id: C62
+    claim: "The retirement FAQ says Enterprise instances are disabled from 1 April 2027."
+    url: https://learn.microsoft.com/azure/azure-cache-for-redis/retirement-faq
+    quote: "All Azure Cache for Redis Enterprise instances are disabled starting April 1, 2027."
+  - id: C63
+    claim: "What's new instead says remaining Enterprise caches are migrated on 31 March 2027."
+    url: https://learn.microsoft.com/azure/azure-cache-for-redis/cache-whats-new
+    quote: "Remaining caches in Enterprise or Enterprise Flash tiers are migrated to Azure Managed Redis."
+  - id: C64
+    claim: "Creation of new Enterprise caches is blocked from 1 April 2026."
+    url: https://learn.microsoft.com/azure/azure-cache-for-redis/cache-whats-new
+    quote: "Creating new caches in Enterprise or Enterprise Flash tiers is blocked."
+  - id: C65
+    claim: "In Azure public cloud, only new customers are blocked from creating Basic, Standard and Premium caches."
+    url: https://learn.microsoft.com/azure/azure-cache-for-redis/cache-whats-new
+    quote: "Creating new caches is blocked for new customers. Existing customers can continue creating caches until retirement."
+  - id: C66
+    claim: "Migration needs host name and access key changes in clients."
+    url: https://learn.microsoft.com/azure/azure-cache-for-redis/retirement-faq
+    quote: "All client applications need to update the Redis hostname and access key from existing Azure Cache for Redis instance to the corresponding Azure Managed Redis instance."
+  - id: C67
+    claim: "A migration guide covers the manual and tooled paths from Basic, Standard and Premium."
+    url: https://learn.microsoft.com/azure/redis/migrate/migrate-basic-standard-premium-overview
+    quote: "There are two migration paths to consider"
+  - id: C68
+    claim: "The resource is Microsoft.Cache/redisEnterprise and needs a databases child resource."
+    url: https://learn.microsoft.com/azure/templates/microsoft.cache/redisenterprise
+    quote: "It requires a Microsoft.Cache/redisEnterprise/databases child resource to function properly."
+  - id: C69
+    claim: "High availability is enabled by default on the resource."
+    url: https://learn.microsoft.com/azure/templates/microsoft.cache/redisenterprise
+    quote: "Enabled by default. If highAvailability is disabled, the data set is not replicated."
+  - id: C70
+    claim: "Connection logs record connection, disconnection and authentication events, including failures."
+    url: https://learn.microsoft.com/azure/redis/monitor-diagnostic-settings
+    quote: "Audit connection events allow every connection, disconnection, and authentication event to be logged, including failed authentication events."
+  - id: C71
+    claim: "Geo-replicated instances each need their own logging configuration."
+    url: https://learn.microsoft.com/azure/redis/monitor-diagnostic-settings
+    quote: "logging must be configured for each cache instance in the geo-replication group individually."
+  - id: C72
+    claim: "A geo-replication health metric reports healthy or unhealthy and can be alerted on."
+    url: https://learn.microsoft.com/azure/reliability/reliability-managed-redis
+    quote: "To monitor the health of the geo-replication relationship, use the geo-replication healthy metric."
+  - id: C73
+    claim: "Alert on used memory percentage, CPU and connected clients in production."
+    url: https://learn.microsoft.com/azure/redis/best-practices-development
+    quote: "set alerts for Used Memory Percentage, CPU metrics, and Connected Clients."
+  - id: C74
+    claim: "Microsoft does not automatically notify you of a zone outage, so set Service Health alerts."
+    url: https://learn.microsoft.com/azure/reliability/reliability-managed-redis
+    quote: "Microsoft doesn't automatically notify you when a zone is down."
+  - id: C75
+    claim: "High availability costs more than running without it."
+    url: https://learn.microsoft.com/azure/reliability/reliability-managed-redis
+    quote: "High availability configuration costs more than a non-high availability configuration."
+  - id: C76
+    claim: "Every geo-replicated instance is paid for."
+    url: https://learn.microsoft.com/azure/reliability/reliability-managed-redis
+    quote: "When you set up active geo-replication, you pay for each Azure Managed Redis instance in every region within the replication group."
+  - id: C77
+    claim: "Tier, SKU and availability setting are the main cost drivers."
+    url: https://learn.microsoft.com/azure/well-architected/service-guides/azure-managed-redis
+    quote: "Azure Managed Redis uses capacity-based pricing, so the selected tier, SKU, and availability configuration are primary cost drivers."
+  - id: C78
+    claim: "Reservations discount billing but do not reserve capacity."
+    url: https://learn.microsoft.com/azure/redis/troubleshoot-insufficient-capacity
+    quote: "Azure Managed Redis reservations provide a billing discount. They don't reserve physical infrastructure or guarantee successful provisioning."
+  - id: C79
+    claim: "An import deletes existing data and clients cannot access the cache during it."
+    url: https://learn.microsoft.com/azure/redis/how-to-import-export-data
+    quote: "The cache is not accessible by cache clients during the import process, and any existing data in the cache is deleted."
+  - id: C80
+    claim: "Storage accounts with firewalls or private links are not supported."
+    url: https://learn.microsoft.com/azure/redis/how-to-import-export-data
+    quote: "No, these settings on storage accounts are not supported."
+  - id: C81
+    claim: "Export SAS needs read, add, create, write, delete, tag and move."
+    url: https://learn.microsoft.com/azure/redis/how-to-import-export-data
+    quote: "the shared access signature (SAS) token must have the following permissions: read add create write delete tag move"
+  - id: C82
+    claim: "Import SAS needs read, add, create and list."
+    url: https://learn.microsoft.com/azure/redis/how-to-import-export-data
+    quote: "the shared access signature (SAS) token for the storage container has the following permissions: read add create list"
+  - id: C83
+    claim: "A SAS end time must be at least one hour away."
+    url: https://learn.microsoft.com/azure/redis/how-to-import-export-data
+    quote: "The SAS token end time (se) must be at least 1 hour from now"
+  - id: C84
+    claim: "Activity log support is not yet available."
+    url: https://learn.microsoft.com/azure/redis/how-to-import-export-data
+    quote: "Activity log support is not yet available in Azure Managed Redis."
+  - id: C85
+    claim: "A key over 2 GB makes an import fail."
+    url: https://learn.microsoft.com/azure/redis/how-to-import-export-data
+    quote: "Individual keys larger than 2GB within the import will cause import to fail."
+  - id: C86
+    claim: "The group flush removes data from every linked cache."
+    url: https://learn.microsoft.com/azure/redis/how-to-active-geo-replication
+    quote: "removes all data from the current cache and from ALL linked caches in the geo-replication group."
+  - id: C87
+    claim: "Writes to one member are reflected in the others."
+    url: https://learn.microsoft.com/azure/redis/how-to-active-geo-replication
+    quote: "writes to one instance are automatically reflected in the other instances in the same geo-replication group."
+  - id: C88
+    claim: "A force-unlinked cache must be deleted and recreated to rejoin."
+    url: https://learn.microsoft.com/azure/redis/how-to-active-geo-replication
+    quote: "you need to delete the affected cache, and recreate it to add it back to your replication group."
+  - id: C89
+    claim: "Metadata builds up while a member is down and caches might run out of memory."
+    url: https://learn.microsoft.com/azure/redis/how-to-active-geo-replication
+    quote: "the available caches in your replication group might run out of memory."
+  - id: C90
+    claim: "A recovered region is reintegrated automatically."
+    url: https://learn.microsoft.com/azure/reliability/reliability-managed-redis
+    quote: "Azure Managed Redis automatically reintegrates instances in that region into the active geo-replication group without your intervention."
+  - id: C91
+    claim: "Active geo-replication needs high availability."
+    url: https://learn.microsoft.com/azure/redis/how-to-active-geo-replication
+    quote: "Active geo-replication is only supported when Azure Managed Redis is in a high availability configuration"
+  - id: C92
+    claim: "Active geo-replication needs Redis 7.4."
+    url: https://learn.microsoft.com/azure/redis/how-to-active-geo-replication
+    quote: "Use Redis 7.4 for active geo-replication. Redis 8.2 (preview) isn't supported."
+  - id: C93
+    claim: "Group members need identical configuration."
+    url: https://learn.microsoft.com/azure/redis/how-to-active-geo-replication
+    quote: "all caches must have the same SKU, capacity, eviction policy, clustering policy, modules, and TLS setting."
+  - id: C94
+    claim: "Only RediSearch and RedisJSON work with active geo-replication."
+    url: https://learn.microsoft.com/azure/redis/how-to-active-geo-replication
+    quote: "Only the RediSearch and RedisJSON modules are supported"
+  - id: C95
+    claim: "A group holds up to five instances."
+    url: https://learn.microsoft.com/azure/redis/how-to-active-geo-replication
+    quote: "Active geo-replication groups up to five instances"
+  - id: C96
+    claim: "Alert after 60 minutes unhealthy."
+    url: https://learn.microsoft.com/azure/redis/how-to-active-geo-replication
+    quote: "we recommend setting up an observation window of 60 minutes"
+  - id: C97
+    claim: "clientProtocol takes Encrypted or Plaintext."
+    url: https://learn.microsoft.com/azure/templates/microsoft.cache/redisenterprise/databases
+    quote: "Specifies whether redis clients can connect using TLS-encrypted or plaintext redis protocols. Default is TLS-encrypted."
+  - id: C98
+    claim: "Access key authentication can be disabled on the database."
+    url: https://learn.microsoft.com/azure/templates/microsoft.cache/redisenterprise/databases
+    quote: "This property can be Enabled/Disabled to allow or deny access with the current access keys."
+  - id: C99
+    claim: "The default cluster policy is OSSCluster."
+    url: https://learn.microsoft.com/azure/templates/microsoft.cache/redisenterprise/databases
+    quote: "Clustering policy - default is OSSCluster."
+  - id: C100
+    claim: "Modules can only be added at creation."
+    url: https://learn.microsoft.com/azure/templates/microsoft.cache/redisenterprise/databases
+    quote: "modules can only be added at creation time."
+  - id: C101
+    claim: "RDB frequency values."
+    url: https://learn.microsoft.com/azure/templates/microsoft.cache/redisenterprise/databases
+    quote: "Sets the frequency at which a snapshot of the database is created."
+  - id: C102
+    claim: "AOF frequency defaults to one second and always is deprecated."
+    url: https://learn.microsoft.com/azure/templates/microsoft.cache/redisenterprise/databases
+    quote: "Defaults to '1s', meaning 'every second'. Note that the 'always' setting is deprecated"
+  - id: C103
+    claim: "The RDB interval starts after the previous backup completes."
+    url: https://learn.microsoft.com/azure/redis/how-to-persistence
+    quote: "The RDB persistence backup frequency interval doesn't start until the previous backup process has completed successfully."
+  - id: C104
+    claim: "Private DNS zone name for Azure Managed Redis."
+    url: https://learn.microsoft.com/azure/private-link/private-endpoint-dns
+    quote: "Azure Managed Redis (Microsoft.Cache/RedisEnterprise) redisEnterprise privatelink.redis.azure.net"
+  - id: C105
+    claim: "The private link page writes a wildcard zone name and says it is created automatically."
+    url: https://learn.microsoft.com/azure/redis/private-link
+    quote: "A private DNS zone, named *.privatelink.redis.azure.net, is automatically created in your subscription."
+  - id: C106
+    claim: "The Enterprise cluster policy uses one endpoint through a proxy node that can be a bottleneck."
+    url: https://learn.microsoft.com/azure/redis/architecture
+    quote: "The downside is that the single node proxy can be a bottleneck in either compute utilization or network throughput."
+  - id: C107
+    claim: "Cross-slot commands allowed with the Enterprise policy."
+    url: https://learn.microsoft.com/azure/redis/architecture
+    quote: "Only the following multikey commands are allowed across slots with Enterprise clustering policy: DEL, MSET, MGET, EXISTS, UNLINK, and TOUCH."
+  - id: C108
+    claim: "Active-Active restricts multi-key writes."
+    url: https://learn.microsoft.com/azure/redis/architecture
+    quote: "In Active-Active databases, multikey write commands (DEL, MSET, UNLINK) can only run on keys that are in the same slot."
+  - id: C109
+    claim: "Non-clustered caches must change policy before scaling up."
+    url: https://learn.microsoft.com/azure/redis/architecture
+    quote: "If you want to scale up your Azure Managed Redis cache, you must first change the cluster policy."
+  - id: C110
+    claim: "Non-clustered policy cannot change with geo-replication on."
+    url: https://learn.microsoft.com/azure/redis/architecture
+    quote: "the clustering policy can't be changed after creation on caches that have geo-replication enabled."
+  - id: C111
+    claim: "Use the identity object ID as user."
+    url: https://learn.microsoft.com/azure/redis/entra-for-authentication
+    quote: "User = Object ID of your managed identity or service principal"
+  - id: C112
+    claim: "Token scope."
+    url: https://learn.microsoft.com/azure/redis/entra-for-authentication
+    quote: "Configure your client application to acquire a Microsoft Entra token for scope, https://redis.azure.com/.default"
+  - id: C113
+    claim: "Refresh at least three minutes before expiry."
+    url: https://learn.microsoft.com/azure/redis/entra-for-authentication
+    quote: "sends a new Microsoft Entra token at least three minutes before token expiry"
+  - id: C114
+    claim: "test-connection verifies connectivity with a ping."
+    url: https://learn.microsoft.com/azure/redis/entra-for-authentication
+    quote: "verifies end-to-end connectivity by sending a ping command."
+  - id: C115
+    claim: "An Enterprise migration guide exists."
+    url: https://learn.microsoft.com/azure/redis/migrate/migrate-redis-enterprise-overview
+    quote: "This guide walks you through migrating your Azure Cache for Redis Enterprise instances to Azure Managed Redis."
+  - id: C116
+    claim: "Self-service is recommended for most customers."
+    url: https://learn.microsoft.com/azure/redis/migrate/migrate-redis-enterprise-options
+    quote: "We recommend Option 1 for most customers."
+  - id: C117
+    claim: "Tooled migration cannot be paused, cancelled or rolled back."
+    url: https://learn.microsoft.com/azure/redis/migrate/migrate-redis-enterprise-options
+    quote: "Once the migration begins, it cannot be paused, canceled or rolled back."
+  - id: C118
+    claim: "Tooled migration does not support geo-replicated caches."
+    url: https://learn.microsoft.com/azure/redis/migrate/migrate-redis-enterprise-options
+    quote: "Geo-replicated caches not supported."
+  - id: C119
+    claim: "Enterprise migration tooling is generally available."
+    url: https://learn.microsoft.com/azure/azure-cache-for-redis/cache-whats-new
+    quote: "Tooling to aid migration from Azure Cache for Redis Enterprise is now generally available."
+  - id: C120
+    claim: "The tag disables best-effort data sync."
+    url: https://learn.microsoft.com/azure/redis/migrate/migrate-redis-enterprise-with-tooling
+    quote: "to explicitly disable best-effort data sync. This tag is required before migration can proceed."
+  - id: C121
+    claim: "The old host name and access key keep working after tooled migration."
+    url: https://learn.microsoft.com/azure/redis/migrate/migrate-redis-enterprise-with-tooling
+    quote: "using the same hostname and access key as your Redis Enterprise instance."
+  - id: C122
+    claim: "Automation must be updated."
+    url: https://learn.microsoft.com/azure/redis/migrate/migrate-redis-enterprise-with-tooling
+    quote: "Review and update properties such as the sku, zones, and capacity"
+  - id: C123
+    claim: "Export and import misses later writes."
+    url: https://learn.microsoft.com/azure/redis/migrate/migrate-redis-enterprise-self-service
+    quote: "Data written after the snapshot is taken isn't captured."
+  - id: C124
+    claim: "Dual-write option."
+    url: https://learn.microsoft.com/azure/redis/migrate/migrate-redis-enterprise-self-service
+    quote: "Modify your application to write to both the existing Enterprise cache and the new Azure Managed Redis instance."
+  - id: C125
+    claim: "A mixed geo-replication group cannot scale."
+    url: https://learn.microsoft.com/azure/redis/migrate/migrate-redis-enterprise-self-service
+    quote: "Scaling is blocked when a geo-replication contains a mix of Azure Managed Redis and Redis Enterprise instances."
+  - id: C126
+    claim: "Enterprise runs Redis 7.2 and Azure Managed Redis 7.4."
+    url: https://learn.microsoft.com/azure/redis/migrate/migrate-redis-enterprise-understand
+    quote: "Azure Managed Redis runs Redis 7.4, while Azure Cache for Redis Enterprise runs Redis 7.2."
+  - id: C127
+    claim: "A geo-replicated migration needs all Enterprise caches in the group at the same SKU and size."
+    url: https://learn.microsoft.com/azure/redis/migrate/migrate-redis-enterprise-self-service
+    quote: "Ensure that all Redis Enterprise caches in your geo-replication group are the same SKU and size."
+  - id: C128
+    claim: "Verify access and update the application with the new endpoint before removing an Enterprise instance."
+    url: https://learn.microsoft.com/azure/redis/migrate/migrate-redis-enterprise-self-service
+    quote: "Verify that the new Azure Managed Redis instance is accessible and update your application to include the new Azure Managed Redis endpoint."
+unverified:
+  - "Quote not recorded (table cells): Flash Optimized has no active geo-replication, non-clustered mode or search (https://learn.microsoft.com/azure/redis/overview), and persistence is 'Yes (preview)' (https://learn.microsoft.com/azure/redis/how-to-persistence). Reported by the fact review."
+  - "Quote not recorded: TLS is required by default and non-TLS access can be enabled (https://learn.microsoft.com/azure/redis/tls-configuration). Reported by the fact review."
+  - "Quote not recorded: disabling access keys on a geo-replicated cache needs unlink, change and relink (https://learn.microsoft.com/azure/redis/entra-for-authentication). Reported by the fact review."
+  - "Quote not recorded: disconnection logs are not yet fully stable and can miss events (https://learn.microsoft.com/azure/redis/monitor-diagnostic-settings). Reported by the fact review."
+  - "Quote not recorded: scaling geo-replicated caches is in preview (https://learn.microsoft.com/azure/redis/how-to-scale). Reported by the fact review."
+  - "Quote not recorded: the tooled migration path from Basic, Standard and Premium was announced as public preview in April 2026 (https://learn.microsoft.com/azure/azure-cache-for-redis/cache-whats-new). Reported by the fact review."
+  - "Public access behaviour after private endpoint deletion when publicNetworkAccess is Disabled."
+  - "Export storage design: second-copy mechanism, SAS type, soft delete or immutability support, and any managed identity option; force-unlink data loss; seeding a new geo-replication group after a restore; whether connection logs record commands."
+  - "Enterprise migration: export steps on the Enterprise tier itself and rollback for the self-service path."
+  - "Region availability of Azure Managed Redis and of specific SKUs: the Learn pages point to a product availability page outside Learn, which was not fetched."
+  - "Prices: the pricing page is outside Microsoft Learn and was not fetched."
+  - "Terraform azurerm resource names and argument support, and feature coverage of the Azure Verified Module and its version: registry pages were not fetched. The Learn template reference shows the AzAPI form only."
+  - "A built-in Azure Policy definition or SLA percentage for Azure Managed Redis was not confirmed."
+  - "Data movement and rollback steps for Basic, Standard and Premium migration: only the migration overview was fetched, not its option or step pages."

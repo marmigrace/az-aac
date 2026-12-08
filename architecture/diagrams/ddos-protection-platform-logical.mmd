@@ -14,6 +14,7 @@ flowchart LR
   clients -->|"inbound traffic, L3/L4 mitigation"| pip
   pip -->|"web traffic"| waf
   waf -->|"allowed requests"| app
+  pip -->|"non-web traffic"| app
   pip -->|"emits"| metrics
   pip -->|"diagnostic setting"| logs
   metrics -->|"notify"| ops

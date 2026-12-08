@@ -1,0 +1,271 @@
+document: architecture/patterns/data/blob-standard.md
+claims:
+  # Scope
+  - id: C1
+    claim: "Blob Storage is object storage for large volumes of unstructured data."
+    url: https://learn.microsoft.com/azure/reliability/reliability-storage-blob
+    quote: "It's designed to store massive amounts of unstructured data such as text, binary data, documents, media files, and application backups."
+  - id: C2
+    claim: "Redundancy is set per storage account, not per container."
+    url: https://learn.microsoft.com/azure/reliability/reliability-storage-blob
+    quote: "You can't set different redundancy levels for individual containers. The redundancy configuration is applied to the entire storage account."
+
+  # Availability
+  - id: C3
+    claim: "LRS does not guarantee that copies are spread across availability zones."
+    url: https://learn.microsoft.com/azure/reliability/reliability-storage-blob
+    quote: "There's no guarantee that your data is spread across zones."
+  - id: C4
+    claim: "ZRS replicates synchronously across zones and loses no data in a zone failure."
+    url: https://learn.microsoft.com/azure/reliability/reliability-storage-blob
+    quote: "No data loss occurs during zone failures because data is synchronously replicated across multiple zones before write operations complete."
+  - id: C5
+    claim: "A ZRS zone failure can cause a few seconds of downtime."
+    url: https://learn.microsoft.com/azure/reliability/reliability-storage-blob
+    quote: "A small amount of downtime, typically, a few seconds, might occur during automatic recovery as traffic is redirected to healthy zones."
+  - id: C6
+    claim: "Geo-redundancy only works with Azure paired regions."
+    url: https://learn.microsoft.com/azure/reliability/reliability-storage-blob
+    quote: "Geo-redundant storage (GRS) only works within Azure paired regions. If your storage account's region isn't paired, consider using the custom multiregion solutions for resiliency."
+
+  # Recovery and data loss
+  - id: C7
+    claim: "Geo-replication is asynchronous; lag is estimated under 15 minutes and not guaranteed."
+    url: https://learn.microsoft.com/azure/reliability/reliability-storage-blob
+    quote: "You can expect the replication lag to be less than 15 minutes, but this time is an estimate and not guaranteed."
+  - id: C8
+    claim: "Customer-managed failover typically completes within 60 minutes."
+    url: https://learn.microsoft.com/azure/reliability/reliability-storage-blob
+    quote: "Customer-managed failover typically completes within 60 minutes, depending on the account size and complexity."
+  - id: C9
+    claim: "Do not rely on Microsoft-managed failover."
+    url: https://learn.microsoft.com/azure/reliability/reliability-storage-blob
+    quote: "Microsoft-managed failover is a last resort and is expected to only be performed after an extended period of outage. You shouldn't rely on Microsoft-managed failover."
+  - id: C10
+    claim: "After an unplanned failover the account is locally redundant until geo-redundancy is enabled again."
+    url: https://learn.microsoft.com/azure/reliability/reliability-storage-blob
+    quote: "After an unplanned failover completes, your storage account in the destination region uses the locally redundant storage (LRS) tier."
+  - id: C11
+    claim: "Point-in-time restore covers block blobs for up to 365 days."
+    url: https://learn.microsoft.com/azure/reliability/reliability-storage-blob
+    quote: "allows you to restore block blob data to a previous state within a configured retention period of up to 365 days."
+  - id: C12
+    claim: "Lock the storage account against deletion; the lock does not protect containers or blobs."
+    url: https://learn.microsoft.com/azure/storage/blobs/data-protection-overview
+    quote: "Protects the storage account against deletion or configuration changes.Doesn't protect containers or blobs in the account from being deleted or overwritten."
+  - id: C13
+    claim: "Microsoft recommends container soft delete on all accounts with at least seven days retention."
+    url: https://learn.microsoft.com/azure/storage/blobs/data-protection-overview
+    quote: "Enable container soft delete for all storage accounts, with a minimum retention interval of seven days."
+  - id: C14
+    claim: "Soft delete retention is 1 to 365 days."
+    url: https://learn.microsoft.com/azure/storage/blobs/soft-delete-blob-overview
+    quote: "specify a retention period for deleted objects between 1 and 365 days."
+  - id: C15
+    claim: "Deleting the storage account makes its containers and blobs unrecoverable by soft delete."
+    url: https://learn.microsoft.com/azure/storage/blobs/soft-delete-blob-overview
+    quote: "Containers and blobs in the deleted account aren't recoverable."
+  - id: C16
+    claim: "Account deletion and ransomware need Azure Backup in addition to in-account features."
+    url: https://learn.microsoft.com/azure/storage/blobs/soft-delete-blob-overview
+    quote: "For protection against broader data loss scenarios such as accidental account deletion or ransomware, consider enabling Azure Backup in addition to in-account features."
+  - id: C17
+    claim: "With a hierarchical namespace, soft delete does not protect against overwrites."
+    url: https://learn.microsoft.com/azure/storage/blobs/soft-delete-blob-overview
+    quote: "On accounts with a hierarchical namespace, soft delete protects against deletes only."
+
+  # Networking
+  - id: C18
+    claim: "Storage accounts accept connections from any network by default."
+    url: https://learn.microsoft.com/azure/storage/common/storage-network-security-set-default-access
+    quote: "By default, storage accounts accept connections from clients on any network."
+  - id: C19
+    claim: "Creating a private endpoint does not block the public endpoint."
+    url: https://learn.microsoft.com/azure/storage/common/storage-private-endpoints
+    quote: "Creating a private link does not automatically block connections on the public endpoint."
+  - id: C20
+    claim: "Each storage service accessed needs its own private endpoint."
+    url: https://learn.microsoft.com/azure/storage/common/storage-private-endpoints
+    quote: "You need a separate private endpoint for each storage resource that you need to access"
+  - id: C21
+    claim: "Reading the secondary region privately needs a second private endpoint; failover does not."
+    url: https://learn.microsoft.com/azure/storage/common/storage-private-endpoints
+    quote: "you need separate private endpoints for both the primary and secondary instances of the service. You don't need to create a private endpoint for the secondary instance for failover."
+  - id: C22
+    claim: "Disabling public access after selected-networks mode leaves resource instance rules and trusted service exceptions in effect."
+    url: https://learn.microsoft.com/azure/storage/common/storage-network-security-limitations
+    quote: "including Allow Azure services on the trusted services list to access this storage account, will remain in effect."
+  - id: C23
+    claim: "Create and validate private endpoints and DNS before disabling the public endpoint."
+    url: https://learn.microsoft.com/troubleshoot/azure/azure-storage/blobs/networking/storage-network-security-faq
+    quote: "Create and validate private endpoints and DNS before disabling the public endpoint."
+
+  # Identity
+  - id: C24
+    claim: "Microsoft recommends Entra ID with managed identities for blob requests."
+    url: https://learn.microsoft.com/azure/storage/common/authorize-data-access
+    quote: "Microsoft recommends using Microsoft Entra ID with managed identities to authorize requests to blob resources."
+  - id: C25
+    claim: "Shared Key is permitted unless explicitly disallowed."
+    url: https://learn.microsoft.com/azure/storage/common/shared-key-authorization-prevent
+    quote: "The storage account permits requests that are authorized with Shared Key when the property value is null or when it is true."
+  - id: C26
+    claim: "With Shared Key disallowed, service and account SAS stop working."
+    url: https://learn.microsoft.com/azure/storage/common/shared-key-authorization-prevent
+    quote: "A service SAS token or an account SAS token is authorized with Shared Key and isn't permitted on a request to Blob Storage"
+  - id: C27
+    claim: "Microsoft recommends disabling anonymous access on all accounts."
+    url: https://learn.microsoft.com/azure/storage/common/authorize-data-access
+    quote: "We recommend that you disable anonymous access for all of your storage accounts."
+
+  # Encryption
+  - id: C28
+    claim: "Data is encrypted at rest by default with Microsoft-managed keys."
+    url: https://learn.microsoft.com/azure/storage/common/secure-storage
+    quote: "Azure Storage encrypts all data at rest by default with Microsoft-managed keys."
+  - id: C29
+    claim: "Infrastructure (double) encryption can only be enabled at account creation."
+    url: https://learn.microsoft.com/azure/storage/common/secure-storage
+    quote: "Infrastructure encryption applies a second, service-managed encryption layer on top of the primary encryption layer. You must enable it at account creation."
+  - id: C30
+    claim: "Customer-managed keys need soft delete and purge protection on the key vault."
+    url: https://learn.microsoft.com/azure/storage/common/customer-managed-keys-configure-existing-account
+    quote: "Using customer-managed keys with Azure Storage encryption requires that both soft delete and purge protection be enabled for the key vault."
+  - id: C31
+    claim: "With the customer-managed key disabled, the read and write operations Microsoft lists fail with 403 until it is restored."
+    url: https://learn.microsoft.com/azure/storage/common/customer-managed-keys-overview
+    quote: "Attempts to call these operations fail with error code 403 (Forbidden) for all users."
+  - id: C32
+    claim: "Recommended minimum TLS version is 1.2; TLS 1.3 cannot yet be enforced as the minimum."
+    url: https://learn.microsoft.com/azure/storage/common/transport-layer-security-configure-minimum-version
+    quote: "it doesn't currently support enforcing TLS 1.3 as the minimum TLS version for Azure Storage accounts. The recommended minimum TLS version is TLS 1.2."
+
+  # Limits
+  - id: C33
+    claim: "Default quota is 250 standard-endpoint storage accounts per region per subscription, 1000 by request."
+    url: https://learn.microsoft.com/azure/storage/common/scalability-targets-standard-account
+    quote: "Maximum number of storage accounts with standard endpoints per region per subscription, including standard and premium storage accounts. | 250 by default, 1000 by request"
+  - id: C34
+    claim: "Hitting a partition limit returns 503 or 500; clients should back off."
+    url: https://learn.microsoft.com/azure/storage/common/scalability-targets-standard-account
+    quote: "Azure Storage begins to return error code 503 (Server Busy) or error code 500 (Operation Timeout) responses."
+  - id: C35
+    claim: "Default maximum account capacity is 5 PiB."
+    url: https://learn.microsoft.com/azure/storage/common/scalability-targets-standard-account
+    quote: "Default maximum storage account capacity. | 5 PiB"
+  - id: C36
+    claim: "A storage account supports at most 200 private endpoints."
+    url: https://learn.microsoft.com/azure/storage/common/scalability-targets-standard-account
+    quote: "Maximum number of private endpoints per storage account. | 200"
+  - id: C37
+    claim: "A single block blob targets up to 3,000 requests per second."
+    url: https://learn.microsoft.com/azure/storage/blobs/scalability-targets
+    quote: "Target request rate for a single block blob | Up to 3,000 requests per second"
+
+  # SKUs and tiers
+  - id: C38
+    claim: "Zone redundancy is available on Standard general-purpose v2 and Premium Block Blob accounts."
+    url: https://learn.microsoft.com/azure/reliability/reliability-storage-blob
+    quote: "Zone redundancy is available for both Standard general-purpose v2 and Premium Block Blob storage account types."
+  - id: C39
+    claim: "The archive tier is not supported on ZRS, GZRS or RA-GZRS."
+    url: https://learn.microsoft.com/azure/storage/blobs/access-tiers-overview
+    quote: "The archive tier isn't supported for ZRS, GZRS, or RA-GZRS accounts."
+  - id: C40
+    claim: "Archive is an offline tier with retrieval measured in hours."
+    url: https://learn.microsoft.com/azure/storage/blobs/access-tiers-overview
+    quote: "An offline tier optimized for storing data that is rarely accessed, and that has flexible latency requirements, on the order of hours."
+
+  # Deployment risks
+  - id: C41
+    claim: "Changing redundancy on an account with archived blobs requires rehydrating them first."
+    url: https://learn.microsoft.com/azure/storage/blobs/access-tiers-overview
+    quote: "To change the redundancy configuration for a storage account that contains blobs in the archive tier, you must first rehydrate all archived blobs to the hot, cool, or cold tier."
+  - id: C42
+    claim: "An LRS account that results from a failover cannot be converted to zone redundancy."
+    url: https://learn.microsoft.com/azure/storage/common/redundancy-migration
+    quote: "Conversion to ZRS or GZRS for an LRS account resulting from a failover isn't supported."
+  - id: C43
+    claim: "Soft delete on a flat-namespace account blocks upgrading it to a hierarchical namespace."
+    url: https://learn.microsoft.com/azure/storage/blobs/soft-delete-blob-overview
+    quote: "When you enable blob or container soft delete on a flat-namespace account, upgrading the account to a hierarchical namespace is blocked"
+  - id: C44
+    claim: "Soft delete on a flat-namespace account blocks the DFS endpoint."
+    url: https://learn.microsoft.com/azure/storage/blobs/soft-delete-blob-overview
+    quote: "operations through the Data Lake Storage (DFS) endpoint (*.dfs.core.windows.net) are blocked and fail with EndpointUnsupportedAccountFeatures."
+
+  # Retirements
+  - id: C45
+    claim: "Remaining general-purpose v1 accounts are auto-migrated to v2 from October 2026, possibly raising bills."
+    url: https://learn.microsoft.com/azure/storage/common/general-purpose-version-1-account-migration-overview
+    quote: "If you do not migrate your general-purpose v1 storage account to GPv2 by October 2026, all existing general-purpose v1 accounts will be auto migrated over to a GPv2 account, which may result in higher billing costs."
+  - id: C46
+    claim: "Legacy BlobStorage accounts are also being retired."
+    url: https://learn.microsoft.com/azure/storage/common/legacy-blob-storage-account-migration-overview
+    quote: "Azure Storage is retiring the legacy blob storage account storage account type."
+  - id: C47
+    claim: "Microsoft set 3 February 2026 as the end of TLS 1.0 and 1.1 support for Blob Storage."
+    url: https://learn.microsoft.com/azure/storage/common/transport-layer-security-configure-migrate-to-tls2
+    quote: "On February 3, 2026, Azure Blob Storage will stop supporting versions 1.0 and 1.1 of Transport Layer Security (TLS)."
+
+  # Terraform
+  - id: C48
+    claim: "Microsoft's Terraform example creates the account with azurerm_storage_account."
+    url: https://learn.microsoft.com/azure/storage/common/storage-account-create
+    quote: "output \"storage_account_name\" { value = azurerm_storage_account.sa.name"
+
+  # Monitoring
+  - id: C49
+    claim: "Resource logs are not stored until a diagnostic setting is created."
+    url: https://learn.microsoft.com/azure/storage/blobs/monitor-blob-storage
+    quote: "Resource logs aren't collected and stored until you create a diagnostic setting and route the logs to one or more locations."
+  - id: C50
+    claim: "Microsoft publishes recommended alert rules for Blob Storage and the metric for each."
+    url: https://learn.microsoft.com/azure/storage/blobs/monitor-blob-storage
+    quote: "The following table lists common and recommended alert rules for Azure Blob Storage and the proper metric to use for the alert"
+
+  # Cost
+  - id: C51
+    claim: "Early deletion, overwrite or tier change before the tier minimum is penalised."
+    url: https://learn.microsoft.com/azure/storage/common/storage-plan-manage-costs
+    quote: "Blobs are subject to an early deletion penalty if they're deleted, overwritten, or moved to a different tier before the minimum number of days required by the tier have transpired."
+  - id: C52
+    claim: "Soft-deleted data is billed like active data."
+    url: https://learn.microsoft.com/azure/storage/blobs/soft-delete-blob-overview
+    quote: "All soft-deleted data is billed at the same rate as active data."
+  - id: C53
+    claim: "Geo-redundant configurations add replication, secondary storage and inter-region transfer charges."
+    url: https://learn.microsoft.com/azure/reliability/reliability-storage-blob
+    quote: "Multi-region Azure Storage account configurations incur extra costs for cross-region replication and storage in the secondary region."
+
+  # Added from fact review
+  - id: C54
+    claim: "Vaulted backup protects against accidental or malicious deletion of blobs or the storage account."
+    url: https://learn.microsoft.com/azure/backup/blob-backup-overview
+    quote: "You can configure vaulted backup, a managed offsite data protection solution, to get protection against any accidental or malicious deletion of blobs or storage account."
+  - id: C55
+    claim: "Without account-level infrastructure encryption, it can be enabled for a new encryption scope."
+    url: https://learn.microsoft.com/azure/storage/common/infrastructure-encryption-enable
+    quote: "If infrastructure encryption is not enabled at the account level, then you have the option to enable it for an encryption scope at the time that you create the scope."
+  - id: C56
+    claim: "With the customer-managed key disabled, unlisted data operations can still proceed."
+    url: https://learn.microsoft.com/azure/storage/common/customer-managed-keys-overview
+    quote: "All data operations that aren't listed in the following sections can proceed"
+unverified:
+  - "Quote not recorded: operational blob backup keeps data in the source account and does not recover a deleted account (https://learn.microsoft.com/azure/backup/blob-backup-overview). Reported by the fact review."
+  - "Quote not recorded: to upgrade to a hierarchical namespace, disable soft delete, upgrade, then re-enable it (https://learn.microsoft.com/azure/storage/blobs/soft-delete-blob-overview). Reported by the fact review."
+  - "Blob backup support matrix, vault role assignment, restore to another account and vault charges: not read."
+  - "Premium Block Blob redundancy options, access tiers, protection features and backup support: not read."
+  - "Customer-managed planned failover support and failback, the restore route after unplanned failover, and the Last Sync Time signal: not read."
+  - "Secure transfer required behaviour, user delegation SAS with Shared Key disallowed, data role permissions and control-plane role abilities: not read."
+  - "Cross-tenant object replication and copy scope settings: not read."
+  - "Blob service diagnostic log categories, Defender for Storage and storage_use_azuread provider behaviour: not read."
+  - "Whether account type and performance tier can be changed after creation."
+  - "Prices and SLA percentages: held on azure.microsoft.com pages, which were not opened."
+  - "Legacy BlobStorage retirement date: excerpts of the Microsoft pages give differing dates (1 September 2026, October 2026, 13 October 2026). Confirm before quoting a date."
+  - "Whether auto-migration of remaining GPv1 or legacy BlobStorage accounts has completed as of December 2026."
+  - "Request rate, ingress and egress targets differ by region; check the chosen region."
+  - "Redundancy options, zones and region pairing for the adopting organisation's region."
+  - "Terraform resources for containers, soft delete, locks, role assignments and diagnostic settings, and current AzureRM argument names. No Azure Verified Module was checked."
+  - "Feature compatibility of versioning, point-in-time restore, vaulted backup and failover with each other; the unsupported-features list was not read."
+  - "Immutability (WORM) requirements are workload and regulatory inputs; configuration was not checked."

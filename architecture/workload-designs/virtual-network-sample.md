@@ -98,5 +98,5 @@ Operate it using the [VNet runbook](../runbooks/virtual-network.md).
 - The automated GR-001 check for virtual networks is partial: it does not cover
   NSG rules, routes, flows, reachability or `azurerm` subnets. There is no
   automated GR-002 check. See the
-  [coverage register](../guardrails/coverage.yaml).
-- [ADR-0001](../adrs/0001-hub-spoke-private-link-networking.md) is Recommended, not Accepted.
+  [coverage register](../standards/all-resources/coverage.yaml).
+- [ADR-0001](../standards/decisions/0001-hub-spoke-private-link-networking.md) is Recommended, not Accepted.

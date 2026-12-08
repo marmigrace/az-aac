@@ -9,12 +9,15 @@ flowchart TB
     workspace["External: Log Analytics workspace"]
   end
   subgraph secondary["Secondary region (adopter input)"]
-    replica["Optional: replica Automation account"]
+    replica["Optional: replica Automation account, triggers disabled"]
+    replicaworkers["Optional: replica hybrid workers, for hybrid tasks"]
   end
 
   deploy -->|"deploys"| account
   deploy -->|"deploys"| workers
   deploy -.->|"redeploys content and settings"| replica
+  deploy -.->|"deploys"| replicaworkers
+  replicaworkers -->|"collect jobs"| replica
   endpoint -.->|"private link to"| account
   workers -->|"collect jobs, with private link"| endpoint
   workers -->|"collect jobs over 443, without private link"| account

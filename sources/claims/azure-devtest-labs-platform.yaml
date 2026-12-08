@@ -1,0 +1,372 @@
+document: architecture/reference-architectures/compute/azure-devtest-labs-platform.md
+claims:
+  - id: DTL-001
+    claim: "DevTest Labs lets developers and testers create and manage Azure VMs for development and testing."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-overview
+    quote: "Azure DevTest Labs is a service that enables developers and testers to quickly create and manage Azure virtual machines for development and testing."
+  - id: DTL-002
+    claim: "Lab owners can connect private artefact and template repositories and share them across labs."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-overview
+    quote: "Add the same repositories to multiple labs in your organization to promote consistency, reuse, and sharing."
+  - id: DTL-003
+    claim: "The public artefact repository is available in labs by default."
+    url: https://learn.microsoft.com/azure/devtest-labs/add-artifact-repository
+    quote: "The artifacts in this public repository are available by default in DevTest Labs."
+  - id: DTL-004
+    claim: "Dev/Test subscription offers carry no uptime guarantee."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-guidance-governance-resources
+    quote: "You can use resources within this subscription only for developing and testing applications. There's no uptime guarantee."
+  - id: DTL-005
+    claim: "Azure Backup can back up lab VMs; operators have to arrange it."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-reference-architecture
+    quote: "Azure Backup can provide regular backups for lab VMs."
+  - id: DTL-006
+    claim: "Deleting lab VMs or labs cannot be undone."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-delete-lab-vm
+    quote: "Deleting VMs and labs is permanent, and cannot be undone."
+  - id: DTL-007
+    claim: "Deleting a lab leaves its resource group and manually created resources behind."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-delete-lab-vm
+    quote: "DevTest Labs doesn't delete the lab's resource group itself, and doesn't delete any resources you manually created in the lab's resource group."
+  - id: DTL-008
+    claim: "Manually deleting lab storage account content can corrupt data or break VM creation."
+    url: https://learn.microsoft.com/azure/devtest-labs/encrypt-storage
+    quote: "Most of this information is critical for the lab to operate. Manually deleting storage account information can cause data corruption or VM creation errors."
+  - id: DTL-009
+    claim: "The default lab subnet has a shared public IP enabled, so VMs default to it."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-shared-ip
+    quote: "This configuration creates one public IP address for the entire subnet. Any VMs in this subnet default to using the shared IP."
+  - id: DTL-010
+    claim: "Private-IP lab VMs cannot be reached from the internet by RDP."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-shared-ip
+    quote: "Every private VM uses a private IP address. You can't connect to these VMs from the internet by using Remote Desktop protocol (RDP)."
+  - id: DTL-011
+    claim: "Azure Bastion browser connection removes the need for public IPs on lab VMs."
+    url: https://learn.microsoft.com/azure/devtest-labs/enable-browser-connection-lab-virtual-machines
+    quote: "Azure Bastion provides secure and seamless remote desktop protocol (RDP) and secure shell (SSH) connectivity over transport layer security (TLS), directly from the Azure portal. Lab VMs don't need public IP addresses."
+  - id: DTL-012
+    claim: "Microsoft advises a subscription policy to stop public IP creation, beyond the lab subnet setting."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-guidance-governance-resources
+    quote: "The subscription owner should create a subscription policy preventing public IPs from being created."
+  - id: DTL-013
+    claim: "There are three lab roles: Owner, Contributor and DevTest Labs User."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-concepts
+    quote: "DevTest Labs has three roles that define lab member permissions: Owner, Contributor, and DevTest Labs User."
+  - id: DTL-014
+    claim: "Lab users become Owner of the VMs they create."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-add-devtest-user
+    quote: "Lab users automatically have the Owner role on VMs they create."
+  - id: DTL-015
+    claim: "Each lab has a system-assigned identity, used for environment deployments among other things."
+    url: https://learn.microsoft.com/azure/devtest-labs/configure-lab-identity
+    quote: "Every DevTest Labs is created with a system assigned identity that remains valid for the life of the lab."
+  - id: DTL-016
+    claim: "Artefact repositories can authenticate by managed identity, GitHub app or personal access token."
+    url: https://learn.microsoft.com/azure/devtest-labs/add-artifact-repository
+    quote: "You can choose to authenticate by assigning permissions to a managed identity, by using GitHub app authentication, or by using a PAT."
+  - id: DTL-017
+    claim: "Repository personal access tokens expire and need renewal across labs."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-reference-architecture
+    quote: "PATs for Git repositories typically expire in 90 days, one year, or two years. To ensure continuity, it's important to extend the PAT."
+  - id: DTL-018
+    claim: "Lab OS and data disks are encrypted with platform-managed keys by default."
+    url: https://learn.microsoft.com/azure/devtest-labs/encrypt-disks-customer-managed-keys
+    quote: "In Azure DevTest Labs, all OS disks and data disks created in a lab are encrypted via platform-managed keys."
+  - id: DTL-019
+    claim: "A customer-managed disk key setting applies only to disks created afterwards."
+    url: https://learn.microsoft.com/azure/devtest-labs/encrypt-disks-customer-managed-keys
+    quote: "The disk encryption setting applies to newly created disks in the lab."
+  - id: DTL-020
+    claim: "Customer-managed disk keys need the lab identity to hold Virtual Machine Contributor on the subscription, a broad grant."
+    url: https://learn.microsoft.com/azure/devtest-labs/encrypt-disks-customer-managed-keys
+    quote: "the lab owner needs to explicitly grant the lab's system-assigned identity reader role on the disk encryption set and the virtual machine contributor role on the underlying Azure subscription."
+  - id: DTL-021
+    claim: "The lab storage account is encrypted with a Microsoft-managed key unless a customer key is configured."
+    url: https://learn.microsoft.com/azure/devtest-labs/encrypt-storage
+    quote: "Azure Storage encrypts lab data with a Microsoft-managed key. Optionally, you can manage encryption with your own keys."
+  - id: DTL-022
+    claim: "DevTest Labs has no quotas of its own; subscription quotas of the underlying resources apply."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-reference-architecture
+    quote: "DevTest Labs has no built-in quotas or limits, but other Azure resources that labs use have"
+  - id: DTL-023
+    claim: "A resource group is created per new VM, so resource group quota caps VM and environment count."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-reference-architecture
+    quote: "DevTest Labs creates a resource group for every new VM, and lab users create environments in resource groups."
+  - id: DTL-024
+    claim: "Each lab has a storage account, so the per region per subscription storage account quota limits labs."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-reference-architecture
+    quote: "number of storage accounts per region per subscription is 250 by default. So the maximum number of DevTest Labs in one region is also 250. With a quota increase, you can create as many as 500 storage accounts per region."
+  - id: DTL-025
+    claim: "VM count policies do not limit machines created by environment templates."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-guidance-governance-resources
+    quote: "This option doesn't limit creation by any environments with Resource Manager templates."
+  - id: DTL-026
+    claim: "The allowed VM size policy permits all sizes by default."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-set-lab-policy
+    quote: "This policy limits the VM sizes that users can create in the lab. The default policy setting is All sizes."
+  - id: DTL-027
+    claim: "By default lab users can override or opt out of auto-shutdown."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-set-lab-policy
+    quote: "Lab users can override the lab autoshutdown schedule time, or set no autoshutdown for their VMs. This setting is the default."
+  - id: DTL-028
+    claim: "Auto-shutdown policy changes do not reach existing VMs."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-set-lab-policy
+    quote: "Autoshutdown policy changes apply only to new lab VMs, not to already-existing VMs."
+  - id: DTL-029
+    claim: "Basic load balancer and public IP retirement affects public and shared IP lab VMs, not private ones."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-standard-load-balancer
+    quote: "These retirements will not impact VMs with Private IPs"
+  - id: DTL-030
+    claim: "Standard SKU support in DevTest Labs is still described as preview."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-standard-load-balancer
+    quote: "are currently in preview. For more information about the preview status, see the"
+  - id: DTL-031
+    claim: "With Standard SKU public or shared IPs you must add an NSG that allows inbound traffic."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-standard-load-balancer
+    quote: "You need to create and configure a Network Security Group (NSG) to allow inbound traffic"
+  - id: DTL-032
+    claim: "Azure Deployment Environments retires on 22 February 2027."
+    url: https://learn.microsoft.com/azure/deployment-environments/deployment-environments-retirement-guide
+    quote: "Azure Deployment Environments retires on February 22, 2027. Start developing your retirement plan now"
+  - id: DTL-033
+    claim: "Azure Lab Services retires on 28 June 2027."
+    url: https://learn.microsoft.com/azure/lab-services/retirement-guide
+    quote: "Azure Lab Services will be retired on June 28, 2027"
+  - id: DTL-034
+    claim: "Microsoft Dev Box retires on 18 September 2028."
+    url: https://learn.microsoft.com/azure/dev-box/dev-box-retirement-guide
+    quote: "Microsoft Dev Box retires at 17:00 UTC on 18 September 2028."
+  - id: DTL-035
+    claim: "Windows 365 is the recommended path from Dev Box and is not a one-to-one replacement."
+    url: https://learn.microsoft.com/azure/dev-box/dev-box-retirement-guide
+    quote: "Windows 365 is the recommended path forward, but architecture, licensing, management, networking, image delivery, and developer self-service can differ."
+  - id: DTL-036
+    claim: "The lab resource type is Microsoft.DevTestLab/labs and Microsoft documents it for the AzAPI provider."
+    url: https://learn.microsoft.com/azure/templates/microsoft.devtestlab/labs
+    quote: "type      = \"Microsoft.DevTestLab/labs@2018-09-15\""
+  - id: DTL-037
+    claim: "Lab operations are recorded in the Azure Monitor activity log."
+    url: https://learn.microsoft.com/azure/devtest-labs/activity-logs
+    quote: "to provide information these operations against labs."
+  - id: DTL-038
+    claim: "Activity log alerts can be raised on lab events such as VM creation or deletion."
+    url: https://learn.microsoft.com/azure/devtest-labs/create-alerts
+    quote: "This article explains how to create activity log alerts for labs in Azure DevTest Labs"
+  - id: DTL-039
+    claim: "Lab-level tags are propagated to resources the lab creates."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-configure-cost-management
+    quote: "DevTest Labs automatically propagates tags applied at the lab level to resources created by the lab."
+  - id: DTL-040
+    claim: "New or changed lab tags reach only new resources; existing ones need a script."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-configure-cost-management
+    quote: "After you apply a new tag to your lab, the tag is automatically applied to new lab resources when they're created. If you want to apply a new or updated tag to existing resources, you can use a script to propagate the tag correctly."
+  - id: DTL-041
+    claim: "Billing tag inheritance may be needed for environments and can affect reporting for other subscription resources."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-configure-cost-management
+    quote: "However, it might affect billing reporting for other resources in the subscription."
+  - id: DTL-042
+    claim: "Lab users cannot see their costs without an extra permission."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-configure-cost-management
+    quote: "DevTest Labs users don't automatically have permission to view costs for their resources by using Cost Management."
+  - id: DTL-043
+    claim: "With API versions released after 31 March 2026, new virtual networks default to private subnets."
+    url: https://learn.microsoft.com/azure/virtual-network/ip-services/default-outbound-access
+    quote: "For the API released after March 31, 2026, new virtual networks default to using private subnets."
+  - id: DTL-044
+    claim: "The Basic load balancer was retired on 30 September 2025."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-standard-load-balancer
+    quote: "Azure Basic Load Balancer September 30, 2025"
+  - id: DTL-045
+    claim: "Basic SKU public IP addresses were retired on 30 September 2025."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-standard-load-balancer
+    quote: "Basic SKU Public IP Addresses September 30, 2025"
+  - id: DTL-046
+    claim: "The DevTest Labs rollout for Standard SKUs was expected to finish by 31 March 2025."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-standard-load-balancer
+    quote: "We expect to complete the rollout by March 31, 2025."
+  - id: DTL-047
+    claim: "Public environments is On by default for a new lab."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-create-environment-from-arm
+    quote: "set the Public environments option to On or Off. This option is set to On by default."
+  - id: DTL-048
+    claim: "With the public repository enabled, all its environment templates are available to lab users."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-create-environment-from-arm
+    quote: "all environment templates in the repository are available to your lab users by default."
+  - id: DTL-049
+    claim: "Public environments can be turned off for an existing lab."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-create-environment-from-arm
+    quote: "set the Enable Public Environments for this lab option to Yes or No."
+  - id: DTL-050
+    claim: "Lab users get the Reader role in environments they create by default."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-create-environment-from-arm
+    quote: "By default, lab users are assigned the Reader role in environments they create."
+  - id: DTL-051
+    claim: "The environment user role can be raised to Contributor by a lab setting."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-create-environment-from-arm
+    quote: "set the Resource group user rights option to Contributor."
+  - id: DTL-052
+    claim: "VMs in environments do not support auto-shutdown."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-create-environment-from-arm
+    quote: "for VMs isn't supported."
+  - id: DTL-053
+    claim: "Per-user VM, premium VM and premium disk policies are not enforced on environments."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-create-environment-from-arm
+    quote: "Number of VMs per lab user Number of premium VMs per user Number of premium disks per user"
+  - id: DTL-054
+    claim: "Deployments using earlier API versions keep the earlier outbound behaviour."
+    url: https://learn.microsoft.com/azure/virtual-network/ip-services/default-outbound-access
+    quote: "Deployments that use earlier API versions retain the earlier default behavior."
+  - id: DTL-055
+    claim: "Some tools such as Terraform can specify older API versions."
+    url: https://learn.microsoft.com/azure/virtual-network/ip-services/default-outbound-access
+    quote: "tools like Terraform that can specify older versions"
+  - id: DTL-056
+    claim: "Existing virtual networks are not changed."
+    url: https://learn.microsoft.com/azure/virtual-network/ip-services/default-outbound-access
+    quote: "Existing virtual networks aren't changed."
+  - id: DTL-057
+    claim: "Existing VMs must be stopped and deallocated for a subnet change to apply."
+    url: https://learn.microsoft.com/azure/virtual-network/ip-services/default-outbound-access
+    quote: "Existing virtual machines must be stopped and deallocated for the change of a subnet"
+  - id: DTL-058
+    claim: "Virtual machine count limits are Off by default."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-set-lab-policy
+    quote: "The default setting for both policies is Off."
+  - id: DTL-059
+    claim: "The auto-shutdown schedule is Off by default."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-set-lab-policy
+    quote: "Autoshutdown helps minimize lab waste by shutting down lab VMs at a specific time of day. The default policy setting is Off."
+  - id: DTL-060
+    claim: "The auto-shutdown schedule applies to all lab VMs by default."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-set-lab-policy
+    quote: "By default, the autoshutdown schedule applies to all lab VMs."
+  - id: DTL-061
+    claim: "An auto-shutdown policy option lets users set a time but not opt out."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-set-lab-policy
+    quote: "User sets a schedule and cannot opt out"
+  - id: DTL-062
+    claim: "An auto-shutdown policy option gives users no control over the schedule."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-set-lab-policy
+    quote: "Lab users can't override or opt out of the lab autoshutdown schedule."
+  - id: DTL-063
+    claim: "A VM expiry date deletes the VM automatically."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-use-resource-manager-template
+    quote: "you can automatically delete VMs after a certain date so they don't keep incurring costs."
+  - id: DTL-064
+    claim: "A lab subnet setting allows or disallows public IP creation."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-configure-vnet
+    quote: "Allow public IP creation: Allow or disallow creating public IP addresses in the subnet."
+  - id: DTL-065
+    claim: "A lab subnet setting enables or disables the shared public IP."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-configure-vnet
+    quote: "Enable shared public IP: Enable or disable a"
+  - id: DTL-066
+    claim: "DevTest Labs creates a virtual network for each lab."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-configure-vnet
+    quote: "Azure DevTest Labs creates a new virtual network for each lab."
+  - id: DTL-067
+    claim: "Bastion can be added in a new or existing lab virtual network."
+    url: https://learn.microsoft.com/azure/devtest-labs/enable-browser-connection-lab-virtual-machines
+    quote: "Deploy Azure Bastion in your existing lab virtual network"
+  - id: DTL-068
+    claim: "The documented Bastion steps include a Bastion public IP address."
+    url: https://learn.microsoft.com/azure/devtest-labs/enable-browser-connection-lab-virtual-machines
+    quote: "Accept or configure the values in the Azure Bastion host name and Azure Bastion public IP address fields."
+  - id: DTL-069
+    claim: "Connecting needs VM ownership and the DevTest Labs User role."
+    url: https://learn.microsoft.com/azure/devtest-labs/enable-browser-connection-lab-virtual-machines
+    quote: "you need ownership access to the VM and at least DevTest Labs User role in the lab."
+  - id: DTL-070
+    claim: "Azure Bastion connections need Reader roles on the VM, NIC and Bastion resource."
+    url: https://learn.microsoft.com/azure/bastion/bastion-faq
+    quote: "Reader role on the virtual machine. Reader role on the NIC with private IP of the virtual machine. Reader role on the Azure Bastion resource."
+  - id: DTL-071
+    claim: "A default NSG rule allows inbound traffic within the virtual network."
+    url: https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview
+    quote: "AllowVNetInBound"
+  - id: DTL-072
+    claim: "NSG rule sources and destinations are addresses, service tags or application security groups."
+    url: https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview
+    quote: "a service tag, or an application security group."
+  - id: DTL-073
+    claim: "A NAT gateway needs a public IP address or prefix to operate."
+    url: https://learn.microsoft.com/azure/nat-gateway/faq
+    quote: "it's not operational until you attach at least one public IP address or prefix and a subnet."
+  - id: DTL-074
+    claim: "A proxy that blocks traffic needs an exception for the lab artefact storage account."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-guidance-governance-resources
+    quote: "do not forget to add exceptions to the lab’s artifact storage account"
+  - id: DTL-075
+    claim: "Only active Visual Studio subscribers can use resources in an enterprise Dev/Test subscription."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-guidance-governance-resources
+    quote: "can use Azure resources running within an enterprise Dev/Test subscription."
+  - id: DTL-076
+    claim: "VM cores are limited per subscription."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-guidance-governance-resources
+    quote: "the resources (VM cores, public IP addresses, and so on) that are used are limited per subscription."
+  - id: DTL-077
+    claim: "VM creation can fail when no IP address is available."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-guidance-governance-resources
+    quote: "To ensure that VMs in the lab don't fail to be created"
+  - id: DTL-078
+    claim: "A subscription can hold 4,000 role assignments."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-reference-architecture
+    quote: "Azure has a limit of 4,000 role assignments per subscription"
+  - id: DTL-079
+    claim: "Each lab VM uses two role assignments."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-reference-architecture
+    quote: "So each lab VM uses two role assignments."
+  - id: DTL-080
+    claim: "A separate key vault is created for each user who saves a secret, in the lab's resource group."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-store-secrets-in-key-vault
+    quote: "The first time a user saves a secret, DevTest Labs automatically creates a key vault in the same resource group as the lab, and stores the secret. DevTest Labs creates a separate key vault for each user."
+  - id: DTL-081
+    claim: "Lab secrets include Windows passwords, SSH keys and personal access tokens."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-store-secrets-in-key-vault
+    quote: "Secrets include passwords for your Windows VMs, public SSH keys for your Linux VMs, or personal access token"
+  - id: DTL-082
+    claim: "Deleting a VM leaves its key vault."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-delete-lab-vm
+    quote: "The VM's key vault in the lab's resource group."
+  - id: DTL-083
+    claim: "A lab groups resources such as VMs."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-concepts
+    quote: "A DevTest Labs lab is the infrastructure that encompasses a group of resources such as VMs."
+  - id: DTL-084
+    claim: "Artefacts are tools, actions or software added to lab VMs."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-concepts
+    quote: "Artifacts are tools, actions, or software you can add to lab VMs during or after VM creation."
+  - id: DTL-085
+    claim: "A base image is a VM image that can have software preinstalled."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-concepts
+    quote: "A base image is a VM image that can have software and settings preinstalled and configured."
+  - id: DTL-086
+    claim: "A custom image is made from an existing VM or VHD."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-concepts
+    quote: "A custom image is a VM image created from an existing VM or virtual hard disk (VHD)"
+  - id: DTL-087
+    claim: "A formula is a list of default property values."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-concepts
+    quote: "A formula is a list of default property values for creating a lab VM"
+  - id: DTL-088
+    claim: "An environment is a collection of resources defined by an ARM template."
+    url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-concepts
+    quote: "A DevTest Labs environment is a collection of Azure platform-as-a-service (PaaS) resources"
+unverified:
+  - "Whether a VM expiry date can be changed after creation."
+  - "Whether a shared or peered Azure Bastion works with the lab Connect via Bastion feature."
+  - "Whether a public IP deny policy affects lab creation."
+  - "Who can read the per-user key vaults, their soft-delete behaviour and what lab deletion does to them."
+  - "Which charges continue after a lab VM is shut down, and Bastion, backup and outbound pricing."
+  - "No service-specific reliability guide, availability zone behaviour, region failover, SLA, RPO or RTO for DevTest Labs was found by Microsoft Learn search."
+  - "The list of regions where DevTest Labs is available."
+  - "No retirement announcement for DevTest Labs was found; that is not a support commitment."
+  - "Whether Standard load balancer and public IP support has left preview; the page still says preview and also gives a rollout date of 31 March 2025."
+  - "Subscription resource group limit is stated as 980 on the enterprise reference architecture page and 800 on the governance page."
+  - "Minimum TLS settings for lab resources."
+  - "Private endpoint support for the lab, its storage account or its key vault."
+  - "Diagnostic settings or platform metrics for the lab resource itself."
+  - "DevTest Labs service charge; no pricing statement was fetched."
+  - "azurerm provider resource names (for example for labs, policies and virtual networks); not documented on Microsoft Learn pages fetched."
+  - "Azure Verified Module status for Terraform. The Learn template page lists a Bicep AVM module for DevTest Lab and no Terraform one."
+  - "Azure Policy, Checkov or OPA coverage specific to lab resources."

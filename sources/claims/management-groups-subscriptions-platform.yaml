@@ -1,0 +1,436 @@
+document: architecture/reference-architectures/governance/management-groups-subscriptions-platform.md
+claims:
+  # Scope
+  - id: C1
+    claim: "Management groups are a governance scope above subscriptions and their conditions are inherited."
+    url: https://learn.microsoft.com/azure/governance/management-groups/overview
+    quote: "When you organize subscriptions into management groups, the governance conditions that you apply cascade by inheritance to all associated subscriptions."
+  - id: C2
+    claim: "All subscriptions in one management group must trust the same Entra tenant."
+    url: https://learn.microsoft.com/azure/governance/management-groups/overview
+    quote: "However, all subscriptions within a single management group must trust the same Microsoft Entra tenant."
+  - id: C3
+    claim: "Subscriptions are units of management, billing and scale."
+    url: https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/design-area/resource-org-subscriptions
+    quote: "Subscriptions are a unit of management, billing, and scale within Azure."
+  - id: C4
+    claim: "The root management group cannot be moved or deleted."
+    url: https://learn.microsoft.com/azure/governance/management-groups/overview
+    quote: "The root management group can't be moved or deleted, unlike other management groups."
+  - id: C5
+    claim: "Subscriptions are not tied to a region, so one per region is not needed."
+    url: https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/design-area/resource-org-subscriptions
+    quote: "Subscriptions aren't tied to a specific region, and you can treat them as global subscriptions."
+
+  # Availability, recovery and data loss
+  - id: C6
+    claim: "Management groups and subscriptions are global scopes, so resource group failover behaviour does not apply to them."
+    url: https://learn.microsoft.com/azure/reliability/reliability-resource-manager
+    quote: "Management groups and subscriptions are global scopes that aren't associated with a specific Azure region, so resource-group failover behavior doesn't apply to operations at those scopes."
+  - id: C7
+    claim: "Resource Manager regional resilience is managed by Microsoft and cannot be configured or triggered by the customer."
+    url: https://learn.microsoft.com/azure/reliability/reliability-resource-manager
+    quote: "You don't enable, disable, or configure it, and you can't select a backup region or initiate cross-region failover."
+  - id: C8
+    claim: "Microsoft publishes no uniform expected control-plane metadata loss for a region outage."
+    url: https://learn.microsoft.com/azure/reliability/reliability-resource-manager
+    quote: "Microsoft doesn't publish a uniform expected amount of control-plane metadata loss for a region outage."
+  - id: C9
+    claim: "Keep intended configuration in source control as infrastructure as code and test redeploying it."
+    url: https://learn.microsoft.com/azure/reliability/reliability-resource-manager
+    quote: "Regularly test that you can reconcile or redeploy the configuration from this known source of truth."
+  - id: C10
+    claim: "Cancelled subscription data is kept 30 to 90 days before permanent deletion."
+    url: https://learn.microsoft.com/azure/cost-management-billing/manage/cancel-azure-subscription
+    quote: "When your subscription is canceled, Microsoft waits 30 to 90 days before permanently deleting your data in case you need to access it or recover your data."
+  - id: C11
+    claim: "A cancelled subscription is deleted automatically after 90 days."
+    url: https://learn.microsoft.com/azure/cost-management-billing/manage/cancel-azure-subscription
+    quote: "The subscription is automatically deleted 90 days after you cancel a subscription."
+  - id: C12
+    claim: "The CAF hierarchy page gives a shorter 30 to 60 day window for Decommissioned subscriptions."
+    url: https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/design-area/resource-org-management-groups
+    quote: "You move canceled landing zones to this management group, and then Azure deletes them after 30-60 days."
+  - id: C13
+    claim: "Cancellation disables services, deallocates VMs, frees temporary IP addresses and makes storage read-only."
+    url: https://learn.microsoft.com/azure/cost-management-billing/manage/cancel-azure-subscription
+    quote: "After you cancel, your services are disabled. That means your virtual machines are deallocated, temporary IP addresses are freed, and storage is read-only."
+  - id: C14
+    claim: "A management group can be deleted only when it has no child groups or subscriptions."
+    url: https://learn.microsoft.com/azure/governance/management-groups/manage
+    quote: "There are no child management groups or subscriptions under the management group."
+
+  # Networking
+  - id: C15
+    claim: "Virtual networks cannot be shared across subscriptions; connect them, for example with peering."
+    url: https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/design-area/resource-org-subscriptions
+    quote: "You can't share virtual networks across subscriptions, but you can connect them with different technologies like virtual network peering or ExpressRoute."
+  - id: C16
+    claim: "Vending automation should avoid overlapping IP addresses in one routing domain."
+    url: https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/design-area/subscription-vending
+    quote: "As general guidance, never use overlapping IP addresses in a single routing domain."
+
+  # Identity
+  - id: C17
+    claim: "No one has root management group access by default; Global Administrators can elevate."
+    url: https://learn.microsoft.com/azure/governance/management-groups/overview
+    quote: "No one has default access to the root management group. Microsoft Entra Global Administrators are the only users who can elevate themselves to gain access."
+  - id: C18
+    claim: "By default any principal in the tenant can create management groups."
+    url: https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/design-area/resource-org-management-groups
+    quote: "By default, any principal, like a user principal or service principal, within a Microsoft Entra tenant can create new management groups."
+  - id: C19
+    claim: "New subscriptions join the root management group by default."
+    url: https://learn.microsoft.com/azure/governance/management-groups/how-to/protect-resource-hierarchy
+    quote: "By default, a new subscription that you add in a tenant becomes a member of the root management group."
+  - id: C20
+    claim: "Workload teams should get access at subscription or resource group scope, not management group scope."
+    url: https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/design-area/resource-org-management-groups
+    quote: "Instead, assign permissions at the individual subscription or resource group scopes that they require access to."
+  - id: C21
+    claim: "Platform access at management group scope should be controlled with PIM."
+    url: https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/design-area/resource-org-management-groups
+    quote: "However, this should be controlled via privileged identity management (PIM) to ensure that the permissions are only granted when needed."
+  - id: C22
+    claim: "PIM needs Microsoft Entra ID P2 or Microsoft Entra ID Governance licences."
+    url: https://learn.microsoft.com/entra/id-governance/licensing-fundamentals
+    quote: "You need either Microsoft Entra ID Governance licenses or Microsoft Entra ID P2 licenses to use PIM and all of its settings."
+  - id: C23
+    claim: "Transferring a subscription to another directory permanently deletes role assignments and custom roles."
+    url: https://learn.microsoft.com/azure/role-based-access-control/transfer-subscription
+    quote: "all role assignments and custom roles in Azure role-based access control (Azure RBAC) are permanently deleted from the source directory and aren't transferred to the target directory."
+  - id: C24
+    claim: "Managed identities break on a directory transfer."
+    url: https://learn.microsoft.com/azure/role-based-access-control/transfer-subscription
+    quote: "As a result, any existing system-assigned or user-assigned managed identities will be broken."
+  - id: C25
+    claim: "A move can be blocked when it would separate a role assignment from its custom role definition."
+    url: https://learn.microsoft.com/azure/governance/management-groups/overview
+    quote: "In this scenario, an error is received that says the move isn't allowed because it breaks this relationship."
+  - id: C26
+    claim: "Custom roles with data actions cannot be assigned at management group scope."
+    url: https://learn.microsoft.com/azure/governance/management-groups/overview
+    quote: "Custom roles with DataActions can't be assigned at the management group scope."
+
+  # Encryption: no hierarchy-specific encryption setting found (see unverified)
+
+  # Limits
+  - id: C27
+    claim: "A directory supports 10,000 management groups."
+    url: https://learn.microsoft.com/azure/governance/management-groups/overview
+    quote: "A single directory can support 10,000 management groups."
+  - id: C28
+    claim: "The tree has up to six levels of depth, excluding root and subscription levels."
+    url: https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/design-area/resource-org-management-groups
+    quote: "A management group tree can support up to six levels of depth. This limit doesn't include the tenant root level or the subscription level."
+  - id: C29
+    claim: "Each management group and subscription has only one parent."
+    url: https://learn.microsoft.com/azure/governance/management-groups/overview
+    quote: "Each management group and subscription can support only one parent."
+  - id: C30
+    claim: "There is a fixed limit of 500 role assignments per management group."
+    url: https://learn.microsoft.com/azure/role-based-access-control/troubleshoot-limits
+    quote: "Azure supports up to 500 role assignments per management group. This limit is different than the role assignments limit per subscription."
+  - id: C31
+    claim: "Resource Manager can cache the hierarchy for up to 30 minutes."
+    url: https://learn.microsoft.com/azure/governance/management-groups/overview
+    quote: "Azure Resource Manager caches details of the management group hierarchy for up to 30 minutes."
+  - id: C32
+    claim: "Subscription quotas apply per region and do not guarantee capacity."
+    url: https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/design-area/resource-org-subscriptions
+    quote: "Consider that subscription quotas aren't capacity guarantees and are applied on a per-region basis."
+
+  # SKUs and agreement types
+  - id: C33
+    claim: "Management groups are not supported in cost management features for MCA subscriptions."
+    url: https://learn.microsoft.com/azure/governance/management-groups/overview
+    quote: "Management groups aren't currently supported in cost management features for Microsoft Customer Agreement (MCA) subscriptions."
+  - id: C34
+    claim: "Programmatic subscription creation needs a commercial agreement; configuration automation does not."
+    url: https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/design-area/subscription-vending
+    quote: "You need a commercial agreement to create an Azure Subscription programmatically, but you can automate all aspects of subscription configuration without a commercial agreement."
+  - id: C35
+    claim: "CSP subscriptions cannot change Entra directory."
+    url: https://learn.microsoft.com/azure/role-based-access-control/transfer-subscription
+    quote: "For Azure Cloud Solution Providers (CSP) subscriptions, changing the Microsoft Entra directory for the subscription isn't supported."
+
+  # Deployment risks and recommendations
+  - id: C36
+    claim: "Anything assigned at the root applies to every resource in the directory, so keep it to must-have items."
+    url: https://learn.microsoft.com/azure/governance/management-groups/overview
+    quote: "Any assignment of user access or policy on the root management group applies to all resources within the directory."
+  - id: C37
+    claim: "Keep the hierarchy flat, ideally three to four levels."
+    url: https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/design-area/resource-org-management-groups
+    quote: "Keep the management group hierarchy reasonably flat, ideally with no more than three to four levels."
+  - id: C38
+    claim: "Do not create management groups for environments; separate environments by subscription."
+    url: https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/design-area/resource-org-management-groups
+    quote: "Don't create management groups for production, testing, and development environments."
+  - id: C39
+    claim: "Use separate platform subscriptions and do not combine platform responsibilities."
+    url: https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/design-area/resource-org-subscriptions
+    quote: "Do not combine platform responsibilities into a single subscription."
+  - id: C40
+    claim: "A default management group can be set so new subscriptions do not land at the root."
+    url: https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/design-area/resource-org-management-groups
+    quote: "Configure a default, dedicated management group for new subscriptions. This group ensures that no subscriptions go under the root management group."
+  - id: C41
+    claim: "Subscription transfers into and out of the tenant can be prevented by setting."
+    url: https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/design-area/resource-org-subscriptions
+    quote: "Configure the following settings to prevent users from transferring Azure subscriptions to or from your Microsoft Entra tenant"
+  - id: C42
+    claim: "Vending intake should collect budget, owner, networking, criticality and confidentiality."
+    url: https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/design-area/subscription-vending
+    quote: "These requirements should include anticipated budgets, subscription owners, networking expectations, and business criticality & confidentiality classification."
+  - id: C43
+    claim: "Moving a subscription moves all of its historical cost between management groups."
+    url: https://learn.microsoft.com/azure/cost-management-billing/cost-management-billing-overview
+    quote: "All historical costs are returned for management groups based on the subscriptions currently within that hierarchy. When a subscription moves, all historical cost moves."
+
+  # Retirements
+  - id: C44
+    claim: "Azure Blueprints retires on 31 January 2027, with a phased retirement from 31 July 2026."
+    url: https://learn.microsoft.com/azure/governance/blueprints/overview
+    quote: "Azure Blueprints (Preview) is being retired on January 31, 2027, with a phased retirement that began July 31, 2026."
+
+  # Terraform resources
+  - id: C45
+    claim: "Management groups are deployable with AzAPI as Microsoft.Management/managementGroups."
+    url: https://learn.microsoft.com/azure/templates/microsoft.management/managementgroups
+    quote: "To create a Microsoft.Management/managementGroups resource, add the following Terraform to your template."
+  - id: C46
+    claim: "Microsoft.Management/managementGroups/subscriptions moves an existing subscription."
+    url: https://learn.microsoft.com/azure/templates/microsoft.management/managementgroups/subscriptions
+    quote: "Use the Microsoft.Management/managementGroups/subscriptions resource to move an existing subscription to a new management group."
+  - id: C47
+    claim: "Microsoft.Management/managementGroups/settings sets the default group for new subscriptions."
+    url: https://learn.microsoft.com/azure/templates/microsoft.management/managementgroups/settings
+    quote: "Settings that sets the default Management Group under which new subscriptions get added in this tenant."
+  - id: C48
+    claim: "Microsoft.Subscription/aliases can also create an alias for an existing subscription."
+    url: https://learn.microsoft.com/azure/templates/microsoft.subscription/aliases
+    quote: "This parameter can be used to create alias for existing subscription Id"
+
+  # Monitoring
+  - id: C49
+    claim: "A diagnostic setting on the top management group does not capture every subscription activity log event."
+    url: https://learn.microsoft.com/azure/azure-monitor/fundamentals/activity-log
+    quote: "A diagnostic setting on the highest-level management group is sufficient for management group events, but it doesn't capture every subscription-level activity log event."
+  - id: C50
+    claim: "Activity log events are kept 90 days unless exported."
+    url: https://learn.microsoft.com/azure/azure-monitor/fundamentals/activity-log
+    quote: "Azure retains activity log events for 90 days and then deletes them."
+  - id: C51
+    claim: "Enable Service Health on every subscription."
+    url: https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/design-area/resource-org-subscriptions
+    quote: "Always enable Azure Service Health on every subscription to get alerts and guidance when Azure service issues affect resources in your subscriptions."
+
+  # Cost
+  - id: C52
+    claim: "Budgets audit spend and are not hard limits."
+    url: https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/design-area/subscription-vending
+    quote: "Budgets are useful for auditing spending against current and forecast usage, but they aren't hard limits."
+  - id: C53
+    claim: "Azure Monitor features enabled by default carry no charge."
+    url: https://learn.microsoft.com/azure/azure-monitor/fundamentals/cost-usage
+    quote: "Features of Azure Monitor that are enabled by default don't incur any charge."
+
+  # Added 2026-12-08 after review findings
+  - id: C54
+    claim: "A transfer of a key vault that other resources depend on for encryption can be unrecoverable."
+    url: https://learn.microsoft.com/azure/role-based-access-control/transfer-subscription
+    quote: "If you're using encryption at rest for a resource, such as a storage account or SQL database, that has a dependency on a key vault that is being transferred, it can lead to an unrecoverable scenario."
+  - id: C55
+    claim: "A transfer affects all Azure Policy objects."
+    url: https://learn.microsoft.com/azure/role-based-access-control/transfer-subscription
+    quote: "All Azure Policy objects, including custom definitions, assignments, exemptions, and compliance data."
+  - id: C56
+    claim: "Key vaults need a new tenant ID and access policies after a transfer."
+    url: https://learn.microsoft.com/azure/role-based-access-control/transfer-subscription
+    quote: "You must update the tenant ID associated with the key vaults. You must remove and add new access policies."
+  - id: C57
+    claim: "AKS clusters cannot be transferred."
+    url: https://learn.microsoft.com/azure/role-based-access-control/transfer-subscription
+    quote: "You cannot transfer your AKS cluster and its associated resources to a different directory."
+  - id: C58
+    claim: "Azure SQL databases with Entra authentication cannot be transferred."
+    url: https://learn.microsoft.com/azure/role-based-access-control/transfer-subscription
+    quote: "You cannot transfer an Azure SQL database with Microsoft Entra authentication enabled to a different directory."
+  - id: C59
+    claim: "MySQL with Entra authentication cannot be transferred."
+    url: https://learn.microsoft.com/azure/role-based-access-control/transfer-subscription
+    quote: "You cannot transfer an Azure database for MySQL (Single and Flexible server) with Microsoft Entra authentication enabled to a different directory."
+  - id: C60
+    claim: "PostgreSQL with Entra authentication or CMK cannot be transferred unless disabled first."
+    url: https://learn.microsoft.com/azure/role-based-access-control/transfer-subscription
+    quote: "You cannot transfer an Azure Database for PostgreSQL with Microsoft Entra authentication or with Customer Managed Key enabled to a different directory. You have to disable these features first"
+  - id: C61
+    claim: "The transfer impact list is not comprehensive."
+    url: https://learn.microsoft.com/azure/role-based-access-control/transfer-subscription
+    quote: "This article tries to cover most of the Azure services that depend heavily on security principals, but isn't comprehensive."
+  - id: C62
+    claim: "Manual deletion is available 3 days after cancelling, or 7 days for field and partner channel."
+    url: https://learn.microsoft.com/azure/cost-management-billing/manage/cancel-azure-subscription
+    quote: "isn't available until 3 days after you cancel your subscription for customer led subscriptions or 7 days for field and partner channel subscriptions"
+  - id: C63
+    claim: "Removal through Support allows seven days to reactivate."
+    url: https://learn.microsoft.com/azure/cost-management-billing/manage/cancel-azure-subscription
+    quote: "the process only allows seven days to reactivate the subscription"
+  - id: C64
+    claim: "SaaS subscriptions must be cancelled by hand, except pay-as-you-go ones."
+    url: https://learn.microsoft.com/azure/cost-management-billing/manage/cancel-azure-subscription
+    quote: "You must manually cancel your SaaS subscriptions before you cancel your Azure subscription. Only pay-as-you-go SaaS subscriptions get canceled automatically"
+  - id: C65
+    claim: "No new blueprint definitions from 31 July 2026."
+    url: https://learn.microsoft.com/azure/governance/blueprints/blueprint-retirement
+    quote: "New blueprint definitions and versions can no longer be created."
+  - id: C66
+    claim: "From 31 October 2026 definitions cannot change and no new assignments."
+    url: https://learn.microsoft.com/azure/governance/blueprints/blueprint-retirement
+    quote: "Existing blueprint definitions can no longer be modified. New blueprint assignments can no longer be created."
+  - id: C67
+    claim: "From 31 December 2026 assignments cannot change."
+    url: https://learn.microsoft.com/azure/governance/blueprints/blueprint-retirement
+    quote: "Existing blueprint assignments can no longer be modified."
+  - id: C68
+    claim: "Unexported blueprint objects are deleted at retirement."
+    url: https://learn.microsoft.com/azure/governance/blueprints/blueprint-retirement
+    quote: "Blueprint definitions, versions, and assignments that aren't exported are automatically deleted."
+  - id: C69
+    claim: "Blueprint locks stop and resources remain."
+    url: https://learn.microsoft.com/azure/governance/blueprints/blueprint-retirement
+    quote: "stop functioning. Resources created through blueprints remain and aren't deleted."
+  - id: C70
+    claim: "Configure a limited list of exempted users."
+    url: https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/design-area/resource-org-subscriptions
+    quote: "Configure a limited list of exempted users"
+  - id: C71
+    claim: "Transfers are blocked by default since May 2026."
+    url: https://learn.microsoft.com/azure/cost-management-billing/manage/manage-azure-subscription-policy
+    quote: "Subscriptions can no longer be transferred in to or out of your directory unless a global administrator explicitly allows it."
+  - id: C72
+    claim: "An earlier explicit transfer policy still applies."
+    url: https://learn.microsoft.com/azure/cost-management-billing/manage/manage-azure-subscription-policy
+    quote: "If your organization previously set an explicit policy, that choice continues to be respected"
+  - id: C73
+    claim: "Editing transfer policy needs an elevated Global Administrator."
+    url: https://learn.microsoft.com/azure/cost-management-billing/manage/manage-azure-subscription-policy
+    quote: "Before editing subscription policies, the global administrator must Elevate access to manage all Azure subscriptions and management groups"
+  - id: C74
+    claim: "Elevation assigns User Access Administrator at root scope."
+    url: https://learn.microsoft.com/azure/role-based-access-control/elevate-access-global-admin
+    quote: "When you elevate your access, you are assigned the User Access Administrator role in Azure at root scope"
+  - id: C75
+    claim: "Elevation is logged in Entra audit logs and Azure activity logs."
+    url: https://learn.microsoft.com/azure/role-based-access-control/elevate-access-global-admin
+    quote: "Elevate access log entries appear in both the Microsoft Entra directory audit logs and the Azure activity logs."
+  - id: C76
+    claim: "Elevation entries in Entra audit logs are in preview."
+    url: https://learn.microsoft.com/azure/role-based-access-control/elevate-access-global-admin
+    quote: "Elevate access log entries in the Microsoft Entra directory audit logs is currently in preview."
+  - id: C77
+    claim: "Hierarchy Settings Administrator can read and write hierarchy settings."
+    url: https://learn.microsoft.com/azure/governance/management-groups/how-to/protect-resource-hierarchy
+    quote: "Both of these operations are available in the Azure built-in role Hierarchy Settings Administrator."
+  - id: C78
+    claim: "Authorisation for group creation is a hierarchy setting."
+    url: https://learn.microsoft.com/azure/governance/management-groups/how-to/protect-resource-hierarchy
+    quote: "A value of true enables this method of protecting your management group hierarchy."
+  - id: C79
+    claim: "Creating child groups then needs write on the root group."
+    url: https://learn.microsoft.com/azure/governance/management-groups/how-to/protect-resource-hierarchy
+    quote: "To create child management groups, a user requires the Microsoft.Management/managementGroups/write operation on the root management group."
+  - id: C80
+    claim: "An alias creates but does not update a subscription."
+    url: https://learn.microsoft.com/azure/templates/microsoft.subscription/aliases
+    quote: "resource to create a new subscription, but not to update an existing subscription. if you attempt to update properties through the aliases resource type, those changes aren't retained."
+  - id: C81
+    claim: "No ingestion charge for activity logs in Log Analytics; retention charged past 90 days."
+    url: https://learn.microsoft.com/azure/azure-monitor/fundamentals/activity-log
+    quote: "There are no data ingestion charges for activity logs. Retention charges for activity logs apply only to the period extended past the default retention period of 90 days."
+  - id: C82
+    claim: "Requests refused at authorisation create no activity log entry."
+    url: https://learn.microsoft.com/azure/azure-monitor/fundamentals/activity-log
+    quote: "Requests that Azure Resource Manager rejects during authentication or authorization before an operation starts don't generate Activity Log entries."
+  - id: C83
+    claim: "Role assignment conditions can constrain roles and principals."
+    url: https://learn.microsoft.com/azure/role-based-access-control/delegate-role-assignments-overview
+    quote: "constrain the roles that Dara can assign, constrain the principals that Dara can assign roles to"
+  - id: C84
+    claim: "Management group diagnostic settings are enabled through the REST API."
+    url: https://learn.microsoft.com/azure/governance/management-groups/overview
+    quote: "By using the Azure Resource Manager REST API, you can enable diagnostic settings on a management group"
+  - id: C85
+    claim: "Moving needs management group and role assignment write on the child."
+    url: https://learn.microsoft.com/azure/governance/management-groups/overview
+    quote: "Management group write permissions and role assignment write permissions on the child subscription or management group."
+  - id: C86
+    claim: "Corp, Online and Local are a starting point."
+    url: https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/design-area/resource-org-management-groups
+    quote: "management groups provide an ideal starting point."
+  - id: C87
+    claim: "Online is for workloads that may need direct internet connectivity or no virtual network."
+    url: https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/design-area/resource-org-management-groups
+    quote: "This group is for workloads that might require direct internet inbound or outbound connectivity or for workloads that might not require a virtual network."
+  - id: C88
+    claim: "Corp is for workloads needing corporate network connectivity through the hub."
+    url: https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/design-area/resource-org-management-groups
+    quote: "This group is for workloads that require connectivity or hybrid connectivity with the corporate network via the hub in the connectivity subscription."
+  - id: C89
+    claim: "Local is for Azure Local clusters and their workloads."
+    url: https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/design-area/resource-org-management-groups
+    quote: "This group is for workloads that are running on Azure Local clusters and also for the Azure Local clusters themselves."
+  - id: C90
+    claim: "Sandboxes are isolated from corp and online."
+    url: https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/design-area/resource-org-management-groups
+    quote: "These subscriptions are securely isolated from the corporate and online landing zones."
+  - id: C91
+    claim: "Parent permissions do not apply when a parent is the root management group."
+    url: https://learn.microsoft.com/azure/governance/management-groups/overview
+    quote: "if the target or the existing parent management group is the root management group, the permission requirements don't apply."
+  - id: C92
+    claim: "Only a subscription Owner sees and uses the portal Delete option."
+    url: https://learn.microsoft.com/azure/cost-management-billing/manage/cancel-azure-subscription
+    quote: "You must be assigned the Subscription Owner role to see and use the Delete option"
+  - id: C93
+    claim: "Only a Global Administrator with a direct role assignment can edit subscription policies."
+    url: https://learn.microsoft.com/azure/cost-management-billing/manage/manage-azure-subscription-policy
+    quote: "with direct role assignment can edit subscription policies"
+  - id: C94
+    claim: "Resource Policy Contributor can assign policy on a management group."
+    url: https://learn.microsoft.com/azure/governance/management-groups/overview
+    quote: "Resource Policy Contributor"
+  - id: C95
+    claim: "Role Based Access Control Administrator can create role assignments at the specified scope."
+    url: https://learn.microsoft.com/azure/role-based-access-control/delegate-role-assignments-overview
+    quote: "Create a role assignment at the specified scope"
+  - id: C96
+    claim: "Monitoring Contributor can create and edit diagnostic settings."
+    url: https://learn.microsoft.com/azure/azure-monitor/fundamentals/roles-permissions-security
+    quote: "Create and edit diagnostic settings"
+  - id: C97
+    claim: "A storage account or event hub destination also needs ListKeys on the target."
+    url: https://learn.microsoft.com/azure/azure-monitor/fundamentals/roles-permissions-security
+    quote: "Creating a diagnostic setting that sends data to a storage account or streams to an event hub also requires the ListKeys prerequisite."
+  - id: C98
+    claim: "General Microsoft Entra diagnostic settings need Security Administrator access."
+    url: https://learn.microsoft.com/entra/identity/monitoring-health/howto-configure-diagnostic-settings
+    quote: "access to create general diagnostic settings for the Microsoft Entra tenant."
+
+unverified:
+  - "Access needed to create a management group diagnostic setting, and to create budgets."
+  - "Any charge for management groups or subscriptions themselves: no Microsoft Learn statement seen."
+  - "Encryption or customer-managed key settings for management group metadata: no statement seen."
+  - "Private network access to management group operations specifically: not checked."
+  - "SLA, recovery time or recovery point specific to management groups: only Resource Manager guidance seen."
+  - "Whether a deleted management group can be restored: no statement seen."
+  - "Default number of subscriptions allowed per billing account: only a Microsoft Q&A answer seen, not documentation."
+  - "Sovereign cloud differences for management groups."
+  - "Azure Verified Module status for management groups and vending: the GitHub indexes were not rechecked."
+  - "Pipeline support for managed identity or workload identity federation."
+  - "Destroy behaviour of Terraform providers and modules for subscriptions, placements and management groups."
+  - "Charges for alert rules."
+  - "Whether role assignment conditions stop the vending identity assigning privileged roles or roles to itself at the chosen scopes."
+  - "Which Microsoft Entra log records a credential change on an automation identity."
+  - "Enforcement mechanisms for the default group baseline: candidates only, not designed or tested."

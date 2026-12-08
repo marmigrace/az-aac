@@ -1,0 +1,223 @@
+document: architecture/patterns/containers/containerapps-standard.md
+claims:
+  - id: C1
+    claim: "An environment is the boundary around a group of apps and jobs."
+    url: https://learn.microsoft.com/azure/container-apps/environment
+    quote: "A Container Apps environment is a secure boundary around one or more container apps and jobs."
+  - id: C2
+    claim: "Separate environments are advised where apps must not share compute or must be isolated by team or stage."
+    url: https://learn.microsoft.com/azure/container-apps/environment
+    quote: "Be isolated due to team or environment usage (for example, test vs. production)"
+  - id: C3
+    claim: "Workload profiles environments are the default; Consumption-only environments are legacy."
+    url: https://learn.microsoft.com/azure/container-apps/environment
+    quote: "Workload profiles environments (the default) and Consumption only environments (legacy)."
+  - id: C4
+    claim: "Workload profiles come as Consumption, Dedicated and Flex types."
+    url: https://learn.microsoft.com/azure/container-apps/workload-profiles-overview
+    quote: "Azure Container Apps supports three workload profile types: Consumption, Dedicated, and Flex."
+  - id: C5
+    claim: "The Consumption profile offers 0.25 to 4 vCPU and 0.5 to 8 GiB per replica in all supported regions."
+    url: https://learn.microsoft.com/azure/container-apps/workload-profiles-overview
+    quote: "**Consumption** | 0.25-4 | 0.5-8 GiB |  | All supported regions | per replica"
+  - id: C6
+    claim: "Zone redundancy is chosen when the environment is created and cannot be changed later."
+    url: https://learn.microsoft.com/azure/reliability/reliability-container-apps
+    quote: "Enable zone redundancy during environment creation.** This setting can't be changed after the environment is created."
+  - id: C7
+    claim: "Zone redundancy needs the environment in a virtual network in a zonal region."
+    url: https://learn.microsoft.com/azure/reliability/reliability-container-apps
+    quote: "Deploy a Container Apps environment in a virtual network.** The virtual network must be in a region that supports availability zones."
+  - id: C8
+    claim: "At least two minimum replicas are needed to spread an app across zones."
+    url: https://learn.microsoft.com/azure/reliability/reliability-container-apps
+    quote: "Set your minimum replica count to at least two to ensure distribution across multiple availability zones."
+  - id: C9
+    claim: "Zone redundancy adds no charge."
+    url: https://learn.microsoft.com/azure/reliability/reliability-container-apps
+    quote: "You don't incur extra charges beyond standard Container Apps pricing when you enable zone redundancy."
+  - id: C10
+    claim: "The availability SLA depends on the scale rules set on the apps."
+    url: https://learn.microsoft.com/azure/reliability/reliability-container-apps
+    quote: "The availability SLA for Container Apps is based on the scale rules that you set on your apps."
+  - id: C11
+    claim: "Container Apps is a single-region service, so regional recovery means deploying environments in other regions."
+    url: https://learn.microsoft.com/azure/reliability/reliability-container-apps
+    quote: "Container Apps is a single-region service. If the region becomes unavailable, your environment and apps are also unavailable."
+  - id: C12
+    claim: "The service has no built-in backup of apps or data."
+    url: https://learn.microsoft.com/azure/reliability/reliability-container-apps
+    quote: "Container Apps doesn't provide built-in backup capabilities for your applications or data."
+  - id: C13
+    claim: "The network type of an environment cannot be changed after creation."
+    url: https://learn.microsoft.com/azure/container-apps/networking
+    quote: "After you create an environment with either the default Azure network or an existing virtual network, you can't change the network type."
+  - id: C14
+    claim: "The default Azure network is publicly accessible from the internet."
+    url: https://learn.microsoft.com/azure/container-apps/networking
+    quote: "By default, Container Apps is integrated with the Azure network, which is publicly accessible over the internet and can communicate only with internet-accessible endpoints."
+  - id: C15
+    claim: "Internal environments have no public endpoint."
+    url: https://learn.microsoft.com/azure/container-apps/networking
+    quote: "Internal environments have no public endpoints and are deployed with a virtual IP mapped to an internal IP address."
+  - id: C16
+    claim: "The environment accessibility level cannot be changed after creation."
+    url: https://learn.microsoft.com/azure/container-apps/ingress-overview
+    quote: "Internet isolation comes from this setting, and you can't change it after you create the environment."
+  - id: C17
+    claim: "On an internal environment, ingress limited to the environment hides the app from the rest of the virtual network too."
+    url: https://learn.microsoft.com/azure/container-apps/ingress-overview
+    quote: "It hides the app from the rest of your virtual network as well as from the internet."
+  - id: C18
+    claim: "Workload profiles environments support user-defined routes, NAT Gateway egress and private endpoints with a /27 minimum subnet."
+    url: https://learn.microsoft.com/azure/container-apps/networking
+    quote: "Supports user-defined routes (UDRs), egress through Azure NAT Gateway, and creating private endpoints in the container app environment. The minimum required subnet size is `/27`."
+  - id: C19
+    claim: "The subnet size cannot be changed after the environment is created."
+    url: https://learn.microsoft.com/azure/container-apps/custom-virtual-networks
+    quote: "Select your subnet size carefully. You can't modify subnet sizes after you create a Container Apps environment."
+  - id: C20
+    claim: "A workload profiles subnet must be delegated to Microsoft.App/environments."
+    url: https://learn.microsoft.com/azure/container-apps/custom-virtual-networks
+    quote: "You must delegate your subnet to `Microsoft.App/environments`."
+  - id: C21
+    claim: "The virtual network cannot be moved to another resource group or subscription while an environment uses it."
+    url: https://learn.microsoft.com/azure/container-apps/custom-virtual-networks
+    quote: "Moving virtual networks among different resource groups or subscriptions isn't allowed if a Container Apps environment is using the virtual network."
+  - id: C22
+    claim: "Private endpoints require public network access to be disabled."
+    url: https://learn.microsoft.com/azure/container-apps/networking
+    quote: "To create private endpoints in your Container Apps environment, you must set public network access to `Disabled`."
+  - id: C23
+    claim: "Private endpoints work only in workload profiles environments."
+    url: https://learn.microsoft.com/azure/container-apps/how-to-use-private-endpoint
+    quote: "Private endpoints are only supported in workload profiles environments, which is the default type for new environments."
+  - id: C24
+    claim: "Custom networks get a platform-managed resource group that must not be modified."
+    url: https://learn.microsoft.com/azure/container-apps/custom-virtual-networks
+    quote: "This resource group contains infrastructure components that the Azure Container Apps platform manages. Don't modify the services in this group or the resource group itself."
+  - id: C25
+    claim: "Apps can pull from a private Azure Container Registry with a managed identity and no password."
+    url: https://learn.microsoft.com/azure/container-apps/managed-identity
+    quote: "You can use managed identity to [authenticate with a private Azure Container Registry](managed-identity-image-pull) without a username and password to pull containers for your container app."
+  - id: C26
+    claim: "Identities used only for image pull, scale rules or Key Vault secrets can be hidden from application code."
+    url: https://learn.microsoft.com/azure/container-apps/managed-identity
+    quote: "Use this when you have a managed identity that is only used for ACR image pull, scale rules, or Key Vault secrets and does not need to be available to the code running in your containers."
+  - id: C27
+    claim: "Several built-in roles, including Operator roles, can read secret values in plain text."
+    url: https://learn.microsoft.com/azure/container-apps/manage-secrets
+    quote: "However, their wildcard actions also grant permission to list secrets. Review the full permission list of a role before you assign it."
+  - id: C28
+    claim: "Permission to start a job gives use of its secrets and identities."
+    url: https://learn.microsoft.com/azure/container-apps/manage-secrets
+    quote: "Treat permission to start a job as permission to use the job's secrets and available managed identities."
+  - id: C29
+    claim: "Microsoft advises Key Vault references instead of direct secret values in production."
+    url: https://learn.microsoft.com/azure/container-apps/manage-secrets
+    quote: "Avoid specifying the value of a secret directly in a production environment. Instead, use a reference to a secret stored in Azure Key Vault"
+  - id: C30
+    claim: "An unversioned Key Vault reference picks up new versions within 30 minutes and restarts revisions that use it in environment variables."
+    url: https://learn.microsoft.com/azure/container-apps/manage-secrets
+    quote: "When newer versions become available, the app automatically retrieves the latest version within 30 minutes."
+  - id: C31
+    claim: "HTTPS ingress always uses TLS 1.2 or 1.3, terminated at the ingress point."
+    url: https://learn.microsoft.com/azure/container-apps/ingress-overview
+    quote: "HTTPS endpoints that always use TLS 1.2 or 1.3, terminated at the ingress point"
+  - id: C32
+    claim: "Traffic inside the environment is not encrypted peer to peer unless the feature is enabled."
+    url: https://learn.microsoft.com/azure/container-apps/ingress-environment-configuration
+    quote: "By default, peer-to-peer encryption is disabled."
+  - id: C33
+    claim: "Each revision defaults to a maximum of 10 replicas, configurable up to 1,000."
+    url: https://learn.microsoft.com/azure/container-apps/scale-app
+    quote: "Maximum number of replicas per revision | 10 | 1 | Maximum replicas configurable are 1,000."
+  - id: C34
+    claim: "Default quotas vary by subscription age, type and usage, so check them before production."
+    url: https://learn.microsoft.com/azure/container-apps/quotas
+    quote: "Your default quotas depend on factors that include the age and type of your subscription and your service usage."
+  - id: C35
+    claim: "HTTP requests time out after 240 seconds."
+    url: https://learn.microsoft.com/azure/container-apps/ingress-overview
+    quote: "A fully qualified domain name (FQDN)\n- Request time out is 240 seconds"
+  - id: C36
+    claim: "Vertical scaling is not supported and replica counts are not guaranteed."
+    url: https://learn.microsoft.com/azure/container-apps/scale-app
+    quote: "Vertical scaling isn't supported.\n- Replica quantities are a target amount, not a guarantee."
+  - id: C37
+    claim: "Data in ephemeral storage is deleted when a container or replica shuts down."
+    url: https://learn.microsoft.com/azure/reliability/reliability-container-apps
+    quote: "including in container-scoped storage and replica-scoped storage, is deleted when the container or replica is shut down."
+  - id: C38
+    claim: "An app with ingress disabled and no minReplicas or custom scale rule scales to zero and cannot restart."
+    url: https://learn.microsoft.com/azure/container-apps/scale-app
+    quote: "If ingress is disabled and you don't define a `minReplicas` or a custom scale rule, your container app scales to zero and has no way of starting back up."
+  - id: C39
+    claim: "Environments idle or blocked for more than 90 days are deleted automatically."
+    url: https://learn.microsoft.com/azure/container-apps/environment
+    quote: "Azure Container Apps environments are automatically deleted if one of the following conditions persists for longer than 90 days:"
+  - id: C40
+    claim: "A virtual network or Azure Policy configuration that blocks infrastructure updates counts toward automatic deletion."
+    url: https://learn.microsoft.com/azure/container-apps/environment
+    quote: "The environment blocks infrastructure updates due to virtual network or Azure Policy configuration"
+  - id: C41
+    claim: "The Advisor retirement list includes Service Connector on Container Apps."
+    url: https://learn.microsoft.com/azure/advisor/advisor-how-to-use-service-upgrade-retirement-recommendations
+    quote: "Microsoft App Container App | Service Connector on ACA | ✅"
+  - id: C42
+    claim: "The Advisor retirement list includes Container Apps add-ons (public preview)."
+    url: https://learn.microsoft.com/azure/advisor/advisor-how-to-use-service-upgrade-retirement-recommendations
+    quote: "Microsoft App Container App | Azure Container Apps - Add-ons (public preview)"
+  - id: C43
+    claim: "The environment resource type is Microsoft.App/managedEnvironments, which Terraform can create with AzAPI."
+    url: https://learn.microsoft.com/azure/templates/microsoft.app/managedenvironments
+    quote: "To create a Microsoft.App/managedEnvironments resource, add the following Terraform to your template."
+  - id: C44
+    claim: "An Azure Verified Module for Terraform exists for the environment."
+    url: https://learn.microsoft.com/azure/templates/microsoft.app/managedenvironments
+    quote: "[App Managed Environment](https://github.com/Azure/terraform-azurerm-avm-res-app-managedenvironment) | AVM Resource Module for App Managed Environment"
+  - id: C45
+    claim: "The internal property needs an infrastructure subnet."
+    url: https://learn.microsoft.com/azure/templates/microsoft.app/managedenvironments
+    quote: "These environments do not have a public static IP resource. They must provide infrastructureSubnetId if enabling this property"
+  - id: C46
+    claim: "Logs can go to Log Analytics or Azure Monitor, or not be saved."
+    url: https://learn.microsoft.com/azure/container-apps/log-options
+    quote: "You can disable the storage of log data. When disabled, you can still view real-time container logs"
+  - id: C47
+    claim: "The Application Insights auto-instrumentation agent is not supported."
+    url: https://learn.microsoft.com/azure/container-apps/observability
+    quote: "Although Container Apps doesn't support the Application Insights auto-instrumentation agent, you can instrument your application code using Application Insights SDKs."
+  - id: C48
+    claim: "Consumption bills allocated resources per second."
+    url: https://learn.microsoft.com/azure/container-apps/billing
+    quote: "The amount of resources allocated to your container app on a per-second basis, billed in vCPU-seconds and GiB-seconds."
+  - id: C49
+    claim: "Private endpoints and planned maintenance add a Dedicated Plan Management charge even on Consumption."
+    url: https://learn.microsoft.com/azure/container-apps/billing
+    quote: "features such as private endpoints and planned maintenance are subject to a **Dedicated Plan Management** charge regardless of whether you use the Consumption or Dedicated plans."
+  - id: C50
+    claim: "A custom virtual network brings extra billed resources."
+    url: https://learn.microsoft.com/azure/container-apps/custom-virtual-networks
+    quote: "When you provide your own virtual network, additional [managed resources](custom-virtual-networks#managed-resources) are created. These resources incur costs at their associated rates."
+  - id: C51
+    claim: "Premium ingress allows an idle request timeout of 4 to 30 minutes, with a default of 4."
+    url: https://learn.microsoft.com/azure/container-apps/ingress-environment-configuration
+    quote: "Idle request timeout | Idle request timeouts in minutes. | 4 | 30 | 4"
+  - id: C52
+    claim: "The Flexible workload profile is in preview."
+    url: https://learn.microsoft.com/azure/container-apps/workload-profiles-overview
+    quote: "Flexible profile (preview)"
+unverified:
+  - "That premium ingress needs a dedicated workload profile with at least two nodes, billed at that profile's rate: reported by the fact check, no quote recorded. The C51 quote is the settings row only and does not name premium ingress."
+  - "That the Flexible profile needs at least a /25 subnet and cannot scale to zero: reported by the fact check, no quote recorded."
+  - "Retirement dates for Service Connector on Container Apps and the add-ons preview: the C41 and C42 quotes carry no date."
+  - "Private name resolution for an internal environment, subnet address consumption, and the outbound destinations the platform needs."
+  - "What counts as an idle environment; allowInsecure behaviour; suitable pull and secret-read roles; digest reference support; log destination prerequisites and any shared key use; HTTP request charges and Dedicated profile instance charges; that a NAT gateway does not filter destinations."
+  - "The catalogue name 'standard' is a pattern name, not a Container Apps plan or tier."
+  - "Encryption at rest for platform data and secrets, and any customer-managed key option: no Container Apps page found in search states either."
+  - "A retirement date for Consumption-only environments: pages call them legacy but none found gives a date."
+  - "Whether other Container Apps retirements are current: only the Azure Advisor list excerpt was searched, and Advisor coverage may be incomplete."
+  - "Prices and numeric SLA percentages: pricing and SLA documents are outside Microsoft Learn and were not fetched."
+  - "Regional availability of the service and of chosen workload profiles."
+  - "The azurerm provider resource names for environments, apps and jobs: Terraform Registry, not checked. The pinned version of the Azure Verified Module and the resource types it creates were not checked."

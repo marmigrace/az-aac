@@ -69,7 +69,7 @@ claims:
     url: https://learn.microsoft.com/azure/data-explorer/business-continuity-overview
     quote: "This prevents accidental deletion and protects against infrastructure-as-code tools (such as Terraform) that may attempt to delete and recreate your cluster when modifying read-only properties."
   - id: C18
-    claim: "Surviving a regional outage with no application outage needs several clusters in paired regions, each ingesting in parallel."
+    claim: "For no tolerance of outages, Microsoft advises several clusters in paired regions."
     url: https://learn.microsoft.com/azure/data-explorer/business-continuity-overview
     quote: "For critical application deployments with no tolerance for outages, you should use multiple Azure Data Explorer clusters across Azure paired regions."
   - id: C19
@@ -284,6 +284,170 @@ claims:
     claim: "Leader clusters, virtual-network-deployed clusters, start-for-free clusters and clusters with the setting off are not stopped automatically."
     url: https://learn.microsoft.com/azure/data-explorer/auto-stop-clusters
     quote: "The following cluster types aren't stopped automatically: Leader clusters. For more information, see follower databases. Clusters deployed in a Virtual Network Start-for-free clusters Clusters where the Auto-Stop setting is turned off"
+  - id: C72
+    claim: 'Deployed private endpoint subnets that are too small can be recreated with a new private endpoint.'
+    url: https://learn.microsoft.com/azure/data-explorer/security-network-private-endpoint
+    quote: "If you created a subnet that is too small, you can delete it and create a new one with a larger address range. After recreating the subnet, create a new private endpoint for the cluster."
+  - id: C73
+    claim: 'Microsoft advises a /24 subnet for extreme ingestion.'
+    url: https://learn.microsoft.com/azure/data-explorer/security-network-private-endpoint
+    quote: "If you plan to create an Azure Data Explorer cluster for extreme ingestion workloads, use a"
+  - id: C74
+    claim: 'Microsoft recommends managed identity with a trusted services exception over managed private endpoints for Storage and Event Hubs.'
+    url: https://learn.microsoft.com/azure/data-explorer/security-network-private-endpoint
+    quote: "We recommend using Managed Identity connect to"
+  - id: C75
+    claim: 'Managed private endpoints are supported to listed services.'
+    url: https://learn.microsoft.com/azure/data-explorer/security-network-private-endpoint
+    quote: "Azure Data Explorer supports creating managed private endpoints to the following services:"
+  - id: C76
+    claim: 'The opt-out tag key and value.'
+    url: https://learn.microsoft.com/azure/data-explorer/delete-cluster
+    quote: "The key for the tag is `opt-out-of-soft-delete` and the value is `true`."
+  - id: C77
+    claim: 'A read-only lock is essential where Terraform manages the cluster.'
+    url: https://learn.microsoft.com/azure/data-explorer/manage-cluster-locks
+    quote: "If you use tools like Terraform to manage your cluster infrastructure, a read-only lock is essential."
+  - id: C78
+    claim: 'A read-only lock blocks updates.'
+    url: https://learn.microsoft.com/azure/data-explorer/manage-cluster-locks
+    quote: "Authorized users can read a cluster, but they can't delete or update it."
+  - id: C79
+    claim: 'A cluster lock overrides Data Explorer role permissions.'
+    url: https://learn.microsoft.com/azure/data-explorer/manage-cluster-locks
+    quote: "The lock overrides any user permissions set by using"
+  - id: C80
+    claim: 'Azure locks apply only to control plane operations.'
+    url: https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources
+    quote: "Locks only apply to control plane Azure operations and not to data plane operations."
+  - id: C81
+    claim: 'Soft delete and purge deletions are not recoverable.'
+    url: https://learn.microsoft.com/kusto/management/retention-policy
+    quote: "is not recoverable regardless of any retention or recoverability settings."
+  - id: C82
+    claim: 'A dropped table can be undone when recoverability is enabled.'
+    url: https://learn.microsoft.com/azure/reliability/reliability-data-explorer
+    quote: "For this command to succeed, you must first enable the"
+  - id: C83
+    claim: 'Undo drop table needs database admin.'
+    url: https://learn.microsoft.com/kusto/management/undo-drop-table-command
+    quote: "You must have at least"
+  - id: C84
+    claim: 'Undo cannot go back before a purge.'
+    url: https://learn.microsoft.com/kusto/management/undo-drop-table-command
+    quote: "the undo drop table command can't be executed to a version earlier to the purge execution."
+  - id: C85
+    claim: 'Only the most recent drop of a repeated name can be undone.'
+    url: https://learn.microsoft.com/kusto/management/undo-drop-table-command
+    quote: "only most recent drop can be undone."
+  - id: C86
+    claim: 'A managed identity data connection needs the Event Hubs Data Receiver role.'
+    url: https://learn.microsoft.com/azure/data-explorer/ingest-data-event-hub-overview
+    quote: "the managed identity must have"
+  - id: C87
+    claim: 'A managed identity policy is set on target databases.'
+    url: https://learn.microsoft.com/azure/data-explorer/ingest-data-event-hub-overview
+    quote: "on the target databases."
+  - id: C88
+    claim: 'Alias namespaces are not supported.'
+    url: https://learn.microsoft.com/azure/data-explorer/ingest-data-event-hub-overview
+    quote: "Azure Data Explorer doesn't support `Alias` event hub namespaces."
+  - id: C89
+    claim: "Namespace failover is the user's job."
+    url: https://learn.microsoft.com/azure/data-explorer/ingest-data-event-hub-overview
+    quote: "It's the user's responsibility to implement a failover from the primary namespace to the secondary namespace."
+  - id: C90
+    claim: 'A data connection reads only new events unless a start date is given.'
+    url: https://learn.microsoft.com/azure/data-explorer/ingest-data-event-hub-overview
+    quote: "Only events enqueued after you create the data connection are ingested, unless a custom retrieval start date is provided."
+  - id: C91
+    claim: 'The trusted services exception bypasses the Event Hubs firewall.'
+    url: https://learn.microsoft.com/azure/event-hubs/event-hubs-ip-filtering
+    quote: "Allows Azure Data Explorer to receive events from the event hub using the Managed Identity of the cluster."
+  - id: C92
+    claim: 'FQDN allowlist or callout policies, not both.'
+    url: https://learn.microsoft.com/azure/data-explorer/security-network-restrict-outbound-access
+    quote: "Configuring both results in an error."
+  - id: C93
+    claim: 'Callout policies are in preview.'
+    url: https://learn.microsoft.com/azure/data-explorer/security-network-restrict-outbound-access
+    quote: "Configure callout policies (preview)"
+  - id: C94
+    claim: 'FQDN allowlists do not support webapi callouts.'
+    url: https://learn.microsoft.com/azure/data-explorer/security-network-restrict-outbound-access
+    quote: "FQDN-based allowlists don't support"
+  - id: C95
+    claim: "A privileged principal can refresh another principal's group membership."
+    url: https://learn.microsoft.com/kusto/access-control/
+    quote: "A privileged principal can request a refresh"
+  - id: C96
+    claim: 'The key vault needs soft delete and purge protection.'
+    url: https://learn.microsoft.com/azure/data-explorer/security
+    quote: "You must enable both the"
+  - id: C97
+    claim: 'Key access needs Get, Unwrap Key and Wrap Key.'
+    url: https://learn.microsoft.com/azure/data-explorer/security
+    quote: "permissions are set for the identity you configure for key access."
+  - id: C98
+    claim: 'Rotation does not re-encrypt existing data.'
+    url: https://learn.microsoft.com/azure/data-explorer/security
+    quote: "Rotating the key doesn't trigger re-encryption of existing data in the cluster."
+  - id: C99
+    claim: 'The cluster resumes when key access returns.'
+    url: https://learn.microsoft.com/azure/data-explorer/security
+    quote: "Once access to the key is returned, the cluster automatically resumes."
+  - id: C100
+    claim: 'Paired-region clusters must use the same SKU.'
+    url: https://learn.microsoft.com/azure/data-explorer/business-continuity-overview
+    quote: "The cluster SKU must be the same across regions."
+  - id: C101
+    claim: 'A hot standby ingests but is not available to query.'
+    url: https://learn.microsoft.com/azure/data-explorer/business-continuity-overview
+    quote: "it isn't available to query."
+  - id: C102
+    claim: 'On-demand recovery uses continuous export to geo-redundant storage.'
+    url: https://learn.microsoft.com/azure/data-explorer/business-continuity-overview
+    quote: "A data recovery cluster is spun up if there's a disaster recovery scenario."
+  - id: C103
+    claim: 'Sharing a cluster can cause resource starvation, mitigated by workload groups.'
+    url: https://learn.microsoft.com/azure/data-explorer/multi-tenant
+    quote: "This can be mitigated by using"
+  - id: C104
+    claim: 'One tenant per table in a single database is not recommended.'
+    url: https://learn.microsoft.com/azure/data-explorer/multi-tenant
+    quote: "Not recommended"
+  - id: C105
+    claim: 'Streaming ingestion requests are outside workload groups.'
+    url: https://learn.microsoft.com/kusto/management/workload-groups
+    quote: "such as streaming ingestion requests, aren't included in the scope of workload groups."
+  - id: C106
+    claim: 'The calculator can auto-select a SKU.'
+    url: https://learn.microsoft.com/azure/data-explorer/pricing-calculator
+    quote: "When turned on, the calculator selects the most optimal Stock Keeping Unit (SKU) based on the ingestion inputs."
+  - id: C107
+    claim: 'Start with the smallest SKU that fits.'
+    url: https://learn.microsoft.com/azure/data-explorer/manage-cluster-choose-sku
+    quote: "It's best to start with the smallest SKU size that fits the initial scenario."
+  - id: C108
+    claim: 'Advisor SKU advice excludes managed private endpoint clusters.'
+    url: https://learn.microsoft.com/azure/data-explorer/azure-advisor
+    quote: "The advisor SKU recommendation doesn't support clusters with Virtual Network or managed private endpoint configurations."
+  - id: C109
+    claim: 'Cluster principal assignments are Azure resources.'
+    url: https://learn.microsoft.com/azure/templates/microsoft.kusto/clusters/principalassignments
+    quote: "AllDatabasesAdmin"
+  - id: C110
+    claim: 'Activity log retention is 90 days.'
+    url: https://learn.microsoft.com/azure/azure-monitor/fundamentals/activity-log
+    quote: "Azure retains activity log events for"
+  - id: C111
+    claim: 'Rejected requests are not in the activity log.'
+    url: https://learn.microsoft.com/azure/azure-monitor/fundamentals/activity-log
+    quote: "Requests that Azure Resource Manager rejects during authentication or authorization before an operation starts don't generate Activity Log entries."
+  - id: C112
+    claim: 'Resources inherit a lock applied at a parent scope.'
+    url: https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources
+    quote: "When you apply a lock at a parent scope, all resources within that scope inherit the same lock."
 unverified:
   - "SLA percentage."
   - "Prices."
@@ -292,9 +456,9 @@ unverified:
   - "Retirements beyond virtual network injection and the deprecated cache metric: no complete service retirement list was checked."
   - "Azure Policy built-in definitions."
   - "Optimized autoscale minimum and maximum instance limits."
-  - "Whether an Azure Delete lock leaves data commands inside the cluster unprotected."
-  - "Outbound private connectivity to sources, callout limits and minimum TLS version."
-  - "Continuous export, standby options, table-drop undo, audit log coverage and customer-managed key permissions, rotation and loss."
+  - "Which in-cluster commands a resource lock blocks."
+  - "Source connectivity, including the trusted services exception with public access disabled, and minimum TLS version."
+  - "Tested continuous export and standby, recovery after clearing data or extents, audit log coverage, permanent key loss and per-team cost allocation."
   - "Source conflict: the delete-cluster page offers 14-day recovery by support ticket, while the reliability guide calls cluster deletion irrecoverable."
   - "Source conflict: the ingestion overview gives a default batch of 1000 items, while the batching policy page (/kusto/management/batching-policy) gives 500."
 outline_errors:

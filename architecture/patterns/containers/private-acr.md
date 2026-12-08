@@ -13,7 +13,7 @@ review_by: 2027-06-08
 | --- | --- |
 | Maturity | Buildable; independent security review reported an unverified policy issue; not verified end-to-end. ACR and networking work is partial and not yet verified end to end |
 | Version | 0.5 |
-| Domain | [Containers](../../capabilities/azure-domain-register.yaml) |
+| Domain | Containers |
 | Owner | Container platform owner; Terraform and policy engineering owners to confirm |
 | Last reviewed | 2026-12-08; reported local tests reviewed, Azure and end-to-end validation outstanding |
 
@@ -28,10 +28,10 @@ helps assess alternatives. Platform facts about ACR are in the
 
 | Requirement and source | Recommended decision | Trade-off / verification |
 | --- | --- | --- |
-| Private access and disabled public access, [GR-001](../../guardrails/GR-001-network-isolation.md) | Premium registry; private endpoint and DNS supplied externally; disable public access separately | Test all client paths. See [platform networking](../../reference-architectures/containers/azure-container-registry-platform.md#networking). |
-| Encryption and identity, [GR-002](../../guardrails/GR-002-encryption-and-tls.md) | Rely on service-managed encryption; disable the admin account; use encrypted transport and least-privilege identities supplied externally | CMK is unsupported by this module and the minimum TLS version is unverified. See [encryption](../../reference-architectures/containers/azure-container-registry-platform.md#promotion-and-encryption-assessment) and [identity](../../reference-architectures/containers/azure-container-registry-platform.md#identity-and-access). |
-| Cost metadata, [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md) | Require its four exact tag keys on the registry | Operators supply approved, non-sensitive values and verify cost attribution. |
-| Artifact traceability, [ADR-0002](../../adrs/0002-immutable-container-promotion-acr.md) **Recommended** | External release process records and verifies a digest; deploy by digest where supported | Digest alone does not establish provenance or safety; neither promotion nor immutability is implemented by this component. |
+| Private access and disabled public access, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | Premium registry; private endpoint and DNS supplied externally; disable public access separately | Test all client paths. See [platform networking](../../reference-architectures/containers/azure-container-registry-platform.md#networking). |
+| Encryption and identity, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | Rely on service-managed encryption; disable the admin account; use encrypted transport and least-privilege identities supplied externally | CMK is unsupported by this module and the minimum TLS version is unverified. See [encryption](../../reference-architectures/containers/azure-container-registry-platform.md#promotion-and-encryption-assessment) and [identity](../../reference-architectures/containers/azure-container-registry-platform.md#identity-and-access). |
+| Cost metadata, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Require its four exact tag keys on the registry | Operators supply approved, non-sensitive values and verify cost attribution. |
+| Artifact traceability, [ADR-0002](../../standards/decisions/0002-immutable-container-promotion-acr.md) **Recommended** | External release process records and verifies a digest; deploy by digest where supported | Digest alone does not establish provenance or safety; neither promotion nor immutability is implemented by this component. |
 
 ### When to use
 
@@ -221,10 +221,33 @@ verified against an actual deployment.
 
 ## Requirement inheritance
 
-[`private-acr.requirements.yaml`](private-acr.requirements.yaml) accounts for
-every requirement in the [ACR register](../../requirements/acr.yaml) as
-inherited or not applicable, with reasons. No exception is recorded.
-"Inherited" does not mean met or verified.
+IDs are those of the [resource standard](../../standards/container-registry.md): an
+`also_required` line, or the old ID a must replaced. "Inherited" means the
+component or pattern carries it, not that it is met or verified.
+No exception is recorded.
+
+Inherited with no further note: ACR-REQ-004, ACR-REQ-008, ACR-REQ-009, ACR-REQ-020.
+
+| ID | Disposition | Reason |
+| --- | --- | --- |
+| ACR-REQ-001 | Inherited | Component level only. The pattern defines inputs, outputs, external dependencies and their owners; the platform service contract stays with the reference architecture. |
+| ACR-REQ-002 | Not applicable | Outside the component. Private endpoint and routes are handled by the platform and network owner. The component only sets the Premium tier and outputs the registry ID. |
+| ACR-REQ-003 | Not applicable | Handled by the platform. The component configures no customer-managed key and relies on service default encryption. |
+| ACR-REQ-005 | Not applicable | Outside the component. Digest and provenance records belong to the release process. |
+| ACR-REQ-006 | Not applicable | Handled by the platform. Recovery objectives are an owner agreement. |
+| ACR-REQ-007 | Not applicable | Handled by the platform. The component fixes the Premium tier but does not size or measure the registry. |
+| ACR-REQ-010 | Not applicable | Outside the component. No lock configuration exists; locking is a platform and release operation. |
+| ACR-REQ-011 | Not applicable | Outside the component. The module accepts any non-blank value; the tag catalogue is handled by governance. |
+| ACR-REQ-012 | Not applicable | Outside the component. Private DNS is handled by the platform and network owner. |
+| ACR-REQ-013 | Not applicable | Handled by the platform. The component configures no TLS setting. |
+| ACR-REQ-014 | Not applicable | Handled by the platform. The component configures no identities or role assignments. |
+| ACR-REQ-015 | Not applicable | Outside the component. Copy verification belongs to the release process. |
+| ACR-REQ-016 | Not applicable | Outside the component. Deployment by digest belongs to the release process and runtime. |
+| ACR-REQ-017 | Not applicable | Handled by the platform. The component has no retention configuration. |
+| ACR-REQ-018 | Not applicable | Handled by the platform. The component has no replication or recovery configuration. |
+| ACR-REQ-019 | Not applicable | Handled by the platform. The component does not budget the registry. |
+| ACR-REQ-021 | Not applicable | Outside the component. Lock, purge and retention authority is a platform and release operation. |
+| ACR-REQ-022 | Not applicable | Outside the component. Cost reconciliation is handled by governance. |
 
 ## Guardrail lifecycle mapping
 
@@ -249,9 +272,9 @@ resolve the finding.
 
 | Requirement | Checkov | OPA and unit tests | Azure Policy definition, assignment and effect | Gap and owner |
 | --- | --- | --- | --- | --- |
-| [GR-001](../../guardrails/GR-001-network-isolation.md): public access off; controlled private paths and DNS | [CKV_AAC_ACR_001](../../../infra/policy-as-code/checkov/acr/GR_001_acr_public_access.py): public access only | [GR-001](../../../infra/policy-as-code/opa/acr/GR_001.rego), [tests](../../../infra/policy-as-code/opa/acr/acr_test.rego): public access only | [Definition](../../../infra/policy-as-code/azure-policy/acr/GR-001-acr-public-access.json); no assignment or evaluated effect | Network/policy owners: endpoint, approval, DNS, routing and flows are not checked. |
-| [GR-002](../../guardrails/GR-002-encryption-and-tls.md): encryption, approved TLS and identity | [CKV_AAC_ACR_002](../../../infra/policy-as-code/checkov/acr/GR_002_acr_admin.py): admin disabled only | [GR-002](../../../infra/policy-as-code/opa/acr/GR_002.rego), [tests](../../../infra/policy-as-code/opa/acr/acr_test.rego): admin disabled only | [Definition](../../../infra/policy-as-code/azure-policy/acr/GR-002-acr-admin.json); no assignment or evaluated effect | Security/policy owners: TLS, encryption, CMK, managed identities and roles are not checked. |
-| [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md): required meaningful tags | [CKV_AAC_ACR_003](../../../infra/policy-as-code/checkov/acr/GR_003_acr_tags.py): four keys, non-blank values | [GR-003](../../../infra/policy-as-code/opa/acr/GR_003.rego), [tests](../../../infra/policy-as-code/opa/acr/acr_test.rego): four keys, non-blank values | [Definition](../../../infra/policy-as-code/azure-policy/acr/GR-003-acr-tags.json): missing and empty comparisons; no assignment or evaluated effect | Governance/policy owners: Azure whitespace behaviour, approved or sensitive values and other resources are not verified; verify actual tags and cost allocation. |
+| [GR-001](../../standards/all-resources/GR-001-network-isolation.md): public access off; controlled private paths and DNS | [CKV_AAC_ACR_001](../../../infra/policy-as-code/checkov/acr/GR_001_acr_public_access.py): public access only | [GR-001](../../../infra/policy-as-code/opa/acr/GR_001.rego), [tests](../../../infra/policy-as-code/opa/acr/acr_test.rego): public access only | [Definition](../../../infra/policy-as-code/azure-policy/acr/GR-001-acr-public-access.json); no assignment or evaluated effect | Network/policy owners: endpoint, approval, DNS, routing and flows are not checked. |
+| [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md): encryption, approved TLS and identity | [CKV_AAC_ACR_002](../../../infra/policy-as-code/checkov/acr/GR_002_acr_admin.py): admin disabled only | [GR-002](../../../infra/policy-as-code/opa/acr/GR_002.rego), [tests](../../../infra/policy-as-code/opa/acr/acr_test.rego): admin disabled only | [Definition](../../../infra/policy-as-code/azure-policy/acr/GR-002-acr-admin.json); no assignment or evaluated effect | Security/policy owners: TLS, encryption, CMK, managed identities and roles are not checked. |
+| [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md): required meaningful tags | [CKV_AAC_ACR_003](../../../infra/policy-as-code/checkov/acr/GR_003_acr_tags.py): four keys, non-blank values | [GR-003](../../../infra/policy-as-code/opa/acr/GR_003.rego), [tests](../../../infra/policy-as-code/opa/acr/acr_test.rego): four keys, non-blank values | [Definition](../../../infra/policy-as-code/azure-policy/acr/GR-003-acr-tags.json): missing and empty comparisons; no assignment or evaluated effect | Governance/policy owners: Azure whitespace behaviour, approved or sensitive values and other resources are not verified; verify actual tags and cost allocation. |
 
 The module, Checkov and OPA source checks reject whitespace-only required
 values; non-blank values with surrounding whitespace can pass. This does
@@ -380,12 +403,12 @@ for import limits, options, exception requirements and owners.
 
 - Operating and example documents: [runbook](../../runbooks/acr.md),
   [sample workload design](../../workload-designs/acr-sample.md),
-  [requirement register](../../requirements/acr.yaml).
+  [resource standard](../../standards/container-registry.md).
 - [Platform reference architecture](../../reference-architectures/containers/azure-container-registry-platform.md);
   [workload-oriented reference](../../reference-architectures/containers/private-acr-image-release.md);
-  [ACR service guide](../../service-guides/containers/azure-container-registry.md).
-- [ADR-0002, Recommended](../../adrs/0002-immutable-container-promotion-acr.md);
-  [ADR-0001](../../adrs/0001-hub-spoke-private-link-networking.md).
+  [Container Registry standard](../../standards/container-registry.md).
+- [ADR-0002, Recommended](../../standards/decisions/0002-immutable-container-promotion-acr.md);
+  [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md).
 - Microsoft Learn: [ACR overview](https://learn.microsoft.com/azure/container-registry/container-registry-intro),
   [HTTPS support](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-intro#container-registry-security-and-access),
   [private endpoints](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-private-endpoints),

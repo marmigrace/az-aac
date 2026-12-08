@@ -1,0 +1,91 @@
+# Resource standard template.
+#
+# A standard answers one question: if you provision this resource, what must it
+# have? Copy this file to architecture/standards/<slug>.yaml, replace every
+# example value, then run:
+#
+#   python scripts/check_resource_standards.py --write
+#
+# That writes <slug>.md and the standards index. Do not edit those by hand.
+
+version: 1
+
+# The resource name exactly as architecture/resource-coverage.yaml has it. Point
+# that row's `standard:` field at the new file.
+resource: <Resource name>
+
+# Musts: the lines an adopter has to meet, or record an approved exception to.
+#   - At most 12. A longer list is guidance, not a standard.
+#   - id: <SLUG>-STD-nnn, never reused.
+#   - must: starts with a verb and can be tested: someone can look at the
+#     resource and say yes or no.
+#   - unless: the only accepted reason not to meet the line. Leave it out when
+#     there is none.
+#   - source: the Microsoft Learn page that supports the line.
+#   - set_by: the repository path that applies the line by default. Use null
+#     when the adopter has to set it, including when code offers an input but
+#     does not set it by default.
+#   - checked_by: the guardrail ID, only if a check covers this line. Otherwise
+#     null. A guardrail on the same topic is not enough.
+#   - waf: required. The Azure Well-Architected Framework design review checklist
+#     codes the line addresses, wholly or in part, such as "SE:06". Use [] only
+#     when no code fits. The mapping is repository judgement, not a Microsoft
+#     assessment, and a code does not mean the advice is met. Consider all five
+#     pillars: the page shows "No line" for a pillar nothing maps to.
+musts:
+  - id: EXAMPLE-STD-001
+    waf: ["SE:06"]
+    must: "Turn off public network access."
+    unless: "The resource serves anonymous public traffic by design."
+    source: https://learn.microsoft.com/en-us/azure/
+    set_by: null
+    checked_by: null
+    # Optional: proven_by: [<repository test or runbook>]
+    # Optional: replaces: [EXAMPLE-REQ-001], requirement IDs this must now covers.
+
+# Optional. Requirements you also have to meet that are not one of the musts, for
+# example an operating duty that cannot be read off the resource.
+#   - id: <SLUG>-REQ-nnn, never reused
+#   - statement: one outcome, using "must"
+#   - proven_by: repository tests and runbooks. A link is not a passed test.
+#   - gap: what nothing proves yet
+#   - waf: required, as for a must
+also_required:
+  - id: EXAMPLE-REQ-002
+    waf: ["RE:09"]
+    statement: "Recovery of the resource must be rehearsed."
+    gap: "No rehearsal has been run."
+
+# Optional. What Microsoft advises beyond the musts, and this repository's answer
+# to each recommendation, including what it does not cover. Leave the whole block
+# out until someone has compared the source page row by row.
+microsoft:
+  # The Well-Architected service guide where there is one.
+  source_url: https://learn.microsoft.com/en-us/azure/well-architected/
+  # The date the source pages were read, and when to read them again. The page's
+  # front matter carries both, so the weekly change and review checks cover it.
+  sources_checked: '2026-01-01'
+  review_by: '2026-07-01'
+  # Set to false when there is no Well-Architected service guide.
+  service_guide: true
+  # Other Microsoft Learn pages the rows come from.
+  other_sources: []
+  #
+  # One row per Microsoft recommendation, summarised in our words.
+  #   - id: <SLUG>-MS-nnn
+  #   - pillar: reliability, security, cost-optimization,
+  #     operational-excellence or performance-efficiency
+  #   - section: checklist or configuration
+  #   - answer: in-code (code or a check here does it, at least in part),
+  #     you-do-it (guidance or a runbook step only) or not-covered
+  #   - evidence: repository files; required unless not-covered
+  #   - note: the gaps; required when not-covered
+  #   - requirements: IDs from this file (also_required, or a must's replaces)
+  #     that meet the row
+  recommendations:
+    - id: EXAMPLE-MS-001
+      pillar: security
+      section: checklist
+      summary: Restrict who can reach the resource.
+      answer: not-covered
+      note: Say what is missing.

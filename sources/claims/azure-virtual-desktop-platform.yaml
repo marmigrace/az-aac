@@ -1,0 +1,258 @@
+document: architecture/reference-architectures/compute/azure-virtual-desktop-platform.md
+claims:
+  - id: C1
+    claim: "The service delivers virtual desktops and apps on Azure."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/overview
+    quote: "Azure Virtual Desktop is a desktop and app virtualization service that runs on Azure."
+  - id: C2
+    claim: "Classic is retired and its connections are blocked."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/overview
+    quote: "Azure Virtual Desktop classic retires September 30, 2026. Connections to classic resources will be blocked after retirement."
+  - id: C3
+    claim: "Full desktops or individual apps can be published."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/overview
+    quote: "Offer full desktops or use RemoteApp to deliver individual apps."
+  - id: C4
+    claim: "Windows Server 2016 extended support ends in January 2027."
+    url: https://learn.microsoft.com/en-us/lifecycle/products/windows-server-2016
+    quote: "Windows Server 2016 10/15/2016 8:00:00 AM 1/12/2022 6:59:59 AM 1/13/2027 6:59:59 AM"
+  - id: C5
+    claim: "Windows 10 support ended on 14 October 2025."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/understanding-extended-security-updates
+    quote: "after the end of support (EOS) on October 14, 2025"
+  - id: C6
+    claim: "Windows 10 hosts in the service are eligible for ESU without another licence."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/understanding-extended-security-updates
+    quote: "are automatically eligible for ESU. No additional license purchase or activation is required."
+  - id: C61
+    claim: "ESU entitlement is automatic for supported Windows 10 22H2 hosts."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/understanding-extended-security-updates
+    quote: "running supported Windows 10 version 22H2 images receive ESU entitlement automatically."
+  - id: C62
+    claim: "Hosts need ESU policy enablement before they receive updates."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/understanding-extended-security-updates
+    quote: "Devices require explicit ESU policy enablement (via Microsoft Intune policy or registry configuration) before they can begin receiving ESU updates."
+  - id: C7
+    claim: "You run session hosts, connectivity, resilience, backup and identities."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/service-architecture-resilience
+    quote: "You're responsible for creating and managing session hosts, including any operating system image customizations and applications, virtual network connectivity, the resiliency, and the backup and recovery of those session hosts."
+  - id: C8
+    claim: "Microsoft provides the core service components."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/service-architecture-resilience
+    quote: "Microsoft provides the virtual desktop infrastructure (VDI) components for core functionality as a service."
+  - id: C9
+    claim: "Deployment scope cannot change after creation."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/service-architecture-resilience
+    quote: "Deployment scope is set when the object is created and cannot be changed afterwards."
+  - id: C10
+    claim: "The architecture page calls Geographical the default."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/service-architecture-resilience
+    quote: "Geographical is the original behavior and remains the default."
+  - id: C11
+    claim: "A host pool is a collection of registered VMs."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/terminology
+    quote: "A host pool is a collection of Azure virtual machines that are registered to Azure Virtual Desktop as session hosts."
+  - id: C12
+    claim: "Personal pools give dedicated desktops."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/terminology
+    quote: "Personal host pools provide dedicated desktops to end-users that optimize environments for performance and data separation."
+  - id: C13
+    claim: "Pooled hosts are updated by redeploying from images."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/terminology
+    quote: "Updated by redeploying session hosts from updated images instead of traditional updates."
+  - id: C14
+    claim: "Users always authenticate with Microsoft Entra ID."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/prerequisites
+    quote: "Microsoft Entra ID is always used to authenticate users for Azure Virtual Desktop."
+  - id: C15
+    claim: "Personal Microsoft accounts are not supported."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/prerequisites
+    quote: "Azure Virtual Desktop doesn't support personal Microsoft accounts."
+  - id: C16
+    claim: "Entra joined FSLogix is documented as needing hybrid identities."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/prerequisites
+    quote: "and your user accounts must be [hybrid identities]"
+  - id: C17
+    claim: "Microsoft Entra Domain Services hosts cannot use Intune."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/prerequisites
+    quote: "you can't manage them using [Intune]"
+  - id: C18
+    claim: "Some VM and disk options are unsupported for session hosts."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/prerequisites
+    quote: "The following items aren't supported for session hosts:"
+  - id: C19
+    claim: "Scale sets and Arm64 are among the unsupported options."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/prerequisites
+    quote: "Virtual Machine Scale Sets](/en-us/azure/virtual-machine-scale-sets/overview). Arm64-based Azure VMs."
+  - id: C20
+    claim: "Latency to the host pool region should be under 150 ms."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/prerequisites
+    quote: "to the Azure region that contains the host pools should be less than 150 ms."
+  - id: C21
+    claim: "Connections are reverse connections with no inbound port."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/prerequisites
+    quote: "securely establish a reverse connection to the service, which means you don't need to open any inbound ports."
+  - id: C22
+    claim: "Do not open 3389 or assign public IP addresses."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/prerequisites
+    quote: "We also recommend you don't assign a public IP address to your session hosts."
+  - id: C23
+    claim: "The MSI client end of support dates differ by cloud."
+    url: https://learn.microsoft.com/en-us/previous-versions/remote-desktop-client/whats-new-windows
+    quote: "reached end of support on March 27, 2026, for customers using public cloud environments. For customers using Azure Government, Azure operated by 21Vianet, and Azure Virtual Desktop (classic), support ended on September 28, 2026."
+  - id: C24
+    claim: "The Store app is out of support."
+    url: https://learn.microsoft.com/en-us/previous-versions/remote-desktop-client/whats-new-windows
+    quote: "End of support was reached in September 2025."
+  - id: C25
+    claim: "New virtual networks default to private subnets."
+    url: https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access
+    quote: "For the API released after March 31, 2026, new virtual networks default to using private subnets."
+  - id: C26
+    claim: "Activation and updates need an explicit outbound method."
+    url: https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access
+    quote: "Certain services don't function on a virtual machine in a private subnet without an explicit method of egress"
+  - id: C27
+    claim: "Blocking the required endpoints is unsupported."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/required-fqdn-endpoint
+    quote: "Microsoft doesn't support Azure Virtual Desktop deployments where the FQDNs and endpoints listed in this article are blocked."
+  - id: C28
+    claim: "Platform addresses must not be intercepted."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/required-fqdn-endpoint
+    quote: "must not be intercepted, proxied, or redirected"
+  - id: C29
+    claim: "Private Link has three workflows."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/private-link-overview
+    quote: "Azure Virtual Desktop has three workflows with three corresponding resource types to use with private endpoints."
+  - id: C30
+    claim: "The global workspace is always public."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/private-link-overview
+    quote: "This workspace is always accessible from public routes."
+  - id: C31
+    claim: "Deleting the global workspace stops feed discovery."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/private-link-overview
+    quote: "Deleting this workspace will cause all feed discovery processes to stop working."
+  - id: C32
+    claim: "UDP over Private Link is opt-in."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/private-link-overview
+    quote: "If you do not opt in, UDP traffic over Private Link is blocked."
+  - id: C33
+    claim: "The streaming stack is now Direct Stream."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/private-link-overview
+    quote: "is now branded as Direct Stream"
+  - id: C34
+    claim: "The portal default is changing to Regional."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/whats-new
+    quote: "Regional will be the default deployment scope selected when creating a new host pool in the Azure portal."
+  - id: C35
+    claim: "New host pools disable several redirections."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/whats-new
+    quote: "disabling clipboard, drive, opaque low-level USB, and printer redirections for all newly created host pools."
+  - id: C36
+    claim: "Entra joined hosts need no domain controller line of sight."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/azure-ad-joined-session-hosts
+    quote: "Microsoft Entra joined VMs remove the need to have line-of-sight from the VM to an on-premises or virtualized Active Directory Domain Controller (DC)"
+  - id: C37
+    claim: "Cloud-only and external identities work with Azure Files in the Azure cloud."
+    url: https://learn.microsoft.com/en-us/fslogix/how-to-configure-profile-container-entra-id-hybrid
+    quote: "By cloud-only identities or external identities. This feature is only supported in the Azure cloud."
+  - id: C38
+    claim: "Kerberos default encryption is changing."
+    url: https://learn.microsoft.com/en-us/fslogix/how-to-configure-profile-container-entra-id-hybrid
+    quote: "File shares hosting FSLogix containers that aren't upgraded to AES-SHA1 might have access issues after this change is applied."
+  - id: C39
+    claim: "The storage account app needs multifactor authentication disabled."
+    url: https://learn.microsoft.com/en-us/fslogix/how-to-configure-profile-container-entra-id-hybrid
+    quote: "Disable multifactor authentication on the storage account"
+  - id: C40
+    claim: "Azure Files is recommended for most customers."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/store-fslogix-profile
+    quote: "We recommend storing FSLogix profile containers on Azure Files for most of our customers."
+  - id: C41
+    claim: "Premium file shares bill provisioned capacity."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/store-fslogix-profile
+    quote: "Premium file shares use a provisioned billing model"
+  - id: C42
+    claim: "Drain mode stops new sessions."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/drain-mode
+    quote: "When a session host is set to drain, it won't accept new user sessions."
+  - id: C43
+    claim: "Session host update deletes or deallocates existing VMs."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/session-host-update
+    quote: "Session host update deallocates or deletes the existing virtual machines and creates new ones"
+  - id: C44
+    claim: "Session host update is only in global Azure."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/session-host-update
+    quote: "Session host update is only available in the global Azure cloud."
+  - id: C45
+    claim: "Autoscale must be disabled during an update."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/session-host-update
+    quote: "disable autoscale on the host pool before you start a session host update"
+  - id: C46
+    claim: "Personal host pools can use Site Recovery."
+    url: https://learn.microsoft.com/en-us/azure/architecture/example-scenario/azure-virtual-desktop/azure-virtual-desktop-multi-region-bcdr
+    quote: "You can use Site Recovery to replicate session host VMs."
+  - id: C47
+    claim: "Deallocated VMs have no compute charge but other charges continue."
+    url: https://learn.microsoft.com/en-us/cloud-computing/finops/best-practices/compute
+    quote: "both stopped and deallocated VMs continue to incur charges unrelated to compute, like storage charges from disks."
+  - id: C48
+    claim: "Autoscale scales hosts by schedule."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/autoscale-scenarios
+    quote: "Autoscale lets you scale your session host virtual machines (VMs) in a host pool up or down according to schedule to optimize deployment costs."
+  - id: C49
+    claim: "Dynamic autoscaling is only in global Azure."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/autoscale-scenarios
+    quote: "Dynamic autoscaling is only available in Azure and isn't supported in Azure Government."
+  - id: C63
+    claim: "Dynamic autoscaling is in preview."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/autoscale-scenarios
+    quote: "**Dynamic Autoscaling** (preview)"
+  - id: C64
+    claim: "Dynamic autoscaling needs pooled hosts with a session host configuration."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/autoscale-scenarios
+    quote: "Dynamic autoscaling can only be used for pooled host pools with session host configuration."
+  - id: C50
+    claim: "Start VM on Connect increases connection time."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/start-virtual-machine-connect
+    quote: "increases because the VM needs time to power on again"
+  - id: C51
+    claim: "Conditional Access can enforce multifactor authentication."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/set-up-mfa
+    quote: "You can enforce MFA for Azure Virtual Desktop using Conditional Access"
+  - id: C52
+    claim: "Per-user MFA must be disabled for Entra joined hosts."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/set-up-mfa
+    quote: "you must [disable the legacy per-user multifactor authentication sign-in method]"
+  - id: C53
+    claim: "Device redirection should be restricted as required."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/security-recommendations
+    quote: "Restrict device redirection."
+  - id: C54
+    claim: "Azure Disk Encryption retires on 15 September 2028."
+    url: https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-overview
+    quote: "Azure Disk Encryption is scheduled for retirement on September 15, 2028."
+  - id: C55
+    claim: "Replace session hosts that used Azure Disk Encryption."
+    url: https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-migrate
+    quote: "the recommended approach is to redeploy session hosts rather than attempting disk-level migration."
+  - id: C56
+    claim: "Screen capture protection is not DRM."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/screen-capture-protection
+    quote: "Screen capture protection doesn't provide Digital Rights Management (DRM)-level protection."
+  - id: C57
+    claim: "Watermarking limits which clients connect."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/watermarking
+    quote: "only clients that support watermarking can connect to that session host."
+  - id: C58
+    claim: "Watermarking does not apply to RemoteApp."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/watermarking
+    quote: "With RemoteApp, watermarking is not applied and the connection is allowed."
+  - id: C59
+    claim: "Connections that never reach the service are not logged."
+    url: https://learn.microsoft.com/en-us/azure/virtual-desktop/diagnostics-log-analytics
+    quote: "Connections that don't reach Azure Virtual Desktop won't show up in diagnostics results"
+  - id: C60
+    claim: "The Well-Architected Framework pillars frame workload design."
+    url: https://learn.microsoft.com/en-us/azure/well-architected/pillars
+    quote: "The Azure Well-Architected Framework pillars drive architectural excellence at the fundamental level of a workload."

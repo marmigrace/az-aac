@@ -1,0 +1,655 @@
+document: architecture/reference-architectures/integration/power-platform-azure-integration-platform.md
+claims:
+  - id: WAF-PILLARS
+    claim: The Well-Architected Framework pillars frame workload design.
+    url: https://learn.microsoft.com/azure/well-architected/pillars
+    quote: "The Azure Well-Architected Framework pillars drive architectural excellence at the fundamental level of a workload."
+  - id: C1
+    claim: "Each environment belongs to a Microsoft Entra tenant and only that tenant's users can reach its resources."
+    url: https://learn.microsoft.com/power-platform/admin/environments-overview
+    quote: "Each environment is created under a Microsoft Entra tenant, and its resources can only be accessed by users within that tenant."
+  - id: C2
+    claim: "An environment is bound to a geographic location."
+    url: https://learn.microsoft.com/power-platform/admin/environments-overview
+    quote: "An environment is also bound to a geographic location, like the United States."
+  - id: C3
+    claim: "The default environment has no backup guarantees and is not for production."
+    url: https://learn.microsoft.com/power-platform/admin/environments-overview
+    quote: "The default environment doesn't provide any backup guarantees and shouldn't be used for production workloads."
+  - id: C4
+    claim: "Virtual network support uses subnet delegation to manage outbound runtime traffic."
+    url: https://learn.microsoft.com/power-platform/admin/vnet-support-overview
+    quote: "VNet support uses Azure subnet delegation to manage outbound traffic from Power Platform at runtime."
+  - id: C5
+    claim: "Environments are replicated across at least two availability zones."
+    url: https://learn.microsoft.com/power-platform/admin/business-continuity-disaster-recovery
+    quote: "To ensure resilience, Microsoft deploys availability zones, so your environment is replicated across at least two distinct zones."
+  - id: C6
+    claim: "Within a region the platform states a target of near zero RPO and recovery in under five minutes; no SLA was verified."
+    url: https://learn.microsoft.com/power-platform/admin/business-continuity-disaster-recovery
+    quote: "Within a region, the platform targets approximately near zero RPO (recovery point objective) and a recovery time of under five minutes across availability zones"
+  - id: C7
+    claim: "Self-service cross-region disaster recovery is for production environments only."
+    url: https://learn.microsoft.com/power-platform/admin/business-continuity-disaster-recovery
+    quote: "This capability is available only for production environments."
+  - id: C8
+    claim: "No second-region copy is kept unless self-service disaster recovery is turned on."
+    url: https://learn.microsoft.com/power-platform/admin/business-continuity-disaster-recovery
+    quote: "For the public cloud, the system doesn't maintain secondary copies in a remote, secondary region unless you turn on self-service disaster recovery."
+  - id: C9
+    claim: "Microsoft publishes no cross-region RTO commitment."
+    url: https://learn.microsoft.com/power-platform/admin/business-continuity-disaster-recovery
+    quote: "Because customers retain control of when and whether to trigger a cross-region failover, Microsoft doesn't publish a cross-region RTO commitment."
+  - id: C10
+    claim: "Recovery of external systems called by solutions is outside the platform's resiliency commitments."
+    url: https://learn.microsoft.com/power-platform/admin/business-continuity-disaster-recovery
+    quote: "the RPO of those integrations are governed by the availability and recovery capabilities of the respective target systems"
+  - id: C11
+    claim: "Self-service disaster recovery needs a managed environment."
+    url: https://learn.microsoft.com/power-platform/admin/business-continuity-disaster-recovery
+    quote: "You must select a managed environment."
+  - id: C12
+    claim: "Environments with a database are backed up for seven days by default."
+    url: https://learn.microsoft.com/power-platform/admin/backup-restore-environments
+    quote: "By default, the system retains backups of all production and nonproduction environments for seven days."
+  - id: C13
+    claim: "Production managed environments can extend backup retention to 28 days."
+    url: https://learn.microsoft.com/power-platform/admin/backup-restore-environments
+    quote: "for production managed environments, you can extend the retention period up to 28 days"
+  - id: C14
+    claim: "A backup cannot be restored straight to a production environment."
+    url: https://learn.microsoft.com/power-platform/admin/backup-restore-environments
+    quote: "You can't directly restore backups to production environments."
+  - id: C15
+    claim: "A restore must stay in the region where the backup was taken."
+    url: https://learn.microsoft.com/power-platform/admin/backup-restore-environments
+    quote: "You must restore an environment in the same region where it was backed up."
+  - id: C16
+    claim: "Backup and restore cover only apps and flows that are in a Dataverse solution."
+    url: https://learn.microsoft.com/power-platform/admin/backup-restore-environments
+    quote: "Backup and restore operations include only apps (created by using Power Apps) and flows (created by using Power Automate) in a Dataverse solution."
+  - id: C17
+    claim: "A restore target needs the same enterprise policies as the source."
+    url: https://learn.microsoft.com/power-platform/admin/backup-restore-environments
+    quote: "If any enterprise policies apply to the source environment, the target environment must also have the same set of policies applied."
+  - id: C18
+    claim: "A failed restore disables the target environment."
+    url: https://learn.microsoft.com/power-platform/admin/backup-restore-environments
+    quote: "If the restore operation fails, the target environment is disabled."
+  - id: C19
+    claim: "Enabling or disabling delegation can disrupt supported workloads for up to 30 minutes."
+    url: https://learn.microsoft.com/power-platform/admin/vnet-support-setup-configure
+    quote: "Enabling or disabling subnet delegation causes disruptions and can lead to up to a 30-minute window of unavailability or instability"
+  - id: C20
+    claim: "The subnet address range cannot be changed while delegation is in use."
+    url: https://learn.microsoft.com/power-platform/admin/vnet-support-overview
+    quote: "If you change the IP address range, the delegation configuration breaks and the environment stops working."
+  - id: C21
+    claim: "The virtual network DNS address cannot be changed while delegation is in use."
+    url: https://learn.microsoft.com/power-platform/admin/vnet-support-overview
+    quote: "If you change the DNS address, the change isn't picked up in the configuration, and your environment might stop working."
+  - id: C22
+    claim: "Calls to public resources can break once virtual network support is on."
+    url: https://learn.microsoft.com/power-platform/admin/vnet-support-overview
+    quote: "are subject to your network policies. The calls to publicly available resources start to break."
+  - id: C23
+    claim: "A data policy change can suspend apps, flows and chatbots that violate it."
+    url: https://learn.microsoft.com/power-platform/admin/wp-data-loss-prevention
+    quote: "If a violation occurs, put the app, flow, or chatbot in to a suspended or quarantine state so that it can't operate."
+  - id: C24
+    claim: "Full enforcement of a data policy change can take 24 hours."
+    url: https://learn.microsoft.com/power-platform/admin/wp-data-loss-prevention
+    quote: "For the most extreme cases, the latency for full enforcement is 24 hours. In most cases, it's within an hour."
+  - id: C25
+    claim: "Virtual network support needs managed environments."
+    url: https://learn.microsoft.com/power-platform/admin/vnet-support-setup-configure
+    quote: "To enable virtual network support for Power Platform, environments must be managed environments."
+  - id: C26
+    claim: "An Azure subscription must be associated with the tenant."
+    url: https://learn.microsoft.com/power-platform/admin/vnet-support-overview
+    quote: "to enable VNet support for Power Platform environments, you must associate an Azure subscription with the Power Platform tenant."
+  - id: C27
+    claim: "Two virtual networks in different regions are needed where the geography has two or more supported regions, for non-production too."
+    url: https://learn.microsoft.com/power-platform/admin/vnet-support-setup-configure
+    quote: "This requirement applies to both production and nonproduction environments."
+  - id: C28
+    claim: "A delegated subnet is dedicated to this use."
+    url: https://learn.microsoft.com/power-platform/admin/vnet-support-overview
+    quote: "You must dedicate the delegated subnet for subnet delegation and can't use it for other purposes."
+  - id: C29
+    claim: "Internet access is on by default from a delegated subnet."
+    url: https://learn.microsoft.com/power-platform/admin/vnet-support-overview
+    quote: "Internet-bound access is available by default from plugins and connectors in a subnet-delegated environment."
+  - id: C30
+    claim: "On-premises data gateway SQL Server connections are not supported in linked environments."
+    url: https://learn.microsoft.com/power-platform/admin/vnet-support-overview
+    quote: "connections that use an on-premises data gateway aren't supported in Power Platform environments linked to a virtual network."
+  - id: C31
+    claim: "Endpoints, including on-premises ones, must present a complete TLS certificate chain to a well-known CA; a custom root CA cannot be added."
+    url: https://learn.microsoft.com/power-platform/admin/vnet-support-overview
+    quote: "Power Platform requires the endpoint to present a TLS certificate with the complete chain. You can't add your custom root CA to the list of well-known CAs."
+  - id: C32
+    claim: "IP firewall can restrict inbound access to an environment by address."
+    url: https://learn.microsoft.com/power-platform/admin/security/identity-access-management
+    quote: "ensure that only authorized IP addresses can access the Power Platform environment."
+  - id: C33
+    claim: "A connection is a saved credential stored in the environment."
+    url: https://learn.microsoft.com/power-platform/admin/wp-data-loss-prevention
+    quote: "These connections represent a saved credential and are stored within the environment that hosts the app or flow."
+  - id: C34
+    claim: "All licensed users are makers in the default environment."
+    url: https://learn.microsoft.com/power-platform/admin/environments-overview
+    quote: "Whenever a new user signs up for Power Apps, they're automatically added to the Maker role of the default environment."
+  - id: C35
+    claim: "Dataverse plug-ins can use a managed identity to reach Azure resources without stored credentials."
+    url: https://learn.microsoft.com/power-platform/admin/managed-identity-overview
+    quote: "Power Platform managed identity allows enterprises to securely connect with Azure resources that support Azure managed identity from Dataverse plug-ins"
+  - id: C36
+    claim: "A service principal registered as an admin management application cannot be limited with granular roles."
+    url: https://learn.microsoft.com/power-platform/admin/powerplatform-api-create-service-principal
+    quote: "Granular roles and permissions can't be assigned to limit their capabilities."
+  - id: C37
+    claim: "Data at rest is encrypted with Microsoft-managed keys by default."
+    url: https://learn.microsoft.com/power-platform/admin/customer-managed-key
+    quote: "All customer data stored in Power Platform is encrypted at-rest with strong Microsoft-managed encryption keys by default."
+  - id: C38
+    claim: "Environments are disabled if the customer-managed key becomes inaccessible."
+    url: https://learn.microsoft.com/power-platform/admin/customer-managed-key
+    quote: "The environments which are using this key are disabled when the encryption key isn't accessible."
+  - id: C39
+    claim: "Servers integrating with Dataverse need TLS 1.2 or 1.3."
+    url: https://learn.microsoft.com/power-platform/admin/server-cipher-tls-requirements
+    quote: "Dataverse is using the latest TLS 1.3 & 1.2 cipher suites as approved by Microsoft Crypto Board."
+  - id: C40
+    claim: "Production environments typically need 25 to 30 subnet addresses."
+    url: https://learn.microsoft.com/power-platform/admin/vnet-support-overview
+    quote: "production environments typically require 25 to 30 IP addresses, with most use cases falling within this range."
+  - id: C41
+    claim: "A Power Automate Premium user has 40,000 requests per 24 hours across their cloud flows."
+    url: https://learn.microsoft.com/power-platform/admin/api-request-limits-allocations
+    quote: "their cloud flows that run in the Power Automate context can make a combined 40,000 Power Platform requests in a tenant within a 24-hour period."
+  - id: C42
+    claim: "Connector, Dataverse and other service protection limits apply separately from daily request limits."
+    url: https://learn.microsoft.com/power-platform/admin/api-request-limits-allocations
+    quote: "Connector limits, Dataverse service protection limits, and other service protection limits are separate from the daily request limits"
+  - id: C43
+    claim: "In a managed environment all active usage needs a qualifying licence or pay-as-you-go meter."
+    url: https://learn.microsoft.com/power-platform/admin/managed-environment-licensing
+    quote: "When you activate managed environments in an environment, all active usage requires one of these standalone licenses or pay-as-you-go meters."
+  - id: C44
+    claim: "New unmanaged developer environments stop on 15 November 2026 and existing ones are suspended from 15 December 2026."
+    url: https://learn.microsoft.com/power-platform/admin/environments-overview
+    quote: "New unmanaged developer environments can't be created starting November 15, 2026, and existing ones are suspended starting December 15, 2026."
+  - id: C45
+    claim: "Dataverse for Teams environments not upgraded are suspended and then decommissioned in 2027."
+    url: https://learn.microsoft.com/power-platform/admin/environments-overview
+    quote: "Environments that aren't upgraded to Dataverse are suspended on September 15, 2027 and decommissioned on October 30, 2027."
+  - id: C46
+    claim: "Microsoft documents a Power Platform Terraform provider for environments and other resources."
+    url: https://learn.microsoft.com/business-applications/playbook/enterprise-solutions/power-platform-terraform-provider/
+    quote: "enables customers to manage environments and other resources within Power Platform."
+  - id: C47
+    claim: "The enterprise policy is an ARM resource type that the AzAPI provider can deploy."
+    url: https://learn.microsoft.com/azure/templates/microsoft.powerplatform/2020-10-30-preview/enterprisepolicies
+    quote: "To create a Microsoft.PowerPlatform/enterprisePolicies resource, add the following Terraform to your template."
+  - id: C48
+    claim: "Export to Application Insights is for managed environments only."
+    url: https://learn.microsoft.com/power-platform/admin/set-up-export-application-insights
+    quote: "This feature is turned on and supported for managed environments only."
+  - id: C49
+    claim: "Telemetry delivery to Application Insights has a 24-hour SLA."
+    url: https://learn.microsoft.com/power-platform/admin/set-up-export-application-insights
+    quote: "for the delivery of telemetry data streams from Power Platform products supported by this feature to Application Insights is 24 hours."
+  - id: C50
+    claim: "Purview audit logs cover flow lifecycle and permission events, not runs."
+    url: https://learn.microsoft.com/power-platform/admin/activity-logging-auditing/activity-logs-power-automate
+    quote: "They don't include individual flow runs, action executions, and connector calls at runtime."
+  - id: C51
+    claim: "Unmanaged developer environments are deleted from 15 January 2027."
+    url: https://learn.microsoft.com/power-platform/admin/automatic-environment-cleanup
+    quote: "deleted starting January 15, 2027"
+  - id: C52
+    claim: "A deleted environment can be recovered within seven days, or up to 28 days for production environments with Dynamics 365 applications."
+    url: https://learn.microsoft.com/power-platform/admin/backup-restore-environments
+    quote: "You can recover a recently deleted environment (within seven days of deletion) by using the Power Platform admin center or the Recover-AdminPowerAppEnvironment Power Apps cmdlet. Production environments that have Dynamics 365 applications are available for up to 28 days."
+  - id: C53
+    claim: "All organisations are in a transition period where Premium and seeded licence limits apply per cloud flow."
+    url: https://learn.microsoft.com/power-platform/admin/api-request-limits-allocations
+    quote: "All organizations are in a transition period. During this period, limits for Premium and seeded licenses apply per cloud flow instead of per user."
+  - id: C54
+    claim: "Official per-user limits replace transition limits in a phased rollout starting April 2027."
+    url: https://learn.microsoft.com/power-platform/admin/api-request-limits-allocations
+    quote: "the official per-user limits replace the transition period limits in a phased rollout starting April 2027."
+  - id: C55
+    claim: "Microsoft advises designing cloud flows for the per-user limits."
+    url: https://learn.microsoft.com/power-platform/admin/api-request-limits-allocations
+    quote: "Design your cloud flows for the per-user limits."
+  - id: C56
+    claim: "A listed set of services supports subnet delegation."
+    url: https://learn.microsoft.com/power-platform/admin/vnet-support-overview
+    quote: "The following table lists the services that support Azure subnet delegation for VNet support for Power Platform."
+  - id: C57
+    claim: "Generally available connectors that support delegation, first group."
+    url: https://learn.microsoft.com/power-platform/admin/vnet-support-overview
+    quote: "SQL Server Azure SQL Data Warehouse Azure Queues Custom connectors Azure Key Vault Azure File Storage Azure Blob Storage HTTP with Microsoft Entra ID (preauthorized)"
+  - id: C58
+    claim: "Snowflake, Databricks and AI Search also support delegation."
+    url: https://learn.microsoft.com/power-platform/admin/vnet-support-overview
+    quote: "Snowflake Databricks AI search"
+  - id: C59
+    claim: "Low-code plug-ins that use connectors are not supported until those connectors are updated."
+    url: https://learn.microsoft.com/power-platform/admin/vnet-support-overview
+    quote: "that use connectors aren't supported until those connector types are updated to use subnet delegation."
+  - id: C60
+    claim: "Azure-aware plug-ins do not support virtual networks."
+    url: https://learn.microsoft.com/power-platform/admin/vnet-support-overview
+    quote: "Azure-aware plugins don't support VNet."
+  - id: C61
+    claim: "Allow 25 to 30 addresses per production and 6 to 10 per non-production environment."
+    url: https://learn.microsoft.com/power-platform/admin/vnet-support-overview
+    quote: "allocate 25 to 30 IPs for production environments and 6 to 10 IPs for nonproduction environments"
+  - id: C62
+    claim: "Each subnet reserves five addresses."
+    url: https://learn.microsoft.com/power-platform/admin/vnet-support-overview
+    quote: "Each subnet reserves five IP addresses, so include these reserved addresses in your estimation."
+  - id: C63
+    claim: "One enterprise policy can serve several environments."
+    url: https://learn.microsoft.com/power-platform/admin/vnet-support-overview
+    quote: "You can use the same enterprise policy for multiple Power Platform environments."
+  - id: C64
+    claim: "A subnet cannot be reused across enterprise policies."
+    url: https://learn.microsoft.com/power-platform/admin/vnet-support-overview
+    quote: "You can't reuse the same subnet in multiple enterprise policies."
+  - id: C65
+    claim: "Where two subnets are needed, both need the same number of available addresses."
+    url: https://learn.microsoft.com/power-platform/admin/vnet-support-setup-configure
+    quote: "If more than one subnet is required, both subnets must have the same number of available IP addresses."
+  - id: C66
+    claim: "Setup needs an Azure network role such as Network Contributor."
+    url: https://learn.microsoft.com/power-platform/admin/vnet-support-setup-configure
+    quote: "assign the Azure network administrator role, such as the network contributor role or an equivalent custom role."
+  - id: C67
+    claim: "Setup needs the Power Platform administrator role."
+    url: https://learn.microsoft.com/power-platform/admin/vnet-support-setup-configure
+    quote: "In the Microsoft Entra admin center, assign the Power Platform administrator role."
+  - id: C68
+    claim: "An enterprise policy is removed from an environment only with Disable-SubnetInjection."
+    url: https://learn.microsoft.com/power-platform/admin/vnet-support-setup-configure
+    quote: "You can remove an enterprise policy from an environment only through PowerShell by using Disable-SubnetInjection"
+  - id: C69
+    claim: "System backups are made for environments that have a database."
+    url: https://learn.microsoft.com/power-platform/admin/backup-restore-environments
+    quote: "The system automatically creates backups for environments that have a database."
+  - id: C70
+    claim: "Restore works only with environments that have Dataverse."
+    url: https://learn.microsoft.com/power-platform/admin/backup-restore-environments
+    quote: "Backup and restore operations work only with source and target environments that have Dataverse."
+  - id: C71
+    claim: "Create manual backups before significant changes."
+    url: https://learn.microsoft.com/power-platform/admin/backup-restore-environments
+    quote: "Create manual backups before major customizations, applying a version update, or making significant changes to the environment."
+  - id: C72
+    claim: "Production restore means changing the type to sandbox, restoring and switching back."
+    url: https://learn.microsoft.com/power-platform/admin/backup-restore-environments
+    quote: "To restore a backup to a production environment, first change the environment type to sandbox, perform the restore, and then switch the environment type back to production."
+  - id: C73
+    claim: "For backups older than seven days, keep production and restore to a separate sandbox."
+    url: https://learn.microsoft.com/power-platform/admin/backup-restore-environments
+    quote: "keep the environment a production environment and consider restoring to a different environment of the sandbox type."
+  - id: C74
+    claim: "Changing the type to sandbox affects retention."
+    url: https://learn.microsoft.com/power-platform/admin/backup-restore-environments
+    quote: "Changing the environment type to sandbox affects database retention."
+  - id: C75
+    claim: "A restore overwrites the target environment."
+    url: https://learn.microsoft.com/power-platform/admin/backup-restore-environments
+    quote: "select the target environment to overwrite."
+  - id: C76
+    claim: "A restored environment starts in administration mode."
+    url: https://learn.microsoft.com/power-platform/admin/backup-restore-environments
+    quote: "The newly restored environment is put in administration mode."
+  - id: C77
+    claim: "Existing solution flows in the target are deleted and non-solution flows remain."
+    url: https://learn.microsoft.com/power-platform/admin/backup-restore-environments
+    quote: "In the target environment, existing solution flows are deleted, but existing nonsolution flows remain."
+  - id: C78
+    claim: "Solution flows are turned off after a restore."
+    url: https://learn.microsoft.com/power-platform/admin/backup-restore-environments
+    quote: "Solution flows are turned off."
+  - id: C79
+    claim: "Connection references need new connections after a restore."
+    url: https://learn.microsoft.com/power-platform/admin/backup-restore-environments
+    quote: "Connection references require new connections."
+  - id: C80
+    claim: "Switch back to production promptly to avoid losing backups older than seven days."
+    url: https://learn.microsoft.com/power-platform/admin/backup-restore-environments
+    quote: "be sure to change the environment back to a production environment as soon as possible, to help prevent the loss of any backups that are older than seven days."
+  - id: C81
+    claim: "Large restore operations can take up to 48 hours."
+    url: https://learn.microsoft.com/power-platform/admin/backup-restore-environments
+    quote: "the operation can take up to 48 hours to complete."
+  - id: C82
+    claim: "A drill does not lose data."
+    url: https://learn.microsoft.com/power-platform/admin/business-continuity-disaster-recovery
+    quote: "A disaster recovery drill lets you do self-service disaster recovery without losing any data."
+  - id: C83
+    claim: "An emergency failover copies no data beyond what was already replicated."
+    url: https://learn.microsoft.com/power-platform/admin/business-continuity-disaster-recovery
+    quote: "doesn't copy any more data except for data that's already replicated before the outage."
+  - id: C84
+    claim: "Disabling self-service disaster recovery deletes replicated data in the paired region."
+    url: https://learn.microsoft.com/power-platform/admin/business-continuity-disaster-recovery
+    quote: "Disabling self-service disaster recovery deletes all replicated environment data in the paired region."
+  - id: C85
+    claim: "Run drills on a copy of production because failover causes downtime."
+    url: https://learn.microsoft.com/power-platform/admin/business-continuity-disaster-recovery
+    quote: "Run drills on a copy of a production environment, since this process involves downtime"
+  - id: C86
+    claim: "Validate that the environment can use the subnet in the recovery region."
+    url: https://learn.microsoft.com/power-platform/admin/business-continuity-disaster-recovery
+    quote: "Confirm the environment can use the corresponding subnet in the disaster recovery (DR) region after SSDR failover."
+  - id: C87
+    claim: "The secondary copy uses Dataverse storage entitlements."
+    url: https://learn.microsoft.com/power-platform/admin/business-continuity-disaster-recovery
+    quote: "For secondary regions, your prepaid free storage and free Dataverse entitlements are used."
+  - id: C88
+    claim: "Run records in Dataverse and admin analytics are sources for flow runs and failures."
+    url: https://learn.microsoft.com/power-platform/admin/activity-logging-auditing/activity-logs-power-automate
+    quote: "cloud flow run records in Dataverse, or Power Automate analytics in the admin center"
+  - id: C89
+    claim: "Run records cover solution-aware flows."
+    url: https://learn.microsoft.com/power-platform/admin/activity-logging-auditing/activity-logs-power-automate
+    quote: "Query per-run records including status, duration, error codes, and trigger type for solution-aware flows."
+  - id: C90
+    claim: "Tenant isolation governs data movement for Microsoft Entra-authorised data sources."
+    url: https://learn.microsoft.com/power-platform/admin/security/identity-access-management
+    quote: "govern the movement of tenant data from Microsoft Entra-authorized data sources to and from their tenant."
+  - id: C91
+    claim: "Security groups control which licensed users can access environments."
+    url: https://learn.microsoft.com/power-platform/admin/security/identity-access-management
+    quote: "Use security groups to help control which licensed users can access environments."
+  - id: C92
+    claim: "New Dataverse-backed environments prohibit guest access to Dataverse data by default."
+    url: https://learn.microsoft.com/power-platform/admin/security/identity-access-management
+    quote: "all new Dataverse-backed environments prohibit guest access to Dataverse data by default."
+  - id: C93
+    claim: "IP firewall applies only to managed environments with Dataverse."
+    url: https://learn.microsoft.com/power-platform/admin/security/identity-access-management
+    quote: "applies only to managed environments with Dataverse."
+  - id: C94
+    claim: "Only System Administrators and System Customizers can sign in during administration mode."
+    url: https://learn.microsoft.com/power-platform/admin/admin-mode
+    quote: "only users with System Administrator or System Customizer security roles are able to sign in"
+  - id: C95
+    claim: "Administration mode is set per environment and can be turned off in settings."
+    url: https://learn.microsoft.com/power-platform/admin/admin-mode
+    quote: "You can set a sandbox, production, or trial (subscription-based) environment in administration mode"
+  - id: C96
+    claim: "Managed environments are premium governance capabilities."
+    url: https://learn.microsoft.com/power-platform/admin/managed-environment-overview
+    quote: "Managed environments are a suite of premium capabilities"
+  - id: C97
+    claim: "Keep developer environment work by enabling Managed Environments or moving solutions."
+    url: https://learn.microsoft.com/power-platform/developer/plan
+    quote: "To keep your work, enable Managed Environments on your developer environment or move your solutions to another environment before suspension starts."
+  - id: C98
+    claim: "The Developer Plan does not include Managed Environments use rights."
+    url: https://learn.microsoft.com/power-platform/developer/plan
+    quote: "Managed Environments use rights aren't included in the Developer Plan."
+  - id: C99
+    claim: "From February 2027 unlicensed users are blocked from opening apps in managed environments."
+    url: https://learn.microsoft.com/power-platform/admin/managed-environment-licensing
+    quote: "Starting February 2027, users who don't have an appropriate license are blocked from opening apps in the managed environment"
+  - id: C100
+    claim: "Some connectors cannot be blocked by data policies."
+    url: https://learn.microsoft.com/power-platform/admin/dlp-connector-classification
+    quote: "The following connectors can't be blocked by using data policies."
+  - id: C101
+    claim: "Microsoft advises against changing the default data group."
+    url: https://learn.microsoft.com/power-platform/admin/dlp-connector-classification
+    quote: "You can change the default data group to the Business or Blocked data group, but don't."
+  - id: C102
+    claim: "The tenant-level custom connector wildcard defaults to Ignore."
+    url: https://learn.microsoft.com/power-platform/admin/dlp-connector-classification
+    quote: "By default, the pattern is set as Ignore for new data policies."
+  - id: C103
+    claim: "HTTP connector grouping can affect child flows."
+    url: https://learn.microsoft.com/power-platform/admin/dlp-connector-classification
+    quote: "the grouping that admins choose for HTTP connectors in a data policy might affect the ability to run child flows"
+  - id: C104
+    claim: "Advanced connector policies block all connectors by default."
+    url: https://learn.microsoft.com/power-platform/admin/advanced-connector-policies
+    quote: "with a strict allowlist that blocks all connectors by default."
+  - id: C105
+    claim: "They cover certified connectors only."
+    url: https://learn.microsoft.com/power-platform/admin/advanced-connector-policies
+    quote: "Custom connectors and HTTP connectors aren't yet supported."
+  - id: C106
+    claim: "On managed environments any connector can be blocked."
+    url: https://learn.microsoft.com/power-platform/admin/advanced-connector-policies
+    quote: "On managed environments (single or environment group), you can block any connector or any action"
+  - id: C107
+    claim: "ACP-only mode ignores data policies."
+    url: https://learn.microsoft.com/power-platform/admin/advanced-connector-policies
+    quote: "Classic data policies are ignored for the scope"
+  - id: C108
+    claim: "Nonblockable connectors are preloaded as allowed."
+    url: https://learn.microsoft.com/power-platform/admin/advanced-connector-policies
+    quote: "By default, the nonblockable connectors are preloaded as allowed."
+  - id: C109
+    claim: "Enforcement starts on save or publish."
+    url: https://learn.microsoft.com/power-platform/admin/advanced-connector-policies
+    quote: "ACP enforces a strict allowlist as soon as you save it"
+  - id: C110
+    claim: "Design-time enforcement is rolling out."
+    url: https://learn.microsoft.com/power-platform/admin/advanced-connector-policies
+    quote: "Design-time enforcement is rolling out across maker portals."
+  - id: C111
+    claim: "Check the environment is in a supported region."
+    url: https://learn.microsoft.com/power-platform/admin/vnet-support-overview
+    quote: "validate that your Power Platform environment is in a supported region"
+  - id: C112
+    claim: "A NAT gateway provides public access."
+    url: https://learn.microsoft.com/power-platform/admin/vnet-support-setup-configure
+    quote: "To allow public internet access for Power Platform components, create an Azure NAT gateway for the subnets."
+  - id: C113
+    claim: "Two virtual networks are needed with two supported regions."
+    url: https://learn.microsoft.com/power-platform/admin/vnet-support-setup-configure
+    quote: "you need two virtual networks in different regions to create the enterprise policy."
+  - id: C114
+    claim: "Register the Network and PowerPlatform providers."
+    url: https://learn.microsoft.com/power-platform/admin/vnet-support-setup-configure
+    quote: "Register the following resource providers in your subscription."
+  - id: C115
+    claim: "Delegate the subnet to enterprise policies."
+    url: https://learn.microsoft.com/power-platform/admin/vnet-support-setup-configure
+    quote: "delegate it to Microsoft.PowerPlatform/enterprisePolicies"
+  - id: C116
+    claim: "Grant the administrator read access to the policy."
+    url: https://learn.microsoft.com/power-platform/admin/vnet-support-setup-configure
+    quote: "Grant read access for the enterprise policy to users with the Power Platform administrator role."
+  - id: C117
+    claim: "Verify association in environment history."
+    url: https://learn.microsoft.com/power-platform/admin/vnet-support-setup-configure
+    quote: "Verify that the Status shows Succeeded"
+  - id: C118
+    claim: "A managed environment restores only to a managed environment."
+    url: https://learn.microsoft.com/power-platform/admin/backup-restore-environments
+    quote: "You can restore a managed environment only to another managed environment."
+  - id: C119
+    claim: "The target needs the same customer-managed key."
+    url: https://learn.microsoft.com/power-platform/admin/backup-restore-environments
+    quote: "If the source environment has a customer-managed encryption key applied, the target environment must also have the same customer-managed encryption key applied."
+  - id: C120
+    claim: "A network-linked source needs a target in the same enterprise policy."
+    url: https://learn.microsoft.com/power-platform/admin/backup-restore-environments
+    quote: "the target environment must be in the same enterprise policy as the source environment."
+  - id: C121
+    claim: "Restore needs 1 GB of available capacity."
+    url: https://learn.microsoft.com/power-platform/admin/backup-restore-environments
+    quote: "Restoration of an environment requires 1 GB of available capacity"
+  - id: C122
+    claim: "After switching to sandbox only the past seven days can be chosen."
+    url: https://learn.microsoft.com/power-platform/admin/backup-restore-environments
+    quote: "you can choose a backup only from the past seven days."
+  - id: C123
+    claim: "A failed restore is retried on the same target."
+    url: https://learn.microsoft.com/power-platform/admin/backup-restore-environments
+    quote: "the failed environment must be the target environment for the operation."
+  - id: C124
+    claim: "Some regions are not supported."
+    url: https://learn.microsoft.com/power-platform/admin/business-continuity-disaster-recovery
+    quote: "Brazil and South Africa don't have self-service disaster recovery"
+  - id: C125
+    claim: "Italy North is among unsupported single regions."
+    url: https://learn.microsoft.com/power-platform/admin/business-continuity-disaster-recovery
+    quote: "Italy North, Malaysia West, Mexico Central, New Zealand North, and Poland Central are single regions and aren't supported"
+  - id: C126
+    claim: "Flows have performance limitations with disaster recovery on."
+    url: https://learn.microsoft.com/power-platform/admin/business-continuity-disaster-recovery
+    quote: "high-volume, highly parallel, or latency-sensitive flows might take longer to start or have lower throughput."
+  - id: C127
+    claim: "A drill copy is changed to production type."
+    url: https://learn.microsoft.com/power-platform/admin/business-continuity-disaster-recovery
+    quote: "copy a production environment to a sandbox environment and then change the type from sandbox to production."
+  - id: C128
+    claim: "Background flows use the owner's limits."
+    url: https://learn.microsoft.com/power-platform/admin/api-request-limits-allocations
+    quote: "always use the limits of the owner of the process"
+  - id: C129
+    claim: "Power Apps and Power Automate tenants have a 25,000 non-licensed pool."
+    url: https://learn.microsoft.com/power-platform/admin/api-request-limits-allocations
+    quote: "25,000 base requests with no per-license accrual for the tenant"
+  - id: C130
+    claim: "Licensed service principal flows do not use the pool."
+    url: https://learn.microsoft.com/power-platform/admin/api-request-limits-allocations
+    quote: "doesn't use the non-licensed user pool if it has a Process or Per-flow license"
+  - id: C131
+    claim: "A Process licence gives 250,000 requests and stacks to 10."
+    url: https://learn.microsoft.com/power-platform/admin/api-request-limits-allocations
+    quote: "Each Process license gives the flow its own 250,000 requests per 24 hours, and you can stack up to 10 licenses on one flow."
+  - id: C132
+    claim: "Usage reports are in preview and limited to Power Automate."
+    url: https://learn.microsoft.com/power-platform/admin/api-request-limits-allocations
+    quote: "These reports are in preview and currently limited to Power Automate API requests."
+  - id: C133
+    claim: "The key policy is enforced only on managed environments."
+    url: https://learn.microsoft.com/power-platform/admin/customer-managed-key
+    quote: "Customer-managed key policy is only enforced on environments that are activated for managed environments."
+  - id: C134
+    claim: "Users need qualifying subscriptions."
+    url: https://learn.microsoft.com/power-platform/admin/customer-managed-key
+    quote: "requires users in the environments where the encryption key policy is enforced to have one of these subscriptions"
+  - id: C135
+    claim: "Connection settings stay under Microsoft-managed keys."
+    url: https://learn.microsoft.com/power-platform/admin/customer-managed-key
+    quote: "The connection settings for connectors continue to be encrypted with a Microsoft-managed key."
+  - id: C136
+    claim: "Soft delete and purge protection are required."
+    url: https://learn.microsoft.com/power-platform/admin/customer-managed-key
+    quote: "the key vault must have soft-delete and purge protection enabled."
+  - id: C137
+    claim: "The environment is disabled while added to the policy."
+    url: https://learn.microsoft.com/power-platform/admin/customer-managed-key
+    quote: "The environment is disabled when it's added to the enterprise policy for data encryption."
+  - id: C138
+    claim: "The environment is disabled while removed from the policy."
+    url: https://learn.microsoft.com/power-platform/admin/customer-managed-key
+    quote: "The environment is disabled when it's removed from the enterprise policy"
+  - id: C139
+    claim: "Private link setup disables public access with a trusted services bypass."
+    url: https://learn.microsoft.com/power-platform/admin/customer-managed-key
+    quote: "You need to select the Disable public access networking option and enable the Allow trusted Microsoft services to bypass this firewall exception."
+  - id: C140
+    claim: "Locked environments can lose data."
+    url: https://learn.microsoft.com/power-platform/admin/customer-managed-key
+    quote: "Environments that are locked become disabled and data loss can occur."
+  - id: C141
+    claim: "Four built-in RBAC roles can be assigned."
+    url: https://learn.microsoft.com/power-platform/admin/programmability-tutorial-rbac-role-assignment
+    quote: "Power Platform provides four built-in roles that can be assigned via RBAC."
+  - id: C142
+    claim: "RBAC is a preview feature."
+    url: https://learn.microsoft.com/power-platform/admin/programmability-tutorial-rbac-role-assignment
+    quote: "Preview features aren’t meant for production use"
+  - id: C143
+    claim: "Power Automate export is in public preview."
+    url: https://learn.microsoft.com/power-platform/admin/set-up-export-application-insights
+    quote: "The Application Insights exporting functionality for Power Automate and Dynamics 365 Customer Service is in public preview"
+  - id: C144
+    claim: "The integration requires local authentication."
+    url: https://learn.microsoft.com/power-platform/admin/set-up-export-application-insights
+    quote: "The Application Insights integration requires local authentication to be used for proper operation."
+  - id: C145
+    claim: "Cloud flow telemetry is not lossless."
+    url: https://learn.microsoft.com/power-platform/admin/app-insights-cloud-flow
+    quote: "aren't transactional data and hence are not 100% lossless."
+  - id: C146
+    claim: "Purview admin logs cover settings, data policies and admin actions."
+    url: https://learn.microsoft.com/power-platform/admin/activity-logging-auditing/activity-logs-overview
+    quote: "Monitor environment lifecycle operations, property and setting changes, groups and rules settings, licensing, lockbox operations, data policies, and other admin actions"
+  - id: C147
+    claim: "Design-time enforcement blocks makers while they author."
+    url: https://learn.microsoft.com/power-platform/admin/advanced-connector-policies
+    quote: "Makers are blocked from using restricted connectors while authoring, not just at runtime."
+  - id: C148
+    claim: "Each portal release of design-time enforcement marks general availability for that workload."
+    url: https://learn.microsoft.com/power-platform/admin/advanced-connector-policies
+    quote: "release of design-time enforcement for ACP marks the general availability of ACP for that workload."
+  - id: C149
+    claim: "Until then, advanced connector policies enforce at runtime only for that workload."
+    url: https://learn.microsoft.com/power-platform/admin/advanced-connector-policies
+    quote: "ACP operates as a runtime-only enforcement for that workload."
+  - id: C150
+    claim: "Unclassified custom connectors go to the default group in environment-level policies."
+    url: https://learn.microsoft.com/power-platform/admin/dlp-connector-classification
+    quote: "Custom connectors that aren't explicitly classified go under the default group"
+  - id: C151
+    claim: "A service principal flow in a Process-licensed flow group does not use the pool."
+    url: https://learn.microsoft.com/power-platform/admin/api-request-limits-allocations
+    quote: "has a Process license assigned, or has a designated licensed user."
+  - id: C152
+    claim: "Flows in a flow group share its Process licence capacity."
+    url: https://learn.microsoft.com/power-platform/admin/api-request-limits-allocations
+    quote: "Up to 25 solution-aware cloud flows share the group's 250,000 requests per 24 hours."
+  - id: C153
+    claim: "The Power Automate Usage area supersedes the downloadable request reports."
+    url: https://learn.microsoft.com/power-platform/admin/api-request-limits-allocations
+    quote: "has superseded the downloadable Power Platform request reports."
+  - id: C154
+    claim: "Purview captures user activity logs only for production environments."
+    url: https://learn.microsoft.com/power-platform/admin/activity-logging-auditing/activity-logs-overview
+    quote: "Microsoft Purview auditing solutions capture user activity logs only for production environments."
+  - id: C155
+    claim: "Each production environment needs auditing configured and SAS logging turned on."
+    url: https://learn.microsoft.com/power-platform/admin/activity-logging-auditing/activity-logs-overview
+    quote: "setting for each Power Platform production environment so Microsoft Purview auditing solutions can access"
+  - id: C156
+    claim: "The SAS domain must be allowed before SAS is turned on."
+    url: https://learn.microsoft.com/power-platform/admin/activity-logging-auditing/activity-logs-overview
+    quote: "domain to the allow list. If you don't, most SAS functionalities won't work."
+  - id: C157
+    claim: "Admin activity collection is on by default."
+    url: https://learn.microsoft.com/power-platform/admin/activity-logging-auditing/activity-logs-overview
+    quote: "Admin activity collection is enabled by default on all tenants."
+unverified:
+  - "Coverage and release status of the Power Automate Usage area."
+  - "State of solution cloud flows after recovering a deleted environment."
+  - "How environment creation is limited."
+  - "Route to return a backup older than seven days to production."
+  - "Effect of a restore or environment type change on self-service disaster recovery."
+  - "That subnet delegation works with defaultOutboundAccess set to false."
+  - "Detection sources for app and connection sharing, tenant isolation, enterprise policy, administrator role and service principal use."
+  - "Connection authentication options, secret handling, run history protection and flow trigger authentication."
+  - "Just-in-time elevation and multifactor enforcement for Power Platform administrator roles."
+  - "Detection sources for throttling, capacity, subnet address use and policy violations."
+  - "Protection of environments that have no Dataverse database."
+  - "That connectors outside the delegation list bypass the delegated subnet: design inference, not stated on the page."
+  - "Subnet range changes: the overview describes disabling delegation, the setup page says to contact Microsoft Support."
+  - "Published SLA percentage for Power Platform or Dataverse: no Microsoft Learn page confirmed it."
+  - "Azure Verified Module for Microsoft.PowerPlatform/enterprisePolicies: module index not checked."
+  - "Support maturity and resource list of the Power Platform Terraform provider: only the Microsoft playbook description was seen."
+  - "Inbound private connectivity (private link) to Power Platform environments."
+  - "Per-connector throttling values for the connectors this design uses."
+  - "Current licence and capacity prices."
+  - "Egress behaviour conflict: the FAQ says internet access is on by default, while the overview says calls to public resources break; confirm in the target network."

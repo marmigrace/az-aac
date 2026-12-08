@@ -1,0 +1,821 @@
+version: 1
+resource: API Management
+musts:
+- id: APIM-STD-001
+  waf: ["RE:05", "PE:03"]
+  must: 'Do not run production on the Developer or Basic v2 tier (Basic v2: repository choice). Turn on zone redundancy where the tier and region support it; on v2 tiers, set it when you create the instance.'
+  unless: 'Zone redundancy only: tier or region lacks zones, or measured cross-zone latency is too high and the workload owner accepts the risk.'
+  source: https://learn.microsoft.com/en-us/azure/reliability/reliability-api-management
+  set_by: null
+  checked_by: null
+- id: APIM-STD-002
+  waf: ["SE:06"]
+  must: 'Close the gateway to the internet: internal VNet mode, Premium v2 or workspace gateway private injection (set at creation), or a private endpoint with private DNS and public access off.'
+  unless: An approved GR-001 exception allows internet clients behind a web application firewall; if there is none, or the tier has no private option, it names why and the compensating control.
+  source: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  set_by: null
+  checked_by: null
+- id: APIM-STD-003
+  waf: ["SE:05"]
+  must: Authenticate each API's callers with OAuth 2.0 or client certificates, not a subscription key alone. Give no client app an all-access or all-APIs (security baseline) subscription key.
+  unless: 'Authentication only: the API is anonymous by design and the security owner records it.'
+  source: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  set_by: null
+  checked_by: null
+- id: APIM-STD-004
+  waf: ["SE:05"]
+  must: 'Authenticate every backend call: managed identity where it accepts Microsoft Entra ID, else a client certificate or secret credential. Use an identity for Key Vault, system-assigned if firewalled.'
+  unless: 'Workspace APIs: Microsoft pages disagree on managed identity support. If it fails there, use another credential, held as a secret named value.'
+  source: https://learn.microsoft.com/en-us/azure/api-management/policy-reference
+  set_by: null
+  checked_by: null
+- id: APIM-STD-005
+  waf: ["SE:09"]
+  must: Keep secret named values and custom domain certificates in Key Vault, not managed ones, with no secret in policy text (repository choice). A private certificate vault needs a KV-STD-003 exception.
+  unless: 'Workspace named values cannot use Key Vault: mark them secret.'
+  source: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  set_by: null
+  checked_by: null
+- id: APIM-STD-006
+  waf: ["SE:07", "SE:08"]
+  must: Disable SSL 3.0, TLS 1.0, TLS 1.1 and weak ciphers, keep backend certificate and name validation on, and expose APIs only over HTTPS or WSS (security baseline).
+  unless: Workspace gateways cannot change protocols or ciphers; Consumption and v2 tiers cannot change ciphers. Validation and the HTTPS or WSS rule still apply.
+  source: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  set_by: null
+  checked_by: null
+- id: APIM-STD-007
+  waf: ["OE:07", "RE:10", "PE:04"]
+  must: Send gateway resource logs to a monitored destination, and alert on gateway capacity (CPU and memory on v2 and workspace gateways) and request errors.
+  unless: The Consumption tier has no resource logs; alerts still apply to the metrics it offers.
+  source: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  set_by: null
+  checked_by: null
+- id: APIM-STD-008
+  waf: ["SE:10"]
+  must: Turn on Microsoft Defender for APIs and onboard the instance's REST APIs, a few at a time while watching capacity.
+  unless: 'Non-production risk accepted by the security owner; or Consumption, workspace or self-hosted gateway APIs, which are unsupported: record the compensating control.'
+  source: https://learn.microsoft.com/en-us/azure/api-management/protect-with-defender-for-apis
+  set_by: null
+  checked_by: null
+- id: APIM-STD-009
+  waf: ["RE:09", "OE:05"]
+  must: Keep configuration in code and test restore or redeploy at a set interval (repository choice). On Developer, Basic, Standard and Premium (classic), also back up more often than every 30 days.
+  unless: 'No backup with workspace gateways. A private backup storage account needs the trusted-services bypass: record a BLOB-STD-001 exception.'
+  source: https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-disaster-recovery-backup-restore
+  set_by: null
+  checked_by: null
+- id: APIM-STD-010
+  waf: ["RE:07"]
+  must: Put a CanNotDelete lock on each production instance. Child resources inherit it, so the release process must lift and restore it, under approval, to delete APIs or other entities.
+  source: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  set_by: null
+  checked_by: null
+- id: APIM-STD-011
+  waf: ["CO:03", "SE:03"]
+  must: Tag the instance and its private endpoint with non-blank cost_centre, owner, environment and data_classification (repository tag keys).
+  source: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  set_by: null
+  checked_by: null
+- id: APIM-STD-012
+  waf: ["SE:05", "SE:08"]
+  must: Keep the direct management API disabled. Disable the developer portal if unused; otherwise turn off anonymous access, open sign-up and username and password sign-in.
+  unless: 'Portal only: the security owner approves a public portal with anonymous access or open sign-up.'
+  source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-api-management
+  set_by: null
+  checked_by: null
+microsoft:
+  source_url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-api-management
+  sources_checked: '2026-12-08'
+  review_by: '2027-06-08'
+  service_guide: true
+  other_sources:
+  - https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  - https://learn.microsoft.com/en-us/azure/reliability/reliability-api-management
+  - https://learn.microsoft.com/en-us/security/benchmark/azure/baselines/api-management-security-baseline
+  - https://learn.microsoft.com/en-us/azure/api-management/policy-reference
+  - https://learn.microsoft.com/en-us/azure/api-management/soft-delete
+  recommendations:
+  - id: APIM-MS-001
+    pillar: reliability
+    section: checklist
+    summary: Choose tier and redundancy features that meet each environment's reliability needs.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-api-management-platform.md
+    note: Open item APM-O02; no tier is chosen. APIM-STD-001 sets only a floor.
+  - id: APIM-MS-002
+    pillar: reliability
+    section: checklist
+    summary: Use the service's metrics, logs and alerts to watch reliability signals.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-api-management-platform.md
+    note: Signals, retention and alerts are TBD.
+  - id: APIM-MS-003
+    pillar: reliability
+    section: checklist
+    summary: Define when to add gateway units, allowing for the effect on address space and backends.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-api-management-platform.md
+    note: Capacity is a recommendation only (APM-D04); no scaling criteria.
+  - id: APIM-MS-004
+    pillar: reliability
+    section: checklist
+    summary: Decide whether critical APIs need a dedicated gateway or instance.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-api-management-platform.md
+    note: Alternatives are listed; none is selected.
+  - id: APIM-MS-005
+    pillar: reliability
+    section: checklist
+    summary: Include the gateway SLA and backend reliability in workload service objectives.
+    answer: not-covered
+    note: No guidance on the gateway SLA; SLOs, RTO and RPO are TBD in the reference architecture.
+  - id: APIM-MS-006
+    pillar: reliability
+    section: checklist
+    summary: Plan and test backend faults with limits, retries, circuit breakers and error handling.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-api-management-platform.md
+    note: Failure behaviour is asked for; no policies exist.
+  - id: APIM-MS-007
+    pillar: reliability
+    section: checklist
+    summary: Load test from inside your network instead of relying on published throughput.
+    answer: not-covered
+    note: No load test approach; the reference architecture records load evidence as missing.
+  - id: APIM-MS-008
+    pillar: reliability
+    section: checklist
+    summary: Plan disaster recovery using backup, infrastructure as code and APIOps, including subscriptions.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-api-management-platform.md
+    note: No runbook or recovery test exists.
+  - id: APIM-MS-009
+    pillar: reliability
+    section: configuration
+    summary: Enable zone redundancy with at least two units.
+    answer: you-do-it
+    evidence:
+    - architecture/standards/api-management.yaml
+    note: APIM-STD-001 covers zones, not the two-unit minimum. Plan spare capacity for a zone loss.
+  - id: APIM-MS-010
+    pillar: reliability
+    section: configuration
+    summary: Autoscale units on demand, with your own automation for secondary regions.
+    answer: not-covered
+    note: No autoscale guidance or code.
+  - id: APIM-MS-011
+    pillar: reliability
+    section: configuration
+    summary: Use a multiregion topology to survive a regional failure.
+    answer: not-covered
+    note: Not designed. Multiregion needs the classic Premium tier.
+  - id: APIM-MS-012
+    pillar: reliability
+    section: configuration
+    summary: Isolate unrelated APIs in workspaces or separate instances.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-api-management-platform.md
+    note: Isolation is a candidate choice; workspaces are not designed.
+  - id: APIM-MS-013
+    pillar: reliability
+    section: configuration
+    summary: Test policy expressions and pair them with resilient error handling.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-api-management-platform.md
+    note: Policy testing is recommended; no tests exist.
+  - id: APIM-MS-014
+    pillar: reliability
+    section: configuration
+    summary: Collect reliability metrics such as limit violations, error rates and dependency health.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-api-management-platform.md
+    note: No metric set or collection is defined.
+  - id: APIM-MS-015
+    pillar: reliability
+    section: configuration
+    summary: Use built-in backup and restore in the recovery plan, alongside code and APIOps.
+    answer: you-do-it
+    evidence:
+    - architecture/standards/api-management.yaml
+    note: APIM-STD-009 requires backups where supported; no restore runbook. Backups expire after 30 days and omit certificates, identity, network, diagnostic and protocol settings.
+  - id: APIM-MS-016
+    pillar: security
+    section: checklist
+    summary: Review the service security baseline and apply what fits.
+    answer: you-do-it
+    evidence:
+    - architecture/standards/api-management.yaml
+    note: The musts take some of it. Microsoft marks the baseline as based on benchmark v1.0 and possibly outdated.
+  - id: APIM-MS-017
+    pillar: security
+    section: checklist
+    summary: Limit who can manage the service, pipelines and individual APIs.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-api-management-platform.md
+    note: Separate operator permissions are recommended; no roles are assigned.
+  - id: APIM-MS-018
+    pillar: security
+    section: checklist
+    summary: Protect sensitive data through the gateway, including regional rules and caching.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-api-management-platform.md
+    note: Data classification is unknown and caching is not designed.
+  - id: APIM-MS-019
+    pillar: security
+    section: checklist
+    summary: Use workspaces to segregate teams on a shared instance.
+    answer: not-covered
+    note: Workspaces are not designed.
+  - id: APIM-MS-020
+    pillar: security
+    section: checklist
+    summary: Decide inbound and outbound network controls, private access and web application firewall.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-api-management-platform.md
+    note: Paths are unverified. APIM-STD-002 sets the inbound default.
+  - id: APIM-MS-021
+    pillar: security
+    section: checklist
+    summary: Choose identity providers and OAuth authorisation for APIs.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-api-management-platform.md
+    note: Supported methods and roles are unverified. APIM-STD-003 sets the minimum.
+  - id: APIM-MS-022
+    pillar: security
+    section: checklist
+    summary: Use the strongest TLS versions and ciphers your clients support, preferring TLS 1.3.
+    answer: you-do-it
+    evidence:
+    - architecture/standards/api-management.yaml
+    note: APIM-STD-006 disables old protocols and weak ciphers; preferring TLS 1.3 is not covered.
+  - id: APIM-MS-023
+    pillar: security
+    section: checklist
+    summary: Threat model the service and disable or restrict unused components.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-api-management-platform.md
+    note: A formal threat model is missing.
+  - id: APIM-MS-024
+    pillar: security
+    section: checklist
+    summary: Identify required secrets and certificates and where to keep them.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-api-management-platform.md
+    note: No inventory. APIM-STD-005 sets where secrets go.
+  - id: APIM-MS-025
+    pillar: security
+    section: checklist
+    summary: Separate branded custom domains with clear policy scope and certificate ownership.
+    answer: not-covered
+    note: Custom domains are not designed.
+  - id: APIM-MS-026
+    pillar: security
+    section: configuration
+    summary: Disable the retired direct management API and use Azure Resource Manager.
+    answer: you-do-it
+    evidence:
+    - architecture/standards/api-management.yaml
+    note: APIM-STD-012; no setting or check in code.
+  - id: APIM-MS-027
+    pillar: security
+    section: configuration
+    summary: Expose the gateway only to the places legitimate clients connect from, with NSG rules.
+    answer: you-do-it
+    evidence:
+    - architecture/standards/api-management.yaml
+    note: APIM-STD-002 covers public exposure; NSG rules are not designed.
+  - id: APIM-MS-028
+    pillar: security
+    section: configuration
+    summary: Disable the developer portal if unused, or close sign-up and anonymous access and restrict networks.
+    answer: you-do-it
+    evidence:
+    - architecture/standards/api-management.yaml
+    note: APIM-STD-012; restricting portal access to trusted networks is not covered.
+  - id: APIM-MS-029
+    pillar: security
+    section: configuration
+    summary: Set the narrowest TLS versions, protocols and ciphers for clients and backends.
+    answer: you-do-it
+    evidence:
+    - architecture/standards/api-management.yaml
+    note: APIM-STD-006 covers old protocols and weak ciphers. Cipher changes are not possible on Consumption or v2 tiers.
+  - id: APIM-MS-030
+    pillar: security
+    section: configuration
+    summary: Keep custom certificates in Key Vault.
+    answer: you-do-it
+    evidence:
+    - architecture/standards/api-management.yaml
+    note: APIM-STD-005, which also rules out managed certificates. Custom hostnames are not supported on workspace gateways.
+  - id: APIM-MS-031
+    pillar: security
+    section: configuration
+    summary: Make backends accept traffic only from the gateway.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-api-management-platform.md
+    note: Network line of sight is described; backend lockdown is the backend owner's and is not designed.
+  - id: APIM-MS-032
+    pillar: security
+    section: configuration
+    summary: Isolate teams' access with workspaces or a strict APIOps process.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-api-management-platform.md
+    note: Least privilege is recommended; no workspace or APIOps design.
+  - id: APIM-MS-033
+    pillar: security
+    section: configuration
+    summary: Hold secrets in Key Vault and expose them through named values; keep non-secrets out of Key Vault.
+    answer: you-do-it
+    evidence:
+    - architecture/standards/api-management.yaml
+    note: APIM-STD-005 covers secrets only.
+  - id: APIM-MS-034
+    pillar: security
+    section: configuration
+    summary: Use a different user-assigned managed identity for different APIs.
+    answer: not-covered
+    note: Per-API identities are not designed.
+  - id: APIM-MS-035
+    pillar: security
+    section: configuration
+    summary: Prefer OAuth 2.0 to preshared keys or certificates alone for clients.
+    answer: you-do-it
+    evidence:
+    - architecture/standards/api-management.yaml
+    note: APIM-STD-003 also accepts client certificates, which Microsoft ranks below OAuth.
+  - id: APIM-MS-036
+    pillar: security
+    section: configuration
+    summary: Remove response headers that reveal implementation details.
+    answer: not-covered
+    note: No policy guidance.
+  - id: APIM-MS-037
+    pillar: security
+    section: configuration
+    summary: Do not use API tracing in production.
+    answer: not-covered
+    note: Not addressed.
+  - id: APIM-MS-038
+    pillar: security
+    section: configuration
+    summary: Use Defender for APIs.
+    answer: you-do-it
+    evidence:
+    - architecture/standards/api-management.yaml
+    note: APIM-STD-008; paid plan, REST APIs only, not configured by code. Onboarding adds gateway load, so do it gradually.
+  - id: APIM-MS-039
+    pillar: security
+    section: configuration
+    summary: Check tokens, IPs, headers and content in gateway policy to protect backends.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-api-management-platform.md
+    note: Reviewed admission rules are recommended; no policy fragments exist.
+  - id: APIM-MS-040
+    pillar: security
+    section: configuration
+    summary: Apply secure development lifecycle practices to policy changes.
+    answer: not-covered
+    note: Review of control scope is recommended, but no lifecycle practice is defined.
+  - id: APIM-MS-041
+    pillar: security
+    section: configuration
+    summary: Use managed identities for service and API dependencies.
+    answer: you-do-it
+    evidence:
+    - architecture/standards/api-management.yaml
+    note: APIM-STD-004.
+  - id: APIM-MS-042
+    pillar: security
+    section: configuration
+    summary: Reach Key Vault, Event Hubs and backends over private connections.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-api-management-platform.md
+    note: Required line of sight is described; trusted service bypass no longer works from the gateway. Nothing is deployed.
+  - id: APIM-MS-043
+    pillar: security
+    section: configuration
+    summary: Put internet traffic through a web application firewall and protect public endpoints from DDoS.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-api-management-platform.md
+    note: Edge security is outside this design; APIM-STD-002 expects a web application firewall on exceptions. DDoS protection is not designed.
+  - id: APIM-MS-044
+    pillar: security
+    section: configuration
+    summary: Enable the relevant Azure Policy compliance controls.
+    answer: not-covered
+    note: No APIM definition, assignment, Checkov check or OPA policy exists.
+  - id: APIM-MS-045
+    pillar: cost-optimization
+    section: checklist
+    summary: Model tier, unit and gateway costs and decide on any charge-back.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-api-management-platform.md
+    note: Pricing and tier are unverified.
+  - id: APIM-MS-046
+    pillar: cost-optimization
+    section: checklist
+    summary: Estimate scale-out cost in pre-production and guard against abusive demand driving it.
+    answer: not-covered
+    note: No cost model or scaling criteria.
+  - id: APIM-MS-047
+    pillar: cost-optimization
+    section: checklist
+    summary: Use rate and concurrency limits to control load and cost.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-api-management-platform.md
+    note: Request admission is to be assessed; no limits set.
+  - id: APIM-MS-048
+    pillar: cost-optimization
+    section: checklist
+    summary: Decide whether logic is cheaper in the gateway or the backend.
+    answer: not-covered
+    note: Not addressed.
+  - id: APIM-MS-049
+    pillar: cost-optimization
+    section: checklist
+    summary: Prefer built-in or shared workspace gateways where isolation allows, with chargeback and quotas.
+    answer: not-covered
+    note: Workspaces are not designed.
+  - id: APIM-MS-050
+    pillar: cost-optimization
+    section: configuration
+    summary: Use the cheapest tier that meets the requirements.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-api-management-platform.md
+    note: No tier is chosen.
+  - id: APIM-MS-051
+    pillar: cost-optimization
+    section: configuration
+    summary: Use non-production tiers or short-lived instances in lower environments.
+    answer: not-covered
+    note: Not addressed.
+  - id: APIM-MS-052
+    pillar: cost-optimization
+    section: configuration
+    summary: Scale in when demand falls.
+    answer: not-covered
+    note: No autoscale rules.
+  - id: APIM-MS-053
+    pillar: cost-optimization
+    section: configuration
+    summary: Weigh the savings of a federated workspace model.
+    answer: not-covered
+    note: Workspaces are not designed.
+  - id: APIM-MS-054
+    pillar: cost-optimization
+    section: configuration
+    summary: Delete workspaces that are no longer used.
+    answer: not-covered
+    note: Workspaces are not designed.
+  - id: APIM-MS-055
+    pillar: cost-optimization
+    section: configuration
+    summary: Use the built-in cache where its limits suit the workload.
+    answer: not-covered
+    note: Caching is not designed.
+  - id: APIM-MS-056
+    pillar: cost-optimization
+    section: configuration
+    summary: Block malicious traffic before the gateway where it saves more than it costs.
+    answer: not-covered
+    note: No edge protection or cost comparison.
+  - id: APIM-MS-057
+    pillar: cost-optimization
+    section: configuration
+    summary: Optimise policy expressions to avoid wasting gateway capacity.
+    answer: not-covered
+    note: No policies exist.
+  - id: APIM-MS-058
+    pillar: cost-optimization
+    section: configuration
+    summary: Place processing in the cheapest layer among edge, gateway and backend.
+    answer: not-covered
+    note: Not addressed.
+  - id: APIM-MS-059
+    pillar: operational-excellence
+    section: checklist
+    summary: Confirm the team has the skills to operate APIs, networking, monitoring and pipelines.
+    answer: not-covered
+    note: Skills are not assessed.
+  - id: APIM-MS-060
+    pillar: operational-excellence
+    section: checklist
+    summary: Document service and API configuration, lifecycle and access processes.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-api-management-platform.md
+    note: Lifecycle responsibilities are outlined; runbooks are absent.
+  - id: APIM-MS-061
+    pillar: operational-excellence
+    section: checklist
+    summary: Standardise on infrastructure as code, APIOps and API linting.
+    answer: not-covered
+    note: No module, pipeline or linter.
+  - id: APIM-MS-062
+    pillar: operational-excellence
+    section: checklist
+    summary: Choose the production metrics, logs and queries to run the service.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-api-management-platform.md
+    note: Signals are TBD.
+  - id: APIM-MS-063
+    pillar: operational-excellence
+    section: checklist
+    summary: Load test production workloads regularly.
+    answer: not-covered
+    note: No load testing.
+  - id: APIM-MS-064
+    pillar: operational-excellence
+    section: checklist
+    summary: Automate operational tasks outside deployment pipelines.
+    answer: not-covered
+    note: Not addressed.
+  - id: APIM-MS-065
+    pillar: operational-excellence
+    section: checklist
+    summary: Standardise hostname and wildcard certificate operations with clear ownership.
+    answer: not-covered
+    note: Hostnames are not designed.
+  - id: APIM-MS-066
+    pillar: operational-excellence
+    section: configuration
+    summary: Configure diagnostic resource logs.
+    answer: you-do-it
+    evidence:
+    - architecture/standards/api-management.yaml
+    note: APIM-STD-007; no diagnostic setting is created by code.
+  - id: APIM-MS-067
+    pillar: operational-excellence
+    section: configuration
+    summary: Use Event Grid to automate on service events.
+    answer: not-covered
+    note: Not addressed.
+  - id: APIM-MS-068
+    pillar: operational-excellence
+    section: configuration
+    summary: Avoid a self-hosted gateway where the managed gateway works.
+    answer: not-covered
+    note: Self-hosted gateways are not addressed.
+  - id: APIM-MS-069
+    pillar: operational-excellence
+    section: configuration
+    summary: Assign built-in Azure Policy definitions, using deny where available.
+    answer: not-covered
+    note: No assignment or definition for APIM.
+  - id: APIM-MS-070
+    pillar: operational-excellence
+    section: configuration
+    summary: Learn the portal diagnostics and network status tools for troubleshooting.
+    answer: not-covered
+    note: No runbook exists.
+  - id: APIM-MS-071
+    pillar: operational-excellence
+    section: configuration
+    summary: Send API events that need near real-time reaction to Event Hubs.
+    answer: not-covered
+    note: Not designed.
+  - id: APIM-MS-072
+    pillar: operational-excellence
+    section: configuration
+    summary: Allow API tracing in development.
+    answer: not-covered
+    note: Not addressed.
+  - id: APIM-MS-073
+    pillar: operational-excellence
+    section: configuration
+    summary: Define backends and backend pools as resources and reference them by ID.
+    answer: not-covered
+    note: Backend configuration is not designed.
+  - id: APIM-MS-074
+    pillar: operational-excellence
+    section: configuration
+    summary: Align API versioning with the service's versions and revisions.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-api-management-platform.md
+    note: Versioned contracts are recommended; versions and revisions are not designed.
+  - id: APIM-MS-075
+    pillar: operational-excellence
+    section: configuration
+    summary: Define a consistent change process for APIs, preferably as layered infrastructure as code.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-api-management-platform.md
+    note: Versioned, reviewed configuration is recommended (APM-D03); no code exists.
+  - id: APIM-MS-076
+    pillar: performance-efficiency
+    section: checklist
+    summary: Define gateway performance targets and scaling thresholds, per region if multiregion.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-api-management-platform.md
+    note: Latency and throughput targets are TBD.
+  - id: APIM-MS-077
+    pillar: performance-efficiency
+    section: checklist
+    summary: Choose tools to collect performance data at the needed detail.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-api-management-platform.md
+    note: Collection is not designed.
+  - id: APIM-MS-078
+    pillar: performance-efficiency
+    section: checklist
+    summary: Know how to spot and troubleshoot live performance problems.
+    answer: not-covered
+    note: No runbook exists.
+  - id: APIM-MS-079
+    pillar: performance-efficiency
+    section: checklist
+    summary: Load test under production conditions.
+    answer: not-covered
+    note: No load testing.
+  - id: APIM-MS-080
+    pillar: performance-efficiency
+    section: checklist
+    summary: Consider caching or edge services that improve performance.
+    answer: not-covered
+    note: Not designed.
+  - id: APIM-MS-081
+    pillar: performance-efficiency
+    section: checklist
+    summary: Check service limits against workload needs.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-api-management-platform.md
+    note: Limits are unverified (APM-O02).
+  - id: APIM-MS-082
+    pillar: performance-efficiency
+    section: configuration
+    summary: Scale units automatically to a target capacity.
+    answer: not-covered
+    note: No autoscale rules.
+  - id: APIM-MS-083
+    pillar: performance-efficiency
+    section: configuration
+    summary: Limit expensive work such as large payload validation and many WebSockets.
+    answer: not-covered
+    note: Not addressed.
+  - id: APIM-MS-084
+    pillar: performance-efficiency
+    section: configuration
+    summary: Collect performance metrics and compare them with targets.
+    answer: you-do-it
+    evidence:
+    - architecture/reference-architectures/integration/azure-api-management-platform.md
+    note: No metric set or targets.
+  - id: APIM-MS-085
+    pillar: performance-efficiency
+    section: configuration
+    summary: Set Application Insights sampling that balances visibility and overhead.
+    answer: not-covered
+    note: Application Insights is not designed.
+  - id: APIM-MS-086
+    pillar: performance-efficiency
+    section: configuration
+    summary: Move latency-heavy logic to the layer that runs it best.
+    answer: not-covered
+    note: Not addressed.
+  - id: APIM-MS-087
+    pillar: security
+    section: configuration
+    summary: Validate request and response content and parameters, and apply the OWASP API Security Top 10 mitigations.
+    answer: not-covered
+    note: No policy fragments or guidance.
+  - id: APIM-MS-088
+    pillar: security
+    section: configuration
+    summary: Apply rate limits and quotas to protect backends.
+    answer: not-covered
+    note: 'Not a must: values depend on each API. No limits or guidance.'
+  - id: APIM-MS-089
+    pillar: security
+    section: configuration
+    summary: Require Conditional Access with multifactor authentication for API Management administrators.
+    answer: not-covered
+    note: Identity controls are not designed.
+  - id: APIM-MS-090
+    pillar: security
+    section: configuration
+    summary: Regenerate subscription keys on a schedule, rotating primary and secondary separately.
+    answer: not-covered
+    note: No rotation procedure.
+  - id: APIM-MS-091
+    pillar: security
+    section: configuration
+    summary: Authenticate to backends with client certificates.
+    answer: you-do-it
+    evidence:
+    - architecture/standards/api-management.yaml
+    note: APIM-STD-004 accepts a client certificate but does not prefer one.
+  - id: APIM-MS-092
+    pillar: security
+    section: configuration
+    summary: Enable DDoS Protection for classic instances injected in external mode.
+    answer: not-covered
+    note: Not designed.
+  - id: APIM-MS-093
+    pillar: security
+    section: configuration
+    summary: Front backends protected by a network security perimeter and authenticate to them with managed identity.
+    answer: not-covered
+    note: Not designed.
+  - id: APIM-MS-094
+    pillar: security
+    section: configuration
+    summary: Connect clients through a private endpoint, then disable public network access.
+    answer: you-do-it
+    evidence:
+    - architecture/standards/api-management.yaml
+    note: APIM-STD-002. Public access can be disabled only after the instance and endpoint exist.
+  - id: APIM-MS-095
+    pillar: security
+    section: configuration
+    summary: Keep the platform on stv2.
+    answer: not-covered
+    note: No check of platform version.
+  - id: APIM-MS-096
+    pillar: security
+    section: configuration
+    summary: Turn off username and password sign-in for the developer portal.
+    answer: you-do-it
+    evidence:
+    - architecture/standards/api-management.yaml
+    note: APIM-STD-012.
+  - id: APIM-MS-097
+    pillar: security
+    section: configuration
+    summary: Set the minimum control plane API version to 2019-12-01 or higher.
+    answer: not-covered
+    note: Not set or checked.
+  - id: APIM-MS-098
+    pillar: security
+    section: configuration
+    summary: Keep <base /> in policy sections so parent scope rules are inherited.
+    answer: not-covered
+    note: No policy tests.
+  - id: APIM-MS-099
+    pillar: operational-excellence
+    section: configuration
+    summary: Trace requests with Application Insights.
+    answer: not-covered
+    note: Application Insights is not designed.
+  - id: APIM-MS-100
+    pillar: reliability
+    section: configuration
+    summary: Add a delete lock to production instances.
+    answer: you-do-it
+    evidence:
+    - architecture/standards/api-management.yaml
+    note: APIM-STD-010; not created by code.
+  - id: APIM-MS-101
+    pillar: operational-excellence
+    section: configuration
+    summary: Tag instances for ownership, environment and data sensitivity.
+    answer: you-do-it
+    evidence:
+    - architecture/standards/api-management.yaml
+    note: APIM-STD-011; no check for API Management.
+  - id: APIM-MS-102
+    pillar: reliability
+    section: configuration
+    summary: Set Resource Health and Service Health alerts, because zone outages are not notified.
+    answer: not-covered
+    note: APIM-STD-007 covers metric alerts only.
+  - id: APIM-MS-103
+    pillar: reliability
+    section: configuration
+    summary: On classic tiers, choose when service updates apply and test them early on a non-production instance.
+    answer: not-covered
+    note: Not addressed.
+  - id: APIM-MS-104
+    pillar: reliability
+    section: configuration
+    summary: Recover a deleted instance from soft delete within 48 hours.
+    answer: not-covered
+    note: No recovery runbook.

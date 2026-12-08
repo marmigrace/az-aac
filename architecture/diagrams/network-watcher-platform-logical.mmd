@@ -6,7 +6,8 @@ flowchart LR
   end
   watcher["Recommended: regional Network Watcher"]
   subgraph evidence["Trust boundary: traffic data"]
-    storage["Recommended: flow log and capture storage"]
+    storage["Recommended: flow log storage"]
+    capture["Recommended: separate capture storage, only with an approved shared key exception"]
     workspace["External: Log Analytics workspace"]
   end
   alerts["External: alerts and incident response"]
@@ -17,7 +18,7 @@ flowchart LR
   watcher -->|"connection tests and captures"| host
   host -->|"test traffic"| endpoints
   vnet -->|"flow records"| storage
-  host -->|"capture files"| storage
+  host -.->|"capture files, if not kept on local disk"| capture
   storage -->|"traffic analytics"| workspace
   watcher -->|"connection monitor results"| workspace
   watcher -.->|"metrics"| alerts
