@@ -38,6 +38,9 @@ jobs:
           python scripts/check_guardrail_coverage.py
           python scripts/check_resource_coverage.py
           python scripts/check_pattern_catalogue.py
+          python scripts/check_pattern_standards.py
+          python scripts/check_traceability.py
+          python scripts/check_plain_writing.py
           python scripts/check_resource_standards.py
           python scripts/check_assistant_files.py
       - uses: open-policy-agent/setup-opa@b2b258e089860efaadaaf71bf6e3aecb4a3eeff1 # v2.4.0

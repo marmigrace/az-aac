@@ -55,6 +55,11 @@ mark them as such instead of choosing them.
 
 ## Authoring standards
 
+Before writing or changing any document, follow the
+[plain-writing skill](.claude/skills/plain-writing/SKILL.md). State data loss
+and one-way choices before design detail. Start from the document's template.
+Someone other than the writer reviews it.
+
 Before writing or changing a README, diagram, skill, agent, prompt, instruction
 file or workflow, read
 [docs/standards/authoring-standards.md](docs/standards/authoring-standards.md).

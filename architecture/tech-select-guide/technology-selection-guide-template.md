@@ -1,3 +1,10 @@
+---
+type: selection-guide
+maturity: guidance
+sources_checked: null  # the date the cited pages were last checked
+review_by: '2000-01-01'  # replace: usually six months after the check
+---
+
 # Technology Selection Guide - [Decision area]
 
 ## 1. Business Context
@@ -12,7 +19,7 @@
 
 | In scope | Out of scope |
 | --- | --- |
-| New builds, migrations and vendor products | How a chosen technology is built and configured, which its reference architecture and Cloud Patterns cover |
+| New builds, migrations and vendor products | How a chosen technology is built and configured, which its reference architecture and patterns cover |
 
 ## 2. Selection Guidance
 

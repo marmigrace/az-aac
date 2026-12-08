@@ -29,3 +29,6 @@ Use this skill when creating or updating a decision under `architecture/standard
 8. Run `python scripts/validate_adrs.py`,
    `python scripts/check_resource_standards.py` and
    `python scripts/check_resource_coverage.py`; report results accurately.
+9. Follow the plain-writing skill. Have `design-reviewer` check
+   that a new reader can follow it and `evidence-verifier` check the product
+   claims. Fix or record each finding.

@@ -121,7 +121,7 @@ patterns:
     reference_architecture: architecture/reference-architectures/integration/azure-event-hubs-streaming-platform.md
     pattern_doc: architecture/patterns/integration/private-event-hubs.md
     terraform_root: infra/terraform/examples/event-hubs
-    maturity: guidance
+    maturity: buildable
     context: >-
       The entry point for a time-ordered event stream. Processing and consumers
       sit outside it.
@@ -139,7 +139,7 @@ patterns:
       - Event hubs
       - Private endpoint subnet
       - Private DNS zone
-    notes: Needs Standard tier or higher. The module fixes TLS 1.2.
+    notes: Needs Standard tier or higher. The module fixes TLS 1.2 and creates a CanNotDelete lock by default.
     sources:
       - https://learn.microsoft.com/azure/event-hubs/private-link-service
 

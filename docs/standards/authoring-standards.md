@@ -94,14 +94,19 @@ files run only in a deprecated session type due for removal in February 2027.
 | --- | --- |
 | A requested linter package was not published on npm, so `npx --yes` would have run whatever was later published under that name | Check the package first; pin the version |
 | `markdownlint-cli2 --fix` deleted the URLs behind citations | Read the diff of every automatic fix |
-| Source lists written as `- [KEY]: text` were read as link definitions | Write `- [KEY] — text` |
+| Source lists written as `- [KEY]: text` were read as link definitions | Write `- KEY: text`, with no square brackets |
 | Documents written from a fact sheet had errors a source check found | Check against the sources before setting `sources_checked` |
 | Designs left out actions that destroy data or cannot be undone, such as deleting a server with its backups | State data loss, irreversible choices and forced replacement before the design detail, in documents, runbooks and module READMEs |
 | Retirements and changed defaults were missed | Check each cited service for retirements at every source review |
 | A document said no check existed, or a pattern was only planned, after both had been built | When code or controls change, update the documents that describe them in the same change |
 | Policy controls passed their own tests but could be bypassed | Add a failing test for the bypass before fixing it; record what stays uncovered in the coverage register |
 | Documented validation commands passed without checking anything | Prove a command fails on a bad input before documenting it |
+| Templates had no front matter, so a copy failed the check, and a template's wording spread into every guide | Test that a copy of each template passes. Read a template as a reader before copying it |
 | A writer worked from a partial review report | Confirm a handed-over report contains its findings before acting on it |
+| A standard's requirement could be reworded and its patterns still passed | The pattern check records the wording each pattern was reviewed against |
+| A workflow recorded a review before knowing that its findings were fixed | Record a review as the last step, only when it passed |
+| A workflow told an agent with no shell to run scripts | Give a step that runs commands to an agent that has a shell |
+| A module's only test for a setting checked that a wrong value was rejected, so removing the setting left every test green | Each setting a module makes needs a named test that reads the planned value, not only a must-fail test |
 
 When a mistake recurs or is caught in review, add a row here and, where
 possible, a check.
@@ -112,6 +117,11 @@ possible, a check.
 | --- | --- |
 | `scripts/check_assistant_files.py` | Skill name, description and length; pinned `npx` in workflows and skills |
 | `scripts/check_readme.py` | Root README section order |
+| `scripts/check_plain_writing.py` | No new semicolons or em dashes in prose |
+| `scripts/check_pattern_standards.py` | Every requirement recorded, and reviewed again when its wording changes |
+| `scripts/check_traceability.py` | Each requirement a module sets has a test named after it that checks the planned resource. Every other requirement is cited in the runbook or the pattern steps. Cited IDs exist, no ID disappears, and a reworded requirement flags its module and runbook. A requirement proved only by must-fail runs is flagged. Where the module cannot expose a setting, a requirement-named test in a Python file listed in `proven_by` counts |
+| `scripts/check_as_built.py` | After a deployment, reads each resource back from Azure and records a pass or fail per requirement, with no Azure IDs. Run by hand, not in CI |
+| `scripts/tests/test_templates.py` | Template front matter, headings and one-way choice sections |
 | `.github/workflows/docs-lint.yml` | Markdown lint, diagrams, offline links |
 
 Agent front matter, tool grants and action pinning are checked in review only.

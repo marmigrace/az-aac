@@ -43,11 +43,15 @@ A pattern records each line of the standard once:
 | Inherited | The pattern carries the line. This does not prove it is met. |
 | Not applicable | The line does not apply. The pattern gives the reason. |
 | Excepted | The exception is recorded and your organisation approves it. |
+| Not followed | Only for a `should`. The pattern says why. |
 
 A low-cost pattern can use an exception the standard allows, such as for
 non-production. It cannot silently drop a line.
 
-**Nothing checks this automatically yet.** Guardrails check only some musts.
+`scripts/check_pattern_standards.py` finds a missing line, and a line added or
+reworded since the pattern was last reviewed. It cannot tell that "Inherited" is
+true, and it lists the patterns it does not check yet.
+Guardrails check only some musts.
 
 To build something:
 
