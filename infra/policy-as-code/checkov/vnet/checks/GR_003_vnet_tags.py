@@ -17,6 +17,9 @@ class GR003VnetTags(BaseResourceCheck):
         # Only azapi_resource carries "type". The "@" excludes child types.
         if "type" in conf:
             kind = conf["type"][0] if isinstance(conf["type"], list) else conf["type"]
+            # A type that is a variable could be a virtual network: fail it.
+            if isinstance(kind, str) and "${" in kind.split("@")[0]:
+                return CheckResult.FAILED
             if not isinstance(kind, str) or not kind.lower().startswith("microsoft.network/virtualnetworks@"):
                 return CheckResult.UNKNOWN
         tags = conf.get("tags")

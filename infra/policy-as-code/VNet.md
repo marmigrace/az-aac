@@ -42,9 +42,12 @@ A clean result for those is not evidence of compliance.
 
 Differences between the controls:
 
-- An NSG ID that is unknown until apply counts as associated. OPA confirms this
-  from `after_unknown`. Checkov cannot see `after_unknown`, so in a plan it also
-  passes a literal empty `networkSecurityGroup` object.
+- OPA counts an NSG ID that is unknown until apply as associated, using
+  `after_unknown`. Checkov cannot see `after_unknown`, so in a plan an NSG with
+  no visible ID is neither passed nor failed (`UNKNOWN`). This includes a literal
+  empty object. Run OPA on the plan; a Checkov run alone does not decide it.
+- Both Checkov VNet checks fail an `azapi_resource` whose resource type is a
+  variable, because it could be a virtual network.
 - A Checkov source scan only shows that an NSG expression is present, not that
   it resolves to a value. It fails a `body` it cannot resolve. Scan a plan.
 - Reserved subnet names match exactly in Checkov and OPA. Azure Policy string

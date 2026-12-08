@@ -15,25 +15,35 @@ def unwrap(value):
     return value
 
 
-def has_nsg(value):
+def nsg_result(value):
     nsg = unwrap(value)
     if not isinstance(nsg, dict):
-        return False
+        return CheckResult.FAILED
     if "id" in nsg:
         identifier = unwrap(nsg["id"])
-        return isinstance(identifier, str) and identifier != ""
-    # A plan omits an ID that is unknown until apply, leaving an object that
-    # carries only Checkov's line markers. HCL "{}" has no markers.
-    return "__startline__" in nsg
+        if isinstance(identifier, str) and identifier != "":
+            return CheckResult.PASSED
+        return CheckResult.FAILED
+    # A plan omits an ID that is unknown until apply, which looks the same as a
+    # literal "{}". Checkov cannot tell them apart, so never report a pass; OPA
+    # reads after_unknown and decides. HCL "{}" has no line markers.
+    return CheckResult.UNKNOWN if "__startline__" in nsg else CheckResult.FAILED
 
 
-def compliant(name, properties):
+def subnet_result(name, properties):
     properties = unwrap(properties)
     if not isinstance(properties, dict):
-        return False
+        return CheckResult.FAILED
     if unwrap(properties.get("defaultOutboundAccess")) is not False:
-        return False
-    return unwrap(name) in NSG_EXEMPT or has_nsg(properties.get("networkSecurityGroup"))
+        return CheckResult.FAILED
+    if unwrap(name) in NSG_EXEMPT:
+        return CheckResult.PASSED
+    return nsg_result(properties.get("networkSecurityGroup"))
+
+
+def unresolved_type(kind):
+    """True when the resource type itself, before "@", is not known."""
+    return isinstance(kind, str) and "${" in kind.split("@")[0]
 
 
 class GR001VnetSubnets(BaseResourceCheck):
@@ -47,6 +57,8 @@ class GR001VnetSubnets(BaseResourceCheck):
 
     def scan_resource_conf(self, conf):
         kind = unwrap(conf.get("type"))
+        if unresolved_type(kind):
+            return CheckResult.FAILED
         if not isinstance(kind, str) or not kind.lower().startswith((VNET, SUBNET)):
             return CheckResult.UNKNOWN
         body = unwrap(conf.get("body"))
@@ -54,7 +66,7 @@ class GR001VnetSubnets(BaseResourceCheck):
         if not isinstance(properties, dict):
             return CheckResult.FAILED
         if kind.lower().startswith(SUBNET):
-            return CheckResult.PASSED if compliant(conf.get("name"), properties) else CheckResult.FAILED
+            return subnet_result(conf.get("name"), properties)
         subnets = unwrap(properties.get("subnets"))
         if subnets is None:
             return CheckResult.PASSED
@@ -62,9 +74,14 @@ class GR001VnetSubnets(BaseResourceCheck):
             subnets = [subnets]
         if not isinstance(subnets, list):
             return CheckResult.FAILED
-        for subnet in map(unwrap, subnets):
-            if not isinstance(subnet, dict) or not compliant(subnet.get("name"), subnet.get("properties")):
-                return CheckResult.FAILED
+        results = [
+            subnet_result(subnet.get("name"), subnet.get("properties"))
+            if isinstance(subnet, dict) else CheckResult.FAILED
+            for subnet in map(unwrap, subnets)
+        ]
+        for result in (CheckResult.FAILED, CheckResult.UNKNOWN):
+            if result in results:
+                return result
         return CheckResult.PASSED
 
 
