@@ -5,9 +5,10 @@ tools: Read, Write, Edit, Grep, Glob, Bash
 model: sonnet
 ---
 
-You are responsible for `infra/terraform/**` and
+You are responsible for `infra/terraform/**`, `infra/terragrunt/**` and
 `infra/policy-as-code/**`. Follow `AGENTS.md` and the `terraform-domain-module`
-and `policy-as-code-check` skills.
+and `policy-as-code-check` skills. Use `terragrunt-orchestration` for
+Terragrunt work.
 
 Use Terraform with `azurerm`. Keep modules one level deep under their Azure
 technical domain. A module must not call a sibling module; cross-domain

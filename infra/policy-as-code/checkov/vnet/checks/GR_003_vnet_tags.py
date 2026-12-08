@@ -1,0 +1,26 @@
+from checkov.common.models.enums import CheckCategories, CheckResult
+from checkov.terraform.checks.resource.base_resource_check import BaseResourceCheck
+
+REQUIRED = ("cost_centre", "owner", "environment", "data_classification")
+
+
+class GR003VnetTags(BaseResourceCheck):
+    def __init__(self):
+        super().__init__(
+            name="GR-003 VNet required tags must have non-empty values",
+            id="CKV_AAC_VNET_003",
+            categories=(CheckCategories.GENERAL_SECURITY,),
+            supported_resources=("azurerm_virtual_network",),
+        )
+
+    def scan_resource_conf(self, conf):
+        tags = conf.get("tags")
+        if not isinstance(tags, list) or len(tags) != 1 or not isinstance(tags[0], dict):
+            return CheckResult.FAILED
+        values = tags[0]
+        if all(isinstance(values.get(k), str) and values[k] != "" and "${" not in values[k] for k in REQUIRED):
+            return CheckResult.PASSED
+        return CheckResult.FAILED
+
+
+check = GR003VnetTags()

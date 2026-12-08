@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Requirement register and traceability spine",
+  "type": "object",
+  "properties": {
+    "version": { "const": 1 },
+    "slice": { "type": "string", "pattern": "^[A-Z]+$" },
+    "requirements": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "pattern": "^[A-Z]+-REQ-[0-9]{3}$" },
+          "statement": { "type": "string", "pattern": "\\bshall\\b" },
+          "status": { "enum": ["proposed"] },
+          "source": { "type": "string", "minLength": 1 },
+          "selection_guide": { "$ref": "#/$defs/link" },
+          "adr": { "$ref": "#/$defs/link" },
+          "reference_architecture": { "$ref": "#/$defs/link" },
+          "pattern": { "$ref": "#/$defs/link" },
+          "terraform": { "$ref": "#/$defs/link" },
+          "guardrail": { "$ref": "#/$defs/link" },
+          "validation": { "$ref": "#/$defs/link" },
+          "runbook": { "$ref": "#/$defs/link" }
+        },
+        "required": ["id", "statement", "status", "source", "selection_guide", "adr", "reference_architecture", "pattern", "terraform", "guardrail", "validation", "runbook"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["version", "slice", "requirements"],
+  "additionalProperties": false,
+  "$defs": {
+    "link": {
+      "oneOf": [
+        { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        {
+          "type": "object",
+          "properties": { "gap": { "type": "string", "minLength": 1 } },
+          "required": ["gap"],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

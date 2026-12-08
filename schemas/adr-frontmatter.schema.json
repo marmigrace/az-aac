@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://azure-aac.example/schemas/adr-frontmatter.schema.json",
+  "title": "Architecture decision record frontmatter",
+  "description": "Required metadata for architecture decision records in this repository.",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Proposed",
+        "Accepted",
+        "Deprecated",
+        "Superseded"
+      ]
+    },
+    "date": {
+      "type": "string",
+      "format": "date"
+    },
+    "decision-makers": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "supersedes": {
+      "type": "string",
+      "pattern": "^ADR-[0-9]{4}$"
+    },
+    "related": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "required": [
+    "title",
+    "status",
+    "date",
+    "decision-makers"
+  ],
+  "additionalProperties": false
+}
