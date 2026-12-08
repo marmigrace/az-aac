@@ -8,3 +8,6 @@ These technology-platform designs are guidance and are not deployable:
 - [Azure App Service platform](azure-app-service-platform.md)
 - [Azure Functions platform](azure-functions-platform.md)
 - [Azure Batch platform](azure-batch-platform.md) — exception candidate.
+- [Azure VM Image Builder platform](azure-vm-image-builder-platform.md)
+- [Azure DevTest Labs platform](azure-devtest-labs-platform.md)
+- [Azure Arc-enabled servers platform](azure-arc-enabled-servers-platform.md)
