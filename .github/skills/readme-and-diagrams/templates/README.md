@@ -24,7 +24,7 @@ echo "common usage"
 
 ## Repository Structure
 
-- `path/` — purpose.
+- `path/`: purpose.
 
 ## Testing
 

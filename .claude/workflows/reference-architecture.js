@@ -10,6 +10,7 @@ export const meta = {
     { title: 'Fix', detail: 'apply the review findings' },
     { title: 'Register', detail: 'patterns only: catalogue and coverage' },
     { title: 'Verify', detail: 'fresh check of high findings and all repository checks' },
+    { title: 'Accept', detail: 'patterns only: record the reviewed requirements, only if all passed' },
   ],
 }
 
@@ -32,8 +33,16 @@ const listing = (docs) => docs.map((d) => `- ${d} (facts: ${claimsFile(d)}${isPa
 const quoteCommand = (docs) => `python scripts/check_claims.py ${docs.join(' ')}`
 
 const STYLE = 'Read docs/standards/authoring-standards.md and .claude/skills/plain-writing/SKILL.md first. Plain Australian English, organisation neutral, Azure only.'
+const RESOURCE =
+  'Find each pattern\'s resource standard before anything else: in architecture/resource-coverage.yaml, the resource whose `patterns` lists it, ' +
+  'or whose `architecture` is the catalogue entry\'s reference_architecture, names the yaml in `standard`. Read that yaml. ' +
+  'If the resource has no standard, say so in your report. '
+
 const STANDARD = isPattern
-  ? 'Follow template/pattern-template.md. The model for depth and style is architecture/patterns/integration/private-event-hubs.md. ' +
+  ? RESOURCE +
+    'In Requirement inheritance record every requirement ID once. Each one marked Inherited needs a setting, build step or operating task ' +
+    'in the pattern that delivers it, or a reason that says it cannot be met. ' +
+    'Follow template/pattern-template.md. The model for depth and style is architecture/patterns/integration/private-event-hubs.md. ' +
     'A pattern is one opinionated, repeatable configuration of one service: it chooses settings and says when not to use it. ' +
     'It does not repeat the reference architecture; link to it. maturity is guidance and no Terraform is claimed. ' + STYLE
   : 'The model for sections, depth and style is architecture/reference-architectures/data/azure-blob-storage-platform.md. ' + STYLE
@@ -91,14 +100,16 @@ const RUN =
 const COMMANDS = [
   'check_links', 'check_public_safety', 'validate_docs',
   'check_resource_standards', 'check_resource_coverage', 'check_guardrail_coverage',
-  'check_pattern_catalogue',
+  'check_pattern_catalogue', 'check_pattern_standards', 'check_plain_writing',
 ].map((name) => `python scripts/${name}.py`)
 
 phase('Research')
 const research = await parallel(pairs.map((docs, i) => () => agent(
   `Make sure each of these documents has a complete facts file.\n${listing(docs)}\n\n` +
   (isPattern
-    ? 'Each catalogue entry in architecture/pattern-catalogue.yaml names its reference_architecture. Start from that design and its facts file if it has one, ' +
+    ? RESOURCE +
+      'Add a claim for how each requirement is delivered (the setting, signal or command), or put it under `unverified:`. ' +
+      'Each catalogue entry in architecture/pattern-catalogue.yaml names its reference_architecture. Start from that design and its facts file if it has one, ' +
       'copy the claims the pattern needs, and add claims for every setting the pattern will choose. '
     : '') +
   'If a facts file already exists, check it covers scope, availability, recovery, networking, identity, encryption, limits, SKUs, ' +
@@ -149,7 +160,10 @@ const SHARED_REVIEWERS = [
 ]
 const PATTERN_REVIEWERS = [
   { key: 'platform', agentType: 'design-reviewer', brief:
-    'You are a platform engineer who must build this pattern in Terraform. Report any setting, input, dependency or order that is missing, ambiguous or cannot be expressed with azurerm, azapi or an Azure Verified Module.' },
+    'You are a platform engineer who must build this pattern in Terraform. Report any setting, input, dependency or order that is missing, ambiguous or cannot be expressed with azurerm, azapi or an Azure Verified Module. ' +
+    'Then check Requirement inheritance against the standard. ' + RESOURCE +
+    'Report as high each requirement marked Inherited that nothing in the pattern delivers, unless both its reason and Gaps and limits say it cannot be met, ' +
+    'and each Not applicable, Excepted or Not followed that is not justified.' },
   { key: 'chooser', agentType: 'design-reviewer', brief:
     'You are a delivery team member choosing from architecture/pattern-catalogue.yaml. Report where you cannot tell whether to use this pattern, when not to, what you must supply, or which alternative to take.' },
   { key: 'newcomer', agentType: 'design-reviewer', brief:
@@ -186,29 +200,55 @@ const notFixed = pairs.filter((docs, i) => writes[i] && !fixes[i]).flat()
 if (notFixed.length) log(`Findings not applied to: ${notFixed.join(', ')}`)
 
 phase('Register')
-const registered = isPattern ? await agent(
+const listed = isPattern ? await agent(
   `Record these new patterns.\n${listing(written)}\n\n` +
   '1. In architecture/pattern-catalogue.yaml set each entry\'s pattern_doc to the path and maturity to guidance, and bring its text into line with the pattern. ' +
   '2. Add the path to `patterns` for its resource in architecture/resource-coverage.yaml. ' +
   '3. List it in the domain README under architecture/patterns/. ' +
-  '4. Add each cited url that is missing from sources/registry.yaml under candidates. Never approve or remove an entry. ' +
-  '5. Run .venv/bin/python scripts/check_claims.py on each document. Only where it passes, set sources_checked to today (run `date +%F`). ' +
-  '6. Run .venv/bin/python scripts/check_pattern_catalogue.py --write and scripts/check_resource_coverage.py --write. Edit nothing else.',
+  '4. Add each cited url that is missing from sources/registry.yaml under candidates. Never approve or remove an entry. Edit nothing else.',
   { label: 'register', phase: 'Register', agentType: 'solution-architect', model: 'sonnet', schema: REPORT },
 ) : null
+// Separate from the step above: solution-architect cannot run commands.
+const registered = listed && await agent(
+  `Finish registering these patterns. Run commands from the repository root with .venv/bin/python.\n${listing(written)}\n\n` +
+  '1. Run scripts/check_claims.py on each document. Only where it passes, set sources_checked to today (run `date +%F`). ' +
+  '2. Run scripts/check_pattern_catalogue.py --write and scripts/check_resource_coverage.py --write. Edit nothing else.',
+  { label: 'register:scripts', phase: 'Register', agentType: 'general-purpose', model: 'sonnet', effort: 'low', schema: REPORT },
+)
 
 phase('Verify')
 const high = findings.filter((f) => f.severity === 'high')
-const commands = [...COMMANDS, quoteCommand(written)]
+// For patterns this check runs in Accept, after the review is recorded.
+const standardsCheck = 'python scripts/check_pattern_standards.py'
+const commands = [...COMMANDS.filter((c) => !(isPattern && c === standardsCheck)), quoteCommand(written)]
 const verification = await agent(
   'You did not write or fix these documents. First, for each high finding below, read the document and say whether it is really resolved; ' +
   'put every one that is not, and any new problem the fix introduced, in still_open. ' +
   `Then: ${RUN} Change no files.\n${commands.join('\n')}\n\nDocuments:\n${listing(written)}\n\nHigh findings:\n${JSON.stringify(high, null, 1)}`,
   { label: 'verify', phase: 'Verify', agentType: 'general-purpose', model: 'opus', schema: VERIFIED },
 )
-const failedChecks = verification ? verification.checks.filter((c) => c.exit_code !== 0) : []
+const verifyFailed = verification ? verification.checks.filter((c) => c.exit_code !== 0) : []
 const checksNotRun = commands.filter((c) => !(verification && verification.checks.some((r) => r.command.includes(c.split(' ')[1]))))
 const stillOpen = verification ? verification.still_open : ['Verification did not run.']
+
+let acceptFailed = []
+if (isPattern) {
+  phase('Accept')
+  const passed = registered && !missing.includes('platform') && !unassigned.length && !stillOpen.length && !verifyFailed.length
+  const acceptable = passed ? written.filter((d) => !notFixed.includes(d)) : []
+  const accepted = await agent(
+    `${RUN}\n` +
+    (acceptable.length
+      ? `First, for each of these with a resource standard: remove its line from PENDING in scripts/check_pattern_standards.py if listed, ` +
+        `then run ${standardsCheck} --accept <document>. If it refuses, report why and force nothing.\n${listing(acceptable)}\n`
+      : 'Do not run --accept and change no files: the review did not pass.\n') +
+    `Then run ${standardsCheck} and report it.`,
+    { label: 'accept', phase: 'Accept', agentType: 'general-purpose', model: 'sonnet', effort: 'low', schema: CHECKS },
+  )
+  if (accepted) acceptFailed = accepted.checks.filter((c) => c.exit_code !== 0)
+  else checksNotRun.push(standardsCheck)
+}
+const failedChecks = [...verifyFailed, ...acceptFailed]
 
 const complete = !(notWritten.length || notFixed.length || missing.length || unassigned.length ||
   failedChecks.length || checksNotRun.length || stillOpen.length || (isPattern && !registered))

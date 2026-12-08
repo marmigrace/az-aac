@@ -19,7 +19,7 @@ Choose services by analysis pattern, data volume, latency, query needs, and oper
 | --- | --- |
 | Azure Databricks and Azure Data Explorer | Operational databases, which the Databases guide covers |
 | New builds and migrations | Platform monitoring in Log Analytics workspaces |
-| | Detailed design for a chosen technology is covered by its Reference Architecture ([Databricks](../reference-architectures/data/azure-databricks-platform.md), [Data Explorer](../reference-architectures/data/azure-data-explorer-platform.md)) and Cloud Patterns. |
+| | Detailed design for a chosen technology is covered by its Reference Architecture ([Databricks](../reference-architectures/data/azure-databricks-platform.md), [Data Explorer](../reference-architectures/data/azure-data-explorer-platform.md)) and patterns. |
 
 ## 2. Selection Guidance
 

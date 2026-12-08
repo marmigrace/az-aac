@@ -1,7 +1,7 @@
 ---
 title: "ADR-NNNN: <decision title>"
 status: Recommended
-date: "2026-12-07"
+date: "YYYY-MM-DD"
 decision-makers:
   - "<accountable decision-making role>"
 related: []

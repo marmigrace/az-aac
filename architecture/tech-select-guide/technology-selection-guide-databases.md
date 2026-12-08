@@ -20,7 +20,7 @@ Consider the skills and operational responsibilities required for each database 
 | In scope | Out of scope |
 | --- | --- |
 | New builds, migrations and vendor products with a relational database need | Non-relational data stores, which this guide does not compare |
-| | Detailed design for a chosen technology is covered by its Reference Architecture ([Azure SQL](../reference-architectures/data/azure-sql-platform.md), [PostgreSQL](../reference-architectures/data/azure-database-for-postgresql-platform.md), [database engines on Azure VMs](../reference-architectures/data/database-engines-on-azure-vms-platform.md)) and Cloud Patterns. |
+| | Detailed design for a chosen technology is covered by its Reference Architecture ([Azure SQL](../reference-architectures/data/azure-sql-platform.md), [PostgreSQL](../reference-architectures/data/azure-database-for-postgresql-platform.md), [database engines on Azure VMs](../reference-architectures/data/database-engines-on-azure-vms-platform.md)) and patterns. |
 
 ## 2. Selection Guidance
 
@@ -126,7 +126,7 @@ Microsoft calls [Hyperscale](https://learn.microsoft.com/en-us/azure/azure-sql/d
 
 ### 4.1 Selection Validation
 
-Apply the decision tree to each distinct relational database need after confirming the data model, relationships, query and transaction patterns, scale and consistency. The result is a starting candidate, confirmed by these checks. Use the linked Reference Architecture and applicable Cloud Patterns for detailed design after selection.
+Apply the decision tree to each distinct relational database need after confirming the data model, relationships, query and transaction patterns, scale and consistency. The result is a starting candidate, confirmed by these checks. Use the linked Reference Architecture and applicable patterns for detailed design after selection.
 
 | Check | Evidence |
 | --- | --- |

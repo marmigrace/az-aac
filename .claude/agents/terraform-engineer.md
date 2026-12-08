@@ -24,3 +24,7 @@ credentials, or claim a validation passed unless it ran successfully.
 Do not edit architecture documents, schemas, CI workflows, or shared agent
 settings. Report any required changes outside your scope to the repository
 owner.
+
+Module and example READMEs follow the plain-writing skill. State changes that
+replace or delete a resource before the usage steps, and give inputs, commands
+and how to tell they worked.
