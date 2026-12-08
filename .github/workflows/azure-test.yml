@@ -2,6 +2,16 @@ name: Azure test
 
 # Deploys an example to a test subscription, or removes it. A person starts it.
 # Setup: infra/tests/azure/README.md.
+#
+# apply and destroy run in the GitHub environment "azure-test". The workflow
+# cannot require approval by itself: the repository owner sets that protection
+# rule, and limits the environment to the main branch, in GitHub settings.
+# A job in an environment signs in with a different OIDC subject
+# (repo:OWNER/REPO:environment:azure-test), so the managed identity needs a
+# second federated credential for it. Limit the environment to main first.
+#
+# apply makes its own plan and applies that, not the plan from an earlier
+# "plan" run. Approval happens before the job starts, so before that plan.
 on:
   workflow_dispatch:
     inputs:
@@ -34,6 +44,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    # An empty name means no environment, so plan needs no approval.
+    environment: ${{ inputs.action != 'plan' && 'azure-test' || '' }}
     env:
       ARM_USE_OIDC: "true"
       ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
@@ -69,7 +81,8 @@ jobs:
             }
           }
           EOF
-          terraform init -input=false
+          # This job holds a cloud token: use only the locked providers.
+          terraform init -input=false -lockfile=readonly
       - name: Plan
         if: inputs.action != 'destroy'
         run: >-
