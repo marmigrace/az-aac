@@ -11,7 +11,7 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Maturity | Guidance only, no Terraform yet; no controls, tests or deployment exist |
+| Maturity | Guidance. A Terraform module with mock-provider tests exists, but it does not build AKS Automatic. No automated policy checks or deployment exist |
 | Version | 0.1 |
 | Domain | [Containers](../../capabilities/azure-domain-register.yaml); networking, identity, security and governance dependencies |
 | Owner | Platform owner unverified; Terraform and policy engineering owners to confirm |
@@ -111,8 +111,9 @@ flowchart LR
   nodes -->|"send signals"| monitor
 ```
 
-Legend: "Not in code" marks what a future component would configure. "External"
-marks what others supply. Boxes with a boundary label are trust boundaries.
+Legend: "Not in code" marks what the current module does not configure as drawn.
+"External" marks what others supply. Boxes with a boundary label are trust
+boundaries. The diagram shows the recommended Automatic design, not the module.
 
 Text description: operators on a connected network resolve the private API name
 and manage the cluster. AKS projects the API server into a delegated subnet.
@@ -155,23 +156,23 @@ firewall. Ingress is not shown because it is not designed.
 
 | Field | Value |
 | --- | --- |
-| Implementation status | Guidance only, no Terraform yet |
-| Terraform component | `infra/terraform/modules/containers/kubernetes-service/` (intended path; does not exist) |
-| Version or revision | TBD. The Microsoft quickstart states that `azurerm_kubernetes_automatic_cluster` needs AzureRM provider v4.81 or later; version not selected or tested |
-| Preconfigured baseline | Recommended, not in code: Automatic, private cluster, public FQDN disabled, custom network, user-defined route, user-assigned identity, mandatory tags |
+| Implementation status | Partial. The module builds a private `Base` SKU cluster with its own node pools, not AKS Automatic. Maturity stays guidance because no automated policy checks exist for it |
+| Terraform component | [`infra/terraform/modules/containers/kubernetes-service/`](../../../infra/terraform/modules/containers/kubernetes-service/README.md) |
+| Version or revision | Wraps the Azure Verified Module `avm-res-containerservice-managedcluster` 0.9.0 with AzAPI; the module itself is not versioned. The Microsoft quickstart states that `azurerm_kubernetes_automatic_cluster` needs AzureRM provider v4.81 or later; the module does not use that resource |
+| Preconfigured baseline | In code: private cluster, public FQDN disabled, existing node subnet, user-assigned identity, mandatory tags. Not in code: Automatic, API server virtual network integration, custom private DNS zone. The outbound type is an operator input, not fixed to a user-defined route |
 
 ### Deployment entrypoint
 
 | Field | Value |
 | --- | --- |
-| Root configuration or deployment mechanism | None exists |
+| Root configuration or deployment mechanism | [Single-service root](../../../infra/terraform/examples/kubernetes-service/README.md); it deploys the module's variant, not the Automatic baseline |
 | Terragrunt orchestration | None exists |
-| Prerequisites | Tool versions, permissions and operator inputs not defined |
-| State and migration | Not verified; gap |
-| Deployment steps | Gap; do not use quickstart code as this repository's golden component |
-| Verification evidence | Not verified; engineering owner |
+| Prerequisites | Terraform 1.9 or later (below 2.0) and AzAPI 2.12; operator inputs are the root's variables. Permissions not defined |
+| State and migration | No backend is configured. Terraform state can hold cluster credentials; protect it. Migration not designed |
+| Deployment steps | Gap; the root README covers local validation and tests only |
+| Verification evidence | Mock-provider tests exist; the module README records an offline plan on 2026-12-08. Nothing deployed to Azure |
 
-| Parameter (recommended; not in code) | Type and default | Allowed values / constraints | Required operator input and reason |
+| Recommended parameter for the Automatic baseline | Type and default | Allowed values / constraints | Required operator input and reason |
 | --- | --- | --- | --- |
 | `name`, `location`, `resource_group_name` | String; required | Supported region | Placement |
 | `api_server_subnet_id` | String; required | Delegated, at least /28 | Private API access |
@@ -180,16 +181,24 @@ firewall. Ingress is not shown because it is not designed.
 | `identity_id` | String; required | User-assigned identity with roles above | Network and DNS permissions |
 | `tags` | Map; required | GR-003 keys | Cost allocation |
 
-Private cluster, disabled public FQDN and user-defined routing are fixed, not
-parameters. Changing any of them invalidates the baseline. Recommended outputs, not in
-code: cluster ID, private FQDN, node resource group ID and OIDC issuer URL.
+The baseline treats private cluster, disabled public FQDN and user-defined
+routing as fixed; changing any of them invalidates it. The module fixes only the
+first two. It requires `outbound_type` and also accepts NAT gateway and load
+balancer values, so choose `userDefinedRouting` to follow the baseline.
+
+The module does not accept `api_server_subnet_id`, `system_node_subnet_id` or
+`private_dns_zone_id`, and takes `parent_id` in place of `resource_group_name`.
+It also needs `admin_group_object_ids`, `system_node_pool` and `user_node_pool`;
+see [variables.tf](../../../infra/terraform/modules/containers/kubernetes-service/variables.tf).
+It outputs cluster ID, name, private FQDN, OIDC issuer URL and kubelet identity,
+not the node resource group ID.
 
 ## Implementation variants
 
 | Variant | When it fits | Zone failure and recovery behaviour | Status and impact |
 | --- | --- | --- | --- |
-| Automatic, custom network, private | Baseline | Unverified; test in the chosen region | Guidance only, no Terraform yet |
-| AKS Standard, private | Conditions under "When not to use" | Unverified | Not designed; operator must apply the Well-Architected recommendations that Automatic would preconfigure |
+| Automatic, custom network, private | Baseline | Unverified; test in the chosen region | Guidance only; not in code |
+| AKS Standard, private | Conditions under "When not to use" | Pools default to zones 1, 2 and 3; behaviour untested | The module builds this kind of cluster, but this pattern does not design it; operator must check the Well-Architected recommendations that Automatic would preconfigure |
 | Network isolated cluster | No outbound internet allowed | Unverified | Not designed |
 | Multi-region | Regional failure must be tolerated | Not designed; Microsoft advises multiple regions for critical workloads | Workload design needed |
 
@@ -223,6 +232,8 @@ a register.
 | [GR-002](../../guardrails/GR-002-encryption-and-tls.md): encryption, TLS and identity | Gap | Gap | Gap; no definition or assignment | No controls; security and policy owners |
 | [GR-003](../../guardrails/GR-003-mandatory-finops-tags.md): mandatory tags | Gap | Gap | Gap; no definition or assignment | No controls; governance and policy owners |
 
+No Checkov check, OPA policy or Azure Policy definition exists for the AKS
+module. Its input validation and mock tests are not guardrail controls.
 Existing ACR and virtual network controls do not cover AKS. Automatic's
 built-in safeguards are service behaviour, not evidence of these guardrails.
 Runtime compliance, drift and exception handling are not designed.
@@ -246,8 +257,10 @@ after each network or DNS change. No runbook exists. No exception is recorded.
 
 ## Known limitations
 
-- Nothing here is implemented, deployed or tested.
-- Private ingress, custom DNS support in the intended Terraform resource,
+- The Automatic baseline is not implemented. The module builds a different
+  variant, has mock-provider tests only and has not been deployed.
+- No automated policy checks exist for the module.
+- Private ingress, custom DNS support for Automatic in Terraform,
   backup, threat protection and zone behaviour are unresolved.
 - Service levels, capacity, recovery targets and cost are not agreed.
 

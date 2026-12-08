@@ -11,7 +11,7 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Maturity | Guidance only, no Terraform yet; no controls or tests exist |
+| Maturity | Guidance. A Terraform module with mock-provider tests exists; no automated policy checks or deployment exist |
 | Version | 0.1 |
 | Domain | [Data](../../capabilities/azure-domain-register.yaml) |
 | Owner | Data platform owner: to be confirmed |
@@ -94,8 +94,10 @@ flowchart LR
   class primary,standby,backup notincode
 ```
 
-Legend: "Not in code" and a dashed border mean the intended component would
-configure the item; "External" means someone else must provide it.
+Legend: "External" means someone else must provide the item. The diagram labels
+predate the Terraform module and have not been redrawn: the module does configure
+the primary server, standby, automated backup retention and private endpoint
+shown as "Not in code" or "External".
 
 Text description: clients resolve the server name through external private
 DNS, obtain a Microsoft Entra token and connect over TLS through a private
@@ -108,7 +110,7 @@ been visually reviewed against the diagram standard.
 | --- | --- | --- | --- | --- |
 | Database server | Flexible server, recommended | Serves PostgreSQL connections | Required | Data platform |
 | Standby | Zone-redundant high availability, recommended | Takes over on failover | Required | Data platform |
-| Private endpoint and DNS | Private Link and private DNS zone, external | Private path and name resolution | Required | Network |
+| Private endpoint and DNS | Private endpoint created by the module; private DNS zone and its links external | Private path and name resolution | Required | Network |
 | Identity | Microsoft Entra ID, external | Authenticates administrators and clients | Required | Identity |
 | Encryption keys | Key Vault or Managed HSM, external | Holds a customer-managed key | Only with customer-managed keys | Security |
 
@@ -127,41 +129,45 @@ been visually reviewed against the diagram standard.
 
 | Field | Value |
 | --- | --- |
-| Implementation status | Guidance only, no Terraform yet |
-| Terraform component | `infra/terraform/modules/data/postgresql-flexible/`: path in the domain register, does not exist |
-| Version or revision | Gap: none |
-| Preconfigured baseline | Recommended, not in code: the choices under [Purpose and selection](#purpose-and-selection) |
+| Implementation status | Module and single-service root exist. Maturity stays guidance because no automated policy checks exist for the module |
+| Terraform component | [`infra/terraform/modules/data/postgresql-flexible-server/`](../../../infra/terraform/modules/data/postgresql-flexible-server/README.md). The domain register still lists `postgresql-flexible/` |
+| Version or revision | Wraps the Azure Verified Module `avm-res-dbforpostgresql-flexibleserver` 0.3.0; the module itself is not versioned |
+| Preconfigured baseline | In code: private endpoint, public access off, no firewall rules, Microsoft Entra authentication only, required tags, zone-redundant high availability by default (can be changed). TLS settings and encryption keys are not set, so service defaults apply |
 
 ### Deployment entrypoint
 
 | Field | Value |
 | --- | --- |
-| Root configuration or deployment mechanism | None exists. A module alone will not be a deployment root. |
+| Root configuration or deployment mechanism | [Single-service root](../../../infra/terraform/examples/postgresql-flexible-server/README.md) |
 | Terragrunt orchestration | None exists |
-| Prerequisites | Gap: tool and provider versions and permissions not defined |
+| Prerequisites | Terraform 1.9 or later (below 2.0), AzureRM 4.12 or later (below 5.0) and AzAPI 2.12. Permissions not defined |
 | State and migration | Gap: backend, locking, state key and ownership not defined |
-| Deployment steps | Gap: none; do not deploy from this document |
-| Verification evidence | Gap: not verified |
+| Deployment steps | Gap: the root README covers local validation and tests only; do not deploy from this document |
+| Verification evidence | Mock-provider tests exist. No plan or deployment against Azure has been run |
 
-The interface is not designed. Types, defaults and validation are gaps.
+Types and validation are in
+[variables.tf](../../../infra/terraform/modules/data/postgresql-flexible-server/variables.tf).
+The single-service root passes only the required inputs, so it uses the module
+defaults. The module also requires a private endpoint subnet ID and a private DNS
+zone ID.
 
-| Recommended input (not in code) | Type and default | Constraint | Operator reason |
+| Input | Type and default | Constraint | Operator reason |
 | --- | --- | --- | --- |
-| Name, location, resource group, tags | Not designed | GR-003 tag keys | Identify, place and attribute the server |
-| PostgreSQL version | Not designed | Supported and compatible with clients | Workload compatibility |
-| Compute size and storage | Not designed | Not Burstable | Capacity from load testing |
-| Primary and standby zones | Not designed | Different zones; can't be changed without recreating the server | Placement |
-| Backup retention | Not designed | 7 to 35 days; service default 7 | Recovery requirement |
-| Geo-redundant backup | Not designed | Paired regions only; set only at creation | Regional recovery requirement |
-| Encryption key mode | Not designed | Set only at creation | Key governance requirement |
-| Microsoft Entra administrator | Not designed | User, group, service principal or managed identity | Administrative access |
+| Name, location, resource group, tags | Strings and map; required | GR-003 tag keys | Identify, place and attribute the server |
+| PostgreSQL version | String; required | Supported and compatible with clients | Workload compatibility |
+| Compute size and storage | String and number; required | Not Burstable | Capacity from load testing |
+| Primary and standby zones | Not an input of the module | Different zones; can't be changed without recreating the server | Placement |
+| Backup retention | Number; default 7 | 7 to 35 days; service default 7 | Recovery requirement |
+| Geo-redundant backup | Boolean; default false | Paired regions only; set only at creation | Regional recovery requirement |
+| Encryption key mode | Not an input of the module | Set only at creation | Key governance requirement |
+| Microsoft Entra administrator | Object; required, principal type defaults to `Group` | User, group, service principal or managed identity | Administrative access |
 
 ## Implementation variants
 
 | Variant | When it fits | Zone failure and recovery behaviour | Status and impact |
 | --- | --- | --- | --- |
-| Zone-redundant baseline | Production with zone support | [Automatic failover, no expected data loss](https://learn.microsoft.com/en-us/azure/reliability/reliability-azure-database-postgresql); Microsoft states failover typically takes 60 to 120 seconds | Guidance only, no Terraform yet |
-| Same-zone high availability | Region or capacity can't provide zone redundancy | Protects against server failure, not zone failure | Not designed; needs a reviewed exception |
+| Zone-redundant baseline | Production with zone support | [Automatic failover, no expected data loss](https://learn.microsoft.com/en-us/azure/reliability/reliability-azure-database-postgresql); Microsoft states failover typically takes 60 to 120 seconds | Module default; not deployed or tested |
+| Same-zone high availability | Region or capacity can't provide zone redundancy | Protects against server failure, not zone failure | Selectable in the module, as is no high availability; not designed here and needs a reviewed exception |
 | Cross-region read replica | Regional recovery requirement | Asynchronous; promotion is manual and a forced promotion can lose data. Replicas have no high availability | Not designed |
 | Customer-managed key | Documented key governance requirement | Loss of key access makes the server inaccessible | Not designed |
 
@@ -174,8 +180,8 @@ The interface is not designed. Types, defaults and validation are gaps.
 | Cost Optimization | The [standby is billed at the same rate as the primary](https://learn.microsoft.com/en-us/azure/reliability/reliability-azure-database-postgresql); backup storage beyond the included amount and private networking can add cost. No estimate exists. |
 | Operational Excellence | Choose a maintenance window and rehearse failover and restore. |
 | Performance Efficiency | Synchronous replication can add commit latency. Demand and limits are a gap. |
-| Identity | Prefer managed identities. Microsoft supports disabling password authentication; whether to do so awaits a client compatibility check. |
-| Network | The component would not create the endpoint, DNS or routes. |
+| Identity | Prefer managed identities. The module turns password authentication off with no input to turn it on; check client compatibility before using it. |
+| Network | The module creates the private endpoint and its DNS zone group, not the subnet, DNS zone, zone links or routes. |
 | Data | [Encryption at rest is always on](https://learn.microsoft.com/en-us/azure/postgresql/security/security-data-encryption). Automated backups are deleted with the server; consider a resource lock. |
 | Operations | No runbook exists for this pattern. |
 
@@ -188,7 +194,9 @@ inheritance file is a gap for the data platform owner.
 
 ## Guardrail lifecycle mapping
 
-No PostgreSQL control exists. `Gap` means there is no coverage.
+No PostgreSQL control exists: the module has no Checkov check, OPA policy or
+Azure Policy definition. Its input validation and mock tests are not guardrail
+controls. `Gap` means there is no coverage.
 
 | Guardrail and requirement | Checkov check and evidence | OPA policy and unit tests | Azure Policy definition, assignment and effect | Status, gaps and owner |
 | --- | --- | --- | --- | --- |
@@ -201,7 +209,8 @@ Exceptions follow each guardrail's approval and review requirements.
 
 ## Tests and validation
 
-None run. These are the recommended tests.
+None of these has been run. These are the recommended tests; the module's
+mock-provider tests do not replace them.
 
 | Requirement or control | Test and expected result | Evidence / status | Owner |
 | --- | --- | --- | --- |
@@ -224,8 +233,8 @@ read replicas, then redirect clients. See
 
 ## Known limitations
 
-- No component, deployment root, controls, tests, runbook or requirement
-  register.
+- No automated policy checks, Azure tests, runbook or requirement register. The
+  module has not been planned or deployed against Azure.
 - Region availability, versions, extensions, quotas, limits and cost are not
   assessed.
 - Zone redundancy does not protect against a regional outage or data errors.

@@ -36,16 +36,17 @@ domains:
       - GR-003
     terraform_modules:
       - infra/terraform/modules/containers/container-registry/
+      - infra/terraform/modules/containers/kubernetes-service/
   data:
     description: >-
-      Data storage capabilities and associated protection. The module path is
-      planned.
+      Data storage capabilities and associated protection. The PostgreSQL module
+      exists; it has no policy checks and is unverified in Azure.
     adrs: []
     guardrails:
       - GR-002
       - GR-003
     terraform_modules:
-      - infra/terraform/modules/data/postgresql-flexible/
+      - infra/terraform/modules/data/postgresql-flexible-server/
   integration:
     description: >-
       Messaging and application integration capabilities. The module path is

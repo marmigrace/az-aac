@@ -29,7 +29,8 @@ recommendations:
   answer: you-do-it
   evidence:
   - architecture/patterns/data/private-postgresql-flexible-server.md
-  note: Zone redundancy is the recommended baseline. Confirm region support and capacity yourself.
+  - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
+  note: The module defaults to zone redundant; the decision is yours. Confirm region support and capacity.
 - id: PSQL-MS-004
   pillar: reliability
   section: checklist
@@ -46,14 +47,17 @@ recommendations:
   answer: you-do-it
   evidence:
   - architecture/patterns/data/private-postgresql-flexible-server.md
-  note: High availability health is named. Enhanced metrics, thresholds and alerts are not.
+  - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
+  note: diagnostic_settings is optional and empty by default. No enhanced metrics, thresholds or alerts.
 - id: PSQL-MS-006
   pillar: reliability
   section: configuration
   summary: Choose and configure the right high availability mode.
-  answer: you-do-it
+  answer: in-code
   evidence:
-  - architecture/patterns/data/private-postgresql-flexible-server.md
+  - infra/terraform/modules/data/postgresql-flexible-server/main.tf
+  - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
+  note: Partial. High availability defaults to ZoneRedundant. It can be SameZone or null, zones are not set, and failover is untested.
 - id: PSQL-MS-007
   pillar: reliability
   section: configuration
@@ -61,7 +65,8 @@ recommendations:
   answer: you-do-it
   evidence:
   - architecture/patterns/data/private-postgresql-flexible-server.md
-  note: Geo-redundant backup is set only at creation. No cross-region design is supplied.
+  - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
+  note: geo_redundant_backup_enabled is optional and off by default, and is set only at creation. No replicas or Azure Backup.
 - id: PSQL-MS-008
   pillar: reliability
   section: configuration
@@ -81,18 +86,20 @@ recommendations:
   pillar: security
   section: checklist
   summary: Control and audit identity and access, using Microsoft Entra ID.
-  answer: you-do-it
+  answer: in-code
   evidence:
-  - architecture/patterns/data/private-postgresql-flexible-server.md
-  note: Entra authentication and least-privilege roles are recommended. Sign-in auditing is not designed.
+  - infra/terraform/modules/data/postgresql-flexible-server/main.tf
+  - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
+  note: Partial. Microsoft Entra authentication only, with a required administrator. Database roles, least privilege and sign-in auditing are yours.
 - id: PSQL-MS-011
   pillar: security
   section: checklist
   summary: Isolate the server from other components and public networks with server and network firewall controls.
-  answer: you-do-it
+  answer: in-code
   evidence:
-  - architecture/patterns/data/private-postgresql-flexible-server.md
-  note: Private endpoint with public access off. No PostgreSQL control checks it.
+  - infra/terraform/modules/data/postgresql-flexible-server/main.tf
+  - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
+  note: Partial. Public access is off, there are no firewall rules and a private endpoint is created. Security group rules are yours; no PostgreSQL policy checks it.
 - id: PSQL-MS-012
   pillar: security
   section: checklist
@@ -106,23 +113,26 @@ recommendations:
   answer: you-do-it
   evidence:
   - architecture/patterns/data/private-postgresql-flexible-server.md
-  note: Enable endpoint network policies where security groups must apply. No rules are written.
+  - infra/terraform/modules/data/postgresql-flexible-server/main.tf
+  note: The module adds no firewall rules and turns public access off. It creates no network or application security groups; those are yours.
 - id: PSQL-MS-014
   pillar: security
   section: configuration
   summary: Connect to databases over Azure Private Link.
-  answer: you-do-it
+  answer: in-code
   evidence:
-  - architecture/patterns/data/private-postgresql-flexible-server.md
-  note: No private endpoint or DNS code for PostgreSQL.
+  - infra/terraform/modules/data/postgresql-flexible-server/main.tf
+  - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
+  note: Partial. Creates the private endpoint and its DNS zone group. You supply the subnet, private DNS zone and zone links; not deployed.
 - id: PSQL-MS-015
   pillar: security
   section: configuration
   summary: Use Microsoft Entra ID to authenticate and authorise, including managed identities.
-  answer: you-do-it
+  answer: in-code
   evidence:
-  - architecture/patterns/data/private-postgresql-flexible-server.md
-  note: Turning off password authentication waits on your client compatibility check.
+  - infra/terraform/modules/data/postgresql-flexible-server/main.tf
+  - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
+  note: Partial. Microsoft Entra authentication on and password authentication off. Managed identities, database roles and client compatibility are yours.
 - id: PSQL-MS-016
   pillar: security
   section: configuration
@@ -142,7 +152,8 @@ recommendations:
   answer: you-do-it
   evidence:
   - architecture/patterns/data/private-postgresql-flexible-server.md
-  note: The key mode is set only at creation. Cross-tenant keys are not discussed.
+  - infra/terraform/modules/data/postgresql-flexible-server/main.tf
+  note: The module has no customer-managed key input. The key mode is set only at creation; cross-tenant keys are not discussed.
 - id: PSQL-MS-019
   pillar: security
   section: configuration
@@ -177,7 +188,8 @@ recommendations:
   evidence:
   - architecture/patterns/data/private-postgresql-flexible-server.md
   - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
-  note: The highly available baseline rules out Burstable. Choose after load testing.
+  - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
+  note: sku_name has no default and Burstable is rejected. Choose the tier and size after load testing.
 - id: PSQL-MS-024
   pillar: cost-optimization
   section: checklist
@@ -254,7 +266,8 @@ recommendations:
   answer: you-do-it
   evidence:
   - architecture/patterns/data/private-postgresql-flexible-server.md
-  note: Retention is your input; long-term retention is not designed.
+  - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
+  note: Retention defaults to 7 days; set it from your compliance need. Long-term retention is not designed.
 - id: PSQL-MS-035
   pillar: operational-excellence
   section: checklist
@@ -269,7 +282,8 @@ recommendations:
   evidence:
   - architecture/patterns/data/private-postgresql-flexible-server.md
   - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
-  note: Monitoring is an operator duty. There is no runbook and the guides are not linked.
+  - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
+  note: diagnostic_settings is optional and empty by default. There is no runbook and the guides are not linked.
 - id: PSQL-MS-037
   pillar: operational-excellence
   section: checklist
@@ -290,10 +304,11 @@ recommendations:
   pillar: operational-excellence
   section: configuration
   summary: Set a custom maintenance window for service updates.
-  answer: you-do-it
+  answer: in-code
   evidence:
-  - architecture/patterns/data/private-postgresql-flexible-server.md
-  note: No day or time is chosen; it is yours.
+  - infra/terraform/modules/data/postgresql-flexible-server/main.tf
+  - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
+  note: Partial. A custom window defaults to Sunday 00:00. That is a placeholder choice; set the day and time your workload can accept.
 - id: PSQL-MS-040
   pillar: operational-excellence
   section: configuration
@@ -302,7 +317,8 @@ recommendations:
   evidence:
   - architecture/patterns/data/private-postgresql-flexible-server.md
   - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
-  note: Signals, alerts and enhanced metrics are not designed.
+  - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
+  note: diagnostic_settings is optional and empty by default. Signals, alerts and enhanced metrics are not designed.
 - id: PSQL-MS-041
   pillar: performance-efficiency
   section: checklist
