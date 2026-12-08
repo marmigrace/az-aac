@@ -1,0 +1,18 @@
+flowchart LR
+  targets["External: Azure SQL targets"]
+  watcher["Retiring: watcher"]
+  store["Existing: watcher data store"]
+  users["External: database owners"]
+  rules["Existing: alert rules and any Activator alerts"]
+  hub["Assess: Database Hub in Fabric"]
+  newalerts["Recommended: replacement alerts"]
+  archive["Recommended: history export"]
+
+  watcher -->|"collect from"| targets
+  watcher -->|"ingest"| store
+  users -->|"view dashboards"| watcher
+  rules -->|"query"| store
+  store -.->|"export before deletion"| archive
+  targets -.->|"enable performance monitoring"| hub
+  newalerts -.->|"replace"| rules
+  users -.->|"validate signals"| hub

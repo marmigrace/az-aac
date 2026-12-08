@@ -1,0 +1,24 @@
+flowchart LR
+  operator["External: operator or pipeline"]
+  subgraph sources["Trust boundary: monitored networks and hosts (external)"]
+    vnet["External: virtual network, subnet or NIC"]
+    host["External: VM, scale set or Arc-enabled host with agent"]
+  end
+  watcher["Recommended: regional Network Watcher"]
+  subgraph evidence["Trust boundary: traffic data"]
+    storage["Recommended: flow log and capture storage"]
+    workspace["External: Log Analytics workspace"]
+  end
+  alerts["External: alerts and incident response"]
+  endpoints["External: monitored destinations"]
+
+  operator -->|"configure and run diagnostics"| watcher
+  watcher -->|"diagnose and record"| vnet
+  watcher -->|"connection tests and captures"| host
+  host -->|"test traffic"| endpoints
+  vnet -->|"flow records"| storage
+  host -->|"capture files"| storage
+  storage -->|"traffic analytics"| workspace
+  watcher -->|"connection monitor results"| workspace
+  watcher -.->|"metrics"| alerts
+  workspace -.->|"log search alerts"| alerts

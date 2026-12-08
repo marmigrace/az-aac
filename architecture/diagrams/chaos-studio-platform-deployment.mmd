@@ -1,0 +1,20 @@
+flowchart TB
+  deploy["Recommended: reviewed pipeline using AzAPI, protected state"]
+  subgraph wsregion["Supported Workspace region (adopter input)"]
+    workspace["Recommended: Workspace per application and environment"]
+    identity["Recommended: managed identity"]
+  end
+  subgraph targetregion["Target region, may differ"]
+    subgraph scope["Scope: subscription, resource group or service group"]
+      resources["External: target resources"]
+      vm["Optional: VM with managed identity, chaos agent and outbound path"]
+    end
+    monitor["External: monitoring"]
+  end
+
+  deploy -->|"deploys"| workspace
+  deploy -->|"assigns roles on scope"| identity
+  workspace -.->|"scoped to"| scope
+  identity -->|"acts on"| resources
+  vm -->|"TCP 443"| workspace
+  resources -.->|"telemetry"| monitor

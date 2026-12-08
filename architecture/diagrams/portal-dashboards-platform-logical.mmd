@@ -1,0 +1,19 @@
+flowchart LR
+  operator["External: operator"]
+  author["External: dashboard author"]
+  identity["External: identity and role assignments"]
+  subgraph azure["Trust boundary: Azure control and data access"]
+    portal["External: Azure portal"]
+    dashboard["Recommended: published dashboard resource"]
+    data["External: monitored resources, metrics and workspaces"]
+    markdown["Optional: Markdown file in blob storage"]
+    alerts["External: Azure Monitor alert rules"]
+  end
+
+  operator -->|"sign in"| identity
+  operator -->|"HTTPS"| portal
+  author -.->|"submit change"| dashboard
+  portal -->|"read definition, access check 1"| dashboard
+  portal -->|"query tile data, access check 2"| data
+  portal -->|"read file if permitted"| markdown
+  alerts -->|"evaluate, independent of dashboard"| data
