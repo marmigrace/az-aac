@@ -43,7 +43,7 @@ def plan(prefix, with_lock=True, lock_level="CanNotDelete"):
                 "public_network_access_enabled": False,
                 "local_authentication_enabled": False,
                 "minimum_tls_version": "1.2",
-                "network_rulesets": [{"default_action": "Deny", "public_network_access_enabled": False}],
+                "network_rulesets": [{"default_action": "Allow", "public_network_access_enabled": False}],
                 "tags": TAGS,
             },
             "after_unknown": {"id": True},

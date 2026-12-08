@@ -10,8 +10,8 @@ checks:
     equals: Disabled
   - requirement: EH-STD-001
     read: /networkRuleSets/default
-    path: properties.defaultAction
-    equals: Deny
+    path: properties.publicNetworkAccess
+    equals: Disabled
   - requirement: EH-STD-002
     read: /privateEndpointConnections
     path: value
@@ -45,6 +45,7 @@ checks:
         - path: id
           starts_with: "{resource}/providers/Microsoft.Authorization/locks/"
 notes:
+  EH-STD-001: public access is off on the namespace and its rule set, the default action is not read back because it has no effect then
   EH-STD-002: approved connection only, DNS resolution is not read back
   EH-STD-007: namespace tags only, private endpoint tags are proved at plan time
 not_checked:

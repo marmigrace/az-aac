@@ -12,11 +12,30 @@ creates `azurerm` resources. The controls match `azurerm_eventhub_namespace`
 
 | Guardrail | Checked | Not checked |
 | --- | --- | --- |
-| GR-001 (`CKV_AAC_EH_001`) | Public network access is explicitly disabled on the namespace and in its network rules. The network rule default action is `Deny`. | Private endpoint existence and approval, private DNS, trusted-services bypass, IP and virtual network rules, routing, outbound paths and reachability. |
+| GR-001 (`CKV_AAC_EH_001`) | Public network access is explicitly disabled on the namespace and in its network rules. [While it is not, OPA also requires the default action `Deny`](#default-action). | Private endpoint existence and approval, private DNS, trusted-services bypass, IP and virtual network rules, routing, outbound paths and reachability. |
 | GR-002 (`CKV_AAC_EH_002`) | Minimum TLS version is 1.2 or higher. Local (SAS) authentication is explicitly disabled. No shared access authorization rule is declared. | Encryption at rest, customer-managed keys, cipher suites, client TLS behaviour, role assignments and managed identity use by clients. |
 | GR-003 (`CKV_AAC_EH_003`) | Four required tags on the namespace and on its private endpoint. | Approved values, sensitive content, other resources and cost allocation. |
 
 Event hubs and consumer groups have no checked setting.
+
+## Default action
+
+While public network access is off, no control checks the network rule default
+action. [Microsoft says](https://learn.microsoft.com/azure/event-hubs/event-hubs-ip-filtering)
+`Deny` has no effect without an IP or virtual network rule, and one test
+deployment read back `Allow`.
+
+EH-STD-001 requires `Deny` when an approved GR-001 exception opens a public path:
+
+| Control | What it does on an open public path |
+| --- | --- |
+| OPA | Reports a separate denial when the default action is not `Deny`. |
+| Checkov | Fails on the open path whatever the default action. |
+| Azure Policy | Flags the open path whatever the default action. |
+
+No control has a recorded-exception route for GR-001. If you skip or exempt the
+Checkov check or the Azure Policy definition, check the default action yourself.
+It worked when the network rule set reads back `Deny`.
 
 ## Requirement controls
 

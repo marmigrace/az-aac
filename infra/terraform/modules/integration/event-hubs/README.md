@@ -6,11 +6,10 @@ a private endpoint. It uses the Azure Verified Module
 0.2.0 (Terraform 1.9+). The module is before version 1.0. It creates no
 consumer groups, so this module creates them with `azurerm`.
 
-**Always on:** public network access off, network rules deny by default, private
-endpoint with a private DNS zone and the namespace's tags, shared access
-signature (SAS) authentication disabled so that clients use Microsoft Entra ID,
-minimum TLS 1.2, and a CanNotDelete lock on the namespace (EH-STD-009).
-Telemetry is off by default.
+**Always on:** public network access off, private endpoint with a private DNS
+zone and the namespace's tags, shared access signature (SAS) authentication
+disabled so that clients use Microsoft Entra ID, minimum TLS 1.2, and a
+CanNotDelete lock on the namespace (EH-STD-009). Telemetry is off by default.
 
 ## Resources created
 
@@ -30,7 +29,7 @@ locks and role assignments, which this module does not use.
 | Setting | Default | Basis |
 | --- | --- | --- |
 | Public network access | Off, not configurable | Hardening. The [Azure default is on](https://learn.microsoft.com/azure/event-hubs/event-hubs-ip-filtering); use [private endpoints](https://learn.microsoft.com/azure/event-hubs/private-link-service) |
-| Network rule default action | `Deny`, not configurable | Hardening, and the Microsoft module's default. The [Azure default is `Allow`](https://learn.microsoft.com/azure/event-hubs/event-hubs-ip-filtering) |
+| Network rule default action | `Allow`, not configurable | Has no effect here because public network access is off. See [why it is `Allow`](#why-the-default-action-is-allow) |
 | SAS (local) authentication | Disabled, not configurable | Hardening. Microsoft [recommends Entra ID](https://learn.microsoft.com/azure/event-hubs/authenticate-shared-access-signature); Azure leaves SAS on unless disabled |
 | Minimum TLS version | 1.2, not configurable | [Azure default](https://learn.microsoft.com/azure/event-hubs/transport-layer-security-configure-minimum-version). See limits below |
 | Trusted-services bypass | Off | Recommended by the [pattern](../../../../../architecture/patterns/integration/private-event-hubs.md). Some [Azure services need it](https://learn.microsoft.com/azure/event-hubs/private-link-service) |
@@ -56,6 +55,34 @@ Premium and Dedicated, you
 
 Basic is rejected because it has no private endpoints. Dedicated is not
 designed.
+
+## Why the default action is `Allow`
+
+Public network access is off, and that is what blocks public traffic
+(EH-STD-001). The network rule default action does not.
+[Microsoft says](https://learn.microsoft.com/azure/event-hubs/event-hubs-ip-filtering)
+`Deny` has no effect without at least one IP or virtual network rule. This
+module creates neither.
+
+- One test deployment (Standard, public access off, no rules) sent `Deny` and
+  read back `Allow`.
+- AzureRM 4.81.0 stores the value it reads back and does not suppress the
+  difference. Sending `Deny` would therefore show a change on every later plan.
+  A [provider issue](https://github.com/hashicorp/terraform-provider-azurerm/issues/33100)
+  reports that behaviour.
+
+If an approved GR-001 exception opens a public path, EH-STD-001 requires `Deny`.
+This module has no input for a public path, so such a change must edit the
+module. Add at least one IP or virtual network rule with `Deny`.
+
+Existing deployments: the module sent `Deny` before. Where Azure already holds
+`Allow`, the next plan should show no change to the default action. Nothing is
+replaced or deleted. If a plan shows `Deny` changing to `Allow`, check that
+public network access is still off before you apply.
+
+This version of the module has not been deployed. To check it worked, apply it
+in a test subscription and run `terraform plan` again. It worked when the plan
+shows no change.
 
 ## Changing the tier can delete your events
 
@@ -138,7 +165,7 @@ endpoint from the Azure Verified Module's outputs. No Azure call is made.
 
 | Requirement | What the test reads |
 | --- | --- |
-| EH-STD-001 | Namespace `public_network_access_enabled`, network rule `default_action` |
+| EH-STD-001 | `public_network_access_enabled` on the namespace and its network rules, and network rule `default_action` (`Allow`) |
 | EH-STD-002 | Private endpoint count, subnet and DNS zone group |
 | EH-STD-003 | Network rule `trusted_service_access_enabled` |
 | EH-STD-004 | Namespace `local_authentication_enabled` |
@@ -152,6 +179,6 @@ when every run passes.
 
 Tests use mock providers. `scripts/tests/test_secure_module_settings.py` pins
 the arguments passed to the Microsoft module; update it only after a security
-review. No plan or deployment against Azure has been run. The
+review. This version has not been planned or deployed against Azure. The
 [policy checks](../../../../policy-as-code/EventHubs.md) for this module are
 partial.
