@@ -7,7 +7,7 @@
 #
 # Usage: ./prerequisites.sh <location> <suffix> <subscription>
 #   location  Azure region name, for example australiaeast
-#   suffix    1 to 6 lower-case letters or digits, for example 001
+#   suffix    three-digit instance, for example 001
 #   subscription  Name or ID of the test subscription you expect to be signed in to.
 #             The script stops if `az account show` does not match it.
 #
@@ -31,7 +31,7 @@ suffix=$2
 expected=$3
 [[ -n ${expected// /} ]] || usage
 [[ $location =~ ^[a-z0-9]+$ ]] || { echo "Location must be a region name such as australiaeast." >&2; exit 2; }
-[[ $suffix =~ ^[a-z0-9]{1,6}$ ]] || { echo "Suffix must be 1 to 6 lower-case letters or digits." >&2; exit 2; }
+[[ $suffix =~ ^[0-9]{3}$ ]] || { echo "Suffix must be a three-digit instance such as 001." >&2; exit 2; }
 
 if ! az account show --only-show-errors >/dev/null 2>&1; then
   echo "az account show failed. Sign in to the test subscription first." >&2
@@ -56,7 +56,7 @@ else
 fi
 
 # Keep these names in step with teardown.sh and the README.
-rg="rg-aactest-evh-test-${suffix}"
+rg="rg-aactest-evh-test-${location}-${suffix}"
 vnet="vnet-aactest-evh-test-${location}-${suffix}"
 subnet="snet-aactest-evh-test-${location}-${suffix}"
 zone="privatelink.servicebus.windows.net"

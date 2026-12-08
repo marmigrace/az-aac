@@ -12,7 +12,7 @@ Names follow the [naming convention](../../../architecture/naming-convention.md)
    and a storage account with a `tfstate` container, shared key and anonymous
    access off.
 2. Create one empty resource group for each service under test, for example
-   `rg-aactest-network-test-001`.
+   `rg-aactest-network-test-australiaeast-001`.
 3. Give the identity **Storage Blob Data Contributor** on the storage account and
    **Contributor** on each test resource group. Give it nothing at subscription
    scope. Register the resource providers yourself.
