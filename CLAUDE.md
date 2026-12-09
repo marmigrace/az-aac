@@ -26,7 +26,7 @@ Run commands from the repository root.
 - `python scripts/check_plain_writing.py` (`--write` lowers the baseline)
 - `python scripts/check_resource_coverage.py` (`--write` regenerates `COVERAGE.md`)
 - `python scripts/check_pattern_catalogue.py` (`--write` regenerates the
-  pattern catalogue page; `--next` prints the next patterns to write)
+  pattern catalogue page and `--next` prints the next patterns to write)
 - `python scripts/check_resource_standards.py` (`--write` regenerates the
   standard pages)
 - `python scripts/check_claims.py <document.md>` (needs the network)
@@ -55,7 +55,7 @@ tool dependency is present.
 
 ## Writing patterns and reference architectures
 
-Use the `reference-architecture` workflow; it handles both. For patterns:
+Use the `reference-architecture` workflow, which handles both. For patterns:
 
 1. `.venv/bin/python scripts/check_pattern_catalogue.py --next` prints the
    workflow's `args`, at most four documents.
@@ -70,11 +70,11 @@ Use the `reference-architecture` workflow; it handles both. For patterns:
 ## Subagent delegation
 
 - Use `architecture-delivery-coordinator` for scoped coordination across
-  architecture, implementation, and independent review.
+  architecture, implementation and independent review.
 - Delegate architecture artefacts and YAML registers to `solution-architect`.
 - Delegate Terraform and policy-as-code implementation to
   `terraform-engineer`.
 - Use `security-policy-reviewer` for read-only policy and configuration audits.
 - Use `evidence-verifier` to verify Azure claims against Microsoft Learn.
 - Use `design-reviewer` for a read-only challenge of a design artefact.
-- Keep scopes bounded; do not ask one agent to edit another agent's artefacts.
+- Keep scopes bounded. Do not ask one agent to edit another agent's artefacts.
