@@ -2,14 +2,16 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/hero-dark.svg">
-  <img src="assets/readme/hero-light.svg" width="100%" alt="Azure Architecture as Code: reusable Azure architecture guidance, Terraform examples and policy-as-code controls, MIT licensed, covering 73 Azure resources. A resource standard leads to a pattern and Terraform, shift-left checks, and Azure Policy at runtime.">
+  <img src="assets/readme/hero-light.svg" width="100%" alt="Azure Architecture as Code: reusable Azure architecture guidance, Terraform examples and policy-as-code controls, MIT licensed. A resource standard leads to a pattern and Terraform, shift-left checks, and Azure Policy at runtime.">
 </picture>
 
 [![Validate](https://github.com/marmigrace/azure-aac/actions/workflows/validate.yml/badge.svg)](https://github.com/marmigrace/azure-aac/actions/workflows/validate.yml)
 [![Docs lint](https://github.com/marmigrace/azure-aac/actions/workflows/docs-lint.yml/badge.svg)](https://github.com/marmigrace/azure-aac/actions/workflows/docs-lint.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
-**Azure architecture guidance, Terraform examples and policy-as-code controls that any organisation can reuse.**
+**Turn architecture standards into code, so every Azure deployment is guarded by default.**
+
+*Where it's heading:* a reusable library where every Azure resource has a cited standard, a pattern, Terraform, and a policy that enforces it at runtime.
 
 ## Table of Contents
 
@@ -170,3 +172,7 @@ organisation-specific details.
 This project's original material is released under the [MIT Licence](LICENSE).
 Microsoft icons are subject to their own limited-use terms; see the
 [icon catalogue](icons/README.md).
+
+---
+
+<p align="center"><a href="https://github.com/marmigrace"><img src="assets/readme/avatar.png" width="64" height="64" alt="Marmi's avatar"></a><br><sub>Built by <a href="https://github.com/marmigrace">Marmi</a>.</sub></p>
