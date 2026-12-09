@@ -34,7 +34,7 @@ internet. The design is guidance only. Nothing here is built or tested.
 
 ## Business need and platform outcome
 
-The [program](../../../TODO.md) calls for a reusable hybrid connectivity
+The [program](../../../COVERAGE.md) calls for a reusable hybrid connectivity
 capability. This design recommends a shared platform interface between external
 networks and Azure consumer networks. It is not a workload solution or a service
 commitment.
@@ -181,7 +181,7 @@ confirm.
 
 | Source ID | Public-safe source or description | Verification status |
 | --- | --- | --- |
-| HYC-SRC-001 | [Program](../../../TODO.md), hybrid topic | Repository, 2026-12-08; detailed requirements unverified. |
+| HYC-SRC-001 | [Program](../../../COVERAGE.md), hybrid topic | Repository, 2026-12-08; detailed requirements unverified. |
 | HYC-SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository guardrails (GR); applicability below. |
 | HYC-SRC-003 | [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) | Architecture decision record (ADR), Recommended, 2026-12-07. Does not confirm any hybrid implementation. |
 | HYC-SRC-004 | [VPN Gateway overview](https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-vpngateways) | Read 2026-12-08 for encrypted VPN. |

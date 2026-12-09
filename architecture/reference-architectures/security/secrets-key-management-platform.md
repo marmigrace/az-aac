@@ -79,7 +79,7 @@ Follow these steps in order. The owners are recommended roles, not appointments.
 
 ## Business need and platform outcome
 
-The [programme](../../../TODO.md) calls for reusable secrets and key
+The [programme](../../../COVERAGE.md) calls for reusable secrets and key
 management. We recommend an Azure Key Vault-based platform capability with
 explicit isolation, access and lifecycle boundaries for platform and
 workload consumers (K-S01, K-S02). Workload teams remain responsible for
@@ -130,7 +130,7 @@ requirements. Existing guardrails apply only within their documented scope.
 
 | Source ID | Source and provenance | Verification |
 | --- | --- | --- |
-| K-S01 | [Programme](../../../TODO.md), agreed 2026-12-08. | Repository files read 2026-12-08. The security Key Vault module exists, with partial policy controls (read 2026-12-09) and no Azure test run. |
+| K-S01 | [Programme](../../../COVERAGE.md), agreed 2026-12-08. | Repository files read 2026-12-08. The security Key Vault module exists, with partial policy controls (read 2026-12-09) and no Azure test run. |
 | K-S02 | [Microsoft secure Key Vault guidance](https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault). | Checked 2026-12-08 for one vault per application, region and environment, least privilege, Azure RBAC over access policies, the private endpoint recommendation, soft delete, purge protection, per-tenant vaults, TLS versions, audit logging, alerts, Defender and backup. Not an organisation requirement. |
 | K-S03 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md). | Repository files read 2026-12-08. Intent is not evidence of enforcement. |
 | K-S04 | [ADR catalogue](../../standards/decisions/README.md), secrets and keys candidate. [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md), Recommended 2026-12-07. | Repository files read 2026-12-08. Neither is an accepted Key Vault decision. |

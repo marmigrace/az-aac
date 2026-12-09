@@ -75,7 +75,7 @@ a risk owner to accept that gap, or record the other service that covers it.
 
 ## Business need and platform outcome
 
-The [programme](../../../TODO.md) calls for reusable cloud security posture
+The [programme](../../../COVERAGE.md) calls for reusable cloud security posture
 and threat protection. This design recommends one platform service to assess
 posture, receive protection signals and route findings to accountable
 responders. The intended outcome is visibility you can act on and coordinated
@@ -123,7 +123,7 @@ appetite and a shared machine-readable traceability model are unverified.
 
 | Source ID | Source and provenance | Verification |
 | --- | --- | --- |
-| CSP-SRC-001 | [Programme](../../../TODO.md). | Repository reviewed 2026-12-08. Requirements and estate details unverified. |
+| CSP-SRC-001 | [Programme](../../../COVERAGE.md). | Repository reviewed 2026-12-08. Requirements and estate details unverified. |
 | CSP-SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md). | Repository guardrail intent, revision unrecorded. |
 | CSP-SRC-003 | [ADR catalogue](../../standards/decisions/README.md) (architecture decision records) and [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md), dated 2026-12-07. | Catalogue candidates and network ADR Recommended. No posture or protection ADR accepted. |
 | CSP-SRC-004 | [Microsoft Defender for Cloud introduction](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-cloud-introduction). | Checked 2026-12-08 for CSPM, workload protection, plan list and which features need a plan. No independent evidence-verifier review. Plan coverage, availability, network and security behaviour unverified here. |
