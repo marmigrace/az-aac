@@ -17,6 +17,8 @@ musts:
     source: https://learn.microsoft.com/en-us/azure/postgresql/network/concepts-networking-private-link
     set_by: infra/terraform/modules/data/postgresql-flexible-server
     checked_by: null
+    proven_by:
+      - infra/terraform/modules/data/postgresql-flexible-server/tests/baseline.tftest.hcl
   - id: PG-STD-003
     waf: ["SE:07"]
     must: "Require encrypted connections that use TLS 1.2 or later."
@@ -66,13 +68,13 @@ musts:
       - infra/terraform/modules/data/postgresql-flexible-server/tests/baseline.tftest.hcl
   - id: PG-STD-009
     waf: ["SE:08"]
-    must: "Run a major version that is still inside Azure standard support."
+    must: "Run a major version still inside Azure standard support. The module only rejects versions below 15, so you check the support window."
     source: https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-version-policy
     set_by: null
     checked_by: null
   - id: PG-STD-010
     waf: ["RE:04", "RE:09"]
-    must: "Set backup retention (7 to 35 days) to meet your recovery target, and decide on geo-redundant backup before creating the server."
+    must: "Set backup retention to meet your recovery target (the module accepts only 7 to 35 days), and decide on geo-redundant backup before creating the server."
     source: https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore
     set_by: null
     checked_by: null

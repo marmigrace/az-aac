@@ -7,8 +7,13 @@ review_by: 2027-06-08
 
 # Azure Database for PostgreSQL restore runbook
 
-Maturity: guidance. **No step in this runbook has been tested**, and nothing
-has been deployed to Azure. Rehearse it outside production before relying on it.
+Maturity: guidance. **The restore procedure was not run.** Steps marked
+"outline only, not tested" have no command. The other commands are unrun in this
+runbook, except the reads that the
+[Azure test kit](../../infra/tests/azure/postgresql-flexible-server/README.md)
+ran once on 2026-12-09 in `australiaeast`, under its earlier names. The kit has
+not been run since its names changed, and it makes no lock and no high
+availability. Rehearse this runbook outside production before relying on it.
 
 ## Scope
 
@@ -25,9 +30,8 @@ rewound.
 [cannot be recovered](https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore).
 A separate Microsoft page documents a
 [restore of a deleted server for 5 days](https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/how-to-restore-deleted-server).
-These pages conflict, so design to the safer reading. Do not treat the 5 days as
-a recovery guarantee. If a server has already been deleted, act at once and see
-[Deleted server](#deleted-server).
+The pages conflict, so design to the safer reading. If a server has already been
+deleted, act at once and see [Deleted server](#deleted-server).
 
 ## Roles
 
@@ -75,18 +79,39 @@ reading and agree the high availability fallback now:
   availability.
 
 Either fallback needs a recorded exception for production. If you use Azure CLI
-for high availability instead of Terraform, note that
-[CLI 2.87.0 replaced `--high-availability` with `--zonal-resiliency`](https://learn.microsoft.com/en-us/azure/postgresql/high-availability/how-to-configure-high-availability).
+for high availability instead of Terraform, the
+[high availability how-to](https://learn.microsoft.com/en-us/azure/postgresql/high-availability/how-to-configure-high-availability)
+may say that CLI 2.87.0 replaced `--high-availability` with `--zonal-resiliency`.
+That statement is unverified: no claim record supports it. Read the page and
+check `az postgres flexible-server create --help` for your CLI version.
 
 For a deleted server, skip these steps and use [Deleted server](#deleted-server).
 
-1. Restore to a new server name in the same resource group or an approved one,
-   using the steps in the
+1. **Outline only, not tested.** Restore to a new server name in the same
+   resource group or an approved one, using the steps in the
    [backup and restore guidance](https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore).
+   No command is given here because none is verified in this repository. It
+   worked if the new server shows state `Ready`:
+
+   ```sh
+   az postgres flexible-server show --resource-group <group> --name <restored-server-name> --query state -o tsv
+   ```
+
 2. **Immediately verify that public network access is disabled** and that there
    are no firewall rules. Whether a restore keeps this setting is unverified. If
    access is enabled, disable it before doing anything else and tell the
-   security owner.
+   security owner. The CLI refuses to list firewall rules on a server without
+   public access, so read them through the REST API (the reads the test kit uses):
+
+   ```sh
+   az postgres flexible-server show --resource-group <group> --name <restored-server-name> --query network.publicNetworkAccess -o tsv
+   az rest --method get --query "value" \
+     --url "https://management.azure.com<restored-server-resource-id>/firewallRules?api-version=2024-08-01"
+   ```
+
+   It worked if the first prints `Disabled` and the second prints `[]`.
+   The command that turns public access off is not supplied: **outline only, not
+   tested.**
 
 ### 3. Bring the server under Terraform
 
@@ -101,15 +126,20 @@ restored server. Terraform could replace or destroy the original server.**
    `high_availability_mode` to the value agreed in step 2.
 2. Run `terraform plan` to list the resource addresses the module would create.
    Do not apply. Addresses come from the Microsoft module and are not recorded
-   here.
-3. Run `terraform import` for each resource that already exists on the restored
-   server, starting with the server itself.
-4. Plan again. The server must show no replacement. If the plan replaces or
-   destroys anything, stop.
+   here. It worked if the plan lists the server and its dependent resources and
+   you have written down each address.
+3. Run `terraform import <address> <resource-id>` for each resource that already
+   exists on the restored server, starting with the server itself. The
+   addresses and ID formats are not recorded here, so this step is **outline
+   only, not tested**. It worked if each import reports success.
+4. Run `terraform plan -out=<file>` again. It worked if the server shows no
+   replacement. If the plan replaces or destroys anything, stop.
 5. Review that the plan adds what is missing: private endpoint and DNS zone
    group, Microsoft Entra administrator, TLS parameters, high availability,
-   diagnostics and lock.
-6. Get approval, then apply the saved plan.
+   diagnostics and lock. It worked if you can name every resource the plan adds
+   and each is on this list.
+6. Get approval, then run `terraform apply <file>`. It worked if the apply ends
+   without errors and a new plan shows no changes.
 
 ### 4. Verify the restored server
 
@@ -138,19 +168,31 @@ restored server. Terraform could replace or destroy the original server.**
 
 ### 6. Retire the original
 
-**Warning: deleting the original server deletes all its backups, and they cannot
-be recovered**
-([backup and restore](https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore)).
-They are the only server backup history from before the restore. Do not rely on
-the [deleted server restore](#deleted-server) to get them back.
+**Warning: deleting the original server deletes all its backups.** They are the
+only server backup history from before the restore. See [Scope](#scope) for the
+Microsoft statements, and do not rely on the [deleted server restore](#deleted-server).
 
-1. Confirm that the restored server has completed its own backup.
+1. Confirm that the restored server has completed its own backup. No command is
+   verified here, so this is **outline only, not tested**. It worked if the
+   portal or a backup listing shows a completed backup you can name.
 2. Take a copy of the original data that does not depend on the server, for
    example with `pg_dump` or Azure Backup long-term retention (our
    recommendation; neither procedure is written or tested here). Confirm that the
    copy can be read.
 3. Get agreement from the data owner and approver. Keep the original until then.
-4. Remove its lock, retire it through its own state, and record the decision.
+4. Remove its lock, retire it through its own state, and record the decision. Lock
+   removal is not tested here (the test kit makes no lock). Find the lock, then
+   delete it by ID. The `az lock delete --ids` form is the one the test kit's
+   teardown script uses for locks it finds. It worked if the list is empty.
+
+   ```sh
+   az lock list --resource-group <group> --resource-name <original-server-name> \
+     --resource-type Microsoft.DBforPostgreSQL/flexibleServers --query "[].id" -o tsv
+   az lock delete --ids <lock-id>
+   az lock list --resource-group <group> --resource-name <original-server-name> \
+     --resource-type Microsoft.DBforPostgreSQL/flexibleServers --query "[].id" -o tsv
+   ```
+
 5. Update repositories and inventory so the new state is the only one that
    manages the new server.
 
@@ -161,7 +203,8 @@ module cannot set the requirements below, so a person checks them. Nothing in
 this section changes the server.
 
 1. Read the server's settings. The `--query` field names follow the Azure CLI
-   output and are untested.
+   output and are untested, except `network.publicNetworkAccess` and `state`,
+   which the test kit read in its 2026-12-09 run.
 
    ```sh
    az postgres flexible-server show --resource-group <group> --name <server-name> \
@@ -177,8 +220,8 @@ this section changes the server.
 | --- | --- | --- |
 | PG-STD-006 | `az monitor diagnostic-settings list --resource <server-resource-id>` | A setting sends PostgreSQL logs to Log Analytics or a destination your organisation approves |
 | PG-STD-007 | `az lock list --resource-group <group> --resource-name <server-name> --resource-type Microsoft.DBforPostgreSQL/flexibleServers` | A `CanNotDelete` lock on a production server |
-| PG-STD-009 | `version` from step 1, against the [version policy](https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-version-policy) | A major version inside standard support. The module accepts 15 or later, which is not a support check |
-| PG-STD-010 | `retentionDays` and `geoBackup` from step 1 | Retention from 7 to 35 days that meets your recovery target. Geo-redundant backup is chosen at creation and cannot be changed later |
+| PG-STD-009 | `version` from the settings read (check item 1), against the [version policy](https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-version-policy) | A major version inside standard support. The module accepts 15 or later, which is not a support check |
+| PG-STD-010 | `retentionDays` and `geoBackup` from the settings read (check item 1) | Retention from 7 to 35 days that meets your recovery target. Geo-redundant backup is chosen at creation and cannot be changed later |
 | PG-STD-011 | `az security pricing show --name OpenSourceRelationalDatabases` | `pricingTier` is `Standard`, unless the security owner accepts the risk for a non-production server |
 
 The module can set PG-STD-006 and PG-STD-007 through its `diagnostic_settings`
@@ -190,10 +233,14 @@ requirements.
 These requirements were checked on the planned server, not on a deployed one:
 public access off (PG-STD-001), the private endpoint (PG-STD-002), TLS
 (PG-STD-003), Microsoft Entra only (PG-STD-004), zone-redundant high
-availability (PG-STD-005) and tags (PG-STD-008). Step 1 shows `public`, `entra`,
-`password` and `ha` for the deployed server. It worked when `public` is
+availability (PG-STD-005) and tags (PG-STD-008). Check item 1 shows `public`,
+`entra`, `password` and `ha` for the deployed server. It worked when `public` is
 `Disabled`, `entra` is `Enabled`, `password` is `Disabled` and `ha` is
-`ZoneRedundant`, or a recorded exception allows another value.
+`ZoneRedundant`, or a recorded exception allows another value. For no firewall
+rules and an approved private endpoint connection (PG-STD-001, 002), use the two
+`az rest` reads in
+[step 6 of the pattern](../patterns/data/private-postgresql-flexible-server.md#build-it).
+The CLI refuses to list firewall rules on a server without public access.
 
 ## Deleted server
 

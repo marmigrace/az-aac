@@ -3,7 +3,15 @@
 This test builds the
 [PostgreSQL example](../../../terraform/examples/postgresql-flexible-server/README.md),
 reads it back, changes one server setting by hand, fixes it, and removes it.
-**It has not been run against Azure.**
+
+**Run status.** On 2026-12-09 the kit passed steps 1 to 8 once on real Azure in
+`australiaeast`, under the earlier resource names. That run included the
+public-access read-back (step 6) and the drift step, with a test managed identity
+as the Microsoft Entra administrator. Since then the names changed to the
+region-code convention, and the kit has **not** been run again, in East US or
+anywhere else. Treat the current names as untested. The kit makes no delete lock
+and no high availability, and it does not exercise diagnostic settings, Defender,
+DNS resolution or a client connection. The restore procedure was not run.
 
 ## What this deletes, and what stays
 
@@ -17,7 +25,8 @@ that holds a server you want to keep.
   network. The test creates no database and stores no data.
 - Without `--keep-group`, it also deletes the group
   `rg-aactest-postgresql-test-<code>-<suffix>`.
-- The server has no lock, so nothing in Azure stops the delete.
+- The kit sets no lock (it does not test PG-STD-007), so nothing in Azure stops
+  the delete.
 - A run does not start while the group holds a resource.
 
 ## Inputs and command
@@ -101,5 +110,6 @@ zone-redundant high availability (PG-STD-005), diagnostic settings (006), the
 delete lock (007), the major version's support window (009) and Defender (011).
 It also does not check DNS resolution or a connection from a client.
 
-None of the Azure CLI commands, API paths or `as-built.yaml` reads has been run
-against Azure. They are the first thing to fix if a run fails.
+The CLI commands, API paths and `as-built.yaml` reads ran in the 2026-12-09 run
+described under "Run status", under the earlier names. They are the first thing
+to fix if a new run fails.

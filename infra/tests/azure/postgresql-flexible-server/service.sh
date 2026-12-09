@@ -24,7 +24,7 @@ SVC_PRIMARY_TYPE=Microsoft.DBforPostgreSQL/flexibleServers
 SVC_PRIMARY_LABEL="PostgreSQL server"
 SVC_OTHER_TYPES="microsoft.network/virtualnetworks microsoft.network/privatednszones microsoft.network/privatednszones/virtualnetworklinks microsoft.network/privateendpoints microsoft.network/networkinterfaces"
 SVC_DELETE_ORDER="Microsoft.Network/privateEndpoints Microsoft.Network/privateDnsZones/virtualNetworkLinks Microsoft.Network/privateDnsZones Microsoft.Network/virtualNetworks"
-# The kit sets no lock, because PG-STD-007 is not one the test checks.
+# The PostgreSQL standard requires a CanNotDelete lock (PG-STD-007), the module leaves it off by default, and this kit does not yet make or test one.
 SVC_HAS_LOCK=0
 SVC_TF_DESTROY=1
 SVC_FOREIGN_LOCK=", not on a PostgreSQL server"
