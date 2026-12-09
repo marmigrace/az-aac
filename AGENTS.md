@@ -104,4 +104,4 @@ file or workflow, read
 
 ## Skills
 
-Skills are written once in the private `marmigrace/engineering-guide`. The copies here are pinned by `skills-lock.json` and checked by `scripts/check_skills_lock.py`. Never edit them here. Change the skill in the guide, then pull it.
+The skills in `.claude/skills/` and `.github/skills/` are written here, because they read this repository's own scripts and registers. Change them here. Skills shared with other repositories come from the shared skill groups in `.claude/settings.json`.

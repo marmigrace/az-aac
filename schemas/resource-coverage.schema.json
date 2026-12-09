@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://azure-aac.example/schemas/resource-coverage.schema.json",
+  "$id": "https://az-aac.example/schemas/resource-coverage.schema.json",
   "title": "Resource coverage register",
   "type": "object",
   "required": ["resources"],
