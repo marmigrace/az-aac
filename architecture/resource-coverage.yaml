@@ -601,6 +601,7 @@ resources:
   architecture: architecture/reference-architectures/management/azure-monitor-platform.md
   patterns:
   - architecture/patterns/management/central-monitoring.md
+  module: infra/terraform/modules/management/diagnostic-setting
 - name: Log Analytics workspace
   domain: Management
   deployable: true

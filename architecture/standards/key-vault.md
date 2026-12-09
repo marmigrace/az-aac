@@ -23,6 +23,7 @@ If you provision Secrets and keys (Key Vault), it must meet every line below. To
 | KV-STD-008 | Put a CanNotDelete lock on the vault. | No exception | You set it | Not checked | None | [Microsoft](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources) | [RE:07](https://learn.microsoft.com/en-us/azure/well-architected/reliability/self-preservation) |
 | KV-STD-009 (was KV-REQ-005) | Set soft-delete retention before creation, 90 days unless your organisation chooses less. It cannot be changed later. | No exception | You set it | Not checked | [key-vault.md](../../architecture/runbooks/key-vault.md) | [Microsoft](https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview) | [RE:09](https://learn.microsoft.com/en-us/azure/well-architected/reliability/disaster-recovery) |
 | KV-STD-010 | Turn on Microsoft Defender for Key Vault. | A non-production environment, where the security owner accepts the risk. | You set it | Not checked | None | [Microsoft](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-key-vault-introduction) | [SE:10](https://learn.microsoft.com/en-us/azure/well-architected/security/monitor-threats) |
+| KV-STD-011 | Send the AuditEvent log to a Log Analytics workspace in resource-specific mode (AZKVAuditLogs), set with the diagnostic-setting module. | The vault must keep an existing AzureDiagnostics setting, until its owner approves the move. | [diagnostic-setting](../../infra/terraform/modules/management/diagnostic-setting) | Not checked | [baseline.tftest.hcl](../../infra/terraform/modules/management/diagnostic-setting/tests/baseline.tftest.hcl), [README.md](../../infra/terraform/modules/management/diagnostic-setting/README.md) | [Microsoft](https://learn.microsoft.com/en-us/azure/key-vault/general/monitor-key-vault-reference) | [OE:07](https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/observability), [SE:10](https://learn.microsoft.com/en-us/azure/well-architected/security/monitor-threats) |
 
 ## Also required
 
@@ -50,9 +51,9 @@ does not mean the advice is met.
 | Pillar | Lines |
 | --- | --- |
 | Reliability | 7 |
-| Security | 10 |
+| Security | 11 |
 | Cost Optimization | 2 |
-| Operational Excellence | 3 |
+| Operational Excellence | 4 |
 | Performance Efficiency | 1 |
 
 ## Also advised by Microsoft
