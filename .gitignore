@@ -21,3 +21,9 @@ terragrunt-debug.tfvars.json
 __pycache__/
 .pytest_cache/
 .venv/
+
+# Local secrets and personal agent notes
+.env
+.env.*
+!.env.example
+CLAUDE.local.md
