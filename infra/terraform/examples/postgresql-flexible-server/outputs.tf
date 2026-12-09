@@ -1,3 +1,7 @@
+output "id" {
+  value = module.postgresql.id
+}
+
 output "name" {
   value = module.postgresql.name
 }

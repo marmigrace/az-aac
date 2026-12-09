@@ -6,7 +6,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 
 `planned` means the menu has the item, but its pattern is not written.
 
-**73 entries:** 12 with a pattern doc, 6 with Terraform, 61 planned.
+**74 entries:** 13 with a pattern doc, 7 with Terraform, 61 planned.
 
 ## AI
 
@@ -36,7 +36,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 | I need | Name | Reference architecture | Pattern doc | Terraform | Maturity |
 | --- | --- | --- | --- | --- | --- |
 | To store and serve container images | [`containers-acr-private`](#containers-acr-private) | [Yes](reference-architectures/containers/azure-container-registry-platform.md) | [Yes](patterns/containers/private-acr.md) | [Yes](../infra/terraform/examples/container-registry/README.md) | buildable |
-| To run containers on Kubernetes | [`containers-aks-private`](#containers-aks-private) | [Yes](reference-architectures/containers/azure-kubernetes-service-platform.md) | [Yes](patterns/containers/private-aks.md) | [Yes](../infra/terraform/examples/kubernetes-service/README.md) | guidance |
+| To run containers on Kubernetes | [`containers-aks-private`](#containers-aks-private) | [Yes](reference-architectures/containers/azure-kubernetes-service-platform.md) | [Yes](patterns/containers/private-aks.md) | [Yes](../infra/terraform/examples/kubernetes-service/README.md) | buildable |
 | To run containers on a managed serverless platform | [`containers-containerapps-standard`](#containers-containerapps-standard) | [Yes](reference-architectures/containers/azure-container-apps-platform.md) | [Yes](patterns/containers/containerapps-standard.md) | No | guidance |
 | To run individual containers without managing virtual machines | [`containers-containerinstances-standard`](#containers-containerinstances-standard) | [Yes](reference-architectures/containers/azure-container-instances-platform.md) | No | No | planned |
 | A GitHub-hosted registry for build and tooling images | [`containers-ghcr-standard`](#containers-ghcr-standard) | [Yes](reference-architectures/containers/github-container-registry-platform.md) | No | No | planned |
@@ -45,7 +45,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 
 | I need | Name | Reference architecture | Pattern doc | Terraform | Maturity |
 | --- | --- | --- | --- | --- | --- |
-| A PostgreSQL database | [`data-postgresql-private`](#data-postgresql-private) | [Yes](reference-architectures/data/azure-database-for-postgresql-platform.md) | [Yes](patterns/data/private-postgresql-flexible-server.md) | [Yes](../infra/terraform/examples/postgresql-flexible-server/README.md) | guidance |
+| A PostgreSQL database | [`data-postgresql-private`](#data-postgresql-private) | [Yes](reference-architectures/data/azure-database-for-postgresql-platform.md) | [Yes](patterns/data/private-postgresql-flexible-server.md) | [Yes](../infra/terraform/examples/postgresql-flexible-server/README.md) | buildable |
 | A managed SQL Server compatible database for workload teams | [`data-azuresql-standard`](#data-azuresql-standard) | [Yes](reference-architectures/data/azure-sql-platform.md) | No | No | planned |
 | To run SQL Server or Oracle on virtual machines | [`data-databasevm-standard`](#data-databasevm-standard) | [Yes](reference-architectures/data/database-engines-on-azure-vms-platform.md) | No | No | planned |
 | To run Oracle with RAC or Exadata on Azure | [`data-oracle-managed`](#data-oracle-managed) | [Yes](reference-architectures/data/oracle-database-at-azure-platform.md) | No | No | planned |
@@ -92,6 +92,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 | I need | Name | Reference architecture | Pattern doc | Terraform | Maturity |
 | --- | --- | --- | --- | --- | --- |
 | To collect logs and alert centrally | [`management-monitoring-central`](#management-monitoring-central) | [Yes](reference-architectures/management/azure-monitor-platform.md) | [Yes](patterns/management/central-monitoring.md) | No | guidance |
+| To store logs where only private networks can reach them | [`management-loganalytics-private`](#management-loganalytics-private) | [Yes](reference-architectures/management/azure-monitor-platform.md) | [Yes](patterns/management/private-log-analytics-workspace.md) | [Yes](../infra/terraform/examples/log-analytics-workspace/README.md) | buildable |
 | To protect platform assets and restore them when needed | [`management-backup-standard`](#management-backup-standard) | [Yes](reference-architectures/management/azure-backup-platform.md) | No | No | planned |
 | To replicate workloads and fail over during a disruption | [`management-siterecovery-standard`](#management-siterecovery-standard) | [Yes](reference-architectures/management/azure-site-recovery-platform.md) | No | No | planned |
 | To diagnose, monitor and log Azure network traffic | [`management-networkwatcher-standard`](#management-networkwatcher-standard) | [Yes](reference-architectures/management/network-watcher-platform.md) | No | No | planned |
@@ -627,6 +628,16 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 - **You supply:** Not defined yet
 - **Notes:** Resource logs are not collected until you set a diagnostic setting. Private access is not decided.
 - **Source:** <https://learn.microsoft.com/azure/azure-monitor/logs/workspace-design>
+
+### management-loganalytics-private
+
+- **Architectural context:** One Log Analytics workspace reached only through an Azure Monitor Private Link Scope. Collection and alert content sit outside it.
+- **Problem it solves:** Keeps logs off the public internet for query and ingestion, with set access, retention, deletion safeguards and audit logs.
+- **When to apply:** Senders and operators have a private path to Azure and one workspace suits your access, residency and cost boundaries.
+- **When not to apply:** A sender has no private path, data must not share a boundary, you need security analytics, or you only need a long-term archive.
+- **You supply:** Private link scope, Private endpoint subnet, Private DNS zones, Retention, Reader groups
+- **Notes:** Terraform, mock tests and partial policy controls exist. Nothing has run in Azure, and some product statements are unverified. A permanent delete or shorter retention removes data for good.
+- **Source:** <https://learn.microsoft.com/azure/azure-monitor/fundamentals/private-link-security>, <https://learn.microsoft.com/azure/azure-monitor/logs/delete-workspace>
 
 ### management-backup-standard
 

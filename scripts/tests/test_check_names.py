@@ -9,11 +9,16 @@ from check_names import wrong  # noqa: E402
 
 
 @pytest.mark.parametrize("name", [
-    "rg-aactest-evh-test-australiaeast-001",
-    "vnet-aactest-evh-test-${location}-${suffix}",
-    "rg-aactest-evh-test-<location>-<suffix>",
+    "rg-aactest-evh-test-eus-001",
+    "rg-aactest-evh-test-wus2-001",
+    "vnet-aactest-evh-test-${code}-${suffix}",
+    "vnet-aactest-evh-test-$code-$suffix",
+    "rg-aactest-evh-test-<code>-<suffix>",
     "kv-orders-test-001",
     "rg-aactest-platform-test-001",
+    "id-aactest-github-test-australiaeast-001",
+    "id-aactest-owner-test-australiaeast-001",
+    "id-aactest-aks-test-australiaeast-001",
 ])
 def test_follows_the_convention(name):
     assert wrong(f'x = "{name}"') == []
@@ -24,6 +29,8 @@ def test_follows_the_convention(name):
     "rg-aactest-evh-test-001",
     "evh-aactest-test-$suffix",
     "evhns-aactest-australiaeast-001",
+    "rg-aactest-evh-test-eastus-001",
+    "rg-aactest-evh-test-xyz-001",
     "vnet-aactest-evh-test-australiaeast-1",
 ])
 def test_breaks_the_convention(name):

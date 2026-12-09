@@ -9,10 +9,10 @@ complete dependency inventory; other ACR sources are not monitored.
 
 ## Operation
 
-The workflow runs at 02:23 UTC on Mondays and can be dispatched manually on the
-repository's default branch. GitHub may delay scheduled runs, and schedules
-may be disabled on inactive repositories. An operator must check workflow runs
-and re-enable the schedule if needed. The workflow needs Actions and Issues
+The workflow runs only when dispatched manually on the repository's default
+branch (its weekly schedule was removed in December 2026 to save Actions
+minutes). Run it, or `python scripts/acr_guidance_monitor.py` locally, before
+relying on the baseline. The workflow needs Actions and Issues
 enabled and a `GITHUB_TOKEN` permitted to read contents and write issues.
 Protect the default branch and restrict workflow modification and manual
 dispatch to trusted maintainers; branch checks inside a workflow are not a
