@@ -4,8 +4,8 @@ This test builds the
 [PostgreSQL example](../../../terraform/examples/postgresql-flexible-server/README.md),
 reads it back, changes one server setting by hand, fixes it, and removes it.
 
-**Run status.** On 2026-12-09 the kit passed steps 1 to 8 once on real Azure in
-`australiaeast`, under the earlier resource names. That run included the
+**Run status.** On 9 December 2026 the kit passed steps 1 to 8 once on real Azure in `australiaeast`,
+under the earlier resource names. That run included the
 public-access read-back (step 6) and the drift step, with a test managed identity
 as the Microsoft Entra administrator. Since then the names changed to the
 region-code convention, and the kit has **not** been run again, in East US or
