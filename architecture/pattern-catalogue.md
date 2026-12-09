@@ -6,7 +6,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 
 `planned` means the menu has the item, but its pattern is not written.
 
-**75 entries:** 14 with a pattern doc, 7 with Terraform, 61 planned.
+**75 entries:** 15 with a pattern doc, 7 with Terraform, 60 planned.
 
 ## AI
 
@@ -107,7 +107,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 | I need | Name | Reference architecture | Pattern doc | Terraform | Maturity |
 | --- | --- | --- | --- | --- | --- |
 | A network to put workloads in | [`networking-vnet-standard`](#networking-vnet-standard) | [Yes](reference-architectures/networking/hub-spoke-landing-zone.md) | [Yes](patterns/networking/virtual-network.md) | [Yes](../infra/terraform/examples/virtual-network/README.md) | buildable |
-| To share connectivity services across separately managed networks | [`networking-hubspoke-standard`](#networking-hubspoke-standard) | [Yes](reference-architectures/networking/hub-spoke-platform.md) | No | No | planned |
+| To share connectivity services across separately managed networks | [`networking-hubspoke-standard`](#networking-hubspoke-standard) | [Yes](reference-architectures/networking/hub-spoke-platform.md) | [Yes](patterns/networking/hub-spoke-platform.md) | No | guidance |
 | To control and inspect traffic across network boundaries | [`networking-firewall-standard`](#networking-firewall-standard) | [Yes](reference-architectures/networking/network-security-inspection-platform.md) | No | No | planned |
 | To reach Azure services privately with working DNS | [`networking-privatelink-standard`](#networking-privatelink-standard) | [Yes](reference-architectures/networking/private-service-connectivity-platform.md) | [Yes](patterns/networking/privatelink-standard.md) | No | guidance |
 | To connect external networks to Azure | [`networking-hybrid-standard`](#networking-hybrid-standard) | [Yes](reference-architectures/networking/hybrid-connectivity-platform.md) | No | No | planned |
@@ -738,7 +738,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 - **When not to apply:** Sharing is not needed, where isolated or independent networks may be simpler.
 - **You supply:** Not defined yet
 - **Notes:** The hub adds a shared failure and capacity risk, and peering a hub does not automatically give transitive connectivity. Reserve non-overlapping address space, including growth.
-- **Source:** <https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke>
+- **Source:** <https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke>, <https://learn.microsoft.com/azure/virtual-network/virtual-network-peering-overview>
 
 ### networking-firewall-standard
 
