@@ -24,7 +24,7 @@ Meet these whatever you provision. Policy code checks parts of them. See [what i
 
 ## Per resource
 
-**14 of 74 resources have a standard.**
+**15 of 74 resources have a standard.**
 
 | Resource | Standard |
 | --- | --- |
@@ -85,7 +85,7 @@ Meet these whatever you provision. Policy code checks parts of them. See [what i
 | Secrets and keys (Key Vault) | [11 musts](key-vault.md) |
 | Defender for Cloud | Not written |
 | Entra External ID | Not written |
-| Azure Monitor (incl. Application Insights) | Not written |
+| Azure Monitor (incl. Application Insights) | [6 musts, 17 shoulds](azure-monitor.md) |
 | Log Analytics workspace | [13 musts, 15 shoulds](log-analytics.md) |
 | Backup | Not written |
 | Site Recovery | Not written |
