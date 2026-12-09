@@ -1,0 +1,45 @@
+# What scripts/check_as_built.py reads back from Azure for each Virtual Network
+# requirement. Every requirement in the standard is either checked here or
+# listed under not_checked with the reason.
+standard: architecture/standards/virtual-network.yaml
+resource_output: id
+api_version: "2024-05-01"
+checks:
+  - requirement: VNET-STD-002
+    path: properties.subnets
+    any:
+      path: properties.networkSecurityGroup.id
+      starts_with: "/subscriptions/"
+  - requirement: VNET-STD-003
+    path: properties.subnets
+    any:
+      path: properties.defaultOutboundAccess
+      equals: false
+  - requirement: VNET-STD-005
+    path: tags
+    keys_not_empty: [cost_centre, owner, environment, data_classification]
+notes:
+  VNET-STD-002: this check asks for one matching subnet. Step 5 of run.sh checks every subnet
+  VNET-STD-003: this check asks for one matching subnet. Step 5 of run.sh checks every subnet
+  VNET-STD-005: virtual network tags only, security group tags are not read back
+not_checked:
+  VNET-STD-001: overlap with connected or planned networks needs your address inventory
+  VNET-STD-004: the test supplies no flow log, which needs a Network Watcher and a storage account
+  VNET-STD-006: the test builds no firewall, appliance or route table
+  VNET-REQ-001: network boundaries are a design decision, with no approved design to compare
+  VNET-REQ-002: an approved flow matrix is a document, not an Azure setting
+  VNET-REQ-003: an input rule, proved by the module tests
+  VNET-REQ-004: address reservation is held by the network owner, not in Azure
+  VNET-REQ-006: there is no approved tag catalogue to compare
+  VNET-REQ-007: transport encryption is a property of each workload, and the test runs none
+  VNET-REQ-008: the test deploys no service or private endpoint
+  VNET-REQ-009: the test subnet needs no outbound connectivity and has no outbound method
+  VNET-REQ-010: a monitoring procedure is a document, not an Azure setting
+  VNET-REQ-011: no flow matrix and no virtual machines to test paths from
+  VNET-REQ-012: an input rule, proved by the module tests
+  VNET-REQ-014: no cost report to reconcile against
+  VNET-REQ-015: the test deploys no private endpoint
+  VNET-REQ-016: the test deploys no service with public network access
+  VNET-REQ-017: a change procedure is a document, not an Azure setting
+  VNET-REQ-018: a drift review procedure is a document, and the test checks one hand change only
+  VNET-REQ-019: a recovery procedure is a document, and the test does not rehearse it
