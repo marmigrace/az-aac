@@ -128,7 +128,7 @@ guidance, not proof of enforcement.
 
 | Source ID | Source | Verification |
 | --- | --- | --- |
-| SRC-001 | [Programme](../../../TODO.md) and public-safe task request | Programme agreed 2026-12-08. The request is not a versioned requirements record. |
+| SRC-001 | [Programme](../../../COVERAGE.md) and public-safe task request | Programme agreed 2026-12-08. The request is not a versioned requirements record. |
 | SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository source. Check applicability to paths and resources. |
 | SRC-003 | [Azure Monitor overview](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/overview) | Checked by the author on 2026-12-08, with no independent design review recorded. Covers collection, logs, metrics and the two workspace types. |
 | SRC-004 | [Management patterns](../../patterns/management/README.md) | The [central monitoring pattern](../../patterns/management/central-monitoring.md) is guidance, with no Terraform, controls or tests. |

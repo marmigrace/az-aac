@@ -6,6 +6,45 @@ Generated from [architecture/resource-coverage.yaml](architecture/resource-cover
 
 **73 resources:** 73 full, 0 outline and 0 missing reference architectures, 12 patterns, 6 Terraform modules, 6 with policy checks, 11 resource standards, 5 runbooks, 0 tested in Azure.
 
+## Programme
+
+The programme is the set of platform and technology topics agreed for delivery on 2026-12-08. They describe reusable platform capabilities, not complete workload solutions. Deliver them incrementally, starting with the ACR pilot. Priority is the delivery order the repository owner set where one exists, and a dash where none is set. A topic stays open until its architecture and applicable implementation, control, operational and validation evidence have been reviewed. Azure testing and deployment need separate authorisation. Diagrams remain placeholders for a later pass. Documents are not evidence of completed implementation or approval: only the Tested in Azure column, read from a recorded Azure test run, is evidence of a deployment.
+
+**30 topics.**
+
+| Priority | Topic | Domain | Deployable | Status |
+| --- | --- | --- | :-: | --- |
+| 1 | Hub-spoke platform | Networking | yes | reference architecture only |
+| 2 | Container Registry | Containers | yes | built, not tested in Azure |
+| 3 | Event Hubs | Integration | yes | built, not tested in Azure |
+| 4 | Azure Monitor (incl. Application Insights) | Management | yes | reference architecture only |
+| 5 | Identity and access (incl. managed identities) | Security | yes | reference architecture only |
+| 6 | Secrets and keys (Key Vault) | Security | yes | built, not tested in Azure |
+| 7 | Blob Storage | Data | yes | reference architecture only |
+| 8 | Container Apps | Containers | yes | reference architecture only |
+| 9 | Kubernetes Service (AKS) | Containers | yes | built, not tested in Azure |
+| 10 | PostgreSQL | Data | yes | built, not tested in Azure |
+| 11 | Azure SQL (incl. Managed Instance) | Data | yes | reference architecture only |
+| 12 | Service Bus | Integration | yes | reference architecture only |
+| 13 | API Management | Integration | yes | reference architecture only |
+| – | Network security and inspection (incl. NSG) | Networking | yes | reference architecture only |
+| – | Private connectivity (Private Link, DNS) | Networking | yes | reference architecture only |
+| – | Hybrid connectivity (incl. ExpressRoute) | Networking | yes | reference architecture only |
+| – | Edge traffic management | Networking | yes | reference architecture only |
+| – | Container Instances | Containers | yes | reference architecture only |
+| – | Azure Files | Data | yes | reference architecture only |
+| – | Virtual Machines | Compute | yes | reference architecture only |
+| – | VM Scale Sets | Compute | yes | reference architecture only |
+| – | Virtual Desktop | Compute | yes | reference architecture only |
+| – | Microsoft Foundry | AI | yes | reference architecture only |
+| – | AI Search | AI | yes | reference architecture only |
+| – | AI gateway | AI | yes | reference architecture only |
+| – | Defender for Cloud | Security | no | reference architecture only |
+| – | Backup | Management | yes | reference architecture only |
+| – | Site Recovery | Management | yes | reference architecture only |
+| – | Azure Policy | Governance | no | reference architecture only |
+| – | Cost Management | Governance | no | reference architecture only |
+
 ## Networking
 
 | Resource | RA | Patterns | Terraform | Deploy root | Policy checks | Standard | ADRs | Runbook | Sources checked | Tested in Azure |

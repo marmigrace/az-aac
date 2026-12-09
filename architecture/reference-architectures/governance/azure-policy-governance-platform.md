@@ -549,7 +549,7 @@ approval or independent review.
 
 | Source ID | Source and provenance | Status |
 | --- | --- | --- |
-| POL-SRC-001 | [Program](../../../TODO.md) and task request | Program agreed for delivery 2026-12-08. The request is not a versioned requirements record. |
+| POL-SRC-001 | [Program](../../../COVERAGE.md) and task request | Program agreed for delivery 2026-12-08. The request is not a versioned requirements record. |
 | POL-SRC-002 | [Governance patterns](../../patterns/governance/README.md) | Planned module paths. No governance pattern. |
 | POL-SRC-003 | [Guardrails GR-001, GR-002 and GR-003](../../standards/all-resources/) | Repository requirements. Service and resource applicability must be assessed. |
 | POL-SRC-004 | [Azure Policy overview](https://learn.microsoft.com/en-us/azure/governance/policy/overview) | Read 2026-12-08: objects, effects, access, evaluation, deny inheritance, updates and limits. |

@@ -73,7 +73,7 @@ owners. None is appointed here.
 
 ## Business need and platform outcome
 
-The [programme](../../../TODO.md) calls for a reusable network security and
+The [programme](../../../COVERAGE.md) calls for a reusable network security and
 inspection capability. This design recommends an interface for controlled network
 paths, policy and operational evidence across platform and consumer trust
 boundaries. It is not a workload security design.
@@ -484,7 +484,7 @@ confirm them.
 
 | Source ID | Public-safe source or description | Verification status |
 | --- | --- | --- |
-| NSI-SRC-001 | [Programme](../../../TODO.md), network security and inspection topic | Repository, 2026-12-08. Detailed requirements unverified. |
+| NSI-SRC-001 | [Programme](../../../COVERAGE.md), network security and inspection topic | Repository, 2026-12-08. Detailed requirements unverified. |
 | NSI-SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository guardrails. Applicability above. |
 | NSI-SRC-003 | [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) | ADR Recommended, 2026-12-07. No inspection product selected. |
 | NSI-SRC-004 | [Azure Firewall overview](https://learn.microsoft.com/en-us/azure/firewall/overview) | Opened and checked 2026-12-08 for stateful firewall and SKUs. |

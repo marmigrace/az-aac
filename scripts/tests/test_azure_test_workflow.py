@@ -26,6 +26,32 @@ def deployable():
     return found
 
 
+KITS = ROOT / "infra/tests/azure"
+
+
+def register_kits():
+    rows = load_yaml(ROOT / "architecture/resource-coverage.yaml")["resources"]
+    return [row["kit"] for row in rows if row["kit"]]
+
+
+def lib_services():
+    text = (KITS / "lib.sh").read_text(encoding="utf-8")
+    (listed,) = re.findall(r'^SERVICES="([^"]*)"', text, re.MULTILINE)
+    return listed.split()
+
+
+def test_register_kits_equal_the_services_in_lib_sh():
+    assert sorted(register_kits()) == sorted(lib_services())
+    assert len(set(register_kits())) == len(register_kits())
+
+
+def test_every_kit_folder_is_in_the_register_and_has_a_deployable_row():
+    folders = [p.parent.name for p in KITS.glob("*/service.sh")]
+    assert folders and sorted(folders) == sorted(register_kits())
+    rows = load_yaml(ROOT / "architecture/resource-coverage.yaml")["resources"]
+    assert all(row["deployable"] for row in rows if row["kit"])
+
+
 def test_dropdown_lists_all_and_every_deployable_pattern():
     workflow = load_yaml(WORKFLOW)
     on = workflow.get("on") or workflow[True]
@@ -38,6 +64,15 @@ def test_each_option_runs_its_own_example_folder():
     matrix = json.loads(raw)
     assert sorted(matrix.pop("all")) == sorted(deployable().values())
     assert matrix == {name: [folder] for name, folder in deployable().items()}
+
+
+def test_matrix_and_dropdown_derive_from_the_register_kits():
+    """The register is the one list: "all" runs every kit in it, and each option runs one."""
+    (raw,) = re.findall(r"fromJSON\('(\{[^']+\})'\)", WORKFLOW.read_text(encoding="utf-8"))
+    matrix = json.loads(raw)
+    assert sorted(matrix["all"]) == sorted(register_kits())
+    assert sorted(f for name, folders in matrix.items() if name != "all" for f in folders) == sorted(register_kits())
+    assert sorted(deployable().values()) == sorted(register_kits())
 
 
 def test_services_run_one_at_a_time_and_one_failure_does_not_stop_the_rest():
