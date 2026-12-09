@@ -17,6 +17,10 @@
 # claim exists yet in sources/claims/. Only the diagnostic-setting module exists. No alert
 # rule, action group or Azure Policy code exists for this row.
 #
+# proven_by: the schema has no separate field for a runbook, so a runbook listed in
+# proven_by means "described, not run". No runbook step has been run. Only a test file
+# listed there (baseline.tftest.hcl) has been run, and only with mocks.
+#
 # Values the adopting organisation supplies are written [your: what it is].
 version: 2
 resource: Azure Monitor (incl. Application Insights)
@@ -40,7 +44,7 @@ requirements:
     waf: ["SE:06", "RE:03"]
     proven_by:
       - architecture/runbooks/azure-monitor.md
-    gap: "The diagnostic-setting module writes to a Log Analytics workspace only, so no code covers these destinations. The central monitoring pattern asks for the assessment. The cited page was not read for this line. Network access to the workspace is LAW-STD-005 to 009. Verified 2026-12-10 on the cited page: the destination must be in the same region as the monitored resource for storage accounts and Event Hubs, Premium storage accounts are not supported, and the trusted-services bypass is documented. Which resource types the bypass covers for diagnostic settings is not recorded here."
+    gap: "The diagnostic-setting module writes to a Log Analytics workspace only, so no code covers these destinations. The central monitoring pattern asks for the assessment. Network access to the workspace is LAW-STD-005 to 009. Verified 2026-12-10 on the cited page: the destination must be in the same region as the monitored resource for storage accounts and Event Hubs, Premium storage accounts are not supported, and the trusted-services bypass is documented. Which resource types the bypass covers for diagnostic settings is not recorded here."
 
   - id: AZMON-STD-002
     topic: identity
@@ -56,7 +60,7 @@ requirements:
     waf: ["SE:05", "OE:02"]
     proven_by:
       - architecture/runbooks/azure-monitor.md
-    gap: "No code assigns roles. Limiting write access to the platform operator group is our choice, not a Microsoft requirement. Read access to logs is LAW-STD-001. The identity that runs Terraform needs rights that the module README leaves unverified."
+    gap: "No code assigns roles. The runbook's Platform setup, step 1, has the identity owner set the limit by hand. Limiting write access to the platform operator group is our choice, not a Microsoft requirement. Read access to logs is LAW-STD-001. The identity that runs Terraform needs rights that the module README leaves unverified."
 
   - id: AZMON-STD-003
     topic: resilience
@@ -87,7 +91,7 @@ requirements:
     waf: ["RE:09", "OE:05"]
     proven_by:
       - architecture/runbooks/azure-monitor.md
-    gap: "No code creates alert rules or action groups. The diagnostic-setting module creates diagnostic settings only. The export is a weaker control than code, and the operations owner's acceptance is not recorded here."
+    gap: "No code creates alert rules or action groups. The diagnostic-setting module creates diagnostic settings only. The export is a weaker control than code, and the operations owner's acceptance is not recorded here. The export method is the runbook's Prerequisites, step 3 (commands not checked)."
 
   - id: AZMON-STD-005
     topic: recovery
@@ -134,7 +138,7 @@ requirements:
       note: The module default is null, which writes to the shared table. Resource-specific tables keep each resource type separate. Microsoft says to specify resource-specific mode for new diagnostic settings (page at learn.microsoft.com/azure/azure-monitor/logs/resource-logs, "Select the collection mode"). Verified 2026-12-10.
     proven_by:
       - architecture/runbooks/azure-monitor.md
-    gap: "The module takes the input and leaves it null by default, so nothing sets this line. Changing the mode on a live setting changes which table new rows reach, and queries and alerts on the old table stop matching. Verified 2026-12-10: data already collected stays in `AzureDiagnostics` until retention removes it, and new data goes to the dedicated table. The choice exists only where the service offers it. The API property is `properties.logAnalyticsDestinationType`, with values `Dedicated` or null (REST create-or-update, API version 2021-05-01-preview)."
+    gap: "The module takes the input and leaves it null by default, so nothing sets this line. Changing the mode on a live setting changes which table new rows reach, and queries and alerts on the old table stop matching. Verified 2026-12-10: data already collected stays in `AzureDiagnostics` until retention removes it, and new data goes to the dedicated table. The choice exists only where the service offers it. The API property may be `properties.logAnalyticsDestinationType`, with values `Dedicated` or null (REST create-or-update, API version 2021-05-01-preview). That name is unverified, as the verify line also says."
 
   - id: AZMON-STD-008
     topic: monitoring
@@ -187,7 +191,7 @@ requirements:
     waf: ["OE:07", "RE:10"]
     proven_by:
       - architecture/runbooks/azure-monitor.md
-    gap: "No such alert exists. A log search alert on the newest `TimeGenerated` is our own choice and has a documented misfire risk. The page at learn.microsoft.com/azure/azure-monitor/alerts/alerts-types says log search alerts work best to detect specific data, not a lack of data, and suggests metric alerts to avoid misfires. That is the documented alternative. The create page limits the query range to two days (verified 2026-12-10). No documented signal for a source that stopped sending was found, so the gap stays open. The pattern lists an ingestion alert as recommended and not in code. The daily cap alert is LAW-STD-011."
+    gap: "No such alert exists. A log search alert on the newest `TimeGenerated` is our own choice and has a documented misfire risk. The page at learn.microsoft.com/azure/azure-monitor/alerts/alerts-types says log search alerts work best to detect specific data, not a lack of data, and suggests metric alerts to avoid misfires. That is the documented alternative. The create page limits the query range to two days (verified 2026-12-10). No documented signal for a source that stopped sending was found, so the gap stays open. The pattern's baseline ingestion alert is a volume alert. It is not a source-silence alert and does not meet this line. The daily cap alert is LAW-STD-011."
 
   - id: AZMON-STD-012
     topic: monitoring
@@ -303,7 +307,7 @@ requirements:
     waf: ["OE:05", "RE:07"]
     proven_by:
       - architecture/runbooks/azure-monitor.md
-    gap: "The module README says a changed name replaces the setting. Whether Terraform refuses to create a setting that already exists is unverified. A setting with another name on the same resource is not read or changed by the module."
+    gap: "The module README says a changed name replaces the setting. Whether Terraform refuses to create a setting that already exists is unverified. The runbook checks for an existing setting and imports it before the plan. A setting with another name on the same resource is not read or changed by the module."
 
   - id: AZMON-STD-021
     topic: change
@@ -341,4 +345,4 @@ requirements:
     waf: ["CO:03", "CO:04"]
     proven_by:
       - architecture/runbooks/azure-monitor.md
-    gap: "The allocation rule is the adopter's input. Alert rule and notification charges are unmeasured and unverified here. That a tag on the workspace does not tag every charge is unverified. The workspace tags and budget are LAW-STD-027 and LAW-STD-022."
+    gap: "The allocation rule is the adopter's input. The runbook's Platform setup, step 2, has the finance owner record it. Alert rule and notification charges are unmeasured and unverified here. That a tag on the workspace does not tag every charge is unverified. The workspace tags and budget are LAW-STD-027 and LAW-STD-022."
