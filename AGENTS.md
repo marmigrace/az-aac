@@ -10,6 +10,7 @@ Read [Start here](https://marmigrace.github.io/engineering-standards/start-here/
 4. Check before you push. Run `python3 scripts/check.py`. CI runs the baseline check on every pull request.
 5. Open a draft PR into the default branch, fill in the template and add one `Closes #n` line per issue. Never merge your own PR.
 6. The private [engineering guide](https://github.com/marmigrace/engineering-guide) adds or tightens rules on top of the public standard, and is the home of the `intake` and `work-an-issue` skills. Read it after the public standard.
+7. **Skills.** The shared [skill groups](https://marmigrace.github.io/engineering-standards/ai/shared-skills/) for this repository's type are turned on in `.claude/settings.json`. Install them once per clone.
 
 ## Purpose and boundaries
 
