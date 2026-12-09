@@ -4,12 +4,14 @@ This test builds the
 [PostgreSQL example](../../../terraform/examples/postgresql-flexible-server/README.md),
 reads it back, changes one server setting by hand, fixes it, and removes it.
 
-**Run status.** On 9 December 2026 the kit passed steps 1 to 8 once on real Azure in `australiaeast`,
-under the earlier resource names. That run included the
+**Run status.** On 9 December 2026 the kit passed steps 1 to 8 once, in `australiaeast`,
+under the earlier resource names, after earlier runs that
+failed (the first on destroy with `ServerIsBusy` and on a step 6 CLI error, later
+ones on apply, step 6 and the drift step). That run included the
 public-access read-back (step 6) and the drift step, with a test managed identity
 as the Microsoft Entra administrator. Since then the names changed to the
-region-code convention, and the kit has **not** been run again, in East US or
-anywhere else. Treat the current names as untested. The kit makes no delete lock
+region-code convention, and the kit has **not** been run again, in any other
+region or under the current names. Treat the current names as untested. The kit makes no delete lock
 and no high availability, and it does not exercise diagnostic settings, Defender,
 DNS resolution or a client connection. The restore procedure was not run.
 
@@ -110,6 +112,6 @@ zone-redundant high availability (PG-STD-005), diagnostic settings (006), the
 delete lock (007), the major version's support window (009) and Defender (011).
 It also does not check DNS resolution or a connection from a client.
 
-The CLI commands, API paths and `as-built.yaml` reads ran in the 2026-12-09 run
+The CLI commands, API paths and `as-built.yaml` reads ran in the 9 December 2026 run
 described under "Run status", under the earlier names. They are the first thing
 to fix if a new run fails.

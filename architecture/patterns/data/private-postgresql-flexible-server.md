@@ -13,14 +13,22 @@ It does not mean proven in Azure.
 
 **Azure run status.** On 2026-12-09 the
 [Azure test kit](../../../infra/tests/azure/postgresql-flexible-server/README.md)
-passed steps 1 to 8 once on real Azure in `australiaeast`, under its earlier
-names. That run included the public-access read-back and the drift step, with a
-test managed identity as the Microsoft Entra administrator. The kit's names have
-changed since, and it has **not** been run again, in East US or anywhere else.
-The kit makes no delete lock and no high availability. It does not exercise
-diagnostic settings, Defender, DNS resolution or a client connection, and the
-restore procedure was not run. Every other step and command in this pattern is
-untested.
+passed kit steps 1 to 8 once on real Azure in `australiaeast`, under its earlier
+names, after earlier runs that failed (the first on destroy with `ServerIsBusy`
+and on a step 6 CLI error, later ones on apply, step 6 and the drift step). The
+passing run included the public-access read-back and the drift step, with a test
+managed identity as the Microsoft Entra administrator. The kit's names have
+changed since, and it has **not** been run again, in any other region or under
+the current names. The kit makes no delete lock and no high availability. It does
+not exercise diagnostic settings, Defender, DNS resolution or a client
+connection, and the restore procedure was not run. Other steps and commands are
+untested, except the reads named in Build it.
+
+**Before you build, read "Decide before you create it" below.** Deleting the
+server deletes all its backups. A smaller `storage_mb` or a changed name,
+location or resource group replaces the server, and replacement deletes the data.
+Geo-redundant backup and the encryption key mode cannot be changed after
+creation.
 
 ## Use this pattern?
 
@@ -63,7 +71,7 @@ and the
 
 | Do not use it when | Why | Instead |
 | --- | --- | --- |
-| You want Burstable compute | It doesn't support high availability (unverified: no source page checked). The module rejects it even when high availability is off | A separate non-highly-available design (none exists here) |
+| You want Burstable compute | It doesn't support high availability ([how-to](https://learn.microsoft.com/en-us/azure/postgresql/high-availability/how-to-configure-high-availability), [compute tiers](https://learn.microsoft.com/en-us/azure/reliability/reliability-database-postgresql)). The module rejects it even when high availability is off | A separate non-highly-available design (none exists here) |
 | You want the standby as a read copy or a backup | It serves no client traffic, and user errors replicate to it | Read replicas for reads. Point-in-time restore for user errors |
 | You need regional recovery | Both servers are in one region | A cross-region design with replicas or geo-redundant backup (not designed here) |
 | A client needs a public path | Breaks GR-001. The module has no public access input | Diagnose DNS, routing and network rules |
@@ -71,11 +79,9 @@ and the
 
 **Cost.** The main drivers are compute, storage, the standby, backup storage
 beyond the included amount and private networking. The
-[reliability page](https://learn.microsoft.com/en-us/azure/reliability/reliability-azure-database-postgresql)
-is cited for billing the standby at the same rate as the primary. That is
-unverified: no claim record supports it. No estimate exists, and pricing was not
-checked. The module rejects Burstable by
-design, so the cheapest compute it accepts is General Purpose. The
+[standby is billed at the same rate as the primary](https://learn.microsoft.com/en-us/azure/reliability/reliability-database-postgresql)
+(Cost section, checked on Microsoft Learn on 9 December 2026). No estimate
+exists, and pricing was not checked. The module rejects Burstable by design, so the cheapest compute it accepts is General Purpose. The
 [Azure test kit](../../../infra/tests/azure/postgresql-flexible-server/README.md)
 therefore uses `GP_Standard_D2ds_v5`, which its author believes is the smallest
 General Purpose size. That is unverified, as is whether your region offers it.
@@ -95,7 +101,7 @@ no one is appointed.
 | `name` | The server name, unique across Azure per the kit's notes. The private endpoint is `pep-<name>` | Platform operator |
 | `tags` | Non-blank `cost_centre`, `owner`, `environment` and `data_classification` | Governance owner |
 | `sku_name`, `storage_mb` | General Purpose or Memory Optimized size, and storage. Not Burstable. Size from load testing. No default | Workload owner |
-| `server_version` | 15 or later. Check the [version policy](https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-version-policy). Unverified: the end dates we recorded were 31 January 2027 for 14 and 11 November 2027 for 15, the module minimum. Read the page for the current dates | Workload owner |
+| `server_version` | 15 or later. Check the [version policy](https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-version-policy). It shows Azure standard support ending 31 January 2027 for 14 and 11 November 2027 for 15, the module minimum (checked 9 December 2026). Read the page for the current dates | Workload owner |
 | `entra_administrator` | Tenant ID, object ID, name and type (default `Group`: prefer a group). A [Microsoft Entra administrator](https://learn.microsoft.com/en-us/azure/postgresql/security/security-entra-concepts) | Identity and security owner |
 | `private_endpoint_subnet_id`, `private_dns_zone_id` | An existing subnet in `location` and an existing `privatelink.postgres.database.azure.com` zone (the Azure public cloud name) | Network owner |
 | `high_availability_mode` | `ZoneRedundant` (default), `SameZone` or null. The last two need a recorded exception for production | Approver |
@@ -239,10 +245,12 @@ supplied for backend setup.
    ```
 
    A diagnostic entry defaults to `allLogs`, which has a charge. To pick
-   categories, set `log_categories` and `log_groups = []`. Configure the backend,
-   initialise, and save the plan.
+   categories, set `log_categories` and `log_groups = []`. Configure the backend
+   (not defined here), then initialise and save the plan. It worked if
+   `terraform init` ends with a success message.
 
    ```sh
+   terraform init
    terraform plan -var-file=terraform.tfvars -out=<file>
    terraform show <file>
    terraform show -json <file> > plan.json
@@ -318,9 +326,9 @@ supplied for backend setup.
      `Approved` state (PG-STD-001, 002). Read both through the REST API. The Azure
      CLI refuses to list firewall rules on a server without public access, so use
      `az rest`. Set `<server-resource-id>` from `az postgres flexible-server show
-     --query id -o tsv`. These are the reads in the test kit's `as-built.yaml`,
-     API version `2024-08-01`, which `check_as_built.py` ran in the 2026-12-09
-     run.
+     --query id -o tsv`. These are the same reads as `as-built.yaml` in the test
+     kit (API version `2024-08-01`), which `check_as_built.py` ran in the
+     9 December 2026 run, not the same commands.
 
      ```sh
      az rest --method get --query "value" \
@@ -330,8 +338,9 @@ supplied for backend setup.
      ```
 
      It worked if the first prints `[]` and the second includes `"Approved"`.
-7. **Prove the logs and create the alerts.** The monitoring owner does this, with
-   a named responder in the action group.
+7. **Prove the logs and create the alerts.** Manual check, no command. Outline
+   only, not tested. The monitoring owner does this, with a named responder in
+   the action group.
    - Query the workspace and check that rows appear (PG-STD-006). Table names
      depend on how the setting was created and are not verified here.
    - Create alerts for high availability health, storage use and failed
@@ -352,7 +361,8 @@ supplied for backend setup.
    It worked if `pricingTier` is `Standard`. The command that sets the plan is not
    supplied here because it has no recorded source check. Turn it on in
    Microsoft Defender for Cloud, or find the command on Microsoft Learn.
-9. **Create database roles and test access.** The identity and security owner
+9. **Create database roles and test access.** Manual check, no command. Outline
+   only, not tested. The identity and security owner
    signs in as the Microsoft Entra administrator and grants least-privilege
    database roles. The module creates none, and neither does the test kit. The
    network owner and workload owner then run these tests, which have not been run.
@@ -367,19 +377,20 @@ supplied for backend setup.
    | Connect with an identity that has a database role, with certificate verification | Succeeds |
 
 10. **Rehearse failover and restore** outside production before production use.
-    Force a failover and check that the client reconnects and committed data
+    Outline only, not tested. No failover command is given. Force a failover and check that the client reconnects and committed data
     remains. Then follow the [restore runbook](../../runbooks/postgresql.md). It
     worked if both recover within your targets. A restored server is not highly
     available and needs steps 3 to 9 again.
 
 ## Requirement inheritance
 
-"Module sets" means the module carries the requirement, not that it is met. All
+"Inherited" means the module carries the requirement, not that it is met. All
 are recommended, not accepted. The module sets PG-STD-001 to 005 and 008. It does
 **not** set PG-STD-006, 007, 009, 010 or 011 (`set_by` is null in the
-[standard](../../standards/postgresql.yaml)): you close those gaps with the steps
-named. The module only limits two of them (versions of 15 or later, retention of
-7 to 35 days). No policy rule checks any of the five.
+[standard](../../standards/postgresql.yaml)), so this pattern marks them "Not
+followed" until you close them with the steps named. The module only limits two
+of them (versions of 15 or later, retention of 7 to 35 days). No policy rule
+checks any of the five.
 
 | ID | Disposition | Reason |
 | --- | --- | --- |
@@ -388,12 +399,12 @@ named. The module only limits two of them (versions of 15 or later, retention of
 | PG-STD-003 | Inherited | Set by module, you verify. The module keeps `require_secure_transport` on and sets the TLS floor. You test a refused plain connection (step 9). |
 | PG-STD-004 | Inherited | Set by module, you verify. The module turns Microsoft Entra on and password authentication off. You confirm it (steps 6 and 9). |
 | PG-STD-005 | Inherited | Set by module, you verify. The module defaults to `ZoneRedundant`. You check the region (step 1), read the mode back (step 6) and rehearse failover (step 10). The test kit runs no high availability, so Azure has not confirmed it. |
-| PG-STD-006 | Inherited | You do it. Steps 3 and 7. The module creates no diagnostic setting unless you set `diagnostic_settings`. |
-| PG-STD-007 | Inherited | You do it. Steps 3 and 6. The module creates no lock unless you set `lock`, and lock behaviour is not tested: the test kit makes none. |
+| PG-STD-006 | Inherited | Module does not set it. You close it: steps 3 and 7. The module creates no diagnostic setting unless you set `diagnostic_settings`. |
+| PG-STD-007 | Inherited | Module does not set it. You close it: steps 3 and 6. The module creates no lock unless you set `lock`, and lock behaviour is not tested: the test kit makes none. |
 | PG-STD-008 | Inherited | Set by module, you verify. The module rejects blank required tags and passes them to the server and private endpoint. |
-| PG-STD-009 | Inherited | You do it. Step 1 and [Run it](#run-it). The module rejects versions below 15, which is not a support check. |
-| PG-STD-010 | Inherited | You do it. Steps 1, 3 and 6. The module rejects retention outside 7 to 35 days and defaults to 7. Geo-redundant backup is yours to decide before creation. |
-| PG-STD-011 | Inherited | You do it. Step 8. The module does not configure Defender. |
+| PG-STD-009 | Inherited | Module does not set it. You close it: step 1 and [Run it](#run-it). The module rejects versions below 15, which is not a support check. |
+| PG-STD-010 | Inherited | Module does not set it. You close it: steps 1, 3 and 6. The module rejects retention outside 7 to 35 days and defaults to 7. Geo-redundant backup is yours to decide before creation. |
+| PG-STD-011 | Inherited | Module does not set it. You close it: step 8. The module does not configure Defender. |
 
 The [coverage register](../../standards/all-resources/coverage.yaml), entry
 `data/postgresql-flexible-server`, records which controls exist. The
@@ -414,7 +425,7 @@ client behaviour. Review cadence, thresholds and recipients are your inputs.
 
 | Alert | Signal | Note |
 | --- | --- | --- |
-| High availability health | A [high availability health](https://learn.microsoft.com/en-us/azure/reliability/reliability-azure-database-postgresql) signal | No threshold or routing is designed |
+| High availability health | A [high availability health](https://learn.microsoft.com/en-us/azure/reliability/reliability-database-postgresql) signal | No threshold or routing is designed |
 | Storage use | Storage metric | A full server goes read-only. Alert even with autogrow on |
 | Failed or refused connections | Server logs, if `diagnostic_settings` is set | A server with no diagnostic setting raises nothing |
 | Threats | Defender alerts | Routing to a responder is untested |
@@ -470,7 +481,7 @@ Who may lift the lock is your input. For recovery, use the
   [post-restore tasks](https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore)
   apply.
 - **Failover.** Microsoft states failover typically takes 60 to 120 seconds, with
-  [automatic failover and no expected data loss](https://learn.microsoft.com/en-us/azure/reliability/reliability-azure-database-postgresql).
+  [automatic failover and no expected data loss](https://learn.microsoft.com/en-us/azure/reliability/reliability-database-postgresql).
   Not tested here. Clients must retry transient failures. Synchronous replication
   can add commit latency. Demand and limits are not assessed.
 - **Same-zone high availability** protects against server failure, not zone
@@ -489,7 +500,8 @@ Who may lift the lock is your input. For recovery, use the
 Microsoft statements link to their Microsoft Learn pages, opened 2026-12-08.
 Behaviour has been exercised in Azure only as "Azure run status" says. Microsoft pages that
 back this pattern:
-[reliability](https://learn.microsoft.com/en-us/azure/reliability/reliability-azure-database-postgresql),
+[reliability](https://learn.microsoft.com/en-us/azure/reliability/reliability-database-postgresql),
+[high availability how-to](https://learn.microsoft.com/en-us/azure/postgresql/high-availability/how-to-configure-high-availability),
 [Private Link networking](https://learn.microsoft.com/en-us/azure/postgresql/network/concepts-networking-private-link),
 [TLS](https://learn.microsoft.com/en-us/azure/postgresql/security/security-tls),
 [encryption at rest](https://learn.microsoft.com/en-us/azure/postgresql/security/security-data-encryption),
