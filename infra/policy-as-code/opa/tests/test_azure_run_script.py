@@ -188,6 +188,14 @@ if a[:2] == ["resource", "list"]:
     elif q == "[].id": [print("id:" + k) for k in held]
     else: [print(TYPES[k] + "\\tname") for k in held]
     sys.exit(0)
+if a[:3] == ["rest", "--method", "delete"]:
+    kind = opt("--url").split("?", 1)[0].split(":", 1)[1]
+    # Azure's error body, as az rest prints it.
+    if kind == "law" and os.environ.get("SC_DELETE_REFUSED_OTHER"):
+        sys.stderr.write('Forbidden({"error":{"code":"AuthorizationFailed"}})\\n'); sys.exit(1)
+    if kind == "law" and st["locks"] and not os.environ.get("SC_LOCK_DOES_NOT_HOLD"):
+        sys.stderr.write('Conflict({"error":{"code":"ScopeLocked"}})\\n'); sys.exit(1)
+    st["res"] = [r for r in st["res"] if r != kind]; save(st); sys.exit(0)
 if a[:2] == ["resource", "delete"]:
     kind = opt("--ids").split(":", 1)[1]
     # A locked workspace refuses the delete, as Azure does.
@@ -416,7 +424,7 @@ def given(kit, service, **changes):
 
 
 def deleted_anything(kit):
-    return any(line.startswith(("az lock delete", "az resource delete", "az group delete")) for line in calls(kit))
+    return any(line.startswith(("az lock delete", "az resource delete", "az group delete", "az rest --method delete")) for line in calls(kit))
 
 
 STEPS = {
@@ -913,6 +921,16 @@ def test_the_workspace_kit_files_never_name_the_shared_sink():
     text = "".join(p.read_text() for p in (KIT / LAW).iterdir())
     assert not re.search(r"LAW_(NAME|GROUP|APPINSIGHTS|RETENTION|DAILY)|appi-aactest|law-aactest|rg-aactest-law-|export_workspace_id|workspace_id\)", text)
     assert not re.search(r"az monitor|workspace (delete|purge|recover|list-deleted)|--force", text)
+
+
+def test_the_workspace_delete_goes_through_az_rest_so_the_azure_error_code_is_kept(kit):
+    # On real Azure, az resource delete --ids hid ScopeLocked behind "Some resources
+    # failed to be deleted". az rest prints the error body Azure returns.
+    done = run(kit, LAW)
+    assert "STEP 6 lock-refuses-delete: PASS" in done.stdout, done.stdout + done.stderr
+    deletes = [c for c in calls(kit) if c.startswith("az rest --method delete")]
+    assert len(deletes) == 1 and "id:law?api-version=" in deletes[0]
+    assert not any(c.startswith("az resource delete --ids id:law") for c in calls(kit))
 
 
 def test_a_workspace_delete_that_the_lock_does_not_refuse_is_a_finding(kit):
