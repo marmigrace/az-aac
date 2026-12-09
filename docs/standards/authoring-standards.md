@@ -57,6 +57,7 @@ Follow the [README rules](../../.github/skills/readme-and-diagrams/references/st
 
 - [Mermaid rules](../../.github/skills/readme-and-diagrams/references/mermaid.md)
 - [draw.io rules](../../.github/skills/readme-and-diagrams/references/drawio.md)
+- [Branding guide](branding.md): palette, type and shape for images and charts
 
 ## Skills
 

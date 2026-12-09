@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="616" viewBox="0 0 1200 616" role="img" aria-labelledby="title desc">
+<title id="title">Coverage by domain</title>
+<desc id="desc">Networking: 11 of 11 reference architecture, 3 of 11 pattern, 2 of 11 resource standard, 1 of 11 terraform module, 1 of 11 policy checks, 2 of 11 runbook, 0 of 11 tested in azure; Containers: 5 of 5 reference architecture, 3 of 5 pattern, 3 of 5 resource standard, 2 of 5 terraform module, 2 of 5 policy checks, 2 of 5 runbook, 0 of 5 tested in azure; Data: 19 of 19 reference architecture, 2 of 19 pattern, 3 of 19 resource standard, 1 of 19 terraform module, 1 of 19 policy checks, 1 of 19 runbook, 0 of 19 tested in azure; Compute: 9 of 9 reference architecture, 0 of 9 pattern, 0 of 9 resource standard, 0 of 9 terraform module, 0 of 9 policy checks, 0 of 9 runbook, 0 of 9 tested in azure; Integration: 9 of 9 reference architecture, 3 of 9 pattern, 3 of 9 resource standard, 1 of 9 terraform module, 1 of 9 policy checks, 1 of 9 runbook, 0 of 9 tested in azure; AI: 4 of 4 reference architecture, 0 of 4 pattern, 0 of 4 resource standard, 0 of 4 terraform module, 0 of 4 policy checks, 0 of 4 runbook, 0 of 4 tested in azure; Security: 4 of 4 reference architecture, 2 of 4 pattern, 2 of 4 resource standard, 2 of 4 terraform module, 2 of 4 policy checks, 2 of 4 runbook, 0 of 4 tested in azure; Management: 9 of 10 reference architecture, 2 of 10 pattern, 2 of 10 resource standard, 2 of 10 terraform module, 1 of 10 policy checks, 2 of 10 runbook, 0 of 10 tested in azure; Governance: 3 of 3 reference architecture, 0 of 3 pattern, 0 of 3 resource standard, 0 of 3 terraform module, 0 of 3 policy checks, 0 of 3 runbook, 0 of 3 tested in azure.</desc>
+<rect width="1200" height="616" rx="20" fill="#F5F7F9"/>
+<clipPath id="frame"><rect width="1200" height="616" rx="20"/></clipPath>
+<g clip-path="url(#frame)"><rect width="1104" height="6" fill="#2B6A8F"/><rect x="1104" width="96" height="6" fill="#C4512F"/></g>
+<text x="48" y="52" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#2B6A8F" text-anchor="start" letter-spacing="2.4">COVERAGE BY DOMAIN</text>
+<text x="48" y="94" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="32" font-weight="800" fill="#14202B" text-anchor="start">Where each domain stands</text>
+<text x="250" y="168" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#5B6773" text-anchor="end">Resources</text>
+<text x="356" y="150" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#14202B" text-anchor="middle">Reference</text>
+<text x="356" y="168" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#5B6773" text-anchor="middle">architecture</text>
+<text x="476" y="150" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#14202B" text-anchor="middle">Pattern</text>
+<text x="596" y="150" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#14202B" text-anchor="middle">Resource</text>
+<text x="596" y="168" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#5B6773" text-anchor="middle">standard</text>
+<text x="716" y="150" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#14202B" text-anchor="middle">Terraform</text>
+<text x="716" y="168" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#5B6773" text-anchor="middle">module</text>
+<text x="836" y="150" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#14202B" text-anchor="middle">Policy</text>
+<text x="836" y="168" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#5B6773" text-anchor="middle">checks</text>
+<text x="956" y="150" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#14202B" text-anchor="middle">Runbook</text>
+<text x="1076" y="150" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#14202B" text-anchor="middle">Tested</text>
+<text x="1076" y="168" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#5B6773" text-anchor="middle">in Azure</text>
+<text x="48" y="206" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#14202B" text-anchor="start">Networking</text>
+<text x="250" y="206" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="400" fill="#5B6773" text-anchor="end">11</text>
+<rect x="300" y="184" width="112" height="32" rx="8" fill="#2B6A8F" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="356" y="206" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">11 of 11</text>
+<rect x="420" y="184" width="112" height="32" rx="8" fill="#E3EEF5" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="476" y="206" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#14202B" text-anchor="middle">3 of 11</text>
+<rect x="540" y="184" width="112" height="32" rx="8" fill="#E3EEF5" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="596" y="206" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#14202B" text-anchor="middle">2 of 11</text>
+<rect x="660" y="184" width="112" height="32" rx="8" fill="#E3EEF5" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="716" y="206" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#14202B" text-anchor="middle">1 of 11</text>
+<rect x="780" y="184" width="112" height="32" rx="8" fill="#E3EEF5" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="836" y="206" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#14202B" text-anchor="middle">1 of 11</text>
+<rect x="900" y="184" width="112" height="32" rx="8" fill="#E3EEF5" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="956" y="206" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#14202B" text-anchor="middle">2 of 11</text>
+<rect x="1020" y="184" width="112" height="32" rx="8" fill="#EEF2F5" stroke="#C9D1D9" stroke-width="1.5"/>
+<text x="1076" y="206" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#5B6773" text-anchor="middle">0 of 11</text>
+<text x="48" y="248" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#14202B" text-anchor="start">Containers</text>
+<text x="250" y="248" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="400" fill="#5B6773" text-anchor="end">5</text>
+<rect x="300" y="226" width="112" height="32" rx="8" fill="#2B6A8F" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="356" y="248" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">5 of 5</text>
+<rect x="420" y="226" width="112" height="32" rx="8" fill="#2B6A8F" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="476" y="248" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">3 of 5</text>
+<rect x="540" y="226" width="112" height="32" rx="8" fill="#2B6A8F" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="596" y="248" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">3 of 5</text>
+<rect x="660" y="226" width="112" height="32" rx="8" fill="#E3EEF5" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="716" y="248" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#14202B" text-anchor="middle">2 of 5</text>
+<rect x="780" y="226" width="112" height="32" rx="8" fill="#E3EEF5" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="836" y="248" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#14202B" text-anchor="middle">2 of 5</text>
+<rect x="900" y="226" width="112" height="32" rx="8" fill="#E3EEF5" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="956" y="248" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#14202B" text-anchor="middle">2 of 5</text>
+<rect x="1020" y="226" width="112" height="32" rx="8" fill="#EEF2F5" stroke="#C9D1D9" stroke-width="1.5"/>
+<text x="1076" y="248" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#5B6773" text-anchor="middle">0 of 5</text>
+<text x="48" y="290" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#14202B" text-anchor="start">Data</text>
+<text x="250" y="290" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="400" fill="#5B6773" text-anchor="end">19</text>
+<rect x="300" y="268" width="112" height="32" rx="8" fill="#2B6A8F" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="356" y="290" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">19 of 19</text>
+<rect x="420" y="268" width="112" height="32" rx="8" fill="#E3EEF5" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="476" y="290" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#14202B" text-anchor="middle">2 of 19</text>
+<rect x="540" y="268" width="112" height="32" rx="8" fill="#E3EEF5" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="596" y="290" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#14202B" text-anchor="middle">3 of 19</text>
+<rect x="660" y="268" width="112" height="32" rx="8" fill="#E3EEF5" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="716" y="290" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#14202B" text-anchor="middle">1 of 19</text>
+<rect x="780" y="268" width="112" height="32" rx="8" fill="#E3EEF5" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="836" y="290" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#14202B" text-anchor="middle">1 of 19</text>
+<rect x="900" y="268" width="112" height="32" rx="8" fill="#E3EEF5" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="956" y="290" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#14202B" text-anchor="middle">1 of 19</text>
+<rect x="1020" y="268" width="112" height="32" rx="8" fill="#EEF2F5" stroke="#C9D1D9" stroke-width="1.5"/>
+<text x="1076" y="290" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#5B6773" text-anchor="middle">0 of 19</text>
+<text x="48" y="332" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#14202B" text-anchor="start">Compute</text>
+<text x="250" y="332" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="400" fill="#5B6773" text-anchor="end">9</text>
+<rect x="300" y="310" width="112" height="32" rx="8" fill="#2B6A8F" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="356" y="332" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">9 of 9</text>
+<rect x="420" y="310" width="112" height="32" rx="8" fill="#EEF2F5" stroke="#C9D1D9" stroke-width="1.5"/>
+<text x="476" y="332" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#5B6773" text-anchor="middle">0 of 9</text>
+<rect x="540" y="310" width="112" height="32" rx="8" fill="#EEF2F5" stroke="#C9D1D9" stroke-width="1.5"/>
+<text x="596" y="332" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#5B6773" text-anchor="middle">0 of 9</text>
+<rect x="660" y="310" width="112" height="32" rx="8" fill="#EEF2F5" stroke="#C9D1D9" stroke-width="1.5"/>
+<text x="716" y="332" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#5B6773" text-anchor="middle">0 of 9</text>
+<rect x="780" y="310" width="112" height="32" rx="8" fill="#EEF2F5" stroke="#C9D1D9" stroke-width="1.5"/>
+<text x="836" y="332" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#5B6773" text-anchor="middle">0 of 9</text>
+<rect x="900" y="310" width="112" height="32" rx="8" fill="#EEF2F5" stroke="#C9D1D9" stroke-width="1.5"/>
+<text x="956" y="332" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#5B6773" text-anchor="middle">0 of 9</text>
+<rect x="1020" y="310" width="112" height="32" rx="8" fill="#EEF2F5" stroke="#C9D1D9" stroke-width="1.5"/>
+<text x="1076" y="332" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#5B6773" text-anchor="middle">0 of 9</text>
+<text x="48" y="374" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#14202B" text-anchor="start">Integration</text>
+<text x="250" y="374" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="400" fill="#5B6773" text-anchor="end">9</text>
+<rect x="300" y="352" width="112" height="32" rx="8" fill="#2B6A8F" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="356" y="374" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">9 of 9</text>
+<rect x="420" y="352" width="112" height="32" rx="8" fill="#E3EEF5" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="476" y="374" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#14202B" text-anchor="middle">3 of 9</text>
+<rect x="540" y="352" width="112" height="32" rx="8" fill="#E3EEF5" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="596" y="374" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#14202B" text-anchor="middle">3 of 9</text>
+<rect x="660" y="352" width="112" height="32" rx="8" fill="#E3EEF5" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="716" y="374" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#14202B" text-anchor="middle">1 of 9</text>
+<rect x="780" y="352" width="112" height="32" rx="8" fill="#E3EEF5" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="836" y="374" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#14202B" text-anchor="middle">1 of 9</text>
+<rect x="900" y="352" width="112" height="32" rx="8" fill="#E3EEF5" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="956" y="374" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#14202B" text-anchor="middle">1 of 9</text>
+<rect x="1020" y="352" width="112" height="32" rx="8" fill="#EEF2F5" stroke="#C9D1D9" stroke-width="1.5"/>
+<text x="1076" y="374" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#5B6773" text-anchor="middle">0 of 9</text>
+<text x="48" y="416" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#14202B" text-anchor="start">AI</text>
+<text x="250" y="416" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="400" fill="#5B6773" text-anchor="end">4</text>
+<rect x="300" y="394" width="112" height="32" rx="8" fill="#2B6A8F" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="356" y="416" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">4 of 4</text>
+<rect x="420" y="394" width="112" height="32" rx="8" fill="#EEF2F5" stroke="#C9D1D9" stroke-width="1.5"/>
+<text x="476" y="416" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#5B6773" text-anchor="middle">0 of 4</text>
+<rect x="540" y="394" width="112" height="32" rx="8" fill="#EEF2F5" stroke="#C9D1D9" stroke-width="1.5"/>
+<text x="596" y="416" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#5B6773" text-anchor="middle">0 of 4</text>
+<rect x="660" y="394" width="112" height="32" rx="8" fill="#EEF2F5" stroke="#C9D1D9" stroke-width="1.5"/>
+<text x="716" y="416" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#5B6773" text-anchor="middle">0 of 4</text>
+<rect x="780" y="394" width="112" height="32" rx="8" fill="#EEF2F5" stroke="#C9D1D9" stroke-width="1.5"/>
+<text x="836" y="416" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#5B6773" text-anchor="middle">0 of 4</text>
+<rect x="900" y="394" width="112" height="32" rx="8" fill="#EEF2F5" stroke="#C9D1D9" stroke-width="1.5"/>
+<text x="956" y="416" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#5B6773" text-anchor="middle">0 of 4</text>
+<rect x="1020" y="394" width="112" height="32" rx="8" fill="#EEF2F5" stroke="#C9D1D9" stroke-width="1.5"/>
+<text x="1076" y="416" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#5B6773" text-anchor="middle">0 of 4</text>
+<text x="48" y="458" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#14202B" text-anchor="start">Security</text>
+<text x="250" y="458" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="400" fill="#5B6773" text-anchor="end">4</text>
+<rect x="300" y="436" width="112" height="32" rx="8" fill="#2B6A8F" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="356" y="458" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">4 of 4</text>
+<rect x="420" y="436" width="112" height="32" rx="8" fill="#2B6A8F" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="476" y="458" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">2 of 4</text>
+<rect x="540" y="436" width="112" height="32" rx="8" fill="#2B6A8F" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="596" y="458" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">2 of 4</text>
+<rect x="660" y="436" width="112" height="32" rx="8" fill="#2B6A8F" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="716" y="458" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">2 of 4</text>
+<rect x="780" y="436" width="112" height="32" rx="8" fill="#2B6A8F" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="836" y="458" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">2 of 4</text>
+<rect x="900" y="436" width="112" height="32" rx="8" fill="#2B6A8F" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="956" y="458" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">2 of 4</text>
+<rect x="1020" y="436" width="112" height="32" rx="8" fill="#EEF2F5" stroke="#C9D1D9" stroke-width="1.5"/>
+<text x="1076" y="458" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#5B6773" text-anchor="middle">0 of 4</text>
+<text x="48" y="500" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#14202B" text-anchor="start">Management</text>
+<text x="250" y="500" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="400" fill="#5B6773" text-anchor="end">10</text>
+<rect x="300" y="478" width="112" height="32" rx="8" fill="#2B6A8F" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="356" y="500" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">9 of 10</text>
+<rect x="420" y="478" width="112" height="32" rx="8" fill="#E3EEF5" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="476" y="500" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#14202B" text-anchor="middle">2 of 10</text>
+<rect x="540" y="478" width="112" height="32" rx="8" fill="#E3EEF5" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="596" y="500" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#14202B" text-anchor="middle">2 of 10</text>
+<rect x="660" y="478" width="112" height="32" rx="8" fill="#E3EEF5" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="716" y="500" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#14202B" text-anchor="middle">2 of 10</text>
+<rect x="780" y="478" width="112" height="32" rx="8" fill="#E3EEF5" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="836" y="500" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#14202B" text-anchor="middle">1 of 10</text>
+<rect x="900" y="478" width="112" height="32" rx="8" fill="#E3EEF5" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="956" y="500" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#14202B" text-anchor="middle">2 of 10</text>
+<rect x="1020" y="478" width="112" height="32" rx="8" fill="#EEF2F5" stroke="#C9D1D9" stroke-width="1.5"/>
+<text x="1076" y="500" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#5B6773" text-anchor="middle">0 of 10</text>
+<text x="48" y="542" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#14202B" text-anchor="start">Governance</text>
+<text x="250" y="542" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="400" fill="#5B6773" text-anchor="end">3</text>
+<rect x="300" y="520" width="112" height="32" rx="8" fill="#2B6A8F" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="356" y="542" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">3 of 3</text>
+<rect x="420" y="520" width="112" height="32" rx="8" fill="#EEF2F5" stroke="#C9D1D9" stroke-width="1.5"/>
+<text x="476" y="542" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#5B6773" text-anchor="middle">0 of 3</text>
+<rect x="540" y="520" width="112" height="32" rx="8" fill="#EEF2F5" stroke="#C9D1D9" stroke-width="1.5"/>
+<text x="596" y="542" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#5B6773" text-anchor="middle">0 of 3</text>
+<rect x="660" y="520" width="112" height="32" rx="8" fill="#EEF2F5" stroke="#C9D1D9" stroke-width="1.5"/>
+<text x="716" y="542" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#5B6773" text-anchor="middle">0 of 3</text>
+<rect x="780" y="520" width="112" height="32" rx="8" fill="#EEF2F5" stroke="#C9D1D9" stroke-width="1.5"/>
+<text x="836" y="542" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#5B6773" text-anchor="middle">0 of 3</text>
+<rect x="900" y="520" width="112" height="32" rx="8" fill="#EEF2F5" stroke="#C9D1D9" stroke-width="1.5"/>
+<text x="956" y="542" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#5B6773" text-anchor="middle">0 of 3</text>
+<rect x="1020" y="520" width="112" height="32" rx="8" fill="#EEF2F5" stroke="#C9D1D9" stroke-width="1.5"/>
+<text x="1076" y="542" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#5B6773" text-anchor="middle">0 of 3</text>
+<text x="48" y="581" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#5B6773" text-anchor="start">Cell shading:</text>
+<rect x="178" y="566" width="18" height="18" rx="4" fill="#EEF2F5" stroke="#C9D1D9" stroke-width="1.5"/>
+<text x="206" y="581" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#14202B" text-anchor="start">None</text>
+<rect x="270" y="566" width="18" height="18" rx="4" fill="#E3EEF5" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="298" y="581" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#14202B" text-anchor="start">Fewer than half</text>
+<rect x="461" y="566" width="18" height="18" rx="4" fill="#2B6A8F" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="489" y="581" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#14202B" text-anchor="start">Half or more</text>
+<rect x="0.5" y="0.5" width="1199" height="615" rx="19.5" fill="none" stroke="#D0D7DE"/>
+</svg>
