@@ -90,3 +90,7 @@ file or workflow, read
   Learn sources and reports citations and uncertainty.
 - Keep each task within its assigned area. Coordinate cross-area changes through
   the repository owner rather than editing another role's artefacts.
+
+## Skills
+
+Skills are written once in the private `marmigrace/engineering-guide`. The copies here are pinned by `skills-lock.json` and checked by `scripts/check_skills_lock.py`. Never edit them here. Change the skill in the guide, then pull it.
