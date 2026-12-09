@@ -14,17 +14,12 @@ engineering rules.
 
    ```sh
    pip install -r scripts/requirements.txt
-   python scripts/check_links.py
-   python scripts/check_public_safety.py
-   python scripts/validate_docs.py
-   python scripts/validate_adrs.py
-   python scripts/check_guardrail_coverage.py
-   python scripts/check_resource_standards.py
-   python -m pytest -q scripts/tests infra/policy-as-code
+   python scripts/check.py
    ```
 
-   Infrastructure changes also need `terraform fmt`, `validate` and `test`, and
-   `opa test infra/policy-as-code/opa`.
+   This is the command CI runs. It reports a check as skipped when its tool,
+   such as `opa` or `terraform`, is not installed. Infrastructure changes also
+   need `terraform validate` and `terraform test`.
 
 Say in the pull request what you tested and what you did not. Do not deploy to
 Azure as part of a contribution without the account owner's approval.
