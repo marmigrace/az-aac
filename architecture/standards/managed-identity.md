@@ -1,0 +1,124 @@
+---
+type: resource-standard
+maturity: guidance
+sources_checked: 2026-12-09
+review_by: 2027-03-09
+---
+
+# Identity and access (incl. managed identities) standard
+
+Generated from the YAML file beside this page by `python scripts/check_resource_standards.py --write`. Do not edit by hand.
+
+What to meet if you provision Identity and access (incl. managed identities).
+
+- **Level** is the MoSCoW Must or Should. To deviate from a Must you need an exception your organisation approves. To deviate from a Should you record the reason.
+- The level is always this repository's judgement, not Microsoft's. There is no Could or Won't: optional advice stays in the Microsoft list.
+- **Basis** says whether Microsoft recommends the outcome or it is this repository's own choice. The link is the page it rests on.
+- `[your: ...]` is a value your organisation supplies.
+
+## Network
+
+Not applicable: A user-assigned managed identity has no network endpoint, so public network access and private endpoints do not apply. How a workload reaches the token service is the host's design. Unverified.
+
+## Identity
+
+| ID | Level | Requirement | Rationale | How to verify | Exception | Basis |
+| --- | --- | --- | --- | --- | --- | --- |
+| MI-STD-001 | Must | Give each workload in each environment its own user-assigned managed identity. | A shared identity shares its permissions, so one compromised workload reaches everything the others can reach. | Each identity lists one workload and one environment in its record. No identity is assigned to resources of two workloads or two environments. | Several resources of one workload need identical permissions and one identity serves them. Record the resources. The narrowest-scope rule in MI-STD-002 still applies. | [Our choice](https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations) |
+| MI-STD-002 | Must | Assign roles to the identity at the narrowest scope that does the job. | A role at a wide scope lets a compromised workload read or change far more than it needs. | Each role assignment names a role that matches one task, at a resource or resource group scope. No assignment of Owner, Contributor or User Access Administrator exists at subscription or management group scope without an approved record. One `az role assignment list --all` call covers one subscription and not management group scope. | A platform task needs a wider role and the approver records the task and an end date. Review under MI-STD-007 still applies. | [Our choice](https://learn.microsoft.com/azure/role-based-access-control/role-assignments-steps) |
+| MI-STD-003 | Must | Restrict the right to assign the identity to a resource to a named group. | Anyone who can attach the identity to a resource they control can use every permission the identity holds. | The action `Microsoft.ManagedIdentity/userAssignedIdentities/assign/action` is held only by a named group. Count every holder. The built-in Managed Identity Operator role holds it and also holds alert rule, deployment and support actions, so it is broader than assigning. Owner and Contributor at a wider scope hold it too. Managed Identity Contributor does not. Assigning the identity to a host also needs write rights on the host. | Approved exception only | [Our choice](https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/identity) |
+| MI-STD-004 | Must | Authenticate with the identity's token, never with a stored secret. | A stored secret can be copied, leaks through logs and repositories, and outlives the workload. | No secret, certificate or key was created for the identity or its workload to sign in as it. The workload gets its token through the platform from the host it runs on. The target service accepts Microsoft Entra authentication. | The target service cannot accept Microsoft Entra tokens. An approved record names the service and the replacement credential, and MI-STD-001 and MI-STD-002 still apply. | [Our choice](https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/overview) |
+| MI-STD-005 | Must | Record the issuer and subject of each federated credential.<br>Applies when: The identity has a federated identity credential, for example for a pipeline or a Kubernetes service account. | Entra ID trusts a token from the issuer when issuer and subject match, so an unrecorded trust is an unreviewed way in. | Each federated credential has a record with its owner, name, issuer and subject. The record matches the credential read back from Azure. An identity holds at most 20 credentials. Issuer, subject and audience are each at most 600 characters. A credential name is 3 to 120 characters and cannot change. An issuer and subject pair is unique for each identity. The audience is fixed to a single value, `api://AzureADTokenExchange`, so it needs no input. | Approved exception only | [Our choice](https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/how-manage-user-assigned-managed-identities) |
+| MI-STD-006 | Must | Limit each federated credential to the exact subject of one workload.<br>Applies when: The identity has a federated identity credential. | A broad subject lets any workload on the same issuer act as the identity. | Each credential's subject names one workload, such as one repository environment or one service account in one namespace. Learn states that issuer and subject must match exactly and wildcards are not allowed. Whether the match is case sensitive is not stated, so copy the subject exactly. A wrong subject is created without error and fails only when the token is exchanged, so test it. | Approved exception only | [Our choice](https://learn.microsoft.com/entra/workload-id/workload-identity-federation-considerations) |
+| MI-STD-007 | Should | Review role assignments and federated credentials every [your: access review interval]. | Access that nobody reviews stays after the workload that needed it has changed. | A dated review record inside the interval lists each role assignment and federated credential, and who confirmed it. Each unconfirmed item has a removal date. | Record why | [Our choice](https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations) |
+
+## Encryption
+
+Not applicable: The identity holds no data, key or secret that you manage, and the platform issues its tokens. Key choices belong to the target services. Unverified.
+
+## Resilience
+
+| ID | Level | Requirement | Rationale | How to verify | Exception | Basis |
+| --- | --- | --- | --- | --- | --- | --- |
+| MI-STD-008 | Should | Record the identity's region and how the workload gets tokens if that region is unavailable.<br>Applies when: The workload must keep running through a region failure. | A workload that depends on an identity in another region can fail when that region fails. | A dated record names the identity's region, the workload's region, and what happens to token requests during a region outage. It states which of your recovery targets that meets. The FAQ says a regional outage affects control plane operations on the identity itself and not resources already set up to use it. The federated exchange path is not covered there and stays unverified. | Record why | [Our choice](https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/managed-identities-faq) |
+
+## Recovery
+
+| ID | Level | Requirement | Rationale | How to verify | Exception | Basis |
+| --- | --- | --- | --- | --- | --- | --- |
+| MI-STD-009 | Must | Keep a record of the identity's role assignments and federated credentials outside the identity. | A recreated identity has a new principal ID and gets none of the old assignments or credentials back. | The record lists each role, scope, issuer and subject, in a place that survives deletion of the identity. Its date is inside the review interval, and it is updated after every change. | Approved exception only | [Our choice](https://learn.microsoft.com/azure/role-based-access-control/troubleshooting) |
+| MI-STD-010 | Should | Rehearse recreating the identity every [your: recovery rehearsal interval]. | A rebuild that was never tried can fail when a workload is down. | A dated rehearsal record inside the interval, with the time taken, the new principal ID, the assignments and credentials made again, and what failed. Creation of an identity is blocked when the tenant is at 98 percent of its directory object quota, so check the quota before a run. | Record why | [Our choice](https://learn.microsoft.com/azure/role-based-access-control/troubleshooting) |
+
+## Monitoring
+
+| ID | Level | Requirement | Rationale | How to verify | Exception | Basis |
+| --- | --- | --- | --- | --- | --- | --- |
+| MI-STD-011 | Must | Alert a named responder when the identity is deleted. | A deleted identity breaks every workload that signs in with it, and the delete cannot be undone by recreating it. | An activity log alert rule on the delete operation of the identity names an action group, which is a list of people or systems to notify. A responder acknowledged a test notification. The RBAC operation string is `Microsoft.ManagedIdentity/userAssignedIdentities/delete`. Learn does not state the activity log operation name, so test the rule in a rehearsal. A request rejected before it starts, such as a delete blocked by a lock, may leave no activity log entry. Activity log entries stay 90 days and appear within 3 to 20 minutes. | Approved exception only | [Our choice](https://learn.microsoft.com/azure/azure-monitor/fundamentals/activity-log) |
+| MI-STD-012 | Should | Alert a named responder when a role assignment or federated credential on the identity changes. | A new assignment or credential changes who can act as the identity and what it can do. | An activity log alert rule covers role assignment writes and deletes at the identity's scope, and writes and deletes of its federated credentials. Its action group names a responder who acknowledged a test notification. The RBAC operation strings to start from are `Microsoft.Authorization/roleAssignments/write`, `Microsoft.Authorization/roleAssignments/delete`, `Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/write` and `Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/delete`. Learn does not state the matching activity log operation names, so test them in a rehearsal. | Record why | [Our choice](https://learn.microsoft.com/azure/azure-monitor/fundamentals/activity-log) |
+| MI-STD-013 | Should | Send managed identity sign-in logs to a destination your organisation approves.<br>Applies when: Your organisation uses Microsoft Entra diagnostic settings. | Without sign-in logs nobody can show which workload used the identity, where from, or when. | A tenant diagnostic setting sends the `ManagedIdentitySignInLogs` category to an approved destination, and a recent row exists. Learn aggregates managed identity sign-ins into one row, so the log gives limited evidence for each sign-in. Sign-in log retention is 7 days on the Free tier and 30 days on P1 and P2, but no managed identity row is stated, so that retention is unverified. | Record why | [Our choice](https://learn.microsoft.com/entra/identity/monitoring-health/concept-diagnostic-settings-logs-options) |
+
+## Threat protection
+
+Not applicable: No Microsoft Defender plan covers a managed identity as a resource. Detection of misuse of workload identities is a separate identity design. Unverified.
+
+## Lifecycle
+
+| ID | Level | Requirement | Rationale | How to verify | Exception | Basis |
+| --- | --- | --- | --- | --- | --- | --- |
+| MI-STD-014 | Must | Put a CanNotDelete lock on the identity. | A lock stops an ordinary delete request from removing an identity that workloads still use. | A lock with level `CanNotDelete` exists on the identity itself, and not only inherited from the group or subscription, because `az lock list` shows inherited locks too. A lock covers the control plane only. A lock on a resource also blocks deleting role assignments scoped on it. Whether the lock stops a federated credential delete is unverified. | Approved exception only | [Our choice](https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources) |
+| MI-STD-015 | Must | Require a named approver before the identity is deleted. | A deleted identity cannot come back. A new one has a new principal ID, so every role assignment and federated credential must be made again. | Each delete has a recorded approval and a list of the workloads that used the identity, taken from `az identity list-resources`. The FAQ says the identity's service principal is soft deleted for 30 days and cannot be restored or permanently deleted. Tokens issued before the delete stay valid until they expire. A delete does not remove the identity from hosts it was assigned to, so those hosts keep a dangling reference. | Approved exception only | [Our choice](https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/managed-identities-faq) |
+| MI-STD-016 | Should | Remove the identity's role assignments before deleting the identity. | Role assignments are not deleted with the identity and stay behind as assignments to an unknown principal. | After the removal, a role assignment listing for the identity's principal ID returns no rows. After a delete, no assignment shows as "Identity not found" for the old principal ID. An assignment scoped on the identity itself cannot be removed while the lock is on, so lift the lock first. | Record why | [Our choice](https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations) |
+| MI-STD-017 | Must | Name the identity by the organisation's naming convention. | Nobody can tell from an unplanned name which workload an identity serves, and a name cannot be changed afterwards. | The name follows your convention and Azure's rules for this type, which are 3 to 128 characters of letters, numbers, hyphens and underscores, starting with a letter or number. An identity assigned to a virtual machine or scale set is limited to 24 characters. The example convention in this repository, `id-<workload>-<environment>-<region>-<instance>`, can exceed 24 characters, so shorten it for those hosts. | Approved exception only | [Our choice](https://learn.microsoft.com/azure/azure-resource-manager/management/resource-name-rules) |
+
+## Change
+
+| ID | Level | Requirement | Rationale | How to verify | Exception | Basis |
+| --- | --- | --- | --- | --- | --- | --- |
+| MI-STD-018 | Should | Apply role assignments and federated credentials through reviewed infrastructure code. | Portal changes drift from the code and can be undone by the next apply. | A saved plan shows no unreviewed difference between the code and the identity, its assignments and its credentials. Federated credentials under one identity are created one at a time, because concurrent creates fail with HTTP 409. | Record why | Our choice |
+
+## Cost
+
+| ID | Level | Requirement | Rationale | How to verify | Exception | Basis |
+| --- | --- | --- | --- | --- | --- | --- |
+| MI-STD-019 | Must | Tag the identity with the four required keys: cost_centre, owner, environment and data_classification. | Without tags nobody can find the owner or the workload the identity serves. | The identity carries all four tag keys with non-blank values. | Approved exception only | [Our choice](https://learn.microsoft.com/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging) |
+
+## Evidence and gaps
+
+**Not checked** means nothing stops you getting it wrong. A linked test or runbook does
+not show that a test passed or that a procedure has been exercised.
+
+| ID | Set by | Checked by | Test or runbook | Gap | WAF |
+| --- | --- | --- | --- | --- | --- |
+| MI-STD-001 | You set it | Not checked | [user-assigned-managed-identity.md](../../architecture/patterns/security/user-assigned-managed-identity.md) | Nothing counts the resources an identity is assigned to. The `az identity list-resources` command lists them and is the way to check. | [SE:05](https://learn.microsoft.com/en-us/azure/well-architected/security/identity-access) |
+| MI-STD-002 | You set it | Not checked | [user-assigned-managed-identity.md](../../architecture/patterns/security/user-assigned-managed-identity.md) | Roles are the adopter's input and no code assigns them. No policy control checks the scope of an assignment. The cited page was not opened by the verifier. | [SE:05](https://learn.microsoft.com/en-us/azure/well-architected/security/identity-access) |
+| MI-STD-003 | You set it | Not checked | [user-assigned-managed-identity.md](../../architecture/patterns/security/user-assigned-managed-identity.md) | No code assigns that right and no access review has been run. Nothing lists every holder across scopes. | [SE:05](https://learn.microsoft.com/en-us/azure/well-architected/security/identity-access) |
+| MI-STD-004 | You set it | Not checked | [user-assigned-managed-identity.md](../../architecture/patterns/security/user-assigned-managed-identity.md) | Nothing scans a workload for a stored credential. Which services accept the identity is checked for each integration. | [SE:05](https://learn.microsoft.com/en-us/azure/well-architected/security/identity-access), [SE:09](https://learn.microsoft.com/en-us/azure/well-architected/security/application-secrets) |
+| MI-STD-005 | You set it | Not checked | [user-assigned-managed-identity.md](../../architecture/patterns/security/user-assigned-managed-identity.md), [managed-identity.md](../../architecture/runbooks/managed-identity.md) | The record is the adopter's. Nothing compares the record with Azure. Learn was opened at the federation considerations page for the limits. The create trust page was not opened. | [SE:05](https://learn.microsoft.com/en-us/azure/well-architected/security/identity-access), [OE:05](https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/infrastructure-as-code-design) |
+| MI-STD-006 | You set it | Not checked | [user-assigned-managed-identity.md](../../architecture/patterns/security/user-assigned-managed-identity.md) | Nothing checks the subject text. Whether the issuer itself is trusted is the issuer owner's decision. Flexible federated credentials, a preview feature, allow expression matching and are not used here. | [SE:05](https://learn.microsoft.com/en-us/azure/well-architected/security/identity-access) |
+| MI-STD-007 | You set it | Not checked | [managed-identity.md](../../architecture/runbooks/managed-identity.md) | No review has been run. The interval is the adopter's. | [SE:05](https://learn.microsoft.com/en-us/azure/well-architected/security/identity-access), [OE:02](https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/formalize-operations-tasks) |
+| MI-STD-008 | You set it | Not checked | [user-assigned-managed-identity.md](../../architecture/patterns/security/user-assigned-managed-identity.md) | The region is an input and no regional design exists. | [RE:03](https://learn.microsoft.com/en-us/azure/well-architected/reliability/failure-mode-analysis), [RE:05](https://learn.microsoft.com/en-us/azure/well-architected/reliability/redundancy) |
+| MI-STD-009 | You set it | Not checked | [managed-identity.md](../../architecture/runbooks/managed-identity.md) | Code that holds the same facts can serve as the record, but no code exists in this repository. Nothing compares the record with Azure. | [RE:09](https://learn.microsoft.com/en-us/azure/well-architected/reliability/disaster-recovery), [OE:05](https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/infrastructure-as-code-design) |
+| MI-STD-010 | You set it | Not checked | [managed-identity.md](../../architecture/runbooks/managed-identity.md) | No rehearsal has been run. | [RE:08](https://learn.microsoft.com/en-us/azure/well-architected/reliability/reliability-test), [RE:09](https://learn.microsoft.com/en-us/azure/well-architected/reliability/disaster-recovery) |
+| MI-STD-011 | You set it | Not checked | [managed-identity.md](../../architecture/runbooks/managed-identity.md) | No alert exists and no code creates one. The activity log operation name is unverified. The cost of the alert rule is the adopter's and is not stated here. | [OE:07](https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/observability), [RE:10](https://learn.microsoft.com/en-us/azure/well-architected/reliability/monitoring) |
+| MI-STD-012 | You set it | Not checked | [managed-identity.md](../../architecture/runbooks/managed-identity.md) | No alert exists. This line does not cover a change to the lock (`Microsoft.Authorization/locks/write` and `/delete`). A role assigned at a wider scope than the identity can show in the activity log of that scope. The alert design and its cost are the monitoring owner's and are not stated here. | [OE:07](https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/observability), [SE:10](https://learn.microsoft.com/en-us/azure/well-architected/security/monitor-threats) |
+| MI-STD-013 | You set it | Not checked | None | The setting is tenant-wide, not on the identity, and is outside this pattern. Creating it needs the Security Administrator role. No code creates it. The cost of the destination is the adopter's and is not stated here. | [SE:10](https://learn.microsoft.com/en-us/azure/well-architected/security/monitor-threats), [OE:07](https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/observability) |
+| MI-STD-014 | You set it | Not checked | [user-assigned-managed-identity.md](../../architecture/patterns/security/user-assigned-managed-identity.md), [managed-identity.md](../../architecture/runbooks/managed-identity.md) | No code creates the lock and no policy control checks it. Nothing shows that it stops an identity delete in Azure. Anyone with `Microsoft.Authorization/locks/*` rights, such as Owner or User Access Administrator, can lift it. | [RE:07](https://learn.microsoft.com/en-us/azure/well-architected/reliability/self-preservation) |
+| MI-STD-015 | You set it | Not checked | [managed-identity.md](../../architecture/runbooks/managed-identity.md) | Nothing blocks a delete by someone who can lift the lock. The approval is a procedure. | [RE:09](https://learn.microsoft.com/en-us/azure/well-architected/reliability/disaster-recovery), [SE:05](https://learn.microsoft.com/en-us/azure/well-architected/security/identity-access) |
+| MI-STD-016 | You set it | Not checked | [managed-identity.md](../../architecture/runbooks/managed-identity.md) | Nothing finds orphaned assignments on a schedule. | [SE:05](https://learn.microsoft.com/en-us/azure/well-architected/security/identity-access), [OE:02](https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/formalize-operations-tasks) |
+| MI-STD-017 | You set it | Not checked | [user-assigned-managed-identity.md](../../architecture/patterns/security/user-assigned-managed-identity.md) | The name is the adopter's input. Nothing checks it in a deployment. | [OE:05](https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/infrastructure-as-code-design), [CO:03](https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/collect-review-cost-data) |
+| MI-STD-018 | You set it | Not checked | None | No module or example root exists for this resource and no plan has been run in Azure. | [OE:05](https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/infrastructure-as-code-design), [OE:11](https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/safe-deployments) |
+| MI-STD-019 | You set it | Not checked | [user-assigned-managed-identity.md](../../architecture/patterns/security/user-assigned-managed-identity.md) | No policy control checks tags on this resource type, so GR-003 is not credited. The identity has no extra cost, but its alert rules and log destinations do, and that cost is the adopter's. The tagging page was not opened by the verifier. | [CO:03](https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/collect-review-cost-data), [SE:03](https://learn.microsoft.com/en-us/azure/well-architected/security/data-classification) |
+
+## Well-Architected coverage
+
+The codes come from the Azure Well-Architected Framework design review checklists.
+The mapping is repository judgement, not a Microsoft assessment, and a code on a line
+does not mean the advice is met.
+
+| Pillar | Lines |
+| --- | --- |
+| Reliability | 6 |
+| Security | 12 |
+| Cost Optimization | 2 |
+| Operational Excellence | 9 |
+| Performance Efficiency | No line |
