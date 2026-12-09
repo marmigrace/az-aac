@@ -6,6 +6,8 @@
 
 Run commands from the repository root.
 
+- `python scripts/check.py` runs the offline checks below in one command, as
+  CI does, and reports any it skips because a tool is missing.
 - `python scripts/check_links.py`
 - `python scripts/check_public_safety.py`
 - `python scripts/validate_docs.py`

@@ -1,0 +1,23 @@
+# Dependency updates. Each pull request runs CI, which uses Actions minutes on
+# this private repository, so updates are grouped and arrive at most weekly.
+# Terraform providers and modules are pinned on purpose and updated by hand.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7  # wait a week before adopting a new release
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: "pip"
+    directory: "/scripts"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    groups:
+      python:
+        patterns: ["*"]
