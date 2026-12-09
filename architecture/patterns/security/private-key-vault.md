@@ -265,7 +265,7 @@ and have no recorded source check. No commands are supplied for backend setup.
    this, with a named responder in the action group.
    1. Query the workspace. Allow
       [up to 90 minutes](https://learn.microsoft.com/en-us/azure/key-vault/general/migrate-api-version)
-      after the setting is created. It worked if rows appear (KV-STD-006). A
+      after the setting is created. It worked if rows appear (KV-STD-006, KV-STD-011). A
       resource-specific workspace uses the `AZKVAuditLogs` table, so change the
       queries here to match.
 
@@ -388,6 +388,7 @@ Inherited with no further note: KV-STD-002, KV-STD-004.
 | KV-STD-008 | Inherited | You do it (steps 3 and 5). The module creates no lock unless you set `lock`. |
 | KV-STD-009 | Inherited | You do it (steps 1, 3 and 5). The module accepts 7 to 90 and defaults to 90. |
 | KV-STD-010 | Inherited | You do it (step 7). The module does not configure Defender. |
+| KV-STD-011 | Inherited | You do it (steps 3 and 6). For a vault that already exists, use the [diagnostic-setting module](../../../infra/terraform/modules/management/diagnostic-setting/README.md) with `AuditEvent` and `Dedicated`. This module's `diagnostic_settings` input for a new vault has not been checked for resource-specific mode. |
 | KV-REQ-007 | Inherited | The module tags both resources. You check them (step 5). |
 | KV-REQ-008 | Inherited | You do it (step 8 and [Run it](#run-it)). The module creates no role assignments. |
 | KV-REQ-009 | Inherited | You do it (step 9). No certificate rotation procedure is supplied. |
