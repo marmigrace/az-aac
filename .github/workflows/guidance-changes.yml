@@ -1,8 +1,6 @@
 name: Microsoft guidance changes
 
 on:
-  schedule:
-    - cron: "11 4 * * 1"
   workflow_dispatch:
 
 permissions:
