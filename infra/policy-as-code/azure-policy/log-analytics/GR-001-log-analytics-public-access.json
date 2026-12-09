@@ -1,0 +1,51 @@
+{
+  "properties": {
+    "displayName": "GR-001 Log Analytics workspace public network access disabled for query and ingestion",
+    "description": "Checks the two public network access settings on the workspace. Does not check the private link scope, private endpoint, DNS, routing, access to logs sent by diagnostic settings or reachability.",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "Log Analytics",
+      "guardrail": "GR-001",
+      "requirementIds": ["LAW-STD-005", "LAW-STD-006"],
+      "aliasStatus": "unverified"
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Effect"
+        },
+        "allowedValues": [
+          "Audit",
+          "Disabled"
+        ],
+        "defaultValue": "Audit"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.OperationalInsights/workspaces"
+          },
+          {
+            "anyOf": [
+              {
+                "field": "Microsoft.OperationalInsights/workspaces/publicNetworkAccessForQuery",
+                "notEquals": "Disabled"
+              },
+              {
+                "field": "Microsoft.OperationalInsights/workspaces/publicNetworkAccessForIngestion",
+                "notEquals": "Disabled"
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}
