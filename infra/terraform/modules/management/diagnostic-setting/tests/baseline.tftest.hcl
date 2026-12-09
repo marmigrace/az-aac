@@ -87,3 +87,29 @@ run "disabled_creates_nothing" {
     error_message = "With enabled left at its default, the module must create no setting."
   }
 }
+
+run "AZMON_STD_006_resource_logs_go_to_the_workspace" {
+  command = plan
+  variables {
+    enabled         = true
+    category_groups = ["allLogs"]
+  }
+  assert {
+    condition     = length(azurerm_monitor_diagnostic_setting.this) == 1 && azurerm_monitor_diagnostic_setting.this[0].log_analytics_workspace_id == var.workspace_id
+    error_message = "AZMON-STD-006: expected one setting whose destination is the workspace."
+  }
+  assert {
+    condition     = azurerm_monitor_diagnostic_setting.this[0].target_resource_id == var.resource_id && [for l in azurerm_monitor_diagnostic_setting.this[0].enabled_log : l.category_group] == ["allLogs"]
+    error_message = "AZMON-STD-006: expected the setting to send the chosen logs from the given resource."
+  }
+}
+
+run "AZMON_STD_006_destination_that_is_not_a_workspace_is_rejected" {
+  command = plan
+  variables {
+    enabled         = true
+    category_groups = ["allLogs"]
+    workspace_id    = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.EventHub/namespaces/evhns-example"
+  }
+  expect_failures = [var.workspace_id]
+}

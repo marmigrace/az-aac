@@ -1,0 +1,344 @@
+# Azure Monitor platform standard, version 2.
+#
+# Scope: the platform capability only. That is the link from each source to the shared
+# Log Analytics workspace, the diagnostic settings that make the link, and alert routing
+# (alert rules and action groups). Workspace requirements are LAW-STD-001 to 028 in
+# log-analytics.yaml and are not repeated here. Application Insights, alert rule modules
+# and an Azure Monitor workspace for Prometheus metrics are follow-ups and have no lines
+# here, so the register row stays partial.
+#
+# Application Insights follow-up: it must target workspace-based Application Insights
+# resources. Classic Application Insights is retired.
+#
+# Provenance: the writer did not open any source page. An evidence verifier read the cited
+# Microsoft Learn pages on 2026-12-10, and a line says "verified" where it reports that
+# reading. Every other Azure statement rests on the reference architecture, the central
+# monitoring pattern or the diagnostic-setting module README and is unverified. No quoted
+# claim exists yet in sources/claims/. Only the diagnostic-setting module exists. No alert
+# rule, action group or Azure Policy code exists for this row.
+#
+# Values the adopting organisation supplies are written [your: what it is].
+version: 2
+resource: Azure Monitor (incl. Application Insights)
+sources_checked: '2026-12-10'
+review_by: '2027-06-08'
+
+not_applicable:
+  encryption: "Diagnostic settings, alert rules and action groups have no encryption setting that this standard sets. Workspace encryption is outside this standard, and transport encryption on ingestion paths is GR-002. Unverified in this change."
+  threat: "No Microsoft Defender plan covers diagnostic settings, alert rules or action groups. Application Insights is out of scope here. Unverified in this change."
+
+requirements:
+  - id: AZMON-STD-001
+    topic: network
+    level: should
+    statement: "Check the trusted-services bypass before sending diagnostic logs to a network-restricted destination."
+    rationale: A destination that blocks the platform drops the logs with no error that a sender sees.
+    when: A diagnostic setting writes to an Event Hubs namespace or a storage account that restricts network access.
+    verify: "Each such setting has a recorded decision on the trusted-services bypass, with the GR-001 exception where one is needed. Whether the bypass covers diagnostic settings is unverified here."
+    basis: our-choice
+    source: https://learn.microsoft.com/azure/azure-monitor/data-collection/diagnostic-settings
+    waf: ["SE:06", "RE:03"]
+    proven_by:
+      - architecture/runbooks/azure-monitor.md
+    gap: "The diagnostic-setting module writes to a Log Analytics workspace only, so no code covers these destinations. The central monitoring pattern asks for the assessment. The cited page was not read for this line. Network access to the workspace is LAW-STD-005 to 009. Verified 2026-12-10 on the cited page: the destination must be in the same region as the monitored resource for storage accounts and Event Hubs, Premium storage accounts are not supported, and the trusted-services bypass is documented. Which resource types the bypass covers for diagnostic settings is not recorded here."
+
+  - id: AZMON-STD-002
+    topic: identity
+    level: must
+    statement: "Limit write access to shared action groups or alert rules to the platform operator group."
+    rationale: A person who can edit an action group or alert rule can silence an alert with no deployment record.
+    verify: "Role assignments that allow writes to shared action groups and alert rules name groups, not individuals. Only the platform operator group holds standing write. Each other assignment has a recorded reason. Verified 2026-12-10: Monitoring Contributor can create and edit diagnostic settings and alert rules, and Monitoring Reader is read-only. The write actions are Microsoft.Insights/DiagnosticSettings/Write, ActionGroups/Write, ScheduledQueryRules/Write, MetricAlerts/Write and ActivityLogAlerts/Write. Writing to a storage account or Event Hubs destination also needs ListKeys on the target."
+    exception: >-
+      One named person needs write access during an incident. Record the person,
+      the reason and an end date.
+    basis: our-choice
+    source: https://learn.microsoft.com/azure/azure-monitor/fundamentals/roles-permissions-security
+    waf: ["SE:05", "OE:02"]
+    proven_by:
+      - architecture/runbooks/azure-monitor.md
+    gap: "No code assigns roles. Limiting write access to the platform operator group is our choice, not a Microsoft requirement. Read access to logs is LAW-STD-001. The identity that runs Terraform needs rights that the module README leaves unverified."
+
+  - id: AZMON-STD-003
+    topic: resilience
+    level: should
+    statement: "Define how alerts reach responders during a region failure."
+    rationale: Alert rules that live in a failed region send nothing while the region is down.
+    when: Alerts must work during a region failure.
+    verify: "A decision record names which alert rules and action groups are recreated in a second region, who recreates them and how they are tested, and which recovery targets [your: recovery targets] the choice meets."
+    basis: our-choice
+    source: https://learn.microsoft.com/azure/azure-monitor/logs/workspace-replication
+    waf: ["RE:05", "RE:09"]
+    proven_by:
+      - architecture/runbooks/azure-monitor.md
+    gap: "No regional design exists in this repository. Verified 2026-12-10: replication of alert rules is not automatic, though a user can export and import them. Action groups can be Global (persisted in at least two regions) or Regional. The design must state which kind each action group is, and must not assume action groups are recreated. Workspace replication is LAW-STD-013."
+
+  - id: AZMON-STD-004
+    topic: recovery
+    level: must
+    statement: "Keep alert rules and action groups in code that can recreate them."
+    rationale: Recovery needs a recorded configuration, and hand-built alert routing cannot be rebuilt in order.
+    verify: "A plan from the stored code and protected state shows no changes against the live alert rules and action groups."
+    exception: >-
+      Alert rules and action groups are built by hand until code exists. The
+      operations owner accepts this with a replacement date [your: date code
+      replaces the record]. Until then keep a dated export of each and compare
+      it with the live resources. The comparison must show no difference.
+    basis: our-choice
+    waf: ["RE:09", "OE:05"]
+    proven_by:
+      - architecture/runbooks/azure-monitor.md
+    gap: "No code creates alert rules or action groups. The diagnostic-setting module creates diagnostic settings only. The export is a weaker control than code, and the operations owner's acceptance is not recorded here."
+
+  - id: AZMON-STD-005
+    topic: recovery
+    level: should
+    statement: "Rehearse recreating diagnostic settings, alert rules and action groups every [your: recovery rehearsal interval]."
+    rationale: A recovery that was never tried can fail when monitoring is needed most.
+    verify: "A dated rehearsal record inside the interval shows the settings, rules and groups recreated from code or the export, and a test notification received. Recreating configuration does not recover telemetry sent while it was missing."
+    basis: our-choice
+    waf: ["RE:09", "OE:07"]
+    proven_by:
+      - architecture/runbooks/azure-monitor.md
+    gap: "No rehearsal has been run and the recovery steps are untested. Recovery targets are the adopter's inputs. Workspace recovery is LAW-STD-014 and LAW-STD-015."
+
+  - id: AZMON-STD-006
+    topic: monitoring
+    level: must
+    statement: "Create a diagnostic setting that sends resource logs to the central workspace."
+    rationale: Resource logs are not collected without a diagnostic setting, so the platform has no evidence of what the resource did.
+    when: The resource type supports diagnostic settings and the monitoring contract names the resource.
+    verify: "Each in-scope resource has a diagnostic setting whose destination is the central workspace, and a recent row from that resource exists in the workspace. Platform metrics and the activity log are collected automatically and a setting only sends them elsewhere. The categories chosen follow LAW-STD-025."
+    basis: our-choice
+    source: https://learn.microsoft.com/azure/azure-monitor/data-collection/diagnostic-settings
+    waf: ["OE:07", "SE:10"]
+    set_by: infra/terraform/modules/management/diagnostic-setting
+    proven_by:
+      - architecture/runbooks/azure-monitor.md
+      - infra/terraform/modules/management/diagnostic-setting/tests/baseline.tftest.hcl
+    gap: "The diagnostic-setting module creates one setting on an existing resource and sends to a workspace only. It is off by default. Only Key Vault categories are verified, and no Azure run has proved delivery. No policy requires a setting. Verified 2026-12-10: a resource can have up to five diagnostic settings, and each setting can hold one destination of each type. There are four destinations. Platform metrics and the activity log are collected automatically. Resource logs are not collected by default. Most resources can send only to a workspace in the same tenant, which is unverified here."
+
+  - id: AZMON-STD-007
+    topic: monitoring
+    level: should
+    statement: "Use resource-specific tables for each diagnostic setting where the resource supports them."
+    rationale: A shared table mixes resource types, so queries and table plans cannot differ by resource.
+    when: The resource type supports resource-specific tables.
+    verify: "The module input `log_analytics_destination_type` is `Dedicated`, or the setting's destination type property is the resource-specific one (property name unverified). Queries and alerts read the resource-specific table, not `AzureDiagnostics`."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/azure/azure-monitor/logs/resource-logs
+    waf: ["OE:07", "CO:04"]
+    default:
+      value: Dedicated
+      input: log_analytics_destination_type
+      source: our-choice
+      note: The module default is null, which writes to the shared table. Resource-specific tables keep each resource type separate. Microsoft says to specify resource-specific mode for new diagnostic settings (page at learn.microsoft.com/azure/azure-monitor/logs/resource-logs, "Select the collection mode"). Verified 2026-12-10.
+    proven_by:
+      - architecture/runbooks/azure-monitor.md
+    gap: "The module takes the input and leaves it null by default, so nothing sets this line. Changing the mode on a live setting changes which table new rows reach, and queries and alerts on the old table stop matching. Verified 2026-12-10: data already collected stays in `AzureDiagnostics` until retention removes it, and new data goes to the dedicated table. The choice exists only where the service offers it. The API property is `properties.logAnalyticsDestinationType`, with values `Dedicated` or null (REST create-or-update, API version 2021-05-01-preview)."
+
+  - id: AZMON-STD-008
+    topic: monitoring
+    level: should
+    statement: "Use the log categories that the reference page lists for the resource type."
+    rationale: A category name taken from another resource type fails the apply or collects nothing.
+    verify: "Each category in a diagnostic setting appears on the reference page for that resource type, and the change record names the page."
+    basis: our-choice
+    source: https://learn.microsoft.com/azure/azure-monitor/data-collection/diagnostic-settings
+    waf: ["OE:07", "CO:04"]
+    proven_by:
+      - architecture/runbooks/azure-monitor.md
+    gap: "The module README says only Key Vault categories are verified. The reference page for each resource type is not in the source register. Whether a wrong name fails the apply or is accepted is unverified."
+
+  - id: AZMON-STD-009
+    topic: monitoring
+    level: must
+    statement: "Route each alert rule to an action group that has a receiver."
+    rationale: An alert that reaches nobody is the same as no alert.
+    verify: "Each alert rule lists at least one action group, and each action group has at least one receiver. A test notification reaches the named responder."
+    basis: our-choice
+    source: https://learn.microsoft.com/azure/azure-monitor/alerts/action-groups
+    waf: ["OE:07", "RE:10"]
+    proven_by:
+      - architecture/runbooks/azure-monitor.md
+    gap: "No code creates alert rules or action groups and none has fired. Verified 2026-12-10: an alert rule can use up to five action groups. 'At least one receiver' is our choice. Receivers and external incident tooling are the adopter's inputs."
+
+  - id: AZMON-STD-010
+    topic: monitoring
+    level: should
+    statement: "Name an owner and a written response for each alert rule."
+    rationale: An alert with no owner or response is ignored or answered differently each time.
+    verify: "A register lists each alert rule with an owner and a written response, and each owner has confirmed it."
+    basis: our-choice
+    source: https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-overview
+    waf: ["OE:07", "OE:02"]
+    proven_by:
+      - architecture/runbooks/azure-monitor.md
+    gap: "No register exists. Owners and responses are the adopter's inputs. Verified 2026-12-10: fired alerts are stored for 30 days. The register is our recommendation."
+
+  - id: AZMON-STD-011
+    topic: monitoring
+    level: should
+    statement: "Alert a named responder when a source stops sending logs."
+    rationale: A source that goes quiet raises no alert of its own, so silence looks like health.
+    when: The source sends logs to the central workspace.
+    verify: "An alert rule for each source group fires when the expected records stop arriving, and a test shows the named responder receives it. The signal, such as a log search alert on the newest `TimeGenerated` of a table, is unverified here."
+    basis: our-choice
+    source: https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-create-log-alert-rule
+    waf: ["OE:07", "RE:10"]
+    proven_by:
+      - architecture/runbooks/azure-monitor.md
+    gap: "No such alert exists. A log search alert on the newest `TimeGenerated` is our own choice and has a documented misfire risk. The page at learn.microsoft.com/azure/azure-monitor/alerts/alerts-types says log search alerts work best to detect specific data, not a lack of data, and suggests metric alerts to avoid misfires. That is the documented alternative. The create page limits the query range to two days (verified 2026-12-10). No documented signal for a source that stopped sending was found, so the gap stays open. The pattern lists an ingestion alert as recommended and not in code. The daily cap alert is LAW-STD-011."
+
+  - id: AZMON-STD-012
+    topic: monitoring
+    level: should
+    statement: "Test each action group every [your: alert test interval]."
+    rationale: A receiver that was removed or blocked stays silent until a real alert fails to arrive.
+    verify: "A dated test record inside the interval shows a test notification received by the named responder for each action group."
+    basis: our-choice
+    source: https://learn.microsoft.com/azure/azure-monitor/alerts/action-groups
+    waf: ["OE:07", "RE:10"]
+    proven_by:
+      - architecture/runbooks/azure-monitor.md
+    gap: "No test has run. Verified 2026-12-10: email receivers must be verified within 30 minutes. Whether the portal test covers every receiver type is unverified."
+
+  - id: AZMON-STD-013
+    topic: lifecycle
+    level: must
+    statement: "Record the owner, data class and responder of each source before onboarding it."
+    rationale: With no owner nobody answers when data stops or an alert fires, and the data class decides who may read the logs.
+    verify: "Each source has an onboarding record that holds an owner, a data classification and an alert responder, approved by the platform owner."
+    basis: our-choice
+    waf: ["OE:02", "SE:03"]
+    proven_by:
+      - architecture/runbooks/azure-monitor.md
+    gap: "Classification values and approvers are the adopter's inputs. No check blocks a source with no record. Legacy senders found while recording feed AZMON-STD-018."
+
+  - id: AZMON-STD-014
+    topic: lifecycle
+    level: should
+    statement: "Record a reason for each workspace beyond the first."
+    rationale: Each extra workspace splits access, queries and alerts, and the cost of that split is lost if nobody recorded why.
+    verify: "A decision record names each workspace beyond the first and its reason, such as tenant, region, ownership, billing, retention, access or resilience, which are the reasons the pattern lists."
+    basis: our-choice
+    source: https://learn.microsoft.com/azure/azure-monitor/logs/workspace-design
+    waf: ["OE:02", "CO:03"]
+    proven_by:
+      - architecture/patterns/management/central-monitoring.md
+    gap: "The layout decision in the reference architecture (MON-DEC-001) is recommended, not accepted. That one workspace is the right start is the reference architecture's reading of the cited page and is unverified here."
+
+  - id: AZMON-STD-015
+    topic: lifecycle
+    level: should
+    statement: "Delete a resource's diagnostic settings before you delete, rename or move the resource."
+    rationale: An old setting can attach to a re-created resource with the same name. For some resource types it can then resume log collection.
+    when: The resource has a diagnostic setting.
+    verify: "The change record of each deletion, rename or move shows its diagnostic settings removed first, and no orphaned setting remains."
+    basis: our-choice
+    source: https://learn.microsoft.com/azure/azure-monitor/data-collection/diagnostic-settings
+    waf: ["OE:05", "OE:07"]
+    proven_by:
+      - architecture/runbooks/azure-monitor.md
+    gap: "The cited page says to delete settings when you delete, rename or move a resource (verified 2026-12-10). Which resource types resume collection is not recorded here."
+
+  - id: AZMON-STD-016
+    topic: lifecycle
+    level: must
+    statement: "Require a named approver before a diagnostic setting is removed or disabled."
+    rationale: Removing a setting stops that resource's logs, and events produced while none exists may never be sent.
+    verify: "Each removal or disabling has a recorded approval before it runs. Disabling means the module input `enabled` set to `false`, or removing the module. Logs already in the workspace stay until retention ends (LAW-STD-017). Whether events from the gap can be recovered is unverified."
+    exception: >-
+      A setting is removed during an incident to stop harm. Record the approval
+      after the event.
+    basis: our-choice
+    waf: ["OE:02", "SE:10"]
+    proven_by:
+      - architecture/runbooks/azure-monitor.md
+    gap: "The module README says setting `enabled` to `false` or removing the module deletes the setting. Nothing blocks that, and no policy requires a setting to stay."
+
+  - id: AZMON-STD-017
+    topic: lifecycle
+    level: should
+    statement: "Remove the alert rules and routes that refer to a retired source."
+    rationale: A rule for a source that no longer exists fires on nothing or hides a real gap.
+    verify: "No alert rule, action group receiver or register entry refers to a retired source, and the retired list records the date."
+    basis: our-choice
+    waf: ["OE:02"]
+    proven_by:
+      - architecture/runbooks/azure-monitor.md
+    gap: "No check lists rules for retired sources. Data already collected stays under its retention (LAW-STD-017)."
+
+  - id: AZMON-STD-018
+    topic: lifecycle
+    level: should
+    statement: "Record each sender that uses a retired agent or API, with an owner and a move date."
+    rationale: A retired sender can stop delivering, and the logs it carried can be lost. For the Log Analytics agent, upload can stop at any time without notice.
+    verify: "A record lists each sender that uses the Log Analytics agent, the Azure Diagnostics extension or the HTTP Data Collector API, with an owner and a move date. No new sender of these kinds is added."
+    basis: our-choice
+    source: https://learn.microsoft.com/azure/azure-monitor/agents/azure-monitor-agent-migration
+    waf: ["OE:02", "RE:10"]
+    proven_by:
+      - architecture/runbooks/azure-monitor.md
+    gap: "Verified 2026-12-10, per sender. Log Analytics agent: retired 31 August 2024, and after 2 March 2026 upload can stop at any time without notice (a machine that reports only to System Center Operations Manager is exempt). Azure Diagnostics extension: retired 31 March 2026 and no longer supported. Its replacement is Azure Monitor Agent for storage and Logs data export for Event Hubs. HTTP Data Collector API: support ended 14 September 2026 though ingestion continues, it does not support Azure Monitor Private Link Scope, and TLS below 1.2 was refused from 1 March 2026. The reference architecture says a custom table moved in place cannot be rolled back, which is unverified here. The extension page is at learn.microsoft.com/azure/azure-monitor/agents/diagnostics-extension-overview and the API page is at learn.microsoft.com/previous-versions/azure/azure-monitor/logs/data-collector-api."
+
+  - id: AZMON-STD-019
+    topic: change
+    level: should
+    statement: "Apply diagnostic settings, alert rules and action groups through reviewed infrastructure code."
+    rationale: Portal changes drift from the code and can be undone by the next apply.
+    verify: "A saved plan shows only reviewed changes. A new diagnostic setting shows exactly one `azurerm_monitor_diagnostic_setting` to create and no change to the monitored resource."
+    basis: our-choice
+    waf: ["OE:05", "OE:11"]
+    proven_by:
+      - architecture/runbooks/azure-monitor.md
+    gap: "Code exists for diagnostic settings only. Alert rules and action groups have none, so AZMON-STD-004 covers them. The module's mock tests cover one verified case, Key Vault (KV-STD-011). No Azure plan has been run."
+
+  - id: AZMON-STD-020
+    topic: change
+    level: should
+    statement: "Keep the name of each diagnostic setting fixed once it is in use."
+    rationale: A new name deletes the old setting and creates another, so logs can be missed during the swap.
+    verify: "A plan that changes `name` shows a delete and a create, and the change record names the approver. A setting that already has the name is imported with `terraform import` before the module manages it."
+    basis: our-choice
+    waf: ["OE:05", "RE:07"]
+    proven_by:
+      - architecture/runbooks/azure-monitor.md
+    gap: "The module README says a changed name replaces the setting. Whether Terraform refuses to create a setting that already exists is unverified. A setting with another name on the same resource is not read or changed by the module."
+
+  - id: AZMON-STD-021
+    topic: change
+    level: should
+    statement: "Send a test notification after each change to an action group or alert rule."
+    rationale: A change can pass review and still send alerts to the wrong place or nowhere.
+    verify: "A dated test record after each change shows the named responder received the notification."
+    basis: our-choice
+    source: https://learn.microsoft.com/azure/azure-monitor/alerts/action-groups
+    waf: ["OE:02", "OE:07"]
+    proven_by:
+      - architecture/runbooks/azure-monitor.md
+    gap: "The tests are manual. No test has been run. The interval test is AZMON-STD-012."
+
+  - id: AZMON-STD-022
+    topic: change
+    level: should
+    statement: "Review diagnostic settings or alert routing for drift every [your: drift review interval]."
+    rationale: A change made outside code leaves the live settings different from the recorded design.
+    verify: "A dated review shows a plan with no changes where code exists, and an export that matches the live resource where it does not. Each in-scope resource still sends to the central workspace."
+    basis: our-choice
+    waf: ["OE:05", "SE:01"]
+    proven_by:
+      - architecture/runbooks/azure-monitor.md
+    gap: "A plan covers only what a state manages. The review is manual and untested. The module does not read a second setting added by hand on the same resource."
+
+  - id: AZMON-STD-023
+    topic: cost
+    level: should
+    statement: "Record how shared monitoring charges are allocated to the teams that send data."
+    rationale: Unallocated shared charges hide what each team costs and give nobody a reason to cut volume.
+    verify: "A recorded allocation rule covers ingestion, retention and alert charges, and cost reports show the allocation or each difference has a reason."
+    basis: our-choice
+    source: https://learn.microsoft.com/azure/azure-monitor/fundamentals/cost-usage
+    waf: ["CO:03", "CO:04"]
+    proven_by:
+      - architecture/runbooks/azure-monitor.md
+    gap: "The allocation rule is the adopter's input. Alert rule and notification charges are unmeasured and unverified here. That a tag on the workspace does not tag every charge is unverified. The workspace tags and budget are LAW-STD-027 and LAW-STD-022."

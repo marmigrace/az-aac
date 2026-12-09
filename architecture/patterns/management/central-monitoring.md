@@ -11,11 +11,11 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Maturity | Guidance only, no Terraform yet; no policy-as-code or tests exist |
-| Version | 0.1 |
+| Maturity | Guidance. One module creates diagnostic settings and has mock tests. No code exists for alert rules, action groups or the link to the workspace. No policy-as-code exists |
+| Version | 0.2 |
 | Domain | Management |
 | Owner | Monitoring platform owner (recommended role; not appointed) |
-| Last reviewed | 2026-12-08; documentation only |
+| Last reviewed | Sources 2026-12-08. Standard, inheritance table and runbook added 2026-12-10, with no independent review recorded |
 
 ## Purpose and selection
 
@@ -26,10 +26,10 @@ incident processes. Platform context is in the
 
 | Requirement and source | Recommended decision | Alternative or trade-off |
 | --- | --- | --- |
-| Fewest workspaces that meet needs | [Start with one workspace](https://learn.microsoft.com/azure/azure-monitor/logs/workspace-design); split for a recorded reason | Tenant, region, ownership, billing, retention, access or resilience can justify more. |
+| Fewest workspaces that meet needs | [Start with one workspace](https://learn.microsoft.com/azure/azure-monitor/logs/workspace-design); split for a recorded reason | For example tenant, region, ownership, billing, retention, access or resilience can justify more. Separating operational from security data and commitment tiers are other reasons. |
 | Resource logs are collected | [Diagnostic settings per resource](https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings); they are not collected by default | More categories cost more. |
 | Controlled access, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | Role-based access, with resource-context or table-level access as needed | Workspace-wide read exposes all data. |
-| Private access, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | Assess an [Azure Monitor Private Link Scope](https://learn.microsoft.com/azure/azure-monitor/logs/private-link-security) | DNS changes affect other monitoring clients on the same network. Not decided. |
+| Private access, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | Assess an [Azure Monitor Private Link Scope](https://learn.microsoft.com/azure/azure-monitor/fundamentals/private-link-security) | DNS changes affect other monitoring clients on the same network. Not decided. |
 | Cost metadata, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Require its four tag keys on taggable resources | Operators supply approved values. |
 
 ### When to use
@@ -44,7 +44,7 @@ alert ownership and cost allocation.
 | Data that must not share a boundary | Residency, ownership or tenant rules conflict | Separate workspaces |
 | SIEM design | Security operations needs its own decisions and pricing assessment | A security design |
 | Long-term archive as the only purpose | A workspace is priced and designed for querying | Assess storage export |
-| Using a daily cap to control routine cost | Collection of all billable data, including security data, stops when it is reached | Collect less and filter at ingestion |
+| Using a daily cap to control routine cost | Collection of all billable data, including security data, stops when it is reached. Tables on the Auxiliary plan are an exception | Collect less and filter at ingestion |
 
 ### Use cases
 
@@ -124,16 +124,16 @@ Most resources can send only to a workspace in the
 | --- | --- | --- |
 | Telemetry inventory and volume | Workload owners | Needed for cost and retention; unknown now. |
 | Access model | Identity and security owners | Test allowed and denied queries. |
-| Private link scope and DNS | Network owner | Use [one scope for networks that share DNS](https://learn.microsoft.com/azure/azure-monitor/logs/private-link-security); choose open or private-only access modes. |
+| Private link scope and DNS | Network owner | Use [one scope for networks that share DNS](https://learn.microsoft.com/azure/azure-monitor/fundamentals/private-link-security); choose open or private-only access modes. |
 | Incident tooling and on-call | Operations owner | Test notification end to end. |
 
 ## Golden component and parameters
 
 | Field | Value |
 | --- | --- |
-| Implementation status | Guidance only, no Terraform yet |
-| Terraform component | `infra/terraform/modules/management/monitor/` (planned path; does not exist) |
-| Version or revision | Gap: no code |
+| Implementation status | Guidance. Code exists for diagnostic settings only |
+| Terraform component | [`infra/terraform/modules/management/diagnostic-setting/`](../../../infra/terraform/modules/management/diagnostic-setting/README.md) creates one diagnostic setting on an existing resource, for a workspace only. The workspace comes from the [Log Analytics workspace module](../../../infra/terraform/modules/management/log-analytics-workspace/README.md). A `monitor/` module for alert rules and action groups is a planned path and does not exist |
+| Version or revision | Gap: nothing is composed or deployed. The module has mock tests for one verified case, Key Vault |
 | Preconfigured baseline | Recommended, not in code: one workspace, role-based access, an alert for daily cap if one is set, an ingestion alert, GR-003 tags |
 
 ### Deployment entrypoint
@@ -166,7 +166,7 @@ No outputs exist in code. A change to the baseline above needs architecture revi
 
 | Domain | Consideration, trade-off or gap |
 | --- | --- |
-| Reliability | A [daily cap stops collection](https://learn.microsoft.com/en-us/azure/azure-monitor/logs/daily-cap) of all billable data types, security data included, and can blind alerts and security monitoring. Data collected above the cap is still billed, so the cap is not a hard cost limit. |
+| Reliability | A [daily cap stops collection](https://learn.microsoft.com/en-us/azure/azure-monitor/logs/daily-cap) of all billable data types, security data included (tables on the Auxiliary plan are an exception), and can blind alerts and security monitoring. Data collected above the cap is still billed, so the cap is not a hard cost limit. |
 | Security | Logs can hold sensitive data; control access and avoid collecting secrets. |
 | Cost Optimization | Collect only needed categories; filter with transformations; set [retention per table](https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure). |
 | Operational Excellence | Every alert needs an owner and response; review noise. |
@@ -178,9 +178,40 @@ No outputs exist in code. A change to the baseline above needs architecture revi
 
 ## Requirement inheritance
 
-This pattern does not yet record how it meets each line of a resource
-standard. This is a gap. The table in Purpose and selection lists recommended
-needs, not registered requirements.
+Standard: [Azure Monitor platform](../../standards/azure-monitor.md). It covers the
+shared link to the workspace, diagnostic settings and alert routing. The workspace itself
+meets the [Log Analytics workspace standard](../../standards/log-analytics.md), recorded in
+the [private workspace pattern](private-log-analytics-workspace.md), and those lines are not
+repeated here. Inherited here means a section of this pattern or a task in the
+[runbook](../../runbooks/azure-monitor.md) delivers it, not that it is met. Guardrail
+coverage is in the [coverage register](../../standards/all-resources/coverage.yaml).
+AZMON-STD-004 is Excepted until a person decides (Known limitations).
+
+| ID | Disposition | Reason |
+| --- | --- | --- |
+| AZMON-STD-001 | Inherited | Restricted destinations: Operations section and [Onboard a source](../../runbooks/azure-monitor.md#onboard-a-source), step 4. It applies only to an Event Hubs or storage destination. The module sends to a workspace only. |
+| AZMON-STD-002 | Inherited | Write access: the runbook's Prerequisites check it and [Review drift](../../runbooks/azure-monitor.md#review-drift), step 4, repeats the check. No code assigns roles. |
+| AZMON-STD-003 | Not applicable | Region failure: this pattern does not design it (Implementation variants, Not designed). Alerts that must survive a region failure need a separate design. |
+| AZMON-STD-004 | Excepted | Alert rules and action groups in code: none exists. The operations owner accepts a dated export until code replaces it, with a date the person supplies (not decided here). The runbook's Prerequisites set the export. |
+| AZMON-STD-005 | Inherited | Recovery rehearsal: [Recover monitoring](../../runbooks/azure-monitor.md#recover-monitoring), last step. The interval is an input. |
+| AZMON-STD-006 | Inherited | Diagnostic setting to the workspace: Golden component and Operations section, and Onboard a source, steps 6 to 8. |
+| AZMON-STD-007 | Inherited | Resource-specific tables: Onboard a source, step 6. The module input is `log_analytics_destination_type`. |
+| AZMON-STD-008 | Inherited | Log categories: Onboard a source, step 5. Only Key Vault categories are verified. |
+| AZMON-STD-009 | Inherited | Alert routing: Components table (Alerting) and Onboard a source, step 9. |
+| AZMON-STD-010 | Inherited | Alert owner and response: Design considerations (Operational Excellence) and Onboard a source, step 9. |
+| AZMON-STD-011 | Inherited | Source silence alert: the baseline ingestion alert in Golden component, Onboard a source, step 9, and [Check monitoring](../../runbooks/azure-monitor.md#check-monitoring), step 1. |
+| AZMON-STD-012 | Inherited | Action group test: Check monitoring, step 2. The interval is an input. |
+| AZMON-STD-013 | Inherited | Onboarding record: Onboard a source, step 1. |
+| AZMON-STD-014 | Inherited | Workspace count: Purpose and selection, first row. Onboard a source, step 3, records each reason. |
+| AZMON-STD-015 | Inherited | Setting removed before the resource: Operations section and [Remove or disable a diagnostic setting](../../runbooks/azure-monitor.md#remove-or-disable-a-diagnostic-setting), step 3. |
+| AZMON-STD-016 | Inherited | Approver for removal: Remove or disable a diagnostic setting, step 1. |
+| AZMON-STD-017 | Inherited | Retired source: Remove or disable a diagnostic setting, step 5. |
+| AZMON-STD-018 | Inherited | Legacy senders: Onboard a source, step 2, and Check monitoring, step 4. The reference architecture lists them. |
+| AZMON-STD-019 | Not followed | Reviewed code: only diagnostic settings have a module, and its tests cover one verified case. Alert rules and action groups are hand-built, so the dated export stands in. Nothing has been planned or applied in Azure. |
+| AZMON-STD-020 | Inherited | Fixed setting name: Onboard a source, step 6, and [Change a diagnostic setting or alert routing](../../runbooks/azure-monitor.md#change-a-diagnostic-setting-or-alert-routing), step 2. |
+| AZMON-STD-021 | Inherited | Test after a change: Change a diagnostic setting or alert routing, step 5. |
+| AZMON-STD-022 | Inherited | Drift review: [Review drift](../../runbooks/azure-monitor.md#review-drift). The interval is an input. |
+| AZMON-STD-023 | Inherited | Cost allocation: Design considerations (Cost Optimization) and Check monitoring, last step. The rule is an input. |
 
 ## Guardrail lifecycle mapping
 
@@ -211,18 +242,27 @@ fired alerts are kept for 30 days, so keep incident records elsewhere. Delete
 diagnostic settings before deleting, renaming or moving a resource. Where
 diagnostic settings write to a network-restricted Event Hubs namespace or
 storage account, assess the trusted-services bypass under GR-001.
-No runbook exists (gap).
+The [Azure Monitor runbook](../../runbooks/azure-monitor.md) covers onboarding,
+change, removal, monitoring, drift review and recovery. No step has been tested.
 
 ## Known limitations
 
-- No component, entrypoint, controls or tests.
+- Code exists for diagnostic settings only. No module for alert rules or action groups,
+  no entrypoint that composes the pattern, no policy controls and no Azure run.
+- AZMON-STD-004 is Excepted. The operations owner must accept the dated export as an
+  interim control and supply the date by which code replaces it. That acceptance is not
+  recorded here.
+- AZMON-STD-019 is Not followed for alert rules and action groups until code exists.
 - No agreed retention, alert thresholds, recovery targets or cost estimate.
 - Application Insights, metrics workspaces for Prometheus, Microsoft Sentinel
-  and private link are not designed.
+  and private link are not designed. The Application Insights follow-up must target
+  workspace-based Application Insights resources, because classic Application Insights
+  is retired.
 
 ## Related artefacts and sources
 
-- [Azure Monitor platform reference architecture](../../reference-architectures/management/azure-monitor-platform.md)
+- [Azure Monitor platform reference architecture](../../reference-architectures/management/azure-monitor-platform.md),
+  [standard](../../standards/azure-monitor.md) and [runbook](../../runbooks/azure-monitor.md)
 - [Management patterns](README.md)
 - Microsoft Learn, opened 2026-12-08 and not verified in a deployment:
   [Workspace design](https://learn.microsoft.com/azure/azure-monitor/logs/workspace-design),
@@ -230,4 +270,4 @@ No runbook exists (gap).
   [Data retention](https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure),
   [Daily cap](https://learn.microsoft.com/azure/azure-monitor/logs/daily-cap),
   [Alerts overview](https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-overview),
-  [Private Link for Azure Monitor](https://learn.microsoft.com/azure/azure-monitor/logs/private-link-security).
+  [Private Link for Azure Monitor](https://learn.microsoft.com/azure/azure-monitor/fundamentals/private-link-security).
