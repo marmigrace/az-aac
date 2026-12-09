@@ -43,14 +43,14 @@ class PlanTest(unittest.TestCase):
         self.assertEqual(scan(fixture, check_id), {"passed": sorted(passed), "failed": sorted(failed)})
 
     def test_network(self):
-        for fixture in ("plan-avm-pass", "plan-avm-module-asis"):
+        for fixture in ("plan-avm-pass", "plan-avm-untagged-pool"):
             self.assert_scan(fixture, "CKV_AAC_AKS_001", [CLUSTER, POOL, UPDATE], [])
         self.assert_scan("plan-avm-fail", "CKV_AAC_AKS_001", [], [CLUSTER, POOL, UPDATE])
 
     def test_tags(self):
         self.assert_scan("plan-avm-pass", "CKV_AAC_AKS_003", [CLUSTER, POOL, UPDATE], [])
         # This fixture is a plan with an untagged user node pool.
-        self.assert_scan("plan-avm-module-asis", "CKV_AAC_AKS_003", [CLUSTER, UPDATE], [POOL])
+        self.assert_scan("plan-avm-untagged-pool", "CKV_AAC_AKS_003", [CLUSTER, UPDATE], [POOL])
         self.assert_scan("plan-avm-fail", "CKV_AAC_AKS_003", [], [CLUSTER, POOL, UPDATE])
 
 
@@ -64,9 +64,9 @@ class OpaPlanTest(unittest.TestCase):
 
     def test_avm_plans(self):
         self.assertEqual(self.denials("plan-avm-pass"), [])
-        asis = self.denials("plan-avm-module-asis")
-        self.assertEqual(len(asis), 4)
-        self.assertTrue(all(m.startswith("GR-003 " + POOL) for m in asis), asis)
+        untagged = self.denials("plan-avm-untagged-pool")
+        self.assertEqual(len(untagged), 4)
+        self.assertTrue(all(m.startswith("GR-003 " + POOL) for m in untagged), untagged)
         self.assertEqual({m.split()[0] for m in self.denials("plan-avm-fail")}, {"GR-001", "GR-003"})
 
 

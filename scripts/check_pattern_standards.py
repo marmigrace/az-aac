@@ -24,7 +24,6 @@ WORDING = ("level", "must", "statement", "when", "verify", "unless", "exception"
 PENDING = {
     "architecture/patterns/containers/containerapps-standard.md",
     "architecture/patterns/containers/private-acr.md",
-    "architecture/patterns/containers/private-aks.md",
     "architecture/patterns/data/blob-standard.md",
     "architecture/patterns/data/private-postgresql-flexible-server.md",
     "architecture/patterns/integration/servicebus-standard.md",

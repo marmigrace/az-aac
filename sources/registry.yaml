@@ -169,12 +169,14 @@ candidates:
   - url: "https://learn.microsoft.com/azure/aks/auto-upgrade-cluster"
     cited_in:
       - architecture/reference-architectures/containers/azure-kubernetes-service-platform.md
+      - architecture/runbooks/aks.md
       - architecture/standards/aks.md
   - url: "https://learn.microsoft.com/azure/aks/auto-upgrade-node-os-image"
     cited_in:
       - infra/terraform/modules/containers/kubernetes-service/README.md
   - url: "https://learn.microsoft.com/azure/aks/automatic/aks-automatic-sku-migration"
     cited_in:
+      - architecture/patterns/containers/private-aks.md
       - architecture/reference-architectures/containers/azure-kubernetes-service-platform.md
   - url: "https://learn.microsoft.com/azure/aks/automatic/quick-automatic-private-custom-network"
     cited_in:
@@ -220,7 +222,9 @@ candidates:
       - infra/terraform/modules/containers/kubernetes-service/README.md
   - url: "https://learn.microsoft.com/azure/aks/outbound-rules-control-egress"
     cited_in:
+      - architecture/patterns/containers/private-aks.md
       - architecture/reference-architectures/containers/azure-kubernetes-service-platform.md
+      - architecture/runbooks/aks.md
   - url: "https://learn.microsoft.com/azure/aks/private-cluster-connect"
     cited_in:
       - architecture/reference-architectures/containers/azure-kubernetes-service-platform.md
@@ -228,14 +232,17 @@ candidates:
     cited_in:
       - architecture/patterns/containers/private-aks.md
       - architecture/reference-architectures/containers/azure-kubernetes-service-platform.md
+      - architecture/runbooks/aks.md
   - url: "https://learn.microsoft.com/azure/aks/use-azure-policy"
     cited_in:
+      - architecture/runbooks/aks.md
       - architecture/standards/aks.md
   - url: "https://learn.microsoft.com/azure/aks/use-node-public-ips"
     cited_in:
       - architecture/standards/aks.md
   - url: "https://learn.microsoft.com/azure/aks/use-system-pools"
     cited_in:
+      - architecture/patterns/containers/private-aks.md
       - infra/terraform/modules/containers/kubernetes-service/README.md
   - url: "https://learn.microsoft.com/azure/aks/use-tags"
     cited_in:
@@ -2509,9 +2516,11 @@ candidates:
       - architecture/standards/aks.md
   - url: "https://learn.microsoft.com/azure/defender-for-cloud/defender-for-containers-network-access"
     cited_in:
+      - architecture/patterns/containers/private-aks.md
       - architecture/reference-architectures/containers/azure-container-registry-platform.md
   - url: "https://learn.microsoft.com/azure/defender-for-cloud/defender-for-containers-remove"
     cited_in:
+      - architecture/runbooks/aks.md
       - infra/terraform/modules/containers/kubernetes-service/README.md
   - url: "https://learn.microsoft.com/azure/defender-for-cloud/defender-for-databases-introduction"
     cited_in:
@@ -6166,6 +6175,7 @@ candidates:
   - url: "https://learn.microsoft.com/troubleshoot/azure/azure-kubernetes/connectivity/cannot-pull-image-from-acr-to-aks-cluster"
     cited_in:
       - architecture/reference-architectures/containers/azure-container-registry-platform.md
+      - architecture/runbooks/aks.md
   - url: "https://learn.microsoft.com/troubleshoot/azure/azure-storage/blobs/networking/storage-network-security-faq"
     cited_in:
       - architecture/patterns/data/blob-standard.md

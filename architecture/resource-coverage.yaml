@@ -46,6 +46,7 @@ resources:
   patterns:
   - architecture/patterns/containers/private-aks.md
   module: infra/terraform/modules/containers/kubernetes-service
+  runbook: architecture/runbooks/aks.md
   standard: architecture/standards/aks.yaml
 - name: Container Apps
   domain: Containers
