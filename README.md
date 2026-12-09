@@ -84,6 +84,20 @@ The repository is being built in phases. Examples have not been verified end to
 end and are not a substitute for service-specific design, security review,
 operational readiness or validation in your own Azure environment.
 
+### Under the hood
+
+| **305** | **43** | **46** | **8** |
+|:-:|:-:|:-:|:-:|
+| test cases | Terraform files | Rego policies | CI workflows |
+
+**Built with:** Terraform (AVM, azapi, azurerm) · Checkov · OPA/Rego · Azure Policy · Python validators · draw.io
+
+- **Guardrails traced end to end:** each standard line says what sets it and what checks it, in the pull request and at runtime.
+- **Docs that can't rot quietly:** validators for links, ADRs, plain writing, traceability, names and README structure run on every change.
+- **Coverage generated, not claimed:** `COVERAGE.md` is built from a register by script, including an honest 0 for tested in Azure.
+
+<sub>Counted from the repository on 9 December 2026: test cases are `def test_` functions, and other numbers are tracked files.</sub>
+
 ## Prerequisites
 
 - Git and Python 3.12.
