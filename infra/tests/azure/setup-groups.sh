@@ -1,9 +1,15 @@
 #!/usr/bin/env bash
 # Run once, signed in as yourself (an owner of the test subscription), before the
 # tests. Safe to run again. It:
-#   - creates the four test resource groups, tagged with their created-by marker,
+#   - creates the five test resource groups, tagged with their created-by marker,
 #   - marks an existing group only if it holds no resources,
-#   - gives the test managed identity Contributor on each group, and
+#   - gives the test managed identity Contributor on each group,
+#   - for AKS, makes the cluster's own identity in the platform group, gives it
+#     Network Contributor on the AKS test group, and lets the test identity
+#     attach it (Managed Identity Operator on that identity only),
+#   - makes the custom role "AAC test group reader" if absent, and gives it to the
+#     test identity on the whole subscription. It allows one action: read resource
+#     groups, and
 #   - on a group where a test makes a delete lock, also gives it the existing
 #     custom role "AAC test lock operator", adding the group to the role's
 #     assignable scopes if needed.
@@ -24,6 +30,8 @@ KIT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
 IDENTITY=id-aactest-github-test-australiaeast-001
 IDENTITY_GROUP=rg-aactest-platform-test-001
 LOCK_ROLE="AAC test lock operator"
+READER_ROLE="AAC test group reader"
+READER_ACTION="Microsoft.Resources/subscriptions/resourceGroups/read"
 # Waits between attempts while Azure spreads a role change. Tests set this to 0.
 RETRY_SECONDS=${RETRY_SECONDS:-15}
 
@@ -55,12 +63,14 @@ principal=$(az identity show -g "$IDENTITY_GROUP" -n "$IDENTITY" --query princip
 groups=()
 markers=()
 locks=()
+cluster_identities=()
 providers=""
 for service in $SERVICES; do
   load_service
   groups+=("$SVC_RG")
   markers+=("$SVC_MARKER")
   locks+=("$SVC_HAS_LOCK")
+  cluster_identities+=("$SVC_CLUSTER_IDENTITY")
   providers="$providers $SVC_PROVIDERS"
 done
 
@@ -108,6 +118,28 @@ find_role() {
 
 role=$(find_role) || die "the custom role '$LOCK_ROLE' was not found. This script does not create it. Nothing changed."
 
+# The AKS test must see that a node group has gone, and Azure answers that only
+# to an identity that can read resource groups across the subscription. The ID is
+# read from your sign-in and never written to a file.
+subscription_id=$(az account show --query id -o tsv --only-show-errors) || die "cannot read the subscription ID. Nothing changed."
+subscription_scope="/subscriptions/$subscription_id"
+
+reader_definition() {
+  az role definition list --name "$READER_ROLE" --scope "$subscription_scope" --only-show-errors -o json
+}
+
+# True only if the definition allows that one read and nothing else.
+reads_groups_only() {
+  jq -e --arg action "$READER_ACTION" 'length == 1 and (.[0].permissions |
+      (map(.actions[]) == [$action]) and
+      (map((.notActions // []) + (.dataActions // []) + (.notDataActions // []) | .[]) == []))' <<<"$1" >/dev/null
+}
+
+reader=$(reader_definition) || die "cannot look for the role '$READER_ROLE'. Nothing changed."
+if [[ $(jq 'length' <<<"$reader") != "0" ]]; then
+  reads_groups_only "$reader" || die "the role '$READER_ROLE' exists but does not allow exactly $READER_ACTION. Fix or remove it. Nothing changed."
+fi
+
 retry() {
   local attempt
   for attempt in 1 2 3 4 5 6; do
@@ -118,21 +150,21 @@ retry() {
   return 1
 }
 
-assigned() { # role scope
-  local count
-  count=$(az role assignment list --scope "$2" --role "$1" --query "[?principalId=='$principal'] | length(@)" -o tsv --only-show-errors) || return 2
+assigned() { # role scope [principal]
+  local count who=${3:-$principal}
+  count=$(az role assignment list --scope "$2" --role "$1" --query "[?principalId=='$who'] | length(@)" -o tsv --only-show-errors) || return 2
   [[ $count != "0" ]]
 }
 
-assign() { # role scope group
-  local rc=0
-  assigned "$1" "$2" || rc=$?
+assign() { # role scope name [principal]
+  local rc=0 who=${4:-$principal}
+  assigned "$1" "$2" "$who" || rc=$?
   ((rc != 2)) || die "cannot list role assignments on $3."
   if ((rc == 0)); then
     echo "$3: $1 already assigned."
     return 0
   fi
-  retry az role assignment create --assignee-object-id "$principal" --assignee-principal-type ServicePrincipal \
+  retry az role assignment create --assignee-object-id "$who" --assignee-principal-type ServicePrincipal \
     --role "$1" --scope "$2" --only-show-errors -o none || die "could not assign $1 on $3."
   echo "$3: $1 assigned."
 }
@@ -163,7 +195,27 @@ for i in "${!groups[@]}"; do
     fi
     assign "$LOCK_ROLE" "$scope" "$group"
   fi
+  cluster=${cluster_identities[$i]}
+  if [[ -n $cluster ]]; then
+    if ! az identity show -g "$IDENTITY_GROUP" -n "$cluster" --query id -o tsv --only-show-errors >/dev/null 2>&1; then
+      az identity create -g "$IDENTITY_GROUP" -n "$cluster" --location "$location" --tags "${TEST_TAGS[@]}" --only-show-errors -o none ||
+        die "could not create the identity $cluster."
+      echo "$cluster: created."
+    fi
+    cluster_id=$(az identity show -g "$IDENTITY_GROUP" -n "$cluster" --query id -o tsv --only-show-errors) || die "cannot read $cluster."
+    cluster_principal=$(az identity show -g "$IDENTITY_GROUP" -n "$cluster" --query principalId -o tsv --only-show-errors) || die "cannot read $cluster."
+    assign "Network Contributor" "$scope" "$group" "$cluster_principal"
+    assign "Managed Identity Operator" "$cluster_id" "$cluster"
+  fi
 done
+
+if [[ $(jq 'length' <<<"$reader") == "0" ]]; then
+  az role definition create --role-definition "$(jq -nc --arg name "$READER_ROLE" --arg action "$READER_ACTION" --arg scope "$subscription_scope" \
+    '{Name: $name, IsCustom: true, Description: "See which resource groups exist. Nothing else.", Actions: [$action], AssignableScopes: [$scope]}')" \
+    --only-show-errors -o none || die "could not create the role '$READER_ROLE'."
+  echo "$READER_ROLE: created."
+fi
+assign "$READER_ROLE" "$subscription_scope" subscription
 
 for provider in $(tr ' ' '\n' <<<"$providers" | sort -u); do
   state=$(az provider show --namespace "$provider" --query registrationState -o tsv --only-show-errors) || state=unknown
@@ -188,7 +240,14 @@ for i in "${!groups[@]}"; do
   [[ $result == "OK" ]] || failed=1
   echo "  $result  $group  created-by=${markers[$i]}  roles: $roles"
 done
+result=OK
+retry assigned "$READER_ROLE" "$subscription_scope" || result="MISSING ASSIGNMENT"
+# A new role definition takes a moment to be listed.
+reader_ready() { reader=$(reader_definition) && reads_groups_only "$reader"; }
+retry reader_ready || result="WRONG OR MISSING ROLE"
+[[ $result == "OK" ]] || failed=1
+echo "  $result  subscription  $READER_ROLE  allows only: $READER_ACTION"
 ((failed == 0)) || die "something is missing. See the lines above."
 echo
-echo "It worked: four lines above start with OK."
-echo "To look again: az group list --query \"[?contains(name,'aactest')].{name:name,createdBy:tags.\\\"created-by\\\"}\" -o table"
+echo "It worked: six lines above start with OK."
+echo "To look again: az group list --query \"[?contains(name,'aactest') || contains(name,'aacaks')].{name:name,createdBy:tags.\\\"created-by\\\"}\" -o table"

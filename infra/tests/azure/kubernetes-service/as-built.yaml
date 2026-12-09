@@ -1,0 +1,65 @@
+# What scripts/check_as_built.py reads back from Azure for each AKS requirement.
+# Every requirement in the standard is either checked here or listed under
+# not_checked with the reason.
+standard: architecture/standards/aks.yaml
+resource_output: id
+api_version: "2026-03-01"
+checks:
+  - requirement: AKS-STD-001
+    path: properties.apiServerAccessProfile.enablePrivateCluster
+    equals: true
+  - requirement: AKS-STD-002
+    path: properties.aadProfile.managed
+    equals: true
+  - requirement: AKS-STD-002
+    path: properties.aadProfile.enableAzureRBAC
+    equals: true
+  - requirement: AKS-STD-002
+    path: properties.disableLocalAccounts
+    equals: true
+  - requirement: AKS-STD-003
+    path: sku.tier
+    in: [Standard, Premium]
+  - requirement: AKS-STD-004
+    path: properties.agentPoolProfiles
+    any:
+      all:
+        - path: mode
+          equals: System
+        - path: minCount
+          equals: 3
+        - path: availabilityZones
+          equals: ["1", "2", "3"]
+  - requirement: AKS-STD-004
+    path: properties.agentPoolProfiles
+    any:
+      all:
+        - path: mode
+          equals: User
+        - path: minCount
+          equals: 2
+        - path: availabilityZones
+          equals: ["1", "2", "3"]
+  - requirement: AKS-STD-005
+    path: properties.autoUpgradeProfile.upgradeChannel
+    in: [patch, stable, rapid]
+  - requirement: AKS-STD-005
+    path: properties.autoUpgradeProfile.nodeOSUpgradeChannel
+    in: [NodeImage, SecurityPatch, Unmanaged]
+  - requirement: AKS-STD-008
+    path: tags
+    keys_not_empty: [cost_centre, owner, environment, data_classification]
+  - requirement: AKS-STD-009
+    path: properties.agentPoolProfiles
+    any:
+      path: enableNodePublicIP
+      equals: false
+notes:
+  AKS-STD-004: the node counts are the test's own, the minimums the standard names
+  AKS-STD-008: the kit also reads the tags of every node pool
+  AKS-STD-009: the kit also reads every node pool, not just one
+not_checked:
+  AKS-STD-006: the test deploys no Log Analytics workspace or diagnostic setting
+  AKS-STD-007: the test assigns no Azure Policy initiative and runs no pod
+  AKS-STD-010: the test runs no workload, so no pod identity or stored secret is looked at
+  AKS-STD-011: the test turns on no Defender plan

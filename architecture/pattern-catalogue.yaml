@@ -64,7 +64,7 @@ patterns:
     reference_architecture: architecture/reference-architectures/containers/azure-kubernetes-service-platform.md
     pattern_doc: architecture/patterns/containers/private-aks.md
     terraform_root: infra/terraform/examples/kubernetes-service
-    maturity: guidance
+    maturity: buildable
     context: A Kubernetes runtime in an existing virtual network, run by a platform team.
     problem: >-
       Runs containers on Kubernetes with a private API server and controlled

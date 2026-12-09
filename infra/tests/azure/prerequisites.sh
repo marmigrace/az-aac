@@ -5,7 +5,8 @@
 # group that already exists with the tag is used as it is.
 #
 # Usage: ./prerequisites.sh <service> <location> <suffix> <subscription>
-#   service   event-hubs, virtual-network, container-registry or key-vault
+#   service   event-hubs, virtual-network, container-registry, key-vault or
+#             kubernetes-service
 #   location  Azure region name, for example australiaeast
 #   suffix    three-digit instance, for example 001
 #   subscription  Name or ID of the test subscription you expect to be signed in to.
