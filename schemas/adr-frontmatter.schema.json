@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://azure-aac.example/schemas/adr-frontmatter.schema.json",
+  "$id": "https://az-aac.example/schemas/adr-frontmatter.schema.json",
   "title": "Architecture decision record frontmatter",
   "description": "Required metadata for architecture decision records in this repository.",
   "type": "object",
