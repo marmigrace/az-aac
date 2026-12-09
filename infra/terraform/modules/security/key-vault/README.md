@@ -93,7 +93,39 @@ which resource group Contributor does not give.
 
 **Outputs:** `id`, `name`, `uri`.
 
-Tests use mock providers. `scripts/tests/test_secure_module_settings.py` pins
-the arguments passed to the Microsoft module; update it only after a security
-review. No plan or deployment against Azure has been run. There are no policy
-checks for this module yet.
+## How each requirement is tested
+
+The Microsoft module outputs its private endpoint but not the vault's settings.
+So the proof is in two places. Both use mock providers and make no Azure call.
+
+| Requirement | Test run in `tests/baseline.tftest.hcl` | Test on the planned vault |
+| --- | --- | --- |
+| KV-STD-002 | `KV_STD_002_*`: endpoint count, subnet, `vault` target and DNS zone group | `test_kv_std_002_*`: public access off, network rules `Deny` |
+| KV-STD-003 | None | `test_kv_std_003_*`: bypass `None`, and `AzureServices` only when asked |
+| KV-STD-004 | None | `test_kv_std_004_*`: RBAC on, no access policies |
+| KV-STD-005 | None | `test_kv_std_005_*`: purge protection on unless turned off |
+| KV-STD-007 | `KV_STD_007_*`: private endpoint tags, and a missing tag rejected | `test_kv_std_007_*`: vault tags |
+
+The planned-vault tests are in
+[test_key_vault_planned_vault.py](../../../../policy-as-code/opa/tests/test_key_vault_planned_vault.py).
+They are skipped where Terraform is not installed, and a skip proves nothing.
+
+To run them, from this folder and then from the repository root:
+
+```sh
+terraform init -backend=false
+terraform test
+python -m pytest -q infra/policy-as-code/opa/tests/test_key_vault_planned_vault.py
+```
+
+It worked when every run passes and pytest reports no skip.
+
+KV-STD-001, 006, 008, 009 and 010 are not set by this module on its own. Set
+`lock = {}` for KV-STD-008, `diagnostic_settings` for the log half of
+KV-STD-006, and choose retention for KV-STD-009.
+
+`scripts/tests/test_secure_module_settings.py` pins the arguments passed to the
+Microsoft module; update it only after a security review. This module has not
+been planned or deployed against Azure. The
+[policy checks](../../../../policy-as-code/KeyVault.md) are partial. The
+[Azure test](../../../../tests/azure/key-vault/README.md) has not been run.
