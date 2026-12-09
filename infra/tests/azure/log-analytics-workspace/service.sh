@@ -74,7 +74,9 @@ svc_step6() {
     return 1
   fi
   name=$(tf output -raw name 2>/dev/null)
-  out=$(az resource delete --ids "$WS_ID" </dev/null 2>&1)
+  # az rest, not az resource delete --ids: on real Azure the latter printed only
+  # "Some resources failed to be deleted" and dropped the ScopeLocked code.
+  out=$(az rest --method delete --url "${WS_ID}?api-version=2025-07-01" </dev/null 2>&1)
   rc=$?
   if ((rc == 0)); then
     SKIP_PROOF=1
