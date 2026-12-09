@@ -259,9 +259,9 @@ patterns:
   - name: networking-hubspoke-standard
     need: To share connectivity services across separately managed networks
     reference_architecture: architecture/reference-architectures/networking/hub-spoke-platform.md
-    pattern_doc: null
+    pattern_doc: architecture/patterns/networking/hub-spoke-platform.md
     terraform_root: null
-    maturity: planned
+    maturity: guidance
     context: A shared regional hub with consumer spokes, forming the platform's connectivity layer.
     problem: It gives separately managed networks a shared connectivity contract. It does not
       promise connectivity or design workloads.
@@ -273,6 +273,7 @@ patterns:
       give transitive connectivity. Reserve non-overlapping address space, including growth.
     sources:
     - https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke
+    - https://learn.microsoft.com/azure/virtual-network/virtual-network-peering-overview
 
   - name: networking-firewall-standard
     need: To control and inspect traffic across network boundaries
@@ -566,8 +567,8 @@ patterns:
     need: To let a workload sign in to Azure services without a stored secret
     reference_architecture: architecture/reference-architectures/security/platform-identity-access.md
     pattern_doc: architecture/patterns/security/user-assigned-managed-identity.md
-    terraform_root: null
-    maturity: guidance
+    terraform_root: infra/terraform/examples/managed-identity
+    maturity: buildable
     context: >-
       One user-assigned managed identity for one workload in one environment. The
       host, the target service and the role choices sit outside it.
@@ -589,8 +590,8 @@ patterns:
       - Federated credentials
       - Approver group
     notes: >-
-      Design only, with no code or policy control. Nothing has run in Azure and
-      every product statement is unverified. Deleting the identity cannot be
+      A module, an example root and a tag control exist. Nothing has run in Azure
+      and every product statement is unverified. Deleting the identity cannot be
       undone by recreating it, because the new identity has a new principal ID and
       none of the old role assignments or credentials.
     sources:

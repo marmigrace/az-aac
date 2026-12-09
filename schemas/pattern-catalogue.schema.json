@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://azure-aac.example/schemas/pattern-catalogue.schema.json",
+  "$id": "https://az-aac.example/schemas/pattern-catalogue.schema.json",
   "title": "Technology pattern catalogue",
   "type": "object",
   "required": ["version", "patterns"],

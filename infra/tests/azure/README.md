@@ -1,14 +1,15 @@
 # Azure tests
 
 These tests build an example in a real test subscription and then remove it.
-Seven services have a test kit: Event Hubs, Virtual Network, Container Registry,
-Key Vault, Kubernetes Service, PostgreSQL and the Log Analytics workspace.
+Eight services have a test kit: Event Hubs, Virtual Network, Container Registry,
+Key Vault, Kubernetes Service, PostgreSQL, a managed identity and the Log Analytics workspace.
 
 ## What a run deletes
 
 - Everything it built: the namespace and its events, the virtual network and its
   security group, the registry and its images, the key vault, the cluster, the
-  PostgreSQL server or the Log Analytics workspace.
+  PostgreSQL server, the managed identity and its federated credentials, or the
+  Log Analytics workspace.
 - Azure removes a cluster's node group with the cluster. No kit deletes that
   group itself.
 - A deleted key vault stays soft-deleted for 7 days. Purge protection stops
@@ -56,7 +57,7 @@ with the region. `scripts/check_names.py` lists the same exceptions.
    infra/tests/azure/setup-groups.sh "<subscription name>"
    ```
 
-   It creates and tags the sixteen test groups (seven with a kit, nine without, see
+   It creates and tags the sixteen test groups (eight with a kit, eight without, see
    [Groups with no kit yet](#groups-with-no-kit-yet)), gives the identity
    **Contributor** on each, and gives it the lock role on the groups where a
    test makes a delete lock.
@@ -104,10 +105,11 @@ test groups come from the other roles above.
 | `kubernetes-service` | `rg-aacaks-test-<code>-<suffix>` | [Kubernetes Service](kubernetes-service/README.md) |
 | `postgresql-flexible-server` | `rg-aactest-postgresql-test-<code>-<suffix>` | [PostgreSQL](postgresql-flexible-server/README.md) |
 | `log-analytics-workspace` | `rg-aactest-lawkit-test-<code>-<suffix>` | [Log Analytics workspace](log-analytics-workspace/README.md) |
+| `managed-identity` | `rg-aactest-mi-test-<code>-<suffix>` | [Managed identity](managed-identity/README.md) |
 
 ### Groups with no kit yet
 
-`setup-groups.sh` also makes and tags the groups for nine resources that have no
+`setup-groups.sh` also makes and tags the groups for eight resources that have no
 kit. The identity has **Contributor** on each, and the lock role where the
 resource gets a delete lock, so access is ready before the kit is written. The
 list is `ACCESS_ONLY` in `lib.sh`. These names are not runnable. `run.sh`,
@@ -116,7 +118,6 @@ list is `ACCESS_ONLY` in `lib.sh`. These names are not runnable. `run.sh`,
 | Resource | Resource group | Lock role |
 | --- | --- | --- |
 | `log-analytics` | `rg-aactest-law-test-<code>-<suffix>` | No |
-| `managed-identity` | `rg-aactest-mi-test-<code>-<suffix>` | No |
 | `blob-storage` | `rg-aactest-blob-test-<code>-<suffix>` | Yes |
 | `service-bus` | `rg-aactest-sb-test-<code>-<suffix>` | Yes |
 | `container-apps` | `rg-aactest-ca-test-<code>-<suffix>` | Yes |
@@ -175,7 +176,7 @@ with Checkov. Run from the repository root, one service at a time:
 export AZURE_CONFIG_DIR=<your profile directory for the test subscription>
 WORK=<a directory outside the repository that does not exist yet>
 . infra/tests/azure/config.sh
-for service in event-hubs virtual-network container-registry key-vault kubernetes-service postgresql-flexible-server log-analytics-workspace; do
+for service in event-hubs virtual-network container-registry key-vault kubernetes-service postgresql-flexible-server managed-identity log-analytics-workspace; do
   infra/tests/azure/run.sh "$service" "$TEST_LOCATION" "$TEST_SUFFIX" "<subscription name or ID>" "$WORK/$service" --keep-group
 done
 ```
@@ -219,7 +220,7 @@ and logs with real resource IDs. Do not copy them into this repository.
 | 3 | policy-checks | The expected resource types are in the plan, OPA denies nothing and Checkov passes. Otherwise nothing is applied |
 | 4 | apply | The saved plan applies as planned |
 | 5 | as-built | Azure's settings match the requirements in `<service>/as-built.yaml` |
-| 6 | per service | A delete is refused (Event Hubs, Container Registry, Key Vault, Log Analytics workspace), a local administrator credential is refused (AKS), or public network access reads Disabled and no firewall rule is listed (PostgreSQL) |
+| 6 | per service | A delete is refused (Event Hubs, Container Registry, Key Vault, managed identity, Log Analytics workspace), a local administrator credential is refused (AKS), or public network access reads Disabled and no firewall rule is listed (PostgreSQL) |
 | 7 | drift | A hand change is caught by plan and as-built, then fixed |
 | 8 | destroy and clean up | Nothing is left behind. For AKS, 8e shows the node group has gone |
 

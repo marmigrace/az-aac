@@ -506,10 +506,12 @@ candidates:
   - url: "https://learn.microsoft.com/azure/architecture/networking/architecture/hub-spoke"
     cited_in:
       - architecture/pattern-catalogue.md
+      - architecture/patterns/networking/hub-spoke-platform.md
       - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
       - architecture/reference-architectures/networking/hub-spoke-platform.md
       - architecture/standards/all-resources/GR-001-network-isolation.md
       - architecture/standards/decisions/0001-hub-spoke-private-link-networking.md
+      - architecture/standards/hub-spoke-platform.yaml
   - url: "https://learn.microsoft.com/azure/architecture/networking/architecture/hub-spoke-virtual-wan-architecture"
     cited_in:
       - architecture/reference-architectures/networking/ddos-protection-platform.md
@@ -846,21 +848,28 @@ candidates:
   - url: "https://learn.microsoft.com/azure/azure-monitor/agents/azure-monitor-agent-migration"
     cited_in:
       - architecture/reference-architectures/management/azure-monitor-platform.md
+      - architecture/standards/azure-monitor.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/agents/diagnostics-extension-overview"
     cited_in:
       - architecture/reference-architectures/management/azure-monitor-platform.md
   - url: "https://learn.microsoft.com/azure/azure-monitor/alerts/action-groups"
     cited_in:
       - architecture/reference-architectures/networking/ddos-protection-platform.md
+      - architecture/runbooks/azure-monitor.md
+      - architecture/standards/azure-monitor.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-create-activity-log-alert-rule"
     cited_in:
       - architecture/reference-architectures/networking/hub-spoke-platform.md
+      - architecture/standards/hub-spoke-platform.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-create-log-alert-rule"
     cited_in:
       - architecture/reference-architectures/management/azure-automation-platform.md
+      - architecture/standards/azure-monitor.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-overview"
     cited_in:
       - architecture/patterns/management/central-monitoring.md
+      - architecture/runbooks/azure-monitor.md
+      - architecture/standards/azure-monitor.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/app/app-insights-overview"
     cited_in:
       - architecture/reference-architectures/management/azure-monitor-platform.md
@@ -884,6 +893,8 @@ candidates:
       - architecture/reference-architectures/management/azure-monitor-platform.md
       - architecture/runbooks/event-hubs.md
       - architecture/standards/event-hubs.md
+      - architecture/runbooks/azure-monitor.md
+      - architecture/standards/azure-monitor.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/fundamentals/activity-log"
     cited_in:
       - architecture/reference-architectures/data/azure-data-explorer-platform.md
@@ -903,6 +914,7 @@ candidates:
       - architecture/standards/log-analytics.md
       - architecture/standards/log-analytics.yaml
       - architecture/reference-architectures/governance/management-groups-subscriptions-platform.md
+      - architecture/standards/azure-monitor.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/fundamentals/overview"
     cited_in:
       - architecture/reference-architectures/management/azure-monitor-platform.md
@@ -915,6 +927,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/azure-monitor/fundamentals/roles-permissions-security"
     cited_in:
       - architecture/reference-architectures/governance/management-groups-subscriptions-platform.md
+      - architecture/standards/azure-monitor.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/logs/availability-zones"
     cited_in:
       - architecture/standards/log-analytics.md
@@ -967,16 +980,17 @@ candidates:
   - url: "https://learn.microsoft.com/azure/azure-monitor/logs/manage-table-access"
     cited_in:
       - architecture/reference-architectures/management/azure-monitor-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-monitor/logs/resource-logs"
+    cited_in:
+      - architecture/standards/azure-monitor.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/logs/personal-data-mgmt"
     cited_in:
       - architecture/standards/log-analytics.md
       - architecture/standards/log-analytics.yaml
-  - url: "https://learn.microsoft.com/azure/azure-monitor/logs/private-link-security"
-    cited_in:
-      - architecture/patterns/management/central-monitoring.md
   - url: "https://learn.microsoft.com/azure/azure-monitor/fundamentals/private-link-security"
     cited_in:
       - architecture/pattern-catalogue.md
+      - architecture/patterns/management/central-monitoring.md
       - architecture/standards/log-analytics.md
       - architecture/standards/log-analytics.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/logs/query-audit"
@@ -989,10 +1003,12 @@ candidates:
       - architecture/patterns/management/central-monitoring.md
       - architecture/patterns/management/private-log-analytics-workspace.md
       - architecture/reference-architectures/management/azure-monitor-platform.md
+      - architecture/standards/azure-monitor.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/logs/workspace-replication"
     cited_in:
       - architecture/standards/log-analytics.md
       - architecture/standards/log-analytics.yaml
+      - architecture/standards/azure-monitor.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/metrics/analyze-metrics"
     cited_in:
       - architecture/reference-architectures/management/azure-portal-dashboards-platform.md
@@ -1198,6 +1214,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/azure-resource-manager/management/azure-subscription-service-limits"
     checked_on: 2026-12-08
     cited_in:
+      - architecture/patterns/networking/hub-spoke-platform.md
       - architecture/patterns/security/private-key-vault.md
       - architecture/reference-architectures/data/azure-data-explorer-platform.md
       - architecture/reference-architectures/integration/azure-api-center-platform.md
@@ -1207,6 +1224,8 @@ candidates:
       - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
       - architecture/reference-architectures/networking/hub-spoke-platform.md
       - architecture/reference-architectures/networking/virtual-wan-platform.md
+      - architecture/runbooks/hub-spoke-platform.md
+      - architecture/standards/hub-spoke-platform.yaml
   - url: "https://learn.microsoft.com/azure/azure-resource-manager/management/create-private-link-access-portal"
     cited_in:
       - architecture/reference-architectures/integration/azure-app-configuration-platform.md
@@ -1797,6 +1816,7 @@ candidates:
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/networking/virtual-wan-platform.md
+      - architecture/standards/hub-spoke-platform.yaml
   - url: "https://learn.microsoft.com/azure/cloud-adoption-framework/ready/azure-best-practices/resource-abbreviations"
     cited_in:
       - architecture/naming-convention.md
@@ -2726,6 +2746,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/dns/dns-private-resolver-overview"
     cited_in:
       - architecture/reference-architectures/networking/private-service-connectivity-platform.md
+      - architecture/standards/hub-spoke-platform.yaml
   - url: "https://learn.microsoft.com/azure/dns/private-dns-fallback"
     cited_in:
       - architecture/patterns/networking/privatelink-standard.md
@@ -2953,6 +2974,8 @@ candidates:
       - architecture/reference-architectures/networking/network-security-inspection-platform.md
   - url: "https://learn.microsoft.com/azure/firewall/firewall-faq"
     cited_in:
+      - architecture/patterns/networking/hub-spoke-platform.md
+      - architecture/standards/hub-spoke-platform.yaml
       - infra/policy-as-code/VNet.md
   - url: "https://learn.microsoft.com/azure/firewall/firewall-multi-hub-spoke"
     cited_in:
@@ -3409,6 +3432,11 @@ candidates:
   - url: "https://learn.microsoft.com/azure/network-watcher/connection-monitor-overview"
     cited_in:
       - architecture/reference-architectures/management/network-watcher-platform.md
+      - architecture/standards/hub-spoke-platform.yaml
+  - url: "https://learn.microsoft.com/azure/network-watcher/connection-troubleshoot-manage"
+    cited_in:
+      - architecture/runbooks/hub-spoke-platform.md
+      - architecture/standards/hub-spoke-platform.yaml
   - url: "https://learn.microsoft.com/azure/network-watcher/frequently-asked-questions"
     cited_in:
       - architecture/reference-architectures/management/network-watcher-platform.md
@@ -4964,6 +4992,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview"
     cited_in:
       - architecture/pattern-catalogue.md
+      - architecture/patterns/networking/hub-spoke-platform.md
       - architecture/patterns/networking/virtual-network.md
       - architecture/reference-architectures/compute/azure-devtest-labs-platform.md
       - architecture/reference-architectures/data/azure-elastic-san-platform.md
@@ -4974,6 +5003,7 @@ candidates:
       - architecture/reference-architectures/networking/nat-gateway-platform.md
       - architecture/reference-architectures/networking/network-security-inspection-platform.md
       - architecture/runbooks/virtual-network.md
+      - architecture/standards/hub-spoke-platform.yaml
   - url: "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
     cited_in:
       - architecture/reference-architectures/data/azure-netapp-files-platform.md
@@ -4983,10 +5013,14 @@ candidates:
       - architecture/reference-architectures/networking/network-security-inspection-platform.md
   - url: "https://learn.microsoft.com/azure/virtual-network/update-virtual-network-peering-address-space"
     cited_in:
+      - architecture/patterns/networking/hub-spoke-platform.md
       - architecture/reference-architectures/data/azure-netapp-files-platform.md
+      - architecture/runbooks/hub-spoke-platform.md
+      - architecture/standards/hub-spoke-platform.yaml
   - url: "https://learn.microsoft.com/azure/virtual-network/virtual-network-cost-optimization"
     cited_in:
       - architecture/reference-architectures/networking/hub-spoke-platform.md
+      - architecture/standards/hub-spoke-platform.yaml
   - url: "https://learn.microsoft.com/azure/virtual-network/virtual-network-encryption-overview"
     cited_in:
       - architecture/reference-architectures/data/azure-databricks-platform.md
@@ -4997,12 +5031,18 @@ candidates:
       - architecture/reference-architectures/networking/network-security-inspection-platform.md
   - url: "https://learn.microsoft.com/azure/virtual-network/virtual-network-manage-peering"
     cited_in:
+      - architecture/patterns/networking/hub-spoke-platform.md
       - architecture/reference-architectures/networking/hub-spoke-platform.md
+      - architecture/standards/hub-spoke-platform.yaml
   - url: "https://learn.microsoft.com/azure/virtual-network/virtual-network-peering-overview"
     cited_in:
+      - architecture/pattern-catalogue.yaml
+      - architecture/patterns/networking/hub-spoke-platform.md
       - architecture/patterns/networking/virtual-network.md
       - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
       - architecture/reference-architectures/networking/hub-spoke-platform.md
+      - architecture/runbooks/hub-spoke-platform.md
+      - architecture/standards/hub-spoke-platform.yaml
   - url: "https://learn.microsoft.com/azure/virtual-network/virtual-network-service-endpoints-overview"
     cited_in:
       - architecture/reference-architectures/networking/private-service-connectivity-platform.md
@@ -5012,10 +5052,12 @@ candidates:
       - architecture/patterns/networking/virtual-network.md
   - url: "https://learn.microsoft.com/azure/virtual-network/virtual-networks-udr-overview"
     cited_in:
+      - architecture/patterns/networking/hub-spoke-platform.md
       - architecture/patterns/networking/virtual-network.md
       - architecture/reference-architectures/networking/hub-spoke-platform.md
       - architecture/reference-architectures/networking/network-security-inspection-platform.md
       - architecture/runbooks/virtual-network.md
+      - architecture/standards/hub-spoke-platform.yaml
   - url: "https://learn.microsoft.com/azure/virtual-wan/customer-controlled-maintenance"
     cited_in:
       - architecture/reference-architectures/networking/virtual-wan-platform.md
@@ -5544,7 +5586,9 @@ candidates:
       - architecture/standards/postgresql.yaml
   - url: "https://learn.microsoft.com/azure/well-architected/service-guides/virtual-network"
     cited_in:
+      - architecture/patterns/networking/hub-spoke-platform.md
       - architecture/reference-architectures/networking/nat-gateway-platform.md
+      - architecture/standards/hub-spoke-platform.yaml
       - architecture/standards/virtual-network.md
       - architecture/standards/virtual-network.yaml
       - docs/superpowers/specs/2026-12-08-microsoft-anchor-design.md
