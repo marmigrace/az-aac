@@ -10,7 +10,30 @@ Read [Start here](https://marmigrace.github.io/engineering-standards/start-here/
 4. Check before you push. Run `python3 scripts/check.py`. CI runs the baseline check on every pull request.
 5. Open a draft PR into the default branch, fill in the template and add one `Closes #n` line per issue. Never merge your own PR.
 6. The private [engineering guide](https://github.com/marmigrace/engineering-guide) adds or tightens rules on top of the public standard, and is the home of the `intake` and `work-an-issue` skills. Read it after the public standard.
-7. **Skills.** The shared [skill groups](https://marmigrace.github.io/engineering-standards/ai/shared-skills/) for this repository's type are turned on in `.claude/settings.json`. Install them once per clone.
+7. Skills. The shared [skill groups](https://marmigrace.github.io/engineering-standards/ai/shared-skills/) for this repository's type are turned on in `.claude/settings.json`. Install them once per clone.
+
+## Project facts
+
+- Repository type and level: Infrastructure as code, level 1 (Standard shell). See [repository structure](https://marmigrace.github.io/engineering-standards/delivery/repository-structure/).
+
+## Commands
+
+- Setup: none beyond Terraform and Python 3
+- Check: `python3 scripts/check.py` (everything that runs offline; CI adds the baseline check)
+- Test: `python3 -m pytest -q`
+
+## Do not touch without approval
+
+Ask a person before changing these, even when the issue seems to need it:
+
+- CI and deploy workflows (`.github/workflows/`)
+- Deployed infrastructure (`infra/`)
+- Licence files
+- Pinned skill copies (`skills-lock.json`)
+- Authentication, authorisation, cryptography, identity and network policy, wherever they appear
+- Generated or vendored files
+
+Add no new third-party dependency without approval.
 
 ## Purpose and boundaries
 
