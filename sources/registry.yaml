@@ -7,7 +7,33 @@ source_domains:
   - docs.github.com
   - learn.microsoft.com
   - registry.terraform.io
-sources: []
+sources:
+  - url: "https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/identity"
+    approved_by: Marmi
+    approved_on: "2026-12-10"
+    review_by: "2027-06-10"
+    cited_in:
+      - architecture/patterns/security/user-assigned-managed-identity.md
+      - architecture/runbooks/managed-identity.md
+      - architecture/standards/managed-identity.md
+      - architecture/standards/managed-identity.yaml
+  - url: "https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/how-manage-user-assigned-managed-identities"
+    approved_by: Marmi
+    approved_on: "2026-12-10"
+    review_by: "2027-06-10"
+    cited_in:
+      - architecture/patterns/security/user-assigned-managed-identity.md
+      - architecture/standards/managed-identity.md
+      - architecture/standards/managed-identity.yaml
+  - url: "https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/managed-identities-faq"
+    approved_by: Marmi
+    approved_on: "2026-12-10"
+    review_by: "2027-06-10"
+    cited_in:
+      - architecture/patterns/security/user-assigned-managed-identity.md
+      - architecture/runbooks/managed-identity.md
+      - architecture/standards/managed-identity.md
+      - architecture/standards/managed-identity.yaml
 candidates:
   - url: "https://azure.github.io/AppService/2025/04/01/Docker-compose-migration.html"
     cited_in:
@@ -3906,12 +3932,6 @@ candidates:
     cited_in:
       - architecture/reference-architectures/ai/azure-ai-services-platform.md
       - architecture/reference-architectures/ai/microsoft-foundry-platform.md
-  - url: "https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/identity"
-    cited_in:
-      - architecture/patterns/security/user-assigned-managed-identity.md
-      - architecture/runbooks/managed-identity.md
-      - architecture/standards/managed-identity.md
-      - architecture/standards/managed-identity.yaml
   - url: "https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/integration"
     cited_in:
       - architecture/reference-architectures/integration/azure-api-center-platform.md
@@ -5693,17 +5713,6 @@ candidates:
   - url: "https://learn.microsoft.com/entra/identity/devices/howto-vm-sign-in-azure-ad-windows"
     cited_in:
       - architecture/reference-architectures/compute/azure-virtual-machine-platform.md
-  - url: "https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/how-manage-user-assigned-managed-identities"
-    cited_in:
-      - architecture/patterns/security/user-assigned-managed-identity.md
-      - architecture/standards/managed-identity.md
-      - architecture/standards/managed-identity.yaml
-  - url: "https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/managed-identities-faq"
-    cited_in:
-      - architecture/patterns/security/user-assigned-managed-identity.md
-      - architecture/runbooks/managed-identity.md
-      - architecture/standards/managed-identity.md
-      - architecture/standards/managed-identity.yaml
   - url: "https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations"
     cited_in:
       - architecture/patterns/security/user-assigned-managed-identity.md
