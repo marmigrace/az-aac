@@ -114,7 +114,7 @@ guidance, not evidence of enforcement. GR means guardrail.
 
 | Source ID | Source | Verification |
 | --- | --- | --- |
-| SRC-001 | [Programme](../../../TODO.md) and public-safe task request | Programme agreed 2026-12-08; request is not a versioned requirements record. |
+| SRC-001 | [Programme](../../../COVERAGE.md) and public-safe task request | Programme agreed 2026-12-08; request is not a versioned requirements record. |
 | SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository source; scope and resource applicability need verification. |
 | SRC-003 | [Azure Backup best practices](https://learn.microsoft.com/en-us/azure/backup/guidance-best-practices) | Checked by the author on 2026-12-08; no independent design review recorded. Covers RPO, RTO, scope, retention, vault ownership, storage replication default and lock-in, retention reduction and stopping protection. |
 | SRC-004 | [Management patterns](../../patterns/management/README.md) | Checked 2026-12-08. Only a central monitoring pattern. No Backup module or pattern. |

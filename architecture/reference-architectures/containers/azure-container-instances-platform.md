@@ -23,7 +23,7 @@ Azure Container Instances (ACI) runs Linux or Windows containers without virtual
 
 The thing you create is a **container group**: one or more containers that are deployed together and share the same infrastructure (ACI-SRC-009). A **network-integrated group** is a container group deployed into a subnet of an Azure virtual network (VNet).
 
-The recommended outcome is a controlled interface for short-lived or other suitable container execution, without operating VMs. The [programme](../../../TODO.md) and task request (ACI-SRC-001) call for this reusable platform. Sponsor, baseline, targets and success measures are unverified.
+The recommended outcome is a controlled interface for short-lived or other suitable container execution, without operating VMs. The [programme](../../../COVERAGE.md) and task request (ACI-SRC-001) call for this reusable platform. Sponsor, baseline, targets and success measures are unverified.
 
 ### Start here
 
@@ -129,7 +129,7 @@ These are example design needs derived from the request and guardrails. They are
 
 | Source ID | Source and verification |
 | --- | --- |
-| ACI-SRC-001 | This repository's [programme](../../../TODO.md) and the task request, 2026-12-08. Background only: not a requirement authority for adopters, and no approval of this design. |
+| ACI-SRC-001 | This repository's [programme](../../../COVERAGE.md) and the task request, 2026-12-08. Background only: not a requirement authority for adopters, and no approval of this design. |
 | ACI-SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md), read 2026-12-08. GR-001 applies to workload and shared network paths. |
 | ACI-SRC-003 | [ACI overview](https://learn.microsoft.com/en-us/azure/container-instances/container-instances-overview), checked 2026-12-08. An evidence review the same day added the outbound, Linux-only and credential limits. |
 | ACI-SRC-004 | [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md), [ADR-0002](../../standards/decisions/0002-immutable-container-promotion-acr.md), Recommended 2026-12-07. [Container patterns](../../patterns/containers/README.md) and [landing zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md), read 2026-12-08. |

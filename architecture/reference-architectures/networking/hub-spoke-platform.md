@@ -34,7 +34,7 @@ them. The repository does **not** build a hub, peering, routes or a firewall. It
 has code for one VNet and its subnets only. [Start here](#start-here) gives the
 order of work.
 
-The [programme](../../../TODO.md) requests a reusable hub-and-spoke platform
+The [programme](../../../COVERAGE.md) requests a reusable hub-and-spoke platform
 capability. The intended outcome is a shared connectivity contract for
 separately managed consumer networks. It is not a workload solution or a promise
 of connectivity. Business sponsor, targets and acceptance are unverified.
@@ -147,7 +147,7 @@ are TBD unless explicitly stated. The guardrails are:
 
 | Source ID | Public-safe source or description | Verification status |
 | --- | --- | --- |
-| HSN-SRC-001 | [Programme](../../../TODO.md), first networking topic and platform viewpoint | Repository, 2026-12-08; business requirements unverified. |
+| HSN-SRC-001 | [Programme](../../../COVERAGE.md), first networking topic and platform viewpoint | Repository, 2026-12-08; business requirements unverified. |
 | HSN-SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository guardrails; applicability assessed here. |
 | HSN-SRC-003 | [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) (architecture decision record) and [workload design](hub-spoke-landing-zone.md) | Recommended ADR dated 2026-12-07; design 0.1, not acceptance. |
 | HSN-SRC-004 | [Microsoft hub-spoke topology](https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke) | Describes regional hubs, spokes, central shared services and optional connectivity, not automatic transitive connectivity. No source check recorded. |

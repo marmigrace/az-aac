@@ -104,7 +104,7 @@ create, then test it:
 
 ## Business need and platform outcome
 
-The [programme](../../../TODO.md) requests a reusable Event Hubs streaming
+The [programme](../../../COVERAGE.md) requests a reusable Event Hubs streaming
 platform (EH-S01). The recommended outcome is a governed shared interface for
 eligible producers and stream consumers, with explicit platform and consumer
 boundaries. Microsoft describes Event Hubs as an event streaming platform
@@ -167,7 +167,7 @@ unverified until `evidence-verifier` reviews them.
 
 | Source ID | Source and provenance | Verification |
 | --- | --- | --- |
-| EH-S01 | [Programme](../../../TODO.md), agreed for delivery 2026-12-08, and task request | Scope only. No versioned enterprise requirements record supplied. |
+| EH-S01 | [Programme](../../../COVERAGE.md), agreed for delivery 2026-12-08, and task request | Scope only. No versioned enterprise requirements record supplied. |
 | EH-S02 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository files. Applicability assessed below, revision unverified. |
 | EH-S03 | [Event Hubs overview](https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-about) | Opened and checked 2026-12-08. Supports event streaming. |
 | EH-S04 | [Integration patterns](../../patterns/integration/README.md) | Event Hubs module exists. [Buildable pattern](../../patterns/integration/private-event-hubs.md), not deployed. |

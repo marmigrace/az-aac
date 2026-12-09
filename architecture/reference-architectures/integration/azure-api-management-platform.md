@@ -86,7 +86,7 @@ Actions that lose data or are hard to reverse:
 
 ## Business need and platform outcome
 
-The [programme](../../../TODO.md) includes an API Management platform (APM-S01).
+The [programme](../../../COVERAGE.md) includes an API Management platform (APM-S01).
 The recommendation is a reusable, governed API access and management capability
 for platform and application teams. It has explicit consumer and backend
 contracts. The programme is agreed for delivery. There is no evidence of a
@@ -135,7 +135,7 @@ unless stated. Decisions are APM-D, risks APM-T and open items APM-O.
 
 | Source ID | Source and provenance | Verification |
 | --- | --- | --- |
-| APM-S01 | [Programme](../../../TODO.md), agreed for delivery 2026-12-08 | Scope only. Approval record and versioned service requirements not supplied. |
+| APM-S01 | [Programme](../../../COVERAGE.md), agreed for delivery 2026-12-08 | Scope only. Approval record and versioned service requirements not supplied. |
 | APM-S02 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository files read 2026-12-08. Applicability below. |
 | APM-S03 | [API Management key concepts](https://learn.microsoft.com/en-us/azure/api-management/api-management-key-concepts) | Checked 2026-12-08 for platform scope, components and tier groups. |
 | APM-S04 | [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) (architecture decision record); [integration patterns](../../patterns/integration/README.md); [pattern catalogue](../../pattern-catalogue.md) | ADR Recommended. The catalogue lists `integration-apim-standard` as planned, with no pattern document. None deployable. |

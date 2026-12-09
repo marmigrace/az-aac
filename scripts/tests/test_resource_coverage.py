@@ -72,7 +72,51 @@ def test_render_shows_root_adrs_date_and_azure_test(tmp_path):
     (root / "infra/terraform/examples/m").mkdir(parents=True)
     data = register(adrs=["one.md", "two.md"])
     table = render(data, {"services": {}}, root)
-    assert "| Example | ✓ | 1 | ✓ | ✓ | – | – | 2 | – | 2026-12-08 | ✓ |" in table
+    assert "| Example | ✓ | 1 | ✓ | ✓ | – | – | 2 | – | 2026-12-08 | – |" in table
+
+
+def test_tested_in_azure_reads_the_register_proof_not_the_pattern_maturity(tmp_path):
+    from check_resource_coverage import render
+
+    root = repo(tmp_path)
+    proof = {"date": "2026-12-09", "result": "PASS", "evidence": "evidence/e.md"}
+    table = render(register(azure_proof=proof), {"services": {}}, root)
+    assert "| Example | ✓ | 1 | ✓ | – | – | – | – | – | – | 2026-12-09 |" in table
+    assert "1 tested in Azure." in table
+
+
+def test_the_real_register_is_valid_and_holds_the_30_programme_topics():
+    from check_resource_coverage import REGISTER, schema_problems
+    from repo_docs import ROOT, load_yaml
+
+    data = load_yaml(ROOT / REGISTER)
+    assert schema_problems(data) == []
+    topics = [r for r in data["resources"] if r["programme"]]
+    assert len(topics) == 30
+    priorities = [r["priority"] for r in topics if r["priority"]]
+    assert len(priorities) == len(set(priorities))
+    assert all(r["azure_proof"] is None or r["deployable"] for r in data["resources"])
+
+
+def test_programme_section_lists_topics_in_priority_order_with_status(tmp_path):
+    from check_resource_coverage import render
+
+    root = repo(tmp_path)
+    data = register(name="Second", programme=True, priority=2, deployable=True)
+    data["resources"] += [
+        {"name": "Later", "domain": "Data", "programme": True, "priority": None, "deployable": False},
+        {"name": "First", "domain": "Data", "programme": True, "priority": 1, "deployable": True,
+         "architecture": RA, "azure_proof": {"date": "2026-12-09", "result": "PASS", "evidence": "e"}},
+        {"name": "Outside", "domain": "Data", "programme": False},
+    ]
+    table = render(data, {"services": {}}, root)
+    section = table.split("## Programme")[1].split("\n## ")[0]
+    assert "3 topics" in section
+    assert section.index("| 1 | First |") < section.index("| 2 | Second |") < section.index("| – | Later |")
+    assert "| 1 | First | Data | yes | tested in Azure 2026-12-09 |" in section
+    assert "| 2 | Second | Data | yes | built, not tested in Azure |" in section
+    assert "| – | Later | Data | no | no reference architecture |" in section
+    assert "Outside" not in section
 
 
 def test_a_resource_standard_is_listed_checked_and_shown(tmp_path):
@@ -99,3 +143,53 @@ def test_resource_without_architecture_is_a_visible_gap(tmp_path):
     root = repo(tmp_path)
     assert errors(data, root) == []
     assert "| Gap | – | – | – | – | – | – | – | – | – | – |" in render(data, {"services": {}}, root)
+
+
+def row(**fields):
+    base = {
+        "name": "Example", "domain": "Data", "deployable": True, "test_group": "ex",
+        "kit": None, "programme": False, "priority": None, "azure_proof": None,
+    }
+    return {"resources": [{**base, **fields}]}
+
+
+def test_schema_accepts_a_complete_row_and_rejects_a_missing_field():
+    from check_resource_coverage import schema_problems
+
+    assert schema_problems(row()) == []
+    data = row()
+    del data["resources"][0]["kit"]
+    assert any("kit" in p for p in schema_problems(data))
+
+
+def test_a_row_that_is_not_deployable_has_no_group_or_kit():
+    from check_resource_coverage import schema_problems
+
+    assert schema_problems(row(deployable=False, test_group=None)) == []
+    assert schema_problems(row(deployable=False)) != []
+    assert schema_problems(row(deployable=False, test_group=None, kit="key-vault")) != []
+
+
+def test_a_deployable_row_has_a_test_group_and_a_kit_needs_one():
+    from check_resource_coverage import schema_problems
+
+    assert schema_problems(row(test_group=None)) != []
+    assert schema_problems(row(kit="key-vault")) == []
+
+
+def test_priority_needs_the_programme():
+    from check_resource_coverage import schema_problems
+
+    assert schema_problems(row(priority=3)) != []
+    assert schema_problems(row(programme=True, priority=3)) == []
+
+
+def test_azure_proof_needs_a_date_a_pass_and_evidence():
+    from check_resource_coverage import schema_problems
+
+    proof = {"date": "2026-12-09", "result": "PASS", "evidence": "evidence/kv.md"}
+    assert schema_problems(row(azure_proof=proof)) == []
+    assert schema_problems(row(azure_proof={"date": "2026-12-09"})) != []
+    assert schema_problems(row(azure_proof={**proof, "result": "FAIL"})) != []
+    assert schema_problems(row(azure_proof={**proof, "date": "last week"})) != []
+    assert schema_problems(row(azure_proof={**proof, "extra": 1})) != []

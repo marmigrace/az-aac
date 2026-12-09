@@ -2,9 +2,10 @@
 
 import sys
 
-from repo_docs import ROOT, finish, front_matter, load_yaml
+from repo_docs import ROOT, finish, front_matter, load_yaml, schema_errors
 
 REGISTER = "architecture/resource-coverage.yaml"
+SCHEMA = "resource-coverage.schema.json"
 OUTPUT = "COVERAGE.md"
 SINGLE = ("architecture", "module", "standard", "runbook")
 HEADINGS = (
@@ -28,6 +29,10 @@ def paths(row):
             yield row[key]
     yield from row.get("patterns") or []
     yield from row.get("adrs") or []
+
+
+def schema_problems(register):
+    return schema_errors(register, SCHEMA, REGISTER)
 
 
 def errors(register, root):
@@ -62,7 +67,7 @@ def row_cells(row, coverage, root):
     entries = coverage["services"].get(module.split("modules/")[1], {}) if module else {}
     example = module and (root / "infra/terraform/examples" / module.rstrip("/").split("/")[-1]).is_dir()
     patterns = row.get("patterns") or []
-    verified = any(metadata(root, p).get("maturity") == "verified" for p in patterns)
+    proof = row.get("azure_proof")
     return [
         row["name"],
         "–" if not row.get("architecture") else "○" if meta.get("outline") else "✓",
@@ -74,8 +79,53 @@ def row_cells(row, coverage, root):
         str(len(row.get("adrs") or []) or "–"),
         tick(row.get("runbook")),
         str(meta.get("sources_checked") or "–"),
-        tick(verified),
+        proof["date"] if proof else "–",
     ]
+
+
+PROGRAMME_INTRO = (
+    "The programme is the set of platform and technology topics agreed for delivery on "
+    "2026-12-08. They describe reusable platform capabilities, not complete workload "
+    "solutions. Deliver them incrementally, starting with the ACR pilot. Priority is the "
+    "delivery order the repository owner set where one exists, and a dash where none is set. "
+    "A topic stays open until its architecture and applicable implementation, control, "
+    "operational and validation evidence have been reviewed. Azure testing and deployment "
+    "need separate authorisation. Diagrams remain placeholders for a later pass. Documents "
+    "are not evidence of completed implementation or approval: only the Tested in Azure "
+    "column, read from a recorded Azure test run, is evidence of a deployment."
+)
+
+
+def status(row, proof):
+    if proof:
+        return f"tested in Azure {proof['date']}"
+    if row.get("module"):
+        return "built, not tested in Azure"
+    if row.get("architecture"):
+        return "reference architecture only"
+    return "no reference architecture"
+
+
+def programme_lines(register):
+    topics = [r for r in register["resources"] if r.get("programme")]
+    topics.sort(key=lambda r: (r.get("priority") is None, r.get("priority") or 0))
+    lines = [
+        "",
+        "## Programme",
+        "",
+        PROGRAMME_INTRO,
+        "",
+        f"**{len(topics)} topics.**",
+        "",
+        "| Priority | Topic | Domain | Deployable | Status |",
+        "| --- | --- | --- | :-: | --- |",
+    ]
+    for r in topics:
+        lines.append(
+            f"| {r.get('priority') or '–'} | {r['name']} | {r['domain']} | "
+            f"{'yes' if r.get('deployable') else 'no'} | {status(r, r.get('azure_proof'))} |"
+        )
+    return lines
 
 
 def render(register, coverage, root):
@@ -103,6 +153,7 @@ def render(register, coverage, root):
         f"{sum(int(c[2]) for c in cells if c[2] != '–')} patterns, {count(3)} Terraform modules, "
         f"{count(5)} with policy checks, {count(6)} resource standards, "
         f"{count(8)} runbooks, {count(10)} tested in Azure.",
+        *programme_lines(register),
     ]
     domain = None
     for name, c in sorted(rows, key=lambda r: list(dict.fromkeys(d for d, _ in rows)).index(r[0])):
@@ -122,7 +173,7 @@ def render(register, coverage, root):
 def main():
     register = load_yaml(ROOT / REGISTER)
     coverage = load_yaml(ROOT / "architecture/standards/all-resources/coverage.yaml")
-    found = errors(register, ROOT)
+    found = schema_problems(register) + errors(register, ROOT)
     table = render(register, coverage, ROOT)
     output = ROOT / OUTPUT
     if "--write" in sys.argv:
