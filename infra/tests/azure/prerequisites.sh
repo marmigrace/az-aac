@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Create what one service's test needs before Terraform runs: the tagged resource
-# group, plus anything in <service>/service.sh (Event Hubs also needs a network
-# and a private DNS zone). Safe to run again: it creates only what is missing. A
+# group, plus anything in <service>/service.sh (Event Hubs and Key Vault also
+# need a network and a private DNS zone). Safe to run again: it creates only what is missing. A
 # group that already exists with the tag is used as it is.
 #
 # Usage: ./prerequisites.sh <service> <location> <suffix> <subscription>
-#   service   event-hubs, virtual-network or container-registry
+#   service   event-hubs, virtual-network, container-registry or key-vault
 #   location  Azure region name, for example australiaeast
 #   suffix    three-digit instance, for example 001
 #   subscription  Name or ID of the test subscription you expect to be signed in to.

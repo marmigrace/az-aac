@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run once, signed in as yourself (an owner of the test subscription), before the
 # tests. Safe to run again. It:
-#   - creates the three test resource groups, tagged with their created-by marker,
+#   - creates the four test resource groups, tagged with their created-by marker,
 #   - marks an existing group only if it holds no resources,
 #   - gives the test managed identity Contributor on each group, and
 #   - on a group where a test makes a delete lock, also gives it the existing
@@ -190,5 +190,5 @@ for i in "${!groups[@]}"; do
 done
 ((failed == 0)) || die "something is missing. See the lines above."
 echo
-echo "It worked: three lines above start with OK."
+echo "It worked: four lines above start with OK."
 echo "To look again: az group list --query \"[?contains(name,'aactest')].{name:name,createdBy:tags.\\\"created-by\\\"}\" -o table"

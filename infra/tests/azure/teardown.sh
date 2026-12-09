@@ -2,8 +2,8 @@
 # Delete one service's test resource group, or empty it. Run it only after
 # terraform destroy has finished. It refuses unless:
 #   - the group carries that kit's created-by tag,
-#   - the service's own resource (Event Hubs namespace, virtual network or
-#     container registry) and any management lock are gone (unless you pass
+#   - the service's own resource (Event Hubs namespace, virtual network,
+#     container registry or key vault) and any management lock are gone (unless you pass
 #     --remove-leftovers), and
 #   - the group holds only the resource types that kit creates, listed in
 #     <service>/service.sh. It prints what it finds.
@@ -16,13 +16,14 @@
 #                 from the run's Terraform state. It refuses before any delete if
 #                 the group holds anything else.
 #   --remove-leftovers  For a lost or cancelled run. First delete each lock the
-#                 kit made (Event Hubs only: a lock on a namespace), then the
+#                 kit made (on an Event Hubs namespace or a key vault), then the
 #                 service's own resource, then the rest. It prints each thing it
 #                 removes. A lock on the group itself, or on any other resource,
 #                 is not the kit's: the script refuses and leaves it. Every other
 #                 guard still applies. Use it when terraform destroy cannot run,
 #                 for example after a kill -9 or a lost machine. It deletes data
-#                 the namespace or registry holds.
+#                 the namespace or registry holds. A key vault is soft-deleted;
+#                 nothing here purges or recovers one.
 #   The same values you gave prerequisites.sh. The subscription is the name or ID
 #   you expect to be signed in to. The script stops if it does not match.
 set -euo pipefail
@@ -137,8 +138,8 @@ if ((!leftovers)) && [[ $locks != "0" ]]; then
 fi
 
 if ((leftovers)); then
-  # The only lock a kit makes is the one the Event Hubs module puts on the
-  # namespace, so its scope is a namespace in this group. Any other lock, such as
+  # The only lock a kit makes is the one its module puts on the service's own
+  # resource, so its scope is such a resource in this group. Any other lock, such as
   # one on the group placed by its owner, is not the kit's. Check all of them
   # before deleting anything.
   lock_list=$(az lock list -g "$rg" --query "[].[id,name]" -o tsv --only-show-errors)

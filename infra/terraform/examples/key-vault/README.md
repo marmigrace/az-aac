@@ -8,7 +8,8 @@ before any deployment, and never commit state, plans or real IDs.
 > enabled.** A deleted vault keeps its name until retention ends. For a
 > throwaway test, set `purge_protection = false` before the first apply.
 
-Derived name: the private endpoint is `pep-<name>`.
+Derived name: the private endpoint is `pep-<name>`. Outputs: `id`, `name` and
+`uri`.
 
 ## Before you run it
 
@@ -45,4 +46,6 @@ terraform validate
 terraform test
 ```
 
-Tests use mock providers and do not contact Azure.
+Tests use mock providers and do not contact Azure. They worked when every run
+passes. The [Azure test](../../../tests/azure/key-vault/README.md) builds this
+root in a test subscription. It has not been run.

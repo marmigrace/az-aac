@@ -55,6 +55,11 @@ jobs:
       - uses: open-policy-agent/setup-opa@b2b258e089860efaadaaf71bf6e3aecb4a3eeff1 # v2.4.0
         with:
           version: "1.23.0"
+      # The Key Vault planned-vault tests skip without Terraform, and a skip proves nothing.
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: "1.17.3"
+          terraform_wrapper: false
       - name: Python and Checkov tests
         run: python -m pytest -q scripts/tests infra/policy-as-code
       - run: opa test infra/policy-as-code/opa

@@ -1,69 +1,107 @@
 ---
 type: pattern
-maturity: guidance
+maturity: buildable
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
 
 # Private secrets and key store with Azure Key Vault
 
-## Document information
+Buildable, version 0.2, 2026-12-09. Owner role: secrets and key platform owner
+(recommended, not appointed). Nothing has been planned or deployed against Azure.
+Buildable means the Terraform, tests and partial controls exist. It does not mean
+proven in Azure.
 
-| Field | Value |
-| --- | --- |
-| Maturity | Guidance. A Terraform module with mock-provider tests exists. It has no policy controls and has not been tested in Azure |
-| Version | 0.1 |
-| Domain | Security |
-| Owner | Secrets and key platform owner (recommended role; not appointed) |
-| Last reviewed | 2026-12-08; documents, module source and Microsoft Learn sources only |
+## Use this pattern?
 
-## Purpose and selection
+You get one Azure Key Vault and its private endpoint, for one application,
+region and environment. The
+[Terraform module](../../../infra/terraform/modules/security/key-vault/README.md)
+wraps the Azure Verified Module `avm-res-keyvault-vault` 0.13.2, which is before
+version 1.0. It fixes these settings:
 
-Provide one Azure Key Vault for one application, region and environment,
-reached over a private endpoint and authorised with Azure role-based access
-control (RBAC). It does not create secrets, keys, certificates, role
-assignments or application integration. Platform context is in the
-[secrets and key management reference architecture](../../reference-architectures/security/secrets-key-management-platform.md).
+- Azure role-based access control (RBAC) for data access, not access policies.
+- Public network access off, and network rules that deny by default
+  ([GR-001](../../standards/all-resources/GR-001-network-isolation.md)).
+- A private endpoint with a private DNS zone group.
+- Soft delete on.
+- Access for virtual machine deployment, disk encryption and template
+  deployment off.
+- Four required tags on the vault and private endpoint
+  ([GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md)).
 
-The choices below are recommendations of this pattern. The adopting
-organisation decides whether to accept them. No ADR records them yet.
-
-| Requirement and source | Recommended decision | Alternative or trade-off |
-| --- | --- | --- |
-| Isolation, [secure Key Vault guidance](https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault) | One vault per application, region and environment, and per tenant in a multitenant application | A shared vault is fewer resources to run, but widens what one grant or failure affects |
-| Private access, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | Private endpoint, public network access disabled | Azure services that need the trusted-services bypass are a recorded exception decision |
-| Authorisation, [secure Key Vault guidance](https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault) | Azure RBAC, not legacy access policies; managed identities for applications | Microsoft says [both permission models remain fully supported](https://learn.microsoft.com/en-us/azure/key-vault/general/access-control-default). This pattern does not offer access policies |
-| Deletion protection | Soft delete and purge protection on | Purge protection cannot be turned off, so a deleted vault keeps its name until retention ends |
-| Cost metadata, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | The four required tags | Operators supply approved values |
-
-### When to use
+You do not get secrets, keys, certificates, role assignments, alerts, event
+subscriptions, rotation, backup, Microsoft Defender, a subnet, a DNS zone or
+application integration. Audit logging and the delete lock are off until you set
+them. Changing the fixed settings needs architecture review.
 
 Use it when an application needs a managed store for secrets, keys or
-certificates, its clients have a private network path to Azure, and someone
-owns the lifecycle of each item.
+certificates, its clients have a private path to Azure, and someone owns each
+item. Examples, none tested, are third-party API credentials read with a managed
+identity, or a customer-managed key for one service. Platform context is in the
+[secrets and key management reference architecture](../../reference-architectures/security/secrets-key-management-platform.md).
+`KV-STD` and `KV-REQ` numbers are requirements in the
+[Key Vault resource standard](../../standards/key-vault.md).
 
-### When not to use
-
-| Unsuitable situation | Why not | Use instead |
+| Do not use it when | Why | Instead |
 | --- | --- | --- |
-| Configuration values or customer content | Microsoft says [not to store customer content in Key Vault](https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault) | A configuration or data store; assess [App Configuration](../../reference-architectures/integration/azure-app-configuration-platform.md) |
-| Storing a credential where the target service accepts Microsoft Entra authentication | Microsoft [prefers Entra authentication to a stored credential](https://learn.microsoft.com/en-us/azure/key-vault/general/overview-throttling) | Managed identity direct to the target service |
-| A need for a single-tenant hardware security module (HSM) | A vault is not one; Managed HSM is a separate resource | A separate Managed HSM design (none exists here) |
-| Enabling public access to fix a connection failure | Breaks GR-001 | Fix DNS, routing or the endpoint |
+| You store configuration values or customer content | Microsoft says [not to store customer content in Key Vault](https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault) | A configuration or data store. Assess [App Configuration](../../reference-architectures/integration/azure-app-configuration-platform.md) |
+| The target service accepts Microsoft Entra authentication | Microsoft [prefers it to a stored credential](https://learn.microsoft.com/en-us/azure/key-vault/general/overview-throttling) | Managed identity direct to the target service |
+| You need a single-tenant hardware security module (HSM) | A vault is not one. Managed HSM is a separate resource | A separate Managed HSM design (none exists here) |
+| A client needs a public path | The module has no public access input | Fix DNS, routing or the endpoint. An approved GR-001 exception needs another way to deploy |
 
-### Use cases
+The main costs are private endpoints, log ingestion, Defender, HSM-protected
+keys and operating effort. Microsoft says
+[extra vaults add no cost](https://learn.microsoft.com/en-us/azure/well-architected/security/application-secrets).
+Pricing was not checked.
 
-Illustrative, none tested:
+### What you supply
 
-- Third-party API credentials read by one application with a managed identity.
-- A customer-managed key for one service, after checking that service's
-  requirements.
+These are the variables of the
+[single-service root](../../../infra/terraform/examples/key-vault/README.md),
+plus two things it needs. The module's
+[variables.tf](../../../infra/terraform/modules/security/key-vault/variables.tf)
+holds the validation rules. The role names are generic, and no one is appointed.
+
+| Input | What to give | From |
+| --- | --- | --- |
+| `subscription_id`, `resource_group_name` (root only), `location` | Target subscription, existing resource group and region | Platform operator |
+| `tenant_id` | The Microsoft Entra tenant, as a lowercase GUID | Identity and security owner |
+| `name` | Globally unique, 3 to 24 letters, numbers or hyphens. Starts with a letter, no trailing or double hyphen | Platform operator |
+| `tags` | Non-blank `cost_centre`, `owner`, `environment` and `data_classification` | Governance owner |
+| `private_endpoint_subnet_id`, `private_dns_zone_id` | An existing subnet in `location` and an existing `privatelink.vaultcore.azure.net` zone (the Azure public cloud name) | Network owner |
+| `sku_name` | `standard` (default) or `premium` for HSM-protected keys | Platform operator |
+| `soft_delete_retention_days` | 7 to 90, default 90. **Fixed at creation** | Approver |
+| `purge_protection` | Default true. **Cannot be turned off once on** | Approver |
+| `diagnostic_settings` | Default empty, which collects no logs. Set a Log Analytics workspace (step 3) | Monitoring owner |
+| `lock` | Default null, which creates no lock. Set `{}` (step 3) | Platform operator |
+| `trusted_service_access_enabled` | Default false. True only with an approved exception that names a listed Azure service that needs it. The `KV_STD_003` policy rule still denies the plan, because no exception route is built | Identity and security owner |
+| `enable_telemetry` | Default false. Azure Verified Module usage telemetry | Platform operator |
+| Deployer identity | Rights to create the resources. A lock needs [`Microsoft.Authorization/locks/*`](https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources#who-can-create-or-delete-locks). Other rights are not defined here | Identity and security owner |
+| State backend | An approved remote backend, with separate state for each vault | Platform operator |
+
+Also supply recovery time and point objectives, alert thresholds, an alert
+action group, approvers and an escalation path.
+
+### Decide before you create it
+
+| Choice | What is lost | How to avoid it |
+| --- | --- | --- |
+| `purge_protection` | Once on, [nobody can disable or override it](https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview). A deleted vault stays, and its name stays taken, until retention ends. Setting `false` later does not turn it off | Keep it on. Set `false` only for a throwaway test vault, before first creation |
+| `soft_delete_retention_days` | It [cannot be changed after creation](https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview). It sets how long you can recover a deleted vault or item | Agree the number before the first apply |
+| Purge, without purge protection | The vault or item is permanently lost | Do not purge. Restrict purge permission |
+| `name`, `location`, `resource_group_name` | We infer a change replaces the vault (untested). The old vault is soft-deleted with its items, and the new one is empty | Reject plans that replace or destroy the vault. Build a second vault and move consumers |
+| Backup of an item | [A backup copy cannot be revoked](https://learn.microsoft.com/en-us/azure/key-vault/general/backup) | Record a backup decision per vault |
+| Moving the subscription to another tenant | The vault becomes [inaccessible](https://learn.microsoft.com/en-us/azure/key-vault/general/move-subscription) and role assignments are [permanently deleted](https://learn.microsoft.com/en-us/azure/role-based-access-control/troubleshooting) | Plan it first. See the [runbook](../../runbooks/key-vault.md#access-denied-401-or-403) |
+| Region | Brazil South, Brazil Southeast, West US 3 and unpaired regions have [no cross-region replication or failover](https://learn.microsoft.com/en-us/azure/reliability/reliability-key-vault) | Check your recovery targets before you choose |
 
 ## Logical diagram
 
-**Private Key Vault, logical view.** Maturity: guidance; not deployed. Version
-0.1, 2026-12-08; owner as above.
-[Source](../../diagrams/private-key-vault-logical.mmd).
+**Private Key Vault, logical view.** Maturity: buildable, not deployed. Version
+0.2, 2026-12-09, owner as above.
+[Source](../../diagrams/private-key-vault-logical.mmd). Related:
+[ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md)
+(recommended, not accepted).
 
 ```mermaid
 flowchart LR
@@ -93,247 +131,356 @@ flowchart LR
   class app,operator,identity,arm,dns,logs external
 ```
 
-Legend: "In code" marks what the module is designed to configure; nothing is
-verified in Azure. "External" is supplied by someone else. Subgraphs mark trust
-boundaries.
-
-Text description: an application gets a token from Microsoft Entra ID, resolves
-the vault name through external private DNS and reaches the vault through the
-private endpoint. Operators manage the vault through Azure Resource Manager and
-work with its data over the private path. Audit logs reach a workspace only
-when a diagnostic setting is configured. The diagram has not been visually
-reviewed against the diagram standard.
-
-| Component | Azure choice | What it does | Required or optional | Owner role |
-| --- | --- | --- | --- | --- |
-| Vault | Key Vault, Standard or Premium | Holds secrets, keys and certificates | Required | Secrets and key platform |
-| Private connectivity | Private endpoint and DNS zone group created by the module; private DNS zone and its links external | Private path and name resolution | Required | Network platform |
-| Access | Azure RBAC role assignments, external | Authorises data operations | Required | Identity and application owners |
-| Audit | Diagnostic setting to Log Analytics | Records vault operations | Recommended for production; off by default | Monitoring and security |
-
-| From | To | Interaction | Protocol and identity |
-| --- | --- | --- | --- |
-| Application | Vault | Read secrets or use keys | HTTPS; managed identity with a data role |
-| Operator | Vault | Manage items | HTTPS over the private path; Entra identity with a data role |
-| Deployment tooling | Azure Resource Manager | Create and change the vault | HTTPS; Entra identity with control-plane rights |
+Legend: "In code" is what the module is designed to configure. "External" comes
+from someone else. Subgraphs are trust boundaries. In words, applications get a
+token, resolve the name and reach the vault through the private endpoint, while
+management goes through Azure Resource Manager.
 
 ## Assumptions, dependencies and constraints
 
+This pattern assumes one region and clients that can use Microsoft Entra ID.
+
+| Dependency or constraint | Provided by | How to check |
+| --- | --- | --- |
+| Terraform 1.11 or later (below 2.0), AzureRM 4.81 or later (below 5.0) and AzAPI 2.12 or later (below 3.0) | Platform operator | The local checks in step 2 pass |
+| Subnet, `privatelink.vaultcore.azure.net` zone, zone links and routes | Network owner | The vault name resolves to a private address from every client network |
+| A network path to the private endpoint for operators and pipelines that add items | Network owner | A secret list succeeds from that network |
+| A Log Analytics workspace and a monitor action group | Monitoring owner | Step 6 passes |
+| Role assignments. Nobody can read or write data until granted | Identity and security owner | Step 8 passes |
+
 The vault firewall applies
 [only to data plane operations](https://learn.microsoft.com/en-us/azure/key-vault/general/network-security),
-so management through Azure Resource Manager still works when public access is
-disabled. The
+so management through Azure Resource Manager still works. The
 [public DNS name still resolves](https://learn.microsoft.com/en-us/azure/key-vault/general/private-link-service)
-with a private endpoint; this is by design. Trusted-services bypass
-[continues to apply with public access disabled](https://learn.microsoft.com/en-us/azure/key-vault/general/network-security),
+with a private endpoint. The trusted-services bypass, if on,
+[applies even with public access disabled](https://learn.microsoft.com/en-us/azure/key-vault/general/network-security),
 unless a network security perimeter in `SecuredByPerimeter` mode overrides it.
-Azure DevOps is not a trusted service.
+Azure DevOps is not a trusted service. A vault allows
+[64 private endpoints](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits).
 
-| Dependency | Provided by / owner | Constraint and verification |
-| --- | --- | --- |
-| Resource group, tenant ID, name | Platform operator | Names are globally unique. A soft-deleted vault's name cannot be reused |
-| Subnet and `privatelink.vaultcore.azure.net` zone with links | Network owner | Zone name is for Azure public cloud. Resolve to a private address from every client network; test expected denials |
-| Role assignments | Identity and application owners | Nobody can read or write data until granted. Assign at vault scope with the narrowest role |
-| Network path for adding secrets and keys | Network and platform owners | Deployment agents and operators need to reach the private endpoint |
-| Log Analytics workspace | Monitoring owner | Needed for audit logs and alerts |
+## Build it
 
-Role guidance, from the
-[Azure RBAC guide](https://learn.microsoft.com/en-us/azure/key-vault/general/rbac-guide):
+These steps are untested. Commands other than `terraform`, log operation names,
+property names and the Defender plan name are unverified: they have not been run
+and have no recorded source check. No commands are supplied for backend setup.
 
-- `Key Vault Secrets User` reads secrets. `Key Vault Secrets Officer`,
-  `Key Vault Crypto Officer` and `Key Vault Certificates Officer` manage items.
-  `Key Vault Crypto User` and `Key Vault Crypto Service Encryption User` use
-  keys.
-- `Key Vault Contributor` has no data access.
-- Microsoft does not recommend assigning roles on individual keys, secrets or
-  certificates.
-- Assignments are limited to
-  [5,000 per subscription](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits).
-- Microsoft recommends
-  [eligible, just-in-time roles with approval and multifactor authentication](https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault)
-  for people.
+1. **Decide and record.** The platform operator records the application, region,
+   environment, tenant, name, tier, retention days and purge protection. The
+   approver agrees the retention days (KV-STD-009) and purge protection.
+   - List existing vaults and compare them with the vault records. Repeat for
+     each subscription you use.
 
-## Golden component and parameters
+     ```sh
+     az keyvault list --subscription <subscription-id> \
+       --query "[].{name:name, location:location, tags:tags}" -o table
+     ```
 
-| Field | Value |
-| --- | --- |
-| Implementation status | Module and single-service root exist. Maturity stays guidance: no policy controls and no Azure test |
-| Terraform component | [`infra/terraform/modules/security/key-vault/`](../../../infra/terraform/modules/security/key-vault/README.md) |
-| Version or revision | Wraps the Azure Verified Module `avm-res-keyvault-vault` 0.13.2, which is before version 1.0; the module itself is not versioned |
-| Preconfigured baseline | Fixed in code: Azure RBAC, public network access off, network rules deny by default, tagged private endpoint with DNS zone group, soft delete, access for VM deployment, disk encryption and template deployment off, required tags |
+   - It worked if the new vault serves exactly one application, region,
+     environment and tenant, and no other application will use it (KV-STD-001).
+   - Compare your recovery targets with the
+     [regional behaviour](../../runbooks/key-vault.md#zone-or-regional-failure).
+     If it cannot meet them, stop. This pattern has no other regional design.
+2. **Run the local checks** in `infra/terraform/examples/key-vault/`. It worked
+   if all pass. They use mock providers.
 
-The module creates the vault with API version `2026-02-01`. Microsoft's current
-recommended stable version is
-[`2026-05-15`](https://learn.microsoft.com/en-us/azure/key-vault/general/whats-new);
-`2026-02-01` is not among the versions that retire.
+   ```sh
+   terraform init -backend=false
+   terraform validate
+   terraform test
+   ```
 
-### Deployment entrypoint
+3. **Plan and check.** Put the values from "What you supply" in a
+   `terraform.tfvars` file that is kept out of git. Include these two, which are
+   off by default:
 
-| Field | Value |
-| --- | --- |
-| Root configuration or deployment mechanism | [Single-service root](../../../infra/terraform/examples/key-vault/README.md) |
-| Terragrunt orchestration | None exists |
-| Prerequisites | Terraform 1.11 or later (below 2.0), AzureRM 4.81 or later (below 5.0) and AzAPI 2.12 or later (below 3.0). Deployment permissions not defined |
-| State and migration | Gap: backend, locking, state key and ownership not defined |
-| Deployment steps | Gap: the root README covers local validation and tests only; do not deploy from this document |
-| Verification evidence | Mock-provider tests exist. No plan or deployment against Azure has been run |
+   ```hcl
+   lock = {}
+   diagnostic_settings = {
+     audit = {
+       workspace_resource_id = "<log-analytics-workspace-id>"
+     }
+   }
+   ```
 
-[variables.tf](../../../infra/terraform/modules/security/key-vault/variables.tf)
-is authoritative for names, types and validation. The
-[module README](../../../infra/terraform/modules/security/key-vault/README.md#defaults-to-check)
-gives the basis for each default.
+   Configure the backend, initialise, and save the plan.
 
-| Input | Type and default | Constraint | Operator reason |
-| --- | --- | --- | --- |
-| `name`, `location`, `parent_id`, `tenant_id`, `tags` | Strings and map; required | Name 3 to 24 characters; existing resource group; GR-003 tag keys | Identify, place and attribute the vault |
-| `private_endpoint_subnet_id`, `private_dns_zone_id` | Strings; required | Existing subnet and zone | Private path |
-| `sku_name` | String; default `standard` | `standard` or `premium`. The wrapped module's own default is `premium` | Premium for HSM-protected keys |
-| `soft_delete_retention_days` | Number; default 90 | 7 to 90. **Cannot be changed after creation** | Recovery window |
-| `purge_protection` | Boolean; default true | **Irreversible once enabled.** Set false only for a throwaway test vault, before first creation | Stops early purge |
-| `trusted_service_access_enabled` | Boolean; default false | Enable only with an approved exception | Dependency on a trusted service |
-| `diagnostic_settings` | Map; default empty, so **no logs are collected** | Log Analytics only; entries default to `allLogs` and `AllMetrics`. **Set for production** | Audit trail |
-| `lock` | Object; default null (off) | `CanNotDelete` only; applies to the vault | Delete protection |
-| `enable_telemetry` | Boolean; default false | None | Module usage telemetry |
+   ```sh
+   terraform plan -var-file=terraform.tfvars -out=<file>
+   terraform show <file>
+   terraform show -json <file> > plan.json
+   ```
 
-Outputs are `id`, `name` and `uri`. The module has no input for access policies,
-public access, IP or virtual network rules, network security perimeter,
-TLS version, role assignments, alerts, Event Grid subscriptions, Microsoft
-Defender or rotation policies. A change to the baseline above needs
-architecture review.
+   - It worked if the plan creates the vault, private endpoint, DNS zone group,
+     diagnostic setting and lock.
+   - Check that the planned retention equals the agreed days (KV-STD-009) and
+     purge protection is on.
+   - Reject a plan that replaces or destroys the vault. No policy rule checks
+     this, so a person reads the plan.
+   - Run the [policy checks](../../../infra/policy-as-code/KeyVault.md) from the
+     repository root. It worked if both report no failure. A plan with no vault
+     also passes, so confirm the vault is in the plan.
 
-## Implementation variants
+     ```sh
+     opa eval --input <path-to>/plan.json --data infra/policy-as-code/opa/key-vault \
+       --fail-defined 'data.keyvault.guardrails.deny[_]'
+     checkov -f <path-to>/plan.json --framework terraform_plan \
+       --external-checks-dir infra/policy-as-code/checkov/key-vault/checks \
+       --check 'CKV_AAC_KV_*' --skip-download
+     ```
 
-| Variant | When it fits | Zone failure and recovery behaviour | Status and impact |
-| --- | --- | --- | --- |
-| Single vault, Standard | Baseline | [Zone redundancy is automatic](https://learn.microsoft.com/en-us/azure/reliability/reliability-key-vault). A zone failure loses no data; writes might be temporarily unavailable | In the module; not deployed or tested |
-| Premium | HSM-protected keys | As above | Selectable in the module; HSM key design not supplied |
-| Microsoft-managed regional replication | Region has a pair in the same geography | Replication is asynchronous, so data can be lost. Only Microsoft triggers failover, and the vault is then read-only | Service behaviour; no module setting. Not available in every region |
-| Own multiregion design | Critical workloads that cannot wait for Microsoft | Separate vaults, kept in step with backup and restore, with application failover logic | Not designed |
-| Managed HSM | Single-tenant HSM need | Not assessed | Not designed |
+   - Both files are sensitive. Never commit them, state or real IDs.
 
-Microsoft states there is
-[no cross-region replication or failover](https://learn.microsoft.com/en-us/azure/reliability/reliability-key-vault)
-for Brazil South, Brazil Southeast, West US 3 or unpaired regions. After a
-Microsoft-triggered failover, which happens "after a significant delay" on a
-best-effort basis, you can read items and use keys but cannot change vault
-properties, access policies or firewall settings.
+4. **Apply that file** once your change approval allows it. It worked if the
+   apply finishes without errors.
 
-## Design considerations
+   ```sh
+   terraform apply <file>
+   ```
 
-| Domain | Consideration, trade-off or gap |
-| --- | --- |
-| Reliability | Microsoft recommends [caching secrets and retrying with exponential backoff](https://learn.microsoft.com/en-us/azure/reliability/reliability-key-vault). Recovery targets are a gap. |
-| Security | A private path does not replace authorisation. Microsoft recommends [clients pinned to TLS 1.2 or 1.3](https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault); the module sets no minimum. Microsoft Defender for Key Vault is [recommended and paid](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-key-vault-introduction). |
-| Cost Optimization | Microsoft says [extra vaults add no cost](https://learn.microsoft.com/en-us/azure/well-architected/security/application-secrets); private endpoints, logging, Defender and operations still do. HSM costs more. Pricing was not checked. |
-| Operational Excellence | Someone must own alerts, expiry, rotation and recovery. See the [runbook](../../runbooks/key-vault.md). |
-| Performance Efficiency | Transaction limits apply [per vault per region, and per subscription](https://learn.microsoft.com/en-us/azure/key-vault/general/service-limits). Exceeding them returns HTTP 429. Demand is a gap. |
-| Identity | The module creates no role assignments. [Role changes can take up to 10 minutes](https://learn.microsoft.com/en-us/azure/role-based-access-control/troubleshooting) to apply; managed identity membership changes can take several hours. |
-| Network | The module creates the private endpoint and its DNS zone group, not the subnet, DNS zone, zone links or routes. A vault allows [64 private endpoints](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits). |
-| Data | Store certificates as certificate objects, not secrets. A secret has no expiry unless you set one, and [an expired secret can still be retrieved](https://learn.microsoft.com/en-us/azure/key-vault/secrets/about-secrets); disable it to stop retrieval. |
-| Operations | Secret rotation is not built in: Microsoft describes [Event Grid with a function](https://learn.microsoft.com/en-us/azure/key-vault/secrets/secure-secrets) and two credentials for no downtime. |
+5. **Confirm what Azure holds.**
 
-Microsoft's pages conflict on backup. The
-[secure Key Vault guidance](https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault)
-says to enable it; the
-[backup page](https://learn.microsoft.com/en-us/azure/key-vault/general/backup)
-says to back up secrets only with a critical business justification. A backup
-copy cannot be revoked. Treat backup as a recorded decision per vault.
+   ```sh
+   az keyvault show --name <vault-name> --query "{id:id, tags:tags,
+     days:properties.softDeleteRetentionInDays,
+     purge:properties.enablePurgeProtection,
+     rbac:properties.enableRbacAuthorization,
+     public:properties.publicNetworkAccess,
+     bypass:properties.networkAcls.bypass}"
+   az network private-endpoint show --name pep-<vault-name> \
+     --resource-group <resource-group> --query tags
+   az lock list --resource-group <resource-group> \
+     --resource-name <vault-name> \
+     --resource-type Microsoft.KeyVault/vaults -o table
+   ```
+
+   It worked if all of these are true. Keep the `id` as `<vault-id>`.
+   - Retention equals the agreed days (KV-STD-009). If not, stop before storing
+     anything. Only a new vault can change it.
+   - Purge protection and RBAC are `true`, public access is `Disabled` and
+     bypass is `None`.
+   - Both tag outputs show the four keys with non-blank values (KV-REQ-007).
+   - The lock list shows a `CanNotDelete` lock (KV-STD-008).
+
+6. **Prove the audit logs and create the alerts.** The monitoring owner does
+   this, with a named responder in the action group.
+   1. Query the workspace. Allow
+      [up to 90 minutes](https://learn.microsoft.com/en-us/azure/key-vault/general/migrate-api-version)
+      after the setting is created. It worked if rows appear (KV-STD-006). A
+      resource-specific workspace uses the `AZKVAuditLogs` table, so change the
+      queries here to match.
+
+      ```kusto
+      AzureDiagnostics
+      | where ResourceProvider == "MICROSOFT.KEYVAULT" and Category == "AuditEvent"
+      | take 10
+      ```
+
+   2. Create one metric alert for each row below. The metrics and the first
+      three thresholds are
+      [Microsoft's suggestions](https://learn.microsoft.com/en-us/azure/key-vault/general/alert).
+      You supply the counts and the other error codes.
+
+      | Alert | `--condition` value |
+      | --- | --- |
+      | Availability (KV-REQ-013) | `avg Availability < 100` |
+      | Latency (KV-REQ-013) | `avg ServiceApiLatency > 1000` |
+      | Saturation (KV-REQ-013) | `avg SaturationShoebox > 75` |
+      | Errors (KV-REQ-013) | `count ServiceApiResult > <count> where StatusCode includes <codes>` |
+      | Access failures (KV-STD-006) | `count ServiceApiResult > <count> where StatusCode includes 401 or 403` |
+
+      ```sh
+      az monitor metrics alert create --name <alert-name> \
+        --resource-group <resource-group> --scopes <vault-id> \
+        --window-size 5m --evaluation-frequency 1m \
+        --condition "<condition>" --action <action-group-id>
+      ```
+
+   3. Create a log search alert on item deletions (KV-STD-006) in the portal,
+      firing on any row:
+
+      ```kusto
+      AzureDiagnostics
+      | where ResourceProvider == "MICROSOFT.KEYVAULT" and Category == "AuditEvent"
+      | where OperationName in ("SecretDelete", "KeyDelete", "CertificateDelete")
+      ```
+
+   4. Create an activity log alert on vault deletion (KV-STD-006):
+
+      ```sh
+      az monitor activity-log alert create --name <alert-name> \
+        --resource-group <resource-group> \
+        --scope /subscriptions/<subscription-id> \
+        --condition category=Administrative and operationName=Microsoft.KeyVault/vaults/delete \
+        --action-group <action-group-id>
+      ```
+
+   5. Send a test notification from the action group in the portal. It worked if
+      the named responder acknowledges it (KV-REQ-013). Step 11 tests the access
+      failure and item deletion alerts. The
+      [rehearsal](../../runbooks/key-vault.md#recovery-rehearsal) tests vault
+      deletion.
+7. **Turn on Defender for Key Vault** (KV-STD-010). The identity and security
+   owner does this. It is
+   [paid](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-key-vault-introduction),
+   and this command changes the plan for the whole subscription. Get approval
+   first. A non-production environment may skip it only when the security owner
+   records acceptance of the risk.
+
+   ```sh
+   az security pricing create --name KeyVaults --tier standard \
+     --subscription <subscription-id>
+   az security pricing show --name KeyVaults \
+     --subscription <subscription-id> --query pricingTier
+   ```
+
+   It worked if the second command returns `Standard`.
+8. **Assign data roles** at vault scope (KV-REQ-008). The identity and security
+   owner picks the narrowest role from the
+   [RBAC guide](https://learn.microsoft.com/en-us/azure/key-vault/general/rbac-guide):
+   - Applications: `Key Vault Secrets User` to read secrets. For keys,
+     `Key Vault Crypto User` or `Key Vault Crypto Service Encryption User`.
+   - Item owners: `Key Vault Secrets Officer`, `Key Vault Crypto Officer` or
+     `Key Vault Certificates Officer`.
+   - People: Microsoft recommends
+     [eligible, just-in-time roles with approval and multifactor authentication](https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault).
+
+   ```sh
+   az role assignment create --assignee-object-id <principal-object-id> \
+     --assignee-principal-type <principal-type> \
+     --role "<role-name>" --scope <vault-id>
+   ```
+
+   Wait for the role to apply, which
+   [can take 10 minutes](https://learn.microsoft.com/en-us/azure/role-based-access-control/troubleshooting).
+   It worked if each identity can do its task and a read-only identity is
+   refused a write.
+9. **Name an owner for each item and rehearse rotation** before production use.
+   Follow [check owners and rehearsals](../../runbooks/key-vault.md#check-owners-and-rehearsals).
+   It worked if every item has a record with an owner and a passed rehearsal.
+10. **Check each client** caches and backs off. Follow
+    [check that clients tolerate throttling](../../runbooks/key-vault.md#check-that-clients-tolerate-throttling).
+    It worked if both checks there pass.
+11. **Test**, then run the
+    [recovery rehearsal](../../runbooks/key-vault.md#recovery-rehearsal) outside
+    production. It worked if every result matches.
+
+    | Test | Expected result |
+    | --- | --- |
+    | Resolve `<vault-name>.vault.azure.net` from a client network | A private address |
+    | Run `az keyvault secret list --vault-name <vault-name>` from a network with no private path | Refused |
+    | Run it from a client network with an identity that has no role, often enough to pass your alert count | Refused, and the responder receives the access failure alert |
+    | Create a test secret, then delete it | The responder receives the deletion alert |
 
 ## Requirement inheritance
 
-IDs are those of the [resource standard](../../standards/key-vault.md): an
-`also_required` line, or the old ID a must replaced. "Inherited" means the
-component or pattern carries it, not that it is met or verified.
-All entries are recommended, not accepted.
+"Inherited" means the module or this pattern carries the requirement, not that it
+is met. All are recommended, not accepted.
 
-Inherited with no further note: KV-REQ-001, KV-REQ-002, KV-REQ-004, KV-REQ-005, KV-REQ-007.
+Inherited with no further note: KV-STD-002, KV-STD-004.
 
 | ID | Disposition | Reason |
 | --- | --- | --- |
-| KV-REQ-003 | Inherited | Pattern level only. The component creates one vault and cannot decide how vaults are divided. |
-| KV-REQ-006 | Inherited | Pattern level only. The component accepts diagnostic settings and creates none by default. |
-| KV-REQ-008 | Not applicable | Outside the component. It creates no role assignments; identity and application owners grant them. |
-| KV-REQ-009 | Not applicable | Outside the component. It creates no secrets, keys or certificates; item owners handle lifecycle. |
-| KV-REQ-010 | Not applicable | Handled by the platform. Rehearsal is an operating activity. |
-| KV-REQ-011 | Not applicable | Outside the component. Caching and retry belong to consumer applications. |
-| KV-REQ-012 | Not applicable | Handled by the platform. The component has no multiregion or recovery configuration. |
-| KV-REQ-013 | Not applicable | Handled by the platform. The component creates no alerts. |
-| KV-REQ-014 | Inherited | Component level only. The component creates the vault with API version 2026-02-01; other tooling is the operator's. |
+| KV-STD-001 | Inherited | You do it (step 1 and [Run it](#run-it)). The module creates one vault and cannot decide how vaults are divided. |
+| KV-STD-003 | Inherited | The module defaults the bypass to off. Keep it off unless an approved exception names a listed Azure service that needs it. |
+| KV-STD-005 | Inherited | The module defaults purge protection to on. Set it off only for a throwaway test vault, before creation. |
+| KV-STD-006 | Inherited | You do it (steps 3 and 6). The module creates no diagnostic setting by default and no alerts. |
+| KV-STD-007 | Inherited | The module rejects blank required tags and passes them to the vault and private endpoint. |
+| KV-STD-008 | Inherited | You do it (steps 3 and 5). The module creates no lock unless you set `lock`. |
+| KV-STD-009 | Inherited | You do it (steps 1, 3 and 5). The module accepts 7 to 90 and defaults to 90. |
+| KV-STD-010 | Inherited | You do it (step 7). The module does not configure Defender. |
+| KV-REQ-007 | Inherited | The module tags both resources. You check them (step 5). |
+| KV-REQ-008 | Inherited | You do it (step 8 and [Run it](#run-it)). The module creates no role assignments. |
+| KV-REQ-009 | Inherited | You do it (step 9). No certificate rotation procedure is supplied. |
+| KV-REQ-010 | Inherited | You do it, using the [recovery rehearsal](../../runbooks/key-vault.md#recovery-rehearsal). |
+| KV-REQ-011 | Inherited | You do it (step 10). Client code is outside the module. |
+| KV-REQ-012 | Inherited | **Cannot be met by this pattern.** It has no regional recovery design, procedure or exercise. See [Gaps and limits](#gaps-and-limits). |
+| KV-REQ-013 | Inherited | You do it (step 6). |
+| KV-REQ-014 | Inherited | The module creates the vault with API version 2026-02-01. You check other tools ([Run it](#run-it)). |
 
-## Guardrail lifecycle mapping
+The [coverage register](../../standards/all-resources/coverage.yaml), entry
+`security/key-vault`, records partial GR-001 and GR-003 controls and none for
+GR-002. The [policy page](../../../infra/policy-as-code/KeyVault.md) says what
+each checks:
 
-**There are no Checkov checks, OPA policies or Azure Policy definitions for Key
-Vault.** The [coverage register](../../standards/all-resources/coverage.yaml), entry
-`security/key-vault`, records every guardrail as `none`. The module's input
-validation and tests are not guardrail controls. A future check must match the
-`azapi_resource` types the module creates, not `azurerm_key_vault`.
+- GR-001: public network access is `Disabled` on the vault.
+- GR-003: the four tags are on the vault and its private endpoint.
+- OPA only: the bypass is `None` (KV-STD-003), RBAC is on (KV-STD-004) and purge
+  protection is on (KV-STD-005).
 
-| Guardrail | Intent for this pattern | Status | Owner |
-| --- | --- | --- | --- |
-| [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | Public access off, private path and DNS | No control | Network and policy |
-| [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | TLS baseline on clients, identity-based access, key and secret lifecycle | No control | Security and policy |
-| [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Four required tags | No control | Governance and policy |
+## Run it
 
-Microsoft publishes
-[built-in Azure Policy definitions for Key Vault](https://learn.microsoft.com/en-us/azure/key-vault/policy-reference),
-including soft delete, deletion protection, RBAC permission model, public
-network access, private link, resource logs and expiry dates. Their effects and
-versions were not checked, and none is mapped, assigned or tested here.
+The platform operator owns configuration, alerts and recovery. Item owners own
+expiry and rotation. Application owners own caching, retries and repointing.
+Review cadence, thresholds and recipients are your inputs.
 
-## Tests and validation
+| Alert | Signal | Note |
+| --- | --- | --- |
+| Availability, latency, saturation, errors | [Metric alerts](../../runbooks/key-vault.md#signals) | Microsoft notes the availability alert wrongly includes long-running operations |
+| Access failures and deletions | Metric, log search and activity log alerts from step 6 | A vault with no logs raises no item deletion alert |
+| Expiry | [Event Grid events](../../runbooks/key-vault.md#expiry-and-rotation) | You subscribe yourself |
+| Threats | Defender for Key Vault alerts | Routing to a responder is untested |
 
-Mock-provider tests exist for the module and root, and
-`scripts/tests/test_secure_module_settings.py` pins the settings passed to the
-wrapped module. They do not contact Azure. None of these has been run:
+Make every vault change through a saved, checked plan (step 3). Portal or CLI
+changes can differ from state.
 
-| Requirement or control | Recommended test and expected result | Evidence / status | Owner |
-| --- | --- | --- | --- |
-| Private access | Approved networks resolve and connect; public and unapproved paths fail | Not run | Network owner |
-| Authorisation | Each identity can do only its role's operations | Not run | Security owner |
-| Audit | Operations appear in the workspace and alerts reach responders | Not run | Monitoring owner |
-| Recovery | Recover a deleted secret and, outside production, a deleted vault | Not run | Platform operator |
-| Rotation | Rotate a secret with no consumer outage | Not run | Application owner |
-| Guardrails | Compliant and non-compliant cases for Checkov, OPA and Azure Policy | No controls exist | Policy engineer |
+| Change | How to do it safely |
+| --- | --- |
+| Add an application | Do not. Create another vault (step 1) |
+| Add or change access | Assign at vault scope. On your review cadence, run the [access review](../../runbooks/key-vault.md#access-review) |
+| Remove a role assignment | The lock [blocks deleting role assignments](https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources) in its scope. The person you name lifts the lock, removes the assignment, then applies to restore it |
+| Update tools that manage the vault | Run the [tool version check](../../runbooks/key-vault.md#check-management-tool-versions) |
+| Remove the vault | [Remove a vault](../../runbooks/key-vault.md#remove-a-vault) |
 
-## Operations
+Who may lift the lock is your input. For recovery, use the
+[runbook](../../runbooks/key-vault.md). It is untested.
 
-The platform owner must configure audit logging, alerts, role reviews, expiry
-notifications and recovery rights. Application owners own caching, retries,
-rotation and failover. The [runbook](../../runbooks/key-vault.md) covers access
-loss, throttling, deletion recovery, regional failure and compromise. It is
-untested, and thresholds, targets and approvers are your inputs.
+## Gaps and limits
 
-Control-plane API versions before `2026-02-01`
-[retire on 27 February 2027](https://learn.microsoft.com/en-us/azure/key-vault/general/migrate-api-version).
-Check any other tooling that manages the vault. Microsoft lists
-[Azure CLI 2.90.0 or later and Az PowerShell 16.3.0 or later](https://learn.microsoft.com/en-us/azure/key-vault/general/access-control-default).
+- **No regional recovery design (KV-REQ-012).** Microsoft-managed failover is
+  [triggered only by Microsoft](https://learn.microsoft.com/en-us/azure/reliability/reliability-key-vault),
+  can lose recent changes and leaves the vault read-only. A design with separate
+  vaults, item copies and application failover is not written. Recovery targets
+  are not set.
+- **Controls are partial.** No policy rule checks the private endpoint, DNS,
+  reachability, encryption, TLS, the lock, retention, diagnostic logs, alerts,
+  Defender or a plan that deletes the vault. Vaults declared with `azurerm`,
+  `azapi_update_resource` or other tools are not matched.
+- **Azure Policy:** the two definitions default to `Audit`, which does not stop
+  creation. Their aliases are not verified, and neither is assigned or evaluated.
+  Microsoft also publishes
+  [built-in definitions](https://learn.microsoft.com/en-us/azure/key-vault/policy-reference),
+  whose effects were not checked.
+- **No Azure test has run.** A
+  [test kit](../../../infra/tests/azure/key-vault/README.md) exists. It reads
+  back KV-STD-002, 003, 004, 005, 007, 008 and 009 on one throwaway deployment.
+  No step or alert here has been tested.
+- **The lock is not a destroy guard.** We infer `terraform destroy` removes the
+  lock before the vault (untested). Reject destroy plans by reading them.
+- **No certificate rotation procedure**, and no rotation automation. Microsoft
+  describes [Event Grid with a function](https://learn.microsoft.com/en-us/azure/key-vault/secrets/secure-secrets)
+  for secrets.
+- **TLS:** the module sets no minimum. Microsoft recommends
+  [clients pinned to TLS 1.2 or 1.3](https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault).
+- **Capacity:** [transaction limits](https://learn.microsoft.com/en-us/azure/key-vault/general/service-limits)
+  apply per vault and per subscription. Demand is not estimated, and no load test
+  exists. Subscriptions allow
+  [a limited number of role assignments](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits).
+- **Backup:** Microsoft's pages conflict. The
+  [secure Key Vault guidance](https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault)
+  says to enable it. The
+  [backup page](https://learn.microsoft.com/en-us/azure/key-vault/general/backup)
+  limits secret backup to critical business need.
+- **Not designed:** Managed HSM, customer-managed key integrations (many require
+  purge protection), certificate authorities, network security perimeter and
+  just-in-time access setup.
+- No ADR or selection guide records the choices here. Service level agreement
+  values and region and SKU availability were not checked.
 
-## Known limitations
+## Sources
 
-- No Azure test and no policy controls.
-- No role assignments, alerts, expiry subscriptions, rotation, backup,
-  Defender or regional recovery in code.
-- Audit logging is off unless you set `diagnostic_settings`.
-- Managed HSM, customer-managed key integrations and certificate authority
-  design are not covered. Many customer-managed key integrations require purge
-  protection.
-- Pricing, service level agreement values and region and SKU availability were
-  not checked.
-
-## Related artefacts and sources
-
-- [Reference architecture](../../reference-architectures/security/secrets-key-management-platform.md),
-  [runbook](../../runbooks/key-vault.md),
-  [Microsoft recommendations and our answer](../../standards/key-vault.md#also-advised-by-microsoft)
-  and [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md)
-  (Recommended). No Key Vault ADR or selection guide exists.
-- Microsoft publishes no Well-Architected service guide for Key Vault. The
-  pillar grouping in the recommendations register is this repository's.
-- Microsoft Learn, checked 2026-12-08 and not verified in a deployment:
-  [secure Key Vault](https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault),
-  [reliability](https://learn.microsoft.com/en-us/azure/reliability/reliability-key-vault),
-  [service limits](https://learn.microsoft.com/en-us/azure/key-vault/general/service-limits),
-  [network security](https://learn.microsoft.com/en-us/azure/key-vault/general/network-security),
-  [private link](https://learn.microsoft.com/en-us/azure/key-vault/general/private-link-service),
-  [soft delete](https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview),
-  [Azure RBAC](https://learn.microsoft.com/en-us/azure/key-vault/general/rbac-guide).
+Microsoft statements link to their Microsoft Learn pages. The module uses API
+version `2026-02-01`. Microsoft's
+[recommended stable version](https://learn.microsoft.com/en-us/azure/key-vault/general/whats-new)
+was `2026-05-15` when checked. Microsoft publishes no Well-Architected service
+guide for Key Vault. Our answers to other Microsoft recommendations are in the
+[resource standard](../../standards/key-vault.md#also-advised-by-microsoft).
