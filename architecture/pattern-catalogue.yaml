@@ -94,7 +94,7 @@ patterns:
     reference_architecture: architecture/reference-architectures/security/secrets-key-management-platform.md
     pattern_doc: architecture/patterns/security/private-key-vault.md
     terraform_root: infra/terraform/examples/key-vault
-    maturity: guidance
+    maturity: buildable
     context: The secret and key store for one application, region and environment.
     problem: >-
       Keeps secrets, keys and certificates out of code and configuration,

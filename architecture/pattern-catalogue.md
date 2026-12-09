@@ -121,7 +121,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 
 | I need | Name | Reference architecture | Pattern doc | Terraform | Maturity |
 | --- | --- | --- | --- | --- | --- |
-| To keep secrets and keys | [`security-keyvault-private`](#security-keyvault-private) | [Yes](reference-architectures/security/secrets-key-management-platform.md) | [Yes](patterns/security/private-key-vault.md) | [Yes](../infra/terraform/examples/key-vault/README.md) | guidance |
+| To keep secrets and keys | [`security-keyvault-private`](#security-keyvault-private) | [Yes](reference-architectures/security/secrets-key-management-platform.md) | [Yes](patterns/security/private-key-vault.md) | [Yes](../infra/terraform/examples/key-vault/README.md) | buildable |
 | To control who and what can access Azure | [`security-identity-standard`](#security-identity-standard) | [Yes](reference-architectures/security/platform-identity-access.md) | No | No | planned |
 | To find security weaknesses and route threat alerts | [`security-defender-standard`](#security-defender-standard) | [Yes](reference-architectures/security/cloud-security-posture-threat-protection-platform.md) | No | No | planned |
 | To sign up and sign in customers of my applications | [`security-externalid-standard`](#security-externalid-standard) | [Yes](reference-architectures/security/microsoft-entra-external-id-platform.md) | No | No | planned |

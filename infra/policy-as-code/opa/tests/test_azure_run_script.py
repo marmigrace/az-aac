@@ -1,4 +1,4 @@
-"""Tests for the shared runner in infra/tests/azure, for all three services, and
+"""Tests for the shared runner in infra/tests/azure, for all four services, and
 for setup-groups.sh. Stub az, terraform, opa, checkov and as-built commands
 stand in for the real ones. Nothing here calls Azure.
 
@@ -25,19 +25,18 @@ REPO = Path(__file__).resolve().parents[4]
 KIT = REPO / "infra/tests/azure"
 sys.path.insert(0, str(REPO / "scripts"))
 import check_as_built  # noqa: E402
+import check_names  # noqa: E402
 
 pytestmark = pytest.mark.skipif(
     not all(shutil.which(t) for t in ("jq", "rsync", "git", "bash")), reason="needs bash, jq, rsync and git"
 )
 
 ANY_GUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
-SERVICES = ["event-hubs", "virtual-network", "container-registry"]
-GROUP = {
-    "event-hubs": "rg-aactest-evh-test-australiaeast-001",
-    "virtual-network": "rg-aactest-network-test-australiaeast-001",
-    "container-registry": "rg-aactest-acr-test-australiaeast-001",
-}
+SERVICES = ["event-hubs", "virtual-network", "container-registry", "key-vault"]
+# Built, not written out: a literal "key-vault": "<name>" pair reads as a secret to the scanner.
+GROUP = {s: f"rg-aactest-{short}-test-australiaeast-001" for s, short in zip(SERVICES, ["evh", "network", "acr", "kv"])}
 MARKER = {s: "aac-%s-test" % s for s in SERVICES}
+LOCKING = ["event-hubs", "key-vault"]
 
 COMMON = '''
 import json, os, sys, time
@@ -99,6 +98,12 @@ if a[:3] == ["eventhubs", "namespace", "delete"]:
     sys.stderr.write("(ScopeLocked) locked\\n"); sys.exit(1)
 if a[:3] == ["eventhubs", "namespace", "show"]:
     print(opt("--name")); sys.exit(0)
+if a[:2] == ["keyvault", "update"]:
+    stored(opt("--bypass"))
+if a[:2] == ["keyvault", "delete"]:
+    sys.stderr.write("(ScopeLocked) locked\\n"); sys.exit(1)
+if a[:2] == ["keyvault", "show"]:
+    print(opt("--name")); sys.exit(0)
 if a[0] == "network":
     # Event Hubs prerequisites: show fails until the matching create has run.
     words = [w for w in a[1:] if w in ("vnet", "subnet", "private-dns", "zone", "link")]
@@ -136,19 +141,26 @@ TERRAFORM = '''
 from common import *
 chdir = next(x for x in a if x.startswith("-chdir=")).split("=", 1)[1]
 a = [x for x in a if not x.startswith("-chdir=")]
+# Log without -chdir, so a test can look for "terraform apply".
+import common
+common.a = a
 log("terraform")
 st = load()
 service = os.path.basename(chdir)
 sub = a[0]
-MADE = {"event-hubs": ["ns", "pe"], "virtual-network": ["vnet", "nsg"], "container-registry": ["acr"]}[service]
+MADE = {"event-hubs": ["ns", "pe"], "virtual-network": ["vnet", "nsg"], "container-registry": ["acr"], "key-vault": ["kv", "pe"]}[service]
 TYPES = {"event-hubs": [("azurerm_eventhub_namespace", ""), ("azurerm_eventhub", ""), ("azurerm_private_endpoint", ""), ("azurerm_management_lock", "")],
          "virtual-network": [("azapi_resource", "Microsoft.Network/virtualNetworks@2024-07-01"),
                              ("azapi_resource", "Microsoft.Network/virtualNetworks/subnets@2024-07-01"),
                              ("azurerm_network_security_group", "")],
-         "container-registry": [("azurerm_container_registry", "")]}[service]
+         "container-registry": [("azurerm_container_registry", "")],
+         "key-vault": [("azapi_resource", "Microsoft.KeyVault/vaults@2026-02-01"),
+                       ("azapi_resource", "Microsoft.Network/privateEndpoints@2025-05-01"),
+                       ("azapi_resource", "Microsoft.Authorization/locks@2020-05-01")]}[service]
 ATTRIBUTE = {"event-hubs": "local_authentication_enabled", "virtual-network": "defaultOutboundAccess",
-             "container-registry": "anonymous_pull_enabled"}[service]
+             "container-registry": "anonymous_pull_enabled", "key-vault": "bypass"}[service]
 LOCK = "/subscriptions/" + GUID + "/resourceGroups/rg-aactest-evh-test-australiaeast-001/providers/Microsoft.EventHub/namespaces/ns/providers/Microsoft.Authorization/locks/lock-ns"
+KV_LOCK = "/subscriptions/" + GUID + "/resourceGroups/rg-aactest-kv-test-australiaeast-001/providers/Microsoft.KeyVault/vaults/kv/providers/Microsoft.Authorization/locks/lock-kv"
 def say(text, command):
     # Real Terraform colours its output unless told not to.
     if "-no-color" not in a and "-no-color" not in os.environ.get("TF_CLI_ARGS_" + command, ""):
@@ -192,6 +204,7 @@ if sub == "apply":
         # Someone else's registry appears in the group while the test runs.
         if os.environ.get("SC_SECOND_REGISTRY"): st["res"].append("acr2")
         if service == "event-hubs": st["locks"] = [LOCK]
+        if service == "key-vault": st["locks"] = [KV_LOCK]
         save(st)
         if os.environ.get("SC_SLEEP_IN_APPLY"):
             open(os.path.join(D, "ready"), "w").write("x"); time.sleep(60)
@@ -201,6 +214,8 @@ if sub == "apply":
     if kind == "unlock":
         st["locks"] = []; save(st); say("Apply complete! Resources: 0 added, 0 changed, 1 destroyed.", "apply"); sys.exit(0)
     if kind == "destroy":
+        # The Key Vault module removes its lock before anything else.
+        if service == "key-vault" and owned(): st["locks"] = []
         if st["locks"]:
             sys.stderr.write("Error: ScopeLocked\\n"); sys.exit(1)
         if owned(): st["res"] = [r for r in st["res"] if r not in MADE]; st["locks"] = []; save(st)
@@ -208,7 +223,7 @@ if sub == "apply":
 if sub == "output":
     if "-raw" in a: print("name-under-test"); sys.exit(0)
     names = {"event-hubs": ["event_hub_ids", "id", "name"], "virtual-network": ["id", "name", "subnet_ids"],
-             "container-registry": ["login_server", "registry_id"]}[service]
+             "container-registry": ["login_server", "registry_id"], "key-vault": ["id", "name", "uri"]}[service]
     for n in names:
         if "-no-color" in os.environ.get("TF_CLI_ARGS_output", ""): print('%s = "x"' % n)
         else: print('\\x1b[0m%s = "x"' % n)
@@ -216,7 +231,7 @@ if sub == "output":
 if sub == "state":
     if owned() and MADE[0] in st["res"]:
         print("module.m.%s.this" % TYPES[0][0])
-        if st["locks"]: print("module.m.azurerm_management_lock.this")
+        if st["locks"]: print("module.m.azapi_resource.lock[0]" if service == "key-vault" else "module.m.azurerm_management_lock.this")
     sys.exit(0)
 sys.stderr.write("unexpected terraform call: %s\\n" % a); sys.exit(99)
 '''
@@ -238,7 +253,7 @@ print("Passed checks: 3, Failed checks: 0, Skipped checks: 0")
 AS_BUILT = '''
 from common import *
 log("as_built")
-requirement = {"event-hubs": "EH-STD-004", "virtual-network": "VNET-STD-003", "container-registry": "ACR-STD-005"}[a[0]]
+requirement = {"event-hubs": "EH-STD-004", "virtual-network": "VNET-STD-003", "container-registry": "ACR-STD-005", "key-vault": "KV-STD-003"}[a[0]]
 drift = load()["drift"]
 text = "| %s | %s |\\n" % (requirement, "failed: changed by hand" if drift else "passed")
 open(opt("--evidence"), "w").write(text)
@@ -310,6 +325,7 @@ STEPS = {
     "event-hubs": ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 PASS", "7 PASS", "8a PASS", "8b PASS", "8c PASS", "8d PASS"],
     "virtual-network": ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 SKIP", "7 PASS", "8c PASS", "8d PASS"],
     "container-registry": ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 PASS", "7 PASS", "8c SKIP", "8d PASS"],
+    "key-vault": ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 PASS", "7 PASS", "8c PASS", "8d PASS"],
 }
 
 
@@ -374,7 +390,7 @@ def interrupted(kit, service, sig):
 
 
 @pytest.mark.parametrize("sig", [signal.SIGINT, signal.SIGTERM, signal.SIGHUP])
-@pytest.mark.parametrize("service", ["virtual-network", "container-registry"])
+@pytest.mark.parametrize("service", ["virtual-network", "container-registry", "key-vault"])
 def test_a_signal_during_apply_still_tears_down(kit, service, sig):
     code, stdout, stderr = interrupted(kit, service, sig)
     assert code != 0
@@ -382,7 +398,7 @@ def test_a_signal_during_apply_still_tears_down(kit, service, sig):
     assert state(kit)["group"] is False
 
 
-@pytest.mark.parametrize("service", ["virtual-network", "container-registry"])
+@pytest.mark.parametrize("service", ["virtual-network", "container-registry", "key-vault"])
 def test_a_run_after_a_kill_does_not_delete_what_it_did_not_make(kit, service):
     interrupted(kit, service, signal.SIGKILL)
     left, before = state(kit)["res"], len(calls(kit))
@@ -408,6 +424,33 @@ def test_the_registry_kit_never_switches_off_prevent_destroy(kit):
     assert not any(line.startswith("terraform apply") and "destroy" in line for line in log)
 
 
+def test_each_key_vault_run_uses_a_new_name_that_follows_the_convention(kit):
+    # A destroyed vault keeps its name for 7 days, so a repeat run must not reuse it.
+    names = []
+    for work in ("work1", "work2"):
+        done = run(kit, "key-vault", work=kit.work.parent / work)
+        assert done.returncode == 0, done.stdout + done.stderr
+        used = {m for line in calls(kit) if line.startswith("terraform plan") for m in re.findall(r"-var name=(\S+)", line)}
+        names.extend(sorted(used - set(names)))
+    assert len(names) == 2, names
+    for name in names:
+        assert len(name) <= 24 and check_names.TOKEN.fullmatch(name) and check_names.wrong(name) == [], name
+
+
+def test_the_key_vault_kit_never_purges_or_recovers_a_vault(kit):
+    done = run(kit, "key-vault")
+    assert done.returncode == 0, done.stdout + done.stderr
+    given(kit, "key-vault", res=["kv"])
+    assert teardown(kit, "key-vault", "--remove-leftovers", "--keep-group").returncode == 0
+    used = [line for line in calls(kit) if line.startswith("az keyvault")]
+    assert sorted({line.split()[2] for line in used}) == ["delete", "show", "update"]
+    # The one delete is of the vault this run named, and the lock refused it.
+    (named,) = {m for line in calls(kit) for m in re.findall(r"-var name=(\S+)", line)}
+    assert all("--name %s" % named in line for line in used), used
+    scripts = "".join(p.read_text() for p in KIT.rglob("*.sh"))
+    assert not re.search(r"keyvault\s+(purge|recover|list-deleted)|deletedVaults|--recover", scripts)
+
+
 def test_a_second_registry_stops_the_run_deleting_anything(kit):
     kit.env["SC_SECOND_REGISTRY"] = "1"
     done = run(kit, "container-registry")
@@ -426,7 +469,7 @@ def test_a_registry_terraform_would_destroy_is_a_finding(kit):
 
 
 @pytest.mark.parametrize("extra", [[], ["--keep-group"]])
-@pytest.mark.parametrize("service,held", [("event-hubs", "vnet"), ("virtual-network", "nsg"), ("container-registry", "acr")])
+@pytest.mark.parametrize("service,held", [("event-hubs", "vnet"), ("virtual-network", "nsg"), ("container-registry", "acr"), ("key-vault", "kv")])
 def test_a_group_that_already_holds_something_is_refused_and_left_alone(kit, service, held, extra):
     given(kit, service, res=[held])
     done = run(kit, service, *extra)
@@ -437,7 +480,7 @@ def test_a_group_that_already_holds_something_is_refused_and_left_alone(kit, ser
     assert not any(line.startswith("terraform") or "create" in line for line in calls(kit))
 
 
-PRIMARY = {"virtual-network": "vnet", "container-registry": "acr"}
+PRIMARY = {"virtual-network": "vnet", "container-registry": "acr", "key-vault": "kv"}
 OWNER_LOCK = "/subscriptions/x/resourceGroups/g/providers/Microsoft.Authorization/locks/owner-lock"
 
 
@@ -445,13 +488,14 @@ OWNER_LOCK = "/subscriptions/x/resourceGroups/g/providers/Microsoft.Authorizatio
 @pytest.mark.parametrize("changes,flags,message", [
     ({"tag": ""}, ["--remove-leftovers"], "lacks the tag"),
     ({"tag": "aac-event-hubs-test"}, ["--remove-leftovers"], "lacks the tag"),
-    ({"res": ["kv"]}, ["--remove-leftovers"], "does not create"),
+    ({"res": ["FOREIGN"]}, ["--remove-leftovers"], "does not create"),
     ({"res": ["PRIMARY"]}, [], "does not create"),
     ({"res": ["PRIMARY"], "locks": [OWNER_LOCK]}, ["--remove-leftovers"], "lock the kit did not create"),
 ])
 def test_teardown_refuses_before_any_delete(kit, service, changes, flags, message):
     changes = dict(changes)
-    changes["res"] = [PRIMARY[service] if r == "PRIMARY" else r for r in changes.get("res", [])]
+    names = {"PRIMARY": PRIMARY[service], "FOREIGN": "acr" if service == "key-vault" else "kv"}
+    changes["res"] = [names.get(r, r) for r in changes.get("res", [])]
     given(kit, service, **changes)
     done = teardown(kit, service, *flags)
     assert done.returncode == 1
@@ -460,7 +504,7 @@ def test_teardown_refuses_before_any_delete(kit, service, changes, flags, messag
 
 
 @pytest.mark.parametrize("script", ["run.sh", "teardown.sh", "prerequisites.sh"])
-@pytest.mark.parametrize("service", ["key-vault", "../event-hubs", "event-hubs virtual-network"])
+@pytest.mark.parametrize("service", ["storage-account", "../event-hubs", "event-hubs virtual-network"])
 def test_an_unknown_service_is_refused_before_any_az_call(kit, script, service):
     args = ["australiaeast", "001", "stub-subscription"]
     if script == "run.sh":
@@ -495,6 +539,13 @@ BUILT = {
         "defaultOutboundAccess": False, "networkSecurityGroup": {"id": "/subscriptions/x/nsg"}}}]}},
     "container-registry": {"tags": TAGS, "sku": {"name": "Premium"}, "properties": {
         "publicNetworkAccess": "Disabled", "adminUserEnabled": False, "anonymousPullEnabled": False}},
+    "key-vault": {"tags": TAGS, "value": [{"id": "{resource}/providers/Microsoft.Authorization/locks/lock",
+                                           "properties": {"level": "CanNotDelete"}}],
+                  "properties": {"publicNetworkAccess": "Disabled", "enableRbacAuthorization": True,
+                                 "enablePurgeProtection": True, "softDeleteRetentionInDays": 7,
+                                 "networkAcls": {"bypass": "None", "defaultAction": "Deny"},
+                                 "privateEndpointConnections": [
+                                     {"properties": {"privateLinkServiceConnectionState": {"status": "Approved"}}}]}},
 }
 
 
@@ -503,6 +554,13 @@ BUILT = {
     ("virtual-network", lambda d: d["properties"]["subnets"][0]["properties"].pop("networkSecurityGroup"), "VNET-STD-002"),
     ("container-registry", lambda d: d["properties"].update(anonymousPullEnabled=True), "ACR-STD-005"),
     ("container-registry", lambda d: d["sku"].update(name="Basic"), "ACR-STD-001"),
+    ("key-vault", lambda d: d["properties"].update(publicNetworkAccess="Enabled"), "KV-STD-002"),
+    ("key-vault", lambda d: d["properties"]["networkAcls"].update(bypass="AzureServices"), "KV-STD-003"),
+    ("key-vault", lambda d: d["properties"].update(enableRbacAuthorization=False), "KV-STD-004"),
+    ("key-vault", lambda d: d["properties"].pop("enablePurgeProtection"), "KV-STD-005"),
+    ("key-vault", lambda d: d["tags"].pop("owner"), "KV-STD-007"),
+    ("key-vault", lambda d: d["value"].clear(), "KV-STD-008"),
+    ("key-vault", lambda d: d["properties"].update(softDeleteRetentionInDays=90), "KV-STD-009"),
 ])
 def test_as_built_passes_the_baseline_and_fails_a_change(service, change, requirement):
     spec, standard = mapping(service)
@@ -578,9 +636,9 @@ def test_setup_makes_the_groups_and_roles_once(setup):
     found = state(setup)
     assert {n: g["tag"] for n, g in found["groups"].items()} == {GROUP[s]: MARKER[s] for s in SERVICES}
     assert sorted(found["roles"]) == sorted(
-        [["Contributor", GROUP[s]] for s in SERVICES] + [["AAC test lock operator", GROUP["event-hubs"]]]
+        [["Contributor", GROUP[s]] for s in SERVICES] + [["AAC test lock operator", GROUP[s]] for s in LOCKING]
     )
-    assert [s.rsplit("/", 1)[1] for s in found["scopes"]] == [GROUP["event-hubs"]]
+    assert [s.rsplit("/", 1)[1] for s in found["scopes"]] == [GROUP[s] for s in LOCKING]
     assert not ANY_GUID.search(done.stdout) and "It worked" in done.stdout
     before = len(changes(setup))
     again = run_setup(setup)

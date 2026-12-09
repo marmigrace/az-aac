@@ -37,7 +37,7 @@ shows when to use each pattern and which have Terraform. Change
    owners validate their composition and consumer-specific choices.
 
 **Maturity:** No pattern is verified end-to-end or marked deployable. The ACR,
-Event Hubs and VNet patterns are buildable; the others are guidance only. AKS, Event Hubs,
+Event Hubs, Key Vault and VNet patterns are buildable. The others are guidance only. AKS, Event Hubs,
 Key Vault and PostgreSQL have Terraform; their control coverage is in the
 [coverage register](../standards/all-resources/coverage.yaml). ACR and networking work is partial and not yet verified end to end. The ACR
 module exists, but a path alone is not
@@ -50,7 +50,7 @@ also exists. Each pattern's front matter `maturity` records one level:
 (tested in Azure, with `verified_on` and `evidence`). Event Hubs is
 `buildable`: its resource standard links tests, policy controls and a runbook.
 AKS and PostgreSQL stay `guidance` because their resource standards link no
-tests or runbooks; Key Vault has those links but no policy controls. Buildable does not mean
+tests or runbooks. Key Vault's controls are partial, with none for GR-002. Buildable does not mean
 tested in Azure or that control coverage is complete. Even a verified pattern
 requires environment-specific validation and operational ownership.
 

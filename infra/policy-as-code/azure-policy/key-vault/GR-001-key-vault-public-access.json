@@ -1,0 +1,43 @@
+{
+  "properties": {
+    "displayName": "GR-001 Key Vault public network access disabled",
+    "description": "Checks public network access on the vault. Does not check the private endpoint, DNS, routing, firewall rules, trusted-services bypass or reachability.",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "Key Vault",
+      "guardrail": "GR-001",
+      "requirementIds": ["KV-STD-002"]
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Effect"
+        },
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "defaultValue": "Audit"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.KeyVault/vaults"
+          },
+          {
+            "field": "Microsoft.KeyVault/vaults/publicNetworkAccess",
+            "notEquals": "Disabled"
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

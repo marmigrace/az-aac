@@ -5,7 +5,7 @@
 # reason. What differs between services is in <service>/service.sh.
 #
 # Usage: ./run.sh <service> <location> <suffix> <subscription> <work-dir> [--keep-group]
-#   service       event-hubs, virtual-network or container-registry
+#   service       event-hubs, virtual-network, container-registry or key-vault
 #   location      Azure region name, for example australiaeast
 #   suffix        three-digit instance, for example 001
 #   subscription  Name or ID of the test subscription you expect to be signed in to
@@ -249,6 +249,7 @@ step3() {
     --external-checks-dir "$REPO/infra/policy-as-code/checkov/event-hubs/checks" \
     --external-checks-dir "$REPO/infra/policy-as-code/checkov/acr" \
     --external-checks-dir "$REPO/infra/policy-as-code/checkov/vnet/checks" \
+    --external-checks-dir "$REPO/infra/policy-as-code/checkov/key-vault/checks" \
     --check 'CKV_AAC_*' --skip-download >"$WORK/step3-checkov.log" 2>&1
   rc=$?
   passed=$(sed -n 's/.*Passed checks: \([0-9][0-9]*\).*/\1/p' "$WORK/step3-checkov.log" | head -n 1)

@@ -16,6 +16,7 @@ musts:
     set_by: infra/terraform/modules/security/key-vault
     checked_by: null
     proven_by:
+      - infra/policy-as-code/opa/tests/test_key_vault_planned_vault.py
       - infra/terraform/modules/security/key-vault/tests/baseline.tftest.hcl
       - scripts/tests/test_secure_module_settings.py
       - architecture/runbooks/key-vault.md
@@ -27,6 +28,8 @@ musts:
     source: https://learn.microsoft.com/en-us/azure/key-vault/general/network-security
     set_by: infra/terraform/modules/security/key-vault
     checked_by: null
+    proven_by:
+      - infra/policy-as-code/opa/tests/test_key_vault_planned_vault.py
   - id: KV-STD-004
     waf: ["SE:05"]
     must: "Authorise access with Azure role-based access control, not access policies."
@@ -34,6 +37,7 @@ musts:
     set_by: infra/terraform/modules/security/key-vault
     checked_by: null
     proven_by:
+      - infra/policy-as-code/opa/tests/test_key_vault_planned_vault.py
       - infra/terraform/modules/security/key-vault/tests/baseline.tftest.hcl
       - scripts/tests/test_secure_module_settings.py
       - architecture/runbooks/key-vault.md
@@ -46,6 +50,7 @@ musts:
     set_by: infra/terraform/modules/security/key-vault
     checked_by: null
     proven_by:
+      - infra/policy-as-code/opa/tests/test_key_vault_planned_vault.py
       - infra/terraform/modules/security/key-vault/tests/baseline.tftest.hcl
       - architecture/runbooks/key-vault.md
     replaces: [KV-REQ-004]
@@ -64,6 +69,8 @@ musts:
     source: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
     set_by: infra/terraform/modules/security/key-vault
     checked_by: null
+    proven_by:
+      - infra/policy-as-code/opa/tests/test_key_vault_planned_vault.py
   - id: KV-STD-008
     waf: ["RE:07"]
     must: "Put a CanNotDelete lock on the vault."
@@ -317,8 +324,10 @@ microsoft:
     pillar: security
     section: configuration
     summary: Use Azure Policy to govern vault configuration.
-    answer: not-covered
-    note: No Key Vault definition, assignment, Checkov check or OPA policy exists. Built-in definitions are listed by Microsoft; their effects were not checked.
+    answer: you-do-it
+    evidence:
+    - infra/policy-as-code/KeyVault.md
+    note: Definitions for public network access and tags exist, default to Audit and are not assigned or evaluated. You verify the aliases and assign them. Built-in definitions are listed by Microsoft; their effects were not checked.
   - id: KV-MS-018
     pillar: security
     section: checklist

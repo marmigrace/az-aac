@@ -3,7 +3,7 @@
 # do not run it.
 
 # shellcheck disable=SC2034
-SERVICES="event-hubs virtual-network container-registry"
+SERVICES="event-hubs virtual-network container-registry key-vault"
 # Tags for the test resource groups and for what the kit itself creates.
 # shellcheck disable=SC2034
 TEST_TAGS=(cost_centre=test owner=test environment=test data_classification=public)
@@ -19,7 +19,7 @@ scrub() {
 load_service() {
   # shellcheck disable=SC2154
   case $service in
-    event-hubs | virtual-network | container-registry) ;;
+    event-hubs | virtual-network | container-registry | key-vault) ;;
     *) return 1 ;;
   esac
   # shellcheck source=/dev/null

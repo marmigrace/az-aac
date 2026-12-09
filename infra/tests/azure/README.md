@@ -1,13 +1,15 @@
 # Azure tests
 
 These tests build an example in a real test subscription and then remove it.
-Three services have a test kit: Event Hubs, Virtual Network and Container
-Registry.
+Four services have a test kit: Event Hubs, Virtual Network, Container Registry
+and Key Vault.
 
 ## What a run deletes
 
 - Everything it built: the namespace and its events, the virtual network and its
-  security group, or the registry and its images.
+  security group, the registry and its images, or the key vault.
+- A deleted key vault stays soft-deleted for 7 days. Purge protection stops
+  anyone removing it sooner.
 - Without `--keep-group`, the whole test resource group.
 - A run deletes only inside a group that carries the kit's `created-by` tag, holds
   only the resource types the kit creates, and is in the subscription you named.
@@ -27,10 +29,10 @@ Names follow the [naming convention](../../../architecture/naming-convention.md)
    infra/tests/azure/setup-groups.sh "<subscription name>"
    ```
 
-   It creates and tags the three test groups, gives the identity **Contributor** on
-   each, and gives it the lock role on the Event Hubs group. It checks all three
-   groups first. If one has no tag but holds resources, it changes nothing and says
-   so. It worked when three lines start with `OK`. You can run it again safely.
+   It creates and tags the four test groups, gives the identity **Contributor** on
+   each, and gives it the lock role on the Event Hubs and Key Vault groups. It
+   checks all four groups first. If one has no tag but holds resources, it changes nothing and says
+   so. It worked when four lines start with `OK`. You can run it again safely.
 4. Register any resource provider it names. Give the identity nothing at
    subscription scope.
 5. For the workflow, create a GitHub environment named `azure-test`, limited to
@@ -46,6 +48,7 @@ Anyone who can change `main` can use the identity. Protect that branch.
 | `event-hubs` | `rg-aactest-evh-test-australiaeast-001` | [Event Hubs](event-hubs/README.md) |
 | `virtual-network` | `rg-aactest-network-test-australiaeast-001` | [Virtual Network](virtual-network/README.md) |
 | `container-registry` | `rg-aactest-acr-test-australiaeast-001` | [Container Registry](container-registry/README.md) |
+| `key-vault` | `rg-aactest-kv-test-australiaeast-001` | [Key Vault](key-vault/README.md) |
 
 ## Run from your machine
 
@@ -55,7 +58,7 @@ with Checkov. Run from the repository root, one service at a time:
 ```sh
 export AZURE_CONFIG_DIR=<your profile directory for the test subscription>
 WORK=<a directory outside the repository that does not exist yet>
-for service in event-hubs virtual-network container-registry; do
+for service in event-hubs virtual-network container-registry key-vault; do
   infra/tests/azure/run.sh "$service" australiaeast 001 "<subscription name or ID>" "$WORK/$service" --keep-group
 done
 ```
@@ -98,7 +101,7 @@ and logs with real resource IDs. Do not copy them into this repository.
 | 3 | policy-checks | The expected resource types are in the plan, OPA denies nothing and Checkov passes. Otherwise nothing is applied |
 | 4 | apply | The saved plan applies as planned |
 | 5 | as-built | Azure's settings match the requirements in `<service>/as-built.yaml` |
-| 6 | per service | A delete is refused (Event Hubs, Container Registry) |
+| 6 | per service | A delete is refused (Event Hubs, Container Registry, Key Vault) |
 | 7 | drift | A hand change is caught by plan and as-built, then fixed |
 | 8 | destroy and clean up | Nothing is left behind |
 
@@ -128,7 +131,7 @@ the managed identity, so no secret or personal sign-in is used.
 
 1. Run setup above once. A run does not create its resource group.
 2. Open **Actions**, **Azure test**, **Run workflow** on `main`.
-3. Choose one pattern, or `all` to run the three one at a time.
+3. Choose one pattern, or `all` to run them one at a time.
 
 It worked when every job is green. Each job uploads its `evidence.md`. A job
 stops without changing anything if its group already holds resources.
