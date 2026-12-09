@@ -757,6 +757,8 @@ if a[:3] == ["role", "definition", "list"]:
 if a[:3] == ["role", "definition", "update"]:
     st["scopes"] = json.loads(opt("--role-definition"))["assignableScopes"]; save(st); sys.exit(0)
 if a[:3] == ["role", "assignment", "list"]:
+    if st.get("role_lag"):
+        st["role_lag"] -= 1; save(st); sys.stderr.write("ERROR: role not found.\\n"); sys.exit(1)
     who = q.split("principalId=='", 1)[1].split("'", 1)[0]
     print(1 if [opt("--role"), name_of(opt("--scope")), who] in st["roles"] else 0); sys.exit(0)
 if a[:3] == ["role", "assignment", "create"]:
@@ -787,6 +789,14 @@ def changes(setup):
     kinds = ("az group create", "az tag update", "az identity create", "az role assignment create", "az role definition update",
              "az role definition create")
     return [line for line in calls(setup) if line.startswith(kinds)]
+
+
+def test_setup_waits_when_azure_has_not_caught_up_with_a_role_change(setup):
+    """A real run stopped here: the role had just been updated and the lookup said it did not exist."""
+    state = json.loads((setup.stubs / "state.json").read_text())
+    (setup.stubs / "state.json").write_text(json.dumps({**state, "role_lag": 3}))
+    done = run_setup(setup)
+    assert done.returncode == 0, done.stdout + done.stderr
 
 
 def test_setup_makes_the_groups_and_roles_once(setup):
