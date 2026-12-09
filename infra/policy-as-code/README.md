@@ -18,8 +18,9 @@ definitions are not assigned automatically, and their custom evaluation has
 not been verified in Azure.
 
 [AKS](AKS.md), [PostgreSQL](PostgreSQL.md), [Event Hubs](EventHubs.md),
-[virtual networks](VNet.md), [Key Vault](KeyVault.md) and
-[Log Analytics](LogAnalytics.md) also have partial
+[virtual networks](VNet.md), [Key Vault](KeyVault.md),
+[Log Analytics](LogAnalytics.md) and
+[managed identities](ManagedIdentity.md) also have partial
 controls. Each page states what is covered and what is not. Other
 guardrail implementations remain gaps.
 A pattern must identify applicable controls, evidence and remaining gaps;
