@@ -842,6 +842,8 @@ candidates:
       - architecture/reference-architectures/compute/azure-functions-platform.md
   - url: "https://learn.microsoft.com/azure/azure-monitor/data-collection/diagnostic-settings"
     cited_in:
+      - architecture/standards/log-analytics.md
+      - architecture/standards/log-analytics.yaml
       - architecture/patterns/integration/private-event-hubs.md
       - architecture/patterns/management/central-monitoring.md
       - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
@@ -861,18 +863,25 @@ candidates:
       - architecture/reference-architectures/management/azure-chaos-studio-platform.md
   - url: "https://learn.microsoft.com/azure/azure-monitor/fundamentals/cost-usage"
     cited_in:
+      - architecture/standards/log-analytics.md
+      - architecture/standards/log-analytics.yaml
       - architecture/reference-architectures/governance/management-groups-subscriptions-platform.md
   - url: "https://learn.microsoft.com/azure/azure-monitor/fundamentals/overview"
     cited_in:
       - architecture/reference-architectures/management/azure-monitor-platform.md
   - url: "https://learn.microsoft.com/azure/azure-monitor/fundamentals/private-link-design"
     cited_in:
+      - architecture/patterns/management/private-log-analytics-workspace.md
+      - architecture/standards/log-analytics.md
+      - architecture/standards/log-analytics.yaml
       - architecture/reference-architectures/management/azure-monitor-platform.md
   - url: "https://learn.microsoft.com/azure/azure-monitor/fundamentals/roles-permissions-security"
     cited_in:
       - architecture/reference-architectures/governance/management-groups-subscriptions-platform.md
   - url: "https://learn.microsoft.com/azure/azure-monitor/logs/availability-zones"
     cited_in:
+      - architecture/standards/log-analytics.md
+      - architecture/standards/log-analytics.yaml
       - architecture/reference-architectures/management/azure-monitor-platform.md
   - url: "https://learn.microsoft.com/azure/azure-monitor/logs/custom-logs-migrate"
     cited_in:
@@ -880,28 +889,73 @@ candidates:
   - url: "https://learn.microsoft.com/azure/azure-monitor/logs/daily-cap"
     cited_in:
       - architecture/patterns/management/central-monitoring.md
+      - architecture/patterns/management/private-log-analytics-workspace.md
       - architecture/reference-architectures/management/azure-monitor-platform.md
+      - architecture/standards/log-analytics.md
+      - architecture/standards/log-analytics.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/logs/data-collector-api"
     cited_in:
       - architecture/reference-architectures/management/azure-monitor-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-monitor/logs/data-platform-logs"
+    cited_in:
+      - architecture/standards/log-analytics.md
+      - architecture/standards/log-analytics.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure"
     cited_in:
       - architecture/patterns/management/central-monitoring.md
+      - architecture/patterns/management/private-log-analytics-workspace.md
       - architecture/reference-architectures/management/azure-monitor-platform.md
+      - architecture/runbooks/log-analytics.md
+      - architecture/standards/log-analytics.md
+      - architecture/standards/log-analytics.yaml
+  - url: "https://learn.microsoft.com/azure/azure-monitor/logs/delete-workspace"
+    cited_in:
+      - architecture/pattern-catalogue.md
+      - architecture/patterns/management/private-log-analytics-workspace.md
+      - architecture/standards/log-analytics.md
+      - architecture/standards/log-analytics.yaml
+  - url: "https://learn.microsoft.com/azure/azure-monitor/logs/cost-logs"
+    cited_in:
+      - architecture/standards/log-analytics.md
+      - architecture/standards/log-analytics.yaml
+  - url: "https://learn.microsoft.com/azure/azure-monitor/logs/logs-data-export"
+    cited_in:
+      - architecture/standards/log-analytics.md
+      - architecture/standards/log-analytics.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/logs/manage-access"
     cited_in:
       - architecture/reference-architectures/management/azure-monitor-platform.md
+      - architecture/standards/log-analytics.md
+      - architecture/standards/log-analytics.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/logs/manage-table-access"
     cited_in:
       - architecture/reference-architectures/management/azure-monitor-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-monitor/logs/personal-data-mgmt"
+    cited_in:
+      - architecture/standards/log-analytics.md
+      - architecture/standards/log-analytics.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/logs/private-link-security"
     cited_in:
       - architecture/patterns/management/central-monitoring.md
+  - url: "https://learn.microsoft.com/azure/azure-monitor/fundamentals/private-link-security"
+    cited_in:
+      - architecture/pattern-catalogue.md
+      - architecture/standards/log-analytics.md
+      - architecture/standards/log-analytics.yaml
+  - url: "https://learn.microsoft.com/azure/azure-monitor/logs/query-audit"
+    cited_in:
+      - architecture/standards/log-analytics.md
+      - architecture/standards/log-analytics.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/logs/workspace-design"
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/patterns/management/central-monitoring.md
+      - architecture/patterns/management/private-log-analytics-workspace.md
       - architecture/reference-architectures/management/azure-monitor-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-monitor/logs/workspace-replication"
+    cited_in:
+      - architecture/standards/log-analytics.md
+      - architecture/standards/log-analytics.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/metrics/analyze-metrics"
     cited_in:
       - architecture/reference-architectures/management/azure-portal-dashboards-platform.md
@@ -1125,6 +1179,8 @@ candidates:
       - architecture/runbooks/event-hubs.md
   - url: "https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources"
     cited_in:
+      - architecture/standards/log-analytics.md
+      - architecture/standards/log-analytics.yaml
       - architecture/reference-architectures/data/azure-data-explorer-platform.md
       - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
       - architecture/reference-architectures/data/azure-elastic-san-platform.md
@@ -1713,6 +1769,8 @@ candidates:
       - architecture/standards/container-registry.md
       - architecture/standards/event-hubs.md
       - architecture/standards/key-vault.md
+      - architecture/standards/log-analytics.md
+      - architecture/standards/log-analytics.yaml
       - architecture/standards/service-bus.md
       - architecture/standards/virtual-network.md
   - url: "https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone"

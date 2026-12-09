@@ -226,6 +226,13 @@ resources:
   architecture: architecture/reference-architectures/management/azure-monitor-platform.md
   patterns:
   - architecture/patterns/management/central-monitoring.md
+- name: Log Analytics workspace
+  domain: Management
+  patterns:
+  - architecture/patterns/management/private-log-analytics-workspace.md
+  module: infra/terraform/modules/management/log-analytics-workspace
+  runbook: architecture/runbooks/log-analytics.md
+  standard: architecture/standards/log-analytics.yaml
 - name: Backup
   domain: Management
   architecture: architecture/reference-architectures/management/azure-backup-platform.md
