@@ -5,8 +5,8 @@
   <img src="assets/readme/hero-light.svg" width="100%" alt="Azure Architecture as Code: reusable Azure architecture guidance, Terraform examples and policy-as-code controls, MIT licensed. A resource standard leads to a pattern and Terraform, shift-left checks, and Azure Policy at runtime.">
 </picture>
 
-[![Validate](https://github.com/marmigrace/azure-aac/actions/workflows/validate.yml/badge.svg)](https://github.com/marmigrace/azure-aac/actions/workflows/validate.yml)
-[![Docs lint](https://github.com/marmigrace/azure-aac/actions/workflows/docs-lint.yml/badge.svg)](https://github.com/marmigrace/azure-aac/actions/workflows/docs-lint.yml)
+[![Validate](https://github.com/marmigrace/az-aac/actions/workflows/validate.yml/badge.svg)](https://github.com/marmigrace/az-aac/actions/workflows/validate.yml)
+[![Docs lint](https://github.com/marmigrace/az-aac/actions/workflows/docs-lint.yml/badge.svg)](https://github.com/marmigrace/az-aac/actions/workflows/docs-lint.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
 **Turn architecture standards into code, so every Azure deployment is guarded by default.**
@@ -111,8 +111,8 @@ operational readiness or validation in your own Azure environment.
 ## Install
 
 ```sh
-git clone https://github.com/marmigrace/azure-aac.git
-cd azure-aac
+git clone https://github.com/marmigrace/az-aac.git
+cd az-aac
 pip install -r scripts/requirements.txt
 ```
 
