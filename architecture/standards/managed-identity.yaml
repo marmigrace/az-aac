@@ -119,6 +119,7 @@ requirements:
     gap: The module creates no secret, certificate or key, which is only part of this line. Nothing scans a workload for a stored credential. Which services accept the identity is checked for each integration.
 
   - id: MI-STD-005
+    set_by: infra/terraform/modules/security/managed-identity
     topic: identity
     level: must
     statement: "Record the issuer and subject of each federated credential."
@@ -241,6 +242,7 @@ requirements:
     gap: The pattern has no build step for this line. The runbook's signals section only reads the logs. The setting is tenant-wide, not on the identity, and is outside this pattern. Creating it needs the Security Administrator role. No code creates it. The cost of the destination is the adopter's and is not stated here.
 
   - id: MI-STD-014
+    set_by: infra/terraform/modules/security/managed-identity
     topic: lifecycle
     level: must
     statement: "Put a CanNotDelete lock on the identity."
@@ -281,6 +283,7 @@ requirements:
     gap: Nothing finds orphaned assignments on a schedule.
 
   - id: MI-STD-017
+    set_by: infra/terraform/modules/security/managed-identity
     topic: lifecycle
     level: must
     statement: "Name the identity by the organisation's naming convention."
