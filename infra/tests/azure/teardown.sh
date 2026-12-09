@@ -68,8 +68,9 @@ location=$2
 suffix=$3
 expected=$4
 [[ -n ${expected// /} ]] || { echo "The subscription must not be blank." >&2; exit 2; }
-[[ $location =~ ^[a-z0-9]+$ ]] || { echo "Location must be a region name such as australiaeast." >&2; exit 2; }
+[[ $location =~ ^[a-z0-9]+$ ]] || { echo "Location must be a region name such as the one in config.sh." >&2; exit 2; }
 [[ $suffix =~ ^[0-9]{3}$ ]] || { echo "Suffix must be a three-digit instance such as 001." >&2; exit 2; }
+require_region || exit 2
 load_service || { echo "Unknown service. Use one of: $SERVICES." >&2; exit 2; }
 
 if ! az account show --only-show-errors >/dev/null 2>&1; then
