@@ -5,7 +5,8 @@
 # reason. What differs between services is in <service>/service.sh.
 #
 # Usage: ./run.sh <service> <location> <suffix> <subscription> <work-dir> [--keep-group]
-#   service       event-hubs, virtual-network, container-registry or key-vault
+#   service       event-hubs, virtual-network, container-registry, key-vault or
+#                 kubernetes-service
 #   location      Azure region name, for example australiaeast
 #   suffix        three-digit instance, for example 001
 #   subscription  Name or ID of the test subscription you expect to be signed in to
@@ -18,7 +19,8 @@
 #
 # It refuses to start if AZURE_CONFIG_DIR is unset, the work directory is inside
 # the repository, the signed-in subscription does not match, or the resource
-# group already holds a resource. Nothing is torn down after a refusal.
+# group already holds a resource. For a service with a node group, also if that
+# group exists or cannot be read. Nothing is torn down after a refusal.
 #
 # Teardown always runs once anything exists, on a normal finish, a failure, or
 # Ctrl-C (INT), TERM or HUP. It ignores further INT, TERM and HUP while it runs.
@@ -103,6 +105,16 @@ if [[ $exists == "true" ]]; then
     refuse "cannot list what $SVC_RG holds."
   fi
   [[ $held == "0" ]] || refuse "$SVC_RG already holds $held resource(s). Nothing was changed or deleted. If a lost run left them, run: infra/tests/azure/teardown.sh $service $location $suffix <subscription> --keep-group --remove-leftovers"
+fi
+
+# Guard 5: a node group already there was not made by this run, and one that
+# cannot be read now could not be confirmed gone later.
+if [[ -n ${SVC_NODE_GROUP:-} ]]; then
+  case $(az group exists --name "$SVC_NODE_GROUP" --only-show-errors 2>/dev/null) in
+    false) ;;
+    true) refuse "the node resource group $SVC_NODE_GROUP already exists. This run did not make it. Nothing was changed or deleted." ;;
+    *) refuse "cannot check whether $SVC_NODE_GROUP exists, so its removal could not be confirmed. The signed-in identity needs to read resource groups in the subscription." ;;
+  esac
 fi
 
 mkdir -p "$WORK"
@@ -471,6 +483,7 @@ cleanup() {
       else
         record 8d empty-group FAIL "the kept group $RG_NAME is not empty or cannot be read."
         echo "WARNING: $RG_NAME still holds resources. List them: az resource list -g $RG_NAME" >&2
+        echo "Then remove what the test left: infra/tests/azure/teardown.sh $service $location $suffix <subscription> --keep-group --remove-leftovers" >&2
       fi
     else
       left=$(az group exists --name "$RG_NAME" --only-show-errors 2>/dev/null)
@@ -484,9 +497,19 @@ cleanup() {
       {
         echo "################################################################"
         echo "WARNING: the test resource group $RG_NAME STILL EXISTS and costs money."
-        echo "Delete it yourself: az group delete --name $RG_NAME --yes"
+        echo "Remove what the test left: infra/tests/azure/teardown.sh $service $location $suffix <subscription> --remove-leftovers"
+        echo "If that refuses, read why before you delete the group: az group delete --name $RG_NAME --yes"
         echo "################################################################"
       } >&2
+    fi
+    # Anything but a clear "false" fails. The kit never deletes this group.
+    if [[ -n ${SVC_NODE_GROUP:-} ]]; then
+      if [[ $(az group exists --name "$SVC_NODE_GROUP" --only-show-errors 2>/dev/null) == "false" ]]; then
+        record 8e node-group PASS "the node resource group is gone."
+      else
+        record 8e node-group FAIL "the node resource group $SVC_NODE_GROUP still exists or cannot be checked."
+        echo "WARNING: $SVC_NODE_GROUP may still exist and cost money. The kit does not delete it. Check that the cluster is gone, then look at the group." >&2
+      fi
     fi
   fi
   write_evidence

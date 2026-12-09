@@ -1,8 +1,6 @@
 name: ACR guidance monitor
 
 on:
-  schedule:
-    - cron: "23 2 * * 1"
   workflow_dispatch:
 
 permissions:

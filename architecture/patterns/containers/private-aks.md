@@ -1,110 +1,171 @@
 ---
 type: pattern
-maturity: guidance
+maturity: buildable
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
 
 # Private Azure Kubernetes Service cluster baseline
 
-## Document information
+Buildable, version 0.3, 2026-12-09. Owner role: platform owner (recommended, not
+appointed). Nothing has been deployed to Azure. Buildable means the Terraform, an
+entrypoint, partial policy controls and a runbook exist. It does not mean proven
+in Azure.
 
-| Field | Value |
-| --- | --- |
-| Maturity | Guidance. A Terraform module with mock-provider tests builds this cluster; nothing is deployed. Control coverage is in the [coverage register](../../standards/all-resources/coverage.yaml) |
-| Version | 0.2 |
-| Domain | Containers; networking, identity, security and governance dependencies |
-| Owner | Platform owner unverified; Terraform and policy engineering owners to confirm |
-| Last reviewed | 2026-12-08; module code and Microsoft Learn sources only |
+## Use this pattern?
 
-## Purpose and selection
+You get **one** private Azure Kubernetes Service (AKS) cluster in an existing
+subnet, with its own system and user node pools. It uses AKS Standard mode: SKU
+`Base`, pricing tier `Standard`. The
+[Terraform module](../../../infra/terraform/modules/containers/kubernetes-service/README.md)
+wraps the Azure Verified Module `avm-res-containerservice-managedcluster` 0.9.0,
+which is before version 1.0 and manages node pools through a preview API version.
+It fixes these settings:
 
-Recommend a baseline for **one** private AKS cluster in an existing virtual
-network, with its own system and user node pools. It uses AKS Standard mode:
-SKU `Base`, pricing tier `Standard`. It is not a complete container platform or a
-workload design. Platform context, ownership and open decisions are in the
-[AKS platform reference architecture](../../reference-architectures/containers/azure-kubernetes-service-platform.md).
-Check the need for Kubernetes against the
+- Private API server, no public fully qualified domain name (FQDN) and Run
+  Command off
+  ([GR-001](../../standards/all-resources/GR-001-network-isolation.md)).
+- Microsoft Entra ID with Azure role-based access control (RBAC), and local
+  accounts off.
+- A user-assigned cluster identity, an OpenID Connect (OIDC) issuer and Microsoft
+  Entra Workload ID.
+- Azure CNI Overlay with Cilium, and Ubuntu nodes with no public IP address.
+- `stable` cluster upgrades and `NodeImage` node operating system upgrades.
+- Azure Policy add-on, Key Vault secrets provider with rotation and image
+  cleaner.
+- Four required tags on the cluster and node pools
+  ([GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md)).
+
+You do not get a registry, firewall, route table, private DNS zone of your own,
+workspace, role assignment, policy assignment, backup, ingress, network policy,
+alert, maintenance window or workload design. Logs, Defender for Containers and
+the delete lock are off until you set them.
+
+Use it for Linux workloads that need Kubernetes, need a private API server and
+have a platform team to own node pools, upgrades and policy. Check the need for
+Kubernetes against the
 [compute selection guide](../../tech-select-guide/technology-selection-guide-compute.md).
+Platform context is in the
+[AKS platform reference architecture](../../reference-architectures/containers/azure-kubernetes-service-platform.md).
+`AKS-STD` numbers are requirements in the
+[AKS resource standard](../../standards/aks.md). An example use, not tested, is a
+private Kubernetes runtime for internal services.
 
-| Requirement and source | Recommended decision | Trade-off / verification |
+| Do not use it when | Why | Instead |
 | --- | --- | --- |
-| Build from code that exists and has tests | AKS Standard mode (`Base` SKU), `Standard` tier, one system and one user node pool | A documented deviation from Microsoft's recommendation of AKS Automatic. The operator owns more settings. |
-| Private management path, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | Private cluster; public FQDN disabled; Run Command off | Operators and pipelines need a connected network and private DNS. |
-| Controlled egress, GR-001 | User-defined route to an external firewall or appliance | The module does not fix this. The operator sets `outbound_type`, and builds and maintains the route and rules. |
-| Identity, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | Microsoft Entra ID with Azure RBAC, local accounts off, workload identity and a user-assigned cluster identity | Role assignments and access reviews are external. |
-| Cost metadata, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Four mandatory tags on the cluster | Tags on AKS-managed resources are unverified. |
+| The team wants Azure to manage nodes and safeguards | This pattern leaves them to the operator | AKS Automatic, separately designed |
+| You need Windows node pools | The module builds Linux pools only | AKS Standard mode, separately designed |
+| You need long-term support, your own CNI or more than one user pool | The module has no input for them | A separate design |
+| You need API server virtual network integration or your own private DNS zone | The module has no input for either | A separate design |
+| You do not need Kubernetes interfaces | Unnecessary operating effort | [Azure Container Apps](../../reference-architectures/containers/azure-container-apps-platform.md) |
+
+Do not make the API server public to work around a connection or DNS failure.
+
+The main costs are nodes, the cluster tier, the firewall or egress service, the
+registry, resource logs, Defender for Containers and operating effort. No
+estimate or budget exists.
 
 ### AKS Automatic and why this pattern does not use it
 
-Microsoft recommends AKS Automatic for most new production workloads, unless
-the workload needs specialised customisation or more control
+Microsoft recommends AKS Automatic for most new production workloads, unless the
+workload needs specialised customisation or more control
 ([AKS Well-Architected guide](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service)).
-**This pattern deviates from that recommendation.** The reason is practical: the
-repository's module builds an AKS Standard mode cluster and has mock-provider
-tests, and no Automatic module exists here. It is not a finding that Automatic is
-unsuitable. If your workload has no need for the extra control, assess Automatic
-first. The adopting organisation decides whether to accept the deviation.
+**This pattern deviates from that recommendation.** The repository's module
+builds an AKS Standard mode cluster, and no Automatic module exists here. This is
+not a finding that Automatic is unsuitable. Assess Automatic first if you do not
+need the extra control. The adopting organisation decides whether to accept the
+deviation.
 
 The Automatic behaviour below comes from
 [What is AKS Automatic?](https://learn.microsoft.com/en-us/azure/aks/intro-aks-automatic)
 and the
 [private custom network quickstart](https://learn.microsoft.com/en-us/azure/aks/automatic/quick-automatic-private-custom-network).
 
-| Area | AKS Automatic would give | This pattern | What the operator owns as a result |
+| Area | AKS Automatic would give | This pattern | What you own as a result |
 | --- | --- | --- | --- |
 | Nodes | Managed system node pools and node auto-provisioning | Two pools with the cluster autoscaler | VM sizes, node counts, capacity and zone support |
 | API access | API server virtual network integration, preconfigured | Not set | Private name resolution and testing of the management path |
-| Safeguards | Deployment safeguards and baseline Pod Security Standards enforced | Azure Policy add-on on; nothing assigned | Policy assignments, pod security and exceptions |
-| Pod scaling | HPA, KEDA and VPA available by default | KEDA and VPA add-ons not turned on | Turning on and configuring pod scaling |
-| Upgrades | Cluster and node images upgraded for you | `stable` channel and `NodeImage` channel | Maintenance windows and compatibility tests, including for minor version changes |
-| Service levels | Uptime and pod readiness SLAs | `Standard` tier uptime SLA; no pod readiness SLA claimed | Availability targets |
+| Safeguards | Deployment safeguards and baseline Pod Security Standards enforced | Azure Policy add-on on, nothing assigned | Policy assignments, pod security and exceptions |
+| Pod scaling | Horizontal Pod Autoscaler (HPA), KEDA and Vertical Pod Autoscaler (VPA) available by default | KEDA and VPA add-ons not turned on | Turning on and configuring pod scaling |
+| Upgrades | Cluster and node images upgraded for you | `stable` and `NodeImage` channels | Maintenance windows and compatibility tests, including minor version changes |
+| Service levels | Uptime and pod readiness service level agreements (SLAs) | `Standard` tier uptime SLA, no pod readiness SLA claimed | Availability targets |
 | Ingress | On AKS 1.36 and later, new clusters default to Gateway API through application routing | None | The whole ingress design |
 
-Automatic also limits control: it does not support Windows node pools or the Dapr
-and Azure Machine Learning cluster extensions. Migrating an existing non-Automatic
-cluster to Automatic is not supported, so a later move means a new cluster and a
-workload migration.
+Automatic also limits control. It does not support Windows node pools or the Dapr
+and Azure Machine Learning cluster extensions. Do not plan on changing mode
+later. Microsoft lists
+[Standard to Automatic with managed system node pools as preview](https://learn.microsoft.com/azure/aks/automatic/aks-automatic-sku-migration),
+and previews are not meant for production.
 
-### Deviations from Microsoft defaults and recommendations
+Two more recommended deviations need the same decision:
 
-These are recommended deviations. The adopting organisation decides whether to
-accept them.
+- The Well-Architected guide advises node auto-provisioning. This pattern uses two
+  fixed pools with the cluster autoscaler, so you size the pools.
+- AKS offers
+  [several outbound types](https://learn.microsoft.com/en-us/azure/aks/egress-outboundtype).
+  This pattern recommends a user-defined route to a firewall for central control
+  under GR-001. A missing rule can break the cluster or workloads.
 
-| Default or guidance | Baseline | Reason and trade-off |
+### What you supply
+
+These are the variables of the
+[single-service root](../../../infra/terraform/examples/kubernetes-service/README.md),
+plus two things it needs. The module's
+[variables.tf](../../../infra/terraform/modules/containers/kubernetes-service/variables.tf)
+holds the validation rules. The role names are generic, and no one is appointed.
+
+| Input | What to give | From |
 | --- | --- | --- |
-| AKS Automatic for most new production workloads | AKS Standard mode | See above. More settings to own and review. |
-| [Well-Architected guide](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service): node auto-provisioning to choose and scale VM sizes | Fixed system and user pools with the cluster autoscaler | The module has no auto-provisioning setting. The operator sizes the pools. |
-| [Outbound type](https://learn.microsoft.com/en-us/azure/aks/egress-outboundtype) can be a load balancer, NAT gateway or user-defined route | User-defined route | Central egress control under GR-001. A missing rule can break the cluster or workloads. |
-| A private cluster might keep a public FQDN | Public FQDN disabled | Management only over private paths. |
+| `subscription_id`, `resource_group_name`, `location` | Target subscription, existing resource group and region | Platform operator |
+| `name` | 2 to 63 letters, numbers, underscores or hyphens | Platform operator |
+| `tags` | Non-blank `cost_centre`, `owner`, `environment` and `data_classification` | Governance owner |
+| `node_subnet_id` | One existing subnet for both pools | Network owner |
+| `outbound_type` | `userDefinedRouting` for this baseline. `userAssignedNATGateway` and `loadBalancer` are also accepted | Network owner |
+| `identity_id` | A user-assigned managed identity with rights on the subnet and route table | Identity owner |
+| `admin_group_object_ids` | At least one Microsoft Entra group object ID | Identity owner |
+| `system_node_pool`, `user_node_pool` | VM size. Counts default to 3 to 5 and 2 to 5, with minimums of three and two | Platform operator |
+| `availability_zones` | Default 1, 2 and 3. Empty only in a region without zones | Platform operator |
+| `sku_tier` | `Standard` (default) or `Premium` | Platform operator |
+| `diagnostic_settings` | Default empty, which collects no logs (step 4) | Monitoring owner |
+| `defender_workspace_id` | Default null, which leaves the Defender sensor off (step 4). Has a charge | Security owner |
+| `lock` | Default null, which creates no lock. Set `{}` (step 4) | Platform operator |
+| `enable_telemetry` | Default false. Azure Verified Module usage telemetry | Platform operator |
+| Deployer identity | Rights to create the resources. They are not defined here | Identity owner |
+| State backend | An approved remote backend, with separate state for each cluster. State can hold cluster credentials | Platform operator |
 
-### When to use
+Also supply recovery time and point objectives, a maintenance window, alert
+thresholds, approvers and an escalation path.
 
-Use it for Linux workloads that need Kubernetes, must keep API server access
-private and have a platform team able to own node pools, upgrades and policy.
+### Decide before you create it
 
-### When not to use
-
-| Unsuitable situation | Why not | Use instead |
+| Choice | What is lost | How to avoid it |
 | --- | --- | --- |
-| The team wants Azure to manage nodes and safeguards | This pattern leaves them to the operator | AKS Automatic, separately designed |
-| Windows node pools | The module builds Linux pools only | AKS Standard mode, separately designed |
-| Long-term support, bring-your-own CNI or more than one user pool | The module has no input for them | A separate design |
-| API server virtual network integration or your own private DNS zone is required | The module has no input for either | A separate design |
-| Kubernetes interfaces are not needed | Unnecessary operating effort | [Azure Container Apps](../../reference-architectures/containers/azure-container-apps-platform.md) |
+| `name`, `location`, `resource_group_name` | We infer a change replaces the cluster (untested). Workloads and cluster state go with it | Reject plans that replace or destroy the cluster. Build a second cluster and move workloads |
+| Deleting the cluster | This repository has no restore or backup design. Assume workloads, cluster objects and disks that Kubernetes created are lost (unverified) | Set the lock. Agree a backup decision before you store data |
+| `node_subnet_id` | Treat a change as a cluster rebuild | Size the subnet for scaling and upgrades before the first apply |
+| `outbound_type` | [Changing it disrupts connectivity, changes the egress IP address and causes downtime](https://learn.microsoft.com/en-us/azure/aks/egress-outboundtype) | Build and approve the outbound path first |
+| `user_node_pool.vm_size` | **The old pool is deleted first.** Workloads have nowhere to run, and data on node disks is lost | Follow [change the user pool VM size](../../runbooks/aks.md#change-the-user-pool-vm-size) |
+| `system_node_pool.vm_size` | Azure might refuse the in-place update | Plan a [system pool migration](https://learn.microsoft.com/azure/aks/use-system-pools) |
+| AKS mode | A later move to Automatic is not a production path today (preview, see above) | Decide the mode before you create the cluster |
+| `diagnostic_settings` categories | Logs not collected are not available later. An existing entry that relied on the earlier `allLogs` default stops collecting `kube-audit` at the next apply | Read the plan |
 
-Do not make the API server public to work around a connection or DNS failure.
+Read
+[changes that cause an outage](../../../infra/terraform/modules/containers/kubernetes-service/README.md#changes-that-cause-an-outage)
+before you change a running cluster.
 
-### Use cases
-
-Illustrative, none tested: a platform team offers a private Kubernetes runtime to
-internal services that reach their dependencies over private paths.
+Microsoft says to use
+[`managedNATGateway` for AKS-managed virtual networks and `userAssignedNATGateway` for your own](https://learn.microsoft.com/en-us/azure/aks/egress-outboundtype).
+This module always uses your subnet, so it rejects `managedNATGateway`.
 
 ## Logical diagram
 
-**Private AKS cluster, logical view.** Maturity: guidance; not deployed. Version
-0.2, 2026-12-08; owner as above.
-[Source](../../diagrams/private-aks-logical.mmd).
+**Private AKS cluster, logical view.** Maturity: buildable, not deployed. Version
+0.3, 2026-12-09, owner as above.
+[Source](../../diagrams/private-aks-logical.mmd). Related:
+[ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md)
+and
+[ADR-0002](../../standards/decisions/0002-immutable-container-promotion-acr.md)
+(recommended, not accepted).
 
 ```mermaid
 flowchart LR
@@ -140,211 +201,320 @@ flowchart LR
 ```
 
 Legend: "In code" marks what the module configures. "AKS default" marks behaviour
-expected when the module sets nothing; it has not been verified in Azure.
-"External" marks what others supply. Boxes with a boundary label are trust
-boundaries.
-
-Text description: operators on a connected network resolve the private API name
-and manage the cluster through a private endpoint. System and user node pools
-share one existing subnet. Workload nodes pull images privately, and outbound
-traffic goes through an external firewall. Ingress is not shown because it is not
-designed. The diagram has not been visually reviewed against the diagram
-standard.
-
-| Component | Azure choice | What it does | Required or optional | Owner role |
-| --- | --- | --- | --- | --- |
-| Cluster | AKS Standard mode, private, `Standard` tier | Runs the Kubernetes control plane | Required | Platform |
-| System node pool | Autoscaled, default 3 to 5 nodes, `CriticalAddonsOnly` taint | Runs system pods | Required | Platform |
-| User node pool | Autoscaled, default 2 to 5 nodes | Runs workload pods | Required | Platform; workload teams consume |
-| Node operating system | Ubuntu, the [AKS default](https://learn.microsoft.com/azure/aks/node-images#default-node-images) | Runs the nodes | Required | Platform |
-| API access | [Private cluster](https://learn.microsoft.com/en-us/azure/aks/private-clusters) | Private path to the Kubernetes API | Required | Platform and network |
-| Pod networking and policy | Azure CNI Overlay with Cilium | Pod connectivity; supports network policy | Required | Platform; workload teams write policies |
-| Egress | User-defined route and firewall | Controls outbound traffic | Required; external | Network |
-| Registry | Private container registry | Supplies images | Required; external | Registry owner |
-| Ingress | Not selected; not application routing NGINX Ingress, whose [support has ended](https://learn.microsoft.com/en-us/azure/aks/app-routing) | Receives client traffic | Workload dependent | Platform and workload |
-
-| From | To | Interaction | Protocol and identity |
-| --- | --- | --- | --- |
-| Operators and pipelines | API server | Manage and deploy | HTTPS (TCP 443); Microsoft Entra ID |
-| Nodes | API server | Cluster communication | TCP 443; other ports and node identity details unverified |
-| Nodes | Registry | Pull images | HTTPS over a private path; kubelet identity with AcrPull |
-| Nodes and pods | Firewall | Outbound traffic | Rules TBD; workload identity for Azure services |
+expected when the module sets nothing, not verified in Azure. "External" marks
+what others supply. Boxes with a boundary label are trust boundaries. In words,
+operators resolve the private API name and manage the cluster through a private
+endpoint. Both node pools share one subnet, pull images privately and send
+outbound traffic through a firewall. Ingress is not shown because it is not
+designed.
 
 ## Assumptions, dependencies and constraints
 
-| Dependency | Provided by / owner | Constraint and verification |
+This pattern assumes one region, Linux workloads and operators on a connected
+private network.
+
+| Dependency or constraint | Provided by | How to check |
 | --- | --- | --- |
-| Region and VM sizes | Platform operator | Check zone support, VM size availability and quota. |
-| Resource group | Subscription owner | Must exist. Confirm resource provider registration. |
-| Node subnet | Network owner | One existing subnet for both pools. Size not decided; plan for scaling and upgrades. |
-| NSG rules | Network owner | Not designed. Test required and denied flows. |
-| Egress route and firewall | Network owner | For `userDefinedRouting`, prepare the route and appliance before creating the cluster, and allow the AKS required outbound rules ([outbound types](https://learn.microsoft.com/en-us/azure/aks/egress-outboundtype)). |
-| Private DNS | DNS and network owners | The module sets no private DNS zone, so AKS is expected to create one in the node resource group ([private clusters](https://learn.microsoft.com/en-us/azure/aks/private-clusters)). Make the API name resolve from every management network and test it. |
-| Cluster identity | Identity owner | User-assigned, with network rights on the subnet and route table. Exact roles unverified; keep to least privilege. |
-| Administrator groups and user access | Identity owner | At least one Microsoft Entra group object ID. Other role assignments are external. |
-| Management and pipelines | Platform and release owners | Connected network required. Run Command is off. Azure DevOps Microsoft-hosted agents are not supported with private clusters. |
-| Registry path | Registry and network owners | Private endpoint or peering, and AcrPull for the kubelet identity. See the [private ACR pattern](private-acr.md), which is not verified in Azure. |
+| Terraform 1.9 or later (below 2.0) and AzAPI 2.12 | Platform operator | The local checks in step 3 pass |
+| Resource group, resource provider registration, VM size availability and quota | Subscription owner | Step 2 |
+| Subnet with room for scaling and upgrades, and network security group rules (not designed) | Network owner | Steps 2 and 7 |
+| For `userDefinedRouting`, a route and firewall that allow the AKS [required outbound rules](https://learn.microsoft.com/azure/aks/outbound-rules-control-egress), ready before creation | Network owner | Nodes reach `Ready` in step 7 |
+| Private DNS. AKS is expected to [create a zone in the node resource group](https://learn.microsoft.com/en-us/azure/aks/private-clusters) | DNS and network owners | The API name resolves from every management network (step 7) |
+| Pod and service address ranges. The module sets none | Network owner | The defaults do not clash with connected networks |
+| Management network and pipelines. Run Command is off, and Azure DevOps Microsoft-hosted agents are not supported with private clusters | Platform and release owners | Step 7 |
+| A Log Analytics workspace | Monitoring owner | Step 8 |
+| A private registry reachable from the nodes. See the [private ACR pattern](private-acr.md), not verified in Azure | Registry and network owners | Step 10 |
 
-## Golden component and parameters
+## Build it
 
-| Field | Value |
-| --- | --- |
-| Implementation status | Module and single-service root exist. Maturity stays guidance: no [requirement inheritance](../README.md) is recorded. Nothing is deployed, and control coverage is as the [coverage register](../../standards/all-resources/coverage.yaml) records |
-| Terraform component | [`infra/terraform/modules/containers/kubernetes-service/`](../../../infra/terraform/modules/containers/kubernetes-service/README.md) |
-| Version or revision | Wraps the Azure Verified Module `avm-res-containerservice-managedcluster` 0.9.0 with AzAPI; the module itself is not versioned. The Microsoft module is before version 1.0 and manages node pools through a preview API version |
-| Preconfigured baseline | In code: `Base` SKU, private cluster, public FQDN disabled, Run Command off, Microsoft Entra with Azure RBAC, local accounts off, OIDC issuer and workload identity, image cleaner, Azure Policy add-on, Key Vault secrets provider with rotation, Azure CNI Overlay with Cilium, Ubuntu nodes without public IPs, `stable` and `NodeImage` upgrade channels |
+These steps are untested. Commands other than `terraform` and the policy checks,
+property names, log table names and Defender component names are unverified. They
+have not been run and have no recorded source check.
 
-### Deployment entrypoint
+1. **Decide and record.** The platform operator records the name, region,
+   outbound type, subnet, VM sizes, zones and tier. The approver reads "Decide
+   before you create it" and agrees them. It worked if the record is approved.
+2. **Prepare what the code does not create.** The subscription, network and
+   identity owners create the resource group, subnet, route, firewall rules,
+   workspace, administrator group and cluster identity. Check VM quota and free
+   subnet addresses. The exact roles the cluster identity needs are unverified.
+   Assign the narrowest role on the subnet and route table. It worked if each
+   input in "What you supply" has a value.
+3. **Run the local checks** in `infra/terraform/examples/kubernetes-service/`. It
+   worked if all pass. They use mock providers.
 
-| Field | Value |
-| --- | --- |
-| Root configuration or deployment mechanism | [Single-service root](../../../infra/terraform/examples/kubernetes-service/README.md). It exposes the module's production inputs; unset ones keep the module defaults |
-| Terragrunt orchestration | None exists |
-| Prerequisites | Terraform 1.9 or later (below 2.0) and AzAPI 2.12; operator inputs are the root's variables. Permissions not defined |
-| State and migration | No backend is configured. Terraform state can hold cluster credentials; protect it. Migration not designed |
-| Deployment steps | Gap; the root README covers local validation and tests only |
-| Verification evidence | Mock-provider tests exist; the module README records an offline plan on 2026-12-08. Nothing deployed to Azure |
+   ```sh
+   terraform init -backend=false
+   terraform validate
+   terraform test
+   ```
 
-Types and validation are in
-[variables.tf](../../../infra/terraform/modules/containers/kubernetes-service/variables.tf).
+4. **Plan and check.** Put the values in a `terraform.tfvars` file that is kept
+   out of git. Include these, which are off by default:
 
-| Input | Type and default | Constraint | Operator reason |
-| --- | --- | --- | --- |
-| `name`, `location`, `parent_id` | Strings; required | `parent_id` is an existing resource group ID | Identify and place the cluster |
-| `tags` | Map; required | GR-003 keys | Cost allocation |
-| `node_subnet_id` | String; required | Existing subnet | Node placement |
-| `identity_id` | String; required | User-assigned identity | Network permissions |
-| `admin_group_object_ids` | List; required | At least one group | Cluster administration |
-| `outbound_type` | String; required | `userDefinedRouting` for this baseline; `userAssignedNATGateway` and `loadBalancer` are also accepted. `managedNATGateway` is rejected (see below) | Egress path |
-| `system_node_pool`, `user_node_pool` | Objects; VM size required; counts default to 3 to 5 and 2 to 5 | At least three system nodes and two user nodes | Capacity from load testing |
-| `availability_zones` | List; default 1, 2 and 3 | Empty only in a region without zones | Zone placement |
-| `sku_tier` | String; default `Standard` | `Standard` or `Premium` | Service level and cost |
-| `defender_workspace_id` | String; default null (off) | Has a charge | Threat protection |
-| `diagnostic_settings`, `lock` | Default empty and null (off) | `CanNotDelete` locks only. A diagnostic entry collects selected log categories, without `kube-audit` (see below) | Logs and delete protection |
+   ```hcl
+   lock                  = {}
+   defender_workspace_id = "<log-analytics-workspace-id>"
+   diagnostic_settings = {
+     control_plane = {
+       workspace_resource_id = "<log-analytics-workspace-id>"
+     }
+   }
+   ```
 
-Microsoft says to use
-[`managedNATGateway` for AKS-managed virtual networks and
-`userAssignedNATGateway` for your own virtual network](https://learn.microsoft.com/en-us/azure/aks/egress-outboundtype).
-This module always uses an existing subnet, so input validation rejects
-`managedNATGateway`. Choose the outbound type before creating the cluster.
-**Changing it later disrupts network connectivity, changes the egress IP address
-and causes downtime for existing connections** (same source).
+   The default log categories are the module's selection, not `allLogs`. They
+   include `kube-audit-admin`, which leaves out `get` and `list` events. Add
+   `kube-audit` if you need those, and keep the other categories you need.
+   [AKS logs, particularly `kube-audit`, can cost a lot](https://learn.microsoft.com/azure/aks/monitor-aks).
 
-**Changing `user_node_pool.vm_size` replaces the user pool and deletes the old
-pool first**, so workloads have nowhere to run until the new pool is ready. Read
-[changes that cause an outage](../../../infra/terraform/modules/containers/kubernetes-service/README.md#changes-that-cause-an-outage)
-before changing a running cluster.
+   Configure the backend, initialise, and save the plan.
 
-A `diagnostic_settings` entry collects selected log categories by default, not
-`allLogs`. The selection is the module's choice and includes `kube-audit-admin`,
-which leaves out `get` and `list` events. It does not include `kube-audit`. If
-you need those events, add `kube-audit` to `log_categories`; a list you supply
-replaces the default, so keep the other categories you need. To collect
-everything, set `log_categories = []` and `log_groups = ["allLogs"]`. Resource
-logs have a charge, and Microsoft warns that
-[AKS logs, particularly `kube-audit`, can cost a lot](https://learn.microsoft.com/azure/aks/monitor-aks).
-**An existing entry that relied on the earlier `allLogs` default stops collecting
-`kube-audit` at the next apply.**
+   ```sh
+   terraform plan -var-file=terraform.tfvars -out=<file>
+   terraform show <file>
+   terraform show -json <file> > plan.json
+   ```
 
-The module outputs cluster ID, name, private FQDN, OIDC issuer URL and kubelet
-identity. It creates no registry, firewall, workspace, role assignment, backup or
-policy assignment.
+   - It worked if the plan creates the cluster, user node pool, diagnostic setting
+     and lock.
+   - Reject a plan that replaces or destroys the cluster or a node pool. No policy
+     rule checks this, so a person reads the plan.
+   - Run the [policy checks](../../../infra/policy-as-code/AKS.md) from the
+     repository root. It worked if both report no failure. An empty plan also
+     passes, so confirm the cluster and pools are in it.
 
-## Implementation variants
+     ```sh
+     opa eval --input <path-to>/plan.json --data infra/policy-as-code/opa/aks \
+       --fail-defined 'data.aks.guardrails.deny[_]'
+     checkov -f <path-to>/plan.json --framework terraform_plan \
+       --external-checks-dir infra/policy-as-code/checkov/aks/checks \
+       --check CKV_AAC_AKS_001,CKV_AAC_AKS_003 --skip-download
+     ```
 
-| Variant | When it fits | Zone failure and recovery behaviour | Status and impact |
-| --- | --- | --- | --- |
-| AKS Standard mode, private, user-defined route | Baseline | Pools default to zones 1, 2 and 3; behaviour untested | In code; not deployed |
-| User-assigned NAT gateway or load balancer egress | No central egress inspection is required | As for the baseline | Accepted by the module; deviates from the baseline and needs review under GR-001. Not a safe in-place change on a running cluster |
-| AKS Automatic, private | Managed operations are preferred | Unverified; test in the chosen region | Not designed here; not in code |
-| Network isolated cluster | No outbound internet allowed | Unverified | Not designed |
-| Multi-region | Regional failure must be tolerated | Not designed; Microsoft advises multiple regions for critical workloads | Workload design needed |
+   - In a region without availability zones, the OPA run fails. The standard
+     allows such a region, but `AKS_STD_004.rego` denies pools with fewer than
+     two zones and has no exception route. Record the exception, accept only those
+     zone denials and check the node counts yourself.
+   - Both files are sensitive. Never commit them, state or real IDs.
 
-## Design considerations
+5. **Apply that file** once your change approval allows it. It worked if the apply
+   finishes without errors.
 
-| Domain | Consideration, trade-off or gap |
-| --- | --- |
-| Reliability | Workload teams set replicas, probes, resource requests and limits, and pod disruption budgets. Backup and recovery are not designed. The cluster uptime SLA is not a workload target. |
-| Security | The module assigns no policy, sets no deployment safeguards or pod security standard and writes no network policies. Defender for Containers is off by default. Secrets handling and ingress web application firewall are not designed. Use separate clusters for unrelated workloads where strong isolation is needed. |
-| Cost Optimization | Node, tier, firewall, registry and monitoring costs and budget are not estimated. |
-| Operational Excellence | The cluster uses the `stable` channel; Microsoft [recommends stable or regular for production](https://learn.microsoft.com/azure/architecture/operator-guides/aks/aks-upgrade-practices#enroll-clusters-in-automatic-upgrade-release-channels). Automatic upgrades can change the minor version, so test workload compatibility ahead of them. The module sets no planned maintenance window and has no input for one. Configure windows outside the module and check for drift. |
-| Performance Efficiency | The cluster autoscaler scales nodes only. Workload teams configure HPA, KEDA or VPA and load test scaling. |
-| Identity | Azure RBAC, workload identity and disabled local accounts are fixed. Federated credentials and role assignments are external. |
-| Network | Pod and service address ranges are not set; check that the defaults do not clash with connected networks. Private ingress is a gap. Do not design new ingress on the application routing add-on's NGINX Ingress: Microsoft's [support for its critical security patches ran through November 2026](https://learn.microsoft.com/en-us/azure/aks/app-routing). Choose a supported ingress route from current Microsoft guidance; none has been assessed for this pattern. |
-| Data | Persistent storage, encryption key choice and data recovery are not designed. |
-| Operations | No logs are collected by the module unless `diagnostic_settings` is set. Alerts and runbooks are not designed. |
+   ```sh
+   terraform apply <file>
+   ```
+
+6. **Confirm what Azure holds.** Run the
+   [cluster settings check](../../runbooks/aks.md#cluster-settings-check). It
+   worked if every expected value matches.
+7. **Connect from a management network.** You need a cluster user role and
+   `kubelogin`. Members of an administrator group get administrator access.
+
+   ```sh
+   az aks get-credentials --resource-group <resource-group> --name <cluster-name>
+   kubelogin convert-kubeconfig -l azurecli
+   kubectl get nodes
+   ```
+
+   It worked if the `private_fqdn` output resolves to a private address and every
+   node is `Ready`.
+8. **Prove the control plane logs arrive** (AKS-STD-006). The monitoring owner
+   does this.
+   1. Read the diagnostic setting.
+
+      ```sh
+      az monitor diagnostic-settings list --resource <cluster-id> -o json
+      ```
+
+      It worked if it names your Log Analytics workspace and enables
+      `kube-apiserver`, `kube-audit-admin` and `guard`, or the `allLogs` group.
+   2. Create activity for the logs to record.
+
+      ```sh
+      kubectl create namespace log-test
+      kubectl delete namespace log-test
+      ```
+
+   3. Allow for ingestion delay, then query the workspace.
+
+      ```kusto
+      union isfuzzy=true
+        (AzureDiagnostics | project TimeGenerated, Category, _ResourceId),
+        (AKSControlPlane | project TimeGenerated, Category, _ResourceId),
+        (AKSAuditAdmin | extend Category = "kube-audit-admin" | project TimeGenerated, Category, _ResourceId)
+      | where TimeGenerated > ago(1h)
+      | where _ResourceId =~ "<cluster-id>"
+      | where Category in ("kube-apiserver", "kube-audit-admin", "guard")
+      | summarize count() by Category
+      ```
+
+      It worked if all three categories have rows from the last hour. If not, fix
+      the setting before any workload runs.
+9. **Turn on Microsoft Defender for Containers** (AKS-STD-011). The security owner
+   does this. It has a charge, and the first command changes the plan for the
+   whole subscription. Get approval first. A non-production environment may skip
+   this step only when the security owner records acceptance of the risk. Leave
+   `defender_workspace_id` unset there.
+   1. Allow the
+      [outbound access Defender needs](https://learn.microsoft.com/azure/defender-for-cloud/defender-for-containers-network-access)
+      through your firewall.
+   2. Turn on the plan, then check the plan and the cluster sensor.
+
+      ```sh
+      az security pricing create --name Containers --tier standard \
+        --subscription <subscription-id>
+      az security pricing show --name Containers \
+        --subscription <subscription-id> --query pricingTier
+      az aks show --name <cluster-name> --resource-group <resource-group> \
+        --query securityProfile.defender.securityMonitoring.enabled
+      kubectl get pods --namespace kube-system
+      ```
+
+   It worked if the tier is `Standard`, the sensor setting is `true` and the
+   `microsoft-defender` pods are `Running`.
+10. **Let the nodes pull images.** The registry owner grants the kubelet identity
+    pull access. This command grants `AcrPull`. A registry that uses repository
+    permissions needs a different role (unverified).
+
+    ```sh
+    az aks show --name <cluster-name> --resource-group <resource-group> \
+      --query identityProfile.kubeletidentity.objectId -o tsv
+    az role assignment create --assignee-object-id <kubelet-object-id> \
+      --assignee-principal-type ServicePrincipal --role AcrPull --scope <registry-id>
+    az aks check-acr --name <cluster-name> --resource-group <resource-group> \
+      --acr <registry-login-server>
+    ```
+
+    It worked if the last command reports that the cluster can pull.
+11. **Enforce pod security** before any workload runs. Follow
+    [enforce pod security](../../runbooks/aks.md#enforce-pod-security). It worked
+    if a privileged test pod is refused. While workloads are being fixed, the
+    standard also allows the audit effect. It then worked if the runbook's audit
+    result is met.
+12. **Set the maintenance windows.** Follow
+    [upgrades and maintenance windows](../../runbooks/aks.md#upgrades-and-maintenance-windows).
+    It worked if both configurations are listed.
+13. **Admit each workload.** Follow
+    [give workloads access without stored secrets](../../runbooks/aks.md#give-workloads-access-without-stored-secrets).
+    Workload teams also set replicas, probes, resource requests and limits, pod
+    disruption budgets, network policies and pod scaling, then load test. No
+    values or tests are supplied.
+14. **Test refused access.** It worked if every result matches.
+
+    | Test | Expected result |
+    | --- | --- |
+    | Resolve and call the API name from a network with no private path | Fails |
+    | Run `kubectl get nodes` as an identity with no cluster role | Refused |
+    | Run `az aks get-credentials` with `--admin` | Refused, because local accounts are off |
+    | From a test pod, call a destination the firewall does not allow | Denied and logged |
 
 ## Requirement inheritance
 
-This pattern does not yet record how it meets each line of a resource
-standard, so no requirement is claimed as inherited, met or verified. The
-solution architect must record this before the pattern can progress. The
-`AKS-REQ` identifiers in the reference architecture are not lines of a
-standard.
+"Inherited" means the module or this pattern carries the requirement, not that it
+is met. All are recommended, not accepted.
 
-## Guardrail lifecycle mapping
+Inherited with no further note: AKS-STD-005, AKS-STD-009.
 
-The [guardrail coverage register](../../standards/all-resources/coverage.yaml), entry
-`containers/kubernetes-service`, records which Checkov, OPA and Azure Policy
-controls exist and their gaps.
-
-| Guardrail | Intent for this pattern | Owner |
+| ID | Disposition | Reason |
 | --- | --- | --- |
-| [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | Private API, controlled ingress and egress | Policy and network |
-| [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | Encryption, TLS and identity | Security and policy |
-| [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Mandatory tags | Governance and policy |
+| AKS-STD-001 | Inherited | The module fixes a private cluster. An approved public API exception needs another design. |
+| AKS-STD-002 | Inherited | The module fixes Microsoft Entra ID with Azure RBAC and turns local accounts off. Role assignments are yours. |
+| AKS-STD-003 | Inherited | The module defaults to `Standard` and rejects `Free`. |
+| AKS-STD-004 | Inherited | The module builds both pools with the minimum counts and zones 1, 2 and 3. You keep zones set where the region has them. |
+| AKS-STD-006 | Inherited | You do it (steps 4 and 8). The module creates no diagnostic setting by default. |
+| AKS-STD-007 | Inherited | You do it (step 11). The module turns on the add-on and assigns no policy. |
+| AKS-STD-008 | Inherited | The module rejects blank required tags and sets them on the cluster and both pools. |
+| AKS-STD-010 | Inherited | The module requires a managed identity and turns on workload identity. You admit each workload (step 13). |
+| AKS-STD-011 | Inherited | You do it (steps 4 and 9). The module leaves Defender off by default. |
 
-The module's input validation and mock tests are not guardrail controls, and
-turning on the Azure Policy add-on assigns nothing. Existing ACR and virtual
-network controls do not cover AKS. Live assignment, runtime compliance, drift
-and exception handling are not designed.
+The [coverage register](../../standards/all-resources/coverage.yaml), entry
+`containers/kubernetes-service`, records partial GR-001 and GR-003 controls and
+none for
+[GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md). The
+[policy page](../../../infra/policy-as-code/AKS.md) says what each checks:
 
-## Tests and validation
+- GR-001: the cluster is private and node public IPs are disabled.
+- GR-003: the four tags are on the cluster and each node pool.
 
-| Requirement or control | Test and expected result | Evidence / status | Owner |
-| --- | --- | --- | --- |
-| Private API | Resolves and connects from approved networks only; no public FQDN | Not run | Network |
-| Egress | Required destinations succeed; others are denied and logged | Not run | Network |
-| Access | Authorised roles succeed; others and local credentials are denied | Not run | Identity |
-| Image pull | Pull succeeds over the private path | Not run | Registry |
-| Guardrails | Compliant and non-compliant cases for each engine | See the [coverage register](../../standards/all-resources/coverage.yaml) | Policy engineering |
-| Upgrade and recovery | Workload stays within agreed targets | Not run; targets not agreed | Operations |
+Four OPA controls check requirements on a plan. They have no Checkov check or
+Azure Policy definition:
 
-## Operations
+- `AKS_STD_002.rego`: Microsoft Entra ID, Azure RBAC and the local account block
+  are on.
+- `AKS_STD_003.rego`: the tier is `Standard` or `Premium`. It also denies a `Free`
+  test cluster.
+- `AKS_STD_004.rego`: a system pool of at least three nodes and a user pool of at
+  least two, each in two or more zones. It has no exception route.
+- `AKS_STD_005.rego`: the cluster channel is `patch`, `stable` or `rapid`, and the
+  node operating system channel is set and not `None`.
 
-Operators must supply the dependencies above, grant access, configure
-monitoring, alerting, maintenance windows, backup and policy assignments, prepare
-workloads for automatic version upgrades, and test connectivity after each
-network or DNS change.
-No runbook exists. No exception is recorded.
+The module's input validation and mock tests are not guardrail controls. Controls
+for a registry or virtual network do not cover AKS.
 
-## Known limitations
+## Run it
 
-- The module has mock-provider tests and an offline plan only. Nothing has been
-  deployed.
-- Control coverage is limited to what the
-  [coverage register](../../standards/all-resources/coverage.yaml) records.
-- It deviates from Microsoft's recommendation of AKS Automatic.
-- Private ingress, enterprise private DNS, backup, threat protection and zone
-  behaviour are unresolved.
-- Service levels, capacity, recovery targets and cost are not agreed.
+The platform operator owns configuration, upgrades, capacity and recovery.
+Application owners own workloads, their data and recovery. Operators must also
+configure monitoring, alerting, maintenance windows, backup and policy
+assignments. Review cadence, thresholds and recipients are your inputs.
 
-## Related artefacts and sources
+No alert is created or designed. Choose alerts for these
+[signals](../../runbooks/aks.md#signals) and name a responder.
 
-- [AKS platform reference architecture](../../reference-architectures/containers/azure-kubernetes-service-platform.md)
-- [Resource standard and Microsoft advice](../../standards/aks.md#also-advised-by-microsoft)
-- [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) and
-  [ADR-0002](../../standards/decisions/0002-immutable-container-promotion-acr.md), both Recommended
+Make every cluster change through a saved, checked plan (step 4). Portal or
+command line changes can differ from state.
 
-Microsoft Learn sources, recorded as checked on the front matter date. They were
-not opened again for later edits, no independent evidence check is claimed, and
-no behaviour is verified in Azure:
+| Change | How to do it safely |
+| --- | --- |
+| Check settings | Run the [cluster settings check](../../runbooks/aks.md#cluster-settings-check) on your review cadence |
+| Add a workload | Follow [workload access](../../runbooks/aks.md#give-workloads-access-without-stored-secrets). Use a separate cluster for unrelated workloads that need strong isolation |
+| Change user pool VM size | [Change the user pool VM size](../../runbooks/aks.md#change-the-user-pool-vm-size) |
+| Upgrades | [Upgrades and maintenance windows](../../runbooks/aks.md#upgrades-and-maintenance-windows). Test workload compatibility ahead of channel upgrades |
+| Network or DNS change | Repeat steps 7 and 14 |
+| Turn Defender off | [Turn off Defender](../../runbooks/aks.md#turn-off-defender-non-production-only) |
+| Remove the cluster | [Remove a cluster](../../runbooks/aks.md#remove-a-cluster) |
 
-- [What is AKS Automatic?](https://learn.microsoft.com/en-us/azure/aks/intro-aks-automatic)
-- [Private AKS Automatic cluster in a custom virtual network](https://learn.microsoft.com/en-us/azure/aks/automatic/quick-automatic-private-custom-network)
-- [Private AKS clusters](https://learn.microsoft.com/en-us/azure/aks/private-clusters)
-- [AKS outbound types](https://learn.microsoft.com/en-us/azure/aks/egress-outboundtype)
-- [Application routing add-on](https://learn.microsoft.com/en-us/azure/aks/app-routing)
-- [Default node images](https://learn.microsoft.com/azure/aks/node-images#default-node-images)
-- [AKS upgrade practices](https://learn.microsoft.com/azure/architecture/operator-guides/aks/aks-upgrade-practices)
-- [AKS Well-Architected guide](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service)
+For failures, use the [runbook](../../runbooks/aks.md). It is untested.
+
+## Gaps and limits
+
+- **No Azure test has run.** The module has mock-provider tests and an offline
+  plan only. A
+  [test kit](../../../infra/tests/azure/kubernetes-service/README.md) exists. It
+  has not been run on Azure. It does not check logs, pod security, workload
+  identity in use or Defender, and it uses load balancer egress.
+- **Backup and recovery are not designed.** Persistent storage, encryption key
+  choice and data recovery are not designed either.
+- **No regional design.** Microsoft advises multiple regions for critical
+  workloads. Zone behaviour is untested. The cluster uptime SLA is not a workload
+  target.
+- **Private ingress is not designed**, and nor is a web application firewall. Do
+  not use the application routing add-on's NGINX Ingress. Microsoft's
+  [support for its critical security patches ran through November 2026](https://learn.microsoft.com/en-us/azure/aks/app-routing).
+  No replacement has been assessed for this pattern.
+- **Controls are partial.** No rule checks the public FQDN, DNS, egress, network
+  policies, reachability, encryption, TLS, logs, pod security or Defender.
+  Clusters declared with `azurerm` or other tools are not matched. No Azure Policy
+  definition from this repository is assigned.
+- **No alerts, health model or cost estimate.** Capacity and demand are not
+  decided.
+- **No network policies.** Cilium is on, but pod traffic is not restricted.
+- **The lock is not a destroy guard.** We infer `terraform destroy` removes the
+  lock before the cluster (untested). Read destroy plans.
+- **Maintenance windows are outside the code**, so drift is not detected.
+- **Variants not built:** AKS Automatic and network isolated clusters. NAT
+  gateway or load balancer egress is accepted by the module but needs review under
+  GR-001.
+- The diagram has not been visually reviewed against the diagram standard.
+
+## Sources
+
+Microsoft statements link to their Microsoft Learn pages. They were recorded as
+checked on the front matter date and were not opened again for later edits. No
+independent evidence check is claimed. Our answers to other Microsoft
+recommendations are in the
+[resource standard](../../standards/aks.md#also-advised-by-microsoft). The
+upgrade channel choice follows
+[AKS upgrade practices](https://learn.microsoft.com/azure/architecture/operator-guides/aks/aks-upgrade-practices),
+and Ubuntu is the
+[AKS default node image](https://learn.microsoft.com/azure/aks/node-images#default-node-images).

@@ -4,8 +4,6 @@ name: Baseline
 # Action is pinned to a full commit SHA; Dependabot proposes new ones.
 on:
   pull_request:
-  push:
-    branches: [main]
 
 permissions:
   contents: read
