@@ -4,7 +4,7 @@
 # shellcheck disable=SC2034,SC2154
 
 SVC_TITLE="Event Hubs"
-SVC_RG="rg-aactest-evh-test-${location}-${suffix}"
+SVC_RG="rg-aactest-evh-test-${code}-${suffix}"
 SVC_MARKER=aac-event-hubs-test
 SVC_PROVIDERS="Microsoft.EventHub Microsoft.Network Microsoft.Authorization"
 SVC_MODULE=integration/event-hubs
@@ -24,8 +24,8 @@ SVC_DRIFT_ATTRIBUTE=local_authentication_enabled
 SVC_DRIFT_REQUIREMENT=EH-STD-004
 
 svc_prerequisites() {
-  local vnet="vnet-aactest-evh-test-${location}-${suffix}"
-  local subnet="snet-aactest-evh-test-${location}-${suffix}"
+  local vnet="vnet-aactest-evh-test-${code}-${suffix}"
+  local subnet="snet-aactest-evh-test-${code}-${suffix}"
   local zone="privatelink.servicebus.windows.net"
   local link="link-${vnet}" vnet_id subnet_id zone_id
 
@@ -63,7 +63,7 @@ svc_check_prerequisites() {
     record 1 prerequisites FAIL "RG_NAME, SUBNET_ID or DNS_ZONE_ID is empty."
     return 1
   fi
-  if [[ $SUBNET_ID != */subnets/snet-aactest-evh-test-$location-$suffix || $DNS_ZONE_ID != */privateDnsZones/privatelink.servicebus.windows.net ]]; then
+  if [[ $SUBNET_ID != */subnets/snet-aactest-evh-test-$code-$suffix || $DNS_ZONE_ID != */privateDnsZones/privatelink.servicebus.windows.net ]]; then
     record 1 prerequisites FAIL "the subnet or DNS zone ID does not end as expected."
     return 1
   fi
@@ -75,8 +75,8 @@ svc_vars() {
     -var-file="$KIT/event-hubs/event-hubs.tfvars.json"
     -var "location=$location"
     -var "resource_group_name=$RG_NAME"
-    -var "name=evhns-aactest-test-$location-$suffix"
-    -var "event_hubs={\"evh-aactest-test-$location-$suffix\"={partition_count=1,message_retention_days=1}}"
+    -var "name=evhns-aactest-test-$code-$suffix"
+    -var "event_hubs={\"evh-aactest-test-$code-$suffix\"={partition_count=1,message_retention_days=1}}"
     -var "private_endpoint_subnet_id=$SUBNET_ID"
     -var "private_dns_zone_id=$DNS_ZONE_ID"
   )

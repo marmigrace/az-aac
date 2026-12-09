@@ -1,0 +1,28 @@
+flowchart LR
+  senders["External: Azure resources, agents and applications"]
+  operators["External: operators and workload teams"]
+  identity["External: Microsoft Entra ID and role assignments"]
+  dns["External: private DNS zones"]
+  arm["External: Azure Resource Manager and infrastructure code"]
+  audit["External: audit log destination"]
+  export["External: data export destination"]
+  subgraph subnet["Trust boundary: private endpoint subnet (external)"]
+    pe["External: private endpoint"]
+  end
+  subgraph monitor["Trust boundary: Azure Monitor service, outside the subnet"]
+    ampls["External: Azure Monitor Private Link Scope"]
+    law["Not in code: Log Analytics workspace<br/>public query and ingestion off, lock, retention"]
+  end
+  senders -.->|"resolve names"| dns
+  senders -->|"ingest, private path"| pe
+  operators -->|"get token"| identity
+  operators -->|"query, private path"| pe
+  pe -->|"Private Link"| ampls
+  ampls -->|"includes"| law
+  arm -->|"manage workspace"| law
+  law -.->|"Audit logs, only if set"| audit
+  law -.->|"export rule, only if set"| export
+  classDef notincode stroke-width:4px
+  classDef external stroke-width:1px,stroke-dasharray:5 5
+  class law notincode
+  class senders,operators,identity,dns,arm,audit,export,pe,ampls external

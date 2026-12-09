@@ -38,10 +38,21 @@ SERVICES = ["event-hubs", "virtual-network", "container-registry", "key-vault", 
 # Built, not written out: a literal "key-vault": "<name>" pair reads as a secret to the scanner.
 # The AKS group name is shorter, so the node group name that Azure builds from it fits 80 characters.
 PREFIX = ["aactest-evh", "aactest-network", "aactest-acr", "aactest-kv", "aacaks", "aactest-postgresql"]
-GROUP = {s: f"rg-{short}-test-australiaeast-001" for s, short in zip(SERVICES, PREFIX)}
-NODE_GROUP = f"MC_{GROUP[AKS]}_aks-aac-test-australiaeast-001_australiaeast"
+GROUP = {s: f"rg-{short}-test-eus-001" for s, short in zip(SERVICES, PREFIX)}
+NODE_GROUP = f"MC_{GROUP[AKS]}_aks-aac-test-eus-001_eastus"
 MARKER = {s: "aac-%s-test" % s for s in SERVICES} | {PG: "aac-postgresql-test"}
 LOCKING = ["event-hubs", "key-vault"]
+# Resources with no kit yet. setup-groups.sh still makes their groups and grants access.
+# service: (short name in the group, whether the test makes a delete lock)
+ACCESS_ONLY = {
+    "log-analytics": ("law", False), "managed-identity": ("mi", False),
+    "blob-storage": ("blob", True), "service-bus": ("sb", True), "container-apps": ("ca", True),
+    "azure-sql": ("sql", True), "app-service": ("app", True), "functions": ("fn", True),
+    "api-management": ("apim", True),
+}
+ACCESS_GROUP = {s: f"rg-aactest-{short}-test-eus-001" for s, (short, _) in ACCESS_ONLY.items()}
+ACCESS_MARKER = {s: f"aac-{s}-test" for s in ACCESS_ONLY}
+ACCESS_LOCKING = [s for s, (_, lock) in ACCESS_ONLY.items() if lock]
 
 COMMON = '''
 import json, os, sys, time
@@ -214,8 +225,8 @@ TYPES = {"event-hubs": [("azurerm_eventhub_namespace", ""), ("azurerm_eventhub",
 ATTRIBUTE = {"event-hubs": "local_authentication_enabled", "virtual-network": "defaultOutboundAccess",
              "container-registry": "anonymous_pull_enabled", "key-vault": "bypass", "kubernetes-service": "upgradeChannel",
              "postgresql-flexible-server": "require_secure_transport"}[service]
-LOCK = "/subscriptions/" + GUID + "/resourceGroups/rg-aactest-evh-test-australiaeast-001/providers/Microsoft.EventHub/namespaces/ns/providers/Microsoft.Authorization/locks/lock-ns"
-KV_LOCK = "/subscriptions/" + GUID + "/resourceGroups/rg-aactest-kv-test-australiaeast-001/providers/Microsoft.KeyVault/vaults/kv/providers/Microsoft.Authorization/locks/lock-kv"
+LOCK = "/subscriptions/" + GUID + "/resourceGroups/rg-aactest-evh-test-eus-001/providers/Microsoft.EventHub/namespaces/ns/providers/Microsoft.Authorization/locks/lock-ns"
+KV_LOCK = "/subscriptions/" + GUID + "/resourceGroups/rg-aactest-kv-test-eus-001/providers/Microsoft.KeyVault/vaults/kv/providers/Microsoft.Authorization/locks/lock-kv"
 def say(text, command):
     # Real Terraform colours its output unless told not to.
     if "-no-color" not in a and "-no-color" not in os.environ.get("TF_CLI_ARGS_" + command, ""):
@@ -360,7 +371,7 @@ def kit(tmp_path):
 
 
 def command(kit, service, *extra, work=None):
-    return ["bash", str(KIT / "run.sh"), service, "australiaeast", "001", "stub-subscription", str(work or kit.work), *extra]
+    return ["bash", str(KIT / "run.sh"), service, "eastus", "001", "stub-subscription", str(work or kit.work), *extra]
 
 
 def run(kit, service, *extra, work=None):
@@ -369,7 +380,7 @@ def run(kit, service, *extra, work=None):
 
 def teardown(kit, service, *flags):
     return subprocess.run(
-        ["bash", str(KIT / "teardown.sh"), service, "australiaeast", "001", "stub-subscription", *flags],
+        ["bash", str(KIT / "teardown.sh"), service, "eastus", "001", "stub-subscription", *flags],
         env=kit.env, capture_output=True, text=True, timeout=120,
     )
 
@@ -680,7 +691,7 @@ def test_postgresql_destroy_that_fails_twice_is_a_fail_and_names_the_recovery_co
     done = run(kit, PG)
     assert done.returncode == 1, done.stdout + done.stderr
     assert "STEP 8c destroy: FAIL - terraform destroy failed, and failed again on one retry." in done.stdout
-    assert "teardown.sh %s australiaeast 001 <subscription> --remove-leftovers" % PG in done.stderr
+    assert "teardown.sh %s eastus 001 <subscription> --remove-leftovers" % PG in done.stderr
 
 
 @pytest.mark.parametrize("service", SERVICES)
@@ -759,7 +770,7 @@ def test_a_failed_destroy_names_the_command_that_removes_what_is_left(kit, extra
     given(kit, AKS)
     done = run(kit, AKS, *extra)
     assert done.returncode == 1, done.stdout + done.stderr
-    assert "infra/tests/azure/teardown.sh %s australiaeast 001 <subscription> %s" % (AKS, flags) in done.stderr
+    assert "infra/tests/azure/teardown.sh %s eastus 001 <subscription> %s" % (AKS, flags) in done.stderr
     assert "stub-subscription %s" % flags not in done.stderr
 
 
@@ -816,15 +827,43 @@ def test_teardown_refuses_before_any_delete(kit, service, changes, flags, messag
 
 
 @pytest.mark.parametrize("script", ["run.sh", "teardown.sh", "prerequisites.sh"])
-@pytest.mark.parametrize("service", ["storage-account", "../event-hubs", "event-hubs virtual-network"])
+@pytest.mark.parametrize("service", ["storage-account", "../event-hubs", "event-hubs virtual-network", *ACCESS_ONLY])
 def test_an_unknown_service_is_refused_before_any_az_call(kit, script, service):
-    args = ["australiaeast", "001", "stub-subscription"]
+    args = ["eastus", "001", "stub-subscription"]
     if script == "run.sh":
         args.append(str(kit.work))
     done = subprocess.run(["bash", str(KIT / script), service, *args], env=kit.env, capture_output=True, text=True, timeout=60)
     assert done.returncode == 2
     assert "nknown service" in done.stderr
     assert calls(kit) == []
+
+
+@pytest.mark.parametrize("script", ["run.sh", "teardown.sh", "prerequisites.sh"])
+def test_a_location_missing_from_config_is_refused_before_any_az_call(kit, script):
+    args = ["marsnorth", "001", "stub-subscription"]
+    if script == "run.sh":
+        args.append(str(kit.work))
+    done = subprocess.run(["bash", str(KIT / script), "key-vault", *args], env=kit.env, capture_output=True, text=True, timeout=60)
+    assert done.returncode == 2
+    assert "marsnorth is not in config.sh" in done.stderr
+    assert calls(kit) == []
+
+
+SINK = ("rg-aactest-law-", "law-aactest-", "appi-aactest-", "az monitor")
+
+
+@pytest.mark.parametrize("service", SERVICES)
+def test_no_run_or_teardown_touches_the_shared_sink(kit, service):
+    done = run(kit, service)
+    assert done.returncode == 0, done.stdout + done.stderr
+    given(kit, service)
+    cleared = teardown(kit, service, "--keep-group", "--remove-leftovers")
+    assert cleared.returncode == 0, cleared.stdout + cleared.stderr
+    assert not [line for line in calls(kit) if any(word in line for word in SINK)]
+    # Nothing in the three scripts a run uses can name the sink or delete a workspace.
+    for script in ("run.sh", "teardown.sh", "prerequisites.sh"):
+        text = (KIT / script).read_text()
+        assert not any(word in text for word in ("LAW_", "log-analytics", "workspace delete", "workspace_id"))
 
 
 def test_a_second_subnet_that_does_not_comply_fails_as_built(kit):
@@ -945,6 +984,23 @@ if a[:2] == ["identity", "show"]:
 if a[:2] == ["identity", "create"]:
     st.setdefault("identities", []).append(opt("-n")); save(st); sys.exit(0)
 if a[:2] == ["provider", "show"]: print("Registered"); sys.exit(0)
+if a[:2] == ["extension", "show"]: sys.exit(1 if st.get("no_extension") else 0)
+if a[:4] == ["monitor", "log-analytics", "workspace", "show"]:
+    if "law" not in st:
+        sys.stderr.write("ResourceNotFound: /subscriptions/" + GUID + "/resourceGroups/g, caller " + GUID + "\\n"); sys.exit(1)
+    print(st["law"]["id"] if q == "id" else json.dumps(st["law"])); sys.exit(0)
+if a[:4] == ["monitor", "log-analytics", "workspace", "create"]:
+    st["law"] = {"id": "/subscriptions/" + GUID + "/resourceGroups/" + opt("-g") + "/providers/Microsoft.OperationalInsights/workspaces/" + opt("-n"),
+                 "retentionInDays": int(st.get("law_keeps", opt("--retention-time"))),
+                 "workspaceCapping": {"dailyQuotaGb": float(opt("--quota"))}}
+    save(st); sys.exit(0)
+if a[:4] == ["monitor", "app-insights", "component", "show"]:
+    if "appi" not in st: sys.exit(1)
+    print(json.dumps(st["appi"])); sys.exit(0)
+if a[:4] == ["monitor", "app-insights", "component", "create"]:
+    st["appi"] = {"id": "/subscriptions/" + GUID + "/resourceGroups/" + opt("-g") + "/providers/microsoft.insights/components/" + opt("-a"),
+                  "workspaceResourceId": opt("--workspace")}
+    save(st); sys.exit(0)
 if a[:2] == ["group", "exists"]: print("true" if opt("--name") in st["groups"] else "false"); sys.exit(0)
 if a[:2] == ["group", "show"]:
     if opt("--name") not in st["groups"]: sys.exit(1)
@@ -1005,22 +1061,41 @@ def test_setup_makes_the_groups_and_roles_once(setup):
     done = run_setup(setup)
     assert done.returncode == 0, done.stdout + done.stderr
     found = state(setup)
-    assert {n: g["tag"] for n, g in found["groups"].items()} == {GROUP[s]: MARKER[s] for s in SERVICES}
-    cluster_identity = "id-aactest-aks-test-australiaeast-001"
+    assert {n: g["tag"] for n, g in found["groups"].items()} == {
+        **{GROUP[s]: MARKER[s] for s in SERVICES}, **{ACCESS_GROUP[s]: ACCESS_MARKER[s] for s in ACCESS_ONLY}}
+    cluster_identity = "id-aactest-aks-test-australiaeast-001"  # an exception that already exists, set in config.sh
     assert found["identities"] == [cluster_identity]
     tester, cluster = "principal-under-test", "cluster-principal"
     assert sorted(found["roles"]) == sorted(
         [["Contributor", GROUP[s], tester] for s in SERVICES]
         + [["AAC test lock operator", GROUP[s], tester] for s in LOCKING]
+        + [["Contributor", ACCESS_GROUP[s], tester] for s in ACCESS_ONLY]
+        + [["AAC test lock operator", ACCESS_GROUP[s], tester] for s in ACCESS_LOCKING]
         + [["Network Contributor", GROUP[AKS], cluster], ["Managed Identity Operator", cluster_identity, tester],
            ["AAC test group reader", "subscription", tester]]
     )
-    assert [s.rsplit("/", 1)[1] for s in found["scopes"]] == [GROUP[s] for s in LOCKING]
+    assert sorted(s.rsplit("/", 1)[1] for s in found["scopes"]) == sorted(
+        [GROUP[s] for s in LOCKING] + [ACCESS_GROUP[s] for s in ACCESS_LOCKING])
     assert not ANY_GUID.search(done.stdout) and "It worked" in done.stdout
     before = len(changes(setup))
     again = run_setup(setup)
     assert again.returncode == 0, again.stdout + again.stderr
     assert len(changes(setup)) == before
+
+
+def test_setup_counts_its_ok_lines_from_the_groups_it_checks(setup):
+    done = run_setup(setup)
+    assert done.returncode == 0, done.stdout + done.stderr
+    ok_lines = [line for line in done.stdout.splitlines() if line.startswith("  OK  ")]
+    assert "It worked: %d lines above start with OK." % len(ok_lines) in done.stdout
+    # One per group, one for the reader role, and two for the workspace and its Application Insights component.
+    assert len(ok_lines) == len(SERVICES) + len(ACCESS_ONLY) + 1 + 2
+
+
+def test_setup_covers_fifteen_distinct_valid_group_names():
+    names = list(GROUP.values()) + list(ACCESS_GROUP.values())
+    assert len(set(names)) == 15
+    assert all(check_names.wrong(n) == [] and len(n) <= 90 for n in names)
 
 
 def test_setup_gives_the_test_identity_read_of_resource_groups_and_nothing_more(setup):
@@ -1055,6 +1130,171 @@ def test_setup_refuses_another_subscription(setup):
     assert done.returncode == 1
     assert "Nothing changed" in done.stderr
     assert changes(setup) == []
+
+
+def test_setup_takes_the_identity_and_its_group_from_the_environment(setup):
+    setup.env["IDENTITY"] = "id-other-test-region-009"
+    setup.env["IDENTITY_GROUP"] = "rg-other-platform-test-009"
+    run_setup(setup)
+    shown = [line for line in calls(setup) if line.startswith("az identity show")]
+    assert shown and all("-g rg-other-platform-test-009" in line for line in shown)
+    assert any("-n id-other-test-region-009" in line for line in shown)
+
+
+def test_setup_takes_the_test_identity_and_its_group_from_config_by_default(setup):
+    run_setup(setup)
+    shown = [line for line in calls(setup) if line.startswith("az identity show")]
+    assert shown and all("-g rg-aactest-platform-test-001 " in line for line in shown)
+    assert any("-n id-aactest-github-test-australiaeast-001" in line for line in shown)
+
+
+def test_config_is_the_only_file_with_a_region_word_for_the_kits():
+    words = re.findall(r"^\s*([a-z0-9]+)\) echo [a-z0-9]+ ;;", (KIT / "config.sh").read_text(), re.M)
+    assert "eastus" in words and "australiaeast" in words
+    word = re.compile(r"(?<![A-Za-z0-9])(%s)(?![A-Za-z0-9])" % "|".join(words))
+    # Names that already exist in Azure with the region word. The exceptions in check_names.
+    existing = [n for n in check_names.EXCEPTIONS if word.search(n) and n.startswith("id-aactest")]
+    assert len(existing) == 3
+    files = [p for p in KIT.rglob("*") if p.is_file() and p.name != "config.sh" and ".terraform" not in p.parts]
+    files += (REPO / ".github/workflows").glob("azure-*.yml")
+    found = []
+    for path in files:
+        for number, line in enumerate(path.read_text(errors="ignore").splitlines(), 1):
+            for name in existing:
+                line = line.replace(name, "")
+            # A dated record of a reading or a run may say where it was taken.
+            if word.search(line) and not re.search(r"\b\d{1,2} \w+ 20\d\d\b", line):
+                found.append("%s:%d: %s" % (path.relative_to(REPO), number, line.strip()))
+    assert found == []
+
+
+def test_setup_makes_the_shared_sink_once_with_the_cap_the_retention_and_the_tags(setup):
+    done = run_setup(setup)
+    assert done.returncode == 0, done.stdout + done.stderr
+    found = state(setup)
+    law, appi = found["law"], found["appi"]
+    assert law["id"].endswith("/resourceGroups/rg-aactest-law-test-eus-001/providers/Microsoft.OperationalInsights/workspaces/law-aactest-test-eus-001")
+    assert (law["retentionInDays"], law["workspaceCapping"]["dailyQuotaGb"]) == (30, 1.0)
+    assert appi["id"].endswith("/resourceGroups/rg-aactest-law-test-eus-001/providers/microsoft.insights/components/appi-aactest-test-eus-001")
+    assert appi["workspaceResourceId"] == law["id"]
+    made = [line for line in calls(setup) if line.startswith("az monitor ") and " create " in line]
+    assert len(made) == 2
+    for line in made:
+        assert all(tag in line for tag in ("cost_centre=test", "owner=test", "environment=test", "data_classification=public"))
+        assert "--location eastus" in line or "-l eastus" in line
+        # Public network access stays at Azure's default for a test sink.
+        assert "access" not in line.replace("--tags", "")
+    assert not ANY_GUID.search(done.stdout + done.stderr)
+    before = len(changes(setup)), len([c for c in calls(setup) if " create " in c])
+    assert run_setup(setup).returncode == 0
+    assert (len(changes(setup)), len([c for c in calls(setup) if " create " in c])) == before
+
+
+def test_setup_fails_loudly_when_azure_stores_a_different_retention(setup):
+    found = state(setup)
+    (setup.stubs / "state.json").write_text(json.dumps({**found, "law_keeps": 45}))
+    done = run_setup(setup)
+    assert done.returncode == 1
+    assert "RETENTION IS 45 DAYS, NOT 30" in done.stdout
+    assert "It worked" not in done.stdout
+
+
+def test_setup_stops_before_any_change_when_the_application_insights_extension_is_missing(setup):
+    found = state(setup)
+    (setup.stubs / "state.json").write_text(json.dumps({**found, "no_extension": True}))
+    done = run_setup(setup)
+    assert done.returncode == 1
+    assert "az extension add --name application-insights" in done.stderr
+    assert changes(setup) == []
+    assert not any(line.startswith(("az extension add", "az monitor")) for line in calls(setup))
+
+
+def test_setup_refuses_a_sink_group_that_is_not_the_log_analytics_group(setup):
+    setup.env["LAW_GROUP"] = "rg-other-test-001"
+    done = run_setup(setup)
+    assert done.returncode == 1
+    assert "LAW_GROUP is rg-other-test-001" in done.stderr
+    assert changes(setup) == []
+
+
+def lib_call(setup, body):
+    script = '. "%s/lib.sh"; %s' % (KIT, body)
+    return subprocess.run(["bash", "-c", script], env=setup.env, capture_output=True, text=True, timeout=60)
+
+
+def test_workspace_id_prints_the_shared_workspace_id(setup):
+    assert run_setup(setup).returncode == 0
+    shown = lib_call(setup, "workspace_id")
+    assert shown.returncode == 0, shown.stderr
+    assert shown.stdout.strip() == state(setup)["law"]["id"]
+    assert shown.stdout.strip().endswith("/workspaces/law-aactest-test-eus-001")
+
+
+def test_workspace_id_fails_with_a_scrubbed_error_when_the_workspace_is_missing(setup):
+    missing = lib_call(setup, "workspace_id")
+    assert missing.returncode == 1 and missing.stdout == ""
+    assert "/subscriptions/<sub>" in missing.stderr and not ANY_GUID.search(missing.stderr)
+    assert "Run setup-groups.sh first" in missing.stderr
+
+
+def test_export_workspace_id_gives_a_kit_the_environment_variable_workspace_id(setup):
+    assert run_setup(setup).returncode == 0
+    found = lib_call(setup, "export_workspace_id && bash -c 'printf %s \"$WORKSPACE_ID\"'")
+    assert found.returncode == 0, found.stderr
+    assert found.stdout == state(setup)["law"]["id"]
+    gone = lib_call(setup, "unset WORKSPACE_ID; export_workspace_id; echo \"rc=$?\"; echo \"[${WORKSPACE_ID:-}]\"")
+    assert "rc=0" in gone.stdout  # the sink exists, so this succeeds again
+    (setup.stubs / "state.json").write_text(json.dumps({k: v for k, v in state(setup).items() if k != "law"}))
+    missing = lib_call(setup, "export_workspace_id; echo \"rc=$?\"; echo \"[${WORKSPACE_ID:-}]\"")
+    assert "rc=1" in missing.stdout and "[]" in missing.stdout
+
+
+def test_changing_test_location_in_the_environment_changes_every_group_name(setup):
+    setup.env["TEST_LOCATION"] = "westus2"
+    done = run_setup(setup)
+    assert done.returncode == 0, done.stdout + done.stderr
+    groups = set(state(setup)["groups"])
+    assert groups >= {GROUP[s].replace("-eus-", "-wus2-") for s in SERVICES}
+    assert groups >= {ACCESS_GROUP[s].replace("-eus-", "-wus2-") for s in ACCESS_ONLY}
+    created = [line for line in calls(setup) if line.startswith("az group create")]
+    assert created and all("--location westus2" in line and "-wus2-001" in line for line in created)
+
+
+def from_config(variables, **env):
+    """Source config.sh with the given environment and print the named variables."""
+    script = '. "%s/config.sh" && printf "%%s\\n" %s' % (KIT, " ".join('"${%s}"' % v for v in variables))
+    return subprocess.run(["bash", "-c", script], env={**os.environ, **env}, capture_output=True, text=True, timeout=30)
+
+
+def test_config_defaults_to_east_us_with_the_code_eus():
+    done = from_config(["TEST_LOCATION", "TEST_REGION_CODE", "TEST_SUFFIX", "TEST_ORG"])
+    assert done.returncode == 0, done.stderr
+    assert done.stdout.split() == ["eastus", "eus", "001", "aactest"]
+
+
+def test_config_names_the_shared_observability_sink_from_the_region_code():
+    names = ["LAW_NAME", "LAW_APPINSIGHTS_NAME", "LAW_GROUP", "LAW_RETENTION_DAYS", "LAW_DAILY_CAP_GB"]
+    done = from_config(names)
+    assert done.stdout.split() == ["law-aactest-test-eus-001", "appi-aactest-test-eus-001", "rg-aactest-law-test-eus-001", "30", "1"]
+    done = from_config(names, TEST_LOCATION="westus2", TEST_SUFFIX="002", LAW_DAILY_CAP_GB="2")
+    assert done.stdout.split() == ["law-aactest-test-wus2-002", "appi-aactest-test-wus2-002", "rg-aactest-law-test-wus2-002", "30", "2"]
+    # The group is the one setup-groups.sh makes for log-analytics.
+    assert ACCESS_GROUP["log-analytics"] == "rg-aactest-law-test-eus-001"
+
+
+EXCEPTION_NAMES = {
+    "IDENTITY_GROUP": "rg-aactest-platform-test-001",
+    "IDENTITY": "id-aactest-github-test-australiaeast-001",
+    "OWNER_IDENTITY": "id-aactest-owner-test-australiaeast-001",
+    "CLUSTER_IDENTITY": "id-aactest-aks-test-australiaeast-001",
+}
+
+
+def test_config_keeps_the_four_names_that_already_exist_and_lets_the_environment_replace_them():
+    done = from_config(list(EXCEPTION_NAMES), TEST_LOCATION="westus2")
+    assert done.stdout.split() == list(EXCEPTION_NAMES.values())
+    done = from_config(["IDENTITY", "TEST_REGION_CODE", "TEST_TAGS"], IDENTITY="id-other-test-eus-001", TEST_TAGS="a=b c=d")
+    assert done.stdout.split() == ["id-other-test-eus-001", "eus", "a=b"]
 
 
 @pytest.mark.parametrize("group", [{"tag": "", "count": 2}, {"tag": "someone-else", "count": 0}])

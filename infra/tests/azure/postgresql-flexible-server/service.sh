@@ -9,7 +9,7 @@
 # shellcheck disable=SC2034,SC2154
 
 SVC_TITLE="PostgreSQL"
-SVC_RG="rg-aactest-postgresql-test-${location}-${suffix}"
+SVC_RG="rg-aactest-postgresql-test-${code}-${suffix}"
 SVC_MARKER=aac-postgresql-test
 SVC_PROVIDERS="Microsoft.DBforPostgreSQL Microsoft.Network Microsoft.Authorization"
 SVC_MODULE=data/postgresql-flexible-server
@@ -50,8 +50,8 @@ pg_check_admin_name() {
 
 svc_prerequisites() {
   pg_check_admin_name || exit 1
-  local vnet="vnet-aactest-postgresql-test-${location}-${suffix}"
-  local subnet="snet-aactest-postgresql-test-${location}-${suffix}"
+  local vnet="vnet-aactest-postgresql-test-${code}-${suffix}"
+  local subnet="snet-aactest-postgresql-test-${code}-${suffix}"
   local zone="privatelink.postgres.database.azure.com"
   local link="link-${vnet}" vnet_id subnet_id zone_id
 
@@ -89,7 +89,7 @@ svc_check_prerequisites() {
     record 1 prerequisites FAIL "RG_NAME, SUBNET_ID or DNS_ZONE_ID is empty."
     return 1
   fi
-  if [[ $SUBNET_ID != */subnets/snet-aactest-postgresql-test-$location-$suffix || $DNS_ZONE_ID != */privateDnsZones/privatelink.postgres.database.azure.com ]]; then
+  if [[ $SUBNET_ID != */subnets/snet-aactest-postgresql-test-$code-$suffix || $DNS_ZONE_ID != */privateDnsZones/privatelink.postgres.database.azure.com ]]; then
     record 1 prerequisites FAIL "the subnet or DNS zone ID does not end as expected."
     return 1
   fi

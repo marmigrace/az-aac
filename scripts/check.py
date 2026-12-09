@@ -32,6 +32,7 @@ SCRIPTS = [
     "check_assistant_files.py",
     "check_names.py",
     "check_readme.py",
+    "check_skills_lock.py",
 ]
 
 # (name, command, tool it needs or None)

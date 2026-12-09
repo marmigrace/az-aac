@@ -1,0 +1,75 @@
+{
+  "properties": {
+    "displayName": "GR-003 Log Analytics workspace required tags present and non-empty",
+    "description": "Checks four tag values on workspaces. Not approved values, whitespace or other resources.",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "Log Analytics",
+      "guardrail": "GR-003",
+      "requirementIds": ["LAW-STD-027"],
+      "aliasStatus": "unverified"
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Effect"
+        },
+        "allowedValues": [
+          "Audit",
+          "Disabled"
+        ],
+        "defaultValue": "Audit"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.OperationalInsights/workspaces"
+          },
+          {
+            "anyOf": [
+              {
+                "field": "tags['cost_centre']",
+                "exists": "false"
+              },
+              {
+                "field": "tags['cost_centre']",
+                "equals": ""
+              },
+              {
+                "field": "tags['owner']",
+                "exists": "false"
+              },
+              {
+                "field": "tags['owner']",
+                "equals": ""
+              },
+              {
+                "field": "tags['environment']",
+                "exists": "false"
+              },
+              {
+                "field": "tags['environment']",
+                "equals": ""
+              },
+              {
+                "field": "tags['data_classification']",
+                "exists": "false"
+              },
+              {
+                "field": "tags['data_classification']",
+                "equals": ""
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}
