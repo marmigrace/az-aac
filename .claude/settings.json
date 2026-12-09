@@ -35,5 +35,23 @@
         ]
       }
     ]
+  },
+  "extraKnownMarketplaces": {
+    "engineering-standards": {
+      "source": {
+        "source": "github",
+        "repo": "marmigrace/engineering-standards"
+      }
+    },
+    "engineering-guide": {
+      "source": {
+        "source": "github",
+        "repo": "marmigrace/engineering-guide"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "core@engineering-standards": true,
+    "writing@engineering-guide": true
   }
 }
