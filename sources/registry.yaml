@@ -848,12 +848,15 @@ candidates:
   - url: "https://learn.microsoft.com/azure/azure-monitor/agents/azure-monitor-agent-migration"
     cited_in:
       - architecture/reference-architectures/management/azure-monitor-platform.md
+      - architecture/standards/azure-monitor.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/agents/diagnostics-extension-overview"
     cited_in:
       - architecture/reference-architectures/management/azure-monitor-platform.md
   - url: "https://learn.microsoft.com/azure/azure-monitor/alerts/action-groups"
     cited_in:
       - architecture/reference-architectures/networking/ddos-protection-platform.md
+      - architecture/runbooks/azure-monitor.md
+      - architecture/standards/azure-monitor.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-create-activity-log-alert-rule"
     cited_in:
       - architecture/reference-architectures/networking/hub-spoke-platform.md
@@ -861,9 +864,12 @@ candidates:
   - url: "https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-create-log-alert-rule"
     cited_in:
       - architecture/reference-architectures/management/azure-automation-platform.md
+      - architecture/standards/azure-monitor.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-overview"
     cited_in:
       - architecture/patterns/management/central-monitoring.md
+      - architecture/runbooks/azure-monitor.md
+      - architecture/standards/azure-monitor.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/app/app-insights-overview"
     cited_in:
       - architecture/reference-architectures/management/azure-monitor-platform.md
@@ -887,6 +893,8 @@ candidates:
       - architecture/reference-architectures/management/azure-monitor-platform.md
       - architecture/runbooks/event-hubs.md
       - architecture/standards/event-hubs.md
+      - architecture/runbooks/azure-monitor.md
+      - architecture/standards/azure-monitor.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/fundamentals/activity-log"
     cited_in:
       - architecture/reference-architectures/data/azure-data-explorer-platform.md
@@ -906,6 +914,7 @@ candidates:
       - architecture/standards/log-analytics.md
       - architecture/standards/log-analytics.yaml
       - architecture/reference-architectures/governance/management-groups-subscriptions-platform.md
+      - architecture/standards/azure-monitor.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/fundamentals/overview"
     cited_in:
       - architecture/reference-architectures/management/azure-monitor-platform.md
@@ -918,6 +927,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/azure-monitor/fundamentals/roles-permissions-security"
     cited_in:
       - architecture/reference-architectures/governance/management-groups-subscriptions-platform.md
+      - architecture/standards/azure-monitor.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/logs/availability-zones"
     cited_in:
       - architecture/standards/log-analytics.md
@@ -970,16 +980,17 @@ candidates:
   - url: "https://learn.microsoft.com/azure/azure-monitor/logs/manage-table-access"
     cited_in:
       - architecture/reference-architectures/management/azure-monitor-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-monitor/logs/resource-logs"
+    cited_in:
+      - architecture/standards/azure-monitor.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/logs/personal-data-mgmt"
     cited_in:
       - architecture/standards/log-analytics.md
       - architecture/standards/log-analytics.yaml
-  - url: "https://learn.microsoft.com/azure/azure-monitor/logs/private-link-security"
-    cited_in:
-      - architecture/patterns/management/central-monitoring.md
   - url: "https://learn.microsoft.com/azure/azure-monitor/fundamentals/private-link-security"
     cited_in:
       - architecture/pattern-catalogue.md
+      - architecture/patterns/management/central-monitoring.md
       - architecture/standards/log-analytics.md
       - architecture/standards/log-analytics.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/logs/query-audit"
@@ -992,10 +1003,12 @@ candidates:
       - architecture/patterns/management/central-monitoring.md
       - architecture/patterns/management/private-log-analytics-workspace.md
       - architecture/reference-architectures/management/azure-monitor-platform.md
+      - architecture/standards/azure-monitor.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/logs/workspace-replication"
     cited_in:
       - architecture/standards/log-analytics.md
       - architecture/standards/log-analytics.yaml
+      - architecture/standards/azure-monitor.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/metrics/analyze-metrics"
     cited_in:
       - architecture/reference-architectures/management/azure-portal-dashboards-platform.md
