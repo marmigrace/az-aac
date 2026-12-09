@@ -2,9 +2,9 @@
 # Run once, signed in as yourself (an owner of the test subscription), before the
 # tests. Safe to run again. It:
 #   - creates the test resource groups, tagged with their created-by marker. These
-#     are the five resources with a kit (SERVICES in lib.sh) and the ten that
+#     are the seven resources with a kit (SERVICES in lib.sh) and the eight that
 #     have no kit yet (ACCESS_ONLY), so the identity has access before a kit
-#     exists. The ten are not runnable: run.sh, prerequisites.sh and teardown.sh
+#     exists. The eight are not runnable: run.sh, prerequisites.sh and teardown.sh
 #     refuse them as unknown services,
 #   - marks an existing group only if it holds no resources,
 #   - gives the test managed identity Contributor on each group,
