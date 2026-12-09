@@ -6,7 +6,7 @@ flowchart LR
   logs["External: storage account for flow logs"]
   workspace["External: central log workspace"]
   subgraph region["Boundary: one Azure region"]
-    subgraph hub["Network boundary: hub VNet (platform team)"]
+    subgraph hub["Network boundary: hub VNet (network owner)"]
       hubsubnets["Created: hub subnets with NSGs"]
       fw["Follow-up row: firewall or appliance"]
       gw["Follow-up row: gateway"]
