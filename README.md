@@ -1,10 +1,17 @@
 # Azure Architecture as Code
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/hero-dark.svg">
+  <img src="assets/readme/hero-light.svg" width="100%" alt="Azure Architecture as Code: reusable Azure architecture guidance, Terraform examples and policy-as-code controls, MIT licensed. A resource standard leads to a pattern and Terraform, shift-left checks, and Azure Policy at runtime.">
+</picture>
+
 [![Validate](https://github.com/marmigrace/azure-aac/actions/workflows/validate.yml/badge.svg)](https://github.com/marmigrace/azure-aac/actions/workflows/validate.yml)
 [![Docs lint](https://github.com/marmigrace/azure-aac/actions/workflows/docs-lint.yml/badge.svg)](https://github.com/marmigrace/azure-aac/actions/workflows/docs-lint.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
-Azure architecture guidance, Terraform examples and policy-as-code controls that any organisation can reuse.
+**Turn architecture standards into code, so every Azure deployment is guarded by default.**
+
+*Where it's heading:* a reusable library where every Azure resource has a cited standard, a pattern, Terraform, and a policy that enforces it at runtime.
 
 ## Table of Contents
 
@@ -19,6 +26,26 @@ Azure architecture guidance, Terraform examples and policy-as-code controls that
 - [Licence](#licence)
 
 ## Overview
+
+Most Azure guidance stops at a diagram. Someone still has to decide what a "good" Key Vault looks like, write the Terraform, and then hope nobody changes it by hand. This repository joins those steps up: every resource standard says what must be true, a pattern shows how to build it, and a check proves it, first in the pull request and again at runtime in Azure Policy.
+
+```mermaid
+flowchart LR
+    A["Resource<br/>standard"] --> B["Reference architecture<br/>and pattern"]
+    B --> C["Terraform<br/>module"]
+    C --> D["Shift-left checks<br/>(Checkov, OPA)"]
+    D --> E(["Azure Policy<br/>at runtime"])
+    classDef step fill:#E3EEF5,stroke:#2B6A8F,color:#14202B
+    classDef ok fill:#E2F2EA,stroke:#2E7D5B,color:#14202B
+    class A,B,C,D step
+    class E ok
+```
+
+| Resources mapped | Reference architectures | Patterns | Terraform modules | Resource standards | Runbooks | Tested in Azure |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| 73 | 73 | 12 | 6 | 11 | 6 | 0 |
+
+<sub>Counts from the generated [Coverage](COVERAGE.md) page on 9 December 2026. Present does not mean complete, reviewed or approved.</sub>
 
 New here? Read [Start here](START-HERE.md). [Coverage](COVERAGE.md) shows what
 exists for each Azure resource.
@@ -58,6 +85,20 @@ front matter is the date its cited sources were checked; it is not approval.
 The repository is being built in phases. Examples have not been verified end to
 end and are not a substitute for service-specific design, security review,
 operational readiness or validation in your own Azure environment.
+
+### Under the hood
+
+| **305** | **43** | **46** | **8** |
+|:-:|:-:|:-:|:-:|
+| test cases | Terraform files | Rego policies | CI workflows |
+
+**Built with:** Terraform (AVM, azapi, azurerm) · Checkov · OPA/Rego · Azure Policy · Python validators · draw.io
+
+- **Guardrails traced end to end:** each standard line says what sets it and what checks it, in the pull request and at runtime.
+- **Docs that can't rot quietly:** validators for links, ADRs, plain writing, traceability, names and README structure run on every change.
+- **Coverage generated, not claimed:** `COVERAGE.md` is built from a register by script, including an honest 0 for tested in Azure.
+
+<sub>Counted from the repository on 9 December 2026: test cases are `def test_` functions, and other numbers are tracked files.</sub>
 
 ## Prerequisites
 
@@ -131,3 +172,7 @@ organisation-specific details.
 This project's original material is released under the [MIT Licence](LICENSE).
 Microsoft icons are subject to their own limited-use terms; see the
 [icon catalogue](icons/README.md).
+
+---
+
+<p align="center"><a href="https://github.com/marmigrace"><img src="assets/readme/avatar.png" height="120" alt="Marmi's avatar, a marker caricature"></a><br><sub>Built by <a href="https://github.com/marmigrace">Marmi</a>.</sub></p>
