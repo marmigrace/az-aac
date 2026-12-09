@@ -21,7 +21,7 @@ review_by: 2027-06-08
 
 This is guidance for a shared platform that runs Azure Virtual Machine Scale Sets. A scale set is a group of virtual machines (VMs) that Azure creates and manages from one configuration, called the scale set model. It is for platform and workload teams that need such a group. It is not deployable: no Terraform module, pattern or approved owner exists.
 
-The [programme](../../../TODO.md) and task request (SS-SRC-001) call for a reusable virtual machine scale sets platform. Recommended: offer a service contract for the group lifecycle and capacity interface, not a workload architecture. Microsoft describes scale sets as scalable groups of VMs, with the orchestration mode chosen at creation (SS-SRC-003). The orchestration mode sets how Azure manages the instances:
+The [programme](../../../COVERAGE.md) and task request (SS-SRC-001) call for a reusable virtual machine scale sets platform. Recommended: offer a service contract for the group lifecycle and capacity interface, not a workload architecture. Microsoft describes scale sets as scalable groups of VMs, with the orchestration mode chosen at creation (SS-SRC-003). The orchestration mode sets how Azure manages the instances:
 
 - **Flexible** manages standard Azure VMs, which you can also manage one by one. Microsoft recommends it (SS-SRC-005).
 - **Uniform** creates identical instances from one profile and manages them mainly as a group (SS-SRC-005).
@@ -79,7 +79,7 @@ These design needs come from the request and repository guidance. They are not a
 
 | Source ID | Source and provenance | Verification |
 | --- | --- | --- |
-| SS-SRC-001 | [Programme](../../../TODO.md) and task request | Programme agreed 2026-12-08. The request is not a versioned requirements record. |
+| SS-SRC-001 | [Programme](../../../COVERAGE.md) and task request | Programme agreed 2026-12-08. The request is not a versioned requirements record. |
 | SS-SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository files read 2026-12-08. |
 | SS-SRC-003 | [Scale sets overview](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/overview) | Checked during authoring 2026-12-08 for scalable VM groups and orchestration mode chosen at creation. No independent verifier review. |
 | SS-SRC-004 | [Compute patterns](../../patterns/compute/README.md), [ADR catalogue](../../standards/decisions/README.md), [landing zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md) | Repository context read 2026-12-08. Revisions unrecorded. |

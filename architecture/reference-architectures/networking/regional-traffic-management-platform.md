@@ -75,7 +75,7 @@ owners keep responsibility for application authentication and backend design.
 | Source ID | Source |
 | --- | --- |
 | RT-SRC-001 | [Networking selection guide](../../tech-select-guide/technology-selection-guide-networking.md). It is a selection source, not a workload requirements baseline. |
-| RT-SRC-002 | The "Regional traffic management" line in [TODO.md](../../../TODO.md). It asks for design coverage of both services, not for deployment. |
+| RT-SRC-002 | The "Regional traffic management" row in the [resource coverage register](../../../COVERAGE.md). It asks for design coverage of both services, not for deployment. |
 | RT-SRC-003 | Repository guardrails [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) and [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md). |
 
 Acceptance criteria, source revisions and a shared traceability model are

@@ -30,7 +30,7 @@ access to a service. The next document to use is the
 [private service access pattern](../../patterns/networking/privatelink-standard.md).
 It is guidance only: no module, no policy controls, not tested in Azure.
 
-The [programme](../../../TODO.md) requests reusable private service connectivity
+The [programme](../../../COVERAGE.md) requests reusable private service connectivity
 and DNS. The recommended outcome is an agreed network path and name resolution
 interface between eligible consumer networks and supported services. It is not a
 workload application or data design. It is not evidence that any consumer can
@@ -94,7 +94,7 @@ shared machine-readable traceability model are unverified.
 
 | Source ID | Public-safe source or description | Verification status |
 | --- | --- | --- |
-| PSC-SRC-001 | [Programme](../../../TODO.md), private connectivity and DNS topic. | Repository, 2026-12-08. Business requirements unverified. |
+| PSC-SRC-001 | [Programme](../../../COVERAGE.md), private connectivity and DNS topic. | Repository, 2026-12-08. Business requirements unverified. |
 | PSC-SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md). | Existing repository requirements. Applicability assessed here. |
 | PSC-SRC-003 | [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) (architecture decision record), [workload design](hub-spoke-landing-zone.md). | ADR Recommended, 2026-12-07. Design 0.1. Not acceptance or deployment evidence. |
 | PSC-SRC-004 | [Microsoft private endpoint DNS integration](https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns-integration). | Opened and checked 2026-12-08. Supports private endpoint DNS, zone groups and peered-network design, with caveats. |

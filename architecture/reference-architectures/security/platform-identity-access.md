@@ -24,7 +24,7 @@ for that access. Read it if you run the identity platform, operate Azure, own a
 service or own a workload that needs access. It is not an application design.
 Start with [Start here](#start-here).
 
-The [programme](../../../TODO.md) calls for a reusable platform identity and
+The [programme](../../../COVERAGE.md) calls for a reusable platform identity and
 access architecture, not a workload solution. We recommend a shared capability
 for accountable human and non-human access to Azure management and service
 interfaces. Consumers are platform operators, service teams and workload owners.
@@ -164,7 +164,7 @@ stated scope. They do not prove a control is deployed.
 
 | Source ID | Source and provenance | Verification |
 | --- | --- | --- |
-| I-S01 | [Programme](../../../TODO.md), agreed 2026-12-08. | Repository files read 2026-12-08. |
+| I-S01 | [Programme](../../../COVERAGE.md), agreed 2026-12-08. | Repository files read 2026-12-08. |
 | I-S02 | [Microsoft identity and access guidance](https://learn.microsoft.com/en-us/azure/well-architected/security/identity-access). | Checked 2026-12-08 for least privilege, audited access, use-case specificity and the Entra ID outage trade-off. Not independently verified. Not an organisational requirement. |
 | I-S03 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md). | Repository files read 2026-12-08. Apply only where relevant. |
 | I-S04 | [ADR catalogue](../../standards/decisions/README.md), identity and privileged access candidate. | Repository file read 2026-12-08. Candidate only, not an accepted ADR. |
