@@ -1,17 +1,22 @@
 # Azure tests
 
 These tests build an example in a real test subscription and then remove it.
-Five services have a test kit: Event Hubs, Virtual Network, Container Registry,
-Key Vault and Kubernetes Service.
+Seven services have a test kit: Event Hubs, Virtual Network, Container Registry,
+Key Vault, Kubernetes Service, PostgreSQL and the Log Analytics workspace.
 
 ## What a run deletes
 
 - Everything it built: the namespace and its events, the virtual network and its
-  security group, the registry and its images, the key vault, or the cluster.
+  security group, the registry and its images, the key vault, the cluster, the
+  PostgreSQL server or the Log Analytics workspace.
 - Azure removes a cluster's node group with the cluster. No kit deletes that
   group itself.
 - A deleted key vault stays soft-deleted for 7 days. Purge protection stops
   anyone removing it sooner.
+- A deleted Log Analytics workspace stays soft-deleted for 14 days and its name
+  stays taken. The kit makes a new name each run and never force-deletes or
+  purges one. The kit's workspace lives in its own group. The shared
+  observability sink lives in a different group that no run deletes.
 - Without `--keep-group`, the whole test resource group.
 - A run deletes only inside a group that carries the kit's `created-by` tag, holds
   only the resource types the kit creates, and is in the subscription you named.
@@ -51,7 +56,7 @@ with the region. `scripts/check_names.py` lists the same exceptions.
    infra/tests/azure/setup-groups.sh "<subscription name>"
    ```
 
-   It creates and tags the fifteen test groups (six with a kit, nine without, see
+   It creates and tags the sixteen test groups (seven with a kit, nine without, see
    [Groups with no kit yet](#groups-with-no-kit-yet)), gives the identity
    **Contributor** on each, and gives it the lock role on the groups where a
    test makes a delete lock.
@@ -59,11 +64,11 @@ with the region. `scripts/check_names.py` lists the same exceptions.
    **Network Contributor** on the AKS group, and gives the test identity
    **Managed Identity Operator** on it. It also makes the custom role
    `AAC test group reader` and gives it to the test identity on the
-   [whole subscription](#what-the-identity-can-see). It checks all fifteen
+   [whole subscription](#what-the-identity-can-see). It checks all sixteen
    groups first. If one has no tag but holds resources, or that role already
    exists and allows more, it changes nothing and says so. It also makes the
    [shared observability sink](#shared-observability-sink). It worked when
-   eighteen lines start with `OK`. You can run it again safely.
+   nineteen lines start with `OK`. You can run it again safely.
 4. Register any resource provider it names. Give the identity nothing else at
    subscription scope.
 5. For the workflow, create a GitHub environment named `azure-test`, limited to
@@ -87,7 +92,7 @@ to confirm that the cluster's node group has gone.
 | Cannot do | Create, change or delete anything |
 
 Group names and tags can say things about other work in the subscription. Use a
-test subscription that holds nothing else. The identity's rights inside the fifteen
+test subscription that holds nothing else. The identity's rights inside the sixteen
 test groups come from the other roles above.
 
 | Service | Resource group | Kit notes |
@@ -98,6 +103,7 @@ test groups come from the other roles above.
 | `key-vault` | `rg-aactest-kv-test-<code>-<suffix>` | [Key Vault](key-vault/README.md) |
 | `kubernetes-service` | `rg-aacaks-test-<code>-<suffix>` | [Kubernetes Service](kubernetes-service/README.md) |
 | `postgresql-flexible-server` | `rg-aactest-postgresql-test-<code>-<suffix>` | [PostgreSQL](postgresql-flexible-server/README.md) |
+| `log-analytics-workspace` | `rg-aactest-lawkit-test-<code>-<suffix>` | [Log Analytics workspace](log-analytics-workspace/README.md) |
 
 ### Groups with no kit yet
 
@@ -122,6 +128,12 @@ list is `ACCESS_ONLY` in `lib.sh`. These names are not runnable. `run.sh`,
 When you add a kit, move its name from `ACCESS_ONLY` to `SERVICES` in `lib.sh`
 and to the list in `load_service`. Remove its case from `load_access_only`, and
 add its `service.sh`.
+
+`log-analytics` is the exception and stays in `ACCESS_ONLY`. Its group holds the
+[shared observability sink](#shared-observability-sink), and a teardown deletes
+the group it runs in. The Log Analytics workspace kit is the service
+`log-analytics-workspace`, with its own group, marker and workspace name, so the
+sink's group never has a kit. A test checks that the two groups differ.
 
 ### Shared observability sink
 
@@ -163,7 +175,7 @@ with Checkov. Run from the repository root, one service at a time:
 export AZURE_CONFIG_DIR=<your profile directory for the test subscription>
 WORK=<a directory outside the repository that does not exist yet>
 . infra/tests/azure/config.sh
-for service in event-hubs virtual-network container-registry key-vault kubernetes-service postgresql-flexible-server; do
+for service in event-hubs virtual-network container-registry key-vault kubernetes-service postgresql-flexible-server log-analytics-workspace; do
   infra/tests/azure/run.sh "$service" "$TEST_LOCATION" "$TEST_SUFFIX" "<subscription name or ID>" "$WORK/$service" --keep-group
 done
 ```
@@ -207,7 +219,7 @@ and logs with real resource IDs. Do not copy them into this repository.
 | 3 | policy-checks | The expected resource types are in the plan, OPA denies nothing and Checkov passes. Otherwise nothing is applied |
 | 4 | apply | The saved plan applies as planned |
 | 5 | as-built | Azure's settings match the requirements in `<service>/as-built.yaml` |
-| 6 | per service | A delete is refused (Event Hubs, Container Registry, Key Vault), a local administrator credential is refused (AKS), or public network access reads Disabled and no firewall rule is listed (PostgreSQL) |
+| 6 | per service | A delete is refused (Event Hubs, Container Registry, Key Vault, Log Analytics workspace), a local administrator credential is refused (AKS), or public network access reads Disabled and no firewall rule is listed (PostgreSQL) |
 | 7 | drift | A hand change is caught by plan and as-built, then fixed |
 | 8 | destroy and clean up | Nothing is left behind. For AKS, 8e shows the node group has gone |
 

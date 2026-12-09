@@ -1,0 +1,64 @@
+# What scripts/check_as_built.py reads back from Azure for each Log Analytics
+# workspace requirement. Every requirement in the standard is either checked here
+# or listed under not_checked with the reason. None of these reads has been run
+# against real Azure. The property paths follow the planned workspace in
+# infra/policy-as-code/opa/tests/test_log_analytics_planned_workspace.py.
+standard: architecture/standards/log-analytics.yaml
+resource_output: id
+api_version: "2025-07-01"
+checks:
+  - requirement: LAW-STD-002
+    path: properties.features.enableLogAccessUsingOnlyResourcePermissions
+    equals: false
+  - requirement: LAW-STD-003
+    path: properties.features.disableLocalAuth
+    equals: true
+  - requirement: LAW-STD-005
+    path: properties.publicNetworkAccessForQuery
+    equals: Disabled
+  - requirement: LAW-STD-006
+    path: properties.publicNetworkAccessForIngestion
+    equals: Disabled
+  - requirement: LAW-STD-016
+    read: /providers/Microsoft.Authorization/locks
+    api_version: "2020-05-01"
+    path: value
+    any:
+      all:
+        - path: properties.level
+          equals: CanNotDelete
+        - path: id
+          starts_with: "{resource}/providers/Microsoft.Authorization/locks/"
+  - requirement: LAW-STD-017
+    path: properties.retentionInDays
+    equals: 30
+  - requirement: LAW-STD-023
+    path: properties.workspaceCapping.dailyQuotaGb
+    equals: 1
+  - requirement: LAW-STD-027
+    path: tags
+    keys_not_empty: [cost_centre, owner, environment, data_classification]
+notes:
+  LAW-STD-017: the test chooses 30 days, the shortest the module accepts. An adopter chooses its own period
+  LAW-STD-023: the test chooses 1 GB a day, the cheapest cap that still collects. An adopter sizes the cap from its own volume
+not_checked:
+  LAW-STD-001: the test assigns no role, so there is no access to read back
+  LAW-STD-004: the test assigns no role and runs no purge
+  LAW-STD-007: the test makes no private link scope or private endpoint
+  LAW-STD-008: the test makes no private link scope
+  LAW-STD-009: the test makes no private link scope
+  LAW-STD-010: the test passes no diagnostic setting, so no audit row is proved
+  LAW-STD-011: the test deploys no alert
+  LAW-STD-012: a person records the zone behaviour of the region, no setting is read
+  LAW-STD-013: a decision record, no setting is read
+  LAW-STD-014: the test never permanently deletes a workspace, and Azure keeps the deleted one for 14 days
+  LAW-STD-015: the test never recovers a deleted workspace
+  LAW-STD-018: the test sets no table plan or retention
+  LAW-STD-019: the test makes no data export rule
+  LAW-STD-020: the test deletes no table
+  LAW-STD-021: step 7 shows that plan and this read catch a hand change, but not that a person reviewed a saved plan
+  LAW-STD-022: the budget is the adopter's, and the test deploys no alert
+  LAW-STD-024: the test sets no table plan
+  LAW-STD-025: the test deploys no diagnostic setting or data collection rule
+  LAW-STD-026: the pricing tier is not read back and no review is held. The module has no tier input, so it takes the Azure Verified Module default, which this kit has not checked
+  LAW-STD-028: the test makes no private link scope
