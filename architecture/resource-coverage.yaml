@@ -226,6 +226,7 @@ resources:
   architecture: architecture/reference-architectures/management/azure-monitor-platform.md
   patterns:
   - architecture/patterns/management/central-monitoring.md
+  module: infra/terraform/modules/management/diagnostic-setting
 - name: Backup
   domain: Management
   architecture: architecture/reference-architectures/management/azure-backup-platform.md
