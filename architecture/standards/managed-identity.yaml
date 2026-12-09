@@ -1,0 +1,301 @@
+# User-assigned managed identity standard, version 2.
+#
+# Partly checked on Microsoft Learn on 2026-12-09 by the evidence verifier. That
+# date is the source check date, and it covers only the claims listed here. No
+# quoted claim exists yet in sources/claims/.
+#
+# Verified on Learn: the limit of 20 federated credentials for each identity,
+# exact matching of issuer and subject with no wildcards, the fixed audience,
+# the length limits and the 409 error for concurrent creates, the delay before a
+# new credential works, role assignments left behind after a delete, a new
+# principal ID after recreation, the 30-day soft delete of the service principal,
+# tokens valid until they expire, the Managed Identity Operator role contents,
+# locks (a delete lock on a child blocks the group delete, and a lock blocks
+# deleting role assignments scoped on it), the name rules, no extra cost, the
+# RBAC operation strings, activity log retention, the ManagedIdentitySignInLogs
+# category and the propagation delays.
+#
+# Still unverified: whether issuer and subject matching is case sensitive,
+# whether the client ID changes on recreation, whether a lock stops a federated
+# credential delete, the activity log operation names, the sign-in log retention
+# for managed identities, region behaviour of the federated exchange, and the pages
+# for MI-STD-005 and 006 (create trust), MI-STD-002 (role assignment steps) and
+# MI-STD-019 (tagging), which the verifier did not open.
+#
+# Scope: a user-assigned managed identity, the Azure resource of type
+# Microsoft.ManagedIdentity/userAssignedIdentities, and the federated identity
+# credentials and role assignments that belong to it. System-assigned identities
+# are part of the resource that owns them and are not covered. The register row is
+# named "Identity and access (incl. managed identities)", so the resource name
+# below is that name.
+#
+# Values the adopting organisation supplies are written [your: what it is].
+version: 2
+resource: Identity and access (incl. managed identities)
+sources_checked: '2026-12-09'
+review_by: '2027-03-09'
+
+not_applicable:
+  network: "A user-assigned managed identity has no network endpoint, so public network access and private endpoints do not apply. How a workload reaches the token service is the host's design. Unverified."
+  encryption: "The identity holds no data, key or secret that you manage, and the platform issues its tokens. Key choices belong to the target services. Unverified."
+  threat: "No Microsoft Defender plan covers a managed identity as a resource. Detection of misuse of workload identities is a separate identity design. Unverified."
+
+requirements:
+  - id: MI-STD-001
+    topic: identity
+    level: must
+    statement: "Give each workload in each environment its own user-assigned managed identity."
+    rationale: A shared identity shares its permissions, so one compromised workload reaches everything the others can reach.
+    verify: Each identity lists one workload and one environment in its record. No identity is assigned to resources of two workloads or two environments.
+    exception: >-
+      Several resources of one workload need identical permissions and one
+      identity serves them. Record the resources. The narrowest-scope rule in
+      MI-STD-002 still applies.
+    basis: our-choice
+    source: https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations
+    waf: ["SE:05"]
+    proven_by:
+      - architecture/patterns/security/user-assigned-managed-identity.md
+    gap: Nothing counts the resources an identity is assigned to. The `az identity list-resources` command lists them and is the way to check.
+
+  - id: MI-STD-002
+    topic: identity
+    level: must
+    statement: "Assign roles to the identity at the narrowest scope that does the job."
+    rationale: A role at a wide scope lets a compromised workload read or change far more than it needs.
+    verify: Each role assignment names a role that matches one task, at a resource or resource group scope. No assignment of Owner, Contributor or User Access Administrator exists at subscription or management group scope without an approved record. One `az role assignment list --all` call covers one subscription and not management group scope.
+    exception: >-
+      A platform task needs a wider role and the approver records the task and an
+      end date. Review under MI-STD-007 still applies.
+    basis: our-choice
+    source: https://learn.microsoft.com/azure/role-based-access-control/role-assignments-steps
+    waf: ["SE:05"]
+    proven_by:
+      - architecture/patterns/security/user-assigned-managed-identity.md
+    gap: Roles are the adopter's input and no code assigns them. No policy control checks the scope of an assignment. The cited page was not opened by the verifier.
+
+  - id: MI-STD-003
+    topic: identity
+    level: must
+    statement: "Restrict the right to assign the identity to a resource to a named group."
+    rationale: Anyone who can attach the identity to a resource they control can use every permission the identity holds.
+    verify: The action `Microsoft.ManagedIdentity/userAssignedIdentities/assign/action` is held only by a named group. Count every holder. The built-in Managed Identity Operator role holds it and also holds alert rule, deployment and support actions, so it is broader than assigning. Owner and Contributor at a wider scope hold it too. Managed Identity Contributor does not. Assigning the identity to a host also needs write rights on the host.
+    basis: our-choice
+    source: https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/identity
+    waf: ["SE:05"]
+    proven_by:
+      - architecture/patterns/security/user-assigned-managed-identity.md
+    gap: No code assigns that right and no access review has been run. Nothing lists every holder across scopes.
+
+  - id: MI-STD-004
+    topic: identity
+    level: must
+    statement: "Authenticate with the identity's token, never with a stored secret."
+    rationale: A stored secret can be copied, leaks through logs and repositories, and outlives the workload.
+    verify: No secret, certificate or key was created for the identity or its workload to sign in as it. The workload gets its token through the platform from the host it runs on. The target service accepts Microsoft Entra authentication.
+    exception: >-
+      The target service cannot accept Microsoft Entra tokens. An approved record
+      names the service and the replacement credential, and MI-STD-001 and
+      MI-STD-002 still apply.
+    basis: our-choice
+    source: https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/overview
+    waf: ["SE:05", "SE:09"]
+    proven_by:
+      - architecture/patterns/security/user-assigned-managed-identity.md
+    gap: Nothing scans a workload for a stored credential. Which services accept the identity is checked for each integration.
+
+  - id: MI-STD-005
+    topic: identity
+    level: must
+    statement: "Record the issuer and subject of each federated credential."
+    rationale: Entra ID trusts a token from the issuer when issuer and subject match, so an unrecorded trust is an unreviewed way in.
+    when: The identity has a federated identity credential, for example for a pipeline or a Kubernetes service account.
+    verify: Each federated credential has a record with its owner, name, issuer and subject. The record matches the credential read back from Azure. An identity holds at most 20 credentials. Issuer, subject and audience are each at most 600 characters. A credential name is 3 to 120 characters and cannot change. An issuer and subject pair is unique for each identity. The audience is fixed to a single value, `api://AzureADTokenExchange`, so it needs no input.
+    basis: our-choice
+    source: https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/how-manage-user-assigned-managed-identities
+    waf: ["SE:05", "OE:05"]
+    proven_by:
+      - architecture/patterns/security/user-assigned-managed-identity.md
+      - architecture/runbooks/managed-identity.md
+    gap: The record is the adopter's. Nothing compares the record with Azure. Learn was opened at the federation considerations page for the limits. The create trust page was not opened.
+
+  - id: MI-STD-006
+    topic: identity
+    level: must
+    statement: "Limit each federated credential to the exact subject of one workload."
+    rationale: A broad subject lets any workload on the same issuer act as the identity.
+    when: The identity has a federated identity credential.
+    verify: Each credential's subject names one workload, such as one repository environment or one service account in one namespace. Learn states that issuer and subject must match exactly and wildcards are not allowed. Whether the match is case sensitive is not stated, so copy the subject exactly. A wrong subject is created without error and fails only when the token is exchanged, so test it.
+    basis: our-choice
+    source: https://learn.microsoft.com/entra/workload-id/workload-identity-federation-considerations
+    waf: ["SE:05"]
+    proven_by:
+      - architecture/patterns/security/user-assigned-managed-identity.md
+    gap: Nothing checks the subject text. Whether the issuer itself is trusted is the issuer owner's decision. Flexible federated credentials, a preview feature, allow expression matching and are not used here.
+
+  - id: MI-STD-007
+    topic: identity
+    level: should
+    statement: "Review role assignments and federated credentials every [your: access review interval]."
+    rationale: Access that nobody reviews stays after the workload that needed it has changed.
+    verify: A dated review record inside the interval lists each role assignment and federated credential, and who confirmed it. Each unconfirmed item has a removal date.
+    basis: our-choice
+    source: https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations
+    waf: ["SE:05", "OE:02"]
+    proven_by:
+      - architecture/runbooks/managed-identity.md
+    gap: No review has been run. The interval is the adopter's.
+
+  - id: MI-STD-008
+    topic: resilience
+    level: should
+    statement: "Record the identity's region and how the workload gets tokens if that region is unavailable."
+    rationale: A workload that depends on an identity in another region can fail when that region fails.
+    when: The workload must keep running through a region failure.
+    verify: A dated record names the identity's region, the workload's region, and what happens to token requests during a region outage. It states which of your recovery targets that meets. The FAQ says a regional outage affects control plane operations on the identity itself and not resources already set up to use it. The federated exchange path is not covered there and stays unverified.
+    basis: our-choice
+    source: https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/managed-identities-faq
+    waf: ["RE:03", "RE:05"]
+    proven_by:
+      - architecture/patterns/security/user-assigned-managed-identity.md
+    gap: The region is an input and no regional design exists.
+
+  - id: MI-STD-009
+    topic: recovery
+    level: must
+    statement: "Keep a record of the identity's role assignments and federated credentials outside the identity."
+    rationale: A recreated identity has a new principal ID and gets none of the old assignments or credentials back.
+    verify: The record lists each role, scope, issuer and subject, in a place that survives deletion of the identity. Its date is inside the review interval, and it is updated after every change.
+    basis: our-choice
+    source: https://learn.microsoft.com/azure/role-based-access-control/troubleshooting
+    waf: ["RE:09", "OE:05"]
+    proven_by:
+      - architecture/runbooks/managed-identity.md
+    gap: Code that holds the same facts can serve as the record, but no code exists in this repository. Nothing compares the record with Azure.
+
+  - id: MI-STD-010
+    topic: recovery
+    level: should
+    statement: "Rehearse recreating the identity every [your: recovery rehearsal interval]."
+    rationale: A rebuild that was never tried can fail when a workload is down.
+    verify: A dated rehearsal record inside the interval, with the time taken, the new principal ID, the assignments and credentials made again, and what failed. Creation of an identity is blocked when the tenant is at 98 percent of its directory object quota, so check the quota before a run.
+    basis: our-choice
+    source: https://learn.microsoft.com/azure/role-based-access-control/troubleshooting
+    waf: ["RE:08", "RE:09"]
+    proven_by:
+      - architecture/runbooks/managed-identity.md
+    gap: No rehearsal has been run.
+
+  - id: MI-STD-011
+    topic: monitoring
+    level: must
+    statement: "Alert a named responder when the identity is deleted."
+    rationale: A deleted identity breaks every workload that signs in with it, and the delete cannot be undone by recreating it.
+    verify: An activity log alert rule on the delete operation of the identity names an action group, which is a list of people or systems to notify. A responder acknowledged a test notification. The RBAC operation string is `Microsoft.ManagedIdentity/userAssignedIdentities/delete`. Learn does not state the activity log operation name, so test the rule in a rehearsal. A request rejected before it starts, such as a delete blocked by a lock, may leave no activity log entry. Activity log entries stay 90 days and appear within 3 to 20 minutes.
+    basis: our-choice
+    source: https://learn.microsoft.com/azure/azure-monitor/fundamentals/activity-log
+    waf: ["OE:07", "RE:10"]
+    proven_by:
+      - architecture/runbooks/managed-identity.md
+    gap: No alert exists and no code creates one. The activity log operation name is unverified. The cost of the alert rule is the adopter's and is not stated here.
+
+  - id: MI-STD-012
+    topic: monitoring
+    level: should
+    statement: "Alert a named responder when a role assignment or federated credential on the identity changes."
+    rationale: A new assignment or credential changes who can act as the identity and what it can do.
+    verify: An activity log alert rule covers role assignment writes and deletes at the identity's scope, and writes and deletes of its federated credentials. Its action group names a responder who acknowledged a test notification. The RBAC operation strings to start from are `Microsoft.Authorization/roleAssignments/write`, `Microsoft.Authorization/roleAssignments/delete`, `Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/write` and `Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/delete`. Learn does not state the matching activity log operation names, so test them in a rehearsal.
+    basis: our-choice
+    source: https://learn.microsoft.com/azure/azure-monitor/fundamentals/activity-log
+    waf: ["OE:07", "SE:10"]
+    proven_by:
+      - architecture/runbooks/managed-identity.md
+    gap: No alert exists. This line does not cover a change to the lock (`Microsoft.Authorization/locks/write` and `/delete`). A role assigned at a wider scope than the identity can show in the activity log of that scope. The alert design and its cost are the monitoring owner's and are not stated here.
+
+  - id: MI-STD-013
+    topic: monitoring
+    level: should
+    statement: "Send managed identity sign-in logs to a destination your organisation approves."
+    rationale: Without sign-in logs nobody can show which workload used the identity, where from, or when.
+    when: Your organisation uses Microsoft Entra diagnostic settings.
+    verify: A tenant diagnostic setting sends the `ManagedIdentitySignInLogs` category to an approved destination, and a recent row exists. Learn aggregates managed identity sign-ins into one row, so the log gives limited evidence for each sign-in. Sign-in log retention is 7 days on the Free tier and 30 days on P1 and P2, but no managed identity row is stated, so that retention is unverified.
+    basis: our-choice
+    source: https://learn.microsoft.com/entra/identity/monitoring-health/concept-diagnostic-settings-logs-options
+    waf: ["SE:10", "OE:07"]
+    gap: The setting is tenant-wide, not on the identity, and is outside this pattern. Creating it needs the Security Administrator role. No code creates it. The cost of the destination is the adopter's and is not stated here.
+
+  - id: MI-STD-014
+    topic: lifecycle
+    level: must
+    statement: "Put a CanNotDelete lock on the identity."
+    rationale: A lock stops an ordinary delete request from removing an identity that workloads still use.
+    verify: "A lock with level `CanNotDelete` exists on the identity itself, and not only inherited from the group or subscription, because `az lock list` shows inherited locks too. A lock covers the control plane only. A lock on a resource also blocks deleting role assignments scoped on it. Whether the lock stops a federated credential delete is unverified."
+    basis: our-choice
+    source: https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources
+    waf: ["RE:07"]
+    proven_by:
+      - architecture/patterns/security/user-assigned-managed-identity.md
+      - architecture/runbooks/managed-identity.md
+    gap: No code creates the lock and no policy control checks it. Nothing shows that it stops an identity delete in Azure. Anyone with `Microsoft.Authorization/locks/*` rights, such as Owner or User Access Administrator, can lift it.
+
+  - id: MI-STD-015
+    topic: lifecycle
+    level: must
+    statement: "Require a named approver before the identity is deleted."
+    rationale: A deleted identity cannot come back. A new one has a new principal ID, so every role assignment and federated credential must be made again.
+    verify: Each delete has a recorded approval and a list of the workloads that used the identity, taken from `az identity list-resources`. The FAQ says the identity's service principal is soft deleted for 30 days and cannot be restored or permanently deleted. Tokens issued before the delete stay valid until they expire. A delete does not remove the identity from hosts it was assigned to, so those hosts keep a dangling reference.
+    basis: our-choice
+    source: https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/managed-identities-faq
+    waf: ["RE:09", "SE:05"]
+    proven_by:
+      - architecture/runbooks/managed-identity.md
+    gap: Nothing blocks a delete by someone who can lift the lock. The approval is a procedure.
+
+  - id: MI-STD-016
+    topic: lifecycle
+    level: should
+    statement: "Remove the identity's role assignments before deleting the identity."
+    rationale: Role assignments are not deleted with the identity and stay behind as assignments to an unknown principal.
+    verify: After the removal, a role assignment listing for the identity's principal ID returns no rows. After a delete, no assignment shows as "Identity not found" for the old principal ID. An assignment scoped on the identity itself cannot be removed while the lock is on, so lift the lock first.
+    basis: our-choice
+    source: https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations
+    waf: ["SE:05", "OE:02"]
+    proven_by:
+      - architecture/runbooks/managed-identity.md
+    gap: Nothing finds orphaned assignments on a schedule.
+
+  - id: MI-STD-017
+    topic: lifecycle
+    level: must
+    statement: "Name the identity by the organisation's naming convention."
+    rationale: Nobody can tell from an unplanned name which workload an identity serves, and a name cannot be changed afterwards.
+    verify: The name follows your convention and Azure's rules for this type, which are 3 to 128 characters of letters, numbers, hyphens and underscores, starting with a letter or number. An identity assigned to a virtual machine or scale set is limited to 24 characters. The example convention in this repository, `id-<workload>-<environment>-<region>-<instance>`, can exceed 24 characters, so shorten it for those hosts.
+    basis: our-choice
+    source: https://learn.microsoft.com/azure/azure-resource-manager/management/resource-name-rules
+    waf: ["OE:05", "CO:03"]
+    proven_by:
+      - architecture/patterns/security/user-assigned-managed-identity.md
+    gap: The name is the adopter's input. Nothing checks it in a deployment.
+
+  - id: MI-STD-018
+    topic: change
+    level: should
+    statement: "Apply role assignments and federated credentials through reviewed infrastructure code."
+    rationale: Portal changes drift from the code and can be undone by the next apply.
+    verify: A saved plan shows no unreviewed difference between the code and the identity, its assignments and its credentials. Federated credentials under one identity are created one at a time, because concurrent creates fail with HTTP 409.
+    basis: our-choice
+    waf: ["OE:05", "OE:11"]
+    gap: No module or example root exists for this resource and no plan has been run in Azure.
+
+  - id: MI-STD-019
+    topic: cost
+    level: must
+    statement: "Tag the identity with the four required keys: cost_centre, owner, environment and data_classification."
+    rationale: Without tags nobody can find the owner or the workload the identity serves.
+    verify: The identity carries all four tag keys with non-blank values.
+    basis: our-choice
+    source: https://learn.microsoft.com/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
+    waf: ["CO:03", "SE:03"]
+    proven_by:
+      - architecture/patterns/security/user-assigned-managed-identity.md
+    gap: No policy control checks tags on this resource type, so GR-003 is not credited. The identity has no extra cost, but its alert rules and log destinations do, and that cost is the adopter's. The tagging page was not opened by the verifier.
