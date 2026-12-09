@@ -42,8 +42,8 @@ flowchart LR
 ```
 
 | Resources mapped | Reference architectures | Patterns | Terraform modules | Resource standards | Runbooks | Tested in Azure |
-|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| 73 | 73 | 12 | 6 | 11 | 6 | 0 |
+| :--------------: | :---------------------: | :------: | :---------------: | :----------------: | :------: | :-------------: |
+|        73        |            73           |    12    |         6         |         11         |    6     |        0        |
 
 <sub>Counts from the generated [Coverage](COVERAGE.md) page on 9 December 2026. Present does not mean complete, reviewed or approved.</sub>
 
@@ -88,8 +88,8 @@ operational readiness or validation in your own Azure environment.
 
 ### Under the hood
 
-| **305** | **43** | **46** | **8** |
-|:-:|:-:|:-:|:-:|
+|  **305**   |      **43**     |     **46**    |    **8**     |
+| :--------: | :-------------: | :-----------: | :----------: |
 | test cases | Terraform files | Rego policies | CI workflows |
 
 **Built with:** Terraform (AVM, azapi, azurerm) · Checkov · OPA/Rego · Azure Policy · Python validators · draw.io
