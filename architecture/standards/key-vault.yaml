@@ -56,7 +56,7 @@ musts:
     replaces: [KV-REQ-004]
   - id: KV-STD-006
     waf: ["OE:07", "SE:10"]
-    must: "Send audit logs to a monitored destination, with alerts on access failures and deletions."
+    must: "Alert on access failures and deletions in the audit logs, and send them to a monitored destination (KV-STD-011 sets the log delivery)."
     source: https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault
     set_by: null
     checked_by: null
@@ -93,6 +93,15 @@ musts:
     source: "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-key-vault-introduction"
     set_by: null
     checked_by: null
+  - id: KV-STD-011
+    waf: ["OE:07", "SE:10"]
+    must: "Send the AuditEvent log to a Log Analytics workspace in resource-specific mode (AZKVAuditLogs), set with the diagnostic-setting module."
+    unless: "The vault must keep an existing AzureDiagnostics setting, until its owner approves the move."
+    source: https://learn.microsoft.com/en-us/azure/key-vault/general/monitor-key-vault-reference
+    set_by: infra/terraform/modules/management/diagnostic-setting
+    checked_by: null
+    proven_by:
+      - infra/terraform/modules/management/diagnostic-setting/tests/baseline.tftest.hcl
 # Requirements that are not one of the musts above. A shall and a must are the same
 # idea; IDs are kept from the former requirement register.
 also_required:

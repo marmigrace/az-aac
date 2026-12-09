@@ -157,3 +157,13 @@ services:
       opa: infra/policy-as-code/opa/log-analytics/GR_003.rego
       opa_test: infra/policy-as-code/opa/log-analytics/GR_003_test.rego
       azure_policy: infra/policy-as-code/azure-policy/log-analytics/GR-003-log-analytics-tags.json
+  management/diagnostic-setting:
+    GR-001:
+      status: none
+      gaps: The module creates only a diagnostic setting to an existing workspace and exposes no network setting. No automated check.
+    GR-002:
+      status: none
+      gaps: No automated encryption or TLS check. The module sets neither.
+    GR-003:
+      status: none
+      gaps: A diagnostic setting has no tags, so no tag check applies. No automated check.
