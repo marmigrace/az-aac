@@ -1,0 +1,83 @@
+# What scripts/check_as_built.py reads back from Azure for each managed identity
+# requirement. Every requirement in the standard is either checked here or listed
+# under not_checked with the reason. The API versions are unverified.
+standard: architecture/standards/managed-identity.yaml
+resource_output: id
+api_version: "2023-01-31"
+checks:
+  - requirement: MI-STD-005
+    read: /federatedIdentityCredentials
+    path: value
+    any:
+      all:
+        - path: name
+          equals: fic-aactest-001
+        - path: properties.issuer
+          equals: https://issuer.example.test
+        - path: properties.audiences
+          equals: ["api://AzureADTokenExchange"]
+  - requirement: MI-STD-006
+    read: /federatedIdentityCredentials
+    path: value
+    any:
+      all:
+        - path: name
+          equals: fic-aactest-001
+        - path: properties.subject
+          equals: "repo:example/example:environment:test"
+  - requirement: MI-STD-005
+    read: /federatedIdentityCredentials
+    path: value
+    any:
+      all:
+        - path: name
+          equals: fic-aactest-002
+        - path: properties.issuer
+          equals: https://issuer.example.test
+        - path: properties.audiences
+          equals: ["api://AzureADTokenExchange"]
+  - requirement: MI-STD-006
+    read: /federatedIdentityCredentials
+    path: value
+    any:
+      all:
+        - path: name
+          equals: fic-aactest-002
+        - path: properties.subject
+          equals: "repo:example/example:environment:test2"
+  - requirement: MI-STD-014
+    read: /providers/Microsoft.Authorization/locks
+    api_version: "2020-05-01"
+    path: value
+    any:
+      all:
+        - path: properties.level
+          equals: CanNotDelete
+        - path: id
+          starts_with: "{resource}/providers/Microsoft.Authorization/locks/"
+  - requirement: MI-STD-019
+    path: tags
+    keys_not_empty: [cost_centre, owner, environment, data_classification]
+  - requirement: MI-STD-019
+    path: tags.owner
+    equals: test
+notes:
+  MI-STD-005: the two credentials the test asked for, read back by name, issuer and audience
+  MI-STD-006: the exact subject of each credential. The test cannot exchange a token from an outside issuer, so it proves no refusal of another subject
+  MI-STD-019: the second check holds the test's own owner value, so the drift step can fail this line. A real identity has its own value
+not_checked:
+  MI-STD-001: one test identity shows nothing about one identity for each workload and environment
+  MI-STD-002: the module and the test create no role assignment
+  MI-STD-003: the test does not read who holds the assign action
+  MI-STD-004: the test creates no secret, certificate or key and runs no workload
+  MI-STD-007: an access review is a procedure
+  MI-STD-008: a region record is a document
+  MI-STD-009: a record outside the identity is a document
+  MI-STD-010: the test rehearses no recreation
+  MI-STD-011: the test deploys no alert
+  MI-STD-012: the test deploys no alert
+  MI-STD-013: the Entra diagnostic setting is tenant-wide, which the test does not change
+  MI-STD-015: an approval is a procedure
+  MI-STD-016: the test assigns no role
+  MI-STD-017: the name follows the test naming and is checked by check_names.py, not read back
+  MI-STD-018: ordering of the credential creates is proved on the plan, not read back from Azure

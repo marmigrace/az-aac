@@ -1,0 +1,236 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.17.3",
+  "planned_values": {
+    "root_module": {
+      "child_modules": [
+        {
+          "address": "module.identity",
+          "resources": [
+            {
+              "address": "module.identity.azurerm_federated_identity_credential.slot_01[0]",
+              "mode": "managed",
+              "type": "azurerm_federated_identity_credential",
+              "name": "slot_01",
+              "index": 0,
+              "provider_name": "registry.terraform.io/hashicorp/azurerm",
+              "schema_version": 0,
+              "values": {
+                "audience": [
+                  "api://AzureADTokenExchange"
+                ],
+                "issuer": "https://i.example.test",
+                "name": "fic-one",
+                "subject": "s1",
+                "timeouts": null
+              },
+              "sensitive_values": {}
+            },
+            {
+              "address": "module.identity.azurerm_federated_identity_credential.slot_02[0]",
+              "mode": "managed",
+              "type": "azurerm_federated_identity_credential",
+              "name": "slot_02",
+              "index": 0,
+              "provider_name": "registry.terraform.io/hashicorp/azurerm",
+              "schema_version": 0,
+              "values": {
+                "audience": [
+                  "api://AzureADTokenExchange"
+                ],
+                "issuer": "https://i.example.test",
+                "name": "fic-two",
+                "subject": "s2",
+                "timeouts": null
+              },
+              "sensitive_values": {}
+            },
+            {
+              "address": "module.identity.azurerm_management_lock.this[0]",
+              "mode": "managed",
+              "type": "azurerm_management_lock",
+              "name": "this",
+              "index": 0,
+              "provider_name": "registry.terraform.io/hashicorp/azurerm",
+              "schema_version": 0,
+              "values": {
+                "lock_level": "CanNotDelete",
+                "name": "lock-id-example-test-001",
+                "notes": "Cannot delete the identity or its child resources.",
+                "timeouts": null
+              },
+              "sensitive_values": {}
+            },
+            {
+              "address": "module.identity.azurerm_user_assigned_identity.this",
+              "mode": "managed",
+              "type": "azurerm_user_assigned_identity",
+              "name": "this",
+              "provider_name": "registry.terraform.io/hashicorp/azurerm",
+              "schema_version": 0,
+              "values": {
+                "isolation_scope": null,
+                "location": "example-region",
+                "name": "id-example-test-001",
+                "resource_group_name": "rg-example-test-example-region-001",
+                "tags": {
+                  "cost_centre": "shared",
+                  "owner": "",
+                  "environment": "test",
+                  "data_classification": "internal"
+                },
+                "timeouts": null
+              },
+              "sensitive_values": {}
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "resource_changes": [
+    {
+      "address": "module.identity.azurerm_federated_identity_credential.slot_01[0]",
+      "mode": "managed",
+      "type": "azurerm_federated_identity_credential",
+      "name": "slot_01",
+      "index": 0,
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "audience": [
+            "api://AzureADTokenExchange"
+          ],
+          "issuer": "https://i.example.test",
+          "name": "fic-one",
+          "subject": "s1",
+          "timeouts": null
+        },
+        "after_unknown": {
+          "audience": [
+            false
+          ],
+          "id": true,
+          "parent_id": true,
+          "resource_group_name": true,
+          "user_assigned_identity_id": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {
+          "audience": [
+            false
+          ]
+        }
+      },
+      "module_address": "module.identity"
+    },
+    {
+      "address": "module.identity.azurerm_federated_identity_credential.slot_02[0]",
+      "mode": "managed",
+      "type": "azurerm_federated_identity_credential",
+      "name": "slot_02",
+      "index": 0,
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "audience": [
+            "api://AzureADTokenExchange"
+          ],
+          "issuer": "https://i.example.test",
+          "name": "fic-two",
+          "subject": "s2",
+          "timeouts": null
+        },
+        "after_unknown": {
+          "audience": [
+            false
+          ],
+          "id": true,
+          "parent_id": true,
+          "resource_group_name": true,
+          "user_assigned_identity_id": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {
+          "audience": [
+            false
+          ]
+        }
+      },
+      "module_address": "module.identity"
+    },
+    {
+      "address": "module.identity.azurerm_management_lock.this[0]",
+      "mode": "managed",
+      "type": "azurerm_management_lock",
+      "name": "this",
+      "index": 0,
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "lock_level": "CanNotDelete",
+          "name": "lock-id-example-test-001",
+          "notes": "Cannot delete the identity or its child resources.",
+          "timeouts": null
+        },
+        "after_unknown": {
+          "id": true,
+          "scope": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {}
+      },
+      "module_address": "module.identity"
+    },
+    {
+      "address": "module.identity.azurerm_user_assigned_identity.this",
+      "mode": "managed",
+      "type": "azurerm_user_assigned_identity",
+      "name": "this",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "isolation_scope": null,
+          "location": "example-region",
+          "name": "id-example-test-001",
+          "resource_group_name": "rg-example-test-example-region-001",
+          "tags": {
+            "cost_centre": "shared",
+            "owner": "",
+            "environment": "test",
+            "data_classification": "internal"
+          },
+          "timeouts": null
+        },
+        "after_unknown": {
+          "client_id": true,
+          "id": true,
+          "principal_id": true,
+          "tags": {},
+          "tenant_id": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {
+          "tags": {}
+        }
+      },
+      "module_address": "module.identity"
+    }
+  ]
+}

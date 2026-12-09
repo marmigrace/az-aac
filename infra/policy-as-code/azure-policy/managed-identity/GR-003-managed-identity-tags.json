@@ -1,0 +1,75 @@
+{
+  "properties": {
+    "displayName": "GR-003 user-assigned managed identity required tags present and non-empty",
+    "description": "Checks four tag values on user-assigned managed identities; not approved values, whitespace or other resources.",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "Managed Identity",
+      "guardrail": "GR-003",
+      "requirementIds": ["MI-STD-019"]
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Effect"
+        },
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "defaultValue": "Audit"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.ManagedIdentity/userAssignedIdentities"
+          },
+          {
+            "anyOf": [
+              {
+                "field": "tags['cost_centre']",
+                "exists": "false"
+              },
+              {
+                "field": "tags['cost_centre']",
+                "equals": ""
+              },
+              {
+                "field": "tags['owner']",
+                "exists": "false"
+              },
+              {
+                "field": "tags['owner']",
+                "equals": ""
+              },
+              {
+                "field": "tags['environment']",
+                "exists": "false"
+              },
+              {
+                "field": "tags['environment']",
+                "equals": ""
+              },
+              {
+                "field": "tags['data_classification']",
+                "exists": "false"
+              },
+              {
+                "field": "tags['data_classification']",
+                "equals": ""
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

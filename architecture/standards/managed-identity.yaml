@@ -116,7 +116,7 @@ requirements:
     waf: ["SE:05", "SE:09"]
     proven_by:
       - architecture/patterns/security/user-assigned-managed-identity.md
-    gap: Nothing scans a workload for a stored credential. Which services accept the identity is checked for each integration.
+    gap: The module creates no secret, certificate or key, which is only part of this line. Nothing scans a workload for a stored credential. Which services accept the identity is checked for each integration.
 
   - id: MI-STD-005
     topic: identity
@@ -145,7 +145,7 @@ requirements:
     waf: ["SE:05"]
     proven_by:
       - architecture/patterns/security/user-assigned-managed-identity.md
-    gap: Nothing checks the subject text. Whether the issuer itself is trusted is the issuer owner's decision. Flexible federated credentials, a preview feature, allow expression matching and are not used here.
+    gap: The module rejects a wildcard, a blank subject and one over 600 characters. Nothing checks that the subject names one workload. Whether the issuer itself is trusted is the issuer owner's decision. Flexible federated credentials, a preview feature, allow expression matching and are not used here.
 
   - id: MI-STD-007
     topic: identity
@@ -185,7 +185,7 @@ requirements:
     waf: ["RE:09", "OE:05"]
     proven_by:
       - architecture/runbooks/managed-identity.md
-    gap: Code that holds the same facts can serve as the record, but no code exists in this repository. Nothing compares the record with Azure.
+    gap: Code that holds the same facts can serve as the record, but the module holds only the identity, its lock and its federated credentials, not the role assignments. Nothing compares the record with Azure.
 
   - id: MI-STD-010
     topic: recovery
@@ -252,7 +252,7 @@ requirements:
     proven_by:
       - architecture/patterns/security/user-assigned-managed-identity.md
       - architecture/runbooks/managed-identity.md
-    gap: No code creates the lock and no policy control checks it. Nothing shows that it stops an identity delete in Azure. Anyone with `Microsoft.Authorization/locks/*` rights, such as Owner or User Access Administrator, can lift it.
+    gap: The module creates a `CanNotDelete` lock by default, and setting `lock` to `null` removes it. Module tests and plan tests check that the lock is planned, with mock providers. No policy control checks it, and the Azure test kit has not been run. Nothing shows that it stops an identity delete in Azure. Anyone with `Microsoft.Authorization/locks/*` rights, such as Owner or User Access Administrator, can lift it.
 
   - id: MI-STD-015
     topic: lifecycle
@@ -291,7 +291,7 @@ requirements:
     waf: ["OE:05", "CO:03"]
     proven_by:
       - architecture/patterns/security/user-assigned-managed-identity.md
-    gap: The name is the adopter's input. Nothing checks it in a deployment.
+    gap: The name is the adopter's input. The module rejects a name outside Azure's character and length rules, but does not check your convention or the 24-character limit for virtual machine hosts, because it cannot see the host. No policy control checks the name in a deployment.
 
   - id: MI-STD-018
     topic: change
@@ -303,7 +303,7 @@ requirements:
     waf: ["OE:05", "OE:11"]
     proven_by:
       - architecture/patterns/security/user-assigned-managed-identity.md
-    gap: No module or example root exists for this resource and no plan has been run in Azure.
+    gap: A module and an example root exist. The module creates federated credentials one at a time, each depending on the one before it, but creates no role assignments, so those stay the adopter's input. Tests use mock providers, no plan has been run in Azure, and whether the order avoids HTTP 409 in Azure is untested.
 
   - id: MI-STD-019
     topic: cost
@@ -316,4 +316,4 @@ requirements:
     waf: ["CO:03", "SE:03"]
     proven_by:
       - architecture/patterns/security/user-assigned-managed-identity.md
-    gap: No policy control checks tags on this resource type, so GR-003 is not credited. The identity has no extra cost, but its alert rules and log destinations do, and that cost is the adopter's. The tagging page was not opened by the verifier.
+    gap: GR-003 is credited as partial in the coverage register. A Checkov check and an OPA rule check the four tag keys for non-blank values on the identity. The Azure Policy definition checks for non-empty values only. It tests exists false and equals empty string, not whitespace. The module also rejects missing or blank tags. Approved values are not checked. The Azure Policy definition is not deployed or assigned, has not been evaluated in Azure, and its aliases are unverified. The identity has no extra cost, but its alert rules and log destinations do, and that cost is the adopter's. The tagging page was not opened by the verifier.
