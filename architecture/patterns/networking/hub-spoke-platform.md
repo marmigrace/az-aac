@@ -83,8 +83,8 @@ Unresolved inputs. These are open questions. This pattern does not answer them.
 
 - Whether Network Watcher connection tests work from subnets that have default outbound access off.
 - Who owns the evidence listed under "Evidence to keep" in the runbook, and how long it is kept.
-- Peerings are made before route tables. Until the firewall routes exist, peered hub subnets are reachable directly from a spoke. Should the owners accept that window, or put the routes first?
-- Should the deny rules cover inbound and outbound traffic on each network security group, or inbound only?
+- Decided (2026-12-10): peerings are made before route tables. Until the firewall routes exist, peered hub subnets are reachable directly from a spoke. Place no workload in a spoke until the route check in build step 9 passes, so the window holds no traffic.
+- Decided (2026-12-10): the deny rules cover inbound and outbound traffic on each network security group. Peering opens both directions and outbound is allowed by default, so an inbound-only rule depends on the other owner's rules. Deny both directions, then allow only the approved flows.
 - GatewaySubnet and AzureFirewallSubnet size. The Microsoft Learn hub-spoke page says at least /26 (checked 2026-12-10). The VPN Gateway page is reported to say /27 is the minimum for non-Basic SKUs, which is not source-checked here. The gateway row decides.
 
 ## Logical diagram
