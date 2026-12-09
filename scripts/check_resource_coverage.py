@@ -1,6 +1,8 @@
 """Keep COVERAGE.md in step with the repository. Use --write to regenerate."""
 
+import re
 import sys
+from datetime import date
 
 from repo_docs import ROOT, finish, front_matter, load_yaml, schema_errors
 
@@ -128,6 +130,79 @@ def programme_lines(register):
     return lines
 
 
+README = "README.md"
+SUMMARY_START = "<!-- coverage-summary:start -->"
+SUMMARY_END = "<!-- coverage-summary:end -->"
+SUMMARY_HEADINGS = [
+    "Resources mapped",
+    "Reference architectures",
+    "Patterns",
+    "Terraform modules",
+    "Resource standards",
+    "Runbooks",
+    "Tested in Azure",
+]
+
+
+def summary_values(cells):
+    def count(column, mark=None):
+        return sum(c[column] == mark if mark else c[column] != "–" for c in cells)
+
+    return [
+        str(len(cells)),
+        str(count(1, "✓")),
+        str(sum(int(c[2]) for c in cells if c[2] != "–")),
+        str(count(3)),
+        str(count(6)),
+        str(count(8)),
+        str(count(10)),
+    ]
+
+
+def format_date(day):
+    return f"{day.day} {day:%B %Y}"
+
+
+def summary_block(cells, as_of):
+    """The README counts table. as_of is a date, or the text already in the README."""
+    when = as_of if isinstance(as_of, str) else format_date(as_of)
+    values = summary_values(cells)
+    widths = [len(h) for h in SUMMARY_HEADINGS]
+    return "\n".join(
+        [
+            SUMMARY_START,
+            "| " + " | ".join(SUMMARY_HEADINGS) + " |",
+            "| " + " | ".join(":" + "-" * (w - 2) + ":" for w in widths) + " |",
+            "| " + " | ".join(v.center(w) for v, w in zip(values, widths)) + " |",
+            "",
+            f"<sub>Counts as of {when}, generated from [Coverage](COVERAGE.md) by "
+            "`python scripts/check_resource_coverage.py --write`. Present does not mean "
+            "complete, reviewed or approved. Only the Tested in Azure column comes from a "
+            "recorded Azure test run.</sub>",
+            SUMMARY_END,
+        ]
+    )
+
+
+def readme_problems(readme, cells, today=None):
+    """Return (problems, new_text). new_text has the block rewritten with today's date."""
+    start, end = readme.find(SUMMARY_START), readme.find(SUMMARY_END)
+    if start < 0 or end < start:
+        return [f"{README}: missing {SUMMARY_START} and {SUMMARY_END}"], readme
+    end += len(SUMMARY_END)
+    current = readme[start:end]
+    match = re.search(r"Counts as of (\d{1,2} [A-Z][a-z]+ \d{4})", current)
+    today = today or date.today()
+    if not match:
+        return [f"{README}: the counts table has no 'Counts as of <date>'"], (
+            readme[:start] + summary_block(cells, today) + readme[end:]
+        )
+    problems = []
+    if current != summary_block(cells, match.group(1)):
+        problems.append(f"{README}: counts table is out of date")
+    return problems, readme[:start] + summary_block(cells, today) + readme[end:]
+
+
 def render(register, coverage, root):
     rows = [(row["domain"], row_cells(row, coverage, root)) for row in register["resources"]]
     cells = [c for _, c in rows]
@@ -176,10 +251,20 @@ def main():
     found = schema_problems(register) + errors(register, ROOT)
     table = render(register, coverage, ROOT)
     output = ROOT / OUTPUT
+    cells = [row_cells(row, coverage, ROOT) for row in register["resources"]]
+    readme = ROOT / README
+    text = readme.read_text(encoding="utf-8")
+    readme_found, rewritten = readme_problems(text, cells)
     if "--write" in sys.argv:
         output.write_text(table, encoding="utf-8")
-    elif not output.exists() or output.read_text(encoding="utf-8") != table:
-        found.append(f"{OUTPUT}: table is out of date")
+        if rewritten != text:
+            readme.write_text(rewritten, encoding="utf-8")
+        elif readme_found:
+            found += readme_found
+    else:
+        if not output.exists() or output.read_text(encoding="utf-8") != table:
+            found.append(f"{OUTPUT}: table is out of date")
+        found += readme_found
     finish(found, "resource coverage")
 
 
