@@ -66,6 +66,8 @@ Generic roles. No person or team is assigned.
 | Security owner | Flow matrix, deny rules, exceptions | Flows and rule removal |
 | Governance owner | Tag values, cost allocation | Allocation rule |
 | Operations owner | Alerts, action group, rehearsals | Intervals |
+| Platform owner | Resource groups, subscriptions, quotas, names, remote state backend | Backend and quota changes |
+| Identity owner | Role assignments, the identity that runs the peering step | Role assignments |
 
 ## Prerequisites
 
@@ -82,7 +84,7 @@ Check each one before an incident.
   after each change, is an accepted alternative. Expected: the latest entry for
   each peering and route table matches the live resource when you list it. If it
   does not, find out who changed it and update the record or the resource. Replace
-  this record with code when code exists (#52).
+  this record with code by the date the network owner sets (HUB-STD-016).
 - Write access limited to the network operator group (HUB-STD-012). Expected: a
   spoke owner's write to a route table, a peering, an NSG deny rule and a subnet's
   route table association is each refused. If not, tell the security owner.
@@ -289,6 +291,9 @@ Recovery was never tested. Rehearse it at the interval the operations owner sets
    - **Names do not resolve:** check the DNS design against the failing name. Expected: it
      returns the designed address. If not, ask the owner of the zone or resolver named
      in the DNS record.
+   - **Hub firewall or gateway failed:** restore it through its own row's procedure, then
+     check that route next hops still match its address. Expected: the next hops match.
+     If not, correct the route and test again.
    - **A path is open that should be closed:** contain it with an approved deny rule, keep
      evidence and tell the security owner. Do not open broad rules as a workaround.
      Expected: the denied-path test is blocked. If not, tell the security owner at once.
@@ -303,10 +308,7 @@ Recovery was never tested. Rehearse it at the interval the operations owner sets
 4. Test one allowed path and one denied path from each affected spoke (HUB-STD-031).
    Expected: the allowed path is reachable and the denied path is blocked. If not, go
    back to step 2 for that path.
-5. Hub firewall or gateway failure: restore it through its own row's procedure, then
-   check that route next hops still match its address. Expected: the next hops match.
-   If not, correct the route and test again.
-6. After a rehearsal, write the record (HUB-STD-017): the date, who ran it, what was
+5. After a rehearsal, write the record (HUB-STD-017): the date, who ran it, what was
    rebuilt, which paths were tested, the result and each gap found. Expected: the
    record is stored with the evidence and is dated inside the rehearsal interval. If
    not, the rehearsal does not count.
@@ -321,12 +323,16 @@ When to use this: a spoke retires. Deleting a peering stops traffic at once.
 2. List the flows, routes and rules that refer to the spoke. Expected: the list is
    complete. If not, read the peerings, route tables and NSGs again before you go on.
 3. Remove the peering in both directions first, then the routes, then the rules, from
-   reviewed code or reviewed commands. Expected: the plan or commands show only those
-   changes. If they show more, reject them.
+   reviewed code or reviewed commands. Delete the spoke VNet and its connection monitor
+   tests, or confirm the spoke owner has deleted them. Expected: the plan or commands
+   show only those changes, and the spoke VNet and its monitor tests no longer exist.
+   If the plan shows more, reject it. If the spoke VNet or its tests remain, stop
+   until the spoke owner confirms their deletion.
 4. Return the address range to the plan. Expected: the plan shows it as free. If not,
    ask the network owner to update it.
-5. Check no peering, route or rule refers to the spoke, and update the command record.
-   Expected: none does. If one does, remove it by the same steps.
+5. Add the spoke to the retired spokes list. Check no peering, route or rule refers to
+   the spoke, and update the command record. Expected: the spoke is on the list and none
+   does. If one does, remove it by the same steps.
 
 ## Rollback
 

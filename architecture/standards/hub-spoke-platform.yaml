@@ -22,7 +22,7 @@ requirements:
     level: must
     statement: "Record every hub and spoke address range in one address plan before peering."
     rationale: Peered networks that overlap cannot be connected, and an overlap found later means changing a range that holds resources.
-    verify: "One address plan lists the hub and every spoke, and no hub or spoke range overlaps another range in the plan. Overlap with a connected or planned network is VNET-STD-001. Address reservation is VNET-REQ-004 and VNET-REQ-013."
+    verify: "One address plan lists the hub and every spoke, and no hub or spoke range overlaps another range in the plan. Overlap with a connected or planned network is VNET-STD-001. Address reservation is VNET-REQ-004."
     exception: >-
       A spoke is isolated by design and never peered or connected. Record that
       decision in the plan.
@@ -38,7 +38,7 @@ requirements:
     level: must
     statement: "Create each peering in both directions."
     rationale: A peering that exists in one direction only does not carry traffic.
-    verify: "The hub VNet and the spoke VNet each list the other as a peering with `peeringState` set to `Connected`. Each peering that carries an approved flow has `allowVirtualNetworkAccess` set to `true` on both sides. The Azure CLI command `az network vnet peering create` defaults `--allow-vnet-access` to false, so a peering made with the defaults carries no virtual network traffic."
+    verify: "The hub VNet and the spoke VNet each list the other as a peering with `peeringState` set to `Connected`. Each peering that carries an approved flow has `allowVirtualNetworkAccess` set to `true` on both sides. The Azure CLI reference for `az network vnet peering create` (page at learn.microsoft.com/cli/azure/network/vnet/peering) documents `--allow-vnet-access` with a default of false, checked 2026-12-10, so a peering made with the defaults carries no virtual network traffic."
     basis: our-choice
     source: https://learn.microsoft.com/azure/virtual-network/virtual-network-manage-peering
     waf: ["SE:06", "RE:03"]
@@ -193,12 +193,14 @@ requirements:
     verify: "Role assignments that allow writes on the hub resource group, the peerings, the route tables, the route table association of each peered subnet and the network security groups on peered subnets name the network operator group only. Spoke owners hold no such assignment and request rule changes through the change procedure."
     exception: >-
       One named person needs write access during an incident. Record the person,
-      the reason and an end date.
+      the reason and an end date. Also, nothing denies removal of a deny rule or
+      detach of a route table until a policy exists. The security owner records
+      the accepted risk with an end date [your: end date].
     basis: our-choice
     waf: ["SE:05"]
     proven_by:
       - architecture/runbooks/hub-spoke-platform.md
-    gap: "No code assigns roles. No Microsoft page was opened for this line. Open risk, owner role: security owner. Writing a subnet also writes its other properties, so a spoke owner who can write a spoke subnet can detach its route table, and limiting that write is wide (unverified). No Azure Policy definition denies a change of route table association or of a deny rule. Until one exists, only the activity log alert (HUB-STD-018) reports it, after the fact. Which identity runs the peering step is not settled here."
+    gap: "No code assigns roles. No Microsoft page was opened for this line. Open risk, owner role: security owner. Writing a subnet also writes its other properties, so a spoke owner who can write a spoke subnet can detach its route table, and limiting that write is wide (unverified). No Azure Policy definition denies a change of route table association or of a deny rule. Until one exists, only the activity log alert (HUB-STD-018) reports it, after the fact. A member of the network operator group runs the peering step."
 
   - id: HUB-STD-013
     topic: resilience
@@ -214,7 +216,7 @@ requirements:
     waf: ["RE:05", "PE:02"]
     proven_by:
       - architecture/runbooks/hub-spoke-platform.md
-    gap: "Multi-region recovery is out of scope of this platform. A separate design is needed. The pattern builds one hub, and build step 2 lists each region that holds spokes so that each gets its own hub."
+    gap: "Multi-region recovery is out of scope of this platform. A separate design is needed. The pattern builds one hub in one region and marks this line Not applicable. Build step 2 stops if the plan lists more than one region."
 
   - id: HUB-STD-014
     topic: resilience
@@ -246,7 +248,13 @@ requirements:
     level: must
     statement: "Keep the configuration of the hub, its peerings and its route tables in code that can rebuild it."
     rationale: Recovery needs a recorded configuration, and a hand-built hub cannot be rebuilt in order.
-    verify: "For resources with code, a plan from the stored code and protected state shows no changes against the live resources. For peerings and route tables built by hand, a dated record of the exact commands run, or an ARM or Bicep export, compared with the live resources shows no difference."
+    verify: "A plan from the stored code and protected state shows no changes against the live resources."
+    exception: >-
+      Peerings and route tables are built by hand until code exists. The
+      network owner accepts this with a replacement date [your: date code
+      replaces the record]. Until then keep a dated record of the exact commands
+      run, or an ARM or Bicep export, and compare it with the live resources.
+      The comparison must show no difference.
     basis: our-choice
     waf: ["RE:09", "OE:05"]
     proven_by:
@@ -300,6 +308,8 @@ requirements:
     basis: our-choice
     source: https://learn.microsoft.com/azure/network-watcher/connection-monitor-overview
     waf: ["OE:07", "RE:10", "SE:11"]
+    proven_by:
+      - architecture/runbooks/hub-spoke-platform.md
     gap: "None exists. The Network Watcher row owns the monitor design. Its cost is unmeasured. Open question: whether Network Watcher tests work from subnets with default outbound access off is not settled here."
 
   - id: HUB-STD-021
@@ -310,7 +320,9 @@ requirements:
     verify: "The hub VNet, and each firewall, gateway or other hub service that has diagnostic settings, has a diagnostic setting that sends to the central workspace, with the retention the organisation sets. The VNet's own diagnostic settings are VNET-MS-036."
     basis: our-choice
     waf: ["SE:10", "OE:07"]
-    gap: "No code creates hub services or their diagnostic settings. The pattern covers the hub VNet only. The firewall and gateway rows own their services. Log volume from a firewall can be large and is unmeasured."
+    proven_by:
+      - architecture/patterns/networking/hub-spoke-platform.md
+    gap: "No code creates hub services or their diagnostic settings. The pattern covers the hub VNet only (build step 7). The firewall and gateway rows own their services. Log volume from a firewall can be large and is unmeasured."
 
   - id: HUB-STD-022
     topic: threat
@@ -322,6 +334,8 @@ requirements:
     basis: our-choice
     source: https://learn.microsoft.com/azure/architecture/networking/architecture/hub-spoke
     waf: ["SE:06"]
+    proven_by:
+      - architecture/patterns/networking/hub-spoke-platform.md
     gap: "The VNet module accepts an existing plan by `ddos_protection_plan_id` and is off by default. Microsoft states to turn on DDoS Protection on any perimeter virtual network (hub-spoke page and the Well-Architected guide for virtual networks at learn.microsoft.com/azure/well-architected/service-guides/virtual-network, checked against both pages on 2026-12-10). Recording the decision, rather than turning it on by default, is our choice."
 
   - id: HUB-STD-023
@@ -472,4 +486,6 @@ requirements:
     basis: our-choice
     source: https://learn.microsoft.com/azure/virtual-network/virtual-network-cost-optimization
     waf: ["CO:03"]
+    proven_by:
+      - architecture/runbooks/hub-spoke-platform.md
     gap: "No budget or cost threshold is set. Those are the adopter's inputs."
