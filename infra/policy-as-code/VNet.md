@@ -81,6 +81,49 @@ unverified; Microsoft states that
 [private subnets are not applicable](https://learn.microsoft.com/azure/virtual-network/ip-services/default-outbound-access)
 to delegated or managed subnets that host PaaS services.
 
+## Hub-spoke platform plan
+
+The [reference landing zone](../terraform/environments/reference-landing-zone/README.md)
+plans the VNet module once for the hub and once for each spoke, plus two
+`azurerm_virtual_network_peering` resources for each spoke.
+
+- **VNets and subnets.** The existing GR-001 and GR-003 controls above already
+  match the resource types the VNet module creates. No new check was needed
+  for them. GR-001 does not read the peerings.
+- **Peerings.** No guardrail covers a peering property. No GR file exists for
+  it, and none was created for this change. The controls below trace to
+  requirements in the hub-spoke platform standard, in the same way as the
+  `KV_STD_*` controls for Key Vault. They are OPA only, with no Checkov check
+  or Azure Policy definition.
+
+| Control | Requirement | Denies a planned peering when | Exception |
+| --- | --- | --- | --- |
+| `HUB_STD_002.rego` | HUB-STD-002 | `allow_virtual_network_access` is not `true` | None |
+| `HUB_STD_007.rego` | HUB-STD-007 | `allow_forwarded_traffic` is not `false` | The standard allows a recorded path. No route is built, so that plan is denied |
+| `HUB_STD_008.rego` | HUB-STD-008 | `allow_gateway_transit` or `use_remote_gateways` is not `false` | The standard allows a recorded design. No route is built, so that plan is denied |
+
+The root sets these from `peering_allow_forwarded_traffic`,
+`peering_allow_gateway_transit` and `peering_use_remote_gateways`. Setting any
+of them to `true` therefore fails these controls. Treat that failure as the
+prompt to record the path or design, then decide how to accept it. A value the
+plan cannot show is denied. A peering that the plan only deletes is not judged.
+
+Not checked: that each peering has a partner in the other direction
+(HUB-STD-002), `peeringState`, address overlap, spoke-to-spoke paths, route
+tables, DNS and NSG rules (HUB-STD-001 and 003 to 006). Only
+`azurerm_virtual_network_peering` is matched. A peering declared another way,
+such as `azapi_resource`, is not. These controls pass a plan that has no
+peering, so confirm the expected peerings are in the plan. Run:
+
+```sh
+opa test infra/policy-as-code/opa/vnet -v
+terraform show -json <plan-file> | opa eval --stdin-input --data infra/policy-as-code/opa/vnet --fail-defined 'data.vnet.guardrails.deny[_]'
+```
+
+A clean `opa eval` prints nothing and exits 0. A denial prints the message
+that starts with the requirement ID and exits nonzero. The `opa test` unit
+tests use hand-written plan fragments. No real plan was scanned in this change.
+
 ## Test fixtures
 
 `plan-avm-pass.json` and `plan-avm-fail.json` are trimmed from a real

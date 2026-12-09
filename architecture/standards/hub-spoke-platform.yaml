@@ -31,7 +31,8 @@ requirements:
     waf: ["PE:02", "OE:02"]
     proven_by:
       - architecture/runbooks/hub-spoke-platform.md
-    gap: "No check compares ranges with the plan. Microsoft's manage-peering page, section 'Requirements and constraints', says 'The virtual networks you peer must have nonoverlapping IP address spaces.' Checked against the page on 2026-12-10. Overlap with an on-premises or planned network is our choice, not a Microsoft statement. How to change the address space of a peered network is in the runbook section 'Change the address space of a peered network' (architecture/runbooks/hub-spoke-platform.md)."
+      - infra/terraform/environments/reference-landing-zone/tests/hub_spoke.tftest.hcl
+    gap: "The reference landing zone root checks at plan time, in mock-provider tests, that the hub and spoke ranges do not overlap each other. It does not check against networks outside the root, and no check compares ranges with the address plan. The tests have not run in Azure. Microsoft's manage-peering page, section 'Requirements and constraints', says 'The virtual networks you peer must have nonoverlapping IP address spaces.' Checked against the page on 2026-12-10. Overlap with an on-premises or planned network is our choice, not a Microsoft statement. How to change the address space of a peered network is in the runbook section 'Change the address space of a peered network' (architecture/runbooks/hub-spoke-platform.md)."
 
   - id: HUB-STD-002
     topic: network
@@ -44,7 +45,10 @@ requirements:
     waf: ["SE:06", "RE:03"]
     proven_by:
       - architecture/runbooks/hub-spoke-platform.md
-    gap: "No code creates peerings. The VNet module does not create them and the reference landing zone holds no configuration."
+      - infra/terraform/environments/reference-landing-zone/tests/hub_spoke.tftest.hcl
+      - infra/policy-as-code/opa/vnet/HUB_STD_002.rego
+      - infra/policy-as-code/opa/vnet/HUB_STD_002_test.rego
+    gap: "The reference landing zone root creates a peering in each direction and sets allow_virtual_network_access to true. Mock-provider tests and an OPA control check this at plan time. Nothing has run in Azure. The OPA control has only been tested on hand-written plan fragments, never on a real plan. Policy does not check peeringState or that the reverse direction exists. There is no Checkov check and no Azure Policy definition. The VNet module still does not create peerings."
 
   - id: HUB-STD-003
     topic: network
@@ -120,7 +124,10 @@ requirements:
       note: The reference architecture starts with it off unless the path needs it. The input name is an adopter input. No Terraform variable of this name exists yet.
     proven_by:
       - architecture/runbooks/hub-spoke-platform.md
-    gap: "Nothing sets or checks the property. The peering page on Microsoft Learn shows `az network vnet peering create` with `--allow-forwarded-traffic`. Do not copy that flag unless a recorded path needs it. Microsoft says a spoke that uses a hub gateway needs forwarded traffic allowed on the peering, so HUB-STD-008 and this line depend on each other. Checked against the page on 2026-12-10."
+      - infra/terraform/environments/reference-landing-zone/tests/hub_spoke.tftest.hcl
+      - infra/policy-as-code/opa/vnet/HUB_STD_007.rego
+      - infra/policy-as-code/opa/vnet/HUB_STD_007_test.rego
+    gap: "The reference landing zone root sets allow_forwarded_traffic on each peering from a root variable that defaults to false. Mock-provider tests and an OPA control check it at plan time. Nothing has run in Azure. The OPA control has only been tested on hand-written plan fragments, never on a real plan. Policy does not check peeringState or the reverse direction. There is no Checkov check and no Azure Policy definition. The peering page on Microsoft Learn shows `az network vnet peering create` with `--allow-forwarded-traffic`. Do not copy that flag unless a recorded path needs it. Microsoft says a spoke that uses a hub gateway needs forwarded traffic allowed on the peering, so HUB-STD-008 and this line depend on each other. Checked against the page on 2026-12-10."
 
   - id: HUB-STD-008
     topic: network
@@ -139,7 +146,10 @@ requirements:
       note: The reference architecture starts with it off unless a gateway is selected. The input name is an adopter input. No Terraform variable of this name exists yet.
     proven_by:
       - architecture/runbooks/hub-spoke-platform.md
-    gap: "Nothing sets or checks the property. The gateway belongs to the Hybrid connectivity row. Microsoft says use of a hub gateway needs forwarded traffic allowed (HUB-STD-007), so a recorded gateway design must also record that path. Checked against the page on 2026-12-10."
+      - infra/terraform/environments/reference-landing-zone/tests/hub_spoke.tftest.hcl
+      - infra/policy-as-code/opa/vnet/HUB_STD_008.rego
+      - infra/policy-as-code/opa/vnet/HUB_STD_008_test.rego
+    gap: "The reference landing zone root sets allow_gateway_transit and use_remote_gateways on each peering from root variables that default to false. Mock-provider tests and an OPA control check them at plan time. Nothing has run in Azure. The OPA control has only been tested on hand-written plan fragments, never on a real plan. Policy does not check peeringState or the reverse direction. There is no Checkov check and no Azure Policy definition. The gateway belongs to the Hybrid connectivity row. Microsoft says use of a hub gateway needs forwarded traffic allowed (HUB-STD-007), so a recorded gateway design must also record that path. Checked against the page on 2026-12-10."
 
   - id: HUB-STD-009
     topic: network
@@ -424,7 +434,7 @@ requirements:
     waf: ["OE:05"]
     proven_by:
       - architecture/runbooks/hub-spoke-platform.md
-    gap: "No code creates peerings. No check reads state."
+    gap: "The reference landing zone root creates the peerings in one configuration, but no check reads state and nothing has run in Azure."
 
   - id: HUB-STD-030
     topic: change
