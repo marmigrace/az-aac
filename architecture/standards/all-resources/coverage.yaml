@@ -119,11 +119,21 @@ services:
       azure_policy: infra/policy-as-code/azure-policy/vnet/GR-003-vnet-tags.json
   security/key-vault:
     GR-001:
-      status: none
-      gaps: No automated check. The module disables public access, denies by default and creates a private endpoint.
+      status: partial
+      checks: Public network access disabled on the vault.
+      gaps: Private endpoint, DNS, firewall rules, routing and reachability. Vaults declared with azurerm, azapi_update_resource or other tools are not matched. Azure definition aliases are not verified.
+      checkov: infra/policy-as-code/checkov/key-vault/checks/GR_001_key_vault_network.py
+      opa: infra/policy-as-code/opa/key-vault/GR_001.rego
+      opa_test: infra/policy-as-code/opa/key-vault/GR_001_test.rego
+      azure_policy: infra/policy-as-code/azure-policy/key-vault/GR-001-key-vault-public-access.json
     GR-002:
       status: none
       gaps: No automated encryption or TLS check. The module sets neither.
     GR-003:
-      status: none
-      gaps: No automated check. The module requires the four tags on its inputs.
+      status: partial
+      checks: Required tag keys with non-blank values on the vault and its private endpoint.
+      gaps: Approved values and other resources. Azure definition does not reject whitespace. Vaults declared with azurerm, azapi_update_resource or other tools are not matched.
+      checkov: infra/policy-as-code/checkov/key-vault/checks/GR_003_key_vault_tags.py
+      opa: infra/policy-as-code/opa/key-vault/GR_003.rego
+      opa_test: infra/policy-as-code/opa/key-vault/GR_003_test.rego
+      azure_policy: infra/policy-as-code/azure-policy/key-vault/GR-003-key-vault-tags.json

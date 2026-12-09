@@ -1,0 +1,457 @@
+{
+ "format_version": "1.2",
+ "terraform_version": "1.17.3",
+ "planned_values": {
+  "root_module": {
+   "child_modules": [
+    {
+     "address": "module.vault",
+     "resources": [
+      {
+       "address": "module.vault.azapi_resource.private_dns_zone_groups[\"vault\"]",
+       "mode": "managed",
+       "type": "azapi_resource",
+       "name": "private_dns_zone_groups",
+       "index": "vault",
+       "provider_name": "registry.terraform.io/azure/azapi",
+       "values": {
+        "body": {
+         "properties": {
+          "privateDnsZoneConfigs": [
+           {
+            "name": "privatelink.vaultcore.azure.net",
+            "properties": {
+             "privateDnsZoneId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.Network/privateDnsZones/privatelink.vaultcore.azure.net"
+            }
+           }
+          ]
+         }
+        },
+        "create_headers": null,
+        "create_query_parameters": null,
+        "delete_headers": null,
+        "delete_query_parameters": null,
+        "identity": [],
+        "ignore_body_changes": null,
+        "ignore_other_items_in_list": null,
+        "list_unique_id_property": null,
+        "locks": null,
+        "name": "default",
+        "read_headers": null,
+        "read_query_parameters": null,
+        "replace_triggers_external_values": null,
+        "replace_triggers_refs": null,
+        "response_export_values": [],
+        "retry": null,
+        "sensitive_body": null,
+        "sensitive_body_version": null,
+        "timeouts": null,
+        "type": "Microsoft.Network/privateEndpoints/privateDnsZoneGroups@2025-05-01",
+        "update_headers": null,
+        "update_query_parameters": null
+       }
+      },
+      {
+       "address": "module.vault.azapi_resource.private_endpoints[\"vault\"]",
+       "mode": "managed",
+       "type": "azapi_resource",
+       "name": "private_endpoints",
+       "index": "vault",
+       "provider_name": "registry.terraform.io/azure/azapi",
+       "values": {
+        "body": {
+         "properties": {
+          "applicationSecurityGroups": [],
+          "ipConfigurations": [],
+          "privateLinkServiceConnections": [
+           {
+            "name": "pse-kv-example-test-001",
+            "properties": {
+             "groupIds": [
+              "vault"
+             ]
+            }
+           }
+          ],
+          "subnet": {
+           "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.Network/virtualNetworks/vnet-example-test-example-region-001/subnets/snet-data-test-example-region-001"
+          }
+         }
+        },
+        "create_headers": null,
+        "create_query_parameters": null,
+        "delete_headers": null,
+        "delete_query_parameters": null,
+        "identity": [],
+        "ignore_body_changes": null,
+        "ignore_other_items_in_list": null,
+        "list_unique_id_property": null,
+        "location": "example-region",
+        "locks": null,
+        "name": "pep-kv-example-test-001",
+        "parent_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example-test-example-region-001",
+        "read_headers": null,
+        "read_query_parameters": null,
+        "replace_triggers_external_values": null,
+        "replace_triggers_refs": null,
+        "response_export_values": [
+         "properties.customDnsConfigs",
+         "properties.networkInterfaces"
+        ],
+        "retry": null,
+        "sensitive_body": null,
+        "sensitive_body_version": null,
+        "tags": {
+         "cost_centre": "shared",
+         "data_classification": "internal",
+         "environment": "test",
+         "owner": "team"
+        },
+        "timeouts": null,
+        "type": "Microsoft.Network/privateEndpoints@2025-05-01",
+        "update_headers": null,
+        "update_query_parameters": null
+       }
+      },
+      {
+       "address": "module.vault.azapi_resource.this",
+       "mode": "managed",
+       "type": "azapi_resource",
+       "name": "this",
+       "provider_name": "registry.terraform.io/azure/azapi",
+       "values": {
+        "body": {
+         "properties": {
+          "accessPolicies": [],
+          "enablePurgeProtection": true,
+          "enableRbacAuthorization": true,
+          "enableSoftDelete": true,
+          "enabledForDeployment": false,
+          "enabledForDiskEncryption": false,
+          "enabledForTemplateDeployment": false,
+          "networkAcls": {
+           "bypass": "None",
+           "defaultAction": "Deny",
+           "ipRules": [],
+           "virtualNetworkRules": []
+          },
+          "publicNetworkAccess": "Disabled",
+          "sku": {
+           "family": "A",
+           "name": "standard"
+          },
+          "softDeleteRetentionInDays": 90,
+          "tenantId": "00000000-0000-0000-0000-000000000000"
+         }
+        },
+        "create_headers": null,
+        "create_query_parameters": null,
+        "delete_headers": null,
+        "delete_query_parameters": null,
+        "identity": [],
+        "ignore_body_changes": null,
+        "ignore_null_property": true,
+        "ignore_other_items_in_list": null,
+        "list_unique_id_property": null,
+        "location": "example-region",
+        "locks": null,
+        "name": "kv-example-test-001",
+        "parent_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example-test-example-region-001",
+        "read_headers": null,
+        "read_query_parameters": null,
+        "replace_triggers_external_values": null,
+        "replace_triggers_refs": null,
+        "response_export_values": [
+         "properties.vaultUri"
+        ],
+        "retry": null,
+        "sensitive_body": null,
+        "sensitive_body_version": null,
+        "tags": {
+         "cost_centre": "shared",
+         "data_classification": "internal",
+         "environment": "test",
+         "owner": "team"
+        },
+        "timeouts": null,
+        "type": "Microsoft.KeyVault/vaults@2026-02-01",
+        "update_headers": null,
+        "update_query_parameters": null
+       }
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "resource_changes": [
+  {
+   "address": "module.vault.azapi_resource.private_dns_zone_groups[\"vault\"]",
+   "module_address": "module.vault",
+   "mode": "managed",
+   "type": "azapi_resource",
+   "name": "private_dns_zone_groups",
+   "index": "vault",
+   "provider_name": "registry.terraform.io/azure/azapi",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "body": {
+      "properties": {
+       "privateDnsZoneConfigs": [
+        {
+         "name": "privatelink.vaultcore.azure.net",
+         "properties": {
+          "privateDnsZoneId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.Network/privateDnsZones/privatelink.vaultcore.azure.net"
+         }
+        }
+       ]
+      }
+     },
+     "create_headers": null,
+     "create_query_parameters": null,
+     "delete_headers": null,
+     "delete_query_parameters": null,
+     "identity": [],
+     "ignore_body_changes": null,
+     "ignore_other_items_in_list": null,
+     "list_unique_id_property": null,
+     "locks": null,
+     "name": "default",
+     "read_headers": null,
+     "read_query_parameters": null,
+     "replace_triggers_external_values": null,
+     "replace_triggers_refs": null,
+     "response_export_values": [],
+     "retry": null,
+     "sensitive_body": null,
+     "sensitive_body_version": null,
+     "timeouts": null,
+     "type": "Microsoft.Network/privateEndpoints/privateDnsZoneGroups@2025-05-01",
+     "update_headers": null,
+     "update_query_parameters": null
+    },
+    "after_unknown": {
+     "body": {
+      "properties": {
+       "privateDnsZoneConfigs": [
+        {
+         "properties": {}
+        }
+       ]
+      }
+     },
+     "id": true,
+     "identity": [],
+     "ignore_casing": true,
+     "ignore_missing_property": true,
+     "ignore_null_property": true,
+     "location": true,
+     "output": true,
+     "parent_id": true,
+     "response_export_values": [],
+     "schema_validation_enabled": true,
+     "tags": true
+    }
+   }
+  },
+  {
+   "address": "module.vault.azapi_resource.private_endpoints[\"vault\"]",
+   "module_address": "module.vault",
+   "mode": "managed",
+   "type": "azapi_resource",
+   "name": "private_endpoints",
+   "index": "vault",
+   "provider_name": "registry.terraform.io/azure/azapi",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "body": {
+      "properties": {
+       "applicationSecurityGroups": [],
+       "ipConfigurations": [],
+       "privateLinkServiceConnections": [
+        {
+         "name": "pse-kv-example-test-001",
+         "properties": {
+          "groupIds": [
+           "vault"
+          ]
+         }
+        }
+       ],
+       "subnet": {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.Network/virtualNetworks/vnet-example-test-example-region-001/subnets/snet-data-test-example-region-001"
+       }
+      }
+     },
+     "create_headers": null,
+     "create_query_parameters": null,
+     "delete_headers": null,
+     "delete_query_parameters": null,
+     "identity": [],
+     "ignore_body_changes": null,
+     "ignore_other_items_in_list": null,
+     "list_unique_id_property": null,
+     "location": "example-region",
+     "locks": null,
+     "name": "pep-kv-example-test-001",
+     "parent_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example-test-example-region-001",
+     "read_headers": null,
+     "read_query_parameters": null,
+     "replace_triggers_external_values": null,
+     "replace_triggers_refs": null,
+     "response_export_values": [
+      "properties.customDnsConfigs",
+      "properties.networkInterfaces"
+     ],
+     "retry": null,
+     "sensitive_body": null,
+     "sensitive_body_version": null,
+     "tags": {
+      "cost_centre": "shared",
+      "data_classification": "internal",
+      "environment": "test",
+      "owner": "team"
+     },
+     "timeouts": null,
+     "type": "Microsoft.Network/privateEndpoints@2025-05-01",
+     "update_headers": null,
+     "update_query_parameters": null
+    },
+    "after_unknown": {
+     "body": {
+      "properties": {
+       "applicationSecurityGroups": [],
+       "ipConfigurations": [],
+       "privateLinkServiceConnections": [
+        {
+         "properties": {
+          "groupIds": [
+           false
+          ],
+          "privateLinkServiceId": true
+         }
+        }
+       ],
+       "subnet": {}
+      }
+     },
+     "id": true,
+     "identity": [],
+     "ignore_casing": true,
+     "ignore_missing_property": true,
+     "ignore_null_property": true,
+     "output": true,
+     "response_export_values": [
+      false,
+      false
+     ],
+     "schema_validation_enabled": true,
+     "tags": {}
+    }
+   }
+  },
+  {
+   "address": "module.vault.azapi_resource.this",
+   "module_address": "module.vault",
+   "mode": "managed",
+   "type": "azapi_resource",
+   "name": "this",
+   "provider_name": "registry.terraform.io/azure/azapi",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "body": {
+      "properties": {
+       "accessPolicies": [],
+       "enablePurgeProtection": true,
+       "enableRbacAuthorization": true,
+       "enableSoftDelete": true,
+       "enabledForDeployment": false,
+       "enabledForDiskEncryption": false,
+       "enabledForTemplateDeployment": false,
+       "networkAcls": {
+        "bypass": "None",
+        "defaultAction": "Deny",
+        "ipRules": [],
+        "virtualNetworkRules": []
+       },
+       "publicNetworkAccess": "Disabled",
+       "sku": {
+        "family": "A",
+        "name": "standard"
+       },
+       "softDeleteRetentionInDays": 90,
+       "tenantId": "00000000-0000-0000-0000-000000000000"
+      }
+     },
+     "create_headers": null,
+     "create_query_parameters": null,
+     "delete_headers": null,
+     "delete_query_parameters": null,
+     "identity": [],
+     "ignore_body_changes": null,
+     "ignore_null_property": true,
+     "ignore_other_items_in_list": null,
+     "list_unique_id_property": null,
+     "location": "example-region",
+     "locks": null,
+     "name": "kv-example-test-001",
+     "parent_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example-test-example-region-001",
+     "read_headers": null,
+     "read_query_parameters": null,
+     "replace_triggers_external_values": null,
+     "replace_triggers_refs": null,
+     "response_export_values": [
+      "properties.vaultUri"
+     ],
+     "retry": null,
+     "sensitive_body": null,
+     "sensitive_body_version": null,
+     "tags": {
+      "cost_centre": "shared",
+      "data_classification": "internal",
+      "environment": "test",
+      "owner": "team"
+     },
+     "timeouts": null,
+     "type": "Microsoft.KeyVault/vaults@2026-02-01",
+     "update_headers": null,
+     "update_query_parameters": null
+    },
+    "after_unknown": {
+     "body": {
+      "properties": {
+       "accessPolicies": [],
+       "networkAcls": {
+        "ipRules": [],
+        "virtualNetworkRules": []
+       },
+       "sku": {}
+      }
+     },
+     "id": true,
+     "identity": [],
+     "ignore_casing": true,
+     "ignore_missing_property": true,
+     "output": true,
+     "response_export_values": [
+      false
+     ],
+     "schema_validation_enabled": true,
+     "tags": {}
+    }
+   }
+  }
+ ]
+}

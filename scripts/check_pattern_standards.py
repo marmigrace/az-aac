@@ -29,7 +29,6 @@ PENDING = {
     "architecture/patterns/data/private-postgresql-flexible-server.md",
     "architecture/patterns/integration/servicebus-standard.md",
     "architecture/patterns/networking/virtual-network.md",
-    "architecture/patterns/security/private-key-vault.md",
 }
 
 

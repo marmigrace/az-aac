@@ -1,6 +1,30 @@
 # IDs are placeholders. Mock providers make no Azure calls.
+#
+# The Azure Verified Module outputs its private endpoint but not the vault's
+# settings, so a terraform test cannot assert the vault itself. Runs named
+# KV_STD_... assert only what the module outputs. The vault settings for
+# KV-STD-002, 003, 004, 005 and 007 are asserted on the planned vault by
+# infra/policy-as-code/opa/tests/test_key_vault_planned_vault.py.
 mock_provider "azurerm" {}
-mock_provider "azapi" {}
+mock_provider "azapi" {
+  mock_resource "azapi_resource" {
+    defaults = {
+      id = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.KeyVault/vaults/kv-example-test-001"
+      output = {
+        properties = {
+          vaultUri          = "https://kv-example-test-001.vault.azure.net/"
+          networkInterfaces = [{ id = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.Network/networkInterfaces/nic-mock" }]
+          customDnsConfigs  = []
+        }
+      }
+    }
+  }
+  mock_data "azapi_resource" {
+    defaults = {
+      output = { private_ip_address = "192.0.2.4" }
+    }
+  }
+}
 
 variables {
   name                       = "kv-example-test-001"
@@ -29,11 +53,27 @@ run "secure_defaults" {
   }
 }
 
-run "tagged_private_endpoint_with_dns" {
-  command = plan
+run "KV_STD_002_private_endpoint_with_private_dns" {
+  command = apply
   assert {
-    condition     = local.private_endpoints["vault"].name == "pep-${var.name}" && local.private_endpoints["vault"].subnet_resource_id == var.private_endpoint_subnet_id && one(local.private_endpoints["vault"].private_dns_zone_resource_ids) == var.private_dns_zone_id && local.private_endpoints["vault"].tags["owner"] == "team"
-    error_message = "The private endpoint is pep-<name> and uses the subnet, DNS zone and tags supplied."
+    condition     = length(module.vault.private_endpoints) == 1
+    error_message = "KV-STD-002: expected exactly one private endpoint."
+  }
+  assert {
+    condition     = alltrue([for pe in values(module.vault.private_endpoints) : pe.subnet_id == var.private_endpoint_subnet_id && contains(pe.private_service_connection[0].subresource_names, "vault")])
+    error_message = "KV-STD-002: the private endpoint must connect to the vault from the subnet supplied."
+  }
+  assert {
+    condition     = alltrue([for pe in values(module.vault.private_endpoints) : try(contains(pe.private_dns_zone_group[0].private_dns_zone_ids, var.private_dns_zone_id), false)])
+    error_message = "KV-STD-002: the private endpoint must register in the private DNS zone supplied."
+  }
+}
+
+run "KV_STD_007_private_endpoint_tagged" {
+  command = apply
+  assert {
+    condition     = length(module.vault.private_endpoints) == 1 && alltrue([for pe in values(module.vault.private_endpoints) : alltrue([for key in ["cost_centre", "owner", "environment", "data_classification"] : try(length(trimspace(pe.tags[key])) > 0, false)])])
+    error_message = "KV-STD-007: the private endpoint needs non-blank cost_centre, owner, environment and data_classification tags."
   }
 }
 
@@ -67,7 +107,7 @@ run "name_with_double_hyphen" {
   expect_failures = [var.name]
 }
 
-run "missing_tag" {
+run "KV_STD_007_missing_tag_rejected" {
   command = plan
   variables { tags = { owner = "team" } }
   expect_failures = [var.tags]
