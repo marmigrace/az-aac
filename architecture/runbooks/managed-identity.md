@@ -7,8 +7,11 @@ review_by: '2027-03-09'
 
 # User-assigned managed identity operations and recovery
 
-Maturity: guidance. **No step in this runbook has been tested.** A module, an
-example root and a tag control exist, and nothing has run in Azure. The Microsoft
+Maturity: guidance. **Most steps in this runbook have not been tested.** A module,
+an example root and a tag control exist. The Azure test kit passed once, in East US
+only. It read back the tags, a `CanNotDelete` lock on the identity and both
+federated credentials. `az identity delete` was refused with `ScopeLocked`, and
+drift was detected, fixed and torn down. The Microsoft
 Learn pages were partly checked on 2026-12-09 and there are no claims files yet.
 A command, operation name or statement is unverified unless the text beside it
 links a page that supports it. The pattern's
@@ -44,7 +47,10 @@ the plan replaces or destroys the identity.
 - **Role assignments stay behind** when the identity is deleted and show as
   "Identity not found". Remove them yourself.
 - **Replacing the identity in a plan is a delete and a create** (inferred,
-  untested). The approver must agree.
+  untested). The approver must agree. If one apply removes the lock and the
+  identity together, Azure can take a short time to stop enforcing the lock, and
+  the delete fails with `ScopeLocked` (reported, unverified). Apply the change that removes the lock,
+  wait, then apply the delete.
 - **Removing a federated credential, or changing its issuer or subject,** stops
   the workload that used it from signing in (inferred, untested).
 - **Removing or reordering a credential replaces every credential after it,**
@@ -134,7 +140,9 @@ host or workload. The identity and security owner runs it.
 
 3. List the federated credentials. Expected: each row matches a record row, with an
    exact subject for one workload (MI-STD-005, MI-STD-006). If not, remove the
-   credential through a plan, after approval.
+   credential through a plan, after approval. If the apply is refused with
+   `ScopeLocked`, lift the lock first as in
+   [Delete the identity](#delete-the-identity), and restore it after.
 
    ```sh
    az identity federated-credential list --resource-group <resource-group> \
@@ -182,7 +190,9 @@ When to use this: a workload gets 401 or 403, or its token request fails.
    ([considerations](https://learn.microsoft.com/entra/workload-id/workload-identity-federation-considerations)).
    Whether case matters is not stated, so copy them exactly. A wrong subject is
    created without error and fails only at exchange. If it does not match, fix the
-   credential through a plan, one change at a time.
+   credential through a plan, one change at a time. If the apply is refused with
+   `ScopeLocked`, lift the lock first as in
+   [Delete the identity](#delete-the-identity), and restore it after.
 5. Check the target accepts Microsoft Entra tokens from managed identities and the
    resource's own firewall allows the host's path. Do not add a stored secret
    to work around it (MI-STD-004).
@@ -197,9 +207,14 @@ recovery of the old identity. Get approval first.
 1. Stop. Do not create a second identity with the same name until you hold your
    record. Expected: the record lists every role assignment and credential.
 2. Recreate the identity through your reviewed code, with the same name, region and
-   tags. Run your plan command and review the plan before any apply. How the
-   recreated identity reconciles with state is untested. Expected: it exists with a
-   **new principal ID**. Record that ID. Whether the client ID also changes is
+   tags. With the
+   [module](../../infra/terraform/modules/security/managed-identity/README.md),
+   the identity, its federated credentials and its lock are one apply, so steps 2,
+   5 and 6 are one apply. Review the plan first. If you do not use the module,
+   create the identity alone in this step, then add the credentials and the lock
+   in steps 5 and 6. Run your plan command and review the plan before any apply. How
+   the recreated identity reconciles with state is untested. Expected: it exists
+   with a **new principal ID**. Record that ID. Whether the client ID also changes is
    unverified, so read it back and update every workload setting that holds it.
 3. Remove the old role assignments, which show as "Identity not found". Expected:
    each old assignment from the record is gone, and the assignment list in step 2
@@ -216,12 +231,14 @@ recovery of the old identity. Get approval first.
    matches the record. Reusing an old assignment name fails (per the
    [platform identity design](../reference-architectures/security/platform-identity-access.md#recovering-a-deleted-or-recreated-identity)).
 5. Recreate the federated credentials **one at a time**, because creating several
-   under one identity at once fails with HTTP 409. Expected: each matches the
+   under one identity at once fails with HTTP 409. The module orders them, and
+   step 2 already created them, so only read them back. Expected: each matches the
    record. A federated trust matches on issuer and subject, so the issuer's side
    needs no change for a new principal ID, unless the issuer side holds the client
    ID (inferred, untested). Update any other place that names the old principal ID,
    such as a grant at the target (inferred). Allow minutes before you test.
-6. Restore the lock and tags. Expected: the settings read back as in the
+6. Restore the lock. With the module, step 2 already did it, so only read it
+   back. Expected: the settings read back as in the
    [access review](#access-review).
 7. Assign the identity to each host and test each workload, and test one expected
    refusal. Expected: calls succeed with the new identity, and an unassigned host
@@ -255,7 +272,8 @@ says identity creation is blocked above it.
 6. Test the alerts from the pattern (step 8). Expected: each rule fires on a test
    change. Record the activity log operation names you see, so the standard can
    state them.
-7. Destroy the rehearsal resources with its own state. Remove leftover role
+7. Apply `lock = null`, wait, then destroy the rehearsal resources with its own
+   state. Remove leftover role
    assignments.
 
 If any result differs, record it and correct this runbook before you rely on it.
@@ -275,13 +293,14 @@ When to use this: a workload is retired. The approver agrees first (MI-STD-015).
    Lift the lock before this step only if such an assignment exists. Otherwise
    lift it in step 4. Expected: the lists from step 2 of the
    [access review](#access-review) return no rows for the principal ID.
-4. Lift the lock through a plan if you have not already. Expected: `az lock list`
-   shows no `CanNotDelete` lock with the identity as its scope.
+4. Lift the lock through a plan if you have not already. Wait a few minutes and
+   run `az lock list` again. Expected: `az lock list` shows no `CanNotDelete` lock
+   with the identity as its scope.
 5. Remove the federated credentials through the plan, after approval. Remove
    from the end of the list, so no later credential is replaced.
 6. Delete the identity through a destroy plan that you reviewed. Expected: the
    identity is gone and no assignment shows as "Identity not found".
-7. Restore nothing: the lock goes with the identity. Update the record and the
+7. Restore nothing. The lock was lifted in step 4. Update the record and the
    review calendar.
 
 ## Rollback

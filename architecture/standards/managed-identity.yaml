@@ -30,8 +30,9 @@
 #
 # Still unverified: whether issuer and subject matching is case sensitive,
 # whether the audience is the same in sovereign clouds, whether the client ID
-# changes on recreation, whether a lock stops a federated credential delete, the
-# activity log operation names, the sign-in log retention for managed identities,
+# changes on recreation, whether a lock stops a federated credential delete,
+# whether Azure takes a short time to stop enforcing a lock after it is removed
+# (reported, not checked), the activity log operation names, the sign-in log retention for managed identities,
 # region behaviour of the federated exchange, the --query property names, and the
 # pages for MI-STD-005 and 006 (create trust), MI-STD-002 (role assignment steps)
 # and MI-STD-019 (tagging), which the verifier did not open.
@@ -128,9 +129,12 @@ requirements:
     basis: our-choice
     source: https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/how-manage-user-assigned-managed-identities
     waf: ["SE:05", "OE:05"]
+    set_by: infra/terraform/modules/security/managed-identity
     proven_by:
       - architecture/patterns/security/user-assigned-managed-identity.md
       - architecture/runbooks/managed-identity.md
+      - infra/terraform/modules/security/managed-identity/tests/baseline.tftest.hcl
+      - infra/policy-as-code/opa/tests/test_managed_identity_planned_identity.py
     gap: The record is the adopter's. Nothing compares the record with Azure. Learn was opened at the federation considerations page for the limits. The create trust page was not opened.
 
   - id: MI-STD-006
@@ -143,8 +147,10 @@ requirements:
     basis: our-choice
     source: https://learn.microsoft.com/entra/workload-id/workload-identity-federation-considerations
     waf: ["SE:05"]
+    set_by: infra/terraform/modules/security/managed-identity
     proven_by:
       - architecture/patterns/security/user-assigned-managed-identity.md
+      - infra/terraform/modules/security/managed-identity/tests/baseline.tftest.hcl
     gap: The module rejects a wildcard, a blank subject and one over 600 characters. Nothing checks that the subject names one workload. Whether the issuer itself is trusted is the issuer owner's decision. Flexible federated credentials, a preview feature, allow expression matching and are not used here.
 
   - id: MI-STD-007
@@ -249,10 +255,13 @@ requirements:
     basis: our-choice
     source: https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources
     waf: ["RE:07"]
+    set_by: infra/terraform/modules/security/managed-identity
     proven_by:
       - architecture/patterns/security/user-assigned-managed-identity.md
       - architecture/runbooks/managed-identity.md
-    gap: The module creates a `CanNotDelete` lock by default, and setting `lock` to `null` removes it. Module tests and plan tests check that the lock is planned, with mock providers. No policy control checks it, and the Azure test kit has not been run. Nothing shows that it stops an identity delete in Azure. Anyone with `Microsoft.Authorization/locks/*` rights, such as Owner or User Access Administrator, can lift it.
+      - infra/terraform/modules/security/managed-identity/tests/baseline.tftest.hcl
+      - infra/policy-as-code/opa/tests/test_managed_identity_planned_identity.py
+    gap: The module creates a `CanNotDelete` lock by default, and setting `lock` to `null` removes it. Module tests and plan tests check that the lock is planned, with mock providers. No policy control checks it. The Azure test kit passed once, in East US only. It read back the lock and `az identity delete` was refused with `ScopeLocked`. Whether the lock stops a federated credential delete is untested. Anyone with `Microsoft.Authorization/locks/*` rights, such as Owner or User Access Administrator, can lift it.
 
   - id: MI-STD-015
     topic: lifecycle
@@ -289,8 +298,10 @@ requirements:
     basis: our-choice
     source: https://learn.microsoft.com/azure/azure-resource-manager/management/resource-name-rules
     waf: ["OE:05", "CO:03"]
+    set_by: infra/terraform/modules/security/managed-identity
     proven_by:
       - architecture/patterns/security/user-assigned-managed-identity.md
+      - infra/terraform/modules/security/managed-identity/tests/baseline.tftest.hcl
     gap: The name is the adopter's input. The module rejects a name outside Azure's character and length rules, but does not check your convention or the 24-character limit for virtual machine hosts, because it cannot see the host. No policy control checks the name in a deployment.
 
   - id: MI-STD-018
@@ -301,9 +312,11 @@ requirements:
     verify: A saved plan shows no unreviewed difference between the code and the identity, its assignments and its credentials. Federated credentials under one identity are created one at a time, because concurrent creates fail with HTTP 409.
     basis: our-choice
     waf: ["OE:05", "OE:11"]
+    set_by: infra/terraform/modules/security/managed-identity
     proven_by:
       - architecture/patterns/security/user-assigned-managed-identity.md
-    gap: A module and an example root exist. The module creates federated credentials one at a time, each depending on the one before it, but creates no role assignments, so those stay the adopter's input. Tests use mock providers, no plan has been run in Azure, and whether the order avoids HTTP 409 in Azure is untested.
+      - infra/policy-as-code/opa/tests/test_managed_identity_planned_identity.py
+    gap: A module and an example root exist. The module creates federated credentials one at a time, each depending on the one before it, but creates no role assignments, so those stay the adopter's input. Tests use mock providers. The Azure test kit applied the module once, in East US only, and whether the order avoids HTTP 409 in Azure is untested.
 
   - id: MI-STD-019
     topic: cost
@@ -314,6 +327,9 @@ requirements:
     basis: our-choice
     source: https://learn.microsoft.com/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
     waf: ["CO:03", "SE:03"]
+    set_by: infra/terraform/modules/security/managed-identity
     proven_by:
       - architecture/patterns/security/user-assigned-managed-identity.md
+      - infra/terraform/modules/security/managed-identity/tests/baseline.tftest.hcl
+      - infra/policy-as-code/opa/tests/test_managed_identity_planned_identity.py
     gap: GR-003 is credited as partial in the coverage register. A Checkov check and an OPA rule check the four tag keys for non-blank values on the identity. The Azure Policy definition checks for non-empty values only. It tests exists false and equals empty string, not whitespace. The module also rejects missing or blank tags. Approved values are not checked. The Azure Policy definition is not deployed or assigned, has not been evaluated in Azure, and its aliases are unverified. The identity has no extra cost, but its alert rules and log destinations do, and that cost is the adopter's. The tagging page was not opened by the verifier.

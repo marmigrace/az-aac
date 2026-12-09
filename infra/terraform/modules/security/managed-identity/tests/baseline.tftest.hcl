@@ -4,8 +4,8 @@
 # provider, because the module sets them and the mock cannot change them. An
 # apply run on a mock returns made-up values for anything Azure would compute,
 # so it proves only how the module wires outputs. No run here proves what Azure
-# does. The kit in infra/tests/azure/managed-identity does that, and it has not
-# been run.
+# does. The kit in infra/tests/azure/managed-identity does that. It passed once,
+# in East US only.
 #
 # Runs named MI_STD_nnn cover that line of
 # architecture/standards/managed-identity.yaml. A line the module does not set is
@@ -40,11 +40,33 @@ run "MI_STD_014_lock_is_can_not_delete_by_default" {
   }
 }
 
+# The identity ID is not known at plan, so the lock scope can only be read after
+# an apply. On a mock this proves the wiring, not what Azure does.
+run "MI_STD_014_lock_scope_is_the_identity" {
+  command = apply
+  assert {
+    condition     = azurerm_management_lock.this[0].scope == azurerm_user_assigned_identity.this.id
+    error_message = "MI-STD-014: the lock must sit on the identity itself."
+  }
+}
+
 run "MI_STD_014_lock_note_claims_only_the_identity" {
   command = plan
   assert {
     condition     = azurerm_management_lock.this[0].notes == "Cannot delete the identity."
     error_message = "MI-STD-014: the lock note must not claim to protect child resources, which is unverified."
+  }
+}
+
+run "MI_STD_019_tags_reach_the_identity" {
+  command = plan
+  assert {
+    condition = alltrue([azurerm_user_assigned_identity.this.tags["cost_centre"] == "shared",
+      azurerm_user_assigned_identity.this.tags["owner"] == "team",
+      azurerm_user_assigned_identity.this.tags["environment"] == "test",
+      azurerm_user_assigned_identity.this.tags["data_classification"] == "internal",
+    ])
+    error_message = "MI-STD-019: the identity must carry the four required tags with the values the caller gave."
   }
 }
 
@@ -165,6 +187,21 @@ run "MI_STD_005_twenty_one_credentials_rejected" {
   expect_failures = [var.federated_credentials]
 }
 
+run "MI_STD_006_exact_subject_planned" {
+  command = plan
+  variables {
+    federated_credentials = [{
+      name    = "fic-example-001"
+      issuer  = "https://issuer.example.test"
+      subject = "repo:example/example:environment:test"
+    }]
+  }
+  assert {
+    condition     = azurerm_federated_identity_credential.slot_01[0].subject == "repo:example/example:environment:test"
+    error_message = "MI-STD-006: the credential must carry the exact subject the caller gave, with no change."
+  }
+}
+
 run "MI_STD_006_wildcard_subject_rejected" {
   command = plan
   variables {
@@ -235,6 +272,14 @@ run "MI_STD_005_subject_of_601_characters_rejected" {
   command = plan
   variables {
     federated_credentials = [{ name = "fic-example-001", issuer = "https://issuer.example.test", subject = join("", [for i in range(601) : "a"]) }]
+  }
+  expect_failures = [var.federated_credentials]
+}
+
+run "MI_STD_005_issuer_of_601_characters_rejected" {
+  command = plan
+  variables {
+    federated_credentials = [{ name = "fic-example-001", issuer = join("", [for i in range(601) : "a"]), subject = "repo:example/a:environment:test" }]
   }
   expect_failures = [var.federated_credentials]
 }

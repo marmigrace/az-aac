@@ -23,7 +23,7 @@ Read this before you plan a change to an existing identity.
 - **Setting `lock` to `null`, then destroying, deletes the identity.** Remove
   the lock through a reviewed plan first. If one apply removes the lock and the
   identity together, Azure can take a short time to stop enforcing a lock it has
-  just lost. If the destroy fails with `ScopeLocked`, apply the change that
+  just lost (reported, unverified). If the destroy fails with `ScopeLocked`, apply the change that
   removes the lock, wait, then destroy.
 - **Removing or reordering a credential replaces every credential after it, and
   the workloads on them cannot sign in meanwhile.** Append new credentials only.
@@ -102,14 +102,14 @@ as a set, are proven in
 
 | Requirement | Run in `tests/baseline.tftest.hcl` | Test on the plan |
 | --- | --- | --- |
-| MI-STD-005 | `MI_STD_005_*` | `test_mi_std_005_*` |
-| MI-STD-002 | None | `test_mi_std_002_module_creates_no_role_assignment` (plan test only. It proves the module creates no role assignment resource) |
-| MI-STD-004 | None | None. No test checks it, and the module has no resource that makes a secret |
-| MI-STD-006 | `MI_STD_006_wildcard_subject_rejected`, `MI_STD_006_blank_subject_rejected`, `MI_STD_005_subject_of_601_characters_rejected` | None. The module rejects a wildcard, a blank subject and a subject over 600 characters. Nothing checks that a subject names one workload |
-| MI-STD-014 | `MI_STD_014_*` | `test_mi_std_014_*` |
+| MI-STD-005 | `MI_STD_005_*`, including the 600-character limits on a subject (`MI_STD_005_subject_of_601_characters_rejected`) and an issuer (`MI_STD_005_issuer_of_601_characters_rejected`) | `test_mi_std_005_*` |
+| MI-STD-002 | None. The module does not set it | `test_mi_std_002_module_creates_no_role_assignment` (supporting evidence only. It shows the module creates no role assignment resource. It does not show that role assignments are least privilege) |
+| MI-STD-004 | None. The module does not set it | None. The pattern and the runbook own it. The module has no resource that makes a secret, and no test checks that |
+| MI-STD-006 | `MI_STD_006_exact_subject_planned`, `MI_STD_006_wildcard_subject_rejected`, `MI_STD_006_blank_subject_rejected` | None. The module passes the subject on unchanged and rejects a wildcard or a blank subject. Nothing checks that a subject names one workload. The 600-character limit is MI-STD-005 |
+| MI-STD-014 | `MI_STD_014_*`. The lock scope is the identity ID, which is unknown at plan, so `MI_STD_014_lock_scope_is_the_identity` is an apply run on a mock and proves wiring only | `test_mi_std_014_*` |
 | MI-STD-017 | `MI_STD_017_*` | None |
-| MI-STD-018 | None | `test_mi_std_018_*` (the credential order) |
-| MI-STD-019 | `MI_STD_019_*` | `test_mi_std_019_*` |
+| MI-STD-018 | None. A plan run cannot see `depends_on`, so no run can check the order | `test_mi_std_018_*` (the credential order) |
+| MI-STD-019 | `MI_STD_019_*`, including `MI_STD_019_tags_reach_the_identity` | `test_mi_std_019_*` |
 
 Run the module tests, then the plan tests, from the repository root:
 
@@ -123,11 +123,15 @@ It worked when every run passes and pytest reports no skip. A skip proves
 nothing. Do not commit the `.terraform.lock.hcl` file that `init` creates here.
 Only the example root keeps one.
 
-Lines the module does not set are MI-STD-001, 003, 007 to 013, 015 and 016. The
+Lines the module does not set are MI-STD-001 to 004, 007 to 013, 015 and 016. The
 [pattern](../../../../../architecture/patterns/security/user-assigned-managed-identity.md)
 and the [runbook](../../../../../architecture/runbooks/managed-identity.md) say
 who does them. The module creates no secret, certificate or key, which is only
-part of MI-STD-004. The module has no test for it.
+part of MI-STD-004. The module has no test for it. The plan test for MI-STD-002
+is supporting evidence only.
 
-This module has not been planned or deployed against Azure. The
+The Azure test kit passed once, in East US only. It read back the tags, the lock
+and both federated credentials, and `az identity delete` was refused with
+`ScopeLocked`. No other region, token exchange or HTTP 409 ordering has been
+tested. The
 [policy checks](../../../../policy-as-code/ManagedIdentity.md) are partial.

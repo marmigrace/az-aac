@@ -3,9 +3,10 @@
 This test builds the
 [managed identity example](../../../terraform/examples/managed-identity/README.md),
 reads it back, tries to delete the locked identity, changes the owner tag by
-hand, fixes it, and removes it. **It has not been run against Azure.** The
-step 6 and step 7 commands, the API versions in [as-built.yaml](as-built.yaml)
-and the issuer URL are unverified.
+hand, fixes it, and removes it. **It passed once, in East US only.** It read
+back the tags, the lock and both credentials, `az identity delete` was refused
+with `ScopeLocked`, and drift was detected, fixed and torn down. The API versions
+in [as-built.yaml](as-built.yaml) and the issuer URL are unverified.
 
 ## What this deletes, and what stays
 

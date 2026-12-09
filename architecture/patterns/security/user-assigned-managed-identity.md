@@ -284,7 +284,7 @@ it, then apply that file once your change approval allows (MI-STD-018).
 
 The [standard](../../standards/managed-identity.md) lines apply to this pattern.
 "Inherited" means this pattern carries the line, not that it is met. No code sets
-any line completely. The module sets parts of MI-STD-004, 005, 006, 014, 017,
+any line completely. The module sets parts of MI-STD-005, 006, 014, 017,
 018 and 019, and every line stays yours to do or check through the step named.
 All are recommended, not accepted. A Checkov check, an OPA rule and an Azure
 Policy definition cover only GR-003, the tag line. The coverage register credits

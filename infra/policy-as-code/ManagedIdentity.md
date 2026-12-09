@@ -17,7 +17,9 @@ match `azurerm_user_assigned_identity`.
 The standard line for the lock (MI-STD-014) has no control here. The module's
 own tests and
 [test_managed_identity_planned_identity.py](opa/tests/test_managed_identity_planned_identity.py)
-check that the lock is planned, and the Azure test kit has not been run.
+check that the lock is planned. The Azure test kit passed once, in East US only,
+and showed the lock read back and `az identity delete` refused with `ScopeLocked`.
+No policy control checks the lock.
 
 ## Not matched
 
