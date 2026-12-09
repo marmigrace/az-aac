@@ -12,6 +12,19 @@
     "AKS-STD-010": "58669aa0d62d",
     "AKS-STD-011": "120a97a77b11"
   },
+  "architecture/patterns/data/private-postgresql-flexible-server.md": {
+    "PG-STD-001": "08f9bde1359a",
+    "PG-STD-002": "747f3e1994a9",
+    "PG-STD-003": "7d978e11a66f",
+    "PG-STD-004": "b7a12b123a37",
+    "PG-STD-005": "7948a06fcfa7",
+    "PG-STD-006": "5b6ff041ceb2",
+    "PG-STD-007": "2cdc32c6c0e4",
+    "PG-STD-008": "25affdd5bd36",
+    "PG-STD-009": "7d0b22d110fb",
+    "PG-STD-010": "d9acfba0c75b",
+    "PG-STD-011": "92211951da00"
+  },
   "architecture/patterns/integration/private-event-hubs.md": {
     "EH-STD-001": "2bc1ed9f0dc9",
     "EH-STD-002": "26cb887f8cd2",
@@ -108,6 +121,15 @@
     "LAW-STD-020": "4043aab4cfd1",
     "LAW-STD-022": "3ee9ca74874d"
   },
+  "architecture/runbooks/postgresql.md": {
+    "PG-STD-001": "08f9bde1359a",
+    "PG-STD-005": "7948a06fcfa7",
+    "PG-STD-006": "5b6ff041ceb2",
+    "PG-STD-007": "2cdc32c6c0e4",
+    "PG-STD-009": "7d0b22d110fb",
+    "PG-STD-010": "d9acfba0c75b",
+    "PG-STD-011": "92211951da00"
+  },
   "infra/terraform/modules/containers/kubernetes-service": {
     "AKS-STD-001": "67eef86cd7d1",
     "AKS-STD-002": "935a78256022",
@@ -116,6 +138,14 @@
     "AKS-STD-005": "24a069b078d7",
     "AKS-STD-008": "77e2ef0ac526",
     "AKS-STD-009": "7637175a7e16"
+  },
+  "infra/terraform/modules/data/postgresql-flexible-server": {
+    "PG-STD-001": "08f9bde1359a",
+    "PG-STD-002": "747f3e1994a9",
+    "PG-STD-003": "7d978e11a66f",
+    "PG-STD-004": "b7a12b123a37",
+    "PG-STD-005": "7948a06fcfa7",
+    "PG-STD-008": "25affdd5bd36"
   },
   "infra/terraform/modules/integration/event-hubs": {
     "EH-STD-001": "2bc1ed9f0dc9",
