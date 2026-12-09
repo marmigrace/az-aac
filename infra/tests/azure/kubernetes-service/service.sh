@@ -9,7 +9,7 @@
 SVC_TITLE="Kubernetes Service"
 # Shorter than the other kits' names: the node group name below holds this one
 # and the cluster name, and Azure allows 80 characters.
-SVC_RG="rg-aacaks-test-${location}-${suffix}"
+SVC_RG="rg-aacaks-test-${code}-${suffix}"
 SVC_MARKER=aac-kubernetes-service-test
 SVC_PROVIDERS="Microsoft.ContainerService Microsoft.Compute Microsoft.Network Microsoft.ManagedIdentity Microsoft.PolicyInsights"
 SVC_MODULE=containers/kubernetes-service
@@ -27,16 +27,16 @@ SVC_DRIFT_VALUE=none
 SVC_DRIFT_ATTRIBUTE=upgradeChannel
 SVC_DRIFT_REQUIREMENT=AKS-STD-005
 
-AKS_NAME="aks-aac-test-${location}-${suffix}"
+AKS_NAME="aks-aac-test-${code}-${suffix}"
 SVC_NODE_GROUP="MC_${SVC_RG}_${AKS_NAME}_${location}"
-SVC_CLUSTER_IDENTITY="id-aactest-aks-test-${location}-${suffix}"
-# Where setup-groups.sh keeps that identity: outside the test group, which must
-# be empty before a run.
-AKS_IDENTITY_GROUP=rg-aactest-platform-test-001
+# The identity and the group it lives in come from config.sh. The group is
+# outside the test group, which must be empty before a run.
+SVC_CLUSTER_IDENTITY=$CLUSTER_IDENTITY
+AKS_IDENTITY_GROUP=$IDENTITY_GROUP
 
 svc_prerequisites() {
-  local vnet="vnet-aacaks-test-${location}-${suffix}"
-  local subnet="snet-aacaks-test-${location}-${suffix}"
+  local vnet="vnet-aacaks-test-${code}-${suffix}"
+  local subnet="snet-aacaks-test-${code}-${suffix}"
   local subnet_id identity_id
 
   if ((${#SVC_NODE_GROUP} > 80)); then
@@ -68,7 +68,7 @@ svc_check_prerequisites() {
     record 1 prerequisites FAIL "RG_NAME, SUBNET_ID or IDENTITY_ID is empty."
     return 1
   fi
-  if [[ $SUBNET_ID != */subnets/snet-aacaks-test-$location-$suffix || $IDENTITY_ID != */userAssignedIdentities/$SVC_CLUSTER_IDENTITY ]]; then
+  if [[ $SUBNET_ID != */subnets/snet-aacaks-test-$code-$suffix || $IDENTITY_ID != */userAssignedIdentities/$SVC_CLUSTER_IDENTITY ]]; then
     record 1 prerequisites FAIL "the subnet or identity ID does not end as expected."
     return 1
   fi
