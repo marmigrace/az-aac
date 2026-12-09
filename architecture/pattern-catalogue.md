@@ -6,7 +6,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 
 `planned` means the menu has the item, but its pattern is not written.
 
-**73 entries:** 12 with a pattern doc, 6 with Terraform, 61 planned.
+**74 entries:** 13 with a pattern doc, 7 with Terraform, 61 planned.
 
 ## AI
 
@@ -92,6 +92,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 | I need | Name | Reference architecture | Pattern doc | Terraform | Maturity |
 | --- | --- | --- | --- | --- | --- |
 | To collect logs and alert centrally | [`management-monitoring-central`](#management-monitoring-central) | [Yes](reference-architectures/management/azure-monitor-platform.md) | [Yes](patterns/management/central-monitoring.md) | No | guidance |
+| To store logs where only private networks can reach them | [`management-loganalytics-private`](#management-loganalytics-private) | [Yes](reference-architectures/management/azure-monitor-platform.md) | [Yes](patterns/management/private-log-analytics-workspace.md) | [Yes](../infra/terraform/examples/log-analytics-workspace/README.md) | buildable |
 | To protect platform assets and restore them when needed | [`management-backup-standard`](#management-backup-standard) | [Yes](reference-architectures/management/azure-backup-platform.md) | No | No | planned |
 | To replicate workloads and fail over during a disruption | [`management-siterecovery-standard`](#management-siterecovery-standard) | [Yes](reference-architectures/management/azure-site-recovery-platform.md) | No | No | planned |
 | To diagnose, monitor and log Azure network traffic | [`management-networkwatcher-standard`](#management-networkwatcher-standard) | [Yes](reference-architectures/management/network-watcher-platform.md) | No | No | planned |
@@ -627,6 +628,16 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 - **You supply:** Not defined yet
 - **Notes:** Resource logs are not collected until you set a diagnostic setting. Private access is not decided.
 - **Source:** <https://learn.microsoft.com/azure/azure-monitor/logs/workspace-design>
+
+### management-loganalytics-private
+
+- **Architectural context:** One Log Analytics workspace reached only through an Azure Monitor Private Link Scope. Collection and alert content sit outside it.
+- **Problem it solves:** Keeps logs off the public internet for query and ingestion, with set access, retention, deletion safeguards and audit logs.
+- **When to apply:** Senders and operators have a private path to Azure and one workspace suits your access, residency and cost boundaries.
+- **When not to apply:** A sender has no private path, data must not share a boundary, you need security analytics, or you only need a long-term archive.
+- **You supply:** Private link scope, Private endpoint subnet, Private DNS zones, Retention, Reader groups
+- **Notes:** Terraform, mock tests and partial policy controls exist. Nothing has run in Azure, and some product statements are unverified. A permanent delete or shorter retention removes data for good.
+- **Source:** <https://learn.microsoft.com/azure/azure-monitor/fundamentals/private-link-security>, <https://learn.microsoft.com/azure/azure-monitor/logs/delete-workspace>
 
 ### management-backup-standard
 
