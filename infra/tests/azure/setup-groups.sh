@@ -157,8 +157,15 @@ assigned() { # role scope [principal]
 }
 
 assign() { # role scope name [principal]
-  local rc=0 who=${4:-$principal}
-  assigned "$1" "$2" "$who" || rc=$?
+  local rc attempt who=${4:-$principal}
+  # Just after a role is made or changed, Azure can say it does not exist.
+  for attempt in 1 2 3 4 5 6; do
+    rc=0
+    assigned "$1" "$2" "$who" || rc=$?
+    ((rc == 2)) || break
+    echo "Attempt $attempt failed. Azure may still be applying the last change. Waiting." >&2
+    sleep "$RETRY_SECONDS"
+  done
   ((rc != 2)) || die "cannot list role assignments on $3."
   if ((rc == 0)); then
     echo "$3: $1 already assigned."
