@@ -66,6 +66,8 @@ flowchart LR
 <sub>Counts as of 10 December 2026, generated from [Coverage](COVERAGE.md) by `python scripts/check_resource_coverage.py --write`. Present does not mean complete, reviewed or approved. Only the Tested in Azure column comes from a recorded Azure test run.</sub>
 <!-- coverage-summary:end -->
 
+[![Bar chart of how many resources have each layer and where the programme topics stand. See the table above for the numbers.](assets/coverage/summary.svg)](COVERAGE.md)
+
 New here? Read [How the pieces fit together](#how-the-pieces-fit-together),
 then [Start here](START-HERE.md). [Coverage](COVERAGE.md) shows what exists for
 each Azure resource.
