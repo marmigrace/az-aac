@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://azure-aac.example/schemas/resource-standard.schema.json",
+  "$id": "https://az-aac.example/schemas/resource-standard.schema.json",
   "title": "Resource standard",
   "description": "Version 2 is current. Version 1 stays valid until each standard is converted.",
   "type": "object",
