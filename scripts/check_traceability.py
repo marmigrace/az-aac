@@ -27,7 +27,8 @@ from repo_docs import ROOT, finish, load_yaml
 BASE = ("origin/main", "main")
 RUN = re.compile(r'^\s*run\s+"([A-Z0-9]+_(?:STD|REQ)_\d+)_', re.M)
 CITED = re.compile(r"(?<![A-Za-z0-9])[A-Z0-9]+[-_](?:STD|REQ)[-_]\d{3}(?![0-9])")
-# Modules not yet traced. Remove each one as its tests are named. Never add one.
+# Modules not yet traced. Remove each one when its tests and delivery steps are
+# complete. Never add one.
 PENDING = {
     "infra/terraform/modules/containers/container-registry",
     "infra/terraform/modules/containers/kubernetes-service",
@@ -271,14 +272,16 @@ def main():
         tests = read(module, "tests/*.tftest.hcl")
         issues = untested(standard, module, tests, python_proofs(standard)) + input_only(tests)
         issues += [f"{n}: cited but in no standard" for n in unknown(tests + read(module, "*.tf"), known)]
+        pattern = "\n".join(text(p) for p in row.get("patterns") or [])
         if module in PENDING:
+            # Finished means tests and delivery steps, or the module could neither stay nor leave.
+            issues += undelivered(standard, module, pattern, text(runbook))
             if issues:
                 waiting.append(f"NOT CHECKED {module}: {len(issues)} problem(s), pending")
             else:
                 found.append(f"{module}: now complete; remove it from PENDING")
             continue
         issues += module_stale(standard, module, reviewed.get(module))
-        pattern = "\n".join(text(p) for p in row.get("patterns") or [])
         issues += undelivered(standard, module, pattern, text(runbook))
         found += [f"{module}: {issue}" for issue in issues]
         if runbook:

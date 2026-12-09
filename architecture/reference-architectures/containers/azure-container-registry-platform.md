@@ -33,7 +33,7 @@ approved service. To begin, go to [Start here](#start-here).
    | --- | --- | --- |
    | Whether you need a customer-managed encryption key (CMK). **Fixed when the registry is created**, and this module does not support it | Security owner | [Encryption](#promotion-and-encryption-assessment) |
    | Registry name, region and resource group. **Changing any of them replaces the registry** | Platform owner | [Recovery](#recovery) |
-   | How images are built and scanned | Security and build owners | [Private baseline](#effects-of-the-private-baseline) |
+   | How images are built, and the scan severity that blocks release | Security and build owners | [Private baseline](#effects-of-the-private-baseline) |
    | Role assignment mode, repository tokens and accepted token audience | Identity and security owners | [Identity and access](#identity-and-access) |
    | Whether and how images are copied between registries, and whether to disable export | Release, network and security owners | [Promotion](#promotion-and-encryption-assessment) |
    | Soft delete, retention and an image restore source | Operations owner with platform and consumer owners | [Recovery](#recovery) |
@@ -46,8 +46,8 @@ approved service. To begin, go to [Start here](#start-here).
 5. Set the controls the module does not set: a private endpoint with DNS, a
    `CanNotDelete` lock and resource logs. See the
    [Container Registry standard](../../standards/container-registry.md). The
-   standard also requires Defender for Containers image scanning, which you
-   decide in step 2.
+   standard also requires a Defender for Cloud CLI scan in the build pipeline
+   before release ([runbook](../../runbooks/acr.md#release-an-image)).
 6. Judge the result against the
    [acceptance criteria](#recommended-acceptance-criteria). It has worked only
    when each applicable criterion has recorded evidence.
@@ -132,7 +132,7 @@ Not designed. Priority and dates are TBD. None is a commitment.
 | Release and promotion path, including copy or import | ACR-REQ-005, 015–016, ACR-OPEN-004 | Release and security roles, TBD |
 | Recovery design and exercise | ACR-REQ-006, 017–018, ACR-OPEN-005 | Operations role, TBD |
 | Monitoring and alerting | ACR-REQ-006–007, 018–019, ACR-OPEN-005 | Operations role, TBD |
-| Image build and scanning route for the private baseline | ACR-REQ-001–002, 005, 012, 016 | Security and build owners, TBD |
+| Image build route and scanning pipeline for the private baseline | ACR-REQ-001–002, 005, 012, 016 | Security and build owners, TBD |
 | Set the role assignment mode explicitly in the module | ACR-REQ-014 | Engineering role, TBD |
 | Inventory and saved-plan provenance workflow | ACR-OPEN-008 | TBD |
 | CMK design, only if a requirement is confirmed | ACR-REQ-003, ACR-OPEN-003 | Security role, TBD |
@@ -249,11 +249,11 @@ requirement ID here. Record these as acceptance evidence too:
   workspace. No exception is allowed. You set it, and no policy check covers it.
 - ACR-STD-007: the deployed registry has a `CanNotDelete` lock. No exception is
   allowed. You set it, and no policy check covers it.
-- ACR-STD-009: Microsoft Defender for Containers is on and scans images. The only
-  exception is a non-production environment where the security owner accepts the
-  risk. You set it, and no policy check covers it. The
-  [private baseline](#effects-of-the-private-baseline) does not show how to meet
-  this line.
+- ACR-STD-009: the build pipeline scans each image with the Defender for Cloud
+  CLI before release, and findings above the security owner's severity block it.
+  The only exception is a non-production environment where the security owner
+  accepts the risk. You set it, and no policy check covers it. See the
+  [private baseline](#effects-of-the-private-baseline).
 
 The criteria identify evidence needed for the appropriate gate or
 environment. They do not require a live deployment for architecture approval.
@@ -506,13 +506,33 @@ bypass to `None`. This has two effects
   option.
 
 For ACR-REQ-001, 002 and 005, consumers cannot assume hosted builds or
-service-side scanning. Security and build owners must decide how image
-scanning and builds are met, and test the alternative, before adoption. The
-standard line ACR-STD-009 requires Microsoft Defender for Containers to scan
-images, except in a non-production environment where the security owner accepts
-the risk. This baseline does not show how to meet that line. Any firewall
-opening or bypass change needs the GR-001 assessment and exception process.
-None is designed or approved here.
+service-side scanning. Security and build owners must decide how builds are met,
+and test the alternative, before adoption. Any firewall opening or bypass change
+needs the GR-001 assessment and exception process. None is designed or approved
+here.
+
+**Scanning route.** The registry stays private. The build pipeline scans each
+image with the Microsoft Defender for Cloud CLI before release, and findings
+above a severity the security owner sets block release (ACR-STD-009). This is
+the repository owner's decision. The only exception is a non-production
+environment where the security owner accepts the risk.
+
+The CLI runs in CI/CD pipelines and terminals, scans container images, uploads
+results to Defender for Cloud, and returns exit codes for pipeline gating. It
+authenticates with an Azure DevOps or GitHub connector, or with a token. These
+statements are unverified here
+([Defender CLI](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-cli-overview)).
+No pipeline is supplied or tested.
+
+Two points are open (ACR-OPEN-011):
+
+- Microsoft pages disagree about agentless scanning of a private registry. One
+  says a network-restricted registry needs "allow trusted Microsoft services"
+  ([scan images](https://learn.microsoft.com/azure/container-registry/scan-images-defender)).
+  Another says private registries get access automatically
+  ([network access](https://learn.microsoft.com/azure/defender-for-cloud/defender-for-containers-network-access)).
+  Both are unverified here. Do not rely on agentless scanning.
+- Nothing yet shows that released images are rescanned for new vulnerabilities.
 
 ### Identity and access
 
@@ -861,7 +881,7 @@ review. It does not verify deployed configuration.
 | --- | --- | --- |
 | Reliability | ACR-REQ-006, 017–018, DEC-001 | One registry and external paths do not establish recovery. Targets and exercises missing. |
 | Security | ACR-REQ-002–003, 005, 008–009, 012–016, 020, DEC-001–002 | Isolation and identity are complementary. Import bypass, TLS, provenance and partial controls require review. |
-| Cost Optimization | ACR-REQ-004, 011, 019, 022, DEC-001 | Fixed by the design: Premium and private connectivity. Depending on your choices: private endpoints per client network, a self-hosted agent or dedicated agent pool for builds, another scanning route, storage growth where content is locked or never purged, soft-deleted storage, and any copy or backup target. Budget, utilisation and tag allocation unverified. |
+| Cost Optimization | ACR-REQ-004, 011, 019, 022, DEC-001 | Fixed by the design: Premium and private connectivity. Depending on your choices: private endpoints per client network, a self-hosted agent or dedicated agent pool for builds, pipeline image scanning, storage growth where content is locked or never purged, soft-deleted storage, and any copy or backup target. Budget, utilisation and tag allocation unverified. |
 | Operational Excellence | ACR-REQ-005–006, 010, 017–018, 021, DEC-002 | Digest governance needs people and runbooks. The runbook is untested. Monitoring, escalation and ownership missing. |
 | Performance Efficiency | ACR-REQ-007, DEC-001 | Private path and tier capacity must meet load. Demand, limits and load evidence TBD. |
 
@@ -953,6 +973,7 @@ A fail-closed workflow stops when it cannot verify something.
 | ACR-OPEN-008 | ACR-REQ-004, 008–009, 020 | Establish independently verified inventory and a fail-closed saved-plan provenance and backend workflow. Coordinate with engineering. | TBD | Scanner and backend hook do not verify embedded backend or plan provenance. Open. |
 | ACR-OPEN-009 | ACR-REQ-001–022 | Decide consumer eligibility and repository isolation, interface/client versions, support and escalation channels, service targets and measurement windows. Agree criteria and gate decision rights. | Recommended container platform and operations owners, repository owner to coordinate | Contract and reviewer agreements missing. Open. |
 | ACR-OPEN-010 | ACR-REQ-002–006, 010–018, 021–022 | Agree dependency hand-offs and accountable owners for network, identity, state, policy, release, monitoring and recovery, including offboarding and disposal authority. | Recommended platform owner with enterprise and consumer owners | Accepted hand-off records missing and runbook untested. Open. |
+| ACR-OPEN-011 | ACR-STD-009 | Resolve the conflicting Microsoft pages on agentless scanning of a private registry. Decide how released images are rescanned for new vulnerabilities. | TBD, security role | No scan pipeline, rescan route or verification. Open. |
 
 ## Related artefacts and sources
 

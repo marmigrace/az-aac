@@ -69,3 +69,21 @@ terraform test
 
 Run from this module directory. Tests use a mock provider, including a mock
 apply; they do not contact Azure or validate Azure behaviour.
+
+## How each requirement is tested
+
+Test runs in `tests/baseline.tftest.hcl` are named for the requirement they
+prove (`VNET_STD_003_default_outbound_off` for VNET-STD-003). Each run reads the
+planned network or subnets from the Microsoft module's outputs, or expects the
+input to be rejected.
+
+| Requirement | What the test reads |
+| --- | --- |
+| VNET-STD-002 | The security group ID on an ordinary subnet and on `AzureBastionSubnet`, none on the four exempt subnets, and rejection of a missing or wrong ID |
+| VNET-STD-003 | `defaultOutboundAccess` is `false` on each planned subnet. An opt-in of `true` reaches the subnet, for the exception |
+| VNET-STD-005 | The four tags on the planned virtual network, and rejection of a missing, blank or null value |
+
+The tests do not show that an exception was recorded. This module does not set
+the other requirements in the
+[standard](../../../../../architecture/standards/virtual-network.yaml). To run
+the tests, use the commands above. It worked when every run passes.

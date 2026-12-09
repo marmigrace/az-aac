@@ -1,6 +1,8 @@
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import check_traceability as check  # noqa: E402
@@ -116,3 +118,24 @@ def test_controls_named_after_a_requirement_must_name_a_real_one():
     assert check.control_problems(files, {"X-STD-001", "X-STD-002"})[-1] == (
         "opa/eh/X_STD_099.rego: X-STD-099 is in no standard"
     )
+
+
+def test_a_module_with_tests_but_missing_steps_stays_pending(monkeypatch, capsys):
+    """It was told to leave PENDING, then failed for the missing steps."""
+    standard = {"musts": [{"id": "XX-STD-001", "must": "Do it.", "set_by": None}]}
+    row = {"module": "m", "loaded": standard, "runbook": None}
+    for name, value in {
+        "PENDING": {"m"},
+        "rows": lambda: iter([row]),
+        "modules": lambda: iter([("m", standard)]),
+        "read": lambda *_: "",
+        "text": lambda _: "",
+        "control_problems": lambda *_: [],
+        "base_standards": dict,
+    }.items():
+        monkeypatch.setattr(check, name, value)
+    monkeypatch.setattr(sys, "argv", ["check_traceability.py"])
+    with pytest.raises(SystemExit) as done:
+        check.main()
+    assert done.value.code == 0
+    assert "NOT CHECKED m: 1 problem(s), pending" in capsys.readouterr().out

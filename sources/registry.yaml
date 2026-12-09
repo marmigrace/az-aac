@@ -1971,6 +1971,7 @@ candidates:
     cited_in:
       - architecture/patterns/containers/private-acr.md
       - architecture/reference-architectures/containers/azure-container-registry-platform.md
+      - architecture/runbooks/acr.md
       - architecture/standards/container-registry.md
       - architecture/standards/container-registry.yaml
   - url: "https://learn.microsoft.com/azure/container-registry/container-registry-soft-delete-policy"
@@ -1995,8 +1996,12 @@ candidates:
   - url: "https://learn.microsoft.com/azure/container-registry/policy-reference"
     cited_in:
       - infra/policy-as-code/ACR.md
+  - url: "https://learn.microsoft.com/azure/container-registry/scan-images-defender"
+    cited_in:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
   - url: "https://learn.microsoft.com/azure/container-registry/secure-container-registry"
     cited_in:
+      - architecture/runbooks/acr.md
       - architecture/standards/container-registry.md
       - architecture/standards/container-registry.yaml
   - url: "https://learn.microsoft.com/azure/container-registry/tasks-agent-pools"
@@ -2008,6 +2013,7 @@ candidates:
       - architecture/patterns/containers/private-acr.md
       - architecture/reference-architectures/containers/azure-container-registry-platform.md
       - architecture/reference-architectures/containers/private-acr-image-release.md
+      - architecture/runbooks/acr.md
       - architecture/standards/container-registry.md
       - architecture/standards/container-registry.yaml
   - url: "https://learn.microsoft.com/azure/container-registry/zone-redundancy"
@@ -2430,6 +2436,12 @@ candidates:
   - url: "https://learn.microsoft.com/azure/defender-for-cloud/cost-calculator"
     cited_in:
       - architecture/reference-architectures/security/cloud-security-posture-threat-protection-platform.md
+  - url: "https://learn.microsoft.com/azure/defender-for-cloud/defender-cli-overview"
+    cited_in:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+      - architecture/runbooks/acr.md
+      - architecture/standards/container-registry.md
+      - architecture/standards/container-registry.yaml
   - url: "https://learn.microsoft.com/azure/defender-for-cloud/defender-for-cloud-introduction"
     cited_in:
       - architecture/pattern-catalogue.md
@@ -2437,7 +2449,9 @@ candidates:
   - url: "https://learn.microsoft.com/azure/defender-for-cloud/defender-for-containers-introduction"
     cited_in:
       - architecture/standards/aks.md
-      - architecture/standards/container-registry.md
+  - url: "https://learn.microsoft.com/azure/defender-for-cloud/defender-for-containers-network-access"
+    cited_in:
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
   - url: "https://learn.microsoft.com/azure/defender-for-cloud/defender-for-containers-remove"
     cited_in:
       - infra/terraform/modules/containers/kubernetes-service/README.md

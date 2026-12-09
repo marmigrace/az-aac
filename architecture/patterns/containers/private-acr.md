@@ -378,8 +378,9 @@ after review.
   [Protect the registry from deletion](../../runbooks/acr.md#protect-the-registry-from-deletion).
 - No fail-closed saved-plan provenance workflow.
 - No Azure deployment or end-to-end verification.
-- Image scanning and image builds need another route; neither an agent pool
-  nor a firewall rule is supplied.
+- Image builds need another route; neither an agent pool nor a firewall rule is
+  supplied. Image scanning runs in your build pipeline (ACR-STD-009). No pipeline
+  is supplied.
 - The module does not set the repository permission mode, ARM-audience token
   policy, artefact export policy, untagged-manifest retention or soft delete.
   No input exposes them; deployed values are unverified. Decide them using

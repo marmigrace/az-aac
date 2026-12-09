@@ -98,6 +98,33 @@ key lifecycle before creation (Microsoft documents that CMK encryption must
 be enabled when the registry is created). This is not a complete GR-001,
 GR-002, or GR-003 implementation: see the [ACR policy notes](../../../../policy-as-code/ACR.md).
 
+## How each requirement is tested
+
+Test runs in `tests/baseline.tftest.hcl` are named for the requirement they
+prove (`ACR_STD_004_admin_account_off` for ACR-STD-004). Each run reads the
+planned registry, or expects the input to be rejected. The mock provider makes
+no Azure calls.
+
+| Requirement | What the test reads |
+| --- | --- |
+| ACR-STD-001 | `sku` is `Premium` |
+| ACR-STD-003 | `public_network_access_enabled` is `false` |
+| ACR-STD-004 | `admin_enabled` is `false` |
+| ACR-STD-005 | `anonymous_pull_enabled` is `false` |
+| ACR-STD-008 | The four tags on the registry, and rejection of a missing or blank value |
+
+The module has no input for the exceptions to ACR-STD-003 and ACR-STD-005. It
+does not set the other requirements in the
+[standard](../../../../../architecture/standards/container-registry.yaml).
+
+To run the tests, with Terraform 1.11 or later, run these from this module
+directory. It worked when every run passes.
+
+```sh
+terraform init -backend=false
+terraform test
+```
+
 Sources: [Private Link](https://learn.microsoft.com/azure/container-registry/container-registry-private-link),
 [image import](https://learn.microsoft.com/azure/container-registry/container-registry-import-images),
 [authentication](https://learn.microsoft.com/azure/container-registry/container-registry-authentication),
