@@ -118,7 +118,7 @@ resources:
   domain: Containers
   deployable: true
   test_group: aks
-  kit: null
+  kit: kubernetes-service
   programme: true
   priority: 9
   azure_proof: null
@@ -162,7 +162,7 @@ resources:
   domain: Data
   deployable: true
   test_group: pg
-  kit: null
+  kit: postgresql-flexible-server
   programme: true
   priority: 10
   azure_proof: null
@@ -606,8 +606,8 @@ resources:
   deployable: true
   test_group: law
   kit: null
-  programme: true
-  priority: 4
+  programme: false
+  priority: null
   azure_proof: null
   patterns:
   - architecture/patterns/management/private-log-analytics-workspace.md
