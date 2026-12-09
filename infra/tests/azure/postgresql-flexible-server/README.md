@@ -1,0 +1,105 @@
+# PostgreSQL test
+
+This test builds the
+[PostgreSQL example](../../../terraform/examples/postgresql-flexible-server/README.md),
+reads it back, changes one server setting by hand, fixes it, and removes it.
+**It has not been run against Azure.**
+
+## What this deletes, and what stays
+
+**Deleting a server also deletes all its backups, and Microsoft says they
+cannot be recovered**
+([backup and restore](https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore)).
+The test server holds no data you need, but do not point this kit at a group
+that holds a server you want to keep.
+
+- The run deletes the server, its private endpoint, the DNS zone and the virtual
+  network. The test creates no database and stores no data.
+- Without `--keep-group`, it also deletes the group
+  `rg-aactest-postgresql-test-<location>-<suffix>`.
+- The server has no lock, so nothing in Azure stops the delete.
+- A run does not start while the group holds a resource.
+
+## Inputs and command
+
+Set up once as the [Azure tests README](../README.md#one-time-setup) says. Run
+`setup-groups.sh` again if you ran it before this kit existed: it makes the
+PostgreSQL group. The fixed values are in
+[postgresql-flexible-server.tfvars.json](postgresql-flexible-server.tfvars.json).
+
+The server is Microsoft Entra only, so the kit makes no password. It makes the
+signed-in identity the server's Microsoft Entra administrator:
+
+- For a person, it reads your user from `az ad signed-in-user show`.
+- For a service principal, it reads the principal from `az ad sp show`, which
+  needs permission to read the directory.
+- If the identity cannot read the directory, set `PG_ENTRA_ADMIN_OBJECT_ID` and
+  `PG_ENTRA_ADMIN_NAME` before the run. Set `PG_ENTRA_ADMIN_TYPE` to `User` or
+  `ServicePrincipal` unless it is a group. Keep these values out of the
+  repository.
+- The administrator name must be 63 characters or fewer. A guest user's sign-in
+  name (with `#EXT#`) is often longer. In one real run, Azure stored a longer
+  name cut short, so Terraform planned to replace the administrator and the drift
+  step failed. The 63 figure is the length of the stored name seen in that plan.
+  It is not checked against Microsoft Learn. The kit stops in step 1 and
+  prints the variables to set when the name is longer. Set
+  `PG_ENTRA_ADMIN_NAME`, `PG_ENTRA_ADMIN_OBJECT_ID` and `PG_ENTRA_ADMIN_TYPE` to
+  a short managed identity or a group. It worked if step 1 passes.
+
+```sh
+export AZURE_CONFIG_DIR=<your profile directory for the test subscription>
+infra/tests/azure/run.sh postgresql-flexible-server australiaeast 001 "<subscription name or ID>" <work directory> --keep-group
+```
+
+Each run makes a new server name, for example `pg-aac1a2b3c4d-test-001`,
+because server names are unique across Azure.
+
+It worked when it ends `RESULT: PASS` and step 8d shows the group is empty. If
+the run fails, read the step lines and then
+[clear what is left](../README.md#a-run-was-cancelled).
+
+## What it builds and costs
+
+One server on `GP_Standard_D2ds_v5` with 32 GiB of storage, no high
+availability, public network access off, a private endpoint, and a virtual
+network and private DNS zone for the endpoint. The test uses the address space
+`198.51.100.0/24`.
+
+**The test does not use Burstable.** The module accepts only General Purpose and
+Memory Optimized sizes, because the standard (PG-STD-005) asks for zone-redundant
+high availability, which Burstable lacks. `GP_Standard_D2ds_v5` is the smallest
+General Purpose size the author knows of. Whether it is the smallest, and whether
+the region offers it, is unverified. Check current prices, and that teardown
+passed.
+
+The kit sets no database role, so nothing can read or write data. It does not
+connect to the server.
+
+## What it checks
+
+- Step 3 runs the repository's Checkov checks and OPA policy on the plan and
+  refuses to apply if either reports a problem.
+- Step 5 reads the server back with [as-built.yaml](as-built.yaml).
+- Step 6 (`public-access-disabled`) reads the server's public network access
+  with the CLI. It must read `Disabled`, or the step reports a finding for
+  PG-STD-001. It then tries to list the firewall rules. Azure refuses that list
+  on a server without public access ("Firewall rule operations are not
+  supported for a server without public access enabled"), as a compliant server
+  has. The step accepts that exact refusal only after it read `Disabled`, and
+  then says the list was not proven empty. A list that works must be empty. Any
+  other error fails the step. Step 5 reads the firewall rules through the REST
+  API, so no rules is still checked there.
+- Step 7 turns `require_secure_transport` off by hand. The plan and the as-built
+  check must both notice (PG-STD-003). The run then applies the plan to put it
+  back.
+
+## What is not checked
+
+[as-built.yaml](as-built.yaml) checks PG-STD-001, 002, 003, 004, 008 and 010,
+and gives a reason for each requirement it does not check. The gaps are
+zone-redundant high availability (PG-STD-005), diagnostic settings (006), the
+delete lock (007), the major version's support window (009) and Defender (011).
+It also does not check DNS resolution or a connection from a client.
+
+None of the Azure CLI commands, API paths or `as-built.yaml` reads has been run
+against Azure. They are the first thing to fix if a run fails.

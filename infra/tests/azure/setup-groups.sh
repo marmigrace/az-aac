@@ -256,5 +256,5 @@ retry reader_ready || result="WRONG OR MISSING ROLE"
 echo "  $result  subscription  $READER_ROLE  allows only: $READER_ACTION"
 ((failed == 0)) || die "something is missing. See the lines above."
 echo
-echo "It worked: six lines above start with OK."
+echo "It worked: seven lines above start with OK."
 echo "To look again: az group list --query \"[?contains(name,'aactest') || contains(name,'aacaks')].{name:name,createdBy:tags.\\\"created-by\\\"}\" -o table"

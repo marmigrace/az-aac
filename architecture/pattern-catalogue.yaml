@@ -148,7 +148,7 @@ patterns:
     reference_architecture: architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
     pattern_doc: architecture/patterns/data/private-postgresql-flexible-server.md
     terraform_root: infra/terraform/examples/postgresql-flexible-server
-    maturity: guidance
+    maturity: buildable
     context: One relational database server behind private connectivity, not a data platform.
     problem: >-
       A managed PostgreSQL database that survives loss of an availability zone

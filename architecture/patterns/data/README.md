@@ -1,14 +1,15 @@
 # Data patterns
 
-Scope: data storage and protection. No pattern is deployable here yet.
+Scope: data storage and protection. No pattern here has been deployed to Azure.
 
 - [Private, highly available PostgreSQL flexible server](private-postgresql-flexible-server.md):
-  guidance. A
-  [module](../../../infra/terraform/modules/data/postgresql-flexible-server/README.md)
-  and [single-service root](../../../infra/terraform/examples/postgresql-flexible-server/README.md)
-  exist; control coverage is in the
-  [coverage register](../../standards/all-resources/coverage.yaml) and nothing is tested in
-  Azure.
+  buildable. A
+  [module](../../../infra/terraform/modules/data/postgresql-flexible-server/README.md),
+  [single-service root](../../../infra/terraform/examples/postgresql-flexible-server/README.md)
+  and [Azure test kit](../../../infra/tests/azure/postgresql-flexible-server/README.md)
+  exist. Control coverage is in the
+  [coverage register](../../standards/all-resources/coverage.yaml). The kit has
+  not been run.
 - [Private shared object storage with Azure Blob Storage](blob-standard.md):
   guidance only, no Terraform yet.
 

@@ -32,15 +32,15 @@ Names follow the [naming convention](../../../architecture/naming-convention.md)
    infra/tests/azure/setup-groups.sh "<subscription name>"
    ```
 
-   It creates and tags the five test groups, gives the identity **Contributor**
+   It creates and tags the six test groups, gives the identity **Contributor**
    on each, and gives it the lock role on the Event Hubs and Key Vault groups.
    For AKS it makes a second identity for the cluster, gives that identity
    **Network Contributor** on the AKS group, and gives the test identity
    **Managed Identity Operator** on it. It also makes the custom role
    `AAC test group reader` and gives it to the test identity on the
-   [whole subscription](#what-the-identity-can-see). It checks all five groups
+   [whole subscription](#what-the-identity-can-see). It checks all six groups
    first. If one has no tag but holds resources, or that role already exists and
-   allows more, it changes nothing and says so. It worked when six lines start
+   allows more, it changes nothing and says so. It worked when seven lines start
    with `OK`. You can run it again safely.
 4. Register any resource provider it names. Give the identity nothing else at
    subscription scope.
@@ -65,7 +65,7 @@ to confirm that the cluster's node group has gone.
 | Cannot do | Create, change or delete anything |
 
 Group names and tags can say things about other work in the subscription. Use a
-test subscription that holds nothing else. The identity's rights inside the five
+test subscription that holds nothing else. The identity's rights inside the six
 test groups come from the other roles above.
 
 | Service | Resource group | Kit notes |
@@ -75,6 +75,7 @@ test groups come from the other roles above.
 | `container-registry` | `rg-aactest-acr-test-australiaeast-001` | [Container Registry](container-registry/README.md) |
 | `key-vault` | `rg-aactest-kv-test-australiaeast-001` | [Key Vault](key-vault/README.md) |
 | `kubernetes-service` | `rg-aacaks-test-australiaeast-001` | [Kubernetes Service](kubernetes-service/README.md) |
+| `postgresql-flexible-server` | `rg-aactest-postgresql-test-australiaeast-001` | [PostgreSQL](postgresql-flexible-server/README.md) |
 
 ## Run from your machine
 
@@ -84,7 +85,7 @@ with Checkov. Run from the repository root, one service at a time:
 ```sh
 export AZURE_CONFIG_DIR=<your profile directory for the test subscription>
 WORK=<a directory outside the repository that does not exist yet>
-for service in event-hubs virtual-network container-registry key-vault kubernetes-service; do
+for service in event-hubs virtual-network container-registry key-vault kubernetes-service postgresql-flexible-server; do
   infra/tests/azure/run.sh "$service" australiaeast 001 "<subscription name or ID>" "$WORK/$service" --keep-group
 done
 ```
@@ -128,7 +129,7 @@ and logs with real resource IDs. Do not copy them into this repository.
 | 3 | policy-checks | The expected resource types are in the plan, OPA denies nothing and Checkov passes. Otherwise nothing is applied |
 | 4 | apply | The saved plan applies as planned |
 | 5 | as-built | Azure's settings match the requirements in `<service>/as-built.yaml` |
-| 6 | per service | A delete is refused (Event Hubs, Container Registry, Key Vault), or a local administrator credential is refused (AKS) |
+| 6 | per service | A delete is refused (Event Hubs, Container Registry, Key Vault), a local administrator credential is refused (AKS), or public network access reads Disabled and no firewall rule is listed (PostgreSQL) |
 | 7 | drift | A hand change is caught by plan and as-built, then fixed |
 | 8 | destroy and clean up | Nothing is left behind. For AKS, 8e shows the node group has gone |
 
