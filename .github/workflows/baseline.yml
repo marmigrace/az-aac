@@ -1,0 +1,27 @@
+name: Baseline
+
+# Checks this repository against the Engineering Standards baseline. The
+# Action is pinned to a full commit SHA; Dependabot proposes new ones.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: marmigrace/engineering-standards@1a8bb72fd944ff45763857e50187edddaf9350dc # main, 2026-12-09
+        with:
+          tiers: all
