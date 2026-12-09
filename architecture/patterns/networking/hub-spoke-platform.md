@@ -8,11 +8,16 @@ review_by: 2027-06-08
 # Hub-spoke platform: one regional hub and peered spokes
 
 Guidance, version 0.1, 2026-12-10. Owner role: network platform owner. Nothing here has been planned, deployed or tested, and no Terraform composes it yet.
+[ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) is Recommended, not Accepted, so the topology is not yet an approved decision.
+
+Terms. A **VNet** is a virtual network. A **hub** is the VNet that holds shared network services. A **spoke** is a consumer's VNet.
+A **peering** is a direct link between two VNets. An **NSG** is a network security group, a set of allow and deny rules.
+The **flow matrix** is the approved list of traffic flows. **GR-001** is the guardrail that checks each subnet has an NSG and has default outbound access off.
 
 **Read first: what you can lose.** This pattern stores no data. It can cut traffic or open paths, and some choices are hard to undo.
 
 - Deleting a peering stops traffic between the two networks at once. Recreate both directions to restore it.
-- Address ranges that overlap cannot be peered. You can resize the address space of a peered network with no downtime on the space already peered, but you must sync each remote peering afterwards. See [Change the address space of a peered network](../../runbooks/hub-spoke-platform.md#change-the-address-space-of-a-peered-network).
+- Address ranges that overlap cannot be peered. Changing the address space of a peered network needs a sync on each remote peering. The detail is in [Change the address space of a peered network](../../runbooks/hub-spoke-platform.md#change-the-address-space-of-a-peered-network).
 - A wrong route table can drop traffic or bypass inspection. A route with next hop type `Internet` breaks in a private subnet.
 - Peered networks are open to each other by default. Until you add deny rules, every port is reachable.
 - Two Terraform states that manage one peering or route table can overwrite each other.
@@ -37,7 +42,8 @@ Use it when several separately managed networks need the same shared services an
 | You want Microsoft to run the hub | This pattern is a customer-managed hub | [Virtual WAN](../../reference-architectures/networking/virtual-wan-platform.md) |
 | Workloads run in more than one region | One hub serves one region | One hub per region, plus a separate recovery design |
 
-Main costs are peering data, hub services, public IP addresses, flow logs and log ingestion. Prices are not given here.
+Main costs are peering data, hub services, public IP addresses, flow logs, log ingestion, test clients (virtual machines),
+DDoS Protection if you choose it (a fixed charge, unverified here) and the Network Watcher connection monitor. Prices are not given here.
 
 ### What you supply
 
@@ -49,25 +55,36 @@ No runnable root exists. These inputs are for the future composition and for the
 | Address plan | One range for the hub and one for each spoke, with spare space. Never commit real ranges | Network owner |
 | Subnets | Prefixes inside each range, with a network security group ID for each non-reserved subnet | Network owner |
 | Flow matrix | Approved flows, both directions, with owners | Security and spoke owners |
-| Peering settings | Forwarded traffic and gateway transit, off by default | Network owner |
-| Route tables | One owner and one state for each, and the next hop for each path | Network owner |
-| DNS design | How spokes resolve names in other networks | Network and service owners |
+| Peering settings | Forwarded traffic and gateway transit, off by default. The input names `peering_allow_forwarded_traffic` and `peering_allow_gateway_transit` are adopter inputs, not Terraform variables | Network owner |
+| Egress method | How traffic leaves Azure for each subnet that needs it: hub firewall or appliance, NAT gateway on the spoke subnet, or another recorded path | Network and security owners |
+| Route tables | When a path runs through a hub firewall or appliance: one owner and one state for each, and the next hop for each path | Network owner |
+| DNS design | How spokes resolve names in other networks. Record at least each name, where it is hosted, the resolver each spoke uses and the zone owner | Network and service owners |
 | Tags | `cost_centre`, `owner`, `environment`, `data_classification` values | Governance owner |
 | Intervals and alerts | Drift, peering check, recovery rehearsal, cost review, action group | Operations owner |
+| Budget and cost allocation rule | A budget for the hub and a rule that allocates hub charges to spokes | Governance owner |
+| DDoS Protection decision | Whether DDoS Protection covers the hub VNet, with the reason | Security owner |
 | Deployer identity | Not defined here. Use least privilege and separate it from spoke owners | Identity owner |
-| State backend | Protected remote backend. One state for each peering and route table | Platform owner |
+| State backend | Protected remote backend. One state for each peering and route table, once code manages them | Platform owner |
 
 ### Decide before you create it
 
 | Choice | What is lost | How to avoid it |
 | --- | --- | --- |
-| Address ranges | A new range that overlaps another cannot be added, and a range you delete must be empty. The resize feature does not support peering with a classic virtual network | Record the plan and check overlap with connected and planned networks before step 2 |
+| Address ranges | An overlapping range cannot be peered. Later resizing has limits | Record the plan and check overlap with connected and planned networks in step 2. For resizing, read [Change the address space of a peered network](../../runbooks/hub-spoke-platform.md#change-the-address-space-of-a-peered-network) |
 | Private subnets | Existing virtual machines lose outbound access until an explicit method exists | Read the [VNet pattern](virtual-network.md#default-outbound-access) before applying to a subnet in use |
+| Egress method | A hub firewall gives central control but is a shared cost and a shared dependency. A NAT gateway gives stable outbound addresses with no filtering by destination. Without an explicit method, a subnet with default outbound access off has no outbound path | Record one method and its owner for each subnet that needs outbound access. Route through the approved firewall or appliance unless the design records another path (VNET-STD-006, HSN-DEC-005) |
 | Spoke-to-spoke method | A direct peering bypasses the hub and any inspection | Record the method for each spoke. Default is no path |
 | Forwarded traffic and gateway transit | Both widen what can cross a peering | Leave off unless a recorded path needs them |
 | Deleting a peering | Traffic between the networks stops at once | Get approval and follow [Remove a spoke](../../runbooks/hub-spoke-platform.md#remove-a-spoke) |
 
 Data loss: none found. This pattern creates no storage, database or key. Flow log data sits in a storage account you choose and keeps the retention you set.
+
+Unresolved inputs. These are open questions. This pattern does not answer them.
+
+- Whether Network Watcher connection tests work from subnets that have default outbound access off.
+- Who owns the evidence listed under "Evidence to keep" in the runbook, and how long it is kept.
+- Which identity runs the peering step, because HUB-STD-012 limits writes on peerings to the network operator group.
+- GatewaySubnet and AzureFirewallSubnet size. The Microsoft Learn hub-spoke page says at least /26 (checked 2026-12-10). The VPN Gateway page is reported to say /27 is the minimum for non-Basic SKUs, which is not source-checked here. The gateway row decides.
 
 ## Logical diagram
 
@@ -81,6 +98,7 @@ flowchart LR
   onprem["Follow-up row: on-premises network"]
   internet["External: internet"]
   logs["External: storage account for flow logs"]
+  workspace["External: central log workspace"]
   subgraph region["Boundary: one Azure region"]
     subgraph hub["Network boundary: hub VNet (platform team)"]
       hubsubnets["Created: hub subnets with NSGs"]
@@ -104,6 +122,7 @@ flowchart LR
   gw -.->|"Optional: hybrid connection"| onprem
   subneta -.->|"Optional: name lookup"| dns
   hubsubnets -->|"flow logs"| logs
+  hubsubnets -->|"hub VNet diagnostic settings"| workspace
   subneta -->|"flow logs"| logs
   subnetb -->|"flow logs"| logs
   operator -->|"change peerings, routes and rules"| hub
@@ -133,86 +152,85 @@ The network owner can reserve non-overlapping address space, and a team can run 
 No step was tested. Commands are unverified. Never commit credentials, state, plans or real addresses.
 Save each plan to a file, check that file and apply that file. Reject a plan that deletes a peering, route table or VNet unless the change record says so.
 
-1. Name the hub owner, each spoke owner and each approver. It worked if the record holds a name for each role.
-2. Record the address plan and the flow matrix. It worked if no range overlaps another range, a connected network or a planned one, and free space remains.
-3. Create the hub VNet and its subnets with the VNet module, with a network security group on each non-reserved subnet. Put only shared network services in the hub. It worked if the plan passes the VNet checks and the subnets exist.
-4. Create each spoke VNet the same way, in the hub's region. It worked if each plan passes the VNet checks.
-5. Add the allow rules from the flow matrix, then deny rules for peered traffic outside it. It worked if each group lists the deny rule with a higher priority than the default allow rules.
-6. Create each peering in both directions, with virtual network access allowed (`--allow-vnet-access`, which the Azure CLI defaults to false), and with forwarded traffic and gateway transit off. Do not copy `--allow-forwarded-traffic` from Microsoft's example unless a recorded path needs it. A hub gateway for the spoke needs forwarded traffic allowed, so record that path first. Run `az network vnet peering list --resource-group <resource-group> --vnet-name <vnet-name> --query "[].{name:name, state:peeringState, vnetAccess:allowVirtualNetworkAccess}" --output table` on each side. It worked if every row shows `Connected` and `vnetAccess` is `True`.
-7. Create each route table with forward and return routes and attach it with the module's `route_table_id`. Name one owner and one state for it. It worked if the effective routes on a test network interface show the designed next hops.
-8. Agree the DNS design. It worked if each required name resolves to the designed address from a test client in each spoke.
-9. Limit write access on the hub, peerings and route tables to the network operator group. It worked if a spoke owner's write is refused.
-10. Turn on flow logs on each VNet, activity log alerts for peering, route table and group changes, a peering check and any connection monitors. It worked if a test change raises an alert and flow records arrive.
-11. Record the code and state that rebuild the hub, the DDoS Protection decision and the cost allocation rule. It worked if a plan from stored code shows no changes.
-12. Test one allowed and one denied path. See [Change a peering, route or rule](../../runbooks/hub-spoke-platform.md#change-a-peering-route-or-rule). It worked if the allowed path is reachable and the denied path is blocked.
+1. Name the hub owner, each spoke owner and each approver. It worked if the record holds a name for each role. If not, stop.
+2. Record the address plan, the flow matrix, each region that holds spokes and the egress method. Check for overlap here. This pattern builds one hub. If the plan lists more than one region, build one hub for each region by repeating steps 3 to 14 for it. It worked if no range overlaps another range, a connected network or a planned one, free space remains and each region has exactly one hub planned. If not, return the plan to the network owner.
+3. Create the hub VNet and its subnets with the VNet module, with a network security group on each non-reserved subnet. Put only shared network services in the hub. It worked if the plan passes the VNet checks and the subnets exist. If not, fix the plan and do not apply it.
+4. Create each spoke VNet the same way, in the hub's region. It worked if each plan passes the VNet checks. If not, fix the plan and do not apply it.
+5. Add the deny rules for peered traffic outside the flow matrix first, then the allow rules from the flow matrix. Give each deny rule a higher priority than the default allow rules, and each allow rule a higher priority than the deny rule it carves out of. Do not use the `VirtualNetwork` tag alone as the source or destination of a deny rule, because it can also block traffic inside a spoke. Use the peered address ranges, or put an allow rule for the spoke's own range at a higher priority. The tag's reach over peered ranges is unverified here. It worked if each group lists the deny rule with a higher priority than the default allow rules, and two subnets in one spoke can still reach each other. If not, correct the order before you peer.
+6. Turn on virtual network flow logs on each VNet, diagnostic settings on the hub VNet that send to the central workspace, and activity log alerts for peering, route table and group changes. Do this before any spoke connects. It worked if a harmless test change to a network security group raises an alert and the flow log setting shows enabled. If not, fix it before step 7.
+7. Create each peering in both directions, as a member of the network operator group, with virtual network access allowed (`--allow-vnet-access`, which the Azure CLI defaults to false), and with forwarded traffic and gateway transit off. Do not copy `--allow-forwarded-traffic` from Microsoft's example unless a recorded path needs it. A hub gateway for the spoke needs forwarded traffic allowed, so record that path first. Run `az network vnet peering list --resource-group <resource-group> --vnet-name <vnet-name> --query "[].{name:name, state:peeringState, vnetAccess:allowVirtualNetworkAccess, forwarded:allowForwardedTraffic, gatewayTransit:allowGatewayTransit, remoteGateways:useRemoteGateways}" --output table` on the hub and on each spoke. HUB-STD-007 reads `forwarded` on both sides. HUB-STD-008 reads `gatewayTransit` on the hub's row and `remoteGateways` on the spoke's row. Add each command you ran to the command record. It worked if every row shows `Connected`, `vnetAccess` is `True` and the other three are `False` unless a recorded path needs them. If not, check that both directions exist and fix the setting.
+8. When a path runs through a hub firewall or appliance built by another row, create each route table with forward and return routes and attach it with the module's `route_table_id`. Name one owner for it, and one state once code manages it. Skip this step if no path needs a route. It worked if the effective routes on a test network interface show the designed next hops. If not, correct the route table and test again.
+9. When a spoke needs a name hosted in another network, agree the DNS design. Record at least each name, where it is hosted, the resolver each spoke uses and the zone owner. Skip this step if none does. It worked if each required name resolves to the designed address from a test client in each spoke. If not, check the record against the failing name.
+10. Limit write access on the hub, peerings, route tables, route table associations, deny rules and the network security groups on peered subnets to the network operator group. It worked if a spoke owner's write to each of these is refused. If not, tell the security owner, who owns the open risk in HUB-STD-012.
+11. Create a connection monitor test group for each approved flow, with an alert on failure, and set the peering check interval. It worked if each test shows passing. If not, check the peering, rules and routes. Whether Network Watcher tests work from subnets with default outbound access off is an open question, so record any test that cannot run.
+12. Record the code and state that rebuild the VNets, a command record or export for each peering, route table and rule built by hand, the DDoS Protection decision and the cost allocation rule. It worked if a plan from stored code shows no changes and each hand-built resource matches its record. If not, resolve the difference first.
+13. Test one allowed and one denied path. See [Change a peering, route or rule](../../runbooks/hub-spoke-platform.md#change-a-peering-route-or-rule). It worked if the allowed path is reachable and the denied path is blocked. If not, go to [Recover the hub](../../runbooks/hub-spoke-platform.md#recover-the-hub).
+14. Rehearse restoration of the hub in a test environment, using the last two steps of [Recover the hub](../../runbooks/hub-spoke-platform.md#recover-the-hub) and your command record. Write the dated record the runbook describes. It worked if the record shows the hub, peerings and routes rebuilt and each approved path tested. If not, fix the record or the steps and rehearse again.
 
 ## Requirement inheritance
 
 Standard: [Hub-spoke platform](../../standards/hub-spoke-platform.md). The hub and every spoke also meet the
-[Virtual Network standard](../../standards/virtual-network.md). Its lines still apply and are not listed here.
+[Virtual Network standard](../../standards/virtual-network.md). Its lines still apply. The Reason column cites a VNet line where this pattern relies on one.
 Inherited here means a build step or runbook task delivers it, not that it is met. Guardrail coverage is in the
 [coverage register](../../standards/all-resources/coverage.yaml). Nothing is excepted or not followed.
 
 | ID | Disposition | Reason |
 | --- | --- | --- |
-| HUB-STD-001 | Inherited | Build step 2. |
-| HUB-STD-002 | Inherited | Build step 6. |
-| HUB-STD-003 | Inherited | Build steps 2 and 5. Default is no path. |
-| HUB-STD-004 | Inherited | Build step 5. |
-| HUB-STD-005 | Inherited | Build step 7. |
-| HUB-STD-006 | Inherited | Build step 8. It applies when a spoke needs a name hosted elsewhere. |
-| HUB-STD-007 | Inherited | Build step 6 leaves it off. |
-| HUB-STD-008 | Inherited | Build step 6 leaves it off. |
-| HUB-STD-009 | Inherited | Build step 3. |
-| HUB-STD-010 | Not applicable | The pattern creates no gateway or firewall. Their rows own the subnet sizes. |
-| HUB-STD-011 | Inherited | Build step 2. |
-| HUB-STD-012 | Inherited | Build step 9. |
-| HUB-STD-013 | Inherited | One hub for one region. See the multi-region row in "Do not use it when". |
-| HUB-STD-014 | Inherited | Build step 4. |
-| HUB-STD-015 | Not applicable | The pattern creates no zonal hub service. The firewall and gateway rows own zones. |
-| HUB-STD-016 | Inherited | Build step 11. Only VNets and subnets have code today. |
-| HUB-STD-017 | Inherited | [Recover the hub](../../runbooks/hub-spoke-platform.md#recover-the-hub). The interval is an input. |
-| HUB-STD-018 | Inherited | Build step 10. |
-| HUB-STD-019 | Inherited | Build step 10 and [Check monitoring](../../runbooks/hub-spoke-platform.md#check-monitoring). |
-| HUB-STD-020 | Inherited | Build step 10. The Network Watcher row owns the design. |
-| HUB-STD-021 | Not applicable | The pattern creates no hub service with diagnostic settings. The firewall and gateway rows own them. |
-| HUB-STD-022 | Inherited | Build step 11. |
-| HUB-STD-023 | Inherited | Build step 1. |
-| HUB-STD-024 | Inherited | [Add a spoke](../../runbooks/hub-spoke-platform.md#add-a-spoke). |
-| HUB-STD-025 | Inherited | [Remove a spoke](../../runbooks/hub-spoke-platform.md#remove-a-spoke). |
-| HUB-STD-026 | Inherited | Add a spoke, step 2. |
-| HUB-STD-027 | Inherited | Add a spoke, step 2. |
-| HUB-STD-028 | Inherited | Build step 7. |
-| HUB-STD-029 | Inherited | Build step 6 and the state backend input. |
-| HUB-STD-030 | Inherited | Change a peering, route or rule, step 1. |
-| HUB-STD-031 | Inherited | Build step 12 and Change a peering, route or rule, step 5. |
-| HUB-STD-032 | Inherited | [Review drift](../../runbooks/hub-spoke-platform.md#review-drift). |
-| HUB-STD-033 | Inherited | Build step 11. |
-| HUB-STD-034 | Inherited | [Check monitoring](../../runbooks/hub-spoke-platform.md#check-monitoring), last step. |
+| HUB-STD-001 | Inherited | Address plan: Build step 2. Overlap with connected networks is VNET-STD-001. |
+| HUB-STD-002 | Inherited | Two-way peering: Build step 7. |
+| HUB-STD-003 | Inherited | Spoke-to-spoke paths: Build steps 2 and 5. Default is no path. |
+| HUB-STD-004 | Inherited | Deny rules: Build step 5. |
+| HUB-STD-005 | Inherited | Return routes: Build step 8. It applies when a path runs through a hub firewall or appliance. |
+| HUB-STD-006 | Inherited | Name resolution: Build step 9. It applies when a spoke needs a name hosted elsewhere. |
+| HUB-STD-007 | Inherited | Forwarded traffic: Build step 7 leaves it off. |
+| HUB-STD-008 | Inherited | Gateway transit: Build step 7 leaves it off. |
+| HUB-STD-009 | Inherited | Hub contents: Build step 3. |
+| HUB-STD-010 | Not applicable | Reserved subnet size: The pattern creates no gateway or firewall. Their rows own the subnet sizes. |
+| HUB-STD-011 | Inherited | Spare address space: Build step 2. |
+| HUB-STD-012 | Inherited | Write access: Build step 10. The open risk for deny rules and route table associations is in the standard. |
+| HUB-STD-013 | Inherited | One hub per region: Build step 2 lists each region and repeats the hub steps for each. See the multi-region row in "Do not use it when". |
+| HUB-STD-014 | Inherited | Same-region hub: Build step 4. |
+| HUB-STD-015 | Not applicable | Availability zones: The pattern creates no zonal hub service. The firewall and gateway rows own zones. |
+| HUB-STD-016 | Inherited | Rebuild from record: Build step 12. Only VNets and subnets have code today. A command record or export covers the rest until code exists. |
+| HUB-STD-017 | Inherited | Recovery rehearsal: Build step 14 and [Recover the hub](../../runbooks/hub-spoke-platform.md#recover-the-hub), last step. The interval is an input. |
+| HUB-STD-018 | Inherited | Change alerts: Build step 6. |
+| HUB-STD-019 | Inherited | Peering check: Build step 11 and [Check monitoring](../../runbooks/hub-spoke-platform.md#check-monitoring). |
+| HUB-STD-020 | Inherited | Connection monitor: Build step 11 creates one for each approved flow. The Network Watcher row owns the design. |
+| HUB-STD-021 | Inherited | Diagnostic logs: Build step 6 covers the hub VNet. The firewall and gateway rows own the diagnostic settings of their services. |
+| HUB-STD-022 | Inherited | DDoS decision: Build step 12. |
+| HUB-STD-023 | Inherited | Named owners: Build step 1. |
+| HUB-STD-024 | Inherited | Onboarding record: [Add a spoke](../../runbooks/hub-spoke-platform.md#add-a-spoke). |
+| HUB-STD-025 | Inherited | Spoke removal: [Remove a spoke](../../runbooks/hub-spoke-platform.md#remove-a-spoke). |
+| HUB-STD-026 | Inherited | Peering limit: Add a spoke, step 2. |
+| HUB-STD-027 | Inherited | Route limit: Add a spoke, step 2. |
+| HUB-STD-028 | Inherited | Route table owner: Build step 8. It applies when a route table is in use. |
+| HUB-STD-029 | Inherited | Peering state: Build step 7 and the state backend input. It applies when Terraform manages a peering. |
+| HUB-STD-030 | Inherited | Change review: Change a peering, route or rule, step 1. |
+| HUB-STD-031 | Inherited | Path tests: Build step 13 and Change a peering, route or rule, step 5. |
+| HUB-STD-032 | Inherited | Drift review: [Review drift](../../runbooks/hub-spoke-platform.md#review-drift). |
+| HUB-STD-033 | Inherited | Cost allocation: Build step 12. |
+| HUB-STD-034 | Inherited | Cost review: [Check monitoring](../../runbooks/hub-spoke-platform.md#check-monitoring), last step. |
 
 ## Run it
 
-The network operator owns the hub, peerings and route tables. Each spoke owner owns its VNet's flows and workload controls.
+The network operator owns the hub, peerings and route tables, and applies rule changes on peered subnets. Each spoke owner owns its VNet's flow list and workload controls and requests rule changes.
 The governance owner owns tag values and cost allocation. Operations owns alerts and recovery rehearsals.
 
 | Alert | Signal | Note |
 | --- | --- | --- |
 | Peering, route table or group changed | Activity log alert rule. See [Check monitoring](../../runbooks/hub-spoke-platform.md#check-monitoring) | It reports who changed it, not whether it was approved. Compare with the change record |
 | Peering not `Connected` | No verified alert signal. Use the manual check in the runbook | Do not assume an alert exists |
-| Approved flow fails | Connection monitor, if you create one | Cost and design belong to the Network Watcher row |
+| Approved flow fails | Connection monitor created in build step 11 | Cost and design belong to the Network Watcher row |
 
-| Change | How to do it safely |
-| --- | --- |
-| Add or retire a spoke | [Add a spoke](../../runbooks/hub-spoke-platform.md#add-a-spoke) and [Remove a spoke](../../runbooks/hub-spoke-platform.md#remove-a-spoke). The network operator approves |
-| Change a peering, route or rule | [Change a peering, route or rule](../../runbooks/hub-spoke-platform.md#change-a-peering-route-or-rule). Test allowed and denied paths after |
-| Change an address range of a peered network | [Change the address space of a peered network](../../runbooks/hub-spoke-platform.md#change-the-address-space-of-a-peered-network). Microsoft says resizing causes no downtime on the space already peered, but each remote peering must be synced. See [Microsoft's page on peered address space](https://learn.microsoft.com/azure/virtual-network/update-virtual-network-peering-address-space), checked 2026-12-10 |
-
-Recovery is in [Recover the hub](../../runbooks/hub-spoke-platform.md#recover-the-hub). It is untested.
+Changes follow the [runbook](../../runbooks/hub-spoke-platform.md): add or retire a spoke, change a peering, route or rule,
+and change an address range. Recovery is in [Recover the hub](../../runbooks/hub-spoke-platform.md#recover-the-hub). It is untested.
 
 ## Gaps and limits
 
 - No Terraform composes the platform. Peerings, route tables and rules have no code, no Checkov check, no OPA policy and no Azure Policy definition.
 - GR-001 checks subnet group association and default outbound access only. Nothing checks deny rules, peering, routes or reachability.
+- Nothing stops a spoke owner from removing a spoke deny rule or detaching a route table except the role limit in build step 10. No Azure Policy deny exists for either. This is an open risk owned by the security owner (HUB-STD-012).
+- Peerings and route tables rely on a command record or export until code exists (HUB-STD-016). The network owner has not accepted this interim control.
 - Nothing was deployed or tested in Azure. The Microsoft Learn pages cited here were checked on 2026-12-10, but no quoted claim is recorded in `sources/claims/` yet. Azure property names, the HUB-STD-010 subnet size and the DNS statement in HUB-STD-006 are unverified.
 - Two Microsoft pages disagree on the route limit per route table. A person records the limit that applies (HUB-STD-027).
 - Firewall, gateway, DNS, private endpoints and multi-region recovery are not covered.

@@ -19,12 +19,19 @@ Operation of one regional hub VNet and its peered spoke VNets, built from the
 [standard](../standards/hub-spoke-platform.md). It covers change, monitoring, drift
 review and recovery of peerings, route tables, rules and address planning.
 
+Terms. A **VNet** is a virtual network. A **hub** is the VNet that holds shared
+network services. A **spoke** is a consumer's VNet. A **peering** is a direct link
+between two VNets. An **NSG** is a network security group, a set of allow and deny
+rules. The **flow matrix** is the approved list of traffic flows. **GR-001** is the
+guardrail that checks each subnet has an NSG and has default outbound access off.
+
 Each VNet and its subnets are managed by the
 [VNet module](../../infra/terraform/modules/networking/virtual-network/README.md) and
 operated with the [VNet runbook](virtual-network.md). Firewall, gateway, DNS,
 private endpoints and NAT gateways belong to other rows and are not covered.
-No code creates peerings or route tables yet, so steps that change them are done by
-hand or with code you write.
+No code creates peerings or route tables yet. Steps that change them are done by
+hand or with code you write. Until code exists, the change record is the
+[command record](#prerequisites) described below.
 
 ## Data loss and one-way choices
 
@@ -41,8 +48,11 @@ None of these steps deletes stored data. These steps cut traffic or are hard to 
   [peered address space page](https://learn.microsoft.com/azure/virtual-network/update-virtual-network-peering-address-space)
   (checked 2026-12-10).
 - **A route table change can drop traffic or bypass inspection.** The network
-  operator approves it. Apply it only from a reviewed plan.
+  operator approves it. Apply it only from a reviewed plan, or from reviewed
+  commands where no code exists.
 - **Removing a deny rule opens a path.** The security owner approves it.
+- **Peerings and route tables built by hand are lost if the command record is lost.**
+  Keep the record as described under Prerequisites.
 
 ## Roles
 
@@ -62,14 +72,25 @@ Generic roles. No person or team is assigned.
 Check each one before an incident.
 
 - An approved address plan and flow matrix. Expected: both exist and name an owner.
-- Code and protected state for the hub, peerings and route tables
-  (HUB-STD-016). Expected: a plan from stored code shows no changes. If it
-  does, resolve that first.
+  If not, stop and ask the network owner.
+- Code and protected state for the VNets and subnets (HUB-STD-016). Expected: a
+  plan from stored code shows no changes. If it does, resolve that first.
+- A command record for everything built by hand, which today means every peering,
+  route table, route table association and NSG rule. Keep it outside source
+  control with restricted access. It holds the exact commands run, with the values
+  used, the date and who ran them. An ARM or Bicep export of the resource, taken
+  after each change, is an accepted alternative. Expected: the latest entry for
+  each peering and route table matches the live resource when you list it. If it
+  does not, find out who changed it and update the record or the resource. Replace
+  this record with code when code exists (#52).
 - Write access limited to the network operator group (HUB-STD-012). Expected: a
-  spoke owner's write to a route table is refused.
+  spoke owner's write to a route table, a peering, an NSG deny rule and a subnet's
+  route table association is each refused. If not, tell the security owner.
 - A test client in each spoke and in the hub, and your Azure CLI sign-in with read
-  access to all of them.
-- Alerts from [Check monitoring](#check-monitoring), in place.
+  access to all of them. Expected: you can sign in and list each VNet. If not,
+  ask the network operator for access.
+- Alerts from [Check monitoring](#check-monitoring), in place. Expected: step 1 of
+  that section passes. If not, create them before changing anything.
 
 ## Signals
 
@@ -96,27 +117,54 @@ When to use this: a consumer asks to connect a new network.
    owner records the limit that applies. Expected: no overlap and room under every
    limit. If not, return the request to the network owner.
 3. Create the spoke VNet with the VNet module, in the hub's region (HUB-STD-014).
-   Expected: the plan passes the VNet checks and the subnets exist.
-4. Add the deny rules for peered traffic outside the flow matrix, then the allow
-   rules for approved flows (HUB-STD-004). Expected: each group lists the deny
-   rule with a higher priority than the default allow rules.
-5. Create the peering in both directions, with `--allow-vnet-access` set (the Azure
+   Expected: the plan passes the VNet checks and the subnets exist. If not, fix the
+   plan and do not apply it.
+4. Add the deny rules for peered traffic outside the flow matrix first, then the allow
+   rules for approved flows (HUB-STD-004). Give each deny rule a higher priority than
+   the default allow rules, and each allow rule a higher priority than the deny rule
+   it carves out of. Do not use the `VirtualNetwork` tag alone as the source or
+   destination of a deny rule, because that can also block traffic inside the spoke.
+   Use the peered address ranges, or put an allow rule for the spoke's own range at a
+   higher priority than the deny rule. Expected: each group lists the deny rule with a
+   higher priority than the default allow rules, and a test between two subnets of
+   the spoke still works. If not, correct the rule order before peering.
+5. Turn on virtual network flow logs for the spoke VNet, and check that the activity
+   log alert rules cover the spoke's resource group (HUB-STD-018, VNET-STD-004).
+   Expected: the flow log setting shows enabled and the alert rules list the spoke's
+   resource group. If not, fix them before you peer, so the first traffic is logged.
+6. Create the peering in both directions, as a member of the network operator group
+   (HUB-STD-012), with `--allow-vnet-access` set (the Azure
    CLI defaults it to false) and with forwarded traffic and gateway transit off
-   unless a recorded path needs them (HUB-STD-002, 004, 007, 008). Microsoft's
+   unless a recorded path needs them (HUB-STD-002, 007, 008). Microsoft's
    example also passes `--allow-forwarded-traffic`. Leave it out unless a recorded
    path needs it. A spoke that uses a hub gateway needs forwarded traffic allowed.
-   Run `az network vnet peering list --resource-group <resource-group> --vnet-name <vnet-name> --query "[].{name:name, state:peeringState, vnetAccess:allowVirtualNetworkAccess}" --output table`
-   on each side. Expected: both rows show `Connected` and `vnetAccess` is `True`.
-   If not, check that both directions exist.
-6. Create the forward and return routes and attach the route table with the module's
-   `route_table_id` (HUB-STD-005, 028). Expected: effective routes on a test
-   network interface in the spoke and in the hub show the designed next hops.
-7. Check name resolution if a spoke needs names hosted elsewhere (HUB-STD-006).
-   Expected: each required name returns the designed address from the spoke test client.
-8. Test one allowed and one denied path (HUB-STD-031). Expected: the allowed path
-   is reachable and the denied path is blocked. If not, go to
-   [Recover the hub](#recover-the-hub).
-9. Record the owner and the approvals (HUB-STD-023). Expected: the platform record lists the spoke.
+   Run `az network vnet peering list --resource-group <resource-group> --vnet-name <vnet-name> --query "[].{name:name, state:peeringState, vnetAccess:allowVirtualNetworkAccess, forwarded:allowForwardedTraffic, gatewayTransit:allowGatewayTransit, remoteGateways:useRemoteGateways}" --output table`
+   on the hub and on the spoke. Expected: both rows show `Connected` and `vnetAccess` is
+   `True`. `forwarded` is `False` on both sides. `gatewayTransit` is `False` on the hub's
+   row and `remoteGateways` is `False` on the spoke's row, unless a recorded path needs
+   them. If not, check that both directions exist and fix the setting. Add the commands
+   you ran to the command record.
+7. If a path runs through a hub firewall or appliance, create the forward and return
+   routes and attach the route table with the module's `route_table_id`
+   (HUB-STD-005, 028). Skip this step if no path needs a route. Expected: effective
+   routes on a test network interface in the spoke and in the hub show the designed
+   next hops. If not, correct the route table and test again. Add the commands to the
+   command record.
+8. Check name resolution if a spoke needs names hosted elsewhere (HUB-STD-006). Skip
+   this step if none does. Record at least each name, where it is hosted, the resolver
+   the spoke uses and the zone owner. Expected: each required name returns the
+   designed address from the spoke test client. If not, check the resolver record
+   against the failing name.
+9. Create a connection monitor test group for each approved flow that involves the
+   spoke, with an alert on failure (HUB-STD-020). Expected: each test shows passing.
+   If not, check the peering, the rules and the routes. Whether Network Watcher tests
+   work from subnets with default outbound access off is not settled. If a test cannot
+   run for that reason, record it and rely on step 10.
+10. Test one allowed and one denied path (HUB-STD-031). Expected: the allowed path
+    is reachable and the denied path is blocked. If not, go to
+    [Recover the hub](#recover-the-hub).
+11. Record the owner and the approvals (HUB-STD-023). Expected: the platform record
+    lists the spoke. If not, add it before you close the request.
 
 ## Change a peering, route or rule
 
@@ -125,18 +173,27 @@ When to use this: any change to a peering, route table or network security group
 1. Compare each path the change adds or removes with the approved flow matrix
    (HUB-STD-030). Expected: every path is in the matrix, and no spoke-to-spoke path
    appears unless the matrix names it (HUB-STD-003). If not, stop.
-2. Confirm one owner and one state manage the resource (HUB-STD-028, 029).
-   Expected: the owner is named and the resource is in one state. If not, stop.
-3. Create a plan, save it to a file and read it. Expected: no unplanned deletion or
-   replacement of a peering, route table or VNet. If any, reject the plan.
-4. Get the network operator's approval, then apply that saved plan only.
-   Expected: the apply finishes with no error.
+2. Confirm one owner manages the resource, and one state holds it if code manages it
+   (HUB-STD-028, 029). Expected: the owner is named and the resource is in one state
+   or in the command record. If not, stop.
+3. Where code exists, create a plan, save it to a file and read it. Where none exists,
+   write the exact commands in the change record. Expected: no unplanned deletion or
+   replacement of a peering, route table or VNet. If any, reject the plan or the
+   commands.
+4. Get the network operator's approval. If the change removes a deny rule or opens a
+   path, also get the security owner's approval. A second person who did not write the
+   change reads the plan or commands and approves. Then apply that saved plan or those
+   commands only. Expected: every approval is recorded and the apply finishes with no
+   error. If an approval is missing, do not apply. If the apply fails, follow
+   [Rollback](#rollback).
 5. Test one allowed path and one denied path from a test client (HUB-STD-031).
    Use [connection troubleshoot](https://learn.microsoft.com/azure/network-watcher/connection-troubleshoot-manage)
    and open new connections, because a rule change affects new connections only.
    Expected: the allowed path is reachable and the denied path is blocked. If not,
    follow [Rollback](#rollback).
-6. Keep the plan, approval and test result as evidence. Expected: all three are stored.
+6. Keep the plan or commands, approvals and test result as evidence, and update the
+   command record. Expected: all of them are stored. If not, store them before you
+   close the change.
 
 ## Change the address space of a peered network
 
@@ -145,6 +202,7 @@ Sources: the
 [peering overview](https://learn.microsoft.com/azure/virtual-network/virtual-network-peering-overview) and the
 [peered address space page](https://learn.microsoft.com/azure/virtual-network/update-virtual-network-peering-address-space),
 checked on 2026-12-10. The feature does not support peering with a classic virtual network.
+This section is the only place that holds the resize detail. The pattern and the standard link here.
 
 1. Get the network owner's approval and update the address plan first (HUB-STD-001, 011).
    Expected: the new range does not overlap any range in the plan, any connected network or any
@@ -152,19 +210,20 @@ checked on 2026-12-10. The feature does not support peering with a classic virtu
 2. If you delete a range, confirm it is empty. Expected: no subnet or resource uses it. If not, stop.
 3. Change the address space on the VNet, from reviewed code where code exists. Expected: the
    change finishes with no error. Microsoft says traffic on the space that is already peered
-   keeps flowing during the change.
+   keeps flowing during the change. If it fails, stop and keep the error text.
 4. Sync the peering on each remote VNet, one peering at a time. In the portal or Azure PowerShell,
    follow the peering overview. With the Azure CLI, run
    `az network vnet peering sync --resource-group <resource-group> --vnet-name <remote-vnet-name> --name <peering-name>`
    or `az network vnet peering update --resource-group <resource-group> --vnet-name <remote-vnet-name> --name <peering-name> --sync-remote`.
    Expected: the command finishes with no error and the peering still shows `Connected`.
    If not, do not change another range until you know why.
-5. List the peerings on each side with the command in [Add a spoke](#add-a-spoke), step 5.
+5. List the peerings on each side with the command in [Add a spoke](#add-a-spoke), step 6.
    Expected: every row shows `Connected`. Whether the list shows the new range is not
-   confirmed, so also read the remote VNet's peering in the portal.
+   confirmed, so also read the remote VNet's peering in the portal. If a row is not
+   `Connected`, go to [Recover the hub](#recover-the-hub).
 6. Update the routes, rules and flow matrix that refer to the new range (HUB-STD-005, 004), then test
    one allowed and one denied path (HUB-STD-031). Expected: the allowed path is reachable and the
-   denied path is blocked.
+   denied path is blocked. If not, follow [Rollback](#rollback).
 
 ## Check monitoring
 
@@ -176,11 +235,11 @@ Run it at the interval the operations owner sets.
 2. Change a test route table tag, or another harmless property, in a test spoke. Expected:
    the alert reaches the named owner. If not, fix the rule before relying on it.
 3. List the peerings on the hub and each spoke with the command in
-   [Add a spoke](#add-a-spoke), step 5 (HUB-STD-019). Expected: every row shows
+   [Add a spoke](#add-a-spoke), step 6 (HUB-STD-019). Expected: every row shows
    `Connected`. If not, go to [Recover the hub](#recover-the-hub).
 4. Confirm virtual network flow logs arrive for the hub and each spoke (NSG flow logs
-   retire on 2027-09-30), and that any connection monitor shows
-   each approved flow as passing (HUB-STD-020). Expected: records are recent. If not, check the
+   retire on 2027-09-30), and that each approved flow's connection monitor test shows
+   passing (HUB-STD-020). Expected: records are recent. If not, check the
    flow log settings and the storage account.
 5. Review peering data volume and hub service charges against the allocation rule
    (HUB-STD-033, 034). Expected: each charge has an owner and any rise has an explanation.
@@ -190,19 +249,25 @@ Run it at the interval the operations owner sets.
 
 Run it at the interval the operations owner sets (HUB-STD-032).
 
-1. Create a plan from the stored code for the hub, peerings and route tables.
-   Expected: no changes. If there are changes, check the activity log for who made them
-   and whether an approved change explains each one. Do not apply a plan to hide a drift
-   that may be an emergency fix.
+1. Create a plan from the stored code for the VNets and subnets. For peerings, route
+   tables and rules with no code, list each live resource and compare it with the
+   latest command record or export. Expected: no changes and no differences. If there
+   are some, check the activity log for who made them and whether an approved change
+   explains each one. Do not apply a plan to hide a drift that may be an emergency fix.
 2. List the peerings and settings, then compare them with the record. Expected: forwarded
-   traffic and gateway transit are off except where recorded.
+   traffic and gateway transit are off except where recorded. If not, tell the network
+   operator and record the difference in step 6.
 3. Read the effective routes and security rules on a test network interface in each
-   spoke. Expected: next hops match the design and the deny rules are present.
+   spoke. Expected: next hops match the design and the deny rules are present. If a deny
+   rule is missing, tell the security owner at once and treat it as an open path.
 4. List the resources in the hub (HUB-STD-009). Expected: only shared network
    services appear. If a workload resource appears, raise it with the network owner.
 5. Check each peering against onboarding records and the retired spokes list
-   (HUB-STD-025). Expected: no peering without a record or to a retired spoke.
-6. Record differences and their owners. Expected: each has an owner and a date.
+   (HUB-STD-025). Expected: no peering without a record or to a retired spoke. If one
+   exists, follow [Remove a spoke](#remove-a-spoke) or ask the network owner for the
+   missing record.
+6. Record differences and their owners. Expected: each has an owner and a date. If not,
+   ask the network operator to name an owner.
 
 ## Recover the hub
 
@@ -211,41 +276,67 @@ route table or rule was changed wrongly, or the hub configuration is lost.
 Recovery was never tested. Rehearse it at the interval the operations owner sets
 (HUB-STD-017).
 
-1. Record what is affected and when it began. Expected: the notes name the spokes and paths.
+1. Record what is affected and when it began. Expected: the notes name the spokes and
+   paths. If not, ask the spoke owners which paths fail.
 2. Check the symptom against the cause.
-   - **Peering removed or not `Connected`:** recreate both directions. Expected: both
-     rows show `Connected`.
-   - **Wrong route or rule:** reapply the last approved version from code as a saved plan.
-     Expected: effective routes match the design. A rule change affects new connections only.
+   - **Peering removed or not `Connected`:** recreate both directions from code or
+     from the command record. Expected: both rows show `Connected`. If not, check the
+     address ranges for overlap and the record for the settings used.
+   - **Wrong route or rule:** reapply the last approved version, from code as a saved
+     plan, or from the command record or export where no code exists. Expected:
+     effective routes match the design. A rule change affects new connections only. If
+     not, go to step 3.
    - **Names do not resolve:** check the DNS design against the failing name. Expected: it
-     returns the designed address.
+     returns the designed address. If not, ask the owner of the zone or resolver named
+     in the DNS record.
    - **A path is open that should be closed:** contain it with an approved deny rule, keep
      evidence and tell the security owner. Do not open broad rules as a workaround.
-3. If the hub configuration is lost, recover state from the protected backend. Inventory
-   peerings, route tables and dependants before you recreate anything. Rebuild in this order:
-   hub VNet, spoke peerings, route tables, deny and allow rules. Expected: a plan from stored
-   code shows no changes. If code or state is lost too, stop and escalate.
+     Expected: the denied-path test is blocked. If not, tell the security owner at once.
+3. If the hub configuration is lost, recover state from the protected backend for
+   what code manages, and the command record or exports for the rest. Inventory
+   peerings, route tables and dependants before you recreate anything. Rebuild in this
+   order: hub VNet, spoke VNets and NSG rules (deny rules before allow rules), then
+   peerings, then route tables. The deny rules go in before the peerings so no path
+   opens unprotected. Expected: a plan from stored code shows no changes, and each
+   hand-built resource matches its record. If code, state or the record is lost too,
+   stop and escalate.
 4. Test one allowed path and one denied path from each affected spoke (HUB-STD-031).
-   Expected: the allowed path is reachable and the denied path is blocked.
+   Expected: the allowed path is reachable and the denied path is blocked. If not, go
+   back to step 2 for that path.
 5. Hub firewall or gateway failure: restore it through its own row's procedure, then
    check that route next hops still match its address. Expected: the next hops match.
+   If not, correct the route and test again.
+6. After a rehearsal, write the record (HUB-STD-017): the date, who ran it, what was
+   rebuilt, which paths were tested, the result and each gap found. Expected: the
+   record is stored with the evidence and is dated inside the rehearsal interval. If
+   not, the rehearsal does not count.
 
 ## Remove a spoke
 
 When to use this: a spoke retires. Deleting a peering stops traffic at once.
 
-1. Confirm the spoke owner and network owner approve the removal (HUB-STD-025).
-   Expected: both approvals are recorded. If not, stop.
-2. List the flows, routes and rules that refer to the spoke. Expected: the list is complete.
-3. Remove the rules and routes, then the peering in both directions, from reviewed code.
-   Expected: the plan shows only those changes. If it shows more, reject it.
-4. Return the address range to the plan. Expected: the plan shows it as free.
-5. Check no peering, route or rule refers to the spoke. Expected: none does.
+1. Confirm the spoke owner, the network owner and the security owner approve the
+   removal (HUB-STD-025). The security owner approves because rules are removed.
+   Expected: all three approvals are recorded. If not, stop.
+2. List the flows, routes and rules that refer to the spoke. Expected: the list is
+   complete. If not, read the peerings, route tables and NSGs again before you go on.
+3. Remove the peering in both directions first, then the routes, then the rules, from
+   reviewed code or reviewed commands. Expected: the plan or commands show only those
+   changes. If they show more, reject them.
+4. Return the address range to the plan. Expected: the plan shows it as free. If not,
+   ask the network owner to update it.
+5. Check no peering, route or rule refers to the spoke, and update the command record.
+   Expected: none does. If one does, remove it by the same steps.
 
 ## Rollback
 
-- Revert the source change, then create and approve a new plan. Do not apply a stale plan.
-- A deleted peering or route table cannot be undone. Recreate it from code.
+- Where code exists, revert the source change, then create and approve a new plan. Do
+  not apply a stale plan.
+- Where no code exists, use the command record. Run the commands that undo the last
+  change, or recreate the resource from the last export or recorded commands. Have a
+  second person read them before you run them, then update the record.
+- A deleted peering or route table cannot be undone. Recreate it from code, or from the
+  command record until code exists.
 - A rollback must not weaken a deny rule. Use the exception process instead.
 
 ## Not covered
@@ -262,5 +353,7 @@ The owners named in the roles table must write each of these.
 ## Evidence to keep
 
 Keep outside source control, with restricted access: onboarding records, approved
-flow matrices, plans, approvals, path test results, drift reviews, alert test results,
-rehearsal records, cost allocation and incident notes. Protect state, plans and outputs.
+flow matrices, plans, command records and exports, approvals, path test results,
+drift reviews, alert test results, rehearsal records, cost allocation and incident
+notes. Protect state, plans and outputs. The owner of this evidence and its retention
+period are not set here. The adopting organisation must set both.
