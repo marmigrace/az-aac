@@ -1,4 +1,17 @@
 {
+  "architecture/patterns/containers/private-aks.md": {
+    "AKS-STD-001": "67eef86cd7d1",
+    "AKS-STD-002": "935a78256022",
+    "AKS-STD-003": "5b3bb693177c",
+    "AKS-STD-004": "89d0ae24a131",
+    "AKS-STD-005": "24a069b078d7",
+    "AKS-STD-006": "04695f695d2d",
+    "AKS-STD-007": "b534311aa11f",
+    "AKS-STD-008": "77e2ef0ac526",
+    "AKS-STD-009": "7637175a7e16",
+    "AKS-STD-010": "58669aa0d62d",
+    "AKS-STD-011": "120a97a77b11"
+  },
   "architecture/patterns/integration/private-event-hubs.md": {
     "EH-STD-001": "2bc1ed9f0dc9",
     "EH-STD-002": "26cb887f8cd2",
@@ -32,12 +45,34 @@
     "KV-STD-009": "140444278c49",
     "KV-STD-010": "a864e6dc7368"
   },
+  "architecture/runbooks/aks.md": {
+    "AKS-STD-001": "67eef86cd7d1",
+    "AKS-STD-002": "935a78256022",
+    "AKS-STD-003": "5b3bb693177c",
+    "AKS-STD-004": "89d0ae24a131",
+    "AKS-STD-005": "24a069b078d7",
+    "AKS-STD-006": "04695f695d2d",
+    "AKS-STD-007": "b534311aa11f",
+    "AKS-STD-008": "77e2ef0ac526",
+    "AKS-STD-009": "7637175a7e16",
+    "AKS-STD-010": "58669aa0d62d",
+    "AKS-STD-011": "120a97a77b11"
+  },
   "architecture/runbooks/event-hubs.md": {
     "EH-STD-004": "20e5ee6868af",
     "EH-STD-006": "f40b549359d0",
     "EH-STD-009": "d51a47b9fe7d",
     "EH-STD-010": "64292dd7beb7",
     "EH-STD-011": "c943d5efc2d0"
+  },
+  "infra/terraform/modules/containers/kubernetes-service": {
+    "AKS-STD-001": "67eef86cd7d1",
+    "AKS-STD-002": "935a78256022",
+    "AKS-STD-003": "5b3bb693177c",
+    "AKS-STD-004": "89d0ae24a131",
+    "AKS-STD-005": "24a069b078d7",
+    "AKS-STD-008": "77e2ef0ac526",
+    "AKS-STD-009": "7637175a7e16"
   },
   "infra/terraform/modules/integration/event-hubs": {
     "EH-STD-001": "2bc1ed9f0dc9",

@@ -31,7 +31,6 @@ CITED = re.compile(r"(?<![A-Za-z0-9])[A-Z0-9]+[-_](?:STD|REQ)[-_]\d{3}(?![0-9])"
 # complete. Never add one.
 PENDING = {
     "infra/terraform/modules/containers/container-registry",
-    "infra/terraform/modules/containers/kubernetes-service",
     "infra/terraform/modules/data/postgresql-flexible-server",
     "infra/terraform/modules/networking/virtual-network",
     "infra/terraform/modules/security/key-vault",
