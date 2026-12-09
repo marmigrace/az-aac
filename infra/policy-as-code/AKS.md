@@ -16,6 +16,22 @@ match `azapi_resource` and `azapi_update_resource` of type
 | GR-002 | Nothing. No check is supplied. | All encryption and TLS requirements. |
 | GR-003 (`CKV_AAC_AKS_003`) | Four required tags on the cluster and each node pool. | Approved values, node resource group resources, load balancers and disks created by Kubernetes, and cost allocation. |
 
+## Requirement controls
+
+These OPA controls trace to a requirement, not to a guardrail. They have no
+Checkov check or Azure Policy definition.
+
+| Control | Requirement | Denies a plan when | Exception |
+| --- | --- | --- | --- |
+| `AKS_STD_002.rego` | AKS-STD-002 | Microsoft Entra, Azure role-based access control or the local account block is off | None. Adding Kubernetes role-based access control is not denied |
+| `AKS_STD_003.rego` | AKS-STD-003 | The tier is not Standard or Premium | The requirement is for production. A plan does not say which it is, so a Free test cluster is denied too |
+| `AKS_STD_004.rego` | AKS-STD-004 | No system pool of 3 nodes or user pool of 2, each in at least two zones | The standard excepts a region without zones and AKS Automatic. No route is built |
+| `AKS_STD_005.rego` | AKS-STD-005 | The cluster channel is not `patch`, `stable` or `rapid`, or the node OS channel is `None` or unset | None |
+
+`AKS_STD_004.rego` counts a user pool anywhere in the plan, because the cluster
+ID a pool names is unknown in a first plan. It checks an update of a pool only
+when the update states the pool's mode.
+
 ## Node pool tags
 
 Microsoft states that tags set on a cluster
@@ -71,11 +87,14 @@ The three `plan-avm-*.json` fixtures are trimmed from real offline
 `terraform show -json` plans (Terraform 1.17.3) of this module with placeholder
 values. Nothing was deployed.
 
-| Fixture | Module used |
+| Fixture | Plan |
 | --- | --- |
-| `plan-avm-module-asis.json` | Unchanged. Fails GR-003 on the user pool. |
-| `plan-avm-pass.json` | Temporary copy with tags added to the user pool. |
+| `plan-avm-pass.json` | Cluster and pools that meet the checks. |
+| `plan-avm-untagged-pool.json` | A user pool without tags, as an earlier module version planned it. Fails GR-003. |
 | `plan-avm-fail.json` | Temporary copy with a public cluster, node public IPs and incomplete tags. |
+
+`opa/tests/test_aks_planned_cluster.py` runs OPA and Checkov on what the module
+plans now, with mock providers. It needs Terraform and OPA.
 
 ```sh
 opa test infra/policy-as-code/opa/aks -v

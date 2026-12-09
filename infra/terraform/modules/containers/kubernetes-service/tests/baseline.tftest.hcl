@@ -1,4 +1,10 @@
 # IDs are placeholders. Mock providers make no Azure calls.
+#
+# The Azure Verified Module does not output the cluster's or node pools'
+# settings, so a terraform test cannot assert them. Runs named AKS_STD_... here
+# prove only that an input is rejected. The planned settings for AKS-STD-001,
+# 002, 003, 004, 005, 008 and 009 are asserted by
+# infra/policy-as-code/opa/tests/test_aks_planned_cluster.py.
 mock_provider "azapi" {}
 mock_provider "random" {}
 
@@ -67,13 +73,13 @@ run "secure_defaults" {
   }
 }
 
-run "unsafe_tier" {
+run "AKS_STD_003_free_tier_rejected" {
   command = plan
   variables { sku_tier = "Free" }
   expect_failures = [var.sku_tier]
 }
 
-run "no_admin_group" {
+run "AKS_STD_002_no_admin_group_rejected" {
   command = plan
   variables { admin_group_object_ids = [] }
   expect_failures = [var.admin_group_object_ids]
@@ -91,7 +97,13 @@ run "managed_nat_gateway_rejected" {
   expect_failures = [var.outbound_type]
 }
 
-run "two_system_nodes" {
+run "AKS_STD_004_one_user_node_rejected" {
+  command = plan
+  variables { user_node_pool = { vm_size = "example-size", min_count = 1 } }
+  expect_failures = [var.user_node_pool]
+}
+
+run "AKS_STD_004_two_system_nodes_rejected" {
   command = plan
   variables { system_node_pool = { vm_size = "example-size", min_count = 2 } }
   expect_failures = [var.system_node_pool]
@@ -103,13 +115,13 @@ run "bad_subnet" {
   expect_failures = [var.node_subnet_id]
 }
 
-run "single_system_node" {
+run "AKS_STD_004_one_system_node_rejected" {
   command = plan
   variables { system_node_pool = { vm_size = "example-size", min_count = 1 } }
   expect_failures = [var.system_node_pool]
 }
 
-run "missing_tag" {
+run "AKS_STD_008_missing_tag_rejected" {
   command = plan
   variables { tags = { owner = "team" } }
   expect_failures = [var.tags]

@@ -15,14 +15,28 @@ changed(type, after, unknown) := {
 	"change": {"after": after, "after_unknown": unknown},
 }
 
-good_inline := {"name": "system", "enableNodePublicIP": false, "tags": good_tags}
+zones := ["1", "2", "3"]
 
-cluster_after := {"type": cluster_type, "tags": good_tags, "body": {"properties": {
-	"apiServerAccessProfile": {"enablePrivateCluster": true},
-	"agentPoolProfiles": [good_inline],
+good_inline := {
+	"name": "system", "mode": "System", "enableAutoScaling": true, "minCount": 3,
+	"availabilityZones": zones, "enableNodePublicIP": false, "tags": good_tags,
+}
+
+cluster_after := {"type": cluster_type, "tags": good_tags, "body": {
+	"sku": {"name": "Base", "tier": "Standard"},
+	"properties": {
+		"aadProfile": {"managed": true, "enableAzureRBAC": true},
+		"disableLocalAccounts": true,
+		"autoUpgradeProfile": {"upgradeChannel": "stable", "nodeOSUpgradeChannel": "NodeImage"},
+		"apiServerAccessProfile": {"enablePrivateCluster": true},
+		"agentPoolProfiles": [good_inline],
+	},
+}}
+
+pool_after := {"type": pool_type, "body": {"properties": {
+	"mode": "User", "enableAutoScaling": true, "minCount": 2,
+	"availabilityZones": zones, "enableNodePublicIP": false, "tags": good_tags,
 }}}
-
-pool_after := {"type": pool_type, "body": {"properties": {"enableNodePublicIP": false, "tags": good_tags}}}
 
 cluster := changed("azapi_resource", cluster_after, {})
 

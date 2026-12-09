@@ -96,9 +96,19 @@ fi
 
 rg=$SVC_RG
 
+# Every successful exit goes through here. A service with a node group has not
+# finished while that group remains. It is never deleted here: Azure made it.
+finish() {
+  if [[ -n ${SVC_NODE_GROUP:-} && $(az group exists --name "$SVC_NODE_GROUP" --only-show-errors 2>/dev/null) != "false" ]]; then
+    echo "The node resource group $SVC_NODE_GROUP still exists or cannot be checked. This script does not delete it." >&2
+    exit 1
+  fi
+  exit 0
+}
+
 if [[ $(az group exists --name "$rg" --only-show-errors) != "true" ]]; then
   echo "Resource group $rg does not exist. Nothing to delete." >&2
-  exit 0
+  finish
 fi
 
 marker=$(az group show --name "$rg" --query "tags.\"created-by\"" -o tsv --only-show-errors)
@@ -219,10 +229,11 @@ if ((keep_group || leftovers)) || [[ -n $only ]]; then
   fi
   if ((keep_group)); then
     echo "$rg is empty and kept." >&2
-    exit 0
+    finish
   fi
 fi
 
 echo "Deleting $rg (waits until it finishes)." >&2
 az group delete --name "$rg" --yes --only-show-errors
 echo "Deleted. Confirm with: az group exists --name $rg" >&2
+finish
