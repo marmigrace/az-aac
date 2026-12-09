@@ -28,8 +28,8 @@ REGIONS = "|".join([*region_codes(), "example-region"])
 FULL = re.compile(rf"(?:{TYPES})(-[a-z0-9]+)+-(dev|test|prod)-({REGIONS})-\d{{3}}")
 KEY_VAULT = re.compile(r"kv(-[a-z0-9]+)+-(dev|test|prod)-\d{3}")  # 24 character limit
 
-# "log-analytics" is a service name in the test kits, not a resource name.
-NOT_NAMES = {"id-token", "log-analytics"}
+# "log-analytics" and "log-analytics-workspace" are service names in the test kits, not resource names.
+NOT_NAMES = {"id-token", "log-analytics", "log-analytics-workspace"}
 # A name that already exists in Azure and cannot change without rebuilding it.
 EXCEPTIONS = {
     "rg-aactest-platform-test-001": "holds the Terraform state and the GitHub identity",
