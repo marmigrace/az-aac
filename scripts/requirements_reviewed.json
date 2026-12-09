@@ -12,6 +12,26 @@
     "EH-STD-010": "64292dd7beb7",
     "EH-STD-011": "c943d5efc2d0"
   },
+  "architecture/patterns/security/private-key-vault.md": {
+    "KV-REQ-007": "4abc750df753",
+    "KV-REQ-008": "3f07aabe827b",
+    "KV-REQ-009": "df08c02df920",
+    "KV-REQ-010": "d73e9b5e8c25",
+    "KV-REQ-011": "3766069b7778",
+    "KV-REQ-012": "a9a30a3c3e62",
+    "KV-REQ-013": "e7dcf552356b",
+    "KV-REQ-014": "1ebbfe1e53cb",
+    "KV-STD-001": "01b932a7c0c0",
+    "KV-STD-002": "8b0fbcfd34f7",
+    "KV-STD-003": "87f453f29c84",
+    "KV-STD-004": "e28712f0f30c",
+    "KV-STD-005": "5a4ac2b9d2f9",
+    "KV-STD-006": "089711331b5f",
+    "KV-STD-007": "0d3d16dd9514",
+    "KV-STD-008": "eb514607e011",
+    "KV-STD-009": "140444278c49",
+    "KV-STD-010": "a864e6dc7368"
+  },
   "architecture/runbooks/event-hubs.md": {
     "EH-STD-004": "20e5ee6868af",
     "EH-STD-006": "f40b549359d0",

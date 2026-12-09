@@ -27,7 +27,7 @@ not ready for production. Begin at [Start here](#start-here).
 
 **Can you deploy this now?** Not to production. The
 [module](../../../infra/terraform/modules/security/key-vault/README.md) has not
-been tested in Azure, has no policy controls, and every
+been tested in Azure, has only partial policy controls, and every
 [promotion gate](#promotion-gates-and-acceptance) is outstanding. Your
 organisation decides whether a trial is acceptable. For a throwaway test vault,
 set `purge_protection = false` before the first apply and store no real secrets.
@@ -130,7 +130,7 @@ requirements. Existing guardrails apply only within their documented scope.
 
 | Source ID | Source and provenance | Verification |
 | --- | --- | --- |
-| K-S01 | [Programme](../../../TODO.md), agreed 2026-12-08. | Repository files read 2026-12-08. The security Key Vault module exists, with no policy controls and no Azure test. |
+| K-S01 | [Programme](../../../TODO.md), agreed 2026-12-08. | Repository files read 2026-12-08. The security Key Vault module exists, with partial policy controls (read 2026-12-09) and no Azure test run. |
 | K-S02 | [Microsoft secure Key Vault guidance](https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault). | Checked 2026-12-08 for one vault per application, region and environment, least privilege, Azure RBAC over access policies, the private endpoint recommendation, soft delete, purge protection, per-tenant vaults, TLS versions, audit logging, alerts, Defender and backup. Not an organisation requirement. |
 | K-S03 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md). | Repository files read 2026-12-08. Intent is not evidence of enforcement. |
 | K-S04 | [ADR catalogue](../../standards/decisions/README.md), secrets and keys candidate. [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md), Recommended 2026-12-07. | Repository files read 2026-12-08. Neither is an accepted Key Vault decision. |
@@ -363,7 +363,7 @@ acceptance has been supplied. Mitigations below are recommendations.
 
 | Requirement | Pattern and readiness | Platform fit | Dependencies and gap |
 | --- | --- | --- | --- |
-| K-R01–K-R06 | [Private Key Vault pattern](../../patterns/security/private-key-vault.md): guidance. | One vault per application, region and environment. | [Module](../../../infra/terraform/modules/security/key-vault/README.md) exists, with no policy controls and no Azure test. Role assignments, alerts, rotation and recovery are outside it. Audit logging is off unless `diagnostic_settings` is set, so set it for production. |
+| K-R01–K-R06 | [Private Key Vault pattern](../../patterns/security/private-key-vault.md): buildable. | One vault per application, region and environment. | [Module](../../../infra/terraform/modules/security/key-vault/README.md) exists, with [partial policy controls](../../../infra/policy-as-code/KeyVault.md) and no Azure test run. Role assignments, alerts, rotation and recovery are outside it. Audit logging is off unless `diagnostic_settings` is set, so set it for production. |
 | K-R03 | [VNet pattern](../../patterns/networking/virtual-network.md): buildable. Module and root exist. | Potential network building block only. It is not a private endpoint or DNS solution. | Network owner must verify subnet, DNS and paths. No end-to-end network evidence. |
 
 ## Well-Architected Framework and evidence
@@ -422,8 +422,8 @@ product-specific behaviour still need primary-source verification.
 A [Key Vault module](../../../infra/terraform/modules/security/key-vault/README.md)
 and [single-service root](../../../infra/terraform/examples/key-vault/README.md)
 exist. They have mock-provider tests only, which simulate Azure instead of
-calling it. There are no policy controls and no Azure test. No Terragrunt
-entrypoint exists.
+calling it. [Policy controls](../../../infra/policy-as-code/KeyVault.md) are
+partial, and no Azure test has run. No Terragrunt entrypoint exists.
 The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md)
 is scaffolding only. Future engineering must agree operator inputs, versions,
 protected state and backend ownership, and recovery. Do not put secret values in
@@ -437,12 +437,15 @@ Compose across domains only in the reference landing-zone root.
 
 | Requirement and guardrail | Checkov | OPA and unit tests | Azure Policy and assignment | Coverage, evidence and owner |
 | --- | --- | --- | --- | --- |
-| K-R03, [GR-001](../../standards/all-resources/GR-001-network-isolation.md): network isolation | No Key Vault check identified. | No Key Vault policy or test identified. | No Key Vault definition or assignment evidence identified. | [ACR public-access control](../../../infra/policy-as-code/ACR.md) is ACR-only. It does not prove vault private endpoint, DNS, flows or access. Network and policy owners need service-specific checks and path tests. |
-| K-R02–K-R03, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md): encryption and secure credential use | No Key Vault check identified. | No Key Vault policy or test identified. | No Key Vault definition or assignment evidence identified. | ACR admin check is not vault encryption, TLS, identity or key-lifecycle coverage. Security, vault and policy owners must assess service settings and consumer paths. |
-| K-R06, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md): taggable resources | No Key Vault check identified. | No Key Vault policy or test identified. | No Key Vault definition or assignment evidence identified. | [ACR](../../../infra/policy-as-code/ACR.md) and [VNet](../../../infra/policy-as-code/VNet.md) tag checks are examples of partial, resource-specific checks. The [coverage register](../../standards/all-resources/coverage.yaml) lists the others. None covers the vault, so verify vault tag support, values and allocation separately. Governance and policy owners. |
+| K-R03, [GR-001](../../standards/all-resources/GR-001-network-isolation.md): network isolation | `CKV_AAC_KV_001`: public network access disabled. | Matching rule and unit tests. | Definition exists, defaults to Audit, not assigned. | Partial. It does not prove vault private endpoint, DNS, flows or access. Network and policy owners need path tests. |
+| K-R02–K-R03, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md): encryption and secure credential use | No Key Vault GR-002 check. | No Key Vault GR-002 rule or test. | No Key Vault GR-002 definition. | Nothing checks vault encryption, TLS or key lifecycle. Security, vault and policy owners must assess service settings and consumer paths. |
+| K-R06, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md): taggable resources | `CKV_AAC_KV_003`: four tags on the vault and private endpoint. | Matching rule and unit tests. | Definition exists, defaults to Audit, not assigned. | Partial. Approved values and allocation are not checked. Governance and policy owners. |
 
-The [coverage register](../../standards/all-resources/coverage.yaml) records no Key Vault
-control for any guardrail. No commands were run for this document. No test
+The [coverage register](../../standards/all-resources/coverage.yaml) records
+partial Key Vault controls for GR-001 and GR-003, and none for GR-002.
+[Requirement controls](../../../infra/policy-as-code/KeyVault.md#requirement-controls)
+also check the firewall bypass, role-based access control and purge protection on
+a plan. No commands were run for this document. No test
 revision or result is recorded, and no live assignment or enforcement is
 evidenced. Coordinate controls through the repository owner. A matching ID alone
 is not coverage.

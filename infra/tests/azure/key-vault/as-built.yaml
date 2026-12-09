@@ -1,0 +1,56 @@
+# What scripts/check_as_built.py reads back from Azure for each Key Vault
+# requirement. Every requirement in the standard is either checked here or listed
+# under not_checked with the reason.
+standard: architecture/standards/key-vault.yaml
+resource_output: id
+api_version: "2026-02-01"
+checks:
+  - requirement: KV-STD-002
+    path: properties.publicNetworkAccess
+    equals: Disabled
+  - requirement: KV-STD-002
+    path: properties.privateEndpointConnections
+    any:
+      path: properties.privateLinkServiceConnectionState.status
+      equals: Approved
+  - requirement: KV-STD-003
+    path: properties.networkAcls.bypass
+    equals: None
+  - requirement: KV-STD-004
+    path: properties.enableRbacAuthorization
+    equals: true
+  - requirement: KV-STD-005
+    path: properties.enablePurgeProtection
+    equals: true
+  - requirement: KV-STD-007
+    path: tags
+    keys_not_empty: [cost_centre, owner, environment, data_classification]
+  - requirement: KV-STD-008
+    read: /providers/Microsoft.Authorization/locks
+    api_version: "2020-05-01"
+    path: value
+    any:
+      all:
+        - path: properties.level
+          equals: CanNotDelete
+        - path: id
+          starts_with: "{resource}/providers/Microsoft.Authorization/locks/"
+  - requirement: KV-STD-009
+    path: properties.softDeleteRetentionInDays
+    equals: 7
+notes:
+  KV-STD-002: approved connection only, DNS resolution is not read back
+  KV-STD-007: vault tags only, private endpoint tags are proved at plan time
+  KV-STD-009: the test chooses 7 days, an adopter chooses its own period
+not_checked:
+  KV-STD-001: one test vault shows nothing about vaults per application, region and environment
+  KV-STD-006: the test deploys no log destination or alert
+  KV-STD-010: Defender for Key Vault is a subscription plan, which the test does not change
+  KV-REQ-007: the check reads the vault only, private endpoint tags are checked on the plan
+  KV-REQ-008: the module creates no role assignments
+  KV-REQ-009: the test stores no secret, key or certificate
+  KV-REQ-010: the test rehearses no recovery and never recovers a vault
+  KV-REQ-011: the test runs no consumer or load
+  KV-REQ-012: no recovery targets are agreed
+  KV-REQ-013: the test deploys no alert
+  KV-REQ-014: the check does not read the API versions other tooling uses
