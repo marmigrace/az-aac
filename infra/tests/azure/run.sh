@@ -5,8 +5,8 @@
 # reason. What differs between services is in <service>/service.sh.
 #
 # Usage: ./run.sh <service> <location> <suffix> <subscription> <work-dir> [--keep-group]
-#   service       event-hubs, virtual-network, container-registry, key-vault or
-#                 kubernetes-service
+#   service       event-hubs, virtual-network, container-registry, key-vault,
+#                 kubernetes-service or postgresql-flexible-server
 #   location      Azure region name, for example australiaeast
 #   suffix        three-digit instance, for example 001
 #   subscription  Name or ID of the test subscription you expect to be signed in to
@@ -278,10 +278,34 @@ step3() {
 step4() {
   local log=$WORK/step4.log added
   APPLIED=1
-  if ! tfq "$log" apply "$WORK/plan.tfplan"; then
+  # SVC_APPLY_ARGS: extra terraform apply options a service sets in service.sh.
+  # Unset for most services, so they apply as before.
+  if ! tfq "$log" apply ${SVC_APPLY_ARGS[@]+"${SVC_APPLY_ARGS[@]}"} "$WORK/plan.tfplan"; then
     show_tail "$log"
-    record 4 apply FAIL "terraform apply failed. Teardown will destroy what was made."
-    return 1
+    # A service that defines svc_wait_ready gets one retry when Azure said the
+    # server was busy. The saved plan is stale after a partial apply, so plan
+    # again. The new plan may only add: it finishes the approved plan and
+    # never changes or destroys anything. A second failure is a FAIL.
+    if declare -F svc_wait_ready >/dev/null && grep -q 'ServerIsBusy' "$log"; then
+      svc_wait_ready 4 apply || return 1
+      echo "The apply hit ServerIsBusy. The server is Ready again, so the kit plans and applies once more."
+      log=$WORK/step4-retry.log
+      if ! tfq "$WORK/step4-retry-plan.log" plan "${VARS[@]}" -out="$WORK/apply-retry.tfplan" ||
+        ! grep -Eq 'Plan: [0-9]+ to add, 0 to change, 0 to destroy\.' "$WORK/step4-retry-plan.log"; then
+        show_tail "$WORK/step4-retry-plan.log"
+        record 4 apply FAIL "terraform apply failed with ServerIsBusy, and the retry plan failed or was not add-only."
+        return 1
+      fi
+      PLAN_N=$(sed -n 's/.*Plan: \([0-9][0-9]*\) to add, 0 to change, 0 to destroy\..*/\1/p' "$WORK/step4-retry-plan.log" | head -n 1)
+      if ! tfq "$log" apply ${SVC_APPLY_ARGS[@]+"${SVC_APPLY_ARGS[@]}"} "$WORK/apply-retry.tfplan"; then
+        show_tail "$log"
+        record 4 apply FAIL "terraform apply failed, and failed again on one retry. Teardown will destroy what was made."
+        return 1
+      fi
+    else
+      record 4 apply FAIL "terraform apply failed. Teardown will destroy what was made."
+      return 1
+    fi
   fi
   added=$(sed -n 's/.*Apply complete! Resources: \([0-9][0-9]*\) added, 0 changed, 0 destroyed\..*/\1/p' "$log" | head -n 1)
   if [[ $added != "$PLAN_N" ]]; then
@@ -388,10 +412,30 @@ destroy_resources() {
       return 1
     fi
   fi
+  # A service that Azure keeps busy after a change (PostgreSQL) defines
+  # svc_wait_ready. Wait for it before the destroy and, if the destroy still
+  # fails, wait again and retry once with a fresh destroy plan. A second failure
+  # is a FAIL: nothing hides it.
+  if declare -F svc_wait_ready >/dev/null; then
+    svc_wait_ready 8c destroy || return 1
+  fi
   if ! tfq "$WORK/step8-destroy.log" apply "$plan"; then
     show_tail "$WORK/step8-destroy.log"
-    record 8c destroy FAIL "terraform destroy failed."
-    return 1
+    if declare -F svc_wait_ready >/dev/null && svc_wait_ready 8c destroy; then
+      echo "The destroy failed. The server is Ready again, so the kit plans and tries the destroy once more."
+      if tfq "$WORK/step8-destroy-retry-plan.log" plan -destroy "${VARS[@]}" -out="$WORK/destroy-retry.tfplan" &&
+        tfq "$WORK/step8-destroy-retry.log" apply "$WORK/destroy-retry.tfplan"; then
+        done_note="$done_note The first destroy failed and the retry worked."
+      else
+        show_tail "$WORK/step8-destroy-retry.log"
+        record 8c destroy FAIL "terraform destroy failed, and failed again on one retry."
+        return 1
+      fi
+    else
+      # svc_wait_ready records its own FAIL when the server is never Ready.
+      declare -F svc_wait_ready >/dev/null || record 8c destroy FAIL "terraform destroy failed."
+      return 1
+    fi
   fi
   held=$(tf state list 2>/dev/null)
   if [[ -n $held ]]; then

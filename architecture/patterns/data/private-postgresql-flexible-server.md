@@ -1,69 +1,125 @@
 ---
 type: pattern
-maturity: guidance
+maturity: buildable
 sources_checked: 2026-12-08
 review_by: 2027-06-08
 ---
 
 # Private, highly available Azure Database for PostgreSQL flexible server
 
-## Document information
+Buildable, version 0.3, 2026-12-09. Owner role: data platform owner (recommended,
+not appointed). Nothing has been planned, deployed or tested against Azure.
+Buildable means the Terraform, tests and partial controls exist. It does not mean
+proven in Azure.
 
-| Field | Value |
-| --- | --- |
-| Maturity | Guidance. A Terraform module with mock-provider tests exists; nothing is deployed. Control coverage is in the [coverage register](../../standards/all-resources/coverage.yaml) |
-| Version | 0.2 |
-| Domain | Data |
-| Owner | Data platform owner: to be confirmed |
-| Last reviewed | 2026-12-08; document and Microsoft Learn sources only |
+## Use this pattern?
 
-## Purpose and selection
+You get **one** Azure Database for PostgreSQL flexible server, reached only
+through a private endpoint, with a zone-redundant standby by default. The
+[Terraform module](../../../infra/terraform/modules/data/postgresql-flexible-server/README.md)
+wraps the Azure Verified Module `avm-res-dbforpostgresql-flexibleserver` 0.3.0,
+which is before version 1.0. It fixes these settings:
 
-Provide a recommended service-level baseline for **one** Azure Database for
-PostgreSQL flexible server that is reached only through a private endpoint and
-has a zone-redundant standby. It is not a complete data platform. See the
+- Public network access off and no firewall rules
+  ([GR-001](../../standards/all-resources/GR-001-network-isolation.md)).
+- A private endpoint with a private DNS zone group.
+- Microsoft Entra authentication only. Password authentication is off, with no
+  input to turn it on.
+- `require_secure_transport` on and a minimum TLS version of 1.2
+  ([GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md)).
+- PostgreSQL 15 or later, and no Burstable compute.
+- Four required tags on the server and the private endpoint
+  ([GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md)).
+- Service-managed encryption keys.
+
+You do not get a database, a database role, alerts, a read replica, long-term
+backup, a customer-managed key, a subnet, a DNS zone or application integration.
+Audit logging and the delete lock are off until you set them. Zone redundancy is
+the module default, and you can change it. Changing the fixed settings needs
+architecture review.
+
+Use it when the workload suits the managed service, needs private connectivity
+and zone resilience, and you can supply networking, DNS, identity and operations.
+Illustrative uses, none tested: a transactional database for an application in a
+connected virtual network, or a database reached from on-premises over private
+connectivity. The choices are recommendations, recorded in
+[ADR-0003](../../standards/decisions/0003-private-entra-only-postgresql-baseline.md);
+the adopting organisation decides whether to accept them. See the
 [database selection guide](../../tech-select-guide/technology-selection-guide-databases.md)
 and the
 [platform reference architecture](../../reference-architectures/data/azure-database-for-postgresql-platform.md).
+`PG-STD` numbers are requirements in the
+[PostgreSQL resource standard](../../standards/postgresql.md).
 
-The choices below are recommendations of this pattern, recorded in
-[ADR-0003](../../standards/decisions/0003-private-entra-only-postgresql-baseline.md). The
-adopting organisation decides whether to accept them.
-
-| Requirement and source | Recommended choice | Alternative or trade-off |
+| Do not use it when | Why | Instead |
 | --- | --- | --- |
-| Private access, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | Private Link-capable network configuration, private endpoint, public access not configured | Virtual network integration is the other private option. Microsoft describes [Private Link](https://learn.microsoft.com/en-us/azure/postgresql/network/concepts-networking-private-link) as a recommended alternative to it. Private endpoints aren't supported on a server while it uses virtual network integration. |
-| Tolerate loss of a server or availability zone | [Zone-redundant high availability](https://learn.microsoft.com/en-us/azure/reliability/reliability-azure-database-postgresql) on General Purpose or Memory Optimized compute | Microsoft recommends zone redundancy for production servers. The standby adds cost and can add commit latency. |
-| Encryption and identity, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | Keep TLS required, minimum TLS 1.2; Microsoft Entra authentication only; service-managed keys unless a documented need calls for customer-managed keys | No password fallback. The key mode is fixed when the server is created. |
-| Cost metadata, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Apply the four required tags | Operators supply approved values. |
+| You want Burstable compute | It doesn't support high availability. The module rejects it even when high availability is off | A separate non-highly-available design (none exists here) |
+| You want the standby as a read copy or a backup | It serves no client traffic, and user errors replicate to it | Read replicas for reads. Point-in-time restore for user errors |
+| You need regional recovery | Both servers are in one region | A cross-region design with replicas or geo-redundant backup (not designed here) |
+| A client needs a public path | Breaks GR-001. The module has no public access input | Diagnose DNS, routing and network rules |
+| Your region lacks zone-redundant support or capacity | The baseline can't be met | A reviewed exception or another region |
 
-### When to use
+**Cost.** The main drivers are compute, storage, the standby, backup storage
+beyond the included amount and private networking. The
+[standby is billed at the same rate as the primary](https://learn.microsoft.com/en-us/azure/reliability/reliability-azure-database-postgresql).
+No estimate exists, and pricing was not checked. The module rejects Burstable by
+design, so the cheapest compute it accepts is General Purpose. The
+[Azure test kit](../../../infra/tests/azure/postgresql-flexible-server/README.md)
+therefore uses `GP_Standard_D2ds_v5`, which its author believes is the smallest
+General Purpose size. That is unverified, as is whether your region offers it.
 
-Use it when the workload is compatible with the managed service, needs private
-connectivity and zone resilience, and you can supply networking, DNS,
-identity and operations.
+### What you supply
 
-### When not to use
+These are the variables of the
+[single-service root](../../../infra/terraform/examples/postgresql-flexible-server/README.md).
+The module's
+[variables.tf](../../../infra/terraform/modules/data/postgresql-flexible-server/variables.tf)
+holds the validation rules and is authoritative. The role names are generic, and
+no one is appointed.
 
-| Anti-pattern or unsuitable situation | Why not | Use instead |
+| Input | What to give | From |
 | --- | --- | --- |
-| Burstable compute | It doesn't support high availability; the module rejects it even when high availability is off | A separate non-highly-available design (none exists here) |
-| Treating the standby as a read copy or a backup | It serves no client traffic, and user errors replicate to it | Read replicas for reads; point-in-time restore for user errors |
-| Treating zone redundancy as regional recovery | Both servers are in one region | A cross-region design with replicas or geo-redundant backup |
-| Enabling public access to fix a connection failure | Breaks GR-001 | Diagnose DNS, routing and network rules |
-| A region without zone-redundant support or capacity | The baseline can't be met | A reviewed exception or another region |
+| `subscription_id`, `resource_group_name`, `location` | Target subscription, existing resource group and region | Platform operator |
+| `name` | The server name, unique across Azure per the kit's notes. The private endpoint is `pep-<name>` | Platform operator |
+| `tags` | Non-blank `cost_centre`, `owner`, `environment` and `data_classification` | Governance owner |
+| `sku_name`, `storage_mb` | General Purpose or Memory Optimized size, and storage. Not Burstable. Size from load testing. No default | Workload owner |
+| `server_version` | 15 or later. Check the [version policy](https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-version-policy): 14 standard support ends 31 January 2027, and 15, the module minimum, ends 11 November 2027 | Workload owner |
+| `entra_administrator` | Tenant ID, object ID, name and type (default `Group`: prefer a group). A [Microsoft Entra administrator](https://learn.microsoft.com/en-us/azure/postgresql/security/security-entra-concepts) | Identity and security owner |
+| `private_endpoint_subnet_id`, `private_dns_zone_id` | An existing subnet in `location` and an existing `privatelink.postgres.database.azure.com` zone (the Azure public cloud name) | Network owner |
+| `high_availability_mode` | `ZoneRedundant` (default), `SameZone` or null. The last two need a recorded exception for production | Approver |
+| `backup_retention_days` | 7 to 35, default 7 | Approver |
+| `geo_redundant_backup_enabled` | Default false. **Set only at creation** | Approver |
+| `storage_autogrow_enabled` | Default false. Read the `storage_mb` row in "Decide before you create it" before turning it on | Platform operator |
+| `ssl_min_protocol_version` | `TLSv1.2` (default) or `TLSv1.3` | Workload owner |
+| `maintenance_window` | Default null, which keeps Azure's [system-managed schedule](https://learn.microsoft.com/azure/postgresql/configure-maintain/concepts-maintenance). Microsoft says to use a custom schedule for production. Day, start hour and minute in UTC | Operations owner |
+| `diagnostic_settings` | Default empty, which collects no logs. Set a Log Analytics workspace (step 3) | Monitoring owner |
+| `lock` | Default null, which creates no lock. Set `{}` (step 3) | Platform operator |
+| `enable_telemetry` | Default false. Azure Verified Module usage telemetry | Platform operator |
+| Deployer identity | Rights to create the resources. A lock needs [`Microsoft.Authorization/locks/*`](https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources#who-can-create-or-delete-locks). Other rights are not defined here | Identity and security owner |
+| State backend | An approved remote backend, with separate state for each server. Not defined here | Platform operator |
 
-### Use cases
+Also supply recovery time and point objectives, alert thresholds, an alert action
+group, approvers and an escalation path.
 
-Illustrative, none tested: a transactional database for an application in a
-connected virtual network; a database reached from on-premises over private
-connectivity.
+### Decide before you create it
+
+| Choice | What is lost | How to avoid it |
+| --- | --- | --- |
+| Deleting the server | **It deletes all its backups.** Microsoft states they [cannot be recovered](https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore). Another Microsoft page documents a [best-effort restore of a deleted server for 5 days](https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/how-to-restore-deleted-server). The pages conflict, so do not plan recovery around it | Set `lock = {}`. Reject any plan that destroys the server. See the [runbook](../../runbooks/postgresql.md) |
+| `storage_mb` set below the server's actual storage | The module warns that a smaller value replaces the server. **Replacement deletes the data.** After autogrow, Terraform asks for the smaller size on the next plan | Raise `storage_mb` to the current size before you apply. Reject any plan that replaces the server |
+| `geo_redundant_backup_enabled` | Set only at creation. Adding it later means a new server | Decide before the first apply, from your regional recovery target |
+| Encryption key mode | Fixed at creation. The module has no customer-managed key input | Decide before the first apply. A customer-managed key is not designed here |
+| Primary and standby zones | Can't be changed without recreating the server. The module has no zone input | Accept Azure's placement, or do not use this module |
+| `name`, `location`, `resource_group_name` | We infer a change replaces the server (untested). The new server is empty | Reject plans that replace or destroy the server. Restore or migrate instead |
+| `high_availability_mode` | `SameZone` or null gives no protection against a zone failure | Use `ZoneRedundant` unless a recorded exception allows another value |
+| Region | New zone-redundant high availability is [temporarily blocked in several large regions](https://learn.microsoft.com/en-us/azure/postgresql/overview). The apply can fail with the default | Check the region, tier and capacity before you start |
 
 ## Logical diagram
 
-**Private PostgreSQL flexible server, logical view.** Maturity: guidance; not
-deployed. Version 0.2, 2026-12-08; owner as above.
-[Source](../../diagrams/private-postgresql-logical.mmd).
+**Private PostgreSQL flexible server, logical view.** Maturity: buildable; not
+deployed. Version 0.3, 2026-12-09; owner as above.
+[Source](../../diagrams/private-postgresql-logical.mmd). Related:
+[ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md).
 
 ```mermaid
 flowchart LR
@@ -102,163 +158,315 @@ standby in another availability zone and is backed up automatically. The
 endpoint sits in a subnet; the database service does not. The diagram has not
 been visually reviewed against the diagram standard.
 
-| Component | Azure choice | What it does | Required or optional | Owner role |
-| --- | --- | --- | --- | --- |
-| Database server | Flexible server, recommended | Serves PostgreSQL connections | Required | Data platform |
-| Standby | Zone-redundant high availability, recommended | Takes over on failover | Required | Data platform |
-| Private endpoint and DNS | Private endpoint created by the module; private DNS zone and its links external | Private path and name resolution | Required | Network |
-| Identity | Microsoft Entra ID, external | Authenticates administrators and clients | Required | Identity |
-| Encryption keys | Key Vault or Managed HSM, external | Holds a customer-managed key | Only with customer-managed keys | Security |
-
 ## Assumptions, dependencies and constraints
 
-| Dependency | Provided by / owner | Constraint and verification |
+This pattern assumes one region and clients that can use Microsoft Entra
+authentication.
+
+| Dependency or constraint | Provided by | How to check |
 | --- | --- | --- |
-| Region and compute | Operator | New zone-redundant high availability is [temporarily blocked in several large regions](https://learn.microsoft.com/en-us/azure/postgresql/overview). Confirm support and capacity for the chosen region and tier. |
-| Private endpoint, routing and network rules | Network owner | [Network policies](https://learn.microsoft.com/en-us/azure/postgresql/network/concepts-networking-private-link) are disabled on a subnet by default; enable them where NSGs or routes must apply to the endpoint. Test allowed and denied paths. |
-| Private DNS | Network owner | The recommended zone name is `privatelink.postgres.database.azure.com`. Link it, or forward to it, for each client network and test resolution. |
-| Identity and database roles | Identity, platform and workload owners | Nominate a [Microsoft Entra administrator](https://learn.microsoft.com/en-us/azure/postgresql/security/security-entra-concepts), preferably a group, and grant least-privilege database roles. |
-| Client compatibility | Workload owner | Test engine version, extensions, drivers, TLS settings, token use and reconnect behaviour. |
-| Monitoring and alerting | Operations owner | Signals, thresholds and routing are not designed. |
+| Terraform 1.9 or later (below 2.0), AzureRM 4.12 or later (below 5.0) and AzAPI 2.12 or later (below 3.0) | Platform operator | The local checks in step 2 pass |
+| Subnet, `privatelink.postgres.database.azure.com` zone, zone links and routes | Network owner | The server name resolves to a private address from every client network. [Network policies](https://learn.microsoft.com/en-us/azure/postgresql/network/concepts-networking-private-link) are disabled on a subnet by default: enable them where NSGs or routes must apply to the endpoint |
+| Region, compute and capacity for the chosen high availability mode | Platform operator | Step 1 passes |
+| A Log Analytics workspace and a monitor action group | Monitoring owner | Step 7 passes |
+| Database roles. The module creates none | Identity and security owner | Step 8 passes |
+| Client compatibility | Workload owner | Test engine version, extensions, drivers, TLS settings, token use and reconnect behaviour |
 
-## Golden component and parameters
+[Private Link](https://learn.microsoft.com/en-us/azure/postgresql/network/concepts-networking-private-link)
+is Microsoft's recommended alternative to virtual network integration. Private
+endpoints aren't supported on a server while it uses virtual network
+integration.
 
-| Field | Value |
-| --- | --- |
-| Implementation status | Module and single-service root exist. Maturity stays guidance: no [requirement inheritance](../README.md) is recorded. Nothing is deployed, and control coverage is as the [coverage register](../../standards/all-resources/coverage.yaml) records |
-| Terraform component | [`infra/terraform/modules/data/postgresql-flexible-server/`](../../../infra/terraform/modules/data/postgresql-flexible-server/README.md) |
-| Version or revision | Wraps the Azure Verified Module `avm-res-dbforpostgresql-flexibleserver` 0.3.0; the module itself is not versioned |
-| Preconfigured baseline | In code: tagged private endpoint, public access off, no firewall rules, Microsoft Entra authentication only, required tags, `require_secure_transport` on, minimum TLS 1.2 by default, PostgreSQL 15 or later, zone-redundant high availability by default (can be changed). Encryption uses service-managed keys |
+## Build it
 
-### Deployment entrypoint
+These steps are untested. Commands other than `terraform`, and the Azure CLI
+output field names, are unverified: they have not been run and have no recorded
+source check. No commands are supplied for backend setup.
 
-| Field | Value |
-| --- | --- |
-| Root configuration or deployment mechanism | [Single-service root](../../../infra/terraform/examples/postgresql-flexible-server/README.md) |
-| Terragrunt orchestration | None exists |
-| Prerequisites | Terraform 1.9 or later (below 2.0), AzureRM 4.12 or later (below 5.0) and AzAPI 2.12. Permissions not defined |
-| State and migration | Gap: backend, locking, state key and ownership not defined |
-| Deployment steps | Gap: the root README covers local validation and tests only; do not deploy from this document |
-| Verification evidence | Mock-provider tests exist. No plan or deployment against Azure has been run |
+1. **Decide and record.** The platform operator records the application, region,
+   environment, name, size, version, high availability mode, retention days and
+   whether to use geo-redundant backup (PG-STD-010). The approver agrees them.
+   - Read the [service overview](https://learn.microsoft.com/en-us/azure/postgresql/overview)
+     for your region. Keep the stricter reading of its region markers. It worked
+     if the region and size support the high availability mode you chose
+     (PG-STD-005), or an exception is recorded.
+   - Compare the version with the
+     [version policy](https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-version-policy).
+     It worked if the major version is inside standard support (PG-STD-009). The
+     module checks only that it is 15 or later.
+   - Compare your recovery targets with this pattern. If you need regional
+     recovery, stop: this pattern has no regional design.
+2. **Run the local checks.** They use mock providers and make no Azure call. In
+   `infra/terraform/examples/postgresql-flexible-server/`:
 
-Types and validation are in
-[variables.tf](../../../infra/terraform/modules/data/postgresql-flexible-server/variables.tf).
-The single-service root exposes the module's production inputs. The module also
-requires a private endpoint subnet ID and a private DNS zone ID. `variables.tf`
-is authoritative for names, types and validation.
+   ```sh
+   terraform init -backend=false
+   terraform validate
+   terraform test
+   ```
 
-| Input | Type and default | Constraint | Operator reason |
-| --- | --- | --- | --- |
-| Name, location, resource group, tags | Strings and map; required | GR-003 tag keys | Identify, place and attribute the server |
-| PostgreSQL version | String; required | 15 or later; check the [version policy](https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-version-policy). PostgreSQL 14 standard support ends 31 January 2027. PostgreSQL 15, the module minimum, ends 11 November 2027. The data platform owner (adopter to appoint) plans the upgrade | Workload compatibility |
-| Compute size and storage | String and number; required | Not Burstable | Capacity from load testing |
-| Storage autogrow (`storage_autogrow_enabled`) | Boolean; default false | Alert on storage use either way. After growth, raise `storage_mb` to match before the next apply: the module warns that a smaller value replaces the server | Avoid a full server |
-| Minimum TLS version (`ssl_min_protocol_version`) | String; default `TLSv1.2` | `TLSv1.2` or `TLSv1.3` | Client support |
-| High availability (`high_availability_mode`) | String; default `ZoneRedundant` | `SameZone` or null need a recorded exception for production | Availability target |
-| Diagnostics and delete lock (`diagnostic_settings`, `lock`) | Default empty and null (off) | Set both for production (recommendation) | Audit trail and delete protection |
-| Primary and standby zones | Not an input of the module | Different zones; can't be changed without recreating the server | Placement |
-| Backup retention | Number; default 7 | 7 to 35 days; service default 7 | Recovery requirement |
-| Geo-redundant backup | Boolean; default false | Paired regions only; set only at creation | Regional recovery requirement |
-| Encryption key mode | Not an input of the module | Set only at creation | Key governance requirement |
-| Microsoft Entra administrator | Object; required, principal type defaults to `Group` | User, group, service principal or managed identity | Administrative access |
-| Maintenance window (`maintenance_window`) | Object; default null, which keeps Azure's [system-managed schedule](https://learn.microsoft.com/azure/postgresql/configure-maintain/concepts-maintenance) | Day, start hour and minute in UTC | Microsoft says to use a custom schedule for production |
+   Then, in `infra/terraform/modules/data/postgresql-flexible-server/`, run
+   `terraform init -backend=false` and `terraform test`, and from the repository
+   root run
+   `python -m pytest -q infra/policy-as-code/opa/tests/test_postgresql_planned_server.py`.
+   It worked if every run passes and pytest reports no skip. A skip proves
+   nothing.
+3. **Plan and check.** Put the values from "What you supply" in a
+   `terraform.tfvars` file that is kept out of git. Include these two, which are
+   off by default (PG-STD-006, PG-STD-007):
 
-## Implementation variants
+   ```hcl
+   lock = {}
+   diagnostic_settings = {
+     audit = {
+       workspace_resource_id = "<log-analytics-workspace-id>"
+     }
+   }
+   ```
 
-| Variant | When it fits | Zone failure and recovery behaviour | Status and impact |
-| --- | --- | --- | --- |
-| Zone-redundant baseline | Production with zone support | [Automatic failover, no expected data loss](https://learn.microsoft.com/en-us/azure/reliability/reliability-azure-database-postgresql); Microsoft states failover typically takes 60 to 120 seconds | Module default; not deployed or tested |
-| Same-zone high availability | Region or capacity can't provide zone redundancy | Protects against server failure, not zone failure | Selectable in the module, as is no high availability; not designed here and needs a reviewed exception |
-| Cross-region read replica | Regional recovery requirement | Asynchronous; promotion is manual and a forced promotion can lose data. Replicas have no high availability | Not designed |
-| Customer-managed key | Documented key governance requirement | Loss of key access makes the server inaccessible | Not designed |
+   A diagnostic entry defaults to `allLogs`, which has a charge. To pick
+   categories, set `log_categories` and `log_groups = []`. Configure the backend,
+   initialise, and save the plan.
 
-## Design considerations
+   ```sh
+   terraform plan -var-file=terraform.tfvars -out=<file>
+   terraform show <file>
+   terraform show -json <file> > plan.json
+   ```
 
-| Domain | Consideration, trade-off or gap |
-| --- | --- |
-| Reliability | Clients must retry transient failures. [Point-in-time restore](https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore) creates a new server. Recovery targets are a gap. |
-| Security | Azure [requires TLS by default and supports TLS 1.2 and 1.3](https://learn.microsoft.com/en-us/azure/postgresql/security/security-tls); the module keeps `require_secure_transport` on. Clients should verify the certificate and host name; Microsoft notes this may not be possible with some private DNS setups. **Do not pin certificates**: trust the root certificate authorities Microsoft lists, because certificates rotate ([TLS](https://learn.microsoft.com/en-us/azure/postgresql/security/security-tls)). |
-| Cost Optimization | The [standby is billed at the same rate as the primary](https://learn.microsoft.com/en-us/azure/reliability/reliability-azure-database-postgresql); backup storage beyond the included amount and private networking can add cost. No estimate exists. |
-| Operational Excellence | For production, set a custom [maintenance window](https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-maintenance), as Microsoft says to. The module defaults to the system-managed schedule. Rehearse failover and restore. |
-| Performance Efficiency | Synchronous replication can add commit latency. Demand and limits are a gap. |
-| Identity | Prefer managed identities. The module turns password authentication off with no input to turn it on; check client compatibility before using it. |
-| Network | The module creates the private endpoint and its DNS zone group, not the subnet, DNS zone, zone links or routes. |
-| Data | [Encryption at rest is always on](https://learn.microsoft.com/en-us/azure/postgresql/security/security-data-encryption). Microsoft documents a [best-effort restore of a deleted server for 5 days](https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/how-to-restore-deleted-server); other Microsoft Learn pages conflict with this. Do not plan recovery around it. **Deleting a server deletes all its backups.** Use a delete lock. Microsoft also lists [backup immutability](https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore) as a preview that cannot be reversed; this pattern has not assessed or enabled it. |
-| Operations | A [restore runbook](../../runbooks/postgresql.md) exists, untested. Other procedures are open items in the reference architecture. |
+   - It worked if the plan creates the server, the two TLS server parameters, the
+     Microsoft Entra administrator, the private endpoint, the diagnostic setting
+     and the lock.
+   - Check the planned retention, `storage_mb` and high availability mode against
+     step 1.
+   - Reject a plan that replaces or destroys the server. No policy rule checks
+     this, so a person reads the plan.
+   - Run the [policy checks](../../../infra/policy-as-code/PostgreSQL.md) from the
+     repository root. It worked if both report no failure. A plan with no server
+     also passes, so confirm the server is in the plan.
+
+     ```sh
+     checkov -f <path-to>/plan.json --framework terraform_plan \
+       --external-checks-dir infra/policy-as-code/checkov/postgresql/checks \
+       --check CKV_AAC_PG_001,CKV_AAC_PG_002,CKV_AAC_PG_003 --skip-download
+     terraform show -json <file> | opa eval --stdin-input \
+       --data infra/policy-as-code/opa/postgresql \
+       --fail-defined 'data.postgresql.guardrails.deny[_]'
+     ```
+
+   - Both plan files are sensitive. Never commit them, state or real IDs.
+4. **Optional: rehearse in a test subscription.** The
+   [Azure test kit](../../../infra/tests/azure/postgresql-flexible-server/README.md)
+   builds the root, reads it back, changes one server setting by hand, fixes it
+   and deletes everything. It has not been run. It uses no high availability,
+   sets no lock or diagnostic setting and creates no database, so it does not
+   test PG-STD-005, 006 or 007. Follow its README for setup and the command. It
+   worked if the run ends `RESULT: PASS` and the group is empty.
+5. **Apply that file** once your change approval allows it. It worked if the
+   apply finishes without errors. If it fails in a region with blocked
+   zone-redundant deployments, stop and use the exception route in step 1. Do not
+   weaken the plan to get it through.
+
+   ```sh
+   terraform apply -parallelism=1 <file>
+   ```
+
+   `-parallelism=1` makes Terraform change one resource at a time. In one real
+   test run, a parallel apply failed once with `ServerIsBusy` on a server
+   setting, and the server took one change at a time. The cause is not
+   confirmed. If an apply still fails this way, wait until the server state is
+   `Ready`, plan again, check that the plan only adds, and apply once more.
+
+6. **Confirm what Azure holds.** This is the runbook's
+   [server settings check](../../runbooks/postgresql.md#server-settings-check).
+   Run its command and compare with its table.
+
+   ```sh
+   az postgres flexible-server show --resource-group <group> --name <server-name> \
+     --query "{public:network.publicNetworkAccess, entra:authConfig.activeDirectoryAuth, password:authConfig.passwordAuth, ha:highAvailability.mode, sku:sku.name, version:version, retentionDays:backup.backupRetentionDays, geoBackup:backup.geoRedundantBackup}" -o json
+   az lock list --resource-group <group> --resource-name <server-name> \
+     --resource-type Microsoft.DBforPostgreSQL/flexibleServers
+   az monitor diagnostic-settings list --resource <server-resource-id>
+   ```
+
+   It worked if all of these are true. Otherwise tell the identity and security
+   owner.
+   - `public` is `Disabled`, `entra` is `Enabled`, `password` is `Disabled` and
+     `ha` is `ZoneRedundant`, or a recorded exception allows another value
+     (PG-STD-001, 004, 005).
+   - `retentionDays` and `geoBackup` are as agreed in step 1 (PG-STD-010).
+   - The lock list shows a `CanNotDelete` lock (PG-STD-007).
+   - A diagnostic setting sends PostgreSQL logs to the workspace (PG-STD-006).
+   - The server has no firewall rules and a private endpoint connection in the
+     `Approved` state (PG-STD-001, 002). The test kit reads both back.
+7. **Prove the logs and create the alerts.** The monitoring owner does this, with
+   a named responder in the action group.
+   - Query the workspace and check that rows appear (PG-STD-006). Table names
+     depend on how the setting was created and are not verified here.
+   - Create alerts for high availability health, storage use and failed
+     connections, with thresholds you choose. No signals or thresholds are
+     designed here. Microsoft says to
+     [set a storage alert](https://learn.microsoft.com/azure/postgresql/compute-storage/concepts-storage).
+   - Send a test notification from the action group. It worked if the named
+     responder acknowledges it.
+8. **Turn on Defender for open-source relational databases** (PG-STD-011). The
+   identity and security owner does this. Defender is a subscription plan and
+   may be paid. Get approval first. A non-production server may skip it only when
+   the security owner records acceptance of the risk.
+
+   ```sh
+   az security pricing show --name OpenSourceRelationalDatabases
+   ```
+
+   It worked if `pricingTier` is `Standard`. The command that sets the plan is not
+   supplied here because it has no recorded source check. Turn it on in
+   Microsoft Defender for Cloud, or find the command on Microsoft Learn.
+9. **Create database roles and test access.** The identity and security owner
+   signs in as the Microsoft Entra administrator and grants least-privilege
+   database roles. The module creates none, and neither does the test kit. The
+   network owner and workload owner then run these tests, which have not been run.
+   It worked if every result matches.
+
+   | Test | Expected result |
+   | --- | --- |
+   | Resolve `<server-name>.postgres.database.azure.com` from a client network | A private address |
+   | Connect from a network with no private path | Refused |
+   | Connect with a password | Refused |
+   | Connect without TLS | Refused |
+   | Connect with an identity that has a database role, with certificate verification | Succeeds |
+
+10. **Rehearse failover and restore** outside production before production use.
+    Force a failover and check that the client reconnects and committed data
+    remains. Then follow the [restore runbook](../../runbooks/postgresql.md). It
+    worked if both recover within your targets. A restored server is not highly
+    available and needs steps 3 to 9 again.
 
 ## Requirement inheritance
 
-This pattern does not yet record how it meets each line of a resource
-standard, so nothing is recorded as inherited, not applicable or excepted.
-Recording it is a gap for the data platform owner.
+"Inherited" means the module or this pattern carries the requirement, not that it
+is met. All are recommended, not accepted. The module sets PG-STD-001 to 005 and
+008. It does **not** set PG-STD-006, 007, 009, 010 or 011: those are gaps you
+close with the steps named, and no automated check covers them.
 
-## Guardrail lifecycle mapping
-
-The [guardrail coverage register](../../standards/all-resources/coverage.yaml), entry
-`data/postgresql-flexible-server`, records which Checkov, OPA and Azure Policy
-controls exist and their gaps. The module's input validation and mock tests are
-not guardrail controls.
-
-| Guardrail | Intent for this pattern | Owner |
+| ID | Disposition | Reason |
 | --- | --- | --- |
-| [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | Private path, public access off | Network and policy |
-| [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | Encryption, TLS, identity | Security and policy |
-| [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Required tags | Governance and policy |
+| PG-STD-001 | Inherited | The module turns public access off and creates no firewall rule. You confirm it (step 6). |
+| PG-STD-002 | Inherited | The module creates the private endpoint and DNS zone group. You supply the subnet, zone and links (steps 6 and 9). |
+| PG-STD-003 | Inherited | The module keeps `require_secure_transport` on and sets the TLS floor. You test a refused plain connection (step 9). |
+| PG-STD-004 | Inherited | The module turns Microsoft Entra on and password authentication off. You confirm it (steps 6 and 9). |
+| PG-STD-005 | Inherited | The module defaults to `ZoneRedundant`. You check the region (step 1), read the mode back (step 6) and rehearse failover (step 10). The test kit runs no high availability, so Azure has not confirmed it. |
+| PG-STD-006 | Inherited | **You do it** (steps 3 and 7). The module creates no diagnostic setting unless you set `diagnostic_settings`. |
+| PG-STD-007 | Inherited | **You do it** (steps 3 and 6). The module creates no lock unless you set `lock`. |
+| PG-STD-008 | Inherited | The module rejects blank required tags and passes them to the server and private endpoint. |
+| PG-STD-009 | Inherited | **You do it** (step 1 and [Run it](#run-it)). The module accepts 15 or later, which is not a support check. |
+| PG-STD-010 | Inherited | **You do it** (steps 1, 3 and 6). The module accepts 7 to 35 days and defaults to 7. Geo-redundant backup is yours to decide before creation. |
+| PG-STD-011 | Inherited | **You do it** (step 8). The module does not configure Defender. |
 
-Live assignment, runtime compliance, drift monitoring and exception handling are
-not set up. Exceptions follow each guardrail's approval and review
-requirements.
+The [coverage register](../../standards/all-resources/coverage.yaml), entry
+`data/postgresql-flexible-server`, records which controls exist. The
+[policy page](../../../infra/policy-as-code/PostgreSQL.md) says what each checks:
 
-## Tests and validation
+- GR-001 (PG-STD-001): public access is disabled and there are no firewall rules.
+- GR-002 (PG-STD-003): secure transport is on and the TLS floor is 1.2 or 1.3.
+- GR-003 (PG-STD-008): the four tags are on the server and its private endpoint.
+- The module's OPA planned-server tests also assert PG-STD-004 and 005 on a plan.
+- PG-STD-002, 006, 007, 009, 010 and 011 have no policy control.
 
-None of these has been run. These are the recommended tests; the module's
-mock-provider tests do not replace them.
+## Run it
 
-| Requirement or control | Test and expected result | Evidence / status | Owner |
-| --- | --- | --- | --- |
-| Private access | Approved networks resolve and connect; public and unapproved paths fail | Not run | Network |
-| TLS and identity | Unencrypted and unauthorised connections fail; intended identities connect with certificate verification | Not run | Security |
-| High availability | Forced failover in non-production; client reconnects and committed data remains | Not run | Operations and workload |
-| Restore | Point-in-time restore to a new server; validate data, access and application | Not run | Data platform and data owner |
-| Guardrails | Compliant and non-compliant cases for Checkov, OPA and Azure Policy | See the [coverage register](../../standards/all-resources/coverage.yaml) | Policy engineer |
+The data platform owner owns configuration and recovery. The network owner owns
+the endpoint, DNS and client paths. The workload owner owns database roles and
+client behaviour. Review cadence, thresholds and recipients are your inputs.
 
-## Operations
+| Alert | Signal | Note |
+| --- | --- | --- |
+| High availability health | A [high availability health](https://learn.microsoft.com/en-us/azure/reliability/reliability-azure-database-postgresql) signal | No threshold or routing is designed |
+| Storage use | Storage metric | A full server goes read-only. Alert even with autogrow on |
+| Failed or refused connections | Server logs, if `diagnostic_settings` is set | A server with no diagnostic setting raises nothing |
+| Threats | Defender alerts | Routing to a responder is untested |
 
-Operators must define monitoring (including
-[high availability health](https://learn.microsoft.com/en-us/azure/reliability/reliability-azure-database-postgresql)),
-alerting, maintenance, retention, access review and incident ownership.
+At each deployment, after each restore and at each access review, run the
+[server settings check](../../runbooks/postgresql.md#server-settings-check). It
+covers PG-STD-006, 007, 009, 010 and 011. For PG-STD-009, compare the version with
+the version policy at least once before standard support ends. Plan the next
+upgrade early.
 
-After a restore, the new server is not highly available. Re-establish high
-availability, private endpoints, server parameters, access, alerts and any
-read replicas, then redirect clients. See
-[post-restore tasks](https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore)
-and the [restore runbook](../../runbooks/postgresql.md). The module cannot
-restore a server.
+Make every server change through a saved, checked plan (step 3). Portal or CLI
+changes can differ from state.
 
-## Known limitations
+| Change | How to do it safely |
+| --- | --- |
+| Grow storage | Raise `storage_mb` to match the server before the next apply. Reject a plan that replaces the server |
+| Change high availability mode | A recorded exception for `SameZone` or null in production. Check the region first |
+| Upgrade the major version | Test client and extension compatibility outside production first. Pre-upgrade checks are not designed here |
+| Set a maintenance window | Set `maintenance_window` in UTC. Pick a time the workload accepts |
+| Restore | Follow the [restore runbook](../../runbooks/postgresql.md). It creates a new server and does not rewind the original |
+| Remove the server | The lock blocks deletion. The person you name lifts it. Copy the data first, because deleting the server deletes its backups |
 
-- No Azure tests or recorded requirement inheritance. The module has not been planned or
-  deployed against Azure.
-- Region availability, versions, extensions, quotas, limits and cost are not
-  assessed.
-- Zone redundancy does not protect against a regional outage or data errors.
-- Automated backup retention stops at 35 days; long-term retention is not
-  designed.
+Who may lift the lock is your input. For recovery, use the
+[runbook](../../runbooks/postgresql.md). It is untested.
 
-## Related artefacts and sources
+## Gaps and limits
 
-- [Platform reference architecture](../../reference-architectures/data/azure-database-for-postgresql-platform.md);
-  [database selection guide](../../tech-select-guide/technology-selection-guide-databases.md);
-  [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) and
-  [ADR-0003](../../standards/decisions/0003-private-entra-only-postgresql-baseline.md), both
-  Recommended; [restore runbook](../../runbooks/postgresql.md).
-- Microsoft Learn, opened 2026-12-08:
-  [reliability](https://learn.microsoft.com/en-us/azure/reliability/reliability-azure-database-postgresql),
-  [Private Link networking](https://learn.microsoft.com/en-us/azure/postgresql/network/concepts-networking-private-link),
-  [TLS](https://learn.microsoft.com/en-us/azure/postgresql/security/security-tls),
-  [encryption at rest](https://learn.microsoft.com/en-us/azure/postgresql/security/security-data-encryption),
-  [Microsoft Entra authentication](https://learn.microsoft.com/en-us/azure/postgresql/security/security-entra-concepts),
-  [backup and restore](https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore),
-  [service overview and region limits](https://learn.microsoft.com/en-us/azure/postgresql/overview),
-  [version policy](https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-version-policy).
-  Behaviour has not been verified in an Azure environment.
+- **Not set by the module (PG-STD-006, 007, 009, 010, 011).** Diagnostics, the
+  lock and backup settings are optional or yours to choose. The version support
+  check and Defender are outside the module. No automated check covers them.
+- **No Azure run.** The [test kit](../../../infra/tests/azure/postgresql-flexible-server/README.md)
+  reads back PG-STD-001, 002, 003, 004, 008 and 010 on one throwaway server. It
+  runs no high availability and sets no lock, diagnostic setting or Defender. It
+  does not check DNS resolution or connect from a client. No step or command
+  here has been tested.
+- **Controls are partial.** No policy rule checks the private endpoint's
+  existence, DNS, reachability, the Microsoft Entra setting, high availability,
+  the lock, diagnostics, retention or a plan that deletes the server. Resources
+  declared with `azapi` or other tools are not matched.
+- **Azure Policy.** The three definitions default to `Audit`, which does not stop
+  creation. Their aliases are unverified, and none is assigned or evaluated.
+- **No regional recovery design.** Zone redundancy does not protect against a
+  regional outage or data errors. Cross-region read replicas are asynchronous,
+  promotion is manual, and a forced promotion can lose data. Replicas have no
+  high availability. None is designed here.
+- **Backup.** Automated retention stops at 35 days, and long-term retention is not
+  designed. Microsoft lists
+  [backup immutability](https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore)
+  as a preview that cannot be reversed. This pattern has not assessed or
+  enabled it. After a restore, the new server is not highly available:
+  [post-restore tasks](https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore)
+  apply.
+- **Failover.** Microsoft states failover typically takes 60 to 120 seconds, with
+  [automatic failover and no expected data loss](https://learn.microsoft.com/en-us/azure/reliability/reliability-azure-database-postgresql).
+  Not tested here. Clients must retry transient failures. Synchronous replication
+  can add commit latency. Demand and limits are not assessed.
+- **Same-zone high availability** protects against server failure, not zone
+  failure. A customer-managed key is not designed: loss of key access makes the
+  server inaccessible.
+- **Not assessed:** region availability, versions, extensions, quotas, limits and
+  cost. Recovery targets are not set. Terragrunt orchestration does not exist.
+- **TLS.** Azure [requires TLS by default and supports TLS 1.2 and 1.3](https://learn.microsoft.com/en-us/azure/postgresql/security/security-tls).
+  Clients should verify the certificate and host name; Microsoft notes this may not
+  be possible with some private DNS setups. **Do not pin certificates**: trust the
+  root certificate authorities Microsoft lists, because certificates rotate.
+- **Encryption at rest** is [always on](https://learn.microsoft.com/en-us/azure/postgresql/security/security-data-encryption).
+
+## Sources
+
+Microsoft statements link to their Microsoft Learn pages, opened 2026-12-08.
+Behaviour has not been verified in an Azure environment. Microsoft pages that
+back this pattern:
+[reliability](https://learn.microsoft.com/en-us/azure/reliability/reliability-azure-database-postgresql),
+[Private Link networking](https://learn.microsoft.com/en-us/azure/postgresql/network/concepts-networking-private-link),
+[TLS](https://learn.microsoft.com/en-us/azure/postgresql/security/security-tls),
+[encryption at rest](https://learn.microsoft.com/en-us/azure/postgresql/security/security-data-encryption),
+[Microsoft Entra authentication](https://learn.microsoft.com/en-us/azure/postgresql/security/security-entra-concepts),
+[backup and restore](https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore),
+[service overview and region limits](https://learn.microsoft.com/en-us/azure/postgresql/overview),
+[version policy](https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-version-policy).
+
+Also: [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md)
+and [ADR-0003](../../standards/decisions/0003-private-entra-only-postgresql-baseline.md),
+both recommended and not accepted; the
+[restore runbook](../../runbooks/postgresql.md); the
+[Azure test kit](../../../infra/tests/azure/postgresql-flexible-server/README.md).
+Statements in step 6 about firewall rules and endpoint connections come from the
+kit's `as-built.yaml`, which has not been run. The Defender plan name
+`OpenSourceRelationalDatabases` comes from the runbook and is unverified.

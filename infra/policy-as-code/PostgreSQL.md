@@ -16,6 +16,23 @@ uses the Azure Verified Module
 | GR-002 (`CKV_AAC_PG_002`) | `require_secure_transport` is `on` and `ssl_min_protocol_version` is `TLSv1.2` or `TLSv1.3`. | Encryption at rest, customer-managed keys, cipher suites, client certificate verification and authentication method. |
 | GR-003 (`CKV_AAC_PG_003`) | Four required tags on the server and on PostgreSQL private endpoints. | Approved values, sensitive content, other resources and cost allocation. |
 
+## Requirements and guardrails
+
+Each guardrail control traces to one requirement in the
+[PostgreSQL standard](../../architecture/standards/postgresql.md). The other
+requirements have no policy control. The server settings are asserted on the
+planned server by
+`infra/policy-as-code/opa/tests/test_postgresql_planned_server.py`.
+
+| Guardrail | Requirement |
+| --- | --- |
+| GR-001 | PG-STD-001 |
+| GR-002 | PG-STD-003 |
+| GR-003 | PG-STD-008 |
+
+PG-STD-002, 004, 005, 006, 007, 009, 010 and 011 have no policy control. That
+is a gap.
+
 ## Differences between the controls
 
 - OPA requires both TLS parameters to be declared for each server, in the same
@@ -50,14 +67,26 @@ Whether a compliance scan lists existing configurations this way is not
 verified. For audit of existing servers, consider assigning the two built-ins
 above, which use `AuditIfNotExists` from the server. The GR-003 definition
 does not cover manual private endpoint connections, whose alias was not
-verified, and does not reject whitespace-only values. No definition has been
-evaluated in Azure.
+verified, and does not reject whitespace-only values. All three definitions
+default to `Audit`, which does not prevent creation.
+
+**The aliases in all three definitions are unverified.** None was checked
+against Microsoft's alias list, and no definition has been evaluated in Azure.
+Each file says so in its `aliasStatus` metadata. Verify the aliases and assign
+the definitions before relying on them.
 
 ## Test fixtures and local checks
 
-All PostgreSQL plan fixtures are synthetic. They follow the resource shapes in
+The Checkov and OPA fixtures are synthetic. They follow the resource shapes in
 the module source, not a real plan, because an `azurerm` plan needs an Azure
-sign-in. Run these controls against a real plan before relying on them.
+sign-in. The module's plan with mock providers, which makes no Azure call,
+contains `azurerm_postgresql_flexible_server`, two
+`azurerm_postgresql_flexible_server_configuration` resources, the Microsoft
+Entra administrator and one `azurerm_private_endpoint`. The OPA policy found the
+server and both taggable resources in it and denied nothing. That plan was
+the test output, not `terraform show -json`, so Checkov could not read it and
+was not run on it. Run these controls against a real plan before relying on
+them.
 
 ```sh
 opa test infra/policy-as-code/opa/postgresql -v

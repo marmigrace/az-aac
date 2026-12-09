@@ -154,6 +154,47 @@ the [deleted server restore](#deleted-server) to get them back.
 5. Update repositories and inventory so the new state is the only one that
    manages the new server.
 
+## Server settings check
+
+Do this after each deployment, after a restore and at each access review. The
+module cannot set the requirements below, so a person checks them. Nothing in
+this section changes the server.
+
+1. Read the server's settings. The `--query` field names follow the Azure CLI
+   output and are untested.
+
+   ```sh
+   az postgres flexible-server show --resource-group <group> --name <server-name> \
+     --query "{public:network.publicNetworkAccess, entra:authConfig.activeDirectoryAuth, password:authConfig.passwordAuth, ha:highAvailability.mode, sku:sku.name, version:version, retentionDays:backup.backupRetentionDays, geoBackup:backup.geoRedundantBackup}" -o json
+   ```
+
+2. Check the server's diagnostic settings, delete lock and Defender plan with
+   the commands in the table.
+3. Compare each value with the table. If one differs, tell the identity and
+   security owner. Do not change the server from this runbook.
+
+| Requirement | What to check | Expected |
+| --- | --- | --- |
+| PG-STD-006 | `az monitor diagnostic-settings list --resource <server-resource-id>` | A setting sends PostgreSQL logs to Log Analytics or a destination your organisation approves |
+| PG-STD-007 | `az lock list --resource-group <group> --resource-name <server-name> --resource-type Microsoft.DBforPostgreSQL/flexibleServers` | A `CanNotDelete` lock on a production server |
+| PG-STD-009 | `version` from step 1, against the [version policy](https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-version-policy) | A major version inside standard support. The module accepts 15 or later, which is not a support check |
+| PG-STD-010 | `retentionDays` and `geoBackup` from step 1 | Retention from 7 to 35 days that meets your recovery target. Geo-redundant backup is chosen at creation and cannot be changed later |
+| PG-STD-011 | `az security pricing show --name OpenSourceRelationalDatabases` | `pricingTier` is `Standard`, unless the security owner accepts the risk for a non-production server |
+
+The module can set PG-STD-006 and PG-STD-007 through its `diagnostic_settings`
+and `lock` inputs, and PG-STD-010 through its backup inputs. They are optional
+or left to the adopter, so the module does not enforce them. PG-STD-009 and
+PG-STD-011 are outside the module. No automated check covers these five
+requirements.
+
+These requirements were checked on the planned server, not on a deployed one:
+public access off (PG-STD-001), the private endpoint (PG-STD-002), TLS
+(PG-STD-003), Microsoft Entra only (PG-STD-004), zone-redundant high
+availability (PG-STD-005) and tags (PG-STD-008). Step 1 shows `public`, `entra`,
+`password` and `ha` for the deployed server. It worked when `public` is
+`Disabled`, `entra` is `Enabled`, `password` is `Disabled` and `ha` is
+`ZoneRedundant`, or a recorded exception allows another value.
+
 ## Deleted server
 
 Untested. Microsoft limits this to
