@@ -1,0 +1,27 @@
+flowchart LR
+  arm["External: Azure Resource Manager and infrastructure code"]
+  host["External: Azure host resource, such as a container app or virtual machine"]
+  issuer["External: federated issuer, such as a pipeline or Kubernetes cluster"]
+  target["External: target Azure service that accepts Microsoft Entra tokens"]
+  owner["External: monitoring owner and approver"]
+  subgraph entra["Trust boundary: Microsoft Entra ID, outside any network"]
+    token["External: token service and role assignments"]
+  end
+  subgraph rg["Trust boundary: resource group"]
+    mi["Not in code: user-assigned managed identity<br/>delete lock, four tags, no secrets"]
+    fic["Not in code: federated credentials<br/>exact issuer and subject"]
+  end
+  arm -->|"create, lock, tag"| mi
+  arm -->|"create credential"| fic
+  arm -->|"assign role"| token
+  mi -->|"assigned to"| host
+  host -->|"request token for the identity"| token
+  issuer -.->|"present external token, only if a credential exists"| token
+  fic -.->|"trusts"| issuer
+  token -->|"issue token"| host
+  host -->|"call with token"| target
+  mi -.->|"activity log alerts, only if set"| owner
+  classDef notincode stroke-width:4px
+  classDef external stroke-width:1px,stroke-dasharray:5 5
+  class mi,fic notincode
+  class arm,host,issuer,target,owner,token external

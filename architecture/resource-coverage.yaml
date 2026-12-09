@@ -558,6 +558,10 @@ resources:
   priority: 5
   azure_proof: null
   architecture: architecture/reference-architectures/security/platform-identity-access.md
+  patterns:
+  - architecture/patterns/security/user-assigned-managed-identity.md
+  runbook: architecture/runbooks/managed-identity.md
+  standard: architecture/standards/managed-identity.yaml
 - name: Secrets and keys (Key Vault)
   domain: Security
   deployable: true

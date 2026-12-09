@@ -562,6 +562,41 @@ patterns:
     - https://learn.microsoft.com/en-us/entra/identity/authentication/concept-mandatory-multifactor-authentication
     - https://learn.microsoft.com/en-us/azure/well-architected/security/identity-access
 
+  - name: security-managedidentity-userassigned
+    need: To let a workload sign in to Azure services without a stored secret
+    reference_architecture: architecture/reference-architectures/security/platform-identity-access.md
+    pattern_doc: architecture/patterns/security/user-assigned-managed-identity.md
+    terraform_root: null
+    maturity: guidance
+    context: >-
+      One user-assigned managed identity for one workload in one environment. The
+      host, the target service and the role choices sit outside it.
+    problem: >-
+      Gives a workload a platform-issued identity with no secret to store, and
+      federated credentials for outside issuers such as a pipeline.
+    apply_when: >-
+      A workload on Azure compute calls a service that accepts Microsoft Entra
+      tokens, or must present a token from an outside issuer as the workload.
+    do_not_apply_when: >-
+      One resource needs an identity that ends with it, the target cannot accept
+      Microsoft Entra tokens, or you need an app registration with its own
+      credentials.
+    needs: []
+    you_supply:
+      - Region
+      - Name
+      - Role assignments
+      - Federated credentials
+      - Approver group
+    notes: >-
+      Design only, with no code or policy control. Nothing has run in Azure and
+      every product statement is unverified. Deleting the identity cannot be
+      undone by recreating it, because the new identity has a new principal ID and
+      none of the old role assignments or credentials.
+    sources:
+      - https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/overview
+      - https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations
+
   - name: security-defender-standard
     need: To find security weaknesses and route threat alerts
     reference_architecture: architecture/reference-architectures/security/cloud-security-posture-threat-protection-platform.md

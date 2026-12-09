@@ -24,7 +24,7 @@ Meet these whatever you provision. Policy code checks parts of them. See [what i
 
 ## Per resource
 
-**12 of 74 resources have a standard.**
+**13 of 74 resources have a standard.**
 
 | Resource | Standard |
 | --- | --- |
@@ -81,7 +81,7 @@ Meet these whatever you provision. Policy code checks parts of them. See [what i
 | AI Search | Not written |
 | AI gateway | Not written |
 | AI services | Not written |
-| Identity and access (incl. managed identities) | Not written |
+| Identity and access (incl. managed identities) | [12 musts, 7 shoulds](managed-identity.md) |
 | Secrets and keys (Key Vault) | [11 musts](key-vault.md) |
 | Defender for Cloud | Not written |
 | Entra External ID | Not written |
