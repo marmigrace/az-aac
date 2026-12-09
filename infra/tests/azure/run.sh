@@ -7,8 +7,8 @@
 # Usage: ./run.sh <service> <location> <suffix> <subscription> <work-dir> [--keep-group]
 #   service       event-hubs, virtual-network, container-registry, key-vault or
 #                 kubernetes-service
-#   location      Azure region name, for example australiaeast
-#   suffix        three-digit instance, for example 001
+#   location      Azure region name. Use TEST_LOCATION from config.sh, which must list it
+#   suffix        three-digit instance. Use TEST_SUFFIX from config.sh
 #   subscription  Name or ID of the test subscription you expect to be signed in to
 #   work-dir      A directory outside the repository. Holds the copy of the code,
 #                 the Terraform state, the plans, the logs and evidence.md. Use a
@@ -47,7 +47,7 @@ location=$2
 suffix=$3
 expected=$4
 work_in=$5
-[[ $location =~ ^[a-z0-9]+$ ]] || refuse "location must be a region name such as australiaeast."
+[[ $location =~ ^[a-z0-9]+$ ]] || refuse "location must be a region name such as the one in config.sh."
 [[ $suffix =~ ^[0-9]{3}$ ]] || refuse "suffix must be a three-digit instance such as 001."
 [[ -n ${expected// /} ]] || refuse "the subscription must not be blank."
 [[ -n ${work_in// /} ]] || refuse "the work directory must not be blank."
@@ -58,6 +58,7 @@ KIT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
 # A service.sh may replace this to check every item where the as-built mapping
 # can only ask for one.
 svc_check_every() { :; }
+require_region || exit 2
 load_service || refuse "unknown service. Use one of: $SERVICES."
 REPO=$(cd "$KIT/../../.." && pwd -P)
 

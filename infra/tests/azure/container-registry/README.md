@@ -8,7 +8,7 @@ by hand, fixes it, and removes it.
 ## What this deletes
 
 - The registry and any image in it. The test pushes none.
-- Without `--keep-group`, the whole group `rg-aactest-acr-test-<location>-<suffix>`.
+- Without `--keep-group`, the whole group `rg-aactest-acr-test-<code>-<suffix>`.
 
 The module sets `prevent_destroy`, and the test does not switch it off. At the end,
 `teardown.sh` deletes the registry with the Azure CLI. It does so only when this
@@ -23,11 +23,12 @@ variables are in [container-registry.tfvars.json](container-registry.tfvars.json
 
 ```sh
 export AZURE_CONFIG_DIR=<your profile directory for the test subscription>
-infra/tests/azure/run.sh container-registry australiaeast 001 "<subscription name or ID>" <work directory> --keep-group
+. infra/tests/azure/config.sh
+infra/tests/azure/run.sh container-registry "$TEST_LOCATION" "$TEST_SUFFIX" "<subscription name or ID>" <work directory> --keep-group
 ```
 
-The registry is named `craactesttest<location><suffix>`. The name is global. If
-Azure says it is taken, run `setup-groups.sh "<subscription name>" australiaeast 002`
+The registry is named `craactesttest<code><suffix>`. The name is global. If
+Azure says it is taken, run `setup-groups.sh "<subscription name>" "$TEST_LOCATION" 002`
 and use suffix `002`.
 
 It worked when it ends `RESULT: PASS`. Step 8c prints `SKIP` for the reason above,

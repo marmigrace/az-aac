@@ -11,11 +11,11 @@ Azure.**
 - The run deletes the cluster, its node pools and the virtual network. The
   cluster runs no workload and holds no data.
 - Azure makes a second group for the nodes,
-  `MC_rg-aacaks-test-<location>-<suffix>_aks-aac-test-<location>-<suffix>_<location>`,
+  `MC_rg-aacaks-test-<code>-<suffix>_aks-aac-test-<code>-<suffix>_<location>`,
   and removes it with the cluster.
 - The test never deletes that group itself. It refuses to start if the group
   exists, and fails if the group remains.
-- Without `--keep-group`, it also deletes `rg-aacaks-test-<location>-<suffix>`.
+- Without `--keep-group`, it also deletes `rg-aacaks-test-<code>-<suffix>`.
 - A run does not start while that group holds a resource.
 
 ## Before the first run
@@ -23,7 +23,7 @@ Azure.**
 1. Run `setup-groups.sh` as the
    [Azure tests README](../README.md#one-time-setup) says, even if you ran it
    before. It makes the AKS test group, the cluster's identity
-   `id-aactest-aks-test-<location>-<suffix>` and the role
+   `CLUSTER_IDENTITY` from [config.sh](../config.sh) and the role
    [`AAC test group reader`](../README.md#what-the-identity-can-see).
 2. Check you have 10 spare regional vCPUs and 10 spare Standard DASv4 family
    vCPUs in the region, and that `Standard_D2as_v4` is offered in zones 1, 2
@@ -39,7 +39,8 @@ that role. Until then its AKS job stops before it builds anything.
 
 ```sh
 export AZURE_CONFIG_DIR=<your profile directory for the test subscription>
-infra/tests/azure/run.sh kubernetes-service australiaeast 001 "<subscription name or ID>" <work directory> --keep-group
+. infra/tests/azure/config.sh
+infra/tests/azure/run.sh kubernetes-service "$TEST_LOCATION" "$TEST_SUFFIX" "<subscription name or ID>" <work directory> --keep-group
 ```
 
 The fixed values are in
