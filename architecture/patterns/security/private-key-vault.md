@@ -73,7 +73,7 @@ holds the validation rules. The role names are generic, and no one is appointed.
 | `sku_name` | `standard` (default) or `premium` for HSM-protected keys | Platform operator |
 | `soft_delete_retention_days` | 7 to 90, default 90. **Fixed at creation** | Approver |
 | `purge_protection` | Default true. **Cannot be turned off once on** | Approver |
-| `diagnostic_settings` | Default empty, which collects no logs. Set a Log Analytics workspace (step 3) | Monitoring owner |
+| `diagnostic_settings` | Default empty, which collects no logs. Leave it empty. Use the diagnostic-setting module with a Log Analytics workspace (step 3) | Monitoring owner |
 | `lock` | Default null, which creates no lock. Set `{}` (step 3) | Platform operator |
 | `trusted_service_access_enabled` | Default false. True only with an approved exception that names a listed Azure service that needs it. The `KV_STD_003` policy rule still denies the plan, because no exception route is built | Identity and security owner |
 | `enable_telemetry` | Default false. Azure Verified Module usage telemetry | Platform operator |
@@ -190,16 +190,12 @@ and have no recorded source check. No commands are supplied for backend setup.
    ```
 
 3. **Plan and check.** Put the values from "What you supply" in a
-   `terraform.tfvars` file that is kept out of git. Include these two, which are
-   off by default:
+   `terraform.tfvars` file that is kept out of git. Include this one, which is
+   off by default. Leave `diagnostic_settings` empty. The vault module's input
+   cannot set resource-specific mode, so diagnostics are a second apply (below).
 
    ```hcl
    lock = {}
-   diagnostic_settings = {
-     audit = {
-       workspace_resource_id = "<log-analytics-workspace-id>"
-     }
-   }
    ```
 
    Configure the backend, initialise, and save the plan.
@@ -210,8 +206,8 @@ and have no recorded source check. No commands are supplied for backend setup.
    terraform show -json <file> > plan.json
    ```
 
-   - It worked if the plan creates the vault, private endpoint, DNS zone group,
-     diagnostic setting and lock.
+   - It worked if the plan creates the vault, private endpoint, DNS zone group
+     and lock, and no diagnostic setting.
    - Check that the planned retention equals the agreed days (KV-STD-009) and
      purge protection is on.
    - Reject a plan that replaces or destroys the vault. No policy rule checks
@@ -236,6 +232,32 @@ and have no recorded source check. No commands are supplied for backend setup.
    ```sh
    terraform apply <file>
    ```
+
+   Then add the audit log setting (KV-STD-011) with a second apply. It needs
+   the vault to exist, so do it now. Use the
+   [diagnostic-setting module](../../../infra/terraform/modules/management/diagnostic-setting/README.md)
+   from a root module you own, with separate state. The single-service example
+   root does not call it. Get `<vault-resource-id>` with
+   `az keyvault show --name <vault-name> --query id -o tsv`. Use this module only. Keep the vault module's
+   `diagnostic_settings` empty, so one vault does not get two settings.
+
+   ```hcl
+   module "kv_diagnostics" {
+     source = "../../modules/management/diagnostic-setting"
+
+     enabled                        = true
+     name                           = "diag-audit"
+     resource_id                    = "<vault-resource-id>"
+     workspace_id                   = "<workspace-resource-id>"
+     log_categories                 = ["AuditEvent"]
+     log_analytics_destination_type = "Dedicated"
+   }
+   ```
+
+   Plan and save it as in step 3. It worked if the plan creates exactly one
+   `azurerm_monitor_diagnostic_setting` and changes nothing else. Apply it once
+   your change approval allows it. An existing `AzureDiagnostics` setting stays
+   only if its owner approves.
 
 5. **Confirm what Azure holds.**
 
@@ -267,13 +289,17 @@ and have no recorded source check. No commands are supplied for backend setup.
       [up to 90 minutes](https://learn.microsoft.com/en-us/azure/key-vault/general/migrate-api-version)
       after the setting is created. It worked if rows appear (KV-STD-006, KV-STD-011). A
       resource-specific workspace uses the `AZKVAuditLogs` table, so change the
-      queries here to match.
+      queries here to match. The `AzureDiagnostics` table is empty for a vault set
+      up as in step 3.
 
       ```kusto
-      AzureDiagnostics
-      | where ResourceProvider == "MICROSOFT.KEYVAULT" and Category == "AuditEvent"
+      AZKVAuditLogs
+      | where TimeGenerated >= ago(24h)
+      | where _ResourceId =~ "<vault-resource-id>"
       | take 10
       ```
+
+      Use the `<vault-id>` from step 5 as `<vault-resource-id>`.
 
    2. Create one metric alert for each row below. The metrics and the first
       three thresholds are
@@ -299,8 +325,7 @@ and have no recorded source check. No commands are supplied for backend setup.
       firing on any row:
 
       ```kusto
-      AzureDiagnostics
-      | where ResourceProvider == "MICROSOFT.KEYVAULT" and Category == "AuditEvent"
+      AZKVAuditLogs
       | where OperationName in ("SecretDelete", "KeyDelete", "CertificateDelete")
       ```
 
@@ -383,12 +408,12 @@ Inherited with no further note: KV-STD-002, KV-STD-004.
 | KV-STD-001 | Inherited | You do it (step 1 and [Run it](#run-it)). The module creates one vault and cannot decide how vaults are divided. |
 | KV-STD-003 | Inherited | The module defaults the bypass to off. Keep it off unless an approved exception names a listed Azure service that needs it. |
 | KV-STD-005 | Inherited | The module defaults purge protection to on. Set it off only for a throwaway test vault, before creation. |
-| KV-STD-006 | Inherited | You do it (steps 3 and 6). The module creates no diagnostic setting by default and no alerts. |
+| KV-STD-006 | Inherited | You do it (steps 3 and 6). The vault module creates no diagnostic setting by default and no alerts. |
 | KV-STD-007 | Inherited | The module rejects blank required tags and passes them to the vault and private endpoint. |
 | KV-STD-008 | Inherited | You do it (steps 3 and 5). The module creates no lock unless you set `lock`. |
 | KV-STD-009 | Inherited | You do it (steps 1, 3 and 5). The module accepts 7 to 90 and defaults to 90. |
 | KV-STD-010 | Inherited | You do it (step 7). The module does not configure Defender. |
-| KV-STD-011 | Inherited | You do it (steps 3 and 6). For a vault that already exists, use the [diagnostic-setting module](../../../infra/terraform/modules/management/diagnostic-setting/README.md) with `AuditEvent` and `Dedicated`. This module's `diagnostic_settings` input for a new vault has not been checked for resource-specific mode. |
+| KV-STD-011 | Inherited | You do it (steps 3 and 6). The vault module's `diagnostic_settings` input cannot set resource-specific mode, so use the [diagnostic-setting module](../../../infra/terraform/modules/management/diagnostic-setting/README.md) with `AuditEvent` and `Dedicated` for every vault. Use that module only and leave the vault module's `diagnostic_settings` empty, so one vault does not get two settings. An existing `AzureDiagnostics` setting stays only if its owner approves. |
 | KV-REQ-007 | Inherited | The module tags both resources. You check them (step 5). |
 | KV-REQ-008 | Inherited | You do it (step 8 and [Run it](#run-it)). The module creates no role assignments. |
 | KV-REQ-009 | Inherited | You do it (step 9). No certificate rotation procedure is supplied. |
@@ -454,7 +479,8 @@ Who may lift the lock is your input. For recovery, use the
 - **No Azure test has run.** A
   [test kit](../../../infra/tests/azure/key-vault/README.md) exists. It reads
   back KV-STD-002, 003, 004, 005, 007, 008 and 009 on one throwaway deployment.
-  No step or alert here has been tested.
+  It does not run the diagnostic-setting module, so KV-STD-011 has no Azure
+  proof. No step or alert here has been tested.
 - **The lock is not a destroy guard.** We infer `terraform destroy` removes the
   lock before the vault (untested). Reject destroy plans by reading them.
 - **No certificate rotation procedure**, and no rotation automation. Microsoft

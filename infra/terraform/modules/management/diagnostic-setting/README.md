@@ -57,7 +57,7 @@ or later.
 | `log_categories` | list of string | `[]` | Log categories, for example `AuditEvent`. |
 | `category_groups` | list of string | `[]` | Category groups, for example `allLogs`. |
 | `metric_categories` | list of string | `[]` | Metric categories, for example `AllMetrics`. |
-| `log_analytics_destination_type` | string | `null` | `null` writes to the `AzureDiagnostics` table. `"Dedicated"` writes to resource-specific tables, when the resource supports them. |
+| `log_analytics_destination_type` | string | `null` | `null` writes to the `AzureDiagnostics` table (query that table, not `AZKVAuditLogs`, for a Key Vault). `"Dedicated"` writes to resource-specific tables, when the resource supports them. |
 
 You supply every value. The module chooses no name, region or category. Do not
 guess categories for other resource types. Read them from the Microsoft Learn
@@ -70,7 +70,7 @@ module was written from.
 | --- | --- |
 | `id` | ID of the setting, or `null` when disabled. |
 | `name` | The `name` input. |
-| `diagnostic_setting_id` | Same value as `id`. Kept for the observability project's contract. |
+| `diagnostic_setting_id` | Same value as `id`. |
 
 ## Security notes
 
