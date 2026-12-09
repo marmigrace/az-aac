@@ -61,6 +61,8 @@ export_workspace_id() {
 # CanNotDelete lock. Container Apps, App Service and Functions have no lock
 # requirement in a standard yet, so 1 is a placeholder to confirm when the kit is
 # written. Log Analytics and managed identity have no standard, so they get 0.
+# PostgreSQL also gets 0: its standard requires a CanNotDelete lock (PG-STD-007),
+# the module leaves it off by default, and this kit does not yet make or test one.
 # shellcheck disable=SC2034,SC2154
 load_access_only() {
   SVC_HAS_LOCK=1
