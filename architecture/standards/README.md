@@ -24,12 +24,12 @@ Meet these whatever you provision. Policy code checks parts of them. See [what i
 
 ## Per resource
 
-**13 of 74 resources have a standard.**
+**14 of 74 resources have a standard.**
 
 | Resource | Standard |
 | --- | --- |
 | Virtual Network (hub-spoke landing zone) | [6 musts](virtual-network.md) |
-| Hub-spoke platform | Not written |
+| Hub-spoke platform | [17 musts, 17 shoulds](hub-spoke-platform.md) |
 | Network security and inspection (incl. NSG) | Not written |
 | Private connectivity (Private Link, DNS) | Not written |
 | Hybrid connectivity (incl. ExpressRoute) | Not written |
