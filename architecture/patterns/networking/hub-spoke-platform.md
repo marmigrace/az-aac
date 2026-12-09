@@ -7,7 +7,7 @@ review_by: 2027-06-08
 
 # Hub-spoke platform: one regional hub and peered spokes
 
-Guidance, version 0.1, 2026-12-10. Owner role: network owner. Nothing here has been planned, deployed or tested, and no Terraform composes it yet.
+Guidance, version 0.1, 2026-12-10. Owner role: network owner. Nothing here has been deployed or tested in Azure. The reference landing zone root composes the VNets and peerings, checked only with mock providers (Gaps and limits).
 [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) is Recommended, not Accepted, so the topology is not yet an approved decision.
 
 Terms. A **VNet** is a virtual network. A **hub** is the VNet that holds shared network services. A **spoke** is a consumer's VNet.
@@ -26,8 +26,8 @@ The **flow matrix** is the approved list of traffic flows. **GR-001** is the gua
 
 You get a design for one hub VNet in one region, peered with consumer spoke VNets. Each VNet is built with the
 [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md). The platform is composed in
-`infra/terraform/environments/reference-landing-zone/`. That directory is a scaffold and holds no configuration yet. No new module is planned.
-Until the composition exists, you create peerings and route tables by hand or with code you write.
+`infra/terraform/environments/reference-landing-zone/`, which builds the hub, the spokes and both directions of each peering. No new module is planned.
+Route tables, rules, flow logs and alerts have no code yet, so you create them by hand or with code you write.
 
 You do not get a firewall, a gateway, DNS, private endpoints or a NAT gateway. The firewall belongs to the Network security and inspection row.
 The gateway belongs to the Hybrid connectivity row. DNS belongs to the Private connectivity row. This pattern leaves a place for each. It creates no reserved subnet, such as GatewaySubnet or AzureFirewallSubnet.
@@ -47,7 +47,7 @@ DDoS Protection if you choose it (a fixed charge, unverified here) and the Netwo
 
 ### What you supply
 
-No runnable root exists. These inputs are for the future composition and for the manual steps.
+The landing zone root takes the VNet and peering inputs. The rest are for the manual steps. Nothing has been applied in Azure.
 
 | Input | What to give | From |
 | --- | --- | --- |
