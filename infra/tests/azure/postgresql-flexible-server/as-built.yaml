@@ -1,8 +1,8 @@
 # What scripts/check_as_built.py reads back from Azure for each PostgreSQL
 # requirement. Every requirement in the standard is either checked here or listed
 # under not_checked with the reason. The reads passed once on real Azure on
-# 9 December 2026 in australiaeast, under the earlier names. They have not been run
-# since the names changed.
+# 9 December 2026 in australiaeast, under the earlier names, after earlier failed
+# runs. They have not been run since the names changed.
 standard: architecture/standards/postgresql.yaml
 resource_output: id
 api_version: "2024-08-01"
