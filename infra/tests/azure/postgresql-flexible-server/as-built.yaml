@@ -1,7 +1,8 @@
 # What scripts/check_as_built.py reads back from Azure for each PostgreSQL
 # requirement. Every requirement in the standard is either checked here or listed
-# under not_checked with the reason. No path, read or API version here has been
-# run against Azure.
+# under not_checked with the reason. The reads passed once on real Azure on
+# 9 December 2026 in australiaeast, under the earlier names, after earlier failed
+# runs. They have not been run since the names changed.
 standard: architecture/standards/postgresql.yaml
 resource_output: id
 api_version: "2024-08-01"
@@ -48,6 +49,6 @@ notes:
 not_checked:
   PG-STD-005: the test runs no high availability, to keep the cost down, so zone-redundant high availability is not read back
   PG-STD-006: the test deploys no log destination or diagnostic setting
-  PG-STD-007: the test sets no lock, because the module makes the lock optional
+  PG-STD-007: the kit makes no lock and does not test lock behaviour. The module leaves the lock off by default
   PG-STD-009: the support window for a major version changes with time, so a person compares the version with Microsoft's version policy
   PG-STD-011: Defender for open-source relational databases is a subscription plan, which the test does not change
