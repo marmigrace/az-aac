@@ -5,20 +5,20 @@
 <clipPath id="frame"><rect width="1200" height="616" rx="20"/></clipPath>
 <g clip-path="url(#frame)"><rect width="1104" height="6" fill="#2B6A8F"/><rect x="1104" width="96" height="6" fill="#C4512F"/></g>
 <text x="48" y="52" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#2B6A8F" text-anchor="start" letter-spacing="2.4">COVERAGE BY DOMAIN</text>
-<text x="48" y="94" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="32" font-weight="800" fill="#14202B" text-anchor="start">Where each domain stands</text>
-<text x="250" y="168" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#5B6773" text-anchor="end">Resources</text>
-<text x="356" y="150" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#14202B" text-anchor="middle">Reference</text>
-<text x="356" y="168" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#5B6773" text-anchor="middle">architecture</text>
-<text x="476" y="150" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#14202B" text-anchor="middle">Pattern</text>
-<text x="596" y="150" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#14202B" text-anchor="middle">Resource</text>
-<text x="596" y="168" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#5B6773" text-anchor="middle">standard</text>
-<text x="716" y="150" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#14202B" text-anchor="middle">Terraform</text>
-<text x="716" y="168" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#5B6773" text-anchor="middle">module</text>
-<text x="836" y="150" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#14202B" text-anchor="middle">Policy</text>
-<text x="836" y="168" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#5B6773" text-anchor="middle">checks</text>
-<text x="956" y="150" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#14202B" text-anchor="middle">Runbook</text>
-<text x="1076" y="150" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#14202B" text-anchor="middle">Tested</text>
-<text x="1076" y="168" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#5B6773" text-anchor="middle">in Azure</text>
+<text x="48" y="94" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="32" font-weight="800" fill="#14202B" text-anchor="start" letter-spacing="-1">Where each domain stands</text>
+<text x="250" y="168" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#5B6773" text-anchor="end">Resources</text>
+<text x="356" y="150" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#14202B" text-anchor="middle">Reference</text>
+<text x="356" y="168" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#5B6773" text-anchor="middle">architecture</text>
+<text x="476" y="150" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#14202B" text-anchor="middle">Pattern</text>
+<text x="596" y="150" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#14202B" text-anchor="middle">Resource</text>
+<text x="596" y="168" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#5B6773" text-anchor="middle">standard</text>
+<text x="716" y="150" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#14202B" text-anchor="middle">Terraform</text>
+<text x="716" y="168" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#5B6773" text-anchor="middle">module</text>
+<text x="836" y="150" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#14202B" text-anchor="middle">Policy</text>
+<text x="836" y="168" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#5B6773" text-anchor="middle">checks</text>
+<text x="956" y="150" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#14202B" text-anchor="middle">Runbook</text>
+<text x="1076" y="150" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#14202B" text-anchor="middle">Tested</text>
+<text x="1076" y="168" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#5B6773" text-anchor="middle">in Azure</text>
 <text x="48" y="206" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#14202B" text-anchor="start">Networking</text>
 <text x="250" y="206" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="400" fill="#5B6773" text-anchor="end">11</text>
 <rect x="300" y="184" width="112" height="32" rx="8" fill="#2B6A8F" stroke="#2B6A8F" stroke-width="1.5"/>
@@ -170,5 +170,6 @@
 <text x="298" y="581" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#14202B" text-anchor="start">Fewer than half</text>
 <rect x="461" y="566" width="18" height="18" rx="4" fill="#2B6A8F" stroke="#2B6A8F" stroke-width="1.5"/>
 <text x="489" y="581" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#14202B" text-anchor="start">Half or more</text>
+<text x="625" y="581" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#5B6773" text-anchor="start">Tested in Azure is green because it is proof.</text>
 <rect x="0.5" y="0.5" width="1199" height="615" rx="19.5" fill="none" stroke="#D0D7DE"/>
 </svg>

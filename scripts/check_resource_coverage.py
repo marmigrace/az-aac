@@ -205,6 +205,21 @@ def readme_problems(readme, cells, today=None):
     return problems, readme[:start] + summary_block(cells, today) + readme[end:]
 
 
+SUMMARY_ALT = (
+    "Bar chart of how many resources have each layer, and where the programme topics stand. "
+    "The numbers are in the line above."
+)
+DOMAIN_ALT = "Grid of domains against layers, showing how many resources in each domain have each layer."
+
+
+def picture(name, alt):
+    """A picture element that shows the dark chart in dark mode."""
+    return (
+        f'<picture>\n  <source media="(prefers-color-scheme: dark)" srcset="{CHARTS_DIR}/{name}-dark.svg">\n'
+        f'  <img src="{CHARTS_DIR}/{name}-light.svg" width="100%" alt="{alt}">\n</picture>'
+    )
+
+
 def render(register, coverage, root):
     rows = [(row["domain"], row_cells(row, coverage, root)) for row in register["resources"]]
     cells = [c for _, c in rows]
@@ -231,11 +246,9 @@ def render(register, coverage, root):
         f"{count(5)} with policy checks, {count(6)} resource standards, "
         f"{count(8)} runbooks, {count(10)} tested in Azure.",
         "",
-        f"![Bar chart of how many resources have each layer, and where the programme "
-        f"topics stand. The numbers are in the line above.]({CHARTS_DIR}/summary.svg)",
+        picture("summary", SUMMARY_ALT),
         "",
-        f"![Grid of domains against layers, showing how many resources in each domain have "
-        f"each layer.]({CHARTS_DIR}/by-domain.svg)",
+        picture("by-domain", DOMAIN_ALT),
         "",
         "Jump to: [Programme](#programme)"
         + "".join(f" · [{d}](#{d.lower()})" for d in dict.fromkeys(d for d, _ in rows)),
@@ -257,14 +270,15 @@ def render(register, coverage, root):
 
 
 def charts(register, coverage, root):
-    """Return {path: svg} for the coverage charts."""
+    """Return {path: svg} for the coverage charts, a light and a dark version of each."""
     rows = [(row["domain"], row_cells(row, coverage, root)) for row in register["resources"]]
     topics = [r for r in register["resources"] if r.get("programme")]
     statuses = [status(r, r.get("azure_proof")) for r in topics]
-    return {
-        f"{CHARTS_DIR}/summary.svg": coverage_charts.summary_svg([c for _, c in rows], statuses),
-        f"{CHARTS_DIR}/by-domain.svg": coverage_charts.domain_svg(rows),
-    }
+    out = {}
+    for mode in coverage_charts.MODES:
+        out[f"{CHARTS_DIR}/summary-{mode}.svg"] = coverage_charts.summary_svg([c for _, c in rows], statuses, mode)
+        out[f"{CHARTS_DIR}/by-domain-{mode}.svg"] = coverage_charts.domain_svg(rows, mode)
+    return out
 
 
 def main():

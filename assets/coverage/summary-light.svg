@@ -5,7 +5,7 @@
 <clipPath id="frame"><rect width="1200" height="628" rx="20"/></clipPath>
 <g clip-path="url(#frame)"><rect width="1104" height="6" fill="#2B6A8F"/><rect x="1104" width="96" height="6" fill="#C4512F"/></g>
 <text x="48" y="52" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#2B6A8F" text-anchor="start" letter-spacing="2.4">COVERAGE</text>
-<text x="48" y="94" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="32" font-weight="800" fill="#14202B" text-anchor="start">What exists for each Azure resource</text>
+<text x="48" y="94" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="32" font-weight="800" fill="#14202B" text-anchor="start" letter-spacing="-1">What exists for each Azure resource</text>
 <text x="48" y="136" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#5B6773" text-anchor="start">Resources with each layer, out of 74</text>
 <text x="48" y="179" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#14202B" text-anchor="start">Reference architecture</text>
 <rect x="300" y="160" width="700" height="26" rx="13" fill="#EEF2F5" stroke="#C9D1D9" stroke-width="1.5"/>
@@ -25,7 +25,7 @@
 <text x="1020" y="317" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="600" fill="#14202B" text-anchor="start">9 of 74  (12%)</text>
 <text x="48" y="363" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#14202B" text-anchor="start">Policy checks</text>
 <rect x="300" y="344" width="700" height="26" rx="13" fill="#EEF2F5" stroke="#C9D1D9" stroke-width="1.5"/>
-<rect x="300" y="344" width="76" height="26" rx="13" fill="#276E4F"/>
+<rect x="300" y="344" width="76" height="26" rx="13" fill="#2B6A8F"/>
 <text x="1020" y="363" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="600" fill="#14202B" text-anchor="start">8 of 74  (11%)</text>
 <text x="48" y="409" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#14202B" text-anchor="start">Runbook</text>
 <rect x="300" y="390" width="700" height="26" rx="13" fill="#EEF2F5" stroke="#C9D1D9" stroke-width="1.5"/>
@@ -39,7 +39,7 @@
 <text x="471.2" y="543" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" font-weight="700" fill="#14202B" text-anchor="middle">23</text>
 <rect x="894.4" y="518" width="257.6" height="38" fill="#E3EEF5" stroke="#2B6A8F" stroke-width="1.5"/>
 <text x="1023.2" y="543" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" font-weight="700" fill="#14202B" text-anchor="middle">7</text>
-<rect x="48" y="574" width="18" height="18" rx="4" fill="#FBE3D3" stroke="#C4512F" stroke-width="1.5"/>
+<rect x="48" y="574" width="18" height="18" rx="4" fill="#FFFFFF" stroke="#C9D1D9" stroke-width="1.5"/>
 <text x="76" y="588" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#14202B" text-anchor="start">No reference architecture: 0</text>
 <rect x="356" y="574" width="18" height="18" rx="4" fill="#EEF2F5" stroke="#C9D1D9" stroke-width="1.5"/>
 <text x="384" y="588" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#14202B" text-anchor="start">Reference architecture only: 23</text>
