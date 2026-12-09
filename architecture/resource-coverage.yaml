@@ -51,6 +51,10 @@ resources:
   priority: 1
   azure_proof: null
   architecture: architecture/reference-architectures/networking/hub-spoke-platform.md
+  patterns:
+  - architecture/patterns/networking/hub-spoke-platform.md
+  runbook: architecture/runbooks/hub-spoke-platform.md
+  standard: architecture/standards/hub-spoke-platform.yaml
 - name: Network security and inspection (incl. NSG)
   domain: Networking
   deployable: true

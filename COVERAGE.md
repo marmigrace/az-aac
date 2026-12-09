@@ -4,7 +4,7 @@ Generated from [architecture/resource-coverage.yaml](architecture/resource-cover
 
 ✓ present, ○ outline only, – none. Present does not mean complete, reviewed or approved. `partial` policy checks are listed in [guardrail coverage](architecture/standards/all-resources/coverage.yaml). Standard is the [resource standard](architecture/standards/README.md): what you must have and, where compared, what Microsoft also advises. Ownership and approval are the adopting organisation's, so they are not tracked here.
 
-**74 resources:** 73 full, 0 outline and 1 missing reference architectures, 14 patterns, 9 Terraform modules, 8 with policy checks, 13 resource standards, 8 runbooks, 0 tested in Azure.
+**74 resources:** 73 full, 0 outline and 1 missing reference architectures, 15 patterns, 9 Terraform modules, 8 with policy checks, 14 resource standards, 9 runbooks, 0 tested in Azure.
 
 ## Programme
 
@@ -50,7 +50,7 @@ The programme is the set of platform and technology topics agreed for delivery o
 | Resource | RA | Patterns | Terraform | Deploy root | Policy checks | Standard | ADRs | Runbook | Sources checked | Tested in Azure |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | Virtual Network (hub-spoke landing zone) | ✓ | 1 | ✓ | ✓ | partial | ✓ | 1 | ✓ | – | – |
-| Hub-spoke platform | ✓ | – | – | – | – | – | – | – | – | – |
+| Hub-spoke platform | ✓ | 1 | – | – | – | ✓ | – | ✓ | 2026-12-10 | – |
 | Network security and inspection (incl. NSG) | ✓ | – | – | – | – | – | – | – | – | – |
 | Private connectivity (Private Link, DNS) | ✓ | 1 | – | – | – | – | – | – | – | – |
 | Hybrid connectivity (incl. ExpressRoute) | ✓ | – | – | – | – | – | – | – | – | – |
