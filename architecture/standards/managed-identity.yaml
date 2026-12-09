@@ -1,26 +1,40 @@
 # User-assigned managed identity standard, version 2.
 #
-# Partly checked on Microsoft Learn on 2026-12-09 by the evidence verifier. That
-# date is the source check date, and it covers only the claims listed here. No
-# quoted claim exists yet in sources/claims/.
+# Partly checked on Microsoft Learn on 2026-12-09 by the evidence verifier. The
+# schema requires a date in sources_checked, so it holds that check date. No
+# quoted claim exists yet in sources/claims/, so none of the statements below is
+# backed by a claims file.
 #
-# Verified on Learn: the limit of 20 federated credentials for each identity,
-# exact matching of issuer and subject with no wildcards, the fixed audience,
-# the length limits and the 409 error for concurrent creates, the delay before a
-# new credential works, role assignments left behind after a delete, a new
-# principal ID after recreation, the 30-day soft delete of the service principal,
-# tokens valid until they expire, the Managed Identity Operator role contents,
-# locks (a delete lock on a child blocks the group delete, and a lock blocks
-# deleting role assignments scoped on it), the name rules, no extra cost, the
-# RBAC operation strings, activity log retention, the ManagedIdentitySignInLogs
-# category and the propagation delays.
+# Confirmed on Learn by the verifier, with no claims file: the limit of 20
+# federated credentials for each identity, exact matching of issuer and subject
+# with no wildcards, the audience fixed in the public cloud, the length limits
+# and the 409 error for concurrent creates, the delay before a new credential
+# works, role assignments left behind after a delete, a new principal ID after
+# recreation, role assignments deleted on tenant transfer, the 30-day soft delete
+# of the service principal, tokens valid until they expire, no move of an identity
+# to another resource group (FAQ), identity creation blocked at 98 percent of the
+# directory object quota (FAQ), the Managed Identity Operator role contents, locks
+# (a delete lock on a child blocks the group delete, and a lock blocks deleting
+# role assignments scoped on it), the name rules, no extra cost, the RBAC
+# operation strings, activity log retention of 90 days and entries within 3 to 20
+# minutes, the ManagedIdentitySignInLogs category, the Security Administrator
+# role for the diagnostic setting, sign-in retention of 7 days (Free) and 30
+# days (P1 and P2) for sign-ins in general only, the propagation delays, and the
+# flags of az identity show, az identity federated-credential list, az lock list
+# and az role assignment list.
+#
+# Inferred, untested: a delete or replace gives a new principal ID in a plan,
+# removing a credential stops sign-in, the issuer side needs no change for a new
+# principal ID, --assignee-object-id works for deleted principals, and the three
+# not_applicable reasons.
 #
 # Still unverified: whether issuer and subject matching is case sensitive,
-# whether the client ID changes on recreation, whether a lock stops a federated
-# credential delete, the activity log operation names, the sign-in log retention
-# for managed identities, region behaviour of the federated exchange, and the pages
-# for MI-STD-005 and 006 (create trust), MI-STD-002 (role assignment steps) and
-# MI-STD-019 (tagging), which the verifier did not open.
+# whether the audience is the same in sovereign clouds, whether the client ID
+# changes on recreation, whether a lock stops a federated credential delete, the
+# activity log operation names, the sign-in log retention for managed identities,
+# region behaviour of the federated exchange, the --query property names, and the
+# pages for MI-STD-005 and 006 (create trust), MI-STD-002 (role assignment steps)
+# and MI-STD-019 (tagging), which the verifier did not open.
 #
 # Scope: a user-assigned managed identity, the Azure resource of type
 # Microsoft.ManagedIdentity/userAssignedIdentities, and the federated identity
@@ -110,7 +124,7 @@ requirements:
     statement: "Record the issuer and subject of each federated credential."
     rationale: Entra ID trusts a token from the issuer when issuer and subject match, so an unrecorded trust is an unreviewed way in.
     when: The identity has a federated identity credential, for example for a pipeline or a Kubernetes service account.
-    verify: Each federated credential has a record with its owner, name, issuer and subject. The record matches the credential read back from Azure. An identity holds at most 20 credentials. Issuer, subject and audience are each at most 600 characters. A credential name is 3 to 120 characters and cannot change. An issuer and subject pair is unique for each identity. The audience is fixed to a single value, `api://AzureADTokenExchange`, so it needs no input.
+    verify: Each federated credential has a record with its owner, name, issuer and subject. The record matches the credential read back from Azure. An identity holds at most 20 credentials. Issuer and subject are each at most 600 characters. A credential name is 3 to 120 characters and cannot change. An issuer and subject pair is unique for each identity. In the public cloud the audience is fixed to a single value, `api://AzureADTokenExchange`, so it needs no input. Sovereign clouds are unverified.
     basis: our-choice
     source: https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/how-manage-user-assigned-managed-identities
     waf: ["SE:05", "OE:05"]
@@ -184,7 +198,7 @@ requirements:
     waf: ["RE:08", "RE:09"]
     proven_by:
       - architecture/runbooks/managed-identity.md
-    gap: No rehearsal has been run.
+    gap: No rehearsal has been run. The quota limit comes from the managed identity FAQ page.
 
   - id: MI-STD-011
     topic: monitoring
@@ -204,13 +218,13 @@ requirements:
     level: should
     statement: "Alert a named responder when a role assignment or federated credential on the identity changes."
     rationale: A new assignment or credential changes who can act as the identity and what it can do.
-    verify: An activity log alert rule covers role assignment writes and deletes at the identity's scope, and writes and deletes of its federated credentials. Its action group names a responder who acknowledged a test notification. The RBAC operation strings to start from are `Microsoft.Authorization/roleAssignments/write`, `Microsoft.Authorization/roleAssignments/delete`, `Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/write` and `Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/delete`. Learn does not state the matching activity log operation names, so test them in a rehearsal.
+    verify: An activity log alert rule covers role assignment writes and deletes at the target scopes in the record, because the identity's roles sit there, and writes and deletes of its federated credentials. The rule fires for every principal in that scope and cannot filter by principal, so the noise is accepted or filtered downstream. Its action group names a responder who acknowledged a test notification. The RBAC operation strings to start from are `Microsoft.Authorization/roleAssignments/write`, `Microsoft.Authorization/roleAssignments/delete`, `Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/write` and `Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/delete`. Learn does not state the matching activity log operation names, so test them in a rehearsal.
     basis: our-choice
     source: https://learn.microsoft.com/azure/azure-monitor/fundamentals/activity-log
     waf: ["OE:07", "SE:10"]
     proven_by:
       - architecture/runbooks/managed-identity.md
-    gap: No alert exists. This line does not cover a change to the lock (`Microsoft.Authorization/locks/write` and `/delete`). A role assigned at a wider scope than the identity can show in the activity log of that scope. The alert design and its cost are the monitoring owner's and are not stated here.
+    gap: No alert exists. This line does not cover a change to the lock (`Microsoft.Authorization/locks/write` and `/delete`). Alert rule count, log volume and retention drive the cost. They and the alert design are the monitoring owner's inputs and are not stated here.
 
   - id: MI-STD-013
     topic: monitoring
@@ -218,11 +232,13 @@ requirements:
     statement: "Send managed identity sign-in logs to a destination your organisation approves."
     rationale: Without sign-in logs nobody can show which workload used the identity, where from, or when.
     when: Your organisation uses Microsoft Entra diagnostic settings.
-    verify: A tenant diagnostic setting sends the `ManagedIdentitySignInLogs` category to an approved destination, and a recent row exists. Learn aggregates managed identity sign-ins into one row, so the log gives limited evidence for each sign-in. Sign-in log retention is 7 days on the Free tier and 30 days on P1 and P2, but no managed identity row is stated, so that retention is unverified.
+    verify: A tenant diagnostic setting sends the `ManagedIdentitySignInLogs` category to an approved destination, and a recent row exists. Learn aggregates managed identity sign-ins into one row, so the log gives limited evidence for each sign-in. The Entra data retention page gives sign-in log retention of 7 days on the Free tier and 30 days on P1 and P2 for sign-ins in general. It states no managed identity row, so that retention is unverified.
     basis: our-choice
     source: https://learn.microsoft.com/entra/identity/monitoring-health/concept-diagnostic-settings-logs-options
     waf: ["SE:10", "OE:07"]
-    gap: The setting is tenant-wide, not on the identity, and is outside this pattern. Creating it needs the Security Administrator role. No code creates it. The cost of the destination is the adopter's and is not stated here.
+    proven_by:
+      - architecture/runbooks/managed-identity.md
+    gap: The pattern has no build step for this line. The runbook's signals section only reads the logs. The setting is tenant-wide, not on the identity, and is outside this pattern. Creating it needs the Security Administrator role. No code creates it. The cost of the destination is the adopter's and is not stated here.
 
   - id: MI-STD-014
     topic: lifecycle
@@ -285,6 +301,8 @@ requirements:
     verify: A saved plan shows no unreviewed difference between the code and the identity, its assignments and its credentials. Federated credentials under one identity are created one at a time, because concurrent creates fail with HTTP 409.
     basis: our-choice
     waf: ["OE:05", "OE:11"]
+    proven_by:
+      - architecture/patterns/security/user-assigned-managed-identity.md
     gap: No module or example root exists for this resource and no plan has been run in Azure.
 
   - id: MI-STD-019
