@@ -228,7 +228,7 @@ and change an address range. Recovery is in [Recover the hub](../../runbooks/hub
 
 ## Gaps and limits
 
-- No Terraform composes the platform. Peerings, route tables and rules have no code, no Checkov check, no OPA policy and no Azure Policy definition.
+- The reference landing zone root composes a hub and spokes and creates the peerings in both directions. Mock-provider tests and OPA controls for HUB-STD-002, 007 and 008 check them at plan time. Nothing has run in Azure, and the OPA controls have only run on hand-written plan fragments. Policy does not check `peeringState` or the reverse direction. There is no Checkov check and no Azure Policy definition for the peerings. Peering route tables, rules, alerts and flow logs have no code.
 - GR-001 checks subnet group association and default outbound access only. Nothing checks deny rules, peering, routes or reachability.
 - The role limit in build step 5 limits who can write. Writing a spoke subnet also writes its route table association, and no Azure Policy deny exists for a removed deny rule or a detached route table. HUB-STD-012 is Excepted until the security owner records the accepted risk with an end date. A person supplies the date.
 - Peerings and route tables rely on a command record or export until code exists (HUB-STD-016). HUB-STD-016 is Excepted for them until the network owner accepts this interim control and supplies the date by which code replaces it.

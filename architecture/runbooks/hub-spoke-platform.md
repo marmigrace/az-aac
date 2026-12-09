@@ -29,8 +29,9 @@ Each VNet and its subnets are managed by the
 [VNet module](../../infra/terraform/modules/networking/virtual-network/README.md) and
 operated with the [VNet runbook](virtual-network.md). Firewall, gateway, DNS,
 private endpoints and NAT gateways belong to other rows and are not covered.
-No code creates peerings or route tables yet. Steps that change them are done by
-hand or with code you write. Until code exists, the change record is the
+The reference landing zone root creates peerings in code, but nothing has run in
+Azure. No code creates route tables yet. Steps that change route tables are done
+by hand or with code you write. Until code exists, the change record is the
 [command record](#prerequisites) described below.
 
 ## Data loss and one-way choices
