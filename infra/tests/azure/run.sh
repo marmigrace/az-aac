@@ -263,6 +263,7 @@ step3() {
     --external-checks-dir "$REPO/infra/policy-as-code/checkov/vnet/checks" \
     --external-checks-dir "$REPO/infra/policy-as-code/checkov/key-vault/checks" \
     --external-checks-dir "$REPO/infra/policy-as-code/checkov/log-analytics/checks" \
+    --external-checks-dir "$REPO/infra/policy-as-code/checkov/managed-identity/checks" \
     --check 'CKV_AAC_*' --skip-download >"$WORK/step3-checkov.log" 2>&1
   rc=$?
   passed=$(sed -n 's/.*Passed checks: \([0-9][0-9]*\).*/\1/p' "$WORK/step3-checkov.log" | head -n 1)

@@ -1,7 +1,7 @@
 ---
 type: reference-architecture
 maturity: guidance
-sources_checked: null
+sources_checked: '2026-12-10'
 review_by: 2027-06-08
 ---
 
@@ -15,7 +15,7 @@ review_by: 2027-06-08
 | Version | 0.1 |
 | Domain | Networking; security, governance and management dependencies |
 | Owner | Network platform owner recommended; appointment unverified |
-| Last reviewed | 2026-12-08. No source check is recorded (`sources_checked: null`) |
+| Last reviewed | 2026-12-08. Source check 2026-12-10 covers only the pages cited by the hub-spoke pattern, standard and runbook. Other pages here were not rechecked |
 
 ## Business need and platform outcome
 
@@ -95,7 +95,8 @@ These are generic roles. Your organisation appoints the people.
    the expected result and you keep the evidence.
 
 Use the [VNet runbook](../../runbooks/virtual-network.md#add-or-change-a-subnet-or-connection)
-for changes. No hub-and-spoke runbook exists.
+for changes to a VNet. Use the [hub-spoke runbook](../../runbooks/hub-spoke-platform.md)
+for peerings, route tables, rules and recovery. It is untested.
 
 ## Applicability and boundaries
 
@@ -314,14 +315,15 @@ on any perimeter VNet. The security owner decides this from risk and cost.
 
 ## Pattern selection
 
-The [pattern catalogue](../../pattern-catalogue.md) lists the hub-and-spoke,
-firewall, hybrid and NAT Gateway patterns as planned, not written.
+The [pattern catalogue](../../pattern-catalogue.md) lists the
+[hub-and-spoke pattern](../../patterns/networking/hub-spoke-platform.md) as guidance, written and untested.
+It lists the firewall, hybrid and NAT Gateway patterns as planned, not written.
 
 | Requirement ID | Pattern and readiness | Platform role and fit | Dependencies, parameters, variant or gap |
 | --- | --- | --- | --- |
 | HSN-REQ-001–003 | [VNet golden component](../../patterns/networking/virtual-network.md), buildable. | One VNet and its listed subnets, not a hub-spoke deployment. | IPv4 address space, tags, existing resource group and supplied security groups; peering, routes and rules external. |
 | HSN-REQ-001–002 | [Private Link pattern](../../patterns/networking/privatelink-standard.md), guidance only. | Private access to Azure services with private DNS. | No module or policy controls; not tested in Azure. |
-| HSN-REQ-002, 004 | `networking-hubspoke-standard`, `networking-firewall-standard`, `networking-natgateway-standard` and the hybrid pattern: planned. | Platform owns path and recovery integration. | Network/engineering owners must define contracts, controls and tests. |
+| HSN-REQ-002, 004 | [`networking-hubspoke-standard`](../../patterns/networking/hub-spoke-platform.md): guidance, untested, no Terraform composes it. `networking-firewall-standard`, `networking-natgateway-standard` and the hybrid pattern: planned. | Platform owns path and recovery integration. | Network/engineering owners must define contracts, controls and tests. |
 | HSN-REQ-005 | No shared capacity or cost pattern identified. [Central monitoring](../../patterns/management/central-monitoring.md) covers shared logs and alerts. | Platform measures and allocates shared usage. | FinOps and operations owners to agree measures and evidence. |
 
 ## Well-Architected Framework and evidence
@@ -335,7 +337,7 @@ a local recommendation, not a Microsoft mandate.
 | Reliability | HSN-REQ-004, HSN-DEC-001; HSN-SRC-004. | Shared failure domains; recovery targets and tests missing. Microsoft recommends availability zones for hub services that support them. | [Hub-spoke](https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke). |
 | Security | HSN-REQ-002–003, HSN-DEC-002; GR-001/002. | More controls and inspection increase complexity; tests missing. Microsoft recommends explicit NSG deny rules. | HSN-SRC-004. |
 | Cost Optimization | HSN-REQ-003, 005, HSN-DEC-003; GR-003. | Shared charges need allocation; budgets TBD. See the cost drivers below. | [Virtual network cost principles](https://learn.microsoft.com/azure/virtual-network/virtual-network-cost-optimization). |
-| Operational Excellence | HSN-REQ-004, HSN-DEC-001; contract above. | Central team and incident hand-offs unconfirmed. | HSN-SRC-004; only a [VNet runbook](../../runbooks/virtual-network.md) exists, none for hub-spoke operation. |
+| Operational Excellence | HSN-REQ-004, HSN-DEC-001; contract above. | Central team and incident hand-offs unconfirmed. | HSN-SRC-004; a [VNet runbook](../../runbooks/virtual-network.md) and an untested [hub-spoke runbook](../../runbooks/hub-spoke-platform.md) exist. |
 | Performance Efficiency | HSN-REQ-005, HSN-DEC-003. | Shared paths may bottleneck; measure latency and capacity. | Service limits and regional availability unverified. |
 
 Cost drivers to estimate, per region. Each extra regional hub repeats the hub
@@ -389,7 +391,9 @@ Check these limits and capacities against your design before use. See
 
 - Peerings per VNet.
 - [Routes per route table](https://learn.microsoft.com/azure/virtual-network/virtual-networks-udr-overview#custom-routes):
-  400 by default.
+  two Microsoft pages disagree (checked 2026-12-10). The user-defined routes page gives 400 by
+  default and up to 1,000 with Azure Virtual Network Manager routing. The subscription and service
+  limits page gives 1,000. Record the limit that applies (HUB-STD-027).
 - Firewall or appliance throughput and outbound connection ports.
 - Gateway throughput.
 
@@ -422,7 +426,7 @@ machines in the spokes. Open new connections after a rule change.
 | --- | --- | --- |
 | Peering state | List the peerings on the hub and each spoke. | Both directions show `Connected`. |
 | Effective routes | `az network nic show-effective-route-table --resource-group <resource-group> --name <nic-name> --output table` on source and destination. | Forward and return next hops match the design. |
-| Allowed connection | [Connection troubleshoot](https://learn.microsoft.com/azure/network-watcher/network-watcher-connectivity-portal) from a test client to an approved destination and port. | Reachable, over the designed path. |
+| Allowed connection | [Connection troubleshoot](https://learn.microsoft.com/azure/network-watcher/connection-troubleshoot-manage) from a test client to an approved destination and port. | Reachable, over the designed path. |
 | Denied connection | Same tool, to a port or destination not in the flow matrix, including hub to spoke. | Blocked. |
 | Bypass attempt | Try a direct path that should go through inspection, such as spoke to spoke or direct internet. | Blocked, or seen in the firewall or appliance logs. |
 | Name resolution | Resolve each required name from a test client. | The designed address. |

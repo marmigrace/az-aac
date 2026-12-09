@@ -1,16 +1,18 @@
 ---
 type: pattern
-maturity: guidance
+maturity: buildable
 sources_checked: null
 review_by: '2027-03-09'
 ---
 
 # User-assigned managed identity for one workload
 
-Guidance, version 0.2, 2026-12-09. Owning role: identity and security owner
-(a generic role, recommended, not appointed, and not the Azure Owner role). No
-Terraform, example root or policy control exists for this pattern. Nothing has
-been planned, deployed or tested in Azure. The Microsoft Learn pages were partly
+Buildable, version 0.3, 2026-12-10. Owning role: identity and security owner
+(a generic role, recommended, not appointed, and not the Azure Owner role). A
+[module](../../../infra/terraform/modules/security/managed-identity/README.md), an
+[example root](../../../infra/terraform/examples/managed-identity/README.md) and a
+tag control for GR-003 exist. Nothing has been planned, deployed or tested in
+Azure. The tests use mock providers. The Microsoft Learn pages were partly
 checked on 2026-12-09 and there are no claims files yet, so `sources_checked`
 stays null. Statements marked unverified are still unchecked, and the
 [Gaps and limits](#gaps-and-limits) section lists them. Lines named MI-STD-nnn
@@ -65,8 +67,11 @@ without a stored secret. It follows the
 - A `CanNotDelete` lock, a naming-convention name and the four required tags
   ([GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md)).
 
-You do not get code, a module, an example root, role assignments, the host
-resource, the target service, the alert rules or the Entra sign-in log setting.
+You get a [module](../../../infra/terraform/modules/security/managed-identity/README.md)
+and an [example root](../../../infra/terraform/examples/managed-identity/README.md)
+for the identity, its lock and its federated credentials. You do not get role
+assignments, the host resource, the target service, the alert rules or the Entra
+sign-in log setting.
 Platform context is in the
 [platform identity reference architecture](../../reference-architectures/security/platform-identity-access.md#managed-identities).
 That page also explains when a system-assigned identity is the better choice.
@@ -90,7 +95,8 @@ target service.
 
 ### What you supply
 
-No runnable root exists, so these are the inputs your own code or process takes.
+The example root takes the first five inputs in this table, plus a subscription
+ID and an optional `lock` setting. The rest are inputs to your own code or process.
 
 | Input | What to give | From |
 | --- | --- | --- |
@@ -109,8 +115,8 @@ No runnable root exists, so these are the inputs your own code or process takes.
 
 ## Logical diagram
 
-**User-assigned managed identity, logical view.** Maturity: guidance, not
-deployed. Version 0.2, 2026-12-09, owner as above.
+**User-assigned managed identity, logical view.** Maturity: buildable, not
+deployed. Version 0.3, 2026-12-10, owner as above.
 [Source](../../diagrams/user-assigned-managed-identity-logical.mmd).
 
 ```mermaid
@@ -124,12 +130,12 @@ flowchart LR
     token["External: token service and role assignments"]
   end
   subgraph rg["Trust boundary: resource group"]
-    mi["Not in code: user-assigned managed identity<br/>delete lock, four tags, no secrets"]
-    fic["Not in code: federated credentials<br/>exact issuer and subject"]
+    mi["In code (module, mock-tested only): user-assigned managed identity<br/>delete lock, four tags, module creates no secret"]
+    fic["In code (module, mock-tested only): federated credentials<br/>exact issuer and subject"]
   end
   arm -->|"create, lock, tag"| mi
   arm -->|"create credential"| fic
-  arm -->|"assign role"| token
+  arm -->|"assign role (your code, not the module)"| token
   mi -->|"assigned to"| host
   host -->|"request token for the identity"| token
   issuer -.->|"present external token, only if a credential exists"| token
@@ -137,15 +143,16 @@ flowchart LR
   token -->|"issue token"| host
   host -->|"call with token"| target
   mi -.->|"activity log alerts, only if set"| owner
-  classDef notincode stroke-width:4px
+  classDef incode stroke-width:4px
   classDef external stroke-width:1px,stroke-dasharray:5 5
-  class mi,fic notincode
+  class mi,fic incode
   class arm,host,issuer,target,owner,token external
 ```
 
-Legend: "Not in code" is the component this pattern designs, with no code yet.
-"External" comes from someone else. Subgraphs are trust boundaries. In words,
-code creates the identity and its credentials and assigns roles. The identity is
+Legend: "In code" marks what the module creates. It has only mock-provider
+tests. "External" comes from someone else. Role assignments are not in the
+module. Subgraphs are trust boundaries. In words,
+code creates the identity, its lock and its credentials. Your own code assigns roles. The identity is
 assigned to a host. The host asks Microsoft Entra ID for a token as the identity
 and calls the target with it.
 
@@ -169,12 +176,15 @@ to check on it (inferred, untested, see [Gaps and limits](#gaps-and-limits)).
 
 ## Build it
 
-No step has been tested, and no Terraform exists. On 2026-12-09 the verifier
+No step has been tested in Azure. The example root and module exist and their tests
+use mock providers. On 2026-12-09 the verifier
 confirmed on Learn the flags of the show command, the federated credential list
 command, `az lock list` and `az role assignment list`, as written in the
-commands below. It did not confirm the `--query` property names. No command was run. Write the code yourself with your infrastructure tool for a user-assigned
-identity, a federated identity credential and a role assignment. Save the plan,
-read it, then apply that file once your change approval allows (MI-STD-018).
+commands below. It did not confirm the `--query` property names. No command was run.
+Use the [example root](../../../infra/terraform/examples/managed-identity/README.md)
+for the identity, its lock and its federated credentials. Write role assignments
+yourself in your own code, because the module creates none. Save the plan, read
+it, then apply that file once your change approval allows (MI-STD-018).
 
 1. **Decide and record.** The platform operator and workload owner record the
    workload, environment, region, name, owner, tags and the targets the identity
@@ -184,11 +194,11 @@ read it, then apply that file once your change approval allows (MI-STD-018).
    the [platform identity design](../../reference-architectures/security/platform-identity-access.md#managed-identities).
    It worked if the record says why this workload cannot use a system-assigned
    identity, and no other workload or environment will share this one (MI-STD-001).
-3. **Plan and check.** Write code for the identity, its tags and its lock, plus any
-   federated credentials. Create the credentials one at a time, because creating
-   several under one identity at once fails with HTTP 409. In your code, chain
-   each credential to the one before it with a dependency, or use your tool's
-   method for running one change at a time. Save the plan and read it.
+3. **Plan and check.** Give the example root the identity, its tags, its lock
+   setting and any federated credentials. The module creates the credentials one
+   at a time, each depending on the one before it, because creating several under
+   one identity at once fails with HTTP 409. Whether that order avoids the error
+   in Azure is untested. Save the plan and read it.
    - Reject a plan that replaces or destroys the identity, or changes `name`,
      resource group or `location`. No policy rule checks this.
    - It worked if the plan creates the identity with a name that follows your
@@ -274,9 +284,13 @@ read it, then apply that file once your change approval allows (MI-STD-018).
 
 The [standard](../../standards/managed-identity.md) lines apply to this pattern.
 "Inherited" means this pattern carries the line, not that it is met. No code sets
-any line, so every line is yours to do through the step named. All are
-recommended, not accepted. No Checkov check, OPA rule or Azure Policy definition
-covers this resource type, so the coverage register credits none. See the
+any line completely. The module sets parts of MI-STD-004, 005, 006, 014, 017,
+018 and 019, and every line stays yours to do or check through the step named.
+All are recommended, not accepted. A Checkov check, an OPA rule and an Azure
+Policy definition cover only GR-003, the tag line. The coverage register credits
+that as partial and nothing else. The [policy coverage note](../../../infra/policy-as-code/ManagedIdentity.md)
+says what they do not check, and the Azure Policy definition has not been
+evaluated in Azure. See the
 [coverage register](../../standards/all-resources/coverage.yaml).
 
 | ID | Disposition | Reason | Level |
@@ -298,8 +312,8 @@ covers this resource type, so the coverage register credits none. See the
 | MI-STD-015 | Inherited | You do it ([Run it](#run-it) and the [runbook](../../runbooks/managed-identity.md#delete-the-identity)). | Must |
 | MI-STD-016 | Inherited | You do it ([runbook](../../runbooks/managed-identity.md#delete-the-identity)). | Should |
 | MI-STD-017 | Inherited | You do it (step 3). | Must |
-| MI-STD-018 | Inherited | You do it (steps 3 and 5). No code exists and no plan was reviewed. | Should |
-| MI-STD-019 | Inherited | You do it (steps 3 and 4). No policy control checks it. | Must |
+| MI-STD-018 | Inherited | You do it (steps 3 and 5). The module creates credentials in order and no role assignments. No plan was reviewed in Azure. | Should |
+| MI-STD-019 | Inherited | You do it (steps 3 and 4). The module rejects blank tags, and the Checkov and OPA GR-003 controls check them in a plan. They are partial and not run in Azure. | Must |
 
 ## Run it
 
@@ -329,9 +343,13 @@ untested.
 
 ## Gaps and limits
 
-- **No code, module or policy control.** The Checkov, OPA and Azure Policy
-  guardrail set has nothing for this resource type. Tag, lock and scope checks
-  are manual.
+- **Code and policy are partial.** The module and example root exist and have
+  only mock-provider tests. Only GR-003 has a Checkov check, an OPA rule and an
+  Azure Policy definition, and the definition is not deployed or evaluated in
+  Azure. Lock and scope checks are manual, and no role assignment is in code.
+- **Data loss when you change credentials.** Removing or reordering a
+  credential replaces every credential after it, and the workloads on them
+  cannot sign in meanwhile. Append new credentials only. Remove from the end.
 - **Inferred, untested:** a delete or replace gives a new principal ID, removing
   a federated credential stops sign-in, the issuer's side needs no change for a
   new principal ID, `--assignee-object-id` works for deleted principals, GR-001

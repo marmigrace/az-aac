@@ -7,8 +7,8 @@ review_by: '2027-03-09'
 
 # User-assigned managed identity operations and recovery
 
-Maturity: guidance. **No step in this runbook has been tested.** No module,
-example root or policy control exists, and nothing has run in Azure. The Microsoft
+Maturity: guidance. **No step in this runbook has been tested.** A module, an
+example root and a tag control exist, and nothing has run in Azure. The Microsoft
 Learn pages were partly checked on 2026-12-09 and there are no claims files yet.
 A command, operation name or statement is unverified unless the text beside it
 links a page that supports it. The pattern's
@@ -24,8 +24,10 @@ Lines named MI-STD-nnn are in the [standard](../standards/managed-identity.md).
 The principal ID is the identifier Azure gives the identity. Role assignments name
 it, so a new identity has a different one.
 
-No code manages the identity yet. Whatever your own code manages, a change made in
-the portal or CLI can differ from state. Plan before the next apply, and stop if
+The [module](../../infra/terraform/modules/security/managed-identity/README.md)
+manages the identity, its lock and its federated credentials, and no code manages
+role assignments. Whatever your code manages, a change made in the portal or CLI
+can differ from state. Plan before the next apply, and stop if
 the plan replaces or destroys the identity.
 
 ## Data loss and one-way choices
@@ -45,6 +47,9 @@ the plan replaces or destroys the identity.
   untested). The approver must agree.
 - **Removing a federated credential, or changing its issuer or subject,** stops
   the workload that used it from signing in (inferred, untested).
+- **Removing or reordering a credential replaces every credential after it,**
+  and the workloads on them cannot sign in meanwhile. Append new credentials
+  only. Remove from the end.
 - Moving the subscription to another tenant stops the identity and permanently
   deletes role assignments. See
   [workload cannot sign in](#workload-cannot-sign-in).
@@ -268,11 +273,12 @@ When to use this: a workload is retired. The approver agrees first (MI-STD-015).
 3. Remove the role assignments through a checked plan (MI-STD-016). A lock on the
    identity also blocks deleting role assignments scoped on the identity itself.
    Lift the lock before this step only if such an assignment exists. Otherwise
-   lift it just before step 6. Expected: the lists from step 2 of the
+   lift it in step 4. Expected: the lists from step 2 of the
    [access review](#access-review) return no rows for the principal ID.
-4. Remove the federated credentials through the plan, after approval.
-5. Lift the lock through a plan if you have not already. Expected: `az lock list`
+4. Lift the lock through a plan if you have not already. Expected: `az lock list`
    shows no `CanNotDelete` lock with the identity as its scope.
+5. Remove the federated credentials through the plan, after approval. Remove
+   from the end of the list, so no later credential is replaced.
 6. Delete the identity through a destroy plan that you reviewed. Expected: the
    identity is gone and no assignment shows as "Identity not found".
 7. Restore nothing: the lock goes with the identity. Update the record and the

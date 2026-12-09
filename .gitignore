@@ -27,3 +27,10 @@ __pycache__/
 .env.*
 !.env.example
 CLAUDE.local.md
+
+# Local secrets and agent settings (baseline BL-05)
+.env.local
+.env.production
+
+# Build output and IDE folders (baseline BL-17)
+*.pyc

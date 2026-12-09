@@ -6,7 +6,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 
 `planned` means the menu has the item, but its pattern is not written.
 
-**75 entries:** 14 with a pattern doc, 7 with Terraform, 61 planned.
+**75 entries:** 15 with a pattern doc, 8 with Terraform, 60 planned.
 
 ## AI
 
@@ -107,7 +107,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 | I need | Name | Reference architecture | Pattern doc | Terraform | Maturity |
 | --- | --- | --- | --- | --- | --- |
 | A network to put workloads in | [`networking-vnet-standard`](#networking-vnet-standard) | [Yes](reference-architectures/networking/hub-spoke-landing-zone.md) | [Yes](patterns/networking/virtual-network.md) | [Yes](../infra/terraform/examples/virtual-network/README.md) | buildable |
-| To share connectivity services across separately managed networks | [`networking-hubspoke-standard`](#networking-hubspoke-standard) | [Yes](reference-architectures/networking/hub-spoke-platform.md) | No | No | planned |
+| To share connectivity services across separately managed networks | [`networking-hubspoke-standard`](#networking-hubspoke-standard) | [Yes](reference-architectures/networking/hub-spoke-platform.md) | [Yes](patterns/networking/hub-spoke-platform.md) | No | guidance |
 | To control and inspect traffic across network boundaries | [`networking-firewall-standard`](#networking-firewall-standard) | [Yes](reference-architectures/networking/network-security-inspection-platform.md) | No | No | planned |
 | To reach Azure services privately with working DNS | [`networking-privatelink-standard`](#networking-privatelink-standard) | [Yes](reference-architectures/networking/private-service-connectivity-platform.md) | [Yes](patterns/networking/privatelink-standard.md) | No | guidance |
 | To connect external networks to Azure | [`networking-hybrid-standard`](#networking-hybrid-standard) | [Yes](reference-architectures/networking/hybrid-connectivity-platform.md) | No | No | planned |
@@ -124,7 +124,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 | --- | --- | --- | --- | --- | --- |
 | To keep secrets and keys | [`security-keyvault-private`](#security-keyvault-private) | [Yes](reference-architectures/security/secrets-key-management-platform.md) | [Yes](patterns/security/private-key-vault.md) | [Yes](../infra/terraform/examples/key-vault/README.md) | buildable |
 | To control who and what can access Azure | [`security-identity-standard`](#security-identity-standard) | [Yes](reference-architectures/security/platform-identity-access.md) | No | No | planned |
-| To let a workload sign in to Azure services without a stored secret | [`security-managedidentity-userassigned`](#security-managedidentity-userassigned) | [Yes](reference-architectures/security/platform-identity-access.md) | [Yes](patterns/security/user-assigned-managed-identity.md) | No | guidance |
+| To let a workload sign in to Azure services without a stored secret | [`security-managedidentity-userassigned`](#security-managedidentity-userassigned) | [Yes](reference-architectures/security/platform-identity-access.md) | [Yes](patterns/security/user-assigned-managed-identity.md) | [Yes](../infra/terraform/examples/managed-identity/README.md) | buildable |
 | To find security weaknesses and route threat alerts | [`security-defender-standard`](#security-defender-standard) | [Yes](reference-architectures/security/cloud-security-posture-threat-protection-platform.md) | No | No | planned |
 | To sign up and sign in customers of my applications | [`security-externalid-standard`](#security-externalid-standard) | [Yes](reference-architectures/security/microsoft-entra-external-id-platform.md) | No | No | planned |
 
@@ -738,7 +738,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 - **When not to apply:** Sharing is not needed, where isolated or independent networks may be simpler.
 - **You supply:** Not defined yet
 - **Notes:** The hub adds a shared failure and capacity risk, and peering a hub does not automatically give transitive connectivity. Reserve non-overlapping address space, including growth.
-- **Source:** <https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke>
+- **Source:** <https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke>, <https://learn.microsoft.com/azure/virtual-network/virtual-network-peering-overview>
 
 ### networking-firewall-standard
 
@@ -857,7 +857,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 - **When to apply:** A workload on Azure compute calls a service that accepts Microsoft Entra tokens, or must present a token from an outside issuer as the workload.
 - **When not to apply:** One resource needs an identity that ends with it, the target cannot accept Microsoft Entra tokens, or you need an app registration with its own credentials.
 - **You supply:** Region, Name, Role assignments, Federated credentials, Approver group
-- **Notes:** Design only, with no code or policy control. Nothing has run in Azure and every product statement is unverified. Deleting the identity cannot be undone by recreating it, because the new identity has a new principal ID and none of the old role assignments or credentials.
+- **Notes:** A module, an example root and a tag control exist. Nothing has run in Azure and every product statement is unverified. Deleting the identity cannot be undone by recreating it, because the new identity has a new principal ID and none of the old role assignments or credentials.
 - **Source:** <https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/overview>, <https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations>
 
 ### security-defender-standard

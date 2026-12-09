@@ -8,12 +8,12 @@ flowchart LR
     token["External: token service and role assignments"]
   end
   subgraph rg["Trust boundary: resource group"]
-    mi["Not in code: user-assigned managed identity<br/>delete lock, four tags, no secrets"]
-    fic["Not in code: federated credentials<br/>exact issuer and subject"]
+    mi["In code (module, mock-tested only): user-assigned managed identity<br/>delete lock, four tags, module creates no secret"]
+    fic["In code (module, mock-tested only): federated credentials<br/>exact issuer and subject"]
   end
   arm -->|"create, lock, tag"| mi
   arm -->|"create credential"| fic
-  arm -->|"assign role"| token
+  arm -->|"assign role (your code, not the module)"| token
   mi -->|"assigned to"| host
   host -->|"request token for the identity"| token
   issuer -.->|"present external token, only if a credential exists"| token
@@ -21,7 +21,7 @@ flowchart LR
   token -->|"issue token"| host
   host -->|"call with token"| target
   mi -.->|"activity log alerts, only if set"| owner
-  classDef notincode stroke-width:4px
+  classDef incode stroke-width:4px
   classDef external stroke-width:1px,stroke-dasharray:5 5
-  class mi,fic notincode
+  class mi,fic incode
   class arm,host,issuer,target,owner,token external

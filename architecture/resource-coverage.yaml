@@ -51,6 +51,10 @@ resources:
   priority: 1
   azure_proof: null
   architecture: architecture/reference-architectures/networking/hub-spoke-platform.md
+  patterns:
+  - architecture/patterns/networking/hub-spoke-platform.md
+  runbook: architecture/runbooks/hub-spoke-platform.md
+  standard: architecture/standards/hub-spoke-platform.yaml
 - name: Network security and inspection (incl. NSG)
   domain: Networking
   deployable: true
@@ -553,13 +557,14 @@ resources:
   domain: Security
   deployable: true
   test_group: mi
-  kit: null
+  kit: managed-identity
   programme: true
   priority: 5
   azure_proof: null
   architecture: architecture/reference-architectures/security/platform-identity-access.md
   patterns:
   - architecture/patterns/security/user-assigned-managed-identity.md
+  module: infra/terraform/modules/security/managed-identity
   runbook: architecture/runbooks/managed-identity.md
   standard: architecture/standards/managed-identity.yaml
 - name: Secrets and keys (Key Vault)
@@ -606,6 +611,8 @@ resources:
   patterns:
   - architecture/patterns/management/central-monitoring.md
   module: infra/terraform/modules/management/diagnostic-setting
+  runbook: architecture/runbooks/azure-monitor.md
+  standard: architecture/standards/azure-monitor.yaml
 - name: Log Analytics workspace
   domain: Management
   deployable: true
