@@ -6,7 +6,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 
 `planned` means the menu has the item, but its pattern is not written.
 
-**74 entries:** 13 with a pattern doc, 7 with Terraform, 61 planned.
+**75 entries:** 14 with a pattern doc, 7 with Terraform, 61 planned.
 
 ## AI
 
@@ -124,6 +124,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 | --- | --- | --- | --- | --- | --- |
 | To keep secrets and keys | [`security-keyvault-private`](#security-keyvault-private) | [Yes](reference-architectures/security/secrets-key-management-platform.md) | [Yes](patterns/security/private-key-vault.md) | [Yes](../infra/terraform/examples/key-vault/README.md) | buildable |
 | To control who and what can access Azure | [`security-identity-standard`](#security-identity-standard) | [Yes](reference-architectures/security/platform-identity-access.md) | No | No | planned |
+| To let a workload sign in to Azure services without a stored secret | [`security-managedidentity-userassigned`](#security-managedidentity-userassigned) | [Yes](reference-architectures/security/platform-identity-access.md) | [Yes](patterns/security/user-assigned-managed-identity.md) | No | guidance |
 | To find security weaknesses and route threat alerts | [`security-defender-standard`](#security-defender-standard) | [Yes](reference-architectures/security/cloud-security-posture-threat-protection-platform.md) | No | No | planned |
 | To sign up and sign in customers of my applications | [`security-externalid-standard`](#security-externalid-standard) | [Yes](reference-architectures/security/microsoft-entra-external-id-platform.md) | No | No | planned |
 
@@ -848,6 +849,16 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 - **You supply:** Not defined yet
 - **Notes:** Mandatory Azure multifactor authentication also applies to emergency access accounts and user-based automation. Prepare both, or recovery or deployment can fail.
 - **Source:** <https://learn.microsoft.com/en-us/entra/identity/authentication/concept-mandatory-multifactor-authentication>, <https://learn.microsoft.com/en-us/azure/well-architected/security/identity-access>
+
+### security-managedidentity-userassigned
+
+- **Architectural context:** One user-assigned managed identity for one workload in one environment. The host, the target service and the role choices sit outside it.
+- **Problem it solves:** Gives a workload a platform-issued identity with no secret to store, and federated credentials for outside issuers such as a pipeline.
+- **When to apply:** A workload on Azure compute calls a service that accepts Microsoft Entra tokens, or must present a token from an outside issuer as the workload.
+- **When not to apply:** One resource needs an identity that ends with it, the target cannot accept Microsoft Entra tokens, or you need an app registration with its own credentials.
+- **You supply:** Region, Name, Role assignments, Federated credentials, Approver group
+- **Notes:** Design only, with no code or policy control. Nothing has run in Azure and every product statement is unverified. Deleting the identity cannot be undone by recreating it, because the new identity has a new principal ID and none of the old role assignments or credentials.
+- **Source:** <https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/overview>, <https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations>
 
 ### security-defender-standard
 
