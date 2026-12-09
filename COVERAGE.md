@@ -4,7 +4,7 @@ Generated from [architecture/resource-coverage.yaml](architecture/resource-cover
 
 ✓ present, ○ outline only, – none. Present does not mean complete, reviewed or approved. `partial` policy checks are listed in [guardrail coverage](architecture/standards/all-resources/coverage.yaml). Standard is the [resource standard](architecture/standards/README.md): what you must have and, where compared, what Microsoft also advises. Ownership and approval are the adopting organisation's, so they are not tracked here.
 
-**73 resources:** 73 full, 0 outline and 0 missing reference architectures, 12 patterns, 6 Terraform modules, 6 with policy checks, 11 resource standards, 5 runbooks, 0 tested in Azure.
+**73 resources:** 73 full, 0 outline and 0 missing reference architectures, 12 patterns, 6 Terraform modules, 6 with policy checks, 11 resource standards, 6 runbooks, 0 tested in Azure.
 
 ## Networking
 
@@ -27,7 +27,7 @@ Generated from [architecture/resource-coverage.yaml](architecture/resource-cover
 | Resource | RA | Patterns | Terraform | Deploy root | Policy checks | Standard | ADRs | Runbook | Sources checked | Tested in Azure |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | Container Registry | ✓ | 1 | ✓ | ✓ | partial | ✓ | 1 | ✓ | – | – |
-| Kubernetes Service (AKS) | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | – | – | – |
+| Kubernetes Service (AKS) | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | – |
 | Container Apps | ✓ | 1 | – | – | – | ✓ | – | – | – | – |
 | Container Instances | ✓ | – | – | – | – | – | – | – | – | – |
 | GitHub Container Registry | ✓ | – | – | – | – | – | – | – | – | – |
