@@ -8,7 +8,7 @@
 # shellcheck disable=SC2034,SC2154
 
 SVC_TITLE="Key Vault"
-SVC_RG="rg-aactest-kv-test-${location}-${suffix}"
+SVC_RG="rg-aactest-kv-test-${code}-${suffix}"
 SVC_MARKER=aac-key-vault-test
 SVC_PROVIDERS="Microsoft.KeyVault Microsoft.Network Microsoft.Authorization"
 SVC_MODULE=security/key-vault
@@ -29,8 +29,8 @@ SVC_DRIFT_ATTRIBUTE=bypass
 SVC_DRIFT_REQUIREMENT=KV-STD-003
 
 svc_prerequisites() {
-  local vnet="vnet-aactest-kv-test-${location}-${suffix}"
-  local subnet="snet-aactest-kv-test-${location}-${suffix}"
+  local vnet="vnet-aactest-kv-test-${code}-${suffix}"
+  local subnet="snet-aactest-kv-test-${code}-${suffix}"
   local zone="privatelink.vaultcore.azure.net"
   local link="link-${vnet}" vnet_id subnet_id zone_id
 
@@ -68,7 +68,7 @@ svc_check_prerequisites() {
     record 1 prerequisites FAIL "RG_NAME, SUBNET_ID or DNS_ZONE_ID is empty."
     return 1
   fi
-  if [[ $SUBNET_ID != */subnets/snet-aactest-kv-test-$location-$suffix || $DNS_ZONE_ID != */privateDnsZones/privatelink.vaultcore.azure.net ]]; then
+  if [[ $SUBNET_ID != */subnets/snet-aactest-kv-test-$code-$suffix || $DNS_ZONE_ID != */privateDnsZones/privatelink.vaultcore.azure.net ]]; then
     record 1 prerequisites FAIL "the subnet or DNS zone ID does not end as expected."
     return 1
   fi

@@ -123,7 +123,7 @@ enterprise requirements. Acceptance criteria and authority require agreement.
 
 | Source ID | Source and provenance | Status |
 | --- | --- | --- |
-| COST-SRC-001 | [Programme](../../../TODO.md) and task request | Repository programme agreed for delivery 2026-12-08. This is not your organisation's approval. The request is not a versioned requirements record. |
+| COST-SRC-001 | [Programme](../../../COVERAGE.md) and task request | Repository programme agreed for delivery 2026-12-08. This is not your organisation's approval. The request is not a versioned requirements record. |
 | COST-SRC-002 | [Governance patterns](../../patterns/governance/README.md) | Planned module paths. No governance pattern. |
 | COST-SRC-003 | [Guardrails GR-001, GR-002 and GR-003](../../standards/all-resources/) | Repository requirements. Applicability depends on selected resources and paths. |
 | COST-SRC-004 | [Cost Management and Billing overview](https://learn.microsoft.com/en-us/azure/cost-management-billing/cost-management-billing-overview) | Checked during authoring on 2026-12-08 for billing scopes, budgets, alerts, exports and the effect of moving a subscription. No independent verifier review. |

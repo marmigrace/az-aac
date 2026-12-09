@@ -5,9 +5,10 @@
 # reason. What differs between services is in <service>/service.sh.
 #
 # Usage: ./run.sh <service> <location> <suffix> <subscription> <work-dir> [--keep-group]
-#   service       event-hubs, virtual-network, container-registry or key-vault
-#   location      Azure region name, for example australiaeast
-#   suffix        three-digit instance, for example 001
+#   service       event-hubs, virtual-network, container-registry, key-vault,
+#                 kubernetes-service or postgresql-flexible-server
+#   location      Azure region name. Use TEST_LOCATION from config.sh, which must list it
+#   suffix        three-digit instance. Use TEST_SUFFIX from config.sh
 #   subscription  Name or ID of the test subscription you expect to be signed in to
 #   work-dir      A directory outside the repository. Holds the copy of the code,
 #                 the Terraform state, the plans, the logs and evidence.md. Use a
@@ -18,7 +19,8 @@
 #
 # It refuses to start if AZURE_CONFIG_DIR is unset, the work directory is inside
 # the repository, the signed-in subscription does not match, or the resource
-# group already holds a resource. Nothing is torn down after a refusal.
+# group already holds a resource. For a service with a node group, also if that
+# group exists or cannot be read. Nothing is torn down after a refusal.
 #
 # Teardown always runs once anything exists, on a normal finish, a failure, or
 # Ctrl-C (INT), TERM or HUP. It ignores further INT, TERM and HUP while it runs.
@@ -45,7 +47,7 @@ location=$2
 suffix=$3
 expected=$4
 work_in=$5
-[[ $location =~ ^[a-z0-9]+$ ]] || refuse "location must be a region name such as australiaeast."
+[[ $location =~ ^[a-z0-9]+$ ]] || refuse "location must be a region name such as the one in config.sh."
 [[ $suffix =~ ^[0-9]{3}$ ]] || refuse "suffix must be a three-digit instance such as 001."
 [[ -n ${expected// /} ]] || refuse "the subscription must not be blank."
 [[ -n ${work_in// /} ]] || refuse "the work directory must not be blank."
@@ -56,6 +58,7 @@ KIT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
 # A service.sh may replace this to check every item where the as-built mapping
 # can only ask for one.
 svc_check_every() { :; }
+require_region || exit 2
 load_service || refuse "unknown service. Use one of: $SERVICES."
 REPO=$(cd "$KIT/../../.." && pwd -P)
 
@@ -103,6 +106,16 @@ if [[ $exists == "true" ]]; then
     refuse "cannot list what $SVC_RG holds."
   fi
   [[ $held == "0" ]] || refuse "$SVC_RG already holds $held resource(s). Nothing was changed or deleted. If a lost run left them, run: infra/tests/azure/teardown.sh $service $location $suffix <subscription> --keep-group --remove-leftovers"
+fi
+
+# Guard 5: a node group already there was not made by this run, and one that
+# cannot be read now could not be confirmed gone later.
+if [[ -n ${SVC_NODE_GROUP:-} ]]; then
+  case $(az group exists --name "$SVC_NODE_GROUP" --only-show-errors 2>/dev/null) in
+    false) ;;
+    true) refuse "the node resource group $SVC_NODE_GROUP already exists. This run did not make it. Nothing was changed or deleted." ;;
+    *) refuse "cannot check whether $SVC_NODE_GROUP exists, so its removal could not be confirmed. The signed-in identity needs to read resource groups in the subscription." ;;
+  esac
 fi
 
 mkdir -p "$WORK"
@@ -266,10 +279,34 @@ step3() {
 step4() {
   local log=$WORK/step4.log added
   APPLIED=1
-  if ! tfq "$log" apply "$WORK/plan.tfplan"; then
+  # SVC_APPLY_ARGS: extra terraform apply options a service sets in service.sh.
+  # Unset for most services, so they apply as before.
+  if ! tfq "$log" apply ${SVC_APPLY_ARGS[@]+"${SVC_APPLY_ARGS[@]}"} "$WORK/plan.tfplan"; then
     show_tail "$log"
-    record 4 apply FAIL "terraform apply failed. Teardown will destroy what was made."
-    return 1
+    # A service that defines svc_wait_ready gets one retry when Azure said the
+    # server was busy. The saved plan is stale after a partial apply, so plan
+    # again. The new plan may only add: it finishes the approved plan and
+    # never changes or destroys anything. A second failure is a FAIL.
+    if declare -F svc_wait_ready >/dev/null && grep -q 'ServerIsBusy' "$log"; then
+      svc_wait_ready 4 apply || return 1
+      echo "The apply hit ServerIsBusy. The server is Ready again, so the kit plans and applies once more."
+      log=$WORK/step4-retry.log
+      if ! tfq "$WORK/step4-retry-plan.log" plan "${VARS[@]}" -out="$WORK/apply-retry.tfplan" ||
+        ! grep -Eq 'Plan: [0-9]+ to add, 0 to change, 0 to destroy\.' "$WORK/step4-retry-plan.log"; then
+        show_tail "$WORK/step4-retry-plan.log"
+        record 4 apply FAIL "terraform apply failed with ServerIsBusy, and the retry plan failed or was not add-only."
+        return 1
+      fi
+      PLAN_N=$(sed -n 's/.*Plan: \([0-9][0-9]*\) to add, 0 to change, 0 to destroy\..*/\1/p' "$WORK/step4-retry-plan.log" | head -n 1)
+      if ! tfq "$log" apply ${SVC_APPLY_ARGS[@]+"${SVC_APPLY_ARGS[@]}"} "$WORK/apply-retry.tfplan"; then
+        show_tail "$log"
+        record 4 apply FAIL "terraform apply failed, and failed again on one retry. Teardown will destroy what was made."
+        return 1
+      fi
+    else
+      record 4 apply FAIL "terraform apply failed. Teardown will destroy what was made."
+      return 1
+    fi
   fi
   added=$(sed -n 's/.*Apply complete! Resources: \([0-9][0-9]*\) added, 0 changed, 0 destroyed\..*/\1/p' "$log" | head -n 1)
   if [[ $added != "$PLAN_N" ]]; then
@@ -376,10 +413,30 @@ destroy_resources() {
       return 1
     fi
   fi
+  # A service that Azure keeps busy after a change (PostgreSQL) defines
+  # svc_wait_ready. Wait for it before the destroy and, if the destroy still
+  # fails, wait again and retry once with a fresh destroy plan. A second failure
+  # is a FAIL: nothing hides it.
+  if declare -F svc_wait_ready >/dev/null; then
+    svc_wait_ready 8c destroy || return 1
+  fi
   if ! tfq "$WORK/step8-destroy.log" apply "$plan"; then
     show_tail "$WORK/step8-destroy.log"
-    record 8c destroy FAIL "terraform destroy failed."
-    return 1
+    if declare -F svc_wait_ready >/dev/null && svc_wait_ready 8c destroy; then
+      echo "The destroy failed. The server is Ready again, so the kit plans and tries the destroy once more."
+      if tfq "$WORK/step8-destroy-retry-plan.log" plan -destroy "${VARS[@]}" -out="$WORK/destroy-retry.tfplan" &&
+        tfq "$WORK/step8-destroy-retry.log" apply "$WORK/destroy-retry.tfplan"; then
+        done_note="$done_note The first destroy failed and the retry worked."
+      else
+        show_tail "$WORK/step8-destroy-retry.log"
+        record 8c destroy FAIL "terraform destroy failed, and failed again on one retry."
+        return 1
+      fi
+    else
+      # svc_wait_ready records its own FAIL when the server is never Ready.
+      declare -F svc_wait_ready >/dev/null || record 8c destroy FAIL "terraform destroy failed."
+      return 1
+    fi
   fi
   held=$(tf state list 2>/dev/null)
   if [[ -n $held ]]; then
@@ -471,6 +528,7 @@ cleanup() {
       else
         record 8d empty-group FAIL "the kept group $RG_NAME is not empty or cannot be read."
         echo "WARNING: $RG_NAME still holds resources. List them: az resource list -g $RG_NAME" >&2
+        echo "Then remove what the test left: infra/tests/azure/teardown.sh $service $location $suffix <subscription> --keep-group --remove-leftovers" >&2
       fi
     else
       left=$(az group exists --name "$RG_NAME" --only-show-errors 2>/dev/null)
@@ -484,9 +542,19 @@ cleanup() {
       {
         echo "################################################################"
         echo "WARNING: the test resource group $RG_NAME STILL EXISTS and costs money."
-        echo "Delete it yourself: az group delete --name $RG_NAME --yes"
+        echo "Remove what the test left: infra/tests/azure/teardown.sh $service $location $suffix <subscription> --remove-leftovers"
+        echo "If that refuses, read why before you delete the group: az group delete --name $RG_NAME --yes"
         echo "################################################################"
       } >&2
+    fi
+    # Anything but a clear "false" fails. The kit never deletes this group.
+    if [[ -n ${SVC_NODE_GROUP:-} ]]; then
+      if [[ $(az group exists --name "$SVC_NODE_GROUP" --only-show-errors 2>/dev/null) == "false" ]]; then
+        record 8e node-group PASS "the node resource group is gone."
+      else
+        record 8e node-group FAIL "the node resource group $SVC_NODE_GROUP still exists or cannot be checked."
+        echo "WARNING: $SVC_NODE_GROUP may still exist and cost money. The kit does not delete it. Check that the cluster is gone, then look at the group." >&2
+      fi
     fi
   fi
   write_evidence

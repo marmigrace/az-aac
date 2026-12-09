@@ -70,7 +70,7 @@ and [open items](#open-items) are still open.
 
 ## Business need and platform outcome
 
-The [program](../../../TODO.md) includes an AI gateway platform (AIG-S01). This
+The [program](../../../COVERAGE.md) includes an AI gateway platform (AIG-S01). This
 design recommends a reusable interface and operational control boundary between
 authorised AI consumers and model providers.
 
@@ -522,7 +522,7 @@ not security, availability or a working configuration.
 
 | Source ID | Source | What it was checked for |
 | --- | --- | --- |
-| AIG-S01 | [Program](../../../TODO.md), agreed for delivery 2026-12-08, and task request | Scope only. Approval record and versioned service requirements not supplied. |
+| AIG-S01 | [Program](../../../COVERAGE.md), agreed for delivery 2026-12-08, and task request | Scope only. Approval record and versioned service requirements not supplied. |
 | AIG-S02 | GR-001, GR-002 and GR-003 | Repository files read. |
 | AIG-S03 | [AI gateway capabilities](https://learn.microsoft.com/en-us/azure/api-management/genai-gateway-capabilities) | AI gateway as APIM capabilities, feature variation, circuit breaker and preview options. |
 | AIG-S04 | [APIM platform design](../integration/azure-api-management-platform.md), [AI pattern index](../../patterns/ai/README.md) and ADR-0001 | Related design and repository index. |

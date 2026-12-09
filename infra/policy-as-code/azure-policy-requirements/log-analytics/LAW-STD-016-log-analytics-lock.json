@@ -1,0 +1,41 @@
+{
+  "properties": {
+    "displayName": "LAW-STD-016 Log Analytics workspace has a CanNotDelete lock",
+    "description": "Audits a workspace with no CanNotDelete lock on it. A lock on the resource group is not matched. This is a requirement control, not a guardrail.",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "Log Analytics",
+      "requirementIds": ["LAW-STD-016"],
+      "aliasStatus": "unverified"
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Effect"
+        },
+        "allowedValues": [
+          "AuditIfNotExists",
+          "Disabled"
+        ],
+        "defaultValue": "AuditIfNotExists"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "field": "type",
+        "equals": "Microsoft.OperationalInsights/workspaces"
+      },
+      "then": {
+        "effect": "[parameters('effect')]",
+        "details": {
+          "type": "Microsoft.Authorization/locks",
+          "existenceCondition": {
+            "field": "Microsoft.Authorization/locks/level",
+            "equals": "CanNotDelete"
+          }
+        }
+      }
+    }
+  }
+}

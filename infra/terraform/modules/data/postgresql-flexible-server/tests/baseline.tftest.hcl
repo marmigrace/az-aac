@@ -1,5 +1,17 @@
 # IDs are placeholders. Mock providers make no Azure calls.
-mock_provider "azurerm" {}
+#
+# The Azure Verified Module outputs its private endpoints but not the server's
+# settings, so a terraform test cannot assert the server itself. Runs named
+# PG_STD_... assert only what the module outputs. The server settings for
+# PG-STD-001, 003, 004, 005 and 008 are asserted on the planned server by
+# infra/policy-as-code/opa/tests/test_postgresql_planned_server.py.
+mock_provider "azurerm" {
+  mock_resource "azurerm_postgresql_flexible_server" {
+    defaults = {
+      id = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.DBforPostgreSQL/flexibleServers/pgsql-example-test-example-region-001"
+    }
+  }
+}
 mock_provider "azapi" {}
 mock_provider "random" {}
 
@@ -25,7 +37,10 @@ variables {
   }
 }
 
-run "secure_defaults" {
+# Reads the module's own locals, which main.tf sets, so it checks that the
+# inputs feed those locals and nothing more. It does not show what the server
+# has: the OPA test on the planned server does that.
+run "defaults_feed_module_locals" {
   command = plan
   assert {
     condition = (
@@ -35,15 +50,15 @@ run "secure_defaults" {
       local.private_endpoints["server"].subnet_resource_id == var.private_endpoint_subnet_id &&
       local.ad_administrator["primary"].principal_type == "Group"
     )
-    error_message = "Entra only, zone redundant and reached by private endpoint."
+    error_message = "Locals: Entra only, zone redundant and reached by private endpoint."
   }
   assert {
     condition     = var.enable_telemetry == false && var.backup_retention_days == 7 && var.geo_redundant_backup_enabled == false
-    error_message = "Telemetry is off and backup settings are explicit."
+    error_message = "Variable defaults: telemetry is off and backup settings are explicit."
   }
   assert {
     condition     = var.maintenance_window == null
-    error_message = "Azure's system-managed maintenance schedule is the default."
+    error_message = "Variable default: Azure's system-managed maintenance schedule is the default."
   }
 }
 
@@ -52,6 +67,30 @@ run "private_endpoint_name" {
   assert {
     condition     = local.private_endpoints["server"].name == "pep-${var.name}"
     error_message = "The private endpoint is named pep-<server name>."
+  }
+}
+
+run "PG_STD_002_private_endpoint_with_private_dns" {
+  command = apply
+  assert {
+    condition     = length(module.server.private_endpoints) == 1
+    error_message = "PG-STD-002: expected exactly one private endpoint."
+  }
+  assert {
+    condition     = alltrue([for pe in values(module.server.private_endpoints) : pe.subnet_id == var.private_endpoint_subnet_id && contains(pe.private_service_connection[0].subresource_names, "postgresqlServer")])
+    error_message = "PG-STD-002: the private endpoint must connect to the server from the subnet supplied."
+  }
+  assert {
+    condition     = alltrue([for pe in values(module.server.private_endpoints) : try(contains(pe.private_dns_zone_group[0].private_dns_zone_ids, var.private_dns_zone_id), false)])
+    error_message = "PG-STD-002: the private endpoint must register in the private DNS zone supplied."
+  }
+}
+
+run "PG_STD_008_private_endpoint_tagged" {
+  command = apply
+  assert {
+    condition     = length(module.server.private_endpoints) == 1 && alltrue([for pe in values(module.server.private_endpoints) : alltrue([for key in ["cost_centre", "owner", "environment", "data_classification"] : try(length(trimspace(pe.tags[key])) > 0, false)])])
+    error_message = "PG-STD-008: the private endpoint needs non-blank cost_centre, owner, environment and data_classification tags."
   }
 }
 
@@ -98,7 +137,9 @@ run "bad_principal_type" {
   expect_failures = [var.entra_administrator]
 }
 
-run "non_default_values_accepted" {
+# Input check: these non-default values pass validation and reach the local
+# that main.tf passes to the module. It does not read the server.
+run "input_non_default_values_accepted" {
   command = plan
   variables {
     server_version           = "15"
@@ -112,13 +153,32 @@ run "non_default_values_accepted" {
   }
 }
 
-run "no_high_availability" {
+# Input check: null is accepted and gives a null local. It does not read the
+# server.
+run "input_high_availability_null_accepted" {
   command = plan
   variables { high_availability_mode = null }
   assert {
     condition     = local.high_availability == null
     error_message = "High availability must be removable for non-production."
   }
+}
+
+# The lock cannot be read from the module's outputs, so these check only the
+# input. The default is no lock; PG-STD-007 needs the caller to set one.
+run "lock_input_empty_object_accepted" {
+  command = plan
+  variables { lock = {} }
+  assert {
+    condition     = var.lock.kind == "CanNotDelete"
+    error_message = "Lock input: an empty object must default to CanNotDelete. This does not prove the lock is planned."
+  }
+}
+
+run "lock_read_only_rejected" {
+  command = plan
+  variables { lock = { kind = "ReadOnly" } }
+  expect_failures = [var.lock]
 }
 
 run "burstable_rejected" {
@@ -139,13 +199,15 @@ run "bad_subnet" {
   expect_failures = [var.private_endpoint_subnet_id]
 }
 
-run "missing_tag" {
+run "PG_STD_008_missing_tag_rejected" {
   command = plan
   variables { tags = { owner = "team" } }
   expect_failures = [var.tags]
 }
 
-run "diagnostic_categories_and_storage_are_kept" {
+# Input check: the diagnostic setting passes validation with its categories and
+# storage account. It does not read the setting the module creates.
+run "input_diagnostic_categories_and_storage_accepted" {
   command = plan
   variables {
     diagnostic_settings = {

@@ -40,6 +40,19 @@ the next plan asks for a smaller size. With AzureRM 4.27.0 or later,
 to shrink it. **Replacement deletes the data.** Raise `storage_mb` to the
 current size before you apply, and reject any plan that replaces the server.
 
+## Apply one resource at a time
+
+Apply with `terraform apply -parallelism=1 <plan file>`. The module makes
+several server setting resources. In one real test run, a parallel apply failed
+once with `ServerIsBusy` ("Cannot complete operation while server ... is busy
+processing another operation") on one setting. The first run of the same code
+had passed, so the failure was intermittent. The cause is not confirmed: the
+likely one is that the server takes one setting change at a time. It worked if
+the apply ends with `Apply complete!`. If it fails this way again, wait until
+`az postgres flexible-server show --query state -o tsv` prints `Ready`, plan
+again, check that the plan adds resources and changes or destroys none, then
+apply that plan.
+
 ## Inputs and responsibilities
 
 **Derived name:** the private endpoint is `pep-<name>`.
@@ -53,11 +66,47 @@ assignments, and sets only the two TLS server parameters.
 [dynamic](https://learn.microsoft.com/azure/postgresql/server-parameters/param-tls),
 so changing them needs no restart.
 
-Tests use mock providers. `scripts/tests/test_secure_module_settings.py` pins
-the arguments passed to the Microsoft module; update it only after a security
-review. No plan or deployment against Azure has been run.
-[Policy checks](../../../../policy-as-code/PostgreSQL.md) cover part of the
-guardrails and have not been run against a real plan.
+## How each requirement is tested
+
+The Microsoft module outputs its private endpoints but not the server's
+settings. So the proof is in two places. Both use mock providers and make no
+Azure call.
+
+| Requirement | Test run in `tests/baseline.tftest.hcl` | Test on the planned server |
+| --- | --- | --- |
+| PG-STD-001 | None | `test_pg_std_001_*`: public access off, no firewall rule |
+| PG-STD-002 | `PG_STD_002_*`: endpoint count, subnet, `postgresqlServer` target and DNS zone group | None |
+| PG-STD-003 | None | `test_pg_std_003_*`: secure transport on, TLS 1.2 floor, TLS 1.3 when asked |
+| PG-STD-004 | None | `test_pg_std_004_*`: Microsoft Entra on, password off, no administrator login |
+| PG-STD-005 | None | `test_pg_std_005_*`: General Purpose or Memory Optimized, zone-redundant by default |
+| PG-STD-008 | `PG_STD_008_*`: private endpoint tags, and a missing tag rejected | `test_pg_std_008_*`: server tags |
+
+The planned-server tests are in
+[test_postgresql_planned_server.py](../../../../policy-as-code/opa/tests/test_postgresql_planned_server.py).
+They are skipped where Terraform is not installed, and a skip proves nothing.
+
+To run them, from this folder and then from the repository root:
+
+```sh
+terraform init -backend=false
+terraform test
+python -m pytest -q infra/policy-as-code/opa/tests/test_postgresql_planned_server.py
+```
+
+It worked when every run passes and pytest reports no skip.
+
+The module does not set PG-STD-006, 007, 009, 010 or 011 on its own. Set
+`diagnostic_settings` for PG-STD-006, `lock = {}` for PG-STD-007 and the backup
+inputs for PG-STD-010. The
+[runbook](../../../../../architecture/runbooks/postgresql.md#server-settings-check)
+says how to check all five. These are stated gaps, not tested behaviour.
+
+`scripts/tests/test_secure_module_settings.py` pins the arguments passed to the
+Microsoft module; update it only after a security review. No plan or deployment
+against Azure has been run. The
+[policy checks](../../../../policy-as-code/PostgreSQL.md) are partial. The
+[Azure test](../../../../tests/azure/postgresql-flexible-server/README.md) has
+not been run.
 
 New zone-redundant high availability is not available in every region and has
 been temporarily blocked in some. Check the

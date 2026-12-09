@@ -316,7 +316,7 @@ clusters that use NGINX.
 | Identity | Identity owner supplies identities and access lifecycle. Consumers request only required access. | Roles, federation, credentials and access review unverified. |
 | Networking | Network owner designs allowed paths, DNS, routing, segmentation and egress. Platform and consumers validate. | Day-0 (before creation) API and data paths undecided. ADR-0001 Recommended. |
 | Governance | Governance owner agrees scopes, tags, exceptions and policies. Platform supplies inventory. | Assignment, exceptions and effect unverified. |
-| Monitoring | Operations supplies telemetry, retention, alert routing and escalation. Consumers supply workload signals. | Runbooks and integration unverified. |
+| Monitoring | Operations supplies telemetry, retention, alert routing and escalation. Consumers supply workload signals. | The [runbook](../../runbooks/aks.md) is untested. Integration unverified. |
 
 ## Technical design and decisions
 
@@ -431,7 +431,7 @@ a completed review.
 
 | Requirements | Pattern / readiness | Fit and gap |
 | --- | --- | --- |
-| 001 to 006 | [Private AKS](../../patterns/containers/private-aks.md), guidance. AKS Standard mode, as built by the [module](../../../infra/terraform/modules/containers/kubernetes-service/README.md). | Deviates from the Automatic starting point. Platform owner to accept it or assess Automatic. No deployment readiness. |
+| 001 to 006 | [Private AKS](../../patterns/containers/private-aks.md), buildable, not verified in Azure. AKS Standard mode, as built by the [module](../../../infra/terraform/modules/containers/kubernetes-service/README.md). | Deviates from the Automatic starting point. Platform owner to accept it or assess Automatic. No deployment readiness. |
 | 002 to 004 | [Virtual Network](../../patterns/networking/virtual-network.md), buildable, not verified in Azure. | Assess only if you need a virtual network. It does not establish routing, DNS or isolation. Network owner must confirm integration. |
 | 007, 002, 003 | [Private ACR](../../patterns/containers/private-acr.md), buildable, not verified in Azure. | Optional external registry, not part of the AKS code. Endpoint, DNS, identity and release inputs stay external. Review its fixed import bypass and customer-managed key (CMK) limitations. |
 
@@ -445,7 +445,7 @@ the starting-point decision, not the detailed operating recommendations below.
 | Reliability | 005. AKS-DEC-005 | Recovery and regional design versus cost. Targets and exercises missing. |
 | Security | 002, 003, 007. AKS-DEC-002, 003 and 006 | Isolation versus access and operational complexity. Threat review and tests missing. |
 | Cost Optimization | 004, 006. AKS-DEC-004 and 005 | Capacity and resilience choices affect spend. Budget and attribution unverified. |
-| Operational Excellence | 001, 005. AKS-DEC-001 and 005 | Mode choice affects the operating contract. Ownership, upgrade and incident runbooks missing. |
+| Operational Excellence | 001, 005. AKS-DEC-001 and 005 | Mode choice affects the operating contract. Ownership is not agreed. The upgrade and failure [runbook](../../runbooks/aks.md) is untested, and security incident response is missing. |
 | Performance Efficiency | 006. AKS-DEC-001 and 005 | Capacity versus cost. Quotas, load profiles and performance evidence missing. |
 
 Cost drivers for the built cluster. No estimate or budget exists.
@@ -512,7 +512,8 @@ and [single-service root](../../../infra/terraform/examples/kubernetes-service/R
 exist. No Terragrunt unit does. They build the private AKS Standard mode cluster
 that the pattern describes, with its own system and user node pools. They have
 mock-provider tests only. The root exposes the module's production inputs.
-Nothing has been deployed, so maturity stays guidance. State and backend
+Nothing has been deployed. The pattern is buildable, which does not mean
+deployable. State and backend
 ownership are unverified, and engineering must define and test them.
 
 Cross-domain composition belongs only in the
@@ -532,7 +533,7 @@ before you apply to a running cluster.
 
 | Requirements | Pattern / component / entrypoint | Inputs, evidence and owner |
 | --- | --- | --- |
-| 001 to 006 | [Private AKS pattern](../../patterns/containers/private-aks.md), guidance. AKS Standard mode module and single-service root. | Operator supplies region, network, outbound path, identity, administrator groups, VM sizes and tags. Mode decision and protected backend TBD. Engineering owner. |
+| 001 to 006 | [Private AKS pattern](../../patterns/containers/private-aks.md), buildable. AKS Standard mode module and single-service root. | Operator supplies region, network, outbound path, identity, administrator groups, VM sizes and tags. Mode decision and protected backend TBD. Engineering owner. |
 | 002 to 004 | Optional VNet pattern, buildable, not verified in Azure. | Address management and external network dependencies TBD. Network and engineering owners check control notes before use. |
 | 007 | Optional private ACR pattern, buildable, and the registry-only root above. | Existing resource group, name, location and tags. Network and identity external. Local reports are in the pattern, tested revision missing. No runtime integration evidence. |
 
@@ -594,8 +595,9 @@ The source table under
 [requirements and traceability](#requirements-and-traceability) lists the
 sources by ID.
 
-- [Private AKS pattern](../../patterns/containers/private-aks.md), guidance, and
+- [Private AKS pattern](../../patterns/containers/private-aks.md), buildable, and
   the [AKS module](../../../infra/terraform/modules/containers/kubernetes-service/README.md).
+- [AKS runbook](../../runbooks/aks.md), untested.
 - [AKS resource standard](../../standards/aks.md).
 - [Compute selection guide](../../tech-select-guide/technology-selection-guide-compute.md).
   No AKS service guide was identified in this repository.

@@ -1,0 +1,58 @@
+name: Azure setup
+
+# Makes the test resource groups and gives the test identity access to them:
+# infra/tests/azure/setup-groups.sh. A person starts it. It is safe to run again.
+#
+# It signs in as the owner identity, which can assign roles. That is the reason it
+# is a separate workflow from "Azure test": the test identity cannot assign roles.
+# The job runs in the GitHub environment "azure-setup", which is limited to the
+# main branch. A job in an environment signs in with its own OIDC subject
+# (repo:OWNER/REPO:environment:azure-setup), so only this workflow can use the
+# owner identity's federated credential. Required reviewers are not available on
+# this repository's plan, so the approval is that only the repository owner can
+# start a run. Setup: infra/tests/azure/README.md.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: azure-setup
+  cancel-in-progress: false
+
+jobs:
+  setup:
+    permissions:
+      contents: read
+      id-token: write
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: azure-setup
+    steps:
+      # Keep the Azure CLI sign-in in this job's temporary folder, not the
+      # runner's home folder.
+      - name: Use a job-only Azure CLI folder
+        run: echo "AZURE_CONFIG_DIR=$RUNNER_TEMP/azprofile" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      # setup-groups.sh makes Application Insights and never installs this
+      # extension itself.
+      - name: Add the Azure CLI extension for Application Insights
+        run: az extension add --name application-insights --yes --only-show-errors
+      - name: Make the groups and give the test identity access
+        # The identity sees only the test subscription, so its name is read from
+        # the sign-in. setup-groups.sh still checks that the name matches.
+        # Azure is slow to show a role change, so the script waits longer here.
+        env:
+          RETRY_SECONDS: "30"
+        run: |
+          subscription=$(az account show --query name -o tsv)
+          infra/tests/azure/setup-groups.sh "$subscription"

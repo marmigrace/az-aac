@@ -7,7 +7,7 @@ reads it back, turns default outbound access on by hand, fixes it, and removes i
 ## What this deletes
 
 - The virtual network, its one subnet and its network security group.
-- Without `--keep-group`, the whole group `rg-aactest-network-test-<location>-<suffix>`.
+- Without `--keep-group`, the whole group `rg-aactest-network-test-<code>-<suffix>`.
 
 ## Inputs and command
 
@@ -18,7 +18,8 @@ subnet.
 
 ```sh
 export AZURE_CONFIG_DIR=<your profile directory for the test subscription>
-infra/tests/azure/run.sh virtual-network australiaeast 001 "<subscription name or ID>" <work directory> --keep-group
+. infra/tests/azure/config.sh
+infra/tests/azure/run.sh virtual-network "$TEST_LOCATION" "$TEST_SUFFIX" "<subscription name or ID>" <work directory> --keep-group
 ```
 
 It worked when it ends `RESULT: PASS`. Step 6 prints `SKIP`, because the example

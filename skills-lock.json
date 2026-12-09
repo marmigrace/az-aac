@@ -1,0 +1,117 @@
+{
+  "skills": {
+    "architecture-delivery-evaluation": {
+      "commit": "bb7cdec0719f0e9d2eb501ede9dc668b29ea1153",
+      "computedHash": "ef5d0036a557fa2c4e25a9a757bb89d6a8ffe9b26dbf193ddacf7a53d898436e",
+      "installMode": "copy",
+      "skillPath": "plugins/azure-aac/skills/architecture-delivery-evaluation/SKILL.md",
+      "source": "marmigrace/engineering-guide",
+      "sourceType": "github"
+    },
+    "architecture-reconciler": {
+      "commit": "bb7cdec0719f0e9d2eb501ede9dc668b29ea1153",
+      "computedHash": "d7c976c4a113e9ba523ac1065622df0242206e9674ad00de7c654b2478eecfc9",
+      "installMode": "copy",
+      "skillPath": "plugins/azure-aac/skills/architecture-reconciler/SKILL.md",
+      "source": "marmigrace/engineering-guide",
+      "sourceType": "github"
+    },
+    "authoring-adr": {
+      "commit": "bb7cdec0719f0e9d2eb501ede9dc668b29ea1153",
+      "computedHash": "771ac305719d4dc6656f3c9752ac819d307b93129b831c6600a7145cf6291aa7",
+      "installMode": "copy",
+      "skillPath": "plugins/azure-aac/skills/authoring-adr/SKILL.md",
+      "source": "marmigrace/engineering-guide",
+      "sourceType": "github"
+    },
+    "azure-architecture-diagrams": {
+      "commit": "bb7cdec0719f0e9d2eb501ede9dc668b29ea1153",
+      "computedHash": "1813c2247657dea0bc0273a36216a1ad4e89e72c5753445b03042bbbad7a680f",
+      "installMode": "copy",
+      "skillPath": "plugins/azure-aac/skills/azure-architecture-diagrams/SKILL.md",
+      "source": "marmigrace/engineering-guide",
+      "sourceType": "github"
+    },
+    "azure-technology-reference-architecture": {
+      "commit": "bb7cdec0719f0e9d2eb501ede9dc668b29ea1153",
+      "computedHash": "0bed57158826376df2bc08bc15d437c566fb4d343ad5141fa2d5a922c466255a",
+      "installMode": "copy",
+      "skillPath": "plugins/azure-aac/skills/azure-technology-reference-architecture/SKILL.md",
+      "source": "marmigrace/engineering-guide",
+      "sourceType": "github"
+    },
+    "golden-pattern-delivery": {
+      "commit": "bb7cdec0719f0e9d2eb501ede9dc668b29ea1153",
+      "computedHash": "f6a2e26e63710d7d058fa47d6bbd675fdc330c770206b9b3ae390b3b4e531703",
+      "installMode": "copy",
+      "skillPath": "plugins/azure-aac/skills/golden-pattern-delivery/SKILL.md",
+      "source": "marmigrace/engineering-guide",
+      "sourceType": "github"
+    },
+    "plain-writing": {
+      "commit": "bb7cdec0719f0e9d2eb501ede9dc668b29ea1153",
+      "computedHash": "362f3c43ea9c2ca959dc6ae03203fe237ef795b283a5582bd8e9b9cfb9f532d7",
+      "installMode": "copy",
+      "skillPath": "plugins/azure-aac/skills/plain-writing/SKILL.md",
+      "source": "marmigrace/engineering-guide",
+      "sourceType": "github"
+    },
+    "policy-as-code-check": {
+      "commit": "bb7cdec0719f0e9d2eb501ede9dc668b29ea1153",
+      "computedHash": "3ca6111a4c5ba167b6d26ac10bc508fbc12b850d37300ea33f56cba077766a86",
+      "installMode": "copy",
+      "skillPath": "plugins/azure-aac/skills/policy-as-code-check/SKILL.md",
+      "source": "marmigrace/engineering-guide",
+      "sourceType": "github"
+    },
+    "readme-and-diagrams": {
+      "commit": "bb7cdec0719f0e9d2eb501ede9dc668b29ea1153",
+      "computedHash": "d0bc9a8c2326d37d8f9de6a15d13ec21b68dcc224fb38d314fe175dd109b4b31",
+      "installMode": "copy",
+      "skillPath": "plugins/azure-aac/skills/readme-and-diagrams/SKILL.md",
+      "source": "marmigrace/engineering-guide",
+      "sourceType": "github"
+    },
+    "resource-standard": {
+      "commit": "bb7cdec0719f0e9d2eb501ede9dc668b29ea1153",
+      "computedHash": "0ac33bba45064a37ae276ca8ba87c06ba2b152b73093f9a79bee1e435b782838",
+      "installMode": "copy",
+      "skillPath": "plugins/azure-aac/skills/resource-standard/SKILL.md",
+      "source": "marmigrace/engineering-guide",
+      "sourceType": "github"
+    },
+    "source-review": {
+      "commit": "bb7cdec0719f0e9d2eb501ede9dc668b29ea1153",
+      "computedHash": "a4c1eab2067a6247efcf7e8386c51a37addb55abd2bd17f92acddfd94ad2e44a",
+      "installMode": "copy",
+      "skillPath": "plugins/azure-aac/skills/source-review/SKILL.md",
+      "source": "marmigrace/engineering-guide",
+      "sourceType": "github"
+    },
+    "technology-selection-guide": {
+      "commit": "bb7cdec0719f0e9d2eb501ede9dc668b29ea1153",
+      "computedHash": "50ec8fc629a9f4e697d06f988b0d2c792934d9125c16afb188cec0d8841fc028",
+      "installMode": "copy",
+      "skillPath": "plugins/azure-aac/skills/technology-selection-guide/SKILL.md",
+      "source": "marmigrace/engineering-guide",
+      "sourceType": "github"
+    },
+    "terraform-domain-module": {
+      "commit": "bb7cdec0719f0e9d2eb501ede9dc668b29ea1153",
+      "computedHash": "be402a1f2e496dad67e4ff8df25ce76c0aacf4553bdf0bd4f1a429b6f782bb49",
+      "installMode": "copy",
+      "skillPath": "plugins/azure-aac/skills/terraform-domain-module/SKILL.md",
+      "source": "marmigrace/engineering-guide",
+      "sourceType": "github"
+    },
+    "terragrunt-orchestration": {
+      "commit": "bb7cdec0719f0e9d2eb501ede9dc668b29ea1153",
+      "computedHash": "50f1f4f3203611f64848eead5bc0113d4cd68b2c597f396b563d9a7d2f7b3ad6",
+      "installMode": "copy",
+      "skillPath": "plugins/azure-aac/skills/terragrunt-orchestration/SKILL.md",
+      "source": "marmigrace/engineering-guide",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

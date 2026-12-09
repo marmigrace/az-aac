@@ -158,7 +158,7 @@ Acceptance criteria and accountable authority remain unverified.
 
 | Source ID | Source | Verification |
 | --- | --- | --- |
-| ASR-SRC-001 | [Programme](../../../TODO.md), agreed for delivery 2026-12-08, and task request | The request is not a versioned requirements record. No workload requirements or approval implied. |
+| ASR-SRC-001 | [Programme](../../../COVERAGE.md), agreed for delivery 2026-12-08, and task request | The request is not a versioned requirements record. No workload requirements or approval implied. |
 | ASR-SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository guidance. Applicability depends on paths and resource scope. Not evidence of enforcement. |
 | ASR-SRC-003 | [Azure Site Recovery overview](https://learn.microsoft.com/en-us/azure/site-recovery/site-recovery-overview) | Opened 2026-12-08 for what can be replicated, failover, failback, dependencies and recovery planning. |
 | ASR-SRC-004 | [Management patterns](../../patterns/management/README.md) | Lists a central monitoring guidance pattern and a planned Monitor path. No Site Recovery pattern or component. |

@@ -90,7 +90,19 @@ Terraform state can hold cluster credentials. Protect it.
 Microsoft module; update it only after a security review. The module has no
 maintenance window input, so set the window outside this module.
 
-Tests use mock providers. An offline plan on 2026-12-08 showed the settings
-above in the planned resources. Nothing has been deployed to Azure.
-[Policy checks](../../../../policy-as-code/AKS.md) cover part of the guardrails
-and have not been run against a real plan.
+Tests use mock providers. `terraform test` checks which inputs are rejected.
+The Microsoft module does not output the cluster settings, so
+[test_aks_planned_cluster.py](../../../../policy-as-code/opa/tests/test_aks_planned_cluster.py)
+asserts them on the planned resources:
+
+```sh
+terraform test
+python -m pytest -q ../../../../policy-as-code/opa/tests/test_aks_planned_cluster.py
+```
+
+It worked when both report no failure and no skip.
+
+Nothing has been deployed to Azure. The
+[Azure test](../../../../tests/azure/kubernetes-service/README.md) has not been
+run. [Policy checks](../../../../policy-as-code/AKS.md) cover part of the
+guardrails and requirements, and have run only on mock-provider plans.
