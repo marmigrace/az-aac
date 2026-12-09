@@ -1073,9 +1073,9 @@ def test_config_defaults_to_east_us_with_the_code_eus():
 def test_config_names_the_shared_observability_sink_from_the_region_code():
     names = ["LAW_NAME", "LAW_APPINSIGHTS_NAME", "LAW_GROUP", "LAW_RETENTION_DAYS", "LAW_DAILY_CAP_GB"]
     done = from_config(names)
-    assert done.stdout.split() == ["law-aactest-test-eus-001", "appi-aactest-test-eus-001", "rg-aactest-law-test-eus-001", "4", "1"]
+    assert done.stdout.split() == ["law-aactest-test-eus-001", "appi-aactest-test-eus-001", "rg-aactest-law-test-eus-001", "30", "1"]
     done = from_config(names, TEST_LOCATION="westus2", TEST_SUFFIX="002", LAW_DAILY_CAP_GB="2")
-    assert done.stdout.split() == ["law-aactest-test-wus2-002", "appi-aactest-test-wus2-002", "rg-aactest-law-test-wus2-002", "4", "2"]
+    assert done.stdout.split() == ["law-aactest-test-wus2-002", "appi-aactest-test-wus2-002", "rg-aactest-law-test-wus2-002", "30", "2"]
     # The group is the one setup-groups.sh makes for log-analytics.
     assert ACCESS_GROUP["log-analytics"] == "rg-aactest-law-test-eus-001"
 
