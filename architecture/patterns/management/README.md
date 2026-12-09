@@ -5,6 +5,7 @@ Scope: monitoring and operational management. No pattern is deployable yet.
 | Pattern | Maturity |
 | --- | --- |
 | [Central monitoring](central-monitoring.md) | Guidance only, no Terraform yet |
+| [Private Log Analytics workspace](private-log-analytics-workspace.md) | Guidance only, no Terraform yet |
 
 `infra/terraform/modules/management/monitor/` is a planned component path
 that does not exist.

@@ -14,7 +14,7 @@ taken. Azure then removes it.
 - The run deletes the vault, its private endpoint, the DNS zone and the virtual
   network. The test stores no secret, key or certificate.
 - Without `--keep-group`, it also deletes the group
-  `rg-aactest-kv-test-<location>-<suffix>`.
+  `rg-aactest-kv-test-<code>-<suffix>`.
 - The test never purges or recovers a vault.
 - A run does not start while the group holds a resource.
 
@@ -31,7 +31,8 @@ from your Azure CLI sign-in.
 
 ```sh
 export AZURE_CONFIG_DIR=<your profile directory for the test subscription>
-infra/tests/azure/run.sh key-vault australiaeast 001 "<subscription name or ID>" <work directory> --keep-group
+. infra/tests/azure/config.sh
+infra/tests/azure/run.sh key-vault "$TEST_LOCATION" "$TEST_SUFFIX" "<subscription name or ID>" <work directory> --keep-group
 ```
 
 Each run makes a new vault name, for example `kv-aac1a2b3c4d-test-001`, so a

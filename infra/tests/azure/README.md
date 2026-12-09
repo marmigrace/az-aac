@@ -17,12 +17,31 @@ Key Vault and Kubernetes Service.
   only the resource types the kit creates, and is in the subscription you named.
 - Use a test subscription only.
 
+## Settings
+
+All test settings are in [config.sh](config.sh): the region (`TEST_LOCATION`),
+the instance number (`TEST_SUFFIX`), the organisation part of each name, the
+tags, and the names of the platform group and the identities. It also holds the
+region codes. Every value can be set in the environment for one run.
+
+To move the tests to another region, change `TEST_LOCATION` in `config.sh` and
+nothing else. The default is East US, whose code is `eus`. If the region is not
+listed, add its Microsoft Cloud Adoption Framework abbreviation to `region_code`
+in `config.sh`. Every script refuses an unlisted region before it calls Azure.
+
+Resource names use the region code, not the region name, as the
+[naming convention](../../../architecture/naming-convention.md) asks. This page
+writes them as `<code>-<suffix>`. With the defaults that is `eus-001`.
+
+Four names already exist in Azure and cannot change without rebuilding what is
+in them: the platform group and the three identities. They are exceptions to the
+convention. `config.sh` sets them by hand, with a comment, and they do not move
+with the region. `scripts/check_names.py` lists the same exceptions.
+
 ## One-time setup
 
-Names follow the [naming convention](../../../architecture/naming-convention.md).
-
-1. Create `rg-aactest-platform-test-001` with a user-assigned managed identity,
-   `id-aactest-github-test-australiaeast-001`.
+1. Create the platform group (`IDENTITY_GROUP` in `config.sh`) with a
+   user-assigned managed identity for the tests (`IDENTITY`).
 2. Create the custom role `AAC test lock operator`, which lets the identity make
    and remove delete locks. `setup-groups.sh` does not create it.
 3. Sign in as yourself, with rights to create roles and assign them on the
@@ -32,16 +51,19 @@ Names follow the [naming convention](../../../architecture/naming-convention.md)
    infra/tests/azure/setup-groups.sh "<subscription name>"
    ```
 
-   It creates and tags the six test groups, gives the identity **Contributor**
-   on each, and gives it the lock role on the Event Hubs and Key Vault groups.
+   It creates and tags the fifteen test groups (six with a kit, nine without, see
+   [Groups with no kit yet](#groups-with-no-kit-yet)), gives the identity
+   **Contributor** on each, and gives it the lock role on the groups where a
+   test makes a delete lock.
    For AKS it makes a second identity for the cluster, gives that identity
    **Network Contributor** on the AKS group, and gives the test identity
    **Managed Identity Operator** on it. It also makes the custom role
    `AAC test group reader` and gives it to the test identity on the
-   [whole subscription](#what-the-identity-can-see). It checks all six groups
-   first. If one has no tag but holds resources, or that role already exists and
-   allows more, it changes nothing and says so. It worked when seven lines start
-   with `OK`. You can run it again safely.
+   [whole subscription](#what-the-identity-can-see). It checks all fifteen
+   groups first. If one has no tag but holds resources, or that role already
+   exists and allows more, it changes nothing and says so. It also makes the
+   [shared observability sink](#shared-observability-sink). It worked when
+   eighteen lines start with `OK`. You can run it again safely.
 4. Register any resource provider it names. Give the identity nothing else at
    subscription scope.
 5. For the workflow, create a GitHub environment named `azure-test`, limited to
@@ -65,17 +87,72 @@ to confirm that the cluster's node group has gone.
 | Cannot do | Create, change or delete anything |
 
 Group names and tags can say things about other work in the subscription. Use a
-test subscription that holds nothing else. The identity's rights inside the six
+test subscription that holds nothing else. The identity's rights inside the fifteen
 test groups come from the other roles above.
 
 | Service | Resource group | Kit notes |
 | --- | --- | --- |
-| `event-hubs` | `rg-aactest-evh-test-australiaeast-001` | [Event Hubs](event-hubs/README.md) |
-| `virtual-network` | `rg-aactest-network-test-australiaeast-001` | [Virtual Network](virtual-network/README.md) |
-| `container-registry` | `rg-aactest-acr-test-australiaeast-001` | [Container Registry](container-registry/README.md) |
-| `key-vault` | `rg-aactest-kv-test-australiaeast-001` | [Key Vault](key-vault/README.md) |
-| `kubernetes-service` | `rg-aacaks-test-australiaeast-001` | [Kubernetes Service](kubernetes-service/README.md) |
-| `postgresql-flexible-server` | `rg-aactest-postgresql-test-australiaeast-001` | [PostgreSQL](postgresql-flexible-server/README.md) |
+| `event-hubs` | `rg-aactest-evh-test-<code>-<suffix>` | [Event Hubs](event-hubs/README.md) |
+| `virtual-network` | `rg-aactest-network-test-<code>-<suffix>` | [Virtual Network](virtual-network/README.md) |
+| `container-registry` | `rg-aactest-acr-test-<code>-<suffix>` | [Container Registry](container-registry/README.md) |
+| `key-vault` | `rg-aactest-kv-test-<code>-<suffix>` | [Key Vault](key-vault/README.md) |
+| `kubernetes-service` | `rg-aacaks-test-<code>-<suffix>` | [Kubernetes Service](kubernetes-service/README.md) |
+| `postgresql-flexible-server` | `rg-aactest-postgresql-test-<code>-<suffix>` | [PostgreSQL](postgresql-flexible-server/README.md) |
+
+### Groups with no kit yet
+
+`setup-groups.sh` also makes and tags the groups for nine resources that have no
+kit. The identity has **Contributor** on each, and the lock role where the
+resource gets a delete lock, so access is ready before the kit is written. The
+list is `ACCESS_ONLY` in `lib.sh`. These names are not runnable. `run.sh`,
+`prerequisites.sh` and `teardown.sh` refuse them as unknown services.
+
+| Resource | Resource group | Lock role |
+| --- | --- | --- |
+| `log-analytics` | `rg-aactest-law-test-<code>-<suffix>` | No |
+| `managed-identity` | `rg-aactest-mi-test-<code>-<suffix>` | No |
+| `blob-storage` | `rg-aactest-blob-test-<code>-<suffix>` | Yes |
+| `service-bus` | `rg-aactest-sb-test-<code>-<suffix>` | Yes |
+| `container-apps` | `rg-aactest-ca-test-<code>-<suffix>` | Yes |
+| `azure-sql` | `rg-aactest-sql-test-<code>-<suffix>` | Yes |
+| `app-service` | `rg-aactest-app-test-<code>-<suffix>` | Yes |
+| `functions` | `rg-aactest-fn-test-<code>-<suffix>` | Yes |
+| `api-management` | `rg-aactest-apim-test-<code>-<suffix>` | Yes |
+
+When you add a kit, move its name from `ACCESS_ONLY` to `SERVICES` in `lib.sh`
+and to the list in `load_service`. Remove its case from `load_access_only`, and
+add its `service.sh`.
+
+### Shared observability sink
+
+`setup-groups.sh` makes one Log Analytics workspace and one workspace-based
+Application Insights component in the `log-analytics` group. All their settings
+are in `config.sh`, and each can be set in the environment: `LAW_NAME`,
+`LAW_APPINSIGHTS_NAME`, `LAW_GROUP`, `LAW_RETENTION_DAYS` (default 30, the shortest a workspace takes) and
+`LAW_DAILY_CAP_GB` (default 1).
+
+- **They are never deleted by a test.** `run.sh`, `prerequisites.sh` and
+  `teardown.sh` do not name them. A test checks this. The test identity has
+  **Contributor** on the group, so it could delete them by hand. Nothing in the
+  kits does.
+- **Public network access is left at Azure's default.** The sink is for test
+  data only, and a private link needs a network the test subscription does not
+  have.
+- **Retention is a request, not a promise.** Microsoft Learn gives 4 days as the
+  shortest retention for a table. The shortest for a whole workspace is not
+  verified. After it creates the workspace, setup reads the retention and the cap
+  back from Azure. If either differs, setup prints a line that does not start
+  with `OK`, names the stored value, and exits with an error.
+- **It needs the Azure CLI `application-insights` extension.** Setup does not
+  install it. If it is missing, setup stops before it changes anything and gives
+  the command: `az extension add --name application-insights`.
+- **Kits can read the workspace.** `workspace_id` in `lib.sh` prints its resource
+  ID. `export_workspace_id` sets `WORKSPACE_ID` for a later change to pass to a
+  module's `diagnostic_settings`. No module uses it yet. The ID holds the
+  subscription ID, so keep it in a variable and out of logs.
+
+It worked when `az monitor log-analytics workspace show --resource-group <LAW_GROUP> --name <LAW_NAME>`
+returns the retention and cap above.
 
 ## Run from your machine
 
@@ -85,8 +162,9 @@ with Checkov. Run from the repository root, one service at a time:
 ```sh
 export AZURE_CONFIG_DIR=<your profile directory for the test subscription>
 WORK=<a directory outside the repository that does not exist yet>
+. infra/tests/azure/config.sh
 for service in event-hubs virtual-network container-registry key-vault kubernetes-service postgresql-flexible-server; do
-  infra/tests/azure/run.sh "$service" australiaeast 001 "<subscription name or ID>" "$WORK/$service" --keep-group
+  infra/tests/azure/run.sh "$service" "$TEST_LOCATION" "$TEST_SUFFIX" "<subscription name or ID>" "$WORK/$service" --keep-group
 done
 ```
 
@@ -145,7 +223,7 @@ group, including any you added by hand, so list the group first
 (`az resource list -g <group> -o table`). Then delete what is left:
 
 ```sh
-infra/tests/azure/teardown.sh <service> australiaeast 001 "<subscription name or ID>" --keep-group --remove-leftovers
+infra/tests/azure/teardown.sh <service> "$TEST_LOCATION" "$TEST_SUFFIX" "<subscription name or ID>" --keep-group --remove-leftovers
 ```
 
 It worked when it ends `is empty and kept.` and exits 0. It refuses, before it

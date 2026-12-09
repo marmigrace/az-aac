@@ -16,7 +16,7 @@ that holds a server you want to keep.
 - The run deletes the server, its private endpoint, the DNS zone and the virtual
   network. The test creates no database and stores no data.
 - Without `--keep-group`, it also deletes the group
-  `rg-aactest-postgresql-test-<location>-<suffix>`.
+  `rg-aactest-postgresql-test-<code>-<suffix>`.
 - The server has no lock, so nothing in Azure stops the delete.
 - A run does not start while the group holds a resource.
 
@@ -48,7 +48,7 @@ signed-in identity the server's Microsoft Entra administrator:
 
 ```sh
 export AZURE_CONFIG_DIR=<your profile directory for the test subscription>
-infra/tests/azure/run.sh postgresql-flexible-server australiaeast 001 "<subscription name or ID>" <work directory> --keep-group
+infra/tests/azure/run.sh postgresql-flexible-server "$TEST_LOCATION" "$TEST_SUFFIX" "<subscription name or ID>" <work directory> --keep-group
 ```
 
 Each run makes a new server name, for example `pg-aac1a2b3c4d-test-001`,

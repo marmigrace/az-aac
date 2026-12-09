@@ -7,8 +7,8 @@
 # Usage: ./prerequisites.sh <service> <location> <suffix> <subscription>
 #   service   event-hubs, virtual-network, container-registry, key-vault,
 #             kubernetes-service or postgresql-flexible-server
-#   location  Azure region name, for example australiaeast
-#   suffix    three-digit instance, for example 001
+#   location  Azure region name. Use TEST_LOCATION from config.sh, which must list it
+#   suffix    three-digit instance. Use TEST_SUFFIX from config.sh
 #   subscription  Name or ID of the test subscription you expect to be signed in to.
 #             The script stops if `az account show` does not match it.
 #
@@ -18,7 +18,7 @@
 #
 # Sign in first. Set AZURE_CONFIG_DIR yourself if you keep a separate profile.
 # Progress goes to stderr. Stdout is export lines, so you can run:
-#   eval "$(./prerequisites.sh event-hubs australiaeast 001 "$SUBSCRIPTION")"
+#   eval "$(./prerequisites.sh event-hubs "$TEST_LOCATION" "$TEST_SUFFIX" "$SUBSCRIPTION")"
 set -euo pipefail
 
 KIT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
@@ -36,8 +36,9 @@ location=$2
 suffix=$3
 expected=$4
 [[ -n ${expected// /} ]] || usage
-[[ $location =~ ^[a-z0-9]+$ ]] || { echo "Location must be a region name such as australiaeast." >&2; exit 2; }
+[[ $location =~ ^[a-z0-9]+$ ]] || { echo "Location must be a region name such as the one in config.sh." >&2; exit 2; }
 [[ $suffix =~ ^[0-9]{3}$ ]] || { echo "Suffix must be a three-digit instance such as 001." >&2; exit 2; }
+require_region || exit 2
 load_service || { echo "Unknown service. Use one of: $SERVICES." >&2; exit 2; }
 
 if ! az account show --only-show-errors >/dev/null 2>&1; then
