@@ -1,10 +1,15 @@
 # Azure Architecture as Code
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/hero-dark.svg">
+  <img src="assets/readme/hero-light.svg" width="100%" alt="Azure Architecture as Code: reusable Azure architecture guidance, Terraform examples and policy-as-code controls, MIT licensed, covering 73 Azure resources. A resource standard leads to a pattern and Terraform, shift-left checks, and Azure Policy at runtime.">
+</picture>
+
 [![Validate](https://github.com/marmigrace/azure-aac/actions/workflows/validate.yml/badge.svg)](https://github.com/marmigrace/azure-aac/actions/workflows/validate.yml)
 [![Docs lint](https://github.com/marmigrace/azure-aac/actions/workflows/docs-lint.yml/badge.svg)](https://github.com/marmigrace/azure-aac/actions/workflows/docs-lint.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
-Azure architecture guidance, Terraform examples and policy-as-code controls that any organisation can reuse.
+**Azure architecture guidance, Terraform examples and policy-as-code controls that any organisation can reuse.**
 
 ## Table of Contents
 
@@ -19,6 +24,26 @@ Azure architecture guidance, Terraform examples and policy-as-code controls that
 - [Licence](#licence)
 
 ## Overview
+
+Most Azure guidance stops at a diagram. Someone still has to decide what a "good" Key Vault looks like, write the Terraform, and then hope nobody changes it by hand. This repository joins those steps up: every resource standard says what must be true, a pattern shows how to build it, and a check proves it, first in the pull request and again at runtime in Azure Policy.
+
+```mermaid
+flowchart LR
+    A["Resource<br/>standard"] --> B["Reference architecture<br/>and pattern"]
+    B --> C["Terraform<br/>module"]
+    C --> D["Shift-left checks<br/>(Checkov, OPA)"]
+    D --> E(["Azure Policy<br/>at runtime"])
+    classDef step fill:#E3EEF5,stroke:#2B6A8F,color:#14202B
+    classDef ok fill:#E2F2EA,stroke:#2E7D5B,color:#14202B
+    class A,B,C,D step
+    class E ok
+```
+
+| Resources mapped | Reference architectures | Patterns | Terraform modules | Resource standards | Runbooks | Tested in Azure |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| 73 | 73 | 12 | 6 | 11 | 6 | 0 |
+
+<sub>Counts from the generated [Coverage](COVERAGE.md) page on 9 December 2026. Present does not mean complete, reviewed or approved.</sub>
 
 New here? Read [Start here](START-HERE.md). [Coverage](COVERAGE.md) shows what
 exists for each Azure resource.
