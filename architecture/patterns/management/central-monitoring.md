@@ -55,7 +55,7 @@ Illustrative, none tested:
 
 ## Logical diagram
 
-**Central monitoring with Azure Monitor and Log Analytics, logical view.** Maturity: guidance; not deployed. Version 0.1,
+**Central monitoring with Azure Monitor and Log Analytics, logical view.** Maturity: guidance; not deployed. Version 0.2,
 2026-12-08; owner as above. [Source](../../diagrams/central-monitoring-logical.mmd).
 
 ```mermaid
@@ -185,21 +185,22 @@ the [private workspace pattern](private-log-analytics-workspace.md), and those l
 repeated here. Inherited here means a section of this pattern or a task in the
 [runbook](../../runbooks/azure-monitor.md) delivers it, not that it is met. Guardrail
 coverage is in the [coverage register](../../standards/all-resources/coverage.yaml).
-AZMON-STD-004 is Excepted until a person decides (Known limitations).
+AZMON-STD-004 is Excepted only once a person records the acceptance, and none is recorded
+(Known limitations).
 
 | ID | Disposition | Reason |
 | --- | --- | --- |
 | AZMON-STD-001 | Inherited | Restricted destinations: Operations section and [Onboard a source](../../runbooks/azure-monitor.md#onboard-a-source), step 4. It applies only to an Event Hubs or storage destination. The module sends to a workspace only. |
-| AZMON-STD-002 | Inherited | Write access: the runbook's Prerequisites check it and [Review drift](../../runbooks/azure-monitor.md#review-drift), step 4, repeats the check. No code assigns roles. |
-| AZMON-STD-003 | Not applicable | Region failure: this pattern does not design it (Implementation variants, Not designed). Alerts that must survive a region failure need a separate design. |
-| AZMON-STD-004 | Excepted | Alert rules and action groups in code: none exists. The operations owner accepts a dated export until code replaces it, with a date the person supplies (not decided here). The runbook's Prerequisites set the export. |
+| AZMON-STD-002 | Inherited | Write access: the identity owner sets the limit in [Platform setup](../../runbooks/azure-monitor.md#platform-setup), step 1. Prerequisites, step 4, checks it and [Review drift](../../runbooks/azure-monitor.md#review-drift), step 4, repeats the check. No code assigns roles. |
+| AZMON-STD-003 | Not followed | Region failure: not designed (Implementation variants). Alerts that must survive a region failure need a separate design. |
+| AZMON-STD-004 | Excepted | Alert rules and action groups in code: none exists. This is an exception only once the operations owner records acceptance of a dated export until code replaces it, with a date the person supplies. No acceptance is recorded, so treat the line as not met. The runbook's Prerequisites, step 3, makes the first dated export. |
 | AZMON-STD-005 | Inherited | Recovery rehearsal: [Recover monitoring](../../runbooks/azure-monitor.md#recover-monitoring), last step. The interval is an input. |
 | AZMON-STD-006 | Inherited | Diagnostic setting to the workspace: Golden component and Operations section, and Onboard a source, steps 6 to 8. |
 | AZMON-STD-007 | Inherited | Resource-specific tables: Onboard a source, step 6. The module input is `log_analytics_destination_type`. |
 | AZMON-STD-008 | Inherited | Log categories: Onboard a source, step 5. Only Key Vault categories are verified. |
 | AZMON-STD-009 | Inherited | Alert routing: Components table (Alerting) and Onboard a source, step 9. |
 | AZMON-STD-010 | Inherited | Alert owner and response: Design considerations (Operational Excellence) and Onboard a source, step 9. |
-| AZMON-STD-011 | Inherited | Source silence alert: the baseline ingestion alert in Golden component, Onboard a source, step 9, and [Check monitoring](../../runbooks/azure-monitor.md#check-monitoring), step 1. |
+| AZMON-STD-011 | Not followed | Source-silence alert: no verified signal exists and no alert is built. Until the owner records a signal, the manual check in [Check monitoring](../../runbooks/azure-monitor.md#check-monitoring), step 1, stands in, as Onboard a source, step 9, says. |
 | AZMON-STD-012 | Inherited | Action group test: Check monitoring, step 2. The interval is an input. |
 | AZMON-STD-013 | Inherited | Onboarding record: Onboard a source, step 1. |
 | AZMON-STD-014 | Inherited | Workspace count: Purpose and selection, first row. Onboard a source, step 3, records each reason. |
@@ -207,11 +208,11 @@ AZMON-STD-004 is Excepted until a person decides (Known limitations).
 | AZMON-STD-016 | Inherited | Approver for removal: Remove or disable a diagnostic setting, step 1. |
 | AZMON-STD-017 | Inherited | Retired source: Remove or disable a diagnostic setting, step 5. |
 | AZMON-STD-018 | Inherited | Legacy senders: Onboard a source, step 2, and Check monitoring, step 4. The reference architecture lists them. |
-| AZMON-STD-019 | Not followed | Reviewed code: only diagnostic settings have a module, and its tests cover one verified case. Alert rules and action groups are hand-built, so the dated export stands in. Nothing has been planned or applied in Azure. |
+| AZMON-STD-019 | Not followed | Followed for diagnostic settings (module path). Not followed for alert rules and action groups. The module's tests cover one verified case. Alert rules and action groups are hand-built, so the dated export stands in. Nothing has been planned or applied in Azure. |
 | AZMON-STD-020 | Inherited | Fixed setting name: Onboard a source, step 6, and [Change a diagnostic setting or alert routing](../../runbooks/azure-monitor.md#change-a-diagnostic-setting-or-alert-routing), step 2. |
 | AZMON-STD-021 | Inherited | Test after a change: Change a diagnostic setting or alert routing, step 5. |
 | AZMON-STD-022 | Inherited | Drift review: [Review drift](../../runbooks/azure-monitor.md#review-drift). The interval is an input. |
-| AZMON-STD-023 | Inherited | Cost allocation: Design considerations (Cost Optimization) and Check monitoring, last step. The rule is an input. |
+| AZMON-STD-023 | Inherited | Cost allocation: the finance owner records the rule in Platform setup, step 2. Design considerations (Cost Optimization) and Check monitoring, last step, use it. The rule is an input. |
 
 ## Guardrail lifecycle mapping
 
@@ -249,10 +250,12 @@ change, removal, monitoring, drift review and recovery. No step has been tested.
 
 - Code exists for diagnostic settings only. No module for alert rules or action groups,
   no entrypoint that composes the pattern, no policy controls and no Azure run.
-- AZMON-STD-004 is Excepted. The operations owner must accept the dated export as an
-  interim control and supply the date by which code replaces it. That acceptance is not
-  recorded here.
+- AZMON-STD-004 is Excepted only once the operations owner accepts the dated export as an
+  interim control and supplies the date by which code replaces it. That acceptance is not
+  recorded here, so the line is not met.
 - AZMON-STD-019 is Not followed for alert rules and action groups until code exists.
+- AZMON-STD-003 is Not followed. Alerts during a region failure are not designed.
+- AZMON-STD-011 is Not followed. No source-silence signal is chosen or built.
 - No agreed retention, alert thresholds, recovery targets or cost estimate.
 - Application Insights, metrics workspaces for Prometheus, Microsoft Sentinel
   and private link are not designed. The Application Insights follow-up must target

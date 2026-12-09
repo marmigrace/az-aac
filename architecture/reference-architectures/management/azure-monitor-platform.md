@@ -1,7 +1,7 @@
 ---
 type: reference-architecture
 maturity: guidance
-sources_checked: null
+sources_checked: '2026-12-10'
 review_by: 2027-06-08
 ---
 
@@ -10,8 +10,12 @@ review_by: 2027-06-08
 ## What this is
 
 This is guidance for a shared monitoring service that platform and workload
-teams use together. You cannot deploy it: there is no Terraform, policy control
-or test for it. Read it if you run that service or send telemetry to it.
+teams use together. You cannot deploy it as a whole. Code exists for diagnostic
+settings only, as one module with mock tests. No code exists for alert rules or
+action groups, and there is no policy control or Azure test. The
+[standard](../../standards/azure-monitor.md) and the
+[runbook](../../runbooks/azure-monitor.md) cover the same ground, and the runbook is
+untested. Read this if you run that service or send telemetry to it.
 
 Telemetry is the monitoring data that resources and applications produce.
 
@@ -29,8 +33,8 @@ The two workspace types are separate resource types with separate data stores
 [start with one Log Analytics workspace](https://learn.microsoft.com/azure/azure-monitor/logs/workspace-design)
 and split only for a recorded reason. The
 [central monitoring pattern](../../patterns/management/central-monitoring.md)
-lists those reasons. It is a guidance pattern with no Terraform, controls or
-tests. This design does not select or design an Azure Monitor workspace.
+lists those reasons. It is a guidance pattern. Code exists for diagnostic settings
+only, with no policy controls or Azure tests. This design does not select or design an Azure Monitor workspace.
 
 ## Start here
 
@@ -76,7 +80,7 @@ Check these warnings before you change anything:
 | Version | 0.1 |
 | Domain | Management, with identity, networking, security and governance dependencies |
 | Owner | Platform service owner, unassigned |
-| Last reviewed | Repository context, 2026-12-08. The author checked sources on 2026-12-08. No independent design review is recorded. |
+| Last reviewed | Repository context, 2026-12-08. The author checked sources on 2026-12-08. The [standard](../../standards/azure-monitor.md) and [runbook](../../runbooks/azure-monitor.md) were added on 2026-12-10, and an evidence verifier read their cited Microsoft Learn pages that day. The runbook is untested. No independent design review is recorded. |
 
 ## Business need and platform outcome
 
@@ -131,7 +135,7 @@ guidance, not proof of enforcement.
 | SRC-001 | [Programme](../../../COVERAGE.md) and public-safe task request | Programme agreed 2026-12-08. The request is not a versioned requirements record. |
 | SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository source. Check applicability to paths and resources. |
 | SRC-003 | [Azure Monitor overview](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/overview) | Checked by the author on 2026-12-08, with no independent design review recorded. Covers collection, logs, metrics and the two workspace types. |
-| SRC-004 | [Management patterns](../../patterns/management/README.md) | The [central monitoring pattern](../../patterns/management/central-monitoring.md) is guidance, with no Terraform, controls or tests. |
+| SRC-004 | [Management patterns](../../patterns/management/README.md) | The [central monitoring pattern](../../patterns/management/central-monitoring.md) is guidance. Code exists for diagnostic settings only, with no controls or Azure tests. |
 | SRC-005 | [HTTP Data Collector API](https://learn.microsoft.com/en-us/azure/azure-monitor/logs/data-collector-api) | Checked 2026-12-08. Covers end of support and lack of Private Link Scope support. |
 
 The pattern named in the table below is the
@@ -227,7 +231,9 @@ migrates it (MON-REQ-002, MON-REQ-003).
 | Identity, connectivity and governance | Trust, controls and attribution, MON-REQ-002, 004–005 | Enterprise identity, network, tagging and change interfaces. GR-001–003. | Dependency owners. Configuration and tests missing. |
 
 GR-001, GR-002 and GR-003 are repository requirements when in scope. The
-[resource standards](../../standards/README.md) have no Azure Monitor standard.
+[Azure Monitor platform standard](../../standards/azure-monitor.md) covers the link
+from each source to the workspace, diagnostic settings and alert routing. Other
+[resource standards](../../standards/README.md) apply to the resources involved.
 Resource topology, least-privilege access and actionable alerts are community
 recommendations, not Microsoft mandates. API versions, interoperability,
 supported network controls and limits are unverified.
@@ -411,7 +417,7 @@ must produce a threat model and risk acceptance. All owners are unassigned.
 
 | Requirements | Pattern and readiness | Platform fit and gap |
 | --- | --- | --- |
-| MON-REQ-001–005 | [Central monitoring](../../patterns/management/central-monitoring.md), guidance: no Terraform, controls or tests | Covers a baseline workspace and alerting. Application Insights, Azure Monitor workspaces and private link are not designed. Constraints, tests and owners are still needed. |
+| MON-REQ-001–005 | [Central monitoring](../../patterns/management/central-monitoring.md), guidance: code for diagnostic settings only, no controls or Azure tests | Covers a baseline workspace and alerting. Application Insights, Azure Monitor workspaces and private link are not designed. Constraints, tests and owners are still needed. |
 | MON-REQ-002 | [Network guidance](../../reference-architectures/networking/hub-spoke-landing-zone.md), design. ADR-0001 is Recommended. | Dependency only, not a selected or verified Monitor endpoint pattern. Service support and DNS need validation. |
 
 ## Well-Architected Framework and evidence
@@ -429,7 +435,7 @@ Learn (the repository's evidence-verifier role).
 | Reliability | MON-REQ-003, MON-DEC-003/006: test collection, alerting and configuration recovery | RTO, RPO, retention and failure behaviour in your regions unverified | SRC-003 (context only) |
 | Security | MON-REQ-002, MON-DEC-002/007: scoped access, protected paths and authenticated ingestion | Private connectivity and encryption options not verified for this estate | SRC-002, SRC-003 (context only) |
 | Cost Optimization | MON-REQ-004, MON-DEC-004: forecast and allocate usage | Rates, retention and budgets unverified | SRC-003 (context only) |
-| Operational Excellence | MON-REQ-001/003/005, MON-DEC-003/005: define routing and change ownership | No runbook, support agreement or test | SRC-003 (context only) |
+| Operational Excellence | MON-REQ-001/003/005, MON-DEC-003/005: define routing and change ownership | The [runbook](../../runbooks/azure-monitor.md) is untested. No support agreement or test | SRC-003 (context only) |
 | Performance Efficiency | MON-REQ-001/004, MON-DEC-001/004: assess throughput and query needs | Latency, limits and representative load evidence missing | SRC-003 (context only) |
 
 ## Operating model and consumer lifecycle
@@ -438,11 +444,11 @@ Roles and activities are recommended, not accepted.
 
 | Activity | Platform responsibility | Consumer or dependency responsibility | Evidence or action |
 | --- | --- | --- | --- |
-| Onboarding | Agree supported interfaces, access, routing and cost allocation. | Supply sources, classification, volumes, retention needs and responder. Validate integration. | Contract, acceptance and runbook missing. |
+| Onboarding | Agree supported interfaces, access, routing and cost allocation. | Supply sources, classification, volumes, retention needs and responder. Validate integration. | Contract and acceptance missing. The runbook's Onboard a source section is untested. |
 | Operations | Monitor collection, service health, alert delivery, capacity, cost and configuration. Coordinate incidents and recovery. | Own workload signals and response. Identity, network and incident owners maintain dependencies. | Support hours, escalation and exercises TBD. |
 | Change and transition | Assess affected consumers, APIs, retention and controls. Version, communicate, test migration and set rollback triggers. | Test compatibility and migration. Dependency owners approve changes. | Baseline, plan and approval missing. Deleted telemetry may not be recoverable, so verify before change. |
 | Exceptions and deprecation | Record risk, approval and expiry. Agree notice and support period before retirement. | Accept risk through an authorised role and migrate integrations. | No exception, schedule or approval evidenced. |
-| Offboarding | Remove access and routing. Carry out authorised retention or disposal and retire resources. | Confirm legal hold, data handover and deletion authority. | Evidence and runbook missing. |
+| Offboarding | Remove access and routing. Carry out authorised retention or disposal and retire resources. | Confirm legal hold, data handover and deletion authority. | Evidence missing. The runbook's Remove or disable section is untested. |
 
 No numeric recovery objective or retention period is assumed. Owners must agree
 whether data, rules, configuration and dependencies can be recovered, in what
@@ -468,8 +474,11 @@ inputs the adopting organisation supplies.
 
 ## Deployment and guardrails
 
-No Monitor module, runnable root or Terragrunt entrypoint is identified. The
-`management/monitor/` path is planned and is not an existing component. The
+The
+[diagnostic-setting module](../../../infra/terraform/modules/management/diagnostic-setting/README.md)
+exists and has mock tests. No runnable root or Terragrunt entrypoint is identified. The
+`management/monitor/` path, for alert rules and action groups only, is planned and does
+not exist. The
 [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md)
 is scaffolding only.
 
@@ -480,7 +489,7 @@ Terragrunt must not bypass that boundary.
 
 | Requirements | Pattern and component | Root, inputs and evidence |
 | --- | --- | --- |
-| MON-REQ-001–005 | [Guidance pattern](../../patterns/management/central-monitoring.md): no Terraform, controls or tests. No component. | Root and versions missing. Source inventory, region, access, retention, routing and cost inputs TBD. No test result or deployment. Engineering owner. |
+| MON-REQ-001–005 | [Guidance pattern](../../patterns/management/central-monitoring.md): Terraform for diagnostic settings only, no controls or Azure tests. Component: the diagnostic-setting module. None for alert rules or action groups. | Root and versions missing. Source inventory, region, access, retention, routing and cost inputs TBD. No test result or deployment. Engineering owner. |
 
 The [control inventory](../../../infra/policy-as-code/README.md) lists partial
 controls for other services only. No listed control covers Azure Monitor. File
@@ -535,7 +544,7 @@ them. No gate or reviewer acceptance has been agreed.
 | MON-OPEN-001 | MON-REQ-001/003 | Contract, owners, objectives and retention missing, so adoption cannot be assessed. | Platform and consumer owners: agree criteria and service expectations. Date TBD. | Open |
 | MON-OPEN-002 | MON-DEC-001/002/006 | Workspace layout, region, data boundaries, endpoint support and limits unverified for this estate. | Architecture and evidence-verifier: check current Microsoft sources and document choices. Date TBD. | Open |
 | MON-OPEN-003 | MON-REQ-002/005 | Threat model, lifecycle controls and risk acceptance missing. | Security and policy owners: assess and test. Date TBD. | Open |
-| MON-OPEN-004 | MON-REQ-001–005 | The [guidance pattern](../../patterns/management/central-monitoring.md) has no Terraform, controls or tests. Root, state, runbooks and evidence absent. | Repository owner to coordinate engineering and operations. Date TBD. | Open |
+| MON-OPEN-004 | MON-REQ-001–005 | The [guidance pattern](../../patterns/management/central-monitoring.md) has Terraform for diagnostic settings only, and no controls or Azure tests. Root, state and run evidence are absent. The [runbook](../../runbooks/azure-monitor.md) exists and is untested. | Repository owner to coordinate engineering and operations. Date TBD. | Open |
 | MON-OPEN-005 | MON-REQ-004 | Usage, pricing, budget and attribution unknown. | Platform and finance owners: estimate and reconcile. Date TBD. | Open |
 | MON-OPEN-006 | MON-REQ-005 | Diagram, shared traceability model, gate decisions and reviewer acceptance absent. | Repository owner: agree model and arrange views. Reviewers record evidence. Date TBD. | Open |
 
@@ -543,6 +552,9 @@ them. No gate or reviewer acceptance has been agreed.
 
 - [Management pattern index](../../patterns/management/README.md). No Monitor
   service guide, selection guide or workload composition is identified.
+- [Azure Monitor platform standard](../../standards/azure-monitor.md) and
+  [Azure Monitor runbook](../../runbooks/azure-monitor.md). An evidence verifier read the
+  cited pages on 2026-12-10. The runbook has not been run.
 - [ADR catalogue](../../standards/decisions/README.md). No Monitor-specific
   accepted ADR.
 - [WAF pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars):
@@ -558,7 +570,7 @@ them. No gate or reviewer acceptance has been agreed.
 | Record | Version, provenance and source of truth | Related IDs and owner action |
 | --- | --- | --- |
 | Requirements and MON-DEC-001–007 | This design v0.1, from the request and repository sources above. Enterprise source of truth unverified. | MON-REQ-001–005. Platform owner to agree criteria and decision authority. |
-| Pattern and component | SRC-004. The [guidance pattern](../../patterns/management/central-monitoring.md) has no Terraform, controls or tests. The module does not exist. | MON-REQ-001–005. Engineering to define scope and revision. |
+| Pattern and component | SRC-004. The [guidance pattern](../../patterns/management/central-monitoring.md) has Terraform for diagnostic settings only, and no controls or Azure tests. The diagnostic-setting module exists with mock tests. No module exists for alert rules or action groups. | MON-REQ-001–005. Engineering to define scope and revision. |
 | Guardrails and controls | SRC-002 files, working-tree revision unverified. [Control inventory](../../../infra/policy-as-code/README.md). | MON-REQ-002, 004–005. Policy owner to establish applicable coverage. |
 | Deployment, tests and evidence | No Monitor root, test revision or results identified. The [landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold. | MON-REQ-001–005. Engineering and operations to supply evidence. |
 
