@@ -603,6 +603,12 @@ resources:
   - architecture/patterns/management/central-monitoring.md
 - name: Log Analytics workspace
   domain: Management
+  deployable: true
+  test_group: law
+  kit: null
+  programme: true
+  priority: 4
+  azure_proof: null
   patterns:
   - architecture/patterns/management/private-log-analytics-workspace.md
   module: infra/terraform/modules/management/log-analytics-workspace
