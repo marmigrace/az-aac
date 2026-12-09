@@ -8,6 +8,9 @@ musts:
     source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service
     set_by: infra/terraform/modules/containers/kubernetes-service
     checked_by: GR-001
+    proven_by:
+      - infra/policy-as-code/opa/tests/test_aks_planned_cluster.py
+      - architecture/runbooks/aks.md
   - id: AKS-STD-002
     waf: ["SE:05", "SE:08"]
     must: "Authorise users with Microsoft Entra ID and Azure role-based access control, and disable local accounts."
@@ -15,12 +18,18 @@ musts:
     source: https://learn.microsoft.com/en-us/azure/aks/concepts-cluster-authorization
     set_by: infra/terraform/modules/containers/kubernetes-service
     checked_by: null
+    proven_by:
+      - infra/policy-as-code/opa/tests/test_aks_planned_cluster.py
+      - architecture/runbooks/aks.md
   - id: AKS-STD-003
     waf: ["RE:05"]
     must: "Use the Standard or Premium pricing tier for production clusters, not Free."
     source: https://learn.microsoft.com/en-us/azure/reliability/reliability-aks
     set_by: infra/terraform/modules/containers/kubernetes-service
     checked_by: null
+    proven_by:
+      - infra/policy-as-code/opa/tests/test_aks_planned_cluster.py
+      - architecture/runbooks/aks.md
   - id: AKS-STD-004
     waf: ["RE:05"]
     must: "Run separate system and user node pools across availability zones, with at least three system nodes and two user nodes."
@@ -28,18 +37,26 @@ musts:
     source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service
     set_by: infra/terraform/modules/containers/kubernetes-service
     checked_by: null
+    proven_by:
+      - infra/policy-as-code/opa/tests/test_aks_planned_cluster.py
+      - architecture/runbooks/aks.md
   - id: AKS-STD-005
     waf: ["SE:08", "OE:10"]
     must: "Turn on automatic upgrades for both the Kubernetes version and the node operating system."
     source: https://learn.microsoft.com/en-us/azure/aks/auto-upgrade-cluster
     set_by: infra/terraform/modules/containers/kubernetes-service
     checked_by: null
+    proven_by:
+      - infra/policy-as-code/opa/tests/test_aks_planned_cluster.py
+      - architecture/runbooks/aks.md
   - id: AKS-STD-006
     waf: ["OE:07", "SE:10"]
     must: "Send kube-apiserver, kube-audit-admin and guard logs to Log Analytics with a diagnostic setting."
     source: https://learn.microsoft.com/en-us/azure/aks/monitor-aks
     set_by: null
     checked_by: null
+    proven_by:
+      - architecture/runbooks/aks.md
   - id: AKS-STD-007
     waf: ["SE:08"]
     must: "Enforce at least the Baseline Pod Security Standards with Azure Policy."
@@ -47,12 +64,17 @@ musts:
     source: https://learn.microsoft.com/en-us/azure/aks/use-azure-policy
     set_by: null
     checked_by: null
+    proven_by:
+      - architecture/runbooks/aks.md
   - id: AKS-STD-008
     waf: ["CO:03", "SE:03"]
     must: "Tag the cluster and node pools with non-blank cost_centre, owner, environment and data_classification values."
     source: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
     set_by: infra/terraform/modules/containers/kubernetes-service
     checked_by: GR-003
+    proven_by:
+      - infra/policy-as-code/opa/tests/test_aks_planned_cluster.py
+      - architecture/runbooks/aks.md
   - id: AKS-STD-009
     waf: ["SE:06", "SE:08"]
     must: "Give nodes no public IP address."
@@ -60,12 +82,17 @@ musts:
     source: https://learn.microsoft.com/en-us/azure/aks/use-node-public-ips
     set_by: infra/terraform/modules/containers/kubernetes-service
     checked_by: GR-001
+    proven_by:
+      - infra/policy-as-code/opa/tests/test_aks_planned_cluster.py
+      - architecture/runbooks/aks.md
   - id: AKS-STD-010
     waf: ["SE:05", "SE:09"]
     must: "Use managed identity for the cluster and Microsoft Entra Workload ID for pods, not service principals or stored secrets."
     source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service
     set_by: null
     checked_by: null
+    proven_by:
+      - architecture/runbooks/aks.md
   - id: AKS-STD-011
     waf: ["SE:10"]
     must: "Turn on Microsoft Defender for Containers."
@@ -73,6 +100,8 @@ musts:
     source: "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-containers-introduction"
     set_by: null
     checked_by: null
+    proven_by:
+      - architecture/runbooks/aks.md
 microsoft:
   source_url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service
   other_sources:

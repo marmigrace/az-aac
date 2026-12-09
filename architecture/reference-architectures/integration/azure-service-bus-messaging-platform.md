@@ -24,7 +24,7 @@ from this repository yet. Begin at [Start here](#start-here).
 
 ## Business need and platform outcome
 
-The [programme](../../../TODO.md) requests a reusable Service Bus messaging
+The [programme](../../../COVERAGE.md) requests a reusable Service Bus messaging
 platform (SB-S01). The recommended outcome is a governed shared service with
 clear platform and consumer boundaries. Eligible teams use it to send and
 receive messages in two ways (SB-S03):
@@ -120,7 +120,7 @@ enforcement.
 
 | Source ID | Source and provenance | Verification |
 | --- | --- | --- |
-| SB-S01 | [Programme](../../../TODO.md), agreed for delivery 2026-12-08, and task request | Scope only. No versioned enterprise requirements record supplied. |
+| SB-S01 | [Programme](../../../COVERAGE.md), agreed for delivery 2026-12-08, and task request | Scope only. No versioned enterprise requirements record supplied. |
 | SB-S02 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository files. Applicability assessed below, revision unverified. |
 | SB-S03 | [Service Bus overview](https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-messaging-overview) | Opened and checked 2026-12-08. Queues, topics, subscriptions and dead-letter queues. |
 | SB-S04 | [Integration patterns](../../patterns/integration/README.md), [Service Bus pattern](../../patterns/integration/servicebus-standard.md) and [Service Bus standard](../../standards/service-bus.md) | Repository files. Guidance only, no Terraform, controls or tests. |

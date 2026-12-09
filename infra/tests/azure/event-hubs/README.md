@@ -23,7 +23,8 @@ Checkov. `az` must be signed in, and the providers `Microsoft.EventHub`,
 
 ```sh
 export AZURE_CONFIG_DIR=<your profile directory for the test subscription>
-infra/tests/azure/run.sh event-hubs australiaeast 001 "<subscription name or ID>" <work directory outside the repository>
+. infra/tests/azure/config.sh
+infra/tests/azure/run.sh event-hubs "$TEST_LOCATION" "$TEST_SUFFIX" "<subscription name or ID>" <work directory outside the repository>
 ```
 
 Run it from the repository root, with `bash` or directly. The arguments are the
@@ -39,7 +40,7 @@ already holds a resource. Clear leftovers as in
 [A run was cancelled](#a-run-was-cancelled).
 
 To use a pre-made resource group that you must keep, add `--keep-group` at the
-end. The group must be called `rg-aactest-evh-test-<location>-<suffix>` and carry the tag
+end. The group must be called `rg-aactest-evh-test-<code>-<suffix>` and carry the tag
 `created-by=aac-event-hubs-test`. The test then empties the group and leaves it.
 
 ### How to read the result
@@ -95,7 +96,7 @@ Locally, for a group the kit created:
 
 ```sh
 infra/tests/azure/teardown.sh event-hubs <location> <suffix> "<subscription name or ID>" --remove-leftovers
-az group exists --name rg-aactest-evh-test-<location>-<suffix>
+az group exists --name rg-aactest-evh-test-<code>-<suffix>
 ```
 
 It worked when the second command prints `false`.
@@ -149,7 +150,7 @@ lock remains and tells you. Clear them as in [A run was cancelled](#a-run-was-ca
 | --- | --- | --- |
 | Test subscription | Your own | Both scripts take its name or ID and stop if the signed-in subscription differs |
 | Azure profile | `AZURE_CONFIG_DIR`, set by you | Required. The scripts and Terraform use whichever profile your shell has signed in |
-| Region | `australiaeast` | |
+| Region | `TEST_LOCATION` in [config.sh](../config.sh) | Change it there only |
 | Suffix | `001` | The namespace name is global. If Azure says it is taken, pick another suffix |
 | Work directory | Outside this repository | Holds the copy of the code, the state file, the plans, the logs and `evidence.md` |
 
@@ -171,8 +172,9 @@ not Azure's behaviour. Only a real run does that.
 
 ## Cost
 
-Prices are from the Azure retail prices API for `australiaeast`, read on
-9 December 2026. Check them again before you rely on them.
+Prices for `australiaeast` were read on 9 December 2026 from the Azure retail
+prices API, the region used then. Prices differ by region, so read them again for
+the region in [config.sh](../config.sh) before you rely on them.
 
 | Item | Price (US$) |
 | --- | --- |

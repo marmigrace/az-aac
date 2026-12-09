@@ -100,7 +100,7 @@ Door origin group fail, Front Door sends requests to all of its origins in turn
 
 ## Business need and platform outcome
 
-The [programme](../../../TODO.md) calls for a reusable edge connectivity and
+The [programme](../../../COVERAGE.md) calls for a reusable edge connectivity and
 traffic-management platform. This design recommends a shared interface for
 eligible consumers to expose and manage traffic between the edge and their
 origins. The intended outcome is a controlled, observable service.
@@ -153,7 +153,7 @@ within its stated scope. Acceptance criteria and approvals are missing.
 
 | Source ID | Source and provenance | Verification |
 | --- | --- | --- |
-| EDGE-SRC-001 | [Programme](../../../TODO.md). | Repository reviewed 2026-12-08. Detailed requirements and estate unverified. |
+| EDGE-SRC-001 | [Programme](../../../COVERAGE.md). | Repository reviewed 2026-12-08. Detailed requirements and estate unverified. |
 | EDGE-SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md). | Repository guardrail intent. Revision unrecorded. |
 | EDGE-SRC-003 | [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) (architecture decision record), dated 2026-12-07, and the [networking selection guide](../../tech-select-guide/technology-selection-guide-networking.md). | ADR Recommended. The guide explicitly excludes global balancing pending architecture review. |
 | EDGE-SRC-004 | [Azure Front Door overview](https://learn.microsoft.com/en-us/azure/frontdoor/front-door-overview). | Read 2026-12-08 for global HTTP traffic. [Tier limits](#front-door-tier-limits) are cited separately. Behaviour and regional availability for your use are untested. |
