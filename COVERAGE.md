@@ -50,7 +50,7 @@ The programme is the set of platform and technology topics agreed for delivery o
 | Resource | RA | Patterns | Terraform | Deploy root | Policy checks | Standard | ADRs | Runbook | Sources checked | Tested in Azure |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | Virtual Network (hub-spoke landing zone) | ✓ | 1 | ✓ | ✓ | partial | ✓ | 1 | ✓ | – | – |
-| Hub-spoke platform | ✓ | 1 | – | – | – | ✓ | – | ✓ | – | – |
+| Hub-spoke platform | ✓ | 1 | – | – | – | ✓ | – | ✓ | 2026-12-10 | – |
 | Network security and inspection (incl. NSG) | ✓ | – | – | – | – | – | – | – | – | – |
 | Private connectivity (Private Link, DNS) | ✓ | 1 | – | – | – | – | – | – | – | – |
 | Hybrid connectivity (incl. ExpressRoute) | ✓ | – | – | – | – | – | – | – | – | – |

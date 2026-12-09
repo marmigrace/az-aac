@@ -4,6 +4,7 @@ flowchart LR
   onprem["Follow-up row: on-premises network"]
   internet["External: internet"]
   logs["External: storage account for flow logs"]
+  workspace["External: central log workspace"]
   subgraph region["Boundary: one Azure region"]
     subgraph hub["Network boundary: hub VNet (platform team)"]
       hubsubnets["Created: hub subnets with NSGs"]
@@ -27,6 +28,7 @@ flowchart LR
   gw -.->|"Optional: hybrid connection"| onprem
   subneta -.->|"Optional: name lookup"| dns
   hubsubnets -->|"flow logs"| logs
+  hubsubnets -->|"hub VNet diagnostic settings"| workspace
   subneta -->|"flow logs"| logs
   subnetb -->|"flow logs"| logs
   operator -->|"change peerings, routes and rules"| hub
