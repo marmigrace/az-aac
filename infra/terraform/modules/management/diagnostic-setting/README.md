@@ -1,0 +1,141 @@
+# Diagnostic setting module
+
+Adds one Azure Monitor diagnostic setting to a resource that already exists. Use
+it to onboard a deployed resource to monitoring without redeploying it. Key
+Vault is the first resource with verified categories. It sends logs and metrics
+to a Log Analytics workspace only.
+
+## Changes that delete or replace something
+
+- Setting `enabled` back to `false`, or removing the module, **deletes the
+  diagnostic setting this module made**. Log data already in the workspace stays
+  until its retention ends. Logging stops.
+- Changing `name` **replaces** the setting: Terraform deletes the old one and
+  creates the new one.
+- The module never creates, changes or deletes the monitored resource or the
+  workspace. It reads only their IDs, and sets no `lifecycle` block on them.
+
+## What it manages
+
+It manages **one setting, the one you name**. A setting with a different name on
+the same resource is not read, changed or removed. If you reuse the name of a
+setting that already exists, import it first with `terraform import`, or
+Terraform will normally refuse to create it. That refusal is unverified here.
+
+Azure limits how many diagnostic settings one resource can have. The
+[diagnostic settings page](https://learn.microsoft.com/azure/azure-monitor/data-collection/diagnostic-settings)
+did not state the limit when this was written, so the limit is **unverified**.
+Check the page before you add a setting to a resource that already has several.
+
+## Why not an Azure Verified Module
+
+The Terraform registry has no Azure Verified Module for a standalone diagnostic
+setting (checked on the registry's module search, not on the Verified Module
+index). The Verified Modules for single resources, such as the Key Vault one,
+embed their own `diagnostic_settings` input, but they create the resource. This
+module uses `azurerm_monitor_diagnostic_setting` instead. The
+[Key Vault module](../../security/key-vault/README.md) can also create a
+setting, but only for a vault it creates.
+
+## Resources created
+
+| Terraform resource type | Azure resource type | Tagged | When |
+| --- | --- | --- | --- |
+| `azurerm_monitor_diagnostic_setting` | `Microsoft.Insights/diagnosticSettings` | No. The resource has no tags. | Only when `enabled` is `true` |
+
+Provider: `hashicorp/azurerm`, 4.81 up to but not including 5.0. Terraform 1.11
+or later.
+
+## Inputs
+
+| Input | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `enabled` | bool | `false` | `false` creates nothing. `true` needs at least one category, group or metric. |
+| `name` | string | none | Name of the setting. 1 to 260 characters, not blank. The 260 limit is this module's choice and is unverified. |
+| `resource_id` | string | none | ID of the existing resource to monitor. |
+| `workspace_id` | string | none | ID of the existing Log Analytics workspace. |
+| `log_categories` | list of string | `[]` | Log categories, for example `AuditEvent`. |
+| `category_groups` | list of string | `[]` | Category groups, for example `allLogs`. |
+| `metric_categories` | list of string | `[]` | Metric categories, for example `AllMetrics`. |
+| `log_analytics_destination_type` | string | `null` | `null` writes to the `AzureDiagnostics` table (query that table, not `AZKVAuditLogs`, for a Key Vault). `"Dedicated"` writes to resource-specific tables, when the resource supports them. |
+
+You supply every value. The module chooses no name, region or category. Do not
+guess categories for other resource types. Read them from the Microsoft Learn
+reference for that service. Only Key Vault is verified in the requirements this
+module was written from.
+
+## Outputs
+
+| Output | Meaning |
+| --- | --- |
+| `id` | ID of the setting, or `null` when disabled. |
+| `name` | The `name` input. |
+| `diagnostic_setting_id` | Same value as `id`. |
+
+## Security notes
+
+- The module holds no credentials. It writes to the workspace through Azure's
+  own routing.
+- The identity that runs Terraform needs rights to write diagnostic settings on
+  the resource and to use the workspace. The exact built-in roles are
+  unverified here. Grant them yourself. The module grants none.
+- Audit logs can hold sensitive request details. Set workspace access,
+  retention and any daily cap with the workspace owner. The module sets none.
+
+## Use it on an existing Key Vault
+
+1. Get the vault ID and the workspace ID. For example, in a root module:
+
+   ```hcl
+   module "kv_diagnostics" {
+     source = "../../modules/management/diagnostic-setting"
+
+     enabled                        = true
+     name                           = "diag-audit"
+     resource_id                    = "<vault-resource-id>"
+     workspace_id                   = "<workspace-resource-id>"
+     log_categories                 = ["AuditEvent"]
+     log_analytics_destination_type = "Dedicated"
+   }
+   ```
+
+2. Run `terraform init`, then `terraform plan`.
+3. Read the plan. It worked if it shows exactly one
+   `azurerm_monitor_diagnostic_setting` to create and no change to the vault.
+4. Apply only when the owner of the vault and workspace has approved it.
+5. After apply, `diagnostic_setting_id` is not null.
+
+Azure may take some minutes to deliver the first rows. A kit run must prove
+delivery with a query on `AZKVAuditLogs` in the workspace, for example:
+
+```kusto
+AZKVAuditLogs
+| where TimeGenerated >= ago(24h)
+| where _ResourceId =~ "<vault-resource-id>"
+| take 10
+```
+
+Rows mean it worked. No run has proved this yet. The query, the table name and
+the `AuditEvent` category are **unverified** against a live vault.
+
+## Test it
+
+From this folder. The mock provider makes no Azure call.
+
+```sh
+terraform init -backend=false
+terraform test
+```
+
+It worked when every run passes. The run `KV_STD_011_audit_event_resource_specific`
+proves the Key Vault requirement KV-STD-011. The other runs prove that disabled
+creates nothing, that the outputs are null when disabled, and that bad input is
+rejected.
+
+## What this module does not do
+
+- It writes no policy. The observability project wants audit-only first. A
+  guardrail would need its own identifier, a Checkov check, an OPA policy with
+  tests, and an Azure Policy definition.
+- It does not create the workspace, alerts, roles or action groups.
+- It has not been planned or deployed against Azure.

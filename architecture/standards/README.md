@@ -82,7 +82,7 @@ Meet these whatever you provision. Policy code checks parts of them. See [what i
 | AI gateway | Not written |
 | AI services | Not written |
 | Identity and access (incl. managed identities) | [12 musts, 7 shoulds](managed-identity.md) |
-| Secrets and keys (Key Vault) | [10 musts](key-vault.md) |
+| Secrets and keys (Key Vault) | [11 musts](key-vault.md) |
 | Defender for Cloud | Not written |
 | Entra External ID | Not written |
 | Azure Monitor (incl. Application Insights) | Not written |
