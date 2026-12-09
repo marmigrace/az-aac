@@ -21,4 +21,4 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - uses: marmigrace/engineering-standards/actions/linked-issue@024c4bc58b30793505bdfd2ce36be51fbe614444 # PR 13
+      - uses: marmigrace/engineering-standards/actions/linked-issue@1cd03701568359c94469fabb2981456093c41048 # main 2026-12-09, baseline 2026.12 (untagged)
