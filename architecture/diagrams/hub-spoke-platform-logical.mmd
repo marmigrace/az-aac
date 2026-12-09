@@ -1,0 +1,33 @@
+flowchart LR
+  operator["External: network operator"]
+  owners["External: spoke owners"]
+  onprem["Follow-up row: on-premises network"]
+  internet["External: internet"]
+  logs["External: storage account for flow logs"]
+  subgraph region["Boundary: one Azure region"]
+    subgraph hub["Network boundary: hub VNet (platform team)"]
+      hubsubnets["Created: hub subnets with NSGs"]
+      fw["Follow-up row: firewall or appliance"]
+      gw["Follow-up row: gateway"]
+      dns["Follow-up row: DNS forwarder"]
+    end
+    subgraph spokea["Network boundary: spoke A VNet (consumer)"]
+      subneta["Created: spoke A subnets with NSGs and route table"]
+    end
+    subgraph spokeb["Network boundary: spoke B VNet (consumer)"]
+      subnetb["Created: spoke B subnets with NSGs and route table"]
+    end
+  end
+  subneta <-->|"Created: peering, both directions"| hubsubnets
+  subnetb <-->|"Created: peering, both directions"| hubsubnets
+  subneta -.->|"Optional: route to hub"| fw
+  subnetb -.->|"Optional: route to hub"| fw
+  subneta -.->|"Optional: direct peering, approved flow only"| subnetb
+  fw -.->|"Optional: egress"| internet
+  gw -.->|"Optional: hybrid connection"| onprem
+  subneta -.->|"Optional: name lookup"| dns
+  hubsubnets -->|"flow logs"| logs
+  subneta -->|"flow logs"| logs
+  subnetb -->|"flow logs"| logs
+  operator -->|"change peerings, routes and rules"| hub
+  owners -->|"request onboarding and approve flows"| operator
