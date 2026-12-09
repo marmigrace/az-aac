@@ -34,18 +34,19 @@ pytestmark = pytest.mark.skipif(
 ANY_GUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 AKS = "kubernetes-service"
 PG = "postgresql-flexible-server"
-SERVICES = ["event-hubs", "virtual-network", "container-registry", "key-vault", AKS, PG]
+MI = "managed-identity"
+SERVICES = ["event-hubs", "virtual-network", "container-registry", "key-vault", AKS, PG, MI]
 # Built, not written out: a literal "key-vault": "<name>" pair reads as a secret to the scanner.
 # The AKS group name is shorter, so the node group name that Azure builds from it fits 80 characters.
-PREFIX = ["aactest-evh", "aactest-network", "aactest-acr", "aactest-kv", "aacaks", "aactest-postgresql"]
+PREFIX = ["aactest-evh", "aactest-network", "aactest-acr", "aactest-kv", "aacaks", "aactest-postgresql", "aactest-mi"]
 GROUP = {s: f"rg-{short}-test-eus-001" for s, short in zip(SERVICES, PREFIX)}
 NODE_GROUP = f"MC_{GROUP[AKS]}_aks-aac-test-eus-001_eastus"
 MARKER = {s: "aac-%s-test" % s for s in SERVICES} | {PG: "aac-postgresql-test"}
-LOCKING = ["event-hubs", "key-vault"]
+LOCKING = ["event-hubs", "key-vault", MI]
 # Resources with no kit yet. setup-groups.sh still makes their groups and grants access.
 # service: (short name in the group, whether the test makes a delete lock)
 ACCESS_ONLY = {
-    "log-analytics": ("law", False), "managed-identity": ("mi", False),
+    "log-analytics": ("law", False),
     "blob-storage": ("blob", True), "service-bus": ("sb", True), "container-apps": ("ca", True),
     "azure-sql": ("sql", True), "app-service": ("app", True), "functions": ("fn", True),
     "api-management": ("apim", True),
@@ -79,7 +80,8 @@ TYPES = {"vnet": "Microsoft.Network/virtualNetworks", "nsg": "Microsoft.Network/
          "acr": "Microsoft.ContainerRegistry/registries", "acr2": "Microsoft.ContainerRegistry/registries", "ns": "Microsoft.EventHub/namespaces",
          "zone": "Microsoft.Network/privateDnsZones", "link": "Microsoft.Network/privateDnsZones/virtualNetworkLinks",
          "pe": "Microsoft.Network/privateEndpoints", "kv": "Microsoft.KeyVault/vaults",
-         "aks": "Microsoft.ContainerService/managedClusters", "pg": "Microsoft.DBforPostgreSQL/flexibleServers"}
+         "aks": "Microsoft.ContainerService/managedClusters", "pg": "Microsoft.DBforPostgreSQL/flexibleServers",
+         "mi": "Microsoft.ManagedIdentity/userAssignedIdentities"}
 q = opt("--query")
 # AKS makes its own node group and removes it with the cluster.
 def drop_node_group():
@@ -88,8 +90,12 @@ if a[:2] == ["group", "exists"] and opt("--name").startswith("MC_"):
     if os.environ.get("SC_NODE_FORBIDDEN"):
         sys.stderr.write("(AuthorizationFailed)\\n"); sys.exit(1)
     print("true" if st.get("node") else "false"); sys.exit(0)
+if a[:2] == ["identity", "show"] and q == "location":
+    print("eastus"); sys.exit(0)
+if a[:2] == ["identity", "show"] and q == "name":
+    print(opt("--name")); sys.exit(0)
 if a[:2] == ["identity", "show"]:
-    print("/subscriptions/" + GUID + "/resourceGroups/p/providers/Microsoft.ManagedIdentity/userAssignedIdentities/" + opt("-n")); sys.exit(0)
+    print("/subscriptions/" + GUID + "/resourceGroups/p/providers/Microsoft.ManagedIdentity/userAssignedIdentities/" + (opt("-n") or opt("--name"))); sys.exit(0)
 if a[:2] == ["aks", "get-credentials"]:
     if os.environ.get("SC_ADMIN_ALLOWED"): print("kubeconfig"); sys.exit(0)
     if os.environ.get("SC_ADMIN_OTHER_ERROR"): sys.stderr.write("(AuthorizationFailed) not allowed to do this.\\n"); sys.exit(1)
@@ -135,6 +141,10 @@ if a[:3] == ["eventhubs", "namespace", "show"]:
     print(opt("--name")); sys.exit(0)
 if a[:2] == ["keyvault", "update"]:
     stored(opt("--bypass"))
+if a[:2] == ["tag", "update"]:
+    stored(next(x.split("=", 1)[1] for x in a if x.startswith("owner=")))
+if a[:2] == ["identity", "delete"]:
+    sys.stderr.write("(ScopeLocked) locked\\n"); sys.exit(1)
 if a[:2] == ["aks", "update"]:
     stored(opt("--auto-upgrade-channel"))
 if a[:3] == ["postgres", "flexible-server", "parameter"]:
@@ -208,7 +218,7 @@ st = load()
 service = os.path.basename(chdir)
 sub = a[0]
 MADE = {"event-hubs": ["ns", "pe"], "virtual-network": ["vnet", "nsg"], "container-registry": ["acr"], "key-vault": ["kv", "pe"],
-        "kubernetes-service": ["aks"], "postgresql-flexible-server": ["pg", "pe"]}[service]
+        "kubernetes-service": ["aks"], "postgresql-flexible-server": ["pg", "pe"], "managed-identity": ["mi"]}[service]
 TYPES = {"event-hubs": [("azurerm_eventhub_namespace", ""), ("azurerm_eventhub", ""), ("azurerm_private_endpoint", ""), ("azurerm_management_lock", "")],
          "virtual-network": [("azapi_resource", "Microsoft.Network/virtualNetworks@2024-07-01"),
                              ("azapi_resource", "Microsoft.Network/virtualNetworks/subnets@2024-07-01"),
@@ -221,11 +231,14 @@ TYPES = {"event-hubs": [("azurerm_eventhub_namespace", ""), ("azurerm_eventhub",
                                 ("azapi_resource", "Microsoft.ContainerService/managedClusters/agentPools@2026-01-02-preview"),
                                 ("azapi_update_resource", "")],
          "postgresql-flexible-server": [("azurerm_postgresql_flexible_server", ""), ("azurerm_postgresql_flexible_server_configuration", ""),
-                        ("azurerm_postgresql_flexible_server_active_directory_administrator", ""), ("azurerm_private_endpoint", "")]}[service]
+                        ("azurerm_postgresql_flexible_server_active_directory_administrator", ""), ("azurerm_private_endpoint", "")],
+         "managed-identity": [("azurerm_user_assigned_identity", ""), ("azurerm_federated_identity_credential", ""),
+                              ("azurerm_management_lock", "")]}[service]
 ATTRIBUTE = {"event-hubs": "local_authentication_enabled", "virtual-network": "defaultOutboundAccess",
              "container-registry": "anonymous_pull_enabled", "key-vault": "bypass", "kubernetes-service": "upgradeChannel",
-             "postgresql-flexible-server": "require_secure_transport"}[service]
+             "postgresql-flexible-server": "require_secure_transport", "managed-identity": "tags"}[service]
 LOCK = "/subscriptions/" + GUID + "/resourceGroups/rg-aactest-evh-test-eus-001/providers/Microsoft.EventHub/namespaces/ns/providers/Microsoft.Authorization/locks/lock-ns"
+MI_LOCK = "/subscriptions/" + GUID + "/resourceGroups/rg-aactest-mi-test-eus-001/providers/Microsoft.ManagedIdentity/userAssignedIdentities/mi/providers/Microsoft.Authorization/locks/lock-mi"
 KV_LOCK = "/subscriptions/" + GUID + "/resourceGroups/rg-aactest-kv-test-eus-001/providers/Microsoft.KeyVault/vaults/kv/providers/Microsoft.Authorization/locks/lock-kv"
 def say(text, command):
     # Real Terraform colours its output unless told not to.
@@ -276,6 +289,7 @@ if sub == "apply":
         if os.environ.get("SC_SECOND_REGISTRY"): st["res"].append("acr2")
         if service == "event-hubs": st["locks"] = [LOCK]
         if service == "key-vault": st["locks"] = [KV_LOCK]
+        if service == "managed-identity": st["locks"] = [MI_LOCK]
         if service == "kubernetes-service": st["node"] = True
         save(st)
         if os.environ.get("SC_SLEEP_IN_APPLY"):
@@ -304,7 +318,8 @@ if sub == "output":
     if "-raw" in a: print("name-under-test"); sys.exit(0)
     names = {"event-hubs": ["event_hub_ids", "id", "name"], "virtual-network": ["id", "name", "subnet_ids"],
              "container-registry": ["login_server", "registry_id"], "key-vault": ["id", "name", "uri"],
-             "kubernetes-service": ["id", "private_fqdn"], "postgresql-flexible-server": ["id", "name", "fqdn"]}[service]
+             "kubernetes-service": ["id", "private_fqdn"], "postgresql-flexible-server": ["id", "name", "fqdn"],
+             "managed-identity": ["id", "name", "principal_id", "client_id", "tenant_id"]}[service]
     for n in names:
         if "-no-color" in os.environ.get("TF_CLI_ARGS_output", ""): print('%s = "x"' % n)
         else: print('\\x1b[0m%s = "x"' % n)
@@ -335,7 +350,7 @@ AS_BUILT = '''
 from common import *
 log("as_built")
 requirement = {"event-hubs": "EH-STD-004", "virtual-network": "VNET-STD-003", "container-registry": "ACR-STD-005", "key-vault": "KV-STD-003",
-               "kubernetes-service": "AKS-STD-005", "postgresql-flexible-server": "PG-STD-003"}[a[0]]
+               "kubernetes-service": "AKS-STD-005", "postgresql-flexible-server": "PG-STD-003", "managed-identity": "MI-STD-019"}[a[0]]
 drift = load()["drift"]
 text = "| %s | %s |\\n" % (requirement, "failed: changed by hand" if drift else "passed")
 open(opt("--evidence"), "w").write(text)
@@ -410,6 +425,7 @@ STEPS = {
     "key-vault": ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 PASS", "7 PASS", "8c PASS", "8d PASS"],
     AKS: ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 PASS", "7 PASS", "8c PASS", "8d PASS", "8e PASS"],
     PG: ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 PASS", "7 PASS", "8c PASS", "8d PASS"],
+    MI: ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 PASS", "7 PASS", "8c PASS", "8d PASS"],
 }
 
 
@@ -474,7 +490,7 @@ def interrupted(kit, service, sig):
 
 
 @pytest.mark.parametrize("sig", [signal.SIGINT, signal.SIGTERM, signal.SIGHUP])
-@pytest.mark.parametrize("service", ["virtual-network", "container-registry", "key-vault", AKS])
+@pytest.mark.parametrize("service", ["virtual-network", "container-registry", "key-vault", AKS, MI])
 def test_a_signal_during_apply_still_tears_down(kit, service, sig):
     code, stdout, stderr = interrupted(kit, service, sig)
     assert code != 0
@@ -482,7 +498,7 @@ def test_a_signal_during_apply_still_tears_down(kit, service, sig):
     assert state(kit)["group"] is False
 
 
-@pytest.mark.parametrize("service", ["virtual-network", "container-registry", "key-vault", AKS])
+@pytest.mark.parametrize("service", ["virtual-network", "container-registry", "key-vault", AKS, MI])
 def test_a_run_after_a_kill_does_not_delete_what_it_did_not_make(kit, service):
     interrupted(kit, service, signal.SIGKILL)
     left, before = state(kit)["res"], len(calls(kit))
@@ -792,7 +808,7 @@ def test_a_registry_terraform_would_destroy_is_a_finding(kit):
 
 
 @pytest.mark.parametrize("extra", [[], ["--keep-group"]])
-@pytest.mark.parametrize("service,held", [("event-hubs", "vnet"), ("virtual-network", "nsg"), ("container-registry", "acr"), ("key-vault", "kv"), (AKS, "aks")])
+@pytest.mark.parametrize("service,held", [("event-hubs", "vnet"), ("virtual-network", "nsg"), ("container-registry", "acr"), ("key-vault", "kv"), (AKS, "aks"), (MI, "mi")])
 def test_a_group_that_already_holds_something_is_refused_and_left_alone(kit, service, held, extra):
     given(kit, service, res=[held])
     done = run(kit, service, *extra)
@@ -803,7 +819,7 @@ def test_a_group_that_already_holds_something_is_refused_and_left_alone(kit, ser
     assert not any(line.startswith("terraform") or "create" in line for line in calls(kit))
 
 
-PRIMARY = {"virtual-network": "vnet", "container-registry": "acr", "key-vault": "kv", AKS: "aks", PG: "pg"}
+PRIMARY = {"virtual-network": "vnet", "container-registry": "acr", "key-vault": "kv", AKS: "aks", PG: "pg", MI: "mi"}
 OWNER_LOCK = "/subscriptions/x/resourceGroups/g/providers/Microsoft.Authorization/locks/owner-lock"
 
 
@@ -905,6 +921,15 @@ BUILT = {
             {"mode": mode, "minCount": count, "availabilityZones": ["1", "2", "3"], "enableNodePublicIP": False}
             for mode, count in (("System", 3), ("User", 2))]}},
     # One document for each read in as-built.yaml, keyed by the read.
+    MI: {
+        "": {"tags": TAGS},
+        "/federatedIdentityCredentials": {"value": [
+            {"name": f"fic-aactest-{n}", "properties": {"issuer": "https://issuer.example.test", "subject": subject,
+                                                       "audiences": ["api://AzureADTokenExchange"]}}
+            for n, subject in (("001", "repo:example/example:environment:test"), ("002", "repo:example/example:environment:test2"))]},
+        "/providers/Microsoft.Authorization/locks": {"value": [
+            {"id": "{resource}/providers/Microsoft.Authorization/locks/lock", "properties": {"level": "CanNotDelete"}}]},
+    },
     PG: {
         "": {"tags": TAGS, "properties": {"network": {"publicNetworkAccess": "Disabled"},
                                           "authConfig": {"activeDirectoryAuth": "Enabled", "passwordAuth": "Disabled"},
@@ -945,13 +970,19 @@ BUILT = {
     (PG, lambda d: d[""]["properties"]["authConfig"].update(passwordAuth="Enabled"), "PG-STD-004"),
     (PG, lambda d: d[""]["tags"].pop("owner"), "PG-STD-008"),
     (PG, lambda d: d[""]["properties"]["backup"].update(backupRetentionDays=35), "PG-STD-010"),
+    (MI, lambda d: d[""]["tags"].pop("owner"), "MI-STD-019"),
+    (MI, lambda d: d[""]["tags"].update(owner="drifted"), "MI-STD-019"),
+    (MI, lambda d: d["/providers/Microsoft.Authorization/locks"]["value"].clear(), "MI-STD-014"),
+    (MI, lambda d: d["/federatedIdentityCredentials"]["value"][0]["properties"].update(issuer="https://other.example.test"), "MI-STD-005"),
+    (MI, lambda d: d["/federatedIdentityCredentials"]["value"][1]["properties"].update(audiences=["api://other"]), "MI-STD-005"),
+    (MI, lambda d: d["/federatedIdentityCredentials"]["value"][1]["properties"].update(subject="repo:example/*:environment:test2"), "MI-STD-006"),
 ])
 def test_as_built_passes_the_baseline_and_fails_a_change(service, change, requirement):
     spec, standard = mapping(service)
     built = json.loads(json.dumps(BUILT[service]))
 
     def failed():
-        outcomes = check_as_built.results(spec, standard, lambda read, version: built[read] if service == PG else built)
+        outcomes = check_as_built.results(spec, standard, lambda read, version: built[read] if service in (PG, MI) else built)
         return [r for r, o in outcomes.items() if o.startswith("failed")]
 
     assert failed() == []
