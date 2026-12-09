@@ -68,8 +68,9 @@ location=$2
 suffix=$3
 expected=$4
 [[ -n ${expected// /} ]] || { echo "The subscription must not be blank." >&2; exit 2; }
-[[ $location =~ ^[a-z0-9]+$ ]] || { echo "Location must be a region name such as australiaeast." >&2; exit 2; }
+[[ $location =~ ^[a-z0-9]+$ ]] || { echo "Location must be a region name such as the one in config.sh." >&2; exit 2; }
 [[ $suffix =~ ^[0-9]{3}$ ]] || { echo "Suffix must be a three-digit instance such as 001." >&2; exit 2; }
+require_region || exit 2
 load_service || { echo "Unknown service. Use one of: $SERVICES." >&2; exit 2; }
 
 if ! az account show --only-show-errors >/dev/null 2>&1; then
@@ -96,9 +97,19 @@ fi
 
 rg=$SVC_RG
 
+# Every successful exit goes through here. A service with a node group has not
+# finished while that group remains. It is never deleted here: Azure made it.
+finish() {
+  if [[ -n ${SVC_NODE_GROUP:-} && $(az group exists --name "$SVC_NODE_GROUP" --only-show-errors 2>/dev/null) != "false" ]]; then
+    echo "The node resource group $SVC_NODE_GROUP still exists or cannot be checked. This script does not delete it." >&2
+    exit 1
+  fi
+  exit 0
+}
+
 if [[ $(az group exists --name "$rg" --only-show-errors) != "true" ]]; then
   echo "Resource group $rg does not exist. Nothing to delete." >&2
-  exit 0
+  finish
 fi
 
 marker=$(az group show --name "$rg" --query "tags.\"created-by\"" -o tsv --only-show-errors)
@@ -115,7 +126,11 @@ echo "Resources in $rg:" >&2
 [[ -z $listing ]] || printf '%s\n' "$listing" >&2
 allowed=$SVC_OTHER_TYPES
 primary_lower=$(printf '%s' "$SVC_PRIMARY_TYPE" | tr '[:upper:]' '[:lower:]')
-if ((leftovers)) || [[ -n $only ]]; then allowed="$allowed $primary_lower"; fi
+# The service's own type is one the kit creates, so it passes this check. The
+# next check refuses it unless --remove-leftovers or --only was given, and says
+# to run terraform destroy first. Refusing it here would wrongly say the kit did
+# not create it.
+allowed="$allowed $primary_lower"
 while IFS= read -r type; do
   [[ -n $type ]] || continue
   lower=$(printf '%s' "$type" | tr '[:upper:]' '[:lower:]')
@@ -219,10 +234,11 @@ if ((keep_group || leftovers)) || [[ -n $only ]]; then
   fi
   if ((keep_group)); then
     echo "$rg is empty and kept." >&2
-    exit 0
+    finish
   fi
 fi
 
 echo "Deleting $rg (waits until it finishes)." >&2
 az group delete --name "$rg" --yes --only-show-errors
 echo "Deleted. Confirm with: az group exists --name $rg" >&2
+finish

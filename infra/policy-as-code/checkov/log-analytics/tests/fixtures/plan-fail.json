@@ -1,0 +1,347 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.17.3",
+  "planned_values": {
+    "root_module": {
+      "child_modules": [
+        {
+          "address": "module.workspace",
+          "resources": [
+            {
+              "address": "module.workspace.azapi_resource.this",
+              "mode": "managed",
+              "type": "azapi_resource",
+              "name": "this",
+              "provider_name": "registry.terraform.io/azure/azapi",
+              "values": {
+                "body": {
+                  "properties": {
+                    "features": {
+                      "disableLocalAuth": true,
+                      "enableLogAccessUsingOnlyResourcePermissions": false
+                    },
+                    "publicNetworkAccessForIngestion": "Enabled",
+                    "publicNetworkAccessForQuery": "Enabled",
+                    "retentionInDays": 90,
+                    "sku": {
+                      "name": "PerGB2018"
+                    },
+                    "workspaceCapping": {
+                      "dailyQuotaGb": -1
+                    }
+                  }
+                },
+                "create_headers": null,
+                "create_query_parameters": null,
+                "delete_headers": null,
+                "delete_query_parameters": null,
+                "identity": [],
+                "ignore_body_changes": null,
+                "ignore_other_items_in_list": null,
+                "list_unique_id_property": null,
+                "location": "example-region",
+                "locks": null,
+                "name": "log-example-test-001",
+                "parent_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example-test-example-region-001",
+                "read_headers": null,
+                "read_query_parameters": null,
+                "replace_triggers_external_values": null,
+                "replace_triggers_refs": null,
+                "response_export_values": {
+                  "customer_id": "properties.customerId",
+                  "daily_quota_gb": "properties.workspaceCapping.dailyQuotaGb",
+                  "data_collection_rule_id": "properties.defaultDataCollectionRuleResourceId",
+                  "features": "properties.features",
+                  "force_cmk_for_query": "properties.forceCmkForQuery",
+                  "public_network_access_for_ingestion": "properties.publicNetworkAccessForIngestion",
+                  "public_network_access_for_query": "properties.publicNetworkAccessForQuery",
+                  "retention_in_days": "properties.retentionInDays",
+                  "sku": "properties.sku"
+                },
+                "retry": null,
+                "sensitive_body": null,
+                "sensitive_body_version": null,
+                "tags": {
+                  "cost_centre": "shared",
+                  "data_classification": "internal",
+                  "environment": "test",
+                  "owner": ""
+                },
+                "timeouts": null,
+                "type": "Microsoft.OperationalInsights/workspaces@2023-09-01",
+                "update_headers": null,
+                "update_query_parameters": null
+              }
+            },
+            {
+              "address": "module.workspace.azapi_resource_action.shared_keys",
+              "mode": "managed",
+              "type": "azapi_resource_action",
+              "name": "shared_keys",
+              "provider_name": "registry.terraform.io/azure/azapi",
+              "values": {
+                "action": "sharedKeys",
+                "body": null,
+                "headers": null,
+                "ignore_not_found": null,
+                "locks": null,
+                "method": "POST",
+                "query_parameters": null,
+                "response_export_values": [],
+                "retry": null,
+                "sensitive_body": null,
+                "sensitive_body_version": null,
+                "sensitive_response_export_values": [
+                  "primarySharedKey",
+                  "secondarySharedKey"
+                ],
+                "timeouts": null,
+                "type": "Microsoft.OperationalInsights/workspaces@2023-09-01"
+              }
+            },
+            {
+              "address": "module.workspace.time_sleep.lock_removal[0]",
+              "mode": "managed",
+              "type": "time_sleep",
+              "name": "lock_removal",
+              "index": 0,
+              "provider_name": "registry.terraform.io/hashicorp/time",
+              "values": {
+                "create_duration": null,
+                "destroy_duration": "30s",
+                "triggers": {}
+              }
+            },
+            {
+              "address": "module.workspace.time_sleep.wait_for_ampls_update",
+              "mode": "managed",
+              "type": "time_sleep",
+              "name": "wait_for_ampls_update",
+              "provider_name": "registry.terraform.io/hashicorp/time",
+              "values": {
+                "create_duration": "30s",
+                "destroy_duration": "30s",
+                "triggers": null
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "resource_changes": [
+    {
+      "address": "module.workspace.azapi_resource.this",
+      "module_address": "module.workspace",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "this",
+      "provider_name": "registry.terraform.io/azure/azapi",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "body": {
+            "properties": {
+              "features": {
+                "disableLocalAuth": true,
+                "enableLogAccessUsingOnlyResourcePermissions": false
+              },
+              "publicNetworkAccessForIngestion": "Enabled",
+              "publicNetworkAccessForQuery": "Enabled",
+              "retentionInDays": 90,
+              "sku": {
+                "name": "PerGB2018"
+              },
+              "workspaceCapping": {
+                "dailyQuotaGb": -1
+              }
+            }
+          },
+          "create_headers": null,
+          "create_query_parameters": null,
+          "delete_headers": null,
+          "delete_query_parameters": null,
+          "identity": [],
+          "ignore_body_changes": null,
+          "ignore_other_items_in_list": null,
+          "list_unique_id_property": null,
+          "location": "example-region",
+          "locks": null,
+          "name": "log-example-test-001",
+          "parent_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example-test-example-region-001",
+          "read_headers": null,
+          "read_query_parameters": null,
+          "replace_triggers_external_values": null,
+          "replace_triggers_refs": null,
+          "response_export_values": {
+            "customer_id": "properties.customerId",
+            "daily_quota_gb": "properties.workspaceCapping.dailyQuotaGb",
+            "data_collection_rule_id": "properties.defaultDataCollectionRuleResourceId",
+            "features": "properties.features",
+            "force_cmk_for_query": "properties.forceCmkForQuery",
+            "public_network_access_for_ingestion": "properties.publicNetworkAccessForIngestion",
+            "public_network_access_for_query": "properties.publicNetworkAccessForQuery",
+            "retention_in_days": "properties.retentionInDays",
+            "sku": "properties.sku"
+          },
+          "retry": null,
+          "sensitive_body": null,
+          "sensitive_body_version": null,
+          "tags": {
+            "cost_centre": "shared",
+            "data_classification": "internal",
+            "environment": "test",
+            "owner": ""
+          },
+          "timeouts": null,
+          "type": "Microsoft.OperationalInsights/workspaces@2023-09-01",
+          "update_headers": null,
+          "update_query_parameters": null
+        },
+        "after_unknown": {
+          "body": {
+            "properties": {
+              "features": {},
+              "sku": {},
+              "workspaceCapping": {}
+            }
+          },
+          "id": true,
+          "identity": [],
+          "ignore_casing": true,
+          "ignore_missing_property": true,
+          "ignore_null_property": true,
+          "output": true,
+          "response_export_values": {},
+          "schema_validation_enabled": true,
+          "tags": {}
+        },
+        "before_sensitive": false,
+        "after_sensitive": {
+          "body": {
+            "properties": {
+              "features": {},
+              "sku": {},
+              "workspaceCapping": {}
+            }
+          },
+          "identity": [],
+          "response_export_values": {},
+          "tags": {}
+        }
+      }
+    },
+    {
+      "address": "module.workspace.azapi_resource_action.shared_keys",
+      "module_address": "module.workspace",
+      "mode": "managed",
+      "type": "azapi_resource_action",
+      "name": "shared_keys",
+      "provider_name": "registry.terraform.io/azure/azapi",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "action": "sharedKeys",
+          "body": null,
+          "headers": null,
+          "ignore_not_found": null,
+          "locks": null,
+          "method": "POST",
+          "query_parameters": null,
+          "response_export_values": [],
+          "retry": null,
+          "sensitive_body": null,
+          "sensitive_body_version": null,
+          "sensitive_response_export_values": [
+            "primarySharedKey",
+            "secondarySharedKey"
+          ],
+          "timeouts": null,
+          "type": "Microsoft.OperationalInsights/workspaces@2023-09-01"
+        },
+        "after_unknown": {
+          "exist": true,
+          "id": true,
+          "output": true,
+          "resource_id": true,
+          "response_export_values": [],
+          "sensitive_output": true,
+          "sensitive_response_export_values": [
+            false,
+            false
+          ],
+          "when": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {
+          "response_export_values": [],
+          "sensitive_output": true,
+          "sensitive_response_export_values": [
+            false,
+            false
+          ]
+        }
+      }
+    },
+    {
+      "address": "module.workspace.time_sleep.lock_removal[0]",
+      "module_address": "module.workspace",
+      "mode": "managed",
+      "type": "time_sleep",
+      "name": "lock_removal",
+      "index": 0,
+      "provider_name": "registry.terraform.io/hashicorp/time",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "create_duration": null,
+          "destroy_duration": "30s",
+          "triggers": {}
+        },
+        "after_unknown": {
+          "id": true,
+          "triggers": {
+            "workspace_id": true
+          }
+        },
+        "before_sensitive": false,
+        "after_sensitive": {
+          "triggers": {}
+        }
+      }
+    },
+    {
+      "address": "module.workspace.time_sleep.wait_for_ampls_update",
+      "module_address": "module.workspace",
+      "mode": "managed",
+      "type": "time_sleep",
+      "name": "wait_for_ampls_update",
+      "provider_name": "registry.terraform.io/hashicorp/time",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "create_duration": "30s",
+          "destroy_duration": "30s",
+          "triggers": null
+        },
+        "after_unknown": {
+          "id": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {}
+      }
+    }
+  ]
+}

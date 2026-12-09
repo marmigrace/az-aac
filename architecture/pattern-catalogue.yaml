@@ -64,7 +64,7 @@ patterns:
     reference_architecture: architecture/reference-architectures/containers/azure-kubernetes-service-platform.md
     pattern_doc: architecture/patterns/containers/private-aks.md
     terraform_root: infra/terraform/examples/kubernetes-service
-    maturity: guidance
+    maturity: buildable
     context: A Kubernetes runtime in an existing virtual network, run by a platform team.
     problem: >-
       Runs containers on Kubernetes with a private API server and controlled
@@ -148,7 +148,7 @@ patterns:
     reference_architecture: architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
     pattern_doc: architecture/patterns/data/private-postgresql-flexible-server.md
     terraform_root: infra/terraform/examples/postgresql-flexible-server
-    maturity: guidance
+    maturity: buildable
     context: One relational database server behind private connectivity, not a data platform.
     problem: >-
       A managed PostgreSQL database that survives loss of an availability zone
@@ -221,6 +221,40 @@ patterns:
       Private access is not decided.
     sources:
       - https://learn.microsoft.com/azure/azure-monitor/logs/workspace-design
+
+  - name: management-loganalytics-private
+    need: To store logs where only private networks can reach them
+    reference_architecture: architecture/reference-architectures/management/azure-monitor-platform.md
+    pattern_doc: architecture/patterns/management/private-log-analytics-workspace.md
+    terraform_root: infra/terraform/examples/log-analytics-workspace
+    maturity: buildable
+    context: >-
+      One Log Analytics workspace reached only through an Azure Monitor Private
+      Link Scope. Collection and alert content sit outside it.
+    problem: >-
+      Keeps logs off the public internet for query and ingestion, with set
+      access, retention, deletion safeguards and audit logs.
+    apply_when: >-
+      Senders and operators have a private path to Azure and one workspace suits
+      your access, residency and cost boundaries.
+    do_not_apply_when: >-
+      A sender has no private path, data must not share a boundary, you need
+      security analytics, or you only need a long-term archive.
+    needs:
+      - networking-vnet-standard
+    you_supply:
+      - Private link scope
+      - Private endpoint subnet
+      - Private DNS zones
+      - Retention
+      - Reader groups
+    notes: >-
+      Terraform, mock tests and partial policy controls exist. Nothing has run
+      in Azure, and some product statements are unverified. A permanent delete
+      or shorter retention removes data for good.
+    sources:
+      - https://learn.microsoft.com/azure/azure-monitor/fundamentals/private-link-security
+      - https://learn.microsoft.com/azure/azure-monitor/logs/delete-workspace
 
   - name: networking-hubspoke-standard
     need: To share connectivity services across separately managed networks

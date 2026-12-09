@@ -1,0 +1,53 @@
+# What scripts/check_as_built.py reads back from Azure for each PostgreSQL
+# requirement. Every requirement in the standard is either checked here or listed
+# under not_checked with the reason. No path, read or API version here has been
+# run against Azure.
+standard: architecture/standards/postgresql.yaml
+resource_output: id
+api_version: "2024-08-01"
+checks:
+  - requirement: PG-STD-001
+    path: properties.network.publicNetworkAccess
+    equals: Disabled
+  - requirement: PG-STD-001
+    read: /firewallRules
+    path: value
+    equals: []
+  - requirement: PG-STD-002
+    read: /privateEndpointConnections
+    path: value
+    any:
+      path: properties.privateLinkServiceConnectionState.status
+      equals: Approved
+  - requirement: PG-STD-003
+    read: /configurations/require_secure_transport
+    path: properties.value
+    equals: "on"
+  - requirement: PG-STD-003
+    read: /configurations/ssl_min_protocol_version
+    path: properties.value
+    in: [TLSv1.2, TLSv1.3]
+  - requirement: PG-STD-004
+    path: properties.authConfig.activeDirectoryAuth
+    equals: Enabled
+  - requirement: PG-STD-004
+    path: properties.authConfig.passwordAuth
+    equals: Disabled
+  - requirement: PG-STD-008
+    path: tags
+    keys_not_empty: [cost_centre, owner, environment, data_classification]
+  - requirement: PG-STD-010
+    path: properties.backup.backupRetentionDays
+    equals: 7
+notes:
+  PG-STD-001: the firewall rule read here goes through the REST API. The CLI refuses to list rules on a server without public access, so run.sh step 6 cannot prove the list empty by that path
+  PG-STD-004: the Microsoft Entra administrator name must be 63 characters or fewer. Observed in one run, not checked against Microsoft Learn. The kit refuses a longer name in step 1
+  PG-STD-002: approved connection only, DNS resolution from a client is not read back
+  PG-STD-008: server tags only, private endpoint tags are proved at plan time
+  PG-STD-010: the test chooses 7 days, the shortest. An adopter chooses its own period against its recovery target
+not_checked:
+  PG-STD-005: the test runs no high availability, to keep the cost down, so zone-redundant high availability is not read back
+  PG-STD-006: the test deploys no log destination or diagnostic setting
+  PG-STD-007: the test sets no lock, because the module makes the lock optional
+  PG-STD-009: the support window for a major version changes with time, so a person compares the version with Microsoft's version policy
+  PG-STD-011: Defender for open-source relational databases is a subscription plan, which the test does not change

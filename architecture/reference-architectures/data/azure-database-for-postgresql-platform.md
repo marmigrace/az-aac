@@ -482,7 +482,7 @@ model or risk acceptance exists. The security owner leads one.
 
 | Pattern and readiness | Design parts used | Requirement IDs | Gap and owner |
 | --- | --- | --- | --- |
-| [Private PostgreSQL flexible server](../../patterns/data/private-postgresql-flexible-server.md), guidance | Built baseline, availability and recovery | PG-REQ-001-006 | Not verified in Azure. Engineering. |
+| [Private PostgreSQL flexible server](../../patterns/data/private-postgresql-flexible-server.md), buildable | Built baseline, availability and recovery | PG-REQ-001-006 | Not verified in Azure. Engineering. |
 
 ## Well-Architected Framework and evidence
 

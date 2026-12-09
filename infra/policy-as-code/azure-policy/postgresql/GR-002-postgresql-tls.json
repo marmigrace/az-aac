@@ -5,7 +5,9 @@
     "mode": "All",
     "metadata": {
       "category": "PostgreSQL",
-      "guardrail": "GR-002"
+      "guardrail": "GR-002",
+      "requirementIds": ["PG-STD-003"],
+      "aliasStatus": "unverified: not checked against Microsoft's alias list or evaluated in Azure"
     },
     "parameters": {
       "effect": {

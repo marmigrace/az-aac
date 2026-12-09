@@ -8,6 +8,7 @@ tested.
 - [Azure Database for PostgreSQL restore](postgresql.md)
 - [Azure Event Hubs operations and recovery](event-hubs.md)
 - [Azure Key Vault operations and recovery](key-vault.md)
+- [Private Azure Kubernetes Service operations and recovery](aks.md)
 
 Requirements they support are in the
 [resource standards](../standards/README.md).

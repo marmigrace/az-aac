@@ -1,4 +1,4 @@
-"""Tests for the shared runner in infra/tests/azure, for all four services, and
+"""Tests for the shared runner in infra/tests/azure, for all five services, and
 for setup-groups.sh. Stub az, terraform, opa, checkov and as-built commands
 stand in for the real ones. Nothing here calls Azure.
 
@@ -32,11 +32,27 @@ pytestmark = pytest.mark.skipif(
 )
 
 ANY_GUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
-SERVICES = ["event-hubs", "virtual-network", "container-registry", "key-vault"]
+AKS = "kubernetes-service"
+PG = "postgresql-flexible-server"
+SERVICES = ["event-hubs", "virtual-network", "container-registry", "key-vault", AKS, PG]
 # Built, not written out: a literal "key-vault": "<name>" pair reads as a secret to the scanner.
-GROUP = {s: f"rg-aactest-{short}-test-australiaeast-001" for s, short in zip(SERVICES, ["evh", "network", "acr", "kv"])}
-MARKER = {s: "aac-%s-test" % s for s in SERVICES}
+# The AKS group name is shorter, so the node group name that Azure builds from it fits 80 characters.
+PREFIX = ["aactest-evh", "aactest-network", "aactest-acr", "aactest-kv", "aacaks", "aactest-postgresql"]
+GROUP = {s: f"rg-{short}-test-eus-001" for s, short in zip(SERVICES, PREFIX)}
+NODE_GROUP = f"MC_{GROUP[AKS]}_aks-aac-test-eus-001_eastus"
+MARKER = {s: "aac-%s-test" % s for s in SERVICES} | {PG: "aac-postgresql-test"}
 LOCKING = ["event-hubs", "key-vault"]
+# Resources with no kit yet. setup-groups.sh still makes their groups and grants access.
+# service: (short name in the group, whether the test makes a delete lock)
+ACCESS_ONLY = {
+    "log-analytics": ("law", False), "managed-identity": ("mi", False),
+    "blob-storage": ("blob", True), "service-bus": ("sb", True), "container-apps": ("ca", True),
+    "azure-sql": ("sql", True), "app-service": ("app", True), "functions": ("fn", True),
+    "api-management": ("apim", True),
+}
+ACCESS_GROUP = {s: f"rg-aactest-{short}-test-eus-001" for s, (short, _) in ACCESS_ONLY.items()}
+ACCESS_MARKER = {s: f"aac-{s}-test" for s in ACCESS_ONLY}
+ACCESS_LOCKING = [s for s, (_, lock) in ACCESS_ONLY.items() if lock]
 
 COMMON = '''
 import json, os, sys, time
@@ -62,8 +78,27 @@ st = load()
 TYPES = {"vnet": "Microsoft.Network/virtualNetworks", "nsg": "Microsoft.Network/networkSecurityGroups",
          "acr": "Microsoft.ContainerRegistry/registries", "acr2": "Microsoft.ContainerRegistry/registries", "ns": "Microsoft.EventHub/namespaces",
          "zone": "Microsoft.Network/privateDnsZones", "link": "Microsoft.Network/privateDnsZones/virtualNetworkLinks",
-         "pe": "Microsoft.Network/privateEndpoints", "kv": "Microsoft.KeyVault/vaults"}
+         "pe": "Microsoft.Network/privateEndpoints", "kv": "Microsoft.KeyVault/vaults",
+         "aks": "Microsoft.ContainerService/managedClusters", "pg": "Microsoft.DBforPostgreSQL/flexibleServers"}
 q = opt("--query")
+# AKS makes its own node group and removes it with the cluster.
+def drop_node_group():
+    if not os.environ.get("SC_NODE_GROUP_STAYS"): st["node"] = False
+if a[:2] == ["group", "exists"] and opt("--name").startswith("MC_"):
+    if os.environ.get("SC_NODE_FORBIDDEN"):
+        sys.stderr.write("(AuthorizationFailed)\\n"); sys.exit(1)
+    print("true" if st.get("node") else "false"); sys.exit(0)
+if a[:2] == ["identity", "show"]:
+    print("/subscriptions/" + GUID + "/resourceGroups/p/providers/Microsoft.ManagedIdentity/userAssignedIdentities/" + opt("-n")); sys.exit(0)
+if a[:2] == ["aks", "get-credentials"]:
+    if os.environ.get("SC_ADMIN_ALLOWED"): print("kubeconfig"); sys.exit(0)
+    if os.environ.get("SC_ADMIN_OTHER_ERROR"): sys.stderr.write("(AuthorizationFailed) not allowed to do this.\\n"); sys.exit(1)
+    sys.stderr.write("(BadRequest) Getting static credential is not allowed because this cluster is set to disable local accounts.\\n"); sys.exit(1)
+if a[:2] == ["resource", "show"]:
+    tags = {k: "test" for k in ("cost_centre", "owner", "environment", "data_classification")}
+    second = {} if os.environ.get("SC_UNTAGGED_POOL") else tags
+    pools = [{"enableNodePublicIP": False, "tags": tags}, {"enableNodePublicIP": bool(os.environ.get("SC_PUBLIC_NODE")), "tags": second}]
+    print(json.dumps({"properties": {"agentPoolProfiles": pools}})); sys.exit(0)
 def stored(sent):
     # Azure may accept a change and keep another value.
     if os.environ.get("SC_AZURE_KEEPS_VALUE"):
@@ -100,6 +135,29 @@ if a[:3] == ["eventhubs", "namespace", "show"]:
     print(opt("--name")); sys.exit(0)
 if a[:2] == ["keyvault", "update"]:
     stored(opt("--bypass"))
+if a[:2] == ["aks", "update"]:
+    stored(opt("--auto-upgrade-channel"))
+if a[:3] == ["postgres", "flexible-server", "parameter"]:
+    stored(opt("--value"))
+# SC_PG_BUSY=N: the server reports Updating for N reads, then Ready. While it is
+# busy, the firewall list and the destroy fail as Azure does.
+if a[:3] == ["postgres", "flexible-server", "show"] and q == "network.publicNetworkAccess":
+    print(os.environ.get("SC_PUBLIC_ACCESS", "Disabled")); sys.exit(0)
+if a[:3] == ["postgres", "flexible-server", "show"]:
+    left = st.setdefault("busy", int(os.environ.get("SC_PG_BUSY", "0")))
+    if left > 0:
+        st["busy"] = left - 1; save(st); print("Updating"); sys.exit(0)
+    print("Ready"); sys.exit(0)
+if a[:3] == ["postgres", "flexible-server", "firewall-rule"]:
+    if os.environ.get("SC_FIREWALL_LIST_FAILS") or st.get("busy", int(os.environ.get("SC_PG_BUSY", "0"))) > 0:
+        sys.stderr.write("(ServerIsBusy) Cannot complete operation while server is busy processing another operation.\\n"); sys.exit(1)
+    # Real Azure refuses the list on a server without public access. SC_FIREWALL_LIST_OK lets it answer.
+    if not (os.environ.get("SC_FIREWALL_LIST_OK") or os.environ.get("SC_FIREWALL_RULE")):
+        sys.stderr.write("ERROR: Firewall rule operations are not supported for a server without public access enabled.\\n"); sys.exit(1)
+    print(1 if os.environ.get("SC_FIREWALL_RULE") else 0); sys.exit(0)
+if a[:2] == ["ad", "signed-in-user"]:
+    upn = os.environ.get("SC_UPN") or "stub-user@example.test"
+    print(upn if q == "userPrincipalName" else GUID); sys.exit(0)
 if a[:2] == ["keyvault", "delete"]:
     sys.stderr.write("(ScopeLocked) locked\\n"); sys.exit(1)
 if a[:2] == ["keyvault", "show"]:
@@ -119,13 +177,14 @@ if a[:2] == ["resource", "list"]:
     rt = opt("--resource-type")
     held = [k for k in st["res"] if k in TYPES and (rt is None or TYPES[k] == rt)]
     if q == "length(@)": print(len(held))
-    elif q == "[].type": [print(TYPES[k]) for k in held]
+    elif q == "[].type": [print(TYPES[k].lower() if os.environ.get("SC_LOWER_TYPES") else TYPES[k]) for k in held]
     elif q == "[].[id,name]": [print("id:%s\\tname-%s" % (k, k)) for k in held]
     elif q == "[].id": [print("id:" + k) for k in held]
     else: [print(TYPES[k] + "\\tname") for k in held]
     sys.exit(0)
 if a[:2] == ["resource", "delete"]:
     kind = opt("--ids").split(":", 1)[1]
+    if kind == "aks" and not os.environ.get("SC_NODE_GROUP_STAYS"): st["node"] = False
     st["res"] = [r for r in st["res"] if r != kind and not (kind == "vnet" and r == "subnet")]; save(st); sys.exit(0)
 if a[:2] == ["lock", "list"]:
     if q == "[].[id,name]": [print(i + "\\t" + i.rsplit("/", 1)[1]) for i in st["locks"]]
@@ -148,7 +207,8 @@ log("terraform")
 st = load()
 service = os.path.basename(chdir)
 sub = a[0]
-MADE = {"event-hubs": ["ns", "pe"], "virtual-network": ["vnet", "nsg"], "container-registry": ["acr"], "key-vault": ["kv", "pe"]}[service]
+MADE = {"event-hubs": ["ns", "pe"], "virtual-network": ["vnet", "nsg"], "container-registry": ["acr"], "key-vault": ["kv", "pe"],
+        "kubernetes-service": ["aks"], "postgresql-flexible-server": ["pg", "pe"]}[service]
 TYPES = {"event-hubs": [("azurerm_eventhub_namespace", ""), ("azurerm_eventhub", ""), ("azurerm_private_endpoint", ""), ("azurerm_management_lock", "")],
          "virtual-network": [("azapi_resource", "Microsoft.Network/virtualNetworks@2024-07-01"),
                              ("azapi_resource", "Microsoft.Network/virtualNetworks/subnets@2024-07-01"),
@@ -156,11 +216,17 @@ TYPES = {"event-hubs": [("azurerm_eventhub_namespace", ""), ("azurerm_eventhub",
          "container-registry": [("azurerm_container_registry", "")],
          "key-vault": [("azapi_resource", "Microsoft.KeyVault/vaults@2026-02-01"),
                        ("azapi_resource", "Microsoft.Network/privateEndpoints@2025-05-01"),
-                       ("azapi_resource", "Microsoft.Authorization/locks@2020-05-01")]}[service]
+                       ("azapi_resource", "Microsoft.Authorization/locks@2020-05-01")],
+         "kubernetes-service": [("azapi_resource", "Microsoft.ContainerService/managedClusters@2026-03-01"),
+                                ("azapi_resource", "Microsoft.ContainerService/managedClusters/agentPools@2026-01-02-preview"),
+                                ("azapi_update_resource", "")],
+         "postgresql-flexible-server": [("azurerm_postgresql_flexible_server", ""), ("azurerm_postgresql_flexible_server_configuration", ""),
+                        ("azurerm_postgresql_flexible_server_active_directory_administrator", ""), ("azurerm_private_endpoint", "")]}[service]
 ATTRIBUTE = {"event-hubs": "local_authentication_enabled", "virtual-network": "defaultOutboundAccess",
-             "container-registry": "anonymous_pull_enabled", "key-vault": "bypass"}[service]
-LOCK = "/subscriptions/" + GUID + "/resourceGroups/rg-aactest-evh-test-australiaeast-001/providers/Microsoft.EventHub/namespaces/ns/providers/Microsoft.Authorization/locks/lock-ns"
-KV_LOCK = "/subscriptions/" + GUID + "/resourceGroups/rg-aactest-kv-test-australiaeast-001/providers/Microsoft.KeyVault/vaults/kv/providers/Microsoft.Authorization/locks/lock-kv"
+             "container-registry": "anonymous_pull_enabled", "key-vault": "bypass", "kubernetes-service": "upgradeChannel",
+             "postgresql-flexible-server": "require_secure_transport"}[service]
+LOCK = "/subscriptions/" + GUID + "/resourceGroups/rg-aactest-evh-test-eus-001/providers/Microsoft.EventHub/namespaces/ns/providers/Microsoft.Authorization/locks/lock-ns"
+KV_LOCK = "/subscriptions/" + GUID + "/resourceGroups/rg-aactest-kv-test-eus-001/providers/Microsoft.KeyVault/vaults/kv/providers/Microsoft.Authorization/locks/lock-kv"
 def say(text, command):
     # Real Terraform colours its output unless told not to.
     if "-no-color" not in a and "-no-color" not in os.environ.get("TF_CLI_ARGS_" + command, ""):
@@ -198,6 +264,11 @@ if sub == "show":
 if sub == "apply":
     kind = open(a[-1]).read()
     if kind == "create":
+        if os.environ.get("SC_APPLY_BUSY_ONCE") and not st.get("apply_failed_once"):
+            st["apply_failed_once"] = True; save(st)
+            sys.stderr.write("Error: ServerIsBusy: Cannot complete operation while server is busy processing another operation.\\n"); sys.exit(1)
+        if os.environ.get("SC_APPLY_BUSY"):
+            sys.stderr.write("Error: ServerIsBusy: Cannot complete operation while server is busy processing another operation.\\n"); sys.exit(1)
         if set(MADE) & set(st["res"]):
             sys.stderr.write("Error: a resource with this ID already exists\\n"); sys.exit(1)
         st["res"] += MADE; st["owner"] = chdir
@@ -205,6 +276,7 @@ if sub == "apply":
         if os.environ.get("SC_SECOND_REGISTRY"): st["res"].append("acr2")
         if service == "event-hubs": st["locks"] = [LOCK]
         if service == "key-vault": st["locks"] = [KV_LOCK]
+        if service == "kubernetes-service": st["node"] = True
         save(st)
         if os.environ.get("SC_SLEEP_IN_APPLY"):
             open(os.path.join(D, "ready"), "w").write("x"); time.sleep(60)
@@ -214,16 +286,25 @@ if sub == "apply":
     if kind == "unlock":
         st["locks"] = []; save(st); say("Apply complete! Resources: 0 added, 0 changed, 1 destroyed.", "apply"); sys.exit(0)
     if kind == "destroy":
+        if os.environ.get("SC_DESTROY_FAILS_ONCE") and not st.get("failed_once"):
+            st["failed_once"] = True; save(st)
+            sys.stderr.write("Error: ServerIsBusy: Cannot complete operation while server is busy processing another operation.\\n"); sys.exit(1)
+        if os.environ.get("SC_DESTROY_FAILS"):
+            sys.stderr.write("Error: the delete timed out\\n"); sys.exit(1)
         # The Key Vault module removes its lock before anything else.
         if service == "key-vault" and owned(): st["locks"] = []
         if st["locks"]:
             sys.stderr.write("Error: ScopeLocked\\n"); sys.exit(1)
-        if owned(): st["res"] = [r for r in st["res"] if r not in MADE]; st["locks"] = []; save(st)
+        if owned():
+            st["res"] = [r for r in st["res"] if r not in MADE]; st["locks"] = []
+            if service == "kubernetes-service" and not os.environ.get("SC_NODE_GROUP_STAYS"): st["node"] = False
+            save(st)
         say("Destroy complete! Resources: 3 destroyed.", "apply"); sys.exit(0)
 if sub == "output":
     if "-raw" in a: print("name-under-test"); sys.exit(0)
     names = {"event-hubs": ["event_hub_ids", "id", "name"], "virtual-network": ["id", "name", "subnet_ids"],
-             "container-registry": ["login_server", "registry_id"], "key-vault": ["id", "name", "uri"]}[service]
+             "container-registry": ["login_server", "registry_id"], "key-vault": ["id", "name", "uri"],
+             "kubernetes-service": ["id", "private_fqdn"], "postgresql-flexible-server": ["id", "name", "fqdn"]}[service]
     for n in names:
         if "-no-color" in os.environ.get("TF_CLI_ARGS_output", ""): print('%s = "x"' % n)
         else: print('\\x1b[0m%s = "x"' % n)
@@ -253,7 +334,8 @@ print("Passed checks: 3, Failed checks: 0, Skipped checks: 0")
 AS_BUILT = '''
 from common import *
 log("as_built")
-requirement = {"event-hubs": "EH-STD-004", "virtual-network": "VNET-STD-003", "container-registry": "ACR-STD-005", "key-vault": "KV-STD-003"}[a[0]]
+requirement = {"event-hubs": "EH-STD-004", "virtual-network": "VNET-STD-003", "container-registry": "ACR-STD-005", "key-vault": "KV-STD-003",
+               "kubernetes-service": "AKS-STD-005", "postgresql-flexible-server": "PG-STD-003"}[a[0]]
 drift = load()["drift"]
 text = "| %s | %s |\\n" % (requirement, "failed: changed by hand" if drift else "passed")
 open(opt("--evidence"), "w").write(text)
@@ -289,7 +371,7 @@ def kit(tmp_path):
 
 
 def command(kit, service, *extra, work=None):
-    return ["bash", str(KIT / "run.sh"), service, "australiaeast", "001", "stub-subscription", str(work or kit.work), *extra]
+    return ["bash", str(KIT / "run.sh"), service, "eastus", "001", "stub-subscription", str(work or kit.work), *extra]
 
 
 def run(kit, service, *extra, work=None):
@@ -298,7 +380,7 @@ def run(kit, service, *extra, work=None):
 
 def teardown(kit, service, *flags):
     return subprocess.run(
-        ["bash", str(KIT / "teardown.sh"), service, "australiaeast", "001", "stub-subscription", *flags],
+        ["bash", str(KIT / "teardown.sh"), service, "eastus", "001", "stub-subscription", *flags],
         env=kit.env, capture_output=True, text=True, timeout=120,
     )
 
@@ -326,6 +408,8 @@ STEPS = {
     "virtual-network": ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 SKIP", "7 PASS", "8c PASS", "8d PASS"],
     "container-registry": ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 PASS", "7 PASS", "8c SKIP", "8d PASS"],
     "key-vault": ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 PASS", "7 PASS", "8c PASS", "8d PASS"],
+    AKS: ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 PASS", "7 PASS", "8c PASS", "8d PASS", "8e PASS"],
+    PG: ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 PASS", "7 PASS", "8c PASS", "8d PASS"],
 }
 
 
@@ -390,7 +474,7 @@ def interrupted(kit, service, sig):
 
 
 @pytest.mark.parametrize("sig", [signal.SIGINT, signal.SIGTERM, signal.SIGHUP])
-@pytest.mark.parametrize("service", ["virtual-network", "container-registry", "key-vault"])
+@pytest.mark.parametrize("service", ["virtual-network", "container-registry", "key-vault", AKS])
 def test_a_signal_during_apply_still_tears_down(kit, service, sig):
     code, stdout, stderr = interrupted(kit, service, sig)
     assert code != 0
@@ -398,7 +482,7 @@ def test_a_signal_during_apply_still_tears_down(kit, service, sig):
     assert state(kit)["group"] is False
 
 
-@pytest.mark.parametrize("service", ["virtual-network", "container-registry", "key-vault"])
+@pytest.mark.parametrize("service", ["virtual-network", "container-registry", "key-vault", AKS])
 def test_a_run_after_a_kill_does_not_delete_what_it_did_not_make(kit, service):
     interrupted(kit, service, signal.SIGKILL)
     left, before = state(kit)["res"], len(calls(kit))
@@ -451,6 +535,245 @@ def test_the_key_vault_kit_never_purges_or_recovers_a_vault(kit):
     assert not re.search(r"keyvault\s+(purge|recover|list-deleted)|deletedVaults|--recover", scripts)
 
 
+def test_aks_node_group_left_behind_fails_and_is_never_deleted(kit):
+    kit.env["SC_NODE_GROUP_STAYS"] = "1"
+    done = run(kit, AKS)
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "STEP 8e node-group: FAIL" in done.stdout and "RESULT: PASS" not in done.stderr
+    assert state(kit)["node"] is True
+    assert not any(NODE_GROUP in line and "group delete" in line for line in calls(kit))
+
+
+@pytest.mark.parametrize("node,extra,message", [
+    (True, {}, "already exists"),
+    (False, {"SC_NODE_FORBIDDEN": "1"}, "cannot check"),
+])
+def test_aks_will_not_start_unless_the_node_group_is_known_to_be_absent(kit, node, extra, message):
+    # A node group that is already there was not made by this run, and a run
+    # that cannot read it could never confirm that it had gone.
+    given(kit, AKS, node=node)
+    kit.env.update(extra)
+    done = run(kit, AKS, "--keep-group")
+    assert done.returncode == 2, done.stdout + done.stderr
+    assert message in done.stderr and "Teardown starts" not in done.stderr
+    assert not deleted_anything(kit)
+    assert not any(line.startswith("terraform") or " create " in line for line in calls(kit))
+
+
+@pytest.mark.parametrize("group", [True, False])
+def test_aks_teardown_fails_while_the_node_group_remains(kit, group):
+    # Also when the test group itself is already gone.
+    (kit.stubs / "state.json").write_text(json.dumps(
+        {"group": group, "tag": MARKER[AKS], "res": [], "locks": [], "drift": False, "node": True}))
+    done = teardown(kit, AKS, "--keep-group", "--remove-leftovers")
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert NODE_GROUP in done.stderr
+    assert not any(NODE_GROUP in line and "delete" in line for line in calls(kit))
+
+
+def test_aks_local_admin_credentials_being_issued_is_a_finding(kit):
+    kit.env["SC_ADMIN_ALLOWED"] = "1"
+    done = run(kit, AKS)
+    assert done.returncode == 3, done.stdout + done.stderr
+    assert "STEP 6 local-admin-refused: FINDING" in done.stdout
+    assert "kubeconfig" not in done.stdout + done.stderr
+    assert state(kit)["group"] is False
+
+
+def test_postgresql_a_firewall_rule_is_a_finding(kit):
+    kit.env["SC_FIREWALL_RULE"] = "1"
+    done = run(kit, PG)
+    assert done.returncode == 3, done.stdout + done.stderr
+    assert "STEP 6 public-access-disabled: FINDING - PG-STD-001 failed on real Azure: the server has 1 firewall rule(s)." in done.stdout
+    assert state(kit)["group"] is False
+
+
+def test_postgresql_step_6_passes_on_disabled_public_access_and_says_the_list_was_refused(kit):
+    done = run(kit, PG)
+    assert done.returncode == 0, done.stdout + done.stderr
+    line = next(x for x in done.stdout.splitlines() if x.startswith("STEP 6 "))
+    assert line.startswith("STEP 6 public-access-disabled: PASS")
+    assert "refused to list the firewall rules" in line and "not proven empty" in line
+
+
+def test_postgresql_public_access_not_disabled_is_a_finding_and_the_refusal_is_not_accepted(kit):
+    kit.env["SC_PUBLIC_ACCESS"] = "Enabled"
+    done = run(kit, PG)
+    assert done.returncode == 3, done.stdout + done.stderr
+    assert "STEP 6 public-access-disabled: FINDING - PG-STD-001 failed on real Azure: public network access reads Enabled, not Disabled." in done.stdout
+    assert "firewall-rule" not in " ".join(calls(kit))
+    assert state(kit)["group"] is False
+
+
+def test_postgresql_an_empty_firewall_list_is_a_plain_pass(kit):
+    kit.env["SC_FIREWALL_LIST_OK"] = "1"
+    done = run(kit, PG)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "STEP 6 public-access-disabled: PASS - public network access reads Disabled and the CLI lists no firewall rules." in done.stdout
+
+
+def test_postgresql_an_unreadable_public_access_setting_is_a_fail(kit):
+    kit.env["SC_PUBLIC_ACCESS"] = ""
+    done = run(kit, PG)
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "STEP 6 public-access-disabled: FAIL - the CLI could not read the public network access setting." in done.stdout
+    assert "firewall-rule" not in " ".join(calls(kit))
+
+
+GUID_FOR_TEST = "00000000-0000-0000-0000-000000000002"
+LONG_UPN = "guest.person_example.test#EXT#@exampletenantname.onmicrosoft.test"
+
+
+def test_postgresql_an_administrator_name_over_63_characters_stops_in_prerequisites(kit):
+    assert len(LONG_UPN) > 63
+    kit.env["SC_UPN"] = LONG_UPN
+    done = run(kit, PG)
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "STEP 1 prerequisites: FAIL" in done.stdout
+    for name in ("PG_ENTRA_ADMIN_NAME", "PG_ENTRA_ADMIN_OBJECT_ID", "PG_ENTRA_ADMIN_TYPE"):
+        assert name in done.stdout + done.stderr
+    assert not any(line.startswith("terraform apply") for line in calls(kit))
+    assert state(kit)["group"] is False
+
+
+def test_postgresql_an_administrator_name_of_exactly_63_characters_is_left_alone(kit):
+    kit.env["SC_UPN"] = "a" * 63
+    done = run(kit, PG)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "STEP 1 prerequisites: PASS" in done.stdout
+
+
+def test_postgresql_a_long_name_set_by_the_operator_is_refused_too(kit):
+    kit.env.update(PG_ENTRA_ADMIN_OBJECT_ID=GUID_FOR_TEST, PG_ENTRA_ADMIN_NAME="g" * 64, PG_ENTRA_ADMIN_TYPE="Group")
+    done = run(kit, PG)
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "STEP 1 prerequisites: FAIL" in done.stdout
+
+
+def test_postgresql_step_6_waits_for_a_busy_server_to_be_ready(kit):
+    kit.env.update(SC_PG_BUSY="2", PG_WAIT_INTERVAL="0")
+    done = run(kit, PG)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "STEP 6 public-access-disabled: PASS" in done.stdout
+
+
+def test_postgresql_step_6_fails_clearly_when_the_server_never_gets_ready(kit):
+    kit.env.update(SC_PG_BUSY="100000", PG_WAIT_INTERVAL="0", PG_WAIT_SECONDS="1")
+    done = run(kit, PG)
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "STEP 6 public-access-disabled: FAIL - the server was not Ready after 1 seconds" in done.stdout
+    # Still busy at teardown, so the destroy fails too and the group is kept, loudly.
+    assert "STEP 8c destroy: FAIL - the server was not Ready after 1 seconds" in done.stdout
+    assert "STILL EXISTS" in done.stderr
+
+
+def test_postgresql_step_6_shows_why_the_cli_failed(kit):
+    kit.env.update(SC_FIREWALL_LIST_FAILS="1", PG_WAIT_INTERVAL="0")
+    done = run(kit, PG)
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "STEP 6 public-access-disabled: FAIL - public network access reads Disabled, but the firewall rule list failed" in done.stdout
+    assert "ServerIsBusy" in done.stdout + done.stderr
+
+
+def test_postgresql_destroy_is_retried_once_after_the_server_is_ready_again(kit):
+    kit.env.update(SC_DESTROY_FAILS_ONCE="1", PG_WAIT_INTERVAL="0")
+    done = run(kit, PG)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "STEP 8c destroy: PASS" in done.stdout
+    destroys = [c for c in calls(kit) if c.startswith("terraform apply ") and c.endswith(("/destroy.tfplan", "/destroy-retry.tfplan"))]
+    assert len(destroys) == 2
+    assert state(kit)["group"] is False
+
+
+def test_postgresql_destroy_that_fails_twice_is_a_fail_and_names_the_recovery_command(kit):
+    kit.env.update(SC_DESTROY_FAILS="1", PG_WAIT_INTERVAL="0")
+    given(kit, PG)
+    done = run(kit, PG)
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "STEP 8c destroy: FAIL - terraform destroy failed, and failed again on one retry." in done.stdout
+    assert "teardown.sh %s eastus 001 <subscription> --remove-leftovers" % PG in done.stderr
+
+
+@pytest.mark.parametrize("service", SERVICES)
+def test_only_the_postgresql_kit_applies_one_resource_at_a_time(kit, service):
+    done = run(kit, service)
+    assert done.returncode == 0, done.stdout + done.stderr
+    first = [c for c in calls(kit) if c.startswith("terraform apply ") and c.endswith("/plan.tfplan")]
+    assert len(first) == 1
+    assert ("-parallelism=1" in first[0]) == (service == PG)
+
+
+def test_postgresql_apply_that_hits_a_busy_server_is_retried_once_when_ready(kit):
+    kit.env.update(SC_APPLY_BUSY_ONCE="1", PG_WAIT_INTERVAL="0")
+    done = run(kit, PG)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "STEP 4 apply: PASS" in done.stdout
+    applies = [c for c in calls(kit) if c.startswith("terraform apply ") and c.endswith(("/plan.tfplan", "/apply-retry.tfplan"))]
+    assert len(applies) == 2 and all("-parallelism=1" in c for c in applies)
+    assert state(kit)["group"] is False
+
+
+def test_postgresql_apply_that_stays_busy_is_a_clear_fail_and_still_tears_down(kit):
+    kit.env.update(SC_APPLY_BUSY="1", PG_WAIT_INTERVAL="0")
+    done = run(kit, PG)
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "STEP 4 apply: FAIL - terraform apply failed, and failed again on one retry." in done.stdout
+    assert state(kit)["group"] is False
+
+
+def test_the_postgresql_kit_never_handles_a_database_password():
+    kit_files = "".join(p.read_text() for p in (KIT / PG).iterdir()) + (KIT / "lib.sh").read_text()
+    assert not re.search(r"admin[-_]password|administrator_login|PGPASSWORD|--password|random_password", kit_files, re.I)
+    values = json.loads((KIT / PG / f"{PG}.tfvars.json").read_text())
+    assert values["high_availability_mode"] is None and values["storage_mb"] == 32768
+    assert values["sku_name"].startswith("GP_")
+
+
+def test_aks_a_public_node_in_any_pool_fails_as_built(kit):
+    kit.env["SC_PUBLIC_NODE"] = "1"
+    done = run(kit, AKS)
+    assert done.returncode == 1
+    assert "STEP 5 as-built: FAIL - AKS-STD-008 or 009" in done.stdout
+    assert state(kit)["group"] is False
+
+
+def test_aks_an_untagged_node_pool_fails_as_built(kit):
+    kit.env["SC_UNTAGGED_POOL"] = "1"
+    done = run(kit, AKS)
+    assert done.returncode == 1
+    assert "STEP 5 as-built: FAIL - AKS-STD-008 or 009" in done.stdout
+    assert state(kit)["group"] is False
+
+
+def test_aks_another_refusal_does_not_prove_local_accounts_are_off(kit):
+    kit.env["SC_ADMIN_OTHER_ERROR"] = "1"
+    done = run(kit, AKS)
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "STEP 6 local-admin-refused: FAIL - the request failed, but not because local accounts" in done.stdout
+    assert "STEP 6 local-admin-refused: PASS" not in done.stdout
+    assert state(kit)["group"] is False
+
+
+def test_aks_test_fits_the_quota_and_the_node_group_name_limit():
+    values = json.loads((KIT / AKS / "kubernetes-service.tfvars.json").read_text())
+    system, user = values["system_node_pool"], values["user_node_pool"]
+    # Both are 2 vCPU sizes and neither pool can grow: 5 nodes, 10 vCPUs.
+    assert {system["vm_size"], user["vm_size"]} == {"Standard_D2as_v4"}
+    assert (system["min_count"], system["max_count"], user["min_count"], user["max_count"]) == (3, 3, 2, 2)
+    assert len(NODE_GROUP) <= 80
+    assert check_names.wrong(GROUP[AKS]) == []
+
+
+@pytest.mark.parametrize("extra,flags", [(["--keep-group"], "--keep-group --remove-leftovers"), ([], "--remove-leftovers")])
+def test_a_failed_destroy_names_the_command_that_removes_what_is_left(kit, extra, flags):
+    kit.env["SC_DESTROY_FAILS"] = "1"
+    given(kit, AKS)
+    done = run(kit, AKS, *extra)
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "infra/tests/azure/teardown.sh %s eastus 001 <subscription> %s" % (AKS, flags) in done.stderr
+    assert "stub-subscription %s" % flags not in done.stderr
+
+
 def test_a_second_registry_stops_the_run_deleting_anything(kit):
     kit.env["SC_SECOND_REGISTRY"] = "1"
     done = run(kit, "container-registry")
@@ -469,7 +792,7 @@ def test_a_registry_terraform_would_destroy_is_a_finding(kit):
 
 
 @pytest.mark.parametrize("extra", [[], ["--keep-group"]])
-@pytest.mark.parametrize("service,held", [("event-hubs", "vnet"), ("virtual-network", "nsg"), ("container-registry", "acr"), ("key-vault", "kv")])
+@pytest.mark.parametrize("service,held", [("event-hubs", "vnet"), ("virtual-network", "nsg"), ("container-registry", "acr"), ("key-vault", "kv"), (AKS, "aks")])
 def test_a_group_that_already_holds_something_is_refused_and_left_alone(kit, service, held, extra):
     given(kit, service, res=[held])
     done = run(kit, service, *extra)
@@ -480,7 +803,7 @@ def test_a_group_that_already_holds_something_is_refused_and_left_alone(kit, ser
     assert not any(line.startswith("terraform") or "create" in line for line in calls(kit))
 
 
-PRIMARY = {"virtual-network": "vnet", "container-registry": "acr", "key-vault": "kv"}
+PRIMARY = {"virtual-network": "vnet", "container-registry": "acr", "key-vault": "kv", AKS: "aks", PG: "pg"}
 OWNER_LOCK = "/subscriptions/x/resourceGroups/g/providers/Microsoft.Authorization/locks/owner-lock"
 
 
@@ -489,7 +812,7 @@ OWNER_LOCK = "/subscriptions/x/resourceGroups/g/providers/Microsoft.Authorizatio
     ({"tag": ""}, ["--remove-leftovers"], "lacks the tag"),
     ({"tag": "aac-event-hubs-test"}, ["--remove-leftovers"], "lacks the tag"),
     ({"res": ["FOREIGN"]}, ["--remove-leftovers"], "does not create"),
-    ({"res": ["PRIMARY"]}, [], "does not create"),
+    ({"res": ["PRIMARY"]}, [], "Run terraform destroy first"),
     ({"res": ["PRIMARY"], "locks": [OWNER_LOCK]}, ["--remove-leftovers"], "lock the kit did not create"),
 ])
 def test_teardown_refuses_before_any_delete(kit, service, changes, flags, message):
@@ -504,15 +827,43 @@ def test_teardown_refuses_before_any_delete(kit, service, changes, flags, messag
 
 
 @pytest.mark.parametrize("script", ["run.sh", "teardown.sh", "prerequisites.sh"])
-@pytest.mark.parametrize("service", ["storage-account", "../event-hubs", "event-hubs virtual-network"])
+@pytest.mark.parametrize("service", ["storage-account", "../event-hubs", "event-hubs virtual-network", *ACCESS_ONLY])
 def test_an_unknown_service_is_refused_before_any_az_call(kit, script, service):
-    args = ["australiaeast", "001", "stub-subscription"]
+    args = ["eastus", "001", "stub-subscription"]
     if script == "run.sh":
         args.append(str(kit.work))
     done = subprocess.run(["bash", str(KIT / script), service, *args], env=kit.env, capture_output=True, text=True, timeout=60)
     assert done.returncode == 2
     assert "nknown service" in done.stderr
     assert calls(kit) == []
+
+
+@pytest.mark.parametrize("script", ["run.sh", "teardown.sh", "prerequisites.sh"])
+def test_a_location_missing_from_config_is_refused_before_any_az_call(kit, script):
+    args = ["marsnorth", "001", "stub-subscription"]
+    if script == "run.sh":
+        args.append(str(kit.work))
+    done = subprocess.run(["bash", str(KIT / script), "key-vault", *args], env=kit.env, capture_output=True, text=True, timeout=60)
+    assert done.returncode == 2
+    assert "marsnorth is not in config.sh" in done.stderr
+    assert calls(kit) == []
+
+
+SINK = ("rg-aactest-law-", "law-aactest-", "appi-aactest-", "az monitor")
+
+
+@pytest.mark.parametrize("service", SERVICES)
+def test_no_run_or_teardown_touches_the_shared_sink(kit, service):
+    done = run(kit, service)
+    assert done.returncode == 0, done.stdout + done.stderr
+    given(kit, service)
+    cleared = teardown(kit, service, "--keep-group", "--remove-leftovers")
+    assert cleared.returncode == 0, cleared.stdout + cleared.stderr
+    assert not [line for line in calls(kit) if any(word in line for word in SINK)]
+    # Nothing in the three scripts a run uses can name the sink or delete a workspace.
+    for script in ("run.sh", "teardown.sh", "prerequisites.sh"):
+        text = (KIT / script).read_text()
+        assert not any(word in text for word in ("LAW_", "log-analytics", "workspace delete", "workspace_id"))
 
 
 def test_a_second_subnet_that_does_not_comply_fails_as_built(kit):
@@ -546,6 +897,24 @@ BUILT = {
                                  "networkAcls": {"bypass": "None", "defaultAction": "Deny"},
                                  "privateEndpointConnections": [
                                      {"properties": {"privateLinkServiceConnectionState": {"status": "Approved"}}}]}},
+    AKS: {"tags": TAGS, "sku": {"tier": "Standard"}, "properties": {
+        "apiServerAccessProfile": {"enablePrivateCluster": True},
+        "aadProfile": {"managed": True, "enableAzureRBAC": True}, "disableLocalAccounts": True,
+        "autoUpgradeProfile": {"upgradeChannel": "stable", "nodeOSUpgradeChannel": "NodeImage"},
+        "agentPoolProfiles": [
+            {"mode": mode, "minCount": count, "availabilityZones": ["1", "2", "3"], "enableNodePublicIP": False}
+            for mode, count in (("System", 3), ("User", 2))]}},
+    # One document for each read in as-built.yaml, keyed by the read.
+    PG: {
+        "": {"tags": TAGS, "properties": {"network": {"publicNetworkAccess": "Disabled"},
+                                          "authConfig": {"activeDirectoryAuth": "Enabled", "passwordAuth": "Disabled"},
+                                          "backup": {"backupRetentionDays": 7}}},
+        "/firewallRules": {"value": []},
+        "/privateEndpointConnections": {"value": [
+            {"properties": {"privateLinkServiceConnectionState": {"status": "Approved"}}}]},
+        "/configurations/require_secure_transport": {"properties": {"value": "on"}},
+        "/configurations/ssl_min_protocol_version": {"properties": {"value": "TLSv1.2"}},
+    },
 }
 
 
@@ -561,13 +930,28 @@ BUILT = {
     ("key-vault", lambda d: d["tags"].pop("owner"), "KV-STD-007"),
     ("key-vault", lambda d: d["value"].clear(), "KV-STD-008"),
     ("key-vault", lambda d: d["properties"].update(softDeleteRetentionInDays=90), "KV-STD-009"),
+    (AKS, lambda d: d["properties"]["apiServerAccessProfile"].update(enablePrivateCluster=False), "AKS-STD-001"),
+    (AKS, lambda d: d["properties"].update(disableLocalAccounts=False), "AKS-STD-002"),
+    (AKS, lambda d: d["sku"].update(tier="Free"), "AKS-STD-003"),
+    (AKS, lambda d: d["properties"]["agentPoolProfiles"].pop(), "AKS-STD-004"),
+    (AKS, lambda d: d["properties"]["autoUpgradeProfile"].update(upgradeChannel="none"), "AKS-STD-005"),
+    (AKS, lambda d: d["tags"].pop("owner"), "AKS-STD-008"),
+    (AKS, lambda d: [p.update(enableNodePublicIP=True) for p in d["properties"]["agentPoolProfiles"]], "AKS-STD-009"),
+    (PG, lambda d: d[""]["properties"]["network"].update(publicNetworkAccess="Enabled"), "PG-STD-001"),
+    (PG, lambda d: d["/firewallRules"]["value"].append({"name": "rule"}), "PG-STD-001"),
+    (PG, lambda d: d["/privateEndpointConnections"]["value"].clear(), "PG-STD-002"),
+    (PG, lambda d: d["/configurations/require_secure_transport"]["properties"].update(value="off"), "PG-STD-003"),
+    (PG, lambda d: d["/configurations/ssl_min_protocol_version"]["properties"].update(value="TLSv1.1"), "PG-STD-003"),
+    (PG, lambda d: d[""]["properties"]["authConfig"].update(passwordAuth="Enabled"), "PG-STD-004"),
+    (PG, lambda d: d[""]["tags"].pop("owner"), "PG-STD-008"),
+    (PG, lambda d: d[""]["properties"]["backup"].update(backupRetentionDays=35), "PG-STD-010"),
 ])
 def test_as_built_passes_the_baseline_and_fails_a_change(service, change, requirement):
     spec, standard = mapping(service)
     built = json.loads(json.dumps(BUILT[service]))
 
     def failed():
-        outcomes = check_as_built.results(spec, standard, lambda read, version: built)
+        outcomes = check_as_built.results(spec, standard, lambda read, version: built[read] if service == PG else built)
         return [r for r, o in outcomes.items() if o.startswith("failed")]
 
     assert failed() == []
@@ -581,11 +965,42 @@ from common import *
 log("az")
 st = json.load(open(os.path.join(D, "state.json")))
 q = opt("--query")
-def name_of(scope): return scope.rsplit("/", 1)[1]
+def name_of(scope): return "subscription" if scope == "/subscriptions/" + GUID else scope.rsplit("/", 1)[1]
 def marker(): return next(x.split("=", 1)[1] for x in a if x.startswith("created-by="))
-if a[:2] == ["account", "show"]: print("stub-subscription"); sys.exit(0)
-if a[:2] == ["identity", "show"]: print("principal-under-test"); sys.exit(0)
+if a[:2] == ["account", "show"]: print(GUID if q == "id" else "stub-subscription"); sys.exit(0)
+if a[:3] == ["role", "definition", "list"] and opt("--name") == "AAC test group reader":
+    print(json.dumps([st["reader"]] if st.get("reader") else [])); sys.exit(0)
+if a[:3] == ["role", "definition", "create"]:
+    made = json.loads(opt("--role-definition"))
+    st["reader"] = {"roleName": made["Name"], "assignableScopes": made["AssignableScopes"], "permissions": [{
+        "actions": made["Actions"], "notActions": [], "dataActions": [], "notDataActions": []}]}
+    save(st); sys.exit(0)
+if a[:2] == ["identity", "show"]:
+    name = opt("-n")
+    if "aks" in name and name not in st.get("identities", []): sys.exit(1)
+    if q == "id": print("/subscriptions/" + GUID + "/resourceGroups/p/providers/Microsoft.ManagedIdentity/userAssignedIdentities/" + name)
+    else: print("cluster-principal" if "aks" in name else "principal-under-test")
+    sys.exit(0)
+if a[:2] == ["identity", "create"]:
+    st.setdefault("identities", []).append(opt("-n")); save(st); sys.exit(0)
 if a[:2] == ["provider", "show"]: print("Registered"); sys.exit(0)
+if a[:2] == ["extension", "show"]: sys.exit(1 if st.get("no_extension") else 0)
+if a[:4] == ["monitor", "log-analytics", "workspace", "show"]:
+    if "law" not in st:
+        sys.stderr.write("ResourceNotFound: /subscriptions/" + GUID + "/resourceGroups/g, caller " + GUID + "\\n"); sys.exit(1)
+    print(st["law"]["id"] if q == "id" else json.dumps(st["law"])); sys.exit(0)
+if a[:4] == ["monitor", "log-analytics", "workspace", "create"]:
+    st["law"] = {"id": "/subscriptions/" + GUID + "/resourceGroups/" + opt("-g") + "/providers/Microsoft.OperationalInsights/workspaces/" + opt("-n"),
+                 "retentionInDays": int(st.get("law_keeps", opt("--retention-time"))),
+                 "workspaceCapping": {"dailyQuotaGb": float(opt("--quota"))}}
+    save(st); sys.exit(0)
+if a[:4] == ["monitor", "app-insights", "component", "show"]:
+    if "appi" not in st: sys.exit(1)
+    print(json.dumps(st["appi"])); sys.exit(0)
+if a[:4] == ["monitor", "app-insights", "component", "create"]:
+    st["appi"] = {"id": "/subscriptions/" + GUID + "/resourceGroups/" + opt("-g") + "/providers/microsoft.insights/components/" + opt("-a"),
+                  "workspaceResourceId": opt("--workspace")}
+    save(st); sys.exit(0)
 if a[:2] == ["group", "exists"]: print("true" if opt("--name") in st["groups"] else "false"); sys.exit(0)
 if a[:2] == ["group", "show"]:
     if opt("--name") not in st["groups"]: sys.exit(1)
@@ -600,9 +1015,12 @@ if a[:3] == ["role", "definition", "list"]:
 if a[:3] == ["role", "definition", "update"]:
     st["scopes"] = json.loads(opt("--role-definition"))["assignableScopes"]; save(st); sys.exit(0)
 if a[:3] == ["role", "assignment", "list"]:
-    print(1 if [opt("--role"), name_of(opt("--scope"))] in st["roles"] else 0); sys.exit(0)
+    if st.get("role_lag"):
+        st["role_lag"] -= 1; save(st); sys.stderr.write("ERROR: role not found.\\n"); sys.exit(1)
+    who = q.split("principalId=='", 1)[1].split("'", 1)[0]
+    print(1 if [opt("--role"), name_of(opt("--scope")), who] in st["roles"] else 0); sys.exit(0)
 if a[:3] == ["role", "assignment", "create"]:
-    st["roles"].append([opt("--role"), name_of(opt("--scope"))]); save(st); sys.exit(0)
+    st["roles"].append([opt("--role"), name_of(opt("--scope")), opt("--assignee-object-id")]); save(st); sys.exit(0)
 sys.stderr.write("unexpected az call: %s\\n" % a); sys.exit(99)
 '''
 
@@ -626,19 +1044,38 @@ def run_setup(setup, name="stub-subscription"):
 
 
 def changes(setup):
-    kinds = ("az group create", "az tag update", "az role assignment create", "az role definition update")
+    kinds = ("az group create", "az tag update", "az identity create", "az role assignment create", "az role definition update",
+             "az role definition create")
     return [line for line in calls(setup) if line.startswith(kinds)]
+
+
+def test_setup_waits_when_azure_has_not_caught_up_with_a_role_change(setup):
+    """A real run stopped here: the role had just been updated and the lookup said it did not exist."""
+    state = json.loads((setup.stubs / "state.json").read_text())
+    (setup.stubs / "state.json").write_text(json.dumps({**state, "role_lag": 3}))
+    done = run_setup(setup)
+    assert done.returncode == 0, done.stdout + done.stderr
 
 
 def test_setup_makes_the_groups_and_roles_once(setup):
     done = run_setup(setup)
     assert done.returncode == 0, done.stdout + done.stderr
     found = state(setup)
-    assert {n: g["tag"] for n, g in found["groups"].items()} == {GROUP[s]: MARKER[s] for s in SERVICES}
+    assert {n: g["tag"] for n, g in found["groups"].items()} == {
+        **{GROUP[s]: MARKER[s] for s in SERVICES}, **{ACCESS_GROUP[s]: ACCESS_MARKER[s] for s in ACCESS_ONLY}}
+    cluster_identity = "id-aactest-aks-test-australiaeast-001"  # an exception that already exists, set in config.sh
+    assert found["identities"] == [cluster_identity]
+    tester, cluster = "principal-under-test", "cluster-principal"
     assert sorted(found["roles"]) == sorted(
-        [["Contributor", GROUP[s]] for s in SERVICES] + [["AAC test lock operator", GROUP[s]] for s in LOCKING]
+        [["Contributor", GROUP[s], tester] for s in SERVICES]
+        + [["AAC test lock operator", GROUP[s], tester] for s in LOCKING]
+        + [["Contributor", ACCESS_GROUP[s], tester] for s in ACCESS_ONLY]
+        + [["AAC test lock operator", ACCESS_GROUP[s], tester] for s in ACCESS_LOCKING]
+        + [["Network Contributor", GROUP[AKS], cluster], ["Managed Identity Operator", cluster_identity, tester],
+           ["AAC test group reader", "subscription", tester]]
     )
-    assert [s.rsplit("/", 1)[1] for s in found["scopes"]] == [GROUP[s] for s in LOCKING]
+    assert sorted(s.rsplit("/", 1)[1] for s in found["scopes"]) == sorted(
+        [GROUP[s] for s in LOCKING] + [ACCESS_GROUP[s] for s in ACCESS_LOCKING])
     assert not ANY_GUID.search(done.stdout) and "It worked" in done.stdout
     before = len(changes(setup))
     again = run_setup(setup)
@@ -646,11 +1083,218 @@ def test_setup_makes_the_groups_and_roles_once(setup):
     assert len(changes(setup)) == before
 
 
+def test_setup_counts_its_ok_lines_from_the_groups_it_checks(setup):
+    done = run_setup(setup)
+    assert done.returncode == 0, done.stdout + done.stderr
+    ok_lines = [line for line in done.stdout.splitlines() if line.startswith("  OK  ")]
+    assert "It worked: %d lines above start with OK." % len(ok_lines) in done.stdout
+    # One per group, one for the reader role, and two for the workspace and its Application Insights component.
+    assert len(ok_lines) == len(SERVICES) + len(ACCESS_ONLY) + 1 + 2
+
+
+def test_setup_covers_fifteen_distinct_valid_group_names():
+    names = list(GROUP.values()) + list(ACCESS_GROUP.values())
+    assert len(set(names)) == 15
+    assert all(check_names.wrong(n) == [] and len(n) <= 90 for n in names)
+
+
+def test_setup_gives_the_test_identity_read_of_resource_groups_and_nothing_more(setup):
+    done = run_setup(setup)
+    assert done.returncode == 0, done.stdout + done.stderr
+    found = state(setup)
+    at_subscription = [r for r in found["roles"] if r[1] == "subscription"]
+    assert at_subscription == [["AAC test group reader", "subscription", "principal-under-test"]]
+    (permissions,) = found["reader"]["permissions"]
+    assert permissions["actions"] == ["Microsoft.Resources/subscriptions/resourceGroups/read"]
+    assert found["reader"]["assignableScopes"] == ["/subscriptions/00000000-0000-0000-0000-000000000001"]
+    assert "OK  subscription  AAC test group reader" in done.stdout
+    assert not ANY_GUID.search(done.stdout + done.stderr)
+    before = len(changes(setup))
+    assert run_setup(setup).returncode == 0
+    assert len(changes(setup)) == before
+
+
+def test_setup_refuses_a_reader_role_that_allows_more_before_changing_anything(setup):
+    found = state(setup)
+    found["reader"] = {"roleName": "AAC test group reader", "assignableScopes": [], "permissions": [{
+        "actions": ["*/read"], "notActions": [], "dataActions": [], "notDataActions": []}]}
+    (setup.stubs / "state.json").write_text(json.dumps(found))
+    done = run_setup(setup)
+    assert done.returncode == 1
+    assert "Nothing changed" in done.stderr
+    assert changes(setup) == []
+
+
 def test_setup_refuses_another_subscription(setup):
     done = run_setup(setup, "some-other-subscription")
     assert done.returncode == 1
     assert "Nothing changed" in done.stderr
     assert changes(setup) == []
+
+
+def test_setup_takes_the_identity_and_its_group_from_the_environment(setup):
+    setup.env["IDENTITY"] = "id-other-test-region-009"
+    setup.env["IDENTITY_GROUP"] = "rg-other-platform-test-009"
+    run_setup(setup)
+    shown = [line for line in calls(setup) if line.startswith("az identity show")]
+    assert shown and all("-g rg-other-platform-test-009" in line for line in shown)
+    assert any("-n id-other-test-region-009" in line for line in shown)
+
+
+def test_setup_takes_the_test_identity_and_its_group_from_config_by_default(setup):
+    run_setup(setup)
+    shown = [line for line in calls(setup) if line.startswith("az identity show")]
+    assert shown and all("-g rg-aactest-platform-test-001 " in line for line in shown)
+    assert any("-n id-aactest-github-test-australiaeast-001" in line for line in shown)
+
+
+def test_config_is_the_only_file_with_a_region_word_for_the_kits():
+    words = re.findall(r"^\s*([a-z0-9]+)\) echo [a-z0-9]+ ;;", (KIT / "config.sh").read_text(), re.M)
+    assert "eastus" in words and "australiaeast" in words
+    word = re.compile(r"(?<![A-Za-z0-9])(%s)(?![A-Za-z0-9])" % "|".join(words))
+    # Names that already exist in Azure with the region word. The exceptions in check_names.
+    existing = [n for n in check_names.EXCEPTIONS if word.search(n) and n.startswith("id-aactest")]
+    assert len(existing) == 3
+    files = [p for p in KIT.rglob("*") if p.is_file() and p.name != "config.sh" and ".terraform" not in p.parts]
+    files += (REPO / ".github/workflows").glob("azure-*.yml")
+    found = []
+    for path in files:
+        for number, line in enumerate(path.read_text(errors="ignore").splitlines(), 1):
+            for name in existing:
+                line = line.replace(name, "")
+            # A dated record of a reading or a run may say where it was taken.
+            if word.search(line) and not re.search(r"\b\d{1,2} \w+ 20\d\d\b", line):
+                found.append("%s:%d: %s" % (path.relative_to(REPO), number, line.strip()))
+    assert found == []
+
+
+def test_setup_makes_the_shared_sink_once_with_the_cap_the_retention_and_the_tags(setup):
+    done = run_setup(setup)
+    assert done.returncode == 0, done.stdout + done.stderr
+    found = state(setup)
+    law, appi = found["law"], found["appi"]
+    assert law["id"].endswith("/resourceGroups/rg-aactest-law-test-eus-001/providers/Microsoft.OperationalInsights/workspaces/law-aactest-test-eus-001")
+    assert (law["retentionInDays"], law["workspaceCapping"]["dailyQuotaGb"]) == (30, 1.0)
+    assert appi["id"].endswith("/resourceGroups/rg-aactest-law-test-eus-001/providers/microsoft.insights/components/appi-aactest-test-eus-001")
+    assert appi["workspaceResourceId"] == law["id"]
+    made = [line for line in calls(setup) if line.startswith("az monitor ") and " create " in line]
+    assert len(made) == 2
+    for line in made:
+        assert all(tag in line for tag in ("cost_centre=test", "owner=test", "environment=test", "data_classification=public"))
+        assert "--location eastus" in line or "-l eastus" in line
+        # Public network access stays at Azure's default for a test sink.
+        assert "access" not in line.replace("--tags", "")
+    assert not ANY_GUID.search(done.stdout + done.stderr)
+    before = len(changes(setup)), len([c for c in calls(setup) if " create " in c])
+    assert run_setup(setup).returncode == 0
+    assert (len(changes(setup)), len([c for c in calls(setup) if " create " in c])) == before
+
+
+def test_setup_fails_loudly_when_azure_stores_a_different_retention(setup):
+    found = state(setup)
+    (setup.stubs / "state.json").write_text(json.dumps({**found, "law_keeps": 45}))
+    done = run_setup(setup)
+    assert done.returncode == 1
+    assert "RETENTION IS 45 DAYS, NOT 30" in done.stdout
+    assert "It worked" not in done.stdout
+
+
+def test_setup_stops_before_any_change_when_the_application_insights_extension_is_missing(setup):
+    found = state(setup)
+    (setup.stubs / "state.json").write_text(json.dumps({**found, "no_extension": True}))
+    done = run_setup(setup)
+    assert done.returncode == 1
+    assert "az extension add --name application-insights" in done.stderr
+    assert changes(setup) == []
+    assert not any(line.startswith(("az extension add", "az monitor")) for line in calls(setup))
+
+
+def test_setup_refuses_a_sink_group_that_is_not_the_log_analytics_group(setup):
+    setup.env["LAW_GROUP"] = "rg-other-test-001"
+    done = run_setup(setup)
+    assert done.returncode == 1
+    assert "LAW_GROUP is rg-other-test-001" in done.stderr
+    assert changes(setup) == []
+
+
+def lib_call(setup, body):
+    script = '. "%s/lib.sh"; %s' % (KIT, body)
+    return subprocess.run(["bash", "-c", script], env=setup.env, capture_output=True, text=True, timeout=60)
+
+
+def test_workspace_id_prints_the_shared_workspace_id(setup):
+    assert run_setup(setup).returncode == 0
+    shown = lib_call(setup, "workspace_id")
+    assert shown.returncode == 0, shown.stderr
+    assert shown.stdout.strip() == state(setup)["law"]["id"]
+    assert shown.stdout.strip().endswith("/workspaces/law-aactest-test-eus-001")
+
+
+def test_workspace_id_fails_with_a_scrubbed_error_when_the_workspace_is_missing(setup):
+    missing = lib_call(setup, "workspace_id")
+    assert missing.returncode == 1 and missing.stdout == ""
+    assert "/subscriptions/<sub>" in missing.stderr and not ANY_GUID.search(missing.stderr)
+    assert "Run setup-groups.sh first" in missing.stderr
+
+
+def test_export_workspace_id_gives_a_kit_the_environment_variable_workspace_id(setup):
+    assert run_setup(setup).returncode == 0
+    found = lib_call(setup, "export_workspace_id && bash -c 'printf %s \"$WORKSPACE_ID\"'")
+    assert found.returncode == 0, found.stderr
+    assert found.stdout == state(setup)["law"]["id"]
+    gone = lib_call(setup, "unset WORKSPACE_ID; export_workspace_id; echo \"rc=$?\"; echo \"[${WORKSPACE_ID:-}]\"")
+    assert "rc=0" in gone.stdout  # the sink exists, so this succeeds again
+    (setup.stubs / "state.json").write_text(json.dumps({k: v for k, v in state(setup).items() if k != "law"}))
+    missing = lib_call(setup, "export_workspace_id; echo \"rc=$?\"; echo \"[${WORKSPACE_ID:-}]\"")
+    assert "rc=1" in missing.stdout and "[]" in missing.stdout
+
+
+def test_changing_test_location_in_the_environment_changes_every_group_name(setup):
+    setup.env["TEST_LOCATION"] = "westus2"
+    done = run_setup(setup)
+    assert done.returncode == 0, done.stdout + done.stderr
+    groups = set(state(setup)["groups"])
+    assert groups >= {GROUP[s].replace("-eus-", "-wus2-") for s in SERVICES}
+    assert groups >= {ACCESS_GROUP[s].replace("-eus-", "-wus2-") for s in ACCESS_ONLY}
+    created = [line for line in calls(setup) if line.startswith("az group create")]
+    assert created and all("--location westus2" in line and "-wus2-001" in line for line in created)
+
+
+def from_config(variables, **env):
+    """Source config.sh with the given environment and print the named variables."""
+    script = '. "%s/config.sh" && printf "%%s\\n" %s' % (KIT, " ".join('"${%s}"' % v for v in variables))
+    return subprocess.run(["bash", "-c", script], env={**os.environ, **env}, capture_output=True, text=True, timeout=30)
+
+
+def test_config_defaults_to_east_us_with_the_code_eus():
+    done = from_config(["TEST_LOCATION", "TEST_REGION_CODE", "TEST_SUFFIX", "TEST_ORG"])
+    assert done.returncode == 0, done.stderr
+    assert done.stdout.split() == ["eastus", "eus", "001", "aactest"]
+
+
+def test_config_names_the_shared_observability_sink_from_the_region_code():
+    names = ["LAW_NAME", "LAW_APPINSIGHTS_NAME", "LAW_GROUP", "LAW_RETENTION_DAYS", "LAW_DAILY_CAP_GB"]
+    done = from_config(names)
+    assert done.stdout.split() == ["law-aactest-test-eus-001", "appi-aactest-test-eus-001", "rg-aactest-law-test-eus-001", "30", "1"]
+    done = from_config(names, TEST_LOCATION="westus2", TEST_SUFFIX="002", LAW_DAILY_CAP_GB="2")
+    assert done.stdout.split() == ["law-aactest-test-wus2-002", "appi-aactest-test-wus2-002", "rg-aactest-law-test-wus2-002", "30", "2"]
+    # The group is the one setup-groups.sh makes for log-analytics.
+    assert ACCESS_GROUP["log-analytics"] == "rg-aactest-law-test-eus-001"
+
+
+EXCEPTION_NAMES = {
+    "IDENTITY_GROUP": "rg-aactest-platform-test-001",
+    "IDENTITY": "id-aactest-github-test-australiaeast-001",
+    "OWNER_IDENTITY": "id-aactest-owner-test-australiaeast-001",
+    "CLUSTER_IDENTITY": "id-aactest-aks-test-australiaeast-001",
+}
+
+
+def test_config_keeps_the_four_names_that_already_exist_and_lets_the_environment_replace_them():
+    done = from_config(list(EXCEPTION_NAMES), TEST_LOCATION="westus2")
+    assert done.stdout.split() == list(EXCEPTION_NAMES.values())
+    done = from_config(["IDENTITY", "TEST_REGION_CODE", "TEST_TAGS"], IDENTITY="id-other-test-eus-001", TEST_TAGS="a=b c=d")
+    assert done.stdout.split() == ["id-other-test-eus-001", "eus", "a=b"]
 
 
 @pytest.mark.parametrize("group", [{"tag": "", "count": 2}, {"tag": "someone-else", "count": 0}])
@@ -662,3 +1306,14 @@ def test_setup_refuses_a_group_it_must_not_mark_before_changing_anything(setup, 
     assert done.returncode == 1
     assert "Nothing changed" in done.stderr
     assert changes(setup) == []
+
+
+@pytest.mark.parametrize("lower", [False, True])
+def test_postgresql_teardown_removes_the_server_by_id_then_the_group_whatever_the_type_case(kit, lower):
+    if lower:
+        kit.env["SC_LOWER_TYPES"] = "1"
+    given(kit, PG, res=["pg", "pe", "link", "zone", "vnet"])
+    done = teardown(kit, PG, "--remove-leftovers")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert any(line.startswith("az resource delete --ids id:pg ") for line in calls(kit))
+    assert state(kit)["group"] is False

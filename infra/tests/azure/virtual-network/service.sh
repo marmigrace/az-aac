@@ -4,7 +4,7 @@
 # shellcheck disable=SC2034,SC2154
 
 SVC_TITLE="Virtual Network"
-SVC_RG="rg-aactest-network-test-${location}-${suffix}"
+SVC_RG="rg-aactest-network-test-${code}-${suffix}"
 SVC_MARKER=aac-virtual-network-test
 SVC_PROVIDERS="Microsoft.Network"
 SVC_MODULE=networking/virtual-network
@@ -36,8 +36,8 @@ svc_vars() {
     -var-file="$KIT/virtual-network.tfvars.json"
     -var "location=$location"
     -var "resource_group_name=$RG_NAME"
-    -var "name=vnet-aactest-test-$location-$suffix"
-    -var "subnets={app={name=\"snet-aactest-test-$location-$suffix\",address_prefixes=[\"192.0.2.0/27\"]}}"
+    -var "name=vnet-aactest-test-$code-$suffix"
+    -var "subnets={app={name=\"snet-aactest-test-$code-$suffix\",address_prefixes=[\"192.0.2.0/27\"]}}"
   )
 }
 
@@ -50,7 +50,7 @@ svc_drift_change() {
   local name
   name=$(tf output -raw name) || return 1
   az network vnet subnet update --resource-group "$RG_NAME" --vnet-name "$name" \
-    --name "snet-aactest-test-$location-$suffix" --default-outbound-access true --query defaultOutboundAccess -o tsv
+    --name "snet-aactest-test-$code-$suffix" --default-outbound-access true --query defaultOutboundAccess -o tsv
 }
 
 svc_destroy_proof() { :; }

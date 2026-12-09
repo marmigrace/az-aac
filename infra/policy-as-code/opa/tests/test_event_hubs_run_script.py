@@ -58,9 +58,9 @@ TYPES = {"vnet": "Microsoft.Network/virtualNetworks", "zone": "Microsoft.Network
          "link": "Microsoft.Network/privateDnsZones/virtualNetworkLinks", "ns": "Microsoft.EventHub/namespaces",
          "pe": "Microsoft.Network/privateEndpoints", "nic": "Microsoft.Network/networkInterfaces",
          "kv": "Microsoft.KeyVault/vaults"}
-NS_LOCK = "/subscriptions/" + GUID + "/resourceGroups/rg-aactest-evh-test-australiaeast-001/providers/Microsoft.EventHub/namespaces/ns/providers/Microsoft.Authorization/locks/lock-ns"
+NS_LOCK = "/subscriptions/" + GUID + "/resourceGroups/rg-aactest-evh-test-eus-001/providers/Microsoft.EventHub/namespaces/ns/providers/Microsoft.Authorization/locks/lock-ns"
 OTHER_LOCK = "/subscriptions/" + GUID + "/resourceGroups/rg-other/providers/Microsoft.EventHub/namespaces/ns/providers/Microsoft.Authorization/locks/lock-other"
-GROUP_LOCK = "/subscriptions/" + GUID + "/resourceGroups/rg-aactest-evh-test-australiaeast-001/providers/Microsoft.Authorization/locks/owner-lock"
+GROUP_LOCK = "/subscriptions/" + GUID + "/resourceGroups/rg-aactest-evh-test-eus-001/providers/Microsoft.Authorization/locks/owner-lock"
 LEAK = "-".join(["11111111", "2222", "3333", "4444", "555555555555"])
 if env.get("SC_ACCOUNT_ID_STDERR") and a[:2] == ["account", "show"] and "--only-show-errors" not in a:
     sys.stderr.write("WARNING: object " + LEAK + " in /subscriptions/" + LEAK + "\\n")
@@ -205,8 +205,8 @@ if sub == "apply":
 if sub == "output":
     if "-raw" in a and os.environ.get("SC_OUTPUT_LEAK"):
         g = "-".join(["11111111", "2222", "3333", "4444", "555555555555"]); sys.stderr.write("Error: no state for /subscriptions/" + g + " " + g + "\\n"); sys.exit(1)
-    if "-raw" in a: print("evhns-aactest-test-australiaeast-001"); sys.exit(0)
-    print('id = "x"\\nname = "evhns-aactest-test-australiaeast-001"\\nevent_hub_ids = {}'); sys.exit(0)
+    if "-raw" in a: print("evhns-aactest-test-eus-001"); sys.exit(0)
+    print('id = "x"\\nname = "evhns-aactest-test-eus-001"\\nevent_hub_ids = {}'); sys.exit(0)
 if sub == "state":
     if "ns" in st["res"] and st.get("tf_owner") == chdir:
         print("module.eh.azurerm_eventhub_namespace.this")
@@ -291,7 +291,7 @@ def kit(tmp_path):
 
 def run(kit, work=None, extra=(), **kwargs):
     return subprocess.run(
-        ["bash", str(RUN), "australiaeast", "001", "stub-subscription", str(work or kit.work), *extra],
+        ["bash", str(RUN), "eastus", "001", "stub-subscription", str(work or kit.work), *extra],
         env=kit.env, capture_output=True, text=True, timeout=180, **kwargs,
     )
 
@@ -361,7 +361,7 @@ def test_failure_after_apply_still_destroys_and_tears_down(kit):
 def test_signal_after_apply_still_tears_down(kit, sig, message):
     kit.env["SC_SLEEP_IN_APPLY"] = "1"
     process = subprocess.Popen(
-        ["bash", str(RUN), "australiaeast", "001", "stub-subscription", str(kit.work)],
+        ["bash", str(RUN), "eastus", "001", "stub-subscription", str(kit.work)],
         env=kit.env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True,
     )
     ready = kit.stubs / "ready"
@@ -452,7 +452,7 @@ LEFTOVERS = {
 
 def teardown(kit, *flags):
     return subprocess.run(
-        ["bash", str(RUN.parent / "teardown.sh"), "australiaeast", "001", "stub-subscription", *flags],
+        ["bash", str(RUN.parent / "teardown.sh"), "eastus", "001", "stub-subscription", *flags],
         env=kit.env, capture_output=True, text=True, timeout=120,
     )
 
@@ -546,7 +546,7 @@ def test_teardown_under_ci_never_loses_its_last_line_and_works_by_any_path(kit):
         captured = kit.stubs / "captured.txt"
         with open(captured, "w") as handle:
             done = subprocess.run(
-                cmd + ["australiaeast", "001", "stub-subscription", "--remove-leftovers"],
+                cmd + ["eastus", "001", "stub-subscription", "--remove-leftovers"],
                 env=kit.env, stdout=handle, stderr=handle, timeout=120, cwd=cwd,
             )
         text = captured.read_text()
@@ -571,7 +571,7 @@ def test_teardown_under_ci_scrubs_az_errors_and_keeps_its_exit_status(kit):
 def test_a_signal_while_prerequisites_runs_still_runs_teardown(kit):
     kit.env["SC_SLEEP_AFTER_GROUP_CREATE"] = "1"
     process = subprocess.Popen(
-        ["bash", str(RUN), "australiaeast", "001", "stub-subscription", str(kit.work)],
+        ["bash", str(RUN), "eastus", "001", "stub-subscription", str(kit.work)],
         env=kit.env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True,
     )
     ready = kit.stubs / "ready"
@@ -611,7 +611,7 @@ def test_az_and_terraform_errors_outside_the_log_tails_are_scrubbed_in_ci(kit):
 def test_rerun_after_sigkill_fails_cleanly_and_remove_leftovers_recovers(kit):
     kit.env["SC_SLEEP_IN_APPLY"] = "1"
     first = subprocess.Popen(
-        ["bash", str(RUN), "australiaeast", "001", "stub-subscription", str(kit.work)],
+        ["bash", str(RUN), "eastus", "001", "stub-subscription", str(kit.work)],
         env=kit.env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True,
     )
     ready = kit.stubs / "ready"
