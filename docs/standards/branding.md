@@ -5,11 +5,17 @@ in the engineering-guide repository under `docs/brand/`:
 `brand-guide.md` is the rules and `tokens.json` is the source of truth for
 colour and type.
 
-[`docs/brand/tokens.json`](../brand/tokens.json) in this repository is a copy so
-the chart generator can read it offline. It was copied from engineering-guide
-and has not been compared with the project working copy. When the guide changes,
-copy `tokens.json` again and run `python scripts/check_resource_coverage.py --write`.
-Nothing yet checks that the copy still matches the source.
+The guide stays there. This repository fetches the tokens and does not edit
+them. `python scripts/fetch_brand.py` reads `tokens.json` from engineering-guide
+with your GitHub sign-in and writes
+[`docs/brand/tokens.json`](../brand/tokens.json), so the chart generator can
+work offline. It also writes [`docs/brand/source.json`](../brand/source.json)
+with the source commit.
+
+When the guide changes, run `python scripts/fetch_brand.py`, then
+`python scripts/check_resource_coverage.py --write`, and commit both.
+`python scripts/fetch_brand.py --check` compares the local copy with the source.
+Engineering-guide is private, so CI cannot run `--check`. A person runs it.
 
 ## What this repository adds
 
