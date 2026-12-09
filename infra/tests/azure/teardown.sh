@@ -126,7 +126,11 @@ echo "Resources in $rg:" >&2
 [[ -z $listing ]] || printf '%s\n' "$listing" >&2
 allowed=$SVC_OTHER_TYPES
 primary_lower=$(printf '%s' "$SVC_PRIMARY_TYPE" | tr '[:upper:]' '[:lower:]')
-if ((leftovers)) || [[ -n $only ]]; then allowed="$allowed $primary_lower"; fi
+# The service's own type is one the kit creates, so it passes this check. The
+# next check refuses it unless --remove-leftovers or --only was given, and says
+# to run terraform destroy first. Refusing it here would wrongly say the kit did
+# not create it.
+allowed="$allowed $primary_lower"
 while IFS= read -r type; do
   [[ -n $type ]] || continue
   lower=$(printf '%s' "$type" | tr '[:upper:]' '[:lower:]')

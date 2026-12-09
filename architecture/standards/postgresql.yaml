@@ -8,6 +8,8 @@ musts:
     source: https://learn.microsoft.com/en-us/azure/postgresql/security/security-overview
     set_by: infra/terraform/modules/data/postgresql-flexible-server
     checked_by: GR-001
+    proven_by:
+      - infra/policy-as-code/opa/tests/test_postgresql_planned_server.py
   - id: PG-STD-002
     waf: ["SE:06"]
     must: "Connect clients to the server through a private endpoint."
@@ -21,6 +23,8 @@ musts:
     source: https://learn.microsoft.com/en-us/azure/postgresql/security/security-tls
     set_by: infra/terraform/modules/data/postgresql-flexible-server
     checked_by: GR-002
+    proven_by:
+      - infra/policy-as-code/opa/tests/test_postgresql_planned_server.py
   - id: PG-STD-004
     waf: ["SE:05", "SE:08"]
     must: "Use Microsoft Entra authentication only, with password authentication turned off."
@@ -28,6 +32,8 @@ musts:
     source: https://learn.microsoft.com/en-us/azure/postgresql/security/security-overview
     set_by: infra/terraform/modules/data/postgresql-flexible-server
     checked_by: null
+    proven_by:
+      - infra/policy-as-code/opa/tests/test_postgresql_planned_server.py
   - id: PG-STD-005
     waf: ["RE:05"]
     must: "Run zone-redundant high availability on General Purpose or Memory Optimized compute."
@@ -35,6 +41,8 @@ musts:
     source: https://learn.microsoft.com/en-us/azure/reliability/reliability-azure-database-postgresql
     set_by: infra/terraform/modules/data/postgresql-flexible-server
     checked_by: null
+    proven_by:
+      - infra/policy-as-code/opa/tests/test_postgresql_planned_server.py
   - id: PG-STD-006
     waf: ["OE:07", "SE:10"]
     must: "Send PostgreSQL audit and server logs to Log Analytics, or another destination your organisation approves, with a diagnostic setting."
@@ -53,6 +61,9 @@ musts:
     source: https://learn.microsoft.com/en-us/azure/postgresql/security/security-overview
     set_by: infra/terraform/modules/data/postgresql-flexible-server
     checked_by: GR-003
+    proven_by:
+      - infra/policy-as-code/opa/tests/test_postgresql_planned_server.py
+      - infra/terraform/modules/data/postgresql-flexible-server/tests/baseline.tftest.hcl
   - id: PG-STD-009
     waf: ["SE:08"]
     must: "Run a major version that is still inside Azure standard support."

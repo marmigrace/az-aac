@@ -1,5 +1,17 @@
 # IDs are placeholders. Mock providers make no Azure calls.
-mock_provider "azurerm" {}
+#
+# The Azure Verified Module outputs its private endpoints but not the server's
+# settings, so a terraform test cannot assert the server itself. Runs named
+# PG_STD_... assert only what the module outputs. The server settings for
+# PG-STD-001, 003, 004, 005 and 008 are asserted on the planned server by
+# infra/policy-as-code/opa/tests/test_postgresql_planned_server.py.
+mock_provider "azurerm" {
+  mock_resource "azurerm_postgresql_flexible_server" {
+    defaults = {
+      id = "/subscriptions/mock-subscription/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.DBforPostgreSQL/flexibleServers/pgsql-example-test-example-region-001"
+    }
+  }
+}
 mock_provider "azapi" {}
 mock_provider "random" {}
 
@@ -52,6 +64,30 @@ run "private_endpoint_name" {
   assert {
     condition     = local.private_endpoints["server"].name == "pep-${var.name}"
     error_message = "The private endpoint is named pep-<server name>."
+  }
+}
+
+run "PG_STD_002_private_endpoint_with_private_dns" {
+  command = apply
+  assert {
+    condition     = length(module.server.private_endpoints) == 1
+    error_message = "PG-STD-002: expected exactly one private endpoint."
+  }
+  assert {
+    condition     = alltrue([for pe in values(module.server.private_endpoints) : pe.subnet_id == var.private_endpoint_subnet_id && contains(pe.private_service_connection[0].subresource_names, "postgresqlServer")])
+    error_message = "PG-STD-002: the private endpoint must connect to the server from the subnet supplied."
+  }
+  assert {
+    condition     = alltrue([for pe in values(module.server.private_endpoints) : try(contains(pe.private_dns_zone_group[0].private_dns_zone_ids, var.private_dns_zone_id), false)])
+    error_message = "PG-STD-002: the private endpoint must register in the private DNS zone supplied."
+  }
+}
+
+run "PG_STD_008_private_endpoint_tagged" {
+  command = apply
+  assert {
+    condition     = length(module.server.private_endpoints) == 1 && alltrue([for pe in values(module.server.private_endpoints) : alltrue([for key in ["cost_centre", "owner", "environment", "data_classification"] : try(length(trimspace(pe.tags[key])) > 0, false)])])
+    error_message = "PG-STD-008: the private endpoint needs non-blank cost_centre, owner, environment and data_classification tags."
   }
 }
 
@@ -139,7 +175,7 @@ run "bad_subnet" {
   expect_failures = [var.private_endpoint_subnet_id]
 }
 
-run "missing_tag" {
+run "PG_STD_008_missing_tag_rejected" {
   command = plan
   variables { tags = { owner = "team" } }
   expect_failures = [var.tags]

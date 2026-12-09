@@ -33,18 +33,19 @@ pytestmark = pytest.mark.skipif(
 
 ANY_GUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 AKS = "kubernetes-service"
-SERVICES = ["event-hubs", "virtual-network", "container-registry", "key-vault", AKS]
+PG = "postgresql-flexible-server"
+SERVICES = ["event-hubs", "virtual-network", "container-registry", "key-vault", AKS, PG]
 # Built, not written out: a literal "key-vault": "<name>" pair reads as a secret to the scanner.
 # The AKS group name is shorter, so the node group name that Azure builds from it fits 80 characters.
-PREFIX = ["aactest-evh", "aactest-network", "aactest-acr", "aactest-kv", "aacaks"]
+PREFIX = ["aactest-evh", "aactest-network", "aactest-acr", "aactest-kv", "aacaks", "aactest-postgresql"]
 GROUP = {s: f"rg-{short}-test-eus-001" for s, short in zip(SERVICES, PREFIX)}
 NODE_GROUP = f"MC_{GROUP[AKS]}_aks-aac-test-eus-001_eastus"
-MARKER = {s: "aac-%s-test" % s for s in SERVICES}
+MARKER = {s: "aac-%s-test" % s for s in SERVICES} | {PG: "aac-postgresql-test"}
 LOCKING = ["event-hubs", "key-vault"]
 # Resources with no kit yet. setup-groups.sh still makes their groups and grants access.
 # service: (short name in the group, whether the test makes a delete lock)
 ACCESS_ONLY = {
-    "postgresql": ("postgresql", True), "log-analytics": ("law", False), "managed-identity": ("mi", False),
+    "log-analytics": ("law", False), "managed-identity": ("mi", False),
     "blob-storage": ("blob", True), "service-bus": ("sb", True), "container-apps": ("ca", True),
     "azure-sql": ("sql", True), "app-service": ("app", True), "functions": ("fn", True),
     "api-management": ("apim", True),
@@ -78,7 +79,7 @@ TYPES = {"vnet": "Microsoft.Network/virtualNetworks", "nsg": "Microsoft.Network/
          "acr": "Microsoft.ContainerRegistry/registries", "acr2": "Microsoft.ContainerRegistry/registries", "ns": "Microsoft.EventHub/namespaces",
          "zone": "Microsoft.Network/privateDnsZones", "link": "Microsoft.Network/privateDnsZones/virtualNetworkLinks",
          "pe": "Microsoft.Network/privateEndpoints", "kv": "Microsoft.KeyVault/vaults",
-         "aks": "Microsoft.ContainerService/managedClusters"}
+         "aks": "Microsoft.ContainerService/managedClusters", "pg": "Microsoft.DBforPostgreSQL/flexibleServers"}
 q = opt("--query")
 # AKS makes its own node group and removes it with the cluster.
 def drop_node_group():
@@ -136,6 +137,27 @@ if a[:2] == ["keyvault", "update"]:
     stored(opt("--bypass"))
 if a[:2] == ["aks", "update"]:
     stored(opt("--auto-upgrade-channel"))
+if a[:3] == ["postgres", "flexible-server", "parameter"]:
+    stored(opt("--value"))
+# SC_PG_BUSY=N: the server reports Updating for N reads, then Ready. While it is
+# busy, the firewall list and the destroy fail as Azure does.
+if a[:3] == ["postgres", "flexible-server", "show"] and q == "network.publicNetworkAccess":
+    print(os.environ.get("SC_PUBLIC_ACCESS", "Disabled")); sys.exit(0)
+if a[:3] == ["postgres", "flexible-server", "show"]:
+    left = st.setdefault("busy", int(os.environ.get("SC_PG_BUSY", "0")))
+    if left > 0:
+        st["busy"] = left - 1; save(st); print("Updating"); sys.exit(0)
+    print("Ready"); sys.exit(0)
+if a[:3] == ["postgres", "flexible-server", "firewall-rule"]:
+    if os.environ.get("SC_FIREWALL_LIST_FAILS") or st.get("busy", int(os.environ.get("SC_PG_BUSY", "0"))) > 0:
+        sys.stderr.write("(ServerIsBusy) Cannot complete operation while server is busy processing another operation.\\n"); sys.exit(1)
+    # Real Azure refuses the list on a server without public access. SC_FIREWALL_LIST_OK lets it answer.
+    if not (os.environ.get("SC_FIREWALL_LIST_OK") or os.environ.get("SC_FIREWALL_RULE")):
+        sys.stderr.write("ERROR: Firewall rule operations are not supported for a server without public access enabled.\\n"); sys.exit(1)
+    print(1 if os.environ.get("SC_FIREWALL_RULE") else 0); sys.exit(0)
+if a[:2] == ["ad", "signed-in-user"]:
+    upn = os.environ.get("SC_UPN") or "stub-user@example.test"
+    print(upn if q == "userPrincipalName" else GUID); sys.exit(0)
 if a[:2] == ["keyvault", "delete"]:
     sys.stderr.write("(ScopeLocked) locked\\n"); sys.exit(1)
 if a[:2] == ["keyvault", "show"]:
@@ -155,7 +177,7 @@ if a[:2] == ["resource", "list"]:
     rt = opt("--resource-type")
     held = [k for k in st["res"] if k in TYPES and (rt is None or TYPES[k] == rt)]
     if q == "length(@)": print(len(held))
-    elif q == "[].type": [print(TYPES[k]) for k in held]
+    elif q == "[].type": [print(TYPES[k].lower() if os.environ.get("SC_LOWER_TYPES") else TYPES[k]) for k in held]
     elif q == "[].[id,name]": [print("id:%s\\tname-%s" % (k, k)) for k in held]
     elif q == "[].id": [print("id:" + k) for k in held]
     else: [print(TYPES[k] + "\\tname") for k in held]
@@ -186,7 +208,7 @@ st = load()
 service = os.path.basename(chdir)
 sub = a[0]
 MADE = {"event-hubs": ["ns", "pe"], "virtual-network": ["vnet", "nsg"], "container-registry": ["acr"], "key-vault": ["kv", "pe"],
-        "kubernetes-service": ["aks"]}[service]
+        "kubernetes-service": ["aks"], "postgresql-flexible-server": ["pg", "pe"]}[service]
 TYPES = {"event-hubs": [("azurerm_eventhub_namespace", ""), ("azurerm_eventhub", ""), ("azurerm_private_endpoint", ""), ("azurerm_management_lock", "")],
          "virtual-network": [("azapi_resource", "Microsoft.Network/virtualNetworks@2024-07-01"),
                              ("azapi_resource", "Microsoft.Network/virtualNetworks/subnets@2024-07-01"),
@@ -197,9 +219,12 @@ TYPES = {"event-hubs": [("azurerm_eventhub_namespace", ""), ("azurerm_eventhub",
                        ("azapi_resource", "Microsoft.Authorization/locks@2020-05-01")],
          "kubernetes-service": [("azapi_resource", "Microsoft.ContainerService/managedClusters@2026-03-01"),
                                 ("azapi_resource", "Microsoft.ContainerService/managedClusters/agentPools@2026-01-02-preview"),
-                                ("azapi_update_resource", "")]}[service]
+                                ("azapi_update_resource", "")],
+         "postgresql-flexible-server": [("azurerm_postgresql_flexible_server", ""), ("azurerm_postgresql_flexible_server_configuration", ""),
+                        ("azurerm_postgresql_flexible_server_active_directory_administrator", ""), ("azurerm_private_endpoint", "")]}[service]
 ATTRIBUTE = {"event-hubs": "local_authentication_enabled", "virtual-network": "defaultOutboundAccess",
-             "container-registry": "anonymous_pull_enabled", "key-vault": "bypass", "kubernetes-service": "upgradeChannel"}[service]
+             "container-registry": "anonymous_pull_enabled", "key-vault": "bypass", "kubernetes-service": "upgradeChannel",
+             "postgresql-flexible-server": "require_secure_transport"}[service]
 LOCK = "/subscriptions/" + GUID + "/resourceGroups/rg-aactest-evh-test-eus-001/providers/Microsoft.EventHub/namespaces/ns/providers/Microsoft.Authorization/locks/lock-ns"
 KV_LOCK = "/subscriptions/" + GUID + "/resourceGroups/rg-aactest-kv-test-eus-001/providers/Microsoft.KeyVault/vaults/kv/providers/Microsoft.Authorization/locks/lock-kv"
 def say(text, command):
@@ -239,6 +264,11 @@ if sub == "show":
 if sub == "apply":
     kind = open(a[-1]).read()
     if kind == "create":
+        if os.environ.get("SC_APPLY_BUSY_ONCE") and not st.get("apply_failed_once"):
+            st["apply_failed_once"] = True; save(st)
+            sys.stderr.write("Error: ServerIsBusy: Cannot complete operation while server is busy processing another operation.\\n"); sys.exit(1)
+        if os.environ.get("SC_APPLY_BUSY"):
+            sys.stderr.write("Error: ServerIsBusy: Cannot complete operation while server is busy processing another operation.\\n"); sys.exit(1)
         if set(MADE) & set(st["res"]):
             sys.stderr.write("Error: a resource with this ID already exists\\n"); sys.exit(1)
         st["res"] += MADE; st["owner"] = chdir
@@ -256,6 +286,9 @@ if sub == "apply":
     if kind == "unlock":
         st["locks"] = []; save(st); say("Apply complete! Resources: 0 added, 0 changed, 1 destroyed.", "apply"); sys.exit(0)
     if kind == "destroy":
+        if os.environ.get("SC_DESTROY_FAILS_ONCE") and not st.get("failed_once"):
+            st["failed_once"] = True; save(st)
+            sys.stderr.write("Error: ServerIsBusy: Cannot complete operation while server is busy processing another operation.\\n"); sys.exit(1)
         if os.environ.get("SC_DESTROY_FAILS"):
             sys.stderr.write("Error: the delete timed out\\n"); sys.exit(1)
         # The Key Vault module removes its lock before anything else.
@@ -271,7 +304,7 @@ if sub == "output":
     if "-raw" in a: print("name-under-test"); sys.exit(0)
     names = {"event-hubs": ["event_hub_ids", "id", "name"], "virtual-network": ["id", "name", "subnet_ids"],
              "container-registry": ["login_server", "registry_id"], "key-vault": ["id", "name", "uri"],
-             "kubernetes-service": ["id", "private_fqdn"]}[service]
+             "kubernetes-service": ["id", "private_fqdn"], "postgresql-flexible-server": ["id", "name", "fqdn"]}[service]
     for n in names:
         if "-no-color" in os.environ.get("TF_CLI_ARGS_output", ""): print('%s = "x"' % n)
         else: print('\\x1b[0m%s = "x"' % n)
@@ -302,7 +335,7 @@ AS_BUILT = '''
 from common import *
 log("as_built")
 requirement = {"event-hubs": "EH-STD-004", "virtual-network": "VNET-STD-003", "container-registry": "ACR-STD-005", "key-vault": "KV-STD-003",
-               "kubernetes-service": "AKS-STD-005"}[a[0]]
+               "kubernetes-service": "AKS-STD-005", "postgresql-flexible-server": "PG-STD-003"}[a[0]]
 drift = load()["drift"]
 text = "| %s | %s |\\n" % (requirement, "failed: changed by hand" if drift else "passed")
 open(opt("--evidence"), "w").write(text)
@@ -376,6 +409,7 @@ STEPS = {
     "container-registry": ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 PASS", "7 PASS", "8c SKIP", "8d PASS"],
     "key-vault": ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 PASS", "7 PASS", "8c PASS", "8d PASS"],
     AKS: ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 PASS", "7 PASS", "8c PASS", "8d PASS", "8e PASS"],
+    PG: ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 PASS", "7 PASS", "8c PASS", "8d PASS"],
 }
 
 
@@ -546,6 +580,155 @@ def test_aks_local_admin_credentials_being_issued_is_a_finding(kit):
     assert state(kit)["group"] is False
 
 
+def test_postgresql_a_firewall_rule_is_a_finding(kit):
+    kit.env["SC_FIREWALL_RULE"] = "1"
+    done = run(kit, PG)
+    assert done.returncode == 3, done.stdout + done.stderr
+    assert "STEP 6 public-access-disabled: FINDING - PG-STD-001 failed on real Azure: the server has 1 firewall rule(s)." in done.stdout
+    assert state(kit)["group"] is False
+
+
+def test_postgresql_step_6_passes_on_disabled_public_access_and_says_the_list_was_refused(kit):
+    done = run(kit, PG)
+    assert done.returncode == 0, done.stdout + done.stderr
+    line = next(x for x in done.stdout.splitlines() if x.startswith("STEP 6 "))
+    assert line.startswith("STEP 6 public-access-disabled: PASS")
+    assert "refused to list the firewall rules" in line and "not proven empty" in line
+
+
+def test_postgresql_public_access_not_disabled_is_a_finding_and_the_refusal_is_not_accepted(kit):
+    kit.env["SC_PUBLIC_ACCESS"] = "Enabled"
+    done = run(kit, PG)
+    assert done.returncode == 3, done.stdout + done.stderr
+    assert "STEP 6 public-access-disabled: FINDING - PG-STD-001 failed on real Azure: public network access reads Enabled, not Disabled." in done.stdout
+    assert "firewall-rule" not in " ".join(calls(kit))
+    assert state(kit)["group"] is False
+
+
+def test_postgresql_an_empty_firewall_list_is_a_plain_pass(kit):
+    kit.env["SC_FIREWALL_LIST_OK"] = "1"
+    done = run(kit, PG)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "STEP 6 public-access-disabled: PASS - public network access reads Disabled and the CLI lists no firewall rules." in done.stdout
+
+
+def test_postgresql_an_unreadable_public_access_setting_is_a_fail(kit):
+    kit.env["SC_PUBLIC_ACCESS"] = ""
+    done = run(kit, PG)
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "STEP 6 public-access-disabled: FAIL - the CLI could not read the public network access setting." in done.stdout
+    assert "firewall-rule" not in " ".join(calls(kit))
+
+
+GUID_FOR_TEST = "00000000-0000-0000-0000-000000000002"
+LONG_UPN = "guest.person_example.test#EXT#@exampletenantname.onmicrosoft.test"
+
+
+def test_postgresql_an_administrator_name_over_63_characters_stops_in_prerequisites(kit):
+    assert len(LONG_UPN) > 63
+    kit.env["SC_UPN"] = LONG_UPN
+    done = run(kit, PG)
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "STEP 1 prerequisites: FAIL" in done.stdout
+    for name in ("PG_ENTRA_ADMIN_NAME", "PG_ENTRA_ADMIN_OBJECT_ID", "PG_ENTRA_ADMIN_TYPE"):
+        assert name in done.stdout + done.stderr
+    assert not any(line.startswith("terraform apply") for line in calls(kit))
+    assert state(kit)["group"] is False
+
+
+def test_postgresql_an_administrator_name_of_exactly_63_characters_is_left_alone(kit):
+    kit.env["SC_UPN"] = "a" * 63
+    done = run(kit, PG)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "STEP 1 prerequisites: PASS" in done.stdout
+
+
+def test_postgresql_a_long_name_set_by_the_operator_is_refused_too(kit):
+    kit.env.update(PG_ENTRA_ADMIN_OBJECT_ID=GUID_FOR_TEST, PG_ENTRA_ADMIN_NAME="g" * 64, PG_ENTRA_ADMIN_TYPE="Group")
+    done = run(kit, PG)
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "STEP 1 prerequisites: FAIL" in done.stdout
+
+
+def test_postgresql_step_6_waits_for_a_busy_server_to_be_ready(kit):
+    kit.env.update(SC_PG_BUSY="2", PG_WAIT_INTERVAL="0")
+    done = run(kit, PG)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "STEP 6 public-access-disabled: PASS" in done.stdout
+
+
+def test_postgresql_step_6_fails_clearly_when_the_server_never_gets_ready(kit):
+    kit.env.update(SC_PG_BUSY="100000", PG_WAIT_INTERVAL="0", PG_WAIT_SECONDS="1")
+    done = run(kit, PG)
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "STEP 6 public-access-disabled: FAIL - the server was not Ready after 1 seconds" in done.stdout
+    # Still busy at teardown, so the destroy fails too and the group is kept, loudly.
+    assert "STEP 8c destroy: FAIL - the server was not Ready after 1 seconds" in done.stdout
+    assert "STILL EXISTS" in done.stderr
+
+
+def test_postgresql_step_6_shows_why_the_cli_failed(kit):
+    kit.env.update(SC_FIREWALL_LIST_FAILS="1", PG_WAIT_INTERVAL="0")
+    done = run(kit, PG)
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "STEP 6 public-access-disabled: FAIL - public network access reads Disabled, but the firewall rule list failed" in done.stdout
+    assert "ServerIsBusy" in done.stdout + done.stderr
+
+
+def test_postgresql_destroy_is_retried_once_after_the_server_is_ready_again(kit):
+    kit.env.update(SC_DESTROY_FAILS_ONCE="1", PG_WAIT_INTERVAL="0")
+    done = run(kit, PG)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "STEP 8c destroy: PASS" in done.stdout
+    destroys = [c for c in calls(kit) if c.startswith("terraform apply ") and c.endswith(("/destroy.tfplan", "/destroy-retry.tfplan"))]
+    assert len(destroys) == 2
+    assert state(kit)["group"] is False
+
+
+def test_postgresql_destroy_that_fails_twice_is_a_fail_and_names_the_recovery_command(kit):
+    kit.env.update(SC_DESTROY_FAILS="1", PG_WAIT_INTERVAL="0")
+    given(kit, PG)
+    done = run(kit, PG)
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "STEP 8c destroy: FAIL - terraform destroy failed, and failed again on one retry." in done.stdout
+    assert "teardown.sh %s eastus 001 <subscription> --remove-leftovers" % PG in done.stderr
+
+
+@pytest.mark.parametrize("service", SERVICES)
+def test_only_the_postgresql_kit_applies_one_resource_at_a_time(kit, service):
+    done = run(kit, service)
+    assert done.returncode == 0, done.stdout + done.stderr
+    first = [c for c in calls(kit) if c.startswith("terraform apply ") and c.endswith("/plan.tfplan")]
+    assert len(first) == 1
+    assert ("-parallelism=1" in first[0]) == (service == PG)
+
+
+def test_postgresql_apply_that_hits_a_busy_server_is_retried_once_when_ready(kit):
+    kit.env.update(SC_APPLY_BUSY_ONCE="1", PG_WAIT_INTERVAL="0")
+    done = run(kit, PG)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "STEP 4 apply: PASS" in done.stdout
+    applies = [c for c in calls(kit) if c.startswith("terraform apply ") and c.endswith(("/plan.tfplan", "/apply-retry.tfplan"))]
+    assert len(applies) == 2 and all("-parallelism=1" in c for c in applies)
+    assert state(kit)["group"] is False
+
+
+def test_postgresql_apply_that_stays_busy_is_a_clear_fail_and_still_tears_down(kit):
+    kit.env.update(SC_APPLY_BUSY="1", PG_WAIT_INTERVAL="0")
+    done = run(kit, PG)
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "STEP 4 apply: FAIL - terraform apply failed, and failed again on one retry." in done.stdout
+    assert state(kit)["group"] is False
+
+
+def test_the_postgresql_kit_never_handles_a_database_password():
+    kit_files = "".join(p.read_text() for p in (KIT / PG).iterdir()) + (KIT / "lib.sh").read_text()
+    assert not re.search(r"admin[-_]password|administrator_login|PGPASSWORD|--password|random_password", kit_files, re.I)
+    values = json.loads((KIT / PG / f"{PG}.tfvars.json").read_text())
+    assert values["high_availability_mode"] is None and values["storage_mb"] == 32768
+    assert values["sku_name"].startswith("GP_")
+
+
 def test_aks_a_public_node_in_any_pool_fails_as_built(kit):
     kit.env["SC_PUBLIC_NODE"] = "1"
     done = run(kit, AKS)
@@ -620,7 +803,7 @@ def test_a_group_that_already_holds_something_is_refused_and_left_alone(kit, ser
     assert not any(line.startswith("terraform") or "create" in line for line in calls(kit))
 
 
-PRIMARY = {"virtual-network": "vnet", "container-registry": "acr", "key-vault": "kv", AKS: "aks"}
+PRIMARY = {"virtual-network": "vnet", "container-registry": "acr", "key-vault": "kv", AKS: "aks", PG: "pg"}
 OWNER_LOCK = "/subscriptions/x/resourceGroups/g/providers/Microsoft.Authorization/locks/owner-lock"
 
 
@@ -629,7 +812,7 @@ OWNER_LOCK = "/subscriptions/x/resourceGroups/g/providers/Microsoft.Authorizatio
     ({"tag": ""}, ["--remove-leftovers"], "lacks the tag"),
     ({"tag": "aac-event-hubs-test"}, ["--remove-leftovers"], "lacks the tag"),
     ({"res": ["FOREIGN"]}, ["--remove-leftovers"], "does not create"),
-    ({"res": ["PRIMARY"]}, [], "does not create"),
+    ({"res": ["PRIMARY"]}, [], "Run terraform destroy first"),
     ({"res": ["PRIMARY"], "locks": [OWNER_LOCK]}, ["--remove-leftovers"], "lock the kit did not create"),
 ])
 def test_teardown_refuses_before_any_delete(kit, service, changes, flags, message):
@@ -721,6 +904,17 @@ BUILT = {
         "agentPoolProfiles": [
             {"mode": mode, "minCount": count, "availabilityZones": ["1", "2", "3"], "enableNodePublicIP": False}
             for mode, count in (("System", 3), ("User", 2))]}},
+    # One document for each read in as-built.yaml, keyed by the read.
+    PG: {
+        "": {"tags": TAGS, "properties": {"network": {"publicNetworkAccess": "Disabled"},
+                                          "authConfig": {"activeDirectoryAuth": "Enabled", "passwordAuth": "Disabled"},
+                                          "backup": {"backupRetentionDays": 7}}},
+        "/firewallRules": {"value": []},
+        "/privateEndpointConnections": {"value": [
+            {"properties": {"privateLinkServiceConnectionState": {"status": "Approved"}}}]},
+        "/configurations/require_secure_transport": {"properties": {"value": "on"}},
+        "/configurations/ssl_min_protocol_version": {"properties": {"value": "TLSv1.2"}},
+    },
 }
 
 
@@ -743,13 +937,21 @@ BUILT = {
     (AKS, lambda d: d["properties"]["autoUpgradeProfile"].update(upgradeChannel="none"), "AKS-STD-005"),
     (AKS, lambda d: d["tags"].pop("owner"), "AKS-STD-008"),
     (AKS, lambda d: [p.update(enableNodePublicIP=True) for p in d["properties"]["agentPoolProfiles"]], "AKS-STD-009"),
+    (PG, lambda d: d[""]["properties"]["network"].update(publicNetworkAccess="Enabled"), "PG-STD-001"),
+    (PG, lambda d: d["/firewallRules"]["value"].append({"name": "rule"}), "PG-STD-001"),
+    (PG, lambda d: d["/privateEndpointConnections"]["value"].clear(), "PG-STD-002"),
+    (PG, lambda d: d["/configurations/require_secure_transport"]["properties"].update(value="off"), "PG-STD-003"),
+    (PG, lambda d: d["/configurations/ssl_min_protocol_version"]["properties"].update(value="TLSv1.1"), "PG-STD-003"),
+    (PG, lambda d: d[""]["properties"]["authConfig"].update(passwordAuth="Enabled"), "PG-STD-004"),
+    (PG, lambda d: d[""]["tags"].pop("owner"), "PG-STD-008"),
+    (PG, lambda d: d[""]["properties"]["backup"].update(backupRetentionDays=35), "PG-STD-010"),
 ])
 def test_as_built_passes_the_baseline_and_fails_a_change(service, change, requirement):
     spec, standard = mapping(service)
     built = json.loads(json.dumps(BUILT[service]))
 
     def failed():
-        outcomes = check_as_built.results(spec, standard, lambda read, version: built)
+        outcomes = check_as_built.results(spec, standard, lambda read, version: built[read] if service == PG else built)
         return [r for r, o in outcomes.items() if o.startswith("failed")]
 
     assert failed() == []
@@ -1104,3 +1306,14 @@ def test_setup_refuses_a_group_it_must_not_mark_before_changing_anything(setup, 
     assert done.returncode == 1
     assert "Nothing changed" in done.stderr
     assert changes(setup) == []
+
+
+@pytest.mark.parametrize("lower", [False, True])
+def test_postgresql_teardown_removes_the_server_by_id_then_the_group_whatever_the_type_case(kit, lower):
+    if lower:
+        kit.env["SC_LOWER_TYPES"] = "1"
+    given(kit, PG, res=["pg", "pe", "link", "zone", "vnet"])
+    done = teardown(kit, PG, "--remove-leftovers")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert any(line.startswith("az resource delete --ids id:pg ") for line in calls(kit))
+    assert state(kit)["group"] is False
