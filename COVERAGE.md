@@ -10,7 +10,7 @@ Generated from [architecture/resource-coverage.yaml](architecture/resource-cover
 
 The programme is the set of platform and technology topics agreed for delivery on 2026-12-08. They describe reusable platform capabilities, not complete workload solutions. Deliver them incrementally, starting with the ACR pilot. Priority is the delivery order the repository owner set where one exists, and a dash where none is set. A topic stays open until its architecture and applicable implementation, control, operational and validation evidence have been reviewed. Azure testing and deployment need separate authorisation. Diagrams remain placeholders for a later pass. Documents are not evidence of completed implementation or approval: only the Tested in Azure column, read from a recorded Azure test run, is evidence of a deployment.
 
-**31 topics.**
+**30 topics.**
 
 | Priority | Topic | Domain | Deployable | Status |
 | --- | --- | --- | :-: | --- |
@@ -18,7 +18,6 @@ The programme is the set of platform and technology topics agreed for delivery o
 | 2 | Container Registry | Containers | yes | built, not tested in Azure |
 | 3 | Event Hubs | Integration | yes | built, not tested in Azure |
 | 4 | Azure Monitor (incl. Application Insights) | Management | yes | reference architecture only |
-| 4 | Log Analytics workspace | Management | yes | built, not tested in Azure |
 | 5 | Identity and access (incl. managed identities) | Security | yes | reference architecture only |
 | 6 | Secrets and keys (Key Vault) | Security | yes | built, not tested in Azure |
 | 7 | Blob Storage | Data | yes | reference architecture only |
