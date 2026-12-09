@@ -4,7 +4,7 @@
 # shellcheck disable=SC2034,SC2154
 
 SVC_TITLE="Container Registry"
-SVC_RG="rg-aactest-acr-test-${location}-${suffix}"
+SVC_RG="rg-aactest-acr-test-${code}-${suffix}"
 SVC_MARKER=aac-container-registry-test
 SVC_PROVIDERS="Microsoft.ContainerRegistry"
 SVC_MODULE=containers/container-registry
@@ -25,7 +25,7 @@ SVC_DRIFT_ATTRIBUTE=anonymous_pull_enabled
 SVC_DRIFT_REQUIREMENT=ACR-STD-005
 
 # Registry names are global and take no hyphens.
-acr_name() { printf 'craactesttest%s%s' "$location" "$suffix"; }
+acr_name() { printf 'craactesttest%s%s' "$code" "$suffix"; }
 
 svc_prerequisites() { :; }
 
