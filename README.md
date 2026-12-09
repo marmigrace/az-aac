@@ -11,7 +11,9 @@
 
 **Turn architecture standards into code, so every Azure deployment is guarded by default.**
 
-*Where it's heading:* a reusable library where every Azure resource has a cited standard, a pattern, Terraform, and a policy that enforces it at runtime.
+**Status:** Active. The repository is being built in phases.
+
+*Where it's heading:* a reusable library where every Azure resource has a cited standard, a pattern, Terraform and a policy that enforces it at runtime.
 
 ## Table of Contents
 
@@ -27,7 +29,7 @@
 
 ## Overview
 
-Most Azure guidance stops at a diagram. Someone still has to decide what a "good" Key Vault looks like, write the Terraform, and then hope nobody changes it by hand. This repository joins those steps up: every resource standard says what must be true, a pattern shows how to build it, and a check proves it, first in the pull request and again at runtime in Azure Policy.
+Most Azure guidance stops at a diagram. Someone still has to decide what a "good" Key Vault looks like and write the Terraform. Then they hope nobody changes it by hand. This repository joins those steps up. Every resource standard says what must be true and a pattern shows how to build it. A check then proves it, first in the pull request and again at runtime in Azure Policy.
 
 ```mermaid
 flowchart LR
@@ -68,7 +70,7 @@ A script finds missing lines, but not yet in every pattern.
 
 Principles:
 
-- Use Terraform. Prefer pinned Azure Verified Modules (often `azapi`); use
+- Use Terraform. Prefer pinned Azure Verified Modules (often `azapi`). Use
   `azurerm` for resources written here.
 - Keep modules flat and grouped by Azure technical domain. Compose modules
   across domains only in the reference landing zone.
@@ -78,9 +80,9 @@ Principles:
   primary Microsoft Learn documentation.
 
 Each [resource standard](architecture/standards/README.md) line says what sets
-and checks it, or that nothing does, and may link the test or runbook behind it. `architecture/standards/all-resources/coverage.yaml` states what
+and checks it, or that nothing does. It may also link the test or runbook behind it. `architecture/standards/all-resources/coverage.yaml` states what
 each automated control does and does not check. `sources_checked` in a document's
-front matter is the date its cited sources were checked; it is not approval.
+front matter is the date its cited sources were checked. It is not approval.
 
 The repository is being built in phases. Examples have not been verified end to
 end and are not a substitute for service-specific design, security review,
@@ -92,11 +94,11 @@ operational readiness or validation in your own Azure environment.
 | :--------: | :-------------: | :-----------: | :----------: |
 | test cases | Terraform files | Rego policies | CI workflows |
 
-**Built with:** Terraform (AVM, azapi, azurerm) · Checkov · OPA/Rego · Azure Policy · Python validators · draw.io
+**Built with:** Terraform (AVM, azapi, azurerm), Checkov, OPA/Rego, Azure Policy, Python validators and draw.io
 
-- **Guardrails traced end to end:** each standard line says what sets it and what checks it, in the pull request and at runtime.
-- **Docs that can't rot quietly:** validators for links, ADRs, plain writing, traceability, names and README structure run on every change.
-- **Coverage generated, not claimed:** `COVERAGE.md` is built from a register by script, including an honest 0 for tested in Azure.
+- Each standard line says what sets it and what checks it, in the pull request and at runtime.
+- Validators for links, ADRs, plain writing, traceability, names and README structure run on every change.
+- `COVERAGE.md` is built from a register by script, including an honest 0 for tested in Azure.
 
 <sub>Counted from the repository on 9 December 2026: test cases are `def test_` functions, and other numbers are tracked files.</sub>
 
@@ -128,21 +130,21 @@ terraform test
 
 ## Repository Structure
 
-- `architecture/` — foundations,
+- `architecture/`: foundations,
   [resource standards](architecture/standards/README.md) (`standards/`),
   reference architectures, [patterns](architecture/patterns/README.md), ADRs, selection guidance,
   registers, guardrails, runbooks and
   [diagrams](architecture/diagrams/README.md).
-- `docs/` — [authoring standards](docs/standards/authoring-standards.md) and
+- `docs/`: [authoring standards](docs/standards/authoring-standards.md) and
   editable draw.io diagrams.
-- `infra/terraform/` — modules by domain, examples and the reference landing
+- `infra/terraform/`: modules by domain, examples and the reference landing
   zone.
-- `infra/policy-as-code/` — Checkov, OPA and Azure Policy controls.
-- `template/` and [`icons/`](icons/README.md) — document templates and diagram
+- `infra/policy-as-code/`: Checkov, OPA and Azure Policy controls.
+- `template/` and [`icons/`](icons/README.md): document templates and diagram
   icons.
-- `schemas/`, `scripts/` and `.github/` — register schemas, validators,
+- `schemas/`, `scripts/` and `.github/`: register schemas, validators,
   workflows and assistant guidance.
-- `.claude/` — project agents, skills and shared Claude Code settings.
+- `.claude/`: project agents, skills and shared Claude Code settings.
 
 ## Testing
 
@@ -158,7 +160,7 @@ are not part of pull request checks.
 
 ## Contributing
 
-Pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and
+Pull requests are welcome. One maintainer looks after this repository, so raise an issue first and open a pull request that closes it. Run `python scripts/check.py` before pushing. Read [CONTRIBUTING.md](CONTRIBUTING.md) and
 [AGENTS.md](AGENTS.md) first.
 
 ## Security
@@ -170,7 +172,7 @@ organisation-specific details.
 ## Licence
 
 This project's original material is released under the [MIT Licence](LICENSE).
-Microsoft icons are subject to their own limited-use terms; see the
+Microsoft icons are subject to their own limited-use terms. See the
 [icon catalogue](icons/README.md).
 
 ---

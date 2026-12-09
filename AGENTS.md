@@ -4,25 +4,25 @@
 
 Read [Start here](https://marmigrace.github.io/engineering-standards/start-here/) before you change anything. In short:
 
-1. **Intake first.** No work starts without an open issue raised through intake (the `intake` skill, or the [intake steps](https://marmigrace.github.io/engineering-standards/delivery/linked-issues/#raising-issues-through-intake)). Related issues share a `bundle:<name>` label.
-2. **One ready issue at a time.** Take a `status:ready` issue with the `work-an-issue` skill, or claim it by hand, and branch from the default branch.
-3. **Names and code.** Follow [naming](https://marmigrace.github.io/engineering-standards/delivery/naming-and-versioning/) and the [language profiles](https://marmigrace.github.io/engineering-standards/delivery/language-profiles/) for Python, TypeScript and JavaScript, Bash and Terraform.
-4. **Check before you push.** Run `python3 scripts/check.py`. CI runs the baseline check on every pull request.
-5. **Pull request.** Draft PR into the default branch, fill in the template, one `Closes #n` line per issue. Never merge your own PR.
-6. **Private layer.** The private [engineering guide](https://github.com/marmigrace/engineering-guide) adds or tightens rules on top of the public standard, and is the home of the `intake` and `work-an-issue` skills. Read it after the public standard.
+1. No work starts without an open issue raised through intake (the `intake` skill, or the [intake steps](https://marmigrace.github.io/engineering-standards/delivery/linked-issues/#raising-issues-through-intake)). Related issues share a `bundle:<name>` label.
+2. Work one ready issue at a time. Take a `status:ready` issue with the `work-an-issue` skill or claim it by hand, then branch from the default branch.
+3. Follow [naming](https://marmigrace.github.io/engineering-standards/delivery/naming-and-versioning/) and the [language profiles](https://marmigrace.github.io/engineering-standards/delivery/language-profiles/) for Python, TypeScript and JavaScript, Bash and Terraform.
+4. Check before you push. Run `python3 scripts/check.py`. CI runs the baseline check on every pull request.
+5. Open a draft PR into the default branch, fill in the template and add one `Closes #n` line per issue. Never merge your own PR.
+6. The private [engineering guide](https://github.com/marmigrace/engineering-guide) adds or tightens rules on top of the public standard, and is the home of the `intake` and `work-an-issue` skills. Read it after the public standard.
 
 ## Purpose and boundaries
 
 This repository provides public-safe Azure architecture guidance and Terraform
 examples. Keep all examples generic: never add credentials, subscription or
-tenant identifiers, private endpoints or addresses, employer-specific names, or
+tenant identifiers, private endpoints or addresses, employer-specific names or
 internal project codes.
 
 Use Terraform for infrastructure. Prefer an
 [Azure Verified Module](https://azure.github.io/Azure-Verified-Modules/) where
 one fits, pinned to an exact version, with the provider that module requires
 (often `azapi`). Use `azurerm` for resources written in this repository. A
-policy check must match the resource types the module really creates. Keep
+policy check must match the resource types the module creates. Keep
 Terraform
 modules flat beneath `infra/terraform/modules/<domain>/<service>/`. Modules
 must not call sibling modules. Compose across domains only in
@@ -30,20 +30,20 @@ must not call sibling modules. Compose across domains only in
 
 Treat architecture guardrails as a complete lifecycle: each
 `architecture/standards/all-resources/GR-xxx.md` must have a matching Checkov check, OPA
-policy and `*_test.rego` unit tests, and Azure Policy definition. Keep their
+policy and `*_test.rego` unit tests. It must also have a matching Azure Policy definition. Keep their
 identifiers and intent aligned.
 
 ## Organisation neutral
 
 Write for any organisation using Azure. Use generic roles, not team, board or
 product names from one organisation. Region, naming, tag values, targets,
-approvals and risk acceptance are inputs the adopting organisation supplies;
-mark them as such instead of choosing them.
+approvals and risk acceptance are inputs the adopting organisation supplies.
+Mark them as such instead of choosing them.
 
 ## Language and documentation
 
 - Write naturally in plain Australian English for the intended audience. Use
-  clear headings and direct language; explain necessary jargon and avoid filler.
+  clear headings and direct language. Explain necessary jargon and avoid filler.
 - Follow applicable Microsoft guidance across Azure architecture, ADRs,
   patterns, infrastructure, controls, operations and
   validation. Base community defaults on that guidance. Where guidance is
@@ -51,18 +51,18 @@ mark them as such instead of choosing them.
   present a recommendation as a Microsoft requirement. Document justified
   deviations and their trade-offs.
 - Prefer primary Microsoft Learn documentation for Azure product claims. Link
-  directly to the relevant source, check that it supports the claim, and
-  distinguish verified behaviour from design recommendations. Mark claims
+  directly to the relevant source and check that it supports the claim.
+  Distinguish verified behaviour from design recommendations. Mark claims
   unverified when their sources cannot be checked.
 - Ground product claims in the [source register](sources/README.md): reuse a
   registered page where one fits, and add any new page as a candidate. Only a
   person approves a source.
-- Do not invent references, requirements, decisions, approvals, or evidence.
-- State assumptions, limitations, and operational responsibilities. Do not
+- Do not invent references, requirements, decisions, approvals or evidence.
+- State assumptions, limitations and operational responsibilities. Do not
   imply an example is production-ready without documenting what operators must
   configure and verify.
 - Use Markdown for human guidance, YAML for registers, JSON Schema for
-  validation contracts, and Terraform for infrastructure definitions.
+  validation contracts and Terraform for infrastructure definitions.
 
 ## Authoring standards
 
@@ -79,10 +79,10 @@ file or workflow, read
 
 - Make small, reviewable changes and follow existing repository conventions.
 - Read the relevant context and reuse existing guidance or implementation before
-  adding new tools, dependencies, or abstractions.
+  adding new tools, dependencies or abstractions.
 - Validate changes with the narrowest relevant repository check. Do not claim a
   check passed unless it was run successfully.
-- Keep secrets, state files, local settings, generated output, and environment-
+- Keep secrets, state files, local settings, generated output and environment-
   specific values out of version control.
 - Do not silently weaken a guardrail or convert a validation failure into a
   success-shaped result. Explain any unavoidable gap.
@@ -93,9 +93,9 @@ file or workflow, read
 
 ## Role boundaries
 
-- The solution architect owns architecture documents, ADRs, and YAML registers.
+- The solution architect owns architecture documents, ADRs and YAML registers.
 - The Terraform engineer owns Terraform and policy-as-code implementation.
-- The security policy reviewer is read-only and reports findings; it does not
+- The security policy reviewer is read-only and reports findings and does not
   modify files.
 - The evidence verifier checks Azure product claims against primary Microsoft
   Learn sources and reports citations and uncertainty.
