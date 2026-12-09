@@ -7,13 +7,13 @@
 . "$(dirname "${BASH_SOURCE[0]}")/config.sh"
 
 # shellcheck disable=SC2034
-SERVICES="event-hubs virtual-network container-registry key-vault kubernetes-service"
+SERVICES="event-hubs virtual-network container-registry key-vault kubernetes-service postgresql-flexible-server"
 # Resources with no kit yet. Only setup-groups.sh reads this list, so the test
 # identity has access to their groups before the kit exists. run.sh,
 # prerequisites.sh and teardown.sh do not know these names and refuse them.
 # When a kit is added, move the name from here to SERVICES and to load_service.
 # shellcheck disable=SC2034
-ACCESS_ONLY="postgresql log-analytics managed-identity blob-storage service-bus container-apps azure-sql app-service functions api-management"
+ACCESS_ONLY="log-analytics managed-identity blob-storage service-bus container-apps azure-sql app-service functions api-management"
 
 # Set $code from $location, or say why not and return 1. Names use the code,
 # never the region word. A location that config.sh does not list is refused.
@@ -57,7 +57,7 @@ export_workspace_id() {
 # reads $service, $location and $suffix. It loads no kit, so a name in
 # ACCESS_ONLY is still an unknown service to load_service.
 # SVC_HAS_LOCK is 1 where the test will make a delete lock. The standards for
-# PostgreSQL, Blob Storage, Service Bus, API Management and Azure SQL require a
+# Blob Storage, Service Bus, API Management and Azure SQL require a
 # CanNotDelete lock. Container Apps, App Service and Functions have no lock
 # requirement in a standard yet, so 1 is a placeholder to confirm when the kit is
 # written. Log Analytics and managed identity have no standard, so they get 0.
@@ -65,9 +65,6 @@ export_workspace_id() {
 load_access_only() {
   SVC_HAS_LOCK=1
   case $service in
-    postgresql)
-      SVC_RG="rg-aactest-postgresql-test-${code}-${suffix}"
-      SVC_PROVIDERS="Microsoft.DBforPostgreSQL Microsoft.Network Microsoft.Authorization" ;;
     log-analytics)
       SVC_RG="rg-aactest-law-test-${code}-${suffix}"
       SVC_PROVIDERS="Microsoft.OperationalInsights Microsoft.Insights"
@@ -107,7 +104,7 @@ load_access_only() {
 load_service() {
   # shellcheck disable=SC2154
   case $service in
-    event-hubs | virtual-network | container-registry | key-vault | kubernetes-service) ;;
+    event-hubs | virtual-network | container-registry | key-vault | kubernetes-service | postgresql-flexible-server) ;;
     *) return 1 ;;
   esac
   # Set only by a service that needs them. Cleared so one service's value never

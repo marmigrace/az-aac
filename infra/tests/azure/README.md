@@ -51,7 +51,7 @@ with the region. `scripts/check_names.py` lists the same exceptions.
    infra/tests/azure/setup-groups.sh "<subscription name>"
    ```
 
-   It creates and tags the fifteen test groups (five with a kit, ten without, see
+   It creates and tags the fifteen test groups (six with a kit, nine without, see
    [Groups with no kit yet](#groups-with-no-kit-yet)), gives the identity
    **Contributor** on each, and gives it the lock role on the groups where a
    test makes a delete lock.
@@ -97,10 +97,11 @@ test groups come from the other roles above.
 | `container-registry` | `rg-aactest-acr-test-<code>-<suffix>` | [Container Registry](container-registry/README.md) |
 | `key-vault` | `rg-aactest-kv-test-<code>-<suffix>` | [Key Vault](key-vault/README.md) |
 | `kubernetes-service` | `rg-aacaks-test-<code>-<suffix>` | [Kubernetes Service](kubernetes-service/README.md) |
+| `postgresql-flexible-server` | `rg-aactest-postgresql-test-<code>-<suffix>` | [PostgreSQL](postgresql-flexible-server/README.md) |
 
 ### Groups with no kit yet
 
-`setup-groups.sh` also makes and tags the groups for ten resources that have no
+`setup-groups.sh` also makes and tags the groups for nine resources that have no
 kit. The identity has **Contributor** on each, and the lock role where the
 resource gets a delete lock, so access is ready before the kit is written. The
 list is `ACCESS_ONLY` in `lib.sh`. These names are not runnable. `run.sh`,
@@ -108,7 +109,6 @@ list is `ACCESS_ONLY` in `lib.sh`. These names are not runnable. `run.sh`,
 
 | Resource | Resource group | Lock role |
 | --- | --- | --- |
-| `postgresql` | `rg-aactest-postgresql-test-<code>-<suffix>` | Yes |
 | `log-analytics` | `rg-aactest-law-test-<code>-<suffix>` | No |
 | `managed-identity` | `rg-aactest-mi-test-<code>-<suffix>` | No |
 | `blob-storage` | `rg-aactest-blob-test-<code>-<suffix>` | Yes |
@@ -163,7 +163,7 @@ with Checkov. Run from the repository root, one service at a time:
 export AZURE_CONFIG_DIR=<your profile directory for the test subscription>
 WORK=<a directory outside the repository that does not exist yet>
 . infra/tests/azure/config.sh
-for service in event-hubs virtual-network container-registry key-vault kubernetes-service; do
+for service in event-hubs virtual-network container-registry key-vault kubernetes-service postgresql-flexible-server; do
   infra/tests/azure/run.sh "$service" "$TEST_LOCATION" "$TEST_SUFFIX" "<subscription name or ID>" "$WORK/$service" --keep-group
 done
 ```
@@ -207,7 +207,7 @@ and logs with real resource IDs. Do not copy them into this repository.
 | 3 | policy-checks | The expected resource types are in the plan, OPA denies nothing and Checkov passes. Otherwise nothing is applied |
 | 4 | apply | The saved plan applies as planned |
 | 5 | as-built | Azure's settings match the requirements in `<service>/as-built.yaml` |
-| 6 | per service | A delete is refused (Event Hubs, Container Registry, Key Vault), or a local administrator credential is refused (AKS) |
+| 6 | per service | A delete is refused (Event Hubs, Container Registry, Key Vault), a local administrator credential is refused (AKS), or public network access reads Disabled and no firewall rule is listed (PostgreSQL) |
 | 7 | drift | A hand change is caught by plan and as-built, then fixed |
 | 8 | destroy and clean up | Nothing is left behind. For AKS, 8e shows the node group has gone |
 
