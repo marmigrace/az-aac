@@ -279,3 +279,26 @@ run "MI_STD_005_two_credentials_apply_under_the_identity" {
     error_message = "MI-STD-005: each credential belongs to the identity, and no extra credential is made."
   }
 }
+
+run "MI_STD_006_exact_subject_reaches_the_credential" {
+  command = plan
+  variables {
+    federated_credentials = [{
+      name    = "fic-example-001"
+      issuer  = "https://issuer.example.test"
+      subject = "repo:example/one-workload:environment:test"
+    }]
+  }
+  assert {
+    condition     = azurerm_federated_identity_credential.slot_01[0].subject == "repo:example/one-workload:environment:test"
+    error_message = "MI-STD-006: the credential must carry the exact subject it was given, unchanged."
+  }
+}
+
+run "MI_STD_019_tags_reach_the_identity" {
+  command = plan
+  assert {
+    condition     = azurerm_user_assigned_identity.this.tags == var.tags
+    error_message = "MI-STD-019: the identity must carry the four required tags with the values given."
+  }
+}

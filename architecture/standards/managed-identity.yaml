@@ -135,6 +135,7 @@ requirements:
     gap: The record is the adopter's. Nothing compares the record with Azure. Learn was opened at the federation considerations page for the limits. The create trust page was not opened.
 
   - id: MI-STD-006
+    set_by: infra/terraform/modules/security/managed-identity
     topic: identity
     level: must
     statement: "Limit each federated credential to the exact subject of one workload."
@@ -309,6 +310,7 @@ requirements:
     gap: A module and an example root exist. The module creates federated credentials one at a time, each depending on the one before it, but creates no role assignments, so those stay the adopter's input. Tests use mock providers, no plan has been run in Azure, and whether the order avoids HTTP 409 in Azure is untested.
 
   - id: MI-STD-019
+    set_by: infra/terraform/modules/security/managed-identity
     topic: cost
     level: must
     statement: "Tag the identity with the four required keys: cost_centre, owner, environment and data_classification."

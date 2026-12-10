@@ -105,7 +105,7 @@ as a set, are proven in
 | MI-STD-005 | `MI_STD_005_*` | `test_mi_std_005_*` |
 | MI-STD-002 | None | `test_mi_std_002_module_creates_no_role_assignment` (plan test only. It proves the module creates no role assignment resource) |
 | MI-STD-004 | None | None. No test checks it, and the module has no resource that makes a secret |
-| MI-STD-006 | `MI_STD_006_wildcard_subject_rejected`, `MI_STD_006_blank_subject_rejected`, `MI_STD_005_subject_of_601_characters_rejected` | None. The module rejects a wildcard, a blank subject and a subject over 600 characters. Nothing checks that a subject names one workload |
+| MI-STD-006 | `MI_STD_006_*`, `MI_STD_005_subject_of_601_characters_rejected` | None. The module rejects a wildcard, a blank subject and a subject over 600 characters. Nothing checks that a subject names one workload |
 | MI-STD-014 | `MI_STD_014_*` | `test_mi_std_014_*` |
 | MI-STD-017 | `MI_STD_017_*` | None |
 | MI-STD-018 | None | `test_mi_std_018_*` (the credential order) |

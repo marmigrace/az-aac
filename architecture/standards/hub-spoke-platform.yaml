@@ -260,7 +260,8 @@ requirements:
     rationale: Recovery needs a recorded configuration, and a hand-built hub cannot be rebuilt in order.
     verify: "A plan from the stored code and protected state shows no changes against the live resources."
     exception: >-
-      Peerings and route tables are built by hand until code exists. The
+      Route tables, and any peering made outside the reference landing zone
+      root, are built by hand until code exists. The
       network owner accepts this with a replacement date [your: date code
       replaces the record]. Until then keep a dated record of the exact commands
       run, or an ARM or Bicep export, and compare it with the live resources.
@@ -269,7 +270,7 @@ requirements:
     waf: ["RE:09", "OE:05"]
     proven_by:
       - architecture/runbooks/hub-spoke-platform.md
-    gap: "Only the VNet and its subnets have code. Peerings, route tables and hub services do not. Until code exists, the command record or export is an interim substitute that this change adds. It is a weaker control than code. The network owner must accept it and set the date by which code replaces it. That acceptance is not recorded here."
+    gap: "The VNets, subnets and peerings have code in the reference landing zone root, tested only with mock providers. Route tables and hub services do not. Until code exists, the command record or export is an interim substitute that this change adds. It is a weaker control than code. The network owner must accept it and set the date by which code replaces it. That acceptance is not recorded here."
 
   - id: HUB-STD-017
     topic: recovery
