@@ -31,32 +31,10 @@
 
 Most Azure guidance stops at a diagram. Someone still has to decide what a "good" Key Vault looks like and write the Terraform. Then they hope nobody changes it by hand. This repository joins those steps up. Every resource standard says what must be true and a pattern shows how to build it. A check then tests it, first in the pull request and again at runtime in Azure Policy once your organisation assigns the definitions.
 
-```mermaid
-flowchart LR
-  subgraph guidance["Guidance: architecture/"]
-    ra["Reference architecture"]
-    std["Resource standard"]
-    pat["Pattern"]
-    gr["Guardrails for all resources"]
-  end
-  subgraph impl["Implementation: infra/"]
-    mod["Terraform module and tests"]
-    pol["Policy checks: Checkov, OPA, Azure Policy"]
-  end
-  subgraph ops["Operation and proof"]
-    run["Runbook"]
-    test["Azure test"]
-  end
-  ra --> std --> pat
-  pat --> mod
-  std --> mod
-  std --> pol
-  gr --> pol
-  mod -->|"plan checked by"| pol
-  std --> run
-  mod --> test
-  test -.->|"read back against"| std
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/overview-dark.excalidraw.svg">
+  <img alt="Overview: Guardrails for all resources, Reference architecture, Policy checks: Checkov, OPA, Azure Policy, Resource standard, Pattern, Terraform module and tests, Runbook, Azure test" src="./docs/diagrams/overview-light.excalidraw.svg">
+</picture>
 
 <!-- coverage-summary:start -->
 | Resources mapped | Reference architectures | Patterns | Terraform modules | Resource standards | Runbooks | Tested in Azure |
@@ -120,31 +98,10 @@ service has got.
 
 Solid arrows mean "feeds into". Dotted arrows mean "is checked against".
 
-```mermaid
-flowchart TD
-  ms["Microsoft Learn guidance"]
-  src["Source register: a person approves each source"]
-  ra["Reference architecture: what to use and why"]
-  std["Resource standard: numbered requirements"]
-  gr["Guardrails for all resources: GR-xxx"]
-  pat["Pattern: one configuration to build"]
-  mod["Terraform module and its tests"]
-  pol["Policy checks: Checkov, OPA, Azure Policy"]
-  run["Runbook: how to operate it"]
-  test["Azure test: deploy, read back, drift, teardown"]
-  ms --> src --> ra
-  ra --> std
-  ra --> pat
-  std --> pat
-  std --> mod
-  pat --> mod
-  std --> pol
-  gr --> pol
-  mod --> pol
-  std --> run
-  mod --> test
-  test -.->|"read back against"| std
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/how-the-pieces-fit-together-dark.excalidraw.svg">
+  <img alt="How the pieces fit together: Microsoft Learn guidance, Guardrails for all resources: GR-xxx, Source register: a person approves each source, Policy checks: Checkov, OPA, Azure Policy, Reference architecture: what to use and why, Resource standard: numbered requirements, and more" src="./docs/diagrams/how-the-pieces-fit-together-light.excalidraw.svg">
+</picture>
 
 Terms used on this page:
 
@@ -195,25 +152,10 @@ page and, where one is allowed, an exception. Other requirements follow the same
 path. Not every one has a policy check. The standard row says what, if
 anything, checks it.
 
-```mermaid
-flowchart LR
-  subgraph written["Written in the repository"]
-    row["Standard row EH-STD-004"]
-    mod["Module turns SAS off. Test run EH_STD_004_sas_off reads the planned value"]
-    pat["Pattern records it as Inherited"]
-    run["Runbook step checks that no SAS rules exist"]
-  end
-  subgraph proved["Proved in Azure"]
-    live["Azure test reads the deployed namespace back"]
-  end
-  row --> mod
-  row --> pat
-  row --> run
-  mod --> live
-  c1["check_pattern_standards.py"] -.-> pat
-  c2["check_traceability.py"] -.-> mod
-  c3["check_as_built.py"] -.-> live
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/follow-one-requirement-through-the-chain-dark.excalidraw.svg">
+  <img alt="Follow one requirement through the chain: check_pattern_standards.py, check_traceability.py, Standard row EH-STD-004, check_as_built.py, Pattern records it as Inherited, Module turns SAS off. Test run EH_STD_004_sas_off reads the planned value, Runbook step checks that no SAS rules exist, and more" src="./docs/diagrams/follow-one-requirement-through-the-chain-light.excalidraw.svg">
+</picture>
 
 If someone rewords a requirement, the pattern, module and runbook that cite it
 are flagged until a person other than the author reviews them again.
@@ -249,27 +191,10 @@ creates the test groups and the identity's roles. The
 deletes and which services have a kit. Each kit's own README says whether it
 has run in Azure.
 
-```mermaid
-sequenceDiagram
-  participant P as Person
-  participant K as Test kit run.sh
-  participant A as Azure test subscription
-  participant C as Policy and as-built checks
-  P->>K: run.sh with service, region, suffix, subscription and work dir
-  K->>A: 1 Refuse a non-empty group, then create the tagged group and prerequisites
-  K->>K: 2 terraform plan: adds resources, changes and destroys nothing
-  K->>C: 3 OPA and Checkov read the plan
-  C-->>K: Pass, or stop before any apply
-  K->>A: 4 terraform apply
-  K->>C: 5 As-built check reads each resource back
-  C-->>K: Pass or fail per requirement
-  K->>A: 6 Service-specific step, for example try to delete a locked resource
-  K->>A: 7a Kit changes one setting by hand
-  K->>C: 7b Plan and as-built check must both see the change
-  K->>A: 7c Apply the fix, then plan and as-built check are clean
-  K->>A: 8 Destroy the resources, then the group
-  K-->>P: One line per step: PASS, FAIL, FINDING or SKIP
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/what-an-azure-test-does-dark.excalidraw.svg">
+  <img alt="What an Azure test does: Person, Person, Test kit run.sh, Test kit run.sh, Azure test subscription, Azure test subscription, Policy and as-built checks, Policy and as-built checks" src="./docs/diagrams/what-an-azure-test-does-light.excalidraw.svg">
+</picture>
 
 ### Drift: keeping the code and the cloud true
 
@@ -307,23 +232,10 @@ identity, because it should not depend on an agent session.
 Drift is an operations matter, but the outcome is for the repository: the code,
 the standard and Azure end up agreeing again, with a record of why.
 
-```mermaid
-flowchart TD
-  d["1 Detect: a check fails or a person notices"]
-  c["2 Classify: did Azure move, or did the guidance move?"]
-  w{"3 Which side is right?"}
-  r["4a Restore: apply the code again"]
-  u["4b Update top down: standard, pattern, module and tests, policy, runbook"]
-  p["5 Prove: plan is clean, as-built check passes, offline checks pass"]
-  l["6 Record: pull request, review, new dates and evidence"]
-  d --> c --> w
-  w -->|"The code and standard are right"| r
-  w -->|"The change is right or the guidance moved"| u
-  r --> p
-  u --> p
-  p -->|"still failing"| c
-  p --> l
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/the-drift-lifecycle-dark.excalidraw.svg">
+  <img alt="The drift lifecycle: 1 Detect: a check fails or a person notices, 2 Classify: did Azure move, or did the guidance move?, 3 Which side is right?, 4b Update top down: standard, pattern, module and tests, policy, runbook, 4a Restore: apply the code again, and more" src="./docs/diagrams/the-drift-lifecycle-light.excalidraw.svg">
+</picture>
 
 1. **Detect.** Use the table above. Today a person runs most detectors.
 2. **Classify.** Decide the direction. A resource that differs from the code is
@@ -349,13 +261,10 @@ that your organisation sets.
 Each document states a maturity. [Start here](START-HERE.md#adopting-this-in-your-organisation)
 describes each level.
 
-```mermaid
-stateDiagram-v2
-  [*] --> Planned
-  Planned --> Guidance: document written from Microsoft guidance
-  Guidance --> Buildable: Terraform and automated controls exist
-  Buildable --> Verified: tested in Azure with date and evidence
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/how-a-service-matures-dark.excalidraw.svg">
+  <img alt="How a service matures: Planned, Guidance, Buildable, Verified" src="./docs/diagrams/how-a-service-matures-light.excalidraw.svg">
+</picture>
 
 One resource is done when all of these exist:
 
@@ -369,19 +278,10 @@ One resource is done when all of these exist:
 
 ### How a change gets in
 
-```mermaid
-flowchart LR
-  t["Issue"]
-  b["Branch with one small change"]
-  o["Offline checks: python scripts/check.py"]
-  r["Review by someone other than the author"]
-  a["Reviewer runs --accept, recorded in scripts/requirements_reviewed.json"]
-  p["Pull request that closes the issue"]
-  m["A person merges"]
-  t --> b --> o --> r --> a --> p --> m
-  o -->|"fails: fix and rerun"| b
-  r -->|"findings: fix and review again"| b
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/how-a-change-gets-in-dark.excalidraw.svg">
+  <img alt="How a change gets in: Issue, Branch with one small change, Offline checks: python scripts/check.py, Review by someone other than the author, Reviewer runs --accept, recorded in scripts/requirements_reviewed.json, Pull request that closes the issue, A person merges" src="./docs/diagrams/how-a-change-gets-in-light.excalidraw.svg">
+</picture>
 
 The scripts cannot tell who reviewed, so the rule rests on people. Only a
 person approves a source or merges a pull request. Read
