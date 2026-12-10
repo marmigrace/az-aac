@@ -4,11 +4,13 @@ import re
 import sys
 from datetime import date
 
+import coverage_charts
 from repo_docs import ROOT, finish, front_matter, load_yaml, schema_errors
 
 REGISTER = "architecture/resource-coverage.yaml"
 SCHEMA = "resource-coverage.schema.json"
 OUTPUT = "COVERAGE.md"
+CHARTS_DIR = "assets/coverage"
 SINGLE = ("architecture", "module", "standard", "runbook")
 HEADINGS = (
     "Resource", "RA", "Patterns", "Terraform", "Deploy root", "Policy checks",
@@ -203,6 +205,21 @@ def readme_problems(readme, cells, today=None):
     return problems, readme[:start] + summary_block(cells, today) + readme[end:]
 
 
+SUMMARY_ALT = (
+    "Bar chart of how many resources have each layer, and where the programme topics stand. "
+    "The numbers are in the line above."
+)
+DOMAIN_ALT = "Grid of domains against layers, showing how many resources in each domain have each layer."
+
+
+def picture(name, alt):
+    """A picture element that shows the dark chart in dark mode."""
+    return (
+        f'<picture>\n  <source media="(prefers-color-scheme: dark)" srcset="{CHARTS_DIR}/{name}-dark.svg">\n'
+        f'  <img src="{CHARTS_DIR}/{name}-light.svg" width="100%" alt="{alt}">\n</picture>'
+    )
+
+
 def render(register, coverage, root):
     rows = [(row["domain"], row_cells(row, coverage, root)) for row in register["resources"]]
     cells = [c for _, c in rows]
@@ -228,6 +245,13 @@ def render(register, coverage, root):
         f"{sum(int(c[2]) for c in cells if c[2] != '–')} patterns, {count(3)} Terraform modules, "
         f"{count(5)} with policy checks, {count(6)} resource standards, "
         f"{count(8)} runbooks, {count(10)} tested in Azure.",
+        "",
+        picture("summary", SUMMARY_ALT),
+        "",
+        picture("by-domain", DOMAIN_ALT),
+        "",
+        "Jump to: [Programme](#programme)"
+        + "".join(f" · [{d}](#{d.lower()})" for d in dict.fromkeys(d for d, _ in rows)),
         *programme_lines(register),
     ]
     domain = None
@@ -245,6 +269,18 @@ def render(register, coverage, root):
     return "\n".join(lines) + "\n"
 
 
+def charts(register, coverage, root):
+    """Return {path: svg} for the coverage charts, a light and a dark version of each."""
+    rows = [(row["domain"], row_cells(row, coverage, root)) for row in register["resources"]]
+    topics = [r for r in register["resources"] if r.get("programme")]
+    statuses = [status(r, r.get("azure_proof")) for r in topics]
+    out = {}
+    for mode in coverage_charts.MODES:
+        out[f"{CHARTS_DIR}/summary-{mode}.svg"] = coverage_charts.summary_svg([c for _, c in rows], statuses, mode)
+        out[f"{CHARTS_DIR}/by-domain-{mode}.svg"] = coverage_charts.domain_svg(rows, mode)
+    return out
+
+
 def main():
     register = load_yaml(ROOT / REGISTER)
     coverage = load_yaml(ROOT / "architecture/standards/all-resources/coverage.yaml")
@@ -255,8 +291,12 @@ def main():
     readme = ROOT / README
     text = readme.read_text(encoding="utf-8")
     readme_found, rewritten = readme_problems(text, cells)
+    images = charts(register, coverage, ROOT)
     if "--write" in sys.argv:
         output.write_text(table, encoding="utf-8")
+        for path, svg in images.items():
+            (ROOT / path).parent.mkdir(parents=True, exist_ok=True)
+            (ROOT / path).write_text(svg, encoding="utf-8")
         if rewritten != text:
             readme.write_text(rewritten, encoding="utf-8")
         elif readme_found:
@@ -264,6 +304,9 @@ def main():
     else:
         if not output.exists() or output.read_text(encoding="utf-8") != table:
             found.append(f"{OUTPUT}: table is out of date")
+        for path, svg in images.items():
+            if not (ROOT / path).exists() or (ROOT / path).read_text(encoding="utf-8") != svg:
+                found.append(f"{path}: chart is out of date")
         found += readme_found
     finish(found, "resource coverage")
 
