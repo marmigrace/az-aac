@@ -33,7 +33,7 @@ Most Azure guidance stops at a diagram. Someone still has to decide what a "good
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/overview-dark.excalidraw.svg">
-  <img alt="Overview: Guardrails for all resources. Reference architecture. Policy checks: Checkov, OPA, Azure Policy. Resource standard. Pattern. Terraform module and tests. Runbook. Azure test" src="./docs/diagrams/overview-light.excalidraw.svg">
+  <img alt="Three groups. Guidance (architecture/): reference architecture, resource standard, pattern, and guardrails for all resources. Implementation (infra/): the Terraform module and tests, and policy checks (Checkov, OPA, Azure Policy). Operation and proof: the runbook and the Azure test. The reference architecture leads to the standard, then the pattern. The pattern and the standard feed the module. The standard and the guardrails feed the policy checks, which check the module's plan. The standard feeds the runbook. The module is deployed by the Azure test, which reads the result back against the standard." src="./docs/diagrams/overview-light.excalidraw.svg">
 </picture>
 
 <!-- coverage-summary:start -->
@@ -100,7 +100,7 @@ Solid arrows mean "feeds into". Dotted arrows mean "is checked against".
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/how-the-pieces-fit-together-dark.excalidraw.svg">
-  <img alt="How the pieces fit together: Microsoft Learn guidance. Guardrails for all resources: GR-xxx. Source register: a person approves each source. Policy checks: Checkov, OPA, Azure Policy. Reference architecture: what to use and why. Resource standard: numbered requirements. And more" src="./docs/diagrams/how-the-pieces-fit-together-light.excalidraw.svg">
+  <img alt="Top to bottom: Microsoft Learn guidance goes into the source register, where a person approves each source. Approved sources feed the reference architecture (what to use and why), which leads to the resource standard (numbered requirements) and the pattern (one configuration to build). The standard also shapes the pattern. The standard and the pattern feed the Terraform module and its tests. The standard, the guardrails (GR-xxx) and the module feed the policy checks (Checkov, OPA, Azure Policy). The standard feeds the runbook. The module goes to the Azure test (deploy, read back, drift, teardown), which reads back against the standard." src="./docs/diagrams/how-the-pieces-fit-together-light.excalidraw.svg">
 </picture>
 
 Terms used on this page:
@@ -154,7 +154,7 @@ anything, checks it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/follow-one-requirement-through-the-chain-dark.excalidraw.svg">
-  <img alt="Follow one requirement through the chain: check_pattern_standards.py. check_traceability.py. Standard row EH-STD-004. check_as_built.py. Pattern records it as Inherited. Module turns SAS off. Test run EH_STD_004_sas_off reads the planned value. Runbook step checks that no SAS rules exist. And more" src="./docs/diagrams/follow-one-requirement-through-the-chain-light.excalidraw.svg">
+  <img alt="Standard row EH-STD-004 is written into three places in the repository: the module turns SAS off and test EH_STD_004_sas_off reads the planned value, the pattern records the row as Inherited, and a runbook step checks that no SAS rules exist. The module is then proved in Azure, where the Azure test reads the deployed namespace back. Dashed lines show the checks: check_pattern_standards.py checks the pattern, check_traceability.py checks the module and check_as_built.py checks the deployed namespace." src="./docs/diagrams/follow-one-requirement-through-the-chain-light.excalidraw.svg">
 </picture>
 
 If someone rewords a requirement, the pattern, module and runbook that cite it
@@ -193,7 +193,7 @@ has run in Azure.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/what-an-azure-test-does-dark.excalidraw.svg">
-  <img alt="What an Azure test does: Person. Person. Test kit run.sh. Test kit run.sh. Azure test subscription. Azure test subscription. Policy and as-built checks. Policy and as-built checks" src="./docs/diagrams/what-an-azure-test-does-light.excalidraw.svg">
+  <img alt="Sequence between a person, the test kit run.sh, the Azure test subscription and the policy and as-built checks. The person runs run.sh with service, region, suffix, subscription and work directory. 1: the kit refuses a non-empty group, then creates the tagged group and prerequisites. 2: terraform plan must add resources and change or destroy nothing. 3: OPA and Checkov read the plan, which passes or stops before any apply. 4: terraform apply. 5: the as-built check reads each resource back, pass or fail per requirement. 6: a service-specific step, for example trying to delete a locked resource. 7a: the kit changes one setting by hand. 7b: the plan and as-built check must both see the change. 7c: the fix is applied and both are clean again. 8: the resources are destroyed, then the group. The person gets one line per step: PASS, FAIL, FINDING or SKIP." src="./docs/diagrams/what-an-azure-test-does-light.excalidraw.svg">
 </picture>
 
 ### Drift: keeping the code and the cloud true
@@ -234,7 +234,7 @@ the standard and Azure end up agreeing again, with a record of why.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/the-drift-lifecycle-dark.excalidraw.svg">
-  <img alt="The drift lifecycle: 1 Detect: a check fails or a person notices. 2 Classify: did Azure move, or did the guidance move?. 3 Which side is right?. 4b Update top down: standard, pattern, module and tests, policy, runbook. 4a Restore: apply the code again. And more" src="./docs/diagrams/the-drift-lifecycle-light.excalidraw.svg">
+  <img alt="Top to bottom. 1 Detect: a check fails or a person notices. 2 Classify: did Azure move, or did the guidance move? 3 Decide which side is right. If the code and standard are right, 4a Restore: apply the code again. If the change is right or the guidance moved, 4b Update top down: standard, pattern, module and tests, policy, runbook. Both lead to 5 Prove: plan clean, as-built check passes, offline checks pass. If still failing, back to 2. Then 6 Record: pull request, review, new dates and evidence." src="./docs/diagrams/the-drift-lifecycle-light.excalidraw.svg">
 </picture>
 
 1. **Detect.** Use the table above. Today a person runs most detectors.
@@ -263,7 +263,7 @@ describes each level.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/how-a-service-matures-dark.excalidraw.svg">
-  <img alt="How a service matures: Planned. Guidance. Buildable. Verified" src="./docs/diagrams/how-a-service-matures-light.excalidraw.svg">
+  <img alt="Four states from left to right: Planned. Guidance, once a document is written from Microsoft guidance. Buildable, once Terraform and automated controls exist. Verified, once it is tested in Azure with a date and evidence." src="./docs/diagrams/how-a-service-matures-light.excalidraw.svg">
 </picture>
 
 One resource is done when all of these exist:
@@ -280,7 +280,7 @@ One resource is done when all of these exist:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/how-a-change-gets-in-dark.excalidraw.svg">
-  <img alt="How a change gets in: Issue. Branch with one small change. Offline checks: python scripts/check.py. Review by someone other than the author. Reviewer runs --accept, recorded in scripts/requirements_reviewed.json. Pull request that closes the issue. A person merges" src="./docs/diagrams/how-a-change-gets-in-light.excalidraw.svg">
+  <img alt="Flow from left to right: an issue, then a branch with one small change, then offline checks (python scripts/check.py), then review by someone other than the author, then the reviewer runs --accept, recorded in scripts/requirements_reviewed.json, then a pull request that closes the issue, then a person merges. If the checks fail, fix and rerun. If the review has findings, fix and review again. Both loops return to the branch." src="./docs/diagrams/how-a-change-gets-in-light.excalidraw.svg">
 </picture>
 
 The scripts cannot tell who reviewed, so the rule rests on people. Only a
