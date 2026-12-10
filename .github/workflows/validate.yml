@@ -93,8 +93,9 @@ jobs:
 
   # Offline checks from infra/terraform/examples/container-registry/README.md,
   # with the versions pinned in the Terragrunt unit. No Azure sign-in.
+  # Stays hosted for the same lock-file reason as the terraform job.
   terragrunt:
-    runs-on: ${{ github.actor != 'dependabot[bot]' && vars.RUNS_ON && fromJSON(vars.RUNS_ON) || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
       run:
