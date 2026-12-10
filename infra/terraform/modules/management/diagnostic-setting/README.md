@@ -22,10 +22,11 @@ the same resource is not read, changed or removed. If you reuse the name of a
 setting that already exists, import it first with `terraform import`, or
 Terraform will normally refuse to create it. That refusal is unverified here.
 
-Azure limits how many diagnostic settings one resource can have. The
-[diagnostic settings page](https://learn.microsoft.com/azure/azure-monitor/data-collection/diagnostic-settings)
-did not state the limit when this was written, so the limit is **unverified**.
-Check the page before you add a setting to a resource that already has several.
+Azure limits how many diagnostic settings one resource can have. The Azure
+Monitor standard (AZMON-STD-006) records, as verified on 2026-12-10 against the
+[diagnostic settings page](https://learn.microsoft.com/azure/azure-monitor/data-collection/diagnostic-settings),
+that a resource can have up to five. Count the settings already on a resource
+before you add one.
 
 ## Why not an Azure Verified Module
 
@@ -50,14 +51,14 @@ or later.
 
 | Input | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `enabled` | bool | `false` | `false` creates nothing. `true` needs at least one category, group or metric. |
+| `enabled` | bool | `false` | `false` creates nothing. `true` needs at least one log category or category group (AZMON-STD-006). Metric categories alone are rejected. |
 | `name` | string | none | Name of the setting. 1 to 260 characters, not blank. The 260 limit is this module's choice and is unverified. |
 | `resource_id` | string | none | ID of the existing resource to monitor. |
 | `workspace_id` | string | none | ID of the existing Log Analytics workspace. |
 | `log_categories` | list of string | `[]` | Log categories, for example `AuditEvent`. |
 | `category_groups` | list of string | `[]` | Category groups, for example `allLogs`. |
 | `metric_categories` | list of string | `[]` | Metric categories, for example `AllMetrics`. |
-| `log_analytics_destination_type` | string | `null` | `null` writes to the `AzureDiagnostics` table (query that table, not `AZKVAuditLogs`, for a Key Vault). `"Dedicated"` writes to resource-specific tables, when the resource supports them. |
+| `log_analytics_destination_type` | string | `null` | `null` writes to the `AzureDiagnostics` table (query that table, not `AZKVAuditLogs`, for a Key Vault). `"Dedicated"` writes to resource-specific tables, when the resource supports them. The standard asks for `Dedicated` (AZMON-STD-007), but the default is `null`, so set it. |
 
 You supply every value. The module chooses no name, region or category. Do not
 guess categories for other resource types. Read them from the Microsoft Learn
@@ -105,8 +106,8 @@ module was written from.
 4. Apply only when the owner of the vault and workspace has approved it.
 5. After apply, `diagnostic_setting_id` is not null.
 
-Azure may take some minutes to deliver the first rows. A kit run must prove
-delivery with a query on `AZKVAuditLogs` in the workspace, for example:
+Azure may take some minutes to deliver the first rows. To prove
+delivery, query the `AZKVAuditLogs` table in the workspace, for example:
 
 ```kusto
 AZKVAuditLogs
@@ -127,15 +128,21 @@ terraform init -backend=false
 terraform test
 ```
 
-It worked when every run passes. The run `KV_STD_011_audit_event_resource_specific`
-proves the Key Vault requirement KV-STD-011. The other runs prove that disabled
-creates nothing, that the outputs are null when disabled, and that bad input is
-rejected.
+It worked when every run passes. These runs prove a requirement:
+
+- `KV_STD_011_audit_event_resource_specific` proves KV-STD-011.
+- `AZMON_STD_006_resource_logs_go_to_the_workspace` proves that the setting
+  sends the chosen logs from the given resource to the workspace (AZMON-STD-006).
+- `AZMON_STD_006_destination_that_is_not_a_workspace_is_rejected` and
+  `AZMON_STD_006_metrics_only_without_resource_logs_is_rejected` prove that a
+  non-workspace destination, or a setting with no resource logs, is refused.
+
+The other runs prove that disabled creates nothing, that the outputs are null
+when disabled, and that bad input is rejected.
 
 ## What this module does not do
 
-- It writes no policy. The observability project wants audit-only first. A
-  guardrail would need its own identifier, a Checkov check, an OPA policy with
-  tests, and an Azure Policy definition.
+- It writes no policy. A guardrail for it would need its own identifier, a
+  Checkov check, an OPA policy with tests, and an Azure Policy definition.
 - It does not create the workspace, alerts, roles or action groups.
 - It has not been planned or deployed against Azure.

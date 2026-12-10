@@ -11,11 +11,11 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Maturity | Guidance. One module creates diagnostic settings and has mock tests. No code exists for alert rules, action groups or the link to the workspace. No policy-as-code exists |
+| Maturity | Guidance. One module creates diagnostic settings and has mock tests. No code exists for alert rules, action groups or the link to the workspace. No policy-as-code exists for diagnostic settings, alert rules or action groups. The workspace has Checkov, OPA and Azure Policy for GR-001 and GR-003, described in the [private workspace pattern](private-log-analytics-workspace.md) |
 | Version | 0.2 |
 | Domain | Management |
 | Owner | Monitoring platform owner (recommended role; not appointed) |
-| Last reviewed | Sources 2026-12-08. Standard, inheritance table and runbook added 2026-12-10, with no independent review recorded |
+| Last reviewed | Sources opened 2026-12-08. The Learn pages the standard cites were read by an evidence verifier on 2026-12-10, and no claim is recorded in `sources/claims/`. Standard, inheritance table and runbook added 2026-12-10, with no independent review recorded |
 
 ## Purpose and selection
 
@@ -28,7 +28,7 @@ incident processes. Platform context is in the
 | --- | --- | --- |
 | Fewest workspaces that meet needs | [Start with one workspace](https://learn.microsoft.com/azure/azure-monitor/logs/workspace-design); split for a recorded reason | For example tenant, region, ownership, billing, retention, access or resilience can justify more. Separating operational from security data and commitment tiers are other reasons. |
 | Resource logs are collected | [Diagnostic settings per resource](https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings); they are not collected by default | More categories cost more. |
-| Controlled access, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | Role-based access, with resource-context or table-level access as needed | Workspace-wide read exposes all data. |
+| Controlled access (no guardrail covers role-based access. [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) covers encryption and TLS, so the link is loose) | Role-based access, with resource-context or table-level access as needed | Workspace-wide read exposes all data. |
 | Private access, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | Assess an [Azure Monitor Private Link Scope](https://learn.microsoft.com/azure/azure-monitor/fundamentals/private-link-security) | DNS changes affect other monitoring clients on the same network. Not decided. |
 | Cost metadata, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Require its four tag keys on taggable resources | Operators supply approved values. |
 
@@ -139,7 +139,7 @@ Most resources can send only to a workspace in the
 ### Deployment entrypoint
 
 Gap for every field: root configuration or deployment mechanism,
-Terragrunt orchestration, prerequisites, state and migration, deployment steps
+orchestration (an adopter input), prerequisites, state and migration, deployment steps
 and verification evidence. Nothing has been run. Parameter types, defaults and
 validation below are not designed.
 
@@ -193,7 +193,7 @@ AZMON-STD-004 is Excepted only once a person records the acceptance, and none is
 | AZMON-STD-001 | Inherited | Restricted destinations: Operations section and [Onboard a source](../../runbooks/azure-monitor.md#onboard-a-source), step 4. It applies only to an Event Hubs or storage destination. The module sends to a workspace only. |
 | AZMON-STD-002 | Inherited | Write access: the identity owner sets the limit in [Platform setup](../../runbooks/azure-monitor.md#platform-setup), step 1. Prerequisites, step 4, checks it and [Review drift](../../runbooks/azure-monitor.md#review-drift), step 4, repeats the check. No code assigns roles. |
 | AZMON-STD-003 | Not followed | Region failure: not designed (Implementation variants). Alerts that must survive a region failure need a separate design. |
-| AZMON-STD-004 | Excepted | Alert rules and action groups in code: none exists. This is an exception only once the operations owner records acceptance of a dated export until code replaces it, with a date the person supplies. No acceptance is recorded, so treat the line as not met. The runbook's Prerequisites, step 3, makes the first dated export. |
+| AZMON-STD-004 | Excepted | Not met. No acceptance is recorded, and no code creates alert rules or action groups. The line is Excepted only once the operations owner records acceptance of a dated export until code replaces it, with a date the person supplies. The runbook's Prerequisites, step 3, makes the first dated export. |
 | AZMON-STD-005 | Inherited | Recovery rehearsal: [Recover monitoring](../../runbooks/azure-monitor.md#recover-monitoring), last step. The interval is an input. |
 | AZMON-STD-006 | Inherited | Diagnostic setting to the workspace: Golden component and Operations section, and Onboard a source, steps 6 to 8. |
 | AZMON-STD-007 | Inherited | Resource-specific tables: Onboard a source, step 6. The module input is `log_analytics_destination_type`. |
@@ -208,22 +208,23 @@ AZMON-STD-004 is Excepted only once a person records the acceptance, and none is
 | AZMON-STD-016 | Inherited | Approver for removal: Remove or disable a diagnostic setting, step 1. |
 | AZMON-STD-017 | Inherited | Retired source: Remove or disable a diagnostic setting, step 5. |
 | AZMON-STD-018 | Inherited | Legacy senders: Onboard a source, step 2, and Check monitoring, step 4. The reference architecture lists them. |
-| AZMON-STD-019 | Not followed | Followed for diagnostic settings (module path). Not followed for alert rules and action groups. The module's tests cover one verified case. Alert rules and action groups are hand-built, so the dated export stands in. Nothing has been planned or applied in Azure. |
+| AZMON-STD-019 | Not followed | Reviewed infrastructure code: diagnostic settings go through the module in [Onboard a source](../../runbooks/azure-monitor.md#onboard-a-source), step 6. Alert rules and action groups have no code, so the dated export stands in. Nothing has been planned or applied. |
 | AZMON-STD-020 | Inherited | Fixed setting name: Onboard a source, step 6, and [Change a diagnostic setting or alert routing](../../runbooks/azure-monitor.md#change-a-diagnostic-setting-or-alert-routing), step 2. |
 | AZMON-STD-021 | Inherited | Test after a change: Change a diagnostic setting or alert routing, step 5. |
 | AZMON-STD-022 | Inherited | Drift review: [Review drift](../../runbooks/azure-monitor.md#review-drift). The interval is an input. |
-| AZMON-STD-023 | Inherited | Cost allocation: the finance owner records the rule in Platform setup, step 2. Design considerations (Cost Optimization) and Check monitoring, last step, use it. The rule is an input. |
+| AZMON-STD-023 | Inherited | Cost allocation: the finance owner records the rule in Platform setup, step 2, and Check monitoring, step 5, uses it. The rule is an input. |
 
 ## Guardrail lifecycle mapping
 
 | Guardrail and requirement | Checkov check and evidence | OPA policy and unit tests | Azure Policy definition, assignment and effect | Status, gaps and owner |
 | --- | --- | --- | --- | --- |
-| [GR-001](../../standards/all-resources/GR-001-network-isolation.md): private ingestion and query, or recorded exception | Missing | Policy and tests missing | No definition or assignment | Gap; network and policy owners |
-| [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md): encrypted transport and least-privilege access | Missing | Policy and tests missing | No definition or assignment | Gap; security and policy owners |
-| [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md): four required tags | Missing | Policy and tests missing | No definition or assignment | Gap; governance and policy owners |
+| [GR-001](../../standards/all-resources/GR-001-network-isolation.md): private ingestion and query, or recorded exception | Workspace: `CKV_AAC_LAW_001` exists (public network access for query and ingestion `Disabled`). Diagnostic settings, alert rules, action groups and the private link scope: missing | Workspace: `opa/log-analytics` GR_001 and tests exist. The others: missing | Workspace: `azure-policy/log-analytics` definition exists. Assignment not checked here. The others: none | Workspace: see the [private workspace pattern](private-log-analytics-workspace.md) and [LogAnalytics.md](../../../infra/policy-as-code/LogAnalytics.md). Rest is a gap. Owners: network and policy |
+| [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md): encrypted transport and least-privilege access | Missing | Policy and tests missing | No definition or assignment | Gap; security and policy owners. LogAnalytics.md says no GR-002 workspace check exists |
+| [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md): four required tags | Workspace: `CKV_AAC_LAW_003` exists. Alert rules and action groups: missing | Workspace: `opa/log-analytics` GR_003 and tests exist. The others: missing | Workspace: `azure-policy/log-analytics` definition exists. Assignment not checked here. The others: none | Workspace: see the private workspace pattern and LogAnalytics.md. Rest is a gap. Owners: governance and policy |
 
-No check runs at any stage. Runtime compliance, drift monitoring and exception
-handling are not set up; follow each guardrail's exception rules.
+No policy check exists for diagnostic settings, alert rules or action groups. Policy-as-code
+exists for the workspace only, and none of it has run in Azure. Runtime compliance, drift
+monitoring and exception handling are not set up. Follow each guardrail's exception rules.
 
 ## Tests and validation
 
@@ -233,7 +234,7 @@ handling are not set up; follow each guardrail's exception rules.
 | Access | Authorised query succeeds; unauthorised table or resource is denied | Not run | Security owner |
 | Alerting | Test condition notifies the named receiver | Not run | Operations owner |
 | Retention and cap | Settings match the approved values; cap alert fires | Not run | Monitoring platform |
-| Guardrails | Compliant and non-compliant cases for Checkov, OPA and Azure Policy | Gap; no controls | Policy engineer |
+| Guardrails | Compliant and non-compliant cases for Checkov, OPA and Azure Policy | Gap; no controls for diagnostic settings, alert rules or action groups. Workspace controls are in LogAnalytics.md | Policy engineer |
 
 ## Operations
 
@@ -249,7 +250,8 @@ change, removal, monitoring, drift review and recovery. No step has been tested.
 ## Known limitations
 
 - Code exists for diagnostic settings only. No module for alert rules or action groups,
-  no entrypoint that composes the pattern, no policy controls and no Azure run.
+  no entrypoint that composes the pattern, no policy controls for diagnostic settings,
+  alert rules or action groups, and no Azure run.
 - AZMON-STD-004 is Excepted only once the operations owner accepts the dated export as an
   interim control and supplies the date by which code replaces it. That acceptance is not
   recorded here, so the line is not met.
@@ -267,7 +269,8 @@ change, removal, monitoring, drift review and recovery. No step has been tested.
 - [Azure Monitor platform reference architecture](../../reference-architectures/management/azure-monitor-platform.md),
   [standard](../../standards/azure-monitor.md) and [runbook](../../runbooks/azure-monitor.md)
 - [Management patterns](README.md)
-- Microsoft Learn, opened 2026-12-08 and not verified in a deployment:
+- Microsoft Learn, opened 2026-12-08. The pages the standard cites were read by an evidence
+  verifier on 2026-12-10. No claim is recorded in `sources/claims/` and none is verified in a deployment:
   [Workspace design](https://learn.microsoft.com/azure/azure-monitor/logs/workspace-design),
   [Diagnostic settings](https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings),
   [Data retention](https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure),

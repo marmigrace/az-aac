@@ -113,3 +113,12 @@ run "AZMON_STD_006_destination_that_is_not_a_workspace_is_rejected" {
   }
   expect_failures = [var.workspace_id]
 }
+
+run "AZMON_STD_006_metrics_only_without_resource_logs_is_rejected" {
+  command = plan
+  variables {
+    enabled           = true
+    metric_categories = ["AllMetrics"]
+  }
+  expect_failures = [var.enabled]
+}

@@ -4,8 +4,8 @@ variable "enabled" {
   default     = false
   nullable    = false
   validation {
-    condition     = !var.enabled || length(var.log_categories) + length(var.category_groups) + length(var.metric_categories) > 0
-    error_message = "When enabled, give at least one log category, category group or metric category."
+    condition     = !var.enabled || length(var.log_categories) + length(var.category_groups) > 0
+    error_message = "AZMON-STD-006: when enabled, give at least one log category or category group. Metric categories alone send no resource logs."
   }
 }
 

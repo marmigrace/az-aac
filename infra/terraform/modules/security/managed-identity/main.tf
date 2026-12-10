@@ -29,8 +29,9 @@ resource "azurerm_management_lock" "this" {
   lock_level = var.lock.kind
   notes      = "Cannot delete the identity."
 
-  # Made after the last federated credential, so Terraform removes the lock
-  # before it removes any credential. Whether a lock stops a credential delete is
-  # unverified.
+  # Made after the last federated credential, so on a full destroy only,
+  # Terraform removes the lock before it removes any credential. Removing one
+  # credential while the lock is on may be blocked, because the lock is on the
+  # parent identity. That single-credential case is unverified.
   depends_on = [azurerm_federated_identity_credential.slot_20]
 }

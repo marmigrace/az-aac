@@ -55,6 +55,9 @@ the plan replaces or destroys the identity.
   [workload cannot sign in](#workload-cannot-sign-in).
 - **A lock on the identity also blocks deleting role assignments scoped on it.**
   Lift the lock before you remove them, and restore it after.
+- **A lock may also block removing a federated credential through a plan.** The
+  standard marks this unverified. If the lock blocks it, lift the lock first
+  ([Delete the identity](#delete-the-identity), step 4) and restore it after.
 
 ## Roles
 
@@ -69,12 +72,13 @@ Generic roles. No person or team is assigned.
 | Approver | Adopter input | Delete, replace, recreate and removal of a credential |
 
 Who approves a recreate during an incident, when the approver cannot be reached,
-is an open question for the owner.
+is an adopter input. This runbook does not set it.
 
 ## Prerequisites
 
 - Inputs the adopting organisation supplies: access review interval, recovery
-  rehearsal interval, approvers, alert responders and escalation path.
+  rehearsal interval, approvers, alert responders, escalation path and the
+  record location (a place that survives deletion of the identity).
 - An identity record outside the identity (MI-STD-009): workload, environment,
   region, owner, principal ID, each role assignment (role, scope, task) and each
   federated credential (name, issuer, subject, owner). Check it now: every row
@@ -122,7 +126,9 @@ host or workload. The identity and security owner runs it.
 2. List the role assignments. Expected: each row matches a record row, and none
    is Owner, Contributor or User Access Administrator at subscription or
    management group scope without an approval (MI-STD-002). If not, remove the
-   assignment through a checked plan. The first command covers one subscription,
+   assignment through a checked plan. If the lock blocks the removal, lift it first
+   ([Delete the identity](#delete-the-identity), step 4) and restore it after. The
+   first command covers one subscription,
    so repeat it for each subscription in your record. It does not cover
    management group scope, so run the second for each management group.
 
@@ -134,7 +140,9 @@ host or workload. The identity and security owner runs it.
 
 3. List the federated credentials. Expected: each row matches a record row, with an
    exact subject for one workload (MI-STD-005, MI-STD-006). If not, remove the
-   credential through a plan, after approval.
+   credential through a plan, after approval. If the lock blocks the removal (not
+   verified), lift it first ([Delete the identity](#delete-the-identity), step 4)
+   and restore it after.
 
    ```sh
    az identity federated-credential list --resource-group <resource-group> \
@@ -147,8 +155,26 @@ host or workload. The identity and security owner runs it.
    Managed Identity Operator role holds it, and so do Owner and Contributor at a
    wider scope. Managed Identity Contributor does not
    ([built-in roles](https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/identity)).
-   Count all of them. The Operator role also holds alert rule, deployment and
-   support actions, so it is broader than assigning.
+   The Operator role also holds alert rule, deployment and support actions, so it is
+   broader than assigning. The identity and security owner counts every holder as
+   follows (commands not run, and the JMESPath is unverified):
+
+   1. List the role definitions that contain the action, including custom roles and
+      wildcard actions such as `*` or `Microsoft.ManagedIdentity/*`.
+
+      ```sh
+      az role definition list --query "[?permissions[0].actions[?contains(@, 'Microsoft.ManagedIdentity') || @=='*']].roleName" -o tsv
+      ```
+
+   2. For each role found, list its assignments at each scope in your record,
+      including inherited ones.
+
+      ```sh
+      az role assignment list --role "<role-name>" --scope <scope> --include-inherited -o table
+      ```
+
+   3. Compare the holders with the named assigner group. If the method fails or you
+      cannot read every scope, this check is manual. Record the gap.
 5. Read the lock. Expected: a `CanNotDelete` lock shows with the identity itself
    as its scope (MI-STD-014). The list also shows locks inherited from the group
    or subscription, so check the scope before you accept one.
@@ -158,8 +184,17 @@ host or workload. The identity and security owner runs it.
      --resource-type Microsoft.ManagedIdentity/userAssignedIdentities -o table
    ```
 
-6. Record the date, the result and who confirmed each item. Expected: each
-   unconfirmed item has a removal date.
+6. Where your organisation uses Microsoft Entra diagnostic settings, check the
+   tenant setting for managed identity sign-in logs (MI-STD-013). The identity and
+   security owner does it, and creating the setting needs the Security Administrator
+   role. Open the tenant's diagnostic settings (portal path unverified) and confirm
+   one setting sends the `ManagedIdentitySignInLogs` category to an approved
+   destination. Then query that destination for the newest row (table and column
+   names unverified). Expected: the setting exists and a row is recent. If not,
+   tell the owner of the destination and record the gap.
+7. Record the date, the result and who confirmed each item. Update the identity
+   record from step 1 (MI-STD-009). Expected: each unconfirmed item has a removal
+   date, and the record shows today's date.
 
 ## Workload cannot sign in
 
@@ -196,10 +231,11 @@ recovery of the old identity. Get approval first.
 
 1. Stop. Do not create a second identity with the same name until you hold your
    record. Expected: the record lists every role assignment and credential.
-2. Recreate the identity through your reviewed code, with the same name, region and
-   tags. Run your plan command and review the plan before any apply. How the
+2. Recreate the identity through your reviewed code, with the same name, region, tags
+   and lock. Run your plan command and review the plan before any apply. How the
    recreated identity reconciles with state is untested. Expected: it exists with a
-   **new principal ID**. Record that ID. Whether the client ID also changes is
+   **new principal ID**, and the lock and tags read back as in the
+   [access review](#access-review). Record that ID. Whether the client ID also changes is
    unverified, so read it back and update every workload setting that holds it.
 3. Remove the old role assignments, which show as "Identity not found". Expected:
    each old assignment from the record is gone, and the assignment list in step 2
@@ -221,11 +257,12 @@ recovery of the old identity. Get approval first.
    needs no change for a new principal ID, unless the issuer side holds the client
    ID (inferred, untested). Update any other place that names the old principal ID,
    such as a grant at the target (inferred). Allow minutes before you test.
-6. Restore the lock and tags. Expected: the settings read back as in the
-   [access review](#access-review).
-7. Assign the identity to each host and test each workload, and test one expected
+6. Assign the identity to each host and test each workload, and test one expected
    refusal. Expected: calls succeed with the new identity, and an unassigned host
    is refused.
+7. Update the identity record with the new principal ID, assignments and credentials
+   (MI-STD-009). Expected: the record shows today's date and matches the lists in
+   the [access review](#access-review).
 
 ## Recovery rehearsal
 
@@ -234,7 +271,10 @@ When to use this: before production use, then on your rehearsal cadence
 target. The platform operator runs it. Check first that the tenant is below 98
 percent of its directory object quota, because the
 [FAQ](https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/managed-identities-faq)
-says identity creation is blocked above it.
+says identity creation is blocked above it. There is no verified method here to
+read the quota. Ask the identity owner to read it and record the gap if they
+cannot. The alerts from the pattern (step 8) must already exist before step 1.
+If they do not, the monitoring owner creates them first.
 
 1. Build the throwaway identity from the
    [pattern](../patterns/security/user-assigned-managed-identity.md#build-it),
@@ -248,13 +288,19 @@ says identity creation is blocked above it.
    delete the identity. Leave the assignment at the target scope in place, so it
    is orphaned on purpose and step 3 of the recreate section is tested. Expected:
    the call from the test host now fails, which can take until its cached token
-   expires. Record how long it took to show.
+   expires. Record how long it took to show. Also check that the delete alert
+   (MI-STD-011) fired and reached the named responder. Record the activity log
+   operation name you see. If no alert fired, a delete blocked by a lock may leave
+   no entry, so confirm the delete went through.
 5. [Recreate it](#recreate-a-deleted-identity) from the record, steps 2 to 7.
    Expected: the call works again. Record the time taken, the new principal ID,
    what you had to set again and anything missing from the record.
-6. Test the alerts from the pattern (step 8). Expected: each rule fires on a test
-   change. Record the activity log operation names you see, so the standard can
-   state them.
+6. Test the role assignment and credential alerts from the pattern (step 8,
+   MI-STD-012). Send a test notification from each action group. Expected: each rule
+   fires on a test change, and the named responder acknowledges each test
+   notification, including the one for the delete alert. Record the activity log
+   operation names you see, so the standard can state them. If the responder does
+   not acknowledge, fix the action group and test again.
 7. Destroy the rehearsal resources with its own state. Remove leftover role
    assignments.
 
@@ -275,14 +321,18 @@ When to use this: a workload is retired. The approver agrees first (MI-STD-015).
    Lift the lock before this step only if such an assignment exists. Otherwise
    lift it in step 4. Expected: the lists from step 2 of the
    [access review](#access-review) return no rows for the principal ID.
-4. Lift the lock through a plan if you have not already. Expected: `az lock list`
-   shows no `CanNotDelete` lock with the identity as its scope.
+4. Lift the lock through a plan if you have not already. Apply that plan, then wait
+   before step 6. Expected: `az lock list` shows no `CanNotDelete` lock with the
+   identity as its scope.
 5. Remove the federated credentials through the plan, after approval. Remove
    from the end of the list, so no later credential is replaced.
-6. Delete the identity through a destroy plan that you reviewed. Expected: the
-   identity is gone and no assignment shows as "Identity not found".
-7. Restore nothing: the lock goes with the identity. Update the record and the
-   review calendar.
+6. Apply step 4 first, wait, then destroy. Delete the identity through a destroy
+   plan that you reviewed. If the destroy fails with `ScopeLocked`, wait and try
+   again, because Azure can take a short time to stop enforcing a lock it has just
+   lost (the module README notes this). Expected: the identity is gone and no
+   assignment shows as "Identity not found".
+7. Do not restore the lock. Step 4 lifted it and the identity no longer exists.
+   Update the record and the review calendar.
 
 ## Rollback
 
