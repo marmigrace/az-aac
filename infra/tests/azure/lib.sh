@@ -7,11 +7,14 @@
 . "$(dirname "${BASH_SOURCE[0]}")/config.sh"
 
 # shellcheck disable=SC2034
-SERVICES="event-hubs virtual-network container-registry key-vault kubernetes-service postgresql-flexible-server managed-identity"
+SERVICES="event-hubs virtual-network container-registry key-vault kubernetes-service postgresql-flexible-server managed-identity log-analytics-workspace"
 # Resources with no kit yet. Only setup-groups.sh reads this list, so the test
 # identity has access to their groups before the kit exists. run.sh,
 # prerequisites.sh and teardown.sh do not know these names and refuse them.
 # When a kit is added, move the name from here to SERVICES and to load_service.
+# log-analytics is the exception. Its group holds the shared observability sink,
+# which no test may delete, so it stays here. The Log Analytics workspace kit
+# (log-analytics-workspace in SERVICES) has its own group and name.
 # shellcheck disable=SC2034
 ACCESS_ONLY="log-analytics blob-storage service-bus container-apps azure-sql app-service functions api-management"
 
@@ -60,7 +63,8 @@ export_workspace_id() {
 # Blob Storage, Service Bus, API Management and Azure SQL require a
 # CanNotDelete lock. Container Apps, App Service and Functions have no lock
 # requirement in a standard yet, so 1 is a placeholder to confirm when the kit is
-# written. Log Analytics has no standard, so it gets 0.
+# written. The log-analytics group holds the shared sink and never gets a lock role,
+# so it gets 0.
 # PostgreSQL also gets 0: its standard requires a CanNotDelete lock (PG-STD-007),
 # the module leaves it off by default, and this kit does not yet make or test one.
 # shellcheck disable=SC2034,SC2154
@@ -102,7 +106,7 @@ load_access_only() {
 load_service() {
   # shellcheck disable=SC2154
   case $service in
-    event-hubs | virtual-network | container-registry | key-vault | kubernetes-service | postgresql-flexible-server | managed-identity) ;;
+    event-hubs | virtual-network | container-registry | key-vault | kubernetes-service | postgresql-flexible-server | managed-identity | log-analytics-workspace) ;;
     *) return 1 ;;
   esac
   # Set only by a service that needs them. Cleared so one service's value never
