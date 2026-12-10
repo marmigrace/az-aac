@@ -62,8 +62,10 @@ jobs:
       - name: Documents, registers, links and tests
         run: python scripts/check.py
 
+  # Stays hosted: the committed lock files hold no linux_arm64 h1 hashes, so a
+  # read-only init on the ARM64 self-hosted runner refuses the provider.
   terraform:
-    runs-on: ${{ github.actor != 'dependabot[bot]' && vars.RUNS_ON && fromJSON(vars.RUNS_ON) || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
