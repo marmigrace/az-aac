@@ -33,7 +33,7 @@ Most Azure guidance stops at a diagram. Someone still has to decide what a "good
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/overview-dark.excalidraw.svg">
-  <img alt="Overview: Guardrails for all resources, Reference architecture, Policy checks: Checkov, OPA, Azure Policy, Resource standard, Pattern, Terraform module and tests, Runbook, Azure test" src="./docs/diagrams/overview-light.excalidraw.svg">
+  <img alt="Overview: Guardrails for all resources. Reference architecture. Policy checks: Checkov, OPA, Azure Policy. Resource standard. Pattern. Terraform module and tests. Runbook. Azure test" src="./docs/diagrams/overview-light.excalidraw.svg">
 </picture>
 
 <!-- coverage-summary:start -->
@@ -100,7 +100,7 @@ Solid arrows mean "feeds into". Dotted arrows mean "is checked against".
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/how-the-pieces-fit-together-dark.excalidraw.svg">
-  <img alt="How the pieces fit together: Microsoft Learn guidance, Guardrails for all resources: GR-xxx, Source register: a person approves each source, Policy checks: Checkov, OPA, Azure Policy, Reference architecture: what to use and why, Resource standard: numbered requirements, and more" src="./docs/diagrams/how-the-pieces-fit-together-light.excalidraw.svg">
+  <img alt="How the pieces fit together: Microsoft Learn guidance. Guardrails for all resources: GR-xxx. Source register: a person approves each source. Policy checks: Checkov, OPA, Azure Policy. Reference architecture: what to use and why. Resource standard: numbered requirements. And more" src="./docs/diagrams/how-the-pieces-fit-together-light.excalidraw.svg">
 </picture>
 
 Terms used on this page:
@@ -154,7 +154,7 @@ anything, checks it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/follow-one-requirement-through-the-chain-dark.excalidraw.svg">
-  <img alt="Follow one requirement through the chain: check_pattern_standards.py, check_traceability.py, Standard row EH-STD-004, check_as_built.py, Pattern records it as Inherited, Module turns SAS off. Test run EH_STD_004_sas_off reads the planned value, Runbook step checks that no SAS rules exist, and more" src="./docs/diagrams/follow-one-requirement-through-the-chain-light.excalidraw.svg">
+  <img alt="Follow one requirement through the chain: check_pattern_standards.py. check_traceability.py. Standard row EH-STD-004. check_as_built.py. Pattern records it as Inherited. Module turns SAS off. Test run EH_STD_004_sas_off reads the planned value. Runbook step checks that no SAS rules exist. And more" src="./docs/diagrams/follow-one-requirement-through-the-chain-light.excalidraw.svg">
 </picture>
 
 If someone rewords a requirement, the pattern, module and runbook that cite it
@@ -193,7 +193,7 @@ has run in Azure.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/what-an-azure-test-does-dark.excalidraw.svg">
-  <img alt="What an Azure test does: Person, Person, Test kit run.sh, Test kit run.sh, Azure test subscription, Azure test subscription, Policy and as-built checks, Policy and as-built checks" src="./docs/diagrams/what-an-azure-test-does-light.excalidraw.svg">
+  <img alt="What an Azure test does: Person. Person. Test kit run.sh. Test kit run.sh. Azure test subscription. Azure test subscription. Policy and as-built checks. Policy and as-built checks" src="./docs/diagrams/what-an-azure-test-does-light.excalidraw.svg">
 </picture>
 
 ### Drift: keeping the code and the cloud true
@@ -234,7 +234,7 @@ the standard and Azure end up agreeing again, with a record of why.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/the-drift-lifecycle-dark.excalidraw.svg">
-  <img alt="The drift lifecycle: 1 Detect: a check fails or a person notices, 2 Classify: did Azure move, or did the guidance move?, 3 Which side is right?, 4b Update top down: standard, pattern, module and tests, policy, runbook, 4a Restore: apply the code again, and more" src="./docs/diagrams/the-drift-lifecycle-light.excalidraw.svg">
+  <img alt="The drift lifecycle: 1 Detect: a check fails or a person notices. 2 Classify: did Azure move, or did the guidance move?. 3 Which side is right?. 4b Update top down: standard, pattern, module and tests, policy, runbook. 4a Restore: apply the code again. And more" src="./docs/diagrams/the-drift-lifecycle-light.excalidraw.svg">
 </picture>
 
 1. **Detect.** Use the table above. Today a person runs most detectors.
@@ -263,7 +263,7 @@ describes each level.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/how-a-service-matures-dark.excalidraw.svg">
-  <img alt="How a service matures: Planned, Guidance, Buildable, Verified" src="./docs/diagrams/how-a-service-matures-light.excalidraw.svg">
+  <img alt="How a service matures: Planned. Guidance. Buildable. Verified" src="./docs/diagrams/how-a-service-matures-light.excalidraw.svg">
 </picture>
 
 One resource is done when all of these exist:
@@ -280,7 +280,7 @@ One resource is done when all of these exist:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/how-a-change-gets-in-dark.excalidraw.svg">
-  <img alt="How a change gets in: Issue, Branch with one small change, Offline checks: python scripts/check.py, Review by someone other than the author, Reviewer runs --accept, recorded in scripts/requirements_reviewed.json, Pull request that closes the issue, A person merges" src="./docs/diagrams/how-a-change-gets-in-light.excalidraw.svg">
+  <img alt="How a change gets in: Issue. Branch with one small change. Offline checks: python scripts/check.py. Review by someone other than the author. Reviewer runs --accept, recorded in scripts/requirements_reviewed.json. Pull request that closes the issue. A person merges" src="./docs/diagrams/how-a-change-gets-in-light.excalidraw.svg">
 </picture>
 
 The scripts cannot tell who reviewed, so the rule rests on people. Only a
