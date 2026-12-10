@@ -35,3 +35,8 @@ def test_follows_the_convention(name):
 ])
 def test_breaks_the_convention(name):
     assert wrong(f'x = "{name}"') == [(1, name)]
+
+
+def test_the_log_analytics_service_names_are_not_resource_names():
+    assert wrong('service="log-analytics"; kit=log-analytics-workspace') == []
+    assert wrong("log-aacabcd1234-test-eus-001") == []

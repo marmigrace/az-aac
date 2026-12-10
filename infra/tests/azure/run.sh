@@ -5,8 +5,7 @@
 # reason. What differs between services is in <service>/service.sh.
 #
 # Usage: ./run.sh <service> <location> <suffix> <subscription> <work-dir> [--keep-group]
-#   service       event-hubs, virtual-network, container-registry, key-vault,
-#                 kubernetes-service, postgresql-flexible-server or managed-identity
+#   service       a name in SERVICES in lib.sh, such as event-hubs or key-vault
 #   location      Azure region name. Use TEST_LOCATION from config.sh, which must list it
 #   suffix        three-digit instance. Use TEST_SUFFIX from config.sh
 #   subscription  Name or ID of the test subscription you expect to be signed in to
@@ -263,6 +262,7 @@ step3() {
     --external-checks-dir "$REPO/infra/policy-as-code/checkov/acr" \
     --external-checks-dir "$REPO/infra/policy-as-code/checkov/vnet/checks" \
     --external-checks-dir "$REPO/infra/policy-as-code/checkov/key-vault/checks" \
+    --external-checks-dir "$REPO/infra/policy-as-code/checkov/log-analytics/checks" \
     --external-checks-dir "$REPO/infra/policy-as-code/checkov/managed-identity/checks" \
     --check 'CKV_AAC_*' --skip-download >"$WORK/step3-checkov.log" 2>&1
   rc=$?

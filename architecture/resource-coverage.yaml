@@ -616,8 +616,8 @@ resources:
 - name: Log Analytics workspace
   domain: Management
   deployable: true
-  test_group: law
-  kit: null
+  test_group: lawkit
+  kit: log-analytics-workspace
   programme: false
   priority: null
   azure_proof: null
