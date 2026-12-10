@@ -193,3 +193,36 @@ def test_azure_proof_needs_a_date_a_pass_and_evidence():
     assert schema_problems(row(azure_proof={**proof, "result": "FAIL"})) != []
     assert schema_problems(row(azure_proof={**proof, "date": "last week"})) != []
     assert schema_problems(row(azure_proof={**proof, "extra": 1})) != []
+
+
+CELLS = [["A", "✓", "2", "✓", "–", "✓", "✓", "–", "✓", "–", "–"], ["B", "–", "–", "–", "–", "–", "–", "–", "–", "–", "–"]]
+
+
+def readme_with(block):
+    return f"intro\n{block}\noutro\n"
+
+
+def test_readme_counts_current_pass_and_date_is_kept():
+    from datetime import date
+
+    from check_resource_coverage import readme_problems, summary_block
+
+    text = readme_with(summary_block(CELLS, "1 January 2026"))
+    found, rewritten = readme_problems(text, CELLS, today=date(2026, 12, 10))
+    assert found == []
+    assert "Counts as of 10 December 2026" in rewritten
+
+
+def test_readme_counts_out_of_date_fail():
+    from check_resource_coverage import readme_problems, summary_block
+
+    text = readme_with(summary_block(CELLS[:1], "1 January 2026"))
+    found, _ = readme_problems(text, CELLS)
+    assert found == ["README.md: counts table is out of date"]
+
+
+def test_readme_without_markers_fails():
+    from check_resource_coverage import readme_problems
+
+    found, _ = readme_problems("no markers", CELLS)
+    assert found and "missing" in found[0]
