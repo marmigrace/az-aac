@@ -52,7 +52,7 @@ None of these steps deletes stored data. These steps cut traffic or are hard to 
   operator approves it. Apply it only from a reviewed plan, or from reviewed
   commands where no code exists.
 - **Removing a deny rule opens a path.** The security owner approves it.
-- **Peerings and route tables built by hand are lost if the command record is lost.**
+- **Route tables, and peerings made outside the landing zone root, are lost if the command record is lost.**
   Keep the record as described under Prerequisites.
 
 ## Roles
@@ -76,14 +76,15 @@ Check each one before an incident.
 
 - An approved address plan and flow matrix. Expected: both exist and name an owner.
   If not, stop and ask the network owner.
-- Code and protected state for the VNets and subnets (HUB-STD-016). Expected: a
+- Code and protected state for the VNets, subnets and peerings (HUB-STD-016). Expected: a
   plan from stored code shows no changes. If it does, resolve that first.
-- A command record for everything built by hand, which today means every peering,
-  route table, route table association and NSG rule. Keep it outside source
+- A command record for everything built by hand, which today means every
+  route table, route table association and NSG rule, and any peering made outside
+  the landing zone root. Keep it outside source
   control with restricted access. It holds the exact commands run, with the values
   used, the date and who ran them. An ARM or Bicep export of the resource, taken
   after each change, is an accepted alternative. Expected: the latest entry for
-  each peering and route table matches the live resource when you list it. If it
+  each hand-built peering and route table matches the live resource when you list it. If it
   does not, find out who changed it and update the record or the resource. Replace
   this record with code by the date the network owner sets (HUB-STD-016).
 - Write access limited to the network operator group (HUB-STD-012). Expected: a
