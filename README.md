@@ -96,7 +96,7 @@ scripts check some of the links. The aim is that the design, the code and what
 runs in Azure all say the same thing. [Coverage](COVERAGE.md) shows how far each
 service has got.
 
-Solid arrows mean "feeds into". Dotted arrows mean "is checked against".
+Solid arrows mean "feeds into". Dashed arrows mean "is checked against".
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/how-the-pieces-fit-together-dark.excalidraw.svg">
@@ -193,7 +193,7 @@ has run in Azure.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/what-an-azure-test-does-dark.excalidraw.svg">
-  <img alt="Sequence between a person, the test kit run.sh, the Azure test subscription and the policy and as-built checks. The person runs run.sh with service, location, suffix, subscription and work directory. 1: the kit refuses a non-empty group, then creates the tagged group and prerequisites. 2: terraform plan must add resources and change or destroy nothing. 3: OPA and Checkov read the plan, which passes or stops before any apply. 4: terraform apply. 5: the as-built check reads each resource back, pass or fail per requirement. 6: a service-specific step, for example trying to delete a locked resource. 7a: the kit changes one setting by hand. 7b: the plan and as-built check must both see the change. 7c: the fix is applied and both are clean again. 8: the resources are destroyed, then the group. The person gets one line per step: PASS, FAIL, FINDING or SKIP." src="./docs/diagrams/what-an-azure-test-does-light.excalidraw.svg">
+  <img alt="Top to bottom. A person runs run.sh with service, location, suffix, subscription and work directory. 1, refuse a non-empty group, then create the tagged group and prerequisites. 2, terraform plan adds resources and changes or destroys nothing. 3, do OPA and Checkov pass the plan? No: stop before any apply. Yes: 4, terraform apply. 5, the as-built check reads each resource back, pass or fail per requirement. 6, a service-specific step, for example trying to delete a locked resource. 7, change one setting by hand, the plan and as-built check must both see it, then apply the fix and both are clean. 8, destroy the resources, then the group. The report has one line per step: PASS, FAIL, FINDING or SKIP." src="./docs/diagrams/what-an-azure-test-does-light.excalidraw.svg">
 </picture>
 
 ### Drift: keeping the code and the cloud true
