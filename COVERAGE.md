@@ -6,6 +6,18 @@ Generated from [architecture/resource-coverage.yaml](architecture/resource-cover
 
 **74 resources:** 73 full, 0 outline and 1 missing reference architectures, 15 patterns, 9 Terraform modules, 8 with policy checks, 15 resource standards, 10 runbooks, 0 tested in Azure.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/coverage/summary-dark.svg">
+  <img src="assets/coverage/summary-light.svg" width="100%" alt="Bar chart of how many resources have each layer, and where the programme topics stand. The numbers are in the line above.">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/coverage/by-domain-dark.svg">
+  <img src="assets/coverage/by-domain-light.svg" width="100%" alt="Grid of domains against layers, showing how many resources in each domain have each layer.">
+</picture>
+
+Jump to: [Programme](#programme) · [Networking](#networking) · [Containers](#containers) · [Data](#data) · [Compute](#compute) · [Integration](#integration) · [AI](#ai) · [Security](#security) · [Management](#management) · [Governance](#governance)
+
 ## Programme
 
 The programme is the set of platform and technology topics agreed for delivery on 2026-12-08. They describe reusable platform capabilities, not complete workload solutions. Deliver them incrementally, starting with the ACR pilot. Priority is the delivery order the repository owner set where one exists, and a dash where none is set. A topic stays open until its architecture and applicable implementation, control, operational and validation evidence have been reviewed. Azure testing and deployment need separate authorisation. Diagrams remain placeholders for a later pass. Documents are not evidence of completed implementation or approval: only the Tested in Azure column, read from a recorded Azure test run, is evidence of a deployment.
