@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="616" viewBox="0 0 1200 616" role="img" aria-labelledby="title desc">
 <title id="title">Coverage by domain</title>
-<desc id="desc">Networking: 11 of 11 reference architecture, 3 of 11 pattern, 2 of 11 resource standard, 1 of 11 terraform module, 1 of 11 policy checks, 2 of 11 runbook, 1 of 11 tested in azure; Containers: 5 of 5 reference architecture, 3 of 5 pattern, 3 of 5 resource standard, 2 of 5 terraform module, 2 of 5 policy checks, 2 of 5 runbook, 0 of 5 tested in azure; Data: 19 of 19 reference architecture, 2 of 19 pattern, 3 of 19 resource standard, 1 of 19 terraform module, 1 of 19 policy checks, 1 of 19 runbook, 0 of 19 tested in azure; Compute: 9 of 9 reference architecture, 0 of 9 pattern, 0 of 9 resource standard, 0 of 9 terraform module, 0 of 9 policy checks, 0 of 9 runbook, 0 of 9 tested in azure; Integration: 9 of 9 reference architecture, 3 of 9 pattern, 3 of 9 resource standard, 1 of 9 terraform module, 1 of 9 policy checks, 1 of 9 runbook, 0 of 9 tested in azure; AI: 4 of 4 reference architecture, 0 of 4 pattern, 0 of 4 resource standard, 0 of 4 terraform module, 0 of 4 policy checks, 0 of 4 runbook, 0 of 4 tested in azure; Security: 4 of 4 reference architecture, 2 of 4 pattern, 2 of 4 resource standard, 2 of 4 terraform module, 2 of 4 policy checks, 2 of 4 runbook, 0 of 4 tested in azure; Management: 9 of 10 reference architecture, 2 of 10 pattern, 2 of 10 resource standard, 2 of 10 terraform module, 1 of 10 policy checks, 2 of 10 runbook, 0 of 10 tested in azure; Governance: 3 of 3 reference architecture, 0 of 3 pattern, 0 of 3 resource standard, 0 of 3 terraform module, 0 of 3 policy checks, 0 of 3 runbook, 0 of 3 tested in azure.</desc>
+<desc id="desc">Networking: 11 of 11 reference architecture, 3 of 11 pattern, 2 of 11 resource standard, 1 of 11 terraform module, 1 of 11 policy checks, 2 of 11 runbook, 2 of 11 tested in azure; Containers: 5 of 5 reference architecture, 3 of 5 pattern, 3 of 5 resource standard, 2 of 5 terraform module, 2 of 5 policy checks, 2 of 5 runbook, 1 of 5 tested in azure; Data: 19 of 19 reference architecture, 2 of 19 pattern, 3 of 19 resource standard, 1 of 19 terraform module, 1 of 19 policy checks, 1 of 19 runbook, 1 of 19 tested in azure; Compute: 9 of 9 reference architecture, 0 of 9 pattern, 0 of 9 resource standard, 0 of 9 terraform module, 0 of 9 policy checks, 0 of 9 runbook, 0 of 9 tested in azure; Integration: 9 of 9 reference architecture, 3 of 9 pattern, 3 of 9 resource standard, 1 of 9 terraform module, 1 of 9 policy checks, 1 of 9 runbook, 1 of 9 tested in azure; AI: 4 of 4 reference architecture, 0 of 4 pattern, 0 of 4 resource standard, 0 of 4 terraform module, 0 of 4 policy checks, 0 of 4 runbook, 0 of 4 tested in azure; Security: 4 of 4 reference architecture, 2 of 4 pattern, 2 of 4 resource standard, 2 of 4 terraform module, 2 of 4 policy checks, 2 of 4 runbook, 2 of 4 tested in azure; Management: 9 of 10 reference architecture, 2 of 10 pattern, 2 of 10 resource standard, 2 of 10 terraform module, 1 of 10 policy checks, 2 of 10 runbook, 1 of 10 tested in azure; Governance: 3 of 3 reference architecture, 0 of 3 pattern, 0 of 3 resource standard, 0 of 3 terraform module, 0 of 3 policy checks, 0 of 3 runbook, 0 of 3 tested in azure.</desc>
 <rect width="1200" height="616" rx="20" fill="#0F1923"/>
 <clipPath id="frame"><rect width="1200" height="616" rx="20"/></clipPath>
 <g clip-path="url(#frame)"><rect width="1104" height="6" fill="#6CB4DE"/><rect x="1104" width="96" height="6" fill="#F4A261"/></g>
@@ -34,7 +34,7 @@
 <rect x="900" y="184" width="112" height="32" rx="8" fill="#16324A" stroke="#6CB4DE" stroke-width="1.5"/>
 <text x="956" y="206" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#E6EDF3" text-anchor="middle">2 of 11</text>
 <rect x="1020" y="184" width="112" height="32" rx="8" fill="#15302A" stroke="#5CC28F" stroke-width="1.5"/>
-<text x="1076" y="206" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#E6EDF3" text-anchor="middle">1 of 11</text>
+<text x="1076" y="206" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#E6EDF3" text-anchor="middle">2 of 11</text>
 <text x="48" y="248" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#E6EDF3" text-anchor="start">Containers</text>
 <text x="250" y="248" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="400" fill="#9FB0BF" text-anchor="end">5</text>
 <rect x="300" y="226" width="112" height="32" rx="8" fill="#6CB4DE" stroke="#6CB4DE" stroke-width="1.5"/>
@@ -49,8 +49,8 @@
 <text x="836" y="248" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#E6EDF3" text-anchor="middle">2 of 5</text>
 <rect x="900" y="226" width="112" height="32" rx="8" fill="#16324A" stroke="#6CB4DE" stroke-width="1.5"/>
 <text x="956" y="248" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#E6EDF3" text-anchor="middle">2 of 5</text>
-<rect x="1020" y="226" width="112" height="32" rx="8" fill="#1A2A38" stroke="#3A5266" stroke-width="1.5"/>
-<text x="1076" y="248" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#9FB0BF" text-anchor="middle">0 of 5</text>
+<rect x="1020" y="226" width="112" height="32" rx="8" fill="#15302A" stroke="#5CC28F" stroke-width="1.5"/>
+<text x="1076" y="248" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#E6EDF3" text-anchor="middle">1 of 5</text>
 <text x="48" y="290" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#E6EDF3" text-anchor="start">Data</text>
 <text x="250" y="290" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="400" fill="#9FB0BF" text-anchor="end">19</text>
 <rect x="300" y="268" width="112" height="32" rx="8" fill="#6CB4DE" stroke="#6CB4DE" stroke-width="1.5"/>
@@ -65,8 +65,8 @@
 <text x="836" y="290" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#E6EDF3" text-anchor="middle">1 of 19</text>
 <rect x="900" y="268" width="112" height="32" rx="8" fill="#16324A" stroke="#6CB4DE" stroke-width="1.5"/>
 <text x="956" y="290" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#E6EDF3" text-anchor="middle">1 of 19</text>
-<rect x="1020" y="268" width="112" height="32" rx="8" fill="#1A2A38" stroke="#3A5266" stroke-width="1.5"/>
-<text x="1076" y="290" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#9FB0BF" text-anchor="middle">0 of 19</text>
+<rect x="1020" y="268" width="112" height="32" rx="8" fill="#15302A" stroke="#5CC28F" stroke-width="1.5"/>
+<text x="1076" y="290" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#E6EDF3" text-anchor="middle">1 of 19</text>
 <text x="48" y="332" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#E6EDF3" text-anchor="start">Compute</text>
 <text x="250" y="332" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="400" fill="#9FB0BF" text-anchor="end">9</text>
 <rect x="300" y="310" width="112" height="32" rx="8" fill="#6CB4DE" stroke="#6CB4DE" stroke-width="1.5"/>
@@ -97,8 +97,8 @@
 <text x="836" y="374" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#E6EDF3" text-anchor="middle">1 of 9</text>
 <rect x="900" y="352" width="112" height="32" rx="8" fill="#16324A" stroke="#6CB4DE" stroke-width="1.5"/>
 <text x="956" y="374" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#E6EDF3" text-anchor="middle">1 of 9</text>
-<rect x="1020" y="352" width="112" height="32" rx="8" fill="#1A2A38" stroke="#3A5266" stroke-width="1.5"/>
-<text x="1076" y="374" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#9FB0BF" text-anchor="middle">0 of 9</text>
+<rect x="1020" y="352" width="112" height="32" rx="8" fill="#15302A" stroke="#5CC28F" stroke-width="1.5"/>
+<text x="1076" y="374" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#E6EDF3" text-anchor="middle">1 of 9</text>
 <text x="48" y="416" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#E6EDF3" text-anchor="start">AI</text>
 <text x="250" y="416" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="400" fill="#9FB0BF" text-anchor="end">4</text>
 <rect x="300" y="394" width="112" height="32" rx="8" fill="#6CB4DE" stroke="#6CB4DE" stroke-width="1.5"/>
@@ -129,8 +129,8 @@
 <text x="836" y="458" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#0F1923" text-anchor="middle">2 of 4</text>
 <rect x="900" y="436" width="112" height="32" rx="8" fill="#6CB4DE" stroke="#6CB4DE" stroke-width="1.5"/>
 <text x="956" y="458" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#0F1923" text-anchor="middle">2 of 4</text>
-<rect x="1020" y="436" width="112" height="32" rx="8" fill="#1A2A38" stroke="#3A5266" stroke-width="1.5"/>
-<text x="1076" y="458" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#9FB0BF" text-anchor="middle">0 of 4</text>
+<rect x="1020" y="436" width="112" height="32" rx="8" fill="#5CC28F" stroke="#5CC28F" stroke-width="1.5"/>
+<text x="1076" y="458" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#0F1923" text-anchor="middle">2 of 4</text>
 <text x="48" y="500" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#E6EDF3" text-anchor="start">Management</text>
 <text x="250" y="500" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="400" fill="#9FB0BF" text-anchor="end">10</text>
 <rect x="300" y="478" width="112" height="32" rx="8" fill="#6CB4DE" stroke="#6CB4DE" stroke-width="1.5"/>
@@ -145,8 +145,8 @@
 <text x="836" y="500" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#E6EDF3" text-anchor="middle">1 of 10</text>
 <rect x="900" y="478" width="112" height="32" rx="8" fill="#16324A" stroke="#6CB4DE" stroke-width="1.5"/>
 <text x="956" y="500" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#E6EDF3" text-anchor="middle">2 of 10</text>
-<rect x="1020" y="478" width="112" height="32" rx="8" fill="#1A2A38" stroke="#3A5266" stroke-width="1.5"/>
-<text x="1076" y="500" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#9FB0BF" text-anchor="middle">0 of 10</text>
+<rect x="1020" y="478" width="112" height="32" rx="8" fill="#15302A" stroke="#5CC28F" stroke-width="1.5"/>
+<text x="1076" y="500" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#E6EDF3" text-anchor="middle">1 of 10</text>
 <text x="48" y="542" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#E6EDF3" text-anchor="start">Governance</text>
 <text x="250" y="542" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="400" fill="#9FB0BF" text-anchor="end">3</text>
 <rect x="300" y="520" width="112" height="32" rx="8" fill="#6CB4DE" stroke="#6CB4DE" stroke-width="1.5"/>

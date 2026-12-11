@@ -39,7 +39,7 @@ Most Azure guidance stops at a diagram. Someone still has to decide what a "good
 <!-- coverage-summary:start -->
 | Resources mapped | Reference architectures | Patterns | Terraform modules | Resource standards | Runbooks | Tested in Azure |
 | :--------------: | :---------------------: | :------: | :---------------: | :----------------: | :------: | :-------------: |
-|        74        |            73           |    15    |         9         |         15         |    10    |        1        |
+|        74        |            73           |    15    |         9         |         15         |    10    |        8        |
 
 <sub>Counts as of 11 December 2026, generated from [Coverage](COVERAGE.md) by `python scripts/check_resource_coverage.py --write`. Present does not mean complete, reviewed or approved. Only the Tested in Azure column comes from a recorded Azure test run.</sub>
 <!-- coverage-summary:end -->

@@ -4,7 +4,7 @@ Generated from [architecture/resource-coverage.yaml](architecture/resource-cover
 
 ✓ present, ○ outline only, – none. Present does not mean complete, reviewed or approved. `partial` policy checks are listed in [guardrail coverage](architecture/standards/all-resources/coverage.yaml). Standard is the [resource standard](architecture/standards/README.md): what you must have and, where compared, what Microsoft also advises. Ownership and approval are the adopting organisation's, so they are not tracked here.
 
-**74 resources:** 73 full, 0 outline and 1 missing reference architectures, 15 patterns, 9 Terraform modules, 8 with policy checks, 15 resource standards, 10 runbooks, 1 tested in Azure.
+**74 resources:** 73 full, 0 outline and 1 missing reference architectures, 15 patterns, 9 Terraform modules, 8 with policy checks, 15 resource standards, 10 runbooks, 8 tested in Azure.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/coverage/summary-dark.svg">
@@ -27,15 +27,15 @@ The programme is the set of platform and technology topics agreed for delivery o
 | Priority | Topic | Domain | Deployable | Status |
 | --- | --- | --- | :-: | --- |
 | 1 | Hub-spoke platform | Networking | yes | tested in Azure 2026-12-11 |
-| 2 | Container Registry | Containers | yes | built, not tested in Azure |
-| 3 | Event Hubs | Integration | yes | built, not tested in Azure |
+| 2 | Container Registry | Containers | yes | tested in Azure 2026-12-11 |
+| 3 | Event Hubs | Integration | yes | tested in Azure 2026-12-11 |
 | 4 | Azure Monitor (incl. Application Insights) | Management | yes | built, not tested in Azure |
-| 5 | Identity and access (incl. managed identities) | Security | yes | built, not tested in Azure |
-| 6 | Secrets and keys (Key Vault) | Security | yes | built, not tested in Azure |
+| 5 | Identity and access (incl. managed identities) | Security | yes | tested in Azure 2026-12-11 |
+| 6 | Secrets and keys (Key Vault) | Security | yes | tested in Azure 2026-12-11 |
 | 7 | Blob Storage | Data | yes | reference architecture only |
 | 8 | Container Apps | Containers | yes | reference architecture only |
 | 9 | Kubernetes Service (AKS) | Containers | yes | built, not tested in Azure |
-| 10 | PostgreSQL | Data | yes | built, not tested in Azure |
+| 10 | PostgreSQL | Data | yes | tested in Azure 2026-12-11 |
 | 11 | Azure SQL (incl. Managed Instance) | Data | yes | reference architecture only |
 | 12 | Service Bus | Integration | yes | reference architecture only |
 | 13 | API Management | Integration | yes | reference architecture only |
@@ -61,7 +61,7 @@ The programme is the set of platform and technology topics agreed for delivery o
 
 | Resource | RA | Patterns | Terraform | Deploy root | Policy checks | Standard | ADRs | Runbook | Sources checked | Tested in Azure |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| Virtual Network (hub-spoke landing zone) | ✓ | 1 | ✓ | ✓ | partial | ✓ | 1 | ✓ | – | – |
+| Virtual Network (hub-spoke landing zone) | ✓ | 1 | ✓ | ✓ | partial | ✓ | 1 | ✓ | – | 2026-12-11 |
 | Hub-spoke platform | ✓ | 1 | – | – | – | ✓ | – | ✓ | 2026-12-10 | 2026-12-11 |
 | Network security and inspection (incl. NSG) | ✓ | – | – | – | – | – | – | – | – | – |
 | Private connectivity (Private Link, DNS) | ✓ | 1 | – | – | – | – | – | – | – | – |
@@ -77,7 +77,7 @@ The programme is the set of platform and technology topics agreed for delivery o
 
 | Resource | RA | Patterns | Terraform | Deploy root | Policy checks | Standard | ADRs | Runbook | Sources checked | Tested in Azure |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| Container Registry | ✓ | 1 | ✓ | ✓ | partial | ✓ | 1 | ✓ | – | – |
+| Container Registry | ✓ | 1 | ✓ | ✓ | partial | ✓ | 1 | ✓ | – | 2026-12-11 |
 | Kubernetes Service (AKS) | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | – |
 | Container Apps | ✓ | 1 | – | – | – | ✓ | – | – | – | – |
 | Container Instances | ✓ | – | – | – | – | – | – | – | – | – |
@@ -87,7 +87,7 @@ The programme is the set of platform and technology topics agreed for delivery o
 
 | Resource | RA | Patterns | Terraform | Deploy root | Policy checks | Standard | ADRs | Runbook | Sources checked | Tested in Azure |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| PostgreSQL | ✓ | 1 | ✓ | ✓ | partial | ✓ | 1 | ✓ | – | – |
+| PostgreSQL | ✓ | 1 | ✓ | ✓ | partial | ✓ | 1 | ✓ | – | 2026-12-11 |
 | Azure SQL (incl. Managed Instance) | ✓ | – | – | – | – | ✓ | – | – | – | – |
 | SQL Server and Oracle on VMs | ✓ | – | – | – | – | – | – | – | – | – |
 | Oracle Database@Azure | ✓ | – | – | – | – | – | – | – | – | – |
@@ -125,7 +125,7 @@ The programme is the set of platform and technology topics agreed for delivery o
 
 | Resource | RA | Patterns | Terraform | Deploy root | Policy checks | Standard | ADRs | Runbook | Sources checked | Tested in Azure |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| Event Hubs | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | – |
+| Event Hubs | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | 2026-12-11 |
 | Event Grid | ✓ | 1 | – | – | – | – | – | – | – | – |
 | Service Bus | ✓ | 1 | – | – | – | ✓ | – | – | – | – |
 | API Management | ✓ | – | – | – | – | ✓ | – | – | – | – |
@@ -148,8 +148,8 @@ The programme is the set of platform and technology topics agreed for delivery o
 
 | Resource | RA | Patterns | Terraform | Deploy root | Policy checks | Standard | ADRs | Runbook | Sources checked | Tested in Azure |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| Identity and access (incl. managed identities) | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | – |
-| Secrets and keys (Key Vault) | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | – |
+| Identity and access (incl. managed identities) | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | 2026-12-11 |
+| Secrets and keys (Key Vault) | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | 2026-12-11 |
 | Defender for Cloud | ✓ | – | – | – | – | – | – | – | – | – |
 | Entra External ID | ✓ | – | – | – | – | – | – | – | – | – |
 
@@ -158,7 +158,7 @@ The programme is the set of platform and technology topics agreed for delivery o
 | Resource | RA | Patterns | Terraform | Deploy root | Policy checks | Standard | ADRs | Runbook | Sources checked | Tested in Azure |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | Azure Monitor (incl. Application Insights) | ✓ | 1 | ✓ | – | – | ✓ | – | ✓ | 2026-12-10 | – |
-| Log Analytics workspace | – | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | – |
+| Log Analytics workspace | – | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | 2026-12-11 |
 | Backup | ✓ | – | – | – | – | – | – | – | – | – |
 | Site Recovery | ✓ | – | – | – | – | – | – | – | – | – |
 | Network Watcher | ✓ | – | – | – | – | – | – | – | – | – |
