@@ -67,13 +67,22 @@ jobs:
           TARGET: ${{ inputs.target }}
         run: |
           set -euo pipefail
+          # --accept saves the review, then checks the whole repository and exits 1
+          # if any other module fails. Keep that exit code, then check the result.
+          log="$RUNNER_TEMP/accept.log"
+          status=0
           case "$TARGET" in
-            architecture/patterns/*) python scripts/check_pattern_standards.py --accept "$TARGET" ;;
-            *) python scripts/check_traceability.py --accept "$TARGET" ;;
+            architecture/patterns/*) python scripts/check_pattern_standards.py --accept "$TARGET" >"$log" 2>&1 || status=$? ;;
+            *) python scripts/check_traceability.py --accept "$TARGET" >"$log" 2>&1 || status=$? ;;
           esac
+          cat "$log"
+          fail() { echo "::error::$1 The script exited $status. Last output: $(tail -n 5 "$log" | tr '\n' ' ')"; exit 1; }
           changed=$(git status --porcelain)
           [ "$changed" = " M scripts/requirements_reviewed.json" ] \
-            || { echo "::error::Expected only scripts/requirements_reviewed.json to change, or no change at all."; exit 1; }
+            || fail "Expected scripts/requirements_reviewed.json, and nothing else, to change. If it did not change, --accept stopped before it saved."
+          python -c 'import json, os, sys; sys.exit(os.environ["TARGET"] not in json.load(open("scripts/requirements_reviewed.json")))' \
+            || fail "The review of $TARGET is not in scripts/requirements_reviewed.json."
+          [ "$status" -eq 0 ] || echo "::warning::The review is saved. The full check then reported problems elsewhere, which this workflow does not fix."
       - name: Open a draft pull request
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

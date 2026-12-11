@@ -134,3 +134,33 @@ def test_every_action_is_pinned_to_a_full_sha():
     assert used
     for action in used:
         assert re.fullmatch(r"[\w./-]+@[0-9a-f]{40}", action), action
+
+
+def record_step():
+    return next(step for step in steps(workflow()) if step.get("name") == "Record the review")
+
+
+def test_the_record_step_does_not_abort_on_the_scripts_exit_code():
+    # --accept saves the file, then checks the whole repository and exits 1 if
+    # any other module fails. That final code must not stop the step.
+    run = record_step()["run"]
+    for line in run.splitlines():
+        if re.search(r"python scripts/\w+\.py --accept", line):
+            assert "|| status=$?" in line, line
+
+
+def test_the_record_step_fails_when_the_register_is_unchanged():
+    run = record_step()["run"]
+    assert 'git status --porcelain' in run
+    assert '"$changed" = " M scripts/requirements_reviewed.json"' in run
+    assert "::error::" in run
+    assert "tail" in run, "the error must include the script's last output"
+
+
+def test_the_record_step_checks_the_target_entry_is_in_the_register():
+    step = record_step()
+    assert step["env"]["TARGET"] == "${{ inputs.target }}"
+    run = step["run"]
+    assert "python -c" in run
+    assert 'os.environ["TARGET"]' in run
+    assert "requirements_reviewed.json" in run.split("python -c", 1)[1]
