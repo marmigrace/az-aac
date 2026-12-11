@@ -841,8 +841,7 @@ volumes [WAF].
 
 ## Deployment and guardrails
 
-This repository has no NetApp Files module, pattern, deployment root or
-Terragrunt unit.
+This repository has no NetApp Files module, pattern or deployment root.
 
 | Requirement and guardrail | Checkov, OPA and Azure Policy coverage | Gap and owner |
 | --- | --- | --- |

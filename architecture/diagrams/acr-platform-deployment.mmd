@@ -1,7 +1,6 @@
 flowchart TB
   subgraph workstation["Trust boundary: operator environment (external)"]
     operator["External: authorised operator"]
-    terragrunt["In source: Terragrunt unit"]
     root["In source: Terraform single-service root"]
     module["In source: container registry module"]
     scanner["In source: plan scanner"]
@@ -26,8 +25,7 @@ flowchart TB
 
   arm["External: Azure management plane"]
 
-  operator -->|"run"| terragrunt
-  terragrunt -->|"orchestrate"| root
+  operator -->|"run"| root
   root -->|"call"| module
   operator -->|"scan saved plan"| scanner
   root -->|"read and write state"| state
@@ -40,6 +38,6 @@ flowchart TB
   classDef insource stroke-width:4px
   classDef external stroke-width:1px
   classDef recommended stroke-dasharray:4 4
-  class terragrunt,root,module,scanner,acr insource
+  class root,module,scanner,acr insource
   class operator,arm,state,pe,dns external
   class policy recommended

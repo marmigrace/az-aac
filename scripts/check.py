@@ -31,6 +31,7 @@ SCRIPTS = [
     "check_resource_standards.py",
     "check_assistant_files.py",
     "check_names.py",
+    "check_no_terragrunt.py",
     "check_stale_not_tested.py",
     "check_readme.py",
 ]

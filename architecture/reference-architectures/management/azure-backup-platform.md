@@ -487,12 +487,12 @@ and budget are unverified. Validate the selected service's actual charging and r
 
 ## Deployment and guardrails
 
-No Backup module, runnable root or Terragrunt entrypoint is identified. The
+No Backup module or runnable root is identified. The
 [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md)
 is scaffolding only. Engineering must agree versions, inputs, region, identity,
 backend and state ownership, access, recovery and transition. Modules must
 remain flat and independent, with cross-domain composition only in the reference
-landing zone. Terragrunt must not bypass that boundary.
+landing zone. A Terraform root must not bypass that boundary.
 
 | Requirements | Pattern and component | Root, inputs and evidence |
 | --- | --- | --- |

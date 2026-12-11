@@ -444,7 +444,7 @@ No Azure Policy resource standard is written yet
 
 ## Deployment and guardrails
 
-No runnable governance root or Terragrunt unit was identified. The
+No runnable governance root was identified. The
 [landing-zone root](../../../infra/terraform/environments/reference-landing-zone/README.md)
 is a scaffold, not deployable. POL-SRC-002 lists a planned flat
 `policy-guardrails` module. It is not an entrypoint. Cross-domain composition

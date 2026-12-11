@@ -309,7 +309,7 @@ This is a platform view of the Azure Well-Architected Framework (WAF), not a cer
 
 ## Deployment and guardrails
 
-No scale-set pattern, module, root or Terragrunt unit was identified. Cross-domain composition belongs in the [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md), currently a scaffold only. Modules must be flat and independent.
+No scale-set pattern, module or root was identified. Cross-domain composition belongs in the [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md), currently a scaffold only. Modules must be flat and independent.
 
 | Requirement IDs | Pattern and component | Root, inputs and version | Validation, state and owner |
 | --- | --- | --- | --- |

@@ -510,7 +510,7 @@ override a Pod Disruption Budget, so workloads might be disrupted.
 
 An [AKS module](../../../infra/terraform/modules/containers/kubernetes-service/README.md)
 and [single-service root](../../../infra/terraform/examples/kubernetes-service/README.md)
-exist. No Terragrunt unit does. They build the private AKS Standard mode cluster
+exist. They build the private AKS Standard mode cluster
 that the pattern describes, with its own system and user node pools. They have
 mock-provider tests, and the test kit passed one Azure test run on 2026-12-11
 ([evidence](../../../infra/tests/azure/kubernetes-service/evidence-2026-12-11.md)). That run built no

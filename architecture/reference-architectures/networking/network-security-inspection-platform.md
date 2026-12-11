@@ -432,9 +432,9 @@ Cost drivers:
 
 ## Deployment and guardrails
 
-| Requirement ID | Pattern and component | Deployment root or Terragrunt entrypoint | Inputs, dependencies and version | Validation evidence, status and owner |
+| Requirement ID | Pattern and component | Deployment root | Inputs, dependencies and version | Validation evidence, status and owner |
 | --- | --- | --- | --- | --- |
-| NSI-REQ-001, 005 | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md), network dependency only. | [Single-service root](../../../infra/terraform/examples/virtual-network/README.md). No Terragrunt unit identified. | Existing resource group, approved address allocation and tags. Terraform 1.9+, AzAPI 2.x and AzureRM 4.x per root. Tested revision unknown. | Source exists. No tests run here. Engineering owner. |
+| NSI-REQ-001, 005 | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md), network dependency only. | [Single-service root](../../../infra/terraform/examples/virtual-network/README.md). | Existing resource group, approved address allocation and tags. Terraform 1.9+, AzAPI 2.x and AzureRM 4.x per root. Tested revision unknown. | Source exists. No tests run here. Engineering owner. |
 | NSI-REQ-001–005 | Firewall, route, policy and telemetry integration components not established. | [Landing-zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md), not deployable. | Approved scope, flow matrix and protected backend. State owner, locking, backup and recovery TBD. | No integration deployment or evidence. Engineering/operations owners. |
 
 The single-service root attaches one NSG with only Azure's default rules to each

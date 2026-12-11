@@ -297,12 +297,12 @@ Cost drivers to estimate:
 
 ## Deployment and guardrails
 
-No ACI pattern, module, Terraform root or Terragrunt unit was identified. The [landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffold only. Cross-domain composition belongs there, and modules are not roots. Engineering must establish versions, protected state and backend ownership, and dependencies before implementation.
+No ACI pattern, module or Terraform root was identified. The [landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffold only. Cross-domain composition belongs there, and modules are not roots. Engineering must establish versions, protected state and backend ownership, and dependencies before implementation.
 
 | Requirements | Pattern / component and entrypoint | Inputs and evidence |
 | --- | --- | --- |
 | 001–004 | No ACI component or runnable root identified. | OS, region, image, capacity, network and identities TBD. No tested revision or Azure evidence. Engineering owner. |
-| 005 | [ACR module and single-service root](../../../infra/terraform/examples/container-registry/README.md) and [Terragrunt unit](../../../infra/terragrunt/examples/container-registry/terragrunt.hcl). | Registry only, not ACI, with [bypass `None`](#image-pull-from-a-private-registry). The root defaults to local state and the unit expects an existing protected backend. The ACR pattern documents Terraform and provider versions and external network, DNS and identity inputs. Backend, Azure and runtime pull unverified. |
+| 005 | [ACR module and single-service root](../../../infra/terraform/examples/container-registry/README.md). | Registry only, not ACI, with [bypass `None`](#image-pull-from-a-private-registry). The root expects an existing protected backend. The ACR pattern documents Terraform and provider versions and external network, DNS and identity inputs. Backend, Azure and runtime pull unverified. |
 
 | Requirements / guardrail | Checkov | OPA and tests | Azure Policy | Coverage and action |
 | --- | --- | --- | --- | --- |

@@ -476,7 +476,7 @@ inputs the adopting organisation supplies.
 
 The
 [diagnostic-setting module](../../../infra/terraform/modules/management/diagnostic-setting/README.md)
-exists and has mock tests. No runnable root or Terragrunt entrypoint is identified. The
+exists and has mock tests. No runnable root is identified. The
 `management/monitor/` path, for alert rules and action groups only, is planned and does
 not exist. The
 [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md)
@@ -485,7 +485,7 @@ is scaffolding only.
 Engineering must agree versions, region, inputs, identity, backend and state
 ownership, access, recovery and transition. Modules must remain flat and
 independent. Compose across domains only in the reference landing zone.
-Terragrunt must not bypass that boundary.
+A Terraform root must not bypass that boundary.
 
 | Requirements | Pattern and component | Root, inputs and evidence |
 | --- | --- | --- |

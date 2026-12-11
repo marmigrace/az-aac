@@ -462,12 +462,12 @@ numeric objectives, exercise schedule or retention period are assumed.
 
 ## Deployment and guardrails
 
-No Site Recovery module, runnable root or Terragrunt entrypoint was identified.
+No Site Recovery module or runnable root was identified.
 The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md)
 is scaffolding only. Engineering must agree versions, inputs, source and
 destination, access, state and backend ownership and recovery, and transition.
 Modules must remain flat and independent. Cross-domain composition belongs only
-in the reference landing zone. Terragrunt must not bypass that boundary.
+in the reference landing zone. A Terraform root must not bypass that boundary.
 
 | Requirements | Pattern and component | Root, inputs and evidence |
 | --- | --- | --- |

@@ -709,8 +709,7 @@ Commands without all their arguments are in [CLI].
 
 ## Deployment and guardrails
 
-This repository has no Chaos Studio module, written pattern, deployment root or
-Terragrunt unit. No Chaos Studio resource standard exists under
+This repository has no Chaos Studio module, written pattern or deployment root. No Chaos Studio resource standard exists under
 `architecture/standards/`. Azure Verified Modules lists no Chaos Studio module in
 its
 [Terraform resource module index](https://azure.github.io/Azure-Verified-Modules/indexes/terraform/tf-resource-modules/)

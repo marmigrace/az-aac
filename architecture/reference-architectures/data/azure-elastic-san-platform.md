@@ -711,8 +711,7 @@ five pillars. It is not a certification.
 
 ## Deployment and guardrails
 
-This repository has no Elastic SAN module, pattern document, deployment root or
-Terragrunt unit. Provider and Azure Verified Module coverage were not checked.
+This repository has no Elastic SAN module, pattern document or deployment root. Provider and Azure Verified Module coverage were not checked.
 
 | Requirement and guardrail | Checkov, OPA and Azure Policy coverage | Gap and owner |
 | --- | --- | --- |

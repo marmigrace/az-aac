@@ -285,11 +285,11 @@ include credentials, real identifiers or private addresses. Modules are not
 deployment roots. Keep Terraform modules flat and independent; modules must
 not call sibling modules. Compose across domains only in
 `infra/terraform/environments/reference-landing-zone/` when available.
-Terragrunt must not bypass that boundary. Route implementation gaps to owners.
+A Terraform root must not bypass that boundary. Route implementation gaps to owners.
 Where a pattern already records entrypoint or control detail, link to it and
 record only the platform-level gaps.>
 
-| Requirement ID | Pattern and component | Deployment root or Terragrunt entrypoint | Inputs, dependencies and version | Validation evidence, status and owner |
+| Requirement ID | Pattern and component | Deployment root | Inputs, dependencies and version | Validation evidence, status and owner |
 | --- | --- | --- | --- | --- |
 | <ID> | <Existing links or gap> | <Existing link or unverified> | <Constraints and operator inputs> | <Evidence or unverified; owner> |
 

@@ -739,8 +739,7 @@ product documentation, not a Microsoft assessment or certification.
 
 ## Deployment and guardrails
 
-This repository has no Automation module, pattern, deployment root or
-Terragrunt unit. Azure Verified Modules lists a Terraform resource module,
+This repository has no Automation module, pattern or deployment root. Azure Verified Modules lists a Terraform resource module,
 `avm-res-automation-automationaccount`, at version 0.3.0 in its
 [index](https://azure.github.io/Azure-Verified-Modules/indexes/terraform/tf-resource-modules/)
 (Microsoft-maintained, outside Microsoft Learn, checked 2026-12-08). Its

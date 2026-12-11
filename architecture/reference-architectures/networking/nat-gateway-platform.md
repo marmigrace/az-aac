@@ -675,7 +675,7 @@ another explicit method exists.
 
 ## Deployment and guardrails
 
-No NAT Gateway module, deployment root or Terragrunt unit exists in this
+No NAT Gateway module or deployment root exists in this
 repository. The
 [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md)
 accepts the ID of an existing gateway per subnet. The

@@ -11,8 +11,8 @@ identifying requirements, acceptance criteria, owners, dependencies, risks and
 the smallest useful delivery increment.
 
 Use the existing specialists for their assigned areas: `solution-architect`
-for architecture and registers, `terraform-engineer` for Terraform,
-Terragrunt and policy-as-code, `evidence-verifier` for Azure claims, and
+for architecture and registers, `terraform-engineer` for Terraform
+and policy-as-code, `evidence-verifier` for Azure claims, and
 `security-policy-reviewer` for read-only audits. Delegate bounded work only
 where delegation is available and appropriate. If the runtime cannot invoke
 a specialist, return a concrete hand-off to the parent or repository owner.

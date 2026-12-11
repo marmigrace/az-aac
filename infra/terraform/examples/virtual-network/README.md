@@ -52,6 +52,5 @@ No Azure provisioning or end-to-end testing is performed here. The root
 does not create policies or network controls; see
 [VNet policy gaps](../../../policy-as-code/VNet.md).
 
-Terragrunt is not implemented for this root. Coordinate its root/backend
-pattern with the repository owner; do not assume the ACR backend pattern
-applies here.
+This root has no backend block. Coordinate its backend with the repository
+owner; do not assume the ACR backend pattern applies here.

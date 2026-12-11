@@ -564,9 +564,9 @@ Cost drivers, without prices:
 
 ## Deployment and guardrails
 
-| Requirement ID | Pattern and component | Deployment root or Terragrunt entrypoint | Inputs, dependencies and version | Validation evidence, status and owner |
+| Requirement ID | Pattern and component | Deployment root | Inputs, dependencies and version | Validation evidence, status and owner |
 | --- | --- | --- | --- | --- |
-| HYC-REQ-001, 005 | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md), network dependency only. | [Single-service root](../../../infra/terraform/examples/virtual-network/README.md); no Terragrunt unit identified. | Existing resource group, approved address allocation and tags; Terraform 1.9+, AzAPI 2.x and AzureRM 4.x per root; tested revision unknown. | Source exists; no tests run here; engineering owner. |
+| HYC-REQ-001, 005 | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md), network dependency only. | [Single-service root](../../../infra/terraform/examples/virtual-network/README.md). | Existing resource group, approved address allocation and tags; Terraform 1.9+, AzAPI 2.x and AzureRM 4.x per root; tested revision unknown. | Source exists; no tests run here; engineering owner. |
 | HYC-REQ-001–005 | Hybrid gateway, routes and integrated monitoring components not established. | [Landing-zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md), not deployable. | Approved scope, provider hand-off and protected backend; state owner, locking, backup and recovery TBD. | No integration deployment or evidence; engineering/operations owners. |
 
 Cross-domain composition belongs only in the reference landing zone. Modules

@@ -715,8 +715,7 @@ below is this repository's synthesis, not a Microsoft assessment.
 
 ## Deployment and guardrails
 
-This repository has no Data Lake Storage module, deployment root or Terragrunt
-unit, and no pattern document. Deploy by your organisation's approved method.
+This repository has no Data Lake Storage module or deployment root, and no pattern document. Deploy by your organisation's approved method.
 
 ### First deployment
 

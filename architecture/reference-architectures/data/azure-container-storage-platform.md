@@ -831,7 +831,7 @@ No retirement notice for version 1.x was seen on its overview page [V1].
 ## Deployment and guardrails
 
 This repository has no Container Storage module, pattern document, deployment
-root or Terragrunt unit. Azure Verified Module coverage was not checked.
+root. Azure Verified Module coverage was not checked.
 
 | Requirement and guardrail | Checkov, OPA and Azure Policy coverage | Gap and owner |
 | --- | --- | --- |

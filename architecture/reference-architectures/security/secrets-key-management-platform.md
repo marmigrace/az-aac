@@ -422,7 +422,7 @@ A [Key Vault module](../../../infra/terraform/modules/security/key-vault/README.
 and [single-service root](../../../infra/terraform/examples/key-vault/README.md)
 exist. They have mock-provider tests only, which simulate Azure instead of
 calling it. [Policy controls](../../../infra/policy-as-code/KeyVault.md) are
-partial. The test kit passed one Azure test run on 2026-12-11 ([evidence](../../../infra/tests/azure/key-vault/evidence-2026-12-11.md)). No Terragrunt entrypoint exists.
+partial. The test kit passed one Azure test run on 2026-12-11 ([evidence](../../../infra/tests/azure/key-vault/evidence-2026-12-11.md)).
 The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md)
 is scaffolding only. Future engineering must agree operator inputs, versions,
 protected state and backend ownership, and recovery. Do not put secret values in

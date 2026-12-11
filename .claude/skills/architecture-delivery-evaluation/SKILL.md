@@ -12,7 +12,7 @@ replace an independent security or product-evidence review.
 1. Establish the architecture's scope, requirements, assumptions, acceptance
    criteria and target environment. Mark missing criteria as gaps.
 2. Trace the platform service contract, requirements and design to patterns,
-   Terraform and Terragrunt entrypoints, enterprise integration dependencies,
+   Terraform entrypoints, enterprise integration dependencies,
    owners, operational guidance and the five Well-Architected Framework
    pillars. Check versions, provenance and whether implementation matches the
    stated scope; record missing machine-readable relationships as gaps.

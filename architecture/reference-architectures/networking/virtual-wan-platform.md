@@ -632,7 +632,7 @@ Retirements and changes to check:
 
 ## Deployment and guardrails
 
-No Virtual WAN module, deployment root or Terragrunt unit exists. Cross-domain
+No Virtual WAN module or deployment root exists. Cross-domain
 composition belongs only in the
 [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md),
 which is a scaffold. State ownership, locking and backup are adopter inputs.

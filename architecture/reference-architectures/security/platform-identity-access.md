@@ -466,8 +466,7 @@ primary-source verification.
 
 ## Deployment and guardrails
 
-There is no documented identity deployment root, component, version or
-Terragrunt unit (one deployable folder of Terraform inputs) for this
+There is no documented identity deployment root, component or version for this
 capability. The
 [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md)
 is scaffolding only. Future engineering must agree protected backend and state

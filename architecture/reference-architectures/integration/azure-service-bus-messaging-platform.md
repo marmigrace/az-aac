@@ -346,7 +346,7 @@ SB-S05–09, or an inline source, needs verification.
 ## Deployment and guardrails
 
 A guidance [pattern](../../patterns/integration/servicebus-standard.md) exists.
-No Service Bus component, runnable root or Terragrunt entrypoint was
+No Service Bus component or runnable root was
 identified. Cross-domain composition belongs only in the
 [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md),
 currently scaffolding. State and backend, versions, inputs and dependency owners

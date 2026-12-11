@@ -477,8 +477,7 @@ Cost drivers to estimate:
 The [private Event Hubs pattern](../../patterns/integration/private-event-hubs.md)
 has a [service module](../../../infra/terraform/modules/integration/event-hubs/README.md)
 and [single-service root](../../../infra/terraform/examples/event-hubs/README.md).
-Neither has been planned or deployed against Azure, and there is no Terragrunt
-entrypoint. Cross-domain composition belongs only in the
+Neither has been planned or deployed against Azure. Cross-domain composition belongs only in the
 [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md),
 currently scaffolding. State, backend and dependency owners are not agreed.
 Engineering and the repository owner must agree them.

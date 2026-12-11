@@ -402,7 +402,7 @@ environment from code.
 
 ## Deployment and guardrails
 
-No Container Apps module, runnable root or Terragrunt unit was identified in
+No Container Apps module or runnable root was identified in
 the register or containers pattern inventory. Inputs, provider versions,
 state and backend ownership are unverified. Engineering must define and test
 them. A module is not a deployment root. Cross-domain composition belongs

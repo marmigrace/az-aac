@@ -430,7 +430,7 @@ availability, token and streaming behaviour. No independent review is claimed.
 
 | Requirement | Pattern or component | Root, inputs and dependencies | Evidence and owner |
 | --- | --- | --- | --- |
-| AIG-R01 to AIG-R05 | No AI gateway or APIM pattern or module identified. The register's Azure OpenAI path is planned and is not a gateway implementation. | No runnable gateway root or Terragrunt unit identified. Cross-domain composition belongs in the [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md), currently scaffolding. Provider, identity, network and telemetry are external. | Region, versions, state and backend, inputs, tests and owner TBD. Engineering and repository owner. |
+| AIG-R01 to AIG-R05 | No AI gateway or APIM pattern or module identified. The register's Azure OpenAI path is planned and is not a gateway implementation. | No runnable gateway root identified. Cross-domain composition belongs in the [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md), currently scaffolding. Provider, identity, network and telemetry are external. | Region, versions, state and backend, inputs, tests and owner TBD. Engineering and repository owner. |
 
 GR-001, GR-002 and GR-003 are relevant to the AI and integration
 domains. The [policy inventory](../../../infra/policy-as-code/README.md)
