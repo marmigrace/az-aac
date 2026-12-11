@@ -40,6 +40,15 @@ run "MI_STD_014_lock_is_can_not_delete_by_default" {
   }
 }
 
+# The identity ID is unknown at plan, so this run applies on the mock.
+run "MI_STD_014_lock_scope_is_the_identity" {
+  command = apply
+  assert {
+    condition     = azurerm_management_lock.this[0].scope == azurerm_user_assigned_identity.this.id
+    error_message = "MI-STD-014: the lock must sit on the identity, not on its resource group."
+  }
+}
+
 run "MI_STD_014_lock_note_claims_only_the_identity" {
   command = plan
   assert {
@@ -85,6 +94,15 @@ run "MI_STD_017_name_of_128_characters_accepted" {
   assert {
     condition     = azurerm_user_assigned_identity.this.name == var.name
     error_message = "MI-STD-017: a 128-character name is allowed. The 24-character host limit is in the variable description."
+  }
+}
+
+run "MI_STD_017_name_with_underscore_and_hyphen_accepted" {
+  command = plan
+  variables { name = "id_example-test_001" }
+  assert {
+    condition     = azurerm_user_assigned_identity.this.name == "id_example-test_001"
+    error_message = "MI-STD-017: underscores and hyphens are allowed inside a name."
   }
 }
 
@@ -235,6 +253,14 @@ run "MI_STD_005_subject_of_601_characters_rejected" {
   command = plan
   variables {
     federated_credentials = [{ name = "fic-example-001", issuer = "https://issuer.example.test", subject = join("", [for i in range(601) : "a"]) }]
+  }
+  expect_failures = [var.federated_credentials]
+}
+
+run "MI_STD_005_issuer_of_601_characters_rejected" {
+  command = plan
+  variables {
+    federated_credentials = [{ name = "fic-example-001", issuer = join("", [for i in range(601) : "a"]), subject = "repo:example/a:environment:test" }]
   }
   expect_failures = [var.federated_credentials]
 }

@@ -2,7 +2,7 @@
 type: runbook
 maturity: guidance
 sources_checked: '2026-12-10'
-review_by: 2027-06-08
+review_by: '2027-06-08'
 ---
 
 # Azure Monitor platform operations and recovery
@@ -30,10 +30,7 @@ organisation gives the source's data, such as public or confidential. It decides
 read the logs. A **trusted-services decision** is the recorded choice about whether a
 network-restricted Event Hubs namespace or storage account lets Azure services such as
 diagnostic settings through. A **source-silence alert** is an alert rule that fires when a
-source that was sending stops. It is not the same as an ingestion volume alert. **AMPLS**
-is the Azure Monitor Private Link Scope, the resource that joins Azure Monitor resources to
-a private endpoint. **Resource-context** access lets a person who can read a resource read
-that resource's logs in the workspace without workspace-wide access.
+source that was sending stops. It is not the same as an ingestion volume alert.
 
 The [diagnostic-setting module](../../infra/terraform/modules/management/diagnostic-setting/README.md)
 creates one diagnostic setting on an existing resource, for a workspace only. No code
@@ -140,13 +137,26 @@ in code.
 1. The identity owner sets the role limit (AZMON-STD-002). Give write access to shared
    action groups and alert rules only to the platform operator group, at the scope that
    holds them. Remove or record a reason for every other write assignment. List the
-   assignments with `az role assignment list --scope <scope> --output table` (not checked).
+   assignments, including those inherited from parent scopes, with
+   `az role assignment list --scope <scope> --include-inherited --output table` (not checked).
+   Look for the roles Monitoring Contributor, Contributor and Owner, and for any custom role
+   that holds a write action such as `Microsoft.Insights/DiagnosticSettings/Write`,
+   `Microsoft.Insights/ActionGroups/Write`, `Microsoft.Insights/ScheduledQueryRules/Write`,
+   `Microsoft.Insights/MetricAlerts/Write` or `Microsoft.Insights/ActivityLogAlerts/Write`.
    Expected: only the platform operator group holds standing write, and each other
    assignment has a recorded reason. If not, tell the security owner.
 2. The finance owner records the cost allocation rule (AZMON-STD-023). It says who pays for
    ingestion, retention and alert charges for each team that sends data. Expected: a
    written rule that the platform owner has read. If not, record the gap against the
-   finance owner. Check monitoring, last step, then uses the rule.
+   finance owner. Check monitoring, step 5, uses the rule.
+3. The operations owner creates the region-failure decision record (AZMON-STD-003) where
+   alerts must work during a region failure. The record names which alert rules and action
+   groups are recreated in a second region, who recreates them, how they are tested, which
+   recovery targets [your: recovery targets] the choice meets, and whether each action group
+   is Global or Regional. Do not assume action groups are recreated. Expected: the record
+   exists and the operations owner and platform owner have read it. If alerts need not work
+   during a region failure, record that decision instead. The pattern has no regional design
+   yet (it marks AZMON-STD-003 Not followed), so the record may say that the gap is open.
 
 ## Queries
 
@@ -196,14 +206,19 @@ When to use this: a team asks to send a resource's logs to the central workspace
    record the reason (AZMON-STD-014). Expected: one workspace, or a recorded reason for each
    extra one. If not, stop.
 4. If the destination is an Event Hubs namespace or a storage account that restricts network
-   access, record the trusted-services decision with the network owner (AZMON-STD-001). The
-   module cannot create these settings. Expected: the decision is recorded. If not, stop.
+   access, record the trusted-services decision with the network owner and cite the GR-001
+   exception where one is needed (AZMON-STD-001). The module cannot create these settings.
+   How to check that the bypass works for diagnostic settings is unverified. Expected: the
+   decision is recorded and cites the exception. If not, stop.
 5. Read the log categories for the resource type from its reference page on Microsoft Learn,
    and write them in the change record with the page (AZMON-STD-008). Expected: every
    category appears on that page. If not, do not guess. Ask the resource owner.
 6. List the existing settings on the resource with the command in Prerequisites, step 5. If
    a setting with your `name` already exists, import it with `terraform import` before you
-   plan (AZMON-STD-020). Then write the module call with `enabled = true`, a fixed `name`,
+   plan (AZMON-STD-020). The resource address is
+   `module.<module-name>.azurerm_monitor_diagnostic_setting.this`, and the ID format is
+   `<resource-id>|<setting-name>`. Both are unverified, because no Terraform registry
+   page was checked. Then write the module call with `enabled = true`, a fixed `name`,
    `resource_id`, `workspace_id` and the categories. Add
    `log_analytics_destination_type = "Dedicated"` where the resource supports
    resource-specific tables (AZMON-STD-007). Run `terraform plan -out=tfplan` and then
@@ -221,12 +236,14 @@ When to use this: a team asks to send a resource's logs to the central workspace
 8. Run the recent-row query in [Queries](#queries) for the source, in the table the
    resource type writes to. For Key Vault with `Dedicated`, the module README names
    `AZKVAuditLogs`, and that is unverified. Expected: a recent row exists. Allow up to 90
-   minutes for the first rows (diagnostic settings page, read 2026-12-10). If nothing
-   arrives in 24 hours, there is a problem (diagnostic settings page). Check the categories
+   minutes for the first rows. That number is unverified, because the standard has no
+   matching statement. If nothing arrives in 24 hours, there is a problem (also unverified). Check the categories
    and the table, then go to [Recover monitoring](#recover-monitoring).
 9. Create the alert rule for the source. Route it to an action group that has a receiver
-   (AZMON-STD-009). Write the owner and the response (AZMON-STD-010). Add a source-silence
-   alert only if the owner has chosen and recorded a signal for it (AZMON-STD-011).
+   (AZMON-STD-009). The alert condition is an input from the resource owner and the
+   operations owner. The pattern's baseline ingestion alert is a volume alert only. Write
+   the owner and the response (AZMON-STD-010). Add a source-silence alert only if the owner
+   has chosen and recorded a signal for it (AZMON-STD-011, gap: manual check only).
    Otherwise do [Check monitoring](#check-monitoring), step 1, for this source and record
    that choice. Then export again as in Prerequisites, step 3, so the new rule and group
    are in the dated export. Expected: the rule is enabled, the group lists a receiver,
@@ -280,7 +297,9 @@ logging must stop. Logs stop at once.
 3. Remove the setting before you delete, rename or move the resource (AZMON-STD-015). Set
    `enabled` to `false`, or remove the module call, and read the plan. Expected: the plan
    shows only that one `azurerm_monitor_diagnostic_setting` destroyed. If it shows more,
-   reject it.
+   reject it. Where no code holds the setting, remove it by hand with
+   `az monitor diagnostic-settings delete --name <setting-name> --resource <resource-id>`
+   (not checked, unverified), and record the command in the change record.
 4. Apply the saved plan, then list the settings with the command in Prerequisites.
    Expected: the setting is gone. If not, find which setting remains and remove it by the
    same steps.
@@ -294,7 +313,8 @@ logging must stop. Logs stop at once.
 
 Run it at the interval the operations owner sets.
 
-1. For each source group, run the recent-row query in [Queries](#queries) (AZMON-STD-011). Expected:
+1. For each source group, run the recent-row query in [Queries](#queries) (AZMON-STD-011,
+   gap: manual check only, not a source-silence alert). Expected:
    each is recent. The acceptable delay is the operations owner's input. If not, go to
    [Recover monitoring](#recover-monitoring).
 2. Send a test notification to each action group (AZMON-STD-012). Expected: the named
@@ -341,9 +361,12 @@ Rehearse it at the interval the operations owner sets (AZMON-STD-005).
    source and a test action group, never a production source. Create the test setting as
    in Onboard a source. Then break it on purpose with the steps in
    [Remove or disable a diagnostic setting](#remove-or-disable-a-diagnostic-setting),
-   including the approval (AZMON-STD-016). Expected: the notes name the test source and
-   the test action group, and the approval is recorded. If a production source is the only
-   one available, do not rehearse. Record the gap.
+   including the approval (AZMON-STD-016). For alert rules and action groups, create a test
+   alert rule and a test action group, delete them, then recreate them from code or from
+   the latest export and send a test notification (AZMON-STD-005). Expected: the notes
+   name the test source, the test rule and the test action group, and the approval is
+   recorded. If a production source is the only one available, do not rehearse. Record the
+   gap.
 2. Record what is affected and when it began. Expected: the notes name the sources and the
    alerts. If not, ask the resource owners what is missing.
 3. Check the symptom against the cause.
@@ -355,7 +378,7 @@ Rehearse it at the interval the operations owner sets (AZMON-STD-005).
      the latest export. Expected: the rule is enabled, and a test notification reaches the
      named responder. If not, check the receiver.
    - **The region of the alert resources failed:** follow the decision record for your
-     design (AZMON-STD-003). Expected: the record's alert rules and groups are recreated and
+     design, created in [Platform setup](#platform-setup), step 3 (AZMON-STD-003). Expected: the record's alert rules and groups are recreated and
      tested. If no record exists, stop and escalate.
    - **A retired agent or API stopped delivering:** move the sender (AZMON-STD-018). Check
      the new data before you remove the old agent or extension, to avoid duplicates.
@@ -392,6 +415,9 @@ The owners named in the roles table must write each of these.
   [Log Analytics runbook](log-analytics.md).
 - Alert rule noise review and alert tuning. No standard line covers them yet.
 - A verified signal for a source that stops sending. Only a manual check exists.
+- Senders that use the HTTP Data Collector API. The Migration Helper workbook and the
+  Resource Graph query in Check monitoring, step 4, do not find them. Record them from
+  each sender owner's account (Onboard a source, step 2).
 - A verified route for diagnostic logs to restricted Event Hubs or storage destinations.
 - SIEM design and incident tooling.
 

@@ -46,7 +46,9 @@ exists only when your list holds at least N entries. Each depends on the one
 before it, so Terraform sends the writes one after another. Azure can refuse
 writes made at the same time with HTTP 409 (MI-STD-018). Whether the chain
 avoids the 409 is untested in Azure. The lock depends on the last slot, so it is made after
-every credential and removed before them.
+every credential. On a full destroy only, it is removed before them. Removing
+one credential while the lock is on may be blocked, because the lock is on the
+parent identity. That case is unverified.
 
 ## Inputs and outputs
 
