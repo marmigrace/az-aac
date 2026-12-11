@@ -1,0 +1,57 @@
+{
+  "properties": {
+    "displayName": "GR-002 Blob storage minimum TLS 1.2 and secure transfer required",
+    "description": "Checks minimum TLS version and secure transfer; not encryption at rest, ciphers or client behaviour.",
+    "mode": "All",
+    "metadata": {
+      "category": "Storage",
+      "guardrail": "GR-002",
+      "requirementIds": [
+        "BLOB-STD-003"
+      ]
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Effect"
+        },
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "defaultValue": "Audit"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Storage/storageAccounts"
+          },
+          {
+            "anyOf": [
+              {
+                "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion",
+                "exists": "false"
+              },
+              {
+                "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion",
+                "less": "TLS1_2"
+              },
+              {
+                "field": "Microsoft.Storage/storageAccounts/supportsHttpsTrafficOnly",
+                "notEquals": true
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

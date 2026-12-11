@@ -6,69 +6,108 @@ musts:
     must: "Turn off public network access and connect through a private endpoint."
     unless: "Outside clients, or a trusted Azure service such as diagnostic settings, need access, approved as a GR-001 exception."
     source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
-    set_by: null
-    checked_by: null
+    set_by: infra/terraform/modules/data/blob-storage
+    checked_by: GR-001
+    proven_by:
+      - infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl
+      - infra/policy-as-code/checkov/blob-storage/checks/GR_001_blob_storage_network.py
+      - infra/policy-as-code/checkov/blob-storage/tests/test_blob_storage.py
+      - infra/policy-as-code/opa/blob-storage/GR_001.rego
+      - infra/policy-as-code/opa/blob-storage/GR_001_test.rego
+      - infra/policy-as-code/azure-policy/blob-storage/GR-001-blob-storage-public-access.json
   - id: BLOB-STD-002
     waf: ["SE:05", "SE:08"]
     must: "Disallow Shared Key and anonymous access, so clients authorise with Microsoft Entra ID."
     unless: "Shared Key only: a client cannot use Entra ID, approved as a time-limited exception."
     source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
-    set_by: null
+    set_by: infra/terraform/modules/data/blob-storage
     checked_by: null
+    proven_by:
+      - infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl
   - id: BLOB-STD-003
     waf: ["SE:07"]
     must: "Require secure transfer and a minimum of TLS 1.2."
     source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
-    set_by: null
-    checked_by: null
+    set_by: infra/terraform/modules/data/blob-storage
+    checked_by: GR-002
+    proven_by:
+      - infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl
+      - infra/policy-as-code/checkov/blob-storage/checks/GR_002_blob_storage_tls.py
+      - infra/policy-as-code/checkov/blob-storage/tests/test_blob_storage.py
+      - infra/policy-as-code/opa/blob-storage/GR_002.rego
+      - infra/policy-as-code/opa/blob-storage/GR_002_test.rego
+      - infra/policy-as-code/azure-policy/blob-storage/GR-002-blob-storage-tls.json
   - id: BLOB-STD-004
     waf: ["RE:05"]
     must: "Use zone-redundant storage (ZRS or GZRS)."
     unless: "The region has no availability zones, the data needs the archive tier, or the zone risk is accepted."
     source: https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy
-    set_by: null
+    set_by: infra/terraform/modules/data/blob-storage
     checked_by: null
+    proven_by:
+      - infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl
   - id: BLOB-STD-005
     waf: ["RE:09"]
     must: "Turn on blob and container soft delete with at least seven days of retention."
     unless: "Blob soft delete only: a separate account holds often overwritten data."
     source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
-    set_by: null
+    set_by: infra/terraform/modules/data/blob-storage
     checked_by: null
+    proven_by:
+      - infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl
   - id: BLOB-STD-006
     waf: ["RE:07"]
     must: "Apply a CanNotDelete lock to the storage account."
     source: https://learn.microsoft.com/en-us/azure/storage/blobs/security-recommendations
-    set_by: null
+    set_by: infra/terraform/modules/data/blob-storage
     checked_by: null
+    proven_by:
+      - infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl
+      - infra/policy-as-code/opa/blob-storage/BLOB_STD_006.rego
+      - infra/policy-as-code/opa/blob-storage/BLOB_STD_006_test.rego
   - id: BLOB-STD-007
     waf: ["OE:07"]
     must: "Send blob service logs to a monitored destination with a diagnostic setting."
     source: https://learn.microsoft.com/en-us/azure/storage/blobs/monitor-blob-storage
-    set_by: null
+    set_by: infra/terraform/modules/data/blob-storage
     checked_by: null
+    proven_by:
+      - infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl
   - id: BLOB-STD-008
     waf: ["CO:03", "SE:03"]
     must: "Tag the storage account with non-blank cost_centre, owner, environment and data_classification (repository tag keys)."
     source: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
-    set_by: null
-    checked_by: null
+    set_by: infra/terraform/modules/data/blob-storage
+    checked_by: GR-003
+    proven_by:
+      - infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl
+      - infra/policy-as-code/checkov/blob-storage/checks/GR_003_blob_storage_tags.py
+      - infra/policy-as-code/checkov/blob-storage/tests/test_blob_storage.py
+      - infra/policy-as-code/opa/blob-storage/GR_003.rego
+      - infra/policy-as-code/opa/blob-storage/GR_003_test.rego
+      - infra/policy-as-code/azure-policy/blob-storage/GR-003-blob-storage-tags.json
   - id: BLOB-STD-009
     waf: ["SE:04"]
     must: "Disallow cross-tenant object replication."
     source: https://learn.microsoft.com/en-us/azure/storage/blobs/security-recommendations
-    set_by: null
+    set_by: infra/terraform/modules/data/blob-storage
     checked_by: null
+    proven_by:
+      - infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl
   - id: BLOB-STD-010
     waf: ["RE:09", "CO:10"]
     must: "Turn on blob versioning, with a lifecycle rule that deletes old versions."
     source: https://learn.microsoft.com/en-us/azure/storage/blobs/versioning-overview
-    set_by: null
+    set_by: infra/terraform/modules/data/blob-storage
     checked_by: null
+    proven_by:
+      - infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl
   - id: BLOB-STD-011
     waf: ["SE:10"]
     must: "Turn on Microsoft Defender for Storage."
     unless: "A non-production environment, where the security owner accepts the risk."
     source: "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-storage-introduction"
-    set_by: null
+    set_by: infra/terraform/modules/data/blob-storage
     checked_by: null
+    proven_by:
+      - infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl

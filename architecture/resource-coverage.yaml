@@ -234,6 +234,7 @@ resources:
   patterns:
   - architecture/patterns/data/blob-standard.md
   standard: architecture/standards/blob-storage.yaml
+  module: infra/terraform/modules/data/blob-storage
 - name: Azure Files
   domain: Data
   deployable: true

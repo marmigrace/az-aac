@@ -1,0 +1,156 @@
+{
+ "format_version": "1.2",
+ "terraform_version": "1.17.3",
+ "planned_values": {
+  "root_module": {
+   "child_modules": [
+    {
+     "address": "module.blob_storage",
+     "resources": [
+      {
+       "address": "module.blob_storage.azurerm_storage_account.this",
+       "mode": "managed",
+       "type": "azurerm_storage_account",
+       "name": "this",
+       "provider_name": "registry.terraform.io/hashicorp/azurerm",
+       "values": {
+        "name": "stexampletest001",
+        "public_network_access_enabled": false,
+        "min_tls_version": "TLS1_2",
+        "https_traffic_only_enabled": true,
+        "shared_access_key_enabled": false,
+        "tags": {
+         "cost_centre": "shared",
+         "owner": "team",
+         "environment": "test",
+         "data_classification": "internal"
+        }
+       }
+      },
+      {
+       "address": "module.blob_storage.azurerm_private_endpoint.blob",
+       "mode": "managed",
+       "type": "azurerm_private_endpoint",
+       "name": "blob",
+       "provider_name": "registry.terraform.io/hashicorp/azurerm",
+       "values": {
+        "name": "pep-stexampletest001",
+        "private_service_connection": [
+         {
+          "subresource_names": [
+           "blob"
+          ],
+          "is_manual_connection": false
+         }
+        ],
+        "tags": {
+         "cost_centre": "shared",
+         "owner": "team",
+         "environment": "test",
+         "data_classification": "internal"
+        }
+       }
+      },
+      {
+       "address": "module.blob_storage.azurerm_management_lock.this[0]",
+       "mode": "managed",
+       "type": "azurerm_management_lock",
+       "name": "this",
+       "provider_name": "registry.terraform.io/hashicorp/azurerm",
+       "values": {
+        "lock_level": "CanNotDelete"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "resource_changes": [
+  {
+   "address": "module.blob_storage.azurerm_storage_account.this",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "this",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "module_address": "module.blob_storage",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "name": "stexampletest001",
+     "public_network_access_enabled": false,
+     "min_tls_version": "TLS1_2",
+     "https_traffic_only_enabled": true,
+     "shared_access_key_enabled": false,
+     "tags": {
+      "cost_centre": "shared",
+      "owner": "team",
+      "environment": "test",
+      "data_classification": "internal"
+     }
+    },
+    "after_unknown": {
+     "id": true
+    }
+   }
+  },
+  {
+   "address": "module.blob_storage.azurerm_private_endpoint.blob",
+   "mode": "managed",
+   "type": "azurerm_private_endpoint",
+   "name": "blob",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "module_address": "module.blob_storage",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "name": "pep-stexampletest001",
+     "private_service_connection": [
+      {
+       "subresource_names": [
+        "blob"
+       ],
+       "is_manual_connection": false
+      }
+     ],
+     "tags": {
+      "cost_centre": "shared",
+      "owner": "team",
+      "environment": "test",
+      "data_classification": "internal"
+     }
+    },
+    "after_unknown": {
+     "id": true
+    }
+   }
+  },
+  {
+   "address": "module.blob_storage.azurerm_management_lock.this[0]",
+   "mode": "managed",
+   "type": "azurerm_management_lock",
+   "name": "this",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "module_address": "module.blob_storage",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "lock_level": "CanNotDelete"
+    },
+    "after_unknown": {
+     "id": true,
+     "scope": true
+    }
+   }
+  }
+ ]
+}

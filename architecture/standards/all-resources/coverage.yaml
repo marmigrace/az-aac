@@ -47,6 +47,31 @@ services:
       opa: infra/policy-as-code/opa/postgresql/GR_003.rego
       opa_test: infra/policy-as-code/opa/postgresql/GR_003_test.rego
       azure_policy: infra/policy-as-code/azure-policy/postgresql/GR-003-postgresql-tags.json
+  data/blob-storage:
+    GR-001:
+      status: partial
+      checks: Public network access disabled on the storage account.
+      gaps: Private endpoint existence, DNS, firewall rules, trusted-services bypass, routing and reachability. Accounts declared with azapi or other tools are not matched. Azure definition aliases are unverified.
+      checkov: infra/policy-as-code/checkov/blob-storage/checks/GR_001_blob_storage_network.py
+      opa: infra/policy-as-code/opa/blob-storage/GR_001.rego
+      opa_test: infra/policy-as-code/opa/blob-storage/GR_001_test.rego
+      azure_policy: infra/policy-as-code/azure-policy/blob-storage/GR-001-blob-storage-public-access.json
+    GR-002:
+      status: partial
+      checks: Minimum TLS 1.2 and secure transfer required on the storage account. Shared Key and anonymous access are not checked.
+      gaps: Encryption at rest, customer-managed keys, ciphers, client TLS and role assignments. Accounts declared with azapi or other tools are not matched. Azure definition aliases are unverified.
+      checkov: infra/policy-as-code/checkov/blob-storage/checks/GR_002_blob_storage_tls.py
+      opa: infra/policy-as-code/opa/blob-storage/GR_002.rego
+      opa_test: infra/policy-as-code/opa/blob-storage/GR_002_test.rego
+      azure_policy: infra/policy-as-code/azure-policy/blob-storage/GR-002-blob-storage-tls.json
+    GR-003:
+      status: partial
+      checks: Required tag keys with non-blank values on the storage account and its blob private endpoint.
+      gaps: Approved values and other resources. Azure definition does not reject whitespace and its aliases are unverified. Resources declared with azapi or other tools are not matched.
+      checkov: infra/policy-as-code/checkov/blob-storage/checks/GR_003_blob_storage_tags.py
+      opa: infra/policy-as-code/opa/blob-storage/GR_003.rego
+      opa_test: infra/policy-as-code/opa/blob-storage/GR_003_test.rego
+      azure_policy: infra/policy-as-code/azure-policy/blob-storage/GR-003-blob-storage-tags.json
   integration/event-hubs:
     GR-001:
       status: partial
