@@ -38,6 +38,31 @@
     "EH-STD-010": "64292dd7beb7",
     "EH-STD-011": "c943d5efc2d0"
   },
+  "architecture/patterns/management/central-monitoring.md": {
+    "AZMON-STD-001": "d87438027f93",
+    "AZMON-STD-002": "5e436d264f2c",
+    "AZMON-STD-003": "117476e02724",
+    "AZMON-STD-004": "cec4d3d4a9d6",
+    "AZMON-STD-005": "a9bc76e98721",
+    "AZMON-STD-006": "4c726fa408fc",
+    "AZMON-STD-007": "71823f8c7141",
+    "AZMON-STD-008": "e645b8fbff5d",
+    "AZMON-STD-009": "3896656a5f4b",
+    "AZMON-STD-010": "3a519124b99c",
+    "AZMON-STD-011": "7dc0c4f78713",
+    "AZMON-STD-012": "d399aa82c198",
+    "AZMON-STD-013": "c9ee79082abb",
+    "AZMON-STD-014": "f7474d3b01eb",
+    "AZMON-STD-015": "137e21afd192",
+    "AZMON-STD-016": "4ddd2ca9f6b5",
+    "AZMON-STD-017": "9f49f47df910",
+    "AZMON-STD-018": "57e459ae5462",
+    "AZMON-STD-019": "91d371cc66a3",
+    "AZMON-STD-020": "5adddf71ae6d",
+    "AZMON-STD-021": "51a4b5929445",
+    "AZMON-STD-022": "037ac0fc91da",
+    "AZMON-STD-023": "65400fc8510c"
+  },
   "architecture/patterns/management/private-log-analytics-workspace.md": {
     "LAW-STD-001": "a18e42b01a64",
     "LAW-STD-002": "a6da888e0cb9",
@@ -67,6 +92,42 @@
     "LAW-STD-026": "4139736675a7",
     "LAW-STD-027": "c9641d3979ec",
     "LAW-STD-028": "1129f6c51c36"
+  },
+  "architecture/patterns/networking/hub-spoke-platform.md": {
+    "HUB-STD-001": "c11d9646f88c",
+    "HUB-STD-002": "8afdd8252ac1",
+    "HUB-STD-003": "bf01923ffcad",
+    "HUB-STD-004": "ea6698f7887f",
+    "HUB-STD-005": "8dcc801b341e",
+    "HUB-STD-006": "af8e280b88e7",
+    "HUB-STD-007": "7963102e187c",
+    "HUB-STD-008": "e9285a2d2a8d",
+    "HUB-STD-009": "b74af9d117c8",
+    "HUB-STD-010": "51736d7fcdaa",
+    "HUB-STD-011": "bbf51510ba0d",
+    "HUB-STD-012": "f5e8595027c3",
+    "HUB-STD-013": "359cc3ed96bd",
+    "HUB-STD-014": "34dc617aa384",
+    "HUB-STD-015": "9b727c7d5a24",
+    "HUB-STD-016": "23af3d94617f",
+    "HUB-STD-017": "281b33061fb2",
+    "HUB-STD-018": "3a5b8852ee36",
+    "HUB-STD-019": "d244c6075e4a",
+    "HUB-STD-020": "6ca7edb71218",
+    "HUB-STD-021": "69e01a51af96",
+    "HUB-STD-022": "b6ac886babc4",
+    "HUB-STD-023": "f04e9c74c9e2",
+    "HUB-STD-024": "f1afa6369ea3",
+    "HUB-STD-025": "de4d6f30321b",
+    "HUB-STD-026": "e21f0563bfa6",
+    "HUB-STD-027": "da22477f5005",
+    "HUB-STD-028": "44fe1b35558e",
+    "HUB-STD-029": "33468c212a52",
+    "HUB-STD-030": "facda7ab8690",
+    "HUB-STD-031": "d821047cfce3",
+    "HUB-STD-032": "e4d18eab693c",
+    "HUB-STD-033": "2099da2c6a48",
+    "HUB-STD-034": "c63d85b22041"
   },
   "architecture/patterns/security/private-key-vault.md": {
     "KV-REQ-007": "4abc750df753",
@@ -123,6 +184,31 @@
     "AKS-STD-010": "58669aa0d62d",
     "AKS-STD-011": "120a97a77b11"
   },
+  "architecture/runbooks/azure-monitor.md": {
+    "AZMON-STD-001": "d87438027f93",
+    "AZMON-STD-002": "5e436d264f2c",
+    "AZMON-STD-003": "117476e02724",
+    "AZMON-STD-004": "cec4d3d4a9d6",
+    "AZMON-STD-005": "a9bc76e98721",
+    "AZMON-STD-006": "4c726fa408fc",
+    "AZMON-STD-007": "71823f8c7141",
+    "AZMON-STD-008": "e645b8fbff5d",
+    "AZMON-STD-009": "3896656a5f4b",
+    "AZMON-STD-010": "3a519124b99c",
+    "AZMON-STD-011": "7dc0c4f78713",
+    "AZMON-STD-012": "d399aa82c198",
+    "AZMON-STD-013": "c9ee79082abb",
+    "AZMON-STD-014": "f7474d3b01eb",
+    "AZMON-STD-015": "137e21afd192",
+    "AZMON-STD-016": "4ddd2ca9f6b5",
+    "AZMON-STD-017": "9f49f47df910",
+    "AZMON-STD-018": "57e459ae5462",
+    "AZMON-STD-019": "91d371cc66a3",
+    "AZMON-STD-020": "5adddf71ae6d",
+    "AZMON-STD-021": "51a4b5929445",
+    "AZMON-STD-022": "037ac0fc91da",
+    "AZMON-STD-023": "65400fc8510c"
+  },
   "architecture/runbooks/event-hubs.md": {
     "EH-STD-004": "20e5ee6868af",
     "EH-STD-006": "f40b549359d0",
@@ -142,6 +228,23 @@
     "LAW-STD-019": "05b71cc14d3b",
     "LAW-STD-020": "4043aab4cfd1",
     "LAW-STD-022": "3ee9ca74874d"
+  },
+  "architecture/runbooks/managed-identity.md": {
+    "MI-STD-002": "12d82d15bd6b",
+    "MI-STD-003": "bff417da3eb3",
+    "MI-STD-004": "b45643500278",
+    "MI-STD-005": "59564fb7510a",
+    "MI-STD-006": "3467a51cc9bf",
+    "MI-STD-007": "f7696e3fdf4f",
+    "MI-STD-009": "b0f53c54920b",
+    "MI-STD-010": "91aa0a570e39",
+    "MI-STD-011": "2f7746342df4",
+    "MI-STD-012": "570ed9456857",
+    "MI-STD-013": "6d37829f5e90",
+    "MI-STD-014": "eb03a1199bd2",
+    "MI-STD-015": "896ef55c2505",
+    "MI-STD-016": "dd1d4bfbf27b",
+    "MI-STD-019": "7f84ef20a3f4"
   },
   "architecture/runbooks/postgresql.md": {
     "PG-STD-001": "08f9bde1359a",
@@ -179,6 +282,9 @@
     "EH-STD-008": "942a9938b092",
     "EH-STD-009": "d51a47b9fe7d"
   },
+  "infra/terraform/modules/management/diagnostic-setting": {
+    "AZMON-STD-006": "4c726fa408fc"
+  },
   "infra/terraform/modules/management/log-analytics-workspace": {
     "LAW-STD-002": "a6da888e0cb9",
     "LAW-STD-003": "6a1806edce2c",
@@ -191,5 +297,12 @@
     "LAW-STD-023": "c84a33d2c99b",
     "LAW-STD-024": "8b1d6732217c",
     "LAW-STD-027": "c9641d3979ec"
+  },
+  "infra/terraform/modules/security/managed-identity": {
+    "MI-STD-005": "59564fb7510a",
+    "MI-STD-006": "3467a51cc9bf",
+    "MI-STD-014": "eb03a1199bd2",
+    "MI-STD-017": "45c715f99e7b",
+    "MI-STD-019": "7f84ef20a3f4"
   }
 }
