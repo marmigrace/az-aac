@@ -1,0 +1,52 @@
+name: Cited page changes
+
+# Weekly, because Microsoft pages change without notice. The job only reads
+# the pages and opens issues. A person updates the document.
+on:
+  schedule:
+    - cron: "0 20 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: source-changes
+  cancel-in-progress: false
+
+jobs:
+  source-changes:
+    permissions:
+      contents: read
+      issues: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: pip install -r scripts/requirements.txt
+      - name: Check every cited page
+        # Exit 1 means a page changed and the reports are written. Any other failure stops the job.
+        run: python scripts/check_claims.py --all reports || [ $? -eq 1 ]
+      - name: Open or update one issue for each changed document
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          for report in reports/*.md; do
+            document=$(sed -n 's/^A page cited by `\([^`]*\)`.*/\1/p' "$report")
+            title="Cited page changed: $document"
+            number=$(gh issue list --state open --search "in:title \"$title\"" \
+              --json number,title --jq "map(select(.title == \"$title\"))[0].number // empty")
+            if [ -n "$number" ]; then
+              gh issue edit "$number" --body-file "$report"
+            else
+              gh issue create --title "$title" --body-file "$report"
+            fi
+          done

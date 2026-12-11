@@ -48,6 +48,32 @@ def check_document(path, root, fetch):
     return [f"{path}: {error}" for error in errors(claims, document, fetch)]
 
 
+def scan(root, fetch):
+    """{document: errors} for every facts file whose page no longer supports its quote."""
+    found = {}
+    for facts in sorted((root / "sources/claims").glob("*.yaml")):
+        for document in sorted((root / "architecture").rglob(f"{facts.stem}.md")):
+            path = document.relative_to(root).as_posix()
+            claims = load_yaml(facts)["claims"]
+            problems = errors(claims, document.read_text(encoding="utf-8"), fetch)
+            if problems:
+                found[path] = problems
+    return found
+
+
+def write_reports(found, directory):
+    """One issue body per changed document, named <stem>.md. A person fixes the document."""
+    for path, problems in found.items():
+        lines = "\n".join(f"- {problem}" for problem in problems)
+        (directory / f"{Path(path).stem}.md").write_text(
+            f"A page cited by `{path}` no longer supports its quote, or could not be read.\n\n"
+            f"{lines}\n\n"
+            "A person updates the document and its facts file, then re-dates `sources_checked`. "
+            "The workflow never edits either.\n",
+            encoding="utf-8",
+        )
+
+
 @cache
 def download(url):
     request = urllib.request.Request(url, headers={"User-Agent": "docs-check"})
@@ -59,6 +85,13 @@ def download(url):
 
 
 def main():
+    if sys.argv[1:2] == ["--all"]:
+        # Scheduled run: python check_claims.py --all <report-directory>
+        directory = Path(sys.argv[2])
+        directory.mkdir(parents=True, exist_ok=True)
+        changed = scan(ROOT, download)
+        write_reports(changed, directory)
+        finish([f"{path}: {error}" for path, errs in changed.items() for error in errs], "claims")
     found = []
     for path in sys.argv[1:]:
         found += check_document(path, ROOT, download)
