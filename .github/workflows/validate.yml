@@ -62,10 +62,10 @@ jobs:
       - name: Documents, registers, links and tests
         run: python scripts/check.py
 
-  # Stays hosted: the committed lock files hold no linux_arm64 h1 hashes, so a
-  # read-only init on the ARM64 self-hosted runner refuses the provider.
+  # The committed lock files hold linux_arm64 h1 hashes, so a read-only init
+  # works on the ARM64 self-hosted runner as well as on a hosted one.
   terraform:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.actor != 'dependabot[bot]' && vars.RUNS_ON && fromJSON(vars.RUNS_ON) || 'ubuntu-latest' }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -93,9 +93,9 @@ jobs:
 
   # Offline checks from infra/terraform/examples/container-registry/README.md,
   # with the versions pinned in the Terragrunt unit. No Azure sign-in.
-  # Stays hosted for the same lock-file reason as the terraform job.
+  # Runs where the terraform job runs, for the same lock-file reason.
   terragrunt:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.actor != 'dependabot[bot]' && vars.RUNS_ON && fromJSON(vars.RUNS_ON) || 'ubuntu-latest' }}
     timeout-minutes: 20
     defaults:
       run:
