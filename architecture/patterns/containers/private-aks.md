@@ -8,7 +8,7 @@ review_by: 2027-06-08
 # Private Azure Kubernetes Service cluster baseline
 
 Buildable, version 0.3, 2026-12-09. Owner role: platform owner (recommended, not
-appointed). Nothing has been deployed to Azure. Buildable means the Terraform, an
+appointed). The test kit passed one Azure test run on 2026-12-11 ([evidence](../../../infra/tests/azure/kubernetes-service/evidence-2026-12-11.md)). Buildable means the Terraform, an
 entrypoint, partial policy controls and a runbook exist. It does not mean proven
 in Azure.
 
@@ -478,10 +478,10 @@ For failures, use the [runbook](../../runbooks/aks.md). It is untested.
 
 ## Gaps and limits
 
-- **No Azure test has run.** The module has mock-provider tests and an offline
-  plan only. A
-  [test kit](../../../infra/tests/azure/kubernetes-service/README.md) exists. It
-  has not been run on Azure. It does not check logs, pod security, workload
+- **One Azure test run has passed.** The module has mock-provider tests and an
+  offline plan. The
+  [test kit](../../../infra/tests/azure/kubernetes-service/README.md) passed one
+  run on 2026-12-11 ([evidence](../../../infra/tests/azure/kubernetes-service/evidence-2026-12-11.md)). It does not check logs, pod security, workload
   identity in use or Defender, and it uses load balancer egress.
 - **Backup and recovery are not designed.** Persistent storage, encryption key
   choice and data recovery are not designed either.

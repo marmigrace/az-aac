@@ -27,3 +27,7 @@ owner.
 Module and example READMEs follow the plain-writing skill. State changes that
 replace or delete a resource before the usage steps, and give inputs, commands
 and how to tell they worked.
+
+## Review before handover
+
+Before you report done, review your output for unused code, duplicate logic and needless complexity. List cuts ranked by what each saves and what could break. Do not apply them until the requester approves.

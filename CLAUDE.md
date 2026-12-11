@@ -26,6 +26,8 @@ Run commands from the repository root.
 - `python scripts/check_no_terragrunt.py` (Terraform is the only orchestration tool)
 - `python scripts/check_backend.py` (container registry example: `--pre-init` before
   `terraform init`, no argument before `plan`; needs the `ACR_BACKEND_*` variables)
+- `python scripts/check_stale_not_tested.py` (documents that still say nothing
+  was deployed when the register row has an Azure PASS)
 - `python scripts/check_plain_writing.py` (`--write` lowers the baseline)
 - `python scripts/check_resource_coverage.py` (`--write` regenerates `COVERAGE.md`)
 - `python scripts/check_pattern_catalogue.py` (`--write` regenerates the

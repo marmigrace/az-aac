@@ -32,3 +32,7 @@ Before handing back a document:
 4. You cannot open sources. Mark any new product statement without a claim in
    `sources/claims/` as unverified.
 5. Name the independent review it still needs. Do not review your own work.
+
+## Review before handover
+
+Before you report done, review your output for unused code, duplicate logic and needless complexity. List cuts ranked by what each saves and what could break. Do not apply them until the requester approves.

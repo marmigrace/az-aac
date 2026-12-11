@@ -234,6 +234,7 @@ resources:
   patterns:
   - architecture/patterns/data/blob-standard.md
   standard: architecture/standards/blob-storage.yaml
+  module: infra/terraform/modules/data/blob-storage
 - name: Azure Files
   domain: Data
   deployable: true
@@ -480,6 +481,7 @@ resources:
   architecture: architecture/reference-architectures/integration/azure-service-bus-messaging-platform.md
   patterns:
   - architecture/patterns/integration/servicebus-standard.md
+  module: infra/terraform/modules/integration/service-bus
   standard: architecture/standards/service-bus.yaml
 - name: API Management
   domain: Integration

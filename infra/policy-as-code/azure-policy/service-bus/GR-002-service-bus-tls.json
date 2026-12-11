@@ -1,0 +1,78 @@
+{
+  "properties": {
+    "displayName": "GR-002 Service Bus minimum TLS 1.2, local authentication disabled and no shared access rules",
+    "description": "Checks minimum TLS version, local authentication and added authorization rules; not encryption at rest, ciphers, client behaviour or role assignments.",
+    "mode": "All",
+    "metadata": {
+      "category": "Service Bus",
+      "guardrail": "GR-002",
+      "requirementIds": ["SB-STD-004", "SB-STD-006"]
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Effect"
+        },
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "defaultValue": "Audit"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "anyOf": [
+          {
+            "allOf": [
+              {
+                "field": "type",
+                "equals": "Microsoft.ServiceBus/namespaces"
+              },
+              {
+                "anyOf": [
+                  {
+                    "field": "Microsoft.ServiceBus/namespaces/minimumTlsVersion",
+                    "exists": "false"
+                  },
+                  {
+                    "field": "Microsoft.ServiceBus/namespaces/minimumTlsVersion",
+                    "less": "1.2"
+                  },
+                  {
+                    "field": "Microsoft.ServiceBus/namespaces/disableLocalAuth",
+                    "notEquals": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "allOf": [
+              {
+                "field": "type",
+                "equals": "Microsoft.ServiceBus/namespaces/authorizationRules"
+              },
+              {
+                "field": "name",
+                "notEquals": "RootManageSharedAccessKey"
+              }
+            ]
+          },
+          {
+            "field": "type",
+            "in": [
+              "Microsoft.ServiceBus/namespaces/queues/authorizationRules",
+              "Microsoft.ServiceBus/namespaces/topics/authorizationRules"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

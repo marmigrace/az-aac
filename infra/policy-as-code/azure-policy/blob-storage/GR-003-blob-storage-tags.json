@@ -1,0 +1,99 @@
+{
+  "properties": {
+    "displayName": "GR-003 Blob storage account and private endpoint required tags present and non-empty",
+    "description": "Checks four tag values on storage accounts and private endpoints with group ID blob; not approved values, whitespace or other resources.",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "Storage",
+      "guardrail": "GR-003",
+      "requirementIds": [
+        "BLOB-STD-008"
+      ]
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Effect"
+        },
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "defaultValue": "Audit"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "anyOf": [
+              {
+                "field": "type",
+                "equals": "Microsoft.Storage/storageAccounts"
+              },
+              {
+                "allOf": [
+                  {
+                    "field": "type",
+                    "equals": "Microsoft.Network/privateEndpoints"
+                  },
+                  {
+                    "count": {
+                      "field": "Microsoft.Network/privateEndpoints/privateLinkServiceConnections[*].groupIds[*]",
+                      "where": {
+                        "field": "Microsoft.Network/privateEndpoints/privateLinkServiceConnections[*].groupIds[*]",
+                        "equals": "blob"
+                      }
+                    },
+                    "greater": 0
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "field": "tags['cost_centre']",
+                "exists": "false"
+              },
+              {
+                "field": "tags['cost_centre']",
+                "equals": ""
+              },
+              {
+                "field": "tags['owner']",
+                "exists": "false"
+              },
+              {
+                "field": "tags['owner']",
+                "equals": ""
+              },
+              {
+                "field": "tags['environment']",
+                "exists": "false"
+              },
+              {
+                "field": "tags['environment']",
+                "equals": ""
+              },
+              {
+                "field": "tags['data_classification']",
+                "exists": "false"
+              },
+              {
+                "field": "tags['data_classification']",
+                "equals": ""
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}
