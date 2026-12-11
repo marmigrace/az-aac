@@ -35,6 +35,9 @@ nothing else. The default is East US, whose code is `eus`. If the region is not
 listed, add its Microsoft Cloud Adoption Framework abbreviation to `region_code`
 in `config.sh`. Every script refuses an unlisted region before it calls Azure.
 
+See [prices by region](PRICING.md) for what each kit costs per run in nine regions
+and the recommended region rule.
+
 Resource names use the region code, not the region name, as the
 [naming convention](../../../architecture/naming-convention.md) asks. This page
 writes them as `<code>-<suffix>`. With the defaults that is `eus-001`.
