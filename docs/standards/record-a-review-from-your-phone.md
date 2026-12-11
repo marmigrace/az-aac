@@ -7,7 +7,8 @@ against its standard first.
 ## Before you start
 
 - You must be the repository owner. The workflow fails for anyone else.
-- You need an open issue for the review. The pull request closes it.
+- You do not need an issue first. The workflow opens one for the run, and the
+  pull request closes it.
 - Allow GitHub Actions to create pull requests in the repository settings.
   Without this the last step fails after the branch is pushed.
 
@@ -15,20 +16,20 @@ against its standard first.
 
 1. Open the repository in the GitHub app, then Actions, then `Accept review`,
    then Run workflow. Keep the branch as the default branch.
-2. Enter the target. Use one of these forms:
-   - a pattern file, such as `architecture/patterns/<group>/<name>.md`
-   - a module folder, such as `infra/terraform/modules/<domain>/<service>`
-   - a runbook, such as `architecture/runbooks/<name>.md`
-3. Enter the issue number.
-4. Tick "I have read it against its standard".
-5. Run the workflow. It succeeds when it opens a draft pull request.
-6. Review the draft pull request. It changes only
+2. Pick the item from the list. It holds the patterns, modules and runbooks
+   that still wait for a recorded review. Nothing is typed.
+3. Tick "I have read it against its standard".
+4. Run the workflow. It succeeds when it opens an issue and a draft pull request.
+5. Review the draft pull request. It changes only
    `scripts/requirements_reviewed.json`. Mark it ready and merge it yourself.
+   Merging closes the issue.
 
 ## What it does
 
 1. Stops unless the actor is the owner, the run is on the default branch, the
-   box is ticked, the issue is a number and the target matches the allowed forms.
+   box is ticked and the target matches the allowed forms. The list is only a
+   convenience. Someone can still send any value through the GitHub API, so the
+   workflow checks it again.
 2. Runs `check_pattern_standards.py --accept` for a pattern, or
    `check_traceability.py --accept` for a module or runbook, on that one target.
 3. Stops unless `scripts/requirements_reviewed.json` is the only changed file
@@ -36,15 +37,28 @@ against its standard first.
    checks the whole repository. If other modules fail that check, the workflow
    still goes on and shows a warning. If `--accept` stopped before it saved, the
    file is unchanged and the run fails with the script's last output.
-4. Commits that file to a new branch named `review/accept-<run id>`. It never
+4. Opens one issue titled `Record review of <target>`. It names you and links
+   the run.
+5. Commits that file to a new branch named `review/accept-<run id>`. It never
    pushes to `main`.
-5. Opens a draft pull request that starts with `Closes #<issue>`. The commit
+6. Opens a draft pull request that starts with `Closes #<issue>`. The commit
    message and body name you and the target.
+
+## Keep the list current
+
+The list is written into the workflow file. When a module, runbook or pattern
+is added, or a standard is reworded, run
+`python3 scripts/pending_reviews.py --write` and commit the change. A test
+fails until you do, so `python3 scripts/check.py` catches it. Items on a
+`PENDING` list in `check_traceability.py` or `check_pattern_standards.py` are
+left out, because a recorded review would not clear their other problems.
 
 ## Limits
 
 - The box and the owner check cannot prove you read the item. The workflow
   records your decision and nothing more.
+- Each run opens an issue before the draft pull request. If the push or the
+  pull request then fails, close the issue by hand.
 - If the target fails its own checks, `--accept` stops before it saves and no
   branch is made. Fix the target first.
 - Pull requests opened with the workflow token do not start the usual checks.

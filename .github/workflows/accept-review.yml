@@ -8,13 +8,15 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: "Pattern file, module folder or runbook, for example architecture/runbooks/aks.md"
+        description: "The pattern, module or runbook you have read against its standard"
         required: true
-        type: string
-      issue:
-        description: "Number of the issue the pull request closes"
-        required: true
-        type: string
+        type: choice
+        # The list is the items still awaiting a review. If it drifts, a test fails.
+        options:
+          # BEGIN pending reviews (python scripts/pending_reviews.py --write)
+          - infra/terraform/modules/data/blob-storage
+          - infra/terraform/modules/integration/service-bus
+          # END pending reviews
       confirmed:
         description: "I have read it against its standard"
         required: true
@@ -31,6 +33,7 @@ jobs:
   accept:
     permissions:
       contents: write
+      issues: write
       pull-requests: write
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -43,14 +46,12 @@ jobs:
           DEFAULT_REF: refs/heads/${{ github.event.repository.default_branch }}
           CONFIRMED: ${{ inputs.confirmed }}
           TARGET: ${{ inputs.target }}
-          ISSUE: ${{ inputs.issue }}
         run: |
           set -euo pipefail
           fail() { echo "::error::$1"; exit 1; }
           [ "$ACTOR" = "$OWNER" ] || fail "Only the repository owner can record a review."
           [ "$REF" = "$DEFAULT_REF" ] || fail "Run this workflow from the default branch."
           [ "$CONFIRMED" = true ] || fail "Tick the box to say you have read it against its standard."
-          [[ "$ISSUE" =~ ^[1-9][0-9]{0,8}$ ]] || fail "The issue must be a number."
           [[ "$TARGET" =~ ^architecture/patterns/([a-z0-9-]+/)*[a-z0-9-]+\.md$ \
             || "$TARGET" =~ ^infra/terraform/modules/[a-z0-9-]+/[a-z0-9-]+$ \
             || "$TARGET" =~ ^architecture/runbooks/[a-z0-9-]+\.md$ ]] \
@@ -83,6 +84,22 @@ jobs:
           python -c 'import json, os, sys; sys.exit(os.environ["TARGET"] not in json.load(open("scripts/requirements_reviewed.json")))' \
             || fail "The review of $TARGET is not in scripts/requirements_reviewed.json."
           [ "$status" -eq 0 ] || echo "::warning::The review is saved. The full check then reported problems elsewhere, which this workflow does not fix."
+      - name: Open the issue
+        id: issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          ACTOR: ${{ github.actor }}
+          TARGET: ${{ inputs.target }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          printf '%s read %s against its standard and asked for the review to be recorded.\n\nRun: %s\n\n<!-- raised-by: intake -->\n' \
+            "$ACTOR" "$TARGET" "$RUN_URL" > issue.md
+          url=$(gh issue create --title "Record review of $TARGET" --body-file issue.md)
+          number="${url##*/}"
+          [[ "$number" =~ ^[1-9][0-9]{0,8}$ ]] || { echo "::error::Could not read the issue number from: $url"; exit 1; }
+          echo "number=$number" >> "$GITHUB_OUTPUT"
       - name: Open a draft pull request
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -91,7 +108,7 @@ jobs:
           BRANCH: review/accept-${{ github.run_id }}
           ACTOR: ${{ github.actor }}
           TARGET: ${{ inputs.target }}
-          ISSUE: ${{ inputs.issue }}
+          ISSUE: ${{ steps.issue.outputs.number }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
