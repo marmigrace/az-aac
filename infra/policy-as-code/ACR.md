@@ -106,7 +106,7 @@ directory: plan content can be sensitive. The scanner validates the
 policy-relevant structure of Terraform's output, not every provider field or
 the authenticity of an arbitrary Terraform executable. It cannot verify plan
 provenance, state/backend identity, target subscription or Azure deployment.
-In particular, the Terragrunt backend hook does not check the backend embedded
+In particular, the backend guard does not check the backend embedded
 in a saved plan; see the [root's saved-plan limitation](../terraform/examples/container-registry/README.md).
 Operators must independently verify provenance and the backend before use.
 

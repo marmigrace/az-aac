@@ -16,7 +16,7 @@ replace the resource standard, reference architecture or guardrail skills.
    Say what the reader gets, supplies and can lose, how to build and run it,
    and what is not covered. Separate service behaviour from workload composition.
 3. Route architecture and register changes to the solution architect, and
-   Terraform, Terragrunt and policy-as-code implementation to the Terraform
+   Terraform and policy-as-code implementation to the Terraform
    engineer. Preserve flat modules and the reference landing zone as the only
    cross-domain composition location.
 4. Identify a runnable deployment entrypoint, backend and versioned inputs.

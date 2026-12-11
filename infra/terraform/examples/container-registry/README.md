@@ -9,6 +9,14 @@ and [partial guardrail controls](../../../policy-as-code/ACR.md).
 Read [deleting or replacing the registry](../../modules/containers/container-registry/README.md#deleting-or-replacing-the-registry)
 first, and add a delete lock.
 
+**This root no longer defaults to local state.** It declares an empty
+`backend "azurerm" {}` block, so `terraform init` needs `-backend-config`
+settings (see [Remote state](#remote-state-in-existing-azure-storage)).
+Earlier versions had no backend block and used local state. If you applied
+that version, do not run `terraform init` with the new block until you have
+read [Existing state and migration](#existing-state-and-migration). The
+offline checks use `terraform init -backend=false` and are not affected.
+
 ## Before use
 
 Use Terraform 1.7+ and the locked `azurerm` 4.x provider. Supply the five
@@ -18,19 +26,13 @@ and region, and approved, non-sensitive tag values. The subscription ID is
 an input, not a credential. Configure Azure authentication outside this
 repository with a least-privilege identity; do not commit credentials.
 
-This root has no backend block: Terraform defaults to local state, suitable
-only for controlled evaluation. For shared use, configure an approved remote
-backend with encryption, locking, restricted access, recovery and no embedded
-credentials before deployment. State and plan files can contain sensitive
-data: protect them and never commit them. Do not rely on `.gitignore` as an
-access control.
+State and plan files can contain sensitive data: protect them and never
+commit them. Do not rely on `.gitignore` as an access control.
 
-## Terragrunt with existing Azure Storage
+## Remote state in existing Azure Storage
 
-The [Terragrunt unit](../../../terragrunt/examples/container-registry/terragrunt.hcl)
-uses Terraform **1.10.5** and Terragrunt **0.72.9**. It orchestrates this
-root, not a second implementation. It requires these non-blank environment
-variables on every invocation, including offline tests:
+The root declares a partial AzureRM backend. You supply the coordinates at
+init from these non-blank environment variables:
 
 | Variable | Operator-supplied value |
 | --- | --- |
@@ -39,23 +41,14 @@ variables on every invocation, including offline tests:
 | `ACR_BACKEND_CONTAINER` | Existing blob container name |
 | `ACR_BACKEND_KEY` | Unique state blob key for this root and environment |
 
-Values must not have leading or trailing whitespace.
-No values, credentials or subscription IDs are supplied by the repository.
-There is no local-backend fallback. Terragrunt generates an AzureRM backend
-configuration with Microsoft Entra ID data-plane authentication; it does not
+Values must not have leading or trailing whitespace. No values, credentials
+or subscription IDs are supplied by the repository. Terraform does not
 create the resource group, storage account or container. Bootstrap them
 separately before use. Configure encryption, network access, restricted
-access, versioning/recovery and operational monitoring according to your
+access, versioning and recovery, and operational monitoring according to your
 organisation's requirements. The AzureRM backend uses blob leases for
-locking; don't disable locking or force-unlock without an approved incident
+locking; do not disable locking or force-unlock without an approved incident
 procedure. Protect state, backups and plans as sensitive data.
-
-In pinned Terragrunt 0.72.9, automatic storage initialisers exist only for S3
-and GCS, not AzureRM. `disable_init` is deliberately `false`: setting it to
-`true` passes `-backend=false` to Terraform and would disable remote backend
-initialisation. Terraform still needs access to the existing container and
-may create or update the state blob and its lease. Do not upgrade Terragrunt
-without rechecking its backend bootstrap behaviour and this unit's safeguards.
 
 Authenticate outside git using an approved identity, preferably workload
 identity or another supported Entra method. For the backend, grant the identity
@@ -75,45 +68,38 @@ or CLI session; it may differ from the ACR subscription. Verify both
 independently. Do not put credentials in backend configuration: Terraform
 persists backend configuration in working data and saved plans.
 
-### Working directory and lockfile
+### Backend guard
 
-Run Terragrunt from `infra/terragrunt/examples/container-registry`. It copies
-the Terraform tree into `.terragrunt-cache` and runs Terraform from the
-copied example root, preserving the relative module. State or other local
-files in that tree may also be copied: inspect and protect the cache.
-The example root owns `.terraform.lock.hcl`; initialise with
-`-lockfile=readonly`. Copying a generated lockfile back to the unit is
-disabled. If an earlier run left a lockfile beside `terragrunt.hcl`, the
-unit stops if it differs from the root lockfile. Review and reconcile it;
-the ignored unit-local copy is not authoritative.
+[`scripts/check_backend.py`](../../../../scripts/check_backend.py) stops a
+run that would use the wrong or an unsafe backend. Python 3 must be on
+`PATH`. Run it from this directory, by its path, because it reads this
+directory's `.terraform` working data.
 
-Python 3 must be on `PATH`. Before explicit or automatic Terraform init, a
-hook rejects non-empty `ARM_ACCESS_KEY` and `ARM_SAS_TOKEN`. It also rejects
-any operator-supplied `-backend-config` argument, including a file, and any
-non-empty `TF_CLI_ARGS` or `TF_CLI_ARGS_init` during init. Use the four
-runtime variables for backend coordinates instead; do not put credentials in
-arguments or files. If existing backend metadata is present, the hook rejects
-an `access_key` or `sas_token` and fails on unreadable or malformed metadata.
-Missing metadata is allowed at init for a fresh or offline working directory.
-The check also runs for `init -backend=false`.
+- Before `terraform init`, run `python3 ../../../../scripts/check_backend.py --pre-init <init arguments>`.
+  It rejects non-empty `ARM_ACCESS_KEY` and `ARM_SAS_TOKEN`, and any non-empty
+  `TF_CLI_ARGS` or `TF_CLI_ARGS_init`. It accepts `-backend-config` only as
+  `key=value` for the four coordinates and `use_azuread_auth=true`, so a
+  backend file or a key or SAS setting is rejected. If working data from an
+  earlier init exists, it rejects an `access_key` or `sas_token` there and
+  fails on unreadable or malformed metadata. Missing metadata is allowed for
+  a fresh or offline directory.
+- Before `terraform plan` and `apply`, run `python3 ../../../../scripts/check_backend.py`.
+  It checks Terraform's initialised backend metadata against all four
+  variables and requires AzureRM with Entra data-plane authentication. It
+  stops if the backend was not initialised, including after
+  `init -backend=false`, or the coordinates differ.
 
-Before state-dependent commands, a separate hook checks Terraform's
-initialised backend metadata against all four runtime values and requires
-AzureRM with Entra data-plane authentication. It stops if the backend was
-not initialised, including after `init -backend=false`, or the coordinates
-differ. It also rejects keys and SAS in the metadata or environment. These
-hooks are safeguards, not an authorisation boundary: they do not prevent
-direct Terraform use, modified configuration or other bypasses, and do not
-validate workspaces or Azure permissions. Do not bypass them or use `run-all`
-for this unit.
-It checks the current working backend metadata, not the backend configuration
-embedded in a saved plan. A saved plan from a different backend is not
-validated by this hook. Use only a protected plan just created by this unit,
-independently verify its provenance and target backend, and do not apply an
-untrusted or stale plan. A fail-closed saved-plan provenance check would
-require a separately designed workflow.
+The guard is a safeguard, not an authorisation boundary. It does not prevent
+direct Terraform use, modified configuration or other bypasses, and does not
+validate workspaces or Azure permissions. It checks the current working
+backend metadata, not the backend configuration embedded in a saved plan. A
+saved plan from a different backend is not validated by it. Use only a
+protected plan you just created, independently verify its provenance and
+target backend, and do not apply an untrusted or stale plan. A fail-closed
+saved-plan provenance check would require a separately designed workflow.
+The guard's unit tests run in `python scripts/check.py`.
 
-#### Recommended controlled workflow (not implemented)
+### Recommended controlled workflow (not implemented)
 
 The owner-selected proposed community direction is to recommend a separate
 private deployment repository. This does not establish that one exists or
@@ -139,7 +125,7 @@ binary plan digest to its workflow and revision, run identity and attempt,
 observed backend, workspace, provider subscription, expected inventory and
 policy result. These are **producer observations**, not independent inspection
 of the embedded backend or proof of the actual Azure target. Terraform uses
-the saved plan's embedded backend; neither the current hook nor plan JSON
+the saved plan's embedded backend; neither the backend guard nor plan JSON
 proves its identity or provenance. See
 [Terraform backend configuration](https://developer.hashicorp.com/terraform/language/backend)
 and [JSON output format](https://developer.hashicorp.com/terraform/internals/json-format).
@@ -217,145 +203,103 @@ contents. [GitHub artifact access](https://docs.github.com/en/actions/how-tos/ma
 and [attestation security](https://docs.github.com/en/actions/concepts/security/artifact-attestations)
 describe download access and transparency-log exposure.
 
-The backend is generated in the cache as `evaluation_backend.tf`; the name
-is retained to replace the earlier local-only generated backend. Backend
-settings and state are not safely discarded by deleting a cache. Check the
-cache for state and other needed data before any cleanup. Never delete state
-or backups as cleanup, including any previous `.eval-state` directory.
-Keep permissions restrictive; `.gitignore` is not access control.
-
 ### Offline checks
 
-From the repository root, these synthetic values are **only** for offline
-tests. Initialisation downloads the locked provider from the Terraform
+From this directory, run the checks below. The backend variables are not
+needed. Initialisation downloads the locked provider from the Terraform
 Registry but does not initialise the Azure backend. The test uses a mock
-provider and does not create resources. A separate cache avoids disturbing
-an existing backend's working data:
+provider and does not create resources.
 
 ```sh
-cd infra/terragrunt/examples/container-registry
-export TERRAGRUNT_DOWNLOAD="$(mktemp -d "${TMPDIR:-/tmp}/acr-tg-offline.XXXXXXXX")"
-export ACR_BACKEND_RESOURCE_GROUP=rg-offline-test-australiaeast-001
-export ACR_BACKEND_STORAGE_ACCOUNT=stofflinetest001
-export ACR_BACKEND_CONTAINER=offline-test
-export ACR_BACKEND_KEY=offline-test/acr.tfstate
-terragrunt init -backend=false -lockfile=readonly
-terragrunt validate --terragrunt-no-auto-init
-terragrunt test --terragrunt-no-auto-init
-python3 -m unittest discover -s tests -v
+cd infra/terraform/examples/container-registry
+terraform init -backend=false -input=false -lockfile=readonly
+terraform validate
+terraform test
 ```
 
-On macOS, with the pinned Terragrunt on `PATH`, this separate synthetic
-missing-backend check denies network access and uses a mock Terraform binary:
+All three commands should finish without errors, and `terraform test` should
+report `1 passed, 0 failed`. The validate workflow runs the same commands for
+this root. The backend guard's tests run from the repository root:
 
 ```sh
-sandbox-exec -p '(version 1)(allow default)(deny network*)' python3 tests/verify_no_bootstrap.py
+python -m pytest -q scripts/tests/test_check_backend.py
 ```
 
-With pinned Terragrunt and a synthetic source, it verifies that explicit and
-automatic init run the pre-init hook, rejects each forbidden environment
-variable before mock Terraform init, and reaches a simulated missing backend
-on the safe path. It checks backend-config arguments and argument environment
-variables, stored key/SAS metadata, missing runtime configuration, and that
-the safe `-backend=false` path reaches mock Terraform. Unit tests cover the
-post-init metadata checks as well. This mock does not execute real Terraform
-init or prove Azure-side permissions, backend availability, workspace,
-saved-plan backend or provenance.
-
-For static input checks, also run:
-
-```sh
-export TF_VAR_subscription_id=mock-subscription
-export TF_VAR_name=crexampletestaustraliaeast001
-export TF_VAR_resource_group_name=rg-example-test-australiaeast-001
-export TF_VAR_location=australiaeast
-export TF_VAR_tags='{"cost_centre":"shared","owner":"platform","environment":"test","data_classification":"internal"}'
-terragrunt validate-inputs --terragrunt-strict-validate
-unset TF_VAR_subscription_id TF_VAR_name TF_VAR_resource_group_name TF_VAR_location TF_VAR_tags
-```
-
-This checks input names and presence, not module source readability, all
-Terraform value validations, Azure availability or backend access. Inspect
-the named temporary cache for state and other needed data before removing
-it, then unset `TERRAGRUNT_DOWNLOAD` and the four backend variables.
-Do not use the synthetic values for deployment. `--terragrunt-no-auto-init`
-is essential for these offline checks: otherwise Terragrunt may initialise
-the remote backend.
+These checks do not execute a real backend init or prove Azure-side
+permissions, backend availability, workspace, saved-plan backend or
+provenance.
 
 ### Existing state and migration
 
 **Stop before initialising the remote backend if this root has been used.**
-Terragrunt runs in a different directory and does not discover or migrate
-the original root's local state, workspaces, existing remote backend, or the
-earlier evaluation unit's `.eval-state`. An empty remote key would make
-existing resources appear unmanaged. Never run two independent states
-against the same resources. Inventory all workspaces and back up state
-securely; arrange an authorised migration and verify resource addresses,
-lineage and serial, and remote state before planning or deploying.
+An empty remote key would make existing resources appear unmanaged. Never run
+two independent states against the same resources. Inventory all workspaces
+and back up state securely; arrange an authorised migration and verify
+resource addresses, lineage and serial, and remote state before planning or
+deploying.
 
-For the original root's default local backend, one possible controlled
-migration is to work in the original root, retain its existing Terraform
-working data and state, and have an authorised operator temporarily create
-the ignored `backend-migration.tf` containing only:
-
-```hcl
-terraform {
-  backend "azurerm" {
-    use_azuread_auth = true
-  }
-}
-```
-
-With the four approved backend variables and authentication set, from
-`infra/terraform/examples/container-registry` run interactively:
+For this root's earlier default local backend, one possible controlled
+migration is to work in this directory, keep its existing Terraform working
+data and state, set the four backend variables and authentication, and run
+interactively:
 
 ```sh
+python3 ../../../../scripts/check_backend.py --pre-init init -migrate-state \
+  -backend-config="use_azuread_auth=true" \
+  -backend-config="resource_group_name=$ACR_BACKEND_RESOURCE_GROUP" \
+  -backend-config="storage_account_name=$ACR_BACKEND_STORAGE_ACCOUNT" \
+  -backend-config="container_name=$ACR_BACKEND_CONTAINER" \
+  -backend-config="key=$ACR_BACKEND_KEY"
 terraform init -migrate-state -lockfile=readonly \
+  -backend-config="use_azuread_auth=true" \
   -backend-config="resource_group_name=$ACR_BACKEND_RESOURCE_GROUP" \
   -backend-config="storage_account_name=$ACR_BACKEND_STORAGE_ACCOUNT" \
   -backend-config="container_name=$ACR_BACKEND_CONTAINER" \
   -backend-config="key=$ACR_BACKEND_KEY"
 ```
 
-Review Terraform's migration prompts; do not overwrite existing remote state.
-After independently verifying the migration, remove the temporary backend
-file before using the Terragrunt unit, otherwise the copied root has two
-backend blocks. Do not resume direct Terraform operations from the root:
-its backend declaration has been removed. For existing remote backends,
-non-default workspaces or evaluation-unit state, design and test a separate
-migration appropriate to that source. Do not assume the command above
-migrates them. See [Terraform backend migration](https://developer.hashicorp.com/terraform/language/backend#initialize-the-backend).
+The first command checks the arguments and prints nothing when they pass. Review
+Terraform's migration prompts; do not overwrite existing remote state. For
+existing remote backends or non-default workspaces, design and test a
+separate migration appropriate to that source. Do not assume the command
+above migrates them. See [Terraform backend migration](https://developer.hashicorp.com/terraform/language/backend#initialize-the-backend).
 
 ### Approved deployment
 
 After migration or confirming this is a genuinely new, unique state key,
 set the four backend variables to operator-provided values outside git.
-Supply the five root inputs at runtime using the `TF_VAR_` names above, with
+Supply the five root inputs at runtime using the `TF_VAR_` names, with
 approved values, and authenticate externally. Use a protected working
-directory and, from the Terragrunt unit directory, run:
+directory and, from this directory, run:
 
 ```sh
-terragrunt init -lockfile=readonly
-terragrunt validate
-terragrunt plan -out="$PWD/acr.tfplan"
+ARGS=(-lockfile=readonly -backend-config="use_azuread_auth=true"
+  -backend-config="resource_group_name=$ACR_BACKEND_RESOURCE_GROUP"
+  -backend-config="storage_account_name=$ACR_BACKEND_STORAGE_ACCOUNT"
+  -backend-config="container_name=$ACR_BACKEND_CONTAINER"
+  -backend-config="key=$ACR_BACKEND_KEY")
+python3 ../../../../scripts/check_backend.py --pre-init init "${ARGS[@]}"
+terraform init "${ARGS[@]}"
+python3 ../../../../scripts/check_backend.py
+terraform validate
+terraform plan -out="$PWD/acr.tfplan"
 ```
 
-Review the plan, target subscription, backend and policy findings, and
-obtain the required approval. Only then may an authorised operator run:
+Each guard command should print nothing and exit 0. `terraform init` should
+report that it initialised the `azurerm` backend. Review the plan, target
+subscription, backend and policy findings, and obtain the required approval.
+Then run the guard again and, only then, an authorised operator may run:
 
 ```sh
-terragrunt apply "$PWD/acr.tfplan"
+python3 ../../../../scripts/check_backend.py
+terraform apply "$PWD/acr.tfplan"
 ```
 
 No deployment is automatic. Do not reuse a stale plan after changing inputs,
 backend, identity or configuration. Changing backend coordinates is a state
 migration decision, not a way to create a fresh state; stop and migrate
-deliberately. Do not bypass initialisation or run Terraform directly in the
-cache.
+deliberately.
 
-Direct Terraform use of this root defaults to local state; use it only for
-controlled evaluation, not alongside the Terragrunt state. Its mock-provider
-test runs without Azure: `terraform init -backend=false` then `terraform test`.
 Provision and test the private endpoint, DNS, routes and registry permissions
 separately before relying on data-plane access. This example does not validate
 actual Azure availability, connectivity, quota, identity, or policy aliases.

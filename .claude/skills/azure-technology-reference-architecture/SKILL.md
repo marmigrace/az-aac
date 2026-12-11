@@ -13,7 +13,7 @@ dependencies, not complete designs here. This is an adaptation, not a claim
 of formal TOGAF conformance or certification.
 
 Do not use it to create a workload solution design, resource standard, selection
-guide, golden pattern, Terraform, Terragrunt or policy implementation. Link to
+guide, golden pattern, Terraform or policy implementation. Link to
 those artefacts and hand implementation work to its owner. Use
 `azure-architecture-diagrams` for figures and
 `architecture-delivery-evaluation` for a separate readiness assessment.
@@ -62,7 +62,7 @@ those artefacts and hand implementation work to its owner. Use
    expectations where agreed. Mark missing targets and owners unverified.
 7. Map each applicable platform requirement to existing patterns and their
    status, supported variants and golden Terraform components. Identify
-   runnable Terraform roots or Terragrunt units, state and dependency
+   runnable Terraform roots, state and dependency
    responsibilities where known. A module or diagram is not deployment
    evidence. Keep modules flat; cross-domain composition belongs only in
    `infra/terraform/environments/reference-landing-zone/`.
