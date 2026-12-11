@@ -6,80 +6,124 @@ musts:
   must: Use the Premium tier. Private endpoints need it.
   unless: An approved GR-001 exception allows a public path.
   source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
-  set_by: null
+  set_by: infra/terraform/modules/integration/service-bus
   checked_by: null
+  proven_by:
+    - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
 - id: SB-STD-002
   waf: ["SE:06", "SE:08"]
   must: Turn off public network access and the trusted Microsoft services bypass (bypass off is a repository choice).
   unless: "Approved GR-001 exception: public path with default action Deny and an IP or virtual network (Premium) rule. Approved bypass: a listed trusted service needs it and uses a managed identity."
   source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-ip-filtering
-  set_by: null
-  checked_by: null
+  set_by: infra/terraform/modules/integration/service-bus
+  checked_by: GR-001
+  proven_by:
+    - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
+    - infra/policy-as-code/checkov/service-bus/checks/GR_001_service_bus_network.py
+    - infra/policy-as-code/checkov/service-bus/tests/test_service_bus.py
+    - infra/policy-as-code/opa/service-bus/GR_001.rego
+    - infra/policy-as-code/opa/service-bus/GR_001_test.rego
+    - infra/policy-as-code/azure-policy/service-bus/GR-001-service-bus-network.json
 - id: SB-STD-003
   waf: ["SE:06"]
   must: Connect clients through a private endpoint with private DNS.
   unless: An approved GR-001 exception allows a public path.
   source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/private-link-service
-  set_by: null
+  set_by: infra/terraform/modules/integration/service-bus
   checked_by: null
+  proven_by:
+    - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
 - id: SB-STD-004
   waf: ["SE:05", "SE:08"]
   must: Turn off local (shared access signature) authentication so clients use Microsoft Entra ID.
   unless: An approved exception covers a client that cannot use Entra ID, and each shared access policy it uses covers one queue or topic with only Send or Listen rights.
   source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/disable-local-authentication
-  set_by: null
-  checked_by: null
+  set_by: infra/terraform/modules/integration/service-bus
+  checked_by: GR-002
+  proven_by:
+    - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
+    - infra/policy-as-code/checkov/service-bus/checks/GR_002_service_bus_tls.py
+    - infra/policy-as-code/checkov/service-bus/tests/test_service_bus.py
+    - infra/policy-as-code/opa/service-bus/GR_002.rego
+    - infra/policy-as-code/opa/service-bus/GR_002_test.rego
+    - infra/policy-as-code/azure-policy/service-bus/GR-002-service-bus-tls.json
 - id: SB-STD-005
   waf: ["SE:05"]
   must: Give applications only the Data Sender or Data Receiver role, not Data Owner, at namespace scope or narrower (our limit), on the queue, topic or subscription where possible.
   unless: An approved exception covers an application that must manage entities.
   source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
-  set_by: null
+  set_by: infra/terraform/modules/integration/service-bus
   checked_by: null
+  proven_by:
+    - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
 - id: SB-STD-006
   waf: ["SE:07"]
   must: Set the namespace minimum TLS version to 1.2 or later.
   source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/transport-layer-security-configure-minimum-version
-  set_by: null
-  checked_by: null
+  set_by: infra/terraform/modules/integration/service-bus
+  checked_by: GR-002
+  proven_by:
+    - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
+    - infra/policy-as-code/checkov/service-bus/checks/GR_002_service_bus_tls.py
+    - infra/policy-as-code/checkov/service-bus/tests/test_service_bus.py
+    - infra/policy-as-code/opa/service-bus/GR_002.rego
+    - infra/policy-as-code/opa/service-bus/GR_002_test.rego
+    - infra/policy-as-code/azure-policy/service-bus/GR-002-service-bus-tls.json
 - id: SB-STD-007
   waf: ["RE:05"]
   must: Deploy the namespace in a region with availability zones, where zone redundancy is automatic (Microsoft advises this; the exception rule is ours).
   unless: An approved exception requires a region without availability zones.
   source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus
-  set_by: null
+  set_by: infra/terraform/modules/integration/service-bus
   checked_by: null
+  proven_by:
+    - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
 - id: SB-STD-008
   waf: ["OE:07"]
   must: Send OperationalLogs, plus RuntimeAuditLogs on Premium (our category choice), to Log Analytics, storage or an event hub with a diagnostic setting.
   source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/monitor-service-bus-reference
-  set_by: null
+  set_by: infra/terraform/modules/integration/service-bus
   checked_by: null
+  proven_by:
+    - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
 - id: SB-STD-009
   waf: ["OE:07", "RE:10", "PE:04"]
   must: Alert, with an action group (our choice), on active and dead-letter counts, entity size, server errors, throttling, Premium CPU and memory, and ReplicationLagDuration if Geo-Replication is on.
   source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus
-  set_by: null
+  set_by: infra/terraform/modules/integration/service-bus
   checked_by: null
+  proven_by:
+    - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
 - id: SB-STD-010
   waf: ["RE:07"]
   must: Put a CanNotDelete lock on each production namespace (Microsoft also allows ReadOnly, which blocks updates; CanNotDelete is our choice).
   source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
-  set_by: null
+  set_by: infra/terraform/modules/integration/service-bus
   checked_by: null
+  proven_by:
+    - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
 - id: SB-STD-011
   waf: ["CO:03", "SE:03"]
   must: Tag the namespace and its private endpoint with non-blank cost_centre, owner, environment and data_classification (repository rule, GR-003).
   source: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
-  set_by: null
-  checked_by: null
+  set_by: infra/terraform/modules/integration/service-bus
+  checked_by: GR-003
+  proven_by:
+    - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
+    - infra/policy-as-code/checkov/service-bus/checks/GR_003_service_bus_tags.py
+    - infra/policy-as-code/checkov/service-bus/tests/test_service_bus.py
+    - infra/policy-as-code/opa/service-bus/GR_003.rego
+    - infra/policy-as-code/opa/service-bus/GR_003_test.rego
+    - infra/policy-as-code/azure-policy/service-bus/GR-003-service-bus-tags.json
 - id: SB-STD-012
   waf: ["RE:07"]
   must: Leave auto-delete on idle off on every queue, topic and subscription (repository choice).
   unless: The entity is temporary by design and losing its messages is accepted.
   source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-expiration
-  set_by: null
+  set_by: infra/terraform/modules/integration/service-bus
   checked_by: null
+  proven_by:
+    - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
 microsoft:
   source_url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus
   sources_checked: '2026-12-08'

@@ -464,6 +464,7 @@ resources:
   architecture: architecture/reference-architectures/integration/azure-service-bus-messaging-platform.md
   patterns:
   - architecture/patterns/integration/servicebus-standard.md
+  module: infra/terraform/modules/integration/service-bus
   standard: architecture/standards/service-bus.yaml
 - name: API Management
   domain: Integration
