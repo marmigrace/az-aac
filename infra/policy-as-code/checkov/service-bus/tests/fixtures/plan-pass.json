@@ -1,0 +1,162 @@
+{
+ "format_version": "1.2",
+ "terraform_version": "1.17.3",
+ "planned_values": {
+  "root_module": {
+   "child_modules": [
+    {
+     "address": "module.service_bus",
+     "child_modules": [
+      {
+       "address": "module.service_bus.module.namespace",
+       "resources": [
+        {
+         "address": "module.service_bus.module.namespace.azurerm_servicebus_namespace.this[0]",
+         "mode": "managed",
+         "type": "azurerm_servicebus_namespace",
+         "name": "this",
+         "provider_name": "registry.terraform.io/hashicorp/azurerm",
+         "values": {
+          "name": "example-servicebus",
+          "public_network_access_enabled": false,
+          "local_auth_enabled": false,
+          "minimum_tls_version": "1.2",
+          "network_rule_set": [
+           {
+            "default_action": "Allow",
+            "public_network_access_enabled": false,
+            "trusted_service_access_enabled": false
+           }
+          ],
+          "tags": {
+           "cost_centre": "shared",
+           "owner": "team",
+           "environment": "test",
+           "data_classification": "internal"
+          }
+         }
+        },
+        {
+         "address": "module.service_bus.module.namespace.azurerm_private_endpoint.this[\"namespace\"]",
+         "mode": "managed",
+         "type": "azurerm_private_endpoint",
+         "name": "this",
+         "provider_name": "registry.terraform.io/hashicorp/azurerm",
+         "values": {
+          "name": "pep-example",
+          "tags": {
+           "cost_centre": "shared",
+           "owner": "team",
+           "environment": "test",
+           "data_classification": "internal"
+          },
+          "private_service_connection": [
+           {
+            "is_manual_connection": false,
+            "name": "pse-example",
+            "subresource_names": [
+             "namespace"
+            ]
+           }
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "resource_changes": [
+  {
+   "address": "module.service_bus.module.namespace.azurerm_servicebus_namespace.this[0]",
+   "mode": "managed",
+   "type": "azurerm_servicebus_namespace",
+   "name": "this",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "module_address": "module.service_bus.module.namespace",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "name": "example-servicebus",
+     "public_network_access_enabled": false,
+     "local_auth_enabled": false,
+     "minimum_tls_version": "1.2",
+     "network_rule_set": [
+      {
+       "default_action": "Allow",
+       "public_network_access_enabled": false,
+       "trusted_service_access_enabled": false
+      }
+     ],
+     "tags": {
+      "cost_centre": "shared",
+      "owner": "team",
+      "environment": "test",
+      "data_classification": "internal"
+     }
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "module.service_bus.module.namespace.azurerm_private_endpoint.this[\"namespace\"]",
+   "mode": "managed",
+   "type": "azurerm_private_endpoint",
+   "name": "this",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "module_address": "module.service_bus.module.namespace",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "name": "pep-example",
+     "tags": {
+      "cost_centre": "shared",
+      "owner": "team",
+      "environment": "test",
+      "data_classification": "internal"
+     },
+     "private_service_connection": [
+      {
+       "is_manual_connection": false,
+       "name": "pse-example",
+       "subresource_names": [
+        "namespace"
+       ]
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "module.service_bus.module.namespace.azurerm_management_lock.this[0]",
+   "mode": "managed",
+   "type": "azurerm_management_lock",
+   "name": "this",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "module_address": "module.service_bus.module.namespace",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "lock_level": "CanNotDelete",
+     "name": "lock-example"
+    },
+    "after_unknown": {
+     "id": true,
+     "scope": true
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,59 @@
+{
+  "properties": {
+    "displayName": "GR-001 Service Bus public network access disabled",
+    "description": "Checks public network access on the namespace and its network rule set. A rule set that does not disable it is flagged whatever its default action. Does not check the default action while public access is disabled, private endpoint, DNS, routing, trusted-services bypass or reachability.",
+    "mode": "All",
+    "metadata": {
+      "category": "Service Bus",
+      "guardrail": "GR-001",
+      "requirementIds": ["SB-STD-002"]
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Effect"
+        },
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "defaultValue": "Audit"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "anyOf": [
+          {
+            "allOf": [
+              {
+                "field": "type",
+                "equals": "Microsoft.ServiceBus/namespaces"
+              },
+              {
+                "field": "Microsoft.ServiceBus/namespaces/publicNetworkAccess",
+                "notEquals": "Disabled"
+              }
+            ]
+          },
+          {
+            "allOf": [
+              {
+                "field": "type",
+                "equals": "Microsoft.ServiceBus/namespaces/networkRuleSets"
+              },
+              {
+                "field": "Microsoft.ServiceBus/namespaces/networkRuleSets/publicNetworkAccess",
+                "notEquals": "Disabled"
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}
