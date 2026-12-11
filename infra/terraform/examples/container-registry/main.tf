@@ -1,5 +1,7 @@
 terraform {
   required_version = ">= 1.7.0"
+  # Partial block: supply the coordinates with -backend-config at init.
+  backend "azurerm" {}
   required_providers {
     azurerm = {
       source  = "hashicorp/azurerm"

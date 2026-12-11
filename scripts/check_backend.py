@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Check backend authentication before init and backend metadata afterwards."""
+"""Check backend authentication before init and backend metadata afterwards.
+
+Run `python scripts/check_backend.py --pre-init [init arguments]` before
+`terraform init`, and `python scripts/check_backend.py` before `terraform plan`
+and `apply`. It needs the four ACR_BACKEND_* variables and reads the working
+data of the directory it runs in, so it is not part of `scripts/check.py`.
+"""
 
 import json
 import os
@@ -30,12 +36,37 @@ def check_credentials(config):
         fail("backend metadata contains a storage key or SAS token; use an Entra identity.")
 
 
+def check_backend_config(args):
+    """Allow only the four coordinates and Entra authentication as key=value."""
+    allowed = set(fields) | {"use_azuread_auth"}
+    pending = False
+    for arg in args:
+        if pending:
+            pending, value = False, arg
+        else:
+            name = arg.lstrip("-")
+            if not name.startswith("backend-config"):
+                continue
+            name = name[len("backend-config"):]
+            if name == "":
+                pending = True
+                continue
+            if not name.startswith("="):
+                continue
+            value = name[1:]
+        key, separator, setting = value.partition("=")
+        # A file (no key=value) can hold anything, so reject it.
+        if not separator or key not in allowed:
+            fail("-backend-config accepts only the four backend coordinates and use_azuread_auth=true as key=value.")
+        if key == "use_azuread_auth" and setting != "true":
+            fail("use_azuread_auth must be true.")
+    if pending:
+        fail("-backend-config needs a key=value argument.")
+
+
 def pre_init(args):
     check_environment()
-    # Do not parse HCL backend files or risk missing a CLI override. The
-    # generated backend is authoritative; reject all operator overrides.
-    if any(arg.lstrip("-").startswith("backend-config") for arg in args):
-        fail("custom -backend-config arguments are not supported by this unit.")
+    check_backend_config(args)
     # Terraform parses these as shell-like argument strings. Reject them
     # rather than attempting to replicate its quoting and flag parsing.
     if any(os.environ.get(name) for name in ("TF_CLI_ARGS", "TF_CLI_ARGS_init")):
@@ -77,7 +108,7 @@ def main():
         if any(config[key] != os.environ[variable] for key, variable in fields.items()):
             fail("initialised backend differs from runtime configuration; stop and review state migration.")
     except (OSError, ValueError, KeyError, TypeError):
-        fail("backend metadata is missing or invalid; run terragrunt init with the approved backend.")
+        fail("backend metadata is missing or invalid; run terraform init with the approved backend.")
 
 
 if __name__ == "__main__":

@@ -1,18 +1,15 @@
 import contextlib
-import importlib.util
 import io
 import json
 import os
 from pathlib import Path
 import unittest
+import sys
 from unittest.mock import mock_open, patch
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-spec = importlib.util.spec_from_file_location(
-    "backend_guard", Path(__file__).resolve().parents[1] / "check-backend.py"
-)
-guard = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(guard)
+import check_backend as guard  # noqa: E402
 
 ENV = {
     "ACR_BACKEND_RESOURCE_GROUP": "mockgroup",
@@ -106,6 +103,18 @@ class BackendGuardTest(unittest.TestCase):
         self.run_pre_init(contents=json.dumps({"backend": None}))
         self.run_pre_init(contents=json.dumps({"backend": {"config": CONFIG}}))
 
+    def test_pre_init_allows_the_four_backend_coordinates(self):
+        args = ["init", "-lockfile=readonly", "-backend-config=use_azuread_auth=true"]
+        for key, variable in (
+            ("resource_group_name", "ACR_BACKEND_RESOURCE_GROUP"),
+            ("storage_account_name", "ACR_BACKEND_STORAGE_ACCOUNT"),
+            ("container_name", "ACR_BACKEND_CONTAINER"),
+            ("key", "ACR_BACKEND_KEY"),
+        ):
+            args += [f"-backend-config={key}={ENV[variable]}"]
+        self.run_pre_init(args=args)
+        self.run_pre_init(args=["-backend-config", "key=mock/acr.tfstate"])
+
     def test_pre_init_rejects_environment_credentials(self):
         for key in ("ARM_ACCESS_KEY", "ARM_SAS_TOKEN"):
             with self.subTest(key=key):
@@ -115,7 +124,11 @@ class BackendGuardTest(unittest.TestCase):
         for args in (
             ["-backend-config=access_key=synthetic"],
             ["-backend-config", "backend.hcl"],
+            ["-backend-config=backend.hcl"],
             ["--backend-config=sas_token=synthetic"],
+            ["-backend-config=subscription_id=synthetic"],
+            ["-backend-config=use_azuread_auth=false"],
+            ["-backend-config"],
         ):
             with self.subTest(args=args):
                 self.run_pre_init(args=args, error=True)
