@@ -10,8 +10,7 @@ review_by: 2027-06-08
 This design describes how to run Azure Key Vault as a shared platform
 capability for secrets (such as passwords and connection strings) and
 cryptographic keys. Read it if you own the vault platform or a workload that
-needs it. It is guidance only. Nothing has been deployed or approved, and it is
-not ready for production. Begin at [Start here](#start-here).
+needs it. It is guidance only. It is not approved and not ready for production. The Key Vault test kit passed one Azure test run on 2026-12-11 ([evidence](../../../infra/tests/azure/key-vault/evidence-2026-12-11.md)). Begin at [Start here](#start-here).
 
 ## Document information
 
@@ -423,7 +422,7 @@ A [Key Vault module](../../../infra/terraform/modules/security/key-vault/README.
 and [single-service root](../../../infra/terraform/examples/key-vault/README.md)
 exist. They have mock-provider tests only, which simulate Azure instead of
 calling it. [Policy controls](../../../infra/policy-as-code/KeyVault.md) are
-partial, and no Azure test has run. No Terragrunt entrypoint exists.
+partial. The test kit passed one Azure test run on 2026-12-11 ([evidence](../../../infra/tests/azure/key-vault/evidence-2026-12-11.md)). No Terragrunt entrypoint exists.
 The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md)
 is scaffolding only. Future engineering must agree operator inputs, versions,
 protected state and backend ownership, and recovery. Do not put secret values in

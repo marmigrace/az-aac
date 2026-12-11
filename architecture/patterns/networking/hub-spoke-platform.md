@@ -7,7 +7,7 @@ review_by: 2027-06-08
 
 # Hub-spoke platform: one regional hub and peered spokes
 
-Guidance, version 0.1, 2026-12-10. Owner role: network owner. Nothing here has been deployed or tested in Azure. The reference landing zone root composes the VNets and peerings, checked only with mock providers (Gaps and limits).
+Guidance, version 0.1, 2026-12-10. Owner role: network owner. The reference landing zone root composes the VNets and peerings. Its test kit passed one Azure test run on 2026-12-11 ([evidence](../../../infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md)), which sent no traffic and built no route table, firewall or DNS design (Gaps and limits).
 [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) is Recommended, not Accepted, so the topology is not yet an approved decision.
 
 Terms. A **VNet** is a virtual network. A **hub** is the VNet that holds shared network services. A **spoke** is a consumer's VNet.
@@ -47,7 +47,7 @@ DDoS Protection if you choose it (a fixed charge, unverified here) and the Netwo
 
 ### What you supply
 
-The landing zone root takes the VNet and peering inputs. The rest are for the manual steps. Nothing has been applied in Azure.
+The landing zone root takes the VNet and peering inputs. The rest are for the manual steps. Only the landing zone root has been applied in Azure, by the test run above.
 
 | Input | What to give | From |
 | --- | --- | --- |
@@ -232,7 +232,7 @@ and change an address range. Recovery is in [Recover the hub](../../runbooks/hub
 - GR-001 checks subnet group association and default outbound access only. Nothing checks deny rules, peering, routes or reachability.
 - The role limit in build step 5 limits who can write. Writing a spoke subnet also writes its route table association, and no Azure Policy deny exists for a removed deny rule or a detached route table. HUB-STD-012 is Excepted until the security owner records the accepted risk with an end date. A person supplies the date.
 - Route tables, and any peering made outside the landing zone root, rely on a command record or export until code exists (HUB-STD-016). HUB-STD-016 is Excepted for them until the network owner accepts this interim control and supplies the date by which code replaces it.
-- Nothing was deployed or tested in Azure. The Microsoft Learn pages cited here were checked on 2026-12-10, but no quoted claim is recorded in `sources/claims/` yet. Azure property names, the HUB-STD-010 subnet size and the DNS statement in HUB-STD-006 are unverified.
+- One Azure test run of the landing zone root passed on 2026-12-11 ([evidence](../../../infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md)). It did not check route tables, deny rules, DNS or reachability, and it did not follow the runbook. The Microsoft Learn pages cited here were checked on 2026-12-10, but no quoted claim is recorded in `sources/claims/` yet. Azure property names, the HUB-STD-010 subnet size and the DNS statement in HUB-STD-006 are unverified.
 - Two Microsoft pages disagree on the route limit per route table. A person records the limit that applies (HUB-STD-027).
 - Firewall, gateway, DNS, private endpoints and multi-region recovery are not covered.
 - Service targets (availability, latency, recovery time and point) are not set. They are the adopter's inputs.
