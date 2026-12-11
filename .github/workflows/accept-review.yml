@@ -1,0 +1,96 @@
+name: Accept review
+
+# Records a review that the repository owner has already made. It never decides.
+# It commits only scripts/requirements_reviewed.json to a new branch and opens a
+# draft pull request. The owner still approves and merges it.
+# How to use it: docs/standards/record-a-review-from-your-phone.md
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Pattern file, module folder or runbook, for example architecture/runbooks/aks.md"
+        required: true
+        type: string
+      issue:
+        description: "Number of the issue the pull request closes"
+        required: true
+        type: string
+      confirmed:
+        description: "I have read it against its standard"
+        required: true
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: accept-review
+  cancel-in-progress: false
+
+jobs:
+  accept:
+    permissions:
+      contents: write
+      pull-requests: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check who is asking and what for
+        env:
+          ACTOR: ${{ github.actor }}
+          OWNER: ${{ github.repository_owner }}
+          REF: ${{ github.ref }}
+          DEFAULT_REF: refs/heads/${{ github.event.repository.default_branch }}
+          CONFIRMED: ${{ inputs.confirmed }}
+          TARGET: ${{ inputs.target }}
+          ISSUE: ${{ inputs.issue }}
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$1"; exit 1; }
+          [ "$ACTOR" = "$OWNER" ] || fail "Only the repository owner can record a review."
+          [ "$REF" = "$DEFAULT_REF" ] || fail "Run this workflow from the default branch."
+          [ "$CONFIRMED" = true ] || fail "Tick the box to say you have read it against its standard."
+          [[ "$ISSUE" =~ ^[1-9][0-9]{0,8}$ ]] || fail "The issue must be a number."
+          [[ "$TARGET" =~ ^architecture/patterns/([a-z0-9-]+/)*[a-z0-9-]+\.md$ \
+            || "$TARGET" =~ ^infra/terraform/modules/[a-z0-9-]+/[a-z0-9-]+$ \
+            || "$TARGET" =~ ^architecture/runbooks/[a-z0-9-]+\.md$ ]] \
+            || fail "The target must be a pattern file, a module folder or a runbook."
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: pip install -r scripts/requirements.txt
+      - name: Record the review
+        env:
+          TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          case "$TARGET" in
+            architecture/patterns/*) python scripts/check_pattern_standards.py --accept "$TARGET" ;;
+            *) python scripts/check_traceability.py --accept "$TARGET" ;;
+          esac
+          changed=$(git status --porcelain)
+          [ "$changed" = " M scripts/requirements_reviewed.json" ] \
+            || { echo "::error::Expected only scripts/requirements_reviewed.json to change, or no change at all."; exit 1; }
+      - name: Open a draft pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          BASE: ${{ github.event.repository.default_branch }}
+          BRANCH: review/accept-${{ github.run_id }}
+          ACTOR: ${{ github.actor }}
+          TARGET: ${{ inputs.target }}
+          ISSUE: ${{ inputs.issue }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git add scripts/requirements_reviewed.json
+          git commit -m "Record review of $TARGET" -m "Recorded by $ACTOR after reading $TARGET against its standard."
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GH_REPO}.git" "HEAD:refs/heads/$BRANCH"
+          printf 'Closes #%s\n\n%s read %s against its standard and recorded the review here.\nOnly scripts/requirements_reviewed.json changes.\n' \
+            "$ISSUE" "$ACTOR" "$TARGET" > body.md
+          gh pr create --draft --base "$BASE" --head "$BRANCH" --title "Record review of $TARGET" --body-file body.md

@@ -1,0 +1,136 @@
+"""The accept-review workflow only records a decision the repository owner makes."""
+
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from repo_docs import ROOT, load_yaml  # noqa: E402
+
+WORKFLOW = ROOT / ".github/workflows/accept-review.yml"
+ALLOWED_PERMISSIONS = {"contents": {"read", "write"}, "pull-requests": {"read", "write"}}
+
+
+def workflow():
+    return load_yaml(WORKFLOW)
+
+
+def triggers(wf):
+    return wf.get("on") or wf[True]
+
+
+def steps(wf):
+    return [step for job in wf["jobs"].values() for step in job["steps"]]
+
+
+def runs(wf):
+    return [step["run"] for step in steps(wf) if "run" in step]
+
+
+def test_runs_only_by_hand():
+    assert list(triggers(workflow())) == ["workflow_dispatch"]
+
+
+def test_checkbox_is_a_required_boolean():
+    box = triggers(workflow())["workflow_dispatch"]["inputs"]["confirmed"]
+    assert box["type"] == "boolean"
+    assert box["required"] is True
+
+
+def test_the_run_stops_unless_the_checkbox_is_checked():
+    first = steps(workflow())[0]
+    assert first["env"]["CONFIRMED"] == "${{ inputs.confirmed }}"
+    assert '"$CONFIRMED" = true' in first["run"]
+    assert "exit 1" in first["run"]
+
+
+def test_the_run_stops_unless_the_actor_is_the_repository_owner():
+    first = steps(workflow())[0]
+    assert first["env"]["ACTOR"] == "${{ github.actor }}"
+    assert first["env"]["OWNER"] == "${{ github.repository_owner }}"
+    assert '"$ACTOR" = "$OWNER"' in first["run"]
+
+
+def test_the_checks_run_before_anything_is_checked_out_or_accepted():
+    wf = workflow()
+    first = steps(wf)[0]
+    assert "uses" not in first
+    assert not any("--accept" in run for run in [first["run"]])
+
+
+def test_the_target_is_checked_against_an_allow_list_before_use():
+    first = steps(workflow())[0]
+    assert first["env"]["TARGET"] == "${{ inputs.target }}"
+    assert '[[ "$TARGET" =~ ' in first["run"]
+    assert "^architecture/patterns/" in first["run"]
+    assert "^infra/terraform/modules/" in first["run"]
+    assert "^architecture/runbooks/" in first["run"]
+
+
+def test_inputs_never_appear_inside_a_shell_script():
+    for run in runs(workflow()):
+        assert "${{" not in run, run
+
+
+def test_every_use_of_the_target_is_quoted():
+    for run in runs(workflow()):
+        for line in run.splitlines():
+            for match in re.finditer(r"\$\{?TARGET\b", line):
+                assert line[: match.start()].count('"') % 2 == 1, line
+
+
+def test_no_step_pushes_to_main_or_the_default_branch():
+    pushes = [
+        line
+        for run in runs(workflow())
+        for line in run.splitlines()
+        if "git push" in line
+    ]
+    assert pushes, "the workflow must push its branch"
+    for line in pushes:
+        assert "refs/heads/$BRANCH" in line, line
+        assert not re.search(r"\b(main|master)\b|--force|-f\b|DEFAULT_BRANCH", line), line
+    for run in runs(workflow()):
+        assert "git merge" not in run and "gh pr merge" not in run
+
+
+def test_the_branch_name_is_new_and_not_the_default_branch():
+    text = WORKFLOW.read_text(encoding="utf-8")
+    assert re.search(r"BRANCH: .*\$\{\{ github.run_id \}\}", text)
+
+
+def test_only_the_reviewed_register_is_committed():
+    adds = [line for run in runs(workflow()) for line in run.splitlines() if "git add" in line]
+    assert adds == ["git add scripts/requirements_reviewed.json"]
+    assert "git commit -a" not in "\n".join(runs(workflow()))
+
+
+def test_the_pull_request_is_a_draft_that_starts_with_closes():
+    text = "\n".join(runs(workflow()))
+    assert "gh pr create" in text and "--draft" in text
+    assert re.search(r"Closes #%s", text)
+
+
+def test_the_script_is_chosen_by_path():
+    text = "\n".join(runs(workflow()))
+    assert "check_pattern_standards.py --accept" in text
+    assert "check_traceability.py --accept" in text
+
+
+def test_permissions_are_no_broader_than_contents_and_pull_requests_write():
+    wf = workflow()
+    blocks = [wf.get("permissions")] + [job.get("permissions") for job in wf["jobs"].values()]
+    assert any(block for block in blocks), "set permissions explicitly"
+    for block in blocks:
+        for scope, level in (block or {}).items():
+            assert level in ALLOWED_PERMISSIONS.get(scope, set()), f"{scope}: {level}"
+    for job in wf["jobs"].values():
+        assert job["permissions"] == {"contents": "write", "pull-requests": "write"}
+
+
+def test_every_action_is_pinned_to_a_full_sha():
+    used = [step["uses"] for step in steps(workflow()) if "uses" in step]
+    assert used
+    for action in used:
+        assert re.fullmatch(r"[\w./-]+@[0-9a-f]{40}", action), action
