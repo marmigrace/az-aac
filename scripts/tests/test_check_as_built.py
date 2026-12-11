@@ -28,6 +28,17 @@ def test_tags_and_any():
     assert check.holds(lock, {"value": []}) is False
 
 
+def test_every_needs_each_item_to_match_and_at_least_one_item():
+    peerings = {"value": [{"properties": {"peeringState": "Connected"}}, {"properties": {"peeringState": "Connected"}}]}
+    rule = {"path": "value", "every": {"path": "properties.peeringState", "equals": "Connected"}}
+    assert check.holds(rule, peerings) is True
+    peerings["value"][1]["properties"]["peeringState"] = "Disconnected"
+    assert check.holds(rule, peerings) is False
+    assert "not every item in value" in check.explain(rule, peerings)
+    assert check.holds(rule, {"value": []}) is False
+    assert check.holds(rule, {"value": "none"}) is False
+
+
 def test_all_and_starts_with():
     lock = {"id": "/x/ns/providers/Microsoft.Authorization/locks/a", "properties": {"level": "CanNotDelete"}}
     own = {"all": [{"path": "properties.level", "equals": "CanNotDelete"},

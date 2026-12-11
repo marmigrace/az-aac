@@ -35,11 +35,12 @@ ANY_GUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]
 AKS = "kubernetes-service"
 PG = "postgresql-flexible-server"
 LAW = "log-analytics-workspace"
+HUB = "hub-spoke-platform"
 MI = "managed-identity"
-SERVICES = ["event-hubs", "virtual-network", "container-registry", "key-vault", AKS, PG, MI, LAW]
+SERVICES = ["event-hubs", "virtual-network", "container-registry", "key-vault", AKS, PG, MI, LAW, HUB]
 # Built, not written out: a literal "key-vault": "<name>" pair reads as a secret to the scanner.
 # The AKS group name is shorter, so the node group name that Azure builds from it fits 80 characters.
-PREFIX = ["aactest-evh", "aactest-network", "aactest-acr", "aactest-kv", "aacaks", "aactest-postgresql", "aactest-mi", "aactest-lawkit"]
+PREFIX = ["aactest-evh", "aactest-network", "aactest-acr", "aactest-kv", "aacaks", "aactest-postgresql", "aactest-mi", "aactest-lawkit", "aactest-hubspoke"]
 GROUP = {s: f"rg-{short}-test-eus-001" for s, short in zip(SERVICES, PREFIX)}
 NODE_GROUP = f"MC_{GROUP[AKS]}_aks-aac-test-eus-001_eastus"
 MARKER = {s: "aac-%s-test" % s for s in SERVICES} | {PG: "aac-postgresql-test"}
@@ -134,6 +135,19 @@ if a[:4] == ["network", "vnet", "subnet", "list"]:
     print(json.dumps([ordinary] + extra)); sys.exit(0)
 if a[:4] == ["network", "vnet", "subnet", "update"]:
     stored("true")
+if a[:4] == ["network", "vnet", "peering", "update"]:
+    stored("true")
+if a[:4] == ["network", "vnet", "peering", "list"]:
+    # The hub holds one peering for each spoke. A spoke holds one, to the hub.
+    hub = "vnet-aactest-hub-test-eus-001"
+    mine = opt("--vnet-name")
+    remote = "/subscriptions/" + GUID + "/resourceGroups/rg/providers/Microsoft.Network/virtualNetworks/"
+    ordinary = {"peeringState": "Connected", "allowVirtualNetworkAccess": True, "allowForwardedTraffic": False,
+                "allowGatewayTransit": False, "useRemoteGateways": False}
+    peerings = [dict(ordinary, remoteVirtualNetwork={"id": remote + "spoke" + n}) for n in "12"] if mine == hub else [
+        dict(ordinary, remoteVirtualNetwork={"id": remote + hub})]
+    if os.environ.get("SC_PEERING_DISCONNECTED") and mine != hub: peerings[0]["peeringState"] = "Disconnected"
+    print(json.dumps(peerings)); sys.exit(0)
 if a[:2] == ["acr", "update"]:
     stored("true")
 if a[:2] == ["resource", "update"]:
@@ -179,13 +193,13 @@ if a[:2] == ["keyvault", "show"]:
     print(opt("--name")); sys.exit(0)
 if a[0] == "network":
     # Event Hubs prerequisites: show fails until the matching create has run.
-    words = [w for w in a[1:] if w in ("vnet", "subnet", "private-dns", "zone", "link")]
-    kind = {"vnet": "vnet", "vnet subnet": "subnet", "private-dns zone": "zone", "private-dns link vnet": "link"}[" ".join(words)]
+    words = [w for w in a[1:] if w in ("vnet", "subnet", "private-dns", "zone", "link", "nsg")]
+    kind = {"vnet": "vnet", "vnet subnet": "subnet", "private-dns zone": "zone", "private-dns link vnet": "link", "nsg": "nsg"}[" ".join(words)]
     if "create" in a:
         if kind not in st["res"]: st["res"].append(kind)
         save(st); sys.exit(0)
     if kind not in st["res"]: sys.exit(1)
-    tail = {"subnet": "virtualNetworks/v/subnets/", "zone": "privateDnsZones/"}.get(kind, "x/")
+    tail = {"subnet": "virtualNetworks/v/subnets/", "zone": "privateDnsZones/", "nsg": "networkSecurityGroups/"}.get(kind, "x/")
     if q == "id": print("/subscriptions/" + GUID + "/resourceGroups/rg/providers/Microsoft.Network/" + tail + opt("-n"))
     sys.exit(0)
 if a[:2] == ["resource", "list"]:
@@ -237,12 +251,15 @@ service = os.path.basename(chdir)
 sub = a[0]
 MADE = {"event-hubs": ["ns", "pe"], "virtual-network": ["vnet", "nsg"], "container-registry": ["acr"], "key-vault": ["kv", "pe"],
         "kubernetes-service": ["aks"], "postgresql-flexible-server": ["pg", "pe"], "log-analytics-workspace": ["law"],
-        "managed-identity": ["mi"]}[service]
+        "managed-identity": ["mi"], "hub-spoke-platform": ["vnet"]}[service]
 TYPES = {"event-hubs": [("azurerm_eventhub_namespace", ""), ("azurerm_eventhub", ""), ("azurerm_private_endpoint", ""), ("azurerm_management_lock", "")],
          "virtual-network": [("azapi_resource", "Microsoft.Network/virtualNetworks@2024-07-01"),
                              ("azapi_resource", "Microsoft.Network/virtualNetworks/subnets@2024-07-01"),
                              ("azurerm_network_security_group", "")],
          "container-registry": [("azurerm_container_registry", "")],
+         "hub-spoke-platform": [("azapi_resource", "Microsoft.Network/virtualNetworks@2024-07-01"),
+                                ("azapi_resource", "Microsoft.Network/virtualNetworks/subnets@2024-07-01"),
+                                ("azurerm_virtual_network_peering", "")],
          "key-vault": [("azapi_resource", "Microsoft.KeyVault/vaults@2026-02-01"),
                        ("azapi_resource", "Microsoft.Network/privateEndpoints@2025-05-01"),
                        ("azapi_resource", "Microsoft.Authorization/locks@2020-05-01")],
@@ -258,7 +275,7 @@ TYPES = {"event-hubs": [("azurerm_eventhub_namespace", ""), ("azurerm_eventhub",
 ATTRIBUTE = {"event-hubs": "local_authentication_enabled", "virtual-network": "defaultOutboundAccess",
              "container-registry": "anonymous_pull_enabled", "key-vault": "bypass", "kubernetes-service": "upgradeChannel",
              "postgresql-flexible-server": "require_secure_transport", "managed-identity": "tags",
-             "log-analytics-workspace": "disableLocalAuth"}[service]
+             "log-analytics-workspace": "disableLocalAuth", "hub-spoke-platform": "allow_forwarded_traffic"}[service]
 LOCK = "/subscriptions/" + GUID + "/resourceGroups/rg-aactest-evh-test-eus-001/providers/Microsoft.EventHub/namespaces/ns/providers/Microsoft.Authorization/locks/lock-ns"
 MI_LOCK = "/subscriptions/" + GUID + "/resourceGroups/rg-aactest-mi-test-eus-001/providers/Microsoft.ManagedIdentity/userAssignedIdentities/mi/providers/Microsoft.Authorization/locks/lock-mi"
 KV_LOCK = "/subscriptions/" + GUID + "/resourceGroups/rg-aactest-kv-test-eus-001/providers/Microsoft.KeyVault/vaults/kv/providers/Microsoft.Authorization/locks/lock-kv"
@@ -345,7 +362,8 @@ if sub == "output":
              "container-registry": ["login_server", "registry_id"], "key-vault": ["id", "name", "uri"],
              "kubernetes-service": ["id", "private_fqdn"], "postgresql-flexible-server": ["id", "name", "fqdn"],
              "managed-identity": ["id", "name", "principal_id", "client_id", "tenant_id"],
-             "log-analytics-workspace": ["id", "name", "workspace_id"]}[service]
+             "log-analytics-workspace": ["id", "name", "workspace_id"],
+             "hub-spoke-platform": ["hub_id", "hub_subnet_ids", "spoke_ids", "spoke_subnet_ids", "hub_to_spoke_peering_ids", "spoke_to_hub_peering_ids"]}[service]
     for n in names:
         if "-no-color" in os.environ.get("TF_CLI_ARGS_output", ""): print('%s = "x"' % n)
         else: print('\\x1b[0m%s = "x"' % n)
@@ -377,7 +395,7 @@ from common import *
 log("as_built")
 requirement = {"event-hubs": "EH-STD-004", "virtual-network": "VNET-STD-003", "container-registry": "ACR-STD-005", "key-vault": "KV-STD-003",
                "kubernetes-service": "AKS-STD-005", "postgresql-flexible-server": "PG-STD-003",
-               "log-analytics-workspace": "LAW-STD-003", "managed-identity": "MI-STD-019"}[a[0]]
+               "log-analytics-workspace": "LAW-STD-003", "managed-identity": "MI-STD-019", "hub-spoke-platform": "HUB-STD-007"}[a[0]]
 drift = load()["drift"]
 text = "| %s | %s |\\n" % (requirement, "failed: changed by hand" if drift else "passed")
 open(opt("--evidence"), "w").write(text)
@@ -453,6 +471,7 @@ STEPS = {
     AKS: ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 PASS", "7 PASS", "8c PASS", "8d PASS", "8e PASS"],
     PG: ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 PASS", "7 PASS", "8c PASS", "8d PASS"],
     LAW: ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 PASS", "7 PASS", "8c PASS", "8d PASS"],
+    HUB: ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 SKIP", "7 PASS", "8c PASS", "8d PASS"],
     MI: ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 PASS", "7 PASS", "8c PASS", "8d PASS"],
 }
 
@@ -518,7 +537,7 @@ def interrupted(kit, service, sig):
 
 
 @pytest.mark.parametrize("sig", [signal.SIGINT, signal.SIGTERM, signal.SIGHUP])
-@pytest.mark.parametrize("service", ["virtual-network", "container-registry", "key-vault", AKS, MI, LAW])
+@pytest.mark.parametrize("service", ["virtual-network", "container-registry", "key-vault", AKS, MI, LAW, HUB])
 def test_a_signal_during_apply_still_tears_down(kit, service, sig):
     code, stdout, stderr = interrupted(kit, service, sig)
     assert code != 0
@@ -526,7 +545,7 @@ def test_a_signal_during_apply_still_tears_down(kit, service, sig):
     assert state(kit)["group"] is False
 
 
-@pytest.mark.parametrize("service", ["virtual-network", "container-registry", "key-vault", AKS, MI, LAW])
+@pytest.mark.parametrize("service", ["virtual-network", "container-registry", "key-vault", AKS, MI, LAW, HUB])
 def test_a_run_after_a_kill_does_not_delete_what_it_did_not_make(kit, service):
     interrupted(kit, service, signal.SIGKILL)
     left, before = state(kit)["res"], len(calls(kit))
@@ -836,7 +855,7 @@ def test_a_registry_terraform_would_destroy_is_a_finding(kit):
 
 
 @pytest.mark.parametrize("extra", [[], ["--keep-group"]])
-@pytest.mark.parametrize("service,held", [("event-hubs", "vnet"), ("virtual-network", "nsg"), ("container-registry", "acr"), ("key-vault", "kv"), (AKS, "aks"), (MI, "mi"), (LAW, "law")])
+@pytest.mark.parametrize("service,held", [("event-hubs", "vnet"), ("virtual-network", "nsg"), ("container-registry", "acr"), ("key-vault", "kv"), (AKS, "aks"), (MI, "mi"), (LAW, "law"), (HUB, "vnet")])
 def test_a_group_that_already_holds_something_is_refused_and_left_alone(kit, service, held, extra):
     given(kit, service, res=[held])
     done = run(kit, service, *extra)
@@ -847,7 +866,7 @@ def test_a_group_that_already_holds_something_is_refused_and_left_alone(kit, ser
     assert not any(line.startswith("terraform") or "create" in line for line in calls(kit))
 
 
-PRIMARY = {"virtual-network": "vnet", "container-registry": "acr", "key-vault": "kv", AKS: "aks", PG: "pg", MI: "mi", LAW: "law"}
+PRIMARY = {"virtual-network": "vnet", HUB: "vnet", "container-registry": "acr", "key-vault": "kv", AKS: "aks", PG: "pg", MI: "mi", LAW: "law"}
 OWNER_LOCK = "/subscriptions/x/resourceGroups/g/providers/Microsoft.Authorization/locks/owner-lock"
 
 
@@ -989,6 +1008,22 @@ def test_a_second_subnet_that_does_not_comply_fails_as_built(kit):
     assert state(kit)["group"] is False
 
 
+def test_a_peering_that_is_not_connected_fails_as_built_and_still_tears_down(kit):
+    kit.env["SC_PEERING_DISCONNECTED"] = "1"
+    done = run(kit, HUB)
+    assert done.returncode == 1
+    assert "STEP 5 as-built: FAIL - HUB-STD-002, 007 or 008: not every peering" in done.stdout
+    assert state(kit)["group"] is False
+
+
+def test_the_hub_spoke_kit_runs_the_environment_not_an_example(kit):
+    done = run(kit, HUB)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert (kit.work / "terraform/environments/hub-spoke-platform/main.tf").exists()
+    assert (kit.work / "terraform/modules/networking/virtual-network/main.tf").exists()
+    assert not (kit.work / "terraform/examples").exists()
+
+
 def mapping(service):
     spec = yaml.safe_load((KIT / service / "as-built.yaml").read_text())
     return spec, yaml.safe_load((REPO / spec["standard"]).read_text())
@@ -1012,6 +1047,8 @@ BUILT = {
                                  "networkAcls": {"bypass": "None", "defaultAction": "Deny"},
                                  "privateEndpointConnections": [
                                      {"properties": {"privateLinkServiceConnectionState": {"status": "Approved"}}}]}},
+    HUB: {"value": [{"properties": {"peeringState": "Connected", "allowVirtualNetworkAccess": True, "allowForwardedTraffic": False,
+                                    "allowGatewayTransit": False, "useRemoteGateways": False}} for _ in range(2)]},
     LAW: {"tags": TAGS, "value": [{"id": "{resource}/providers/Microsoft.Authorization/locks/lock",
                                    "properties": {"level": "CanNotDelete"}}],
           "properties": {"publicNetworkAccessForQuery": "Disabled", "publicNetworkAccessForIngestion": "Disabled",
@@ -1059,6 +1096,11 @@ BUILT = {
     ("key-vault", lambda d: d["tags"].pop("owner"), "KV-STD-007"),
     ("key-vault", lambda d: d["value"].clear(), "KV-STD-008"),
     ("key-vault", lambda d: d["properties"].update(softDeleteRetentionInDays=90), "KV-STD-009"),
+    (HUB, lambda d: d["value"][1]["properties"].update(peeringState="Disconnected"), "HUB-STD-002"),
+    (HUB, lambda d: d["value"][1]["properties"].update(allowVirtualNetworkAccess=False), "HUB-STD-002"),
+    (HUB, lambda d: d["value"][1]["properties"].update(allowForwardedTraffic=True), "HUB-STD-007"),
+    (HUB, lambda d: d["value"][1]["properties"].update(allowGatewayTransit=True), "HUB-STD-008"),
+    (HUB, lambda d: d["value"][1]["properties"].update(useRemoteGateways=True), "HUB-STD-008"),
     (LAW, lambda d: d["properties"]["features"].update(enableLogAccessUsingOnlyResourcePermissions=True), "LAW-STD-002"),
     (LAW, lambda d: d["properties"]["features"].update(disableLocalAuth=False), "LAW-STD-003"),
     (LAW, lambda d: d["properties"].update(publicNetworkAccessForQuery="Enabled"), "LAW-STD-005"),
@@ -1235,9 +1277,9 @@ def test_setup_counts_its_ok_lines_from_the_groups_it_checks(setup):
     assert len(ok_lines) == len(SERVICES) + len(ACCESS_ONLY) + 1 + 2
 
 
-def test_setup_covers_sixteen_distinct_valid_group_names():
+def test_setup_covers_seventeen_distinct_valid_group_names():
     names = list(GROUP.values()) + list(ACCESS_GROUP.values())
-    assert len(set(names)) == 16
+    assert len(set(names)) == 17
     assert all(check_names.wrong(n) == [] and len(n) <= 90 for n in names)
 
 

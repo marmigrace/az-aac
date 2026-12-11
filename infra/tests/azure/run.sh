@@ -124,7 +124,13 @@ if [[ -x $REPO/.venv/bin/python ]]; then PY=$REPO/.venv/bin/python; else PY=pyth
 if command -v checkov >/dev/null 2>&1; then CHECKOV=checkov; else CHECKOV=$REPO/.venv/bin/checkov; fi
 
 RG_NAME=$SVC_RG
-TFDIR="$WORK/terraform/examples/$service"
+# A kit runs an example by default. A kit that runs a root elsewhere under
+# infra/terraform sets SVC_TF_SOURCE in service.sh, such as
+# environments/reference-landing-zone. The copy is named for the service, in the
+# same parent folder, so the ../../modules path in the root still resolves.
+SVC_TF_SOURCE=${SVC_TF_SOURCE:-examples/$service}
+TF_COPY_PARENT=$(dirname "$SVC_TF_SOURCE")
+TFDIR="$WORK/terraform/$TF_COPY_PARENT/$service"
 OPA_DATA="$REPO/infra/policy-as-code/opa"
 
 RESULTS=""
@@ -197,8 +203,8 @@ step1() {
 # ---------------------------------------------------------------- step 2
 step2() {
   local log=$WORK/step2.log
-  mkdir -p "$WORK/terraform/examples" "$WORK/terraform/modules/${SVC_MODULE%/*}"
-  if ! { rsync -a --exclude=tests --exclude=.terraform "$REPO/infra/terraform/examples/$service" "$WORK/terraform/examples/" &&
+  mkdir -p "$WORK/terraform/$TF_COPY_PARENT" "$WORK/terraform/modules/${SVC_MODULE%/*}"
+  if ! { rsync -a --exclude=tests --exclude=.terraform "$REPO/infra/terraform/$SVC_TF_SOURCE/" "$TFDIR/" &&
     rsync -a --exclude=tests --exclude=.terraform "$REPO/infra/terraform/modules/$SVC_MODULE" "$WORK/terraform/modules/${SVC_MODULE%/*}/"; } >"$log" 2>&1; then
     show_tail "$log"
     record 2 plan FAIL "copying the code failed."

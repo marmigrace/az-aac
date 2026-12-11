@@ -1,8 +1,13 @@
 # Reference landing zone: hub and spokes
 
-Nothing in this root has run in Azure. Checks so far are offline: `terraform
-validate`, `terraform test` with mock providers, and `tflint`. A mock proves
-what the root sets in the plan. It does not prove what Azure does.
+This root ran once in Azure, on 11 December 2026, through the
+[hub-spoke platform test kit](../../../tests/azure/hub-spoke-platform/README.md):
+one hub, two spokes and four peerings in East US, then removed. The
+[evidence](../../../tests/azure/hub-spoke-platform/evidence-2026-12-11.md) lists what
+that run did and did not check. It built no firewall, gateway, route table or DNS.
+The other checks are offline: `terraform validate`, `terraform test` with mock
+providers, and `tflint`. A mock proves what the root sets in the plan. It does not
+prove what Azure does.
 
 This root builds one hub VNet and one or more spoke VNets, and peers each
 spoke with the hub in both directions. It follows the build steps in the

@@ -59,10 +59,15 @@ def test_dropdown_lists_all_and_every_deployable_pattern():
     assert sorted(options) == sorted(["all", *deployable()])
 
 
+# Kits that run only through "all", because their pattern is still guidance and
+# has no dropdown option. Remove a name here when its pattern becomes buildable.
+ALL_ONLY = {"hub-spoke-platform"}
+
+
 def test_each_option_runs_its_own_example_folder():
     (raw,) = re.findall(r"fromJSON\('(\{[^']+\})'\)", WORKFLOW.read_text(encoding="utf-8"))
     matrix = json.loads(raw)
-    assert sorted(matrix.pop("all")) == sorted(deployable().values())
+    assert sorted(matrix.pop("all")) == sorted([*deployable().values(), *ALL_ONLY])
     assert matrix == {name: [folder] for name, folder in deployable().items()}
 
 
@@ -71,8 +76,9 @@ def test_matrix_and_dropdown_derive_from_the_register_kits():
     (raw,) = re.findall(r"fromJSON\('(\{[^']+\})'\)", WORKFLOW.read_text(encoding="utf-8"))
     matrix = json.loads(raw)
     assert sorted(matrix["all"]) == sorted(register_kits())
-    assert sorted(f for name, folders in matrix.items() if name != "all" for f in folders) == sorted(register_kits())
-    assert sorted(deployable().values()) == sorted(register_kits())
+    options = sorted(f for name, folders in matrix.items() if name != "all" for f in folders)
+    assert sorted([*options, *ALL_ONLY]) == sorted(register_kits())
+    assert sorted([*deployable().values(), *ALL_ONLY]) == sorted(register_kits())
 
 
 def test_services_run_one_at_a_time_and_one_failure_does_not_stop_the_rest():

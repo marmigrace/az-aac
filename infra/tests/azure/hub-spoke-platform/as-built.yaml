@@ -1,0 +1,68 @@
+# What scripts/check_as_built.py reads back from Azure for each hub-spoke platform
+# requirement. Every requirement in the standard is either checked here or listed
+# under not_checked with the reason. The read is the hub network's peerings, one
+# for each spoke.
+standard: architecture/standards/hub-spoke-platform.yaml
+resource_output: hub_id
+api_version: "2024-05-01"
+checks:
+  - requirement: HUB-STD-002
+    read: /virtualNetworkPeerings
+    path: value
+    every:
+      all:
+        - path: properties.peeringState
+          equals: Connected
+        - path: properties.allowVirtualNetworkAccess
+          equals: true
+  - requirement: HUB-STD-007
+    read: /virtualNetworkPeerings
+    path: value
+    every:
+      path: properties.allowForwardedTraffic
+      equals: false
+  - requirement: HUB-STD-008
+    read: /virtualNetworkPeerings
+    path: value
+    every:
+      all:
+        - path: properties.allowGatewayTransit
+          equals: false
+        - path: properties.useRemoteGateways
+          equals: false
+notes:
+  HUB-STD-002: hub side only here, and every peering must match. Step 5 of run.sh also reads the spoke side
+  HUB-STD-007: hub side only here, and every peering must match. Step 5 of run.sh also reads the spoke side
+  HUB-STD-008: hub side only here, and every peering must match. Step 5 of run.sh also reads the spoke side
+not_checked:
+  HUB-STD-001: the root refuses overlapping ranges at plan time, and the test uses three ranges that do not overlap, but the address plan is a document
+  HUB-STD-003: the test builds no spoke-to-spoke peering or route, and has no approved flow matrix
+  HUB-STD-004: the test network security group holds only Azure's default rules, with no deny rule to read
+  HUB-STD-005: the test builds no route table or firewall, so there is no forward or return route
+  HUB-STD-006: the test builds no DNS design and no client to resolve a name from
+  HUB-STD-009: the hub holds a subnet and no service, and what belongs in a hub is a design decision
+  HUB-STD-010: the test builds no GatewaySubnet or AzureFirewallSubnet
+  HUB-STD-011: free space in the address plan is a document
+  HUB-STD-012: role assignments on the hub are not read, and the test identity holds Contributor on the group
+  HUB-STD-013: the test builds one hub in one region, so there is no second hub to count
+  HUB-STD-014: the hub and both spokes are in one region by the root's single location input, and the test does not read each location back
+  HUB-STD-015: the test builds no hub service that supports zones
+  HUB-STD-016: step 7 of run.sh plans after the fix and finds no change, but it does not check that the state is protected
+  HUB-STD-017: a rehearsal record is a document, and the test does not rehearse a rebuild
+  HUB-STD-018: the test creates no activity log alert
+  HUB-STD-019: a dated check record is a document, though step 5 reads peeringState on both sides once
+  HUB-STD-020: the test builds no connection monitor and approves no flow
+  HUB-STD-021: the test sends no diagnostic logs from the hub network
+  HUB-STD-022: a DDoS Protection decision is a document, and the test buys no plan
+  HUB-STD-023: owners are named in a record, not in Azure
+  HUB-STD-024: an onboarding record is a document
+  HUB-STD-025: the test does not retire a spoke
+  HUB-STD-026: peering limits are read from a limits page, not from Azure resources
+  HUB-STD-027: the test builds no route table
+  HUB-STD-028: the test builds no route table, and its one state is in the work directory
+  HUB-STD-029: the test uses one Terraform state for every peering
+  HUB-STD-030: a change review is a procedure, not an Azure setting
+  HUB-STD-031: the test sends no traffic, so it tests no allowed or denied path
+  HUB-STD-032: a drift review procedure is a document, and the test checks one hand change only
+  HUB-STD-033: no cost report to allocate charges from
+  HUB-STD-034: no cost report to review

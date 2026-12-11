@@ -57,7 +57,7 @@ jobs:
         # The example folder of each pattern. A test keeps this map, the options
         # above and the catalogue's terraform_root in step. AKS also needs the role
         # "AAC test group reader", which setup-groups.sh gives the identity.
-        service: ${{ fromJSON('{"all":["event-hubs","virtual-network","container-registry","key-vault","managed-identity","kubernetes-service","postgresql-flexible-server","log-analytics-workspace"],"integration-eventhubs-private":["event-hubs"],"networking-vnet-standard":["virtual-network"],"containers-acr-private":["container-registry"],"security-keyvault-private":["key-vault"],"security-managedidentity-userassigned":["managed-identity"],"containers-aks-private":["kubernetes-service"],"data-postgresql-private":["postgresql-flexible-server"],"management-loganalytics-private":["log-analytics-workspace"]}')[inputs.pattern] }}
+        service: ${{ fromJSON('{"all":["event-hubs","virtual-network","container-registry","key-vault","managed-identity","kubernetes-service","postgresql-flexible-server","log-analytics-workspace","hub-spoke-platform"],"integration-eventhubs-private":["event-hubs"],"networking-vnet-standard":["virtual-network"],"containers-acr-private":["container-registry"],"security-keyvault-private":["key-vault"],"security-managedidentity-userassigned":["managed-identity"],"containers-aks-private":["kubernetes-service"],"data-postgresql-private":["postgresql-flexible-server"],"management-loganalytics-private":["log-analytics-workspace"]}')[inputs.pattern] }}
     env:
       ARM_USE_OIDC: "true"
       ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}

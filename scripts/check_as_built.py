@@ -64,6 +64,9 @@ def explain(check, doc):
     elif "any" in check:
         if not isinstance(found, list) or not any(explain(check["any"], item) is None for item in found):
             return f"no item in {check['path']} matches every condition"
+    elif "every" in check:
+        if not isinstance(found, list) or not found or not all(explain(check["every"], item) is None for item in found):
+            return f"not every item in {check['path']} matches every condition"
     else:
         raise ValueError(f"check has no test: {check}")
     return None
