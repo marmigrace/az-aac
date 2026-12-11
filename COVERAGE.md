@@ -4,7 +4,7 @@ Generated from [architecture/resource-coverage.yaml](architecture/resource-cover
 
 ✓ present, ○ outline only, – none. Present does not mean complete, reviewed or approved. `partial` policy checks are listed in [guardrail coverage](architecture/standards/all-resources/coverage.yaml). Standard is the [resource standard](architecture/standards/README.md): what you must have and, where compared, what Microsoft also advises. Ownership and approval are the adopting organisation's, so they are not tracked here.
 
-**74 resources:** 73 full, 0 outline and 1 missing reference architectures, 15 patterns, 9 Terraform modules, 8 with policy checks, 15 resource standards, 10 runbooks, 8 tested in Azure.
+**74 resources:** 73 full, 0 outline and 1 missing reference architectures, 15 patterns, 9 Terraform modules, 8 with policy checks, 15 resource standards, 10 runbooks, 9 tested in Azure.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/coverage/summary-dark.svg">
@@ -34,7 +34,7 @@ The programme is the set of platform and technology topics agreed for delivery o
 | 6 | Secrets and keys (Key Vault) | Security | yes | tested in Azure 2026-12-11 |
 | 7 | Blob Storage | Data | yes | reference architecture only |
 | 8 | Container Apps | Containers | yes | reference architecture only |
-| 9 | Kubernetes Service (AKS) | Containers | yes | built, not tested in Azure |
+| 9 | Kubernetes Service (AKS) | Containers | yes | tested in Azure 2026-12-11 |
 | 10 | PostgreSQL | Data | yes | tested in Azure 2026-12-11 |
 | 11 | Azure SQL (incl. Managed Instance) | Data | yes | reference architecture only |
 | 12 | Service Bus | Integration | yes | reference architecture only |
@@ -78,7 +78,7 @@ The programme is the set of platform and technology topics agreed for delivery o
 | Resource | RA | Patterns | Terraform | Deploy root | Policy checks | Standard | ADRs | Runbook | Sources checked | Tested in Azure |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | Container Registry | ✓ | 1 | ✓ | ✓ | partial | ✓ | 1 | ✓ | – | 2026-12-11 |
-| Kubernetes Service (AKS) | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | – |
+| Kubernetes Service (AKS) | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | 2026-12-11 |
 | Container Apps | ✓ | 1 | – | – | – | ✓ | – | – | – | – |
 | Container Instances | ✓ | – | – | – | – | – | – | – | – | – |
 | GitHub Container Registry | ✓ | – | – | – | – | – | – | – | – | – |
