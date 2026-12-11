@@ -827,6 +827,14 @@ def test_aks_test_fits_the_quota_and_the_node_group_name_limit():
     assert check_names.wrong(GROUP[AKS]) == []
 
 
+def test_aks_test_network_avoids_ranges_aks_refuses():
+    # A test run on 11 December 2026 failed because AKS refuses a node subnet that
+    # overlaps 192.0.2.0/24 (SubnetCidrOverlapping), though it is a documentation range.
+    script = (KIT / AKS / "service.sh").read_text()
+    assert "192.0.2." not in script
+    assert script.count("198.51.100.") == 2
+
+
 @pytest.mark.parametrize("extra,flags", [(["--keep-group"], "--keep-group --remove-leftovers"), ([], "--remove-leftovers")])
 def test_a_failed_destroy_names_the_command_that_removes_what_is_left(kit, extra, flags):
     kit.env["SC_DESTROY_FAILS"] = "1"
