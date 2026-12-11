@@ -9,7 +9,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from repo_docs import ROOT, load_yaml  # noqa: E402
 
 WORKFLOW = ROOT / ".github/workflows/accept-review.yml"
-ALLOWED_PERMISSIONS = {"contents": {"read", "write"}, "pull-requests": {"read", "write"}}
+ALLOWED_PERMISSIONS = {
+    "contents": {"read", "write"},
+    "issues": {"write"},
+    "pull-requests": {"read", "write"},
+}
 
 
 def workflow():
@@ -118,7 +122,29 @@ def test_the_script_is_chosen_by_path():
     assert "check_traceability.py --accept" in text
 
 
-def test_permissions_are_no_broader_than_contents_and_pull_requests_write():
+def test_there_is_no_issue_input_and_the_form_asks_only_for_target_and_box():
+    inputs = triggers(workflow())["workflow_dispatch"]["inputs"]
+    assert sorted(inputs) == ["confirmed", "target"]
+
+
+def test_one_issue_is_opened_per_run_with_the_target_passed_through_env():
+    step = next(s for s in steps(workflow()) if s.get("id") == "issue")
+    assert step["env"]["TARGET"] == "${{ inputs.target }}"
+    assert 'gh issue create --title "Record review of $TARGET"' in step["run"]
+    assert "<!-- raised-by: intake -->" in step["run"]
+    assert "RUN_URL" in step["env"] and "github.run_id" in step["env"]["RUN_URL"]
+    assert step["run"].count("gh issue create") == 1
+
+
+def test_the_pull_request_closes_the_issue_that_run_opened():
+    wf = workflow()
+    names = [s.get("id") for s in steps(wf)]
+    pr = next(s for s in steps(wf) if "gh pr create" in s.get("run", ""))
+    assert pr["env"]["ISSUE"] == "${{ steps.issue.outputs.number }}"
+    assert names.index("issue") < steps(wf).index(pr)
+
+
+def test_permissions_are_no_broader_than_contents_issues_and_pull_requests_write():
     wf = workflow()
     blocks = [wf.get("permissions")] + [job.get("permissions") for job in wf["jobs"].values()]
     assert any(block for block in blocks), "set permissions explicitly"
@@ -126,7 +152,7 @@ def test_permissions_are_no_broader_than_contents_and_pull_requests_write():
         for scope, level in (block or {}).items():
             assert level in ALLOWED_PERMISSIONS.get(scope, set()), f"{scope}: {level}"
     for job in wf["jobs"].values():
-        assert job["permissions"] == {"contents": "write", "pull-requests": "write"}
+        assert job["permissions"] == {"contents": "write", "issues": "write", "pull-requests": "write"}
 
 
 def test_every_action_is_pinned_to_a_full_sha():
