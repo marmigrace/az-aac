@@ -88,7 +88,7 @@ files run only in a deprecated session type due for removal in February 2027.
 - Confirm a package or action exists, and who publishes it, before adding it.
 - Pin actions to a commit SHA and `npx` packages to an exact version.
 - Give workflows the least permissions they need.
-- Record a review from your phone with the [Accept review workflow](record-a-review-from-your-phone.md).
+- Record a review from your phone with the [accept-review workflow](record-a-review-from-your-phone.md).
 
 ## Lessons already learned
 

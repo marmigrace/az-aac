@@ -1,4 +1,4 @@
-name: Azure test
+name: azure-test
 
 # Runs the whole test for one pattern, or all of them, in a test subscription:
 # plan, policy checks, deploy, as built, lock, drift, then always tear down.
@@ -45,7 +45,7 @@ jobs:
       contents: read
       id-token: write
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     # A cluster takes longer to build, change and delete than the other services.
     timeout-minutes: 90
     environment: azure-test
