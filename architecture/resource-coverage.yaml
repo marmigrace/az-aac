@@ -33,7 +33,10 @@ resources:
   kit: virtual-network
   programme: false
   priority: null
-  azure_proof: null
+  azure_proof:
+    date: '2026-12-11'
+    result: PASS
+    evidence: infra/tests/azure/virtual-network/evidence-2026-12-11.md
   architecture: architecture/reference-architectures/networking/hub-spoke-landing-zone.md
   patterns:
   - architecture/patterns/networking/virtual-network.md
@@ -112,7 +115,10 @@ resources:
   kit: container-registry
   programme: true
   priority: 2
-  azure_proof: null
+  azure_proof:
+    date: '2026-12-11'
+    result: PASS
+    evidence: infra/tests/azure/container-registry/evidence-2026-12-11.md
   architecture: architecture/reference-architectures/containers/azure-container-registry-platform.md
   patterns:
   - architecture/patterns/containers/private-acr.md
@@ -128,7 +134,10 @@ resources:
   kit: kubernetes-service
   programme: true
   priority: 9
-  azure_proof: null
+  azure_proof:
+    date: '2026-12-11'
+    result: PASS
+    evidence: infra/tests/azure/kubernetes-service/evidence-2026-12-11.md
   architecture: architecture/reference-architectures/containers/azure-kubernetes-service-platform.md
   patterns:
   - architecture/patterns/containers/private-aks.md
@@ -172,7 +181,11 @@ resources:
   kit: postgresql-flexible-server
   programme: true
   priority: 10
-  azure_proof: null
+  # Proven in australiaeast, not East US: PostgreSQL provisioning is restricted in East US on the test subscription.
+  azure_proof:
+    date: '2026-12-11'
+    result: PASS
+    evidence: infra/tests/azure/postgresql-flexible-server/evidence-2026-12-11.md
   architecture: architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
   patterns:
   - architecture/patterns/data/private-postgresql-flexible-server.md
@@ -435,7 +448,10 @@ resources:
   kit: event-hubs
   programme: true
   priority: 3
-  azure_proof: null
+  azure_proof:
+    date: '2026-12-11'
+    result: PASS
+    evidence: infra/tests/azure/event-hubs/evidence-2026-12-11.md
   architecture: architecture/reference-architectures/integration/azure-event-hubs-streaming-platform.md
   patterns:
   - architecture/patterns/integration/private-event-hubs.md
@@ -563,7 +579,10 @@ resources:
   kit: managed-identity
   programme: true
   priority: 5
-  azure_proof: null
+  azure_proof:
+    date: '2026-12-11'
+    result: PASS
+    evidence: infra/tests/azure/managed-identity/evidence-2026-12-11.md
   architecture: architecture/reference-architectures/security/platform-identity-access.md
   patterns:
   - architecture/patterns/security/user-assigned-managed-identity.md
@@ -577,7 +596,10 @@ resources:
   kit: key-vault
   programme: true
   priority: 6
-  azure_proof: null
+  azure_proof:
+    date: '2026-12-11'
+    result: PASS
+    evidence: infra/tests/azure/key-vault/evidence-2026-12-11.md
   architecture: architecture/reference-architectures/security/secrets-key-management-platform.md
   patterns:
   - architecture/patterns/security/private-key-vault.md
@@ -623,7 +645,10 @@ resources:
   kit: log-analytics-workspace
   programme: false
   priority: null
-  azure_proof: null
+  azure_proof:
+    date: '2026-12-11'
+    result: PASS
+    evidence: infra/tests/azure/log-analytics-workspace/evidence-2026-12-11.md
   patterns:
   - architecture/patterns/management/private-log-analytics-workspace.md
   module: infra/terraform/modules/management/log-analytics-workspace
