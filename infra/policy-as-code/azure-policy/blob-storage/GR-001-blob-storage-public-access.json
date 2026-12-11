@@ -1,0 +1,45 @@
+{
+  "properties": {
+    "displayName": "GR-001 Blob storage public network access disabled",
+    "description": "Checks public network access on the storage account; not private endpoint, DNS, firewall rules, routing or reachability.",
+    "mode": "All",
+    "metadata": {
+      "category": "Storage",
+      "guardrail": "GR-001",
+      "requirementIds": [
+        "BLOB-STD-001"
+      ]
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Effect"
+        },
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "defaultValue": "Audit"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Storage/storageAccounts"
+          },
+          {
+            "field": "Microsoft.Storage/storageAccounts/publicNetworkAccess",
+            "notEquals": "Disabled"
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

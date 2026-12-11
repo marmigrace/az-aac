@@ -19,6 +19,7 @@ not been verified in Azure.
 
 [AKS](AKS.md), [PostgreSQL](PostgreSQL.md), [Event Hubs](EventHubs.md),
 [virtual networks](VNet.md), [Key Vault](KeyVault.md),
+[Blob storage](BlobStorage.md),
 [Log Analytics](LogAnalytics.md) and
 [managed identities](ManagedIdentity.md) also have partial
 controls. Each page states what is covered and what is not. Other
