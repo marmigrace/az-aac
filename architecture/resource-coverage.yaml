@@ -175,7 +175,11 @@ resources:
   kit: postgresql-flexible-server
   programme: true
   priority: 10
-  azure_proof: null
+  # Proven in australiaeast, not East US: PostgreSQL provisioning is restricted in East US on the test subscription.
+  azure_proof:
+    date: '2026-12-11'
+    result: PASS
+    evidence: infra/tests/azure/postgresql-flexible-server/evidence-2026-12-11.md
   architecture: architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
   patterns:
   - architecture/patterns/data/private-postgresql-flexible-server.md
