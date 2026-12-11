@@ -258,12 +258,14 @@ that your organisation sets.
 
 ### How a service matures
 
-Each document states a maturity. [Start here](START-HERE.md#adopting-this-in-your-organisation)
-describes each level.
+Each document states one of four maturity levels, in this order: Planned,
+Guidance, Buildable and Verified. [Start here](START-HERE.md#adopting-this-in-your-organisation)
+describes each level. In the drawing, Verified is green because it is the only
+level with proof from a real Azure run. The other three are grey.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/how-a-service-matures-dark.excalidraw.svg">
-  <img alt="Four states from left to right: Planned. Guidance, once a document is written from Microsoft guidance. Buildable, once Terraform and automated controls exist. Verified, once it is tested in Azure with a date and evidence." src="./docs/diagrams/how-a-service-matures-light.excalidraw.svg">
+  <img alt="Four states from top to bottom: Planned. Guidance, once a document is written from Microsoft guidance. Buildable, once Terraform and automated controls exist. Verified, once it is tested in Azure with a date and evidence. Verified is green and the other three are grey." src="./docs/diagrams/how-a-service-matures-light.excalidraw.svg">
 </picture>
 
 One resource is done when all of these exist:
