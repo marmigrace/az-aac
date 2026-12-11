@@ -128,7 +128,10 @@ resources:
   kit: kubernetes-service
   programme: true
   priority: 9
-  azure_proof: null
+  azure_proof:
+    date: '2026-12-11'
+    result: PASS
+    evidence: infra/tests/azure/kubernetes-service/evidence-2026-12-11.md
   architecture: architecture/reference-architectures/containers/azure-kubernetes-service-platform.md
   patterns:
   - architecture/patterns/containers/private-aks.md
