@@ -282,6 +282,20 @@
     "EH-STD-008": "942a9938b092",
     "EH-STD-009": "d51a47b9fe7d"
   },
+  "infra/terraform/modules/integration/service-bus": {
+    "SB-STD-001": "9442df2ad319",
+    "SB-STD-002": "cd3163cd6f83",
+    "SB-STD-003": "26cb887f8cd2",
+    "SB-STD-004": "0b5e4aaeec48",
+    "SB-STD-005": "a06b8ca0c5a7",
+    "SB-STD-006": "dc5f95a8b40a",
+    "SB-STD-007": "2b1e566b35f4",
+    "SB-STD-008": "d400ca9c5ee9",
+    "SB-STD-009": "3bfbe9f9d107",
+    "SB-STD-010": "e9d4195ac44f",
+    "SB-STD-011": "a2433f2fdd8b",
+    "SB-STD-012": "cd272c5085cd"
+  },
   "infra/terraform/modules/management/diagnostic-setting": {
     "AZMON-STD-006": "4c726fa408fc"
   },
