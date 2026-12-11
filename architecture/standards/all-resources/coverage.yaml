@@ -72,6 +72,31 @@ services:
       opa: infra/policy-as-code/opa/event-hubs/GR_003.rego
       opa_test: infra/policy-as-code/opa/event-hubs/GR_003_test.rego
       azure_policy: infra/policy-as-code/azure-policy/event-hubs/GR-003-event-hubs-tags.json
+  integration/service-bus:
+    GR-001:
+      status: partial
+      checks: Public network access disabled on the namespace and its network rule set. OPA also requires default action Deny when it is not disabled.
+      gaps: Private endpoint existence, DNS, trusted-services bypass, IP and VNet rules, routing and reachability. Namespaces and changes declared with azapi or other tools are not matched.
+      checkov: infra/policy-as-code/checkov/service-bus/checks/GR_001_service_bus_network.py
+      opa: infra/policy-as-code/opa/service-bus/GR_001.rego
+      opa_test: infra/policy-as-code/opa/service-bus/GR_001_test.rego
+      azure_policy: infra/policy-as-code/azure-policy/service-bus/GR-001-service-bus-network.json
+    GR-002:
+      status: partial
+      checks: Minimum TLS 1.2, local authentication disabled and no shared access authorization rules at namespace, queue or topic level.
+      gaps: Encryption at rest, customer-managed keys, ciphers, client TLS and role assignments. Namespaces and changes declared with azapi or other tools are not matched.
+      checkov: infra/policy-as-code/checkov/service-bus/checks/GR_002_service_bus_tls.py
+      opa: infra/policy-as-code/opa/service-bus/GR_002.rego
+      opa_test: infra/policy-as-code/opa/service-bus/GR_002_test.rego
+      azure_policy: infra/policy-as-code/azure-policy/service-bus/GR-002-service-bus-tls.json
+    GR-003:
+      status: partial
+      checks: Required tag keys with non-blank values on the namespace and its private endpoint.
+      gaps: Approved values and other resources. Azure definition does not reject whitespace or cover manual endpoint connections. Resources declared with azapi or other tools are not matched.
+      checkov: infra/policy-as-code/checkov/service-bus/checks/GR_003_service_bus_tags.py
+      opa: infra/policy-as-code/opa/service-bus/GR_003.rego
+      opa_test: infra/policy-as-code/opa/service-bus/GR_003_test.rego
+      azure_policy: infra/policy-as-code/azure-policy/service-bus/GR-003-service-bus-tags.json
   containers/container-registry:
     GR-001:
       status: partial
