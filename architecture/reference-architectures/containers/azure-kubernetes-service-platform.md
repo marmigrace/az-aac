@@ -9,7 +9,8 @@ review_by: 2027-06-08
 
 This is a design for a shared Azure Kubernetes Service (AKS) platform that
 several workload teams use. It is for platform teams deciding whether to offer
-Kubernetes, and how. It is guidance only. Nothing has been deployed and no
+Kubernetes, and how. It is guidance only. The Kubernetes Service test kit passed one Azure test run on
+2026-12-11 ([evidence](../../../infra/tests/azure/kubernetes-service/evidence-2026-12-11.md)), and no
 choice here is approved.
 
 ## Document information
@@ -511,8 +512,10 @@ An [AKS module](../../../infra/terraform/modules/containers/kubernetes-service/R
 and [single-service root](../../../infra/terraform/examples/kubernetes-service/README.md)
 exist. No Terragrunt unit does. They build the private AKS Standard mode cluster
 that the pattern describes, with its own system and user node pools. They have
-mock-provider tests only. The root exposes the module's production inputs.
-Nothing has been deployed. The pattern is buildable, which does not mean
+mock-provider tests, and the test kit passed one Azure test run on 2026-12-11
+([evidence](../../../infra/tests/azure/kubernetes-service/evidence-2026-12-11.md)). That run built no
+workload and no Log Analytics workspace, Azure Policy initiative or Defender plan.
+The root exposes the module's production inputs. The pattern is buildable, which does not mean
 deployable. State and backend
 ownership are unverified, and engineering must define and test them.
 

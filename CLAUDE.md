@@ -23,6 +23,8 @@ Run commands from the repository root.
 - `npx --yes markdownlint-cli2@0.24.1 "**/*.md" "!.claude/**" "!node_modules/**" "!.venv/**"`
   (CI's version may report slightly differently)
 - `python scripts/check_names.py` (names in Azure test kits and workflows)
+- `python scripts/check_stale_not_tested.py` (documents that still say nothing
+  was deployed when the register row has an Azure PASS)
 - `python scripts/check_plain_writing.py` (`--write` lowers the baseline)
 - `python scripts/check_resource_coverage.py` (`--write` regenerates `COVERAGE.md`)
 - `python scripts/check_pattern_catalogue.py` (`--write` regenerates the

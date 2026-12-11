@@ -7,7 +7,7 @@ review_by: 2027-06-08
 
 # Hub-spoke platform operations and recovery
 
-> **No step in this runbook has been tested.** Nothing has been deployed to Azure.
+> **No step in this runbook has been tested.** The hub-spoke test kit passed one Azure test run on 2026-12-11 ([evidence](../../infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md)), but that run did not follow this runbook.
 > The Microsoft Learn pages cited here were checked on 2026-12-10. The commands
 > and Azure property names were not run and stay unverified. Intervals, targets,
 > thresholds and approvers are the adopting organisation's inputs.
