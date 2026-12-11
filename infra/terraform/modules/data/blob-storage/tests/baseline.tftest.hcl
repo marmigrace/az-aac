@@ -100,7 +100,7 @@ run "BLOB_STD_004_gzrs_allowed" {
 }
 
 run "BLOB_STD_004_lrs_rejected" {
-  command         = plan
+  command = plan
   variables { account_replication_type = "LRS" }
   expect_failures = [var.account_replication_type]
 }
@@ -127,7 +127,7 @@ run "BLOB_STD_005_soft_delete_follows_input" {
 }
 
 run "BLOB_STD_005_retention_below_seven_rejected" {
-  command         = plan
+  command = plan
   variables { soft_delete_retention_days = 6 }
   expect_failures = [var.soft_delete_retention_days]
 }
@@ -145,7 +145,7 @@ run "BLOB_STD_006_can_not_delete_lock" {
 }
 
 run "BLOB_STD_006_read_only_lock_rejected" {
-  command         = plan
+  command = plan
   variables { lock = { kind = "ReadOnly" } }
   expect_failures = [var.lock]
 }
@@ -167,7 +167,7 @@ run "BLOB_STD_007_blob_logs_to_workspace" {
 }
 
 run "BLOB_STD_007_workspace_is_required" {
-  command         = plan
+  command = plan
   variables { log_analytics_workspace_id = "not-a-workspace" }
   expect_failures = [var.log_analytics_workspace_id]
 }
@@ -185,7 +185,7 @@ run "BLOB_STD_008_account_and_private_endpoint_tagged" {
 }
 
 run "BLOB_STD_008_missing_tag_rejected" {
-  command         = plan
+  command = plan
   variables { tags = { owner = "team" } }
   expect_failures = [var.tags]
 }
@@ -243,13 +243,13 @@ run "BLOB_STD_011_defender_off_for_accepted_non_production_risk" {
 # Input rules.
 
 run "name_with_hyphen_rejected" {
-  command         = plan
+  command = plan
   variables { name = "st-example" }
   expect_failures = [var.name]
 }
 
 run "name_too_long_rejected" {
-  command         = plan
+  command = plan
   variables { name = "stexampletestexampleregion001" }
   expect_failures = [var.name]
 }
