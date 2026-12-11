@@ -1,4 +1,4 @@
-name: Accept review
+name: accept-review
 
 # Records a review that the repository owner has already made. It never decides.
 # It commits only scripts/requirements_reviewed.json to a new branch and opens a
@@ -32,7 +32,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Check who is asking and what for

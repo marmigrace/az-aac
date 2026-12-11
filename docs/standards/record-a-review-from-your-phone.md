@@ -1,6 +1,6 @@
 # Record a review from your phone
 
-Use the `Accept review` workflow to record a review you have already made. It
+Use the `accept-review` workflow to record a review you have already made. It
 does not check or judge anything. You must read the pattern, module or runbook
 against its standard first.
 
@@ -13,7 +13,7 @@ against its standard first.
 
 ## Steps
 
-1. Open the repository in the GitHub app, then Actions, then `Accept review`,
+1. Open the repository in the GitHub app, then Actions, then `accept-review`,
    then Run workflow. Keep the branch as the default branch.
 2. Enter the target. Use one of these forms:
    - a pattern file, such as `architecture/patterns/<group>/<name>.md`

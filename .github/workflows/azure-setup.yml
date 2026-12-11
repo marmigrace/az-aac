@@ -1,4 +1,4 @@
-name: Azure setup
+name: azure-setup
 
 # Makes the test resource groups and gives the test identity access to them:
 # infra/tests/azure/setup-groups.sh. A person starts it. It is safe to run again.
@@ -27,7 +27,7 @@ jobs:
       contents: read
       id-token: write
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     environment: azure-setup
     steps:
