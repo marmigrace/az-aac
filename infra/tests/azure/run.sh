@@ -57,6 +57,9 @@ KIT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
 # A service.sh may replace this to check every item where the as-built mapping
 # can only ask for one.
 svc_check_every() { :; }
+# A service.sh may define svc_diagnostics to prove its logs arrive. It runs after
+# the as-built step and records its own result. Services that do not stay silent.
+svc_diagnostics() { :; }
 require_region || exit 2
 load_service || refuse "unknown service. Use one of: $SERVICES."
 REPO=$(cd "$KIT/../../.." && pwd -P)
@@ -201,11 +204,21 @@ step1() {
 }
 
 # ---------------------------------------------------------------- step 2
+# SVC_EXTRA_MODULES: other modules the example calls, as <domain>/<service>.
+copy_extra_modules() {
+  local extra
+  for extra in ${SVC_EXTRA_MODULES:-}; do
+    mkdir -p "$WORK/terraform/modules/${extra%/*}" &&
+      rsync -a --exclude=tests --exclude=.terraform "$REPO/infra/terraform/modules/$extra" "$WORK/terraform/modules/${extra%/*}/" || return 1
+  done
+}
+
 step2() {
   local log=$WORK/step2.log
   mkdir -p "$WORK/terraform/$TF_COPY_PARENT" "$WORK/terraform/modules/${SVC_MODULE%/*}"
   if ! { rsync -a --exclude=tests --exclude=.terraform "$REPO/infra/terraform/$SVC_TF_SOURCE/" "$TFDIR/" &&
-    rsync -a --exclude=tests --exclude=.terraform "$REPO/infra/terraform/modules/$SVC_MODULE" "$WORK/terraform/modules/${SVC_MODULE%/*}/"; } >"$log" 2>&1; then
+    rsync -a --exclude=tests --exclude=.terraform "$REPO/infra/terraform/modules/$SVC_MODULE" "$WORK/terraform/modules/${SVC_MODULE%/*}/" &&
+    copy_extra_modules; } >"$log" 2>&1; then
     show_tail "$log"
     record 2 plan FAIL "copying the code failed."
     return 1
@@ -588,5 +601,5 @@ trap 'INTERRUPTED=1; FAILED=1; echo "Interrupted. Tearing down." >&2; exit 130' 
 trap 'INTERRUPTED=1; FAILED=1; echo "Terminated. Tearing down." >&2; exit 143' TERM
 trap 'INTERRUPTED=1; FAILED=1; echo "Hung up. Tearing down." >&2; exit 129' HUP
 
-step1 && step2 && step3 && step4 && step5 && svc_step6 && step7
+step1 && step2 && step3 && step4 && step5 && svc_diagnostics && svc_step6 && step7
 exit 0

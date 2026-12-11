@@ -165,7 +165,8 @@ are in `config.sh`, and each can be set in the environment: `LAW_NAME`,
   the command: `az extension add --name application-insights`.
 - **Kits can read the workspace.** `workspace_id` in `lib.sh` prints its resource
   ID. `export_workspace_id` sets `WORKSPACE_ID` for a later change to pass to a
-  module's `diagnostic_settings`. No module uses it yet. The ID holds the
+  module's `diagnostic_settings`. The Key Vault kit uses it, through the example's
+  `log_analytics_workspace_id`, and only reads the workspace. The ID holds the
   subscription ID, so keep it in a variable and out of logs.
 
 It worked when `az monitor log-analytics workspace show --resource-group <LAW_GROUP> --name <LAW_NAME>`
@@ -224,6 +225,7 @@ and logs with real resource IDs. Do not copy them into this repository.
 | 3 | policy-checks | The expected resource types are in the plan, OPA denies nothing and Checkov passes. Otherwise nothing is applied |
 | 4 | apply | The saved plan applies as planned |
 | 5 | as-built | Azure's settings match the requirements in `<service>/as-built.yaml` |
+| 5b | diagnostics | Key Vault only: `AZKVAuditLogs` rows for the vault reach the shared workspace within 15 minutes |
 | 6 | per service | A delete is refused (Event Hubs, Container Registry, Key Vault, managed identity, Log Analytics workspace), a local administrator credential is refused (AKS), or public network access reads Disabled and no firewall rule is listed (PostgreSQL) |
 | 7 | drift | A hand change is caught by plan and as-built, then fixed |
 | 8 | destroy and clean up | Nothing is left behind. For AKS, 8e shows the node group has gone |

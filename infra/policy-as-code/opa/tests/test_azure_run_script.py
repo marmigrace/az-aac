@@ -159,7 +159,20 @@ if a[:3] == ["eventhubs", "namespace", "delete"]:
 if a[:3] == ["eventhubs", "namespace", "show"]:
     print(opt("--name")); sys.exit(0)
 if a[:2] == ["keyvault", "update"]:
+    # Setting the bypass to the value it already has (None) changes nothing.
+    if opt("--bypass") == "None": sys.exit(0)
     stored(opt("--bypass"))
+SINK_ID = "/subscriptions/" + GUID + "/resourceGroups/rg-aactest-law-test-eus-001/providers/Microsoft.OperationalInsights/workspaces/law-aactest-test-eus-001"
+if a[:4] == ["monitor", "log-analytics", "workspace", "show"]:
+    if os.environ.get("SC_SINK_MISSING"):
+        sys.stderr.write("(ResourceNotFound) The Resource was not found.\\n"); sys.exit(1)
+    print(SINK_ID if q == "id" else GUID); sys.exit(0)
+# SC_AUDIT_ROWS_AFTER=N: rows show on the Nth query. SC_NO_AUDIT_ROWS: they never do.
+if a[:3] == ["rest", "--method", "post"] and "api.loganalytics.io" in opt("--url"):
+    st["queries"] = st.get("queries", 0) + 1; save(st)
+    ready = not os.environ.get("SC_NO_AUDIT_ROWS") and st["queries"] >= int(os.environ.get("SC_AUDIT_ROWS_AFTER", "1"))
+    row = [3, 240] if ready else [0, None]
+    print(json.dumps({"tables": [{"columns": [{"name": "rows"}, {"name": "ingest_seconds"}], "rows": [row]}]})); sys.exit(0)
 if a[:2] == ["tag", "update"]:
     stored(next(x.split("=", 1)[1] for x in a if x.startswith("owner=")))
 if a[:2] == ["identity", "delete"]:
@@ -262,7 +275,8 @@ TYPES = {"event-hubs": [("azurerm_eventhub_namespace", ""), ("azurerm_eventhub",
                                 ("azurerm_virtual_network_peering", "")],
          "key-vault": [("azapi_resource", "Microsoft.KeyVault/vaults@2026-02-01"),
                        ("azapi_resource", "Microsoft.Network/privateEndpoints@2025-05-01"),
-                       ("azapi_resource", "Microsoft.Authorization/locks@2020-05-01")],
+                       ("azapi_resource", "Microsoft.Authorization/locks@2020-05-01"),
+                       ("azurerm_monitor_diagnostic_setting", "")],
          "kubernetes-service": [("azapi_resource", "Microsoft.ContainerService/managedClusters@2026-03-01"),
                                 ("azapi_resource", "Microsoft.ContainerService/managedClusters/agentPools@2026-01-02-preview"),
                                 ("azapi_update_resource", "")],
@@ -467,7 +481,7 @@ STEPS = {
     "event-hubs": ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 PASS", "7 PASS", "8a PASS", "8b PASS", "8c PASS", "8d PASS"],
     "virtual-network": ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 SKIP", "7 PASS", "8c PASS", "8d PASS"],
     "container-registry": ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 PASS", "7 PASS", "8c SKIP", "8d PASS"],
-    "key-vault": ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 PASS", "7 PASS", "8c PASS", "8d PASS"],
+    "key-vault": ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "5b PASS", "6 PASS", "7 PASS", "8c PASS", "8d PASS"],
     AKS: ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 PASS", "7 PASS", "8c PASS", "8d PASS", "8e PASS"],
     PG: ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 PASS", "7 PASS", "8c PASS", "8d PASS"],
     LAW: ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 PASS", "7 PASS", "8c PASS", "8d PASS"],
@@ -559,6 +573,69 @@ def test_a_run_after_a_kill_does_not_delete_what_it_did_not_make(kit, service):
     recovered = teardown(kit, service, "--remove-leftovers")
     assert recovered.returncode == 0, recovered.stderr
     assert state(kit)["group"] is False
+
+
+def fast_diagnostics(kit, wait="3", poll="1"):
+    kit.env.update(DIAG_WAIT_SECONDS=wait, DIAG_POLL_SECONDS=poll, DIAG_RESEND_SECONDS="2")
+
+
+def test_the_key_vault_kit_waits_for_audit_rows_and_reports_the_delay(kit):
+    fast_diagnostics(kit)
+    kit.env["SC_AUDIT_ROWS_AFTER"] = "2"
+    done = run(kit, "key-vault")
+    assert done.returncode == 0, done.stdout + done.stderr
+    line = next(x for x in done.stdout.splitlines() if x.startswith("STEP 5b diagnostics: PASS"))
+    assert "AZKVAuditLogs" in line and re.search(r"First row seen \d+ seconds after the first audit event", line), line
+    assert "ingestion delay was 240 seconds" in line
+    queries = [x for x in calls(kit) if x.startswith("az rest --method post --url https://api.loganalytics.io/")]
+    assert len(queries) == 2 and all("AZKVAuditLogs" in x for x in queries)
+    evidence = (kit.work / "evidence.md").read_text()
+    assert "5b | diagnostics | PASS" in evidence and not ANY_GUID.search(evidence)
+    assert state(kit)["group"] is False
+
+
+def test_the_key_vault_kit_fails_when_no_audit_row_arrives_and_still_tears_down(kit):
+    fast_diagnostics(kit)
+    kit.env["SC_NO_AUDIT_ROWS"] = "1"
+    done = run(kit, "key-vault")
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "STEP 5b diagnostics: FAIL" in done.stdout and "no AZKVAuditLogs row" in done.stdout
+    assert "STEP 6 " not in done.stdout and "STEP 7 " not in done.stdout
+    assert "STEP 8d delete-group: PASS" in done.stdout and state(kit)["group"] is False
+
+
+def test_the_key_vault_kit_makes_an_audit_event_without_a_data_role_or_a_change(kit):
+    fast_diagnostics(kit)
+    done = run(kit, "key-vault")
+    assert done.returncode == 0, done.stdout + done.stderr
+    used = [x for x in calls(kit) if x.startswith("az keyvault update")]
+    # A management-plane update that sets the bypass to the value it has: it logs, it changes nothing.
+    assert used and all("--bypass None" in x for x in used[:1])
+    assert not any(re.search(r"keyvault (secret|key|certificate)|role assignment", x) for x in calls(kit))
+    assert state(kit)["drift"] is False
+
+
+def test_the_key_vault_kit_stops_in_step_1_when_the_shared_workspace_cannot_be_read(kit):
+    kit.env["SC_SINK_MISSING"] = "1"
+    done = run(kit, "key-vault")
+    assert done.returncode == 1
+    assert "STEP 1 prerequisites: FAIL" in done.stdout and "workspace" in done.stdout
+    assert not any(x.startswith("terraform apply") for x in calls(kit))
+    assert state(kit)["group"] is False
+
+
+def test_the_key_vault_kit_keeps_the_workspace_id_out_of_command_lines_and_evidence(kit):
+    fast_diagnostics(kit)
+    done = run(kit, "key-vault")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert not any("Microsoft.OperationalInsights" in x for x in calls(kit) if x.startswith("terraform"))
+    assert not ANY_GUID.search((kit.work / "evidence.md").read_text())
+
+
+def test_the_key_vault_kit_copies_the_diagnostic_setting_module_for_the_example(kit):
+    done = run(kit, "key-vault")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert (kit.work / "terraform/modules/management/diagnostic-setting/main.tf").is_file()
 
 
 def test_the_registry_kit_never_switches_off_prevent_destroy(kit):
@@ -930,7 +1007,12 @@ def test_no_run_or_teardown_touches_the_shared_sink(kit, service):
     given(kit, service)
     cleared = teardown(kit, service, "--keep-group", "--remove-leftovers")
     assert cleared.returncode == 0, cleared.stdout + cleared.stderr
-    assert not [line for line in calls(kit) if any(word in line for word in SINK)]
+    # The Key Vault kit reads the sink to send diagnostics to it and to query it.
+    # Those are the only calls it may make there: two reads, never a write or delete.
+    # The query goes through az rest to the Log Analytics API, so no CLI extension is needed.
+    reads = ("az monitor log-analytics workspace show ", "az rest --method post --url https://api.loganalytics.io/")
+    touched = [line for line in calls(kit) if any(word in line for word in SINK) or "api.loganalytics.io" in line]
+    assert all(line.startswith(reads) for line in touched) if service == "key-vault" else not touched
     # Nothing in the three scripts a run uses can name the sink or delete a workspace.
     for script in ("run.sh", "teardown.sh", "prerequisites.sh"):
         # The Checkov directory of the workspace kit is a policy folder, not the sink.

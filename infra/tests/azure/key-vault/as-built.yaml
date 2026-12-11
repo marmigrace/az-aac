@@ -44,9 +44,9 @@ notes:
   KV-STD-009: the test chooses 7 days, an adopter chooses its own period
 not_checked:
   KV-STD-001: one test vault shows nothing about vaults per application, region and environment
-  KV-STD-006: the test deploys no log destination or alert
+  KV-STD-006: the test deploys no alert. The log destination is set and proved by step 5b
   KV-STD-010: Defender for Key Vault is a subscription plan, which the test does not change
-  KV-STD-011: this kit does not run the diagnostic-setting module yet, so no AZKVAuditLogs row is proved
+  KV-STD-011: not read back by the as-built check. Step 5b of the run proves it, by querying the shared workspace for AZKVAuditLogs rows
   KV-REQ-007: the check reads the vault only, private endpoint tags are checked on the plan
   KV-REQ-008: the module creates no role assignments
   KV-REQ-009: the test stores no secret, key or certificate

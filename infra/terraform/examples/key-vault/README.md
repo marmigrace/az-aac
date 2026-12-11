@@ -1,15 +1,22 @@
 # Single-service Key Vault root
 
-Calls only the [Key Vault module](../../modules/security/key-vault/README.md).
+Calls the [Key Vault module](../../modules/security/key-vault/README.md) and,
+when you give it a workspace, the
+[diagnostic-setting module](../../modules/management/diagnostic-setting/README.md).
 Supply every required variable at runtime. Configure an approved remote backend
 before any deployment, and never commit state, plans or real IDs.
 
 > **Warning: purge protection is on by default and cannot be turned off once
 > enabled.** A deleted vault keeps its name until retention ends. For a
 > throwaway test, set `purge_protection = false` before the first apply.
+>
+> **Warning: removing `log_analytics_workspace_id` later deletes the diagnostic
+> setting this root made** (named `diag-<name>`). Logging stops. Rows already in
+> the workspace stay until its retention ends. The root never changes the
+> workspace.
 
-Derived name: the private endpoint is `pep-<name>`. Outputs: `id`, `name` and
-`uri`.
+Derived names: the private endpoint is `pep-<name>` and the diagnostic setting
+is `diag-<name>`. Outputs: `id`, `name`, `uri` and `diagnostic_setting_name`.
 
 ## Before you run it
 
@@ -34,7 +41,8 @@ gives the Microsoft sources. Decide each one for production.
 | `soft_delete_retention_days` | 90 | Cannot be changed after creation |
 | `purge_protection` | On | Irreversible |
 | `trusted_service_access_enabled` | Off | Enable only with an approved exception |
-| `diagnostic_settings` | None | Set an audit log destination for production |
+| `log_analytics_workspace_id` | None | Set the workspace for production. It adds one `AuditEvent` setting to resource-specific tables (`AZKVAuditLogs`) |
+| `diagnostic_settings` | None | The vault module's own input. It cannot set resource-specific tables. Leave it empty when you set `log_analytics_workspace_id`, which refuses both |
 | `lock` | None | `{}` adds a CanNotDelete lock |
 | `enable_telemetry` | Off | Azure Verified Module usage telemetry |
 
@@ -48,4 +56,5 @@ terraform test
 
 Tests use mock providers and do not contact Azure. They worked when every run
 passes. The [Azure test](../../../tests/azure/key-vault/README.md) builds this
-root in a test subscription. It has not been run.
+root in a test subscription and checks that audit rows reach a workspace. See its
+[diagnostics evidence](../../../tests/azure/key-vault/evidence-2026-12-11-diagnostics.md).

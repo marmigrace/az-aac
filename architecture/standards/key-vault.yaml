@@ -309,7 +309,7 @@ microsoft:
     evidence:
     - architecture/runbooks/key-vault.md
     - infra/terraform/modules/security/key-vault/variables.tf
-    note: The module creates no diagnostic setting by default and no alerts.
+    note: The vault module creates no diagnostic setting by default and no alerts. The single-service root adds the AuditEvent setting through the diagnostic-setting module when you give it a workspace. No alerts.
     requirements:
     - KV-REQ-006
   - id: KV-MS-015
