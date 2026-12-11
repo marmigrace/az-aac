@@ -55,8 +55,8 @@ Follow these steps in order. The owners are recommended roles, not appointments.
    `terraform test`. Owner: engineering. Done when all pass. These tests do not
    contact Azure.
 5. Configure the approved remote backend and run `terraform init` again before
-   any plan or apply. Set `diagnostic_settings` and `lock = {}`, then plan and
-   apply in an authorised scope. Never commit state, plans or real IDs. The
+   any plan or apply. Set `log_analytics_workspace_id` and `lock = {}`, then plan
+   and apply in an authorised scope. Never commit state, plans or real IDs. The
    repository documents no deployment steps yet. Owner: engineering, with the
    environment owner. Done when the reviewed plan was applied and the vault,
    private endpoint, DNS zone group, diagnostic setting and lock exist.
@@ -277,8 +277,11 @@ that works, at vault scope.
 ### Logging, protection and backup
 
 > **Warning: a vault can have no audit trail.** Audit logging is off until
-> configured, and the module creates no diagnostic setting unless you set
-> `diagnostic_settings`.
+> configured. The vault module creates no diagnostic setting. The
+> [single-service root](../../../infra/terraform/examples/key-vault/README.md)
+> adds one, through the diagnostic-setting module, only when you set
+> `log_analytics_workspace_id`. Leave the vault module's own
+> `diagnostic_settings` empty, so one vault does not get two settings.
 
 - Send audit logs (`AuditEvent`) to a monitored workspace. Alert on access
   failures and deletions (K-S02), and on backup and restore operations.
@@ -363,7 +366,7 @@ acceptance has been supplied. Mitigations below are recommendations.
 
 | Requirement | Pattern and readiness | Platform fit | Dependencies and gap |
 | --- | --- | --- | --- |
-| K-R01–K-R06 | [Private Key Vault pattern](../../patterns/security/private-key-vault.md): buildable. | One vault per application, region and environment. | [Module](../../../infra/terraform/modules/security/key-vault/README.md) exists, with [partial policy controls](../../../infra/policy-as-code/KeyVault.md) and no Azure test run. Role assignments, alerts, rotation and recovery are outside it. Audit logging is off unless `diagnostic_settings` is set, so set it for production. |
+| K-R01–K-R06 | [Private Key Vault pattern](../../patterns/security/private-key-vault.md): buildable. | One vault per application, region and environment. | [Module](../../../infra/terraform/modules/security/key-vault/README.md) exists, with [partial policy controls](../../../infra/policy-as-code/KeyVault.md) and no Azure test run. Role assignments, alerts, rotation and recovery are outside it. Audit logging is off unless the root is given `log_analytics_workspace_id`, so set it for production. |
 | K-R03 | [VNet pattern](../../patterns/networking/virtual-network.md): buildable. Module and root exist. | Potential network building block only. It is not a private endpoint or DNS solution. | Network owner must verify subnet, DNS and paths. No end-to-end network evidence. |
 
 ## Well-Architected Framework and evidence

@@ -68,8 +68,18 @@ variable "trusted_service_access_enabled" {
   nullable    = false
 }
 
+variable "log_analytics_workspace_id" {
+  description = "Resource ID of the Log Analytics workspace that receives the AuditEvent log, in resource-specific tables (AZKVAuditLogs). Null creates no diagnostic setting. Do not also set diagnostic_settings, so one vault does not get two settings."
+  type        = string
+  default     = null
+  validation {
+    condition     = var.log_analytics_workspace_id == null || length(var.diagnostic_settings) == 0
+    error_message = "Set log_analytics_workspace_id or diagnostic_settings, not both, so one vault does not get two diagnostic settings."
+  }
+}
+
 variable "diagnostic_settings" {
-  description = "Send logs and metrics to Log Analytics. Empty creates none."
+  description = "The vault module's own input. It cannot set resource-specific tables, so prefer log_analytics_workspace_id. Empty creates none."
   type = map(object({
     name                        = optional(string)
     log_categories              = optional(set(string), [])

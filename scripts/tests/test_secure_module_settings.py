@@ -416,7 +416,12 @@ def assert_example_passes_every_input(example, module_directory, derived):
     root = TERRAFORM / "examples" / example
     module_variables = variables_in(TERRAFORM / module_directory)
     root_variables = variables_in(root)
-    ((_, call),) = module_calls_and_locals(root)[0].items()
+    # A root may call other modules too, such as the diagnostic-setting module.
+    # Only the call to this module has to pass every one of its inputs.
+    (call,) = [
+        c for c in module_calls_and_locals(root)[0].values()
+        if c["source"].strip('"').endswith(module_directory)
+    ]
 
     assert call.pop("source")
     assert call == {

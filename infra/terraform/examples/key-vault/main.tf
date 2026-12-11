@@ -43,3 +43,18 @@ module "key_vault" {
   lock                           = var.lock
   enable_telemetry               = var.enable_telemetry
 }
+
+# The audit log setting (KV-STD-011). The vault module's own diagnostic_settings
+# input cannot set resource-specific tables, so this root uses the
+# diagnostic-setting module. It is created only when a workspace is given.
+module "diagnostic_setting" {
+  count  = var.log_analytics_workspace_id == null ? 0 : 1
+  source = "../../modules/management/diagnostic-setting"
+
+  enabled                        = true
+  name                           = "diag-${var.name}"
+  resource_id                    = module.key_vault.id
+  workspace_id                   = var.log_analytics_workspace_id
+  log_categories                 = ["AuditEvent"]
+  log_analytics_destination_type = "Dedicated"
+}
