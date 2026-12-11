@@ -70,5 +70,43 @@ class QuoteTests(unittest.TestCase):
             )
 
 
+class ScheduledScanTests(unittest.TestCase):
+    def test_scan_names_each_document_whose_page_no_longer_matches(self):
+        import tempfile
+
+        from check_claims import scan
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "sources/claims").mkdir(parents=True)
+            (root / "architecture/patterns").mkdir(parents=True)
+            for stem, quote in (("kept", "Limit is 5."), ("moved", "Limit is 50.")):
+                (root / f"architecture/patterns/{stem}.md").write_text("Text.", encoding="utf-8")
+                (root / f"sources/claims/{stem}.yaml").write_text(
+                    f"claims:\n  - id: C1\n    url: https://x/a\n    quote: {quote}\n",
+                    encoding="utf-8",
+                )
+            found = scan(root, lambda url: "<p>Limit is 5.</p>")
+
+        self.assertEqual(
+            found,
+            {"architecture/patterns/moved.md": ["C1: quote not found on https://x/a"]},
+        )
+
+    def test_a_report_names_the_document_and_every_page_for_a_person_to_read(self):
+        import tempfile
+
+        from check_claims import write_reports
+
+        found = {"architecture/patterns/moved.md": ["C1: quote not found on https://x/a"]}
+        with tempfile.TemporaryDirectory() as folder:
+            write_reports(found, Path(folder))
+            text = (Path(folder) / "moved.md").read_text(encoding="utf-8")
+
+        self.assertIn("architecture/patterns/moved.md", text)
+        self.assertIn("C1: quote not found on https://x/a", text)
+        self.assertIn("A person updates the document", text)
+
+
 if __name__ == "__main__":
     unittest.main()

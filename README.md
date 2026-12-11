@@ -218,7 +218,7 @@ whichever side is wrong, and a person decides which side that is.
 | Azure differs from the standard | A requirement fails | `scripts/check_as_built.py` | Run by hand, or by the Azure test. Not scheduled |
 | A resource breaks a rule at runtime | Resource is non-compliant | [Azure Policy compliance](https://learn.microsoft.com/azure/governance/policy/how-to/get-compliance-data) | Definitions exist. This repository does not assign them and has not proved they flag drift |
 | A requirement is reworded | A check fails until someone reviews again | `check_pattern_standards.py`, `check_traceability.py` | Built, in the offline checks |
-| A Microsoft page changes | The cited page no longer supports the claim | A source review, and `check_claims.py` | By hand. `sources_checked` gives the date. Nothing alerts us when a page changes |
+| A Microsoft page changes | The cited page no longer supports the claim | A source review, and `check_claims.py` | A weekly workflow runs `check_claims.py` and opens one issue for each document whose page changed. A person updates the document. `sources_checked` gives the date |
 | The Azure proof is out of date | Evidence is older than the change | Nothing | Not built. No check compares the proof date with later changes |
 
 Reading live state is possible but only partly built. `check_as_built.py` reads
@@ -251,8 +251,8 @@ the standard and Azure end up agreeing again, with a record of why.
 6. **Record.** Use a pull request. Update `sources_checked` and the date of the
    Azure evidence.
 
-What is not built yet: scheduled drift checks on long-lived deployments, alerts
-when a Microsoft page changes, and a check that flags stale Azure proof. Until
+What is not built yet: scheduled drift checks on long-lived deployments and a
+check that flags stale Azure proof. Until
 they exist, the owner of each deployed service runs steps 1 and 2 on a schedule
 that your organisation sets.
 
