@@ -45,3 +45,7 @@ what is wrong, and the smallest fix. Prefer cutting or moving text to adding
 it. Rank high first. Separate defects from
 questions for the owner. Do not invent requirements, and say what you did not
 check. A review is not approval.
+
+## Review before handover
+
+Before you report done, review your output for unused code, duplicate logic and needless complexity. List cuts ranked by what each saves and what could break. Do not apply them until the requester approves.

@@ -14,3 +14,7 @@ coverage, and consistency between each human-readable guardrail and its
 Checkov, OPA, test, and Azure Policy implementations. Report findings with
 severity, file and line references, evidence, and a concise remediation. Do not
 make changes or treat an unrun check as passing.
+
+## Review before handover
+
+Before you report done, review your output for unused code, duplicate logic and needless complexity. List cuts ranked by what each saves and what could break. Do not apply them until the requester approves.
