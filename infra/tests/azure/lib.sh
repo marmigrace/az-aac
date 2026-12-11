@@ -7,7 +7,7 @@
 . "$(dirname "${BASH_SOURCE[0]}")/config.sh"
 
 # shellcheck disable=SC2034
-SERVICES="event-hubs virtual-network container-registry key-vault kubernetes-service postgresql-flexible-server managed-identity log-analytics-workspace"
+SERVICES="event-hubs virtual-network container-registry key-vault kubernetes-service postgresql-flexible-server managed-identity log-analytics-workspace hub-spoke-platform"
 # Resources with no kit yet. Only setup-groups.sh reads this list, so the test
 # identity has access to their groups before the kit exists. run.sh,
 # prerequisites.sh and teardown.sh do not know these names and refuse them.
@@ -106,15 +106,17 @@ load_access_only() {
 load_service() {
   # shellcheck disable=SC2154
   case $service in
-    event-hubs | virtual-network | container-registry | key-vault | kubernetes-service | postgresql-flexible-server | managed-identity | log-analytics-workspace) ;;
+    event-hubs | virtual-network | container-registry | key-vault | kubernetes-service | postgresql-flexible-server | managed-identity | log-analytics-workspace | hub-spoke-platform) ;;
     *) return 1 ;;
   esac
   # Set only by a service that needs them. Cleared so one service's value never
   # carries into the next when several are loaded.
   # SVC_NODE_GROUP: a second group that Azure makes and removes with the resource.
   # SVC_CLUSTER_IDENTITY: an identity setup-groups.sh makes for the resource.
+  # SVC_TF_SOURCE: a Terraform root other than examples/<service>, relative to infra/terraform.
   SVC_NODE_GROUP=""
   SVC_CLUSTER_IDENTITY=""
+  SVC_TF_SOURCE=""
   # shellcheck source=/dev/null
   . "$KIT/$service/service.sh"
 }

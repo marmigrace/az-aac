@@ -57,7 +57,7 @@ with the region. `scripts/check_names.py` lists the same exceptions.
    infra/tests/azure/setup-groups.sh "<subscription name>"
    ```
 
-   It creates and tags the sixteen test groups (eight with a kit, eight without, see
+   It creates and tags the seventeen test groups (nine with a kit, eight without, see
    [Groups with no kit yet](#groups-with-no-kit-yet)), gives the identity
    **Contributor** on each, and gives it the lock role on the groups where a
    test makes a delete lock.
@@ -65,7 +65,7 @@ with the region. `scripts/check_names.py` lists the same exceptions.
    **Network Contributor** on the AKS group, and gives the test identity
    **Managed Identity Operator** on it. It also makes the custom role
    `AAC test group reader` and gives it to the test identity on the
-   [whole subscription](#what-the-identity-can-see). It checks all sixteen
+   [whole subscription](#what-the-identity-can-see). It checks all seventeen
    groups first. If one has no tag but holds resources, or that role already
    exists and allows more, it changes nothing and says so. It also makes the
    [shared observability sink](#shared-observability-sink). It worked when
@@ -93,7 +93,7 @@ to confirm that the cluster's node group has gone.
 | Cannot do | Create, change or delete anything |
 
 Group names and tags can say things about other work in the subscription. Use a
-test subscription that holds nothing else. The identity's rights inside the sixteen
+test subscription that holds nothing else. The identity's rights inside the seventeen
 test groups come from the other roles above.
 
 | Service | Resource group | Kit notes |
@@ -106,6 +106,7 @@ test groups come from the other roles above.
 | `postgresql-flexible-server` | `rg-aactest-postgresql-test-<code>-<suffix>` | [PostgreSQL](postgresql-flexible-server/README.md) |
 | `log-analytics-workspace` | `rg-aactest-lawkit-test-<code>-<suffix>` | [Log Analytics workspace](log-analytics-workspace/README.md) |
 | `managed-identity` | `rg-aactest-mi-test-<code>-<suffix>` | [Managed identity](managed-identity/README.md) |
+| `hub-spoke-platform` | `rg-aactest-hubspoke-test-<code>-<suffix>` | [Hub-spoke platform](hub-spoke-platform/README.md) |
 
 ### Groups with no kit yet
 
@@ -176,7 +177,7 @@ with Checkov. Run from the repository root, one service at a time:
 export AZURE_CONFIG_DIR=<your profile directory for the test subscription>
 WORK=<a directory outside the repository that does not exist yet>
 . infra/tests/azure/config.sh
-for service in event-hubs virtual-network container-registry key-vault kubernetes-service postgresql-flexible-server managed-identity log-analytics-workspace; do
+for service in event-hubs virtual-network container-registry key-vault kubernetes-service postgresql-flexible-server managed-identity log-analytics-workspace hub-spoke-platform; do
   infra/tests/azure/run.sh "$service" "$TEST_LOCATION" "$TEST_SUFFIX" "<subscription name or ID>" "$WORK/$service" --keep-group
 done
 ```

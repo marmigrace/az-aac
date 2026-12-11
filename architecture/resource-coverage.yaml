@@ -46,10 +46,13 @@ resources:
   domain: Networking
   deployable: true
   test_group: vnet
-  kit: null
+  kit: hub-spoke-platform
   programme: true
   priority: 1
-  azure_proof: null
+  azure_proof:
+    date: '2026-12-11'
+    result: PASS
+    evidence: infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md
   architecture: architecture/reference-architectures/networking/hub-spoke-platform.md
   patterns:
   - architecture/patterns/networking/hub-spoke-platform.md
