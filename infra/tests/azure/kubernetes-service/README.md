@@ -3,8 +3,8 @@
 This test builds the
 [Kubernetes Service example](../../../terraform/examples/kubernetes-service/README.md),
 reads it back, asks for a local administrator credential, turns automatic
-upgrades off by hand, fixes it, and removes it. **It has not been run against
-Azure.**
+upgrades off by hand, fixes it, and removes it. It passed against Azure on 11 December 2026 in East US. See the
+[evidence](evidence-2026-12-11.md).
 
 ## What this deletes
 
@@ -27,7 +27,7 @@ Azure.**
    [`AAC test group reader`](../README.md#what-the-identity-can-see).
 2. Check you have 10 spare regional vCPUs and 10 spare Standard DASv4 family
    vCPUs in the region, and that `Standard_D2as_v4` is offered in zones 1, 2
-   and 3. The test has checked neither.
+   and 3. The test does not check either. The passing run did, by hand.
 3. Run it as an identity that can read resource groups across the subscription.
    Without that, it refuses to start, because it could not confirm that the node
    group has gone.
@@ -75,7 +75,7 @@ you have finished.
 | Virtual network | | 1 |
 
 Check current prices. A run takes about the time to create, change and delete a
-cluster. It has not been timed.
+cluster. The passing run took 32 minutes 50 seconds.
 
 ## Choices made for the test only
 
@@ -85,7 +85,7 @@ cluster. It has not been timed.
   room for its extra node. If Azure starts an automatic upgrade during a run,
   expect that upgrade to fail.
 - **The administrator group is a placeholder ID**, so no person can
-  administer the cluster. Azure may reject it. That has not been tried.
+  administer the cluster. Azure accepted it in the passing run.
 
 ## What is not checked
 
