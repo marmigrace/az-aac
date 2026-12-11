@@ -51,12 +51,12 @@ svc_prerequisites() {
   if ! az network vnet show -g "$rg" -n "$vnet" --only-show-errors >/dev/null 2>&1; then
     echo "Virtual network $vnet" >&2
     az network vnet create -g "$rg" -n "$vnet" --location "$location" \
-      --address-prefixes 192.0.2.0/24 --tags "${TEST_TAGS[@]}" --only-show-errors -o none
+      --address-prefixes 198.51.100.0/24 --tags "${TEST_TAGS[@]}" --only-show-errors -o none
   fi
   if ! az network vnet subnet show -g "$rg" --vnet-name "$vnet" -n "$subnet" --only-show-errors >/dev/null 2>&1; then
     echo "Subnet $subnet" >&2
     az network vnet subnet create -g "$rg" --vnet-name "$vnet" -n "$subnet" \
-      --address-prefixes 192.0.2.0/26 --only-show-errors -o none
+      --address-prefixes 198.51.100.0/26 --only-show-errors -o none
   fi
 
   subnet_id=$(az network vnet subnet show -g "$rg" --vnet-name "$vnet" -n "$subnet" --query id -o tsv --only-show-errors)
