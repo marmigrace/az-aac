@@ -31,7 +31,11 @@ against its standard first.
    box is ticked, the issue is a number and the target matches the allowed forms.
 2. Runs `check_pattern_standards.py --accept` for a pattern, or
    `check_traceability.py --accept` for a module or runbook, on that one target.
-3. Stops if anything other than `scripts/requirements_reviewed.json` changed.
+3. Stops unless `scripts/requirements_reviewed.json` is the only changed file
+   and it holds an entry for your target. `--accept` saves the review and then
+   checks the whole repository. If other modules fail that check, the workflow
+   still goes on and shows a warning. If `--accept` stopped before it saved, the
+   file is unchanged and the run fails with the script's last output.
 4. Commits that file to a new branch named `review/accept-<run id>`. It never
    pushes to `main`.
 5. Opens a draft pull request that starts with `Closes #<issue>`. The commit
@@ -41,8 +45,8 @@ against its standard first.
 
 - The box and the owner check cannot prove you read the item. The workflow
   records your decision and nothing more.
-- If the target fails its own checks, `--accept` stops and no branch is made.
-  Fix the target first.
+- If the target fails its own checks, `--accept` stops before it saves and no
+  branch is made. Fix the target first.
 - Pull requests opened with the workflow token do not start the usual checks.
   Run `python3 scripts/check.py` on the branch, or push an empty commit from a
   clone, before you merge.
