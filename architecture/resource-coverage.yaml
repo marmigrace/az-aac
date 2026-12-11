@@ -112,7 +112,10 @@ resources:
   kit: container-registry
   programme: true
   priority: 2
-  azure_proof: null
+  azure_proof:
+    date: '2026-12-11'
+    result: PASS
+    evidence: infra/tests/azure/container-registry/evidence-2026-12-11.md
   architecture: architecture/reference-architectures/containers/azure-container-registry-platform.md
   patterns:
   - architecture/patterns/containers/private-acr.md
