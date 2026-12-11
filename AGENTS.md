@@ -129,3 +129,14 @@ file or workflow, read
 ## Skills
 
 The skills in `.claude/skills/` and `.github/skills/` are written here, because they read this repository's own scripts and registers. Change them here. Skills shared with other repositories come from the shared skill groups in `.claude/settings.json`.
+
+## Review what you built before you hand it over
+
+For every result you build (code, scripts, documents, plans, pull requests, agent output):
+
+1. Review everything you just built.
+2. Find what can be removed: unused code, duplicate logic, needless complexity.
+3. Give a ranked list of cuts. For each, say what it saves and what could break.
+4. Wait for approval. Then make the changes without breaking anything that works, and run the checks again.
+
+A short chat answer does not need it. When you delegate, put these steps in the agent brief and review what it hands back.
