@@ -410,7 +410,7 @@ To offboard a VM:
 
 ## Deployment and guardrails
 
-A VM module is planned; it is not an existing component. No VM root or Terragrunt unit was identified.
+A VM module is planned; it is not an existing component. No VM root was identified.
 Cross-domain composition belongs in the
 [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md),
 currently a scaffold. Modules must be flat and independent.

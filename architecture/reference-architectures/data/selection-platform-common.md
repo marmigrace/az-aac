@@ -157,7 +157,7 @@ You cannot deploy any of these designs from this repository yet.
 - The [pattern catalogue](../../pattern-catalogue.md) lists the pattern for each
   design that uses this baseline as planned.
 - These designs establish no option-specific golden (approved reusable)
-  component, runnable root, Terragrunt unit, version, state or backend owner, or
+  component, runnable root, version, state or backend owner, or
   test evidence.
 - The
   [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md)

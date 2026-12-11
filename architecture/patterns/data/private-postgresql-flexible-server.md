@@ -488,7 +488,7 @@ Who may lift the lock is your input. For recovery, use the
   failure. A customer-managed key is not designed: loss of key access makes the
   server inaccessible.
 - **Not assessed:** region availability, versions, extensions, quotas, limits and
-  cost. Recovery targets are not set. Terragrunt orchestration does not exist.
+  cost. Recovery targets are not set.
 - **TLS.** Azure [requires TLS by default and supports TLS 1.2 and 1.3](https://learn.microsoft.com/en-us/azure/postgresql/security/security-tls).
   Clients should verify the certificate and host name; Microsoft notes this may not
   be possible with some private DNS setups. **Do not pin certificates**: trust the

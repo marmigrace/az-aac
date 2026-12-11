@@ -424,7 +424,7 @@ Offboard in this order. Deleting first can leave a DNS name that someone else ca
 
 | Requirement | Pattern and component | Root or entrypoint | Inputs, version and evidence |
 | --- | --- | --- | --- |
-| EDGE-REQ-002 | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md), network dependency only. | [Single-service root](../../../infra/terraform/examples/virtual-network/README.md). No Terragrunt unit implemented. | Resource group, approved address allocation and tags. Terraform 1.9+, AzAPI 2.x and AzureRM 4.x per root. No test run or revision recorded here. Engineering owner. |
+| EDGE-REQ-002 | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md), network dependency only. | [Single-service root](../../../infra/terraform/examples/virtual-network/README.md). | Resource group, approved address allocation and tags. Terraform 1.9+, AzAPI 2.x and AzureRM 4.x per root. No test run or revision recorded here. Engineering owner. |
 | EDGE-REQ-001–005 | No edge pattern or component built. | [Landing-zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md) is not runnable. | Scope, domains, paths, versions and operator inputs unverified. Engineering and operations must agree protected backend, state ownership, locking, backup and recovery. |
 
 Modules remain flat and independent. Cross-domain composition belongs only in

@@ -36,8 +36,8 @@ them. Confirm decision-makers and status before you rely on them.
 The [ACR workload reference](../../reference-architectures/containers/private-acr-image-release.md)
 and [ACR pattern](../../patterns/containers/private-acr.md) describe one example and
 its Terraform backend precautions. They do not set an enterprise state strategy.
-The example root uses local state by default. Its documented Terragrunt approach
-uses an AzureRM backend that the operator provides. Backend access and
+The example root declares a partial AzureRM backend, and the operator provides
+the backend settings. Backend access and
 deployment remain subject to the evidence and gaps in those documents.
 
 ## Candidate decisions

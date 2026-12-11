@@ -450,7 +450,7 @@ deletion, throttling and capacity. Log collection is best effort.
 
 | Requirements | Pattern and component | Root and dependencies | Status and owner |
 | --- | --- | --- | --- |
-| F-REQ-001–006 | Files pattern and component missing. | The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a composition location, not a verified Files root. No Files Terragrunt entrypoint identified. State and backend, provider versions, identity, network, protection and operator inputs unverified. | No deployment or test evidence. Engineering owner to coordinate. Cross-domain composition belongs in the reference landing zone. Modules remain flat. |
+| F-REQ-001–006 | Files pattern and component missing. | The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a composition location, not a verified Files root. State and backend, provider versions, identity, network, protection and operator inputs unverified. | No deployment or test evidence. Engineering owner to coordinate. Cross-domain composition belongs in the reference landing zone. Modules remain flat. |
 
 The repository policy inventory was inspected for this design. No control in it
 covers storage accounts or file shares. The

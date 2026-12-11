@@ -762,8 +762,7 @@ claim [DYN].
 
 ## Deployment and guardrails
 
-This repository has no Managed Lustre module, pattern, deployment root or
-Terragrunt unit. Microsoft's Terraform sample pins `azurerm` to `~>3.0`, offers
+This repository has no Managed Lustre module, pattern or deployment root. Microsoft's Terraform sample pins `azurerm` to `~>3.0`, offers
 no 20 MBps tier and uses `azurerm_managed_lustre_file_system` [TF]. Treat it as
 dated: check current provider documentation and Azure Verified Modules before
 building.

@@ -772,8 +772,7 @@ Offboard in this order:
 
 ## Deployment and guardrails
 
-This repository has no Network Watcher module, pattern document, deployment root
-or Terragrunt unit. The
+This repository has no Network Watcher module, pattern document or deployment root. The
 [virtual network example](../../../infra/terraform/examples/virtual-network/README.md)
 can add a flow log to an existing Network Watcher and storage account, with
 optional traffic analytics. It is off by default. The

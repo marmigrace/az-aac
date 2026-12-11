@@ -786,8 +786,7 @@ choice belongs to the security platform.
 
 ## Deployment and guardrails
 
-This repository has no managed disk module, pattern, deployment root or
-Terragrunt unit. Azure Verified Module and provider coverage were not checked.
+This repository has no managed disk module, pattern or deployment root. Azure Verified Module and provider coverage were not checked.
 
 ### First deployment order
 

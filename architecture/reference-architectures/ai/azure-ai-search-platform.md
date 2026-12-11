@@ -434,7 +434,7 @@ setting that you create (SEA-SRC-011).
 
 | Requirements | Pattern / component | Entry point, inputs and evidence |
 | --- | --- | --- |
-| 001–006 | No documented Search pattern or component. The planned Azure OpenAI path in the register is not a Search implementation | The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffolding only. No runnable root or Terragrunt unit identified. State/backend, versions, inputs, tests and engineering owner TBD. Cross-domain composition belongs there, not in sibling modules. |
+| 001–006 | No documented Search pattern or component. The planned Azure OpenAI path in the register is not a Search implementation | The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffolding only. No runnable root identified. State/backend, versions, inputs, tests and engineering owner TBD. Cross-domain composition belongs there, not in sibling modules. |
 
 GR-001, GR-002 and GR-003 are relevant. Existing ACR/VNet
 controls are not assumed to cover Search.

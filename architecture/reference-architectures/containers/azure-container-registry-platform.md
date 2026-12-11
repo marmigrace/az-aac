@@ -366,7 +366,6 @@ network access and operational authority remain separate.
 flowchart TB
   subgraph workstation["Trust boundary: operator environment (external)"]
     operator["External: authorised operator"]
-    terragrunt["In source: Terragrunt unit"]
     root["In source: Terraform single-service root"]
     module["In source: container registry module"]
     scanner["In source: plan scanner"]
@@ -391,8 +390,7 @@ flowchart TB
 
   arm["External: Azure management plane"]
 
-  operator -->|"run"| terragrunt
-  terragrunt -->|"orchestrate"| root
+  operator -->|"run"| root
   root -->|"call"| module
   operator -->|"scan saved plan"| scanner
   root -->|"read and write state"| state
@@ -405,18 +403,18 @@ flowchart TB
   classDef insource stroke-width:4px
   classDef external stroke-width:1px
   classDef recommended stroke-dasharray:4 4
-  class terragrunt,root,module,scanner,acr insource
+  class root,module,scanner,acr insource
   class operator,arm,state,pe,dns external
   class policy recommended
 ```
 
-Text description: an operator runs the Terragrunt unit, which orchestrates the
-Terraform root and module, and separately scans the saved plan. Approved
+Text description: an operator runs the Terraform root, which calls the
+module, and separately scans the saved plan. Approved
 changes go through the Azure management plane to a registry in an existing
 resource group. The private endpoint, DNS, virtual network and state backend
 are provided externally. Their placement, the subscription layout and the
-region are TBD. Direct Terraform use of the root is also possible and defaults
-to local state.
+region are TBD. The root declares a partial AzureRM backend, so the operator
+supplies the backend settings at `terraform init`.
 
 The module source is a baseline of intended configuration, not an observed
 deployed baseline. Regional topology and target state are unverified.
@@ -910,7 +908,7 @@ deletion. Test and approve safeguards before change.
 
 | Requirement IDs | Pattern and component | Root or entrypoint | Inputs, dependencies and evidence |
 | --- | --- | --- | --- |
-| ACR-REQ-001, 004, 008–009, 020 | [Pattern](../../patterns/containers/private-acr.md), [module](../../../infra/terraform/modules/containers/container-registry/README.md) | [Single-service root](../../../infra/terraform/examples/container-registry/README.md), [Terragrunt unit](../../../infra/terragrunt/examples/container-registry/terragrunt.hcl) | Versions, inputs, state and saved-plan limits are in the [pattern entrypoint](../../patterns/containers/private-acr.md#deployment-entrypoint). |
+| ACR-REQ-001, 004, 008–009, 020 | [Pattern](../../patterns/containers/private-acr.md), [module](../../../infra/terraform/modules/containers/container-registry/README.md) | [Single-service root](../../../infra/terraform/examples/container-registry/README.md) | Versions, inputs, state and saved-plan limits are in the [pattern entrypoint](../../patterns/containers/private-acr.md#deployment-entrypoint). |
 | ACR-REQ-002–003, 005–007, 010–019, 021–022 | External network, identity, release and operations | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) scaffold only | Cross-domain composition, dependencies, state responsibilities and integration validation missing. Owner TBD. |
 
 The [pattern](../../patterns/containers/private-acr.md#guardrail-lifecycle-mapping)

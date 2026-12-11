@@ -162,13 +162,12 @@ dependencies. Direct Terraform use of the root uses Terraform
 authorised Azure authentication and a runtime-supplied subscription ID. From
 `infra/terraform/examples/container-registry/`, initialise and validate using
 `terraform init` and `terraform validate`; review a plan with supplied inputs
-before any approved deployment. The root defaults to local state; configure
-an approved protected remote backend for shared use.
+before any approved deployment. The root declares a partial AzureRM backend,
+so `terraform init` needs `-backend-config` settings, or `-backend=false` for
+offline checks.
 
-The [Terragrunt unit](../../../infra/terragrunt/examples/container-registry/terragrunt.hcl)
-orchestrates the same root with Terraform 1.10.5, Terragrunt 0.72.9 and an
-operator-provided existing Azure Storage backend. Its
-[operating guide](../../../infra/terraform/examples/container-registry/README.md#terragrunt-with-existing-azure-storage)
+The root uses an operator-provided existing Azure Storage backend. Its
+[operating guide](../../../infra/terraform/examples/container-registry/README.md#remote-state-in-existing-azure-storage)
 specifies runtime backend inputs, Entra authentication, locking, state
 migration and approval. The backend owner is TBD, and actual backend
 initialisation and migration remain unverified. Protect state and plans and
@@ -176,13 +175,13 @@ never commit them. No Azure deployment has been reported and end-to-end
 behaviour is unverified. Network, identity and release owners must supply
 dependencies.
 
-The backend hook checks current working backend metadata, not the backend
+The backend guard checks current working backend metadata, not the backend
 embedded in a saved plan. The plan scanner also cannot establish plan
 provenance, state/backend identity or target subscription. Use a protected
-plan just created by this unit and independently verify its provenance and
+plan just created by this root and independently verify its provenance and
 target backend; do not apply an untrusted or stale plan. A fail-closed
 saved-plan provenance workflow remains a gap; see the
-[operating guide](../../../infra/terraform/examples/container-registry/README.md#working-directory-and-lockfile).
+[operating guide](../../../infra/terraform/examples/container-registry/README.md#backend-guard).
 
 | Module input | Type / default | Constraint and reason |
 | --- | --- | --- |
@@ -200,8 +199,8 @@ verified against an actual deployment.
 
 | Variant | When it fits | Status and impact |
 | --- | --- | --- |
-| Single-service root, direct Terraform | Local validation or a single operator | In source; defaults to local state. Not deployed. |
-| Same root through the Terragrunt unit | Shared state in an existing Azure Storage backend | In source; backend initialisation unverified. |
+| Single-service root, offline checks | Validation without state, using `terraform init -backend=false` | In source. Not deployed. |
+| Single-service root with a backend | Shared state in an existing Azure Storage backend | In source; backend initialisation unverified. |
 | Customer-managed key | A documented regulatory, contractual or risk requirement | Not supported. Needs a separate design before registry creation, coordinated with the repository owner. |
 | Other SKU or network settings | None identified | Not supported; settings are fixed in source and a change needs engineering and architecture review. |
 
@@ -329,7 +328,7 @@ Latest local results reported on 2026-12-08; they were not rerun by this author:
 Historical reports from earlier on 2026-12-08: engineering reported scanner
 14/14, Checkov Python 2/2, OPA 8/8, Terraform mock module 6/6 and root 1/1
 passing. The requester reported independent reruns of scanner 14/14 and
-Terragrunt backend-guard 8/8 passing. These are not the latest tag test
+backend-guard 8/8 passing. These are not the latest tag test
 results.
 
 The requester reported these independent reruns on the current working tree;

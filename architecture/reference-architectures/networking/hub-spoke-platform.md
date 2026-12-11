@@ -399,9 +399,9 @@ Check these limits and capacities against your design before use. See
 
 ## Deployment and guardrails
 
-| Requirement ID | Pattern and component | Deployment root or Terragrunt entrypoint | Inputs, dependencies and version | Validation evidence, status and owner |
+| Requirement ID | Pattern and component | Deployment root | Inputs, dependencies and version | Validation evidence, status and owner |
 | --- | --- | --- | --- | --- |
-| HSN-REQ-001, 003 | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md); one VNet and its listed subnets only. | [Single-service root](../../../infra/terraform/examples/virtual-network/README.md); no VNet Terragrunt unit identified. The root cannot attach a route table or NAT gateway, so call the module directly for either. | Existing resource group, IPv4 allocation, region, tags, authorised identity and protected backend; Terraform 1.9+, AzAPI 2.x and AzureRM 4.x per root; tested revision unverified. | Source exists; local test results not verified during authoring; Azure unverified. Engineering owner. |
+| HSN-REQ-001, 003 | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md); one VNet and its listed subnets only. | [Single-service root](../../../infra/terraform/examples/virtual-network/README.md). The root cannot attach a route table or NAT gateway, so call the module directly for either. | Existing resource group, IPv4 allocation, region, tags, authorised identity and protected backend; Terraform 1.9+, AzAPI 2.x and AzureRM 4.x per root; tested revision unverified. | Source exists; local test results not verified during authoring; Azure unverified. Engineering owner. |
 | HSN-REQ-002, 004–005 | Hub integration, routes, rules, monitoring and recovery components not established. | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffold only. | Operators must agree state ownership, locking, backup, no local-state fallback and no duplicate resource management. | No integration deployment or tests; engineering and operations owners. |
 
 Cross-domain composition belongs only in the reference landing zone. Modules

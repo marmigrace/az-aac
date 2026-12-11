@@ -491,7 +491,7 @@ and availability. No independent review is claimed.
 
 | Requirement | Pattern / component | Root, inputs and dependencies | Evidence / owner |
 | --- | --- | --- | --- |
-| R01–R05 | No APIM pattern or module identified. The only integration module is Event Hubs, not APIM. | No runnable APIM root or Terragrunt unit identified. Cross-domain composition belongs in the [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md), currently scaffolding. Identity, networking, telemetry and governance are external. | Versions, region, inputs, state/backend ownership and tests TBD. Engineering and repository owner. |
+| R01–R05 | No APIM pattern or module identified. The only integration module is Event Hubs, not APIM. | No runnable APIM root identified. Cross-domain composition belongs in the [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md), currently scaffolding. Identity, networking, telemetry and governance are external. | Versions, region, inputs, state/backend ownership and tests TBD. Engineering and repository owner. |
 
 GR-001, GR-002 and GR-003 apply to
 [every resource](../../standards/README.md), including APIM. The

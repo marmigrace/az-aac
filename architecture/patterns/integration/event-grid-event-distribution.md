@@ -146,8 +146,7 @@ public address space.
 
 ### Deployment entrypoint
 
-Gap for every field: root configuration or deployment mechanism,
-Terragrunt orchestration, prerequisites, state and migration, deployment steps
+Gap for every field: root configuration or deployment mechanism, prerequisites, state and migration, deployment steps
 and verification evidence. Nothing has been run. Parameter types, defaults and
 validation below are not designed.
 

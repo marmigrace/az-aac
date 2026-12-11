@@ -702,7 +702,7 @@ also dropped on the secondary.
 
 | Requirements | Pattern and component | Root, inputs and dependencies | Status and owner |
 | --- | --- | --- | --- |
-| SQL-REQ-001–006 | SQL data pattern and component missing. | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffolding, not a deployable SQL root. No SQL Terragrunt entrypoint identified. State and backend ownership, provider versions, variant, identity, network, protection and operator inputs unverified. | No deployment or test evidence. Engineering to coordinate. Modules stay flat. Cross-domain composition belongs in the reference landing zone. |
+| SQL-REQ-001–006 | SQL data pattern and component missing. | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffolding, not a deployable SQL root. State and backend ownership, provider versions, variant, identity, network, protection and operator inputs unverified. | No deployment or test evidence. Engineering to coordinate. Modules stay flat. Cross-domain composition belongs in the reference landing zone. |
 
 ### Build steps
 

@@ -545,7 +545,7 @@ recovery limits for its accounts.
 
 | Requirements | Pattern or component | Entry point, inputs and evidence |
 | --- | --- | --- |
-| FND-REQ-001 to FND-REQ-006 | No documented Foundry pattern or component. An Azure OpenAI module path is **planned** and does not exist; it is not a Foundry platform implementation | The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffolding only. No runnable root or Terragrunt unit found. State and backend, versions, inputs, tests and engineering owner TBD. Cross-domain composition belongs there, not in sibling modules |
+| FND-REQ-001 to FND-REQ-006 | No documented Foundry pattern or component. An Azure OpenAI module path is **planned** and does not exist; it is not a Foundry platform implementation | The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffolding only. No runnable root found. State and backend, versions, inputs, tests and engineering owner TBD. Cross-domain composition belongs there, not in sibling modules |
 
 GR-001, GR-002 and GR-003 are relevant. This mapping covers only
 this platform. Existing ACR and VNet checks are not assumed to cover Foundry.

@@ -114,11 +114,10 @@ and security review; do not silently extend the baseline.
 | Field | Mechanism and gap |
 | --- | --- |
 | Terraform root | [Single-service root](../../../infra/terraform/examples/virtual-network/README.md) calls the module, not a cross-domain composition. |
-| Terragrunt unit | Not implemented; coordinate any future root/backend pattern with the repository owner. |
 | Prerequisites | Root documents Terraform 1.9+, AzAPI 2.x, AzureRM 4.11 or later 4.x and its provider lock; operator supplies approved inputs, existing resource group, identity and protected backend. Root defaults to local state; do not deploy using that default. Never commit credentials, state, plans or real addresses. |
 | Verification | Module and root provide mock tests and documented local commands; results and tested revision are unverified here. Backend initialisation, Azure and end-to-end behaviour are unverified. |
 
-Any future Terragrunt unit must orchestrate a real Terraform root rather than
+Any future deployment must use a real Terraform root rather than
 assuming a module is a runnable root. Backend and provider authentication, state locking,
 access, recovery, cache handling and any existing-state migration need
 explicit operator procedures; avoid a silent local-state fallback or two
@@ -156,7 +155,7 @@ do not establish Azure behaviour.
 | Area | Required positive and negative evidence | Owner |
 | --- | --- | --- |
 | Module contract | Validate one VNet and outputs with approved inputs; reject blank names, invalid or overlapping input prefixes and missing or blank mandatory tags. Verify subnets carry a security group and disable default outbound access, and that no other connectivity is created. | Terraform engineer |
-| Entrypoint and backend | Verify root lockfile, provider and input handling, approved backend initialisation and state safeguards. If a Terragrunt unit is added, test its source, cache and failed backend access without fallback. Record exact commands and revision. | Terraform engineer |
+| Entrypoint and backend | Verify root lockfile, provider and input handling, approved backend initialisation and state safeguards. If a backend is added, test failed backend access without fallback. Record exact commands and revision. | Terraform engineer |
 | GR-001 integration | With separately managed controls, verify approved and denied ingress, egress and inter-segment paths, DNS and return routes from representative clients; test unintended direct paths. | Network and workload owners |
 | GR-002 integration | Verify encryption and approved TLS or other transport on actual workload paths, and record any approved exception. | Security and workload owners |
 | GR-003 | Test missing and invalid tags in component and controls; check effective Azure tags, approved values and cost attribution. | Governance and policy owners |

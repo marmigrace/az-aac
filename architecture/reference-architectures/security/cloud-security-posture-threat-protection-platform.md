@@ -441,7 +441,7 @@ Follow the [disable plans page](https://learn.microsoft.com/en-us/azure/defender
 
 | Requirement | Pattern and component | Root / entrypoint | Inputs, version and evidence |
 | --- | --- | --- | --- |
-| CSP-REQ-001–005 | No posture or protection pattern or golden component written. | [Landing-zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md) is not runnable. No capability-specific root or Terragrunt unit identified. | Scope, inventory, plan, identity, interfaces and versions unverified. Engineering and operations must agree protected state, backend, ownership, locking, backup and recovery. |
+| CSP-REQ-001–005 | No posture or protection pattern or golden component written. | [Landing-zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md) is not runnable. No capability-specific root identified. | Scope, inventory, plan, identity, interfaces and versions unverified. Engineering and operations must agree protected state, backend, ownership, locking, backup and recovery. |
 
 Keep modules flat and independent, with cross-domain composition only in the
 reference landing zone. Avoid duplicate state ownership or local-state fallback.

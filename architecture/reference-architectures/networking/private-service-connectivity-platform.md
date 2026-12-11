@@ -383,10 +383,10 @@ below are local.
 
 ## Deployment and guardrails
 
-| Requirement ID | Pattern and component | Deployment root or Terragrunt entrypoint | Inputs, dependencies and version | Validation evidence, status and owner |
+| Requirement ID | Pattern and component | Deployment root | Inputs, dependencies and version | Validation evidence, status and owner |
 | --- | --- | --- | --- | --- |
 | PSC-REQ-001–005 | [Guidance pattern](../../patterns/networking/privatelink-standard.md). No shared endpoint or DNS module. | No runnable endpoint/DNS root identified. [Landing-zone composition](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold. | Service support, endpoint approval, DNS, routes, identity, region, tags and protected state required. Versions TBD. | No local integration tests or Azure deployment evidence. Engineering owner. |
-| PSC-REQ-001 | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md), separate dependency only. | [Single-service VNet root](../../../infra/terraform/examples/virtual-network/README.md). No VNet Terragrunt unit identified. | IPv4 address space, resource group, region and tags. Terraform 1.9+, AzAPI 2.x and AzureRM 4.x per root. Protected backend required. | Not verified end to end. No connectivity evidence. Engineering owner. |
+| PSC-REQ-001 | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md), separate dependency only. | [Single-service VNet root](../../../infra/terraform/examples/virtual-network/README.md). | IPv4 address space, resource group, region and tags. Terraform 1.9+, AzAPI 2.x and AzureRM 4.x per root. Protected backend required. | Not verified end to end. No connectivity evidence. Engineering owner. |
 
 The Key Vault, Event Hubs and PostgreSQL modules each create a private endpoint
 for their own service and take an existing private DNS zone ID. None of them

@@ -519,7 +519,7 @@ Responsibilities are recommended. Thresholds, times and contacts are inputs.
 
 | Requirements | Component and root | Inputs and dependencies | Status and owner |
 | --- | --- | --- | --- |
-| PG-REQ-001-006 | [Module](../../../infra/terraform/modules/data/postgresql-flexible-server/README.md) and [single-service root](../../../infra/terraform/examples/postgresql-flexible-server/README.md), which exposes the module's production inputs | Resource group, subnet, DNS zone, Entra administrator, version, size, storage and tags. No Terragrunt entrypoint. State backend and deployer permissions: inputs. The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffolding. | Mock-provider tests only. No deployment. Engineering. |
+| PG-REQ-001-006 | [Module](../../../infra/terraform/modules/data/postgresql-flexible-server/README.md) and [single-service root](../../../infra/terraform/examples/postgresql-flexible-server/README.md), which exposes the module's production inputs | Resource group, subnet, DNS zone, Entra administrator, version, size, storage and tags. State backend and deployer permissions: inputs. The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffolding. | Mock-provider tests only. No deployment. Engineering. |
 
 Work in this order. The suppliers are recommended roles.
 

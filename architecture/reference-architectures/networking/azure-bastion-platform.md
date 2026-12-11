@@ -721,7 +721,7 @@ To retire a host:
 
 ## Deployment and guardrails
 
-No Bastion module, deployment root or Terragrunt unit exists in this
+No Bastion module or deployment root exists in this
 repository. The [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md)
 can create `AzureBastionSubnet` and associate an existing security group. Its
 [single-service root](../../../infra/terraform/examples/virtual-network/README.md)

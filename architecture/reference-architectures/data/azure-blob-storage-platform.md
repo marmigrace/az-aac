@@ -366,7 +366,7 @@ The pattern lists
 
 | Requirements | Pattern and component | Root and dependencies | Status and owner |
 | --- | --- | --- | --- |
-| B-REQ-001–006 | [Blob pattern](../../patterns/data/blob-standard.md) is guidance only; no Blob Terraform module. | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a composition location, not a verified Blob root; no Blob Terragrunt entrypoint identified. State/backend, provider versions, identity, network, protection and operator inputs unverified. | No deployment or test evidence; engineering owner to coordinate. Cross-domain composition belongs in the reference landing zone; modules remain flat. |
+| B-REQ-001–006 | [Blob pattern](../../patterns/data/blob-standard.md) is guidance only; no Blob Terraform module. | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a composition location, not a verified Blob root. State/backend, provider versions, identity, network, protection and operator inputs unverified. | No deployment or test evidence; engineering owner to coordinate. Cross-domain composition belongs in the reference landing zone; modules remain flat. |
 
 The repository policy inventory was inspected for this design. Its ACR and
 VNet controls are scoped to those resources. They do not establish Blob

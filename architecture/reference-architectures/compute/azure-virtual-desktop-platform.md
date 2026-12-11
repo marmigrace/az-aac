@@ -540,7 +540,7 @@ with Azure Monitor Agent.
 
 ## Deployment and guardrails
 
-No Virtual Desktop module, runtime pattern, Terraform root or Terragrunt unit was
+No Virtual Desktop module, runtime pattern or Terraform root was
 identified. The register's VM path is planned, and is not a Virtual Desktop
 implementation. The
 [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md)

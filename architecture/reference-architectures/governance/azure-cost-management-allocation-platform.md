@@ -494,7 +494,7 @@ Recovery facts for exports (COST-SRC-010):
 
 ## Deployment and guardrails
 
-No runnable governance root or Terragrunt unit was identified. The
+No runnable governance root was identified. The
 [landing-zone root](../../../infra/terraform/environments/reference-landing-zone/README.md)
 is a scaffold, not deployable. COST-SRC-002 lists a planned flat
 `cost-management-export` module. It is not an entrypoint. Cross-domain
