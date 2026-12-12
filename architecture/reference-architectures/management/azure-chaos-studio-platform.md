@@ -183,6 +183,7 @@ deployed. [Source](../../diagrams/chaos-studio-platform-logical.mmd).
 ```mermaid
 flowchart LR
   operator["External: authorised operator or pipeline"]
+  gate["Reviewed target inventory and action approval"]
   subgraph control["Trust boundary: fault injection control"]
     workspace["Recommended: Chaos Studio Workspace and Scenarios"]
     identity["Recommended: Workspace managed identity"]
@@ -196,7 +197,9 @@ flowchart LR
   recovery["External: recovery owner and runbooks"]
   report["Recommended: restricted run report store"]
 
-  operator -->|"validate, run, cancel"| workspace
+  operator -->|"reconcile targets and permissions"| gate
+  gate -->|"authorise run only when scope matches"| workspace
+  operator -->|"request cancellation"| workspace
   workspace -->|"uses"| identity
   identity -->|"service-direct actions"| resources
   identity -->|"starts load test"| loadtest
@@ -205,13 +208,13 @@ flowchart LR
   resources -.->|"telemetry"| health
   operator -->|"download and file report"| report
   health -.->|"stop decision"| operator
-  recovery -->|"restore state"| resources
+  recovery -->|"restore without Workspace dependency"| resources
 ```
 
 Text description: an authorised operator runs a Scenario in a Workspace. The
 Workspace identity performs actions on resources in scope. Some Scenarios use an
-agent on a VM, and two start an Azure Load Testing run. The operator watches
-workload health and decides whether to cancel. A recovery owner restores state
+agent on a VM, and two start an Azure Load Testing run. The operator checks the approved target inventory before running the Scenario,
+then watches workload health and decides whether to cancel. A recovery owner restores state
 using steps that do not depend on the Workspace.
 
 ### Deployment view
@@ -295,7 +298,12 @@ A Scenario may not test the same resources and faults as a classic experiment.
 - A Workspace scope is a subscription, resource group or service group. You can
   change it later, and discovery is automatic [WS]. **Inference:** a wider
   scope can add targets, so review scope changes like access changes.
-- Resource exclusions are set per Scenario [SCN]. The `2026-08-01-preview` API
+- Resource exclusions are set per Scenario [SCN]. Before each run, compare the
+  discovered resource IDs and effective execution permissions with the exact
+  approved target inventory. An exclusion list or a successful validation is
+  not proof of that inventory. Stop if membership, permissions or intended
+  actions differ from the approved record. Review new resources created after
+  the last exercise. The `2026-08-01-preview` API
   replaces filters and exclusions with `resourceTargeting`, and the two cannot
   be combined [CLI].
 - A Workspace can be set per application, environment, team or compliance
@@ -499,7 +507,11 @@ Workspace identity is missing on each target [PERM], [LP].
 - **Microsoft recommends** non-production first, and confirming operators have
   the permissions and procedures to cancel before starting [REL].
 - Verify resource state after each run. A retry or resume does not guarantee an
-  action happens exactly once [REL].
+  action happens exactly once [REL]. Maintain a recovery owner, separate
+  credentials and a runbook reachable without the Workspace or its region.
+  Record restoration parameters and expected final state for every Action.
+  Rehearse recovery when the control service is unavailable. Do not rely on
+  cancellation or a second Workspace to restore the affected workload.
 - **Inference:** the load test start action is Discrete [ACT], so confirm the
   load test has stopped after a run or cancel.
 

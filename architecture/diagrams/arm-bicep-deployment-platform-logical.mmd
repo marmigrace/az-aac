@@ -2,6 +2,7 @@ flowchart LR
   author["External: deployment owner"]
   repo["Recommended: template repository"]
   reviewer["External: reviewer"]
+  gate["Preview completeness and destructive-change gate"]
   subgraph pipe["Trust boundary: pipeline"]
     pipeline["Recommended: pipeline with deployment identity"]
   end
@@ -17,7 +18,9 @@ flowchart LR
   reviewer -->|"approve change"| repo
   repo -->|"release"| pipeline
   pipeline -->|"1. validate and what-if over HTTPS"| arm
-  reviewer -->|"2. approve what-if result"| pipeline
+  arm -->|"preview and diagnostics"| gate
+  reviewer -->|"2. approve complete, reviewed result"| gate
+  gate -->|"allow approved revision only"| pipeline
   pipeline -->|"3. deploy approved change over HTTPS"| arm
   arm -->|"create or update"| stack
   stack -.->|"manage, delete or detach, deny"| resources

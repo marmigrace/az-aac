@@ -1,0 +1,31 @@
+flowchart LR
+  subgraph source["Workload boundary"]
+    owner["Workload owner"]
+    asset["Protected workload"]
+    target["Approved restore destination"]
+  end
+  subgraph platform["Azure Backup service boundary"]
+    policy["Backup policy"]
+    vault["Selected vault: Recovery Services or Backup vault"]
+    points["Supported vaulted recovery points"]
+    local["Optional: operational recovery points"]
+  end
+  subgraph security["Separate security administration boundary"]
+    guard["Optional: Resource Guard"]
+    sec["Security administrator"]
+  end
+  operator["Backup operator"]
+  incident["External: monitoring and responder"]
+  owner -->|"agree protection and restore objectives"| operator
+  operator -->|"configure approved policy"| policy
+  policy -->|"govern protected item"| vault
+  asset -->|"supported vaulted backup path"| points
+  vault -->|"manage recovery points"| points
+  asset -.->|"supported snapshot path"| local
+  operator -->|"authorised restore request"| vault
+  points -->|"restore selected data"| target
+  local -.->|"operational restore"| target
+  sec -.->|"control critical-operation access"| guard
+  guard -.->|"authorise covered operations"| vault
+  vault -->|"backup and restore alerts"| incident
+  owner -->|"validate recovered workload"| target

@@ -155,7 +155,8 @@ flowchart LR
   store["Existing: watcher data store"]
   users["External: database owners"]
   rules["Existing: alert rules and any Activator alerts"]
-  hub["Assess: Database Hub in Fabric"]
+  hub["Assess: Database Hub in Fabric (preview monitoring)"]
+  acceptance["Database owner: target and signal acceptance"]
   newalerts["Recommended: replacement alerts"]
   archive["Recommended: history export"]
 
@@ -166,8 +167,10 @@ flowchart LR
   store -.->|"export before deletion"| archive
   targets -.->|"enable performance monitoring"| hub
   hub -.->|"source if chosen, DW-D6"| newalerts
-  newalerts -.->|"replace"| rules
-  users -.->|"validate signals"| hub
+  newalerts -.->|"test delivery"| acceptance
+  acceptance -.->|"approve retiring old alerts"| rules
+  users -.->|"validate signals and exact resource IDs"| hub
+  users -->|"confirm required coverage"| acceptance
 ```
 
 Text description: today a watcher collects from SQL targets into a data store,
@@ -482,8 +485,23 @@ disables or deletes alert rules. **Step 9 deletes monitoring history.**
    | summarize Resources = dcount(ResourceID) by ResourceType
    ```
 
-   Rows mean data is arriving. Check the count against your target list. Keep
-   the watcher running until database owners accept the replacement. If you
+   This is a connectivity smoke test, not a parity check. The endpoint filters
+   rows to resources the caller can access (DW-SRC-007). A count can hide both
+   missing targets and unexpectedly included ones. Run the following additional
+   query and reconcile exact resource IDs and freshness against the approved
+   inventory using the intended monitoring identity. Repeat for each required
+   signal and each permitted target type.
+
+   ```kusto
+   SqlServerCPUUtilization
+   | where SampleTimeUTC > ago(15m)
+   | summarize LastSampleUTC = max(SampleTimeUTC) by ResourceID, ResourceType
+   ```
+
+   The 15-minute window is an example, not an agreed freshness objective.
+   A blank result is an investigation, not proof of a healthy estate. Test a
+   known-positive signal, an unauthorised caller and a missing-signal alert.
+   Keep the watcher running until database owners accept the replacement. If you
    chose another product, apply the same test with its own tools.
 4. **Export required history, or record the decision to keep the data store**
    with an owner. Keeping the store does not by itself keep history. Retention
@@ -503,7 +521,10 @@ disables or deletes alert rules. **Step 9 deletes monitoring history.**
    Export is possible to storage, data lake, SQL Server or Azure SQL
    [DW-SRC-003]. Use the
    [Kusto export commands](https://learn.microsoft.com/en-us/kusto/management/data-export/?view=azure-data-explorer)
-   [DW-SRC-011]. Read the export back.
+   [DW-SRC-011]. Read the export back and compare required tables, time ranges,
+   row counts and representative queries against the source. Record the last
+   exported timestamp, destination and access tests. Keep the source until the
+   data owner confirms that the retained copy meets its retention and query needs.
 5. **Recreate needed alerts and test delivery**, using the route chosen in
    DW-D6. For the Database Hub route, the blog describes a
    [SQL monitor template](https://learn.microsoft.com/en-us/fabric/database/hub/monitor-sql#create-a-custom-sql-monitor)
@@ -678,8 +699,9 @@ Example gates, subject to owner agreement.
 
 ## Related artefacts and sources
 
-- Review date is 31 March 2027, before retirement. Remove this document once no
-  watchers remain.
+- Review date is 31 March 2027, before retirement. After all watchers are
+  retired, mark this design as historical migration guidance and retain its
+  evidence and decisions. Do not treat the retired service as an adoption option.
 - Standards: no Database watcher standard exists. The
   [Azure SQL standard](../../standards/azure-sql.md) covers the monitored
   databases.

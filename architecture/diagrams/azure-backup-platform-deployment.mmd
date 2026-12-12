@@ -1,0 +1,33 @@
+flowchart TB
+  subgraph region["Source region (adopter input)"]
+    subgraph workload["Workload subscription and network"]
+      asset["Azure workload"]
+      snap["Optional: operational backup or snapshot"]
+      restore["Approved restore target"]
+    end
+    subgraph platform["Protection subscription"]
+      vault["Selected regional vault"]
+      points["Supported vaulted backup storage"]
+      subgraph net["Connected virtual network (where required)"]
+        endpoint["Optional: supported private endpoint"]
+      end
+    end
+  end
+  subgraph security["Separately administered security scope"]
+    guard["Optional: Resource Guard"]
+  end
+  subgraph paired["Paired region (optional)"]
+    copy["Supported GRS or cross-region restore recovery point"]
+    target["Approved regional restore target"]
+  end
+  monitor["External: incident routing"]
+  asset -->|"service-specific vaulted protection"| points
+  asset -.->|"operational protection"| snap
+  vault -->|"manage vaulted recovery points"| points
+  endpoint -.->|"supported Private Link path"| vault
+  guard -.->|"authorise protected operations"| vault
+  points -->|"restore"| restore
+  snap -.->|"local restore"| restore
+  points -.->|"replicate when supported and configured"| copy
+  copy -.->|"Cross Region Restore where supported"| target
+  vault -->|"send protection signals"| monitor

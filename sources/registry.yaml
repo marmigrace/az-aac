@@ -1768,6 +1768,11 @@ candidates:
     cited_in:
       - architecture/reference-architectures/data/azure-container-storage-platform.md
       - architecture/reference-architectures/data/azure-managed-disks-platform.md
+      - architecture/reference-architectures/management/azure-backup-platform.md
+  - url: "https://learn.microsoft.com/azure/backup/azure-kubernetes-service-backup-overview"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/reference-architectures/management/azure-backup-platform.md
   - url: "https://learn.microsoft.com/azure/backup/backup-azure-arm-restore-vms"
     cited_in:
       - architecture/reference-architectures/management/azure-backup-platform.md

@@ -4,7 +4,8 @@ flowchart LR
   store["Existing: watcher data store"]
   users["External: database owners"]
   rules["Existing: alert rules and any Activator alerts"]
-  hub["Assess: Database Hub in Fabric"]
+  hub["Assess: Database Hub in Fabric (preview monitoring)"]
+  acceptance["Database owner: target and signal acceptance"]
   newalerts["Recommended: replacement alerts"]
   archive["Recommended: history export"]
 
@@ -15,5 +16,7 @@ flowchart LR
   store -.->|"export before deletion"| archive
   targets -.->|"enable performance monitoring"| hub
   hub -.->|"source if chosen, DW-D6"| newalerts
-  newalerts -.->|"replace"| rules
-  users -.->|"validate signals"| hub
+  newalerts -.->|"test delivery"| acceptance
+  acceptance -.->|"approve retiring old alerts"| rules
+  users -.->|"validate signals and exact resource IDs"| hub
+  users -->|"confirm required coverage"| acceptance

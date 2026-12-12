@@ -192,17 +192,72 @@ implementation.
 
 ### Topology and flows
 
-**Diagram placeholder:** create a logical context view and, once placement is
-agreed, a separate deployment view. Show:
+**Azure-to-Azure Site Recovery logical view.** Guidance, 12 December 2026. [Editable source](../../diagrams/azure-site-recovery-platform-logical.mmd). Rendered visual inspection pending.
 
-- recommended versus implemented elements
-- source and recovery environments and regions
-- service management and protection boundaries
-- consumer and operator identities
-- replication, exercise, failover, return, management and alert flows
-- external dependencies and trust transitions.
+```mermaid
+flowchart LR
+  subgraph source["Primary workload boundary"]
+    vm["Source VM and disks"]
+    cache["Source-region cache storage"]
+  end
+  subgraph recovery["Recovery boundary"]
+    disks["Replica disks and recovery points"]
+    drill["Isolated test VM"]
+    failed["Recovered VM"]
+  end
+  vault["Recovery Services vault: control plane"]
+  operator["Authorised recovery operator"]
+  owner["Workload and network owners"]
+  monitor["External: monitoring and response"]
+  vm -->|"replicate disk writes"| cache
+  cache -->|"transfer replication data"| disks
+  operator -->|"configure and initiate approved recovery"| vault
+  vault -->|"manage replication and recovery"| disks
+  disks -.->|"test failover to isolated network"| drill
+  disks -.->|"approved actual failover"| failed
+  owner -->|"validate data, access and write fencing"| failed
+  owner -->|"validate without production writes"| drill
+  failed -.->|"after commit and reprotect: reverse replication"| vm
+  vault -->|"replication and recovery health"| monitor
+```
 
-Editable source and render are pending. No diagram or deployment is evidenced.
+Replication prepares recovery points. The operator chooses a test or actual failover. The test network must not reach production dependencies. Reprotection is a separate step after commit, not an automatic return path. Dashed paths are conditional.
+
+**Azure-to-Azure regional recovery view.** Guidance, 12 December 2026. [Editable source](../../diagrams/azure-site-recovery-platform-deployment.mmd). Rendered visual inspection pending.
+
+```mermaid
+flowchart LR
+  subgraph primary["Primary region (adopter input)"]
+    subgraph srcnet["Source virtual network"]
+      vm["Source VM and Mobility service"]
+    end
+    cache["Source-region cache storage"]
+  end
+  subgraph secondary["Recovery region (adopter input)"]
+    vault["Recovery Services vault"]
+    replica["Replica managed disks"]
+    subgraph test["Isolated test virtual network"]
+      drill["Optional: test failover VM"]
+    end
+    subgraph dstnet["Recovery virtual network"]
+      recovered["Optional: failed-over VM"]
+    end
+    recoveryCache["Optional: reverse replication cache"]
+  end
+  access["External: recovery operator and identity"]
+  deps["External: DNS, dependencies and traffic routing"]
+  vm -->|"replicate"| cache
+  cache -->|"send data to replica disks"| replica
+  access -->|"manage recovery plan"| vault
+  vault -->|"control recovery"| replica
+  replica -.->|"test failover"| drill
+  replica -.->|"authorised failover"| recovered
+  deps -->|"restore required access and routing"| recovered
+  recovered -.->|"reprotect after commit"| recoveryCache
+  recoveryCache -.->|"reverse replicate into primary"| vm
+```
+
+This is a candidate cross-region variant, not a universal Site Recovery topology. The source cache and target replica disks are distinct from the vault control plane. The test and recovery networks are separate. Reverse replication requires reprotection and must account for changes to the original VM and disks. For same-region zone recovery, use the variant-specific support rules.
 
 **Do not run any of these operations until the platform has verified them for
 your variant.** Commit and reprotect delete data. The behaviour below is
@@ -270,6 +325,16 @@ Site Recovery turns it off if it is running. For managed disks, it copies the
 original disks, deletes the originals and uses the copies for replication.
 Assume changes written to the original source after failover will be lost.
 Recover anything you need from it first.
+
+Normal reprotection is unsupported if the original VM data is deleted,
+corrupted or inaccessible. Microsoft gives new protection from the current
+region as an alternative (ASR-SRC-007). Do not repeatedly retry normal
+reprotection in that condition. Preserve any recoverable data and approve a
+new recovery baseline, destination and recovery objectives. Review target
+network mapping before reprotect because it cannot be changed during the job.
+The source machine receives a read-only lock until failback completes. Temporary
+managed replica disks incur charges while present. Record the unprotected
+interval and verify healthy replication before considering failback.
 
 #### 6. Failback
 

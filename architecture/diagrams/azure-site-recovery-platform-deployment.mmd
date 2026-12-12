@@ -1,0 +1,29 @@
+flowchart LR
+  subgraph primary["Primary region (adopter input)"]
+    subgraph srcnet["Source virtual network"]
+      vm["Source VM and Mobility service"]
+    end
+    cache["Source-region cache storage"]
+  end
+  subgraph secondary["Recovery region (adopter input)"]
+    vault["Recovery Services vault"]
+    replica["Replica managed disks"]
+    subgraph test["Isolated test virtual network"]
+      drill["Optional: test failover VM"]
+    end
+    subgraph dstnet["Recovery virtual network"]
+      recovered["Optional: failed-over VM"]
+    end
+    recoveryCache["Optional: reverse replication cache"]
+  end
+  access["External: recovery operator and identity"]
+  deps["External: DNS, dependencies and traffic routing"]
+  vm -->|"replicate"| cache
+  cache -->|"send data to replica disks"| replica
+  access -->|"manage recovery plan"| vault
+  vault -->|"control recovery"| replica
+  replica -.->|"test failover"| drill
+  replica -.->|"authorised failover"| recovered
+  deps -->|"restore required access and routing"| recovered
+  recovered -.->|"reprotect after commit"| recoveryCache
+  recoveryCache -.->|"reverse replicate into primary"| vm

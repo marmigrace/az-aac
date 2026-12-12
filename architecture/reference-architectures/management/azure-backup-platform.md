@@ -125,6 +125,7 @@ guidance, not evidence of enforcement. GR means guardrail.
 | SRC-009 | [Customer-managed keys, Recovery Services vault](https://learn.microsoft.com/en-us/azure/backup/encryption-at-rest-with-cmk) and [Backup vault](https://learn.microsoft.com/en-us/azure/backup/encryption-at-rest-with-cmk-for-backup-vault), and [encryption in Azure Backup](https://learn.microsoft.com/en-us/azure/backup/backup-encryption#data-readability-depends-on-key-access) | Checked 2026-12-08. |
 | SRC-010 | [Immutable vault](https://learn.microsoft.com/en-us/azure/backup/backup-azure-immutable-vault-concept) and [multi-user authorisation](https://learn.microsoft.com/en-us/azure/backup/multi-user-authorization-concept) | Checked 2026-12-08. |
 | SRC-011 | [Monitoring and alerts](https://learn.microsoft.com/en-us/azure/backup/monitoring-and-alerts-overview) and [built-in monitoring](https://learn.microsoft.com/en-us/azure/backup/backup-azure-monitoring-built-in-monitor) | Checked 2026-12-08 as search extracts only. |
+| SRC-012 | [AKS backup overview](https://learn.microsoft.com/azure/backup/azure-kubernetes-service-backup-overview) and [support matrix](https://learn.microsoft.com/azure/backup/azure-kubernetes-service-cluster-backup-support-matrix) | Opened 2026-12-12 for tier, extension, driver and regional support. No configuration tested. |
 
 | Requirement ID | Need and source | Acceptance criterion | Design and decision | Validation and evidence |
 | --- | --- | --- | --- | --- |
@@ -149,11 +150,83 @@ revision and source of truth; links and IDs do not prove implementation.
 
 ### Topology and flows
 
-**Diagram placeholder:** create a logical context view and, when
-placement is agreed, a separate deployment view. Show recommended platform,
-asset and trust boundaries, regions, vault and policy ownership, protection,
-restore, management and alert flows, external dependencies and directions.
-Editable source and render are pending; no diagram or deployment is evidenced.
+**Azure Backup logical view.** Guidance, 12 December 2026. [Editable source](../../diagrams/azure-backup-platform-logical.mmd). Rendered visual inspection pending.
+
+```mermaid
+flowchart LR
+  subgraph source["Workload boundary"]
+    owner["Workload owner"]
+    asset["Protected workload"]
+    target["Approved restore destination"]
+  end
+  subgraph platform["Azure Backup service boundary"]
+    policy["Backup policy"]
+    vault["Selected vault: Recovery Services or Backup vault"]
+    points["Supported vaulted recovery points"]
+    local["Optional: operational recovery points"]
+  end
+  subgraph security["Separate security administration boundary"]
+    guard["Optional: Resource Guard"]
+    sec["Security administrator"]
+  end
+  operator["Backup operator"]
+  incident["External: monitoring and responder"]
+  owner -->|"agree protection and restore objectives"| operator
+  operator -->|"configure approved policy"| policy
+  policy -->|"govern protected item"| vault
+  asset -->|"supported vaulted backup path"| points
+  vault -->|"manage recovery points"| points
+  asset -.->|"supported snapshot path"| local
+  operator -->|"authorised restore request"| vault
+  points -->|"restore selected data"| target
+  local -.->|"operational restore"| target
+  sec -.->|"control critical-operation access"| guard
+  guard -.->|"authorise covered operations"| vault
+  vault -->|"backup and restore alerts"| incident
+  owner -->|"validate recovered workload"| target
+```
+
+The workload owner agrees recovery objectives with the backup operator. Vaulted copies and operational snapshots are different protection paths. Resource Guard, if used, protects selected management operations and is separately administered. The workload owner validates restored data. Dashed paths are optional.
+
+**Azure Backup deployment view.** Guidance, 12 December 2026. [Editable source](../../diagrams/azure-backup-platform-deployment.mmd). Rendered visual inspection pending.
+
+```mermaid
+flowchart TB
+  subgraph region["Source region (adopter input)"]
+    subgraph workload["Workload subscription and network"]
+      asset["Azure workload"]
+      snap["Optional: operational backup or snapshot"]
+      restore["Approved restore target"]
+    end
+    subgraph platform["Protection subscription"]
+      vault["Selected regional vault"]
+      points["Supported vaulted backup storage"]
+      subgraph net["Connected virtual network (where required)"]
+        endpoint["Optional: supported private endpoint"]
+      end
+    end
+  end
+  subgraph security["Separately administered security scope"]
+    guard["Optional: Resource Guard"]
+  end
+  subgraph paired["Paired region (optional)"]
+    copy["Supported GRS or cross-region restore recovery point"]
+    target["Approved regional restore target"]
+  end
+  monitor["External: incident routing"]
+  asset -->|"service-specific vaulted protection"| points
+  asset -.->|"operational protection"| snap
+  vault -->|"manage vaulted recovery points"| points
+  endpoint -.->|"supported Private Link path"| vault
+  guard -.->|"authorise protected operations"| vault
+  points -->|"restore"| restore
+  snap -.->|"local restore"| restore
+  points -.->|"replicate when supported and configured"| copy
+  copy -.->|"Cross Region Restore where supported"| target
+  vault -->|"send protection signals"| monitor
+```
+
+Select one vault type for each supported workload. The vault and vaulted backup storage are managed service resources outside the workload network. The private endpoint, where supported, is in a connected network. Operational snapshots and optional paired-region restore paths have different prerequisites and protection properties. No placement or deployed resources are claimed.
 
 Recommended logical flow, not an implementation:
 
@@ -184,7 +257,7 @@ Azure Backup has two vault types. The data source decides which one you need
 | Azure VMs, SQL Server in Azure VMs, SAP HANA in Azure VMs, Azure Files | Recovery Services vault |
 | Azure Backup agent, Azure Backup Server, System Center Data Protection Manager | Recovery Services vault |
 | Azure Disks, Azure Blobs, Azure Database for PostgreSQL | Backup vault |
-| Azure Kubernetes Service (AKS). The FAQ labels it preview. Confirm its current status. | Backup vault |
+| Azure Kubernetes Service (AKS). Check supported cluster versions, CSI volumes, backup extension and regional tier availability (SRC-012). | Backup vault |
 | Any other asset type | Unverified here. Check the support matrix. |
 
 A vault must be in the same region as the Azure resource it protects (SRC-003,
@@ -192,6 +265,14 @@ SRC-007).
 One shared vault therefore cannot cover resources in several regions. For
 on-premises sources, the vault region is an input the adopting organisation
 supplies. Region rules for these sources are not verified here.
+
+**AKS is not a single protection capability.** The [AKS backup overview](https://learn.microsoft.com/azure/backup/azure-kubernetes-service-backup-overview) and
+[support matrix](https://learn.microsoft.com/azure/backup/azure-kubernetes-service-cluster-backup-support-matrix)
+(SRC-012) distinguish operational and vaulted tiers. The backup extension is
+mandatory. Inventory every persistent volume and verify its storage driver and
+tier eligibility. A successful backup of Kubernetes objects does not prove
+that all application data is recoverable. Restore to an approved cluster and
+validate data, identity, network and application dependencies.
 
 ### Storage redundancy
 
@@ -339,12 +420,25 @@ Written authorisation does not stop a mistaken or compromised administrator.
   ends. Policy retention can be reduced, but not below that duration.
 - Immutability can be turned off while it is only enabled. **Locking it is
   irreversible.** Test the effect and agree retention and cost before you lock.
+  Locked immutability does not prove WORM-backed storage. Microsoft distinguishes
+  supported WORM region and workload combinations from those where the backup
+  service enforces locked immutability (SRC-010). If physical WORM backing is
+  a requirement, confirm the exact vault type, region and workload rather than
+  accepting the locked setting alone. A protected recovery point can survive
+  while protection of new data has stopped. Monitor backup freshness separately.
 - For MUA, the vault administrator must not hold Contributor, Backup MUA Admin
   or Backup MUA Operator on the Resource Guard.
 - Check which operations the Resource Guard covers. On Backup vaults, changing
   a policy is not protected by default. Restore is not protected by default on
   either vault type.
 - A Resource Guard in another subscription or tenant gives more separation.
+  Review inherited permissions and role-assignment authority at both scopes.
+  Excluded critical operations apply to every vault associated with that guard.
+  Decide explicitly whether restore needs additional authorisation, and test
+  the recovery operator with and without the required access. Keep an approved
+  recovery path available if normal administrators or the primary identity
+  dependency are unavailable. Do not assume the presence of MUA proves all
+  destructive operations or data disclosure paths are covered (SRC-010).
 
 ### Components, standards and interfaces
 
