@@ -14,8 +14,7 @@ on:
         # The list is the items still awaiting a review. If it drifts, a test fails.
         options:
           # BEGIN pending reviews (python scripts/pending_reviews.py --write)
-          - infra/terraform/modules/data/blob-storage
-          - infra/terraform/modules/integration/service-bus
+          - nothing-is-pending
           # END pending reviews
       confirmed:
         description: "I have read it against its standard"
