@@ -1,0 +1,206 @@
+import copy
+import datetime
+import re
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import check_overlay as check  # noqa: E402
+from repo_docs import ROOT, load_yaml  # noqa: E402
+
+AS_OF = datetime.date(2026, 12, 12)
+MODEL = load_yaml(ROOT / "architecture/models/hub-spoke-foundation.yaml")
+SYNTHETIC = load_yaml(ROOT / "overlay/synthetic/organisation.yaml")
+
+
+@pytest.fixture(scope="module")
+def index():
+    return check.Index()
+
+
+def run(index, overlay=None, model=None, as_of=AS_OF):
+    """(fails, blocks) for a changed copy of the synthetic overlay or model."""
+    model = model or MODEL
+    fails = check.check_model(model, index)
+    if fails:
+        return fails, []
+    fails, blocks, _ = check.check_overlay(model, overlay or SYNTHETIC, index, as_of)
+    return fails, blocks
+
+
+def changed(edit, source=SYNTHETIC):
+    data = copy.deepcopy(source)
+    edit(data)
+    return data
+
+
+def has(messages, text):
+    return any(text in m for m in messages)
+
+
+def test_the_synthetic_overlay_is_valid_and_its_generated_files_are_current(index):
+    status, messages, files = check.evaluate(ROOT / "overlay/synthetic", index, AS_OF)
+    assert (status, messages) == ("VALID", [])
+    _, _, again = check.evaluate(ROOT / "overlay/synthetic", index, AS_OF)
+    assert files == again, "same inputs must give the same bytes"
+    for name, text in files.items():
+        assert (ROOT / "overlay/synthetic/generated" / name).read_text(encoding="utf-8") == text, name
+    assert sorted(files) == sorted(check.GENERATED)
+
+
+def test_generated_output_holds_no_subscription_or_tenant_id(index):
+    _, _, files = check.evaluate(ROOT / "overlay/synthetic", index, AS_OF)
+    guid = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.I)
+    assert not any(guid.search(text) for text in files.values())
+    assert "subscription_id" not in files["terraform.tfvars.json"]
+    assert all(check.NOTICE in text for name, text in files.items() if name != "terraform.tfvars.json")
+
+
+def test_the_placeholder_example_blocks_and_writes_nothing(index):
+    status, messages, files = check.evaluate(ROOT / "overlay/example", index, AS_OF)
+    assert status == "BLOCKED" and files is None
+    assert has(messages, "ADR-0001: pending")
+    assert has(messages, "no allocation for hub")
+    assert has(messages, "platform_tags.owner")
+
+
+def test_the_required_tag_keys_match_the_example_catalogue():
+    example = load_yaml(ROOT / "overlay/example/organisation.yaml")
+    assert set(check.REQUIRED_TAGS) == set(example["tag_catalogue"]) == set(example["platform_tags"])
+
+
+@pytest.mark.parametrize("edit, text", [
+    (lambda o: o["platform_tags"].pop("owner"), "platform_tags.owner: needs a value"),
+    (lambda o: o["regions"].update(primary="TBD"), "regions.primary"),
+    (lambda o: o["address_plan"]["allocations"].pop(0), "no allocation for hub"),
+    (lambda o: o["address_plan"]["allocations"][1].update(owner_role="TBD"), "allocations[spoke-a].owner_role"),
+    (lambda o: o["address_plan"].update(status="draft"), "address_plan.status is 'draft'"),
+    (lambda o: o["flow_matrix"].update(status="draft"), "flow_matrix: needs status approved"),
+])
+def test_a_missing_value_blocks_and_is_never_defaulted(index, edit, text):
+    fails, blocks = run(index, changed(edit))
+    assert fails == [] and has(blocks, text)
+
+
+def test_an_unknown_requirement_in_the_model_fails(index):
+    model = changed(lambda m: m["nodes"][0]["requirements"].append("HUB-STD-999"), MODEL)
+    fails, _ = run(index, model=model)
+    assert has(fails, "hub cites unknown requirement HUB-STD-999")
+
+
+def test_an_exception_to_an_unknown_requirement_fails(index):
+    fails, _ = run(index, changed(lambda o: o["exceptions"][0].update(applies_to="HUB-STD-999")))
+    assert has(fails, "ORG-EXC-001 applies to unknown requirement HUB-STD-999")
+
+
+def test_a_pending_mandatory_decision_blocks(index):
+    fails, blocks = run(index, changed(lambda o: o["adr_decisions"][0].update(decision="pending")))
+    assert fails == [] and has(blocks, "ADR-0001: pending")
+
+
+def test_a_missing_mandatory_decision_blocks(index):
+    fails, blocks = run(index, changed(lambda o: o.update(adr_decisions=[])))
+    assert fails == [] and has(blocks, "ADR-0001: pending")
+
+
+def test_an_accepted_decision_without_evidence_blocks(index):
+    fails, blocks = run(index, changed(lambda o: o["adr_decisions"][0].update(evidence="TBD")))
+    assert fails == [] and has(blocks, "ADR-0001: accepted, but")
+
+
+def test_a_rejected_mandatory_decision_fails(index):
+    fails, _ = run(index, changed(lambda o: o["adr_decisions"][0].update(decision="rejected")))
+    assert has(fails, "ADR-0001: rejected")
+
+
+def test_an_expired_exception_fails_and_the_requirement_applies_again(index):
+    overlay = changed(lambda o: o["exceptions"][0].update(review_by="2026-12-11"))
+    fails, _ = run(index, overlay)
+    assert has(fails, "ORG-EXC-001 expired on 2026-12-11")
+
+
+def test_an_exception_expires_by_date_alone(index):
+    fails, _ = run(index, as_of=datetime.date(2027, 7, 1))
+    assert has(fails, "ORG-EXC-001 expired on 2027-06-30")
+
+
+def test_an_unapproved_exception_blocks_and_is_not_applied(index):
+    overlay = changed(lambda o: o["exceptions"][0].update(approval_evidence="TBD"))
+    fails, blocks, active = check.check_overlay(MODEL, overlay, index, AS_OF)
+    assert fails == [] and has(blocks, "ORG-EXC-001 has no approval evidence")
+    assert "HUB-STD-020" not in active
+
+
+def test_an_exception_to_a_must_needs_a_compensating_control(index):
+    def edit(o):
+        o["exceptions"][0].update(applies_to="HUB-STD-002")
+        o["exceptions"][0].pop("compensating_control")
+    fails, _ = run(index, changed(edit))
+    assert has(fails, "relaxes must requirement HUB-STD-002 with no compensating_control")
+
+
+@pytest.mark.parametrize("edit, text", [
+    (lambda o: o["address_plan"]["allocations"][2].update(address_space=["192.0.2.128/25"]), "overlaps"),
+    (lambda o: o["platform_tags"].update(environment="dev"), "platform_tags.environment is 'dev'"),
+    (lambda o: o["adr_decisions"].append(dict(o["adr_decisions"][0], decision="rejected")), "ADR-0001 is recorded more than once"),
+    (lambda o: o["peering"].update(allow_gateway_transit=True), "has no hub gateway"),
+    (lambda o: o["flow_matrix"]["flows"].append({"from": "spoke-a", "to": "spoke-b", "ports": ["443"]}), "is spoke to spoke"),
+    (lambda o: o["address_plan"]["allocations"].append(dict(o["address_plan"]["allocations"][0], node="spoke-c")), "allocates spoke-c"),
+    (lambda o: o["address_plan"]["allocations"][0].update(address_space=["192.0.2.1/24"]), "is not a valid network prefix"),
+])
+def test_a_contradictory_overlay_fails(index, edit, text):
+    fails, _ = run(index, changed(edit))
+    assert has(fails, text), fails
+
+
+def test_turning_on_forwarded_traffic_without_an_exception_fails(index):
+    fails, _ = run(index, changed(lambda o: o["peering"].update(allow_forwarded_traffic=True)))
+    assert has(fails, "weakening: peering.allow_forwarded_traffic")
+
+
+def test_an_active_exception_allows_forwarded_traffic(index):
+    def edit(o):
+        o["peering"]["allow_forwarded_traffic"] = True
+        o["exceptions"].append(dict(o["exceptions"][0], id="ORG-EXC-002", applies_to="HUB-STD-007"))
+    fails, blocks = run(index, changed(edit))
+    assert (fails, blocks) == ([], [])
+
+
+def test_a_relationship_the_terraform_root_cannot_build_fails(index):
+    model = changed(lambda m: m["relationships"].append(
+        {"unique-id": "spoke-a-spoke-b", "relationship-type": "connects", "source": "spoke-a",
+         "destination": "spoke-b", "requirements": ["HUB-STD-003"]}), MODEL)
+    fails, _ = run(index, model=model)
+    assert has(fails, "unsupported relationship spoke-a-spoke-b: connects from a spoke to a spoke")
+
+
+def test_a_relationship_to_a_missing_node_fails(index):
+    model = changed(lambda m: m["relationships"][0].update(destination="spoke-z"), MODEL)
+    fails, _ = run(index, model=model)
+    assert has(fails, "hub-spoke-a names a node that does not exist")
+
+
+def test_an_extra_requirement_may_not_reuse_a_base_prefix(index):
+    fails, _ = run(index, changed(lambda o: o["extra_requirements"][0].update(id="HUB-REQ-001")))
+    assert has(fails, "HUB-REQ-001 reuses a base prefix")
+
+
+def test_a_schema_error_fails_before_anything_else(index, tmp_path):
+    (tmp_path / "organisation.yaml").write_text("version: 1\norganisation: x\nunknown_key: 1\n")
+    status, messages, files = check.evaluate(tmp_path, index, AS_OF)
+    assert status == "FAIL" and files is None and has(messages, "unknown_key")
+
+
+def test_check_mode_fails_when_generated_files_are_stale(tmp_path, monkeypatch, index):
+    overlay = tmp_path / "overlay"
+    (overlay / "generated").mkdir(parents=True)
+    (overlay / "organisation.yaml").write_text((ROOT / "overlay/synthetic/organisation.yaml").read_text())
+    monkeypatch.setattr(check, "ROOT", tmp_path)
+    _, _, files = check.evaluate(ROOT / "overlay/synthetic", index, AS_OF)
+    monkeypatch.setattr(check, "evaluate", lambda *a: ("VALID", [], files))
+    assert check.main([str(overlay), "--check"]) == 1
+    assert check.main([str(overlay), "--write"]) == 0
+    assert check.main([str(overlay), "--check"]) == 0

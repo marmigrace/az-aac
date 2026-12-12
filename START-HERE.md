@@ -69,6 +69,7 @@ To build something:
 | Choose an Azure service | [Selection guides](architecture/tech-select-guide/README.md) |
 | Compare with Microsoft's recommendations | [Resource standards](architecture/standards/README.md), under **Also advised by Microsoft** |
 | Trace a requirement | [Resource standards](architecture/standards/README.md) |
+| Turn my organisation's values into checked Terraform inputs | [Architecture models](architecture/models/README.md) and the [overlay](overlay/README.md) |
 | Operate a service | [Runbooks](architecture/runbooks/README.md) |
 | Name a resource | [Naming convention](architecture/naming-convention.md) |
 | Contribute | [Contributing](CONTRIBUTING.md) |
@@ -76,8 +77,10 @@ To build something:
 ## Adopting this in your organisation
 
 Everything here is **recommended**, not approved for you. Record your region,
-naming, tag values, address plan, recovery targets and decisions on your side.
-This repository holds no organisation's rules.
+naming, tag values, address plan, recovery targets and decisions in your own
+[overlay](overlay/README.md). This repository holds no organisation's rules.
+For the hub-spoke foundation, `scripts/check_overlay.py` checks the overlay
+offline and writes proposed Terraform inputs.
 
 Each document states a maturity:
 

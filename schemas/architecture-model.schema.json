@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://az-aac.example/schemas/architecture-model.schema.json",
+  "title": "Architecture model",
+  "description": "Shape of architecture/models/<id>.yaml. Field names follow FINOS CALM 1.2 where CALM has the concept (unique-id, node-type, relationship-type). scripts/check_overlay.py checks what the schema cannot: that IDs exist and relationships are supported.",
+  "type": "object",
+  "required": ["version", "id", "name", "capability", "standard", "pattern", "terraform_root", "mandatory_decisions", "trust_boundaries", "nodes", "relationships"],
+  "additionalProperties": false,
+  "$defs": {
+    "uid": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "path": { "type": "string", "pattern": "^[a-z][A-Za-z0-9_./-]*$" },
+    "requirement_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^(?:[A-Z0-9]+-(?:STD|REQ|MS)-\\d{3}|GR-\\d{3})$" }
+    }
+  },
+  "properties": {
+    "version": { "type": "integer", "minimum": 1 },
+    "id": { "$ref": "#/$defs/uid" },
+    "name": { "type": "string", "minLength": 1 },
+    "capability": { "type": "string", "minLength": 1 },
+    "standard": { "$ref": "#/$defs/path" },
+    "pattern": { "$ref": "#/$defs/path" },
+    "terraform_root": { "$ref": "#/$defs/path" },
+    "mandatory_decisions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^ADR-\\d{4}$" }
+    },
+    "trust_boundaries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["unique-id", "description"],
+        "additionalProperties": false,
+        "properties": {
+          "unique-id": { "$ref": "#/$defs/uid" },
+          "description": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["unique-id", "node-type", "role", "trust_boundary", "requirements"],
+        "additionalProperties": false,
+        "properties": {
+          "unique-id": { "$ref": "#/$defs/uid" },
+          "node-type": { "enum": ["network", "service", "database", "system", "actor"] },
+          "role": { "$ref": "#/$defs/uid" },
+          "trust_boundary": { "$ref": "#/$defs/uid" },
+          "module": { "type": "string", "pattern": "^[a-z]+/[a-z0-9-]+$" },
+          "requirements": { "$ref": "#/$defs/requirement_ids" }
+        }
+      }
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["unique-id", "relationship-type", "source", "destination", "requirements"],
+        "additionalProperties": false,
+        "properties": {
+          "unique-id": { "$ref": "#/$defs/uid" },
+          "relationship-type": { "enum": ["connects", "interacts", "deployed-in", "composed-of"] },
+          "source": { "$ref": "#/$defs/uid" },
+          "destination": { "$ref": "#/$defs/uid" },
+          "requirements": { "$ref": "#/$defs/requirement_ids" }
+        }
+      }
+    }
+  }
+}

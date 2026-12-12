@@ -38,6 +38,8 @@ SCRIPTS = [
 
 # (name, command, tool it needs or None)
 CHECKS = [(script, [PY, f"scripts/{script}"], None) for script in SCRIPTS] + [
+    ("check_overlay.py --check overlay/synthetic",
+     [PY, "scripts/check_overlay.py", "overlay/synthetic", "--check"], None),
     # Warns when the Accept review list lags. It fails only if its markers are missing.
     ("pending_reviews.py --check", [PY, "scripts/pending_reviews.py", "--check"], None),
     ("Python and Checkov tests", [PY, "-m", "pytest", "-q", "scripts/tests", "infra/policy-as-code"], None),

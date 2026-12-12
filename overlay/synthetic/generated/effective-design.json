@@ -1,0 +1,473 @@
+{
+  "capability": {
+    "azure_proof": {
+      "date": "2026-12-11",
+      "evidence": "infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md",
+      "result": "PASS"
+    },
+    "name": "Hub-spoke platform",
+    "pattern": "architecture/patterns/networking/hub-spoke-platform.md",
+    "standard": "architecture/standards/hub-spoke-platform.yaml",
+    "terraform_root": "infra/terraform/environments/reference-landing-zone"
+  },
+  "decisions": [
+    {
+      "adr": "ADR-0001",
+      "date": "2026-12-12",
+      "decided_by_role": "Architecture decision owner",
+      "decision": "accepted",
+      "evidence": "SYNTHETIC: not a real approval. A real overlay links the decision record.",
+      "notes": ""
+    }
+  ],
+  "exceptions": [
+    {
+      "applies_to": "HUB-STD-020",
+      "approval_evidence": "SYNTHETIC: not a real approval.",
+      "compensating_control": "HUB-STD-019 peering state check",
+      "id": "ORG-EXC-001",
+      "owner_role": "Network operator",
+      "reason": "No workload runs in the spokes yet, so there is no flow to monitor.",
+      "review_by": "2027-06-30",
+      "scope": "All hub-to-spoke flows in the test environment"
+    }
+  ],
+  "extra_requirements": [
+    {
+      "id": "ORG-REQ-001",
+      "owner_role": "Network operator",
+      "source": "Synthetic organisation rule",
+      "statement": "Every spoke has a named workload owner role in the address plan.",
+      "validation": "scripts/check_overlay.py reads owner_role for each allocation"
+    }
+  ],
+  "generated_by": "scripts/check_overlay.py",
+  "model": {
+    "id": "hub-spoke-foundation",
+    "path": "architecture/models/hub-spoke-foundation.yaml",
+    "sha256": "c8afed3e568df2f7c19dce90b51fb8fca3758f58280f62d5e9aa67f52a23eed8",
+    "version": 1
+  },
+  "nodes": [
+    {
+      "address_space": [
+        "192.0.2.0/24"
+      ],
+      "location": "eastus",
+      "name": "vnet-hub-test-eastus-001",
+      "owner_role": "Network operator",
+      "resource_group": "rg-hub-test-eastus-001",
+      "role": "hub",
+      "trust_boundary": "platform",
+      "unique-id": "hub"
+    },
+    {
+      "address_space": [
+        "198.51.100.0/24"
+      ],
+      "location": "eastus",
+      "name": "vnet-spka-test-eastus-001",
+      "owner_role": "Workload A owner",
+      "resource_group": "rg-spka-test-eastus-001",
+      "role": "spoke",
+      "trust_boundary": "workload",
+      "unique-id": "spoke-a"
+    },
+    {
+      "address_space": [
+        "203.0.113.0/24"
+      ],
+      "location": "eastus",
+      "name": "vnet-spkb-test-eastus-001",
+      "owner_role": "Workload B owner",
+      "resource_group": "rg-spkb-test-eastus-001",
+      "role": "spoke",
+      "trust_boundary": "workload",
+      "unique-id": "spoke-b"
+    }
+  ],
+  "not_enforced": [
+    "Nothing here is deployed, planned or checked in Azure by this script.",
+    "Recorded approvals and evidence are not verified as genuine.",
+    "Requirements without a set_by or policy control are enforced only by the runbook and review."
+  ],
+  "notice": "SYNTHETIC. Every value, owner and approval here is invented. Do not deploy it or treat it as evidence.",
+  "overlay": {
+    "organisation": "Example organisation (synthetic)",
+    "path": "overlay/synthetic/organisation.yaml",
+    "sha256": "9b15b4b53b42adafd2bfc922574dcca68d0ed5102703dc5a14f9ff35a130a3a5"
+  },
+  "peering": {
+    "allow_forwarded_traffic": false,
+    "allow_gateway_transit": false,
+    "use_remote_gateways": false
+  },
+  "relationships": [
+    {
+      "destination": "spoke-a",
+      "relationship-type": "connects",
+      "requirements": [
+        "HUB-STD-002",
+        "HUB-STD-003",
+        "HUB-STD-007",
+        "HUB-STD-008",
+        "HUB-STD-019",
+        "HUB-STD-020",
+        "HUB-STD-029"
+      ],
+      "source": "hub",
+      "unique-id": "hub-spoke-a"
+    },
+    {
+      "destination": "spoke-b",
+      "relationship-type": "connects",
+      "requirements": [
+        "HUB-STD-002",
+        "HUB-STD-003",
+        "HUB-STD-007",
+        "HUB-STD-008",
+        "HUB-STD-019",
+        "HUB-STD-020",
+        "HUB-STD-029"
+      ],
+      "source": "hub",
+      "unique-id": "hub-spoke-b"
+    }
+  ],
+  "requirements": [
+    {
+      "applies_to": [
+        "hub",
+        "spoke-a",
+        "spoke-b"
+      ],
+      "design_check": null,
+      "id": "GR-001",
+      "level": "must",
+      "policy_controls": [
+        "infra/policy-as-code/checkov/vnet/checks/GR_001_vnet_subnets.py",
+        "infra/policy-as-code/opa/vnet/GR_001.rego",
+        "infra/policy-as-code/azure-policy/vnet/GR-001-vnet-subnets.json"
+      ],
+      "proven_by": [],
+      "set_by": null,
+      "source": "architecture/standards/all-resources/GR-001-network-isolation.md",
+      "statement": "Network isolation",
+      "status": "applies"
+    },
+    {
+      "applies_to": [
+        "hub",
+        "spoke-a",
+        "spoke-b"
+      ],
+      "design_check": "tag values are in the catalogue",
+      "id": "GR-003",
+      "level": "must",
+      "policy_controls": [
+        "infra/policy-as-code/checkov/vnet/checks/GR_003_vnet_tags.py",
+        "infra/policy-as-code/opa/vnet/GR_003.rego",
+        "infra/policy-as-code/azure-policy/vnet/GR-003-vnet-tags.json"
+      ],
+      "proven_by": [],
+      "set_by": null,
+      "source": "architecture/standards/all-resources/GR-003-mandatory-finops-tags.md",
+      "statement": "Mandatory finops tags",
+      "status": "applies"
+    },
+    {
+      "applies_to": [
+        "hub",
+        "spoke-a",
+        "spoke-b"
+      ],
+      "design_check": "address plan approved, one allocation per network, no overlaps",
+      "id": "HUB-STD-001",
+      "level": "must",
+      "policy_controls": [],
+      "proven_by": [
+        "architecture/runbooks/hub-spoke-platform.md",
+        "infra/terraform/environments/reference-landing-zone/tests/hub_spoke.tftest.hcl"
+      ],
+      "set_by": null,
+      "source": "architecture/standards/hub-spoke-platform.yaml",
+      "statement": "Record every hub and spoke address range in one address plan before peering.",
+      "status": "applies"
+    },
+    {
+      "applies_to": [
+        "hub-spoke-a",
+        "hub-spoke-b"
+      ],
+      "design_check": null,
+      "id": "HUB-STD-002",
+      "level": "must",
+      "policy_controls": [
+        "infra/policy-as-code/opa/vnet/HUB_STD_002.rego"
+      ],
+      "proven_by": [
+        "architecture/runbooks/hub-spoke-platform.md",
+        "infra/terraform/environments/reference-landing-zone/tests/hub_spoke.tftest.hcl",
+        "infra/policy-as-code/opa/vnet/HUB_STD_002.rego",
+        "infra/policy-as-code/opa/vnet/HUB_STD_002_test.rego"
+      ],
+      "set_by": null,
+      "source": "architecture/standards/hub-spoke-platform.yaml",
+      "statement": "Create each peering in both directions.",
+      "status": "applies"
+    },
+    {
+      "applies_to": [
+        "hub-spoke-a",
+        "hub-spoke-b"
+      ],
+      "design_check": "no spoke-to-spoke flow without a hub appliance",
+      "id": "HUB-STD-003",
+      "level": "must",
+      "policy_controls": [],
+      "proven_by": [
+        "architecture/runbooks/hub-spoke-platform.md"
+      ],
+      "set_by": null,
+      "source": "architecture/standards/hub-spoke-platform.yaml",
+      "statement": "Allow a spoke-to-spoke path only where the approved flow matrix names it.",
+      "status": "applies"
+    },
+    {
+      "applies_to": [
+        "hub-spoke-a",
+        "hub-spoke-b"
+      ],
+      "design_check": "forwarded traffic on only with an active exception",
+      "id": "HUB-STD-007",
+      "level": "should",
+      "policy_controls": [
+        "infra/policy-as-code/opa/vnet/HUB_STD_007.rego"
+      ],
+      "proven_by": [
+        "architecture/runbooks/hub-spoke-platform.md",
+        "infra/terraform/environments/reference-landing-zone/tests/hub_spoke.tftest.hcl",
+        "infra/policy-as-code/opa/vnet/HUB_STD_007.rego",
+        "infra/policy-as-code/opa/vnet/HUB_STD_007_test.rego"
+      ],
+      "set_by": null,
+      "source": "architecture/standards/hub-spoke-platform.yaml",
+      "statement": "Turn off forwarded traffic on a peering unless the path runs through a hub firewall or appliance.",
+      "status": "applies"
+    },
+    {
+      "applies_to": [
+        "hub-spoke-a",
+        "hub-spoke-b"
+      ],
+      "design_check": "gateway transit off, as no gateway exists",
+      "id": "HUB-STD-008",
+      "level": "should",
+      "policy_controls": [
+        "infra/policy-as-code/opa/vnet/HUB_STD_008.rego"
+      ],
+      "proven_by": [
+        "architecture/runbooks/hub-spoke-platform.md",
+        "infra/terraform/environments/reference-landing-zone/tests/hub_spoke.tftest.hcl",
+        "infra/policy-as-code/opa/vnet/HUB_STD_008.rego",
+        "infra/policy-as-code/opa/vnet/HUB_STD_008_test.rego"
+      ],
+      "set_by": null,
+      "source": "architecture/standards/hub-spoke-platform.yaml",
+      "statement": "Turn off gateway transit on a peering unless a hub gateway serves the spoke.",
+      "status": "applies"
+    },
+    {
+      "applies_to": [
+        "hub"
+      ],
+      "design_check": null,
+      "id": "HUB-STD-009",
+      "level": "should",
+      "policy_controls": [],
+      "proven_by": [
+        "architecture/runbooks/hub-spoke-platform.md"
+      ],
+      "set_by": null,
+      "source": "architecture/standards/hub-spoke-platform.yaml",
+      "statement": "Place only shared network services in the hub.",
+      "status": "applies"
+    },
+    {
+      "applies_to": [
+        "hub"
+      ],
+      "design_check": "a primary region is set",
+      "id": "HUB-STD-013",
+      "level": "should",
+      "policy_controls": [],
+      "proven_by": [
+        "architecture/runbooks/hub-spoke-platform.md"
+      ],
+      "set_by": null,
+      "source": "architecture/standards/hub-spoke-platform.yaml",
+      "statement": "Deploy one hub for each region that holds spokes.",
+      "status": "applies"
+    },
+    {
+      "applies_to": [
+        "spoke-a",
+        "spoke-b"
+      ],
+      "design_check": null,
+      "id": "HUB-STD-014",
+      "level": "should",
+      "policy_controls": [],
+      "proven_by": [
+        "architecture/runbooks/hub-spoke-platform.md"
+      ],
+      "set_by": null,
+      "source": "architecture/standards/hub-spoke-platform.yaml",
+      "statement": "Use the hub in the same region for each spoke.",
+      "status": "applies"
+    },
+    {
+      "applies_to": [
+        "hub"
+      ],
+      "design_check": null,
+      "id": "HUB-STD-016",
+      "level": "must",
+      "policy_controls": [],
+      "proven_by": [
+        "architecture/runbooks/hub-spoke-platform.md"
+      ],
+      "set_by": null,
+      "source": "architecture/standards/hub-spoke-platform.yaml",
+      "statement": "Keep the configuration of the hub, its peerings and its route tables in code that can rebuild it.",
+      "status": "applies"
+    },
+    {
+      "applies_to": [
+        "hub-spoke-a",
+        "hub-spoke-b"
+      ],
+      "design_check": null,
+      "id": "HUB-STD-019",
+      "level": "should",
+      "policy_controls": [],
+      "proven_by": [
+        "architecture/runbooks/hub-spoke-platform.md"
+      ],
+      "set_by": null,
+      "source": "architecture/standards/hub-spoke-platform.yaml",
+      "statement": "Check that every peering shows Connected every [your: peering check interval].",
+      "status": "applies"
+    },
+    {
+      "applies_to": [
+        "hub-spoke-a",
+        "hub-spoke-b"
+      ],
+      "design_check": null,
+      "id": "HUB-STD-020",
+      "level": "should",
+      "policy_controls": [],
+      "proven_by": [
+        "architecture/runbooks/hub-spoke-platform.md"
+      ],
+      "set_by": null,
+      "source": "architecture/standards/hub-spoke-platform.yaml",
+      "statement": "Monitor each approved flow with a connection monitor.",
+      "status": "excepted by ORG-EXC-001 until 2027-06-30"
+    },
+    {
+      "applies_to": [
+        "hub",
+        "spoke-a",
+        "spoke-b"
+      ],
+      "design_check": "an owner role for the hub and each spoke",
+      "id": "HUB-STD-023",
+      "level": "must",
+      "policy_controls": [],
+      "proven_by": [
+        "architecture/runbooks/hub-spoke-platform.md"
+      ],
+      "set_by": null,
+      "source": "architecture/standards/hub-spoke-platform.yaml",
+      "statement": "Name a network owner for the hub and a spoke owner for each spoke.",
+      "status": "applies"
+    },
+    {
+      "applies_to": [
+        "spoke-a",
+        "spoke-b"
+      ],
+      "design_check": "an approved flow matrix with evidence",
+      "id": "HUB-STD-024",
+      "level": "must",
+      "policy_controls": [],
+      "proven_by": [
+        "architecture/runbooks/hub-spoke-platform.md"
+      ],
+      "set_by": null,
+      "source": "architecture/standards/hub-spoke-platform.yaml",
+      "statement": "Require an approved flow list, address allocation and named owner before peering a spoke.",
+      "status": "applies"
+    },
+    {
+      "applies_to": [
+        "hub-spoke-a",
+        "hub-spoke-b"
+      ],
+      "design_check": null,
+      "id": "HUB-STD-029",
+      "level": "must",
+      "policy_controls": [],
+      "proven_by": [
+        "architecture/runbooks/hub-spoke-platform.md"
+      ],
+      "set_by": null,
+      "source": "architecture/standards/hub-spoke-platform.yaml",
+      "statement": "Keep each peering in one Terraform state.",
+      "status": "applies"
+    },
+    {
+      "applies_to": [
+        "hub",
+        "spoke-a",
+        "spoke-b"
+      ],
+      "design_check": null,
+      "id": "VNET-STD-002",
+      "level": "must",
+      "policy_controls": [],
+      "proven_by": [],
+      "set_by": "infra/terraform/modules/networking/virtual-network",
+      "source": "architecture/standards/virtual-network.yaml",
+      "statement": "Associate a network security group with every subnet.",
+      "status": "applies"
+    },
+    {
+      "applies_to": [
+        "hub",
+        "spoke-a",
+        "spoke-b"
+      ],
+      "design_check": null,
+      "id": "VNET-STD-005",
+      "level": "must",
+      "policy_controls": [],
+      "proven_by": [
+        "infra/policy-as-code/checkov/vnet/checks/GR_003_vnet_tags.py",
+        "infra/policy-as-code/checkov/vnet/tests/test_vnet.py",
+        "infra/policy-as-code/opa/vnet/GR_003.rego",
+        "infra/policy-as-code/opa/vnet/GR_003_test.rego",
+        "infra/policy-as-code/azure-policy/vnet/GR-003-vnet-tags.json",
+        "infra/terraform/modules/networking/virtual-network/tests/baseline.tftest.hcl",
+        "architecture/runbooks/virtual-network.md"
+      ],
+      "set_by": "infra/terraform/modules/networking/virtual-network",
+      "source": "architecture/standards/virtual-network.yaml",
+      "statement": "Tag the virtual network with cost_centre, owner, environment and data_classification (repository tag keys).",
+      "status": "applies"
+    }
+  ],
+  "valid_until": "2027-06-08"
+}

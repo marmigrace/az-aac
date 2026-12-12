@@ -1,7 +1,8 @@
 # Placeholders only. Copy to overlay/<your-name>/ before editing.
-# No tooling reads this file yet.
+# scripts/check_overlay.py reads it. Run it on your copy to list what is missing.
 version: 1
 organisation: TBD
+model: hub-spoke-foundation # a model under architecture/models/
 
 regions:
   primary: TBD
@@ -19,10 +20,39 @@ tag_catalogue:
   environment: []
   data_classification: []
 
+# The tag values the platform's resources get. Each must be in the catalogue.
+platform_tags:
+  cost_centre: TBD
+  owner: TBD
+  environment: TBD
+  data_classification: TBD
+
 address_plan:
-  status: TBD
+  status: TBD # TBD | draft | approved
   owner_role: TBD
   allocations: []
+  # - node: hub # a node unique-id in the model
+  #   name: TBD
+  #   resource_group: TBD
+  #   address_space: [TBD]
+  #   owner_role: TBD
+
+# Approved flows between nodes (HUB-STD-024).
+flow_matrix:
+  status: TBD # TBD | draft | approved
+  approved_by_role: TBD
+  evidence: TBD
+  flows: []
+  # - from: spoke-a
+  #   to: hub
+  #   ports: ["443"]
+  #   purpose: TBD
+
+# Turning one on weakens a requirement. See overlay/README.md.
+peering:
+  allow_forwarded_traffic: false
+  allow_gateway_transit: false
+  use_remote_gateways: false
 
 recovery_targets:
   # One entry for each service or tier.

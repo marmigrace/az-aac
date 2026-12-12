@@ -1,0 +1,67 @@
+# Architecture model: hub-spoke network foundation, version 1.
+#
+# A machine-readable description of one platform capability: its nodes, the
+# relationships between them, the trust boundaries they sit in and the
+# requirement IDs that apply to each. It links to the resource standard,
+# pattern and Terraform root. It does not copy their text.
+#
+# scripts/check_overlay.py combines this model with an organisation overlay
+# (overlay/<name>/organisation.yaml) and either blocks, fails or writes an
+# effective design. Shape: schemas/architecture-model.schema.json.
+# Decision record: docs/adr/0001-architecture-model-format.md.
+#
+# Vocabulary follows FINOS CALM 1.2 (unique-id, node-type, relationship-type,
+# controls) so that --calm can export it. This file is the source. The export
+# is generated and is not a second standard.
+version: 1
+id: hub-spoke-foundation
+name: Hub-spoke network foundation
+capability: Hub-spoke platform # a name in architecture/resource-coverage.yaml
+standard: architecture/standards/hub-spoke-platform.yaml
+pattern: architecture/patterns/networking/hub-spoke-platform.md
+terraform_root: infra/terraform/environments/reference-landing-zone
+
+# ADRs an organisation must accept before the design is usable. Pending blocks.
+# Rejected fails, because this model has no alternative design.
+mandatory_decisions:
+  - ADR-0001
+
+trust_boundaries:
+  - unique-id: platform
+    description: Shared network services that the network operator role runs.
+  - unique-id: workload
+    description: One workload's network. Each spoke is its own boundary instance.
+
+nodes:
+  - unique-id: hub
+    node-type: network
+    role: hub
+    trust_boundary: platform
+    module: networking/virtual-network # key in architecture/standards/all-resources/coverage.yaml
+    requirements: [HUB-STD-001, HUB-STD-009, HUB-STD-013, HUB-STD-016, HUB-STD-023, VNET-STD-002, VNET-STD-005, GR-001, GR-003]
+  - unique-id: spoke-a
+    node-type: network
+    role: spoke
+    trust_boundary: workload
+    module: networking/virtual-network
+    requirements: [HUB-STD-001, HUB-STD-014, HUB-STD-023, HUB-STD-024, VNET-STD-002, VNET-STD-005, GR-001, GR-003]
+  - unique-id: spoke-b
+    node-type: network
+    role: spoke
+    trust_boundary: workload
+    module: networking/virtual-network
+    requirements: [HUB-STD-001, HUB-STD-014, HUB-STD-023, HUB-STD-024, VNET-STD-002, VNET-STD-005, GR-001, GR-003]
+
+# connects = a virtual network peering, created in both directions by the
+# Terraform root (HUB-STD-002). The root builds only hub-to-spoke peerings.
+relationships:
+  - unique-id: hub-spoke-a
+    relationship-type: connects
+    source: hub
+    destination: spoke-a
+    requirements: [HUB-STD-002, HUB-STD-003, HUB-STD-007, HUB-STD-008, HUB-STD-019, HUB-STD-020, HUB-STD-029]
+  - unique-id: hub-spoke-b
+    relationship-type: connects
+    source: hub
+    destination: spoke-b
+    requirements: [HUB-STD-002, HUB-STD-003, HUB-STD-007, HUB-STD-008, HUB-STD-019, HUB-STD-020, HUB-STD-029]

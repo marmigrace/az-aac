@@ -1,0 +1,113 @@
+# SYNTHETIC overlay. Every value here is invented for testing and for showing
+# the shape of a filled-in overlay. No approval, owner or evidence named here is
+# real. Address ranges are documentation ranges (RFC 5737).
+#
+# python3 scripts/check_overlay.py overlay/synthetic        validate and report
+# python3 scripts/check_overlay.py overlay/synthetic --write regenerate generated/
+version: 1
+synthetic: true
+organisation: Example organisation (synthetic)
+model: hub-spoke-foundation
+
+regions:
+  primary: eastus
+  secondary: TBD
+  data_residency: TBD
+
+naming:
+  convention: <resource-type>-<workload>-<environment>-<region>-<instance>
+  workload_codes: [hub, spka, spkb]
+
+tag_catalogue:
+  cost_centre: [cc-platform, cc-shared]
+  owner: [network-operator]
+  environment: [test, prod]
+  data_classification: [internal]
+
+# The tag values every resource in the foundation gets. Each must be in the
+# catalogue above.
+platform_tags:
+  cost_centre: cc-platform
+  owner: network-operator
+  environment: test
+  data_classification: internal
+
+address_plan:
+  status: approved
+  owner_role: Network operator
+  allocations:
+    - node: hub
+      name: vnet-hub-test-eastus-001
+      resource_group: rg-hub-test-eastus-001
+      address_space: [192.0.2.0/24]
+      owner_role: Network operator
+    - node: spoke-a
+      name: vnet-spka-test-eastus-001
+      resource_group: rg-spka-test-eastus-001
+      address_space: [198.51.100.0/24]
+      owner_role: Workload A owner
+    - node: spoke-b
+      name: vnet-spkb-test-eastus-001
+      resource_group: rg-spkb-test-eastus-001
+      address_space: [203.0.113.0/24]
+      owner_role: Workload B owner
+
+# HUB-STD-024: an approved flow list before peering a spoke.
+flow_matrix:
+  status: approved
+  approved_by_role: Network operator
+  evidence: "SYNTHETIC: not a real approval. A real overlay links the approved flow matrix."
+  flows:
+    - from: spoke-a
+      to: hub
+      ports: ["443"]
+      purpose: Shared services in the hub
+    - from: spoke-b
+      to: hub
+      ports: ["443"]
+      purpose: Shared services in the hub
+
+# Peering settings. Turning one on weakens a should requirement, so it needs an
+# approved exception or a hub service the model includes.
+peering:
+  allow_forwarded_traffic: false
+  allow_gateway_transit: false
+  use_remote_gateways: false
+
+recovery_targets:
+  - service: Hub-spoke platform
+    rto: 4h
+    rpo: not applicable, the network holds no data
+    owner_role: Network operator
+
+decision_owners:
+  architecture: Architecture decision owner
+  network: Network operator
+  security: Security owner
+  platform: Platform owner
+  cost: Cost owner
+
+adr_decisions:
+  - adr: ADR-0001
+    decision: accepted
+    decided_by_role: Architecture decision owner
+    date: '2026-12-12'
+    evidence: "SYNTHETIC: not a real approval. A real overlay links the decision record."
+    notes: ""
+
+exceptions:
+  - id: ORG-EXC-001
+    applies_to: HUB-STD-020
+    scope: All hub-to-spoke flows in the test environment
+    reason: No workload runs in the spokes yet, so there is no flow to monitor.
+    compensating_control: HUB-STD-019 peering state check
+    owner_role: Network operator
+    approval_evidence: "SYNTHETIC: not a real approval."
+    review_by: '2027-06-30'
+
+extra_requirements:
+  - id: ORG-REQ-001
+    statement: Every spoke has a named workload owner role in the address plan.
+    source: Synthetic organisation rule
+    owner_role: Network operator
+    validation: scripts/check_overlay.py reads owner_role for each allocation
