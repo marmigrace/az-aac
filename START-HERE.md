@@ -1,5 +1,11 @@
 # Start here
 
+Start with the design question you need to answer.
+
+- **Can the network design work with our inputs?** [Run the offline example](README.md#usage). Compare a complete hub-spoke design with one that still needs a decision.
+- **How do we know a deployed setting matches the design?** [Follow the Event Hubs requirement](README.md#follow-one-requirement-through-the-chain) through Terraform and a recorded drift test.
+- **How much exists for another service?** [Check coverage](COVERAGE.md) before choosing a pattern or module.
+
 ## The layers
 
 | Layer | Answers | Use it when |
@@ -92,10 +98,4 @@ Each document states a maturity:
 | Buildable | Terraform and automated controls exist |
 | Verified | Tested in Azure, with date and evidence |
 
-How far each area goes:
-
-- Azure Container Registry and Virtual Network have resource standards with proof links,
-  Terraform and some automated checks. Neither is verified end to end.
-- Other domains are mostly Guidance reference architectures.
-- `sources_checked` shows when cited sources were read. It is not approval or
-  testing.
+Read the [coverage register](COVERAGE.md) alongside the document. A resource can have an Azure test for one configuration while other requirements remain unchecked. Open the linked test record to see the scope and date. `sources_checked` records a source review date, not a test or approval.

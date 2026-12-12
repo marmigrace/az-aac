@@ -9,21 +9,19 @@
 [![Docs lint](https://github.com/marmigrace/az-aac/actions/workflows/docs-lint.yml/badge.svg)](https://github.com/marmigrace/az-aac/actions/workflows/docs-lint.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
-**Turn architecture standards into code, so every Azure deployment is guarded by default.**
+**Azure Architecture as Code helps architects and platform engineers trace a design decision to the code and tests that put it into practice.**
 
-**Status:** Active. The repository is being built in phases.
+**Status:** Active. [Coverage](COVERAGE.md) lists the guidance, modules, controls and recorded Azure tests available for each service.
 
-An architecture diagram tells you what should exist. It can't tell you whether the platform you deployed still meets the design, and it won't complain when someone changes a setting by hand on a Friday afternoon. This project connects Azure design decisions to numbered requirements. Each requirement leads to a pattern, Terraform, checks on the Terraform plan and an Azure Policy definition. Where a recorded Azure test exists, a deployed requirement is read back and can fail.
+A team decides that Event Hubs clients must use Microsoft Entra ID. Months later, someone turns local authentication back on. Which decision did that break?
 
-It's for platform engineers and cloud architects who want Azure guardrails they can trace and test, and for reviewers who want to see the evidence behind a design.
+In the [recorded Azure test](infra/tests/azure/event-hubs/evidence-2026-12-11.md#drift-check-result), Terraform detected one change. The check against the live namespace named the requirement, `EH-STD-004`. After the fix, both checks passed.
 
-[Coverage](COVERAGE.md) shows what is proven. Only its Tested in Azure column comes from recorded test runs, each with an evidence file such as the [Event Hubs run](infra/tests/azure/event-hubs/evidence-2026-12-11.md), where a simulated hand-made change was caught as drift and fixed. What isn't proven yet: the patterns' Terraform and checks haven't been verified end to end, Azure Policy definitions guard nothing until your organisation assigns them, and nothing here is endorsed by Microsoft or certified for production.
+- [Follow the requirement](#follow-one-requirement-through-the-chain) from the standard to the test.
+- [Check a hub-spoke design offline](#usage) without an Azure subscription.
+- [Start with your role](docs/architecture/why-architecture-as-code.md#start-by-role) to design, build or review a service.
 
-Start with [Follow one requirement through the chain](#follow-one-requirement-through-the-chain), then pick the path for your role in [Why architecture as code](docs/architecture/why-architecture-as-code.md#start-by-role).
-
-This is an independent open-source project maintained by [Marmi Richardson](https://github.com/marmigrace), a systems architect, in her own time and on a lot of coffee. It isn't connected to any employer or client.
-
-*Where it's heading:* a reusable library where every Azure resource has a cited standard, a pattern, Terraform and a policy that enforces it at runtime.
+[Marmi Richardson](https://github.com/marmigrace) maintains this independent open-source project in her own time. It has no employer or client affiliation, Microsoft endorsement or production certification.
 
 ## Table of Contents
 
@@ -39,7 +37,11 @@ This is an independent open-source project maintained by [Marmi Richardson](http
 
 ## Overview
 
-Most Azure guidance stops at a diagram. Someone still has to decide what a "good" Key Vault looks like and write the Terraform. Then they hope nobody changes it by hand. This repository joins those steps up: every resource standard says what must be true and a pattern shows how to build it. A check then tests it, first in the pull request and again at runtime in Azure Policy once your organisation assigns the definitions.
+Architecture as Code keeps design decisions, constraints and relationships in version control. A reviewer can see what changed, why it matters and which checks cover it.
+
+Infrastructure as Code describes what to deploy. Here, Terraform implements a design choice. Policy as Code tests selected rules against a plan or resource. A person decides whether the design fits the workload and whether to accept an exception.
+
+The diagram shows how the parts fit. A service may have a reference architecture before it has a module, runbook or test. Your organisation must assign an Azure Policy definition before it can evaluate resources at the chosen scope.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/overview-dark.excalidraw.svg">
@@ -155,12 +157,17 @@ Four things to know.
 
 ### Follow one requirement through the chain
 
-`EH-STD-004` in the Event Hubs standard says: "Disable shared access signature
-(SAS) authentication so clients use Microsoft Entra ID." The row names the
-module that sets it (`set_by`), the files that prove it (`proven_by`), a source
-page and, where one is allowed, an exception. Other requirements follow the same
-path. Not every one has a policy check. The standard row says what, if
-anything, checks it.
+The [Event Hubs standard](architecture/standards/event-hubs.yaml) gives this rule a stable ID, `EH-STD-004`. Disable shared access signature (SAS) authentication so clients use Microsoft Entra ID. A client that cannot use Entra ID needs an approved exception.
+
+| Question | Where to check | What to look for |
+| --- | --- | --- |
+| Which configuration follows the rule? | [Private Event Hubs pattern](architecture/patterns/integration/private-event-hubs.md) | The pattern inherits the requirement. The module has no switch to allow SAS. |
+| What will Terraform configure? | [Module](infra/terraform/modules/integration/event-hubs/main.tf) and [module test](infra/terraform/modules/integration/event-hubs/tests/baseline.tftest.hcl) | `local_authentication_enabled = false`. The test is `EH_STD_004_sas_off`. |
+| What would a plan check reject? | [Open Policy Agent rule GR-002](infra/policy-as-code/opa/event-hubs/GR_002.rego) | The plan must explicitly disable local authentication. |
+| What is running? | [Deployed resource check](infra/tests/azure/event-hubs/as-built.yaml) | Azure reports the inverse setting. `properties.disableLocalAuth` must be `true`. |
+| What happened when the setting changed? | [Drift test](infra/tests/azure/event-hubs/evidence-2026-12-11.md#drift-check-result) | The check failed on this ID and passed after the fix. |
+
+That test covered one namespace. It did not test an [Azure Policy assignment](infra/policy-as-code/azure-policy/event-hubs/GR-002-event-hubs-tls.json) or client traffic.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/follow-one-requirement-through-the-chain-dark.excalidraw.svg">
@@ -314,6 +321,21 @@ pip install -r scripts/requirements.txt
 ```
 
 ## Usage
+
+### Check a design before deployment
+
+After [installation](#install), run these commands from the repository root. They check the [hub-spoke architecture model](architecture/models/README.md) against two sets of organisation inputs, called overlays.
+
+```sh
+python3 scripts/check_overlay.py overlay/synthetic
+python3 scripts/check_overlay.py overlay/example
+```
+
+The synthetic example returns `VALID` while its exceptions are current. The incomplete example returns `BLOCKED` and exits with code 2. Look for a pending decision or a missing address allocation. Neither command deploys anything.
+
+Open the [synthetic evidence table](overlay/synthetic/generated/evidence.md) and find `HUB-STD-001`. It shows which check covers the address plan. The example uses invented values and approvals.
+
+### Try a Terraform example
 
 Pick a service in [Coverage](COVERAGE.md), then read its reference architecture
 and pattern. Check the [resource standard](architecture/standards/README.md),
