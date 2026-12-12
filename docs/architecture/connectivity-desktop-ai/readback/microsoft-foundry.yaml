@@ -1,0 +1,37 @@
+# Proposed isolated mapping. Azure tests NOT RUN. Never pass captured requests or policy bodies to the evidence writer.
+standard: architecture/standards/microsoft-foundry.yaml
+resource_output: account_id
+api_version: '2026-03-01'
+checks:
+- requirement: FND-STD-001
+  path: kind
+  equals: AIServices
+- requirement: FND-STD-001
+  path: properties.publicNetworkAccess
+  equals: Disabled
+- requirement: FND-STD-001
+  path: properties.networkAcls.defaultAction
+  equals: Deny
+- requirement: FND-STD-004
+  path: properties.disableLocalAuth
+  equals: true
+- requirement: FND-STD-004
+  path: identity.type
+  equals: SystemAssigned
+- requirement: FND-STD-004
+  path: properties.allowProjectManagement
+  equals: true
+notes:
+  FND-STD-001: Account configuration only. Check bypass, private network reachability and effective DNS separately.
+  FND-STD-004: Account identity and key settings only. Check project identity and actual role usage separately.
+not_checked:
+  FND-STD-002: Inspect tool inventory, destination controls and denied egress tests.
+  FND-STD-003: Inspect resource and project roles and test denied cross-project access.
+  FND-STD-005: Inspect approved processing locations, retention, transport and encryption arrangements.
+  FND-STD-006: Inspect approved deployment types, load tests and explicit fallback behaviour.
+  FND-STD-007: Inspect versioned definitions and rebuild tests, including dependent state stores.
+  FND-STD-008: Inspect diagnostic configuration, redaction and tested alerts.
+  FND-STD-009: Inspect negative tests for prompt injection, unsafe tool calls and unauthorised data access.
+  FND-STD-010: Inspect model inventory, lifecycle dates and approved replacement plans.
+  FND-STD-011: Inspect evaluation results and explicit rollback or replacement plan.
+  FND-STD-012: Inspect consumption reports, quota allocations and alert thresholds.
