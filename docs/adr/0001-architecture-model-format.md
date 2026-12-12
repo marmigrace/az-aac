@@ -1,7 +1,7 @@
 # Decision: Keep architecture models in this repository's YAML and JSON Schema, and export to FINOS CALM
 
-- **Status:** proposed
-- **Date:** 2026-12-12
+- **Status:** accepted
+- **Date:** 2026-12-12 (accepted by the repository owner on 2026-12-12)
 - **Decision owner:** Repository owner
 
 ## Context
@@ -41,7 +41,7 @@ architecture as code. Checked on 2026-12-12:
 
 ## Decision
 
-Proposed: option B.
+Option B.
 
 - Models live in `architecture/models/<id>.yaml`, shape
   `schemas/architecture-model.schema.json`. Field names follow CALM 1.2

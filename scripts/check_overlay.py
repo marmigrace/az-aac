@@ -105,6 +105,7 @@ class Index:
                     "statement": row.get("statement") or row.get("must") or row.get("requirement") or "",
                     "set_by": row.get("set_by"),
                     "proven_by": row.get("proven_by") or [],
+                    "waf": row.get("waf") or [],
                     "gap": row.get("gap"),
                 }
             if standard.get("review_by"):
