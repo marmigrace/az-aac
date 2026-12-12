@@ -1,0 +1,8 @@
+document: architecture/runbooks/container-instances-operations.md
+claims:
+  - id: C1
+    claim: "An operator can restart a running group."
+    url: https://learn.microsoft.com/en-us/azure/container-instances/container-instances-stop-start
+    quote: "You can restart a container group while it's running"
+unverified:
+  - "Verify actual restart, duplicate suppression, recreated group access and alert routing with a synthetic task."

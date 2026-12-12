@@ -1,0 +1,50 @@
+# Candidate only. Azure NOT RUN. GET contract checked 2026-12-13.
+# https://learn.microsoft.com/en-us/rest/api/compute/virtual-machines/get?view=rest-compute-2025-04-01
+standard: architecture/standards/virtual-machines.yaml
+resource_output: id
+api_version: '2025-04-01'
+checks:
+  - requirement: VM-STD-003
+    path: properties.securityProfile.encryptionAtHost
+    equals: true
+  - requirement: VM-STD-006
+    path: properties.osProfile.linuxConfiguration.disablePasswordAuthentication
+    equals: true
+  - requirement: VM-STD-007
+    path: identity.type
+    equals: UserAssigned
+  - requirement: VM-STD-014
+    all:
+      - path: properties.storageProfile.imageReference.publisher
+        equals: Canonical
+      - path: properties.storageProfile.imageReference.offer
+        equals: 0001-com-ubuntu-server-jammy
+      - path: properties.storageProfile.imageReference.sku
+        equals: 22_04-lts-gen2
+      - path: properties.securityProfile.securityType
+        equals: TrustedLaunch
+      - path: properties.securityProfile.uefiSettings.secureBootEnabled
+        equals: true
+      - path: properties.securityProfile.uefiSettings.vTpmEnabled
+        equals: true
+  - requirement: VM-STD-016
+    path: tags
+    keys_not_empty: [cost_centre, owner, environment, data_classification]
+notes:
+  VM-STD-003: Host encryption setting only. Check size eligibility and any prior encryption history separately.
+  VM-STD-006: Password sign-in disabled only. Check named administrators, key custody and effective elevation separately.
+  VM-STD-007: Identity type only. Reconcile the assigned identity and test the actual grants.
+  VM-STD-014: Family and boot settings only. Compare the exact version with image_urn and check support dates separately.
+  VM-STD-016: VM keys only. Check whitespace, allowed values, attached resources and cost ownership separately.
+not_checked:
+  VM-STD-001: This profile excludes retained data disks. Inspect effective delete options and provider disk removal separately.
+  VM-STD-002: No migration inventory or recovery exercise for legacy encryption.
+  VM-STD-004: Check every interface, public address, load balancer path and effective rule outside the VM document.
+  VM-STD-005: Test approved and denied egress paths from the guest.
+  VM-STD-008: One zonal VM cannot prove survival through a zone failure.
+  VM-STD-009: Restore and run a known transaction in isolation.
+  VM-STD-010: Inspect guest mounts and external data paths.
+  VM-STD-011: Test heartbeat loss and operator notification.
+  VM-STD-012: Query effective Defender coverage for the machine.
+  VM-STD-013: Compare update records against the patch deadline.
+  VM-STD-015: Compare measurements and costs with the selected size.
