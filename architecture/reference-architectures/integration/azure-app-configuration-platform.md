@@ -390,7 +390,7 @@ needs public access on the vault, record a GR-001 exception.
 - Roll back a bad release by redeploying the last-known-good snapshot
   [APPCS-SRC-002]. Retain active snapshots used by deployed clients or supported
   rollbacks. Archived snapshots remain usable until their retention period
-  expires, then disappear; recovery is possible only before expiry. Retention
+  expires, then disappear. Recovery is possible only before expiry. Retention
   is set at snapshot creation (defaults: 7 days for Free and Developer, 30
   days for Standard and Premium) [APPCS-SRC-027]. Inventory client references
   before archiving and test a new application instance and rollback. A snapshot

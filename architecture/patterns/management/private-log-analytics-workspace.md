@@ -353,11 +353,11 @@ For recovery, use the [runbook](../../runbooks/log-analytics.md). It is untested
 - **Controls and live evidence are partial.** Mock-provider tests and the
   linked Azure component run cover selected settings. No private ingestion,
   query, diagnostic delivery or alert tests were run. Azure Policy definitions
-  default to audit; actual assignment and enforcement remain unverified.
+  default to audit. Actual assignment and enforcement remain unverified.
 - **Module limits.** It does not accept Auxiliary tables, set the pricing tier
   or add the workspace to a scope. The [retention guidance](https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure)
   documents a 30-day default and up to two years of analytics retention.
-  The test used the module's 30-day minimum; table limits differ.
+  The test used the module's 30-day minimum. Table limits differ.
 - **No claims file exists.** The pages for availability zones, data export,
   table plans, diagnostic settings, locks, tags and cost usage were not opened by
   the verifier. LAW-STD-012, 013, 016, 019, 022, 024, 025 and 027 stay

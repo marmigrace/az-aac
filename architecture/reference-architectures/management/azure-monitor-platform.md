@@ -35,7 +35,7 @@ The two workspace types are separate resource types with separate data stores
 [start with one Log Analytics workspace](https://learn.microsoft.com/azure/azure-monitor/logs/workspace-design)
 and split only for a recorded reason. The
 [central monitoring pattern](../../patterns/management/central-monitoring.md)
-lists those reasons. The pattern is guidance; the workspace component has
+lists those reasons. The pattern provides guidance. The workspace component has
 partial controls and recorded Azure evidence, not end-to-end monitoring proof.
 This design does not select or design an Azure Monitor workspace.
 
@@ -138,7 +138,7 @@ guidance, not proof of enforcement.
 | SRC-001 | [Programme](../../../COVERAGE.md) and public-safe task request | Programme agreed 2026-12-08. The request is not a versioned requirements record. |
 | SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository source. Check applicability to paths and resources. |
 | SRC-003 | [Azure Monitor overview](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/overview) | Checked by the author on 2026-12-08, with no independent design review recorded. Covers collection, logs, metrics and the two workspace types. |
-| SRC-004 | [Management patterns](../../patterns/management/README.md) | Central monitoring is guidance. Diagnostic-setting and workspace modules exist; workspace component evidence is linked in the [workspace design](log-analytics-workspace-platform.md). |
+| SRC-004 | [Management patterns](../../patterns/management/README.md) | Central monitoring is guidance. Diagnostic-setting and workspace modules exist. Workspace component evidence is linked in the [workspace design](log-analytics-workspace-platform.md). |
 | SRC-005 | [HTTP Data Collector API](https://learn.microsoft.com/en-us/azure/azure-monitor/logs/data-collector-api) | Checked 2026-12-08. Covers end of support and lack of Private Link Scope support. |
 
 The pattern named in the table below is the
@@ -463,7 +463,7 @@ must produce a threat model and risk acceptance. All owners are unassigned.
 
 | Requirements | Pattern and readiness | Platform fit and gap |
 | --- | --- | --- |
-| MON-REQ-001–005 | [Central monitoring](../../patterns/management/central-monitoring.md) and [private workspace](../../patterns/management/private-log-analytics-workspace.md) | Workspace component is buildable with partial controls and recorded Azure evidence; alert rules, action groups and AMPLS composition remain unimplemented. |
+| MON-REQ-001–005 | [Central monitoring](../../patterns/management/central-monitoring.md) and [private workspace](../../patterns/management/private-log-analytics-workspace.md) | Workspace component is buildable with partial controls and recorded Azure evidence. Alert rules, action groups and AMPLS composition remain unimplemented. |
 | MON-REQ-002 | [Network guidance](../../reference-architectures/networking/hub-spoke-landing-zone.md), design. ADR-0001 is Recommended. | Dependency only, not a selected or verified Monitor endpoint pattern. Service support and DNS need validation. |
 
 ## Well-Architected Framework and evidence
@@ -515,7 +515,7 @@ inputs the adopting organisation supplies.
 2. Sign in as a user who should not see the data, then run the same query. It
    works when a positive control confirms the test record exists and the
    unauthorised caller cannot retrieve it. Test both contexts and inherited
-   permissions; empty results alone do not prove the access boundary.
+   permissions. Empty results alone do not prove the access boundary.
 3. Trigger a test condition for the alert. It works when the named responder
    receives the notification.
 
@@ -530,7 +530,7 @@ state, identity, and collection and response paths.
 
 | Requirements | Pattern and component | Root, inputs and evidence |
 | --- | --- | --- |
-| MON-REQ-001–005 | [Central monitoring](../../patterns/management/central-monitoring.md) and [workspace design](log-analytics-workspace-platform.md) | [Workspace example](../../../infra/terraform/examples/log-analytics-workspace/README.md) and component evidence; integrated alert delivery and workload monitoring remain unverified. |
+| MON-REQ-001–005 | [Central monitoring](../../patterns/management/central-monitoring.md) and [workspace design](log-analytics-workspace-platform.md) | [Workspace example](../../../infra/terraform/examples/log-analytics-workspace/README.md) and component evidence. Integrated alert delivery and workload monitoring remain unverified. |
 
 The [control inventory](../../../infra/policy-as-code/README.md) records partial
 workspace controls, not platform-wide enforcement.
@@ -586,7 +586,7 @@ them. No gate or reviewer acceptance has been agreed.
 | MON-OPEN-003 | MON-REQ-002/005 | Threat model, lifecycle controls and risk acceptance missing. | Security and policy owners: assess and test. Date TBD. | Open |
 | MON-OPEN-004 | MON-REQ-001–005 | Workspace and diagnostic-setting components exist. Integrated root, alerts, action groups, AMPLS and operating evidence remain missing. | Repository owner to coordinate engineering and operations. Date TBD. | Open |
 | MON-OPEN-005 | MON-REQ-004 | Usage, pricing, budget and attribution unknown. | Platform and finance owners: estimate and reconcile. Date TBD. | Open |
-| MON-OPEN-006 | MON-REQ-005 | Logical view available; native drawing visual review, shared traceability and reviewer acceptance outstanding. | Repository owner and reviewers. | Open |
+| MON-OPEN-006 | MON-REQ-005 | Logical view available. Native drawing visual review, shared traceability and reviewer acceptance remain outstanding. | Repository owner and reviewers. | Open |
 
 ## Related artefacts and sources
 
@@ -610,7 +610,7 @@ them. No gate or reviewer acceptance has been agreed.
 | Record | Version, provenance and source of truth | Related IDs and owner action |
 | --- | --- | --- |
 | Requirements and MON-DEC-001–007 | This design v0.1, from the request and repository sources above. Enterprise source of truth unverified. | MON-REQ-001–005. Platform owner to agree criteria and decision authority. |
-| Pattern and component | SRC-004. Central monitoring, workspace and diagnostic-setting components exist; alert-rule and action-group modules are missing. | MON-REQ-001–005. Engineering to confirm revision and integration. |
+| Pattern and component | SRC-004. Central monitoring, workspace and diagnostic-setting components exist. Alert-rule and action-group modules are missing. | MON-REQ-001–005. Engineering to confirm revision and integration. |
 | Guardrails and controls | SRC-002 files, working-tree revision unverified. [Control inventory](../../../infra/policy-as-code/README.md). | MON-REQ-002, 004–005. Policy owner to establish applicable coverage. |
 | Deployment, tests and evidence | [11 December workspace test](../../../infra/tests/azure/log-analytics-workspace/evidence-2026-12-11.md) covers only a workspace configuration, lock and drift. No integrated monitoring deployment result. | MON-REQ-001–005. Engineering and operations to supply integration evidence. |
 

@@ -11,10 +11,10 @@ review_by: 2027-06-12
 
 | Field | Value |
 | --- | --- |
-| Maturity | Guidance with one recorded component test; not end-to-end verified |
+| Maturity | Guidance with one recorded component test, without end-to-end verification |
 | Version | 0.1 |
 | Scope | Azure Monitor Logs storage, access, private paths, retention, recovery and cost |
-| Review | Targeted source review, 12 December 2026; independent acceptance outstanding |
+| Review | Targeted source review, 12 December 2026. Independent acceptance outstanding |
 | Owner | Adopting organisation's monitoring platform owner |
 
 ## Purpose and scope
@@ -35,8 +35,8 @@ if its prerequisites and access boundaries fit.
 | --- | --- | --- |
 | LAW-D01: placement and tenancy | One workspace per compatible data, administration and recovery boundary. Split by residency, security, cost attribution or independent recovery when required. | Sharing reduces administration but increases exposure and shared outage impact. |
 | LAW-D02: data authorisation | Require workspace permissions as in the private pattern. Choose resource-context permissions only where resource readers may see associated logs. | Shared sensitive data may require a separate workspace. |
-| LAW-D03: connectivity | Disable public query and ingestion and local auth; use a supported private client path. Assess service-managed diagnostic delivery separately. | A private-only baseline can break incompatible clients or features. |
-| LAW-D04: tables and retention | Retention per data class; Analytics for operational detection. Assess Basic or Auxiliary for appropriate lower-cost use. | Lower ingestion cost can change query, alert and recovery capabilities. |
+| LAW-D03: connectivity | Disable public query and ingestion and local auth and use a supported private client path. Assess service-managed diagnostic delivery separately. | A private-only baseline can break incompatible clients or features. |
+| LAW-D04: tables and retention | Retention per data class. Use Analytics for operational detection. Assess Basic or Auxiliary for appropriate lower-cost use. | Lower ingestion cost can change query, alert and recovery capabilities. |
 | LAW-D05: resilience | Choose region, zone support, recovery paths and deletion protections from the adopter's objectives. | Replication and independent copies cost more and are not interchangeable. |
 | LAW-D06: cost | Forecast volume and query/retention cost. Daily cap only as a safeguard where accepted. | A cap can blind monitoring and is not a hard billing limit. |
 
@@ -97,8 +97,8 @@ records associated with the resource.
 | --- | --- |
 | Workload operator | Narrow table or resource access according to LAW-D02. No blanket shared-workspace read. |
 | Central operations | Explicit access to approved workspaces and tables. Separate change and read permissions. |
-| Security investigator | Restricted security data access; separate workspaces when shared isolation is unproven. |
-| Platform deployer | Narrow management permissions; management rights do not demonstrate data isolation. |
+| Security investigator | Restricted security data access. Use separate workspaces when shared isolation is unproven. |
+| Platform deployer | Narrow management permissions. Management rights do not demonstrate data isolation. |
 | Recovery operator | Independently available authorised permissions at the containing scope. |
 
 The workspace module defaults resource-only permissions and local authentication
@@ -108,8 +108,8 @@ yet the access overview contains contradictory wording about that mode.
 Do not assert row isolation from the mode or condition alone. Test allowed and
 denied queries in both contexts, including inherited roles. Separate sensitive
 workspaces if isolation cannot be demonstrated. Exported data does not retain
-source ABAC conditions; protect destinations separately. Protected tables are
-preview in the access overview; do not rely on them as the only protection.
+source ABAC conditions. Protect destinations separately. Protected tables are
+preview in the access overview. Do not rely on them as the only protection.
 
 ## Private connectivity
 
@@ -140,17 +140,17 @@ table settings are separate.
 
 | Plan | Use | Design constraint |
 | --- | --- | --- |
-| Analytics | Operational detection and interactive queries | Analytics retention up to two years; older retained data requires a search job. |
-| Basic | Eligible lower-touch logs | 30-day query window; check supported query, alert and search operations. |
-| Auxiliary | Appropriate infrequently queried data | Assess separately; not supported by this repository's module or workspace replication. |
+| Analytics | Operational detection and interactive queries | Analytics retention up to two years. Older retained data requires a search job. |
+| Basic | Eligible lower-touch logs | 30-day query window. Check supported query, alert and search operations. |
+| Auxiliary | Appropriate infrequently queried data | Assess separately. The repository's module and workspace replication do not support this plan. |
 
-Specify total retention per table; Microsoft documents up to 12 years. Check
+Specify total retention per table. Microsoft documents up to 12 years. Check
 ingestion, retention, queries, export, replication and alert costs for the actual
 data mix. The module accepts Analytics and Basic and does not expose pricing-tier
 selection. Module validation does not establish all service configurations.
 
 The [daily cap documentation](https://learn.microsoft.com/azure/azure-monitor/logs/daily-cap)
-warns that billable Analytics and Basic ingestion stops at the cap; Auxiliary
+warns that billable Analytics and Basic ingestion stops at the cap. Auxiliary
 is exempt. Excess data can be ingested and billed before enforcement. For
 workspace-based Application Insights the lower of its own and workspace caps
 applies. Forecast peak and incident volumes, filter unnecessary records at
@@ -168,7 +168,7 @@ to select supported regions and zone capabilities.
 | Regional outage | Compare replication, independent dual ingestion and selected export. Replication requires manual switching, excludes Auxiliary and does not automatically replicate alerts. Test secondary paths, DCRs, alerts and switchback. |
 | Soft delete | Recover within 14 days with required write permissions at resource group or subscription. Reinstall solutions and recreate linked services. Verify paths, grants, collection and alerts. |
 | Permanent delete | No recovery. Authorised deletion and a separate retained copy where required. |
-| Retention reduction | Review affected tables and export before apply. Shortening total retention allows a 30-day grace period; strict immediate 30-day purge is irreversible. |
+| Retention reduction | Review affected tables and export before apply. Shortening total retention allows a 30-day grace period. A strict immediate 30-day purge is irreversible. |
 | Terraform replacement | Stop on replacement or destruction. A new workspace is not a backup of the old one. |
 
 See [delete and recover](https://learn.microsoft.com/azure/azure-monitor/logs/delete-workspace).
@@ -179,8 +179,8 @@ point-in-time restore or regional recovery design.
 
 | Concern | Implementation | Evidence and boundary |
 | --- | --- | --- |
-| LAW-STD-002, 003, 005, 006 | Access mode, local auth and public query/ingestion in [module](../../../infra/terraform/modules/management/log-analytics-workspace/README.md) | Settings read back in the 11 December run; no client paths tested. |
-| LAW-STD-007–009, 028 | AMPLS, endpoints, DNS and scope membership | External; not created or tested. |
+| LAW-STD-002, 003, 005, 006 | Access mode, local auth and public query/ingestion in [module](../../../infra/terraform/modules/management/log-analytics-workspace/README.md) | Settings read back in the 11 December run. Client paths were not tested. |
+| LAW-STD-007–009, 028 | AMPLS, endpoints, DNS and scope membership | External dependencies, not created or tested. |
 | LAW-STD-016, 017, 023, 027 | Delete lock, retention, cap and tags | Selected live settings and ordinary delete-lock test passed. |
 | LAW-STD-010, 011, 019, 025 | Query audit, alerts, export and collection | Supply and test separately. |
 | GR-001, GR-003, LAW-STD-016 | Partial Checkov, OPA and Azure Policy controls | Plan checks and as-built results do not prove live policy assignment. |

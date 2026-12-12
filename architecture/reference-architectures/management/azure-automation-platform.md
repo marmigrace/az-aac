@@ -522,7 +522,7 @@ a role on a host identity is exposed to whoever compromises that host.
   approved secret store when you create it. Treat a leaked URL as a credential
   incident: disable it, issue a replacement, update approved callers and test
   that the old URL cannot start a job. Validate the request before privileged
-  actions; keep secrets out of webhook payloads.
+  actions. Keep secrets out of webhook payloads.
 - **Warning:** Terraform stores secret values from configuration, and sensitive
   resource attributes, in state and plan files. Marking a value `sensitive` does
   not remove it [TFS].
