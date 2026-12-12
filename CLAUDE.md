@@ -30,6 +30,8 @@ Run commands from the repository root.
   workflow's list of items awaiting a review, `--check` only warns when it lags)
 - `python scripts/check_stale_not_tested.py` (documents that still say nothing
   was deployed when the register row has an Azure PASS)
+- `python scripts/check_stale_proof.py` (warns when a standard, module or
+  kit changed after its Azure proof date, needs git history)
 - `python scripts/check_plain_writing.py` (`--write` lowers the baseline)
 - `python scripts/check_resource_coverage.py` (`--write` regenerates `COVERAGE.md`)
 - `python scripts/check_pattern_catalogue.py` (`--write` regenerates the

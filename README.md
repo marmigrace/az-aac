@@ -229,7 +229,7 @@ whichever side is wrong, and a person decides which side that is.
 | A resource breaks a rule at runtime | Resource is non-compliant | [Azure Policy compliance](https://learn.microsoft.com/azure/governance/policy/how-to/get-compliance-data) | Definitions exist. This repository does not assign them and has not proved they flag drift |
 | A requirement is reworded | A check fails until someone reviews again | `check_pattern_standards.py`, `check_traceability.py` | Built, in the offline checks |
 | A Microsoft page changes | The cited page no longer supports the claim | A source review, and `check_claims.py` | A weekly workflow runs `check_claims.py` and opens one issue for each document whose page changed. A person updates the document. `sources_checked` gives the date |
-| The Azure proof is out of date | Evidence is older than the change | Nothing | Not built. No check compares the proof date with later changes |
+| The Azure proof is out of date | A standard, module or kit changed after the proof date | `check_stale_proof.py` | Built, in the offline checks. It warns and does not fail yet, because the Azure proof work in issues 39 and 40 is not finished. A change on the proof day does not count |
 
 Reading live state is possible but only partly built. `check_as_built.py` reads
 resources a Terraform run just created. For a long-lived deployment, the
