@@ -165,14 +165,31 @@ requirements. Existing guardrails apply only within their documented scope.
 
 ### Topology and flows
 
-**Diagram placeholder:** create a logical and trust-boundary view of consumer
-identities, the Microsoft Entra dependency, the Azure management plane,
-separately isolated vaults, private endpoint and DNS dependencies, monitoring
-and recovery ownership. Show the direction of management, secret and key
-operations, telemetry and recovery flows. Label recommended and external
-services. No editable source or rendered diagram exists for this platform view.
-The pattern has a
-[logical view of one vault](../../diagrams/private-key-vault-logical.mmd).
+**Logical view.** Guidance only, 12 December 2026. The vault is outside the subnet. Clients resolve its name, obtain a token and reach the data plane over Private Link. The management plane, audit and optional recovery are separate paths.
+[Editable source](../../diagrams/secrets-key-management-platform-logical.mmd). Rendered visual review pending.
+
+```mermaid
+flowchart LR
+  operator["External: vault operator"]
+  consumer["External: workload"]
+  entra["Microsoft Entra ID"]
+  dns["External: private DNS"]
+  subgraph net["Virtual network"]
+    pe["Private endpoint"]
+  end
+  subgraph service["Azure service boundary"]
+    vault["Azure Key Vault"]
+  end
+  monitor["External: approved monitoring destination"]
+  restore["Optional: separately protected recovery vault"]
+  operator -->|"configure via management plane"| vault
+  consumer -->|"request token"| entra
+  consumer -->|"resolve vault name"| dns
+  consumer -->|"authorised data request"| pe
+  pe -->|"Private Link"| vault
+  vault -->|"audit records"| monitor
+  vault -.->|"approved object backup and restore"| restore
+```
 
 A private endpoint is a private IP address in your virtual network that
 connects to the vault. The data plane is the interface for reading and using
@@ -299,8 +316,10 @@ that works, at vault scope.
 - Record a backup decision for each vault. Microsoft's pages conflict: the
   secure Key Vault guidance says to enable backup (K-S02), while the
   [backup page](https://learn.microsoft.com/en-us/azure/key-vault/general/backup)
-  limits secret backup to a critical business need. A backup copy cannot be
-  revoked.
+  limits secret backup to a critical business need. An independently restored
+  key remains usable even if the original is disabled or deleted. A backup
+  copy cannot be revoked. Restrict backup and restore permissions separately
+  from routine cryptographic operations and alert on their use.
 
 ### Control plane API version retirement
 
@@ -404,7 +423,17 @@ product-specific behaviour still need primary-source verification.
   consistent with backup and restore, and their own application failover
   (K-S07). This design does not include one.
 - Backups restore only to a vault in the same subscription and Azure geography
-  (K-S07).
+  (K-S07). They are encrypted blobs, not portable plaintext recovery exports.
+- The [backup page](https://learn.microsoft.com/azure/key-vault/general/backup)
+  states that each key, secret or certificate must be backed up individually;
+  there is no single vault-wide backup operation. More than 500 past versions
+  of an object are not supported for backup. Rotation during a backup may
+  produce inconsistent snapshots and throttling can fail the operation.
+- For a critical recovery design, inventory the object versions and consuming
+  services, coordinate rotation, record failed objects, protect the backup
+  location from the routine vault operators, and rehearse a restore and a
+  consumer transaction. A different subscription or geography needs a separate
+  supported recovery design. Do not promise a vault-wide consistent restore.
 
 ## Operating model and consumer lifecycle
 
@@ -454,9 +483,9 @@ The [coverage register](../../standards/all-resources/coverage.yaml) records
 partial Key Vault controls for GR-001 and GR-003, and none for GR-002.
 [Requirement controls](../../../infra/policy-as-code/KeyVault.md#requirement-controls)
 also check the firewall bypass, role-based access control and purge protection on
-a plan. No commands were run for this document. No test
-revision or result is recorded, and no live assignment or enforcement is
-evidenced. Coordinate controls through the repository owner. A matching ID alone
+a plan. No commands were run for this document review. The linked Azure test
+and diagnostics evidence record component results; they do not prove live
+Azure Policy assignment or consumer-path enforcement. Coordinate controls through the repository owner. A matching ID alone
 is not coverage.
 
 ## Promotion gates and acceptance

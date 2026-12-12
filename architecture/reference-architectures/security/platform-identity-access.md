@@ -11,7 +11,7 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Maturity | Guidance. Not deployed |
+| Maturity | Guidance. Managed identity component test recorded; tenant-wide platform not verified |
 | Version | 0.1 |
 | Domain | Security and identity, governance, networking and management |
 | Owner | Identity platform owner, recommended. Accountability unverified |
@@ -49,9 +49,14 @@ Terms used here:
 
 ## Start here
 
-No identity pattern or deployment code exists yet. The
-[pattern catalogue](../../pattern-catalogue.md#security-identity-standard) lists
-it as planned. You can still do the steps below by hand.
+Start with the [managed identity standard](../../standards/managed-identity.md),
+[one-workload pattern](../../patterns/security/user-assigned-managed-identity.md),
+and [runbook](../../runbooks/managed-identity.md). The module and example root
+create a user-assigned identity, optional lock and federated credentials; they
+do not create target role assignments. The [11 December Azure test](../../../infra/tests/azure/managed-identity/evidence-2026-12-11.md)
+verified resource configuration, delete-lock enforcement and tag drift correction.
+It did not establish a working workload token exchange, target authorisation,
+tenant-wide MFA, PIM or emergency access. Follow the steps below for those gaps.
 
 ### Act on these warnings first
 
@@ -192,18 +197,43 @@ stated scope. They do not prove a control is deployed.
 | I-R01–I-R06, I-D01–I-D04 | This design v0.1. Recommended local traceability, not a shared automated model. | I-S01–I-S13, tables below. | Identity architect. Owner confirmation and review pending. |
 | GR-002, GR-003 | Repository guardrail files, revision unrecorded. | I-R03, I-R06, lifecycle table below. | Security and policy owners. Actual coverage and revision pending. |
 | Identity candidate | ADR catalogue, not an ADR number or approval. | I-D01–I-D03. | Architecture and identity decision owners to confirm. Consequential ADR needed. |
-| Pattern, deployment and evidence | No identity pattern or identity deployment root documented. The only security pattern is private Key Vault (guidance). Tested revision and evidence absent. | I-R01–I-R06, pattern and deployment tables below. | Engineering and identity owners to provide records. |
+| Pattern, deployment and evidence | Managed identity standard, pattern, module, example, runbook and [11 December test evidence](../../../infra/tests/azure/managed-identity/evidence-2026-12-11.md). | I-R01–I-R06; component evidence only. | Engineering and identity owners validate tenant controls and workload integrations separately. |
 
 ## Platform architecture
 
 ### Topology and flows
 
-**Diagram placeholder:** create a logical trust-boundary view showing human
-operators and workload identities, the external identity provider, the Azure
-management plane, service data planes, governance and monitoring. Label
-recommended elements, direction, responsibilities and access boundaries. Show
-emergency access and credential fallback without sensitive identifiers.
-Editable source and rendered diagram do not yet exist.
+**Logical view.** Guidance only, 12 December 2026. The view separates authentication from scoped management and data-plane authorisation. Dashed paths are optional.
+[Editable source](../../diagrams/platform-identity-access-logical.mmd). Rendered visual review pending.
+
+```mermaid
+flowchart LR
+  subgraph actors["External and workload actors"]
+    human["Human operator"]
+    emergency["Emergency administrator"]
+    host["Workload host or pipeline"]
+  end
+  subgraph directory["Microsoft Entra tenant"]
+    entra["Microsoft Entra ID"]
+    trust["Managed identity or federated trust"]
+  end
+  subgraph targets["Azure resource boundaries"]
+    arm["Management plane"]
+    api["Target data plane"]
+    fallback["Optional: Key Vault credential fallback"]
+  end
+  monitor["External: monitored audit destination"]
+  human -->|"authenticate"| entra
+  emergency -->|"independent MFA path"| entra
+  host -->|"request workload token"| trust
+  trust -->|"exchange or issue token"| entra
+  human -->|"scoped management request"| arm
+  host -->|"token and authorised operation"| api
+  host -.->|"approved fallback only"| fallback
+  entra -->|"identity audit"| monitor
+  arm -->|"management audit"| monitor
+  api -->|"service audit"| monitor
+```
 
 1. A human requests an identity and scoped access. The identity provider
    authenticates, then the target management or service interface separately
@@ -225,8 +255,11 @@ Editable source and rendered diagram do not yet exist.
 | Workload trust | Reduce persistent credentials, I-R01, I-R03. | Managed identity or federation subject to support, with fallback to managed secrets. Fallback secrets follow the [Key Vault standard](../../standards/key-vault.md). | Identity and consumer owners. Compatibility unverified. |
 | Audit and operations | Access events, response and recovery, I-R02, I-R04–I-R06. | Monitoring, retention, support and emergency procedures. | Security and operations owners. Agreement missing. |
 
-No resource standard exists for identity resources such as managed identities.
-The [standards index](../../standards/README.md) lists what is written.
+The [managed identity standard](../../standards/managed-identity.md) applies to
+that resource, not to every tenant-wide identity capability. MI-STD-001 restricts
+identity reuse to a single workload and environment, with the documented exception
+for resources of the same workload. MI-STD-002 and MI-STD-003 govern scoped grants
+and attachment privileges.
 
 ### Enterprise integration
 
@@ -257,7 +290,7 @@ isolation (I-S07).
 
 | Choose | When |
 | --- | --- |
-| User-assigned (default) | Access must exist before deployment or survive resource replacement. Several resources need the same permissions. Resources are created and deleted often. |
+| User-assigned (default) | Access must exist before deployment or survive resource replacement. Resources are created and deleted often. Share only within one workload and environment, subject to MI-STD-001. |
 | System-assigned | One resource needs its own identity. Permissions must end with the resource. Logs must show which resource acted. |
 
 If a workload must act as an Entra application, use a user-assigned managed
@@ -267,8 +300,10 @@ registration must be in the same tenant. The credential replaces a client secret
 or certificate. An application or a user-assigned managed identity accepts at
 most 20 federated identity credentials in total (I-S12).
 
-Sharing an identity shares its permissions. Name an owner, grant least
-privilege and remove unused identities and role assignments. Role assignments
+Sharing an identity shares its permissions. Use a separate identity per workload
+and environment as required by MI-STD-001; matching permissions alone do not
+justify crossing those boundaries. Name an owner, grant least privilege and
+remove unused identities and role assignments. Role assignments
 are not deleted automatically when either identity type is deleted (I-S07).
 Service support must be checked for each integration.
 
@@ -377,7 +412,11 @@ Removing a role, group membership or trust can leave access working for a time
   built-in role with data actions at management group scope can take several
   hours.
 - A change to a managed identity's group or role membership can take several
-  hours. You cannot force its token to refresh before expiry.
+  hours. The underlying token cache is per resource URI for around 24 hours;
+  you cannot force a refresh before expiry (I-S07). Where timely permission
+  changes matter, Microsoft recommends direct permission assignments to the
+  identity rather than group membership changes. This does not guarantee
+  immediate revocation; exercise target-side containment.
 - An access token already issued can stay valid until it expires. It can be
   revoked early only where the application supports continuous access
   evaluation.
@@ -399,7 +438,11 @@ itself.
    fails.
 4. Recreate federated trusts, and update any trust that names the old principal
    ID.
-5. Run the [integration checks](#how-to-tell-an-integration-works).
+5. Reattach the recreated user-assigned identity to each approved host, update
+   any configuration that selects its old identifiers, and verify the new
+   principal's exact target permissions. Run the [integration checks](#how-to-tell-an-integration-works)
+   with the actual workload identity, including a denied operation. Do not
+   treat a successful Terraform apply as proof of token exchange.
 
 Mandatory MFA for emergency accounts and automation is covered in
 [Start here](#act-on-these-warnings-first) (I-S05, I-D02, I-D03).
@@ -436,8 +479,8 @@ one. The mitigations below are recommendations, not evidence of protection.
 
 | Requirement | Pattern and readiness | Platform fit | Dependencies and gap |
 | --- | --- | --- | --- |
-| I-R01–I-R05 | No identity pattern. The [pattern catalogue](../../pattern-catalogue.md#security-identity-standard) lists it as planned. | Identity and trust building blocks need a service-level pattern. | Identity and engineering owners to define interfaces, tests and controls. No reusable component. |
-| I-R03 | [Private Key Vault pattern](../../patterns/security/private-key-vault.md), the only entry in [security patterns](../../patterns/security/README.md). Guidance. A Terraform module exists, with no policy controls and no Azure test. | Secret store for credential fallback. See also the [secrets platform design](secrets-key-management-platform.md). | No supported or deployed secret-store contract yet. |
+| I-R01–I-R05 | [User-assigned managed identity](../../patterns/security/user-assigned-managed-identity.md), buildable; one component test recorded. | Workload identity, lock and optional federated credentials. | Target grants, real token exchange, human access and tenant controls are separate. |
+| I-R03 | [Private Key Vault pattern](../../patterns/security/private-key-vault.md), module, partial controls and [component test evidence](../../../infra/tests/azure/key-vault/evidence-2026-12-11.md). | Secret store for approved credential fallback. See the [secrets platform design](secrets-key-management-platform.md). | Consumer permissions, private reachability and secret lifecycle require separate tests. |
 
 ## Well-Architected Framework and evidence
 
@@ -451,7 +494,7 @@ primary-source verification.
 | Reliability | I-R04, I-D03. Exercise evidence missing. | Entra ID is a single point of failure with no workaround during its outage. Emergency path recovery targets TBD. | I-S02, I-S08. |
 | Security | I-R01–I-R03, I-D01–I-D02. | Privilege restrictions versus operational delay. No tenant control evidence. | I-S02. |
 | Cost Optimization | I-R06, I-D04. No cost baseline. | Paid licences, log storage and support add cost. Amounts unverified. | I-S01, I-S04, I-S11. Service pricing unverified. |
-| Operational Excellence | I-R02, I-R05, I-D04. No runbooks for identity. | Central audit supports response but increases dependencies. | I-S02 for audited access. |
+| Operational Excellence | I-R02, I-R05, I-D04. Managed identity runbook available; tenant-wide procedures not verified. | Central audit supports response but increases dependencies. | I-S02 for audited access. |
 | Performance Efficiency | I-R05–I-R06, I-D02. No load evidence. | Token acquisition and trust dependencies may affect consumers. Limits unverified. | I-S01. Product limits require verification. |
 
 ## Operating model and consumer lifecycle
@@ -466,30 +509,28 @@ primary-source verification.
 
 ## Deployment and guardrails
 
-There is no documented identity deployment root, component or version for this
-capability. The
-[reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md)
-is scaffolding only. Future engineering must agree protected backend and state
-ownership, deployment identity, versioned inputs, testing and recovery. State
-and plans may be sensitive. Flat independent modules and cross-domain
-composition only in that landing-zone root remain repository constraints.
+The [managed identity module](../../../infra/terraform/modules/security/managed-identity/README.md)
+and [example root](../../../infra/terraform/examples/managed-identity/README.md)
+cover the resource, lock and federated credentials. The adopting organisation
+supplies role assignments, workload attachment, trust and tenant-wide controls.
+Keep plans and state protected.
 
 | Requirement | Pattern and component | Root or entrypoint | Inputs and evidence |
 | --- | --- | --- | --- |
-| I-R01–I-R06 | No documented identity pattern or component. | None identified. Landing zone not runnable. | Tenant, roles, trusts, state, versions and test results unverified. Engineering owner. |
+| I-R01–I-R06, applicable MI-STD controls | [One-workload identity](../../patterns/security/user-assigned-managed-identity.md) | [Managed identity example](../../../infra/terraform/examples/managed-identity/README.md) | [11 December test](../../../infra/tests/azure/managed-identity/evidence-2026-12-11.md) exercised configuration, lock and tag drift. No workload exchange, grant or tenant policy test claimed. |
 
-The [coverage register](../../standards/all-resources/coverage.yaml) records
-what is automated. Every control there is partial or absent, and none has been
-verified in Azure.
+The [coverage register](../../standards/all-resources/coverage.yaml) records partial
+control coverage. It is not proof of live Azure Policy assignment.
 
 | Requirement and guardrail | Checkov | OPA and unit tests | Azure Policy and assignment | Coverage, evidence and owner |
 | --- | --- | --- | --- | --- |
 | I-R03, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md): transport and secure identity fallback | No identity-platform check identified. Service checks exist for PostgreSQL, Event Hubs and ACR. | No identity-platform policy or test identified. Service policies and tests exist for PostgreSQL, Event Hubs and ACR. | No identity-platform definition. Service definitions exist for PostgreSQL, Event Hubs and ACR. No assignment evidence. | The PostgreSQL control checks that secure transport is required and the minimum TLS version is 1.2 or higher. It checks transport only, not identity trusts or grants. The Event Hubs control checks that local authentication is disabled and no shared access rules exist, plus minimum TLS 1.2. It does not check role assignments. The [ACR admin check](../../../infra/policy-as-code/ACR.md) is ACR-only and does not check identity trusts, grants, TLS or secrets. Identity, security and policy owners must verify manually and commission controls. |
-| I-R06, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md): taggable resources | No identity-specific check identified. | No identity-specific policy or test identified. | No relevant definition or assignment evidence. | Tag checks for AKS, PostgreSQL, Event Hubs, [VNet](../../../infra/policy-as-code/VNet.md) and [ACR](../../../infra/policy-as-code/ACR.md) are resource-scoped partial checks, not Entra or other resource coverage. Key Vault has none. Confirm tag support and allocation. Governance and policy owners. |
+| I-R06, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md): taggable resources | Managed identity tag check exists. | Matching rule and tests exist. | Managed identity tag definition exists; assignment not verified. | Partial. Azure test detected and corrected owner-tag drift (MI-STD-019). It did not prove Azure Policy enforcement or approved tag values. |
 | Applicable network dependencies, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | No identity-path check identified. | No identity-path policy or test identified. | No relevant definition or assignment evidence. | Service network checks, such as the ACR public-access check, are not identity network-path coverage. Network and policy owners verify relevant flows separately. |
 
-No commands were run. No test revision or result is available, and live
-assignment or enforcement is not evidenced. Coordinate controls through the
+No commands were run for this architecture review. The linked component test
+records its tested revision and result; tenant and workload enforcement are
+not evidenced. Coordinate controls through the
 repository owner. Do not infer them from a guardrail or similarly named file.
 
 ## Promotion gates and acceptance
@@ -524,8 +565,8 @@ general deployability.
 | --- | --- | --- | --- | --- | --- |
 | I-O01 | I-R01–I-R06, I-D01–I-D04 | No accepted requirements, service contract, targets or decision authority. | Repository and identity owners. | Agree requirements, owners and ADR. Date TBD. | Open |
 | I-O02 | I-R01–I-R04, I-T01–I-T03 | Product support, emergency access, threat model and residual risk not verified. | Security and identity owners. | Request evidence-verifier to check current primary sources. Exercise controls and record acceptance. Date TBD. | Open |
-| I-O03 | I-R02, I-R05–I-R06 | No runbooks, capacity, monitoring or lifecycle agreements. | Operations and consumer owners. | Agree and rehearse. Evidence and date TBD. | Open |
-| I-O04 | I-R01–I-R06, GR-001–GR-003 | No relevant identity implementation, complete controls or test and assignment evidence. | Engineering and policy owners via repository owner. | Define scope, test revision and coverage. Separately authorise any Azure validation. | Open |
+| I-O03 | I-R02, I-R05–I-R06 | Managed identity runbook exists; tenant-wide capacity, monitoring and lifecycle agreements missing. | Operations and consumer owners. | Agree and rehearse. Evidence and date TBD. | Open |
+| I-O04 | I-R01–I-R06, GR-001–GR-003 | Managed identity component and partial tests exist; target grants, tenant controls and live policy assignment need evidence. | Engineering and policy owners via repository owner. | Define scope, test revision and coverage. Separately authorise any Azure validation. | Open |
 | I-O05 | I-R01–I-R06 | Figure, service guide and shared traceability model missing. | Architecture owner. | Request diagram and agree model and source of truth. Date TBD. | Open |
 | I-O06 | I-R04, I-D03, I-T02 | Azure resource access for emergency accounts and immediate containment steps for each target are not designed. | Identity operations, security and resource owners. | Decide, then test. Date TBD. | Open |
 
@@ -538,7 +579,7 @@ general deployability.
   [secrets platform design](secrets-key-management-platform.md).
 - [Key Vault standard](../../standards/key-vault.md) and
   [Key Vault runbook](../../runbooks/key-vault.md), for the credential fallback.
-- No workload composition or deployment evidence identified.
+- Managed identity component evidence is linked above; no end-to-end tenant or workload integration proof.
 - [Microsoft identity and access guidance](https://learn.microsoft.com/en-us/azure/well-architected/security/identity-access):
   checked 2026-12-08 as described in I-S02. Not independently verified.
 - [I-S05] — [Mandatory multifactor authentication](https://learn.microsoft.com/en-us/entra/identity/authentication/concept-mandatory-multifactor-authentication):

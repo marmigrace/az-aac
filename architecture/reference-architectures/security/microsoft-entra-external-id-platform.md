@@ -217,7 +217,8 @@ visually inspected.
 ```mermaid
 flowchart LR
   customer["External: customer or business customer"]
-  app["External: application"]
+  app["External: application client"]
+  api["External: protected API; validates access and account permissions"]
   admins["External: identity administrators"]
   proxy["Optional: custom domain reverse proxy"]
   subgraph tenant["Trust boundary: external tenant"]
@@ -232,6 +233,8 @@ flowchart LR
   end
   customer -->|"use"| app
   app -->|"request sign-in"| signin
+  signin -->|"issue tokens via sign-in flow"| app
+  app -->|"access token and request"| api
   customer -->|"authenticate, default domain"| signin
   customer -.->|"authenticate, custom domain"| proxy
   proxy -.->|"forward"| signin
@@ -244,13 +247,14 @@ flowchart LR
   classDef notincode stroke-width:4px
   classDef external stroke-width:1px,stroke-dasharray:5 5
   class signin,directory notincode
-  class customer,app,admins,proxy,extension,idp,billing,monitor external
+  class customer,app,api,admins,proxy,extension,idp,billing,monitor external
 ```
 
 Text view: a customer uses an application, which sends them to sign up or sign
 in at the external tenant. They reach it on the default domain or through a
-custom domain proxy. A flow may call a public extension API or use an external
-identity provider. The tenant is billed through a workforce tenant subscription,
+custom domain proxy. The application presents an access token to its API, which
+checks the caller and account permissions. A flow may call a public extension
+API or use an external identity provider. The tenant is billed through a workforce tenant subscription,
 which can also receive logs. Workforce B2B collaboration is not shown.
 
 ### Components, standards and interfaces
@@ -339,6 +343,15 @@ With Microsoft-hosted sign-in, the first factor limits the
   with rollout finishing in early December 2026. Confirm it in your tenant.
 - SMS cannot be a first factor.
 
+### Machine-to-machine access
+
+External ID client-credentials access uses the M2M Premium add-on; it is not
+included merely by configuring customer sign-in. A backend can authenticate
+with a certificate or client secret (EID-SRC-003). Confirm the add-on entitlement,
+per-client credential lifecycle and cost before offering this variant. Grant
+only the app roles needed by that backend and test that app-only tokens cannot
+access user-only operations.
+
 ### Location
 
 Data is held in
@@ -363,6 +376,10 @@ A custom domain puts a reverse proxy in the sign-in path.
   Have the proxy remove or overwrite the incoming header. How to do that is
   unverified. Do not rely on IP-based Conditional Access until you have tested
   it (EID-OPEN-010).
+- The proxy is not the application authorisation boundary. Until the default
+  domain is blocked, test the direct sign-in path as well as the proxy path.
+  After blocking, test each supported flow and certificate renewal, and record
+  a support-assisted recovery route before relying on this configuration.
 - Web application firewall (WAF) managed rules are
   [not officially supported with custom domains](https://learn.microsoft.com/entra/external-id/customers/how-to-custom-url-domain)
   because they can cause false positives (EID-SRC-017). Use custom rules, and
@@ -477,6 +494,25 @@ configuration, application secrets and logs. Trust boundaries are:
 - administrator and automation to management
 
 A formal threat model and risk acceptance are missing.
+
+### Authorise requests at the application API
+
+Successful customer sign-in does not grant access to every customer record or
+API operation. The resource API, not the browser or mobile client, validates
+its access token using a supported library. Validate signature, issuer,
+expiry and audience; then enforce the allowed tenant, subject, authorised
+client and delegated scope or application role for the operation. Reject ID
+tokens as API authorisation. Use the immutable tenant and object identifiers
+as the directory identity key, not email addresses or usernames, and bind that
+identity to the application's own customer-account permissions. Never derive
+authorisation from a client-supplied account identifier alone. See
+[access tokens](https://learn.microsoft.com/entra/identity-platform/access-tokens)
+and [claims validation](https://learn.microsoft.com/entra/identity-platform/claims-validation).
+
+Test missing, expired and wrong-audience tokens, wrong tenant and client,
+insufficient scopes, app-only tokens on user-only routes, and two customers
+attempting to read each other's data. Deny every unauthorised request at the
+API even when the reverse proxy allows it.
 
 Directory data is
 [signed and encrypted in transit between datacentres in a scale unit](https://learn.microsoft.com/entra/fundamentals/data-protection-considerations)

@@ -165,22 +165,36 @@ Privileged operators manage configuration through an identity boundary. A
 separately owned telemetry boundary holds audit and incident records. Verify the
 collection method, coverage, permissions and delivery paths for each resource.
 
-Logical view, guidance maturity, owner unverified, 2026-12-08. It shows who sends
-what to whom among recommended and external parts. It shows no deployed
-component or enforced control, and coverage is unknown. It has not been rendered
-or visually inspected.
+**Logical view.** Guidance only, 12 December 2026. Posture findings and optional paid workload-protection alerts reach responders through separate capabilities; the scope and signals need verification.
+[Editable source](../../diagrams/cloud-security-posture-threat-protection-platform-logical.mmd). Rendered visual review pending.
 
 ```mermaid
 flowchart LR
-  gov["External: governance and inventory"] -->|scopes| svc["Recommended: Defender for Cloud"]
-  ops["Privileged operators"] -->|configure| svc
-  res["Consumer resources, coverage unknown"] -->|assessment data and signals| svc
-  svc -->|findings and alerts| soc["External: security operations"]
-  svc -.->|optional export| tel["External: telemetry or SIEM"]
-  soc -->|route findings| own["External: resource owners"]
-  own -->|fix| res
-  own -->|evidence or exception request| soc
+  gov["External: governance and inventory"]
+  ops["Privileged operator"]
+  subgraph scope["Approved subscription scope"]
+    res["Consumer resources"]
+  end
+  subgraph svc["Microsoft Defender for Cloud"]
+    posture["Posture assessment"]
+    protect["Optional: paid workload protection plans"]
+  end
+  soc["External: security operations"]
+  tel["Optional: telemetry or SIEM"]
+  own["External: resource owner"]
+  gov -->|"approved scope"| posture
+  ops -->|"configure plans"| protect
+  res -->|"configuration and inventory"| posture
+  res -.->|"supported workload signals"| protect
+  posture -->|"findings"| soc
+  protect -.->|"threat alerts"| soc
+  soc -.->|"export selected records"| tel
+  soc -->|"route findings"| own
+  own -->|"remediate"| res
+  own -->|"return evidence"| soc
 ```
+
+Security operations routes findings to owners, who return remediation evidence. The optional export path needs separate delivery testing.
 
 ### Components, standards and interfaces
 
@@ -254,7 +268,7 @@ workbooks and checks against the Microsoft cloud security benchmark
 
 | Plan (CSP-SRC-004) | What it covers |
 | --- | --- |
-| Defender CSPM | Advanced posture, such as agentless vulnerability scanning, data-aware posture and attack paths. This is posture, not alerting. |
+| Defender CSPM | Advanced posture, such as agentless vulnerability scanning, data-aware posture and attack paths. Do not count findings as proof of runtime threat detection. |
 | Defender for Servers | Windows and Linux machines |
 | Defender for Containers | Kubernetes clusters and nodes, and container vulnerability assessment |
 | Defender for Resource Manager | Resource management operations |
@@ -264,6 +278,14 @@ workbooks and checks against the Microsoft cloud security benchmark
 | Defender for Key Vault | Key vaults |
 | Defender for APIs | APIs |
 | AI services | Generative AI applications |
+
+For Container Apps and Container Instances, [serverless container posture](https://learn.microsoft.com/azure/defender-for-cloud/posture-for-serverless-containers)
+requires Defender CSPM, and full feature coverage also needs registry access.
+It is posture only, not runtime threat detection or active response. Check
+supported cloud, registry access, discovery and actual vulnerability findings.
+Record the remaining runtime-detection gap and compensate with appropriate
+application and platform telemetry. For AKS, verify the protection components
+and observed signals separately from the subscription plan setting.
 
 New subscriptions get DNS alerts through Defender for Servers Plan 2. Existing
 standalone Defender for DNS subscriptions can continue (CSP-SRC-004).
@@ -293,8 +315,12 @@ You can move Azure plan management to the Defender portal. This is in preview
 - standalone Defender for DNS is not carried forward
 
 Whether a move can be reversed is unverified. Treat it as one-way until you
-confirm otherwise. Record current plan settings and get cost owner approval
-first. A tenant-level plan setting in the Defender portal moves all connected
+confirm otherwise. Before moving, export current per-resource settings and
+exceptions and model the subscription-wide inherited coverage and DWU costs.
+Obtain cost and security owner approval for every affected subscription, including
+resources previously excluded. Review the new configuration and reconcile it
+against inventory and the usage report after migration; a resource-level
+exception cannot be assumed to survive. A tenant-level plan setting in the Defender portal moves all connected
 environments automatically. Moving all management also stops you managing those
 capabilities in the Azure portal. Plan management there needs a Microsoft Entra
 role or Defender permission, not only an Azure role. See
@@ -347,7 +373,11 @@ Enabling a plan can change workloads (CSP-SRC-005, 007). For each plan, record:
 3. Where its data goes and who can read it.
 4. That affected consumers approve the change.
 
-Behaviour of other plans is unverified here.
+Behaviour of other plans is unverified here. Record, per resource type and plan,
+whether the capability is available, configured, collecting data, delivering a
+finding or alert, and assigned to a responder. Verify a representative real
+signal through the full path. A sample alert proves routing, not sensor coverage.
+Reconcile new resources and inherited settings with the approved inventory.
 
 ### Decisions the adopting organisation must make
 
@@ -388,7 +418,7 @@ recommendations.
 | Requirement | Pattern and readiness | Platform fit | Dependencies and gap |
 | --- | --- | --- | --- |
 | CSP-REQ-001–005 | `security-defender-standard` is planned in the [pattern catalogue](../../pattern-catalogue.md). The [security patterns](../../patterns/security/README.md) include no posture or threat protection pattern. | Platform defines coverage and response contracts. | Security and engineering owners define posture and protection patterns, variants, tests and controls. |
-| CSP-REQ-003 | [Identity design](platform-identity-access.md) and [secrets design](secrets-key-management-platform.md) are not golden (approved, reusable) patterns. The [Key Vault pattern](../../patterns/security/private-key-vault.md) is guidance with a Terraform module, no policy controls and no Azure test. | Potential access and credential dependencies. | Agreements, service-specific support and implementation unverified. |
+| CSP-REQ-003 | [Identity design](platform-identity-access.md) and [secrets design](secrets-key-management-platform.md) link to buildable components, partial controls and recorded component tests. | Potential access and credential dependencies. | Defender integration, permissions, actual coverage and response are not established by those tests. |
 
 ## Well-Architected Framework and evidence
 

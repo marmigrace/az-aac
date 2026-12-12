@@ -2816,6 +2816,7 @@ candidates:
     checked_on: 2026-12-08
     cited_in:
       - architecture/standards/container-apps.md
+      - architecture/reference-architectures/security/cloud-security-posture-threat-protection-platform.md
   - url: "https://learn.microsoft.com/azure/deployment-environments/deployment-environments-retirement-guide"
     cited_in:
       - architecture/reference-architectures/compute/azure-devtest-labs-platform.md
@@ -6510,3 +6511,11 @@ candidates:
     checked_on: 2026-12-12
     cited_in:
       - architecture/reference-architectures/data/database-engines-on-azure-vms-platform.md
+  - url: "https://learn.microsoft.com/entra/identity-platform/access-tokens"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+  - url: "https://learn.microsoft.com/entra/identity-platform/claims-validation"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md

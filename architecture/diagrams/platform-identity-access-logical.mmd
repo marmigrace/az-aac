@@ -1,0 +1,26 @@
+flowchart LR
+  subgraph actors["External and workload actors"]
+    human["Human operator"]
+    emergency["Emergency administrator"]
+    host["Workload host or pipeline"]
+  end
+  subgraph directory["Microsoft Entra tenant"]
+    entra["Microsoft Entra ID"]
+    trust["Managed identity or federated trust"]
+  end
+  subgraph targets["Azure resource boundaries"]
+    arm["Management plane"]
+    api["Target data plane"]
+    fallback["Optional: Key Vault credential fallback"]
+  end
+  monitor["External: monitored audit destination"]
+  human -->|"authenticate"| entra
+  emergency -->|"independent MFA path"| entra
+  host -->|"request workload token"| trust
+  trust -->|"exchange or issue token"| entra
+  human -->|"scoped management request"| arm
+  host -->|"token and authorised operation"| api
+  host -.->|"approved fallback only"| fallback
+  entra -->|"identity audit"| monitor
+  arm -->|"management audit"| monitor
+  api -->|"service audit"| monitor

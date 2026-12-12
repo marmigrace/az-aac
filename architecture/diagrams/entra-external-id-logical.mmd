@@ -1,6 +1,7 @@
 flowchart LR
   customer["External: customer or business customer"]
-  app["External: application"]
+  app["External: application client"]
+  api["External: protected API; validates access and account permissions"]
   admins["External: identity administrators"]
   proxy["Optional: custom domain reverse proxy"]
   subgraph tenant["Trust boundary: external tenant"]
@@ -15,6 +16,8 @@ flowchart LR
   end
   customer -->|"use"| app
   app -->|"request sign-in"| signin
+  signin -->|"issue tokens via sign-in flow"| app
+  app -->|"access token and request"| api
   customer -->|"authenticate, default domain"| signin
   customer -.->|"authenticate, custom domain"| proxy
   proxy -.->|"forward"| signin
@@ -27,4 +30,4 @@ flowchart LR
   classDef notincode stroke-width:4px
   classDef external stroke-width:1px,stroke-dasharray:5 5
   class signin,directory notincode
-  class customer,app,admins,proxy,extension,idp,billing,monitor external
+  class customer,app,api,admins,proxy,extension,idp,billing,monitor external

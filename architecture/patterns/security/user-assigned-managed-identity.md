@@ -11,8 +11,10 @@ Buildable, version 0.3, 2026-12-10. Owning role: identity and security owner
 (a generic role, recommended, not appointed, and not the Azure Owner role). A
 [module](../../../infra/terraform/modules/security/managed-identity/README.md), an
 [example root](../../../infra/terraform/examples/managed-identity/README.md) and a
-tag control for GR-003 exist. Nothing has been planned, deployed or tested in
-Azure. The tests use mock providers. The Microsoft Learn pages were partly
+tag control for GR-003 exist. The mock-provider tests are separate from the
+[11 December Azure component test](../../../infra/tests/azure/managed-identity/evidence-2026-12-11.md),
+which verified deployment settings, lock enforcement and owner-tag drift.
+It did not exchange a workload token or test target authorisation. The Microsoft Learn pages were partly
 checked on 2026-12-09 and there are no claims files yet, so `sources_checked`
 stays null. Statements marked unverified are still unchecked, and the
 [Gaps and limits](#gaps-and-limits) section lists them. Lines named MI-STD-nnn
@@ -176,8 +178,9 @@ to check on it (inferred, untested, see [Gaps and limits](#gaps-and-limits)).
 
 ## Build it
 
-No step has been tested in Azure. The example root and module exist and their tests
-use mock providers. On 2026-12-09 the verifier
+The example root and module have mock-provider tests and the linked Azure
+component test. The manual integration and recovery steps below still require
+separate rehearsal. On 2026-12-09 the verifier
 confirmed on Learn the flags of the show command, the federated credential list
 command, `az lock list` and `az role assignment list`, as written in the
 commands below. It did not confirm the `--query` property names. No command was run.
