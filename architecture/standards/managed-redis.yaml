@@ -1,0 +1,227 @@
+# Persistence alone cannot recover corrupted data. Joining an existing cache to a replication group clears its data.
+# Azure Managed Redis only. Legacy Azure Cache for Redis instances need their own migration plan.
+# The source date covers the evidence in the companion claims file. Adoption needs a workload review.
+version: 2
+resource: Managed Redis
+sources_checked: '2026-12-13'
+review_by: '2027-06-13'
+requirements:
+  - id: AMR-STD-001
+    topic: network
+    level: must
+    statement: Use a private endpoint for cache clients.
+    rationale: Public access exposes the cache to connections outside the workload boundary.
+    verify: Resolve the cache name from the application network. Confirm the connection uses the approved endpoint.
+    basis: microsoft-recommends
+    waf:
+      - SE:06
+    source: https://learn.microsoft.com/en-us/azure/redis/private-link
+    gap: No end-to-end network test for this path.
+  - id: AMR-STD-002
+    topic: network
+    level: must
+    statement: Disable public network access to the cache.
+    rationale: A public route allows connection attempts from outside the trusted network.
+    verify: Inspect the access setting. Confirm that an external connection fails while a private client succeeds.
+    basis: our-choice
+    waf:
+      - SE:06
+    source: https://learn.microsoft.com/en-us/azure/redis/secure-azure-managed-redis
+    default:
+      value: false
+      input: public_network_access
+      source: our-choice
+      note: Keep the data path inside approved networks.
+    exception: For essential public access, record a GR-001 exception with safeguards, approver and expiry.
+    gap: No end-to-end network test for this path.
+  - id: AMR-STD-003
+    topic: identity
+    level: must
+    statement: Use Entra ID for cache access.
+    rationale: Shared keys conceal which workload made a request.
+    verify: Inspect data access assignments. Test access with an authorised identity and a denied identity.
+    basis: microsoft-recommends
+    waf:
+      - SE:05
+    source: https://learn.microsoft.com/en-us/azure/redis/secure-azure-managed-redis
+    exception: For a client without token support, require a time-limited GR-002 exception and a rotated, protected credential.
+    gap: No effective access test for this role.
+  - id: AMR-STD-004
+    topic: identity
+    level: must
+    statement: Disable access key authentication after migrating all clients.
+    rationale: An unused key can still grant access.
+    verify: Inspect the setting. Check client reconnection after the change disconnects active sessions.
+    basis: microsoft-recommends
+    waf:
+      - SE:08
+    source: https://learn.microsoft.com/en-us/azure/redis/secure-azure-managed-redis
+    when: All clients can authenticate with Entra ID.
+    default:
+      value: false
+      input: access_keys_enabled
+      source: our-choice
+      note: Remove a reusable secret once clients can use tokens.
+    gap: No effective access test for this role.
+  - id: AMR-STD-005
+    topic: identity
+    level: must
+    statement: Test token renewal on long-lived cache connections.
+    rationale: Expired credentials can disrupt the application without a cache failure.
+    verify: Run a client across token expiry. Confirm successful commands on the renewed session.
+    basis: our-choice
+    waf:
+      - SE:05
+      - RE:08
+    source: https://learn.microsoft.com/en-us/azure/redis/entra-for-authentication
+    when: The client authenticates with Entra ID.
+    gap: No effective access test for this role.
+  - id: AMR-STD-006
+    topic: encryption
+    level: must
+    statement: Require Transport Layer Security (TLS) for cache connections.
+    rationale: Unencrypted sessions can expose cached values.
+    verify: Check encrypted mode, certificate validation and rejection of an unencrypted client.
+    basis: our-choice
+    waf:
+      - SE:07
+    source: https://learn.microsoft.com/en-us/azure/redis/tls-configuration
+    default:
+      value: true
+      input: encrypted_connections
+      source: our-choice
+      note: Keep cached content private in transit.
+    gap: No verification of the deployed encryption configuration.
+  - id: AMR-STD-007
+    topic: resilience
+    level: must
+    statement: Enable high availability for the cache.
+    rationale: A single node failure can interrupt the entire workload.
+    verify: Inspect the instance setting and the failover test for client reconnection.
+    basis: microsoft-recommends
+    waf:
+      - RE:05
+    source: https://learn.microsoft.com/en-us/azure/reliability/reliability-managed-redis
+    default:
+      value: true
+      input: high_availability
+      source: our-choice
+      note: Keep a replica available during a node failure.
+    gap: No workload failure drill recorded.
+  - id: AMR-STD-008
+    topic: resilience
+    level: must
+    statement: Limit fallback requests to the capacity of the source system.
+    rationale: A cold cache can overload the database.
+    verify: Simulate an empty cache. Confirm the source stays within its tested load limit.
+    basis: microsoft-recommends
+    waf:
+      - RE:07
+      - PE:02
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-managed-redis
+    when: The application reads through to a source system.
+    gap: No workload failure drill recorded.
+  - id: AMR-STD-009
+    topic: recovery
+    level: must
+    statement: Test recovery from an independent source after cache corruption.
+    rationale: Persistence can preserve the corruption.
+    verify: Check a rebuild from authoritative data or a separate export against the agreed recovery targets.
+    basis: our-choice
+    waf:
+      - RE:09
+    source: https://learn.microsoft.com/en-us/azure/redis/how-to-persistence
+    gap: No recovery evidence for this workload.
+  - id: AMR-STD-010
+    topic: recovery
+    level: must
+    statement: Reject export designs without an authorised storage path.
+    rationale: Storage network restrictions can block the only planned recovery method.
+    verify: Check a successful export and import. Require an approved GR-001 exception for any public path.
+    basis: our-choice
+    waf:
+      - SE:06
+      - RE:09
+    source: https://learn.microsoft.com/en-us/azure/redis/how-to-import-export-data
+    when: Recovery relies on the native export function.
+    gap: No recovery evidence for this workload.
+  - id: AMR-STD-011
+    topic: monitoring
+    level: must
+    statement: Alert on sustained memory pressure before writes fail.
+    rationale: Evictions or rejected writes can break sessions.
+    verify: Inject representative traffic. Confirm the alert reaches the operator at the agreed threshold.
+    basis: our-choice
+    waf:
+      - OE:07
+      - PE:04
+    gap: No test of the alert route for this signal.
+  - id: AMR-STD-012
+    topic: threat
+    level: must
+    statement: Alert on changes to access key authentication.
+    rationale: An unexpected change can restore access through a shared secret.
+    verify: Trace a test configuration change to a named responder.
+    basis: our-choice
+    waf:
+      - SE:10
+      - OE:08
+    gap: No evidence of threat detection for this resource.
+  - id: AMR-STD-013
+    topic: lifecycle
+    level: must
+    statement: Choose an eviction policy that preserves the workload’s data loss limits.
+    rationale: Removing active sessions can interrupt customer transactions.
+    verify: Inspect the policy and expiry rules. Exercise both eviction and write rejection under load.
+    basis: our-choice
+    waf:
+      - PE:08
+      - RE:03
+    source: https://learn.microsoft.com/en-us/azure/redis/best-practices-memory-management
+    gap: No automated lifecycle check for this resource.
+  - id: AMR-STD-014
+    topic: change
+    level: must
+    statement: Protect existing data before joining an active geo-replication group.
+    rationale: The join clears data from the instance being added.
+    verify: Check a recoverable copy and an approved cutover record before the join.
+    basis: our-choice
+    waf:
+      - OE:11
+      - RE:09
+    source: https://learn.microsoft.com/en-us/azure/reliability/reliability-managed-redis
+    when: An existing instance will join a replication group.
+    gap: No change rehearsal for this configuration.
+  - id: AMR-STD-015
+    topic: change
+    level: must
+    statement: Test the client against the intended clustering policy before replacement.
+    rationale: A driver might not route multi-key operations correctly.
+    verify: Replay the application commands against a test instance with the proposed policy.
+    basis: our-choice
+    waf:
+      - OE:11
+      - PE:06
+    gap: No change rehearsal for this configuration.
+  - id: AMR-STD-016
+    topic: cost
+    level: should
+    statement: Review cache size against peak working data and request latency.
+    rationale: An oversized instance can cost more without improving response time.
+    verify: Compare a peak-load sample and measured memory headroom with the proposed tier price.
+    basis: our-choice
+    waf:
+      - CO:07
+      - PE:02
+    gap: No measured cost record for this deployment.
+  - id: AMR-STD-017
+    topic: cost
+    level: must
+    statement: Tag each taggable cache resource at creation under GR-003.
+    rationale: Missing tags leave costs without an accountable owner.
+    verify: Check cost_centre, owner, environment and data_classification against approved values. Check the allocation record
+      for untaggable items.
+    basis: our-choice
+    waf:
+      - CO:03
+    gap: No check confirms approved values against the adopter’s catalogue.

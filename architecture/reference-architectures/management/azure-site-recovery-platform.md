@@ -604,9 +604,9 @@ Each protected workload:
 - [Azure Backup platform](azure-backup-platform.md) and
   [Azure Monitor platform](azure-monitor-platform.md): separate designs.
 - [Management pattern index](../../patterns/management/README.md) and
-  [ADR catalogue](../../standards/decisions/README.md). No Site Recovery
-  [resource standard](../../standards/README.md), service guide, selection guide
-  or workload composition was identified.
+  [ADR catalogue](../../standards/decisions/README.md) and the
+  [Site Recovery standard](../../standards/site-recovery.md). No service guide, selection guide or
+  workload composition was identified here.
 - [Microsoft Site Recovery overview](https://learn.microsoft.com/en-us/azure/site-recovery/site-recovery-overview):
   checked during authoring on 2026-12-08, not independently verified.
 - [Azure Well-Architected Framework pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars):

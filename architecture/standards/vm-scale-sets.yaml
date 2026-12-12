@@ -1,0 +1,206 @@
+# Orchestration mode cannot change in place. Repair and scale-in can delete an instance and its local state.
+# Scope: Azure Virtual Machine Scale Sets with Flexible or Uniform orchestration. Apply guest controls to every instance.
+# Proposed guidance. Source dates refer to the cited pages. See the companion claims for open questions.
+version: 2
+resource: VM Scale Sets
+sources_checked: '2026-12-13'
+review_by: '2027-06-13'
+requirements:
+  - id: VMSS-STD-001
+    topic: lifecycle
+    level: must
+    statement: Choose Flexible orchestration when creating a scale set.
+    rationale: The mode cannot change in place.
+    verify: Compare the deployed mode with the reviewed creation plan and required features.
+    basis: microsoft-recommends
+    waf:
+      - OE:11
+      - RE:03
+    gap: No mode validation exists.
+    source: https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-orchestration-modes
+    default:
+      value: Flexible
+      input: orchestration_mode
+      source: https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-orchestration-modes
+    exception: Uniform requires an approved feature need, a compatibility review and a plan for gaps in health checks and protection.
+  - id: VMSS-STD-002
+    topic: recovery
+    level: must
+    statement: Keep required state recoverable outside replaceable virtual machine (VM) instances.
+    rationale: Automatic repairs can replace an instance and discard local changes.
+    verify: Replace a test instance from the approved model and verify the service resumes without losing committed records.
+    basis: our-choice
+    waf:
+      - RE:09
+    gap: No instance replacement test exists.
+    source: https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-automatic-instance-repairs
+  - id: VMSS-STD-003
+    topic: network
+    level: must
+    statement: Block direct public administration on every instance.
+    rationale: A new instance can expose management ports when the group expands.
+    verify: Inspect the network model and test denied public access on an existing VM and a newly scaled VM.
+    basis: our-choice
+    waf:
+      - SE:06
+    gap: No post-scale network test exists.
+    default:
+      value: false
+      input: public_admin_access
+      source: our-choice
+      note: Keep management on approved private paths.
+    exception: Record any GR-001 exception with compensating controls, an approver and an expiry date. Obtain a matching check skip where enforced.
+  - id: VMSS-STD-004
+    topic: network
+    level: must
+    statement: Configure an explicit route for approved outbound traffic.
+    rationale: A scale-out can fail if new instances cannot reach provisioning services.
+    verify: Confirm new instances reach required dependencies while unapproved destinations remain blocked.
+    basis: our-choice
+    waf:
+      - SE:06
+      - RE:02
+    gap: No provisioning route test exists.
+  - id: VMSS-STD-005
+    topic: identity
+    level: must
+    statement: Restrict instance identities to the resources needed by the workload.
+    rationale: An excessive grant can expose other services to every instance.
+    verify: Compare the group model and effective grants on a new instance with its approved role list.
+    basis: our-choice
+    waf:
+      - SE:05
+    gap: No instance role comparison exists.
+  - id: VMSS-STD-006
+    topic: encryption
+    level: must
+    statement: Use encryption at host for eligible new instances.
+    rationale: Instance caches may hold sensitive workload data.
+    verify: Check model and active instances. For previous Azure Disk Encryption use, plan a supported replacement under VM-STD-002.
+    basis: our-choice
+    waf:
+      - SE:07
+    gap: No instance encryption inventory exists.
+    source: https://learn.microsoft.com/en-us/azure/virtual-machines/disks-enable-host-based-encryption-portal
+    when: The selected security type and size support encryption at host.
+    default:
+      value: true
+      input: encryption_at_host
+      source: our-choice
+      note: Protect cached data as the set scales.
+    exception: Record any GR-002 exception with affected data, compensating controls, an approver and an expiry date. Obtain a matching check skip where enforced.
+  - id: VMSS-STD-007
+    topic: resilience
+    level: must
+    statement: Spread instances across supported zones before accepting production traffic.
+    rationale: A zonal outage could remove all healthy capacity.
+    verify: 'Compare actual placement and surviving capacity with [your: availability target] in a zone loss exercise.'
+    basis: our-choice
+    waf:
+      - RE:05
+      - RE:08
+    gap: No failure simulation exists.
+    when: The workload requires zone survival and the selected size supports zones.
+  - id: VMSS-STD-008
+    topic: resilience
+    level: must
+    statement: Block automated scale-in until active work can finish or resume safely.
+    rationale: Deleting a busy instance can interrupt in-flight requests.
+    verify: Force scale-in during a test run. Verify each accepted request completes once or is safely retried.
+    basis: our-choice
+    waf:
+      - RE:07
+      - OE:09
+    gap: No drain test exists.
+    default:
+      value: false
+      input: allow_untested_scale_in
+      source: our-choice
+      note: Preserve active work until safe removal is proven.
+  - id: VMSS-STD-009
+    topic: resilience
+    level: must
+    statement: Set capacity bounds from measured demand and available quota.
+    rationale: An unreachable maximum or undersized minimum can prevent recovery.
+    verify: Compare minimum and maximum capacity with load tests, regional quota, boot time and update headroom.
+    basis: our-choice
+    waf:
+      - RE:06
+      - PE:02
+    gap: No load or quota assessment exists.
+  - id: VMSS-STD-010
+    topic: monitoring
+    level: must
+    statement: Monitor application health independently of VM power state.
+    rationale: A responsive guest may still return failed requests.
+    verify: Induce a failed dependency and confirm the health signal identifies the affected instance before automated repair starts.
+    basis: our-choice
+    waf:
+      - OE:07
+      - RE:10
+    gap: No health signal test exists.
+  - id: VMSS-STD-011
+    topic: threat
+    level: must
+    statement: Enable Defender for Servers for each supported instance configuration.
+    rationale: Uniform orchestration provides only partial feature coverage.
+    verify: Verify effective protection on new instances and record compensating monitoring for missing capabilities by mode.
+    basis: our-choice
+    waf:
+      - SE:10
+    gap: No coverage inventory distinguishes orchestration modes.
+    source: https://learn.microsoft.com/en-us/azure/defender-for-cloud/supported-machines-endpoint-solutions-clouds-servers
+    when: The selected configuration supports Defender for Servers.
+    default:
+      value: true
+      input: defender_for_servers
+      source: our-choice
+      note: Detect threats as instances join the set.
+  - id: VMSS-STD-012
+    topic: change
+    level: must
+    statement: Use staged upgrades with a health check between batches.
+    rationale: An unhealthy model can otherwise replace the entire running fleet.
+    verify: Demonstrate that a failing test batch stops the rollout and leaves the required healthy capacity.
+    basis: our-choice
+    waf:
+      - OE:11
+    gap: No staged rollout test exists.
+    source: https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-upgrade-policy
+    default:
+      value: Staged
+      input: upgrade_strategy
+      source: our-choice
+      note: Limit the number of instances affected by a defective release.
+  - id: VMSS-STD-013
+    topic: change
+    level: must
+    statement: Rehearse rollback to the last approved image and model.
+    rationale: Restoring only the image can leave a faulty configuration active.
+    verify: Compare the recovered instances with the previous approved revision and run a service check.
+    basis: our-choice
+    waf:
+      - OE:11
+      - RE:09
+    gap: No rollback record exists.
+  - id: VMSS-STD-014
+    topic: cost
+    level: should
+    statement: Review scaling rules after sustained oscillation.
+    rationale: Repeated scale-out and scale-in cycles waste capacity and interrupt work.
+    verify: Compare load, instance count, warm-up time and spend over the affected period before adjusting triggers.
+    basis: our-choice
+    waf:
+      - CO:12
+      - PE:05
+    gap: No scaling cost review exists.
+  - id: VMSS-STD-015
+    topic: cost
+    level: must
+    statement: Tag each eligible scale set or instance at creation under GR-003.
+    rationale: Missing ownership obscures elastic compute costs.
+    verify: Check cost_centre, owner, environment and data_classification against approved values. Map any untaggable costs to their owner.
+    basis: our-choice
+    waf:
+      - CO:03
+    gap: No cost report ties elastic compute charges to approved tag values.

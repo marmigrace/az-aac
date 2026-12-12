@@ -178,7 +178,7 @@ separate copy before you put data on it.
 | Network and DNS | Controlled client reachability, F-REQ-002. | Private endpoint with subresource `file` and public network access disabled by default (GR-001). Recommended [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md). | Network owner. Client paths and name resolution unverified. |
 | Protection and telemetry | Recovery and operations, F-REQ-003/005. | Backup, diagnostic logs, monitoring and key dependencies as selected. Compatibility with your protocol and configuration is unverified. | Data protection, monitoring and platform. No configuration evidence. |
 
-No [Azure Files resource standard](../../standards/README.md) has been written.
+Check each share against the [Azure Files standard](../../standards/azure-files.md) for its protocol.
 The all-resource guardrails still apply.
 
 ### Enterprise integration
@@ -496,7 +496,7 @@ Suggested gates require agreement with the repository owner. All remain open.
 | F-OPEN-001 | F-REQ-001–006 | Confirm programme source, baseline, targets, service contract and accountable owners. | Programme and platform owners | Open. Evidence and review date unverified. |
 | F-OPEN-002 | F-DEC-001–004, F-DEC-006 | Independently verify region, protocol and client, authentication, encrypted transport, backup and feature compatibility against current Microsoft Learn. Request evidence-verifier review. | Evidence verifier and platform | Open. No independent verification result. |
 | F-OPEN-003 | F-RISK-001–005 | Complete threat model, share isolation, protocol and recovery tests, and residual-risk acceptance. | Security and data owners | Open. Evidence absent. |
-| F-OPEN-004 | F-REQ-006 | Develop pattern, root, resource standard and guardrail lifecycle coverage through responsible owners. | Engineering and policy owners | Open. No implementation evidence. |
+| F-OPEN-004 | F-REQ-006 | Develop the pattern and deployment root. Verify the standard and guardrails with the responsible owners. | Engineering and policy owners | Open. No implementation evidence. |
 | F-OPEN-005 | F-REQ-005 | Agree runbooks, service expectations and operating responsibilities. | Operations and platform | Open. Operational acceptance pending. |
 | F-OPEN-006 | F-REQ-003, F-DEC-003 | Choose and test a separate copy method for NFS. A file copy from a Linux client to separate storage is a candidate, not checked here. The [NFS migration guidance](https://learn.microsoft.com/en-us/azure/storage/files/storage-files-migration-nfs) is a place to start, also not checked. | Data protection owner, unverified | Open. No method chosen. |
 

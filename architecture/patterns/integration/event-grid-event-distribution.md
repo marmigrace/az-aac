@@ -185,9 +185,39 @@ No outputs exist in code. A change to the baseline above needs architecture revi
 
 ## Requirement inheritance
 
-This pattern does not yet record how it meets each line of a resource
-standard. This is a gap. The table in Purpose and selection lists recommended
-needs, not registered requirements.
+Apply the [Event Grid standard](../../standards/event-grid.md) to Basic push
+and namespace pull subscriptions. A failed dead-letter write can lose an event.
+Test that path before connecting a publisher. Use the
+[Blob Storage standard](../../standards/blob-storage.md) for the dead-letter
+store and the [private connectivity standard](../../standards/private-connectivity.md)
+for private endpoints.
+
+The table assigns work to the design and operating teams. The
+[guardrail register](../../standards/all-resources/coverage.yaml) records
+automated checks. No Event Grid implementation or runtime test exists here.
+
+| ID | Disposition | Responsibility and evidence to collect |
+| --- | --- | --- |
+| EG-STD-001 | Inherited | For Basic push, the platform team forces a permanent test failure on each subscription and locates the event in protected storage. |
+| EG-STD-002 | Inherited | For namespace pull, reject a test event and verify its arrival in the configured Blob container using the assigned writer identity. |
+| EG-STD-003 | Inherited | Test private name resolution and client connections for supported publishers and pull consumers. Record any GR-001 exception. |
+| EG-STD-004 | Inherited | Disable public access where supported and repeat the client test from an untrusted network. Check any exception against GR-001. |
+| EG-STD-005 | Inherited | Before enabling push, the network owner obtains a GR-001 exception covering the destination, caller controls, approver and review date. |
+| EG-STD-006 | Inherited | For supported destinations, grant the managed identity only the send or storage permissions its operation needs. Test each grant separately. |
+| EG-STD-007 | Inherited | For a webhook, the consumer authenticates each delivery and rejects an unauthorised sender before processing. |
+| EG-STD-008 | Inherited | Test every connection for Transport Layer Security (TLS) 1.2 or later, including deliveries and dead-letter writes. |
+| EG-STD-009 | Inherited | Before activation, send an event twice and verify one committed business outcome. |
+| EG-STD-010 | Inherited | The pull consumer acknowledges only after commit. Interrupt processing before commit and verify redelivery after lock expiry. |
+| EG-STD-011 | Inherited | Where zone survival is required, verify regional support and the failure behaviour of the topic, handler and dead-letter store. |
+| EG-STD-012 | Inherited | The replay owner restores one failed event within the agreed recovery target and checks for duplicate effects. |
+| EG-STD-013 | Inherited | Simulate delivery and storage failures separately. Confirm the responder receives each alert before the corresponding retry window closes. |
+| EG-STD-014 | Inherited | For client publishing, trace a denied test publication through to a security alert. |
+| EG-STD-015 | Inherited | The data owner compares payload ages and the storage lifecycle rule with the approved retention period. |
+| EG-STD-016 | Inherited | Before routing changes, check that the intended subscriber receives matching events and no excluded events. |
+| EG-STD-017 | Inherited | Exercise all subscribers at the expected peak rate and compare delivery lag with the agreed latency target. |
+| EG-STD-018 | Inherited | At creation, check each taggable resource against the four GR-003 keys and approved values. |
+| EG-STD-019 | Inherited | Estimate each subscriber's share of traffic, retries, private endpoints and storage. Record the reason for any alternative allocation. |
+| EG-STD-020 | Inherited | For direct application access, test the assigned publish or receive operation. Verify the same client cannot use an unassigned operation or topic. |
 
 ## Guardrail lifecycle mapping
 

@@ -75,6 +75,8 @@ The landing zone, identity, network, approved images, monitoring and recovery se
 
 ## Requirements and traceability
 
+For provisioning requirements and verification steps, see the [VM Scale Sets standard](../../standards/vm-scale-sets.md).
+
 These design needs come from the request and repository guidance. They are not approved enterprise requirements. A guardrail states intent and does not prove enforcement.
 
 | Source ID | Source and provenance | Verification |

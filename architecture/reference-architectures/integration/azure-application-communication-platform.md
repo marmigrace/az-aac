@@ -399,7 +399,7 @@ backend owners or test results are identified. The
 [landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md)
 is scaffolding. Engineering to confirm implementation and evidence.
 
-No [resource standard](../../standards/README.md) is written for these services.
+Apply the [Application communication standard](../../standards/application-communication.md) for the selected service.
 The rules for all resources still apply. The repository has no Checkov, OPA,
 unit test or Azure Policy files for SignalR Service, Notification Hubs or Web
 PubSub. Live policy assignment is unverified.

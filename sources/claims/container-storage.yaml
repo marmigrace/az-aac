@@ -1,0 +1,33 @@
+document: architecture/standards/container-storage.md
+claims:
+  - id: ACST-C01
+    claim: Local NVMe data is lost on virtual machine stop or deallocation.
+    url: https://learn.microsoft.com/en-us/azure/storage/container-storage/use-container-storage-with-local-disk
+    quote: Data is lost on these disks if you stop/deallocate your VM.
+  - id: ACST-C02
+    claim: AKS Backup excludes Azure Container Storage persistent volumes.
+    url: https://learn.microsoft.com/en-us/azure/backup/azure-kubernetes-service-cluster-backup-support-matrix
+    quote: Azure Container Storage based persistent volumes aren't supported by AKS Backup.
+  - id: ACST-C03
+    claim: Volume groups fix the endpoint type at creation.
+    url: https://learn.microsoft.com/en-us/azure/storage/container-storage/use-container-storage-with-elastic-san
+    quote: The network endpoint type is determined at volume group creation time and can't be changed later.
+  - id: ACST-C04
+    claim: Microsoft advises disabling public access for private-only Elastic SAN deployments.
+    url: https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-networking-concepts
+    quote: If you're exclusively using private endpoints, disable public network access.
+  - id: ACST-C05
+    claim: The Elastic SAN feature table marks encryption in transit as unavailable.
+    url: https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-introduction
+    quote: Encryption in transit  | ⛔
+  - id: ACST-C06
+    claim: Zone-redundant Elastic SAN storage replicates synchronously across three zones.
+    url: https://learn.microsoft.com/en-us/azure/storage/container-storage/enable-multi-zone-redundancy
+    quote: ZRS for synchronous replication across three availability zones
+  - id: ACST-C07
+    claim: Defender for Containers detects threats in supported container workloads.
+    url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-containers-introduction
+    quote: Defender for Containers provides real-time threat protection for supported containerized environments
+unverified:
+  - Confirm driver role scope for the chosen provisioning path and the retention of snapshots after cluster removal.
+  - Check local disk encryption support for the selected node size. Assess any GR-002 exception before choosing Elastic SAN.

@@ -212,10 +212,8 @@ criteria. No separate requirement register exists for managed disks.
 No architecture decision record (ADR), pattern document or machine-readable
 traceability model covers managed disks. The
 [pattern catalogue](../../pattern-catalogue.md) lists `data-disks-managed` as
-planned. No managed disks
-[resource standard](../../standards/README.md) is written, so only GR-001,
-GR-002 and GR-003 apply. This document is the only record of the MD decisions
-and threats.
+planned. Apply the [Managed Disks standard](../../standards/managed-disks.md) alongside GR-001 to GR-003.
+This document records the MD decisions and threats.
 
 ## Diagrams
 

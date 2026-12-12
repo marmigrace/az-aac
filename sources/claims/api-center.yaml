@@ -1,0 +1,29 @@
+document: architecture/standards/api-center.md
+claims:
+- id: C1
+  claim: Removing the integration deletes synchronised APIs.
+  url: https://learn.microsoft.com/en-us/azure/api-center/synchronize-api-management-apis
+  quote: The synchronized APIs in your API center inventory are deleted
+- id: C2
+  claim: A restore requires separate service and permission provisioning.
+  url: https://learn.microsoft.com/en-us/azure/api-center/backup-restore
+  quote: The API Center service resource, its managed identity, and role assignments are created separately.
+- id: C3
+  claim: Portal sign-in can use Entra ID.
+  url: https://learn.microsoft.com/en-us/azure/api-center/set-up-api-center-portal
+  quote: You can set up Microsoft Entra ID as an identity provider or allow anonymous access.
+- id: C4
+  claim: The provider recommends Standard for production.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-api-center
+  quote: Use the Standard plan
+- id: C5
+  claim: The service supports governance and discovery at design time.
+  url: https://learn.microsoft.com/en-us/azure/api-center/overview
+  quote: Azure API Center is a solution for design-time API governance and centralized API discovery.
+- id: C6
+  claim: Free lacks the Standard service commitment.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-api-center
+  quote: Only the Standard plan provides an SLA.
+unverified:
+- Confirm private access and protocol controls for the chosen portal and publishing paths.
+- Verify backup tool coverage for linked sources, excluded artefacts and identity restoration.

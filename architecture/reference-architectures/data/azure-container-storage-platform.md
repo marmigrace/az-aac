@@ -227,8 +227,7 @@ Storage criteria. No separate requirement register exists for it.
 
 No architecture decision record (ADR), pattern document or machine-readable
 traceability model covers Container Storage. This document is the only record of
-the CS decisions and threats. There is no Container Storage
-[resource standard](../../standards/README.md). The
+the CS decisions and threats. Apply the [Container Storage standard](../../standards/container-storage.md). The
 [AKS standard](../../standards/aks.md) and the
 [guardrails for every resource](../../standards/README.md#for-every-resource)
 still apply.

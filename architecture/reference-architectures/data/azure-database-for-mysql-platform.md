@@ -676,7 +676,7 @@ The `azurerm` resources are `azurerm_mysql_flexible_server` and
 The quickstart cites AzureRM provider 3.20.0, so do not copy it as a current
 baseline. This repository does not implement or test the module or resources.
 
-No MySQL [resource standard](../../standards/README.md) is written yet.
+Check each flexible server against the [MySQL standard](../../standards/mysql.md).
 
 | Requirement and guardrail | Coverage | Owner |
 | --- | --- | --- |

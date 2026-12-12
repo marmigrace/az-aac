@@ -92,6 +92,8 @@ and networking infrastructure that runs it
 
 ## Requirements and traceability
 
+For provisioning requirements and verification steps, see the [Arc-enabled servers standard](../../standards/arc-enabled-servers.md).
+
 ARC-REQ-001 to ARC-REQ-006 are recommended design needs, not signed
 requirements. Their source is the repository's resource coverage and guardrails.
 No workload acceptance criteria are supplied. Decisions ARC-D1 to ARC-D10 are

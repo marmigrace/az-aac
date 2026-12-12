@@ -1,0 +1,191 @@
+# Snapshot revert destroys newer changes and snapshots. A backup restores to a new volume.
+# Scope: Azure NetApp Files accounts, capacity pools and file volumes. Apply each protocol rule to the clients that use it.
+# Proposed guidance. Source dates refer to the cited pages. See the companion claims for open questions.
+version: 2
+resource: NetApp Files
+sources_checked: '2026-12-13'
+review_by: '2027-06-13'
+requirements:
+  - id: ANF-STD-001
+    topic: recovery
+    level: must
+    statement: Require data owner approval before reverting a volume to a snapshot.
+    rationale: Reverting discards newer data and snapshots.
+    verify: Match the signed recovery request to the volume, snapshot time, affected clients and accepted loss.
+    basis: our-choice
+    waf:
+      - RE:09
+      - OE:11
+    gap: No revert approval or rehearsal is recorded.
+    source: https://learn.microsoft.com/en-us/azure/azure-netapp-files/snapshots-revert-volume
+    when: Operators plan an in-place revert.
+  - id: ANF-STD-002
+    topic: recovery
+    level: must
+    statement: Test recovery of protected data to a new volume.
+    rationale: A backup restore needs a separate target and clients may fail to reconnect.
+    verify: Restore a backup, mount the new volume and compare file contents, permissions and elapsed time with the recovery criteria.
+    basis: our-choice
+    waf:
+      - RE:09
+    gap: No backup restore or remount test exists.
+    source: https://learn.microsoft.com/en-us/azure/azure-netapp-files/backup-restore-new-volume
+    when: The volume uses vaulted backup.
+  - id: ANF-STD-003
+    topic: recovery
+    level: must
+    statement: Keep an independent recovery copy of data that cannot be rebuilt.
+    rationale: Losing the source volume can also remove its local recovery points.
+    verify: 'Confirm the copy survives loss of the original volume and meets [your: recovery point target].'
+    basis: our-choice
+    waf:
+      - RE:09
+    gap: No protection inventory covers required data.
+  - id: ANF-STD-004
+    topic: network
+    level: must
+    statement: Restrict the delegated subnet to approved clients and service dependencies.
+    rationale: An adjacent workload could reach a volume outside its trust boundary.
+    verify: Inspect effective rules and routes. Confirm mounts from authorised networks succeed and unapproved networks fail.
+    basis: our-choice
+    waf:
+      - SE:06
+    gap: No test covers delegated subnet paths.
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-netapp-files
+    exception: Record any GR-001 exception with compensating controls, an approver and an expiry date. Obtain a matching check skip where enforced.
+  - id: ANF-STD-005
+    topic: identity
+    level: must
+    statement: Remove unnecessary root access from Network File System (NFS) exports.
+    rationale: An authorised client could otherwise write files with unrestricted ownership.
+    verify: Check client ranges and export rule order. Confirm an unapproved root user cannot write as root.
+    basis: our-choice
+    waf:
+      - SE:05
+    gap: No root access test exists.
+    source: https://learn.microsoft.com/en-us/azure/azure-netapp-files/azure-netapp-files-configure-export-policy
+    when: The export offers a Root Access setting.
+    default:
+      value: false
+      input: allow_root_access
+      source: our-choice
+      note: Deny remote root privileges unless a workload needs them.
+  - id: ANF-STD-006
+    topic: identity
+    level: must
+    statement: Test identity mapping before sharing a volume across protocols.
+    rationale: The same account can receive inconsistent permissions from different clients.
+    verify: Compare permitted and denied file operations for mapped accounts on each protocol against the selected security style.
+    basis: our-choice
+    waf:
+      - SE:05
+    gap: No cross-protocol permissions test exists.
+    when: Clients share the volume over multiple protocols.
+  - id: ANF-STD-007
+    topic: encryption
+    level: must
+    statement: Require Kerberos privacy for NFS mounts.
+    rationale: Authentication alone can leave file contents visible on the network.
+    verify: Check each mount negotiates NFS version 4.1 with krb5p and a weaker mount fails.
+    basis: our-choice
+    waf:
+      - SE:07
+    gap: No client negotiation evidence exists.
+    source: https://learn.microsoft.com/en-us/azure/azure-netapp-files/understand-data-encryption
+    when: The volume serves NFS clients.
+    default:
+      value: krb5p
+      input: nfs_security
+      source: our-choice
+      note: Require confidentiality on the file path.
+    exception: A legacy NFS client needs a GR-002 exception with compensating controls, owner and expiry.
+  - id: ANF-STD-008
+    topic: encryption
+    level: must
+    statement: Require encrypted Server Message Block (SMB) sessions.
+    rationale: Unencrypted file traffic can reveal sensitive data.
+    verify: Inspect negotiated session encryption on each supported client type and confirm cleartext access fails.
+    basis: our-choice
+    waf:
+      - SE:07
+    gap: No SMB encryption test exists.
+    source: https://learn.microsoft.com/en-us/azure/azure-netapp-files/understand-data-encryption
+    when: The volume serves SMB clients.
+    default:
+      value: true
+      input: smb_encryption
+      source: our-choice
+      note: Protect file contents between server and client.
+    exception: Record any GR-002 exception with affected data, compensating controls, an approver and an expiry date. Obtain a matching check skip where enforced.
+  - id: ANF-STD-009
+    topic: resilience
+    level: must
+    statement: Test recovery outside the primary availability zone.
+    rationale: A single volume cannot move between zones.
+    verify: Check target capacity and demonstrate client access to a secondary copy during a simulated primary outage.
+    basis: our-choice
+    waf:
+      - RE:05
+      - RE:08
+    gap: No zone recovery test exists.
+    source: https://learn.microsoft.com/en-us/azure/azure-netapp-files/manage-availability-zone-volume-placement
+    when: The workload must survive a zone outage.
+  - id: ANF-STD-010
+    topic: monitoring
+    level: must
+    statement: Alert the volume operator before file count or space limits stop writes.
+    rationale: Free bytes can hide exhaustion of the file count allowance.
+    verify: Check both thresholds against growth and response time. Verify sample alerts identify the affected volume.
+    basis: our-choice
+    waf:
+      - OE:07
+      - RE:10
+    gap: No capacity alert tests exist.
+  - id: ANF-STD-011
+    topic: threat
+    level: must
+    statement: Enable file access logs for critical volumes.
+    rationale: Operators may be unable to identify the account behind unexpected file changes.
+    verify: Make a test file change and confirm the retained event identifies the actor and target.
+    basis: microsoft-recommends
+    waf:
+      - SE:10
+    gap: No file access event has been verified.
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-netapp-files
+    when: The selected protocol supports file access logging on a critical volume.
+    default:
+      value: true
+      input: file_access_logs
+      source: our-choice
+      note: Retain evidence for access investigations.
+  - id: ANF-STD-012
+    topic: lifecycle
+    level: must
+    statement: Block replacement of an in-use volume until consumers approve migration.
+    rationale: Recreation can destroy the only working copy.
+    verify: Check the change plan for deletion or replacement and obtain a validated copy and cutover record before proceeding.
+    basis: our-choice
+    waf:
+      - OE:11
+    gap: No replacement guard has been demonstrated.
+  - id: ANF-STD-013
+    topic: change
+    level: should
+    statement: Test encrypted client traffic before changing the pool service level.
+    rationale: A cheaper tier can leave clients waiting on file operations.
+    verify: Compare peak throughput and latency with the agreed workload profile on the target tier.
+    basis: our-choice
+    waf:
+      - OE:09
+      - PE:06
+    gap: No tier comparison exists.
+  - id: ANF-STD-014
+    topic: cost
+    level: must
+    statement: Tag each eligible account, pool or volume at creation under GR-003.
+    rationale: Missing ownership obscures file service costs.
+    verify: Check cost_centre, owner, environment and data_classification against approved values. Map any untaggable costs to their owner.
+    basis: our-choice
+    waf:
+      - CO:03
+    gap: No cost report ties file service charges to approved tag values.

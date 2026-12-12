@@ -1,0 +1,248 @@
+version: 2
+resource: App Configuration
+sources_checked: '2026-12-13'
+review_by: '2027-06-13'
+requirements:
+- id: APPCFG-STD-001
+  topic: recovery
+  level: must
+  statement: Set the soft-delete retention period when creating the store.
+  rationale: The retention period cannot change after creation.
+  verify: 'Compare the deployed period with [your: approved retention period] before onboarding applications.'
+  basis: our-choice
+  waf:
+  - RE:09
+  source: https://learn.microsoft.com/en-us/azure/azure-app-configuration/concept-soft-delete
+  when: The selected tier supports soft delete.
+  gap: No App Configuration recovery exercise is recorded.
+- id: APPCFG-STD-002
+  topic: recovery
+  level: must
+  statement: Enable purge protection after reviewing the retention decision.
+  rationale: Disabling protection later is impossible and an incorrect retention period can delay name reuse.
+  verify: Check the agreed retention and verify purge protection is on.
+  basis: microsoft-recommends
+  waf:
+  - RE:09
+  - SE:08
+  source: https://learn.microsoft.com/en-us/azure/reliability/reliability-app-configuration
+  when: The selected tier supports purge protection.
+  default:
+    value: true
+    input: purge_protection
+    source: our-choice
+    note: Preserve the recovery window.
+  gap: No App Configuration recovery exercise is recorded.
+- id: APPCFG-STD-003
+  topic: network
+  level: must
+  statement: Use private endpoints for reader and publisher access.
+  rationale: Unrestricted clients can attempt to read internal configuration.
+  verify: Confirm the store resolves privately and test both a runtime refresh and a release from approved networks.
+  basis: our-choice
+  waf:
+  - SE:06
+  source: https://learn.microsoft.com/en-us/azure/azure-app-configuration/concept-private-endpoint
+  when: The tier supports private endpoints.
+  exception: A GR-001 exception names the reason, compensating controls, approver and expiry or review date.
+  default:
+    value: true
+    input: use_private_endpoint
+    source: our-choice
+    note: Keep configuration traffic private.
+  gap: No App Configuration network test is recorded.
+- id: APPCFG-STD-004
+  topic: network
+  level: must
+  statement: Disable public network access to the store.
+  rationale: An alternative public route can bypass the intended boundary.
+  verify: Check the setting is off and an authenticated request from outside the permitted network fails.
+  basis: our-choice
+  waf:
+  - SE:06
+  when: The store offers this control.
+  exception: A GR-001 exception names the reason, compensating controls, approver and expiry or review date.
+  default:
+    value: Disabled
+    input: public_network_access
+    source: our-choice
+    note: Reduce exposure to unauthorised clients.
+  gap: No App Configuration network test is recorded.
+- id: APPCFG-STD-005
+  topic: identity
+  level: must
+  statement: Assign App Configuration Data Reader to read-only applications.
+  rationale: Write access allows a compromised reader to change feature behaviour.
+  verify: Verify refresh succeeds and an attempted write fails under the application identity.
+  basis: microsoft-recommends
+  waf:
+  - SE:05
+  source: https://learn.microsoft.com/en-us/azure/azure-app-configuration/concept-enable-rbac
+  when: The workload only reads configuration.
+  default:
+    value: App Configuration Data Reader
+    input: reader_role
+    source: https://learn.microsoft.com/en-us/azure/azure-app-configuration/concept-enable-rbac
+  gap: No App Configuration access test is recorded.
+- id: APPCFG-STD-006
+  topic: identity
+  level: must
+  statement: Disable access key authentication after migrating every client to Entra ID.
+  rationale: Disabling key access deletes all keys and can interrupt dependent applications.
+  verify: 'Confirm no key usage over [your: observation window], then verify identity access works with keys disabled.'
+  basis: our-choice
+  waf:
+  - SE:05
+  source: https://learn.microsoft.com/en-us/azure/azure-app-configuration/howto-disable-access-key-authentication
+  default:
+    value: false
+    input: access_keys_enabled
+    source: our-choice
+    note: Remove shared credentials.
+  gap: No App Configuration access test is recorded.
+- id: APPCFG-STD-007
+  topic: identity
+  level: must
+  statement: Store secret values in Key Vault instead of configuration entries.
+  rationale: A configuration export can expose plain credentials.
+  verify: Check settings contain references only and verify the application identity resolves each authorised secret.
+  basis: our-choice
+  waf:
+  - SE:09
+  when: A setting needs a secret.
+  gap: No App Configuration access test is recorded.
+- id: APPCFG-STD-008
+  topic: encryption
+  level: must
+  statement: Require encrypted transport for every configuration read or write.
+  rationale: A readable response can expose sensitive workload settings.
+  verify: Verify both deployment and runtime clients reject invalid certificates and insecure transport.
+  basis: our-choice
+  waf:
+  - SE:07
+  gap: No App Configuration encryption check is recorded.
+- id: APPCFG-STD-009
+  topic: encryption
+  level: must
+  statement: Test key rotation while the current encryption key still works.
+  rationale: Losing key access can block decryption.
+  verify: Verify the store identity can use the next key and read a protected value after rotation.
+  basis: our-choice
+  waf:
+  - SE:07
+  - RE:09
+  source: https://learn.microsoft.com/en-us/azure/azure-app-configuration/concept-customer-managed-keys
+  when: The store uses a customer-managed key.
+  gap: No App Configuration encryption check is recorded.
+- id: APPCFG-STD-010
+  topic: resilience
+  level: must
+  statement: Define safe behaviour when the store cannot serve a refresh.
+  rationale: An outage can leave a harmful feature enabled.
+  verify: Test startup and refresh during disconnection and verify the approved fallback or safe stop for each critical setting.
+  basis: our-choice
+  waf:
+  - RE:07
+  gap: No App Configuration resilience test is recorded.
+- id: APPCFG-STD-011
+  topic: recovery
+  level: must
+  statement: Rehearse recovery of the store with its external dependencies.
+  rationale: Restored settings alone do not restore access or connectivity.
+  verify: Rebuild roles, identities, private connectivity and subscriptions as applicable, then test a real client refresh.
+  basis: our-choice
+  waf:
+  - RE:09
+  gap: No App Configuration recovery exercise is recorded.
+- id: APPCFG-STD-012
+  topic: monitoring
+  level: must
+  statement: Alert on prolonged configuration refresh failures.
+  rationale: Clients can silently run stale settings.
+  verify: 'Simulate a failed refresh and verify notification before [your: maximum configuration age].'
+  basis: our-choice
+  waf:
+  - OE:07
+  - RE:10
+  gap: No App Configuration alert test is recorded.
+- id: APPCFG-STD-013
+  topic: threat
+  level: must
+  statement: Alert on unexpected changes to protected settings.
+  rationale: A changed flag can disable a safeguard without a code release.
+  verify: Trace an unplanned test change to the affected key, actor and security responder without logging its value.
+  basis: our-choice
+  waf:
+  - SE:10
+  gap: No App Configuration threat detection test is recorded.
+- id: APPCFG-STD-014
+  topic: lifecycle
+  level: must
+  statement: Review the support status of every management interface used by automation.
+  rationale: An expired preview version can halt store provisioning.
+  verify: Compare each pinned interface with the published lifecycle and record a migration date for retiring versions.
+  basis: our-choice
+  waf:
+  - OE:02
+  gap: No App Configuration lifecycle check is recorded.
+- id: APPCFG-STD-015
+  topic: change
+  level: must
+  statement: Review the deletion list before a strict import.
+  rationale: A strict KVSet import can delete unrelated settings across labels.
+  verify: Compare every existing key and label with the input file and obtain approval for each removal.
+  basis: our-choice
+  waf:
+  - OE:11
+  source: https://learn.microsoft.com/en-us/azure/azure-app-configuration/howto-import-export-data
+  when: The import uses strict mode.
+  default:
+    value: false
+    input: strict_import
+    source: our-choice
+    note: Avoid unintended deletions.
+  gap: No App Configuration release check is recorded.
+- id: APPCFG-STD-016
+  topic: change
+  level: must
+  statement: Retain a tested rollback version for each configuration release.
+  rationale: A bad setting can affect all clients at once.
+  verify: Revert to a known snapshot or controlled export in a rehearsal and verify the expected client behaviour.
+  basis: our-choice
+  waf:
+  - OE:11
+  source: https://learn.microsoft.com/en-us/azure/azure-app-configuration/concept-snapshots
+  gap: No App Configuration release check is recorded.
+- id: APPCFG-STD-017
+  topic: resilience
+  level: must
+  statement: Test refresh demand at peak application scale.
+  rationale: A simultaneous refresh can overwhelm the store.
+  verify: 'Trigger a representative restart and confirm request volume and throttling stay within [your: service limits].'
+  basis: our-choice
+  waf:
+  - PE:06
+  - CO:12
+  gap: No App Configuration resilience test is recorded.
+- id: APPCFG-STD-018
+  topic: cost
+  level: must
+  statement: Apply the four GR-003 tags to every taggable resource at creation.
+  rationale: Missing tags leave shared charges unallocated.
+  verify: Check cost_centre, owner, environment and data_classification against the approved values on each resource.
+  basis: our-choice
+  waf:
+  - CO:03
+  when: The resource supports tags.
+  gap: No App Configuration cost check is recorded.
+- id: APPCFG-STD-019
+  topic: cost
+  level: should
+  statement: Review store costs against the measured configuration refresh rate.
+  rationale: Frequent polling across many instances can exhaust a tier allowance.
+  verify: 'Compare observed requests, replica usage and storage with the chosen tier and [your: freshness target].'
+  basis: our-choice
+  waf:
+  - CO:03
+  - CO:07
+  gap: No comparison of measured usage with service costs is recorded.

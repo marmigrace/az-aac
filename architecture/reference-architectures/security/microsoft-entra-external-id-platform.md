@@ -606,9 +606,9 @@ Thresholds are adopter inputs. Detection sources are unverified unless named.
 
 ## Deployment and guardrails
 
-This repository has no Terraform, pattern,
-[resource standard](../../standards/README.md) or guardrail control for External
-ID. Options an adopter can assess:
+The [Entra External ID standard](../../standards/entra-external-id.md) covers customer identity.
+This repository has no External ID Terraform, pattern or guardrail control.
+Adopters can assess the following options.
 
 - The external tenant is an
   [ARM resource type that AzAPI can deploy](https://learn.microsoft.com/azure/templates/microsoft.azureactivedirectory/ciamdirectories)

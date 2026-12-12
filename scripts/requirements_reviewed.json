@@ -38,6 +38,28 @@
     "PG-STD-010": "d9acfba0c75b",
     "PG-STD-011": "92211951da00"
   },
+  "architecture/patterns/integration/event-grid-event-distribution.md": {
+    "EG-STD-001": "ddc61c697c2c",
+    "EG-STD-002": "f7d40f66a96f",
+    "EG-STD-003": "9c4296842f10",
+    "EG-STD-004": "cda561e8f012",
+    "EG-STD-005": "92c69e5169aa",
+    "EG-STD-006": "0581c39c75a9",
+    "EG-STD-007": "3e38c4e5319e",
+    "EG-STD-008": "568cc4b1276f",
+    "EG-STD-009": "c488103a13e0",
+    "EG-STD-010": "96f99543f40f",
+    "EG-STD-011": "55b8939d46c8",
+    "EG-STD-012": "a8afce42392f",
+    "EG-STD-013": "42c2dc941f60",
+    "EG-STD-014": "0fc9a85b3fc7",
+    "EG-STD-015": "edabad2babc0",
+    "EG-STD-016": "526095c9ced3",
+    "EG-STD-017": "9e7797ab462f",
+    "EG-STD-018": "e9ff55f0a9cd",
+    "EG-STD-019": "cee2ac03236e",
+    "EG-STD-020": "c001b03a7a28"
+  },
   "architecture/patterns/integration/private-event-hubs.md": {
     "EH-STD-001": "2bc1ed9f0dc9",
     "EH-STD-002": "26cb887f8cd2",

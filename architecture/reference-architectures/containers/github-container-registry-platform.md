@@ -241,8 +241,8 @@ review.
 is ACR-specific and Recommended. It is not a GHCR approval or implementation.
 
 The [pattern catalogue](../../pattern-catalogue.md) lists
-`containers-ghcr-standard` as planned. No GHCR pattern is written yet, and
-[resource standards](../../standards/README.md) include none for GHCR.
+`containers-ghcr-standard` as planned. Use the [GitHub Container Registry standard](../../standards/github-container-registry.md)
+when defining the package access and release process.
 
 ## Security and Well-Architected assessment
 

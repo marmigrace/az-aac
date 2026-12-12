@@ -173,9 +173,8 @@ In words:
 
 ### Components, standards and interfaces
 
-No [resource standard](../../standards/README.md) is written for App
-Configuration yet. The [guardrails](#deployment-and-guardrails) for every
-resource still apply.
+Use the [App Configuration standard](../../standards/app-configuration.md) alongside the
+[guardrails](#deployment-and-guardrails) for every resource.
 
 | Block | Role and requirement | Interface or dependency | Owner |
 | --- | --- | --- | --- |

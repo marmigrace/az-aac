@@ -121,8 +121,7 @@ Not designed. Priority and dates are TBD. None is a commitment.
 
 These are design-scoped requirements, not approved enterprise obligations. Each
 refines the [shared baseline](selection-platform-common.md) requirement shown.
-No requirement register exists for this design. Requirements for a resource belong in its
-[resource standard](../../standards/README.md) once one is written.
+Use the [NetApp Files standard](../../standards/netapp-files.md) for the provisioning requirements.
 
 | Source ID | Source | Verification status |
 | --- | --- | --- |
@@ -892,8 +891,7 @@ list), SLA, prices and Terraform provider support were not checked.
   [central monitoring](../../patterns/management/central-monitoring.md).
 - Standards for dependencies:
   [virtual network](../../standards/virtual-network.md),
-  [Key Vault](../../standards/key-vault.md). No NetApp Files resource standard
-  exists.
+  [Key Vault](../../standards/key-vault.md) and [NetApp Files](../../standards/netapp-files.md).
 - Selection guide:
   [storage](../../tech-select-guide/technology-selection-guide-storage.md).
 - Guardrails: GR-001, GR-002 and GR-003 above.
