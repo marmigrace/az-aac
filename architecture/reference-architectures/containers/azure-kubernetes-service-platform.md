@@ -239,20 +239,13 @@ consumption.
 | AKS-REQ-001 to 007 and AKS-DEC-001 to 006 | This design 0.1. Canonical requirements and approval record unverified. | Trace below. Accountable owners and acceptance missing. |
 | ADR-0001 and ADR-0002 | Repository ADRs, 2026-12-07, Recommended, not approved. | AKS-DEC-002 and 006. Validate applicability. |
 | Pattern and controls | [Pattern index](../../patterns/README.md), [control inventory](../../../infra/policy-as-code/README.md). Working-tree revision unverified. | An AKS module and single-service root exist. See deployment and guardrails. |
-| Tests and evidence | Mock-provider tests exist for the AKS module and root. No AKS test report, tested revision or deployed evidence identified. | Engineering and security to establish evidence. No shared machine-readable traceability model identified. |
+| Tests and evidence | Mock-provider tests exist for the AKS module and root. The kit records cluster [configuration and drift](../../../infra/tests/azure/kubernetes-service/evidence-2026-12-11.md) and [audit log delivery](../../../infra/tests/azure/kubernetes-service/evidence-2026-12-12-diagnostics.md). | Engineering and security to establish evidence. No shared machine-readable traceability model identified. |
 
 ## Platform architecture
 
 ### Topology and flows
 
-**Diagram placeholders: pending, not rendered.** Request a context and logical
-view for platform architects. Add a deployment and network view after the
-placement decision. Show recommended versus external elements, trust
-boundaries, direction and purpose of flows, unknowns, and regions only when
-known. Editable source and rendered figures do not yet exist. Diagram owner and
-review date are unverified. Follow the
-[diagram standard](../../diagrams/README.md). The pattern has a
-[logical view of one cluster](../../patterns/containers/private-aks.md#logical-diagram).
+The [private AKS pattern](../../patterns/containers/private-aks.md#logical-diagram) shows one implementation of this platform. Its logical view separates the kubelet’s private registry path from the operator’s path to the Kubernetes API. The platform’s deployment layout depends on the chosen region, network and identities.
 
 Recommended logical flows, not deployed paths:
 
@@ -497,8 +490,8 @@ and [single-service root](../../../infra/terraform/examples/kubernetes-service/R
 exist. They build the private AKS Standard mode cluster
 that the pattern describes, with its own system and user node pools. They have
 mock-provider tests, and the test kit passed one Azure test run on 2026-12-11
-([evidence](../../../infra/tests/azure/kubernetes-service/evidence-2026-12-11.md)). That run built no
-workload and no Log Analytics workspace, Azure Policy initiative or Defender plan.
+([evidence](../../../infra/tests/azure/kubernetes-service/evidence-2026-12-11.md)). The 11 December run omitted workloads, logging, policy assignments and Defender.
+The [AKS diagnostics test](../../../infra/tests/azure/kubernetes-service/evidence-2026-12-12-diagnostics.md) subsequently recorded 908 admin audit rows in a shared workspace. Workload image pulls still need a test from the private cluster.
 The root exposes the module's production inputs. The pattern is buildable, which does not mean
 deployable. State and backend
 ownership are unverified, and engineering must define and test them.

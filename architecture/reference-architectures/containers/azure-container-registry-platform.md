@@ -192,8 +192,8 @@ TLS means Transport Layer Security. DEC identifies a
 | ACR-REQ-005 | Record release digest and provenance (SRC-001, SRC-003) | Record and release acceptance TBD | DEC-002. External release process | No release record evidence. Owner TBD |
 | ACR-REQ-006 | Agree recovery objectives (SRC-001) | SLO, RTO and RPO TBD | Operating model. Recovery design missing | Agreement missing. Owner TBD |
 | ACR-REQ-007 | Size for demand and performance (SRC-001) | Demand, latency and throughput TBD | Premium recommendation, WAF assessment | Representative load tests missing. Owner TBD |
-| ACR-REQ-008 | Disable public network access (SRC-002, SRC-004) | Setting disabled | DEC-001, module setting | Source and local checks only. Deployed setting unverified. Owner TBD |
-| ACR-REQ-009 | Disable the admin account (SRC-004) | Setting disabled | DEC-001, module setting | Source and local checks only. Deployed setting unverified. Owner TBD |
+| ACR-REQ-008 | Disable public network access (SRC-002, SRC-004) | Setting disabled | DEC-001, module setting | See the [registry test](../../../infra/tests/azure/container-registry/evidence-2026-12-11.md) for the value read back. |
+| ACR-REQ-009 | Disable the admin account (SRC-004) | Setting disabled | DEC-001, module setting | See the [registry test](../../../infra/tests/azure/container-registry/evidence-2026-12-11.md) for the value read back. |
 | ACR-REQ-010 | Lock tag and manifest of approved content (SRC-003) | Content in scope TBD | DEC-002. External release process | Lock state untested. Owner TBD |
 | ACR-REQ-011 | Use catalogue tag values (SRC-002) | Approved catalogue TBD | DEC-001, registry tags | No value check. Owner TBD |
 | ACR-REQ-012 | Resolve registry and data endpoints privately (SRC-002) | GR-001. Intended client networks TBD | DEC-001. DNS external | Resolution tests missing. Owner TBD |
@@ -204,7 +204,7 @@ TLS means Transport Layer Security. DEC identifies a
 | ACR-REQ-017 | Apply an agreed retention period (SRC-001) | Retention period TBD | Operating model. Retention design missing | No retention evidence. Owner TBD |
 | ACR-REQ-018 | Test the recovery procedure (SRC-001) | Exercise against ACR-REQ-006 objectives | Operating model. Recovery design missing | Recovery exercise missing. Owner TBD |
 | ACR-REQ-019 | Keep cost within budget (SRC-001) | Budget TBD | Premium recommendation, WAF assessment | Cost evidence missing. Owner TBD |
-| ACR-REQ-020 | Disable anonymous pull (SRC-004) | Setting disabled | DEC-001, module setting | Source and local Terraform test only. Deployed setting unverified. Owner TBD |
+| ACR-REQ-020 | Disable anonymous pull (SRC-004) | Setting disabled | DEC-001, module setting | See the [registry test](../../../infra/tests/azure/container-registry/evidence-2026-12-11.md) for the value read back. |
 | ACR-REQ-021 | Document lock, purge and retention authority (SRC-003) | Authorised roles TBD | DEC-002. Operating model | No authority record. Owner TBD |
 | ACR-REQ-022 | Reconcile tags with cost reporting (SRC-002) | Allocation method TBD | DEC-001, registry tags | No reconciliation evidence. Owner TBD |
 
@@ -284,7 +284,7 @@ record or evaluation flows.
 
 ### Context and logical view
 
-**ACR platform, context and logical view.** Status: recommended, not deployed.
+**ACR platform, context and logical view.** The registry was tested separately. The client paths shown here still need verification.
 [Source](../../diagrams/acr-platform-logical.mmd).
 
 ```mermaid
@@ -302,7 +302,7 @@ flowchart LR
   end
 
   subgraph service["Trust boundary: Azure Container Registry service, outside the subnet"]
-    acr["In source: Premium registry, not deployed"]
+    acr["Premium registry: tested component"]
   end
 
   subgraph enterprise["Enterprise services (external)"]
@@ -362,7 +362,7 @@ network access and operational authority remain separate.
 
 ### Deployment view
 
-**ACR platform, deployment view.** Status: recommended, not deployed.
+**ACR platform, deployment view.** The registry was tested separately. The client paths shown here still need verification.
 [Source](../../diagrams/acr-platform-deployment.mmd).
 
 ```mermaid
@@ -376,7 +376,7 @@ flowchart TB
 
   subgraph subscription["Trust boundary: Azure subscription, selected at run time, region TBD"]
     subgraph rg["External: existing resource group"]
-      acr["In source: Premium registry, not deployed"]
+      acr["Premium registry: tested component"]
     end
   end
 
@@ -510,8 +510,8 @@ bypass to `None`. Plan for the following effects
   option.
 
 For ACR-REQ-001, 002 and 005, use a build runner with private network
-access. Build and scan the image there, push the approved digest and verify
-that the runtime can pull that digest. If you need ACR Tasks, assess a
+access. Record the digest returned by the push. Match the scan and release
+approval to that digest, then verify that the runtime can pull it. If you need ACR Tasks, assess a
 dedicated agent pool and prove connectivity in your region before adoption. Any firewall opening or bypass change
 needs the GR-001 assessment and exception process. None is designed or approved
 here.

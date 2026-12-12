@@ -159,8 +159,7 @@ This module always uses your subnet, so it rejects `managedNATGateway`.
 
 ## Logical diagram
 
-**Private AKS cluster, logical view.** Maturity: buildable, not deployed. Version
-0.3, 2026-12-09, owner as above.
+**Private AKS cluster, logical view.** The [cluster test](../../../infra/tests/azure/kubernetes-service/evidence-2026-12-11.md) deployed the AKS component. The operator connection, external registry pull and egress paths in this view still need end-to-end tests.
 [Source](../../diagrams/private-aks-logical.mmd). Related:
 [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md)
 and

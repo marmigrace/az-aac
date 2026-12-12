@@ -328,7 +328,7 @@ microsoft:
     - infra/policy-as-code/checkov/acr/GR_001_acr_public_access.py
     - infra/policy-as-code/opa/acr/GR_001.rego
     - infra/policy-as-code/azure-policy/acr/GR-001-acr-public-access.json
-    note: Disabled from creation. The Azure Policy definition is not assigned. With the trusted-services bypass set to None, disabling public access also blocks trusted services, including Defender for Cloud, and az acr build needs a dedicated agent pool or a firewall option.
+    note: Disabled from creation. The Azure Policy definition is not assigned. Clients need an authorised private path. Check agentless Defender scanning against a private digest with bypass disabled. The build client needs a supported network path.
     requirements:
     - ACR-REQ-008
   - id: ACR-MS-014
@@ -459,7 +459,7 @@ microsoft:
     evidence:
     - architecture/reference-architectures/containers/azure-container-registry-platform.md
     - architecture/runbooks/acr.md
-    note: The private baseline blocks Defender for Cloud from the registry. ACR-STD-009 scans with the Defender for Cloud CLI in the build pipeline instead; no pipeline is supplied or tested, and rescanning of released images is not shown.
+    note: ACR-STD-009 requires a build pipeline scan. The adopting team must verify the release gate, agentless assessment with bypass disabled and subsequent rescans separately.
   - id: ACR-MS-030
     pillar: security
     section: configuration
