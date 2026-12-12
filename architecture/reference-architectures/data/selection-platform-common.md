@@ -150,36 +150,17 @@ They are not service commitments.
 
 ## Deployment, patterns and guardrail lifecycle
 
-You cannot deploy any of these designs from this repository yet.
+Start with the [resource coverage register](../../resource-coverage.yaml). For each selected service, follow its architecture, pattern, implementation and Azure evidence links. A deployable dependency establishes only what its own checks cover.
 
-- The [data patterns](../../patterns/data/README.md) page says no pattern is
-  deployable there yet.
-- The [pattern catalogue](../../pattern-catalogue.md) lists the pattern for each
-  design that uses this baseline as planned.
-- These designs establish no option-specific golden (approved reusable)
-  component, runnable root, version, state or backend owner, or
-  test evidence.
-- The
-  [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md)
-  is a scaffold and the reserved place for cross-domain composition. It is not a
-  deployment.
+For example, the [Blob Storage example](../../../infra/terraform/examples/blob-storage/README.md) provides a storage component. A migration still needs to prove that its runtime can reach the staging container and restore from it. The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is the scaffold for composing resources across domains.
 
 Modules must remain flat and independent. Through the repository owner,
 engineering must identify provider support, inputs, state boundary, dependencies
 and versions. Product support is not proof of Terraform support.
 
-The [resource standards](../../standards/README.md) say what a resource must
-have. The resources these designs cover have no standard of their own yet. Check
-whether the [Blob Storage](../../standards/blob-storage.md) standard applies to a
-design that uses a storage account. Apply the
-[Key Vault](../../standards/key-vault.md) standard where a design uses Key Vault.
-No line in either standard is checked by policy code.
+Use the [resource standards](../../standards/README.md) for each dependency. The [Blob Storage controls](../../../infra/policy-as-code/BlobStorage.md) check selected storage properties and include an OPA check for a deletion lock. The [Key Vault controls](../../../infra/policy-as-code/KeyVault.md) include OPA checks for Azure role-based access control and purge protection. Their control notes state which resource types match and where coverage ends.
 
-The [policy inventory](../../../infra/policy-as-code/README.md) records partial
-controls for some services only: Azure Container Registry, Azure Kubernetes
-Service, PostgreSQL, Event Hubs and virtual networks. None is evidence for these
-options. Evaluate applicability and coverage per resource, path and provider.
-Matching file names do not establish equivalence.
+Use the [policy inventory](../../../infra/policy-as-code/README.md) to trace each applicable requirement to its check and test. For an environment, record whether the corresponding policy is assigned, at what scope and with which effect. A passing plan check alone does not establish enforcement or runtime access.
 
 Each guardrail needs a Checkov check, an Open Policy Agent (OPA) policy with unit
 tests, and an Azure Policy definition. The table shows what is unverified for

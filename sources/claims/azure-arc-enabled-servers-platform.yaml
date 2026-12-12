@@ -432,6 +432,18 @@ claims:
     claim: "Later cut-off for Windows Server 2016."
     url: https://learn.microsoft.com/azure/azure-arc/servers/prerequisites
     quote: "Windows Server 2016 ✅ ❌ February 2030"
+  - id: C108
+    claim: "Azure Arc gateway is available in Azure public cloud."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/arc-gateway
+    quote: "only for connectivity in the Azure public cloud platform"
+  - id: C109
+    claim: "The Connected Machine agent cannot bypass its proxy when Azure Arc gateway is in use."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/arc-gateway
+    quote: "Proxy bypass isn't supported when Azure Arc gateway is in use."
+  - id: C110
+    claim: "Some scenarios require extra endpoints when using Azure Arc gateway."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/arc-gateway
+    quote: "you might need to allow more endpoints"
 unverified:
   - "SLA terms and availability zone behaviour for Arc-enabled servers."
   - "Microsoft pages differ on customer data: the overview says Arc-enabled servers stores customer data; the agent overview says it does not store any customer data."

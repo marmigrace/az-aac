@@ -648,6 +648,18 @@ claims:
     claim: "Tag check order."
     url: https://learn.microsoft.com/sql/sql-server/azure-arc/manage-autodeploy
     quote: "checks for the tag at the subscription level first, then resource group level, then resource level."
+  - id: C161
+    claim: "The SQL extension is a scenario covered by Azure Arc gateway without extra endpoints for the extension."
+    url: https://learn.microsoft.com/azure/azure-arc/servers/arc-gateway
+    quote: "Azure Extension for SQL Server"
+  - id: C162
+    claim: "New SQL Server pay-as-you-go subscriptions under a Cloud Solution Provider require consent to recurring billing."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/manage-pay-as-you-go-transition
+    quote: "New pay-as-you-go subscriptions aren't allowed without the consent."
+  - id: C163
+    claim: "Changing the registered consent property requires reinstalling the extension."
+    url: https://learn.microsoft.com/sql/sql-server/azure-arc/manage-pay-as-you-go-transition
+    quote: "the consent property can't be changed without reinstalling the extension."
 unverified:
   - "Conflict not resolved: the licensing page says pay-as-you-go expires after 30 days disconnected; the transition page says billing continues. The transition page also puts certificate expiry at day 30; the connectivity page says 45 to 90 days."
   - "Conflict not resolved (configure-least-privilege, overview): on by default from listed versions, but the overview settings table shows Disabled."

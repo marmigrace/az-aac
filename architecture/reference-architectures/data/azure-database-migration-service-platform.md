@@ -216,7 +216,7 @@ Choose the service from [Terms and service names](#terms-and-service-names).
 
 ### SQL Server sources
 
-Supported sources are SQL Server 2008 and later ([DMS FAQ][faq]).
+The [DMS FAQ][faq] lists SQL Server 2008 and later as source versions. The tool and method can narrow this range. For an Arc-managed migration to SQL Managed Instance, use the version and edition checks in DM-D1.
 
 | Target | Offline | Online |
 | --- | --- | --- |
@@ -241,10 +241,10 @@ following constraints.
 
 | Source | Constraint |
 | --- | --- |
-| PostgreSQL | Microsoft recommends the migration service in Azure Database for PostgreSQL over the classic DMS route ([tutorial][pg-tut]). For online migration through DMS, the lowest source version is 9.4, the highest target version is 14.9, and one service migrates up to 1 TB ([known issues][pg-issues]). |
+| PostgreSQL | For a Flexible Server target, assess the [PostgreSQL migration service][pg-native] first. It offers offline and online modes for the sources in its own matrix. For PostgreSQL and Amazon RDS PostgreSQL, the [DMS matrix][status] lists online only. The [classic DMS version and 1 TB limits][pg-issues] belong to the older route ([tutorial][pg-tut]). |
 | MySQL | Offline migration needs the Premium pricing tier ([offline tutorial][mysql-off]). |
 | MongoDB | Migration to a serverless Azure Cosmos DB for MongoDB account is not supported ([online tutorial][mongo]). |
-| Oracle | Not assessed here. |
+| Oracle | The [DMS matrix][status] lists offline migration through SQL Server Migration Assistant (SSMA) in preview for SQL Database, SQL Managed Instance and SQL Server on Azure VMs. It lists no online route for those targets. Assess conversion and application compatibility separately. |
 
 Online migration on the instance-based service needs the Premium tier
 ([DMS FAQ][faq]).
@@ -254,41 +254,30 @@ Online migration on the instance-based service needs the Premium tier
 ### Topology and flows
 
 [Editable source](../../diagrams/database-migration-service-platform-logical.mmd).
-Recommended logical view for SQL Server sources, version 0.4, 2026-12-08. Owner
-TBD. Not rendered or visually reviewed. Generic shapes.
+The arrows follow the data for two different targets. For a SQL VM migration with backups already in Blob Storage, start at the blob container. The runtime reads the file share or source tables where shown. The network table below identifies who opens each connection.
 
 ```mermaid
-flowchart LR
-  operators["External: migration operators"]
-  subgraph source["Trust boundary: source environment"]
-    sql["External: source SQL Server"]
-    share["Optional: backup file share"]
-    shir["Integration runtime host: required for SQL Database and file share backups, not for blob backups"]
+flowchart TB
+  subgraph files["SQL VM target: backup restore"]
+    direction TB
+    share["Existing SQL backups on a file share"] -->|"Read files"| reader["Self-hosted integration runtime"]
+    reader -->|"Upload backups"| blob["Backup files in Azure Blob Storage"]
+    blob -->|"Restore backups"| vm["SQL Server on Azure VM"]
   end
-  subgraph azure["Trust boundary: Azure subscription"]
-    dms["Recommended: SQL migration service"]
-    staging["Optional: staging blob container"]
-    vmmi["External: SQL Managed Instance or SQL Server on Azure VM"]
-    sqldb["External: Azure SQL Database"]
+  subgraph tables["SQL Database target: offline copy"]
+    direction TB
+    source["Source SQL Server"] -->|"Read tables"| copy["Self-hosted integration runtime"]
+    copy -->|"Copy rows"| sqldb["Azure SQL Database"]
   end
-
-  operators -->|"create and monitor migrations"| dms
-  shir -->|"outbound 443"| dms
-  shir -->|"read backups, outbound 445"| share
-  sql -->|"existing backup files"| share
-  shir -->|"upload backups, outbound 443"| staging
-  staging -->|"restore"| vmmi
-  shir -->|"connect and read, instance port"| sql
-  shir -->|"copy data, outbound 1433"| sqldb
 ```
 
 Text view: operators create and monitor migrations in the migration service.
 Only one of these paths applies to a given migration:
 
-- SQL Managed Instance or SQL Server on Azure VMs, backups on a file share: the
+- SQL Server on Azure VMs, backups on a file share: the
   runtime host reads the share, checks the backup set and uploads it to Blob
   Storage ([online tutorial][vm-on]). The service restores it to the target.
-- The same targets, backups already in a blob container: the service restores
+- SQL Server on Azure VMs, backups already in a blob container: the service restores
   them. No runtime is needed ([online tutorial][vm-on]).
 - Azure SQL Database: the runtime host copies data from source to target.
 
@@ -472,10 +461,10 @@ reconciliation passes.
 For offline migration to Azure SQL Database, stop writes before the migration
 starts and keep them stopped until cutover or rollback.
 
-Recommended sequence for online migration:
+For online DMS migration to SQL Server on an Azure VM, follow the [VM online tutorial][vm-on]. For Managed Instance link or Log Replay Service, use the method-specific cutover in [Start here](#start-here).
 
 1. Start from a full backup and keep log backups arriving.
-2. At cutover, stop application writes.
+2. Stop all incoming transactions, including scheduled jobs and integrations. Confirm the source has no remaining writers.
 3. Take the last log backup and place it with the others.
 4. Set the source database to read-only ([VM online tutorial][vm-on]).
 5. Confirm that every backup shows **Restored**.
@@ -573,7 +562,7 @@ Product behaviour relevant to the assessment:
 | Requirements | Pattern and readiness | Fit and gap |
 | --- | --- | --- |
 | DM-REQ-001–006 | [Data patterns](../../patterns/data/README.md): none documented or deployable for migration. The [pattern catalogue](../../pattern-catalogue.md) lists `data-migration-standard` as planned. | Engineering and architecture owners decide whether a repeatable migration pattern is needed. |
-| DM-REQ-002 | [Blob Storage pattern](../../patterns/data/blob-standard.md): guidance only, no module or policy controls. | A starting point for the staging account. Its fit with migration is not tested. |
+| DM-REQ-002 | [Blob Storage pattern](../../patterns/data/blob-standard.md), [Terraform example](../../../infra/terraform/examples/blob-storage/README.md) and [partial policy checks](../../../infra/policy-as-code/BlobStorage.md). | A starting point for the staging account. Its fit with migration is not tested. |
 
 ## Well-Architected Framework and evidence
 
@@ -597,23 +586,29 @@ Roles are recommended, not accepted.
 | Onboarding | Confirm scenario, paths, permissions and runtime sizing. | Supply sizes, versions, features, downtime limit and classification. Own backups. | Intake unverified. |
 | Rehearsal | Run a representative migration and time it. | Remediate and test the application. | No rehearsal evidence. |
 | Offline migration | Confirm writes have stopped before starting. Monitor and handle failures. | Stop writes before the final backup (Managed Instance, VM) or before the migration starts (SQL Database). Keep them stopped until cutover or rollback. | Runbook missing. |
-| Online migration and cutover | Monitor progress. Confirm the last log backup is restored before completing cutover. | Keep log backups arriving. Stop writes, take the last log backup, reconcile, decide cutover or rollback. | Runbook missing. |
+| Online migration and cutover | Check the final log restore for backup-based migration, or replication lag for Managed Instance link. | Stop all source writers at cutover. Reconcile the target before opening it for writes. | Runbook missing. |
 | Before production use | Confirm monitoring and alerts are live on the target. | Configure and test target backup and restore, high availability and disaster recovery. | No evidence. |
 | Exceptions | Record scope, risk, compensating controls, approver and expiry. | Risk owner accepts. | None evidenced. |
 | Decommission | Export retained records, then complete the DM-D3 cleanup list, including temporary network changes. Delete the service, so an instance-based service does not keep charging. | Data owner authorises source retirement. | Procedure unverified. |
 
 ### Failure handling
 
-Safe default: the source stays authoritative until the data owner accepts the
-target. Whether a failed or interrupted migration can resume is unverified
-(DM-OPEN-012).
+The last accepted write determines how the team can recover from a failed cutover.
+
+![If the target has accepted no writes and the source still holds every transaction, the source can resume. If the target has accepted writes or its state is unknown, stop writers and preserve both databases before choosing a recovery path.](../../diagrams/database-migration-cutover-recovery.drawio.svg)
+
+Keep one database open for application writes. After the first target write, redirecting clients to the old source can lose accepted transactions. [Editable draw.io source](../../diagrams/database-migration-cutover-recovery.drawio).
+
+A Managed Instance link has a separate reverse-failover option. SQL Server 2016 to 2019 drops the link at cutover. With SQL Server 2022 or later, check the matching Managed Instance update policy, encryption key access and whether the link will be retained. Rehearse reverse failover before counting on it. [Managed Instance link migration][link-mig].
+
+Whether an interrupted DMS migration can resume is still unverified (DM-OPEN-012).
 
 | Failure | Recommended response |
 | --- | --- |
 | Runtime host stops or restarts | Check the node and migration status. Do not cut over. Restore the host or register another node, then confirm the backup or table statuses. Up to four nodes remove the single point of failure. Before adding a node, enable **Remote access to intranet** on the first node and allow the node-to-node flow in [Network flows](#network-flows) ([Data Factory runtime guide][adf-shir]). |
-| Migration fails or is cancelled | Keep writes on the source, or release the application back to it. Record the errors. Check what is left on the target before starting again. |
+| Migration fails or is cancelled | Confirm which database last accepted a write. Apply the recovery decision above, capture the error and inspect the target before retrying. |
 | VM restore fails because a data file already exists | The tutorial's fix is to delete that file on the target and start again ([VM offline tutorial][vm-off]). Confirm first that the file belongs to the failed attempt. Deleting it cannot be undone. |
-| Acceptance checks fail | Do not release the application to the target. Roll back to the source. |
+| Acceptance checks fail | Keep target writes closed. Confirm that the source still holds every accepted transaction before reopening it. |
 | Downtime window will be exceeded | At the agreed decision time, the data owner chooses to continue or roll back. |
 
 ## Deployment and guardrails
@@ -699,6 +694,7 @@ Statements marked unverified have not been checked.
 [mysql-off]: https://learn.microsoft.com/azure/dms/tutorial-mysql-azure-mysql-offline-portal
 [mysql-on]: https://learn.microsoft.com/azure/dms/tutorial-mysql-azure-external-to-flex-online-portal
 [overview]: https://learn.microsoft.com/azure/dms/dms-overview
+[pg-native]: https://learn.microsoft.com/azure/postgresql/migrate/migration-service/overview-migration-service-postgresql
 [pg-issues]: https://learn.microsoft.com/azure/dms/known-issues-azure-postgresql-online
 [pg-tut]: https://learn.microsoft.com/azure/dms/tutorial-postgresql-azure-postgresql-online-portal
 [roles]: https://learn.microsoft.com/data-migration/sql-server/database/custom-roles

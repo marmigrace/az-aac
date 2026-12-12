@@ -9,8 +9,7 @@ review_by: 2027-06-08
 
 This design describes a shared Azure Service Bus platform. Service Bus is a
 message broker: a sending application hands a message to the broker, and the
-broker holds it until a receiving application takes it. Nothing can be deployed
-from this repository yet. Begin at [Start here](#start-here).
+broker holds it until a receiving application takes it. The repository supplies a Premium namespace module and a runnable Terraform example. Begin at [Start here](#start-here).
 
 ## Document information
 
@@ -40,14 +39,12 @@ unverified. Programme agreement is not approval of this design.
 
 ## Start here
 
-This repository has no Service Bus Terraform module, runnable root, policy
-control or test. It has guidance only:
-
-- [Service Bus standard](../../standards/service-bus.md): what every namespace
-  must meet. Nothing checks it.
-- [Standard brokered messaging pattern](../../patterns/integration/servicebus-standard.md):
-  the recommended baseline, data loss risks and variants. "Standard" in its
-  name does not mean the Standard tier.
+Start with the [Service Bus standard](../../standards/service-bus.md) and the
+[brokered messaging pattern](../../patterns/integration/servicebus-standard.md).
+The [Terraform example](../../../infra/terraform/examples/service-bus/README.md)
+configures a private Premium namespace. Its tests use mock providers. The
+[coverage register](../../resource-coverage.yaml) records no Azure test kit
+or deployment evidence for Service Bus.
 
 A namespace is the container for your queues and topics. Before you create one:
 
@@ -80,8 +77,11 @@ for a fulfilment worker. Consider another service in these cases
 The [integration selection guide](../../tech-select-guide/technology-selection-guide-integration.md)
 compares them. Also do not use Service Bus as the store of record for messages,
 because it has no backup or restore for message data. Receivers must tolerate a
-message arriving more than once, because delivery is at least once
-([reliability guide](https://learn.microsoft.com/en-us/azure/reliability/reliability-service-bus)).
+message arriving again when a PeekLock expires or completion fails. Record
+the message ID with the business change before completing the message. On
+redelivery, use that record to avoid repeating the change. With
+ReceiveAndDelete, the broker settles on send and a failed transfer can lose
+the message. [Receive modes and settlement](https://learn.microsoft.com/azure/service-bus-messaging/message-transfers-locks-settlement).
 
 The platform recommends shared service configuration and operating interfaces.
 It does not recommend an application, business workflow or message schema.
@@ -123,7 +123,7 @@ enforcement.
 | SB-S01 | [Programme](../../../COVERAGE.md), agreed for delivery 2026-12-08, and task request | Scope only. No versioned enterprise requirements record supplied. |
 | SB-S02 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository files. Applicability assessed below, revision unverified. |
 | SB-S03 | [Service Bus overview](https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-messaging-overview) | Opened and checked 2026-12-08. Queues, topics, subscriptions and dead-letter queues. |
-| SB-S04 | [Integration patterns](../../patterns/integration/README.md), [Service Bus pattern](../../patterns/integration/servicebus-standard.md) and [Service Bus standard](../../standards/service-bus.md) | Repository files. Guidance only, no Terraform, controls or tests. |
+| SB-S04 | [Integration patterns](../../patterns/integration/README.md), [Service Bus pattern](../../patterns/integration/servicebus-standard.md) and [Service Bus standard](../../standards/service-bus.md) | Repository guidance, Terraform and offline checks. See [Deployment and guardrails](#deployment-and-guardrails). |
 | SB-S05 | [Service Bus performance improvements](https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-performance-improvements) | Opened and checked 2026-12-08. Retired protocol and libraries, current SDKs and receive mode risk. |
 | SB-S06 | [Message expiration](https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-expiration) | Checked 2026-12-08. Expiry, dead-lettering and automatic entity deletion. |
 | SB-S07 | [Well-Architected service guide](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus) | Retrieved 2026-12-08. The [standard](../../standards/service-bus.md) records the repository answer to its recommendations. |
@@ -141,9 +141,9 @@ enforcement.
 | Record | Version, provenance and source of truth | Related IDs and owner action |
 | --- | --- | --- |
 | Requirements and SB-DEC-001–005 | This design v0.1, derived from SB-S01–09. Enterprise authority unverified | SB-REQ-001–005. Service owner to agree criteria and decision rights. |
-| Pattern and component | SB-S04. A guidance pattern exists. No component exists | SB-REQ-001–005. Engineering to build a component and record its revision. |
+| Pattern and component | SB-S04. The pattern describes the Premium component | SB-REQ-001–005. Record the deployed module revision when testing in Azure. |
 | Guardrails and controls | SB-S02 repository files, working-tree revision unverified. [Control inventory](../../../infra/policy-as-code/README.md) | SB-REQ-002, 004–005. Policy owner to establish applicable coverage. |
-| Deployment, tests and evidence | No Service Bus entrypoint, test revision or results identified. [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold | SB-REQ-001–005. Engineering and operations to supply evidence. |
+| Deployment, tests and evidence | Single-service root and mock tests exist. Azure test evidence is missing. [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold | SB-REQ-001–005. Engineering and operations to supply evidence. |
 
 No shared machine-readable traceability model or agreed cross-artefact source
 of truth was identified. The repository owner must confirm provenance and
@@ -153,14 +153,16 @@ revision. Links and IDs do not prove implementation.
 
 ### Topology and flows
 
-**Diagram placeholders:** create a logical context view for platform architects.
-After placement is agreed, create a separate deployment view. Show recommended
-service and external boundaries, producer-to-service and service-to-receiver
-flows, management and control paths, identities, regions, connectivity, trust
-transitions and monitoring. Mark unknown, external and recommended elements. Do
-not imply deployment. Editable source and render are pending. Follow the
-[diagram standard](../../diagrams/README.md). The pattern has a logical view of
-one namespace.
+The figure shows when a Service Bus receiver should complete a message in
+Peek-Lock mode and why a second delivery is possible.
+
+![Service Bus delivers under a lock. The receiver commits the work before requesting completion. A message can be delivered again if the lock expires first.](../../diagrams/service-bus-peek-lock-settlement.drawio.svg)
+
+If a receiver commits the work but loses the lock before completion, the next
+receiver needs to recognise the work already done. Use a stable operation ID
+and record the outcome with the business change. Receive-and-Delete settles
+on transfer and has no later completion step. [Microsoft Learn on message settlement](https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-transfers-locks-settlement)
+and [editable draw.io source](../../diagrams/service-bus-peek-lock-settlement.drawio).
 
 Recommended logical flow, not implementation:
 
@@ -187,7 +189,7 @@ onboarding. The defaults are design recommendations, not tested settings.
 
 | Risk | What happens | Recommended default and check |
 | --- | --- | --- |
-| Time to live (how long a message stays valid) | Expired messages are dropped unless dead-lettering on message expiry is enabled (SB-S06). | Enable it. Dead-lettering moves the message to the dead-letter queue, a holding sub-queue. Send a short-lived test message, receive from the entity, and confirm it reaches that queue. |
+| Time to live (how long a message stays valid) | Expired messages are dropped unless dead-lettering on message expiry is enabled (SB-S06). | Set `dead_lettering_on_message_expiration = true` on each queue or subscription that must retain expired messages. The module defaults it to false. Send a short-lived test message, receive from the entity, and confirm it reaches that queue. |
 | Time to live ceiling | The entity default silently shortens a longer message time to live. The Basic tier maximum is 14 days (SB-S06). | Compare the entity value with the longest outage your receivers must survive. |
 | `AutoDeleteOnIdle` | The entity is deleted after no client operations for the set period. A `CanNotDelete` lock does not stop this (SB-S06). | For durable entities, set it to its maximum value. Read back the setting. |
 | Receive mode | `ReceiveAndDelete` risks losing messages (SB-S05). | Use `PeekLock`, the default, and complete only after processing succeeds. Use `ReceiveAndDelete` only where the consumer owner accepts the loss. |
@@ -278,7 +280,7 @@ This is the repository recommendation, detailed in the
 | SB-DEC-002 | SB-REQ-002 | Recommend the security baseline above, with least-privilege access and documented network paths. GR-001 applies by scope. Standard needs a recorded exception. Isolation adds dependency and cost. | Recommended, SB-S08. [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) is Recommended, not accepted. | Security and network owners unassigned. |
 | SB-DEC-003 | SB-REQ-003 | Agree recovery, delivery expectations and responsibility before onboarding. Protection costs and consumer complexity depend on choices. All tiers are zone redundant automatically in regions with availability zones. Regional options need Premium. | Recommended, SB-S09. No recovery design or exercise. | Operations owner unassigned. |
 | SB-DEC-004 | SB-REQ-004 | Recommend Premium, forecast demand and allocate shared costs. Premium is billed hourly on the highest messaging units allocated in that hour, so it is a fixed cost even when idle. A second region and separate namespaces can add cost. | Recommended, SB-S09. Prices unverified. No measurements or budget. | Platform and finance owners unassigned. |
-| SB-DEC-005 | SB-REQ-005 | Require versioned engineering, control and operational evidence before promotion. | Recommended. No implementation or approval. | Engineering owner unassigned. |
+| SB-DEC-005 | SB-REQ-005 | Require versioned engineering, control and operational evidence before promotion. | Offline implementation evidence exists. Live verification and acceptance remain open. | Engineering owner unassigned. |
 
 Consequential placement, isolation and recovery choices may need an ADR
 (architecture decision record). The
@@ -313,7 +315,7 @@ risk acceptance are missing. The security owner is to lead assessment.
 
 | Requirement | Pattern and readiness | Platform fit and gap |
 | --- | --- | --- |
-| SB-REQ-001–005 | [Standard brokered messaging](../../patterns/integration/servicebus-standard.md) ([index](../../patterns/integration/README.md)): guidance only, none deployable | No golden Service Bus component or supported variant. Engineering owner to build and validate one. |
+| SB-REQ-001–005 | [Standard brokered messaging](../../patterns/integration/servicebus-standard.md) ([index](../../patterns/integration/README.md)): Premium Terraform component | Test the component with the intended network, identities and clients. Other tiers need a separate implementation. |
 
 ## Well-Architected Framework and evidence
 
@@ -345,37 +347,26 @@ SB-S05–09, or an inline source, needs verification.
 
 ## Deployment and guardrails
 
-A guidance [pattern](../../patterns/integration/servicebus-standard.md) exists.
-No Service Bus component or runnable root was
-identified. Cross-domain composition belongs only in the
-[reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md),
-currently scaffolding. State and backend, versions, inputs and dependency owners
-are unverified. Engineering and the repository owner must agree them.
+The [single-service root](../../../infra/terraform/examples/service-bus/README.md)
+calls the [Premium namespace module](../../../infra/terraform/modules/integration/service-bus/README.md).
+It creates a private endpoint, diagnostic setting and alerts. Supply the
+subnet, private DNS zone, workspace, action group and client identities.
+Queues, topics, subscriptions and role assignments are created from inputs.
+Set up a remote state backend before deployment. Inspect any plan that
+replaces an entity and drain retained messages before an approved replacement.
 
-| Requirement | Pattern and component | Root and dependencies | Evidence and owner |
-| --- | --- | --- | --- |
-| SB-REQ-001–005 | [Guidance pattern](../../patterns/integration/servicebus-standard.md), no component, none deployable ([integration pattern index](../../patterns/integration/README.md)) | No runnable Service Bus root identified. Identity, network, telemetry and governance external. | No build, test or Azure evidence. Engineering owner. |
+The [guardrail inventory](../../../infra/policy-as-code/ServiceBus.md) maps
+Checkov, OPA and Azure Policy to the three repository guardrails.
 
-GR-002 and GR-003 are relevant to integration. GR-001 also applies to workload
-and shared network paths in scope. Meeting it with a private endpoint needs
-Premium. Existing ACR and VNet controls are not Service Bus controls.
+| Guardrail | What the offline checks cover | What to verify in Azure |
+| --- | --- | --- |
+| GR-001 | Public network access on the namespace and its network rule set | Private endpoint approval, DNS and an authorised private send and receive |
+| GR-002 | Minimum TLS, disabled local authentication and shared access rules | Effective client identity, role scope and refused operations |
+| GR-003 | Required tag keys on the namespace and private endpoint | Approved values and cost allocation |
 
-Microsoft publishes
-[built-in Azure Policy definitions](https://learn.microsoft.com/en-us/azure/service-bus-messaging/policy-reference)
-for public network access, private link, local authentication, resource logs,
-customer-managed keys and TLS 1.2 (the TLS definition is a preview version).
-None is mapped or assigned here. The following are gaps, not evidence that a
-control passes or is assigned.
-
-| Requirement and guardrail intent | Checkov | OPA and unit tests | Azure Policy and assignment | Coverage and action |
-| --- | --- | --- | --- | --- |
-| SB-REQ-002, GR-001: approved paths and conditional private access | No Service Bus check identified. | No Service Bus policy or tests identified. | Built-ins exist. No repository definition or live assignment evidence. | Network owner tests paths and DNS. Policy and engineering owners assess lifecycle controls. |
-| SB-REQ-002, GR-002: encryption, transport and identity | No Service Bus check identified. | No Service Bus policy or tests identified. | Built-ins exist. No repository definition or assignment evidence. | Security and policy owners verify controls and endpoint settings. |
-| SB-REQ-004, GR-003: cost-allocation tags | No Service Bus check identified. | No Service Bus policy or tests identified. | No Service Bus definition or assignment evidence identified. | Governance and engineering verify taggable resources, values and cost attribution. |
-
-Inventory: [policy-as-code](../../../infra/policy-as-code/README.md). Repository
-files and assignment are not proof of equivalent coverage. No control test
-command, tested revision or result is available for this service.
+Module tests use mock providers. The policy tests use synthetic plans. Azure
+Policy aliases and assignments, client delivery, alert routing and recovery
+still need evidence in the target environment.
 
 ## Promotion gates and acceptance
 
@@ -401,9 +392,10 @@ None has been run. Run them in an authorised non-production environment.
 | Check | Expected result |
 | --- | --- |
 | Send and receive from the client network | The message arrives and the receiver completes it. |
+| Receiver loses its PeekLock after committing the change | The redelivery produces one business outcome. Capture both deliveries and the final settlement. |
 | Sender tries to receive, and receiver tries to send | Both are refused. |
 | Request with a shared access key | It fails. |
-| Short-lived test message expires | It appears in the dead-letter queue and raises an alert. |
+| Expire a short-lived message on a queue or subscription with dead-lettering on expiry enabled. Receive from the entity to trigger expiry evaluation. | The message reaches that entity’s dead-letter queue. With a dead-letter alert configured, cross its threshold and verify notification at the action group. |
 | Request from outside the private network | It is refused at the application layer. A DNS lookup or TCP connection can still succeed, so neither proves the block ([source](https://learn.microsoft.com/en-us/azure/service-bus-messaging/private-link-service)). |
 | Name lookup from the client network | It returns the private IP address. |
 | Denied request and configuration change | Both reach the log destination and raise alerts. |
@@ -434,13 +426,13 @@ acceptance are evidenced.
 | SB-OPEN-001 | SB-REQ-001–005 | Agree requirements, service contract, owners, regions, baseline, targets and decision rights. | Service and repository owners | Owner agreement missing. Open. |
 | SB-OPEN-002 | SB-DEC-001–004 | Verify service-specific semantics, identity, connectivity, tier, availability, limits and recovery against primary sources for intended use. Request evidence-verifier review. | Platform architect and evidence-verifier | Sources for some behaviour and independent review missing. Open. |
 | SB-OPEN-003 | SB-REQ-002, SB-TH-001–003 | Complete threat model, flow validation, controls and risk acceptance. | Security, network and policy owners | Assessment and tests missing. Open. |
-| SB-OPEN-004 | SB-REQ-001–005 | Turn the [guidance pattern](../../patterns/integration/servicebus-standard.md) into a root, state, implementation, controls, operational plans and versioned tests. Coordinate cross-area work with repository owner. | Engineering and operations owners | Evidence missing. Open. |
-| SB-OPEN-005 | SB-REQ-005 | Produce diagrams and agree independent promotion reviews and source-of-truth revisions. | Architecture and repository owners | Diagrams and approvals missing. Open. |
+| SB-OPEN-004 | SB-REQ-001–005 | Validate the existing root, state backend and controls in a target environment. Exercise the operational plan. Coordinate cross-area work with repository owner. | Engineering and operations owners | Evidence missing. Open. |
+| SB-OPEN-005 | SB-REQ-005 | Confirm deployment placement and record independent review of the settlement and deployment views. | Architecture and repository owners | Settlement view available. Deployment view and approvals pending. |
 
 ## Related artefacts and sources
 
 - [Service Bus pattern](../../patterns/integration/servicebus-standard.md),
-  guidance only, and [Service Bus standard](../../standards/service-bus.md).
+  with its Premium Terraform implementation, and [Service Bus standard](../../standards/service-bus.md).
 - [Integration selection guide](../../tech-select-guide/technology-selection-guide-integration.md).
   Its detailed product claims require independent source verification.
 - [Identity platform design](../security/platform-identity-access.md),

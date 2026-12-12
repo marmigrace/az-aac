@@ -110,6 +110,7 @@ replace the acceptance criteria above.
 | Publish an event that matches a subscription filter | It reaches the handler |
 | Publish an event that does not match the filter | The handler does not receive it |
 | Force a permanent delivery failure, and separately let an event expire | Each event appears in the dead-letter container |
+| For namespace pull, let one event lock expire after saving the business change | The event can be received again. The second attempt detects the saved change and acknowledges without repeating it. |
 | Make the dead-letter store unavailable in a test environment | An alert fires before events are dropped |
 | Publish with an unauthorised identity | The publish is refused |
 | With private pull, pull privately and then over the public path | The private pull works and public access fails |
@@ -202,7 +203,13 @@ For those push subscriptions:
 - Dead-lettered events are also dropped if the dead-letter destination is not
   found.
 
-For namespace topics, do not apply the push defaults above:
+For a namespace pull subscription, receiving an event gives the consumer a
+lock token. Acknowledge that token after saving the business change.
+Acknowledging removes this subscription's copy. Other subscriptions keep
+their copies. Release an event for another attempt, or reject it when
+processing cannot succeed. If the lock expires before acknowledgement,
+another consumer can receive the event. Make processing safe to repeat.
+[Namespace pull delivery](https://learn.microsoft.com/en-us/azure/event-grid/pull-delivery-overview).
 
 - Rejected events are dropped if no dead-letter destination is available.
 - If the blob write still fails after the maximum retry period, the event is

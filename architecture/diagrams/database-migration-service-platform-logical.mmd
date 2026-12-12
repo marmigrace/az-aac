@@ -1,22 +1,12 @@
-flowchart LR
-  operators["External: migration operators"]
-  subgraph source["Trust boundary: source environment"]
-    sql["External: source SQL Server"]
-    share["Optional: backup file share"]
-    shir["Integration runtime host: required for SQL Database and file share backups, not for blob backups"]
+flowchart TB
+  subgraph files["SQL VM target: backup restore"]
+    direction TB
+    share["Existing SQL backups on a file share"] -->|"Read files"| reader["Self-hosted integration runtime"]
+    reader -->|"Upload backups"| blob["Backup files in Azure Blob Storage"]
+    blob -->|"Restore backups"| vm["SQL Server on Azure VM"]
   end
-  subgraph azure["Trust boundary: Azure subscription"]
-    dms["Recommended: SQL migration service"]
-    staging["Optional: staging blob container"]
-    vmmi["External: SQL Managed Instance or SQL Server on Azure VM"]
-    sqldb["External: Azure SQL Database"]
+  subgraph tables["SQL Database target: offline copy"]
+    direction TB
+    source["Source SQL Server"] -->|"Read tables"| copy["Self-hosted integration runtime"]
+    copy -->|"Copy rows"| sqldb["Azure SQL Database"]
   end
-
-  operators -->|"create and monitor migrations"| dms
-  shir -->|"outbound 443"| dms
-  shir -->|"read backups, outbound 445"| share
-  sql -->|"existing backup files"| share
-  shir -->|"upload backups, outbound 443"| staging
-  staging -->|"restore"| vmmi
-  shir -->|"connect and read, instance port"| sql
-  shir -->|"copy data, outbound 1433"| sqldb
