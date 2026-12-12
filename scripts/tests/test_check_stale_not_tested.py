@@ -43,6 +43,10 @@ def test_pass_row_with_clean_document_passes(tmp_path):
     "NOTHING HAS BEEN DEPLOYED",
     "This pattern is not tested in Azure.",
     "Not tested in Azure yet.",
+    "Untested in Azure.",
+    "No Azure test run.",
+    "No Azure test has run.",
+    "The module has not been tested in Azure.",
 ])
 def test_phrase_variants(tmp_path, text):
     write(tmp_path, "p.md", f"intro\n{text}\n")

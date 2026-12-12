@@ -7,9 +7,9 @@ review_by: 2027-06-08
 
 # Private Azure Kubernetes Service operations and recovery runbook
 
-Maturity: guidance. **No step in this runbook has been tested**, and the
-Terraform module has not been tested in Azure. Rehearse outside production before
-relying on it. Commands, property names, policy names and component names are
+Maturity: guidance. The [Azure component test](../../infra/tests/azure/kubernetes-service/evidence-2026-12-11.md)
+covered cluster settings and drift. Rehearse the operating and recovery
+procedures outside production before relying on them. Commands, property names, policy names and component names are
 unverified, including where a nearby sentence links a Microsoft page.
 
 ## Scope

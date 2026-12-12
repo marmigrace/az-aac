@@ -1,10 +1,9 @@
 """Flag documents that still say nothing was deployed when the register has an Azure PASS.
 
 A resource row with `azure_proof.result` PASS links an architecture, patterns,
-a runbook and a standard. Any of those that still says "Nothing has been
-deployed", "Nothing was deployed" or "not tested in Azure" is out of date. Each
-hit is a line for a person to reword. This check never edits a file. It scans
-every line of a linked document, code blocks included.
+a runbook and a standard. Flag blanket claims that no Azure test ran.
+Each hit is a line for a person to review. This check scans each line of
+linked documents, including code blocks.
 """
 
 import re
@@ -13,7 +12,9 @@ from repo_docs import ROOT, finish, load_yaml
 
 REGISTER = "architecture/resource-coverage.yaml"
 PHRASES = re.compile(
-    r"Nothing (?:has been|was) deployed|not tested in Azure", re.IGNORECASE
+    r"Nothing (?:has been|was) deployed|(?:not (?:been )?tested|untested) in Azure"
+    r"|no Azure test (?:has )?run\b",
+    re.IGNORECASE,
 )
 SINGLE = ("architecture", "standard", "runbook")
 
