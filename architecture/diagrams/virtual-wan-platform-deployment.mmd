@@ -1,31 +1,14 @@
-%% Virtual WAN platform, deployment view. Guidance 0.1, 2026-12-08. Nothing shown is implemented.
+%% Virtual WAN, deployment view. Guidance 0.1, 2026-12-12. Network owner.
 %% Related: ../reference-architectures/networking/virtual-wan-platform.md
 flowchart TB
-  pipeline["Proposed: Terraform pipeline"]
-  state["External: protected Terraform state"]
-  subgraph platform["Scope: platform connectivity subscription"]
-    vwan["Proposed: virtual WAN resource"]
-    subgraph ra["Region A (adopter input)"]
-      huba["Proposed: hub, gateways, optional firewall"]
-    end
-    subgraph rb["Region B (adopter input)"]
-      hubb["Proposed: hub, gateways, optional firewall"]
-    end
+  subgraph platform["Connectivity subscription"]
+    wan["Standard Virtual WAN"]
+    a["Secured hub A · Region A"]
+    b["Secured hub B · Region B"]
+    wan -->|"Contains"| a
+    wan -->|"Contains"| b
   end
-  subgraph consumer["Scope: consumer subscriptions"]
-    spokea["Consumer: spoke network, region A"]
-    spokeb["Consumer: spoke network, region B"]
-  end
-  logs["External: central Log Analytics workspace"]
-  pipeline -->|"read and write"| state
-  pipeline -->|"deploy"| vwan
-  vwan -->|"contains"| huba
-  vwan -->|"contains"| hubb
-  huba -->|"hub connection"| spokea
-  hubb -->|"hub connection"| spokeb
-  huba -->|"diagnostic settings"| logs
-  hubb -->|"diagnostic settings"| logs
-  classDef proposed stroke-width:4px
-  classDef external stroke-width:1px,stroke-dasharray:5 5
-  class pipeline,vwan,huba,hubb proposed
-  class state,spokea,spokeb,logs external
+  a -->|"Hub connection"| sa["Spoke A in consumer subscription A"]
+  a -->|"VPN and firewall logs"| logs["Log Analytics workspace"]
+  b -->|"Firewall logs"| logs
+  b -->|"Hub connection"| sb["Spoke B in consumer subscription B"]

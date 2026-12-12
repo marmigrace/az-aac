@@ -1,39 +1,18 @@
-%% Virtual WAN platform, logical view. Guidance 0.1, 2026-12-08. Nothing shown is implemented.
+%% Virtual WAN, logical view. Guidance 0.1, 2026-12-12. Network owner.
 %% Related: ../reference-architectures/networking/virtual-wan-platform.md
-flowchart LR
-  branch["External: branch sites"]
-  onprem["External: on-premises via ExpressRoute"]
-  users["External: remote users"]
-  internet["External: internet"]
-  subgraph wan["Responsibility boundary: one Standard virtual WAN (proposed)"]
-    hub1["Proposed: virtual hub, region A"]
-    hub2["Proposed: virtual hub, region B"]
-    fw["Optional: firewall or NVA in secured hub A"]
-    fw2["Optional: firewall or NVA in secured hub B"]
+flowchart TB
+  site["Branch"]
+  subgraph wan["Standard Virtual WAN"]
+    subgraph ra["Secured hub A"]
+      vpn["Site-to-site VPN gateway"]
+      fa["Azure Firewall A"]
+    end
+    subgraph rb["Secured hub B"]
+      fb["Azure Firewall B"]
+    end
   end
-  subgraph spokes["Trust boundary: consumer spoke networks"]
-    spoke1["Consumer: workload spoke, region A"]
-    shared["Proposed: shared services spoke, region A (DNS)"]
-    bastion["Proposed: Bastion spoke, region A. 0.0.0.0/0 propagation disabled"]
-    spoke2["Consumer: workload spoke, region B"]
-  end
-  branch -->|"IPsec VPN"| hub1
-  onprem -->|"private peering, not encrypted by default"| hub1
-  users -->|"user VPN"| hub1
-  branch -.->|"pre-built IPsec VPN, second region"| hub2
-  onprem -.->|"pre-built connection, second region"| hub2
-  users -.->|"global profile, second region"| hub2
-  hub1 -->|"full mesh"| hub2
-  hub2 -->|"full mesh"| hub1
-  hub1 -->|"hub connection"| spoke1
-  hub1 -->|"hub connection"| shared
-  hub1 -->|"hub connection"| bastion
-  hub2 -->|"hub connection"| spoke2
-  hub1 -.->|"secured hub only: routing intent inspects traffic"| fw
-  fw -->|"allowed egress"| internet
-  hub2 -.->|"secured hub only: routing intent inspects traffic"| fw2
-  fw2 -->|"allowed egress"| internet
-  classDef proposed stroke-width:4px
-  classDef external stroke-width:1px,stroke-dasharray:5 5
-  class hub1,hub2,fw,fw2,shared,bastion proposed
-  class branch,onprem,users,internet,spoke1,spoke2 external
+  site -->|"IPsec tunnel"| vpn
+  vpn -->|"Private traffic policy"| fa
+  fa -->|"Hub connection"| sa["Workload spoke A"]
+  fa -->|"Inter-hub transit"| fb
+  fb -->|"Hub connection"| sb["Workload spoke B"]

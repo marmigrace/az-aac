@@ -171,9 +171,8 @@ requirement register exists for Bastion. Requirements for a resource belong in i
 
 ## Diagrams
 
-Both views are recommendations, not evidence of deployment. Version 0.1,
-2026-12-08, owner TBD. They have not been rendered or visually reviewed and use
-generic shapes. Dotted arrows are management or record flows.
+Both views show proposed designs. Version 0.2, 2026-12-12. Owner to confirm.
+The dashed arrow is optional. The deployment view shows regular Bastion.
 
 ### Context and logical view
 
@@ -181,23 +180,22 @@ generic shapes. Dotted arrows are management or record flows.
 deployed. [Source](../../diagrams/bastion-platform-logical.mmd).
 
 ```mermaid
-flowchart LR
-  admin["External: administrator"]
-  identity["External: identity and role assignments"]
-  subgraph hub["Trust boundary: hub virtual network (recommended)"]
-    bastion["Recommended: Bastion host in AzureBastionSubnet"]
+flowchart TB
+  admin["Administrator"]
+  identity["Microsoft Entra ID"]
+  subgraph hub["Hub virtual network"]
+    bastion["Azure Bastion"]
   end
-  subgraph spoke["Trust boundary: peered consumer network (external)"]
-    vm["External: virtual machine, private IP only"]
+  subgraph spoke["Peered virtual network"]
+    vm["Virtual machine with private IP"]
   end
-  logs["Recommended: audit logs"]
-  recording["Optional: recording storage"]
-
-  admin -->|"authenticate"| identity
+  logs["Log Analytics workspace"]
+  recording["Recording storage account"]
+  admin -->|"Sign in to Azure"| identity
   admin -->|"HTTPS 443"| bastion
   bastion -->|"RDP 3389 or SSH 22"| vm
-  bastion -.->|"BastionAuditLogs"| logs
-  bastion -.->|"session recordings, Premium"| recording
+  bastion -->|"Audit logs"| logs
+  bastion -.->|"Eligible Premium sessions"| recording
 ```
 
 Text description: an administrator signs in and connects to the Bastion host
@@ -212,26 +210,25 @@ configured, recordings to separately provided destinations.
 
 ```mermaid
 flowchart TB
-  subgraph region["Azure region (adopter input)"]
-    subgraph hub["Hub virtual network (external)"]
+  subgraph region["Azure region"]
+    subgraph hub["Hub virtual network"]
       subgraph subnet["AzureBastionSubnet, /26 or larger"]
-        host["Recommended: Bastion host"]
+        host["Azure Bastion"]
       end
     end
-    subgraph spoke["Peered virtual network (external)"]
-      vm["External: virtual machines"]
+    subgraph spoke["Peered virtual network"]
+      vm["Virtual machine with private IP"]
     end
-    nsg["Recommended: network security group"]
-    pip["Recommended: Standard static public IP, omitted for private-only"]
-    workspace["External: Log Analytics workspace"]
-    storage["Optional: recording storage account"]
+    nsg["Network security group"]
+    pip["Standard static public IP"]
+    workspace["Log Analytics workspace"]
+    storage["Recording storage account"]
   end
-
-  nsg -.->|"associated with"| subnet
-  pip -.->|"attached to"| host
-  host -->|"connect over peering"| vm
-  host -.->|"diagnostic setting"| workspace
-  host -.->|"write recordings"| storage
+  nsg -->|"Applies subnet rules"| subnet
+  pip -->|"Regular deployment"| host
+  host -->|"Connect over peering"| vm
+  host -->|"Audit logs"| workspace
+  host -.->|"Eligible Premium sessions"| storage
 ```
 
 Text description: in each region, a host sits in a dedicated subnet of the hub
@@ -244,7 +241,7 @@ placement are not designed (BAS-OPEN-003).
 | Decision ID | Requirement IDs | Choice, rationale and trade-off | Status and evidence | Owner |
 | --- | --- | --- | --- | --- |
 | BAS-DEC-001 | BAS-REQ-001, 006 | One dedicated host per region in a hub network, serving peered networks. Reduces hosts and cost, but creates a shared dependency. | Recommended. See [hub-spoke platform](hub-spoke-platform.md). [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) is Recommended and does not decide Bastion. | TBD |
-| BAS-DEC-002 | BAS-REQ-002 | Attach a network security group (NSG) with the full documented rule set. A missed rule can break the service. A public endpoint needs a recorded GR-001 exception with approver and review date. | Recommended. Repository VNet controls expect a group on this subnet. No exception approved. | TBD |
+| BAS-DEC-002 | BAS-REQ-002 | Attach a network security group (NSG) with the full documented rule set. A missed rule can break the service. Public access needs a GR-001 exception with an approver and review date. | Recommended. Repository VNet controls expect a group on this subnet. No exception approved. | TBD |
 | BAS-DEC-003 | BAS-REQ-003 | Time-bound role assignment, including guest or VM sign-in rights, and no shareable links unless approved. Adds an activation step. Standing inherited roles [defeat the time limit](#identity-and-access). | Recommended. Assignments untested. | TBD |
 | BAS-DEC-004 | BAS-REQ-004 | Always collect audit logs. Add session recording only where a stated requirement justifies Premium and its limits. Targets must be in the Bastion virtual network or [directly peered](#session-recording) to it. | Recommended. Requirement TBD. | TBD |
 | BAS-DEC-005 | BAS-REQ-005–006 | Choose SKU, zones and instance count from stated needs, before deployment where the setting cannot change later. If you must block clipboard copy and paste, choose Standard or higher. | Adopter decision. No SKU chosen. | TBD |
@@ -333,10 +330,13 @@ It does not say whether this subnet is one.
 1. Test the setting in a non-production network before any shared use.
 2. Treat any of these as failure: Azure refuses the subnet or host, the
    `pingmesh` metric is not 1, or a permitted connection fails.
-3. If it fails, set `default_outbound_access_enabled = true` for this subnet
-   only and retest.
-4. Record the [VNet standard](../../standards/virtual-network.md)
-   VNET-STD-003 exception. The repository policy check then also needs a skip.
+3. If it fails, stop. Check the subnet rules, routes, DNS and service health.
+   A failed connection does not establish that default outbound access is needed.
+4. Keep default outbound access off unless the network owner confirms the
+   [VNET-STD-003](../../standards/virtual-network.md) exception applies.
+   Record the exception and obtain approval for any policy skip before retesting.
+   The [virtual network test](../../../infra/tests/azure/virtual-network/evidence-2026-12-11.md)
+   proved drift detection on an ordinary subnet. It did not test Bastion.
 
 **Private DNS.** Do not link private DNS zones with these exact names to the
 Bastion virtual network: `management.azure.com`, `blob.core.windows.net`,
@@ -380,9 +380,10 @@ On each target subnet:
 2. **Recommended:** add a deny rule for RDP, SSH and custom management ports
    from all other sources, including `VirtualNetwork`. Give it a larger priority
    number than the allow rule, so the allow is evaluated first.
-3. List other legitimate management paths before you apply the deny, because it
-   blocks them too.
-4. Test from a VM in a peered network. A direct RDP or SSH connection must fail.
+3. Check any required emergency access path before applying the deny rule.
+4. Open a new session through Bastion. Confirm a fresh direct connection
+   from an unauthorised peer fails on the same port. Existing sessions can
+   survive a [rule change](https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview).
 
 The allow rule alone does not stop other sources. The default
 `AllowVnetInBound` rule still permits traffic from the `VirtualNetwork`
@@ -430,7 +431,7 @@ permissions.
 
 **Warning: a time-bound Reader assignment may limit nothing.** A user who
 already holds Reader or a higher role at subscription or management group scope
-keeps that access permanently.
+retains access until that other assignment ends.
 
 1. Review inherited role assignments on every target scope.
 2. Make the guest or VM sign-in right time-bound too. With Microsoft Entra ID
@@ -504,7 +505,9 @@ Premium only. Behaviour from
 - the target VM must be in the virtual network that contains the host, or in a
   virtual network directly peered to it. This design infers that targets reached
   only through a Virtual WAN hub cannot be recorded.
-- every session through a recording-enabled host is recorded.
+- recording covers supported graphical sessions. Native client sessions and
+  portal RDP with Microsoft Entra ID cannot provide this evidence. If recording
+  is mandatory, restrict access to compatible methods and verify playback.
 - recordings go to one container in one storage account at a time.
 - the storage account must not have immutability policies, and blob versioning
   must not apply to the recordings.
@@ -650,7 +653,7 @@ No prices were checked.
 
 | Integration area | Interface, dependency and scope | Platform, enterprise and consumer responsibilities | Evidence or gap |
 | --- | --- | --- | --- |
-| Landing zone | Placement in a hub or management network, per region | Enterprise supplies scope. Platform runs the host | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold |
+| Landing zone | Placement in a hub or management network, per region | Enterprise supplies scope. Platform runs the host | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) creates peered networks. It supplies no Bastion host or dedicated subnet rules |
 | Identity | Role assignment, activation and review | Identity team supplies. Consumers request and review | Untested |
 | Networking | Peering, rules, DNS zone links, no default route injected by ExpressRoute, VPN or Azure Route Server | Network owner supplies. Consumers allow Bastion on their subnets | Untested |
 | Governance | Tags, policy scope, exceptions | Governance owner reviews | No assignment |
@@ -746,17 +749,19 @@ permissions listed under [Identity and access](#identity-and-access).
 | Step | Action and how-to | Check |
 | --- | --- | --- |
 | 1 | Record the region, SKU, owners, tag values and the GR-001 exception | The approver and review date are recorded |
-| 2 | Create the NSG with every [rule](#network-security-group-rules) ([how-to](https://learn.microsoft.com/en-us/azure/bastion/bastion-nsg)) | All eight rules are listed on the group |
+| 2 | Create the NSG with every [rule](#network-security-group-rules) ([how-to](https://learn.microsoft.com/en-us/azure/bastion/bastion-nsg)) | All eight rules have the required direction, priority, ports and service tags |
 | 3 | Create `AzureBastionSubnet` with the group attached, and no route table or delegation ([how-to](https://learn.microsoft.com/en-us/azure/bastion/create-host-cli)) | The subnet shows the group |
 | 4 | Create a Standard static public IP address ([how-to](https://learn.microsoft.com/en-us/azure/bastion/create-host-cli)) | SKU is Standard and allocation is Static |
 | 5 | Create the host and state the SKU. The CLI defaults to Standard ([how-to](https://learn.microsoft.com/en-us/azure/bastion/create-host-cli)) | Provisioning succeeds and the SKU is the one you chose |
 | 6 | Add a diagnostic setting for `BastionAuditLogs` to the workspace ([how-to](https://learn.microsoft.com/en-us/azure/bastion/monitor-bastion)) | The setting is listed on the host |
 | 7 | Assign time-bound [roles](#identity-and-access) | Inherited assignments are reviewed |
-| 8 | Add the target-subnet allow and deny rules | A direct connection from a peer VM fails |
+| 8 | Add the target-subnet allow and deny rules | A new direct connection from an unauthorised peer fails |
 | 9 | Connect for the first time (below) | A session opens and the [audit query](#monitoring) shows it |
 
 Commands for steps 3 to 5, adapted from the how-to. Replace each placeholder.
-Zones are not set here and cannot be added later.
+These commands omit zones. Stop if the design requires zones and configure
+them at creation. You cannot add them later. Confirm the approved subscription
+and align the subnet's default outbound access with VNET-STD-003 before use.
 
 ```azurecli
 az network vnet subnet create --name AzureBastionSubnet \

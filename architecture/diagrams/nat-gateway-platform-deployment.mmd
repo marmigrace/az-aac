@@ -1,19 +1,18 @@
 flowchart TB
-  subgraph region["Azure region (adopter input)"]
-    subgraph spoke["Spoke virtual network (external)"]
-      workload["External: workload subnet with route to firewall"]
+  subgraph region["Azure region"]
+    subgraph spoke["Spoke virtual network"]
+      workload["Workload subnet"]
     end
-    subgraph hub["Hub virtual network (external)"]
+    subgraph hub["Hub virtual network"]
       subgraph fwsubnet["AzureFirewallSubnet"]
-        firewall["External: Azure Firewall"]
+        firewall["Azure Firewall"]
       end
     end
-    nat["Recommended: NAT gateway associated with AzureFirewallSubnet"]
-    pip["Recommended: public IP prefix"]
+    nat["NAT Gateway"]
+    pip["Public IP prefix"]
   end
-  internet["External: internet"]
-
-  workload -->|"user-defined route over peering"| firewall
-  nat -.->|"associated with"| fwsubnet
-  pip -.->|"attached to"| nat
-  firewall -->|"outbound through NAT gateway"| internet
+  internet["Internet destination"]
+  workload -->|"Route over peering"| firewall
+  firewall -->|"Allowed internet traffic"| nat
+  pip -->|"Provides outbound addresses"| nat
+  nat -->|"Translated source IP"| internet

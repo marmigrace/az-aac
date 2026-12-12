@@ -136,17 +136,16 @@ When to use this: a consumer asks to connect a new network.
    log alert rules cover the spoke's resource group (HUB-STD-018, VNET-STD-004).
    Expected: the flow log setting shows enabled and the alert rules list the spoke's
    resource group. If not, fix them before you peer, so the first traffic is logged.
-6. Create the peering in both directions, as a member of the network operator group
-   (HUB-STD-012), with `--allow-vnet-access` set (the Azure
-   CLI defaults it to false) and with forwarded traffic and gateway transit off
-   unless a recorded path needs them (HUB-STD-002, 007, 008). Microsoft's
-   example also passes `--allow-forwarded-traffic`. Leave it out unless a recorded
-   path needs it. A spoke that uses a hub gateway needs forwarded traffic allowed.
+6. Check the [peering restrictions](../patterns/networking/hub-spoke-platform.md#build-it)
+   before creating the peering pair (HUB-STD-002, 007, 008). Stop if the spoke
+   needs forwarding or gateway transit. Recording that need does not change
+   the policy checks. The landing zone root applies the same options to all spokes.
+   Use the network operator role (HUB-STD-012). Enable virtual network access
+   on both peerings. Keep forwarding, gateway transit and remote gateway use off.
    Run `az network vnet peering list --resource-group <resource-group> --vnet-name <vnet-name> --query "[].{name:name, state:peeringState, vnetAccess:allowVirtualNetworkAccess, forwarded:allowForwardedTraffic, gatewayTransit:allowGatewayTransit, remoteGateways:useRemoteGateways}" --output table`
    on the hub and on the spoke. Expected: both rows show `Connected` and `vnetAccess` is
    `True`. `forwarded` is `False` on both sides. `gatewayTransit` is `False` on the hub's
-   row and `remoteGateways` is `False` on the spoke's row, unless a recorded path needs
-   them. If not, check that both directions exist and fix the setting. Add the commands
+   row and `remoteGateways` is `False` on the spoke's row. If not, check that both directions exist and fix the setting. Add the commands
    you ran to the command record.
 7. If a path runs through a hub firewall or appliance, create the forward and return
    routes and attach the route table with the module's `route_table_id`

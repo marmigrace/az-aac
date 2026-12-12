@@ -86,7 +86,10 @@ design only. They are not approved enterprise requirements. No DDoS
 Protection resource standard is written yet
 ([standards index](../../standards/README.md)). The
 [virtual network standard](../../standards/virtual-network.md) covers choosing
-DDoS protection for a virtual network.
+DDoS protection for a virtual network (VNET-MS-019).
+[HUB-STD-022](../../standards/hub-spoke-platform.md) recommends a dated
+decision from the security owner when the hub exposes a public IP. Include
+the selected tier, eligible addresses, exclusions and any unresolved risks.
 
 | Source ID | Public-safe source or description | Verification status |
 | --- | --- | --- |
@@ -106,23 +109,70 @@ DDoS protection for a virtual network.
 
 ### Topology and flows
 
-Editable source: [logical view](../../diagrams/ddos-protection-platform-logical.mmd)
-and [deployment view](../../diagrams/ddos-protection-platform-deployment.mmd).
-No rendered image exists and neither view has been visually checked.
+Both views show proposed designs. Version 0.2, 2026-12-12. Owner to confirm.
 
-The logical view shows internet traffic reaching protected public IPs. Web
-traffic then passes through a WAF where one is used. Other traffic goes to the
-workload directly. Metrics, logs and alerts go to operations. The deployment
-view shows one plan associated with virtual networks in several subscriptions,
-and a Virtual WAN hub outside protection.
+The [logical view](../../diagrams/ddos-protection-platform-logical.mmd) shows
+a web application behind Application Gateway. The dashed arrow is optional.
 
-- You enable Network Protection for each virtual network, and IP Protection for
-  each public IP ([D-REF]).
+```mermaid
+flowchart TB
+  users["Internet clients"]
+  ip["Protected public IP address"]
+  subgraph perimeter["Perimeter virtual network"]
+    gateway["Application Gateway with WAF"]
+    app["Web application"]
+  end
+  alert["Azure Monitor alert"]
+  logs["Log Analytics workspace"]
+  ops["Incident responder"]
+  support["DDoS Rapid Response"]
+  users -->|"HTTPS after network mitigation"| ip
+  ip -->|"Web traffic"| gateway
+  gateway -->|"Allowed requests"| app
+  ip -->|"Attack status metric"| alert
+  ip -->|"Diagnostic logs"| logs
+  alert -->|"Notify"| ops
+  ops -.->|"Network Protection only"| support
+```
+
+Network mitigation protects the public address. The web application firewall
+filters requests. Azure Monitor notifies the responder, who can contact DDoS
+Rapid Response during an attack under Network Protection.
+
+The [deployment view](../../diagrams/ddos-protection-platform-deployment.mmd)
+shows how one Network Protection plan can cover several virtual networks.
+
+```mermaid
+flowchart TB
+  subgraph tenant["Microsoft Entra tenant"]
+    subgraph platform["Platform subscription"]
+      plan["DDoS protection plan"]
+      hub["Self-managed hub virtual network"]
+    end
+    subgraph workloads["Workload subscriptions"]
+      spokeA["Perimeter virtual network"]
+      spokeB["Application virtual network"]
+    end
+  end
+  plan -->|"Hub association"| hub
+  plan -->|"Perimeter association"| spokeA
+  plan -->|"Application association"| spokeB
+  hub -->|"Check eligible addresses"| h["Firewall and Bastion public IPs"]
+  spokeA -->|"Check eligible addresses"| a["Application Gateway public IP"]
+  spokeB -->|"Check eligible addresses"| b["Load Balancer public IP"]
+```
+
+Check each public address separately. Peering alone does not associate a
+spoke with the plan. The hub shown here is a virtual network managed by the
+adopter. For Virtual WAN, check the limits below.
+
+- Choose Network Protection per virtual network or IP Protection per
+  eligible public address ([D-REF]).
 - One plan can serve many subscriptions and regions in one Microsoft Entra
   tenant ([D-OVER]).
 - No application or resource changes are needed ([D-OVER]).
 - Protected types include public IPs on virtual machines, Load Balancer,
-  Application Gateway, API Management (Premium), Bastion, Azure Firewall,
+  Application Gateway, eligible API Management deployments, Bastion, Azure Firewall,
   network virtual appliances (NVAs), Service Fabric, VPN Gateway and
   bring-your-own IP ranges ([D-REF]).
 - A public IP prefix on a public load balancer frontend is supported with
@@ -137,7 +187,9 @@ Placement by topology (recommendations):
   spoke that has public IPs as well, because Microsoft says to protect every
   supported public IP ([D-SEC]).
 - [Virtual WAN](virtual-wan-platform.md): associate spoke or perimeter virtual
-  networks ([V-ARCH], [V-WAF]). The hub itself cannot be protected. Place
+  networks ([V-ARCH], [V-WAF]). Do not assume the plan protects
+  a managed hub. Check the [secured hub caveat](#source-conflicts-and-unchecked-items).
+  Place
   internet ingress in protected spokes. The risk owner must decide whether the
   remaining hub public IPs are acceptable.
 - Web workloads: use DDoS Protection with a WAF ([D-REF]).
@@ -163,8 +215,8 @@ sources. Do not read that as no limit.
 
 ### Mitigation thresholds and scaling
 
-- The service tunes thresholds automatically (auto-tuning) for each public IP,
-  with three policies: TCP SYN, TCP and UDP ([D-FEAT]).
+- Where supported, the service tunes thresholds automatically for TCP SYN,
+  TCP and UDP ([D-FEAT]). VPN gateways lack this feature ([D-SKU]).
 - Custom policy, which sets your own threshold, is generally available. Inbound
   packets-per-second ranges are: TCP 50,000 to 2,000,000, UDP 20,000 to 200,000,
   and TCP SYN 1,000 to 100,000 ([D-CUST]).
@@ -323,7 +375,7 @@ Other behaviour:
 
 | Integration area | Interface, dependency and scope | Platform, enterprise and consumer responsibilities | Evidence or gap |
 | --- | --- | --- | --- |
-| Landing zone | Plan subscription and resource group | Enterprise supplies placement. Landing zone guidance on plan placement was not checked. | [Composition scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md). |
+| Landing zone | Plan subscription and resource group | Enterprise supplies placement. Landing zone guidance on plan placement was not checked. | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) creates peered networks but exposes no plan input. |
 | Identity | Plan and join permissions | Identity team scopes roles, including workload deployment identities. | Unverified. |
 | Networking | Virtual network association, public IP inventory | Workload teams declare public exposure. The platform team checks it. | Inventory missing. |
 | Governance | Azure Policy built-ins, exceptions | Governance owner assigns and reviews. See [policy platform](../governance/azure-policy-governance-platform.md). | Not assigned. |
@@ -447,9 +499,15 @@ Network Protection:
    plan and virtual network permissions ([D-PERM]). It worked if the network
    appears under the plan's **Protected resources** ([D-QS]).
 
-IP Protection:
+[NAT Gateway StandardV2](https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-nat-gateway-standardv2)
+is a separate preview case. A public IP prefix inherits Network Protection
+only after you associate the gateway with a subnet in the protected network.
+IP Protection requires an individual StandardV2 address. Custom policies are
+unsupported. Confirm region and cloud support before using the preview.
 
-1. Enable protection on each Standard SKU public IP ([D-PSIP]). It worked if
+IP Protection for ordinary Standard addresses:
+
+1. Enable protection on each eligible Standard SKU public IP ([D-PSIP]). It worked if
    `DdosSettings.ProtectionMode` returns `Enabled` ([D-PSIP]). The checked pages
    do not name the least-privilege role for this step.
 
@@ -464,7 +522,9 @@ Then, for both tiers:
    [D-MON]).
 3. Create the `IfUnderDDoSAttack` alert and its action group ([D-ALERT]).
 4. Test the action group from its **Test** button. It worked if the test status
-   is **Success** and recipients get the message ([AZ-AG]).
+   is **Success** and recipients get the message ([AZ-AG]). This tests
+   notification delivery only. Verify attack detection, mitigation and alert
+   routing separately through an approved [simulation](#response-and-testing).
 5. View the public IP's metrics. On an IP eligible for the preview, traffic
    metrics can show data while attack status reports 0 ([D-MON]).
 
@@ -476,7 +536,11 @@ diagnostic settings.
 ## Deployment and guardrails
 
 The [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md)
-can associate an existing plan. No module or deployment root creates a plan,
+can associate an existing plan. The [single-network example](../../../infra/terraform/examples/virtual-network/main.tf)
+does not pass that input. Neither does the reference landing zone. For either
+root, extend the configuration that owns the network through review first.
+The [Azure test](../../../infra/tests/azure/virtual-network/evidence-2026-12-11.md)
+verified network settings without a DDoS plan. No module or deployment root creates a plan,
 enables IP Protection or configures DDoS alerts. State ownership is an adopter
 input.
 
@@ -497,7 +561,7 @@ input.
 | `DDoSMitigationReports` | Retirement dates have passed but pages still list it. | Status unconfirmed. |
 
 Not checked: pricing page, SLA percentage, cost protection terms, alert
-templates, the Firewall Manager DDoS page, the NAT Gateway StandardV2 DDoS page,
+templates, the Firewall Manager DDoS page,
 support plan prices and severity table, and landing zone guidance on plan
 placement.
 

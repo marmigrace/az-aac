@@ -15,7 +15,7 @@ review_by: 2027-06-08
 | Version | 0.1 |
 | Domain | Networking, with security, governance and management dependencies |
 | Owner | Network platform owner recommended. Appointment unverified. |
-| Last reviewed | 2026-12-08. Repository review, and the Microsoft pages in PSC-SRC-004 to 009 opened and checked. |
+| Last reviewed | 2026-12-12. Checked endpoint routing, DNS forwarding, fallback and the Key Vault test. |
 
 ## Business need and platform outcome
 
@@ -28,7 +28,8 @@ address.
 Use this document if you run the platform network or DNS, or you need private
 access to a service. The next document to use is the
 [private service access pattern](../../patterns/networking/privatelink-standard.md).
-It is guidance only: no module, no policy controls, not tested in Azure.
+The pattern has no shared Terraform module or generic policy checks.
+Individual service deployments provide [partial evidence](#deployment-and-guardrails).
 
 The [programme](../../../COVERAGE.md) requests reusable private service connectivity
 and DNS. The recommended outcome is an agreed network path and name resolution
@@ -116,7 +117,7 @@ shared machine-readable traceability model are unverified.
 | --- | --- | --- | --- | --- |
 | PSC-REQ-001–005, PSC-DEC-001–003 | This design 0.1 | Request and repository guardrails. Approved requirements record unverified. | See requirements and lifecycle mappings. | Network owner to confirm. |
 | ADR-0001 | 2026-12-07 | [ADR](../../standards/decisions/0001-hub-spoke-private-link-networking.md) is Recommended, not accepted. | PSC-DEC-001–002. Decision owner unconfirmed. | Architecture owner to review. |
-| Private service access pattern | 0.1, guidance | [Pattern](../../patterns/networking/privatelink-standard.md). No shared endpoint or DNS module, no policy controls, not tested in Azure. | PSC-REQ-001–002, 004. | Engineering and repository owners to agree module boundary and version. |
+| Private service access pattern | 0.1, guidance | [Pattern](../../patterns/networking/privatelink-standard.md). No generic module or controls. Client traffic still needs testing. | PSC-REQ-001–002, 004. | Engineering and repository owners to agree module boundary and version. |
 | VNet (virtual network) dependency | Pattern 0.1, buildable. [Module source](../../../infra/terraform/modules/networking/virtual-network/README.md) and [root](../../../infra/terraform/examples/virtual-network/README.md) exist. | Not verified end to end. Revision and tests unverified. | PSC-REQ-001. The module creates no endpoint or DNS. | Repository and engineering owners record tested revision. |
 | GR-001–003 and control/test evidence | Repository guardrails. Working-tree revision unverified. | [Control coverage](../../standards/all-resources/coverage.yaml) is partial. [VNet control notes](../../../infra/policy-as-code/VNet.md) are not endpoint or DNS controls. | PSC-REQ-002–003, 005. | Policy owner to establish applicable coverage, command, date and revision. |
 
@@ -124,13 +125,13 @@ shared machine-readable traceability model are unverified.
 
 ### Topology and flows
 
-**Diagram placeholder: private connectivity and DNS logical view, design.** Show
-consumer and peered networks, a separately placed private endpoint, the DNS zone
-and resolution path, optional forwarding, the external service, management and
-approval flows, and trust boundaries. Distinguish shared and consumer ownership,
-recommendations and external dependencies. Editable source and render are
-missing. Do not put the service itself inside the endpoint subnet. The pattern
-has its own [logical view](../../patterns/networking/privatelink-standard.md#topology-and-flows).
+In this example the client uses Azure DNS and a private endpoint in a peered network.
+
+![A client queries Azure DNS using a linked private zone. The client connects to the private endpoint in a peered network. The service stays outside both networks.](../../diagrams/private-endpoint-resolution.drawio.svg)
+
+Clients using custom DNS need a forwarding path to a resolver that can see the zone. The [Private Link pattern](../../patterns/networking/privatelink-standard.md#topology-and-flows) describes the service connection.
+
+[Edit the logical view in draw.io](../../diagrams/private-endpoint-resolution.drawio). Design example, 12 December 2026.
 
 1. The consumer resolves the normal service name through its configured
    resolver. You must establish and test the DNS chain and the private answer.
@@ -153,8 +154,9 @@ design does not treat service endpoints or public endpoints as substitutes for
 private endpoints.
 
 Creating an endpoint alone does not prove DNS resolution, reachability, service
-authorisation or disabled public access. No integrated baseline, endpoint
-deployment or tested connectivity is evidenced.
+authorisation or disabled public access. The [Key Vault test](../../../infra/tests/azure/key-vault/evidence-2026-12-11.md)
+created an endpoint and DNS zone group. It did not resolve the service name
+or test a consumer connection.
 
 **Connection approval.** Approval is not always a separate step by the service
 owner. A requester who holds the target's
@@ -194,7 +196,8 @@ See the pattern's [traffic control](../../patterns/networking/privatelink-standa
 
 ### DNS design
 
-The service's public name is an alias (CNAME record) for a `privatelink` name.
+For Azure SQL Database, the public service name is an alias (CNAME record)
+for a `privatelink` name.
 For example, `server1.database.windows.net` points to
 `server1.privatelink.database.windows.net`. A private DNS zone named
 `privatelink.database.windows.net` holds an A record, which maps that name to
@@ -214,15 +217,16 @@ the commercial cloud. For Event Hubs and Service Bus partitioned DNS, use the
 zones the namespace's private link resources API requires. Keep legacy DNS while
 clients use legacy endpoints (PSC-SRC-005).
 
-For Azure clients, assess zone links and custom resolver forwarding. For clients
-outside Azure, assess the conditional forwarding path into Azure. Do not assume
-that peering alone supplies name resolution.
+For clients using Azure-provided DNS, link the private zone to each client
+virtual network. For clients using a central resolver, link the zone to the
+network where the resolver queries Azure DNS (PSC-SRC-004). Peering alone
+does not supply name resolution.
 
 Microsoft documents these rules and behaviours:
 
-- Point conditional forwarders at the recommended public zone name, for example
-  `database.windows.net`, not `privatelink.database.windows.net`
-  (PSC-SRC-004).
+- Configure the on-premises conditional forwarder for the service's public
+  suffix, such as `database.windows.net`. Send those queries to the Azure DNS
+  Private Resolver inbound address or an Azure DNS forwarder (PSC-SRC-004).
 - Do not share a private DNS zone linked to one Azure service with private
   endpoints of a different Azure service. Doing so deletes the initial A record
   (PSC-SRC-005).
@@ -241,7 +245,13 @@ Microsoft documents these rules and behaviours:
   private link resource, to avoid duplicate or conflicting records
   (PSC-SRC-006).
 
-One shared zone gives one answer per name. Separate endpoints for the same
+**Check the VPN gateway before linking a Blob Storage zone.** A missing
+record can prevent the gateway reaching storage it needs. Microsoft
+[recommends fallback on the gateway network link](https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-vpn-faq)
+in this case. Check which other clients use that link. Verify that private
+workloads still resolve the intended endpoint and reject public access.
+
+Clients using the same zone see the same record set. Separate endpoints for the same
 resource, in consumer networks or a recovery region, need separate DNS scopes or
 a record change at failover. Choose before adding the second endpoint. See
 **Regional DNS choice** in the pattern's
@@ -301,7 +311,7 @@ No resource standard exists for private endpoints or private DNS. The
 
 | Integration area | Interface, dependency and scope | Platform, enterprise and consumer responsibilities | Evidence or gap |
 | --- | --- | --- | --- |
-| Landing zone | Endpoint placement, scope, region and address capacity | Enterprise supplies approved scope. Network owner plans placement. Service owner approves. | [Landing-zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md), no composition. |
+| Landing zone | Endpoint placement, scope, region and address capacity | Enterprise supplies approved scope. Network owner plans placement. Service owner approves. | [Landing-zone root](../../../infra/terraform/environments/reference-landing-zone/README.md) builds peered networks only. |
 | Identity | Endpoint management and service authorisation | Identity team provides scoped access. Service owner approves permissions. Consumer uses an authorised identity. | Access and approval evidence missing. |
 | Networking | Routes, peering and client resolution | Network and DNS teams provide the agreed path. Consumers verify from each client context. | Connectivity and effective resolution unverified. |
 | Governance | GR-001–003, policy and exceptions | Governance and security review control scope. Service owner records any public access exception. | No live assignment or exception evidence. |
@@ -385,7 +395,7 @@ below are local.
 
 | Requirement ID | Pattern and component | Deployment root | Inputs, dependencies and version | Validation evidence, status and owner |
 | --- | --- | --- | --- | --- |
-| PSC-REQ-001–005 | [Guidance pattern](../../patterns/networking/privatelink-standard.md). No shared endpoint or DNS module. | No runnable endpoint/DNS root identified. [Landing-zone composition](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold. | Service support, endpoint approval, DNS, routes, identity, region, tags and protected state required. Versions TBD. | No local integration tests or Azure deployment evidence. Engineering owner. |
+| PSC-REQ-001–005 | [Guidance pattern](../../patterns/networking/privatelink-standard.md). No shared endpoint or DNS module. | No shared endpoint or DNS root. [Landing-zone composition](../../../infra/terraform/environments/reference-landing-zone/README.md) omits private endpoints and DNS. | Service support, endpoint approval, DNS, routes, identity, region, tags and protected state required. Versions TBD. | No test of shared DNS and consumer connectivity. Engineering owner. |
 | PSC-REQ-001 | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md), separate dependency only. | [Single-service VNet root](../../../infra/terraform/examples/virtual-network/README.md). | IPv4 address space, resource group, region and tags. Terraform 1.9+, AzAPI 2.x and AzureRM 4.x per root. Protected backend required. | Not verified end to end. No connectivity evidence. Engineering owner. |
 
 The Key Vault, Event Hubs and PostgreSQL modules each create a private endpoint
@@ -432,7 +442,12 @@ and does not prove a working endpoint.
 - [ ] Confirm service support, sources, owners, measurable criteria and contract.
 - [ ] Review endpoint placement, client DNS paths, controls and threat model.
 - [ ] Confirm the normal service name resolves to the endpoint's private IP from each client network.
-- [ ] Test approved and denied access, DNS answers, public setting and service identity after authorisation.
+- [ ] From an approved client, use the service hostname and an authorised
+  identity to read test data. Repeat with an identity lacking the data role.
+  Confirm a service authorisation failure, not a DNS error or timeout.
+- [ ] From outside the private path, use the authorised test identity to
+  confirm the service rejects public access where required. Record the
+  network decision separately from the identity result.
 - [ ] Test denied sources and any inspection path with subnet network policies enabled.
 - [ ] Confirm an endpoint to an unapproved target is denied or alerted.
 - [ ] Assess all Well-Architected Framework pillars, capacity, cost, recovery and service-specific limits.
@@ -447,7 +462,7 @@ and does not prove a working endpoint.
 | PSC-OPEN-002 | PSC-REQ-002–003, GR-001–002 | Service support, public settings, transport, identity and exceptions not verified. | Service and security owners | Verify primary service sources and test permitted and denied paths after authorisation. | Open |
 | PSC-OPEN-003 | PSC-REQ-001–005, GR-001–003 | Shared endpoint/DNS module, deployment and full lifecycle controls missing. The pattern is guidance only. | Repository, engineering and policy owners | Implement and test within role boundaries. Revision and date TBD. | Open |
 | PSC-OPEN-004 | PSC-REQ-004–005 | DNS recovery, monitoring, cost and capacity targets unagreed. | DNS, operations and FinOps owners | Exercise failure, restoration and allocation after agreement. Evidence TBD. | Open |
-| PSC-OPEN-005 | PSC-SRC-004 | Source opened and checked 2026-12-08. Service-specific caveats and limits remain unverified. | Evidence verifier and network owner | Check chosen service behaviour and limits. Date TBD. | Open |
+| PSC-OPEN-005 | PSC-SRC-004 | Source checked 2026-12-12. Service-specific caveats and limits remain unverified. | Evidence verifier and network owner | Check chosen service behaviour and limits. Date TBD. | Open |
 | PSC-OPEN-006 | PSC-REQ-004, PSC-DEC-002 | No per-network or regional DNS scope chosen for more than one endpoint to a resource. | DNS and network owners | Choose, name who runs it and include it in the failover test. Date TBD. | Open |
 
 ## Related artefacts and sources
@@ -465,5 +480,5 @@ and does not prove a working endpoint.
   [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md).
 - Microsoft Learn: [private endpoint DNS integration](https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns-integration)
   and [private endpoint DNS](https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns),
-  opened and checked 2026-12-08. Behaviour untested and limits unverified. Other
+  checked 2026-12-12. Behaviour untested and limits unverified. Other
   pages are listed as PSC-SRC-006 to 009.

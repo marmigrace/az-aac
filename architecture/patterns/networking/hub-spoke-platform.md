@@ -18,8 +18,8 @@ The **flow matrix** is the approved list of traffic flows. **GR-001** is the gua
 
 - Deleting a peering stops traffic between the two networks at once. Recreate both directions to restore it.
 - Address ranges that overlap cannot be peered. Changing the address space of a peered network needs a sync on each remote peering. The detail is in [Change the address space of a peered network](../../runbooks/hub-spoke-platform.md#change-the-address-space-of-a-peered-network).
-- A wrong route table can drop traffic or bypass inspection. A route with next hop type `Internet` breaks in a private subnet.
-- Peered networks are open to each other by default. Until you add deny rules, every port is reachable.
+- A wrong route table can drop traffic or bypass inspection. An `Internet` route alone does not give a private subnet [outbound access](https://learn.microsoft.com/azure/virtual-network/ip-services/default-outbound-access). Check the explicit outbound method for each destination.
+- Peered networks are open to each other by default. Default NSG rules can allow traffic between peers. Restrict access to the approved flows.
 - Two Terraform states that manage one peering or route table can overwrite each other.
 
 ## Use this pattern?
@@ -27,7 +27,7 @@ The **flow matrix** is the approved list of traffic flows. **GR-001** is the gua
 You get a design for one hub VNet in one region, peered with consumer spoke VNets. Each VNet is built with the
 [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md). The platform is composed in
 `infra/terraform/environments/reference-landing-zone/`, which builds the hub, the spokes and both directions of each peering. No new module is planned.
-Route tables, rules, flow logs and alerts have no code yet, so you create them by hand or with code you write.
+The root can attach an existing route table and NSG. Supply routes, rules, flow logs and alerts separately.
 
 You do not get a firewall, a gateway, DNS, private endpoints or a NAT gateway. The firewall belongs to the Network security and inspection row.
 The gateway belongs to the Hybrid connectivity row. DNS belongs to the Private connectivity row. This pattern leaves a place for each. It creates no reserved subnet, such as GatewaySubnet or AzureFirewallSubnet.
@@ -55,7 +55,7 @@ The landing zone root takes the VNet and peering inputs. The rest are for the ma
 | Address plan | One range for the hub and one for each spoke, with spare space. Never commit real ranges | Network owner |
 | Subnets | Prefixes inside each range, with a network security group ID for each non-reserved subnet | Network owner |
 | Flow matrix | Approved flows, both directions, with owners | Security and spoke owners |
-| Peering settings | Forwarded traffic and gateway transit, off by default. The input names `peering_allow_forwarded_traffic` and `peering_allow_gateway_transit` are adopter inputs, not Terraform variables | Network owner |
+| Peering settings | The [Terraform inputs](../../../infra/terraform/environments/reference-landing-zone/variables.tf) `peering_allow_forwarded_traffic`, `peering_allow_gateway_transit` and `peering_use_remote_gateways` default to false and apply across all spokes | Network owner |
 | Egress method | How traffic leaves Azure for each subnet that needs it: hub firewall or appliance, NAT gateway on the spoke subnet, or another recorded path | Network and security owners |
 | Route tables | When a path runs through a hub firewall or appliance: one owner and one state for each, and the next hop for each path | Network owner |
 | DNS design | How spokes resolve names in other networks. Record at least each name, where it is hosted, the resolver each spoke uses and the zone owner | Network and spoke owners |
@@ -71,7 +71,7 @@ The landing zone root takes the VNet and peering inputs. The rest are for the ma
 | Choice | What is lost | How to avoid it |
 | --- | --- | --- |
 | Address ranges | An overlapping range cannot be peered. Later resizing has limits | Record the plan and check overlap with connected and planned networks in step 2. For resizing, read [Change the address space of a peered network](../../runbooks/hub-spoke-platform.md#change-the-address-space-of-a-peered-network) |
-| Private subnets | Existing virtual machines lose outbound access until an explicit method exists | Read the [VNet pattern](virtual-network.md#default-outbound-access) before applying to a subnet in use |
+| Private subnets | Virtual machines that rely on default outbound access can lose internet access after deallocation and restart | Read the [VNet pattern](virtual-network.md#default-outbound-access) before applying to a subnet in use |
 | Egress method | A hub firewall gives central control but is a shared cost and a shared dependency. A NAT gateway gives stable outbound addresses with no filtering by destination. Without an explicit method, a subnet with default outbound access off has no outbound path | Record one method and its owner for each subnet that needs outbound access. Route through the approved firewall or appliance unless the design records another path (VNET-STD-006) |
 | Spoke-to-spoke method | A direct peering bypasses the hub and any inspection | Record the method for each spoke. Default is no path |
 | Forwarded traffic and gateway transit | Both widen what can cross a peering | Leave off unless a recorded path needs them |
@@ -93,48 +93,34 @@ Hub-spoke platform, logical view. Guidance, version 0.1, owner: network owner.
 Source: [hub-spoke-platform-logical.mmd](../../diagrams/hub-spoke-platform-logical.mmd).
 
 ```mermaid
-flowchart LR
-  operator["External: network operator"]
-  owners["External: spoke owners"]
-  onprem["Follow-up row: on-premises network"]
-  internet["External: internet"]
-  logs["External: storage account for flow logs"]
-  workspace["External: central log workspace"]
-  subgraph region["Boundary: one Azure region"]
-    subgraph hub["Network boundary: hub VNet (network owner)"]
-      hubsubnets["Created: hub subnets with NSGs"]
-      fw["Follow-up row: firewall or appliance"]
-      gw["Follow-up row: gateway"]
-      dns["Follow-up row: DNS forwarder"]
-    end
-    subgraph spokea["Network boundary: spoke A VNet (consumer)"]
-      subneta["Created: spoke A subnets with NSGs and route table"]
-    end
-    subgraph spokeb["Network boundary: spoke B VNet (consumer)"]
-      subnetb["Created: spoke B subnets with NSGs and route table"]
-    end
+flowchart TB
+  subgraph region["Regional networks in the Terraform example"]
+    direction LR
+    a["Spoke A virtual network"]
+    h["Hub virtual network"]
+    b["Spoke B virtual network"]
+    a -->|"Peer with hub"| h
+    h -->|"Peer with A"| a
+    b -->|"Peer with hub"| h
+    h -->|"Peer with B"| b
   end
-  subneta <-->|"Created: peering, both directions"| hubsubnets
-  subnetb <-->|"Created: peering, both directions"| hubsubnets
-  subneta -.->|"Optional: route to hub"| fw
-  subnetb -.->|"Optional: route to hub"| fw
-  subneta -.->|"Optional: direct peering, approved flow only"| subnetb
-  fw -.->|"Optional: egress"| internet
-  gw -.->|"Optional: hybrid connection"| onprem
-  subneta -.->|"Optional: name lookup"| dns
-  hubsubnets -->|"flow logs"| logs
-  hubsubnets -->|"hub VNet diagnostic settings"| workspace
-  subneta -->|"flow logs"| logs
-  subnetb -->|"flow logs"| logs
-  operator -->|"change peerings, routes and rules"| hub
-  owners -->|"request onboarding and approve flows"| operator
+  subgraph services["Examples of separate design choices"]
+    dns["DNS forwarder in hub"]
+    fw["Hub firewall"]
+    app["Approved destination"]
+    fw -->|"Forward permitted traffic"| app
+  end
+  a -.->|"Optional DNS query"| dns
+  b -.->|"Optional inspected route"| fw
 ```
 
-Legend: "Created" is what this pattern describes building. "Follow-up row" is out of scope and owned by another register row.
-"Optional" is a dashed line. "External" sits outside the platform. Boxes with "boundary" are trust or network boundaries.
-A diagram is not evidence that anything exists.
+Each solid peering arrow represents one configuration in the landing zone root.
+The four peerings do not provide transit between spokes. Dashed arrows show optional paths.
+For an inspected path, plan the firewall rules and the return route together.
 
-In words: two spoke VNets each peer with one regional hub. Optional routes send spoke traffic to a hub firewall. A spoke-to-spoke peering exists only for an approved flow.
+The test kit supplies an existing NSG. Route tables, inspection, DNS and flow
+logging need separate configuration. The Azure run checked peering settings
+without sending traffic.
 
 ## Assumptions, dependencies and constraints
 
@@ -150,7 +136,15 @@ The network owner can reserve non-overlapping address space, and a team can run 
 
 ## Build it
 
-No step was tested. Commands are unverified. Never commit credentials, state, plans or real addresses.
+Check the flow matrix before deploying. The Open Policy Agent rules for
+[forwarding](../../../infra/policy-as-code/opa/vnet/HUB_STD_007.rego) and
+[gateway transit](../../../infra/policy-as-code/opa/vnet/HUB_STD_008.rego)
+require all three optional peering settings to be false. A recorded path
+does not override these rules. If any spoke needs forwarding or a remote
+gateway, stop and resolve the design and policy gap before deployment.
+The optional firewall path in the diagram needs that separate work.
+
+The Azure test covered the network and peering configuration only. Rehearse these steps before production use. Never commit credentials, state, plans or real addresses.
 Save each plan to a file, check that file and apply that file. Reject a plan that deletes a peering, route table or VNet unless the change record says so.
 
 1. Name the network owner, each spoke owner and each approver. It worked if the record holds a name for each role. If not, stop.
@@ -160,7 +154,7 @@ Save each plan to a file, check that file and apply that file. Reject a plan tha
 5. Limit write access on the hub, peerings, route tables, route table associations, deny rules and the network security groups on peered subnets to the network operator group. Do this before you create peerings and route tables, so the limit is in place when they exist. Where a resource does not exist yet, limit its resource group, and check the resource again after steps 8 and 9. It worked if a spoke owner's write to each of these is refused. If not, tell the security owner, who owns the open risk in HUB-STD-012.
 6. Add the deny rules for peered traffic outside the flow matrix first, then the allow rules from the flow matrix. Give each deny rule a higher priority than the default allow rules, and each allow rule a higher priority than the deny rule it carves out of. Do not use the `VirtualNetwork` tag alone as the source or destination of a deny rule, because it can also block traffic inside a spoke. Use the peered address ranges, or put an allow rule for the spoke's own range at a higher priority. The tag's reach over peered ranges is unverified here. It worked if each group lists the deny rule with a higher priority than the default allow rules, and two subnets in one spoke can still reach each other. If not, correct the order before you peer.
 7. Turn on virtual network flow logs on each VNet, diagnostic settings on the hub VNet that send to the central workspace, and activity log alerts for peering, route table and group changes. Do this before any spoke connects. It worked if a harmless test change to a network security group raises an alert and the flow log setting shows enabled. If not, fix it before step 8.
-8. Create each peering in both directions, as a member of the network operator group. Prefer the reference landing zone root, which holds the peerings in code. A peering made by hand needs the same settings: virtual network access allowed (`--allow-vnet-access`, which the Azure CLI defaults to false), and with forwarded traffic and gateway transit off. Do not copy `--allow-forwarded-traffic` from Microsoft's example unless a recorded path needs it. A hub gateway for the spoke needs forwarded traffic allowed, so record that path first. Run `az network vnet peering list --resource-group <resource-group> --vnet-name <vnet-name> --query "[].{name:name, state:peeringState, vnetAccess:allowVirtualNetworkAccess, forwarded:allowForwardedTraffic, gatewayTransit:allowGatewayTransit, remoteGateways:useRemoteGateways}" --output table` on the hub and on each spoke. HUB-STD-007 reads `forwarded` on both sides. HUB-STD-008 reads `gatewayTransit` on the hub's row and `remoteGateways` on the spoke's row. Add each command you ran to the command record. If Terraform manages a peering, name the one state that holds it (HUB-STD-029). It worked if every row shows `Connected`, `vnetAccess` is `True` and the other three are `False` unless a recorded path needs them. If not, check that both directions exist and fix the setting.
+8. Create each peering in both directions, as a member of the network operator group. Prefer the reference landing zone root, which holds the peerings in code. A peering made by hand needs the same settings: virtual network access allowed (`--allow-vnet-access`, which the Azure CLI defaults to false), and with forwarded traffic and gateway transit off. Keep all three optional settings off in this root. Run `az network vnet peering list --resource-group <resource-group> --vnet-name <vnet-name> --query "[].{name:name, state:peeringState, vnetAccess:allowVirtualNetworkAccess, forwarded:allowForwardedTraffic, gatewayTransit:allowGatewayTransit, remoteGateways:useRemoteGateways}" --output table` on the hub and on each spoke. HUB-STD-007 reads `forwarded` on both sides. HUB-STD-008 reads `gatewayTransit` on the hub's row and `remoteGateways` on the spoke's row. Add each command you ran to the command record. If Terraform manages a peering, name the one state that holds it (HUB-STD-029). It worked if every row shows `Connected`, `vnetAccess` is `True` and the other three are `False` for this deployment. If not, check that both directions exist and fix the setting.
 9. When a path runs through a hub firewall or appliance built by another row, create each route table with forward and return routes and attach it with the module's `route_table_id`. Name one owner for it, and one state once code manages it. Skip this step if no path needs a route. It worked if the effective routes on a test network interface at each end, in the spoke and in the hub, show the designed next hops for the forward path and the return path. If not, correct the route table and test again.
 10. When a spoke needs a name hosted in another network, agree the DNS design. Record at least each name, where it is hosted, the resolver each spoke uses and the zone owner. Skip this step if none does. It worked if each required name resolves to the designed address from a test client in each spoke. If not, check the record against the failing name.
 11. Create a connection monitor test group for each approved flow, with an alert on failure, and record the peering check interval from your inputs (HUB-STD-019). It worked if each test shows passing and the interval is recorded. If not, check the peering, rules and routes. Whether Network Watcher tests work from subnets with default outbound access off is an open question, so record any test that cannot run.
@@ -228,7 +222,7 @@ and change an address range. Recovery is in [Recover the hub](../../runbooks/hub
 
 ## Gaps and limits
 
-- The reference landing zone root composes a hub and spokes and creates the peerings in both directions. Mock-provider tests and OPA controls for HUB-STD-002, 007 and 008 check them at plan time. Nothing has run in Azure, and the OPA controls have only run on hand-written plan fragments. Policy does not check `peeringState` or the reverse direction. There is no Checkov check and no Azure Policy definition for the peerings. Peering route tables, rules, alerts and flow logs have no code.
+- The reference landing zone root composes a hub and spokes and creates the peerings in both directions. Mock-provider tests and OPA controls for HUB-STD-002, 007 and 008 check them at plan time. The Azure test kit also ran OPA against the deployment plan. Policy does not check `peeringState` or the reverse direction. There is no Checkov check and no Azure Policy definition for the peerings. The landing zone root does not create the route tables, rules, alerts or flow logs.
 - GR-001 checks subnet group association and default outbound access only. Nothing checks deny rules, peering, routes or reachability.
 - The role limit in build step 5 limits who can write. Writing a spoke subnet also writes its route table association, and no Azure Policy deny exists for a removed deny rule or a detached route table. HUB-STD-012 is Excepted until the security owner records the accepted risk with an end date. A person supplies the date.
 - Route tables, and any peering made outside the landing zone root, rely on a command record or export until code exists (HUB-STD-016). HUB-STD-016 is Excepted for them until the network owner accepts this interim control and supplies the date by which code replaces it.

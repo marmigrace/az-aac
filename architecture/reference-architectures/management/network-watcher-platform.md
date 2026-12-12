@@ -135,9 +135,14 @@ Run the steps in order. The commands have not been tested in Azure. Replace each
 7. Create a connection monitor for each agreed path, following [CM]. You need
    the connection monitor actions [RB]. Expected: each test shows **Pass**
    [CM].
-8. Create a metric alert on `ChecksFailedPercent` with an action group [CM]. You
-   need `Microsoft.Insights/alertRules/*` [RB]. Expected: breaking a test path
-   raises the alert.
+8. Create a [metric alert](https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/resource-manager-alerts-metric)
+   on `ChecksFailedPercent` with an action group [CM]. Verify
+   [permission](https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-overview)
+   to read the target and action group and write the alert in its resource group.
+   The rule uses `Microsoft.Insights/metricAlerts`. Do not rely on the
+   `alertRules` entry in [RB] alone. Interrupt an isolated test path and
+   confirm the responder receives the alert. Restore connectivity and check
+   the metric returns to its baseline.
 
 ## Scope
 
@@ -219,89 +224,72 @@ design.
 
 ## Diagrams
 
-Both views are recommendations, not evidence of deployment. Version 0.2,
-2026-12-08. Owner TBD. Not rendered or visually reviewed. Generic shapes.
-
-Legend: "Recommended" is proposed here and "External" is owned elsewhere. A
-solid arrow is configuration or data flow. A dotted arrow is a signal or
-reference. Related: [decisions](#variants-and-key-decisions) and
+These views show the proposed design for Azure virtual machines and scale
+sets. Version 0.2, updated 2026-12-12. Owner to be confirmed. Solid arrows
+show the selected design and dashed arrows show optional paths. See the [decisions](#variants-and-key-decisions) and
 [ADR catalogue](../../standards/decisions/README.md).
 
 ### Context and logical view
 
-**Network Watcher platform, context and logical view.** Status: recommended,
-not deployed.
+This view shows which traffic records reach storage and which signals can
+trigger an alert.
 [Source](../../diagrams/network-watcher-platform-logical.mmd).
 
 ```mermaid
-flowchart LR
-  operator["External: operator or pipeline"]
-  subgraph sources["Trust boundary: monitored networks and hosts (external)"]
-    vnet["External: virtual network, subnet or NIC"]
-    host["External: VM, scale set or Arc-enabled host with agent"]
+flowchart TB
+  subgraph sources["Monitored resources"]
+    network["Virtual network"]
+    host["Azure VM or scale set"]
+    destination["Test destination"]
   end
-  watcher["Recommended: regional Network Watcher"]
-  subgraph evidence["Trust boundary: traffic data"]
-    storage["Recommended: flow log storage"]
-    capture["Recommended: separate capture storage, only with an approved shared key exception"]
-    workspace["External: Log Analytics workspace"]
+  subgraph evidence["Restricted traffic data"]
+    storage["Flow log storage"]
+    capture["Separate capture storage"]
+    workspace["Log Analytics workspace"]
   end
-  alerts["External: alerts and incident response"]
-  endpoints["External: monitored destinations"]
-
-  operator -->|"configure and run diagnostics"| watcher
-  watcher -->|"diagnose and record"| vnet
-  watcher -->|"connection tests and captures"| host
-  host -->|"test traffic"| endpoints
-  vnet -->|"flow records"| storage
-  host -.->|"capture files, if not kept on local disk"| capture
-  storage -->|"traffic analytics"| workspace
-  watcher -->|"connection monitor results"| workspace
-  watcher -.->|"metrics"| alerts
-  workspace -.->|"log search alerts"| alerts
+  alerts["Azure Monitor alerts"]
+  host -->|"Connection Monitor test"| destination
+  network -->|"Flow records"| storage
+  storage -.->|"Traffic analytics"| workspace
+  host -.->|"Packet capture with Shared Key exception"| capture
+  host -->|"Connection Monitor results"| workspace
+  host -->|"Connection Monitor metrics"| alerts
+  workspace -->|"Log search rules"| alerts
 ```
 
-Text description: operators configure the regional Network Watcher and run
-diagnostics against networks and hosts. Flow records are written to flow log
-storage. Packet captures stay on the host's local disk by default, or go to a
-separate capture account. Traffic analytics and connection monitor results go to
-a Log Analytics workspace. Metrics and log searches feed alerts. Storage and
-workspace readers can see traffic data, so they form a trust boundary.
+Connection Monitor tests the path from the host. Its metrics can trigger
+alerts independently of flow logs. Traffic analytics processes stored flow
+records for log searches. Keep packet captures on the host unless a
+time-limited Shared Key exception allows separate capture storage.
 
 ### Deployment view
 
-**Network Watcher platform, deployment view.** Status: recommended, not
-deployed. [Source](../../diagrams/network-watcher-platform-deployment.mmd).
+This example places the watcher, hosts and flow log storage in one region
+and subscription. [Source](../../diagrams/network-watcher-platform-deployment.mmd).
 
 ```mermaid
 flowchart TB
-  deploy["Recommended: reviewed pipeline and protected state"]
-  subgraph tenant["Microsoft Entra tenant (external)"]
-    subgraph sub["Subscription (adopter input), repeated per subscription and region"]
-      subgraph region["Azure region of the virtual network"]
-        watcher["Recommended: Network Watcher, one per region per subscription"]
-        flow["Recommended: flow log and connection monitor child resources"]
-        vnet["External: virtual network"]
-        host["External: VM or scale set"]
-        storage["Recommended: flow log storage account, same region and tenant"]
-        capture["Recommended: separate capture storage, only with an approved shared key exception"]
-      end
-    end
+  subgraph region["One subscription and region"]
+    watcher["Network Watcher"]
+    flow["Virtual network flow log"]
+    monitor["Connection Monitor"]
+    vnet["Virtual network"]
+    host["Azure VM or scale set"]
+    storage["Flow log storage"]
+    watcher -->|"Child resource"| flow
+    watcher -->|"Child resource"| monitor
+    flow -->|"Targets"| vnet
+    monitor -->|"Tests from"| host
+    vnet -->|"Flow records"| storage
   end
-  workspace["External: Log Analytics workspace, region may differ"]
-
-  deploy -->|"deploys and configures"| watcher
-  watcher -->|"contains"| flow
-  flow -.->|"targets"| vnet
-  vnet -->|"flow records"| storage
-  host -.->|"capture files, if not kept on local disk"| capture
-  storage -->|"traffic analytics processing"| workspace
+  workspace["Log Analytics workspace"]
+  storage -.->|"Traffic analytics"| workspace
+  monitor -->|"Test results"| workspace
 ```
 
-Text description: each subscription has one Network Watcher in each region that
-has virtual networks. Flow logs and connection monitors are its child
-resources. Flow log storage is in the same region and tenant as the network.
-Capture storage, where used, is a separate account. The traffic analytics
+Use one Network Watcher per subscription and region with virtual networks.
+Flow log storage can be in another subscription within the same tenant
+and region [FAQ]. The traffic analytics
 workspace can be in another supported region [TA]. A connection monitor
 workspace for Azure Arc endpoints must be in the endpoint's region [FAQ].
 
@@ -413,7 +401,10 @@ From [OV] unless shown. No SKU tiers were seen on the pages read.
   Premium storage accounts are not supported [VFL]. LRS, ZRS, GRS and GZRS are
   supported [VFLM]. BLOB-STD-004 sets which redundancy to use.
 - Retention policies need a Standard general-purpose v2 account. A value of 0
-  keeps data indefinitely [VFLM]. An account supports 100 retention rules, each
+  leaves expiry to other storage rules or manual deletion [VFLM]. If both a
+  subscription rule and a flow log rule apply, the shorter retention wins
+  [FAQ]. Check both before promising a retention period.
+  An account supports 100 retention rules, each
   with up to 10 blob prefixes [VFL].
 - Deleting a flow log does not delete the stored data [VFLM].
 - Do not edit or delete a flow log blob while ingestion is in progress [VFL],
@@ -474,11 +465,15 @@ and on a set interval.
 
 ```kusto
 NTANetAnalytics
-| where SubType == "FlowLog"
-| summarize LastRecord = max(TimeGenerated) by FlowLogResourceId
+| where SubType =~ "FlowLog"
+| summarize LastFlow = max(FlowEndTime), LastIngestion = max(TimeGenerated) by FlowLogResourceId
 ```
 
-A flow log with no rows does not appear in the result, so compare the result
+The [table reference](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/ntanetanalytics)
+uses `Flowlog` and [TAS] uses `FlowLog`. Match either spelling.
+Compare the latest observed flow with the latest ingestion. A delayed
+record can arrive now for older traffic. These maxima may come from different
+rows. A flow log with no rows does not appear in the result, so compare the result
 with your flow log list. A network with no traffic can also look stale
 (**Inference**).
 
@@ -515,9 +510,10 @@ Without traffic analytics, no supported missing-data alert is known
 
 ### Agent and network requirements
 
-- Connection monitor, packet capture and the connection troubleshoot
-  connectivity test need the Network Watcher Agent extension [FAQ].
-- The agent needs outbound TCP to `169.254.169.254` port 80 and
+- For Azure VM sources, Connection Monitor, packet capture and the connection
+  troubleshoot connectivity test need the Network Watcher Agent extension
+  [FAQ]. For Arc sources use the [separate agent steps](#get-started).
+- On Azure VMs and scale sets, the agent needs outbound TCP to `169.254.169.254` port 80 and
   `168.63.129.16` port 8037, and connectivity to storage to upload captures
   [AG].
 - The extension is not supported on AKS clusters (stated on the Linux version
@@ -527,9 +523,9 @@ Without traffic analytics, no supported missing-data alert is known
   [DOA].
 - VMs in a private subnet can still reach Azure Storage accounts in the same
   region without an explicit outbound method [DOA].
-- **Inference:** capture uploads to same-region storage then need none. Other
-  public or cross-region destinations, including test destinations, may need an
-  explicit outbound path. See [NAT Gateway](../networking/nat-gateway-platform.md).
+- Test an upload to the selected capture account. Same-region reachability
+  alone does not prove storage permissions or firewall access. Other public
+  or cross-region test destinations may need an explicit outbound path. See [NAT Gateway](../networking/nat-gateway-platform.md).
 
 ### Flow log and capture storage
 
@@ -723,7 +719,7 @@ local disk [PC]. Choose one:
 
 | Integration area | Interface, dependency and scope | Platform, enterprise and consumer responsibilities | Evidence or gap |
 | --- | --- | --- | --- |
-| Landing zone | Subscriptions, regions, resource groups, state | Enterprise supplies scope. Platform manages instances | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold |
+| Landing zone | Subscriptions, regions, resource groups, state | Enterprise supplies scope. Platform manages instances | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) builds networks and peerings. It does not configure flow logs |
 | Identity | Diagnostic and data reader roles | Identity team assigns. Platform reviews | Untested |
 | Networking | Agent outbound paths, storage access, DNS | Network owner supplies. Host owners install the agent | Untested |
 | Governance | Flow log policy, tags, exceptions | Governance and security owners decide | No assignment |
@@ -795,9 +791,12 @@ Offboard in this order:
 This repository has no Network Watcher module, pattern document or deployment root. The
 [virtual network example](../../../infra/terraform/examples/virtual-network/README.md)
 can add a flow log to an existing Network Watcher and storage account, with
-optional traffic analytics. It is off by default. The
-[recorded Azure test](../../../infra/tests/azure/README.md) did not cover flow
-logs.
+optional traffic analytics. Its [mock tests](../../../infra/terraform/examples/virtual-network/tests/baseline.tftest.hcl)
+check the default omission and the configured target and retention.
+The [Azure test](../../../infra/tests/azure/virtual-network/evidence-2026-12-11.md)
+supplied no flow log. To meet VNET-STD-004, supply `flow_log` or confirm
+another deployment manages it. Verify the target network, effective
+retention and [arrival of records](#check-that-flow-records-arrive).
 
 Azure Verified Modules lists a Terraform resource module,
 `avm-res-network-networkwatcher`, at version 0.4.0 in its

@@ -88,15 +88,40 @@ Steps 5 and 6 have no repository implementation.
 | --- | --- | --- |
 | Send a request through the edge name | Front Door | The expected origin answers |
 | Send a request straight to the origin | Front Door | The origin refuses it |
-| Send a request with another Front Door profile's identifier | Front Door with public origins | The origin refuses it |
+| Send a request through a second authorised test profile | Front Door with public origins | The origin rejects the other profile’s `X-Azure-FDID`. Confirm the request reached the header check |
 | Fail the probe on one origin or endpoint, leaving another healthy | Both | New traffic moves to the healthy one. For Traffic Manager, health checks must be enabled, not set to Always serve traffic. Check DNS answers and real client reconnection. Geographic routing is the exception: no other endpoint is selected, so Microsoft recommends nested profiles with more than one endpoint ([routing methods](https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-monitoring#traffic-routing-methods)). Subnet routing is also an exception: a client mapped to an unhealthy endpoint gets NXDOMAIN (no such domain), not another endpoint ([Traffic Manager FAQ](https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-faqs#how-can-i-specify-a-fallback-endpoint-when-using-subnet-routing)) |
 | Check the certificate on client-to-edge and edge-to-origin connections | Front Door | Both are valid and meet your TLS baseline |
 | Check the certificate on each endpoint | Traffic Manager | Valid. Traffic Manager's HTTPS probe does not validate certificates ([monitoring](https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-monitoring)) |
 | Send a request that a WAF rule should block, then normal requests | Front Door with WAF | The first is blocked in Prevention mode, the others pass, and both appear in logs |
 
-Do not fail every probe in the first test of failover. If all probes in a Front
-Door origin group fail, Front Door sends requests to all of its origins in turn
+### Test failure and recovery
+
+Use an uncached path so the test reaches the origin. Confirm the request in
+the origin logs. For new Front Door profiles, the default
+[probe method](https://learn.microsoft.com/en-us/azure/frontdoor/health-probes)
+is HEAD. The origin must return HTTP 200. A redirect or a method the origin
+rejects can mark a working service unhealthy.
+
+Test one failure first. Then test total failure in isolation. If all probes
+in a Front Door origin group fail, Front Door sends requests to all origins in turn
 ([Front Door reliability](https://learn.microsoft.com/en-us/azure/reliability/reliability-front-door#reliability-architecture-overview)).
+
+When all eligible Traffic Manager endpoints are degraded,
+[Traffic Manager can still return them](https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-monitoring).
+A failing health check cannot isolate an unsafe endpoint. Record which
+endpoint answers, the time to recover and when existing clients reconnect.
+Check DNS responses separately from successful application requests.
+
+### Protect personalised responses
+
+Keep caching off for authenticated and user-specific routes. Set
+`Cache-Control: private, no-store` on sensitive responses. An
+`Authorization` header alone cannot prevent caching if the response
+explicitly permits it. See [Front Door caching](https://learn.microsoft.com/en-us/azure/frontdoor/front-door-caching).
+
+For EDGE-REQ-002 and EDGE-REQ-003, request the same URL with two test
+identities, then without a session. Verify each response contains only
+the data that caller may see. Repeat after changing a cache or routing rule.
 
 ## Business need and platform outcome
 
@@ -179,24 +204,17 @@ within its stated scope. Acceptance criteria and approvals are missing.
 
 ### Topology and flows
 
-**Diagram placeholder:** create a logical context and trust-boundary view for
-platform architects. No editable source or render exists, and visual review is
-pending. Show:
+The two services put the client connection on different paths. These examples use HTTPS.
 
-- external clients, DNS authority and resolver caches
-- the recommended global HTTP edge
-- optional, separately assessed regional ingress
-- consumer-owned origins
-- direct client-to-endpoint paths when Traffic Manager is used
-- identity and control plane, certificate dependency and monitoring.
+![Front Door proxies requests to an origin. With Traffic Manager, the client connects directly to the endpoint selected through DNS.](../../diagrams/edge-request-paths.drawio.svg)
 
-Label request and response directions, transport, ownership and external
-dependencies. Mark recommended elements and unknown origin paths separately from
-implemented ones.
+With Front Door, verify the origin accepts only the intended edge path. With Traffic Manager, secure each endpoint for direct access.
 
-**Front Door flow.** Clients resolve an agreed name and send HTTP traffic to the
-edge. The edge forwards eligible requests to consumer-owned origins, and
-responses return to clients. The origin path must be selected and verified.
+[Edit the logical view in draw.io](../../diagrams/edge-request-paths.drawio). Design example, 12 December 2026.
+
+**Front Door flow.** Clients resolve the service name and connect over HTTPS.
+For an uncached request, Front Door opens a separate connection to the origin.
+Use HTTPS on both legs. Verify the origin certificate and the return path.
 
 **Traffic Manager flow.** Clients resolve the name, Traffic Manager chooses an
 endpoint, and clients connect to it directly. Application traffic does not pass
@@ -222,7 +240,7 @@ behaviour remain unverified.
 
 | Area | Interface and dependency | Responsibilities | Evidence or gap |
 | --- | --- | --- | --- |
-| Landing zone | Placement, scope, quota and shared dependencies. | Enterprise provides scope. Network platform manages the edge. | [Landing-zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md) only. |
+| Landing zone | Placement, scope, quota and shared dependencies. | Enterprise provides scope. Network platform manages the edge. | [Landing-zone root](../../../infra/terraform/environments/reference-landing-zone/README.md) covers virtual networks and peering only. |
 | Identity | Management and emergency access. | Identity owner supplies grants, platform reviews them, and consumers own origin access. | Access matrix and tests missing. |
 | Networking | DNS delegation, approved ingress, origin paths and return flows. | Network and DNS teams and the consumer agree paths and validate reachability. | Public exposure, private support and bypass tests missing. |
 | Governance | GR-001–003, exceptions and tag allocation. | Security and governance review. Consumers document exposure and data. | Scope, exceptions and assignment unverified. |
@@ -280,7 +298,7 @@ Consumers must test origin health, TLS, caching and rule changes.
 
 ### Stop traffic bypassing the edge
 
-A WAF does not replace origin authorisation. Traffic sent straight to an origin
+The origin must still authorise requests. Traffic sent straight to an origin
 also skips the WAF
 ([secure your origins](https://learn.microsoft.com/en-us/azure/frontdoor/origin-security)).
 
@@ -425,7 +443,7 @@ Offboard in this order. Deleting first can leave a DNS name that someone else ca
 | Requirement | Pattern and component | Root or entrypoint | Inputs, version and evidence |
 | --- | --- | --- | --- |
 | EDGE-REQ-002 | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md), network dependency only. | [Single-service root](../../../infra/terraform/examples/virtual-network/README.md). | Resource group, approved address allocation and tags. Terraform 1.9+, AzAPI 2.x and AzureRM 4.x per root. No test run or revision recorded here. Engineering owner. |
-| EDGE-REQ-001–005 | No edge pattern or component built. | [Landing-zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md) is not runnable. | Scope, domains, paths, versions and operator inputs unverified. Engineering and operations must agree protected backend, state ownership, locking, backup and recovery. |
+| EDGE-REQ-001–005 | No edge pattern or component built. | The [hub-and-spoke test](../../../infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md) covered peering, with no edge service. | Scope, domains, paths, versions and operator inputs unverified. Engineering and operations must agree protected backend, state ownership, locking, backup and recovery. |
 
 Modules remain flat and independent. Cross-domain composition belongs only in
 the reference landing zone. Avoid duplicate state ownership and local-state
@@ -470,8 +488,7 @@ and its domain index against repository listings. None were missing. This was no
 an automated link check, and no tested revision or command is recorded.
 
 Cited Microsoft Learn pages were read on 2026-12-08 during authoring. No claim
-check is recorded, so `sources_checked` is not set. Diagrams, controls and Azure
-were not tested.
+check is recorded, so `sources_checked` is not set. The logical view compares request paths. The controls and Azure deployment still need testing.
 
 ## Open items
 
@@ -481,7 +498,7 @@ were not tested.
 | EDGE-OPEN-002 | EDGE-DEC-001, 002, 004–007 | Tier, WAF and Private Link limits are cited. Still unverified: routing methods, probes, origin support and regional availability for the intended use, and non-HTTP options other than Traffic Manager. | Network architect and evidence verifier. | Compare options and test behaviour and limits. | Open |
 | EDGE-OPEN-003 | EDGE-THR-001–006 | Threat model, tested paths and residual risk acceptance missing. | Security, network and consumer owners. | Produce assessment and representative positive and negative tests. | Open |
 | EDGE-OPEN-004 | EDGE-REQ-001–005 | Pattern, deployment, edge-specific Checkov, OPA and Azure Policy lifecycle, operational evidence and gate approvals missing. | Engineering, policy and operations owners. | Supply revision, test results, assignments and separate acceptance. | Open |
-| EDGE-OPEN-005 | EDGE-REQ-001–005 | Diagram source, render and visual review missing. | Diagram owner. | Produce views to repository standard after boundary decisions. | Open |
+| EDGE-OPEN-005 | EDGE-REQ-001–005 | Deployment boundaries depend on the chosen origin path. | Diagram owner. | Verify the deployed path and update the logical view after selecting the origin. | Open |
 
 ## Related artefacts and sources
 

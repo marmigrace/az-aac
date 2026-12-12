@@ -1,13 +1,14 @@
-flowchart LR
-  subgraph vnet["Trust boundary: virtual network (external)"]
-    workload["External: workload in private subnet"]
+flowchart TB
+  subgraph vnet["Workload virtual network"]
+    workload["Workload in private subnet"]
+    pe["Private endpoint"]
   end
-  nat["Recommended: NAT gateway and public IP addresses"]
-  internet["External: internet destinations"]
-  paas["External: Azure services over private endpoints"]
-  monitor["Recommended: metrics and alerts"]
-
-  workload -->|"outbound TCP or UDP"| nat
-  nat -->|"translated source address"| internet
-  workload -->|"private path, not through NAT"| paas
-  nat -.->|"platform metrics"| monitor
+  nat["NAT Gateway"]
+  internet["Internet destination"]
+  service["Azure service"]
+  monitor["Azure Monitor"]
+  workload -->|"Outbound TCP or UDP"| nat
+  nat -->|"Translated public source IP"| internet
+  workload -->|"Private address"| pe
+  pe -->|"Private Link"| service
+  nat -->|"Platform metrics"| monitor

@@ -1,25 +1,19 @@
-flowchart LR
-  operator["External: operator or pipeline"]
-  subgraph sources["Trust boundary: monitored networks and hosts (external)"]
-    vnet["External: virtual network, subnet or NIC"]
-    host["External: VM, scale set or Arc-enabled host with agent"]
+flowchart TB
+  subgraph sources["Monitored resources"]
+    network["Virtual network"]
+    host["Azure VM or scale set"]
+    destination["Test destination"]
   end
-  watcher["Recommended: regional Network Watcher"]
-  subgraph evidence["Trust boundary: traffic data"]
-    storage["Recommended: flow log storage"]
-    capture["Recommended: separate capture storage, only with an approved shared key exception"]
-    workspace["External: Log Analytics workspace"]
+  subgraph evidence["Restricted traffic data"]
+    storage["Flow log storage"]
+    capture["Separate capture storage"]
+    workspace["Log Analytics workspace"]
   end
-  alerts["External: alerts and incident response"]
-  endpoints["External: monitored destinations"]
-
-  operator -->|"configure and run diagnostics"| watcher
-  watcher -->|"diagnose and record"| vnet
-  watcher -->|"connection tests and captures"| host
-  host -->|"test traffic"| endpoints
-  vnet -->|"flow records"| storage
-  host -.->|"capture files, if not kept on local disk"| capture
-  storage -->|"traffic analytics"| workspace
-  watcher -->|"connection monitor results"| workspace
-  watcher -.->|"metrics"| alerts
-  workspace -.->|"log search alerts"| alerts
+  alerts["Azure Monitor alerts"]
+  host -->|"Connection Monitor test"| destination
+  network -->|"Flow records"| storage
+  storage -.->|"Traffic analytics"| workspace
+  host -.->|"Packet capture with Shared Key exception"| capture
+  host -->|"Connection Monitor results"| workspace
+  host -->|"Connection Monitor metrics"| alerts
+  workspace -->|"Log search rules"| alerts
