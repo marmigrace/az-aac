@@ -1230,6 +1230,11 @@ candidates:
   - url: "https://learn.microsoft.com/azure/azure-monitor/reference/supported-logs/microsoft-storage-storageaccounts-blobservices-logs"
     cited_in:
       - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-monitor/reference/tables/azkvauditlogs"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/patterns/security/private-key-vault.md
+      - architecture/runbooks/key-vault.md
   - url: "https://learn.microsoft.com/azure/azure-monitor/reference/tables/microsoftazurebastionauditlogs"
     cited_in:
       - architecture/reference-architectures/networking/azure-bastion-platform.md

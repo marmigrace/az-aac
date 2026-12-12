@@ -8,9 +8,15 @@ review_by: 2027-06-08
 # Private secrets and key store with Azure Key Vault
 
 Buildable, version 0.2, 2026-12-09. Owner role: secrets and key platform owner
-(recommended, not appointed). Nothing has been planned or deployed against Azure.
-Buildable means the Terraform, tests and partial controls exist. It does not mean
-proven in Azure.
+(recommended, not appointed).
+
+The [11 December 2026 deployment](../../../infra/tests/azure/key-vault/evidence-2026-12-11.md)
+verified the vault settings, an approved private endpoint connection, delete
+lock enforcement and correction of firewall bypass drift. The
+[diagnostics run](../../../infra/tests/azure/key-vault/evidence-2026-12-11-diagnostics.md)
+found 14 `AZKVAuditLogs` rows for the test vault. It used the subscription
+owner's access. Private client DNS, consumer permissions, alert delivery,
+rotation and recovery still need separate tests.
 
 ## Use this pattern?
 
@@ -73,7 +79,7 @@ holds the validation rules. The role names are generic, and no one is appointed.
 | `sku_name` | `standard` (default) or `premium` for HSM-protected keys | Platform operator |
 | `soft_delete_retention_days` | 7 to 90, default 90. **Fixed at creation** | Approver |
 | `purge_protection` | Default true. **Cannot be turned off once on** | Approver |
-| `diagnostic_settings` | Default empty, which collects no logs. Leave it empty. Use the diagnostic-setting module with a Log Analytics workspace (step 3) | Monitoring owner |
+| `log_analytics_workspace_id` | Supply the workspace ID in the example root. Leave `diagnostic_settings` empty to avoid duplicate settings (step 3) | Monitoring owner |
 | `lock` | Default null, which creates no lock. Set `{}` (step 3) | Platform operator |
 | `trusted_service_access_enabled` | Default false. True only with an approved exception that names a listed Azure service that needs it. The `KV_STD_003` policy rule still denies the plan, because no exception route is built | Identity and security owner |
 | `enable_telemetry` | Default false. Azure Verified Module usage telemetry | Platform operator |
@@ -87,7 +93,7 @@ action group, approvers and an escalation path.
 
 | Choice | What is lost | How to avoid it |
 | --- | --- | --- |
-| `purge_protection` | Once on, [nobody can disable or override it](https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview). A deleted vault stays, and its name stays taken, until retention ends. Setting `false` later does not turn it off | Keep it on. Set `false` only for a throwaway test vault, before first creation |
+| `purge_protection` | Once on, [nobody can disable or override it](https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview). A deleted vault stays, and its name stays taken, until retention ends. Setting `false` later does not turn it off | Keep it on, including for rehearsals. The [policy rule](../../../infra/policy-as-code/opa/key-vault/KV_STD_005.rego) rejects `false` even for a test vault |
 | `soft_delete_retention_days` | It [cannot be changed after creation](https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview). It sets how long you can recover a deleted vault or item | Agree the number before the first apply |
 | Purge, without purge protection | The vault or item is permanently lost | Do not purge. Restrict purge permission |
 | `name`, `location`, `resource_group_name` | We infer a change replaces the vault (untested). The old vault is soft-deleted with its items, and the new one is empty | Reject plans that replace or destroy the vault. Build a second vault and move consumers |
@@ -97,7 +103,7 @@ action group, approvers and an escalation path.
 
 ## Logical diagram
 
-**Private Key Vault, logical view.** Maturity: buildable, not deployed. Version
+**Private Key Vault, logical view.** The diagram includes external client paths that still need testing. Version
 0.2, 2026-12-09, owner as above.
 [Source](../../diagrams/private-key-vault-logical.mmd). Related:
 [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md)
@@ -160,9 +166,8 @@ Azure DevOps is not a trusted service. A vault allows
 
 ## Build it
 
-These steps are untested. Commands other than `terraform`, log operation names,
-property names and the Defender plan name are unverified: they have not been run
-and have no recorded source check. No commands are supplied for backend setup.
+The component tests above cover part of this procedure. Verify your backend,
+deployment identity and alert configuration separately.
 
 1. **Decide and record.** The platform operator records the application, region,
    environment, tenant, name, tier, retention days and purge protection. The
@@ -190,12 +195,17 @@ and have no recorded source check. No commands are supplied for backend setup.
    ```
 
 3. **Plan and check.** Put the values from "What you supply" in a
-   `terraform.tfvars` file that is kept out of git. Include this one, which is
-   off by default. Leave `diagnostic_settings` empty. The vault module's input
-   cannot set resource-specific mode, so diagnostics are a second apply (below).
+   `terraform.tfvars` file outside Git. The example root calls the
+   [diagnostic-setting module](../../../infra/terraform/modules/management/diagnostic-setting/README.md)
+   when a workspace ID is present (KV-STD-011). Use the following inputs for
+   a new vault. For an existing setting, check its destination and agree
+   any migration with the owner before applying.
 
    ```hcl
-   lock = {}
+   lock                       = {}
+   purge_protection           = true
+   log_analytics_workspace_id = "<workspace-resource-id>"
+   diagnostic_settings        = {}
    ```
 
    Configure the backend, initialise, and save the plan.
@@ -207,7 +217,8 @@ and have no recorded source check. No commands are supplied for backend setup.
    ```
 
    - It worked if the plan creates the vault, private endpoint, DNS zone group
-     and lock, and no diagnostic setting.
+     and lock, plus one diagnostic setting sending `AuditEvent` to the chosen
+     workspace in `Dedicated` mode.
    - Check that the planned retention equals the agreed days (KV-STD-009) and
      purge protection is on.
    - Reject a plan that replaces or destroys the vault. No policy rule checks
@@ -233,31 +244,8 @@ and have no recorded source check. No commands are supplied for backend setup.
    terraform apply <file>
    ```
 
-   Then add the audit log setting (KV-STD-011) with a second apply. It needs
-   the vault to exist, so do it now. Use the
-   [diagnostic-setting module](../../../infra/terraform/modules/management/diagnostic-setting/README.md)
-   from a root module you own, with separate state. The single-service example
-   root does not call it. Get `<vault-resource-id>` with
-   `az keyvault show --name <vault-name> --query id -o tsv`. Use this module only. Keep the vault module's
-   `diagnostic_settings` empty, so one vault does not get two settings.
-
-   ```hcl
-   module "kv_diagnostics" {
-     source = "../../modules/management/diagnostic-setting"
-
-     enabled                        = true
-     name                           = "diag-audit"
-     resource_id                    = "<vault-resource-id>"
-     workspace_id                   = "<workspace-resource-id>"
-     log_categories                 = ["AuditEvent"]
-     log_analytics_destination_type = "Dedicated"
-   }
-   ```
-
-   Plan and save it as in step 3. It worked if the plan creates exactly one
-   `azurerm_monitor_diagnostic_setting` and changes nothing else. Apply it once
-   your change approval allows it. An existing `AzureDiagnostics` setting stays
-   only if its owner approves.
+   Confirm the root output `diagnostic_setting_name` names the expected
+   setting. A missing output calls for a check of the workspace input.
 
 5. **Confirm what Azure holds.**
 
@@ -285,21 +273,17 @@ and have no recorded source check. No commands are supplied for backend setup.
 
 6. **Prove the audit logs and create the alerts.** The monitoring owner does
    this, with a named responder in the action group.
-   1. Query the workspace. Allow
-      [up to 90 minutes](https://learn.microsoft.com/en-us/azure/key-vault/general/migrate-api-version)
-      after the setting is created. It worked if rows appear (KV-STD-006, KV-STD-011). A
-      resource-specific workspace uses the `AZKVAuditLogs` table, so change the
-      queries here to match. The `AzureDiagnostics` table is empty for a vault set
-      up as in step 3.
+   1. Confirm delivery of a known audit event (KV-STD-006, KV-STD-011).
+      Use the vault ID from step 5. Match the operation and time to a test
+      request. An empty result does not prove that no requests occurred.
+      For an approved legacy setting, adapt the queries to `AzureDiagnostics`.
 
       ```kusto
       AZKVAuditLogs
-      | where TimeGenerated >= ago(24h)
-      | where _ResourceId =~ "<vault-resource-id>"
-      | take 10
+      | where TimeGenerated >= ago(24h) and _ResourceId =~ "<vault-id>"
+      | project TimeGenerated, OperationName, HttpStatusCode
+      | order by TimeGenerated desc
       ```
-
-      Use the `<vault-id>` from step 5 as `<vault-resource-id>`.
 
    2. Create one metric alert for each row below. The metrics and the first
       three thresholds are
@@ -321,27 +305,42 @@ and have no recorded source check. No commands are supplied for backend setup.
         --condition "<condition>" --action <action-group-id>
       ```
 
-   3. Create a log search alert on item deletions (KV-STD-006) in the portal,
-      firing on any row:
+   3. Create two log search alerts for this vault (KV-STD-006).
+      Use the [audit table](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/azkvauditlogs)
+      and send both alerts to the named responder. For access failures,
+      apply the agreed count and evaluation window.
 
       ```kusto
       AZKVAuditLogs
+      | where _ResourceId =~ "<vault-id>"
+      | where HttpStatusCode in (401, 403)
+      ```
+
+      For item deletion, alert on any matching event. Use the status code
+      to distinguish an attempt from a successful deletion.
+
+      ```kusto
+      AZKVAuditLogs
+      | where _ResourceId =~ "<vault-id>"
       | where OperationName in ("SecretDelete", "KeyDelete", "CertificateDelete")
       ```
 
-   4. Create an activity log alert on vault deletion (KV-STD-006):
+   4. Create an activity log alert on vault deletion (KV-STD-006).
+      Scope it to the vault from step 5. Check the event status before
+      starting recovery. A blocked deletion can also generate an event.
 
       ```sh
       az monitor activity-log alert create --name <alert-name> \
         --resource-group <resource-group> \
-        --scope /subscriptions/<subscription-id> \
+        --scope <vault-id> \
         --condition category=Administrative and operationName=Microsoft.KeyVault/vaults/delete \
         --action-group <action-group-id>
       ```
 
    5. Send a test notification from the action group in the portal. It worked if
       the named responder acknowledges it (KV-REQ-013). Step 11 tests the access
-      failure and item deletion alerts. The
+      failure and item deletion alerts. Confirm the log and metric rules
+      separately so one notification cannot mask a failed rule. The
       [rehearsal](../../runbooks/key-vault.md#recovery-rehearsal) tests vault
       deletion.
 7. **Turn on Defender for Key Vault** (KV-STD-010). The identity and security
@@ -407,7 +406,7 @@ Inherited with no further note: KV-STD-002, KV-STD-004.
 | --- | --- | --- |
 | KV-STD-001 | Inherited | You do it (step 1 and [Run it](#run-it)). The module creates one vault and cannot decide how vaults are divided. |
 | KV-STD-003 | Inherited | The module defaults the bypass to off. Keep it off unless an approved exception names a listed Azure service that needs it. |
-| KV-STD-005 | Inherited | The module defaults purge protection to on. Set it off only for a throwaway test vault, before creation. |
+| KV-STD-005 | Inherited | Keep purge protection enabled. The policy has no test vault exception. |
 | KV-STD-006 | Inherited | You do it (steps 3 and 6). The vault module creates no diagnostic setting by default and no alerts. |
 | KV-STD-007 | Inherited | The module rejects blank required tags and passes them to the vault and private endpoint. |
 | KV-STD-008 | Inherited | You do it (steps 3 and 5). The module creates no lock unless you set `lock`. |
@@ -419,7 +418,7 @@ Inherited with no further note: KV-STD-002, KV-STD-004.
 | KV-REQ-009 | Inherited | You do it (step 9). No certificate rotation procedure is supplied. |
 | KV-REQ-010 | Inherited | You do it, using the [recovery rehearsal](../../runbooks/key-vault.md#recovery-rehearsal). |
 | KV-REQ-011 | Inherited | You do it (step 10). Client code is outside the module. |
-| KV-REQ-012 | Inherited | **Cannot be met by this pattern.** It has no regional recovery design, procedure or exercise. See [Gaps and limits](#gaps-and-limits). |
+| KV-REQ-012 | Inherited | The [release check](../../runbooks/key-vault.md#check-recovery-targets-before-release) compares the workload recovery path with both targets. The pattern alone cannot meet this requirement. See [Gaps and limits](#gaps-and-limits). |
 | KV-REQ-013 | Inherited | You do it (step 6). |
 | KV-REQ-014 | Inherited | The module creates the vault with API version 2026-02-01. You check other tools ([Run it](#run-it)). |
 
@@ -458,7 +457,7 @@ changes can differ from state.
 | Remove the vault | [Remove a vault](../../runbooks/key-vault.md#remove-a-vault) |
 
 Who may lift the lock is your input. For recovery, use the
-[runbook](../../runbooks/key-vault.md). It is untested.
+[runbook](../../runbooks/key-vault.md). Rehearse deletion and recovery with dummy data and purge protection enabled.
 
 ## Gaps and limits
 
@@ -476,13 +475,9 @@ Who may lift the lock is your input. For recovery, use the
   Microsoft also publishes
   [built-in definitions](https://learn.microsoft.com/en-us/azure/key-vault/policy-reference),
   whose effects were not checked.
-- **No Azure test has run.** A
-  [test kit](../../../infra/tests/azure/key-vault/README.md) exists. It reads
-  back KV-STD-002, 003, 004, 005, 007, 008 and 009 on one throwaway deployment.
-  A later run on 11 December 2026 also ran the diagnostic-setting module, and
-  14 `AZKVAuditLogs` rows reached the workspace
-  ([evidence](../../../infra/tests/azure/key-vault/evidence-2026-12-11-diagnostics.md)).
-  No alert has been tested.
+- The [test kit](../../../infra/tests/azure/key-vault/README.md) checked the
+  vault configuration and audit ingestion. The adopting team still needs to
+  verify alert routing, private client access and recovery.
 - **The lock is not a destroy guard.** We infer `terraform destroy` removes the
   lock before the vault (untested). Reject destroy plans by reading them.
 - **No certificate rotation procedure**, and no rotation automation. Microsoft
@@ -508,7 +503,8 @@ Who may lift the lock is your input. For recovery, use the
 ## Sources
 
 Microsoft statements link to their Microsoft Learn pages. The module uses API
-version `2026-02-01`. Microsoft's
+version `2026-02-01`. Check other management tools against the
+[API migration guidance](https://learn.microsoft.com/en-us/azure/key-vault/general/migrate-api-version). Microsoft's
 [recommended stable version](https://learn.microsoft.com/en-us/azure/key-vault/general/whats-new)
 was `2026-05-15` when checked. Microsoft publishes no Well-Architected service
 guide for Key Vault. Our answers to other Microsoft recommendations are in the

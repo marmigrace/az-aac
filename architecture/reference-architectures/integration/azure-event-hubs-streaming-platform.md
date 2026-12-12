@@ -321,7 +321,7 @@ cannot recover a lost event. Agree a replay source or accept the gap explicitly.
 | --- | --- | --- | --- |
 | Event Hubs streaming service | Recommended shared event streaming interface, EH-REQ-001–005 | Stream ingestion and consumption (EH-S03). Resource arrangement and client versions TBD. | Platform owner to be agreed. End-to-end client access needs a separate test. |
 | Producer and stream reader | External workload integration, EH-REQ-001, 003–004 | Event contract, processing progress and failure handling supplied by consumer | Consumer owner unassigned. Compatibility unverified. |
-| Identity and connectivity | Access and network boundary, EH-REQ-002 | External identity, permissions, routes and DNS zone. The module creates the private endpoint, untested in Azure | Identity and network owners unassigned. |
+| Identity and connectivity | Access and network boundary, EH-REQ-002 | External identity, permissions, routes and DNS zone. The [namespace test](../../../infra/tests/azure/event-hubs/evidence-2026-12-11.md) checked endpoint approval. Client DNS and connectivity still need verification. | Identity and network owners unassigned. |
 | Telemetry and governance | Operations and cost, EH-REQ-003–005 | External alerting, cost allocation, policy and incident processes | Operations and governance owners unassigned. |
 
 ### Enterprise integration

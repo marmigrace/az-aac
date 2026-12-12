@@ -10,13 +10,13 @@ review_by: 2027-06-08
 This design describes how to run Azure Key Vault as a shared platform
 capability for secrets (such as passwords and connection strings) and
 cryptographic keys. Read it if you own the vault platform or a workload that
-needs it. It is guidance only. It is not approved and not ready for production. The Key Vault test kit passed one Azure test run on 2026-12-11 ([evidence](../../../infra/tests/azure/key-vault/evidence-2026-12-11.md)). Begin at [Start here](#start-here).
+needs it. Production approval is pending. [Start here](#start-here).
 
 ## Document information
 
 | Field | Value |
 | --- | --- |
-| Maturity | Guidance, not deployed |
+| Maturity | Guidance with component test evidence |
 | Version | 0.1 |
 | Domain | Security, identity, networking, management and governance |
 | Owner | Secrets and key platform owner, recommended. Accountability unverified |
@@ -24,12 +24,18 @@ needs it. It is guidance only. It is not approved and not ready for production. 
 
 ## Start here
 
-**Can you deploy this now?** Not to production. The
-[module](../../../infra/terraform/modules/security/key-vault/README.md) has not
-been tested in Azure, has only partial policy controls, and every
-[promotion gate](#promotion-gates-and-acceptance) is outstanding. Your
-organisation decides whether a trial is acceptable. For a throwaway test vault,
-set `purge_protection = false` before the first apply and store no real secrets.
+The module has passed component tests. Complete the
+[promotion checks](#promotion-gates-and-acceptance) before production use.
+For a recovery rehearsal, use an isolated vault with a unique name, dummy
+data and purge protection enabled.
+
+The [11 December 2026 deployment](../../../infra/tests/azure/key-vault/evidence-2026-12-11.md)
+verified the vault settings, an approved private endpoint connection, delete
+lock enforcement and correction of firewall bypass drift. The
+[diagnostics run](../../../infra/tests/azure/key-vault/evidence-2026-12-11-diagnostics.md)
+found 14 `AZKVAuditLogs` rows for the test vault. It used the subscription
+owner's access. Private client DNS, consumer permissions, alert delivery,
+rotation and recovery still need separate tests.
 
 Follow these steps in order. The owners are recommended roles, not appointments.
 
@@ -55,8 +61,8 @@ Follow these steps in order. The owners are recommended roles, not appointments.
    contact Azure.
 5. Configure the approved remote backend and run `terraform init` again before
    any plan or apply. Set `log_analytics_workspace_id` and `lock = {}`, then plan
-   and apply in an authorised scope. Never commit state, plans or real IDs. The
-   repository documents no deployment steps yet. Owner: engineering, with the
+   and apply in an authorised scope. Never commit state, plans or real IDs. Follow the
+   [deployment steps](../../patterns/security/private-key-vault.md#build-it). Owner: engineering, with the
    environment owner. Done when the reviewed plan was applied and the vault,
    private endpoint, DNS zone group, diagnostic setting and lock exist.
 6. Assign data roles at vault scope
@@ -129,7 +135,7 @@ requirements. Existing guardrails apply only within their documented scope.
 
 | Source ID | Source and provenance | Verification |
 | --- | --- | --- |
-| K-S01 | [Programme](../../../COVERAGE.md), agreed 2026-12-08. | Repository files read 2026-12-08. The security Key Vault module exists, with partial policy controls (read 2026-12-09) and no Azure test run. |
+| K-S01 | [Programme](../../../COVERAGE.md), agreed 2026-12-08. | Repository files read 2026-12-08. The security Key Vault module exists, with partial policy controls (read 2026-12-09) and [component test evidence](#start-here). |
 | K-S02 | [Microsoft secure Key Vault guidance](https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault). | Checked 2026-12-08 for one vault per application, region and environment, least privilege, Azure RBAC over access policies, the private endpoint recommendation, soft delete, purge protection, per-tenant vaults, TLS versions, audit logging, alerts, Defender and backup. Not an organisation requirement. |
 | K-S03 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md). | Repository files read 2026-12-08. Intent is not evidence of enforcement. |
 | K-S04 | [ADR catalogue](../../standards/decisions/README.md), secrets and keys candidate. [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md), Recommended 2026-12-07. | Repository files read 2026-12-08. Neither is an accepted Key Vault decision. |
@@ -153,7 +159,7 @@ requirements. Existing guardrails apply only within their documented scope.
 | K-R01–K-R06, K-D01–K-D04 | This design v0.1. Recommended local traceability. Component requirements are in the [Key Vault standard](../../standards/key-vault.md). | K-S01–K-S09 and tables below. | Vault architect. Owner confirmation pending. |
 | GR-001–GR-003 | Repository guardrail files, revision unrecorded. | K-R02, K-R03, K-R06. Lifecycle table below. | Security and policy owners. Coverage and revision pending. |
 | ADR-0001 and secrets candidate | ADR-0001 Recommended, 2026-12-07. The candidate in the catalogue is not an ADR. | K-D02, K-D03. | Decision owners and acceptance evidence unverified. |
-| Pattern, deployment and evidence | [Private Key Vault pattern](../../patterns/security/private-key-vault.md), module and single-service root exist. No tested revision or Azure evidence. | K-R01–K-R06. | Engineering and service owners to provide records. |
+| Pattern, deployment and evidence | [Private Key Vault pattern](../../patterns/security/private-key-vault.md), module and single-service root exist. See the [test evidence and limits](#start-here). | K-R01–K-R06. | Engineering and service owners to provide records. |
 
 ## Platform architecture
 
@@ -188,7 +194,7 @@ vault.
 
 | Building block | Platform role and requirements | Interface or dependency | Owner and evidence |
 | --- | --- | --- | --- |
-| Vault boundary | Isolate secrets and keys, K-R01–K-R06. | Key Vault management and data interfaces. Vault partition, region, SKU and version TBD. | Vault owner. No deployment evidence. |
+| Vault boundary | Isolate secrets and keys, K-R01–K-R06. | Key Vault management and data interfaces. Vault partition, region, SKU and version TBD. | Vault owner. Client access still needs testing. |
 | Identity and authorisation | Authenticate consumers and constrain data/management operations, K-R01, K-R05. | [Identity platform design](platform-identity-access.md). Scoped grants, trust and lifecycle. | Identity and resource owners. Interface unverified. |
 | Network and DNS | Controlled client access, K-R03. | Private endpoint, DNS and service network settings where supported. Public exceptions are assessed separately. | Network and vault owners. Configuration and reachability unverified. |
 | Lifecycle and observability | Rotation, recovery, inventory and monitoring, K-R02, K-R04–K-R06. | Consumer dependencies, telemetry destination and recovery procedures. | Secret, key and monitoring owners. [Runbook](../../runbooks/key-vault.md) untested. |
@@ -365,7 +371,7 @@ acceptance has been supplied. Mitigations below are recommendations.
 
 | Requirement | Pattern and readiness | Platform fit | Dependencies and gap |
 | --- | --- | --- | --- |
-| K-R01–K-R06 | [Private Key Vault pattern](../../patterns/security/private-key-vault.md): buildable. | One vault per application, region and environment. | [Module](../../../infra/terraform/modules/security/key-vault/README.md) exists, with [partial policy controls](../../../infra/policy-as-code/KeyVault.md) and no Azure test run. Role assignments, alerts, rotation and recovery are outside it. Audit logging is off unless the root is given `log_analytics_workspace_id`, so set it for production. |
+| K-R01–K-R06 | [Private Key Vault pattern](../../patterns/security/private-key-vault.md): buildable. | One vault per application, region and environment. | [Module](../../../infra/terraform/modules/security/key-vault/README.md) exists, with [partial policy controls](../../../infra/policy-as-code/KeyVault.md) and [component test evidence](#start-here). Role assignments, alerts, rotation and recovery are outside it. Audit logging is off unless the root is given `log_analytics_workspace_id`, so set it for production. |
 | K-R03 | [VNet pattern](../../patterns/networking/virtual-network.md): buildable. Module and root exist. | Potential network building block only. It is not a private endpoint or DNS solution. | Network owner must verify subnet, DNS and paths. No end-to-end network evidence. |
 
 ## Well-Architected Framework and evidence
@@ -378,7 +384,7 @@ product-specific behaviour still need primary-source verification.
 | Pillar | Requirements, decisions and evidence | Trade-off or gap | Related guidance |
 | --- | --- | --- | --- |
 | Reliability | K-R02, K-R04, K-D02. No recovery test. | Vault, identity and network dependencies affect recovery. Objectives TBD. Microsoft-managed regional failover is delayed and best effort (see below). | K-S02, K-S07. |
-| Security | K-R01–K-R03, K-D01–K-D03. K-S02. | Isolation and private paths increase operational complexity. No live control evidence. | K-S02. |
+| Security | K-R01–K-R03, K-D01–K-D03. K-S02. | Isolation and private paths increase operational complexity. The test covered lock enforcement and firewall bypass drift. | K-S02. |
 | Cost Optimization | K-R06, K-D04. No cost baseline. | Private connectivity, monitoring and operations add cost. Extra vaults add no vault cost. Pricing unverified. | K-S08. Service pricing unverified. |
 | Operational Excellence | K-R02, K-R05, K-D02, K-D04. [Runbook](../../runbooks/key-vault.md) untested. | Central lifecycle oversight adds coordination and audit costs. | K-S02 for least privilege and isolation. |
 | Performance Efficiency | K-R06, K-D04. No performance test. | Test consumer request patterns against per-vault and per-subscription transaction limits (K-S07). | K-S07. |
@@ -423,9 +429,10 @@ product-specific behaviour still need primary-source verification.
 
 A [Key Vault module](../../../infra/terraform/modules/security/key-vault/README.md)
 and [single-service root](../../../infra/terraform/examples/key-vault/README.md)
-exist. They have mock-provider tests only, which simulate Azure instead of
-calling it. [Policy controls](../../../infra/policy-as-code/KeyVault.md) are
-partial. The test kit passed one Azure test run on 2026-12-11 ([evidence](../../../infra/tests/azure/key-vault/evidence-2026-12-11.md)).
+have mock-provider tests and [Azure test evidence](#start-here).
+[Policy controls](../../../infra/policy-as-code/KeyVault.md) cover selected
+settings. The tests do not establish live policy assignment.
+
 The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md)
 is scaffolding only. Future engineering must agree operator inputs, versions,
 protected state and backend ownership, and recovery. Do not put secret values in
@@ -435,7 +442,7 @@ Compose across domains only in the reference landing-zone root.
 
 | Requirement | Pattern and component | Root / entrypoint | Inputs and evidence |
 | --- | --- | --- | --- |
-| K-R01–K-R06 | [Private Key Vault pattern](../../patterns/security/private-key-vault.md) and module. | [Single-service root](../../../infra/terraform/examples/key-vault/README.md). The landing zone is not runnable. | Scope, vault boundaries, identity, DNS, state and Azure tests unverified. Engineering owner. |
+| K-R01–K-R06 | [Private Key Vault pattern](../../patterns/security/private-key-vault.md) and module. | [Single-service root](../../../infra/terraform/examples/key-vault/README.md). The landing zone is not runnable. | Verify the target scope, identity, DNS and state. See [component evidence](#start-here). Engineering owner. |
 
 | Requirement and guardrail | Checkov | OPA and unit tests | Azure Policy and assignment | Coverage, evidence and owner |
 | --- | --- | --- | --- | --- |
@@ -484,7 +491,7 @@ approval or general deployability.
 | K-O01 | K-R01–K-R06, K-D01–K-D04 | No accepted requirements, vault boundaries, contract, targets or decision authority. | Repository and vault owners. | Agree requirements, owners and ADR. Date TBD. | Open |
 | K-O02 | K-R01–K-R04, K-T01–K-T04 | Product support for integrations, threat model and residual risk unverified. Network and recovery behaviour untested. | Security, vault and network owners. | Request evidence-verifier to check current primary sources. Exercise controls and record acceptance. Date TBD. | Open |
 | K-O03 | K-R02, K-R04–K-R06 | No item lifecycle, recovery, telemetry, capacity or cost agreements. | Vault, key and consumer owners. | Agree and rehearse runbooks, objectives and allocation. Date TBD. | Open |
-| K-O04 | K-R01–K-R06, GR-001–GR-003 | Module untested in Azure. No service-specific controls, test revision or assignment evidence. | Engineering and policy owners via repository owner. | Define and test coverage. Separately authorise any Azure validation. | Open |
+| K-O04 | K-R01–K-R06, GR-001–GR-003 | [Component tests](#start-here) covered settings, drift, the delete lock and audit ingestion. | Engineering and policy owners | Verify effective policy assignments, client access, alert delivery and recovery in the target environment. | Open |
 | K-O05 | K-R01–K-R06 | Figure, service guide, selection guide and shared traceability model missing. | Architecture owner. | Request diagram and agree model and source of truth. Date TBD. | Open |
 | K-O06 | K-R05, K-D04 | Control plane API versions before `2026-02-01` retire on 27 February 2027. Other tooling has not been checked. | Engineering owners. | Follow [the retirement checks](#control-plane-api-version-retirement) before 27 February 2027. | Open |
 
