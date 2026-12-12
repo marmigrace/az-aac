@@ -425,8 +425,8 @@ product-specific behaviour still need primary-source verification.
 - Backups restore only to a vault in the same subscription and Azure geography
   (K-S07). They are encrypted blobs, not portable plaintext recovery exports.
 - The [backup page](https://learn.microsoft.com/azure/key-vault/general/backup)
-  states that each key, secret or certificate must be backed up individually;
-  there is no single vault-wide backup operation. More than 500 past versions
+  states that each key, secret or certificate must be backed up individually.
+  There is no single vault-wide backup operation. More than 500 past versions
   of an object are not supported for backup. Rotation during a backup may
   produce inconsistent snapshots and throttling can fail the operation.
 - For a critical recovery design, inventory the object versions and consuming
@@ -484,7 +484,7 @@ partial Key Vault controls for GR-001 and GR-003, and none for GR-002.
 [Requirement controls](../../../infra/policy-as-code/KeyVault.md#requirement-controls)
 also check the firewall bypass, role-based access control and purge protection on
 a plan. No commands were run for this document review. The linked Azure test
-and diagnostics evidence record component results; they do not prove live
+and diagnostics evidence record component results. They do not prove live
 Azure Policy assignment or consumer-path enforcement. Coordinate controls through the repository owner. A matching ID alone
 is not coverage.
 

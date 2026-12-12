@@ -651,6 +651,7 @@ resources:
     date: '2026-12-11'
     result: PASS
     evidence: infra/tests/azure/log-analytics-workspace/evidence-2026-12-11.md
+  architecture: architecture/reference-architectures/management/log-analytics-workspace-platform.md
   patterns:
   - architecture/patterns/management/private-log-analytics-workspace.md
   module: infra/terraform/modules/management/log-analytics-workspace

@@ -345,7 +345,7 @@ With Microsoft-hosted sign-in, the first factor limits the
 
 ### Machine-to-machine access
 
-External ID client-credentials access uses the M2M Premium add-on; it is not
+External ID client-credentials access uses the M2M Premium add-on. It is not
 included merely by configuring customer sign-in. A backend can authenticate
 with a certificate or client secret (EID-SRC-003). Confirm the add-on entitlement,
 per-client credential lifecycle and cost before offering this variant. Grant
@@ -500,7 +500,7 @@ A formal threat model and risk acceptance are missing.
 Successful customer sign-in does not grant access to every customer record or
 API operation. The resource API, not the browser or mobile client, validates
 its access token using a supported library. Validate signature, issuer,
-expiry and audience; then enforce the allowed tenant, subject, authorised
+expiry and audience. Then enforce the allowed tenant, subject, authorised
 client and delegated scope or application role for the operation. Reject ID
 tokens as API authorisation. Use the immutable tenant and object identifiers
 as the directory identity key, not email addresses or usernames, and bind that

@@ -459,6 +459,18 @@ claims:
     claim: "A Terraform Azure Verified Module is listed."
     url: https://learn.microsoft.com/azure/templates/microsoft.appconfiguration/configurationstores
     quote: "AVM Resource Module for App Configuration Store"
+  - id: C110
+    claim: "Archived snapshots disappear on expiry."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/concept-snapshots
+    quote: "it automatically disappears from the system when the expiration time passes"
+  - id: C111
+    claim: "Snapshot retention is set at creation only."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/concept-snapshots
+    quote: "The retention period can only be set during the creation of a snapshot."
+  - id: C112
+    claim: "KVSet strict import deletes store key-values missing from the file."
+    url: https://learn.microsoft.com/azure/azure-app-configuration/howto-import-export-data
+    quote: "any key-values in the store that are not included in the configuration file are deleted"
 unverified:
   - "Prices per tier: the pricing page is not Microsoft Learn and was not read."
   - "Any TLS retirement date specific to App Configuration."

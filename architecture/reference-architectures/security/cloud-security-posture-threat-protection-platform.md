@@ -165,7 +165,7 @@ Privileged operators manage configuration through an identity boundary. A
 separately owned telemetry boundary holds audit and incident records. Verify the
 collection method, coverage, permissions and delivery paths for each resource.
 
-**Logical view.** Guidance only, 12 December 2026. Posture findings and optional paid workload-protection alerts reach responders through separate capabilities; the scope and signals need verification.
+**Logical view.** Guidance only, 12 December 2026. Posture findings and optional paid workload-protection alerts reach responders through separate capabilities. The scope and signals need verification.
 [Editable source](../../diagrams/cloud-security-posture-threat-protection-platform-logical.mmd). Rendered visual review pending.
 
 ```mermaid
@@ -319,7 +319,7 @@ confirm otherwise. Before moving, export current per-resource settings and
 exceptions and model the subscription-wide inherited coverage and DWU costs.
 Obtain cost and security owner approval for every affected subscription, including
 resources previously excluded. Review the new configuration and reconcile it
-against inventory and the usage report after migration; a resource-level
+against inventory and the usage report after migration. A resource-level
 exception cannot be assumed to survive. A tenant-level plan setting in the Defender portal moves all connected
 environments automatically. Moving all management also stops you managing those
 capabilities in the Azure portal. Plan management there needs a Microsoft Entra

@@ -8,8 +8,10 @@ one optional workspace-based Application Insights component, written here with
 `azurerm`.
 
 It creates no private link scope, private endpoint or private DNS. The network
-owner supplies those, and adds the workspace to the scope. Until that is done,
-nothing can reach a workspace that has public access off.
+owner supplies those, and adds the workspace to the scope. Private client
+query and applicable ingestion require those paths. Azure resource diagnostic
+settings use a service-managed channel that the workspace public network flags
+do not govern; see the [workspace design](../../../../../architecture/reference-architectures/management/log-analytics-workspace-platform.md).
 
 ## Changes that lose data
 
@@ -20,8 +22,10 @@ Read this before you plan a change to an existing workspace.
 - **Shortening retention can remove data for good.** Azure Monitor Logs waits
   30 days, then removes it. See the
   [runbook](../../../../../architecture/runbooks/log-analytics.md).
-- **A permanent delete cannot be undone.** The lock stops an ordinary delete,
-  not the permanent option. An ordinary delete is recoverable for 14 days.
+- **A permanent delete cannot be undone.** The recorded test proves only that
+  the lock refused an ordinary delete. Permanent-delete behaviour with the
+  lock present is unverified. Do not remove the lock without approval; a
+  permitted soft delete has a 14-day recovery window.
 - **Turning `lock` off, then destroying, deletes the workspace.** Remove the
   lock through a reviewed plan first.
 - Stop and ask for approval if a plan replaces or destroys the workspace.

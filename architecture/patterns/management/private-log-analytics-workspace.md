@@ -8,9 +8,10 @@ review_by: '2027-03-09'
 # Private Log Analytics workspace
 
 Buildable, version 0.2, 2026-12-09. Owner role: monitoring platform owner
-(recommended, not appointed). No workspace has been built from this module in
-Azure. Buildable means the Terraform, tests and partial controls exist. It does
-not mean proven in Azure. The
+(recommended, not appointed). The [11 December Azure test](../../../infra/tests/azure/log-analytics-workspace/evidence-2026-12-11.md)
+verified selected settings, lock and local-authentication drift. It sent no
+telemetry and created no AMPLS, private endpoint, role grants or alerts.
+Buildable is not proof of the complete private monitoring service. The
 [module](../../../infra/terraform/modules/management/log-analytics-workspace/README.md)
 wraps the Azure Verified Module `avm-res-operationalinsights-workspace` 0.7.0,
 which is before version 1.0. No claim for this pattern is yet in
@@ -349,18 +350,14 @@ For recovery, use the [runbook](../../runbooks/log-analytics.md). It is untested
 
 ## Gaps and limits
 
-- **Controls are partial and nothing ran in Azure.** The module and its tests
-  use mock providers. No policy rule checks the private link scope, endpoint,
-  DNS, reachability, the access mode, local authentication, retention, the cap,
-  diagnostic settings or a plan that deletes the workspace. Checkov has no check
-  for the lock. The two Azure Policy guardrail definitions and the lock
-  definition default to audit, and their aliases are unverified. No Azure test
-  kit exists.
-- **Module limits.** It does not accept the Auxiliary table plan, set the
-  pricing tier or add the workspace to a scope. Workspace retention below 30
-  days was rejected by Azure while the shared test workspace was created in the
-  test subscription on 2026-12-09. That was not this module, and Microsoft Learn
-  is not yet checked. Nothing from this module has run in Azure.
+- **Controls and live evidence are partial.** Mock-provider tests and the
+  linked Azure component run cover selected settings. No private ingestion,
+  query, diagnostic delivery or alert tests were run. Azure Policy definitions
+  default to audit. Actual assignment and enforcement remain unverified.
+- **Module limits.** It does not accept Auxiliary tables, set the pricing tier
+  or add the workspace to a scope. The [retention guidance](https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure)
+  documents a 30-day default and up to two years of analytics retention.
+  The test used the module's 30-day minimum. Table limits differ.
 - **No claims file exists.** The pages for availability zones, data export,
   table plans, diagnostic settings, locks, tags and cost usage were not opened by
   the verifier. LAW-STD-012, 013, 016, 019, 022, 024, 025 and 027 stay

@@ -388,7 +388,13 @@ needs public access on the vault, record a GR-001 exception.
 - Revision history is kept for 7 days in Free and Developer and 30 days in
   Standard and Premium [APPCS-SRC-003].
 - Roll back a bad release by redeploying the last-known-good snapshot
-  [APPCS-SRC-002].
+  [APPCS-SRC-002]. Retain active snapshots used by deployed clients or supported
+  rollbacks. Archived snapshots remain usable until their retention period
+  expires, then disappear. Recovery is possible only before expiry. Retention
+  is set at snapshot creation (defaults: 7 days for Free and Developer, 30
+  days for Standard and Premium) [APPCS-SRC-027]. Inventory client references
+  before archiving and test a new application instance and rollback. A snapshot
+  is not an independent regional backup.
 
 No published recovery time or recovery point objective for regional failure is
 verified. Microsoft does not automatically notify you of a region outage, so set
@@ -445,8 +451,10 @@ az appconfig kv import --name <store> --source file --path <file> \
   --format json --profile appconfig/kvset --auth-mode login
 ```
 
-Do not use strict import without a reviewed reason. It deletes key-values that
-are not in the file [APPCS-SRC-019]. The export covers key-values and feature
+Do not use strict import without a reviewed reason. With the KVSet profile it
+can remove any store key-value absent from the file, not just one application's
+prefix or label [APPCS-SRC-019]. Take a complete export, review the deletion
+list, stop on unrelated keys and rehearse restoration in a separate test store. The export covers key-values and feature
 flags. Whether it carries anything else, such as history, snapshots or
 integrations, is **unverified**. Check that in the restore test.
 
