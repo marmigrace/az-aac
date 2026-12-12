@@ -45,8 +45,9 @@ You need these terms to read the design.
 | Responses API | The current API for model responses and agents. It replaces the Assistants API |
 | Hub | The earlier resource model. The Foundry resource replaces it |
 
-The deployment types also differ by where they process data: Global (any Azure
-region), Data Zone (a Microsoft-defined zone) or one Azure geography.
+For serverless model deployments, processing may occur globally, within a
+Microsoft-defined data zone or within an Azure geography. A geography can
+contain several regions. These options do not govern managed compute.
 
 ## Start here
 
@@ -174,19 +175,38 @@ Read this before the design detail.
 
 ### Topology and flows
 
-**Diagram placeholder:** context and logical trust-boundary views for platform
-architects, following the [diagram standard](../../diagrams/README.md). The
-views must show:
+Logical view, guidance, 2026-12-12, owner unassigned. This view separates the project, model and optional agent runtime from external identity, tool and state dependencies. The direct and gateway paths are alternatives, not simultaneous access grants.
+Editable source: [microsoft-foundry-platform-logical.mmd](../../diagrams/microsoft-foundry-platform-logical.mmd).
+Solid arrows are required in this view. Dashed paths are conditional.
 
-- External consumers and operators.
-- Recommended Foundry models, agents and projects.
-- External identity, network and DNS, data, telemetry and governance.
-- Directional management, inference, agent or tool, and telemetry flows.
+```mermaid
+flowchart LR
+  client["External: authorised consumer"]
+  operator["External: project operator"]
+  entra["External: Microsoft Entra ID"]
+  gateway["Optional: approved AI gateway"]
+  subgraph foundry["Foundry resource trust boundary"]
+    project["Project and access scope"]
+    model["Approved model deployment"]
+    agent["Optional: agent runtime"]
+  end
+  state["Optional: service or customer-owned state"]
+  tools["Optional: separately authorised tools"]
+  logs["External: approved monitoring"]
+  client -->|"Get token"| entra
+  client -.->|"Approved direct route if permitted"| project
+  client -.->|"Gateway route if selected"| gateway
+  gateway -.->|"Scoped model access"| project
+  operator -->|"Manage authorised project"| project
+  project -->|"Invoke approved deployment"| model
+  project -.->|"Invoke agent if selected"| agent
+  agent -.->|"Invoke approved model"| model
+  agent -.->|"Read or write state"| state
+  agent -.->|"Call approved tools"| tools
+  project -->|"Approved metadata"| logs
+```
 
-Mark every element as recommended or external. Mark unknown regions and paths.
-Show no implemented elements. Show boundaries without placing the service in a
-subnet. The editable source, rendered image, diagram owner, version and review
-are missing.
+A project operator manages the resource, while consumers use the chosen model or agent interface. Model access, agent tool access and data persistence require separate permission and network decisions.
 
 Recommended flows:
 
@@ -201,6 +221,18 @@ are separate trust boundaries. Exact interfaces, identity support, telemetry
 content and direction, network paths and regional placement are unverified.
 Baseline and target deployments are unknown. This is a logical recommendation
 only.
+
+### Deployment paths
+
+This view shows a supported private ingress candidate, then separates inference, agent tool access and persisted state. Select the eligible network configuration for the chosen model and agent features.
+
+![Microsoft Foundry network and trust paths. This view shows a supported private ingress candidate, then separates inference, agent tool access and persisted state. Select the eligible network configuration for the chosen model and agent features.](../../diagrams/microsoft-foundry-platform-deployment.drawio.svg)
+
+A model deployment and its project are in the Foundry resource, not in the caller subnet. The tool's downstream requests need their own controls. State storage and retention depend on the feature. Do not enable both direct access and gateway-only access by default.
+
+[Editable Draw.io source](../../diagrams/microsoft-foundry-platform-deployment.drawio). This is guidance,
+not evidence of deployment. Actual visual inspection and configuration
+validation remain open.
 
 ### Components, standards and interfaces
 
@@ -245,13 +277,15 @@ where callers must not share files.
 #### Where prompts are processed
 
 Choosing a region does not by itself control where prompts are processed. Data
-at rest stays in the geography, but inference may not (FND-SRC-005).
+at rest stays in the designated geography for these deployment types. Standard
+and Regional Provisioned can process requests between regions within that
+geography. Do not promise processing in one region (FND-SRC-005).
 
 | SKU names | Prompts may be processed in |
 | --- | --- |
 | `GlobalStandard`, `GlobalProvisionedManaged`, `GlobalBatch` | Any Azure region |
 | `DeveloperTier` | Any Azure region, with no data-residency guarantee |
-| `DataZoneStandard`, `DataZoneProvisionedManaged`, `DataZoneBatch` | Anywhere in the data zone, which is wider than one geography |
+| `DataZoneStandard`, `DataZoneProvisionedManaged`, `DataZoneBatch` | Within the Microsoft-defined US, EU or APAC data zone where supported |
 | `Standard`, `ProvisionedManaged` | The Azure geography you choose |
 
 Microsoft suggests starting with Global Standard for most workloads. This design
@@ -264,11 +298,14 @@ assess those separately. No policy assignment exists in this repository.
 
 #### Calls without a deployment
 
-A deployment policy does not cover
+A policy that only denies deployment SKUs cannot govern a call without a
+deployment. Microsoft documents model and provider policy controls for
 [instant access](https://learn.microsoft.com/en-us/azure/foundry/concepts/instant-models),
 which is in preview. It calls a supported model by name with no deployment. It
 is currently limited to projects in West US 3, draws on a global quota pool and
-cannot take per-model guardrails.
+cannot take per-model guardrails. An account-wide default responsible AI policy
+can apply uniformly. Do not infer support for any specific policy definition
+without testing its scope and effect.
 
 Recommendation: turn it off unless the data owner approves it. Either:
 
@@ -279,6 +316,12 @@ Recommendation: turn it off unless the data owner approves it. Either:
 The same page says Auto (model router without a deployment) works in every model
 router region. Whether these two settings also stop Auto is unverified
 (FND-OPEN-007).
+
+Before offering a model-only or agent variant, test denied deployed model
+names, instant model names and Auto, including direct calls from consumer
+identities. Treat unknown enforcement as a blocked variant, not a passed
+control. Record the provider, API, account, project, deployment type and policy
+scope for each test. Apply the same checks to approved gateway access.
 
 #### Retirement and upgrades
 
@@ -399,12 +442,18 @@ Cosmos DB are not created for you. Bing Grounding, Websearch and SharePoint
 Grounding use public endpoints, and you can block them with Azure Policy. Some
 features, including outbound injection for workflow agents, are not supported.
 Check the [limitations](https://learn.microsoft.com/azure/foundry/how-to/configure-private-link).
-Limit other outbound traffic to approved destinations.
+Limit other outbound traffic to approved destinations. Foundry Network control
+covers hosted agents and prompt agents on the Microsoft Copilot harness, not
+all agents or model deployments. It does not govern downstream requests made
+by tools. Use network and identity controls at those destinations and test
+changes in a new agent session. See the
+[guardrail configuration guidance](https://learn.microsoft.com/azure/foundry/guardrails/how-to-create-guardrails).
 
 **Logs and alerts.** Turn on
 [diagnostic logs](https://learn.microsoft.com/azure/foundry/how-to/diagnostic-logging)
-(audit, request and response, request usage and metrics) and keep the Azure
-Activity log. Alert on changes to keys, network rules and role assignments, and
+and keep the Azure Activity log. Choose approved categories and inspect their
+actual fields before enabling content-bearing diagnostics. Retain only the
+approved metadata and restrict access. Alert on changes to keys, network rules and role assignments, and
 on resource, deployment and purge operations.
 
 ### Content safety (FND-DEC-006)
@@ -421,6 +470,29 @@ for that call. This is not available for image input, where the default
 guardrail is used. How to stop or restrict this override is not designed
 (FND-OPEN-010), so FND-DEC-006 is not yet achievable. The platform setting does
 not replace consumer evaluation.
+
+### Data handling and retention (FND-DEC-005)
+
+The [privacy guidance for models sold by Azure](https://learn.microsoft.com/azure/foundry/responsible-ai/openai/data-privacy)
+is scoped to those models. Do not extrapolate it to every provider, external
+tool or preview. Distinguish inference without saved history from persisted
+Responses history, uploaded files, vector stores, agent state, fine-tuning
+assets and stored completions. Direct Responses service-managed state does
+not currently offer customer-owned storage. Assess the feature-specific key
+and deletion support separately from agent storage.
+
+Abuse monitoring can retain flagged content for authorised review. Microsoft
+announced a future change to modified abuse monitoring for models released on
+or after 1 November 2026, with the effective date yet to be announced. An
+existing approval is not proof that a new model is exempt. Check the selected
+model, terms and approval before using sensitive content.
+
+Default to operational metadata, not captured prompts and outputs. The data
+owner must approve the data inventory, processing location, retention,
+permissions, deletion and logging for every path, including tool calls and
+retrieved content. Test with synthetic markers that unapproved content does
+not appear in application, gateway or resource logs. A model deployment type
+alone does not prove end-to-end residency.
 
 ### Capacity and metering (FND-DEC-007)
 

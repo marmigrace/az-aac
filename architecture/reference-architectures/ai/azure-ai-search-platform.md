@@ -173,15 +173,42 @@ missing pattern, deployment, control and test evidence below.
 
 ### Topology and flows
 
-**Diagram placeholder:** context and logical trust-boundary views for platform
-architects, following the [diagram standard](../../diagrams/README.md). Show
-external source data and producers, the recommended search service and indexes,
-query consumers, operators, identity, network/DNS, telemetry and governance.
-Show directional ingestion, query, management and monitoring flows. Show the
-knowledge interface as an optional unverified variant. Mark every element
-recommended or external, region and paths unknown, and none implemented. Do not
-place the service in a subnet. Editable source and rendered image are missing.
-Owner, version and review TBD.
+Logical view, guidance, 2026-12-12, owner unassigned. This view separates Search authorisation from the delegated user's permission evaluation and optional ingestion and retrieval paths. Push and pull ingestion are alternative designs.
+Editable source: [azure-ai-search-platform-logical.mmd](../../diagrams/azure-ai-search-platform-logical.mmd).
+Solid arrows are required in this view. Dashed paths are conditional.
+
+```mermaid
+flowchart LR
+  user["External: requesting user"]
+  app["External: trusted query application"]
+  entra["External: Microsoft Entra ID"]
+  subgraph search["Search service trust boundary"]
+    query["Search query interface"]
+    index["Index and permission metadata"]
+    indexer["Optional: indexer"]
+    kb["Optional: knowledge base"]
+  end
+  source["External: source data"]
+  models["Optional: model and skill endpoints"]
+  remote["Optional: remote knowledge source"]
+  ops["External: operator"]
+  logs["External: approved monitoring"]
+  user -->|"Request with user identity"| app
+  app -->|"Obtain Search token"| entra
+  app -->|"Query and delegated user token"| query
+  query -->|"Evaluate supported permissions"| index
+  source -.->|"Trusted push ingestion if selected"| index
+  indexer -.->|"Pull from source if selected"| source
+  indexer -.->|"Populate index and permissions"| index
+  app -.->|"Retrieve if selected"| kb
+  kb -.->|"Query indexed content"| index
+  kb -.->|"Call approved model"| models
+  kb -.->|"Retrieve from approved remote source"| remote
+  ops -->|"Manage definitions and access"| search
+  query -->|"Approved metadata"| logs
+```
+
+The trusted application authorises the Search request and supplies a delegated user token where supported native filtering requires it. Ingestion preserves source permissions, and optional retrieval dependencies have separate access rules.
 
 Recommended flows:
 
@@ -195,6 +222,18 @@ Assess source access, content processing, management, query and network
 boundaries separately, each with its own permissions. Exact integration,
 telemetry contents, regional placement and private paths are unverified. The
 existing baseline and target deployment are unknown.
+
+### Deployment paths
+
+This view distinguishes the caller's private ingress, outbound indexing paths and optional query-time retrieval. Confirm tier, target, runtime and source permission support before use.
+
+![AI Search retrieval network paths. This view distinguishes the caller's private ingress, outbound indexing paths and optional query-time retrieval. Confirm tier, target, runtime and source permission support before use.](../../diagrams/azure-ai-search-platform-deployment.drawio.svg)
+
+Search remains outside the customer subnet. Target-owner approval and eligible private execution are needed for shared private links. Model calls and remote sources must be checked separately. The logical view describes the delegated user permission contract.
+
+[Editable Draw.io source](../../diagrams/azure-ai-search-platform-deployment.drawio). This is guidance,
+not evidence of deployment. Actual visual inspection and configuration
+validation remain open.
 
 ### Components, standards and interfaces
 
@@ -295,13 +334,26 @@ the same GR-002 fallback to connection strings and keys.
   zone `privatelink.search.windows.net`.
 - From each client network, check that `<service-name>.search.windows.net`
   resolves to a private address. Check that a public request fails.
-- A private endpoint covers inbound requests only. By default, use shared
-  private links for source and other outbound connections where the tier and
-  target support them. Record each exception.
+- An inbound private endpoint does not secure outbound connections. Use shared
+  private links only for supported targets, tiers and execution environments.
+  Obtain target-owner approval and prove connectivity from the actual runtime.
+  Record each unsupported path as a blocked variant or an approved exception.
 - With a private endpoint, the Azure portal can only reach index data and
   definitions from inside the virtual network.
 - Free has no private endpoint. On Serverless, a network security perimeter
   controls the public endpoint but does not create private connectivity.
+
+**Agentic retrieval paths.** Follow the [network security guidance](https://learn.microsoft.com/azure/search/agentic-retrieval-network-security).
+Inventory the caller-to-Search path, source ingestion, skill processing and
+billing, auxiliary storage, query-time vectorization, knowledge-base planning
+and remote sources separately. The trusted-services exception does not admit
+agent MCP tool calls. Where the documented network security perimeter option
+is chosen, it permits network traffic from managed identities in the named
+subscription, not only the project. RBAC still applies. This is not Private
+Link. S3 HD and Serverless cannot use outbound shared private links or private
+indexer execution. Do not treat remote SharePoint as private ingress or a
+shared private link target. A firewall or managed identity is not proof of a
+private path. Test denied paths independently (SEA-DEC-004).
 
 **Encryption** (SEA-SRC-009): the service uses TLS 1.2 or 1.3 in transit and
 encrypts data at rest with service-managed keys by default. Use customer-managed
@@ -312,13 +364,23 @@ restrict individual documents. Where consumers or users must not see each
 other's documents, choose one (SEA-SRC-010):
 
 - Separate indexes or services. Pick this for separate tenants or consumers.
-- Native permission filtering. Pick this where your source and API version are
-  supported, and test freshness of permission changes.
+- Native permission filtering. The [query-time access guidance](https://learn.microsoft.com/azure/search/search-query-access-control-rbac-enforcement)
+  distinguishes the Search-authorised caller and delegated user's token for
+  document permissions. Supported SharePoint, ADLS Gen2 and standard Blob
+  permission filtering is generally available in the 2026-10-01 data-plane API.
+  Purview label enforcement remains preview. Verify the exact source and
+  surface (direct query, knowledge base or MCP). Do not assume their contracts
+  are interchangeable.
 - Security filters. Pick this for a custom identity system. This is a string
   filter, not authorisation by the service. A trusted application must
   authenticate users, apply the filter to every query and prevent bypasses.
 
-Test that one tenant or user cannot retrieve another's documents.
+Test two users with disjoint grants, a revoked grant with no alternate grant,
+missing and invalid delegated tokens, and direct-query bypass attempts. Allow
+for permission metadata propagation and caches. The application must fail
+closed on authorization errors, not retry with elevated read or an unfiltered
+query. Restrict elevated read to authorised administrative investigations.
+Record source and API-specific permission evidence (SEA-SRC-010).
 
 ### Index recovery and availability
 

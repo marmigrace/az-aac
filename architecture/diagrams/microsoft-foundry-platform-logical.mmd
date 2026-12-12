@@ -1,0 +1,24 @@
+flowchart LR
+  client["External: authorised consumer"]
+  operator["External: project operator"]
+  entra["External: Microsoft Entra ID"]
+  gateway["Optional: approved AI gateway"]
+  subgraph foundry["Foundry resource trust boundary"]
+    project["Project and access scope"]
+    model["Approved model deployment"]
+    agent["Optional: agent runtime"]
+  end
+  state["Optional: service or customer-owned state"]
+  tools["Optional: separately authorised tools"]
+  logs["External: approved monitoring"]
+  client -->|"Get token"| entra
+  client -.->|"Approved direct route if permitted"| project
+  client -.->|"Gateway route if selected"| gateway
+  gateway -.->|"Scoped model access"| project
+  operator -->|"Manage authorised project"| project
+  project -->|"Invoke approved deployment"| model
+  project -.->|"Invoke agent if selected"| agent
+  agent -.->|"Invoke approved model"| model
+  agent -.->|"Read or write state"| state
+  agent -.->|"Call approved tools"| tools
+  project -->|"Approved metadata"| logs

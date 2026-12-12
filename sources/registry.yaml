@@ -263,6 +263,18 @@ sources:
       - architecture/standards/postgresql.md
       - architecture/standards/service-bus.md
 candidates:
+  - url: "https://learn.microsoft.com/azure/foundry/responsible-ai/openai/data-privacy"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/reference-architectures/ai/microsoft-foundry-platform.md
+  - url: "https://learn.microsoft.com/azure/search/agentic-retrieval-network-security"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/reference-architectures/ai/azure-ai-search-platform.md
+  - url: "https://learn.microsoft.com/azure/search/search-query-access-control-rbac-enforcement"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/reference-architectures/ai/azure-ai-search-platform.md
   - url: "https://learn.microsoft.com/azure/virtual-desktop/rdp-shortpath"
     checked_on: 2026-12-12
     cited_in:
