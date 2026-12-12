@@ -1,0 +1,74 @@
+document: architecture/standards/managed-identity.md
+claims:
+- id: C1
+  claim: Tagging supports cost management. The four key names come from this project.
+  url: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
+  quote: Resource tags provide the foundation for cost management
+- id: C2
+  claim: Resource locks protect management operations.
+  url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
+  quote: Locks only apply to control plane Azure operations
+- id: C3
+  claim: Use the activity log to review management operations.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/activity-log
+  quote: Azure Monitor records management operations
+- id: C4
+  claim: User-assigned identity names use these characters.
+  url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/resource-name-rules
+  quote: Alphanumerics, hyphens, and underscores
+- id: C5
+  claim: Managed Identity Operator can assign a user-assigned identity.
+  url: https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/identity
+  quote: Read and Assign User Assigned Identity
+- id: C6
+  claim: Role assignments include scope.
+  url: https://learn.microsoft.com/en-us/azure/role-based-access-control/role-assignments-steps
+  quote: assign roles to users, groups, service principals, or managed identities at a particular scope
+- id: C7
+  claim: Ordinary role assignment changes can take time. Managed identity token caching has separate delays.
+  url: https://learn.microsoft.com/en-us/azure/role-based-access-control/troubleshooting
+  quote: it can take up to 10 minutes for changes to take effect
+- id: C8
+  claim: The portal supports identity lifecycle management.
+  url: https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/how-manage-user-assigned-managed-identities
+  quote: create, list, delete, or assign a role to a user-assigned managed identity
+- id: C9
+  claim: A regional user-assigned identity has a global service principal.
+  url: https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/managed-identities-faq
+  quote: the associated service principal (SP) created in Microsoft Entra ID is available globally
+- id: C10
+  claim: Group changes can take hours to reach managed identity tokens.
+  url: https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations
+  quote: maintain a cache per resource URI for around 24 hours
+- id: C11
+  claim: Consider direct grants when permission changes need to take effect promptly.
+  url: https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations
+  quote: permissions applied directly to the identity
+- id: C12
+  claim: Managed identities avoid application-held credentials.
+  url: https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview
+  quote: obtain Microsoft Entra tokens without having to manage any credentials
+- id: C13
+  claim: Microsoft Entra offers a managed identity sign-in log category.
+  url: https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-diagnostic-settings-logs-options
+  quote: ManagedIdentitySignInLogs
+- id: C14
+  claim: Each user-assigned identity can have up to 20 federated credentials.
+  url: https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation-considerations
+  quote: A maximum of 20 federated identity credentials
+- id: C15
+  claim: Each credential has one audience.
+  url: https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation-considerations
+  quote: You must add a single audience value
+- id: C16
+  claim: The standard credential model does not accept wildcards.
+  url: https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation-considerations
+  quote: Wildcard characters aren't supported
+- id: C22
+  claim: The identity benchmark recommends managed identities where supported.
+  url: https://learn.microsoft.com/en-us/security/benchmark/azure/mcsb-identity-management
+  quote: Use Azure managed identities
+unverified:
+- Confirm sovereign cloud audiences and federated exchange behaviour during regional outages. Verify the proposed identity scope against
+  the broader register entry.
+- Source sampling does not establish the complete mapping of every requirement or recommendation. Independent specialist review is outstanding.

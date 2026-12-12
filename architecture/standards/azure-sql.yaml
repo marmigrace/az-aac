@@ -494,7 +494,7 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/reference-architectures/data/azure-sql-platform.md
-    note: Encrypted transport is required by GR-002; nothing checks SQL settings.
+    note: "Test the application driver before setting the minimum TLS version on SQL Database. You cannot restore the original default after setting an explicit version. Verify an actual login and refusal of older clients. Assess Managed Instance separately. GR-002 does not check these settings here."
   - id: SQL-MS-041
     pillar: security
     section: configuration

@@ -176,7 +176,8 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/runbooks/event-hubs.md
-    note: Signals are listed. No thresholds or alerts exist, no tier has a lag metric, Premium and Dedicated have a lag log category and Standard has nothing, and the module creates no diagnostic settings. EH-STD-010 requires alerts on throttling and consumer lag, and you create them.
+    - infra/tests/azure/event-hubs/evidence-2026-12-12-diagnostics.md
+    note: "Check the tier and protocol before choosing a lag signal. Kafka uses committed offsets. AMQP uses deliveries. Compare a missing signal with producer activity and consumer health before deciding whether consumers have caught up. The module sets no alerts or thresholds."
   - id: EH-MS-007
     pillar: reliability
     section: checklist
@@ -558,7 +559,7 @@ microsoft:
     section: configuration
     summary: Build Azure Monitor dashboards, diagnostic logs and Application Insights tracing.
     answer: not-covered
-    note: No dashboard or tracing is designed. Runtime audit and application metrics logs need Premium or Dedicated.
+    note: "The Standard kit has no data-plane client. Runtime audit logging needs Premium or Dedicated. The 12 December review recorded a blocked test. Verify actual delivery before claiming coverage for EH-STD-006. No dashboard or distributed tracing is provided."
   - id: EH-MS-057
     pillar: operational-excellence
     section: configuration

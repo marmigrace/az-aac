@@ -331,7 +331,8 @@
         "architecture/runbooks/hub-spoke-platform.md",
         "infra/terraform/environments/reference-landing-zone/tests/hub_spoke.tftest.hcl",
         "infra/policy-as-code/opa/vnet/HUB_STD_002.rego",
-        "infra/policy-as-code/opa/vnet/HUB_STD_002_test.rego"
+        "infra/policy-as-code/opa/vnet/HUB_STD_002_test.rego",
+        "infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md"
       ],
       "set_by": null,
       "source": "architecture/standards/hub-spoke-platform.yaml",
@@ -370,7 +371,8 @@
         "architecture/runbooks/hub-spoke-platform.md",
         "infra/terraform/environments/reference-landing-zone/tests/hub_spoke.tftest.hcl",
         "infra/policy-as-code/opa/vnet/HUB_STD_007.rego",
-        "infra/policy-as-code/opa/vnet/HUB_STD_007_test.rego"
+        "infra/policy-as-code/opa/vnet/HUB_STD_007_test.rego",
+        "infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md"
       ],
       "set_by": null,
       "source": "architecture/standards/hub-spoke-platform.yaml",
@@ -392,7 +394,8 @@
         "architecture/runbooks/hub-spoke-platform.md",
         "infra/terraform/environments/reference-landing-zone/tests/hub_spoke.tftest.hcl",
         "infra/policy-as-code/opa/vnet/HUB_STD_008.rego",
-        "infra/policy-as-code/opa/vnet/HUB_STD_008_test.rego"
+        "infra/policy-as-code/opa/vnet/HUB_STD_008_test.rego",
+        "infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md"
       ],
       "set_by": null,
       "source": "architecture/standards/hub-spoke-platform.yaml",

@@ -1,10 +1,8 @@
 # Log Analytics workspace standard, version 2.
 #
-# Written without opening any source page. An evidence check since then verified
-# the retention, delete and recover, purge, daily cap, query audit, pricing tier,
-# private link and workspace property statements. It did not open the pages for
-# LAW-STD-012, 013, 016, 019, 022, 024, 025 and 027, which stay unverified. No
-# quoted claim exists yet in sources/claims/.
+# See sources/claims/log-analytics.yaml for selected product facts and open
+# questions. The 11 December 2026 test read back eight settings on a test
+# workspace. It sent no data and created no private endpoint or alert.
 #
 # Values the adopting organisation supplies are written [your: what it is].
 version: 2
@@ -47,7 +45,8 @@ requirements:
     proven_by:
       - infra/terraform/modules/management/log-analytics-workspace/tests/baseline.tftest.hcl
       - infra/policy-as-code/opa/tests/test_log_analytics_planned_workspace.py
-    gap: The module sets this and tests read it back. No policy control checks it, and nothing has run in Azure.
+      - infra/tests/azure/log-analytics-workspace/evidence-2026-12-11.md
+    gap: The test read back the workspace permission setting. It assigned no roles and did not test user access. No policy checks the setting.
 
   - id: LAW-STD-003
     topic: identity
@@ -63,7 +62,8 @@ requirements:
     proven_by:
       - infra/terraform/modules/management/log-analytics-workspace/tests/baseline.tftest.hcl
       - infra/policy-as-code/opa/tests/test_log_analytics_planned_workspace.py
-    gap: The cited page was not checked for this property. Senders that need a key lose their logs once it is set. No policy control checks it.
+      - infra/tests/azure/log-analytics-workspace/evidence-2026-12-11.md
+    gap: The test detected and corrected a change to `disableLocalAuth`. It did not test sender compatibility. Identify senders that rely on keys before disabling them. No policy checks this setting.
 
   - id: LAW-STD-004
     topic: identity
@@ -80,7 +80,7 @@ requirements:
     topic: network
     level: must
     statement: "Turn off public network access for queries."
-    rationale: Anyone who holds a valid identity could query the logs from the internet.
+    rationale: Public access lets a caller with the required permissions query logs from outside the private network.
     verify: "`publicNetworkAccessForQuery` is `Disabled`. Queries through Azure Resource Manager, such as from Logic Apps, VM insights and Container insights, cannot use private link and need public query access, so they conflict with this line."
     exception: >-
       An approved GR-001 exception allows named public query access, including
@@ -100,13 +100,14 @@ requirements:
       - architecture/patterns/management/private-log-analytics-workspace.md
       - infra/terraform/modules/management/log-analytics-workspace/tests/baseline.tftest.hcl
       - infra/policy-as-code/opa/tests/test_log_analytics_planned_workspace.py
-    gap: The module sets public query access off and policy checks it. The private link scope, endpoint and DNS are still the network owner's.
+      - infra/tests/azure/log-analytics-workspace/evidence-2026-12-11.md
+    gap: The test read back `Disabled` for public queries. The network owner still needs to test private DNS, approved queries and public denial. Confirm each named Azure Resource Manager consumer separately.
 
   - id: LAW-STD-006
     topic: network
     level: must
     statement: "Turn off public network access for ingestion."
-    rationale: A sender anywhere on the internet could write to the workspace if it holds a key or a valid identity.
+    rationale: Public ingestion lets a sender with valid credentials and write access submit data from outside the private network.
     verify: "`publicNetworkAccessForIngestion` is `Disabled`. Logs from diagnostic settings still arrive because they use a secure private Microsoft channel that this setting does not control."
     exception: >-
       A sender cannot reach the private link scope and an approved GR-001
@@ -125,7 +126,8 @@ requirements:
       - architecture/patterns/management/private-log-analytics-workspace.md
       - infra/terraform/modules/management/log-analytics-workspace/tests/baseline.tftest.hcl
       - infra/policy-as-code/opa/tests/test_log_analytics_planned_workspace.py
-    gap: Logs from a sender with no private path can be lost when this is set.
+      - infra/tests/azure/log-analytics-workspace/evidence-2026-12-11.md
+    gap: The test read back `Disabled` for public ingestion. It sent no logs. Test each sender and diagnostic route separately before closing public access. A sender without a working private path can lose logs.
 
   - id: LAW-STD-007
     topic: network
@@ -176,7 +178,7 @@ requirements:
     topic: monitoring
     level: must
     statement: "Send the workspace Audit logs to a destination your organisation approves, with a diagnostic setting."
-    rationale: Without it, nobody can show who queried the logs or changed the workspace.
+    rationale: Query audit records help identify who ran a query. Workspace configuration changes require separate evidence.
     verify: "A diagnostic setting on the workspace sends the query audit category. A recent row exists in the destination, in the `LAQueryLogs` table if it is a workspace. Only user-context queries are logged, not scheduled alert queries or service-to-service queries. The diagnostic category name `Audit` is unverified."
     basis: our-choice
     source: https://learn.microsoft.com/azure/azure-monitor/logs/query-audit
@@ -192,7 +194,7 @@ requirements:
     topic: monitoring
     level: must
     statement: "Alert a named responder when the daily cap is reached."
-    rationale: A reached cap stops collection of billable data and blinds alerts and security monitoring.
+    rationale: Reaching the cap can interrupt alerts and security monitoring that depend on affected tables. Auxiliary tables are outside the cap.
     when: A daily cap is set.
     verify: 'A log search alert on the workspace looks for OverQuota ingestion events in the `_LogOperation` table, with a count above 0 over 5 minutes. The event also reaches the `Operation` table. Its action group names a responder who acknowledged a test notification.'
     basis: our-choice
@@ -217,13 +219,13 @@ requirements:
     topic: resilience
     level: should
     statement: "Define how logs stay available in a region failure."
-    rationale: A single-region workspace gives no logs or alerts while its region is down.
+    rationale: A regional outage can interrupt access to logs and the alerts that depend on them.
     when: Logs or alerts must work during a region failure.
     verify: A decision record names workspace replication, dual ingestion, data export or none. It states which recovery targets that choice meets.
     basis: our-choice
     source: https://learn.microsoft.com/azure/azure-monitor/logs/workspace-replication
     waf: ["RE:05", "RE:09"]
-    gap: No regional design exists in this repository and the replication page is unverified.
+    gap: The repository supplies no regional recovery design. Replication excludes earlier data and Auxiliary tables. Check alert rules and notification routes separately.
 
   - id: LAW-STD-014
     topic: recovery
@@ -267,7 +269,8 @@ requirements:
       - infra/terraform/modules/management/log-analytics-workspace/tests/baseline.tftest.hcl
       - infra/policy-as-code/opa/tests/test_log_analytics_planned_workspace.py
       - infra/policy-as-code/opa/log-analytics/LAW_STD_016_test.rego
-    gap: The module creates the lock, and OPA and an Azure Policy audit check for it. No test shows that it stops a workspace delete in Azure. There is no Checkov check.
+      - infra/tests/azure/log-analytics-workspace/evidence-2026-12-11.md
+    gap: Azure refused the test deletion with `ScopeLocked`. The workspace remained readable. OPA and an Azure Policy audit check the lock. There is no Checkov check for this lock.
 
   - id: LAW-STD-017
     topic: lifecycle
@@ -283,7 +286,8 @@ requirements:
       - architecture/runbooks/log-analytics.md
       - infra/terraform/modules/management/log-analytics-workspace/tests/baseline.tftest.hcl
       - infra/policy-as-code/opa/tests/test_log_analytics_planned_workspace.py
-    gap: The value is the adopter's. The module takes it as a required input and tests that it is sent and read back. No policy control checks it.
+      - infra/tests/azure/log-analytics-workspace/evidence-2026-12-11.md
+    gap: The test read back 30 days. The module accepts 30 to 730 days. Check the workspace pricing plan before relying on that range. The verification text needs clarification. The purge flag removes data irreversibly at 30 days on a workspace with 30-day retention. It cannot purge data on demand. The separate 30-day grace period concerns a reduction in total table retention. No policy checks retention.
 
   - id: LAW-STD-018
     topic: lifecycle
@@ -325,7 +329,7 @@ requirements:
     waf: ["RE:09", "OE:02"]
     proven_by:
       - architecture/runbooks/log-analytics.md
-    gap: Retained data of a deleted table still incurs cost.
+    gap: Retained data can still incur costs. Confirm the deletion and name reservation periods in the verification text for the selected table type before relying on recovery. The kit deleted no table.
 
   - id: LAW-STD-021
     topic: change
@@ -335,7 +339,7 @@ requirements:
     verify: A saved plan shows no unreviewed difference between the code and the workspace.
     basis: our-choice
     waf: ["OE:05", "OE:11"]
-    gap: A module and an example root exist, but nothing shows that a saved plan was reviewed. No Azure plan has been run.
+    gap: The workspace test detected a manual authentication change and applied a correction. It supplies no evidence of a person reviewing the saved plan.
 
   - id: LAW-STD-022
     topic: cost
@@ -362,7 +366,8 @@ requirements:
     proven_by:
       - infra/terraform/modules/management/log-analytics-workspace/tests/baseline.tftest.hcl
       - infra/policy-as-code/opa/tests/test_log_analytics_planned_workspace.py
-    gap: Do not use the cap as routine cost control. LAW-STD-011 applies when it is set, and no alert exists. The cap size is the adopter's, and no policy control checks it.
+      - infra/tests/azure/log-analytics-workspace/evidence-2026-12-11.md
+    gap: The test read back a 1 GB daily cap without ingesting data. It did not exercise the limit or the LAW-STD-011 alert. Choose the cap for your volume. No policy checks it.
 
   - id: LAW-STD-024
     topic: cost
@@ -377,7 +382,7 @@ requirements:
     proven_by:
       - infra/terraform/modules/management/log-analytics-workspace/tests/baseline.tftest.hcl
       - infra/policy-as-code/opa/tests/test_log_analytics_planned_workspace.py
-    gap: The module accepts Analytics and Basic only, not Auxiliary. The data platform logs page was not opened by the verifier, so other plan features and limits are unverified.
+    gap: The module accepts Analytics and Basic only. The test configured no table plan. Check the query scope and retention requirements before choosing a plan.
 
   - id: LAW-STD-025
     topic: cost
@@ -414,13 +419,14 @@ requirements:
     proven_by:
       - infra/terraform/modules/management/log-analytics-workspace/tests/baseline.tftest.hcl
       - infra/policy-as-code/opa/tests/test_log_analytics_planned_workspace.py
-    gap: GR-003 checks the four keys on the workspace only, not approved values and not the optional Application Insights component.
+      - infra/tests/azure/log-analytics-workspace/evidence-2026-12-11.md
+    gap: The test read back four non-blank workspace tags. GR-003 does not check values against an approved list or cover the optional Application Insights component here.
 
   - id: LAW-STD-028
     topic: network
     level: should
     statement: "Set the private link scope ingestion access mode to Private Only."
-    rationale: In Open mode, a connected network can also send logs to resources outside the scope.
+    rationale: Private Only restricts ingestion for endpoints that honour the scope. Log Analytics ingestion uses resource-specific endpoints outside this control.
     when: Every Azure Monitor resource that the connected networks use is already in the scope.
     verify: "`accessModeSettings.ingestionAccessMode` on the scope is `PrivateOnly`. The mode applies to every network that shares the DNS. Whether it controls Log Analytics ingestion itself is unverified, so LAW-STD-006 still applies."
     basis: our-choice
@@ -431,4 +437,4 @@ requirements:
       input: scope_ingestion_access_mode
       source: our-choice
       note: Start in Open mode only while resources are being added to the scope, then change it.
-    gap: The scope is outside the workspace and no code sets this.
+    gap: The verification text leaves this unresolved. Log Analytics ingestion ignores the scope access mode. Check LAW-STD-006 and test outbound restrictions against unintended public destinations. The kit created no private link scope.

@@ -752,7 +752,7 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/standards/api-management.yaml
-    note: APIM-STD-002. Public access can be disabled only after the instance and endpoint exist.
+    note: "Check the tier and the gateway type first. The inbound private endpoint covers the managed gateway only. Verify private DNS and public access after creating the endpoint. Test outbound backend connectivity separately. Review the management endpoint and developer portal independently."
   - id: APIM-MS-095
     pillar: security
     section: configuration

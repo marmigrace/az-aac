@@ -1,0 +1,70 @@
+document: architecture/standards/event-hubs.md
+claims:
+- id: C1
+  claim: A trusted-services bypass lets listed services through the namespace firewall.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-ip-filtering
+  quote: Allow trusted Microsoft services to bypass this firewall
+- id: C2
+  claim: Event Hubs Basic lacks private endpoint support.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/private-link-service
+  quote: This feature isn't supported in the basic tier.
+- id: C3
+  claim: A regional resource needs a same-region Storage or Event Hubs diagnostic destination.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings
+  quote: the destination must be in the same region as the monitored resource (applies to Storage accounts and Event Hubs)
+- id: C4
+  claim: Set the namespace local authentication flag to block key-based authentication.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/authenticate-shared-access-signature
+  quote: disable local authentication for a given Event Hubs namespace by setting disableLocalAuth property to true
+- id: C5
+  claim: Use TLS 1.2 or a later supported version for Event Hubs clients.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/transport-layer-security-configure-minimum-version
+  quote: send and receive data with TLS 1.2 and later versions
+- id: C6
+  claim: Microsoft recommends collecting authentication and data-plane diagnostic events.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-event-hubs
+  quote: Configure diagnostic logging to capture authentication events, data plane access patterns, and configuration changes
+- id: C7
+  claim: Tags store resource metadata. The repository chooses the keys.
+  url: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
+  quote: add metadata to your Azure resources through key-value pairs
+- id: C8
+  claim: A deletion lock still permits authorised changes.
+  url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
+  quote: CanNotDelete means authorized users can read and modify a resource, but they can't delete
+- id: C9
+  claim: Kafka lag compares committed positions with the producer.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/monitor-event-hubs-reference
+  quote: last offset the consumer group committed for that partition
+- id: C10
+  claim: AMQP lag tracks delivery.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/monitor-event-hubs-reference
+  quote: For AMQP, consumer lag is delivery lag
+- id: C11
+  claim: Capture archives events to Blob Storage or Data Lake Storage.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-features
+  quote: Capture automatically saves streaming data to Azure Blob Storage or Azure Data Lake Storage
+- id: C12
+  claim: Read the namespace property to confirm zone redundancy.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-event-hubs
+  quote: Check the zoneRedundant value in your namespace's properties
+- id: C13
+  claim: Private Link is listed from Standard upwards.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-quotas
+  quote: Private link N/A Yes Yes Yes
+- id: C14
+  claim: Auto-inflate increases throughput units in response to load.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-auto-inflate
+  quote: automatically scales up throughput units (TUs) based on your workload
+- id: C15
+  claim: Dynamic partition additions need Premium or Dedicated.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/dynamically-add-partitions
+  quote: Dynamic additions of partitions is available only in premium and dedicated tiers
+- id: C16
+  claim: Geo-replication copies both event data and namespace metadata.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/geo-replication
+  quote: metadata (entities, configuration, and properties) and event data in multiple Azure regions
+unverified:
+- EH-STD-010 needs separate lag and missing-signal tests by protocol and tier. The Standard kit did not demonstrate runtime audit delivery.
+- Verify tier-specific availability and replication recommendations. An alert design does not establish deployed alert coverage.
+- The quotations cover cited pages. Independent review of requirement scope, exceptions, defaults and implementation remains open.

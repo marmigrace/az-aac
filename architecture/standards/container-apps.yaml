@@ -332,8 +332,7 @@ microsoft:
     - architecture/patterns/containers/containerapps-standard.md
     - infra/terraform/modules/containers/container-registry/main.tf
     - infra/policy-as-code/opa/acr/GR_002.rego
-    note: Code here only disables the registry admin account. Nothing sets or checks the app's pull identity.
-      Pulls need ARM audience tokens, which registry guidance otherwise advises against.
+    note: "The registry admin setting alone cannot prove that the app can pull an image. Check the pull identity, repository role and registry permission mode. Verify ARM audience token compatibility before rollout. Test initial start and restart with the approved digest and a forbidden repository separately. No such test result is recorded here."
   - id: CONTAINERAPPS-MS-028
     pillar: security
     section: configuration
