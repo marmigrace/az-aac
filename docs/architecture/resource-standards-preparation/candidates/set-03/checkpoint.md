@@ -1,6 +1,6 @@
 # Set 3 resource-standard candidates
 
-Status: authored candidates, not registered or accepted. Baseline: `bac0c26a9d2ce71d7662245e75b915c82f6e9d1a` (main). [Issue #196](https://github.com/marmigrace/az-aac/issues/196).
+Status: historical authoring evidence. Canonical placement proposed in issue #200, pending independent review and owner acceptance. Baseline: `bac0c26a9d2ce71d7662245e75b915c82f6e9d1a` (main). [Issue #196](https://github.com/marmigrace/az-aac/issues/196).
 
 ## Delivered
 
@@ -16,7 +16,7 @@ Status: authored candidates, not registered or accepted. Baseline: `bac0c26a9d2c
 | RS-06 | Virtual WAN | 14 | 1 | 4 |
 | Total | Eight candidates | 109 | 15 | 34 |
 
-Eight YAML candidates and eight companion claims files are staged with their future target paths. Existing standards and registers are unchanged. The author read the corresponding reference architectures, existing standards and shared guardrails. Each scope is proposed. Requirements are repository choices unless explicitly attributed. No new external control identifiers are asserted.
+Eight YAML candidates and eight companion claims files were staged with their future target paths in PR #197. These files are historical inputs. The canonical copies and derived views are proposed in issue #200. The author read the corresponding reference architectures, existing standards and shared guardrails. Each scope is proposed. Requirements are repository choices unless explicitly attributed. No new external control identifiers are asserted.
 
 ## Source and design reconciliation
 
@@ -41,7 +41,7 @@ Author-side JavaScript construction checks passed for 124 unique identifiers, al
 
 Local GitHub checkout failed with `Could not resolve host: github.com`. The native generator, live claim checker, offline checks, full schema validation and generated Markdown have not run. No independent agent invocation, Azure deployment, Terraform or OPA validation occurred. Review perspectives were applied by one author, not separate autonomous agents. No assurance score or acceptance is claimed.
 
-## Promotion
+## Original promotion plan (historical)
 
 1. Review the eight resource scopes and close or explicitly revise the outstanding foundation and workflow acceptance gates.
 2. Independently complete product, domain/WAF, security and engineering reviews, including the full recommendation comparison where applicable. Repair all high and medium findings.
@@ -50,3 +50,9 @@ Local GitHub checkout failed with `Could not resolve host: github.com`. The nati
 5. Run the full existing checks. Record command outputs and reviewed revision. Owner accepts and merges.
 
 Potential future simplification: shared role and change requirements could be consolidated into an approved common control after confirming applicability and actual guardrail coverage. Keep explicit variant-specific networking and recovery outcomes.
+
+## Canonical catalogue reconciliation (2026-12-13)
+
+The owner approved canonical placement in a draft pull request as the review boundary. The eight historical YAML files and facts here are retained unchanged. Review and maintain the [canonical standards index](../../../../../architecture/standards/README.md) and `sources/claims/` instead. All 124 requirement identifiers are preserved. Twenty-six sampled product source pages were reopened. The private endpoint network-policy enum quote was aligned with the source. EDGE-STD-002 and RT-STD-004 were clarified to avoid blocking required platform traffic. Scope and pending assurance are visible in the first evidence row of each page.
+
+Connector-side checks validate the version 2 schema constraints, statement rules, ten topics, five pillars, unique new requirement identifiers, default inputs, YAML round-trip and resource counts. The eight Markdown pages reproduce the pinned generator's rendering logic. The standards index, resource register, coverage view, root count and charts use the existing coverage formulas. Native Python generation, live claim checking, repository validation and independent assurance have not run in this session because the local runner cannot resolve github.com. Do not merge until the native checks and owner review pass. No policy, deployment, implementation or source approval is inferred. Outstanding verification from the original checkpoint remains applicable.

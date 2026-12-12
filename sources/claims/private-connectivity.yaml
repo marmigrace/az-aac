@@ -1,0 +1,18 @@
+# Sampled source evidence for the canonical standard. Not exhaustive or independently accepted.
+document: architecture/standards/private-connectivity.md
+claims:
+  - id: C1
+    claim: "Private endpoints do not necessarily restrict public access."
+    url: "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview"
+    quote: "don't necessarily restrict public network access to it"
+  - id: C2
+    claim: "Deleting an endpoint deletes its zone group records."
+    url: "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns-integration"
+    quote: "when you delete the private endpoint, all the DNS records within the DNS zone group are deleted."
+  - id: C3
+    claim: "The endpoint subnet policy has distinct NSG and route-table modes."
+    url: "https://learn.microsoft.com/en-us/azure/private-link/disable-private-endpoint-network-policy"
+    quote: "'NetworkSecurityGroupEnabled', 'RouteTableEnabled'"
+unverified:
+  - "The existing private-link pattern is guidance, not a general implementation. Verify service-specific zones, forwarding, target support and resolver limits. Key Vault component evidence is not proof of generic DNS or client connectivity."
+  - "Complete service-guide and security-baseline comparison, exact live quote checks, full applicability and independent review remain outstanding."

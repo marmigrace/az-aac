@@ -1,0 +1,174 @@
+# Canonical version 2 guidance, pending independent acceptance.
+# Scope: Private endpoints, target subresources, DNS zones, links and resolution paths. Target authorisation and encryption remain service-specific.
+# sources_checked records sampled checks, not completed G1 assurance.
+# Full source and implementation review remain open. See sources/claims/ and the Set 3 checkpoint.
+version: 2
+resource: "Private connectivity (Private Link, DNS)"
+sources_checked: '2026-12-13'
+review_by: '2027-03-13'
+
+requirements:
+  - id: PSC-STD-001
+    topic: "network"
+    level: "must"
+    statement: "Choose a supported endpoint target subresource for each private service interface."
+    rationale: "The wrong subresource does not provide the intended connection."
+    verify: "Record target, region, subscription, subnet and required service names."
+    basis: "our-choice"
+    waf: ["SE:06","PE:03"]
+    source: "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview"
+    gap: "Scope: Private endpoints, target subresources, DNS zones, links and resolution paths. Target authorisation and encryption remain service-specific. Sampled source review only. Full factual review, independent acceptance and implementation verification remain open."
+  - id: PSC-STD-002
+    topic: "network"
+    level: "must"
+    statement: "Require explicit approval of each private endpoint connection."
+    rationale: "An unintended connection cannot satisfy the access contract."
+    verify: "Inspect connection status and the service owner's approval record."
+    basis: "our-choice"
+    waf: ["SE:05","SE:06"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: PSC-STD-003
+    topic: "network"
+    level: "must"
+    statement: "Disable public access on the target service where a separate control supports it."
+    rationale: "A private endpoint does not eliminate the public service path."
+    verify: "Inspect service-specific public access settings and test access from an untrusted network."
+    basis: "our-choice"
+    waf: ["SE:06"]
+    source: "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview"
+    when: "The target has configurable public access."
+    default:
+      value: "Disabled"
+      input: "target_public_access"
+      source: "our-choice"
+      note: "Prefer private access when supported."
+    exception: "An approved GR-001 exception records necessary public flows, filtering and review. Record any applicable policy skip separately."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: PSC-STD-004
+    topic: "network"
+    level: "must"
+    statement: "Resolve each intended service name to the approved private endpoint from every client network."
+    rationale: "Incorrect name resolution can select a public endpoint or fail access."
+    verify: "Record DNS answers from Azure, peered and on-premises clients as applicable."
+    basis: "our-choice"
+    waf: ["SE:06","RE:02"]
+    source: "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns-integration"
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: PSC-STD-005
+    topic: "network"
+    level: "should"
+    statement: "Use a DNS zone group for supported endpoint records."
+    rationale: "Manual records can diverge from endpoint changes."
+    verify: "Inspect the zone group and record ownership against the DNS design."
+    basis: "our-choice"
+    waf: ["OE:05","RE:07"]
+    source: "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns-integration"
+    when: "The service supports zone groups and the DNS owner approves their lifecycle."
+    default:
+      value: true
+      input: "use_dns_zone_group"
+      source: "our-choice"
+      note: "Prefer lifecycle-managed records when supported."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: PSC-STD-006
+    topic: "network"
+    level: "must"
+    statement: "Enable applicable private endpoint subnet policies where network rules or routing controls are required."
+    rationale: "Disabled policies can leave intended controls ineffective."
+    verify: "Inspect policy mode and routes, then run positive and negative tests."
+    basis: "our-choice"
+    waf: ["SE:06"]
+    source: "https://learn.microsoft.com/en-us/azure/private-link/disable-private-endpoint-network-policy"
+    when: "The path relies on NSG or route-table enforcement."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: PSC-STD-007
+    topic: "identity"
+    level: "must"
+    statement: "Restrict endpoint approval and DNS configuration changes to authorised roles."
+    rationale: "Privileged changes can connect an unintended target or redirect clients."
+    verify: "Review endpoint, zone, link and resolver permissions at actual scopes."
+    basis: "our-choice"
+    waf: ["SE:05"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: PSC-STD-008
+    topic: "identity"
+    level: "must"
+    statement: "Require target-service authentication on private endpoint connections."
+    rationale: "Network access does not authorise access to service data."
+    verify: "An authorised caller succeeds and an unauthorised identity is denied from the same network."
+    basis: "our-choice"
+    waf: ["SE:05","SE:06"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: PSC-STD-009
+    topic: "encryption"
+    level: "must"
+    statement: "Require the target service's approved encrypted transport over private connections."
+    rationale: "Private routing is not proof of encryption."
+    verify: "Test the protocol against the target standard or documented GR-002 exception."
+    basis: "our-choice"
+    waf: ["SE:07"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: PSC-STD-010
+    topic: "resilience"
+    level: "must"
+    statement: "Review endpoint, resolver and target failure domains against [your: availability target]."
+    rationale: "A reachable endpoint does not prove DNS or target health."
+    verify: "Document redundancy, regional dependencies and failure scenarios."
+    basis: "our-choice"
+    waf: ["RE:03","RE:04"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: PSC-STD-011
+    topic: "recovery"
+    level: "must"
+    statement: "Rehearse restoration of private service connectivity with its DNS configuration."
+    rationale: "Endpoint replacement can change addresses and records."
+    verify: "Restore reviewed configuration, resolve the name and test service access and public denial."
+    basis: "our-choice"
+    waf: ["RE:09","OE:11"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: PSC-STD-012
+    topic: "monitoring"
+    level: "must"
+    statement: "Monitor endpoint connection state and representative client name resolution."
+    rationale: "Connection or DNS changes can interrupt access."
+    verify: "Demonstrate alerting for connection-state change and failed resolution."
+    basis: "our-choice"
+    waf: ["OE:07","RE:10"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: PSC-STD-013
+    topic: "threat"
+    level: "must"
+    statement: "Review unexpected private endpoint approvals and DNS record changes."
+    rationale: "Unauthorised connections or redirected names can expose traffic."
+    verify: "Demonstrate detection and investigation of a test change."
+    basis: "our-choice"
+    waf: ["SE:10","OE:07"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: PSC-STD-014
+    topic: "lifecycle"
+    level: "must"
+    statement: "Review target support and resolver limits before a service or provider upgrade."
+    rationale: "Changed capabilities or quotas can prevent onboarding."
+    verify: "Record current target, region, DNS and provider compatibility."
+    basis: "our-choice"
+    waf: ["OE:11","PE:02"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: PSC-STD-015
+    topic: "change"
+    level: "must"
+    statement: "Plan DNS record recovery before deleting or replacing an endpoint with a DNS zone group."
+    rationale: "Endpoint deletion removes records managed by its zone group."
+    verify: "Review affected names, owners and restoration steps, then test resolution."
+    basis: "our-choice"
+    waf: ["OE:11","RE:09"]
+    source: "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns-integration"
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: PSC-STD-016
+    topic: "cost"
+    level: "should"
+    statement: "Review endpoint and DNS charges against [your: private connectivity budget]."
+    rationale: "Duplicated endpoints and resolvers increase shared costs."
+    verify: "Reconcile endpoint inventory, queries and allocation with the cost model."
+    basis: "our-choice"
+    waf: ["CO:02","CO:03"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."

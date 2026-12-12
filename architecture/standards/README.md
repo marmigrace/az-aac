@@ -24,17 +24,17 @@ Meet these whatever you provision. Policy code checks parts of them. See [what i
 
 ## Per resource
 
-**15 of 74 resources have a standard.**
+**23 of 74 resources have a standard.**
 
 | Resource | Standard |
 | --- | --- |
 | Virtual Network (hub-spoke landing zone) | [6 musts](virtual-network.md) |
 | Hub-spoke platform | [17 musts, 17 shoulds](hub-spoke-platform.md) |
-| Network security and inspection (incl. NSG) | Not written |
-| Private connectivity (Private Link, DNS) | Not written |
-| Hybrid connectivity (incl. ExpressRoute) | Not written |
-| Edge traffic management | Not written |
-| Regional traffic management | Not written |
+| Network security and inspection (incl. NSG) | [15 musts, 2 shoulds](network-security-inspection.md) |
+| Private connectivity (Private Link, DNS) | [14 musts, 2 shoulds](private-connectivity.md) |
+| Hybrid connectivity (incl. ExpressRoute) | [13 musts, 2 shoulds](hybrid-connectivity.md) |
+| Edge traffic management | [14 musts, 1 should](edge-traffic-management.md) |
+| Regional traffic management | [14 musts, 2 shoulds](regional-traffic-management.md) |
 | Container Registry | [9 musts](container-registry.md) |
 | Kubernetes Service (AKS) | [11 musts](aks.md) |
 | Container Apps | [12 musts](container-apps.md) |
@@ -98,7 +98,7 @@ Meet these whatever you provision. Policy code checks parts of them. See [what i
 | Azure Policy | Not written |
 | Cost Management | Not written |
 | Management groups and subscriptions | Not written |
-| Bastion | Not written |
-| NAT Gateway | Not written |
-| Virtual WAN | Not written |
+| Bastion | [13 musts, 3 shoulds](bastion.md) |
+| NAT Gateway | [12 musts, 2 shoulds](nat-gateway.md) |
+| Virtual WAN | [14 musts, 1 should](virtual-wan.md) |
 | DDoS Protection | Not written |

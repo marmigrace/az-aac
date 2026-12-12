@@ -1,0 +1,22 @@
+# Sampled source evidence for the canonical standard. Not exhaustive or independently accepted.
+document: architecture/standards/virtual-wan.md
+claims:
+  - id: C1
+    claim: "Basic Virtual WAN supports only site-to-site VPN."
+    url: "https://learn.microsoft.com/en-us/azure/virtual-wan/virtual-wan-about"
+    quote: "Site-to-site VPN only"
+  - id: C2
+    claim: "Standard cannot be downgraded to Basic."
+    url: "https://learn.microsoft.com/en-us/azure/virtual-wan/virtual-wan-about"
+    quote: "can't revert from Standard back to Basic."
+  - id: C3
+    claim: "Routing intent requires no custom route tables."
+    url: "https://learn.microsoft.com/en-us/azure/virtual-wan/how-to-routing-policies"
+    quote: "Routing intent can only be configured on hubs where there are no custom route tables"
+  - id: C4
+    claim: "The system does not automatically save and apply prior configuration."
+    url: "https://learn.microsoft.com/en-us/azure/virtual-wan/how-to-routing-policies"
+    quote: "The system won't automatically save and apply previous configurations."
+unverified:
+  - "Verify hub sizing, limits, inter-hub inspection, storage endpoint bypass, routing intent prerequisites and DDoS eligibility. The attempted disaster recovery page was inaccessible. No deployed managed hub or path tests established."
+  - "Complete service-guide and security-baseline comparison, exact live quote checks, full applicability and independent review remain outstanding."
