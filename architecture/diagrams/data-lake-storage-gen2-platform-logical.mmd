@@ -1,24 +1,14 @@
-flowchart LR
-  producers["External: ingestion sources and pipelines"]
-  analytics["External: analytics compute"]
-  operators["External: operators and deployment pipeline"]
-  entra["External: Microsoft Entra ID groups"]
-  subgraph lake["Trust boundary: lake storage account"]
-    dfs["Recommended: Data Lake (dfs) endpoint"]
-    blob["Recommended: Blob endpoint"]
-    fs["Recommended: containers, directories and ACLs"]
+flowchart TB
+  writer["Ingestion pipeline"]
+  reader["Analytics client"]
+  subgraph lake["Storage account with hierarchical namespace"]
+    dfs["Data Lake endpoint"]
+    blob["Blob endpoint"]
+    fs["Directories and files"]
+    dfs -->|"Directory and file operations"| fs
+    blob -->|"Blob operations"| fs
   end
-  backup["Optional: Azure Backup vaulted backup"]
-  restore["Optional: alternate restore account"]
-  logs["External: Log Analytics and alerts"]
-
-  producers -->|"write"| dfs
-  analytics -->|"read and write, ABFS"| dfs
-  producers -->|"Blob API"| blob
-  operators -->|"manage account, roles and ACLs"| lake
-  entra -.->|"identity and group membership"| lake
-  dfs -->|"access"| fs
-  blob -->|"access"| fs
-  backup -->|"copy block blobs"| fs
-  backup -->|"restore"| restore
-  lake -.->|"resource logs and metrics"| logs
+  writer -->|"Write via Data Lake API"| dfs
+  reader -->|"Read via Blob API"| blob
+  fs -.->|"Protected block blobs"| vault["Backup vault"]
+  vault -.->|"Restore recovery point"| target["Separate restore account"]

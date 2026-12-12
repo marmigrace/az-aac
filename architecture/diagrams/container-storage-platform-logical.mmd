@@ -1,22 +1,11 @@
-flowchart LR
-  consumer["External: workload deployer"]
-  operator["External: cluster operator or pipeline"]
-  subgraph cluster["Trust boundary: AKS cluster"]
-    api["External: Kubernetes API server"]
-    pod["External: pod and application"]
-    driver["Recommended: Azure Container Storage extension and CSI driver"]
-    nvme["Option: local NVMe on the node, data not durable"]
+flowchart TB
+  subgraph cluster["Azure Kubernetes Service"]
+    team["Workload deployment"]
+    api["Kubernetes API"]
+    driver["Container Storage CSI driver"]
+    disk["Node-local NVMe"]
+    team -->|"Request a volume"| api
+    api -->|"Provision the claim"| driver
+    driver -->|"Local class"| disk
   end
-  subgraph cloud["Trust boundary: Azure management and backing storage"]
-    san["Option: Elastic SAN volume group and volumes"]
-  end
-  alerts["External: Prometheus, alerts and incident response"]
-
-  consumer -->|"persistent volume claim"| api
-  operator -->|"install, StorageClass and upgrades"| api
-  api -->|"claim to provision"| driver
-  driver -->|"provision with kubelet identity"| san
-  driver -->|"provision on node"| nvme
-  pod -->|"volume I/O over iSCSI"| san
-  pod -->|"local volume I/O"| nvme
-  driver -.->|"metrics"| alerts
+  driver -->|"SAN class · kubelet identity"| san["Elastic SAN volume"]

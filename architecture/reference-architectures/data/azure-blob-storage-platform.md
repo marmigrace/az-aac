@@ -14,7 +14,7 @@ review_by: 2027-06-08
 | Status and version | Design, 0.1 |
 | Domain | Data; dependencies on networking, security, management and governance |
 | Owner | Platform service owner: unverified |
-| Last reviewed | Unverified; written 2026-12-08 |
+| Last reviewed | 2026-12-12. Checked backup limits, network paths, module defaults and policy coverage. |
 
 ## Business need and platform outcome
 
@@ -27,23 +27,25 @@ workload data model. For file shares or attached block storage, choose something
 else with the
 [storage selection guide](../../tech-select-guide/technology-selection-guide-storage.md).
 
-Nothing here is built, tested or approved. No business case, baseline, target
-estate, funding or approval evidence has been supplied.
+The repository includes a Terraform example and plan tests.
+The [coverage register](../../resource-coverage.yaml) records no Azure test kit
+or deployment proof for Blob Storage. A plan that replaces the account
+can delete all its data. Check the replacement and restore path before applying.
 
 ### Start here
 
 1. Read [data loss, one-way choices and retirements](#data-loss-one-way-choices-and-retirements).
 2. Read the [Blob Storage standard](../../standards/blob-storage.md). If you
    provision Blob Storage, meet every line or record an exception your
-   organisation approves. Nothing checks it.
+   organisation approves. [Policy checks](#deployment-and-guardrails) cover only part of the standard.
 3. Collect the inputs listed in the
    [Blob pattern](../../patterns/data/blob-standard.md#operator-inputs). Consumer
    teams supply data classification, load, identities and recovery needs. The
    adopting organisation supplies region, retention, targets, tags and budget.
 4. Make the [choices](#choices-to-make) before you create an account.
-5. Create the account, private endpoint, private DNS records, data role
-   assignments, protection settings and diagnostic setting. This repository has
-   no Blob Storage Terraform or deployment steps, so you write your own.
+5. Review the [single-service example](../../../infra/terraform/examples/blob-storage/README.md).
+   Supply the network, DNS zone, workspace and protected state. Configure data
+   roles, alerts and a separate backup outside the module.
 6. Run the [validation checklist](#validation-checklist). Do not onboard
    consumers until access, denial, logging and restore tests pass.
 
@@ -90,7 +92,13 @@ Vaulted backup has limits
 - It does not support blobs uploaded through Data Lake Storage APIs. The first
   backup might include them, but it does not capture later changes. Do not rely
   on it for these blobs, and exclude them from your recovery plan.
-- It protects up to 1,000 containers per account.
+- It protects up to 1,000 containers per account. Selecting automatic protection
+  for all current and future containers is permanent. Monitor the limit.
+- Use a Backup vault with a system-assigned managed identity. Check for
+  existing object replication on each container before enabling backup.
+- If a deleted container name is reused, recovery points can still hold the
+  old data. Verify a new write in a later recovery point before relying on it.
+- Cool and cold blobs restore to the hot tier. Include this in the recovery budget.
 - It restores to a different storage account only
   ([blob backup](https://learn.microsoft.com/en-us/azure/backup/blob-backup-overview)).
 
@@ -113,9 +121,15 @@ manual migration (copy to a new account)
 Agree who decides to fail over. Never drill with unplanned failover on a
 production account.
 
+For vaulted Blob backup, the [support matrix](https://learn.microsoft.com/en-us/azure/backup/blob-backup-support-matrix)
+describes pausing protection and removing its object replication policy before
+failover. Resume protection afterwards and allow for full replication on the
+next backup. Test the sequence on a separate account. Check the new recovery
+point before declaring protection restored.
+
 **Hard-to-reverse choices:**
 
-- Account type cannot be changed after creation
+- Choose standard or premium performance before creation. Moving between them requires a new account
   ([Blob service guide](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage)).
 - A hierarchical namespace (real directories, used for data lakes) cannot be
   removed after an upgrade
@@ -132,7 +146,7 @@ lists more, including encryption settings and customer-managed keys.
 - General-purpose v1 (GPv1): Microsoft states that accounts not migrated by
   October 2026 are automatically migrated to GPv2, which may raise bills
   ([GPv1 migration overview](https://learn.microsoft.com/en-us/azure/storage/common/general-purpose-version-1-account-migration-overview)).
-- Legacy `BlobStorage`: after 13 October 2026, accounts not migrated are
+- Legacy `BlobStorage`: Microsoft lists retirement in October 2026. Remaining accounts are
   automatically migrated to GPv2, which may raise bills. Billing changes start
   in November 2026
   ([legacy account retirement](https://learn.microsoft.com/en-us/azure/storage/common/legacy-blob-storage-account-migration-overview)).
@@ -172,43 +186,28 @@ acceptance criteria are supplied.
 | B-REQ-003 | Define protection and recovery by consumer need (B-SRC-001, 003). | B-DEC-003; GR-002; B-RISK-003. | RPO/RTO, backup compatibility and restore test unverified; service and data owners. |
 | B-REQ-004 | Address capacity, performance and cost allocation (B-SRC-001, 003). | B-DEC-004; GR-003. | Workload profile, limits, budgets and effective tag validation unverified; platform and finance. |
 | B-REQ-005 | Define ownership, monitoring and lifecycle (B-SRC-001, 004). | B-DEC-005; operating model. | Runbooks, alerts, support and handover unverified; operations owner. |
-| B-REQ-006 | Trace implementation and controls before promotion to a higher maturity (B-SRC-003, 004). | B-DEC-005; deployment and guardrail table. | Implementation, tests and live enforcement unverified; engineering and security. |
+| B-REQ-006 | Trace implementation and controls before promotion to a higher maturity (B-SRC-003, 004). | B-DEC-005; deployment and guardrail table. | Module and policy tests exist. Live enforcement still needs verification by engineering and security. |
 
 This document is the only record of the B-REQ and B-DEC items until owners agree
 them. No shared machine-readable traceability model or tested revision is
 evidenced. B-DEC records are local recommendations, not architecture decision
 records (ADRs). Repository guardrails are canonical for their own IDs. The
 [ADR catalogue](../../standards/decisions/README.md) records ADR-0001 as
-Recommended. A Blob [pattern](../../patterns/data/blob-standard.md) exists as
-guidance only. Components, control tests and deployment evidence for Blob are
-missing. Engineering and security owners must establish their provenance and
-versions. Links do not prove implementation or approval.
+Recommended. The [Blob pattern](../../patterns/data/blob-standard.md) is guidance.
+The [implementation and tests](#deployment-and-guardrails) cover account settings.
+They do not prove that a client can connect or recover its data.
 
 ## Platform architecture
 
 ### Topology and flows
 
-**Diagram placeholder:** this document has no diagram of its own. The Blob
-pattern has a
-[logical view](../../patterns/data/blob-standard.md#topology-and-flows)
-([source](../../diagrams/blob-standard-logical.mmd)), which has not been
-rendered or visually reviewed. After owner agreement, create an editable context
-and logical flow view under the repository diagram standard. It must show:
+A workload reads data through the private endpoint. An operator changes account settings through a separate management path.
 
-- the recommended shared object platform
-- consumer and operator boundaries
-- external identity, DNS, network, monitoring and protection services
-- data, management and telemetry flows
-- trust crossings and optional paths.
+![Workload data goes through a private endpoint. Operators change account settings through Azure Resource Manager. A management role alone does not grant blob access.](../../diagrams/blob-access.drawio.svg)
 
-Text view:
+The [Blob pattern](../../patterns/data/blob-standard.md#topology-and-flows) also shows DNS, identity, diagnostic logs and separate backup protection.
 
-- A consumer sends object requests to Blob Storage across an agreed network and
-  identity boundary.
-- Operators make management changes across a separate privileged boundary.
-- Service telemetry flows to a monitoring service that another team owns.
-- A separate protection service, such as Azure Backup, may be needed.
-- DNS, identity and connectivity are external dependencies.
+[Edit this design example in draw.io](../../diagrams/blob-access.drawio). Updated 12 December 2026.
 
 Sharing an account or endpoint does not isolate consumers from each other.
 Decide the resource and permission boundaries before onboarding. No component is
@@ -229,11 +228,11 @@ which give access to all data while Shared Key is allowed
 ([permissions note](https://learn.microsoft.com/en-us/azure/storage/common/transport-layer-security-configure-minimum-version)).
 The same roles can change account settings. Restrict them and alert on changes.
 
-Create the private endpoint and DNS records and test them first. Only then turn
-off public access
-([network security FAQ](https://learn.microsoft.com/troubleshoot/azure/azure-storage/blobs/networking/storage-network-security-faq)).
-A private endpoint alone does not block the public endpoint
-([storage private endpoints](https://learn.microsoft.com/azure/storage/common/storage-private-endpoints)).
+The module disables public network access at creation. Supply a reachable
+private network and link the DNS zone to the network that resolves the name.
+For an existing public account, verify the private path from every client
+before cutover. Creating a [private endpoint](https://learn.microsoft.com/azure/storage/common/storage-private-endpoints)
+alone leaves public access unchanged.
 
 ### Enterprise integration
 
@@ -262,7 +261,7 @@ These are recommendations, not accepted decisions or Microsoft requirements.
 | Choice | Options and when each fits | Starting point | Can it change later? |
 | --- | --- | --- | --- |
 | Account type and performance | Standard GPv2 fits most cases. Premium block blob fits high transaction rates, small objects and consistently low latency ([service guide](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage)). Vaulted backup does not support premium. | Standard GPv2. | No. |
-| Redundancy (applies to the whole account) | Zone-redundant storage (ZRS) survives a zone failure. Geo-zone-redundant storage (GZRS) adds a paired region at more cost. Locally redundant storage (LRS) gives less resilience. | ZRS. Use GZRS for a regional recovery need. LRS only under the BLOB-STD-004 exceptions. | Usually, with limits. Rehydrate archived blobs first. After an unplanned failover, conversion to zone redundancy is not supported. Use a manual migration (copy to a new account). |
+| Redundancy (applies to the whole account) | Zone-redundant storage (ZRS) survives a zone failure. Geo-zone-redundant storage (GZRS) adds a paired region at more cost. Locally redundant storage (LRS) gives less resilience. | ZRS. Use GZRS for a regional recovery need. The module rejects LRS, even with a BLOB-STD-004 exception. | Usually, with limits. Rehydrate archived blobs first. After an unplanned failover, conversion to zone redundancy is not supported. Use a manual migration (copy to a new account). |
 | Access tier | Hot for frequent access. Cool and cold for less frequent access, with early deletion penalties. Archive is offline, takes hours to retrieve and is not supported on ZRS or GZRS ([access tiers](https://learn.microsoft.com/azure/storage/blobs/access-tiers-overview)). | Gap: choose from a measured access profile. | Yes, and it may cost money. |
 | Account isolation | One account per team and environment, or a shared account where teams share a trust boundary, redundancy and protection settings. | One per team and environment (B-DEC-001). | Moving data means a migration (design inference). |
 | Namespace | Flat for object storage. Hierarchical is the data lake design, and versioning does not support it. | Flat. | Upgrade is one-way. |
@@ -283,9 +282,10 @@ accounts
 ([data protection overview](https://learn.microsoft.com/en-us/azure/storage/blobs/data-protection-overview)).
 The standard does not require point-in-time restore or immutability policies.
 
-The Blob pattern differs from the standard in two places. It leaves versioning
-off and does not include Microsoft Defender for Storage. Follow the standard
-until the owners resolve this (B-OPEN-006).
+The module enables versioning and Microsoft Defender for Storage by default.
+The lifecycle rule removes previous block blob versions based on their
+creation date. A long-lived blob can become eligible for cleanup soon after
+an overwrite. Compare the rule with the required recovery window (B-OPEN-006).
 
 ### Alternatives and variants
 
@@ -317,7 +317,7 @@ The pattern records further risks, such as
 
 | Requirements | Pattern and readiness | Fit and gap |
 | --- | --- | --- |
-| B-REQ-001–006 | [Private shared object storage with Azure Blob Storage](../../patterns/data/blob-standard.md): guidance only, not deployable. | No module, policy controls or Azure test. Engineering and architecture owners must build and verify them; networking and protection dependencies remain external. |
+| B-REQ-001–006 | [Private shared object storage with Azure Blob Storage](../../patterns/data/blob-standard.md): guidance with a single-service example. | The example creates the account and private endpoint. Supply DNS links, data roles, alert routing and vaulted backup separately. |
 
 ## Well-Architected Framework and evidence
 
@@ -364,24 +364,33 @@ The pattern lists
 
 ## Deployment and guardrails
 
-| Requirements | Pattern and component | Root and dependencies | Status and owner |
-| --- | --- | --- | --- |
-| B-REQ-001–006 | [Blob pattern](../../patterns/data/blob-standard.md) is guidance only; no Blob Terraform module. | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a composition location, not a verified Blob root. State/backend, provider versions, identity, network, protection and operator inputs unverified. | No deployment or test evidence; engineering owner to coordinate. Cross-domain composition belongs in the reference landing zone; modules remain flat. |
+The [Terraform root](../../../infra/terraform/examples/blob-storage/main.tf) calls
+the [Blob module](../../../infra/terraform/modules/data/blob-storage/main.tf).
+It requires Terraform 1.11 to below 2.0 and AzureRM 4.81 to below 5.0.
+Use a protected remote backend. A name, location or resource group change can
+replace the account. Stop if a plan includes an unintended replacement.
 
-The repository policy inventory was inspected for this design. Its ACR and
-VNet controls are scoped to those resources. They do not establish Blob
-coverage. No storage-specific controls were found in that inventory. OPA below
-means Open Policy Agent.
+| Design requirement | Module default | Evidence still needed |
+| --- | --- | --- |
+| B-REQ-001/002, BLOB-STD-001 to 003 | Flat standard GPv2 account, public access and trusted service bypass off, Blob private endpoint and DNS zone group. Shared Key and anonymous access off. HTTPS and TLS 1.2 minimum. | Resolve the service name from each client. Test a permitted and a denied identity on the same path. |
+| B-REQ-003, BLOB-STD-004 to 006, 009 and 010 | ZRS, seven days of blob and container soft delete, delete lock, cross-tenant replication off and versioning with a 90-day rule. | Rehearse overwrite, deletion and independent restore. Check the lock scope. |
+| B-REQ-004/005, BLOB-STD-007, 008 and 011 | Four required tags, read, write and delete logs sent to a supplied workspace, Defender enabled. | Confirm tag values, ingestion, notification and cost at the expected volume. |
 
-| Requirement and guardrail | Checkov | OPA and unit tests | Azure Policy and assignment | Coverage and owner |
-| --- | --- | --- | --- | --- |
-| B-REQ-002, [GR-001](../../standards/all-resources/GR-001-network-isolation.md): controlled network paths | Storage check not found. | Storage policy and tests not found. | Storage definition and live assignment not evidenced. | DNS, reachability and exceptions require manual validation; network, security and policy owners. |
-| B-REQ-002/003, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md): encryption and identity | Storage check not found. | Storage policy and tests not found. | Storage definition and live assignment not evidenced. | Secure transfer, TLS minimum, Entra access, encryption and key lifecycle unverified; security and engineering. |
-| B-REQ-004, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md): cost tags | Storage check not found. | Storage policy and tests not found. | Storage definition and live assignment not evidenced. | Tag support, values and allocation need review; governance and engineering. |
+For B-REQ-006, review the [module tests](../../../infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl)
+and [root tests](../../../infra/terraform/examples/blob-storage/tests/baseline.tftest.hcl).
+They use mock providers. The [policy inventory](../../../infra/policy-as-code/BlobStorage.md)
+describes partial checks on AzureRM resources.
 
-No lifecycle test command, result, revision, Azure assignment or enforcement
-evidence is available. Coordinate control implementation with the repository
-owner. Manual review is not an implemented control.
+| Guardrail | [Checkov](../../../infra/policy-as-code/checkov/blob-storage/checks/) and [Open Policy Agent](../../../infra/policy-as-code/opa/blob-storage/) | Remaining gap |
+| --- | --- | --- |
+| GR-001 | Public network access disabled | Endpoint approval, DNS, bypass and reachability |
+| GR-002 | Secure transfer and minimum TLS version | Data roles, Shared Key, anonymous access and encryption keys |
+| GR-003 | Required account and Blob private endpoint tags | Approved values and allocation |
+
+The [lock check](../../../infra/policy-as-code/opa/blob-storage/BLOB_STD_006.rego)
+can match a lock in the same module when scope is unknown. Check its actual
+target after deployment. The [Azure Policy definitions](../../../infra/policy-as-code/azure-policy/blob-storage/)
+default to Audit. Assignment and enforcement remain unverified.
 
 ## Promotion gates and acceptance
 
@@ -408,8 +417,8 @@ Design and governance:
 
 In each environment, each test passes only if the stated result happens:
 
-- [ ] A client resolves the account name to the private address and reads and writes a blob.
-- [ ] Public-network, anonymous, Shared Key and HTTP requests fail.
+- [ ] A client resolves the account name to the intended endpoint address, writes a test blob and reads the same content.
+- [ ] Test public access, anonymous access, Shared Key and HTTP separately. Confirm each expected denial. DNS failures and timeouts alone do not prove authorisation.
 - [ ] A test blob and a test container are deleted and restored.
 - [ ] Deleting a test account that has the lock is refused.
 - [ ] Where vaulted backup is used, a restore into a different account returns the data.
@@ -422,9 +431,9 @@ In each environment, each test passes only if the stated result happens:
 | B-OPEN-001 | B-REQ-001–006 | Confirm programme source, baseline, targets, service contract and accountable owners. | Programme and platform owners | Open; evidence and review date unverified. |
 | B-OPEN-002 | B-DEC-002/003/004 | Independently verify region, authentication, backup, account and feature compatibility against current Microsoft Learn; request evidence-verifier review. | Evidence verifier and platform | Open; no verification result. |
 | B-OPEN-003 | B-RISK-001–004 | Complete threat model, isolation and recovery tests, and residual-risk acceptance. | Security and data owners | Open; evidence absent. |
-| B-OPEN-004 | B-REQ-006 | Build the Blob module, root and guardrail lifecycle coverage through responsible owners. The pattern is guidance only. | Engineering and policy owners | Open; no implementation evidence. |
-| B-OPEN-005 | B-REQ-005 | Agree runbooks, service expectations, ownership and diagrams. | Operations and platform | Open; no acceptance or rendered figure. |
-| B-OPEN-006 | B-DEC-003/005 | Align the Blob pattern with the standard on versioning (BLOB-STD-010) and Defender for Storage (BLOB-STD-011). Check that versioning, vaulted backup, failover and disallowing cross-tenant object replication (BLOB-STD-009) work together; unverified. | Storage platform, security and data protection owners | Open. |
+| B-OPEN-004 | B-REQ-006 | Verify the module and policy checks against a saved plan and a deployed account. The pattern is guidance only. | Engineering and policy owners | Open. No live deployment evidence. |
+| B-OPEN-005 | B-REQ-005 | Agree runbooks, service expectations and operating responsibilities. | Operations and platform | Open. Operational acceptance pending. |
+| B-OPEN-006 | B-DEC-003/005 | Check the version cleanup window and Defender costs. Check that versioning, vaulted backup, failover and disallowing cross-tenant object replication (BLOB-STD-009) work together; unverified. | Storage platform, security and data protection owners | Open. |
 
 ## Related artefacts and sources
 
@@ -433,5 +442,3 @@ the [Blob Storage standard](../../standards/blob-storage.md), the
 [Blob pattern](../../patterns/data/blob-standard.md),
 [ADR catalogue](../../standards/decisions/README.md) and [data patterns](../../patterns/data/README.md).
 No consuming workload composition has been identified.
-The [diagram standard](../../diagrams/README.md) governs the placeholder.
-This document supplies no diagram of its own.

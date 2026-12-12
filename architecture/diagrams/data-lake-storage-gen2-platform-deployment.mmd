@@ -1,30 +1,17 @@
 flowchart TB
-  deploy["Recommended: reviewed pipeline, operator tooling and protected state"]
-  subgraph primary["Primary region (adopter input)"]
-    account["Recommended: standard GPv2 account, hierarchical namespace, ZRS or GZRS"]
-    subgraph vnet["Virtual network (external)"]
-      clients["External: ingestion and analytics compute"]
-      pedfs["Recommended: private endpoint, dfs"]
-      peblob["Recommended: private endpoint, blob"]
+  subgraph primary["Primary region"]
+    subgraph vnet["Client virtual network"]
+      client["Ingestion and analytics clients"]
+      dfs["Private endpoint for dfs"]
+      blob["Private endpoint for blob"]
+      client -->|"HTTPS"| dfs
+      client -->|"HTTPS"| blob
     end
-    dns["External: private DNS zones for dfs and blob"]
-    vault["Optional: Backup vault, same region"]
-    target["Optional: alternate restore account"]
-    workspace["External: Log Analytics workspace"]
+    account["Standard GPv2 lake account"]
+    dfs -->|"Private Link"| account
+    blob -->|"Private Link"| account
+    account -->|"Blob service logs"| logs["Log Analytics workspace"]
+    account -.->|"Vaulted backup"| vault["Backup vault"]
+    vault -.->|"Restore"| target["Separate restore account"]
   end
-  subgraph secondary["Paired region (set by the primary region)"]
-    replica["Optional: geo-replicated copy (GZRS)"]
-  end
-
-  deploy -->|"deploys"| account
-  deploy -->|"private path, Entra ID"| pedfs
-  deploy -->|"private path, Entra ID"| peblob
-  clients -->|"HTTPS"| pedfs
-  clients -->|"HTTPS"| peblob
-  pedfs -.->|"private link to"| account
-  peblob -.->|"private link to"| account
-  clients -.->|"resolve names"| dns
-  vault -->|"back up"| account
-  vault -->|"restore"| target
-  account -->|"diagnostic settings"| workspace
-  account -.->|"asynchronous replication"| replica
+  account -.->|"Asynchronous copy with GZRS"| replica["Replica in paired region"]

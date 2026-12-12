@@ -12,10 +12,10 @@ review_by: 2027-06-08
 | Field | Value |
 | --- | --- |
 | Maturity | Guidance. Draft, not deployed |
-| Version | 0.3, replaces 0.2 |
+| Version | 0.4 |
 | Domain | Data, with compute, containers, networking and security dependencies |
 | Owner | Parallel file platform owner recommended. Appointment unverified |
-| Last reviewed | 2026-12-08. Sources opened on that date. No quote record, so the claim check has not run. No design review |
+| Last reviewed | 2026-12-12. Checked Blob integration, private connectivity, export and recovery. No live service test. |
 
 This design is for teams whose Linux compute jobs need a parallel file system.
 Azure Managed Lustre is that service. **Recommended:** do **not** use it as
@@ -155,12 +155,10 @@ No requirement register exists for this design. Requirements for a resource belo
 
 ## Diagrams
 
-Both views are recommendations, not evidence of deployment. Version 0.3,
-2026-12-08, owner TBD. Not rendered or visually reviewed. Generic shapes.
-Legend: "Recommended" is proposed here, "Optional" depends on need and
-"External" is owned elsewhere. A solid arrow is initiation or flow. A dotted
-arrow is a reference or signal. Related: [decisions](#variants-and-key-decisions) and
-[ADR catalogue](../../standards/decisions/README.md).
+The logical view shows a Blob-integrated deployment. The recovery view
+shows the dependency both regions share. These designs assume the required
+exceptions are approved before use. Version 0.4, 12 December 2026. See the
+[decisions](#variants-and-key-decisions) and [ADR catalogue](../../standards/decisions/README.md).
 
 ### Context and logical view
 
@@ -168,29 +166,20 @@ arrow is a reference or signal. Related: [decisions](#variants-and-key-decisions
 deployed. [Source](../../diagrams/managed-lustre-platform-logical.mmd).
 
 ```mermaid
-flowchart LR
-  source["External: authoritative source data"]
-  operators["External: operators and deployment pipeline"]
-  subgraph compute["Trust boundary: compute clients"]
-    clients["External: Linux nodes or AKS with Lustre client"]
-  end
-  subgraph platform["Trust boundary: file system"]
-    fs["Recommended: Azure Managed Lustre file system"]
-  end
-  blob["Optional: dedicated Blob Storage account"]
-  keys["Optional: customer-managed key in Key Vault"]
-  logs["External: Azure Monitor and alerts"]
-
-  clients -->|"mount and run jobs"| fs
-  operators -->|"manage, import and export jobs"| fs
-  source -->|"copy input"| blob
-  blob -->|"import"| fs
-  fs -->|"export new and changed files"| blob
-  fs -.->|"encryption key"| keys
-  fs -.->|"metrics and audit logs"| logs
+flowchart TB
+  client["Linux compute clients"]
+  jobs["Import and export operator"]
+  fs["Azure Managed Lustre"]
+  blob["Dedicated Blob Storage account"]
+  logs["Azure Monitor"]
+  client -->|"Mount and run jobs"| fs
+  jobs -->|"Start one job at a time"| fs
+  blob -->|"Import inputs"| fs
+  fs -->|"Export changed files"| blob
+  fs -->|"Metrics and logs"| logs
 ```
 
-Text description: compute clients mount the file system and run jobs. With Blob
+Compute clients mount the file system and run jobs. With Blob
 integration, input is imported from a dedicated storage account and new or
 changed files are exported back. The authoritative source stays elsewhere.
 
@@ -201,47 +190,30 @@ changed files are exported back. The authoritative source stays elsewhere.
 
 ```mermaid
 flowchart TB
-  deploy["Recommended: reviewed pipeline and protected state"]
-  subgraph primary["Primary region (adopter input)"]
-    subgraph vnet["Virtual network (external)"]
-      clients["External: compute in the same zone"]
-      subgraph subnet["Dedicated file system subnet"]
-        fs["Recommended: file system, one zone, LRS disks"]
-      end
-      endpoint["Recommended: private endpoint for Blob"]
-      egress["External: required outbound access"]
+  subgraph primary["Primary region"]
+    subgraph net["Virtual network"]
+      clients["Linux clients"]
+      fs["Lustre in a dedicated subnet"]
+      pe["Blob private endpoint"]
+      clients -->|"Mount and file operations"| fs
+      fs -->|"Import and export"| pe
     end
-    blob["Optional: dedicated Blob Storage account"]
-    vault["Optional: Key Vault, public access enabled"]
-    workspace["External: Log Analytics workspace"]
+    blob["Dedicated Blob Storage account"]
+    pe -->|"Private Link"| blob
   end
-  subgraph secondary["Recovery region (adopter input)"]
-    newfs["Optional: new file system, created during recovery"]
-    newpath["Recommended: network path and DNS to the Blob account"]
-    newvault["Optional: Key Vault in this region"]
+  subgraph recovery["Recovery region"]
+    newfs["Replacement Lustre file system"]
+    second["Separate Blob private endpoint"]
+    newfs -->|"Import verified results"| second
   end
-
-  deploy -->|"deploys"| fs
-  clients -->|"TCP 988 and 1019-1023"| fs
-  fs -->|"TCP 988 and 1019-1023"| clients
-  fs -->|"import and export"| endpoint
-  endpoint -.->|"private link to"| blob
-  fs -->|"only with a GR-001 exception: no private endpoint"| blob
-  fs -->|"platform dependencies"| egress
-  fs -.->|"encryption key"| vault
-  fs -.->|"diagnostic settings"| workspace
-  newfs -->|"import"| newpath
-  newpath -.->|"reaches the same account"| blob
-  newfs -.->|"encryption key"| newvault
+  second -->|"Private Link"| blob
 ```
 
-Text description: the file system occupies a dedicated subnet in one zone, near
-its clients, and needs outbound access. With Blob integration, it should reach
-the storage account through a private endpoint. Any other path needs a recorded
-GR-001 exception. A recovery region gets a new file system that imports from the
-same Blob account, so it does not survive an outage of that account's region. The
-recovery region needs its own network path and DNS to that account and, with
-customer-managed keys, its own vault.
+Both regions depend on one storage account. This design cannot recover
+from loss of that account or its region. Each file system needs a working
+network path and private DNS. Test both directions on TCP ports 988 and
+1019–1023 between clients and the file system. Validate outbound access
+separately. Customer-managed keys would require a vault in each region.
 
 ## Variants and key decisions
 
@@ -325,8 +297,10 @@ Deployment fails if:
 - the file system cannot access the blob container, for example because the role
   assignments do not exist first. Validation does not detect this [PRE]
 - the subnet contains, or has contained, Azure NetApp Files resources [PRE]
-- required outbound access is missing. New virtual networks default to private
-  subnets from 31 March 2026, so provide outbound access explicitly [PRE]
+- required outbound access is missing [PRE]. The
+  [private subnet default](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access)
+  depends on the API version used to create the virtual network. Verify
+  the actual subnet settings and provide an explicit outbound path
 - with customer-managed keys, the key identity does not already have access to
   the key vault [CREATE].
 
@@ -436,19 +410,20 @@ documentation was not checked. **Recommended:** block replacement.
   accepts overwrite. `skip` does not stop auto-import deletions of unmodified
   files. Leave auto-import deletions off unless the data owner accepts them.
 
-The Blob account is the durable home of results, so protect it (ML-D9). Every
-standard rule listed below applies. If you will not meet a rule, record an
-[exception](#encryption-and-guardrail-exceptions) that your organisation
-approves before creation. An example is leaving versioning off until
-compatibility is tested. **Unverified:** no cited source says whether these
-features work with Blob integration. Test each one first.
+Protect exported results independently of the file system (ML-D9).
+Prefer a dedicated flat namespace account when you need auto-import or
+version history. The [Blob feature matrix](https://learn.microsoft.com/en-us/azure/storage/blobs/storage-feature-support-in-storage-accounts)
+excludes both change feed and blob versioning on hierarchical namespace
+accounts. If the workload needs that namespace, use manual import, agree
+alternative protection and resolve the BLOB-STD-010 gap before deployment.
+Test recovery with the selected account features.
 
 | Protection | Repository rule |
 | --- | --- |
 | Redundancy | [BLOB-STD-004](../../standards/blob-storage.md): ZRS or GZRS, with its listed exceptions |
 | Blob and container soft delete | [BLOB-STD-005](../../standards/blob-storage.md): at least seven days |
 | Delete lock on the account | [BLOB-STD-006](../../standards/blob-storage.md). A lock does not protect individual blobs ([Blob pattern](../../patterns/data/blob-standard.md)) |
-| Versioning | [BLOB-STD-010](../../standards/blob-storage.md). The [Blob pattern](../../patterns/data/blob-standard.md) leaves it off until compatibility is checked |
+| Versioning | [BLOB-STD-010](../../standards/blob-storage.md). The [Blob module](../../../infra/terraform/modules/data/blob-storage/main.tf) enables versioning. Test the lifecycle rule and restore a previous version on a flat namespace account |
 | Backup | The [Blob pattern](../../patterns/data/blob-standard.md) requires vaulted backup where account deletion or ransomware is a threat, subject to its support check |
 
 ### Identity and access
@@ -504,7 +479,11 @@ over all networks.
 The [private Key Vault pattern](../../patterns/security/private-key-vault.md)
 cannot be used unchanged for this key. The
 [Blob Storage pattern](../../patterns/data/blob-standard.md) cannot be used
-unchanged for this account, because it disallows Shared Key.
+unchanged for this account. Its Terraform module disables Shared Key, while
+Lustre Blob integration requires account key access [PRE]. BLOB-STD-002
+allows a time-limited exception only for a client that cannot use Entra ID.
+Keep anonymous access off. If the exception or a compatible deployment path
+is missing, choose standalone storage with a tested application copy or stop.
 
 ### Clients and AKS
 
@@ -536,6 +515,14 @@ unchanged for this account, because it disallows Shared Key.
   each new node image.
 
 ### Resilience and recovery
+
+This example separates compute output from the results that must survive the file system.
+
+![An export job copies results to Blob Storage. An independent read checks the exported data before the file system is removed.](../../diagrams/lustre-export.drawio.svg)
+
+Reopen the exported data from storage before removing the file system. Record any skipped paths and reconcile the expected file count.
+
+[Edit this design example in draw.io](../../diagrams/lustre-export.drawio). Updated 12 December 2026.
 
 - A file system lives in one region and one zone [REGION], [CREATE]. Zone outage
   behaviour was not verified.
@@ -581,8 +568,14 @@ it after the data owner agrees.
    for example by removing its private endpoint connection (**Inference**). Do
    not remove the role assignments the new file system needs. If you cannot
    block it, do not let the new file system export to the same paths.
-4. Create the new file system and confirm the import finished.
-5. Remount every client on the new address, then restart jobs.
+4. Create the replacement file system and check the import result. Compare
+   the most recent successful export with the last required job checkpoint.
+   A successful import cannot recover results that never reached Blob Storage.
+5. Mount a test client. Read the required files to trigger content retrieval,
+   compare checksums and validate ownership and permissions. Time this work
+   as part of recovery. An imported directory listing alone proves too little.
+6. Compare elapsed time and missing outputs with the agreed objectives.
+   Resolve any shortfall before remounting the remaining clients and resuming jobs.
 
 Failback is not designed (ML-OPEN-009). Do not let the original resume Blob jobs
 when its region returns.
@@ -633,7 +626,7 @@ when its region returns.
 
 | Integration area | Interface, dependency and scope | Platform, enterprise and consumer responsibilities | Evidence or gap |
 | --- | --- | --- | --- |
-| Landing zone | Subscription, region, zone, support requests, state | Enterprise supplies scope. Platform operates | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold |
+| Landing zone | Subscription, region, zone, support requests, state | Enterprise supplies scope. Platform operates | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) creates virtual networks and peerings. It does not create a Lustre file system. |
 | Identity | Service principal roles, key identity, CSI controller identity, operator roles | Identity team supplies. Platform assigns before creation | Untested |
 | Networking | Dedicated subnet, peering, DNS, private endpoint, outbound | Network owner supplies. Job owners state client networks | Untested |
 | Governance | Policy, tags, recorded exceptions | Governance and security owners decide | No assignment |
@@ -681,7 +674,7 @@ of product documentation, not a Microsoft assessment.
 | Pillar | IDs | Design response | Trade-off or gap |
 | --- | --- | --- | --- |
 | Reliability | ML-REQ-003, ML-D3, D5 | Authoritative copy elsewhere, verified export, protected Blob data, rebuild plan | One zone. Objectives missing |
-| Security | ML-REQ-002, ML-D2, D7 | Isolated subnet, root squash, encrypted paths | Recorded exceptions. Authentication unverified |
+| Security | ML-REQ-002, ML-D2, D7 | Isolated subnet, root squash, encrypted paths | Exceptions required before use. Authentication unverified |
 | Cost Optimization | ML-REQ-004, ML-D4 | Benchmark, create per job, delete when idle | Create and import time not measured |
 | Operational Excellence | ML-REQ-005, ML-D6, D8 | Pinned images, alerts, delete checklist | No runbooks |
 | Performance Efficiency | ML-REQ-004, ML-D4 | Tier by benchmark, same zone as compute | No measurements |
@@ -762,7 +755,9 @@ claim [DYN].
 
 ## Deployment and guardrails
 
-This repository has no Managed Lustre module, pattern or deployment root. Microsoft's Terraform sample pins `azurerm` to `~>3.0`, offers
+The [coverage register](../../resource-coverage.yaml) records no Managed Lustre
+test kit or Azure proof. There is no service module, pattern or deployment root.
+Microsoft's Terraform sample pins `azurerm` to `~>3.0`, offers
 no 20 MBps tier and uses `azurerm_managed_lustre_file_system` [TF]. Treat it as
 dated: check current provider documentation and Azure Verified Modules before
 building.
@@ -796,7 +791,7 @@ Recommended gates, not an agreed governance model.
 - [ ] Test each Blob data protection feature with Blob integration.
 - [ ] Export, verify, delete and rebuild. Compare data and permissions.
 - [ ] Trigger capacity alerts and confirm the maintenance window.
-- [ ] Render and review the diagrams.
+- [x] Render and review the diagrams.
 
 ## Open items
 

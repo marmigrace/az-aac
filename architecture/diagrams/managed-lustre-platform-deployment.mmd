@@ -1,33 +1,18 @@
 flowchart TB
-  deploy["Recommended: reviewed pipeline and protected state"]
-  subgraph primary["Primary region (adopter input)"]
-    subgraph vnet["Virtual network (external)"]
-      clients["External: compute in the same zone"]
-      subgraph subnet["Dedicated file system subnet"]
-        fs["Recommended: file system, one zone, LRS disks"]
-      end
-      endpoint["Recommended: private endpoint for Blob"]
-      egress["External: required outbound access"]
+  subgraph primary["Primary region"]
+    subgraph net["Virtual network"]
+      clients["Linux clients"]
+      fs["Lustre in a dedicated subnet"]
+      pe["Blob private endpoint"]
+      clients -->|"Mount and file operations"| fs
+      fs -->|"Import and export"| pe
     end
-    blob["Optional: dedicated Blob Storage account"]
-    vault["Optional: Key Vault, public access enabled"]
-    workspace["External: Log Analytics workspace"]
+    blob["Dedicated Blob Storage account"]
+    pe -->|"Private Link"| blob
   end
-  subgraph secondary["Recovery region (adopter input)"]
-    newfs["Optional: new file system, created during recovery"]
-    newpath["Recommended: network path and DNS to the Blob account"]
-    newvault["Optional: Key Vault in this region"]
+  subgraph recovery["Recovery region"]
+    newfs["Replacement Lustre file system"]
+    second["Separate Blob private endpoint"]
+    newfs -->|"Import verified results"| second
   end
-
-  deploy -->|"deploys"| fs
-  clients -->|"TCP 988 and 1019-1023"| fs
-  fs -->|"TCP 988 and 1019-1023"| clients
-  fs -->|"import and export"| endpoint
-  endpoint -.->|"private link to"| blob
-  fs -->|"only with a GR-001 exception: no private endpoint"| blob
-  fs -->|"platform dependencies"| egress
-  fs -.->|"encryption key"| vault
-  fs -.->|"diagnostic settings"| workspace
-  newfs -->|"import"| newpath
-  newpath -.->|"reaches the same account"| blob
-  newfs -.->|"encryption key"| newvault
+  second -->|"Private Link"| blob

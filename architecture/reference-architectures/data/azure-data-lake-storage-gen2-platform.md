@@ -15,7 +15,7 @@ review_by: 2027-06-08
 | Version | 0.2, replaces outline 0.1 |
 | Domain | Data, with analytics, networking, identity and security dependencies |
 | Owner | Data lake platform owner recommended, appointment unverified |
-| Last reviewed | 2026-12-08. Sources read during research, with no recorded claims check and no design review |
+| Last reviewed | 2026-12-12. Checked endpoint paths, access, backup limits and storage account controls. |
 
 This is a design for shared analytics storage on Azure Data Lake Storage. Azure
 Data Lake Storage was formerly, and is still commonly, called Data Lake Storage
@@ -152,12 +152,10 @@ No requirement register exists for this design. Requirements for a resource belo
 
 ## Diagrams
 
-Both views are recommendations, not evidence of deployment. Version 0.2,
-2026-12-08, owner TBD. Not rendered or visually reviewed, with generic shapes.
-Legend: "Recommended" is proposed here, "Optional" depends on need and
-"External" is owned elsewhere. A solid arrow is initiation or flow. A dotted
-arrow is a reference or signal. Related: [decisions](#variants-and-key-decisions) and
-[ADR catalogue](../../standards/decisions/README.md).
+The solid arrows show required paths in this example. Dashed arrows show
+optional protection paths. These are proposed designs, version 0.3,
+12 December 2026. Ownership remains open. See the
+[decisions](#variants-and-key-decisions) and [ADR catalogue](../../standards/decisions/README.md).
 
 ### Context and logical view
 
@@ -165,37 +163,26 @@ arrow is a reference or signal. Related: [decisions](#variants-and-key-decisions
 deployed. [Source](../../diagrams/data-lake-storage-gen2-platform-logical.mmd).
 
 ```mermaid
-flowchart LR
-  producers["External: ingestion sources and pipelines"]
-  analytics["External: analytics compute"]
-  operators["External: operators and deployment pipeline"]
-  entra["External: Microsoft Entra ID groups"]
-  subgraph lake["Trust boundary: lake storage account"]
-    dfs["Recommended: Data Lake (dfs) endpoint"]
-    blob["Recommended: Blob endpoint"]
-    fs["Recommended: containers, directories and ACLs"]
+flowchart TB
+  writer["Ingestion pipeline"]
+  reader["Analytics client"]
+  subgraph lake["Storage account with hierarchical namespace"]
+    dfs["Data Lake endpoint"]
+    blob["Blob endpoint"]
+    fs["Directories and files"]
+    dfs -->|"Directory and file operations"| fs
+    blob -->|"Blob operations"| fs
   end
-  backup["Optional: Azure Backup vaulted backup"]
-  restore["Optional: alternate restore account"]
-  logs["External: Log Analytics and alerts"]
-
-  producers -->|"write"| dfs
-  analytics -->|"read and write, ABFS"| dfs
-  producers -->|"Blob API"| blob
-  operators -->|"manage account, roles and ACLs"| lake
-  entra -.->|"identity and group membership"| lake
-  dfs -->|"access"| fs
-  blob -->|"access"| fs
-  backup -->|"copy block blobs"| fs
-  backup -->|"restore"| restore
-  lake -.->|"resource logs and metrics"| logs
+  writer -->|"Write via Data Lake API"| dfs
+  reader -->|"Read via Blob API"| blob
+  fs -.->|"Protected block blobs"| vault["Backup vault"]
+  vault -.->|"Restore recovery point"| target["Separate restore account"]
 ```
 
-Text description: ingestion and analytics clients reach one storage account
-through the Data Lake and Blob endpoints, which act on the same containers,
-directories and ACLs. Operators manage the account and permissions through a
-privileged path. Optional vaulted backup restores only into a different account
-in the same region as the vault, so it is not a regional recovery option.
+Both APIs operate on the same data. The diagram shows one request per
+client. Either client may need both endpoints. Check Microsoft Entra roles
+and access control lists (ACLs) for the identity used on each path.
+A restore to another account in the same region does not cover regional loss.
 
 ### Deployment view
 
@@ -204,41 +191,26 @@ in the same region as the vault, so it is not a regional recovery option.
 
 ```mermaid
 flowchart TB
-  deploy["Recommended: reviewed pipeline, operator tooling and protected state"]
-  subgraph primary["Primary region (adopter input)"]
-    account["Recommended: standard GPv2 account, hierarchical namespace, ZRS or GZRS"]
-    subgraph vnet["Virtual network (external)"]
-      clients["External: ingestion and analytics compute"]
-      pedfs["Recommended: private endpoint, dfs"]
-      peblob["Recommended: private endpoint, blob"]
+  subgraph primary["Primary region"]
+    subgraph vnet["Client virtual network"]
+      client["Ingestion and analytics clients"]
+      dfs["Private endpoint for dfs"]
+      blob["Private endpoint for blob"]
+      client -->|"HTTPS"| dfs
+      client -->|"HTTPS"| blob
     end
-    dns["External: private DNS zones for dfs and blob"]
-    vault["Optional: Backup vault, same region"]
-    target["Optional: alternate restore account"]
-    workspace["External: Log Analytics workspace"]
+    account["Standard GPv2 lake account"]
+    dfs -->|"Private Link"| account
+    blob -->|"Private Link"| account
+    account -->|"Blob service logs"| logs["Log Analytics workspace"]
+    account -.->|"Vaulted backup"| vault["Backup vault"]
+    vault -.->|"Restore"| target["Separate restore account"]
   end
-  subgraph secondary["Paired region (set by the primary region)"]
-    replica["Optional: geo-replicated copy (GZRS)"]
-  end
-
-  deploy -->|"deploys"| account
-  deploy -->|"private path, Entra ID"| pedfs
-  deploy -->|"private path, Entra ID"| peblob
-  clients -->|"HTTPS"| pedfs
-  clients -->|"HTTPS"| peblob
-  pedfs -.->|"private link to"| account
-  peblob -.->|"private link to"| account
-  clients -.->|"resolve names"| dns
-  vault -->|"back up"| account
-  vault -->|"restore"| target
-  account -->|"diagnostic settings"| workspace
-  account -.->|"asynchronous replication"| replica
+  account -.->|"Asynchronous copy with GZRS"| replica["Replica in paired region"]
 ```
 
-Text description: the storage account sits outside the virtual network and is
-reached through two private endpoints with private DNS. The deployment pipeline
-and operator tooling need a private network path to those endpoints and sign in
-with Microsoft Entra ID. The backup vault is in the same region as the account.
+The service sits outside the virtual network. Resolve both storage names
+through private DNS and compare each answer with its own endpoint address. Pipelines and operators making data requests also need those paths and appropriate data permissions. The backup vault is in the same region as the account.
 Geo-replication to the paired region is optional and asynchronous. The figure
 shows the standard tier. The premium variant has no geo-redundancy or vaulted
 backup.
@@ -345,6 +317,14 @@ Standard account figures [SCALE]:
   redundancy, network or key requirements differ.
 
 ### Network access
+
+Test both service names from the same client. The directory and object requests below use one storage account.
+
+![A client uses separate DFS and Blob endpoints for the same hierarchical namespace account. Both names need private DNS resolution.](../../diagrams/lake-endpoints.drawio.svg)
+
+Record the resolved addresses and operation results. Test both paths again after changing network links or DNS forwarding.
+
+[Edit this design example in draw.io](../../diagrams/lake-endpoints.drawio). Updated 12 December 2026.
 
 - Create private endpoints for both `dfs` and `blob`, with zones
   `privatelink.dfs.core.windows.net` and `privatelink.blob.core.windows.net`.
@@ -459,14 +439,13 @@ pipeline can reapply them after a wrong recursive change or a restore.
   key access, which conflicts with DL-D2.
 
 The [Blob Storage standard](../../standards/blob-storage.md) covers the same
-account type. This design applies it as follows. A difference needs an exception
-your organisation approves.
+account type. This design applies it as follows. Apply exceptions only where the standard permits them.
 
 | Standard lines | With a hierarchical namespace |
 | --- | --- |
 | BLOB-STD-001 to 008 and 011 | Apply, with the exceptions the standard allows. Soft delete (005) recovers deletes, not overwrites. |
 | BLOB-STD-009 | Apply. Its effect on vaulted backup is unverified. |
-| BLOB-STD-010 (versioning) | Cannot be met, because versioning is not supported [FEAT]. Record the exception. |
+| BLOB-STD-010 (versioning) | A hierarchical namespace cannot support versioning [FEAT]. The standard lists no exception. Stop adoption until an authorised decision resolves the conflict and the alternative protection has been tested. |
 
 The standard does not cover directories or ACLs. No lake storage standard exists.
 
@@ -506,8 +485,10 @@ Azure Backup vaulted backup [BKP]:
 - Block blobs in standard general-purpose v2 accounts with a hierarchical
   namespace only. Not for NFS 3.0 or SFTP accounts, the archive tier, upgraded
   accounts or accounts using Network Security Perimeter.
-- At most 1,000 containers. Choosing automatic protection of all present and
-  future containers is permanent.
+- At most 1,000 protected containers per account. Choosing automatic protection
+  of all present and future containers is permanent. Monitor the count.
+- Reusing an account or container name between backups can leave older
+  versions in recovery points. Verify the new content in a restore.
 - Needs a system-assigned identity. User-assigned identities are not compatible.
   The vault is in the same region and can be in another subscription.
 - Restores go only to a different account in the same region as the vault
@@ -525,9 +506,9 @@ Azure Backup vaulted backup [BKP]:
   preserved [BKPO]. It does not mention ACLs. **Whether a restore brings back
   ACLs is unverified.**
 - While vaulted backup is active, blobs can still be soft-deleted but **cannot be
-  undeleted**. To undelete, first disable vaulted backup, within the soft delete
-  retention period. Enabling it again triggers a full backup. Otherwise restore
-  from a recovery point to another account.
+  undeleted**. Prefer restoring to a separate account. Undelete requires
+  disabling vaulted backup within the soft delete retention period. Obtain
+  approval before interrupting protection. Re-enabling it triggers a full backup.
 - Stopping backup removes the object replication policy from the source [BKPM].
   **What happens to existing recovery points is unverified.** Confirm it before
   stopping backup.
@@ -660,7 +641,7 @@ monthly charge [WAFB]. Prices were not checked.
 
 | Integration area | Interface, dependency and scope | Platform, enterprise and consumer responsibilities | Evidence or gap |
 | --- | --- | --- | --- |
-| Landing zone | Subscription, region, quota, state | Enterprise supplies scope. Platform operates accounts | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold |
+| Landing zone | Subscription, region, quota, state | Enterprise supplies scope. Platform operates accounts | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) creates virtual networks and peerings. Supply the lake and endpoints separately. |
 | Identity | Security groups, data roles, privileged access | Identity team supplies. Data owners manage membership | Untested |
 | Networking | Private endpoints, DNS, compute paths | Network owner supplies. Consumers state client networks | Untested |
 | Governance | Policy, tags, classification, retention | Governance and data owners decide | No assignment |
@@ -715,7 +696,11 @@ below is this repository's synthesis, not a Microsoft assessment.
 
 ## Deployment and guardrails
 
-This repository has no Data Lake Storage module or deployment root, and no pattern document. Deploy by your organisation's approved method.
+No Data Lake Storage module, deployment root or pattern exists here. The
+[Blob module](../../../infra/terraform/modules/data/blob-storage/main.tf) uses
+a flat namespace and versioning. It only creates the Blob endpoint. A lake
+needs its own configuration for the hierarchical namespace, both endpoints
+and directory permissions.
 
 ### First deployment
 
@@ -724,24 +709,28 @@ This repository has no Data Lake Storage module or deployment root, and no patte
 | Step | Do this | It worked when |
 | --- | --- | --- |
 | 1 | Decide region, tier, redundancy, keys, infrastructure encryption, groups, recovery need and owners. | Each input has a named owner. |
-| 2 | Give the pipeline and operators a private network path. Run the [DNS check](#network-access). | They are on a network that can use the private DNS zones. |
+| 2 | Give the pipeline and operators a private network path. Plan [DNS resolution](#network-access) for both endpoints. | Both zone links or forwarding paths are in place. Test the names after step 5. |
 | 3 | [Create the account](https://learn.microsoft.com/en-us/azure/storage/blobs/create-data-lake-storage-account) with the hierarchical namespace on, public access off and GR-003 tags. | The account shows the namespace enabled. |
 | 4 | [Require secure transfer](https://learn.microsoft.com/en-us/azure/storage/common/storage-require-secure-transfer), set [TLS 1.2](https://learn.microsoft.com/en-us/azure/storage/common/transport-layer-security-configure-minimum-version), and disallow [Shared Key](https://learn.microsoft.com/en-us/azure/storage/common/shared-key-authorization-prevent) and [anonymous access](https://learn.microsoft.com/en-us/azure/storage/blobs/anonymous-read-access-prevent). | The account settings show all four values. |
-| 5 | Add [private endpoints](https://learn.microsoft.com/en-us/azure/storage/common/storage-private-endpoints) for `dfs` and `blob` with [private DNS](https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns). | Both names resolve to private addresses from the client network. |
+| 5 | Add [private endpoints](https://learn.microsoft.com/en-us/azure/storage/common/storage-private-endpoints) for `dfs` and `blob` with [private DNS](https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns). | Each hostname resolves to its own endpoint address from every required network. |
 | 6 | [Assign data roles](https://learn.microsoft.com/en-us/azure/storage/blobs/assign-azure-role-data-access) to the pipeline identity and groups. | The pipeline identity can list containers with Microsoft Entra ID. |
 | 7 | Create containers and directories, then [set ACLs](https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-acl-cli). | Allowed and denied tests give the expected results. |
 | 8 | Turn on [blob](https://learn.microsoft.com/en-us/azure/storage/blobs/soft-delete-blob-enable) and [container](https://learn.microsoft.com/en-us/azure/storage/blobs/soft-delete-container-enable) soft delete, and [lock the account](https://learn.microsoft.com/en-us/azure/storage/common/lock-account-resource). Delete and restore a test file. | The test file is restored and the lock is listed. |
-| 9 | If chosen, [configure backup](https://learn.microsoft.com/en-us/azure/backup/azure-data-lake-storage-configure-backup). Do this after the restore test, because undelete fails while backup is active. | A first recovery point exists. |
+| 9 | If chosen, [configure backup](https://learn.microsoft.com/en-us/azure/backup/azure-data-lake-storage-configure-backup). Do this after the restore test, because undelete fails while backup is active. | Restore a recovery point to another account. Compare file contents, ownership and ACLs. Confirm permitted and denied access before releasing data. |
 | 10 | Add [diagnostic settings and alerts](https://learn.microsoft.com/en-us/azure/storage/blobs/monitor-blob-storage) and turn on [Defender for Storage](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-storage-introduction). | A test read appears in `StorageBlobLogs` and a test alert arrives. |
 | 11 | Complete the [validation checklist](#validation-checklist). | Evidence is recorded for each item. |
 
 ### Guardrail coverage
 
+The [Blob controls](../../../infra/policy-as-code/BlobStorage.md) can match
+AzureRM storage accounts in a lake plan. No lake-specific policy test or
+live assignment is recorded. Account checks leave these service gaps.
+
 | Requirement and guardrail | Checkov, OPA and Azure Policy coverage | Gap and owner |
 | --- | --- | --- |
-| DL-REQ-002, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | None for storage | Public access and both private endpoints. Network and policy owners |
-| DL-REQ-002, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | None for storage | Secure transfer, minimum TLS, Shared Key and anonymous access. Security and policy owners |
-| DL-REQ-004, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | None for storage | Tag values and controls. Governance owner |
+| DL-REQ-002, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | Account public access disabled | Both private endpoints, DNS and client access. Network and policy owners |
+| DL-REQ-002, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | Secure transfer and minimum TLS version | Shared Key, anonymous access, data roles and directory ACLs. Security and policy owners |
+| DL-REQ-004, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Required account and Blob endpoint tags | The dfs endpoint and approved values. Governance owner |
 
 ## Promotion gates and acceptance
 
@@ -776,16 +765,16 @@ Each item says what a pass looks like.
 - [ ] Read a test file. The read appears in `StorageBlobLogs`.
 - [ ] Trigger each alert with a safe test. It reaches the responder.
 - [ ] Confirm Defender for Storage is on, or the exception is recorded.
-- [ ] Render and review the diagrams.
+- [x] Render and review the diagrams.
 
 ## Open items
 
 | Item ID | Related IDs | Gap or risk | Owner | Status |
 | --- | --- | --- | --- | --- |
 | DL-OPEN-001 | DL-REQ-001 to 003, DL-D1 to D3 | Namespace, permission and recovery behaviour sourced but not tested. No directory standard | Data and security owners | Open |
-| DL-OPEN-002 | DL-REQ-006 | No deployment component or policy coverage | Engineering and policy owners | Open |
+| DL-OPEN-002 | DL-REQ-006 | No lake component or lake-specific policy tests | Engineering and policy owners | Open |
 | DL-OPEN-003 | DL-REQ-001 to 006 | Targets, owners and register entry missing | Architecture and repository owners | Open |
-| DL-OPEN-004 | DL-T1 to T5 | No threat model or risk acceptance | Security owner | Open |
+| DL-OPEN-004 | DL-T1 to T5 | Threat scenarios need tests and residual risk assessment | Security owner | Open |
 | DL-OPEN-005 | DL-REQ-003 | Undelete procedure with vaulted backup untested. ACL restore, recovery points after stopping backup and effect on failover unverified. No restore or failover exercise | Operations owner | Open |
 | DL-OPEN-006 | DL-REQ-003, DL-T4 | Is regional recovery in scope? Failover decision role, trigger and secondary region network and compute undefined | Platform and operations owners | Open |
 

@@ -1,20 +1,11 @@
-flowchart LR
-  source["External: authoritative source data"]
-  operators["External: operators and deployment pipeline"]
-  subgraph compute["Trust boundary: compute clients"]
-    clients["External: Linux nodes or AKS with Lustre client"]
-  end
-  subgraph platform["Trust boundary: file system"]
-    fs["Recommended: Azure Managed Lustre file system"]
-  end
-  blob["Optional: dedicated Blob Storage account"]
-  keys["Optional: customer-managed key in Key Vault"]
-  logs["External: Azure Monitor and alerts"]
-
-  clients -->|"mount and run jobs"| fs
-  operators -->|"manage, import and export jobs"| fs
-  source -->|"copy input"| blob
-  blob -->|"import"| fs
-  fs -->|"export new and changed files"| blob
-  fs -.->|"encryption key"| keys
-  fs -.->|"metrics and audit logs"| logs
+flowchart TB
+  client["Linux compute clients"]
+  jobs["Import and export operator"]
+  fs["Azure Managed Lustre"]
+  blob["Dedicated Blob Storage account"]
+  logs["Azure Monitor"]
+  client -->|"Mount and run jobs"| fs
+  jobs -->|"Start one job at a time"| fs
+  blob -->|"Import inputs"| fs
+  fs -->|"Export changed files"| blob
+  fs -->|"Metrics and logs"| logs

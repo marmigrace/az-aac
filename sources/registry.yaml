@@ -165,6 +165,7 @@ sources:
       - architecture/reference-architectures/compute/azure-virtual-desktop-platform.md
       - architecture/reference-architectures/compute/azure-virtual-machine-platform.md
       - architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
+      - architecture/reference-architectures/data/azure-managed-lustre-platform.md
       - architecture/reference-architectures/management/azure-chaos-studio-platform.md
       - architecture/reference-architectures/management/network-watcher-platform.md
       - architecture/reference-architectures/networking/azure-bastion-platform.md
@@ -1803,6 +1804,7 @@ candidates:
       - architecture/reference-architectures/data/azure-blob-storage-platform.md
   - url: "https://learn.microsoft.com/azure/backup/blob-backup-support-matrix"
     cited_in:
+      - architecture/patterns/data/blob-standard.md
       - architecture/reference-architectures/data/azure-blob-storage-platform.md
   - url: "https://learn.microsoft.com/azure/backup/create-manage-backup-vault"
     cited_in:
@@ -4172,6 +4174,10 @@ candidates:
     cited_in:
       - architecture/patterns/data/blob-standard.md
       - architecture/reference-architectures/data/azure-blob-storage-platform.md
+  - url: "https://learn.microsoft.com/azure/reliability/reliability-storage-disk"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/reference-architectures/data/azure-managed-disks-platform.md
   - url: "https://learn.microsoft.com/azure/reliability/reliability-virtual-machines"
     cited_in:
       - architecture/reference-architectures/compute/azure-virtual-machine-platform.md
@@ -4212,6 +4218,7 @@ candidates:
       - architecture/reference-architectures/data/azure-netapp-files-platform.md
   - url: "https://learn.microsoft.com/azure/role-based-access-control/role-assignments-steps"
     cited_in:
+      - architecture/reference-architectures/data/azure-container-storage-platform.md
       - architecture/reference-architectures/management/azure-portal-dashboards-platform.md
       - architecture/standards/managed-identity.md
       - architecture/standards/managed-identity.yaml
@@ -4499,6 +4506,10 @@ candidates:
       - architecture/reference-architectures/data/azure-blob-storage-platform.md
       - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
       - architecture/standards/blob-storage.md
+  - url: "https://learn.microsoft.com/azure/storage/blobs/point-in-time-restore-overview"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/patterns/data/blob-standard.md
   - url: "https://learn.microsoft.com/azure/storage/blobs/scalability-targets"
     cited_in:
       - architecture/patterns/data/blob-standard.md
@@ -4527,6 +4538,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/storage/blobs/storage-feature-support-in-storage-accounts"
     cited_in:
       - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
+      - architecture/reference-architectures/data/azure-managed-lustre-platform.md
   - url: "https://learn.microsoft.com/azure/storage/blobs/upgrade-to-data-lake-storage-gen2"
     cited_in:
       - architecture/pattern-catalogue.md
@@ -4534,6 +4546,7 @@ candidates:
       - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
   - url: "https://learn.microsoft.com/azure/storage/blobs/versioning-overview"
     cited_in:
+      - architecture/patterns/data/blob-standard.md
       - architecture/standards/blob-storage.md
   - url: "https://learn.microsoft.com/azure/storage/common/authorize-data-access"
     cited_in:
@@ -4570,6 +4583,10 @@ candidates:
       - architecture/patterns/data/blob-standard.md
       - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
   - url: "https://learn.microsoft.com/azure/storage/common/secure-storage"
+    cited_in:
+      - architecture/patterns/data/blob-standard.md
+  - url: "https://learn.microsoft.com/azure/storage/common/security-restrict-copy-operations"
+    checked_on: 2026-12-12
     cited_in:
       - architecture/patterns/data/blob-standard.md
   - url: "https://learn.microsoft.com/azure/storage/common/shared-key-authorization-prevent"
@@ -4614,6 +4631,7 @@ candidates:
       - architecture/tech-select-guide/technology-selection-guide-storage.md
   - url: "https://learn.microsoft.com/azure/storage/common/storage-require-secure-transfer"
     cited_in:
+      - architecture/patterns/data/blob-standard.md
       - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
   - url: "https://learn.microsoft.com/azure/storage/common/storage-sas-overview"
     cited_in:
@@ -6431,7 +6449,6 @@ candidates:
   - url: "https://learn.microsoft.com/troubleshoot/azure/azure-storage/blobs/networking/storage-network-security-faq"
     cited_in:
       - architecture/patterns/data/blob-standard.md
-      - architecture/reference-architectures/data/azure-blob-storage-platform.md
   - url: "https://learn.microsoft.com/troubleshoot/azure/nat-gateway/troubleshoot-nat"
     cited_in:
       - architecture/reference-architectures/networking/nat-gateway-platform.md
