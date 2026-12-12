@@ -38,6 +38,8 @@ SCRIPTS = [
 
 # (name, command, tool it needs or None)
 CHECKS = [(script, [PY, f"scripts/{script}"], None) for script in SCRIPTS] + [
+    # Warns when the Accept review list lags. It fails only if its markers are missing.
+    ("pending_reviews.py --check", [PY, "scripts/pending_reviews.py", "--check"], None),
     ("Python and Checkov tests", [PY, "-m", "pytest", "-q", "scripts/tests", "infra/policy-as-code"], None),
     ("OPA policy tests", ["opa", "test", "infra/policy-as-code/opa"], "opa"),
     ("Terraform format", ["terraform", "fmt", "-check", "-recursive", "infra"], "terraform"),

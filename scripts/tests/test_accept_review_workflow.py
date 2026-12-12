@@ -1,8 +1,11 @@
 """The accept-review workflow only records a decision the repository owner makes."""
 
 import re
+import subprocess
 import sys
 from pathlib import Path
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -70,6 +73,54 @@ def test_the_target_is_checked_against_an_allow_list_before_use():
     assert "^architecture/patterns/" in first["run"]
     assert "^infra/terraform/modules/" in first["run"]
     assert "^architecture/runbooks/" in first["run"]
+
+
+def run_first_step(target):
+    """Run the first step's script as the owner on the default branch with the box ticked."""
+    env = {
+        "PATH": "/usr/bin:/bin",
+        "ACTOR": "owner",
+        "OWNER": "owner",
+        "REF": "refs/heads/main",
+        "DEFAULT_REF": "refs/heads/main",
+        "CONFIRMED": "true",
+        "TARGET": target,
+    }
+    return subprocess.run(
+        ["bash", "-c", steps(workflow())[0]["run"]], env=env, capture_output=True, text=True
+    )
+
+
+@pytest.mark.parametrize(
+    "target",
+    [
+        "nothing-is-pending",
+        "",
+        "scripts/check.py",
+        "../infra/terraform/modules/a/b",
+        "infra/terraform/modules/a/b/c",
+        "infra/terraform/modules/A/b",
+        "architecture/patterns/x/y.txt",
+        "architecture/runbooks/a/b.md",
+        "architecture/runbooks/x.md; echo hi",
+    ],
+)
+def test_a_target_outside_the_allow_list_is_refused_whatever_the_dropdown_says(target):
+    result = run_first_step(target)
+    assert result.returncode == 1
+    assert "The target must be" in result.stdout
+
+
+@pytest.mark.parametrize(
+    "target",
+    [
+        "architecture/patterns/x/y.md",
+        "infra/terraform/modules/a/b",
+        "architecture/runbooks/x.md",
+    ],
+)
+def test_a_target_in_the_allow_list_passes_the_first_step(target):
+    assert run_first_step(target).returncode == 0
 
 
 def test_inputs_never_appear_inside_a_shell_script():

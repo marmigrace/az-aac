@@ -46,12 +46,24 @@ against its standard first.
 
 ## Keep the list current
 
-The list is written into the workflow file. When a module, runbook or pattern
-is added, or a standard is reworded, run
-`python3 scripts/pending_reviews.py --write` and commit the change. A test
-fails until you do, so `python3 scripts/check.py` catches it. Items on a
-`PENDING` list in `check_traceability.py` or `check_pattern_standards.py` are
-left out, because a recorded review would not clear their other problems.
+The list is written into the workflow file. It can lag. After you merge a
+review, the item stays in the list until someone refreshes it. The same happens
+when a module, runbook or pattern is added or a standard is reworded.
+`python3 scripts/check.py` prints a warning when the list lags. It does not
+fail the check.
+
+To refresh it:
+
+1. Run `python3 scripts/pending_reviews.py --write`.
+2. Open a pull request with the changed workflow file. You approve it, because
+   it is a workflow file.
+
+A stale entry is harmless. The first step of the workflow checks the target
+against the allowed forms and stops anything else, whatever the list says. If
+you pick an item that is already reviewed, the run stops at the "Record the
+review" step because the register does not change, and it opens no issue. Items
+on a `PENDING` list in `check_traceability.py` or `check_pattern_standards.py`
+are left out, because a recorded review would not clear their other problems.
 
 ## Limits
 
