@@ -1,12 +1,17 @@
 # Why architecture as code
 
-The design thinking behind this repository, for anyone deciding whether its approach fits their platform. The [README](../../README.md) says what is here and [Coverage](../../COVERAGE.md) says how far each service has got.
+Architecture as Code gives a design decision an identity that survives changes to the implementation. The architect records the reason and the constraint. Engineers can then link the implementation and its tests to that decision.
 
 ## The problem
 
-An architecture diagram tells you what should exist. It can't tell you whether the platform you deployed still meets the design. Azure guidance mostly stops at that diagram. Someone still decides what a good Key Vault or Event Hubs namespace looks like, writes the Terraform and hopes nobody changes it by hand. When the design and the platform drift apart, nobody finds out until an audit or an incident.
+A successful deployment tells you Azure accepted a configuration. To review it, you also need to know which design requirements it meets and which remain unchecked.
 
-The aim here is to make each design requirement something a check can point at, and fail on.
+This repository tackles that problem at two points.
+
+- **Before deployment**, the [hub-spoke model](../../architecture/models/README.md) describes network connections, boundaries and requirements. An overlay supplies values such as address ranges. The offline check can flag overlapping ranges or stop on a missing decision.
+- **After deployment**, the [Event Hubs example](../../README.md#follow-one-requirement-through-the-chain) compares a live setting with a numbered requirement. That link tells an engineer why the change matters.
+
+These examples cover different services. [Coverage](../../COVERAGE.md) shows how far each one goes.
 
 ## Start by role
 
@@ -23,7 +28,7 @@ The aim here is to make each design requirement something a check can point at, 
 
 **A standard is the minimum, a pattern is a choice.** Each resource has one standard, a numbered list of what must be true. A pattern adds design choices such as tier, size and zones, so one resource can have several. A pattern may be stricter than its standard, never looser, and it records every line as inherited, not applicable, excepted or not followed. That keeps a cheap non-production pattern honest about what it gives up.
 
-**Patterns are the paved road**, the supported way to build a service. A team that picks a pattern gets the Terraform, the checks and the runbook together, with the requirements already traced. A team that needs something different can see exactly which lines it has to meet another way.
+**Choose a pattern that fits.** Check which requirements it inherits and where it needs an exception. Use the coverage register to find any module, tests and runbook available for that pattern.
 
 **Platform and workload own different things.** A pattern's input table names a recommended owner for each setting, platform or workload. The roles are recommendations, not appointments. Guardrails (`GR-xxx`) apply to every resource.
 
@@ -31,7 +36,7 @@ The aim here is to make each design requirement something a check can point at, 
 
 **Reuse before writing.** Terraform prefers a version-constrained [Azure Verified Module](https://azure.github.io/Azure-Verified-Modules/) where one fits. The Event Hubs module, for example, wraps the Azure Verified Module for a namespace. Standard lines cite Microsoft Learn and the [Azure Well-Architected Framework](https://learn.microsoft.com/azure/well-architected/) recommendations behind them.
 
-**Check early, then check again.** Checkov and OPA test the Terraform plan in the pull request, before anything is deployed. The matching Azure Policy definition checks the same guardrail at runtime once an organisation assigns it. A test kit deploys a pattern to a test subscription, reads it back against the standard with `scripts/check_as_built.py`, makes a change by hand to prove the drift is caught, and tears it down. The Azure Policy definition isn't part of that run.
+**Check the plan and the deployed resource separately.** Checkov and Open Policy Agent can inspect a Terraform plan. An Azure test kit reads selected settings after deployment. Runtime policy depends on which definitions your organisation assigns, their scope and their effect.
 
 **Evidence has a date and a cost.** An Azure test evidence file records what passed, what was changed by hand, how long it took and an estimate of what it cost. The Event Hubs run on 11 December 2026 took about 14 minutes and cost an estimated under A$1, not read from a bill. A service counts as tested only when such a record exists.
 
@@ -51,6 +56,6 @@ What that run didn't prove: the Azure Policy definition wasn't assigned, so runt
 | [Well-Architected Framework](https://learn.microsoft.com/azure/well-architected/) | Microsoft's design recommendations by pillar | Standard lines cite the recommendation behind them |
 | [Azure Verified Modules](https://azure.github.io/Azure-Verified-Modules/) | Microsoft-supported Terraform and Bicep modules | Used and pinned where one fits |
 | [Enterprise Policy as Code](https://github.com/Azure/enterprise-azure-policy-as-code) | Deploys and manages Azure Policy at scale | Not used or tested here |
-| [FINOS CALM](https://calm.finos.org/) | A machine-readable way to describe architectures | Not used. Standards here are Markdown and YAML registers |
+| [FINOS CALM](https://calm.finos.org/) | A machine-readable way to exchange architecture models | The hub-spoke pilot generates a [CALM export](../../overlay/synthetic/generated/architecture.calm.json) from YAML. Requirement IDs travel as metadata. [The decision](../adr/0001-architecture-model-format.md) explains the mapping and the separate manual validation. |
 
 This is an independent project. It isn't endorsed by Microsoft, and it isn't a substitute for your own design, security review and operational readiness.
