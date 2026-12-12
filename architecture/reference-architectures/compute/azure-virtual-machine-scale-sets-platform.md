@@ -109,7 +109,34 @@ No shared machine-readable traceability model or canonical cross-artefact eviden
 
 ### Topology and flows
 
-**Diagram placeholder:** a logical context view and a separate deployment view. They should show group control and instance boundaries, orchestration mode, images, scaling signals, optional traffic and health dependencies, network, identity, telemetry, recovery and regions. Show directional flows, and mark recommended and external elements. Editable source and render are missing.
+Logical view, guidance, version 0.1, reviewed 2026-12-12, owner unassigned.
+This logical view shows how the scale set model, instance health and capacity decisions affect workload instances. It is not a network deployment view.
+Editable source: [virtual-machine-scale-sets-platform-logical.mmd](../../diagrams/virtual-machine-scale-sets-platform-logical.mmd).
+Solid arrows are required in this view. Dashed arrows are optional.
+
+```mermaid
+flowchart LR
+  operator["External: compute operator"]
+  model["Scale set model and orchestration mode"]
+  image["External: approved image version"]
+  subgraph net["Customer workload network"]
+    instances["Scale set VM instances"]
+    health["Application Health extension"]
+  end
+  demand["External: capacity signals"]
+  traffic["Optional: workload traffic entry"]
+  monitor["External: Azure Monitor"]
+  operator -->|"Set upgrade and repair policy"| model
+  image -->|"Select image version"| model
+  model -->|"Create or replace instances"| instances
+  health -->|"Probe application"| instances
+  health -->|"Report instance health"| model
+  demand -.->|"Trigger autoscale if enabled"| model
+  traffic -.->|"Route workload traffic"| instances
+  instances -->|"Send telemetry"| monitor
+```
+
+The control plane applies the chosen model to instances. Health signals inform the selected rollout and repair process. The workload owns draining, state and recovery. See the deployment view below. Independent visual inspection remains required. This source has not been rendered or visually inspected.
 
 1. The consumer submits group, mode, image and capacity inputs through an authorised management interface. These requests cross the identity and Azure control-plane boundary.
 2. The recommended platform provisions a group and instances using the agreed image, networking and disks. Image provenance and guest bootstrap cross the supply-chain and guest boundaries.
@@ -124,6 +151,18 @@ No shared machine-readable traceability model or canonical cross-artefact eviden
 - In a private subnet, services such as Windows activation and Windows Update need the explicit method (SS-SRC-008).
 
 No region, placement, health probe, traffic manager, scaling mechanism or baseline is evidenced for any estate. A change in instance count does not by itself give a healthy service.
+
+### Deployment view
+
+Show model-driven instance creation, application health and optional workload ingress. Orchestration mode and zone placement are design inputs.
+
+![Scale set placement and instance lifecycle. Show model-driven instance creation, application health and optional workload ingress. Orchestration mode and zone placement are design inputs.](../../diagrams/virtual-machine-scale-sets-platform-deployment.drawio.svg)
+
+Flexible and Uniform differ. Confirm zone and SKU support, drain before removal and keep recoverable state separately.
+
+[Editable Draw.io source](../../diagrams/virtual-machine-scale-sets-platform-deployment.drawio). Guidance only,
+not a deployed topology. Independent visual inspection and configuration
+validation remain open.
 
 ### Components, standards and interfaces
 
@@ -209,7 +248,13 @@ Recommended starting point, to be confirmed by the compute, security and consume
 | Platform image on Microsoft's supported list | Automatic VM guest patching, with the Application Health extension (SS-SRC-018) | Installs only Critical and Security patches. On Flexible it can patch at any hour. Instances drift from the image. |
 | Custom image, such as one from [VM Image Builder](azure-vm-image-builder-platform.md) | Publish a new image version, update the model, then replace instances in batches. Add new instances, confirm health, then delete the old ones by name. | Automatic VM guest patching does not support custom images (SS-SRC-018). The team must build, test and roll images on an agreed cadence. Replacement needs spare quota and addresses. |
 
-Use a rolling upgrade instead of manual replacement only after you confirm it works for your Flexible configuration. The orchestration modes page lists Rolling for Flexible, but also says the scale set upgrade policy must be null or empty (SS-SRC-005). The upgrade policy page supports Rolling on Flexible (SS-SRC-012).
+Use a rolling model upgrade only after confirming the selected Flexible API,
+Terraform provider and Application Health extension work together. The upgrade
+policy page supports Rolling on Flexible (SS-SRC-012). The orchestration modes
+page contradicts itself on this point (SS-SRC-005). Until tested, keep manual
+replacement as the fallback. Verify batch health, available capacity and the
+stop condition for unhealthy instances. Model upgrades, automatic OS image
+upgrades and guest patching are separate mechanisms.
 
 Image-based automatic OS upgrades have a similar conflict. The automatic upgrade page says Flexible support is in preview (SS-SRC-006). The orchestration modes page lists it as unsupported (SS-SRC-005). Recommended: do not rely on it for production. Where automatic OS upgrade is used, it overwrites the VM's provisioning data, including administrator credentials and custom data, with the scale set model (SS-SRC-006).
 

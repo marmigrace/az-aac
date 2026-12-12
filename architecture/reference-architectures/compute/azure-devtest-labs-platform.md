@@ -160,7 +160,7 @@ Logical view, version 0.3, 2026-12-08, guidance maturity, owner unverified. It
 shows who changes the lab, who uses lab VMs and which paths cross trust
 boundaries. Editable source:
 [devtest-labs-platform-logical.mmd](../../diagrams/devtest-labs-platform-logical.mmd).
-Solid arrows are primary flows. Dotted arrows are supporting flows. The diagram
+Solid arrows are required in this design. Dashed arrows are optional. The diagram
 has not been rendered or visually inspected, and shows no deployed component.
 
 ```mermaid
@@ -182,12 +182,12 @@ flowchart LR
   users -->|"create and manage VMs"| control
   control -->|"create"| vms
   control -->|"read artefacts and templates"| repos
-  control -.->|"keep lab data"| store
+  control -->|"keep lab data"| store
   users -->|"connect"| bastion
   bastion -->|"RDP or SSH"| vms
   vms -->|"allowed destinations only"| egress
   control -.->|"keep user secrets"| secrets
-  control -.->|"operations and cost data"| monitor
+  control -->|"operations and cost data"| monitor
 ```
 
 Text view:
@@ -200,6 +200,18 @@ Text view:
    through Azure Bastion or an approved private path.
 5. VMs reach only allowed destinations through a central firewall.
 6. Operations and cost data go to monitoring and reporting that others own.
+
+### Deployment view
+
+Separate lab management from private access to lab VMs and controlled outbound connectivity.
+
+![DevTest Labs private administration. Separate lab management from private access to lab VMs and controlled outbound connectivity.](../../diagrams/devtest-labs-platform-deployment.drawio.svg)
+
+Lab policies, storage and user secret vaults are in the logical view. Disable shared and individual public IP creation for lab VMs and test exceptions independently.
+
+[Editable Draw.io source](../../diagrams/devtest-labs-platform-deployment.drawio). Guidance only,
+not a deployed topology. Independent visual inspection and configuration
+validation remain open.
 
 ### Components, standards and interfaces
 
@@ -222,9 +234,12 @@ that labs use have subscription quotas
 - **Resource groups:** DevTest Labs creates a resource group for every new VM,
   and environments are also created in resource groups. Microsoft pages differ on
   the limit per subscription, so confirm it before sizing (DL-OPEN-003).
-- **Storage accounts:** each lab has one. The default quota is 250 per region per
-  subscription, which also caps labs in one region of a subscription at 250. A
-  quota increase allows as many as 500 storage accounts per region.
+- **Storage accounts:** each lab consumes a storage account. The lab guide
+  cites an older quota increase ceiling. The current
+  [Azure limits](https://learn.microsoft.com/azure/azure-resource-manager/management/azure-subscription-service-limits)
+  table lists 250 standard-endpoint accounts per region per subscription by
+  default, up to 1,000 by request. This is a shared storage quota, not a lab
+  capacity guarantee. Check the actual quota and accounts already in use.
 - **Role assignments:** the limit is 4,000 per subscription. By default each lab
   VM uses two. Granting users access to the lab also uses them.
 

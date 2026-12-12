@@ -1,0 +1,21 @@
+flowchart LR
+  submitter["External: job submitter"]
+  entra["External: Microsoft Entra ID"]
+  accountpe["Recommended: batchAccount private endpoint"]
+  account["Recommended: Batch account, jobs and tasks"]
+  nodepe["Recommended: nodeManagement private endpoint"]
+  subgraph pool["Trust boundary: pool subnet"]
+    nodes["Recommended: nodes without public IP addresses"]
+  end
+  stores["External: input, output and package storage"]
+  egress["External: outbound path for workload dependencies"]
+  monitor["External: Azure Monitor and alerts"]
+
+  submitter -->|"submit and monitor"| accountpe
+  accountpe -->|"private connection"| account
+  nodes -->|"node management"| nodepe
+  nodepe -->|"private connection"| account
+  nodes -->|"read input, write results"| stores
+  nodes -->|"fetch dependencies"| egress
+  submitter -->|"authenticate"| entra
+  account -->|"metrics and logs"| monitor

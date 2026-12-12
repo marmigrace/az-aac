@@ -1,0 +1,23 @@
+flowchart LR
+  consumer["External: workload team"]
+  operator["External: authorised operator"]
+  arm["Azure Resource Manager"]
+  image["External: approved image"]
+  subgraph net["Customer virtual network"]
+    admin["Approved private admin path"]
+    vm["Virtual machine and guest"]
+  end
+  disks["Managed disks"]
+  entra["External: Microsoft Entra ID"]
+  backup["External: backup service"]
+  monitor["External: Azure Monitor"]
+  consumer -->|"Request VM"| arm
+  operator -->|"Manage resources"| arm
+  arm -->|"Provision"| vm
+  image -->|"Supply base image"| vm
+  operator -->|"Connect privately"| admin
+  admin -->|"SSH or RDP"| vm
+  vm -->|"Read and write"| disks
+  vm -->|"Get token"| entra
+  backup -->|"Protect supported VM data"| vm
+  vm -->|"Send telemetry"| monitor

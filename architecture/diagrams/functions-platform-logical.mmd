@@ -1,0 +1,16 @@
+flowchart LR
+  operator["External: operators, consumer teams and release pipeline"]
+  source["External: HTTP callers and event sources"]
+  entra["External: Microsoft Entra ID"]
+  subgraph app["Trust boundary: function app on a hosting plan"]
+    fn["Recommended: functions<br/>managed identity"]
+  end
+  storage["Recommended: host and deployment storage"]
+  data["External: data services and Key Vault"]
+  monitor["External: Application Insights and monitoring"]
+  operator -->|"configure and deploy"| app
+  source -->|"request or event"| fn
+  fn -->|"get token"| entra
+  fn -->|"state and packages"| storage
+  fn -->|"read and write"| data
+  fn -->|"telemetry"| monitor
