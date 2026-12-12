@@ -1,0 +1,24 @@
+flowchart LR
+  subgraph source["Primary workload boundary"]
+    vm["Source VM and disks"]
+    cache["Source-region cache storage"]
+  end
+  subgraph recovery["Recovery boundary"]
+    disks["Replica disks and recovery points"]
+    drill["Isolated test VM"]
+    failed["Recovered VM"]
+  end
+  vault["Recovery Services vault: control plane"]
+  operator["Authorised recovery operator"]
+  owner["Workload and network owners"]
+  monitor["External: monitoring and response"]
+  vm -->|"replicate disk writes"| cache
+  cache -->|"transfer replication data"| disks
+  operator -->|"configure and initiate approved recovery"| vault
+  vault -->|"manage replication and recovery"| disks
+  disks -.->|"test failover to isolated network"| drill
+  disks -.->|"approved actual failover"| failed
+  owner -->|"validate data, access and write fencing"| failed
+  owner -->|"validate without production writes"| drill
+  failed -.->|"after commit and reprotect: reverse replication"| vm
+  vault -->|"replication and recovery health"| monitor

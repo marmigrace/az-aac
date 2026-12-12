@@ -1,5 +1,6 @@
 flowchart LR
   operator["External: authorised operator or pipeline"]
+  gate["Reviewed target inventory and action approval"]
   subgraph control["Trust boundary: fault injection control"]
     workspace["Recommended: Chaos Studio Workspace and Scenarios"]
     identity["Recommended: Workspace managed identity"]
@@ -13,7 +14,9 @@ flowchart LR
   recovery["External: recovery owner and runbooks"]
   report["Recommended: restricted run report store"]
 
-  operator -->|"validate, run, cancel"| workspace
+  operator -->|"reconcile targets and permissions"| gate
+  gate -->|"authorise run only when scope matches"| workspace
+  operator -->|"request cancellation"| workspace
   workspace -->|"uses"| identity
   identity -->|"service-direct actions"| resources
   identity -->|"starts load test"| loadtest
@@ -22,4 +25,4 @@ flowchart LR
   resources -.->|"telemetry"| health
   operator -->|"download and file report"| report
   health -.->|"stop decision"| operator
-  recovery -->|"restore state"| resources
+  recovery -->|"restore without Workspace dependency"| resources

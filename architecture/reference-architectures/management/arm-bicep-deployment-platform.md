@@ -168,6 +168,7 @@ flowchart LR
   author["External: deployment owner"]
   repo["Recommended: template repository"]
   reviewer["External: reviewer"]
+  gate["Preview completeness and destructive-change gate"]
   subgraph pipe["Trust boundary: pipeline"]
     pipeline["Recommended: pipeline with deployment identity"]
   end
@@ -183,7 +184,9 @@ flowchart LR
   reviewer -->|"approve change"| repo
   repo -->|"release"| pipeline
   pipeline -->|"1. validate and what-if over HTTPS"| arm
-  reviewer -->|"2. approve what-if result"| pipeline
+  arm -->|"preview and diagnostics"| gate
+  reviewer -->|"2. approve complete, reviewed result"| gate
+  gate -->|"allow approved revision only"| pipeline
   pipeline -->|"3. deploy approved change over HTTPS"| arm
   arm -->|"create or update"| stack
   stack -.->|"manage, delete or detach, deny"| resources
@@ -193,7 +196,8 @@ flowchart LR
 
 Text description: a reviewed change is released by a pipeline whose identity
 can write at the target scope. The pipeline runs what-if first. A reviewer
-approves that result inside the pipeline, and only then does the pipeline deploy.
+approves that result only after checking completeness, diagnostics and any
+destructive change. The pipeline deploys only the approved revision.
 Resource Manager deploys a stack that manages the resources and, if configured,
 denies changes to them.
 
@@ -302,6 +306,15 @@ features are not supported [TD-SRC-002].
 - Short-circuiting can exclude resources, `templateLink` and template spec
   references are not expanded, and properties can be wrongly reported as
   deleted [TD-SRC-022].
+- **Fail closed on incomplete previews.** Microsoft states that a successful
+  what-if or empty change list does not establish deployment safety (TD-SRC-022).
+  Pin a CLI or PowerShell version that exposes diagnostics. Stop on unresolved
+  short-circuiting, Ignore results, missing linked templates or unreviewed
+  deletes and detachments. Reconcile the expected resource inventory against
+  the preview. Inspect linked templates separately. Capture the reviewed source
+  revision, parameters, scope and result, and rerun if any changes before apply.
+  A read-only preview is not proof that the deployment identity has write
+  permissions. Check the actual deployment identity and policy separately.
 - Stack what-if is a resource,
   `Microsoft.Resources/deploymentStacksWhatIfResults`, kept for one to three
   hours, with up to 800 per scope. It is point-in-time, not continuous drift
@@ -319,10 +332,13 @@ after an update or stack deletion [TD-SRC-004]. Stacks detach by default.
 | `deleteResources` | Deletes managed resources, but not resource groups | Disposable resources, after a reviewed what-if and authorisation |
 | `deleteAll` | Deletes managed resources and resource groups, and everything in those groups | A whole disposable environment, after a reviewed what-if and authorisation |
 
-The same page says that, even with `deleteAll`, unmanaged resources in the
-stack's own resource group stop them and the group being deleted. This may be in
-tension with deleting everything in a managed group. Test before relying on
-either [TD-SRC-004].
+The warning about deleting all resources applies when a stack deletes managed
+resource groups. The narrower exception concerns unmanaged resources in the
+group where the stack itself is located [TD-SRC-004]. Do not extrapolate that
+exception to every managed resource group. Inventory every resource in a group
+before authorising deletion, including resources outside the template. Use
+`detachAll` for a shared or data-bearing group. Never bypass an out-of-sync
+stack warning in automation. Reconcile the actual managed inventory first.
 
 Do not use `DeleteResourcesAndResourceGroups`. It detaches and is being removed
 [TD-SRC-005].
@@ -615,7 +631,12 @@ the resources [TD-SRC-026].
    - No assignment export command was found. Confirm that the saved data holds
      parameters, lock mode and excluded principals.
    - Check: exported definition, version and assignment counts match step 1,
-     and the files are in source control. The platform owner confirms this.
+     and the reviewed non-sensitive files are in protected source control. Keep
+   raw exports in an approved restricted location, not in a public repository.
+   Review parameters and identity references for secrets and sensitive values.
+   Do not assume secure parameters can be exported or recovered. Record a
+   separate approved source for values that the replacement deployment needs.
+   The platform owner confirms the inventory and recovery access.
 3. Rewrite the definitions as templates. Compare each blueprint lock with stack
    deny settings and their limits.
 4. Deploy the replacement stacks in a test scope, using stack what-if first.
