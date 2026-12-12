@@ -1,0 +1,424 @@
+{
+  "$schema": "https://calm.finos.org/release/1.2/meta/calm.json",
+  "description": "SYNTHETIC. Every value, owner and approval here is invented. Do not deploy it or treat it as evidence.",
+  "metadata": [
+    {
+      "generated_by": "scripts/check_overlay.py",
+      "model_sha256": "f6840c035acf8398b6f92b48f4c6b0c3a28c9bffd7d408e48e1e599796d7da51"
+    }
+  ],
+  "name": "Hub-spoke network foundation (effective design)",
+  "nodes": [
+    {
+      "description": "Shared network services that the network operator role runs.",
+      "name": "platform",
+      "node-type": "system",
+      "unique-id": "platform"
+    },
+    {
+      "description": "One workload's network. Each spoke is its own boundary instance.",
+      "name": "workload",
+      "node-type": "system",
+      "unique-id": "workload"
+    },
+    {
+      "description": "hub network, 192.0.2.0/24, owner Network operator",
+      "metadata": [
+        {
+          "requirements": [
+            {
+              "id": "HUB-STD-001",
+              "source": "architecture/standards/hub-spoke-platform.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "HUB-STD-009",
+              "source": "architecture/standards/hub-spoke-platform.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "HUB-STD-013",
+              "source": "architecture/standards/hub-spoke-platform.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "HUB-STD-016",
+              "source": "architecture/standards/hub-spoke-platform.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "HUB-STD-023",
+              "source": "architecture/standards/hub-spoke-platform.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-STD-001",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-STD-002",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-STD-003",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-STD-005",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-REQ-003",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-REQ-004",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-REQ-006",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-REQ-012",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "GR-001",
+              "source": "architecture/standards/all-resources/GR-001-network-isolation.md",
+              "status": "applies"
+            },
+            {
+              "id": "GR-003",
+              "source": "architecture/standards/all-resources/GR-003-mandatory-finops-tags.md",
+              "status": "applies"
+            }
+          ]
+        }
+      ],
+      "name": "vnet-hub-test-eastus-001",
+      "node-type": "network",
+      "unique-id": "hub"
+    },
+    {
+      "description": "spoke network, 198.51.100.0/24, owner Workload A owner",
+      "metadata": [
+        {
+          "requirements": [
+            {
+              "id": "HUB-STD-001",
+              "source": "architecture/standards/hub-spoke-platform.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "HUB-STD-014",
+              "source": "architecture/standards/hub-spoke-platform.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "HUB-STD-023",
+              "source": "architecture/standards/hub-spoke-platform.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "HUB-STD-024",
+              "source": "architecture/standards/hub-spoke-platform.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-STD-001",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-STD-002",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-STD-003",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-STD-005",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-REQ-002",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-REQ-003",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-REQ-004",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-REQ-006",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-REQ-012",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "GR-001",
+              "source": "architecture/standards/all-resources/GR-001-network-isolation.md",
+              "status": "applies"
+            },
+            {
+              "id": "GR-003",
+              "source": "architecture/standards/all-resources/GR-003-mandatory-finops-tags.md",
+              "status": "applies"
+            }
+          ]
+        }
+      ],
+      "name": "vnet-spka-test-eastus-001",
+      "node-type": "network",
+      "unique-id": "spoke-a"
+    },
+    {
+      "description": "spoke network, 203.0.113.0/24, owner Workload B owner",
+      "metadata": [
+        {
+          "requirements": [
+            {
+              "id": "HUB-STD-001",
+              "source": "architecture/standards/hub-spoke-platform.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "HUB-STD-014",
+              "source": "architecture/standards/hub-spoke-platform.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "HUB-STD-023",
+              "source": "architecture/standards/hub-spoke-platform.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "HUB-STD-024",
+              "source": "architecture/standards/hub-spoke-platform.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-STD-001",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-STD-002",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-STD-003",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-STD-005",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-REQ-002",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-REQ-003",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-REQ-004",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-REQ-006",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-REQ-012",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "GR-001",
+              "source": "architecture/standards/all-resources/GR-001-network-isolation.md",
+              "status": "applies"
+            },
+            {
+              "id": "GR-003",
+              "source": "architecture/standards/all-resources/GR-003-mandatory-finops-tags.md",
+              "status": "applies"
+            }
+          ]
+        }
+      ],
+      "name": "vnet-spkb-test-eastus-001",
+      "node-type": "network",
+      "unique-id": "spoke-b"
+    }
+  ],
+  "relationships": [
+    {
+      "description": "Virtual network peering in both directions",
+      "metadata": [
+        {
+          "requirements": [
+            {
+              "id": "HUB-STD-002",
+              "source": "architecture/standards/hub-spoke-platform.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "HUB-STD-003",
+              "source": "architecture/standards/hub-spoke-platform.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "HUB-STD-007",
+              "source": "architecture/standards/hub-spoke-platform.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "HUB-STD-008",
+              "source": "architecture/standards/hub-spoke-platform.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "HUB-STD-019",
+              "source": "architecture/standards/hub-spoke-platform.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "HUB-STD-020",
+              "source": "architecture/standards/hub-spoke-platform.yaml",
+              "status": "excepted by ORG-EXC-001 until 2027-06-30. Recorded only: the generated inputs do not change"
+            },
+            {
+              "id": "HUB-STD-029",
+              "source": "architecture/standards/hub-spoke-platform.yaml",
+              "status": "applies"
+            }
+          ]
+        }
+      ],
+      "relationship-type": {
+        "connects": {
+          "destination": {
+            "node": "spoke-a"
+          },
+          "source": {
+            "node": "hub"
+          }
+        }
+      },
+      "unique-id": "hub-spoke-a"
+    },
+    {
+      "description": "Virtual network peering in both directions",
+      "metadata": [
+        {
+          "requirements": [
+            {
+              "id": "HUB-STD-002",
+              "source": "architecture/standards/hub-spoke-platform.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "HUB-STD-003",
+              "source": "architecture/standards/hub-spoke-platform.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "HUB-STD-007",
+              "source": "architecture/standards/hub-spoke-platform.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "HUB-STD-008",
+              "source": "architecture/standards/hub-spoke-platform.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "HUB-STD-019",
+              "source": "architecture/standards/hub-spoke-platform.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "HUB-STD-020",
+              "source": "architecture/standards/hub-spoke-platform.yaml",
+              "status": "excepted by ORG-EXC-001 until 2027-06-30. Recorded only: the generated inputs do not change"
+            },
+            {
+              "id": "HUB-STD-029",
+              "source": "architecture/standards/hub-spoke-platform.yaml",
+              "status": "applies"
+            }
+          ]
+        }
+      ],
+      "relationship-type": {
+        "connects": {
+          "destination": {
+            "node": "spoke-b"
+          },
+          "source": {
+            "node": "hub"
+          }
+        }
+      },
+      "unique-id": "hub-spoke-b"
+    },
+    {
+      "description": "Nodes inside the platform trust boundary",
+      "relationship-type": {
+        "deployed-in": {
+          "container": "platform",
+          "nodes": [
+            "hub"
+          ]
+        }
+      },
+      "unique-id": "platform-boundary"
+    },
+    {
+      "description": "Nodes inside the workload trust boundary",
+      "relationship-type": {
+        "deployed-in": {
+          "container": "workload",
+          "nodes": [
+            "spoke-a",
+            "spoke-b"
+          ]
+        }
+      },
+      "unique-id": "workload-boundary"
+    }
+  ],
+  "unique-id": "hub-spoke-foundation-effective"
+}

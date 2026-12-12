@@ -1,0 +1,55 @@
+{
+  "assignment": "The adopting organisation assigns Azure Policy definitions and creates any exemption. This repository assigns nothing.",
+  "exemptions_needed": [],
+  "guardrails": {
+    "networking/virtual-network": {
+      "GR-001": {
+        "azure_policy": "infra/policy-as-code/azure-policy/vnet/GR-001-vnet-subnets.json",
+        "checkov": "infra/policy-as-code/checkov/vnet/checks/GR_001_vnet_subnets.py",
+        "checks": "Subnet NSG association and default outbound access disabled, for azapi subnets and inline VNet subnets.",
+        "exception": null,
+        "gaps": "NSG rules, routes, flows, reachability, azurerm subnets and azapi_resource_action. Checkov can pass a plan with one unknown inline subnet; OPA fails it.",
+        "opa": "infra/policy-as-code/opa/vnet/GR_001.rego",
+        "opa_test": "infra/policy-as-code/opa/vnet/GR_001_test.rego",
+        "status": "partial"
+      },
+      "GR-002": {
+        "exception": null,
+        "gaps": "No automated encryption or TLS check.",
+        "status": "none"
+      },
+      "GR-003": {
+        "azure_policy": "infra/policy-as-code/azure-policy/vnet/GR-003-vnet-tags.json",
+        "checkov": "infra/policy-as-code/checkov/vnet/checks/GR_003_vnet_tags.py",
+        "checks": "Required tag keys with non-blank values on the virtual network.",
+        "exception": null,
+        "gaps": "Approved values and other resources. Azure definition does not reject whitespace. azapi_resource_action is not matched.",
+        "opa": "infra/policy-as-code/opa/vnet/GR_003.rego",
+        "opa_test": "infra/policy-as-code/opa/vnet/GR_003_test.rego",
+        "status": "partial"
+      }
+    }
+  },
+  "notice": "SYNTHETIC. Every value, owner and approval here is invented. Do not deploy it or treat it as evidence.",
+  "requirement_controls": {
+    "GR-001": [
+      "infra/policy-as-code/checkov/vnet/checks/GR_001_vnet_subnets.py",
+      "infra/policy-as-code/opa/vnet/GR_001.rego",
+      "infra/policy-as-code/azure-policy/vnet/GR-001-vnet-subnets.json"
+    ],
+    "GR-003": [
+      "infra/policy-as-code/checkov/vnet/checks/GR_003_vnet_tags.py",
+      "infra/policy-as-code/opa/vnet/GR_003.rego",
+      "infra/policy-as-code/azure-policy/vnet/GR-003-vnet-tags.json"
+    ],
+    "HUB-STD-002": [
+      "infra/policy-as-code/opa/vnet/HUB_STD_002.rego"
+    ],
+    "HUB-STD-007": [
+      "infra/policy-as-code/opa/vnet/HUB_STD_007.rego"
+    ],
+    "HUB-STD-008": [
+      "infra/policy-as-code/opa/vnet/HUB_STD_008.rego"
+    ]
+  }
+}

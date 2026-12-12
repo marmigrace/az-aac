@@ -3,10 +3,19 @@
 Record your organisation's values and decisions here. Do not edit the base to
 hold them.
 
-**No tooling reads the overlay yet.** No script, validator, Terraform
-configuration or policy loads it. Recording a value, decision, exception or
-requirement here changes nothing in code or in Azure. You must pass values to
-your deployments and apply decisions yourself.
+`scripts/check_overlay.py` reads the overlay with the
+[architecture model](../architecture/models/README.md) it names. It blocks on
+missing values and pending decisions, and fails on unknown IDs, contradictions,
+expired exceptions and settings that weaken a requirement without an approved
+exception. When the overlay is valid, `--write` puts an effective design and
+proposed Terraform inputs in `overlay/<your-name>/generated/`.
+
+Nothing else reads the overlay. No Terraform configuration, workflow or policy
+loads it, and nothing is deployed. You review the generated inputs and run the
+plan yourself.
+
+`overlay/synthetic` is a filled-in example with invented values. Use it to see
+the shape and the generated files. Never deploy it.
 
 ## Keep it private
 
@@ -19,14 +28,16 @@ or personal data.
 
 1. In your fork, copy `overlay/example` to `overlay/<your-name>`.
 2. Replace the `TBD` values in `organisation.yaml`. Leave `TBD` where nothing
-   is agreed.
+   is agreed. Run `python3 scripts/check_overlay.py overlay/<your-name>` to list
+   what is still missing.
 3. Name a role for each decision owner.
 4. For each [ADR](../architecture/standards/decisions/README.md), add an `adr_decisions` entry:
    `pending`, `accepted` or `rejected`, with the authority and evidence. Leave
    the status in the base ADR unchanged. If you reject one, say what you do
    instead.
 5. Record exceptions to a requirement, resource standard or guardrail. Each needs a scope, reason,
-   owner, approval evidence and review date.
+   owner, approval evidence and review date. An exception to a `must` also
+   needs a compensating control. The check fails once the review date passes.
 6. Add your own requirements with your own prefix, such as `ORG-REQ-001`. Do
    not reuse base identifiers.
 
@@ -41,8 +52,9 @@ git fetch upstream
 git merge upstream/main
 ```
 
-After each merge, check by hand, because no tooling does:
+After each merge, run the check on your overlay. It fails on a requirement ID
+that no longer exists and blocks on a new mandatory decision. Still check by
+hand:
 
-- new or changed ADRs that need a decision;
-- changed requirements or guardrails that affect your exceptions;
-- new fields in `overlay/example/organisation.yaml`.
+- changed requirement wording that affects your exceptions
+- new fields in `overlay/example/organisation.yaml`
