@@ -93,7 +93,7 @@ action group, approvers and an escalation path.
 
 | Choice | What is lost | How to avoid it |
 | --- | --- | --- |
-| `purge_protection` | Once on, [nobody can disable or override it](https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview). A deleted vault stays, and its name stays taken, until retention ends. Setting `false` later does not turn it off | Keep it on. Set `false` only for a throwaway test vault, before first creation |
+| `purge_protection` | Once on, [nobody can disable or override it](https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview). A deleted vault stays, and its name stays taken, until retention ends. Setting `false` later does not turn it off | Keep it on, including for rehearsals. The [policy rule](../../../infra/policy-as-code/opa/key-vault/KV_STD_005.rego) rejects `false` even for a test vault |
 | `soft_delete_retention_days` | It [cannot be changed after creation](https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview). It sets how long you can recover a deleted vault or item | Agree the number before the first apply |
 | Purge, without purge protection | The vault or item is permanently lost | Do not purge. Restrict purge permission |
 | `name`, `location`, `resource_group_name` | We infer a change replaces the vault (untested). The old vault is soft-deleted with its items, and the new one is empty | Reject plans that replace or destroy the vault. Build a second vault and move consumers |
@@ -273,21 +273,17 @@ deployment identity and alert configuration separately.
 
 6. **Prove the audit logs and create the alerts.** The monitoring owner does
    this, with a named responder in the action group.
-   1. Query the workspace. Allow
-      [up to 90 minutes](https://learn.microsoft.com/en-us/azure/key-vault/general/migrate-api-version)
-      after the setting is created. It worked if rows appear (KV-STD-006, KV-STD-011). A
-      resource-specific workspace uses the `AZKVAuditLogs` table, so change the
-      queries here to match. The `AzureDiagnostics` table is empty for a vault set
-      up as in step 3.
+   1. Confirm delivery of a known audit event (KV-STD-006, KV-STD-011).
+      Use the vault ID from step 5. Match the operation and time to a test
+      request. An empty result does not prove that no requests occurred.
+      For an approved legacy setting, adapt the queries to `AzureDiagnostics`.
 
       ```kusto
       AZKVAuditLogs
-      | where TimeGenerated >= ago(24h)
-      | where _ResourceId =~ "<vault-resource-id>"
-      | take 10
+      | where TimeGenerated >= ago(24h) and _ResourceId =~ "<vault-id>"
+      | project TimeGenerated, OperationName, HttpStatusCode
+      | order by TimeGenerated desc
       ```
-
-      Use the `<vault-id>` from step 5 as `<vault-resource-id>`.
 
    2. Create one metric alert for each row below. The metrics and the first
       three thresholds are
@@ -309,27 +305,42 @@ deployment identity and alert configuration separately.
         --condition "<condition>" --action <action-group-id>
       ```
 
-   3. Create a log search alert on item deletions (KV-STD-006) in the portal,
-      firing on any row:
+   3. Create two log search alerts for this vault (KV-STD-006).
+      Use the [audit table](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/azkvauditlogs)
+      and send both alerts to the named responder. For access failures,
+      apply the agreed count and evaluation window.
 
       ```kusto
       AZKVAuditLogs
+      | where _ResourceId =~ "<vault-id>"
+      | where HttpStatusCode in (401, 403)
+      ```
+
+      For item deletion, alert on any matching event. Use the status code
+      to distinguish an attempt from a successful deletion.
+
+      ```kusto
+      AZKVAuditLogs
+      | where _ResourceId =~ "<vault-id>"
       | where OperationName in ("SecretDelete", "KeyDelete", "CertificateDelete")
       ```
 
-   4. Create an activity log alert on vault deletion (KV-STD-006):
+   4. Create an activity log alert on vault deletion (KV-STD-006).
+      Scope it to the vault from step 5. Check the event status before
+      starting recovery. A blocked deletion can also generate an event.
 
       ```sh
       az monitor activity-log alert create --name <alert-name> \
         --resource-group <resource-group> \
-        --scope /subscriptions/<subscription-id> \
+        --scope <vault-id> \
         --condition category=Administrative and operationName=Microsoft.KeyVault/vaults/delete \
         --action-group <action-group-id>
       ```
 
    5. Send a test notification from the action group in the portal. It worked if
       the named responder acknowledges it (KV-REQ-013). Step 11 tests the access
-      failure and item deletion alerts. The
+      failure and item deletion alerts. Confirm the log and metric rules
+      separately so one notification cannot mask a failed rule. The
       [rehearsal](../../runbooks/key-vault.md#recovery-rehearsal) tests vault
       deletion.
 7. **Turn on Defender for Key Vault** (KV-STD-010). The identity and security
@@ -395,7 +406,7 @@ Inherited with no further note: KV-STD-002, KV-STD-004.
 | --- | --- | --- |
 | KV-STD-001 | Inherited | You do it (step 1 and [Run it](#run-it)). The module creates one vault and cannot decide how vaults are divided. |
 | KV-STD-003 | Inherited | The module defaults the bypass to off. Keep it off unless an approved exception names a listed Azure service that needs it. |
-| KV-STD-005 | Inherited | The module defaults purge protection to on. Set it off only for a throwaway test vault, before creation. |
+| KV-STD-005 | Inherited | Keep purge protection enabled. The policy has no test vault exception. |
 | KV-STD-006 | Inherited | You do it (steps 3 and 6). The vault module creates no diagnostic setting by default and no alerts. |
 | KV-STD-007 | Inherited | The module rejects blank required tags and passes them to the vault and private endpoint. |
 | KV-STD-008 | Inherited | You do it (steps 3 and 5). The module creates no lock unless you set `lock`. |
@@ -407,7 +418,7 @@ Inherited with no further note: KV-STD-002, KV-STD-004.
 | KV-REQ-009 | Inherited | You do it (step 9). No certificate rotation procedure is supplied. |
 | KV-REQ-010 | Inherited | You do it, using the [recovery rehearsal](../../runbooks/key-vault.md#recovery-rehearsal). |
 | KV-REQ-011 | Inherited | You do it (step 10). Client code is outside the module. |
-| KV-REQ-012 | Inherited | **Cannot be met by this pattern.** It has no regional recovery design, procedure or exercise. See [Gaps and limits](#gaps-and-limits). |
+| KV-REQ-012 | Inherited | The [release check](../../runbooks/key-vault.md#check-recovery-targets-before-release) compares the workload recovery path with both targets. The pattern alone cannot meet this requirement. See [Gaps and limits](#gaps-and-limits). |
 | KV-REQ-013 | Inherited | You do it (step 6). |
 | KV-REQ-014 | Inherited | The module creates the vault with API version 2026-02-01. You check other tools ([Run it](#run-it)). |
 
@@ -467,7 +478,6 @@ Who may lift the lock is your input. For recovery, use the
 - The [test kit](../../../infra/tests/azure/key-vault/README.md) checked the
   vault configuration and audit ingestion. The adopting team still needs to
   verify alert routing, private client access and recovery.
-
 - **The lock is not a destroy guard.** We infer `terraform destroy` removes the
   lock before the vault (untested). Reject destroy plans by reading them.
 - **No certificate rotation procedure**, and no rotation automation. Microsoft
@@ -493,7 +503,8 @@ Who may lift the lock is your input. For recovery, use the
 ## Sources
 
 Microsoft statements link to their Microsoft Learn pages. The module uses API
-version `2026-02-01`. Microsoft's
+version `2026-02-01`. Check other management tools against the
+[API migration guidance](https://learn.microsoft.com/en-us/azure/key-vault/general/migrate-api-version). Microsoft's
 [recommended stable version](https://learn.microsoft.com/en-us/azure/key-vault/general/whats-new)
 was `2026-05-15` when checked. Microsoft publishes no Well-Architected service
 guide for Key Vault. Our answers to other Microsoft recommendations are in the

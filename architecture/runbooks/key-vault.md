@@ -73,6 +73,8 @@ Generic roles. No person or team is assigned.
 - A diagnostic setting to a Log Analytics workspace.
   [Logging is not on by default](https://learn.microsoft.com/en-us/security/benchmark/azure/baselines/key-vault-security-baseline).
   Confirm a recent `AuditEvent` for this vault in `AZKVAuditLogs` (KV-STD-011).
+  In the Terraform example, set `log_analytics_workspace_id` and leave
+  `diagnostic_settings` empty. This sends audit events to the dedicated table.
   For an existing `AzureDiagnostics` configuration, record the agreed migration
   decision and query the table that receives the logs.
 - Recovery rights agreed in advance. Rights for soft-deleted vaults are needed
@@ -157,11 +159,12 @@ Do this at each access review and after a vault recovery.
 2. Compare the response with the vault record. The private baseline requires
    public access `Disabled`, an `Approved` connection to the intended private
    endpoint, bypass `None`, RBAC and purge protection enabled, and the agreed
-   retention period (KV-STD-002 to KV-STD-005 and KV-STD-009). A trusted
+   retention period (KV-STD-002, KV-STD-003, KV-STD-004, KV-STD-005 and KV-STD-009). A trusted
    service can bypass the firewall even with public access disabled.
    Check any deviation against the specific approved exception. Stop on an
    unexpected difference. Retention is fixed at creation.
-3. Check the lock on the vault itself (KV-STD-008).
+3. Check the lock on the vault itself (KV-STD-008). The example defaults to
+   `lock = null`. Set `lock = {}` for a `CanNotDelete` lock.
 
    ```sh
    az lock list --resource-group <resource-group> --resource-name <vault-name> --resource-type Microsoft.KeyVault/vaults --query "[].{id:id,level:level}" -o table
@@ -287,14 +290,25 @@ When to use this: before a consumer's release, and after an incident.
 1. In a test environment, make the client's vault call return 429 with a test
    double (application owner). Expected: waits between retries grow, with no
    tight loop (KV-REQ-011). If not, do not release.
-2. Raise the application's request rate, then count its secret reads. Expected:
-   reads do not rise with request rate (KV-REQ-011). If they do, add caching.
+2. Use an isolated test vault. Start with an empty client cache and read a
+   dummy secret. Record the time and confirm the successful read in
+   [AZKVAuditLogs](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/azkvauditlogs).
+   Use the test vault's full resource ID. Check the request count in the
+   application as well as the read count in the vault.
 
    ```kusto
-   AzureDiagnostics
-   | where ResourceProvider == "MICROSOFT.KEYVAULT" and OperationName == "SecretGet"
-   | summarize count() by CallerIPAddress, bin(TimeGenerated, 5m)
+   AZKVAuditLogs
+   | where TimeGenerated >= ago(1h) and _ResourceId =~ "<vault-id>"
+   | where OperationName == "SecretGet"
+   | summarize attempts=count(), successes=countif(HttpStatusCode == 200) by bin(TimeGenerated, 5m)
    ```
+
+3. Compare equal periods of normal and higher request volume for the same
+   secret. Keep the cache lifetime and client count constant. Wait for log
+   ingestion. If the initial read is missing, the result is inconclusive.
+   For an approved legacy setting, use the equivalent fields in
+   `AzureDiagnostics`. Expect reads to follow cache refreshes rather than
+   individual requests (KV-REQ-011). Investigate repeated reads or failures.
 
 ## Recover a deleted vault
 
@@ -310,7 +324,7 @@ incident. Recovery works only within the retention period.
 2. Find it. Expected: the vault is listed with a purge date in the future.
 
    ```sh
-   az keyvault list-deleted --subscription <subscription-id> --resource-type vault
+   az keyvault list-deleted --subscription <subscription-id>
    ```
 
 3. Recover it. Expected: `az keyvault show` returns the vault.
@@ -412,7 +426,7 @@ vault.
 
 [Reliability in Key Vault](https://learn.microsoft.com/en-us/azure/reliability/reliability-key-vault):
 
-- **Zone:** redundancy is automatic. Reads have little or no downtime. Writes
+- **Zone:** redundancy is automatic in regions with availability zones. Reads have little or no downtime. Writes
   might be temporarily unavailable. Retry, because there is no failover step.
 - **Region, paired in the same geography:** only Microsoft triggers failover,
   after a significant delay and on a best-effort basis. The vault might be
@@ -502,8 +516,12 @@ Tools you do not know about are not found by this check.
 1. Confirm no consumer or encryption dependency remains, using the vault record
    and audit logs. Get approval.
 2. Apply with `lock = null` after reviewing the plan.
-3. Review a destroy plan, then destroy. Expected: the vault appears in the
-   deleted list.
+3. Confirm the subscription, resource group, vault ID and Terraform state.
+   Save a destroy plan and check every removal against the authorised scope.
+   Stop if it includes a shared resource or any unexpected change.
+   Apply only the saved plan you reviewed. Protect the plan as sensitive data.
+4. Confirm the intended vault appears in the deleted list. Record the scheduled
+   purge date. Investigate any unexpected removal immediately.
 
 Deleting or destroying the vault soft-deletes it. With purge protection it stays
 recoverable, and its name stays taken, until retention ends.
