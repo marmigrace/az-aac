@@ -17,6 +17,9 @@ requirements:
     basis: "our-choice"
     waf: ["SE:06","PE:03"]
     source: "https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-how-it-works"
+    proven_by:
+      - architecture/patterns/networking/edge-global.md
+      - architecture/runbooks/edge-traffic-management.md
     gap: "Scope: Front Door Standard/Premium and Traffic Manager. DNS routing does not provide proxy inspection. Sampled source review only. Full factual review, independent acceptance and implementation verification remain open."
   - id: EDGE-STD-002
     topic: "network"
@@ -28,6 +31,9 @@ requirements:
     waf: ["SE:06"]
     source: "https://learn.microsoft.com/en-us/azure/frontdoor/origin-security"
     when: "Front Door reaches the origin over a public path."
+    proven_by:
+      - architecture/patterns/networking/edge-global.md
+      - architecture/runbooks/edge-traffic-management.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: EDGE-STD-003
     topic: "network"
@@ -39,6 +45,9 @@ requirements:
     waf: ["SE:06","SE:05"]
     source: "https://learn.microsoft.com/en-us/azure/frontdoor/origin-security"
     when: "The public origin uses Front Door source filtering."
+    proven_by:
+      - architecture/patterns/networking/edge-global.md
+      - architecture/runbooks/edge-traffic-management.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: EDGE-STD-004
     topic: "network"
@@ -49,6 +58,9 @@ requirements:
     basis: "our-choice"
     waf: ["SE:06","PE:03"]
     when: "Private Front Door origins are required."
+    proven_by:
+      - architecture/patterns/networking/edge-global.md
+      - architecture/runbooks/edge-traffic-management.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: EDGE-STD-005
     topic: "identity"
@@ -58,6 +70,9 @@ requirements:
     verify: "Review profile, DNS, certificate and origin permissions."
     basis: "our-choice"
     waf: ["SE:05"]
+    proven_by:
+      - architecture/patterns/networking/edge-global.md
+      - architecture/runbooks/edge-traffic-management.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: EDGE-STD-006
     topic: "encryption"
@@ -68,6 +83,9 @@ requirements:
     basis: "our-choice"
     waf: ["SE:07"]
     when: "The deployed service is an HTTP proxy carrying protected application traffic."
+    proven_by:
+      - architecture/patterns/networking/edge-global.md
+      - architecture/runbooks/edge-traffic-management.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: EDGE-STD-007
     topic: "encryption"
@@ -78,6 +96,9 @@ requirements:
     basis: "our-choice"
     waf: ["SE:07","RE:07"]
     when: "The edge path uses TLS certificates."
+    proven_by:
+      - architecture/patterns/networking/edge-global.md
+      - architecture/runbooks/edge-traffic-management.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: EDGE-STD-008
     topic: "resilience"
@@ -87,7 +108,12 @@ requirements:
     verify: "Record normal, degraded and unavailable probe outcomes."
     basis: "our-choice"
     waf: ["RE:07","RE:10"]
-    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+    proven_by:
+      - architecture/patterns/networking/edge-global.md
+      - architecture/runbooks/edge-traffic-management.md
+      - infra/terraform/modules/networking/edge-traffic-management/tests/baseline.tftest.hcl
+    set_by: infra/terraform/modules/networking/edge-traffic-management
+    gap: "The plan checks the HTTPS probe and response range. Validate the site readiness contract and observe DNS during a failure."
   - id: EDGE-STD-009
     topic: "recovery"
     level: "must"
@@ -97,6 +123,9 @@ requirements:
     basis: "our-choice"
     waf: ["RE:09","RE:08"]
     source: "https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-how-it-works"
+    proven_by:
+      - architecture/patterns/networking/edge-global.md
+      - architecture/runbooks/edge-traffic-management.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: EDGE-STD-010
     topic: "monitoring"
@@ -106,6 +135,9 @@ requirements:
     verify: "Verify supported logs and alerts at the monitored destination."
     basis: "our-choice"
     waf: ["OE:07","SE:10"]
+    proven_by:
+      - architecture/patterns/networking/edge-global.md
+      - architecture/runbooks/edge-traffic-management.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: EDGE-STD-011
     topic: "threat"
@@ -122,6 +154,9 @@ requirements:
       source: "our-choice"
       note: "Use blocking after controlled tuning."
     exception: "Time-bound tuning in detection mode requires a risk owner, monitoring and an agreed return to prevention."
+    proven_by:
+      - architecture/patterns/networking/edge-global.md
+      - architecture/runbooks/edge-traffic-management.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: EDGE-STD-012
     topic: "threat"
@@ -138,6 +173,9 @@ requirements:
       input: "personalised_route_caching"
       source: "our-choice"
       note: "Prevent cross-user response reuse."
+    proven_by:
+      - architecture/patterns/networking/edge-global.md
+      - architecture/runbooks/edge-traffic-management.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: EDGE-STD-013
     topic: "lifecycle"
@@ -149,6 +187,9 @@ requirements:
     waf: ["OE:11","PE:03"]
     source: "https://learn.microsoft.com/en-us/azure/frontdoor/origin-security"
     when: "Front Door is selected."
+    proven_by:
+      - architecture/patterns/networking/edge-global.md
+      - architecture/runbooks/edge-traffic-management.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: EDGE-STD-014
     topic: "change"
@@ -158,6 +199,9 @@ requirements:
     verify: "Record reviewed diff, rollback plan and fresh origin and client tests."
     basis: "our-choice"
     waf: ["OE:11","SE:11"]
+    proven_by:
+      - architecture/patterns/networking/edge-global.md
+      - architecture/runbooks/edge-traffic-management.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: EDGE-STD-015
     topic: "cost"
@@ -167,4 +211,7 @@ requirements:
     verify: "Reconcile measured traffic, origin load and required features with the estimate."
     basis: "our-choice"
     waf: ["CO:02","CO:07","PE:02"]
+    proven_by:
+      - architecture/patterns/networking/edge-global.md
+      - architecture/runbooks/edge-traffic-management.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."

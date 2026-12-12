@@ -13,7 +13,7 @@ Use the single AzureRM API policy resource. A base gateway module would duplicat
 Use Terraform 1.11 or later within 1.x and the example lock for AzureRM 4.81.0. Check the [pattern](../../../../../architecture/patterns/ai/gateway-standard.md) before choosing this configuration.
 
 - Supply `api_management_id` and `api_name` for an internal classic Premium service or Developer lab. Confirm one isolated HTTPS POST operation, no existing local policy and no other users.
-- The example verifies the subscription. Other callers must bind the provider to the same subscription as the resource ID. AzureRM receives the group and service names, not the full parent ID.
+- Bind the AzureRM provider to the subscription in the parent service ID. The module reads the provider configuration and rejects a mismatch before managing the policy. Protect the provider identifiers in state.
 - Verify Microsoft.ApiManagement registration, permission to manage the child policy only and the base service's inherited locks. Reject conflicting inherited backend identifiers or operation overrides.
 - Set `tenant_id`, `client_id` and `audience` to GUIDs. Require the application role `AI.Invoke` and the app-only token claim `idtyp=app`.
 - Set `backend_host` to an owner-verified Azure OpenAI host, `deployment_name` to the approved deployment and `api_version` to a supported stable date. A suffix check cannot verify ownership.

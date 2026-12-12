@@ -1,34 +1,26 @@
-# Shared changes for the integration owner
+# Integration record and independent review
 
-The [field proposals](register-changes.yaml) describe additions to existing rows on `de64718`. This file is a change list only.
-Read the [results](validation.md) before integrating. No shared file has changed in this draft.
-Reconcile other branches against current main first. Stop on changed meanings, existing values that differ or a missing key.
-Keep comments, aliases, approval records, exception text, review dates and the existing order.
+This repair registers the six services delivered in [PR #214](https://github.com/marmigrace/az-aac/pull/214).
+The [comparison base at 287ae91](https://github.com/marmigrace/az-aac/commit/287ae91851182251bb84e140ca455f4098c6b24b) also includes the separate workload changes in PR #212.
+The [field list](register-changes.yaml) records this batch. Use the shared registers for subsequent changes. Do not apply the list a second time.
 
-## Register edits
+## Integrated changes
 
-| Destination | Select | Proposed change |
-| --- | --- | --- |
-| `architecture/resource-coverage.yaml` | `resources[].name` | Union the pattern paths, set the matching module and runbook. Keep current priorities, groups, `kit` and `azure_proof`. |
-| `architecture/pattern-catalogue.yaml` | `patterns[].name` | Set the four listed fields. Use `guidance` while verification remains open. Explain the optional Foundry model and existing API parent in the catalogue context. |
-| `architecture/standards/all-resources/coverage.yaml` | `services[domain/slug][GR-ID]` | Add the six module keys from the proposal under `services`. Two GR-001 entries are partial. The other 16 entries record missing checks. |
-| `architecture/standards/<slug>.yaml` | `requirements[].id` under each path in `standards` | Union `proven_by` links with current artefacts. Set `set_by` for 19 configured aspects only. Set `checked_by` to GR-001 for FND-STD-001 and SEA-STD-001 only. Keep the remaining operator checks. |
-| `sources/registry.yaml` | Match the normalised URL in `sources` and `candidates` | Extend `cited_in` for 28 existing entries. Add 39 missing entries under `candidates`, with `url` and `cited_in` only. Recheck for duplicates before adding. Only a person can approve a source. |
+| Register | Change and evidence boundary |
+| --- | --- |
+| [Resource coverage](../../../architecture/resource-coverage.yaml) | Six pattern, module and runbook links. No kit, priority, approval or Azure proof was added. |
+| [Pattern catalogue](../../../architecture/pattern-catalogue.yaml) | Six existing entries now link to scoped examples. Each retains guidance maturity. The gateway policy depends on the existing API Management service. |
+| [Guardrail coverage](../../../architecture/standards/all-resources/coverage.yaml) | Eighteen entries. GR-001 checks only public access on Foundry and Search. Sixteen entries have no dedicated policy check. |
+| [Standards](../../../architecture/standards/README.md) | All 79 requirements link to their pattern and runbook. Sixteen configured aspects have positive plan assertions. The [trace](requirements.md) separates implementation from operator evidence. |
+| [Source register](../../../sources/registry.yaml) | Extended 28 existing citation lists and added 39 candidates. Approval status, previous dates and existing references are unchanged. |
 
-Use `module` for all six proposed entries. Each module owns settings in its primary standard, including the AI policy on an existing API.
-The newer `supporting_module` field is for a component that does not own the service standard. The traceability check skips those components.
+Each example owns settings in its primary standard. Even the policy-only module remains in the traceability check.
+Selecting a safety policy does not approve a model change. An empty deployment inventory does not attribute costs.
+The API admission counter still needs independent latency, error and consumer telemetry.
 
-The artefact links identify where to inspect an implementation. They carry no execution or acceptance status.
-Compare each row with the [requirement trace](requirements.md), including its operating procedure and pattern exclusions.
-The private access controls check a public access setting. Private endpoint approval, DNS and client reachability still need proof.
+## Reference architectures and variants
 
-## Navigation and generated pages
-
-1. Add the proposed pattern links in `architecture/patterns/networking/README.md`, `architecture/patterns/compute/README.md` and `architecture/patterns/ai/README.md`. Add the corresponding entries in `architecture/runbooks/README.md` and `infra/terraform/modules/README.md`.
-2. In `architecture/reference-architectures/`, review each introduction and implementation link against the narrow variants below. Keep maturity and proof separate.
-3. Regenerate once after combining batches. Run the three commands below from the repository root. Check the six service pages in `architecture/standards/`, `architecture/pattern-catalogue.md`, `COVERAGE.md`, the root `README.md` and the four summary and domain charts under `assets/coverage/`.
-
-| Reference architecture below that directory | Link to this variant |
+| Reference architecture under `architecture/reference-architectures/` | Link to this variant |
 | --- | --- |
 | `networking/hybrid-connectivity-platform.md` | [Active-active gateway only](../../../architecture/patterns/networking/hybrid-standard.md) |
 | `networking/edge-connectivity-traffic-management-platform.md` | [Traffic Manager priority DNS](../../../architecture/patterns/networking/edge-global.md) |
@@ -37,15 +29,38 @@ The private access controls check a public access setting. Private endpoint appr
 | `ai/azure-ai-search-platform.md` | [Search service for push ingestion](../../../architecture/patterns/ai/search-standard.md) |
 | `ai/azure-ai-gateway-platform.md` | [Policy on one existing API](../../../architecture/patterns/ai/gateway-standard.md) |
 
+## Review required before merge
+
+The reviewer needs to compare the wording, inheritance, resource settings, positive and negative tests, runbook checks and exclusions for each service.
+Use the three linked artefacts in each row. Check against the integrated commit. Record unresolved findings before accepting any item.
+
+| Standard | Pattern | Module | Runbook |
+| --- | --- | --- | --- |
+| [Hybrid VPN gateway](../../../architecture/standards/hybrid-connectivity.yaml) | [Pattern](../../../architecture/patterns/networking/hybrid-standard.md) | [Module](../../../infra/terraform/modules/networking/hybrid-connectivity/README.md) | [Runbook](../../../architecture/runbooks/hybrid-connectivity.md) |
+| [Edge DNS traffic management](../../../architecture/standards/edge-traffic-management.yaml) | [Pattern](../../../architecture/patterns/networking/edge-global.md) | [Module](../../../infra/terraform/modules/networking/edge-traffic-management/README.md) | [Runbook](../../../architecture/runbooks/edge-traffic-management.md) |
+| [Azure Virtual Desktop](../../../architecture/standards/virtual-desktop.yaml) | [Pattern](../../../architecture/patterns/compute/virtualdesktop-standard.md) | [Module](../../../infra/terraform/modules/compute/virtual-desktop/README.md) | [Runbook](../../../architecture/runbooks/virtual-desktop.md) |
+| [Microsoft Foundry](../../../architecture/standards/microsoft-foundry.yaml) | [Pattern](../../../architecture/patterns/ai/foundry-standard.md) | [Module](../../../infra/terraform/modules/ai/microsoft-foundry/README.md) | [Runbook](../../../architecture/runbooks/microsoft-foundry.md) |
+| [AI Search](../../../architecture/standards/ai-search.yaml) | [Pattern](../../../architecture/patterns/ai/search-standard.md) | [Module](../../../infra/terraform/modules/ai/ai-search/README.md) | [Runbook](../../../architecture/runbooks/ai-search.md) |
+| [AI gateway policy](../../../architecture/standards/ai-gateway.yaml) | [Pattern](../../../architecture/patterns/ai/gateway-standard.md) | [Module](../../../infra/terraform/modules/ai/ai-gateway/README.md) | [Runbook](../../../architecture/runbooks/ai-gateway.md) |
+
+The six pattern reviews and twelve module and runbook reviews remain open.
+No review fingerprint, pending list, control rule, CI workflow or live deployment was changed.
+After independent review, follow the repository process for each reviewed path in `scripts/requirements_reviewed.json`.
+Check for intervening changes before recording an acceptance.
+
+## Reproduce the integration checks
+
+Regenerate only after changing a register. Review the resulting pages and the coverage charts before running the checks.
+
 ```sh
 python3 scripts/check_resource_standards.py --write
 python3 scripts/check_pattern_catalogue.py --write
 python3 scripts/check_resource_coverage.py --write
+python3 scripts/check_guardrail_coverage.py
+python3 scripts/check_pattern_standards.py
+python3 scripts/check_traceability.py
 ```
 
-## Reviews and later proof
-
-- Use the exact pattern, module and runbook paths in the first section of the proposal as the 18 review targets in `scripts/requirements_reviewed.json`. Have an independent reviewer compare each with the wording on the integrated commit and follow the repository review process. Do not copy hashes or add exclusions.
-- Keep `infra/tests/azure/lib.sh` and its `SERVICES` list, `config.sh`, `run.sh`, workflow choices and proof fields unchanged. No automated Azure kit is ready. A later approved kit needs its own `infra/tests/azure/<slug>/service.sh`, isolated inputs, scoped teardown and evidence checks. Review the [read-back mappings](readback/) before installing any as `as-built.yaml`. Keep API policy evidence manual.
-- Leave `infra/terraform/environments/reference-landing-zone/` unchanged. Only that composition may later connect the approved subnet, addresses, private network, host IDs or API parent to these modules. Never create a second shared service. Confirm interfaces and ownership with the foundation, APIM and VM owners before wiring.
-- Run the repository checks again, including the two wording checks and all native Terraform tests. Resolve outstanding items in the [deployment handover](claude-handover.md) before seeking live approval.
+Keep the landing zone, Azure test harness, workflow choices and proof fields unchanged.
+Each future kit needs separate scope, a safe teardown and owner agreement.
+Use the [read-back drafts](readback/) and the [deployment handover](claude-handover.md) to identify remaining work.

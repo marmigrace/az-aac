@@ -50,6 +50,14 @@ class PolicyContract(unittest.TestCase):
             "resource": "https://cognitiveservices.azure.com", "ignore-error": "false",
         })
 
+    def test_aig_std_004_secure_transport_and_no_local_logging(self):
+        backend = self.inbound.find("set-backend-service")
+        self.assertTrue(backend.get("base-url").startswith("https://"))
+        self.assertEqual(self.inbound.find("rewrite-uri").get("copy-unmatched-params"), "false")
+        for node in self.root.iter():
+            self.assertNotIn(node.tag, {"trace", "log-to-eventhub", "send-request", "send-one-way-request"})
+        self.assertNotIn(".body", self.xml.lower())
+
     def test_aig_std_005_pinned_route(self):
         self.assertEqual(self.inbound.find("set-backend-service").attrib, {"base-url": "https://lab.openai.azure.com"})
         self.assertEqual(self.inbound.find("rewrite-uri").attrib, {

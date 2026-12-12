@@ -17,7 +17,10 @@ requirements:
     basis: "our-choice"
     waf: ["SE:06"]
     exception: "Where private access is unsupported or public access is essential, obtain the GR-001 exception with compensating controls, approver and review date."
-    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+    proven_by:
+      - architecture/patterns/ai/gateway-standard.md
+      - architecture/runbooks/ai-gateway.md
+    gap: "Policy attachment cannot restrict the direct provider path. Check network and model permissions with the backend owner."
   - id: AIG-STD-002
     topic: "identity"
     level: "must"
@@ -26,7 +29,13 @@ requirements:
     verify: "Inspect authentication policy and denied unauthenticated requests."
     basis: "our-choice"
     waf: ["SE:05"]
-    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+    proven_by:
+      - architecture/patterns/ai/gateway-standard.md
+      - architecture/runbooks/ai-gateway.md
+      - infra/terraform/modules/ai/ai-gateway/tests/baseline.tftest.hcl
+      - infra/terraform/modules/ai/ai-gateway/tests/check_policy.py
+    set_by: infra/terraform/modules/ai/ai-gateway
+    gap: "Check the effective inherited policy and demonstrate token rejection before backend contact."
   - id: AIG-STD-003
     topic: "identity"
     level: "must"
@@ -35,7 +44,13 @@ requirements:
     verify: "Inspect backend role scope, credential storage and rotation evidence."
     basis: "our-choice"
     waf: ["SE:05","SE:09"]
-    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+    proven_by:
+      - architecture/patterns/ai/gateway-standard.md
+      - architecture/runbooks/ai-gateway.md
+      - infra/terraform/modules/ai/ai-gateway/tests/baseline.tftest.hcl
+      - infra/terraform/modules/ai/ai-gateway/tests/check_policy.py
+    set_by: infra/terraform/modules/ai/ai-gateway
+    gap: "The policy requests a managed identity token. Verify the scope of the backend grant and denial without that identity."
   - id: AIG-STD-004
     topic: "encryption"
     level: "must"
@@ -44,7 +59,13 @@ requirements:
     verify: "Verify encrypted transport, logging redaction and authorised diagnostic access."
     basis: "our-choice"
     waf: ["SE:07","SE:03"]
-    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+    proven_by:
+      - architecture/patterns/ai/gateway-standard.md
+      - architecture/runbooks/ai-gateway.md
+      - infra/terraform/modules/ai/ai-gateway/tests/baseline.tftest.hcl
+      - infra/terraform/modules/ai/ai-gateway/tests/check_policy.py
+    set_by: infra/terraform/modules/ai/ai-gateway
+    gap: "The child uses HTTPS without local body capture. Inspect inherited policies and all diagnostic destinations for disclosure."
   - id: AIG-STD-005
     topic: "resilience"
     level: "must"
@@ -53,7 +74,13 @@ requirements:
     verify: "Inspect backend map, approved regions and tested outage behaviour."
     basis: "our-choice"
     waf: ["RE:03","RE:05"]
-    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+    proven_by:
+      - architecture/patterns/ai/gateway-standard.md
+      - architecture/runbooks/ai-gateway.md
+      - infra/terraform/modules/ai/ai-gateway/tests/baseline.tftest.hcl
+      - infra/terraform/modules/ai/ai-gateway/tests/check_policy.py
+    set_by: infra/terraform/modules/ai/ai-gateway
+    gap: "The child specifies one route. Test for inherited retries, substitutions and unexpected redirects during failure."
   - id: AIG-STD-006
     topic: "recovery"
     level: "must"
@@ -62,6 +89,9 @@ requirements:
     verify: "Inspect source-controlled policies and a tested rollback or rebuild."
     basis: "our-choice"
     waf: ["RE:09","OE:05"]
+    proven_by:
+      - architecture/patterns/ai/gateway-standard.md
+      - architecture/runbooks/ai-gateway.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: AIG-STD-007
     topic: "monitoring"
@@ -71,7 +101,12 @@ requirements:
     verify: "Inspect telemetry dimensions, alert delivery and representative requests."
     basis: "our-choice"
     waf: ["OE:07","PE:04"]
-    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+    proven_by:
+      - architecture/patterns/ai/gateway-standard.md
+      - architecture/runbooks/ai-gateway.md
+      - infra/terraform/modules/ai/ai-gateway/tests/baseline.tftest.hcl
+      - infra/terraform/modules/ai/ai-gateway/tests/check_policy.py
+    gap: "The child emits admitted requests by API. Correlate the sole client with usage, latency, gateway errors and alerts at the service."
   - id: AIG-STD-008
     topic: "threat"
     level: "must"
@@ -80,6 +115,10 @@ requirements:
     verify: "Inspect negative tests for routing, limits and credential handling."
     basis: "our-choice"
     waf: ["SE:11"]
+    proven_by:
+      - architecture/patterns/ai/gateway-standard.md
+      - architecture/runbooks/ai-gateway.md
+      - infra/terraform/modules/ai/ai-gateway/tests/check_policy.py
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: AIG-STD-009
     topic: "lifecycle"
@@ -90,6 +129,9 @@ requirements:
     basis: "our-choice"
     waf: ["PE:03"]
     source: "https://learn.microsoft.com/en-us/azure/api-management/genai-gateway-capabilities"
+    proven_by:
+      - architecture/patterns/ai/gateway-standard.md
+      - architecture/runbooks/ai-gateway.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: AIG-STD-010
     topic: "change"
@@ -99,6 +141,9 @@ requirements:
     verify: "Inspect reviewed policy diff and regression results."
     basis: "our-choice"
     waf: ["OE:11"]
+    proven_by:
+      - architecture/patterns/ai/gateway-standard.md
+      - architecture/runbooks/ai-gateway.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: AIG-STD-011
     topic: "cost"
@@ -108,7 +153,13 @@ requirements:
     verify: "Inspect applicable policies and test enforcement, including streaming and retries."
     basis: "our-choice"
     waf: ["CO:04","PE:02"]
-    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+    proven_by:
+      - architecture/patterns/ai/gateway-standard.md
+      - architecture/runbooks/ai-gateway.md
+      - infra/terraform/modules/ai/ai-gateway/tests/baseline.tftest.hcl
+      - infra/terraform/modules/ai/ai-gateway/tests/check_policy.py
+    set_by: infra/terraform/modules/ai/ai-gateway
+    gap: "The policy sets request windows for one client. Test distributed enforcement, retries, streaming and token spend."
   - id: AIG-STD-012
     topic: "cost"
     level: "must"
@@ -117,4 +168,7 @@ requirements:
     verify: "Inspect usage reports and billing reconciliation with accountable owners."
     basis: "our-choice"
     waf: ["CO:03"]
+    proven_by:
+      - architecture/patterns/ai/gateway-standard.md
+      - architecture/runbooks/ai-gateway.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."

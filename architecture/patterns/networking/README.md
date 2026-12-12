@@ -8,6 +8,8 @@ Choose the network boundary and the assurance you need before using an example.
 | A shared hub | [Hub and spoke](hub-spoke-platform.md) | The [root](../../../infra/terraform/environments/reference-landing-zone/README.md) creates peerings. Verify routes, controls and clients. |
 | Inspected traffic between spokes | [Firewall guidance](firewall-standard.md) | Review the NSG, route table, policy and firewall examples separately. Forwarding is blocked. Effective routing and inspection need live tests. |
 | Private service access | [Private Link and DNS](privatelink-standard.md) | The [DNS](../../../infra/terraform/examples/private-dns-zone/README.md) and [registry endpoint](../../../infra/terraform/examples/private-endpoint/README.md) examples run separately. Verify approval, name resolution, authorised pulls and denials. |
+| A redundant gateway for a site | [Hybrid connectivity](hybrid-standard.md) | Confirm both tunnels, approved routes, remaining capacity and recovery with the site owner. |
+| DNS selection between two sites | [Edge traffic management](edge-global.md) | Confirm both origins, certificates, cache expiry, failure and recovery. |
 
 See the [network foundations handover](../../../docs/architecture/network-foundations/README.md) for test scope and integration steps.
 

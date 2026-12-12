@@ -10,7 +10,8 @@ review_by: 2027-06-08
 This design connects your own networks outside Azure to Azure virtual networks.
 It uses a virtual private network (VPN), Azure ExpressRoute, or both.
 ExpressRoute is a private connection to Microsoft that does not cross the public
-internet. The design is guidance only. Nothing here is built or tested.
+internet. The [VPN gateway pattern](../../patterns/networking/hybrid-standard.md)
+covers one Azure gateway. The end-to-end connection remains untested in Azure.
 
 - **Use it** if you run, or ask for, a shared connection between an external
   network and Azure.
@@ -26,7 +27,7 @@ internet. The design is guidance only. Nothing here is built or tested.
 
 | Field | Value |
 | --- | --- |
-| Maturity | Guidance; not deployable |
+| Maturity | Guidance. Gateway example only. No live proof. |
 | Version | 0.1 |
 | Domain | Networking; security, management and governance dependencies |
 | Owner | Network platform owner recommended; appointment unverified |
@@ -87,8 +88,10 @@ addresses are specified here.
 
 ## Start here
 
-No Terraform or pattern builds a gateway or circuit in this repository. The steps
-below use Microsoft's how-to guides.
+The [isolated example](../../../infra/terraform/examples/hybrid-connectivity/README.md)
+configures a route-based, active-active VPN gateway with dynamic route exchange disabled.
+It leaves peer configuration, connections, route changes and ExpressRoute circuits to their owners.
+Use the steps below to plan the wider service. A live test needs separate approval.
 
 1. Confirm the [applicability](#applicability-and-boundaries) conditions and name
    the owners.
@@ -117,8 +120,10 @@ Ask the external network team for:
 Build in this order ([site-to-site tutorial](https://learn.microsoft.com/en-us/azure/vpn-gateway/tutorial-site-to-site-portal),
 HYC-SRC-013):
 
-1. Create `GatewaySubnet` in the hub virtual network. Use /27 or larger.
+1. Ask the hub owner to supply `GatewaySubnet`. Use /27 or larger.
+   [HUB-STD-010](../../standards/hub-spoke-platform.md) recommends /26 or larger for growth.
 2. Create the VPN gateway. This can take 45 minutes or more.
+   The example stops here. Authorise the remaining steps separately.
 3. Create a local network gateway. It describes the on-premises device and ranges.
 4. Have the external network team configure their device. This is a manual step
    on their side. Share the key through an approved secret channel.
@@ -207,17 +212,18 @@ confirm.
 
 | Requirement ID | Platform requirement and source ID | Target or acceptance criteria | Design, decision and pattern links | Validation and evidence |
 | --- | --- | --- | --- | --- |
-| HYC-REQ-001 | Offer a bounded hybrid interface (HYC-SRC-001, 003). | Eligibility and contract TBD. | HYC-DEC-001; [VNet pattern](../../patterns/networking/virtual-network.md) is a dependency only. | Network owner: verify provider hand-off and connectivity. Evidence missing. |
+| HYC-REQ-001 | Offer a bounded hybrid interface (HYC-SRC-001, 003). | Eligibility and contract TBD. | HYC-DEC-001. The [gateway pattern](../../patterns/networking/hybrid-standard.md) needs an existing [network](../../patterns/networking/virtual-network.md). | Network owner: verify provider hand-off and connectivity. Evidence missing. |
 | HYC-REQ-002 | Restrict paths to approved flows (HYC-SRC-002). | GR-001 flow approvals. Actual matrix TBD. | HYC-DEC-002; inspection companion. | Network/security: test forward, return, denied and bypass paths. Missing. |
 | HYC-REQ-003 | Protect transit and operational data (HYC-SRC-002). | GR-002 approved encrypted transport and applicable data protection. Baseline and exceptions TBD. | HYC-DEC-003; endpoint and key ownership external. | Security/consumer: verify each segment and endpoint. Missing. |
-| HYC-REQ-004 | Operate and recover the shared connection (HYC-SRC-001). | SLO, support and recovery criteria TBD. | HYC-DEC-004; operations below. | Operations/provider: failure and restoration exercises missing. |
-| HYC-REQ-005 | Manage capacity, cost and allocation (HYC-SRC-001, 002). | Traffic, headroom and budget TBD. GR-003 tags where supported. | HYC-DEC-004; no hybrid pattern document yet. | Network/FinOps: measure and reconcile allocation. Evidence missing. |
+| HYC-REQ-004 | Operate and recover the shared connection (HYC-SRC-001). | SLO, support and recovery criteria TBD. | HYC-DEC-004. [Gateway operations](../../runbooks/hybrid-connectivity.md) and site owner procedures. | Operations/provider: failure and restoration exercises missing. |
+| HYC-REQ-005 | Manage capacity, cost and allocation (HYC-SRC-001, 002). | Traffic, headroom and budget TBD. GR-003 tags where supported. | HYC-DEC-004. Check [gateway sizing and charges](../../patterns/networking/hybrid-standard.md) with the site owner. | Network/FinOps: measure and reconcile allocation. Evidence missing. |
 
 | Artefact or record and stable ID | Version or revision | Provenance and source of truth | Related IDs and links | Owner and verification |
 | --- | --- | --- | --- | --- |
 | HYC-REQ-001–005, HYC-DEC-001–004 | Design 0.1 | This document; program and guardrails above. Approval record unknown. | Requirements, decisions and lifecycle tables. | Network owner to confirm. |
 | ADR-0001 | 2026-12-07 | [ADR](../../standards/decisions/0001-hub-spoke-private-link-networking.md), Recommended. Does not decide hybrid transport. | HYC-DEC-001–002. | Architecture owner; acceptance missing. |
 | VNet pattern and component | Pattern 0.1; working revision unknown. | [Pattern](../../patterns/networking/virtual-network.md), buildable. [Module](../../../infra/terraform/modules/networking/virtual-network/README.md) and [root](../../../infra/terraform/examples/virtual-network/README.md) exist. | HYC-REQ-001; no gateway integration. | Repository/engineering owners record tested revision. |
+| networking-hybrid-standard | Guidance 0.1 | [Hybrid connectivity standard](../../standards/hybrid-connectivity.md) and [gateway pattern](../../patterns/networking/hybrid-standard.md) | HYC-REQ-001–005. VPN gateway configuration only. | Network and site owners must verify both tunnels. |
 | GR-001–003 | Guardrail files; revision unknown. | Intent is in HYC-SRC-002. [VNet control notes](../../../infra/policy-as-code/VNet.md) are partial and separate. | HYC-REQ-002–003, 005. | Policy owner to record applicable scope and evidence. |
 
 ## Platform architecture
@@ -408,7 +414,8 @@ both directions and confirm the backup carries the required workload volume.
 
 ### Components, standards and interfaces
 
-No VPN Gateway or ExpressRoute resource standard exists yet. The
+Use the [hybrid connectivity standard](../../standards/hybrid-connectivity.md)
+for VPN and ExpressRoute decisions. The
 [Virtual Network standard](../../standards/virtual-network.md) and the
 all-resources guardrails apply.
 
@@ -527,14 +534,13 @@ identified. The security owner is to lead one.
 
 ## Pattern selection
 
-The [pattern catalogue](../../pattern-catalogue.md) lists
-`networking-hybrid-standard` as planned, with no pattern document or Terraform
-root.
+Choose `networking-hybrid-standard` in the [pattern catalogue](../../pattern-catalogue.md)
+for the Azure side of a single-site VPN. Check provider and peer dependencies separately.
 
 | Requirement ID | Pattern and readiness | Platform role and fit | Dependencies, parameters, variant or gap |
 | --- | --- | --- | --- |
 | HYC-REQ-001–003 | [VNet pattern](../../patterns/networking/virtual-network.md), buildable. | One VNet and its listed subnets only; no hybrid path. | Reserve addresses and separately design gateways, routes and rules. |
-| HYC-REQ-001, 004–005 | Hybrid pattern planned, not written. No provider or failover pattern. | Platform owns end-to-end integration. | Engineering/network owners define component, variants, tests and operational contract. |
+| HYC-REQ-001, 004–005 | [Active-active gateway](../../patterns/networking/hybrid-standard.md), offline guidance. | Platform owns the Azure gateway. The site team owns the remote peer. | Check capacity, cost and failure of each tunnel. A second transport or carrier circuit needs a separate design. |
 
 ## Well-Architected Framework and evidence
 
@@ -563,7 +569,7 @@ Cost drivers, without prices:
 
 | Activity | Platform responsibility | Consumer or dependency responsibility | Evidence or action |
 | --- | --- | --- | --- |
-| Onboarding | Review address, flow, route, encryption and capacity requests. | External/provider and consumer owners supply contacts, approved needs and representative test points. | Contract and onboarding runbook missing. |
+| Onboarding | Review address, flow, route, encryption and capacity requests. | External/provider and consumer owners supply contacts, approved needs and representative test points. | Agree the service contract. Check [gateway prerequisites](../../runbooks/hybrid-connectivity.md#prerequisites) and record the peer handover. |
 | Operations | Monitor connection, routes and capacity; coordinate incidents and recovery. | Provider handles its segment; consumers validate workload recovery. | Alerts, support hours and exercises missing. |
 | Change and transition | Assess affected routes, versions, interfaces and controls; stage changes and set rollback triggers. | Provider and consumers test and approve dependencies. | Migration and rollback feasibility unverified. Stop and escalate if unsafe. |
 | Exceptions and deprecation | Track approval, expiry, notice and dependency inventory. | Risk owner accepts exceptions; consumers migrate. | Approval, notice and support period missing. |
@@ -574,7 +580,13 @@ Cost drivers, without prices:
 | Requirement ID | Pattern and component | Deployment root | Inputs, dependencies and version | Validation evidence, status and owner |
 | --- | --- | --- | --- | --- |
 | HYC-REQ-001, 005 | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md), network dependency only. | [Single-service root](../../../infra/terraform/examples/virtual-network/README.md). | Existing resource group, approved address allocation and tags; Terraform 1.9+, AzAPI 2.x and AzureRM 4.x per root; tested revision unknown. | The [VNet run](../../../infra/tests/azure/virtual-network/evidence-2026-12-11.md) included no hybrid gateway. |
-| HYC-REQ-001–005 | Hybrid gateway, routes and integrated monitoring components not established. | [Landing-zone root](../../../infra/terraform/environments/reference-landing-zone/README.md) creates networks and peerings only. | Approved scope, provider hand-off and protected backend; state owner, locking, backup and recovery TBD. | No integration deployment or evidence; engineering/operations owners. |
+| HYC-REQ-001–005 | [VPN gateway module](../../../infra/terraform/modules/networking/hybrid-connectivity/README.md) | [Gateway example](../../../infra/terraform/examples/hybrid-connectivity/README.md) | Terraform `>= 1.11, < 2.0`, AzureRM 4.81.0. Supply a dedicated group, region, name, tags, gateway subnet and two static Standard public IPs. | [Mock tests](../../../infra/terraform/modules/networking/hybrid-connectivity/tests/baseline.tftest.hcl) cover the gateway plan. Network and site owners must verify connectivity, monitoring and recovery. |
+
+The [landing-zone root](../../../infra/terraform/environments/reference-landing-zone/README.md)
+creates networks and peerings. It does not attach the gateway.
+Do not apply the [spoke route tables](../../../infra/terraform/modules/networking/route-table/README.md)
+to `GatewaySubnet`. They disable route propagation.
+Agree state ownership, locking, backup and recovery before any authorised deployment.
 
 Cross-domain composition belongs only in the reference landing zone. Modules
 remain flat without sibling calls. Avoid local-state fallback or duplicate
@@ -586,8 +598,9 @@ resource ownership. Coordinate implementation with the repository owner.
 | HYC-REQ-003, GR-002: encryption | No hybrid transport check identified. | No hybrid transport rule/test identified. | Applicable definition and assignment unverified. | Verify actual segments and endpoints; security/policy owners. |
 | HYC-REQ-005, GR-003: tags | [VNet check](../../../infra/policy-as-code/checkov/vnet/checks/GR_003_vnet_tags.py), [tests](../../../infra/policy-as-code/checkov/vnet/tests/test_vnet.py). | [Rule](../../../infra/policy-as-code/opa/vnet/GR_003.rego), [tests](../../../infra/policy-as-code/opa/vnet/GR_003_test.rego). | [VNet definition](../../../infra/policy-as-code/azure-policy/vnet/GR-003-vnet-tags.json); assignment unverified. | VNet-only partial checks; [notes](../../../infra/policy-as-code/VNet.md); gateway/provider coverage missing. Policy/governance owners. |
 
-File existence is not proof of equivalent coverage, successful tests, Azure
-assignment or enforcement. Command, result, date and revision are missing.
+The [offline checks](../../../docs/architecture/connectivity-desktop-ai/validation.md)
+cover candidate configuration. Verify live policy assignments and enforcement separately.
+Record commands, results, dates and revisions for each path test.
 
 ## Promotion gates and acceptance
 
@@ -615,7 +628,7 @@ Independent reviews are separate. No acceptance is recorded.
 | --- | --- | --- | --- | --- | --- |
 | HYC-OPEN-001 | HYC-REQ-001, 004–005 | Contract, provider, region, targets and accountable owners unknown. | Network/repository owners | Agree requirements and decision rights; dated agreement missing. | Open |
 | HYC-OPEN-002 | HYC-DEC-002–003, GR-001–002 | Routes, encryption boundaries, threat model and residual risk unverified. | Network/security owners | Review each path; verify uncertain product behaviour against primary sources and retain assessment. | Open |
-| HYC-OPEN-003 | HYC-REQ-001–005, GR-001–003 | Hybrid patterns, resource standards, implementation, lifecycle controls and tests missing. | Engineering/policy owners via repository owner | Define contracts and record versioned results and coverage. | Open |
+| HYC-OPEN-003 | HYC-REQ-001–005, GR-001–003 | Validate the VPN gateway against the hybrid standard. Peer integration, carrier scope, guardrails and live tests remain open. | Engineering/policy owners via repository owner | Define contracts and record versioned results and coverage. | Open |
 | HYC-OPEN-004 | HYC-DEC-004 | Operations, recovery, cost allocation and independent reviews missing. | Operations/FinOps/architecture owners | Agree runbooks, evidence and promotion gates. | Open |
 | HYC-OPEN-005 | HYC-REQ-004 | Existing gateways, public IPs and Linux clients may be past [migration dates](#vpn-gateway-retirements-and-migrations). | Network owner | Dated inventory and migration record. | Open |
 
@@ -623,8 +636,10 @@ Independent reviews are separate. No acceptance is recorded.
 
 - [Networking selection guide](../../tech-select-guide/technology-selection-guide-networking.md),
   [networking patterns](../../patterns/networking/README.md) and the
-  [ADR catalogue](../../standards/decisions/README.md). A hybrid-specific service
-  guide and pattern are gaps.
+  [ADR catalogue](../../standards/decisions/README.md).
+- [Gateway runbook](../../runbooks/hybrid-connectivity.md) and
+  [test handover](../../../docs/architecture/connectivity-desktop-ai/claude-handover.md#hybrid-connectivity).
+  Provider arrangements need separate guidance.
 - [Older workload design](hub-spoke-landing-zone.md) is not this platform design.
   Related platform designs are linked under boundaries.
 - Microsoft Learn: HYC-SRC-004–023 above. [WAF pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars)

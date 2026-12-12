@@ -28,10 +28,11 @@ Deleting a referenced profile can strand aliases. Cached responses can continue 
 ## Prerequisites
 
 Confirm direct access is intentional. Obtain consent for automatic probes on both test names, plus a separate approval for public exposure.
-Verify write privileges on certificates, sites, profile and DNS separately (EDGE-STD-001, EDGE-STD-005).
+Record the GR-001 reason for public access, compensating controls, approver and review or expiry date.
+Limit deployment writes to the lab profile and its endpoints. Verify the site and certificate owners separately. Do not grant the lab identity DNS zone write access (EDGE-STD-001, EDGE-STD-005).
 Record the old targets, probe settings and client cache behaviour (EDGE-STD-014).
 Agree the maximum disruption, data loss, alert destination and named stop authority.
-Stop on an unexpected resource, public route, confidential payload or unpriced dependency.
+Stop on an unexpected resource, unapproved public exposure, confidential payload or unpriced dependency.
 
 ## Signals
 

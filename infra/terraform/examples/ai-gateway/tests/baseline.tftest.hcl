@@ -1,5 +1,9 @@
 # Only a mocked plan. All identifiers and hostnames are synthetic.
-mock_provider "azurerm" {}
+mock_provider "azurerm" {
+  mock_data "azurerm_client_config" {
+    defaults = { subscription_id = "00000000-0000-0000-0000-000000000000" }
+  }
+}
 
 variables {
   api_management_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-lab/providers/Microsoft.ApiManagement/service/apim-lab"

@@ -194,6 +194,8 @@ sources:
       - architecture/standards/all-resources/GR-001-network-isolation.md
       - architecture/standards/decisions/0001-hub-spoke-private-link-networking.md
       - infra/terraform/modules/security/key-vault/README.md
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
   - url: "https://learn.microsoft.com/azure/virtual-network/ip-services/default-outbound-access"
     approved_by: Marmi
     approved_on: "2026-12-12"
@@ -428,6 +430,8 @@ candidates:
     checked_on: 2026-12-12
     cited_in:
       - architecture/reference-architectures/ai/microsoft-foundry-platform.md
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
   - url: "https://learn.microsoft.com/azure/search/agentic-retrieval-network-security"
     checked_on: 2026-12-12
     cited_in:
@@ -587,6 +591,10 @@ candidates:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/ai/azure-ai-services-platform.md
       - architecture/reference-architectures/ai/microsoft-foundry-platform.md
+      - architecture/patterns/ai/foundry-standard.md
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+      - sources/claims/foundry-standard.yaml
   - url: "https://learn.microsoft.com/azure/ai-services/speech-service/how-to-configure-azure-ad-auth"
     cited_in:
       - architecture/reference-architectures/ai/azure-ai-services-platform.md
@@ -804,6 +812,8 @@ candidates:
       - architecture/standards/ai-gateway.yaml
       - architecture/standards/ai-gateway.md
       - sources/claims/ai-gateway.yaml
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
   - url: "https://learn.microsoft.com/azure/api-management/integrate-vnet-outbound"
     cited_in:
       - architecture/reference-architectures/integration/azure-api-management-platform.md
@@ -3864,6 +3874,10 @@ candidates:
       - architecture/standards/hybrid-connectivity.md
       - architecture/standards/hybrid-connectivity.yaml
       - sources/claims/hybrid-connectivity.yaml
+      - architecture/patterns/networking/hybrid-standard.md
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+      - sources/claims/hybrid-standard.yaml
   - url: "https://learn.microsoft.com/azure/expressroute/expressroute-connection-manage-advertised-routes"
     cited_in:
       - architecture/reference-architectures/networking/hybrid-connectivity-platform.md
@@ -3979,6 +3993,8 @@ candidates:
   - url: "https://learn.microsoft.com/azure/foundry/concepts/authentication-authorization-foundry"
     cited_in:
       - architecture/reference-architectures/ai/microsoft-foundry-platform.md
+      - architecture/patterns/ai/foundry-standard.md
+      - sources/claims/foundry-standard.yaml
   - url: "https://learn.microsoft.com/azure/foundry/concepts/billing-concepts"
     cited_in:
       - architecture/reference-architectures/ai/microsoft-foundry-platform.md
@@ -3987,26 +4003,46 @@ candidates:
       - architecture/reference-architectures/ai/azure-ai-gateway-platform.md
       - architecture/reference-architectures/ai/azure-ai-services-platform.md
       - architecture/reference-architectures/ai/microsoft-foundry-platform.md
+      - architecture/patterns/ai/foundry-standard.md
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+      - sources/claims/foundry-standard.yaml
   - url: "https://learn.microsoft.com/azure/foundry/concepts/rbac-foundry"
     cited_in:
       - architecture/reference-architectures/ai/microsoft-foundry-platform.md
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
   - url: "https://learn.microsoft.com/azure/foundry/foundry-models/concepts/deployment-types"
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/ai/azure-ai-gateway-platform.md
       - architecture/reference-architectures/ai/microsoft-foundry-platform.md
+      - architecture/patterns/ai/foundry-standard.md
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+      - sources/claims/foundry-standard.yaml
   - url: "https://learn.microsoft.com/azure/foundry/foundry-models/quotas-limits"
     cited_in:
       - architecture/reference-architectures/ai/microsoft-foundry-platform.md
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
   - url: "https://learn.microsoft.com/azure/foundry/guardrails/default-safety-policies"
     cited_in:
       - architecture/reference-architectures/ai/microsoft-foundry-platform.md
   - url: "https://learn.microsoft.com/azure/foundry/guardrails/how-to-create-guardrails"
     cited_in:
       - architecture/reference-architectures/ai/microsoft-foundry-platform.md
+      - architecture/patterns/ai/foundry-standard.md
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+      - sources/claims/foundry-standard.yaml
   - url: "https://learn.microsoft.com/azure/foundry/how-to/configure-private-link"
     cited_in:
       - architecture/reference-architectures/ai/microsoft-foundry-platform.md
+      - architecture/patterns/ai/foundry-standard.md
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+      - sources/claims/foundry-standard.yaml
   - url: "https://learn.microsoft.com/azure/foundry/how-to/develop/sdk-overview"
     cited_in:
       - architecture/reference-architectures/ai/azure-ai-services-platform.md
@@ -4018,6 +4054,10 @@ candidates:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/ai/azure-ai-gateway-platform.md
       - architecture/reference-architectures/ai/microsoft-foundry-platform.md
+      - architecture/patterns/ai/foundry-standard.md
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+      - sources/claims/foundry-standard.yaml
   - url: "https://learn.microsoft.com/azure/foundry/openai/concepts/provisioned-throughput"
     cited_in:
       - architecture/reference-architectures/ai/azure-ai-services-platform.md
@@ -5058,6 +5098,8 @@ candidates:
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/ai/azure-ai-search-platform.md
+      - architecture/patterns/ai/search-standard.md
+      - sources/claims/search-standard.yaml
   - url: "https://learn.microsoft.com/azure/reliability/reliability-front-door"
     cited_in:
       - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
@@ -5249,6 +5291,10 @@ candidates:
   - url: "https://learn.microsoft.com/azure/search/search-security-enable-roles"
     cited_in:
       - architecture/reference-architectures/ai/azure-ai-search-platform.md
+      - architecture/patterns/ai/search-standard.md
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+      - sources/claims/search-standard.yaml
   - url: "https://learn.microsoft.com/azure/search/search-security-overview"
     cited_in:
       - architecture/reference-architectures/ai/azure-ai-search-platform.md
@@ -5258,12 +5304,18 @@ candidates:
       - architecture/standards/ai-search.yaml
       - architecture/standards/ai-search.md
       - sources/claims/ai-search.yaml
+      - architecture/patterns/ai/search-standard.md
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+      - sources/claims/search-standard.yaml
   - url: "https://learn.microsoft.com/azure/search/search-security-trimming-for-azure-search"
     cited_in:
       - architecture/reference-architectures/ai/azure-ai-search-platform.md
   - url: "https://learn.microsoft.com/azure/search/search-sku-manage-costs"
     cited_in:
       - architecture/reference-architectures/ai/azure-ai-search-platform.md
+      - architecture/patterns/ai/search-standard.md
+      - sources/claims/search-standard.yaml
   - url: "https://learn.microsoft.com/azure/search/search-sku-tier"
     cited_in:
       - architecture/pattern-catalogue.md
@@ -5274,6 +5326,10 @@ candidates:
   - url: "https://learn.microsoft.com/azure/search/service-create-private-endpoint"
     cited_in:
       - architecture/reference-architectures/ai/azure-ai-search-platform.md
+      - architecture/patterns/ai/search-standard.md
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+      - sources/claims/search-standard.yaml
   - url: "https://learn.microsoft.com/azure/security/container-secure-supply-chain/articles/container-secure-supply-chain-implementation/acquire-overview"
     cited_in:
       - architecture/reference-architectures/containers/azure-container-registry-platform.md
@@ -6068,6 +6124,8 @@ candidates:
   - url: "https://learn.microsoft.com/azure/traffic-manager/traffic-manager-faqs"
     cited_in:
       - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
   - url: "https://learn.microsoft.com/azure/traffic-manager/traffic-manager-how-it-works"
     checked_on: 2026-12-13
     cited_in:
@@ -6075,9 +6133,17 @@ candidates:
       - architecture/standards/edge-traffic-management.md
       - architecture/standards/edge-traffic-management.yaml
       - sources/claims/edge-traffic-management.yaml
+      - architecture/patterns/networking/edge-global.md
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/edge-global.yaml
+      - sources/claims/evidence-review.yaml
   - url: "https://learn.microsoft.com/azure/traffic-manager/traffic-manager-monitoring"
     cited_in:
       - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
+      - architecture/patterns/networking/edge-global.md
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/edge-global.yaml
+      - sources/claims/evidence-review.yaml
   - url: "https://learn.microsoft.com/azure/traffic-manager/traffic-manager-overview"
     cited_in:
       - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
@@ -6099,6 +6165,10 @@ candidates:
   - url: "https://learn.microsoft.com/azure/virtual-desktop/drain-mode"
     cited_in:
       - architecture/reference-architectures/compute/azure-virtual-desktop-platform.md
+      - architecture/patterns/compute/virtualdesktop-standard.md
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+      - sources/claims/virtualdesktop-standard.yaml
   - url: "https://learn.microsoft.com/azure/virtual-desktop/overview"
     cited_in:
       - architecture/pattern-catalogue.md
@@ -6109,6 +6179,10 @@ candidates:
   - url: "https://learn.microsoft.com/azure/virtual-desktop/private-link-overview"
     cited_in:
       - architecture/reference-architectures/compute/azure-virtual-desktop-platform.md
+      - architecture/patterns/compute/virtualdesktop-standard.md
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+      - sources/claims/virtualdesktop-standard.yaml
   - url: "https://learn.microsoft.com/azure/virtual-desktop/required-fqdn-endpoint"
     cited_in:
       - architecture/reference-architectures/compute/azure-virtual-desktop-platform.md
@@ -6121,12 +6195,18 @@ candidates:
       - architecture/standards/virtual-desktop.yaml
       - architecture/standards/virtual-desktop.md
       - sources/claims/virtual-desktop.yaml
+      - architecture/patterns/compute/virtualdesktop-standard.md
+      - sources/claims/virtualdesktop-standard.yaml
   - url: "https://learn.microsoft.com/azure/virtual-desktop/service-architecture-resilience"
     cited_in:
       - architecture/reference-architectures/compute/azure-virtual-desktop-platform.md
       - architecture/standards/virtual-desktop.yaml
       - architecture/standards/virtual-desktop.md
       - sources/claims/virtual-desktop.yaml
+      - architecture/patterns/compute/virtualdesktop-standard.md
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+      - sources/claims/virtualdesktop-standard.yaml
   - url: "https://learn.microsoft.com/azure/virtual-desktop/session-host-update"
     cited_in:
       - architecture/reference-architectures/compute/azure-virtual-desktop-platform.md
@@ -6623,6 +6703,10 @@ candidates:
   - url: "https://learn.microsoft.com/azure/vpn-gateway/about-gateway-skus"
     cited_in:
       - architecture/reference-architectures/networking/hybrid-connectivity-platform.md
+      - architecture/patterns/networking/hybrid-standard.md
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+      - sources/claims/hybrid-standard.yaml
   - url: "https://learn.microsoft.com/azure/vpn-gateway/azure-vpn-client-linux-retirement"
     cited_in:
       - architecture/reference-architectures/networking/hybrid-connectivity-platform.md
@@ -6663,6 +6747,10 @@ candidates:
       - sources/claims/hub-spoke-platform.yaml
       - architecture/reference-architectures/networking/hybrid-connectivity-platform.md
       - infra/policy-as-code/VNet.md
+      - architecture/patterns/networking/hybrid-standard.md
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+      - sources/claims/hybrid-standard.yaml
   - url: "https://learn.microsoft.com/azure/vpn-gateway/vpn-gateway-about-vpngateways"
     checked_on: 2026-12-13
     cited_in:
@@ -8742,6 +8830,10 @@ candidates:
       - architecture/standards/hybrid-connectivity.md
       - architecture/standards/hybrid-connectivity.yaml
       - sources/claims/hybrid-connectivity.yaml
+      - architecture/patterns/networking/hybrid-standard.md
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+      - sources/claims/hybrid-standard.yaml
   - url: "https://learn.microsoft.com/azure/well-architected/cost-optimization/consolidation"
     cited_in:
       - architecture/standards/bastion.md
@@ -9060,3 +9152,174 @@ candidates:
   - url: "https://learn.microsoft.com/azure/firewall/threat-intel"
     cited_in:
       - infra/terraform/modules/networking/firewall-policy/README.md
+  - url: "https://learn.microsoft.com/azure/foundry/how-to/create-resource-template"
+    cited_in:
+      - architecture/patterns/ai/foundry-standard.md
+      - sources/claims/foundry-standard.yaml
+  - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/cognitive_account"
+    cited_in:
+      - architecture/patterns/ai/foundry-standard.md
+      - infra/terraform/modules/ai/microsoft-foundry/README.md
+  - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/cognitive_account_project"
+    cited_in:
+      - architecture/patterns/ai/foundry-standard.md
+      - infra/terraform/modules/ai/microsoft-foundry/README.md
+  - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/cognitive_deployment"
+    cited_in:
+      - architecture/patterns/ai/foundry-standard.md
+      - infra/terraform/modules/ai/microsoft-foundry/README.md
+  - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/api_management_api_policy"
+    cited_in:
+      - architecture/patterns/ai/gateway-standard.md
+      - infra/terraform/modules/ai/ai-gateway/README.md
+  - url: "https://learn.microsoft.com/azure/api-management/emit-metric-policy"
+    cited_in:
+      - architecture/patterns/ai/gateway-standard.md
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+      - sources/claims/gateway-standard.yaml
+  - url: "https://learn.microsoft.com/azure/api-management/api-management-howto-policies"
+    cited_in:
+      - architecture/patterns/ai/gateway-standard.md
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+      - sources/claims/gateway-standard.yaml
+  - url: "https://learn.microsoft.com/azure/api-management/set-backend-service-policy"
+    cited_in:
+      - architecture/patterns/ai/gateway-standard.md
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+      - sources/claims/gateway-standard.yaml
+  - url: "https://learn.microsoft.com/azure/api-management/authentication-managed-identity-policy"
+    cited_in:
+      - architecture/patterns/ai/gateway-standard.md
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+      - sources/claims/gateway-standard.yaml
+  - url: "https://learn.microsoft.com/azure/api-management/validate-azure-ad-token-policy"
+    cited_in:
+      - architecture/patterns/ai/gateway-standard.md
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+      - sources/claims/gateway-standard.yaml
+  - url: "https://learn.microsoft.com/azure/api-management/rate-limit-by-key-policy"
+    cited_in:
+      - architecture/patterns/ai/gateway-standard.md
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+      - sources/claims/gateway-standard.yaml
+  - url: "https://learn.microsoft.com/azure/api-management/quota-by-key-policy"
+    cited_in:
+      - architecture/patterns/ai/gateway-standard.md
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+      - sources/claims/gateway-standard.yaml
+  - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/search_service"
+    cited_in:
+      - architecture/patterns/ai/search-standard.md
+      - infra/terraform/modules/ai/ai-search/README.md
+  - url: "https://learn.microsoft.com/azure/search/search-limits-quotas-capacity"
+    cited_in:
+      - architecture/patterns/ai/search-standard.md
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+      - sources/claims/search-standard.yaml
+  - url: "https://learn.microsoft.com/azure/virtual-desktop/deploy-azure-virtual-desktop"
+    cited_in:
+      - architecture/patterns/compute/virtualdesktop-standard.md
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+      - sources/claims/virtualdesktop-standard.yaml
+  - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/virtual_desktop_host_pool"
+    cited_in:
+      - architecture/patterns/compute/virtualdesktop-standard.md
+      - infra/terraform/modules/compute/virtual-desktop/README.md
+  - url: "https://learn.microsoft.com/azure/traffic-manager/traffic-manager-routing-methods"
+    cited_in:
+      - architecture/patterns/networking/edge-global.md
+      - sources/claims/edge-global.yaml
+  - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/traffic_manager_profile"
+    cited_in:
+      - architecture/patterns/networking/edge-global.md
+      - infra/terraform/modules/networking/edge-traffic-management/README.md
+  - url: "https://learn.microsoft.com/azure/vpn-gateway/about-active-active-gateways"
+    cited_in:
+      - architecture/patterns/networking/hybrid-standard.md
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+      - sources/claims/hybrid-standard.yaml
+  - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/virtual_network_gateway"
+    cited_in:
+      - architecture/patterns/networking/hybrid-standard.md
+      - infra/terraform/modules/networking/hybrid-connectivity/README.md
+  - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs"
+    cited_in:
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+  - url: "https://learn.microsoft.com/azure/vpn-gateway/create-routebased-vpn-gateway-portal"
+    cited_in:
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+  - url: "https://learn.microsoft.com/azure/reliability/reliability-virtual-network-gateway"
+    cited_in:
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+  - url: "https://learn.microsoft.com/azure/virtual-desktop/private-link-setup"
+    cited_in:
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+  - url: "https://learn.microsoft.com/azure/foundry/how-to/create-projects"
+    cited_in:
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+  - url: "https://learn.microsoft.com/azure/templates/microsoft.cognitiveservices/accounts/projects"
+    cited_in:
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+  - url: "https://learn.microsoft.com/azure/search/search-capacity-planning"
+    cited_in:
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+  - url: "https://learn.microsoft.com/azure/search/search-howto-reindex"
+    cited_in:
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+  - url: "https://learn.microsoft.com/azure/api-management/api-management-using-with-internal-vnet"
+    cited_in:
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+  - url: "https://learn.microsoft.com/entra/identity-platform/optional-claims-reference"
+    cited_in:
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+  - url: "https://learn.microsoft.com/entra/identity-platform/howto-add-app-roles-in-apps"
+    cited_in:
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+  - url: "https://learn.microsoft.com/azure/api-management/rewrite-uri-policy"
+    cited_in:
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+  - url: "https://learn.microsoft.com/azure/api-management/api-management-howto-api-inspector"
+    cited_in:
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+  - url: "https://learn.microsoft.com/azure/foundry/openai/api-version-lifecycle"
+    cited_in:
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+  - url: "https://learn.microsoft.com/azure/api-management/monitor-api-management"
+    cited_in:
+      - docs/architecture/connectivity-desktop-ai/evidence-review.md
+      - sources/claims/evidence-review.yaml
+  - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/virtual_desktop_workspace"
+    cited_in:
+      - infra/terraform/modules/compute/virtual-desktop/README.md
+  - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/virtual_desktop_application_group"
+    cited_in:
+      - infra/terraform/modules/compute/virtual-desktop/README.md
+  - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/virtual_desktop_workspace_application_group_association"
+    cited_in:
+      - infra/terraform/modules/compute/virtual-desktop/README.md
+  - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/traffic_manager_external_endpoint"
+    cited_in:
+      - infra/terraform/modules/networking/edge-traffic-management/README.md

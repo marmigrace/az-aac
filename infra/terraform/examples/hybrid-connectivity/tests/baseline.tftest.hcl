@@ -35,3 +35,22 @@ run "invalid_subscription" {
   variables { subscription_id = "placeholder" }
   expect_failures = [var.subscription_id]
 }
+
+run "HYC_STD_008_different_subnet_subscription" {
+  command = plan
+  variables {
+    gateway_subnet_id = "/subscriptions/00000000-0000-0000-0000-000000000009/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.Network/virtualNetworks/vnet-example-test-001/subnets/GatewaySubnet"
+  }
+  expect_failures = [var.subscription_id]
+}
+
+run "HYC_STD_008_different_ip_subscription" {
+  command = plan
+  variables {
+    public_ip_ids = [
+      "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.Network/publicIPAddresses/pip-example-test-001",
+      "/subscriptions/00000000-0000-0000-0000-000000000009/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.Network/publicIPAddresses/pip-example-test-002"
+    ]
+  }
+  expect_failures = [var.subscription_id]
+}

@@ -22,7 +22,17 @@ requirements:
       source: "our-choice"
       note: "Proposed starting configuration for the stated scope, subject to documented applicability."
     exception: "Where private access is unsupported or public access is essential, obtain the GR-001 exception with compensating controls, approver and review date."
-    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+    proven_by:
+      - architecture/patterns/ai/foundry-standard.md
+      - architecture/runbooks/microsoft-foundry.md
+      - infra/terraform/modules/ai/microsoft-foundry/tests/baseline.tftest.hcl
+      - infra/policy-as-code/checkov/microsoft-foundry/checks/GR_001_foundry_network.py
+      - infra/policy-as-code/opa/microsoft-foundry/GR_001.rego
+      - infra/policy-as-code/opa/microsoft-foundry/GR_001_test.rego
+      - infra/policy-as-code/azure-policy/microsoft-foundry/GR-001-microsoft-foundry-public-access.json
+    set_by: infra/terraform/modules/ai/microsoft-foundry
+    checked_by: GR-001
+    gap: "GR-001 checks public access only. Verify private DNS, endpoint approval, bypass and denied requests."
   - id: FND-STD-002
     topic: "network"
     level: "must"
@@ -32,6 +42,9 @@ requirements:
     basis: "our-choice"
     waf: ["SE:06"]
     when: "When agent capabilities are enabled."
+    proven_by:
+      - architecture/patterns/ai/foundry-standard.md
+      - architecture/runbooks/microsoft-foundry.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: FND-STD-003
     topic: "identity"
@@ -42,6 +55,9 @@ requirements:
     basis: "our-choice"
     waf: ["SE:05"]
     source: "https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry"
+    proven_by:
+      - architecture/patterns/ai/foundry-standard.md
+      - architecture/runbooks/microsoft-foundry.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: FND-STD-004
     topic: "identity"
@@ -51,7 +67,12 @@ requirements:
     verify: "Inspect role grants, endpoint authentication and credential-free request tests."
     basis: "our-choice"
     waf: ["SE:05","SE:09"]
-    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+    proven_by:
+      - architecture/patterns/ai/foundry-standard.md
+      - architecture/runbooks/microsoft-foundry.md
+      - infra/terraform/modules/ai/microsoft-foundry/tests/baseline.tftest.hcl
+    set_by: infra/terraform/modules/ai/microsoft-foundry
+    gap: "The plan enables system identities. Verify effective grants and credential-free access to each dependency."
   - id: FND-STD-005
     topic: "encryption"
     level: "must"
@@ -60,6 +81,9 @@ requirements:
     verify: "Inspect approved processing locations, retention, transport and encryption arrangements."
     basis: "our-choice"
     waf: ["SE:03","SE:07"]
+    proven_by:
+      - architecture/patterns/ai/foundry-standard.md
+      - architecture/runbooks/microsoft-foundry.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: FND-STD-006
     topic: "resilience"
@@ -69,7 +93,12 @@ requirements:
     verify: "Inspect approved deployment types, load tests and explicit fallback behaviour."
     basis: "our-choice"
     waf: ["RE:06","PE:02"]
-    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+    proven_by:
+      - architecture/patterns/ai/foundry-standard.md
+      - architecture/runbooks/microsoft-foundry.md
+      - infra/terraform/modules/ai/microsoft-foundry/tests/baseline.tftest.hcl
+    set_by: infra/terraform/modules/ai/microsoft-foundry
+    gap: "Optional deployment capacity is explicit. Confirm headroom, throttle handling and failure behaviour under representative load."
   - id: FND-STD-007
     topic: "recovery"
     level: "must"
@@ -78,6 +107,9 @@ requirements:
     verify: "Inspect versioned definitions and rebuild tests, including dependent state stores."
     basis: "our-choice"
     waf: ["RE:09","OE:05"]
+    proven_by:
+      - architecture/patterns/ai/foundry-standard.md
+      - architecture/runbooks/microsoft-foundry.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: FND-STD-008
     topic: "monitoring"
@@ -87,6 +119,9 @@ requirements:
     verify: "Inspect diagnostic configuration, redaction and tested alerts."
     basis: "our-choice"
     waf: ["OE:07","PE:04"]
+    proven_by:
+      - architecture/patterns/ai/foundry-standard.md
+      - architecture/runbooks/microsoft-foundry.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: FND-STD-009
     topic: "threat"
@@ -97,6 +132,9 @@ requirements:
     basis: "our-choice"
     waf: ["SE:10","SE:11"]
     when: "When agents or generative models are used."
+    proven_by:
+      - architecture/patterns/ai/foundry-standard.md
+      - architecture/runbooks/microsoft-foundry.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: FND-STD-010
     topic: "lifecycle"
@@ -106,7 +144,12 @@ requirements:
     verify: "Inspect model inventory, lifecycle dates and approved replacement plans."
     basis: "our-choice"
     waf: ["SE:08","OE:02"]
-    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+    proven_by:
+      - architecture/patterns/ai/foundry-standard.md
+      - architecture/runbooks/microsoft-foundry.md
+      - infra/terraform/modules/ai/microsoft-foundry/tests/baseline.tftest.hcl
+    set_by: infra/terraform/modules/ai/microsoft-foundry
+    gap: "The optional deployment pins a version and type. Check support, approval, retirement and replacement evidence separately."
   - id: FND-STD-011
     topic: "change"
     level: "must"
@@ -115,7 +158,11 @@ requirements:
     verify: "Inspect evaluation results and explicit rollback or replacement plan."
     basis: "our-choice"
     waf: ["OE:11"]
-    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+    proven_by:
+      - architecture/patterns/ai/foundry-standard.md
+      - architecture/runbooks/microsoft-foundry.md
+      - infra/terraform/modules/ai/microsoft-foundry/tests/baseline.tftest.hcl
+    gap: "The plan checks a supplied safety policy name only. The owner must approve the model, policy and any future tool changes."
   - id: FND-STD-012
     topic: "cost"
     level: "must"
@@ -124,4 +171,8 @@ requirements:
     verify: "Inspect consumption reports, quota allocations and alert thresholds."
     basis: "our-choice"
     waf: ["CO:03","CO:04","PE:02"]
-    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+    proven_by:
+      - architecture/patterns/ai/foundry-standard.md
+      - architecture/runbooks/microsoft-foundry.md
+      - infra/terraform/modules/ai/microsoft-foundry/tests/baseline.tftest.hcl
+    gap: "Zero deployments by default does not allocate costs. Reconcile capacity and usage with consumer budgets and alerts."

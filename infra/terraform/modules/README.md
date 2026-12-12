@@ -20,6 +20,12 @@ secrets or state files.
 | [Event Hubs](integration/event-hubs/README.md) | [event-hubs](../examples/event-hubs/README.md) |
 | [Virtual Network](networking/virtual-network/README.md) | [virtual-network](../examples/virtual-network/README.md) |
 | [Key Vault](security/key-vault/README.md) | [key-vault](../examples/key-vault/README.md) |
+| [Hybrid VPN gateway](networking/hybrid-connectivity/README.md) | [hybrid-connectivity](../examples/hybrid-connectivity/README.md) |
+| [Edge DNS traffic management](networking/edge-traffic-management/README.md) | [edge-traffic-management](../examples/edge-traffic-management/README.md) |
+| [Azure Virtual Desktop](compute/virtual-desktop/README.md) | [virtual-desktop](../examples/virtual-desktop/README.md) |
+| [Microsoft Foundry](ai/microsoft-foundry/README.md) | [microsoft-foundry](../examples/microsoft-foundry/README.md) |
+| [AI Search](ai/ai-search/README.md) | [ai-search](../examples/ai-search/README.md) |
+| [AI gateway policy](ai/ai-gateway/README.md) | [ai-gateway](../examples/ai-gateway/README.md) |
 
 A module alone is not a deployable root; use its example. Dependencies outside
 the service, such as networks, DNS and identities, are managed externally. The

@@ -28,9 +28,11 @@ Deleting a gateway interrupts every dependent connection. Recreating it can chan
 ## Prerequisites
 
 Check the prefix register for overlaps and compare allowed source, destination, protocol and port pairs in both directions (HYC-STD-001, HYC-STD-002).
-Confirm gateway and routing write permissions, reviewed configuration exports and change alerts (HYC-STD-004, HYC-STD-012, HYC-STD-014).
+Limit deployment rights to the lab gateway and the read and join actions for its subnet and public IPs.
+Have the network owner inspect routes read-only and retain configuration exports and change alerts. Any route or peer change requires separate authority (HYC-STD-004, HYC-STD-012, HYC-STD-014).
+Record the GR-001 reason for exposing the VPN addresses, compensating controls, approver and review or expiry date.
 Agree the maximum disruption, data loss, alert destination and named stop authority.
-Stop on an unexpected resource, public route, confidential payload or unpriced dependency.
+Stop on any unapproved network path, unexpected resource, confidential payload or unpriced dependency.
 
 ## Signals
 

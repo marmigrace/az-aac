@@ -92,8 +92,9 @@ These steps are untested in Azure. Use only an authorised lab and synthetic inpu
 3. Run `terraform plan -var-file="$LAB_DIR/lab.tfvars" -out="$LAB_DIR/lab.plan"` and `terraform show "$LAB_DIR/lab.plan"`. Expect the account and project only. Reject deployments, public access, bypass, keys or replacements.
 4. Apply the approved file with `terraform apply "$LAB_DIR/lab.plan"`. Verify account and project IDs and an empty deployment inventory.
 5. Have the network owner establish private access. Verify public and unauthorised denial without invoking models. Check rules for instant model names and `Auto` separately. End the model-free test here.
-6. Seek a separate model decision. Repeat the saved-plan review with explicit `model`. Expect one account deployment, `Standard`, `NoAutoUpgrade`, the approved filter and exact capacity.
-7. Verify denial of instant models and `Auto` only in a funded inference test. Test private managed identity access with synthetic input. Reject other identities and prohibited content.
+6. For a separately funded model trial, set `model` in the private input file. Save a new plan with `terraform plan -var-file="$LAB_DIR/lab.tfvars" -out="$LAB_DIR/model.plan"`. Review it with `terraform show "$LAB_DIR/model.plan"`. Require one added deployment and no other changes.
+7. Obtain approval for that exact plan and apply it with `terraform apply "$LAB_DIR/model.plan"`. Check the deployed model name, version, `Standard` capacity, `NoAutoUpgrade` and safety policy against the approval. Stop on any difference.
+8. Verify denial of instant models and `Auto` only in a funded inference test. Test private managed identity access with synthetic input. Reject other identities and prohibited content.
 
 ## Requirement inheritance
 

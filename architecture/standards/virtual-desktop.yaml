@@ -23,6 +23,9 @@ requirements:
       source: "our-choice"
       note: "Proposed starting configuration for the stated scope, subject to documented applicability."
     exception: "Where private access is unsupported or public access is essential, obtain the GR-001 exception with compensating controls, approver and review date."
+    proven_by:
+      - architecture/patterns/compute/virtualdesktop-standard.md
+      - architecture/runbooks/virtual-desktop.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: AVD-STD-002
     topic: "network"
@@ -32,6 +35,9 @@ requirements:
     verify: "Test AVD agent, identity, DNS and profile storage flows against the approved allowlist."
     basis: "our-choice"
     waf: ["SE:06","RE:02"]
+    proven_by:
+      - architecture/patterns/compute/virtualdesktop-standard.md
+      - architecture/runbooks/virtual-desktop.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: AVD-STD-003
     topic: "identity"
@@ -41,6 +47,9 @@ requirements:
     verify: "Export application group assignments and test authorised and unauthorised users."
     basis: "our-choice"
     waf: ["SE:05"]
+    proven_by:
+      - architecture/patterns/compute/virtualdesktop-standard.md
+      - architecture/runbooks/virtual-desktop.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: AVD-STD-004
     topic: "identity"
@@ -50,6 +59,9 @@ requirements:
     verify: "Inspect applicable Conditional Access policies and sign-in results, including emergency access exceptions."
     basis: "our-choice"
     waf: ["SE:05"]
+    proven_by:
+      - architecture/patterns/compute/virtualdesktop-standard.md
+      - architecture/runbooks/virtual-desktop.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: AVD-STD-005
     topic: "encryption"
@@ -59,6 +71,9 @@ requirements:
     verify: "Inspect disk and storage encryption and documented key custody."
     basis: "our-choice"
     waf: ["SE:07"]
+    proven_by:
+      - architecture/patterns/compute/virtualdesktop-standard.md
+      - architecture/runbooks/virtual-desktop.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: AVD-STD-006
     topic: "resilience"
@@ -69,7 +84,12 @@ requirements:
     basis: "our-choice"
     waf: ["RE:05","PE:02"]
     source: "https://learn.microsoft.com/en-us/azure/virtual-desktop/service-architecture-resilience"
-    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+    proven_by:
+      - architecture/patterns/compute/virtualdesktop-standard.md
+      - architecture/runbooks/virtual-desktop.md
+      - infra/terraform/modules/compute/virtual-desktop/tests/baseline.tftest.hcl
+    set_by: infra/terraform/modules/compute/virtual-desktop
+    gap: "The plan calculates nominal spare capacity from supplied hosts. Verify registration, load and sessions after one host loss."
   - id: AVD-STD-007
     topic: "recovery"
     level: "must"
@@ -79,6 +99,9 @@ requirements:
     basis: "our-choice"
     waf: ["RE:09"]
     source: "https://learn.microsoft.com/en-us/azure/virtual-desktop/service-architecture-resilience"
+    proven_by:
+      - architecture/patterns/compute/virtualdesktop-standard.md
+      - architecture/runbooks/virtual-desktop.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: AVD-STD-008
     topic: "monitoring"
@@ -88,6 +111,9 @@ requirements:
     verify: "Verify recent connection diagnostics, agent health and tested alert delivery."
     basis: "our-choice"
     waf: ["OE:07","RE:10"]
+    proven_by:
+      - architecture/patterns/compute/virtualdesktop-standard.md
+      - architecture/runbooks/virtual-desktop.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: AVD-STD-009
     topic: "threat"
@@ -97,6 +123,9 @@ requirements:
     verify: "Inspect onboarding status and test security alert routing."
     basis: "our-choice"
     waf: ["SE:10"]
+    proven_by:
+      - architecture/patterns/compute/virtualdesktop-standard.md
+      - architecture/runbooks/virtual-desktop.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: AVD-STD-010
     topic: "lifecycle"
@@ -106,6 +135,9 @@ requirements:
     verify: "Compare image, OS and agent inventory with current support guidance."
     basis: "our-choice"
     waf: ["SE:08","OE:02"]
+    proven_by:
+      - architecture/patterns/compute/virtualdesktop-standard.md
+      - architecture/runbooks/virtual-desktop.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: AVD-STD-011
     topic: "change"
@@ -116,6 +148,9 @@ requirements:
     basis: "our-choice"
     waf: ["OE:11"]
     when: "For pooled host maintenance."
+    proven_by:
+      - architecture/patterns/compute/virtualdesktop-standard.md
+      - architecture/runbooks/virtual-desktop.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: AVD-STD-012
     topic: "cost"
@@ -125,4 +160,7 @@ requirements:
     verify: "Inspect scaling schedule, entitlements, cost allocation and utilisation review."
     basis: "our-choice"
     waf: ["CO:05","CO:12","PE:05"]
+    proven_by:
+      - architecture/patterns/compute/virtualdesktop-standard.md
+      - architecture/runbooks/virtual-desktop.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."

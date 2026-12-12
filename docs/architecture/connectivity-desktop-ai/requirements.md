@@ -1,6 +1,6 @@
 # Requirement trace
 
-Each service uses its primary standard. Tests below are candidate code checks. Azure evidence is outstanding for every row.
+Each service uses its primary standard. Tests below check selected settings only. An assertion about an input or a policy document cannot verify a live control. Azure evidence is outstanding for every row.
 
 ## Hybrid connectivity (incl. ExpressRoute)
 
@@ -81,8 +81,8 @@ Use `infra/terraform/modules/ai/microsoft-foundry`, `infra/terraform/modules/ai/
 | FND-STD-008 | Inherited | Operator or conditional check | Control inference |
 | FND-STD-009 | Inherited | Operator or conditional check | Control inference |
 | FND-STD-010 | Inherited | `FND_STD_010_pin_version` | Control inference |
-| FND-STD-011 | Inherited | `FND_STD_011_safety` | Control inference |
-| FND-STD-012 | Inherited | `FND_STD_012_no_deployment` | Control inference |
+| FND-STD-011 | Inherited | `FND_STD_011_safety` checks the policy reference. The owner approves the change. | Control inference |
+| FND-STD-012 | Inherited | `FND_STD_012_no_deployment` checks the default only. The cost owner must attribute usage per consumer. | Control inference |
 
 ## AI Search
 
@@ -110,13 +110,13 @@ Use `infra/terraform/modules/ai/ai-gateway`, `infra/terraform/modules/ai/ai-gate
 
 | Primary ID | Pattern | Configuration or test | Procedure |
 | --- | --- | --- | --- |
-| AIG-STD-001 | Inherited | `AIG_STD_001_existing_parent` | Verify identity and routing |
+| AIG-STD-001 | Inherited | `AIG_STD_001_existing_parent` checks attachment only. Verify direct backend denial separately. | Verify identity and routing |
 | AIG-STD-002 | Inherited | `AIG_STD_002_one_caller` | Verify identity and routing |
 | AIG-STD-003 | Inherited | `AIG_STD_003_backend_identity` | Verify identity and routing |
 | AIG-STD-004 | Inherited | `AIG_STD_004_no_body_capture` | Check usage and failures |
 | AIG-STD-005 | Inherited | `AIG_STD_005_single_route` | Verify identity and routing |
 | AIG-STD-006 | Inherited | Operator or conditional check | Prerequisites |
-| AIG-STD-007 | Inherited | `AIG_STD_007_usage` | Check usage and failures |
+| AIG-STD-007 | Inherited | `AIG_STD_007_usage` checks the admission metric. Correlate latency, errors and client usage separately. | Check usage and failures |
 | AIG-STD-008 | Inherited | `AIG_STD_008_inherit_every_section` | Verify identity and routing |
 | AIG-STD-009 | Inherited | Operator or conditional check | Prerequisites |
 | AIG-STD-010 | Inherited | Operator or conditional check | Verify identity and routing |
