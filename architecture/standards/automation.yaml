@@ -1,0 +1,189 @@
+# Canonical version 2 guidance, pending independent acceptance.
+# Scope: Automation accounts, cloud jobs, extension-based Hybrid Runbook Workers, schedules and approved triggers. Host standards govern worker machines.
+# sources_checked records sampled primary-source review only. Full coverage remains open.
+version: 2
+resource: "Automation"
+sources_checked: '2026-12-13'
+review_by: '2027-03-13'
+
+requirements:
+  - id: AA-STD-001
+    topic: "network"
+    level: "must"
+    statement: "Use a reachable hybrid worker for runbooks that access private-only targets."
+    rationale: "Cloud jobs cannot reach resources secured using private endpoints."
+    verify: "Run a representative job from the selected worker and verify DNS and target connectivity."
+    basis: "our-choice"
+    waf: ["SE:06","RE:02"]
+    source: "https://learn.microsoft.com/en-us/azure/automation/how-to/private-link-security"
+    when: "A runbook needs private endpoint access."
+    gap: "Scope: Automation accounts, cloud jobs, extension-based Hybrid Runbook Workers, schedules and approved triggers. Host standards govern worker machines. Sampled source review only. Full factual review, independent acceptance and implementation verification remain open."
+  - id: AA-STD-002
+    topic: "network"
+    level: "must"
+    statement: "Disable public network access for a compatible private-only Automation account."
+    rationale: "Unnecessary public endpoints increase exposure."
+    verify: "Read actual public access and test the private job, trigger and DNS paths."
+    basis: "our-choice"
+    waf: ["SE:06"]
+    source: "https://learn.microsoft.com/en-us/azure/automation/how-to/private-link-security"
+    when: "All required execution and trigger paths support private-only access."
+    default:
+      value: "Disabled"
+      input: "automation_public_network_access"
+      source: "our-choice"
+      note: "Prefer private access where the entire job design supports it."
+    exception: "Cloud jobs or an incompatible required trigger need a documented GR-001 exception and a tested alternative."
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: AA-STD-003
+    topic: "identity"
+    level: "must"
+    statement: "Disable local authentication when required Automation capabilities support Entra authentication."
+    rationale: "Local credentials weaken the identity baseline."
+    verify: "Read disableLocalAuth as true and test every required trigger and job path."
+    basis: "our-choice"
+    waf: ["SE:05","SE:08"]
+    source: "https://learn.microsoft.com/en-us/azure/automation/disable-local-authentication"
+    when: "No required feature depends on local authentication."
+    default:
+      value: true
+      input: "disable_local_auth"
+      source: "our-choice"
+      note: "Prefer Entra authentication."
+    exception: "An approved time-bound exception identifies the incompatible feature, restrictions and migration plan."
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: AA-STD-004
+    topic: "identity"
+    level: "must"
+    statement: "Use a scoped managed identity for runbook access to supported Azure targets."
+    rationale: "Shared credentials or broad privileges expose target resources."
+    verify: "Inspect identity and actual target roles and test denial of out-of-scope actions."
+    basis: "our-choice"
+    waf: ["SE:05"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: AA-STD-005
+    topic: "identity"
+    level: "must"
+    statement: "Separate automation accounts by environment and materially different privilege boundaries."
+    rationale: "A shared account may expose privileged runbooks to unrelated operators."
+    verify: "Review account access, execution roles and identity assignments."
+    basis: "our-choice"
+    waf: ["SE:04","SE:05"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: AA-STD-006
+    topic: "encryption"
+    level: "must"
+    statement: "Protect webhook URLs as secrets with an explicit expiry."
+    rationale: "A webhook URL can invoke its runbook without further authentication."
+    verify: "Inspect approved storage, expiry and secret-free deployment outputs and logs."
+    basis: "our-choice"
+    waf: ["SE:07","SE:09"]
+    source: "https://learn.microsoft.com/en-us/azure/automation/automation-webhooks"
+    when: "An approved webhook is used."
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: AA-STD-007
+    topic: "encryption"
+    level: "must"
+    statement: "Keep sensitive job input and output out of logs and deployment state."
+    rationale: "Records may retain credentials or sensitive data."
+    verify: "Inspect a representative job and state handling for secrets."
+    basis: "our-choice"
+    waf: ["SE:03","SE:09"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: AA-STD-008
+    topic: "resilience"
+    level: "must"
+    statement: "Plan execution capacity against [your: job concurrency and duration targets]."
+    rationale: "Insufficient workers or sandbox limits delay jobs."
+    verify: "Measure queue, execution time and worker failure under representative demand."
+    basis: "our-choice"
+    waf: ["RE:06","PE:02"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: AA-STD-009
+    topic: "recovery"
+    level: "must"
+    statement: "Rehearse rebuilding Automation accounts from versioned configuration and protected secrets."
+    rationale: "Lost accounts can remove automation needed for recovery."
+    verify: "Rebuild in isolation, restore triggers disabled and test a representative job."
+    basis: "our-choice"
+    waf: ["RE:09","OE:05"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: AA-STD-010
+    topic: "monitoring"
+    level: "must"
+    statement: "Collect job status and relevant error streams at an approved destination."
+    rationale: "Failures can go unnoticed."
+    verify: "Run an approved failing test and verify job status, diagnostics and alerts."
+    basis: "our-choice"
+    waf: ["OE:07","RE:10"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: AA-STD-011
+    topic: "monitoring"
+    level: "must"
+    statement: "Test detection of missed critical scheduled jobs."
+    rationale: "Absence of a job may not trigger a normal failure alert."
+    verify: "Compare expected schedules with observed runs and exercise a missing-job alarm."
+    basis: "our-choice"
+    waf: ["OE:07","RE:10"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: AA-STD-012
+    topic: "threat"
+    level: "must"
+    statement: "Apply the host security standard to hybrid worker machines."
+    rationale: "Compromised hosts may execute privileged local actions or reach job identities."
+    verify: "Inspect patching, access, protection and effective runbook privileges."
+    basis: "our-choice"
+    waf: ["SE:08","SE:10"]
+    when: "Hybrid workers are deployed."
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: AA-STD-013
+    topic: "lifecycle"
+    level: "must"
+    statement: "Use extension-based Hybrid Runbook Workers for new hybrid execution."
+    rationale: "Agent-based workers have retired."
+    verify: "Inspect the installed worker platform and host support."
+    basis: "our-choice"
+    waf: ["OE:11","PE:03"]
+    source: "https://learn.microsoft.com/en-us/azure/automation/automation-hybrid-runbook-worker"
+    default:
+      value: "extension-based"
+      input: "hybrid_worker_platform"
+      source: "our-choice"
+      note: "Use the supported installation platform."
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: AA-STD-014
+    topic: "lifecycle"
+    level: "must"
+    statement: "Review supported runtime and dependency versions before releasing runbooks."
+    rationale: "Retired or incompatible runtimes may stop tasks."
+    verify: "Record runtime support and test imports, execution and trigger payloads."
+    basis: "our-choice"
+    waf: ["OE:11"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: AA-STD-015
+    topic: "change"
+    level: "must"
+    statement: "Release runbooks from reviewed version-controlled configuration."
+    rationale: "Unreviewed changes can execute unintended privileged actions."
+    verify: "Match deployed version to a reviewed change and tested release record."
+    basis: "our-choice"
+    waf: ["OE:05","OE:11"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: AA-STD-016
+    topic: "change"
+    level: "must"
+    statement: "Test safe rerun behaviour for jobs that modify resources."
+    rationale: "Interrupted or repeated jobs may cause duplicate or partial changes."
+    verify: "Exercise interruption, retry and repeated runs against isolated test resources."
+    basis: "our-choice"
+    waf: ["OE:09","RE:08"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: AA-STD-017
+    topic: "cost"
+    level: "should"
+    statement: "Review job execution and worker charges against [your: automation budget]."
+    rationale: "Long jobs and oversized workers increase costs."
+    verify: "Compare job minutes, worker utilisation and monitoring charges with the estimate."
+    basis: "our-choice"
+    waf: ["CO:02","CO:03","PE:02"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."

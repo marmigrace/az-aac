@@ -1,0 +1,26 @@
+# Sampled primary-source evidence, opened 2026-12-13. Not exhaustive or independently accepted.
+document: architecture/standards/site-recovery.md
+claims:
+  - id: C1
+    claim: "Zone-to-zone recovery occurs within a region."
+    url: "https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-how-to-enable-zone-to-zone-disaster-recovery"
+    quote: "from one availability zone to another within the same Azure region"
+  - id: C2
+    claim: "Zone-to-zone excludes VMs using ZRS managed disks."
+    url: "https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-how-to-enable-zone-to-zone-disaster-recovery"
+    quote: "isn't supported for VMs that have managed disks via zone-redundant storage (ZRS)."
+  - id: C3
+    claim: "Target-region vault placement is recommended for production replication."
+    url: "https://learn.microsoft.com/en-us/azure/reliability/reliability-site-recovery"
+    quote: "Deploy your Recovery Services vault in your target region for replication."
+  - id: C4
+    claim: "Source cache ZRS is recommended for Azure-to-Azure DR."
+    url: "https://learn.microsoft.com/en-us/azure/reliability/reliability-site-recovery"
+    quote: "configure the cache storage account to use zone-redundant storage (ZRS)"
+  - id: C5
+    claim: "Microsoft recommends a non-production drill network."
+    url: "https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-tutorial-dr-drill"
+    quote: "We recommend you choose a non-production network for the drill"
+unverified:
+  - "Verify supported source and target variants, restricted regions, vault placement, zone and disk exclusions, cache and encryption support, churn limits, agents, commit/failback and recovery plans. No replica or DR drill was tested. Zone-to-zone recovery does not address regional loss. Vault redundancy is not replica durability."
+  - "Full service guidance and security-baseline comparison, exact live quote script, native checks and independent source, domain, security and engineering review remain open."

@@ -1,0 +1,158 @@
+# Canonical version 2 guidance, pending independent acceptance.
+# Scope: Azure DDoS IP Protection and Network Protection. Infrastructure protection, unsupported endpoints and HTTP-layer mitigation are distinct.
+# sources_checked records sampled primary-source review only. Full coverage remains open.
+version: 2
+resource: "DDoS Protection"
+sources_checked: '2026-12-13'
+review_by: '2027-03-13'
+
+requirements:
+  - id: DDOS-STD-001
+    topic: "network"
+    level: "must"
+    statement: "Record protection status for every public IP in the approved inventory."
+    rationale: "Unknown entry points may escape paid mitigation."
+    verify: "Inventory names owner, address, resource type, eligible tier and effective protection or residual risk."
+    basis: "our-choice"
+    waf: ["SE:06","SE:01"]
+    gap: "Scope: Azure DDoS IP Protection and Network Protection. Infrastructure protection, unsupported endpoints and HTTP-layer mitigation are distinct. Sampled source review only. Full factual review, independent acceptance and implementation verification remain open."
+  - id: DDOS-STD-002
+    topic: "network"
+    level: "must"
+    statement: "Remove public IP addresses without an approved exposure requirement."
+    rationale: "Unnecessary exposure adds attack surface."
+    verify: "Compare addresses with the approved traffic matrix and private alternatives."
+    basis: "our-choice"
+    waf: ["SE:06"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: DDOS-STD-003
+    topic: "network"
+    level: "must"
+    statement: "Choose a supported protection tier for each eligible public IP."
+    rationale: "Infrastructure protection does not provide the same capabilities as paid tiers."
+    verify: "Verify the actual IP Protection setting or network plan association and support per address."
+    basis: "our-choice"
+    waf: ["SE:06","PE:03"]
+    source: "https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-sku-comparison"
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: DDOS-STD-004
+    topic: "network"
+    level: "must"
+    statement: "Record compensating controls for unsupported public ingress paths."
+    rationale: "Unsupported services cannot inherit paid protection by assumption."
+    verify: "Review eligibility and verify alternative ingress or accepted residual risk."
+    basis: "our-choice"
+    waf: ["SE:06","SE:01"]
+    source: "https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-sku-comparison"
+    when: "The service cannot use the required tier."
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: DDOS-STD-005
+    topic: "identity"
+    level: "must"
+    statement: "Restrict protection plan and association changes to authorised network roles."
+    rationale: "A privileged change can remove mitigation."
+    verify: "Review assignments and test denial for a reader."
+    basis: "our-choice"
+    waf: ["SE:05"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: DDOS-STD-006
+    topic: "encryption"
+    level: "must"
+    statement: "Protect exported mitigation records under the destination data protection baseline."
+    rationale: "Attack telemetry may expose network information."
+    verify: "Verify transport, encryption and reader access at the destination."
+    basis: "our-choice"
+    waf: ["SE:07","SE:03"]
+    when: "Mitigation records are exported."
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: DDOS-STD-007
+    topic: "resilience"
+    level: "must"
+    statement: "Plan application capacity against [your: attack and availability targets]."
+    rationale: "Network mitigation alone does not prove application availability."
+    verify: "Record application bottlenecks, scaling criteria and tested capacity."
+    basis: "our-choice"
+    waf: ["RE:04","RE:06","PE:02"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: DDOS-STD-008
+    topic: "recovery"
+    level: "must"
+    statement: "Rehearse the approved DDoS incident response procedure."
+    rationale: "Mitigation status does not prove application recovery."
+    verify: "Record escalation, mitigation review, measured recovery and owner acceptance."
+    basis: "our-choice"
+    waf: ["RE:08","SE:12"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: DDOS-STD-009
+    topic: "monitoring"
+    level: "must"
+    statement: "Configure an attack-status metric alert for every protected public IP."
+    rationale: "An undelivered alert delays response."
+    verify: "Check Under DDoS attack or not, Maximum aggregation, threshold at least 1 and tested action group."
+    basis: "our-choice"
+    waf: ["OE:07","SE:10"]
+    source: "https://learn.microsoft.com/en-us/azure/ddos-protection/alerts"
+    default:
+      value: 1
+      input: "attack_indicator_threshold"
+      source: "our-choice"
+      note: "The indicator reports an attack at 1."
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: DDOS-STD-010
+    topic: "monitoring"
+    level: "should"
+    statement: "Collect supported mitigation reports and flow logs at an approved destination."
+    rationale: "Missing records limit incident investigation."
+    verify: "Verify diagnostic categories, retention and receipt of representative data."
+    basis: "our-choice"
+    waf: ["OE:07","SE:10"]
+    source: "https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-sku-comparison"
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: DDOS-STD-011
+    topic: "threat"
+    level: "must"
+    statement: "Use a web application firewall where application-layer threat mitigation is required."
+    rationale: "Network DDoS protection does not replace HTTP request inspection."
+    verify: "Test selected web controls using approved safe fixtures."
+    basis: "our-choice"
+    waf: ["SE:08","SE:11"]
+    when: "Exposed HTTP services require inspection."
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: DDOS-STD-012
+    topic: "lifecycle"
+    level: "must"
+    statement: "Review protection eligibility before replacing a public IP or changing its tier."
+    rationale: "A replacement may lose the previous protection configuration."
+    verify: "Record resource support, region, SKU and effective protection after replacement."
+    basis: "our-choice"
+    waf: ["OE:11","SE:06"]
+    source: "https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-sku-comparison"
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: DDOS-STD-013
+    topic: "change"
+    level: "must"
+    statement: "Test effective protection after a plan association change."
+    rationale: "Configuration drift can silently remove coverage."
+    verify: "Compare live protected IP status with approved inventory and owning configuration."
+    basis: "our-choice"
+    waf: ["OE:11","SE:11"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: DDOS-STD-014
+    topic: "cost"
+    level: "must"
+    statement: "Record the paid tier selection against [your: DDoS budget]."
+    rationale: "The tiers have different charges and included features."
+    verify: "Compare protected IP count, required features and approved estimate."
+    basis: "our-choice"
+    waf: ["CO:02","CO:07","PE:03"]
+    source: "https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-sku-comparison"
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: DDOS-STD-015
+    topic: "cost"
+    level: "must"
+    statement: "Tag supported protection resources using the required GR-003 keys."
+    rationale: "Missing ownership and cost data prevent allocation."
+    verify: "Inspect cost_centre, owner, environment and data_classification where supported."
+    basis: "our-choice"
+    waf: ["CO:03"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."

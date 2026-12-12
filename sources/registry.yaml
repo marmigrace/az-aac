@@ -274,6 +274,13 @@ sources:
       - architecture/standards/private-connectivity.md
       - architecture/standards/regional-traffic-management.md
       - architecture/standards/virtual-wan.md
+      - architecture/standards/automation.md
+      - architecture/standards/backup.md
+      - architecture/standards/ddos-protection.md
+      - architecture/standards/defender-for-cloud.md
+      - architecture/standards/entra-external-id.md
+      - architecture/standards/network-watcher.md
+      - architecture/standards/site-recovery.md
 candidates:
   - url: "https://learn.microsoft.com/azure/foundry/responsible-ai/openai/data-privacy"
     checked_on: 2026-12-12
@@ -812,8 +819,12 @@ candidates:
     cited_in:
       - architecture/reference-architectures/management/azure-automation-platform.md
   - url: "https://learn.microsoft.com/azure/automation/automation-hybrid-runbook-worker"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/reference-architectures/management/azure-automation-platform.md
+      - architecture/standards/automation.md
+      - architecture/standards/automation.yaml
+      - sources/claims/automation.yaml
   - url: "https://learn.microsoft.com/azure/automation/automation-manage-send-joblogs-log-analytics"
     cited_in:
       - architecture/reference-architectures/management/azure-automation-platform.md
@@ -845,17 +856,29 @@ candidates:
     cited_in:
       - architecture/reference-architectures/management/azure-automation-platform.md
   - url: "https://learn.microsoft.com/azure/automation/automation-webhooks"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/reference-architectures/management/azure-automation-platform.md
+      - architecture/standards/automation.md
+      - architecture/standards/automation.yaml
+      - sources/claims/automation.yaml
   - url: "https://learn.microsoft.com/azure/automation/disable-local-authentication"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/reference-architectures/management/azure-automation-platform.md
+      - architecture/standards/automation.md
+      - architecture/standards/automation.yaml
+      - sources/claims/automation.yaml
   - url: "https://learn.microsoft.com/azure/automation/extension-based-hybrid-runbook-worker-install"
     cited_in:
       - architecture/reference-architectures/management/azure-automation-platform.md
   - url: "https://learn.microsoft.com/azure/automation/how-to/private-link-security"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/reference-architectures/management/azure-automation-platform.md
+      - architecture/standards/automation.md
+      - architecture/standards/automation.yaml
+      - sources/claims/automation.yaml
   - url: "https://learn.microsoft.com/azure/automation/manage-runbooks"
     cited_in:
       - architecture/reference-architectures/management/azure-automation-platform.md
@@ -1808,9 +1831,13 @@ candidates:
       - architecture/standards/postgresql.yaml
       - architecture/tech-select-guide/technology-selection-guide-databases.md
   - url: "https://learn.microsoft.com/azure/backup/backup-azure-immutable-vault-concept"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
       - architecture/reference-architectures/management/azure-backup-platform.md
+      - architecture/standards/backup.md
+      - architecture/standards/backup.yaml
+      - sources/claims/backup.yaml
   - url: "https://learn.microsoft.com/azure/backup/backup-azure-monitoring-built-in-monitor"
     cited_in:
       - architecture/reference-architectures/management/azure-backup-platform.md
@@ -1865,16 +1892,24 @@ candidates:
     cited_in:
       - architecture/reference-architectures/management/azure-backup-platform.md
   - url: "https://learn.microsoft.com/azure/backup/guidance-best-practices"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/management/azure-backup-platform.md
+      - architecture/standards/backup.md
+      - architecture/standards/backup.yaml
+      - sources/claims/backup.yaml
   - url: "https://learn.microsoft.com/azure/backup/monitoring-and-alerts-overview"
     cited_in:
       - architecture/reference-architectures/management/azure-backup-platform.md
   - url: "https://learn.microsoft.com/azure/backup/multi-user-authorization-concept"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
       - architecture/reference-architectures/management/azure-backup-platform.md
+      - architecture/standards/backup.md
+      - architecture/standards/backup.yaml
+      - sources/claims/backup.yaml
   - url: "https://learn.microsoft.com/azure/backup/private-endpoints-overview"
     cited_in:
       - architecture/reference-architectures/management/azure-backup-platform.md
@@ -1882,10 +1917,14 @@ candidates:
     cited_in:
       - architecture/reference-architectures/data/database-engines-on-azure-vms-platform.md
   - url: "https://learn.microsoft.com/azure/backup/secure-by-default"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
       - architecture/reference-architectures/management/azure-backup-platform.md
+      - architecture/standards/backup.md
+      - architecture/standards/backup.yaml
+      - sources/claims/backup.yaml
   - url: "https://learn.microsoft.com/azure/bastion/bastion-connect-vm-rdp-windows"
     cited_in:
       - architecture/reference-architectures/networking/azure-bastion-platform.md
@@ -2722,8 +2761,12 @@ candidates:
     cited_in:
       - architecture/reference-architectures/data/azure-databricks-platform.md
   - url: "https://learn.microsoft.com/azure/ddos-protection/alerts"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/reference-architectures/networking/ddos-protection-platform.md
+      - architecture/standards/ddos-protection.md
+      - architecture/standards/ddos-protection.yaml
+      - sources/claims/ddos-protection.yaml
   - url: "https://learn.microsoft.com/azure/ddos-protection/ddos-custom-policy-overview"
     cited_in:
       - architecture/reference-architectures/networking/ddos-protection-platform.md
@@ -2750,9 +2793,13 @@ candidates:
     cited_in:
       - architecture/reference-architectures/networking/ddos-protection-platform.md
   - url: "https://learn.microsoft.com/azure/ddos-protection/ddos-protection-sku-comparison"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/networking/ddos-protection-platform.md
+      - architecture/standards/ddos-protection.md
+      - architecture/standards/ddos-protection.yaml
+      - sources/claims/ddos-protection.yaml
   - url: "https://learn.microsoft.com/azure/ddos-protection/ddos-rapid-response"
     cited_in:
       - architecture/reference-architectures/networking/ddos-protection-platform.md
@@ -2793,8 +2840,12 @@ candidates:
     cited_in:
       - architecture/reference-architectures/networking/ddos-protection-platform.md
   - url: "https://learn.microsoft.com/azure/defender-for-cloud/alert-validation"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/reference-architectures/security/cloud-security-posture-threat-protection-platform.md
+      - architecture/standards/defender-for-cloud.md
+      - architecture/standards/defender-for-cloud.yaml
+      - sources/claims/defender-for-cloud.yaml
   - url: "https://learn.microsoft.com/azure/defender-for-cloud/alerts-overview"
     cited_in:
       - architecture/reference-architectures/security/cloud-security-posture-threat-protection-platform.md
@@ -2805,9 +2856,13 @@ candidates:
     cited_in:
       - architecture/reference-architectures/security/cloud-security-posture-threat-protection-platform.md
   - url: "https://learn.microsoft.com/azure/defender-for-cloud/connect-azure-subscription"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/security/cloud-security-posture-threat-protection-platform.md
+      - architecture/standards/defender-for-cloud.md
+      - architecture/standards/defender-for-cloud.yaml
+      - sources/claims/defender-for-cloud.yaml
   - url: "https://learn.microsoft.com/azure/defender-for-cloud/continuous-export"
     cited_in:
       - architecture/reference-architectures/security/cloud-security-posture-threat-protection-platform.md
@@ -3786,8 +3841,12 @@ candidates:
     cited_in:
       - architecture/reference-architectures/networking/hub-spoke-platform.md
   - url: "https://learn.microsoft.com/azure/network-watcher/network-watcher-create"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/reference-architectures/management/network-watcher-platform.md
+      - architecture/standards/network-watcher.md
+      - architecture/standards/network-watcher.yaml
+      - sources/claims/network-watcher.yaml
   - url: "https://learn.microsoft.com/azure/network-watcher/network-watcher-diagnose-on-premises-connectivity"
     cited_in:
       - architecture/reference-architectures/management/network-watcher-platform.md
@@ -3796,9 +3855,13 @@ candidates:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/management/network-watcher-platform.md
   - url: "https://learn.microsoft.com/azure/network-watcher/nsg-flow-logs-migrate"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/management/network-watcher-platform.md
+      - architecture/standards/network-watcher.md
+      - architecture/standards/network-watcher.yaml
+      - sources/claims/network-watcher.yaml
   - url: "https://learn.microsoft.com/azure/network-watcher/nsg-flow-logs-overview"
     checked_on: 2026-12-13
     cited_in:
@@ -3823,6 +3886,7 @@ candidates:
     cited_in:
       - architecture/reference-architectures/management/network-watcher-platform.md
   - url: "https://learn.microsoft.com/azure/network-watcher/vnet-flow-logs-overview"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/reference-architectures/management/network-watcher-platform.md
       - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
@@ -3830,6 +3894,9 @@ candidates:
       - architecture/reference-architectures/networking/network-security-inspection-platform.md
       - architecture/standards/virtual-network.md
       - infra/terraform/examples/virtual-network/README.md
+      - architecture/standards/network-watcher.md
+      - architecture/standards/network-watcher.yaml
+      - sources/claims/network-watcher.yaml
   - url: "https://learn.microsoft.com/azure/network-watcher/vnet-flow-logs-policy"
     cited_in:
       - architecture/reference-architectures/management/network-watcher-platform.md
@@ -4279,8 +4346,12 @@ candidates:
     cited_in:
       - architecture/reference-architectures/integration/azure-application-communication-platform.md
   - url: "https://learn.microsoft.com/azure/reliability/reliability-site-recovery"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/reference-architectures/management/azure-site-recovery-platform.md
+      - architecture/standards/site-recovery.md
+      - architecture/standards/site-recovery.yaml
+      - sources/claims/site-recovery.yaml
   - url: "https://learn.microsoft.com/azure/reliability/reliability-sql-database"
     checked_on: 2026-12-08
     cited_in:
@@ -4535,8 +4606,12 @@ candidates:
       - architecture/reference-architectures/data/azure-managed-disks-platform.md
       - architecture/reference-architectures/management/azure-site-recovery-platform.md
   - url: "https://learn.microsoft.com/azure/site-recovery/azure-to-azure-how-to-enable-zone-to-zone-disaster-recovery"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/reference-architectures/management/azure-site-recovery-platform.md
+      - architecture/standards/site-recovery.md
+      - architecture/standards/site-recovery.yaml
+      - sources/claims/site-recovery.yaml
   - url: "https://learn.microsoft.com/azure/site-recovery/azure-to-azure-how-to-reprotect"
     cited_in:
       - architecture/reference-architectures/data/azure-managed-disks-platform.md
@@ -4545,8 +4620,12 @@ candidates:
     cited_in:
       - architecture/reference-architectures/management/azure-site-recovery-platform.md
   - url: "https://learn.microsoft.com/azure/site-recovery/azure-to-azure-tutorial-dr-drill"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/reference-architectures/management/azure-site-recovery-platform.md
+      - architecture/standards/site-recovery.md
+      - architecture/standards/site-recovery.yaml
+      - sources/claims/site-recovery.yaml
   - url: "https://learn.microsoft.com/azure/site-recovery/azure-to-azure-tutorial-enable-replication"
     cited_in:
       - architecture/reference-architectures/management/azure-site-recovery-platform.md
@@ -5588,6 +5667,12 @@ candidates:
       - architecture/standards/network-security-inspection.md
       - architecture/standards/private-connectivity.md
       - architecture/standards/virtual-wan.md
+      - architecture/standards/automation.md
+      - architecture/standards/ddos-protection.md
+      - architecture/standards/defender-for-cloud.md
+      - architecture/standards/entra-external-id.md
+      - architecture/standards/network-watcher.md
+      - architecture/standards/site-recovery.md
   - url: "https://learn.microsoft.com/azure/well-architected/cost-optimization/cost-model"
     cited_in:
       - architecture/standards/container-registry.md
@@ -5599,6 +5684,13 @@ candidates:
       - architecture/standards/private-connectivity.md
       - architecture/standards/regional-traffic-management.md
       - architecture/standards/virtual-wan.md
+      - architecture/standards/automation.md
+      - architecture/standards/backup.md
+      - architecture/standards/ddos-protection.md
+      - architecture/standards/defender-for-cloud.md
+      - architecture/standards/entra-external-id.md
+      - architecture/standards/network-watcher.md
+      - architecture/standards/site-recovery.md
   - url: "https://learn.microsoft.com/azure/well-architected/cost-optimization/optimize-data-costs"
     cited_in:
       - architecture/standards/blob-storage.md
@@ -5614,6 +5706,7 @@ candidates:
     cited_in:
       - architecture/standards/aks.md
       - architecture/standards/network-security-inspection.md
+      - architecture/standards/defender-for-cloud.md
   - url: "https://learn.microsoft.com/azure/well-architected/operational-excellence/formalize-operations-tasks"
     cited_in:
       - architecture/standards/container-registry.md
@@ -5624,6 +5717,7 @@ candidates:
       - architecture/standards/api-management.md
       - architecture/standards/virtual-network.md
       - architecture/standards/private-connectivity.md
+      - architecture/standards/automation.md
   - url: "https://learn.microsoft.com/azure/well-architected/operational-excellence/observability"
     cited_in:
       - architecture/standards/aks.md
@@ -5645,6 +5739,13 @@ candidates:
       - architecture/standards/private-connectivity.md
       - architecture/standards/regional-traffic-management.md
       - architecture/standards/virtual-wan.md
+      - architecture/standards/automation.md
+      - architecture/standards/backup.md
+      - architecture/standards/ddos-protection.md
+      - architecture/standards/defender-for-cloud.md
+      - architecture/standards/entra-external-id.md
+      - architecture/standards/network-watcher.md
+      - architecture/standards/site-recovery.md
   - url: "https://learn.microsoft.com/azure/well-architected/operational-excellence/safe-deployments"
     cited_in:
       - architecture/standards/container-registry.md
@@ -5656,6 +5757,13 @@ candidates:
       - architecture/standards/private-connectivity.md
       - architecture/standards/regional-traffic-management.md
       - architecture/standards/virtual-wan.md
+      - architecture/standards/automation.md
+      - architecture/standards/backup.md
+      - architecture/standards/ddos-protection.md
+      - architecture/standards/defender-for-cloud.md
+      - architecture/standards/entra-external-id.md
+      - architecture/standards/network-watcher.md
+      - architecture/standards/site-recovery.md
   - url: "https://learn.microsoft.com/azure/well-architected/operational-excellence/tools-processes"
     cited_in:
       - architecture/standards/container-registry.md
@@ -5675,6 +5783,13 @@ candidates:
       - architecture/standards/private-connectivity.md
       - architecture/standards/regional-traffic-management.md
       - architecture/standards/virtual-wan.md
+      - architecture/standards/automation.md
+      - architecture/standards/backup.md
+      - architecture/standards/ddos-protection.md
+      - architecture/standards/defender-for-cloud.md
+      - architecture/standards/entra-external-id.md
+      - architecture/standards/network-watcher.md
+      - architecture/standards/site-recovery.md
   - url: "https://learn.microsoft.com/azure/well-architected/performance-efficiency/checklist"
     cited_in:
       - .claude/workflows/resource-standard.js
@@ -5688,9 +5803,11 @@ candidates:
       - architecture/standards/nat-gateway.md
       - architecture/standards/network-security-inspection.md
       - architecture/standards/virtual-wan.md
+      - architecture/standards/network-watcher.md
   - url: "https://learn.microsoft.com/azure/well-architected/performance-efficiency/performance-targets"
     cited_in:
       - architecture/standards/container-registry.md
+      - architecture/standards/entra-external-id.md
   - url: "https://learn.microsoft.com/azure/well-architected/performance-efficiency/select-services"
     cited_in:
       - architecture/standards/api-management.md
@@ -5700,6 +5817,12 @@ candidates:
       - architecture/standards/private-connectivity.md
       - architecture/standards/regional-traffic-management.md
       - architecture/standards/virtual-wan.md
+      - architecture/standards/automation.md
+      - architecture/standards/backup.md
+      - architecture/standards/ddos-protection.md
+      - architecture/standards/defender-for-cloud.md
+      - architecture/standards/entra-external-id.md
+      - architecture/standards/site-recovery.md
   - url: "https://learn.microsoft.com/azure/well-architected/reliability/checklist"
     cited_in:
       - .claude/workflows/resource-standard.js
@@ -5720,6 +5843,12 @@ candidates:
       - architecture/standards/private-connectivity.md
       - architecture/standards/regional-traffic-management.md
       - architecture/standards/virtual-wan.md
+      - architecture/standards/automation.md
+      - architecture/standards/backup.md
+      - architecture/standards/defender-for-cloud.md
+      - architecture/standards/entra-external-id.md
+      - architecture/standards/network-watcher.md
+      - architecture/standards/site-recovery.md
   - url: "https://learn.microsoft.com/azure/well-architected/reliability/identify-flows"
     cited_in:
       - architecture/standards/virtual-network.md
@@ -5729,6 +5858,11 @@ candidates:
       - architecture/standards/network-security-inspection.md
       - architecture/standards/private-connectivity.md
       - architecture/standards/virtual-wan.md
+      - architecture/standards/automation.md
+      - architecture/standards/backup.md
+      - architecture/standards/defender-for-cloud.md
+      - architecture/standards/network-watcher.md
+      - architecture/standards/site-recovery.md
   - url: "https://learn.microsoft.com/azure/well-architected/reliability/metrics"
     cited_in:
       - architecture/standards/azure-sql.md
@@ -5742,6 +5876,10 @@ candidates:
       - architecture/standards/private-connectivity.md
       - architecture/standards/regional-traffic-management.md
       - architecture/standards/virtual-wan.md
+      - architecture/standards/backup.md
+      - architecture/standards/ddos-protection.md
+      - architecture/standards/defender-for-cloud.md
+      - architecture/standards/site-recovery.md
   - url: "https://learn.microsoft.com/azure/well-architected/reliability/monitoring"
     cited_in:
       - architecture/standards/api-management.md
@@ -5758,6 +5896,11 @@ candidates:
       - architecture/standards/private-connectivity.md
       - architecture/standards/regional-traffic-management.md
       - architecture/standards/virtual-wan.md
+      - architecture/standards/automation.md
+      - architecture/standards/backup.md
+      - architecture/standards/defender-for-cloud.md
+      - architecture/standards/network-watcher.md
+      - architecture/standards/site-recovery.md
   - url: "https://learn.microsoft.com/azure/well-architected/reliability/redundancy"
     cited_in:
       - architecture/standards/aks.md
@@ -5772,6 +5915,7 @@ candidates:
       - architecture/standards/nat-gateway.md
       - architecture/standards/network-security-inspection.md
       - architecture/standards/virtual-wan.md
+      - architecture/standards/site-recovery.md
   - url: "https://learn.microsoft.com/azure/well-architected/reliability/reliability-test"
     cited_in:
       - architecture/standards/key-vault.md
@@ -5779,6 +5923,11 @@ candidates:
       - architecture/standards/hybrid-connectivity.md
       - architecture/standards/regional-traffic-management.md
       - architecture/standards/virtual-wan.md
+      - architecture/standards/automation.md
+      - architecture/standards/backup.md
+      - architecture/standards/ddos-protection.md
+      - architecture/standards/entra-external-id.md
+      - architecture/standards/site-recovery.md
   - url: "https://learn.microsoft.com/azure/well-architected/reliability/self-preservation"
     cited_in:
       - architecture/standards/api-management.md
@@ -5793,6 +5942,8 @@ candidates:
       - architecture/standards/edge-traffic-management.md
       - architecture/standards/private-connectivity.md
       - architecture/standards/regional-traffic-management.md
+      - architecture/standards/backup.md
+      - architecture/standards/network-watcher.md
   - url: "https://learn.microsoft.com/azure/well-architected/security/application-secrets"
     cited_in:
       - architecture/patterns/security/private-key-vault.md
@@ -5803,6 +5954,8 @@ candidates:
       - architecture/standards/key-vault.md
       - architecture/standards/key-vault.yaml
       - architecture/standards/hybrid-connectivity.md
+      - architecture/standards/automation.md
+      - architecture/standards/entra-external-id.md
   - url: "https://learn.microsoft.com/azure/well-architected/security/checklist"
     cited_in:
       - .claude/workflows/resource-standard.js
@@ -5821,6 +5974,12 @@ candidates:
       - architecture/standards/virtual-network.md
       - architecture/standards/edge-traffic-management.md
       - architecture/standards/network-security-inspection.md
+      - architecture/standards/automation.md
+      - architecture/standards/backup.md
+      - architecture/standards/ddos-protection.md
+      - architecture/standards/defender-for-cloud.md
+      - architecture/standards/entra-external-id.md
+      - architecture/standards/network-watcher.md
   - url: "https://learn.microsoft.com/azure/well-architected/security/encryption"
     cited_in:
       - architecture/standards/api-management.md
@@ -5840,10 +5999,19 @@ candidates:
       - architecture/standards/private-connectivity.md
       - architecture/standards/regional-traffic-management.md
       - architecture/standards/virtual-wan.md
+      - architecture/standards/automation.md
+      - architecture/standards/backup.md
+      - architecture/standards/ddos-protection.md
+      - architecture/standards/defender-for-cloud.md
+      - architecture/standards/entra-external-id.md
+      - architecture/standards/network-watcher.md
+      - architecture/standards/site-recovery.md
   - url: "https://learn.microsoft.com/azure/well-architected/security/establish-baseline"
     cited_in:
       - architecture/standards/container-apps.md
       - architecture/standards/virtual-network.md
+      - architecture/standards/ddos-protection.md
+      - architecture/standards/defender-for-cloud.md
   - url: "https://learn.microsoft.com/azure/well-architected/security/harden-resources"
     cited_in:
       - architecture/standards/aks.md
@@ -5859,6 +6027,11 @@ candidates:
       - architecture/standards/edge-traffic-management.md
       - architecture/standards/network-security-inspection.md
       - architecture/standards/regional-traffic-management.md
+      - architecture/standards/automation.md
+      - architecture/standards/backup.md
+      - architecture/standards/ddos-protection.md
+      - architecture/standards/defender-for-cloud.md
+      - architecture/standards/entra-external-id.md
   - url: "https://learn.microsoft.com/azure/well-architected/security/monitor-threats"
     cited_in:
       - architecture/standards/aks.md
@@ -5877,6 +6050,12 @@ candidates:
       - architecture/standards/private-connectivity.md
       - architecture/standards/regional-traffic-management.md
       - architecture/standards/virtual-wan.md
+      - architecture/standards/automation.md
+      - architecture/standards/ddos-protection.md
+      - architecture/standards/defender-for-cloud.md
+      - architecture/standards/entra-external-id.md
+      - architecture/standards/network-watcher.md
+      - architecture/standards/site-recovery.md
   - url: "https://learn.microsoft.com/azure/well-architected/security/networking"
     cited_in:
       - architecture/standards/aks.md
@@ -5898,6 +6077,13 @@ candidates:
       - architecture/standards/private-connectivity.md
       - architecture/standards/regional-traffic-management.md
       - architecture/standards/virtual-wan.md
+      - architecture/standards/automation.md
+      - architecture/standards/backup.md
+      - architecture/standards/ddos-protection.md
+      - architecture/standards/defender-for-cloud.md
+      - architecture/standards/entra-external-id.md
+      - architecture/standards/network-watcher.md
+      - architecture/standards/site-recovery.md
   - url: "https://learn.microsoft.com/azure/well-architected/security/secure-development-lifecycle"
     cited_in:
       - architecture/standards/container-registry.md
@@ -5910,6 +6096,9 @@ candidates:
       - architecture/standards/hybrid-connectivity.md
       - architecture/standards/network-security-inspection.md
       - architecture/standards/virtual-wan.md
+      - architecture/standards/automation.md
+      - architecture/standards/entra-external-id.md
+      - architecture/standards/site-recovery.md
   - url: "https://learn.microsoft.com/azure/well-architected/security/test"
     cited_in:
       - architecture/standards/virtual-network.md
@@ -5919,6 +6108,8 @@ candidates:
       - architecture/standards/network-security-inspection.md
       - architecture/standards/regional-traffic-management.md
       - architecture/standards/virtual-wan.md
+      - architecture/standards/ddos-protection.md
+      - architecture/standards/entra-external-id.md
   - url: "https://learn.microsoft.com/azure/well-architected/service-guides"
     cited_in:
       - architecture/reference-architectures/data/azure-container-storage-platform.md
@@ -6072,8 +6263,12 @@ candidates:
     cited_in:
       - icons/README.md
   - url: "https://learn.microsoft.com/entra/architecture/deployment-external-operations"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+      - architecture/standards/entra-external-id.md
+      - architecture/standards/entra-external-id.yaml
+      - sources/claims/entra-external-id.yaml
   - url: "https://learn.microsoft.com/entra/architecture/recoverability-overview"
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
@@ -6081,8 +6276,12 @@ candidates:
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
   - url: "https://learn.microsoft.com/entra/backup/backup-difference-report-recovery-model"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+      - architecture/standards/entra-external-id.md
+      - architecture/standards/entra-external-id.yaml
+      - sources/claims/entra-external-id.yaml
   - url: "https://learn.microsoft.com/entra/external-id/customers/concept-authentication-methods-customers"
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
@@ -6108,9 +6307,13 @@ candidates:
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
   - url: "https://learn.microsoft.com/entra/external-id/customers/how-to-create-external-tenant-portal"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+      - architecture/standards/entra-external-id.md
+      - architecture/standards/entra-external-id.yaml
+      - sources/claims/entra-external-id.yaml
   - url: "https://learn.microsoft.com/entra/external-id/customers/how-to-custom-url-domain"
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
@@ -6118,8 +6321,12 @@ candidates:
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
   - url: "https://learn.microsoft.com/entra/external-id/customers/how-to-multifactor-authentication-customers"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+      - architecture/standards/entra-external-id.md
+      - architecture/standards/entra-external-id.yaml
+      - sources/claims/entra-external-id.yaml
   - url: "https://learn.microsoft.com/entra/external-id/customers/how-to-register-ciam-app"
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
@@ -6778,13 +6985,19 @@ candidates:
     cited_in:
       - architecture/reference-architectures/data/database-engines-on-azure-vms-platform.md
   - url: "https://learn.microsoft.com/entra/identity-platform/access-tokens"
-    checked_on: 2026-12-12
+    checked_on: 2026-12-13
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+      - architecture/standards/entra-external-id.md
+      - architecture/standards/entra-external-id.yaml
+      - sources/claims/entra-external-id.yaml
   - url: "https://learn.microsoft.com/entra/identity-platform/claims-validation"
-    checked_on: 2026-12-12
+    checked_on: 2026-12-13
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+      - architecture/standards/entra-external-id.md
+      - architecture/standards/entra-external-id.yaml
+      - sources/claims/entra-external-id.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/logs/granular-rbac-log-analytics"
     checked_on: 2026-12-12
     cited_in:
@@ -6808,9 +7021,32 @@ candidates:
     cited_in:
       - architecture/standards/edge-traffic-management.md
       - architecture/standards/regional-traffic-management.md
+      - architecture/standards/backup.md
+      - architecture/standards/ddos-protection.md
+      - architecture/standards/defender-for-cloud.md
   - url: "https://learn.microsoft.com/azure/well-architected/reliability/failure-mode-analysis"
     cited_in:
       - architecture/standards/bastion.md
       - architecture/standards/hybrid-connectivity.md
       - architecture/standards/private-connectivity.md
       - architecture/standards/virtual-wan.md
+      - architecture/standards/backup.md
+      - architecture/standards/entra-external-id.md
+      - architecture/standards/site-recovery.md
+  - url: "https://learn.microsoft.com/azure/well-architected/cost-optimization/set-spending-guardrails"
+    cited_in:
+      - architecture/standards/defender-for-cloud.md
+  - url: "https://learn.microsoft.com/azure/well-architected/operational-excellence/incident-response"
+    cited_in:
+      - architecture/standards/defender-for-cloud.md
+  - url: "https://learn.microsoft.com/azure/well-architected/operational-excellence/testing"
+    cited_in:
+      - architecture/standards/automation.md
+  - url: "https://learn.microsoft.com/azure/well-architected/reliability/scaling"
+    cited_in:
+      - architecture/standards/automation.md
+      - architecture/standards/ddos-protection.md
+  - url: "https://learn.microsoft.com/azure/well-architected/security/incident-response"
+    cited_in:
+      - architecture/standards/ddos-protection.md
+      - architecture/standards/defender-for-cloud.md

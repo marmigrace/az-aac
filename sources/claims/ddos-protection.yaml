@@ -1,0 +1,18 @@
+# Sampled primary-source evidence, opened 2026-12-13. Not exhaustive or independently accepted.
+document: architecture/standards/ddos-protection.md
+claims:
+  - id: C1
+    claim: "Both paid tiers include layer 3/4 automatic mitigation."
+    url: "https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-sku-comparison"
+    quote: "L3/L4 Automatic attack mitigation"
+  - id: C2
+    claim: "Azure Virtual WAN is not supported by the paid tiers."
+    url: "https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-sku-comparison"
+    quote: "Azure Virtual WAN aren't currently supported"
+  - id: C3
+    claim: "Use the attack-status metric rather than traffic volume to identify reported attacks."
+    url: "https://learn.microsoft.com/en-us/azure/ddos-protection/alerts"
+    quote: "Use this indicator to detect reported attack activity rather than inferring an attack from metric presence or traffic volume."
+unverified:
+  - "Verify StandardV2 NAT Gateway preview conditions, other PaaS exclusions, role actions, log categories, support terms and simulation procedure. The virtual network module has an optional plan association only. No paid protection or attack simulation is authorised."
+  - "Full service guidance and security-baseline comparison, exact live quote script, native checks and independent source, domain, security and engineering review remain open."

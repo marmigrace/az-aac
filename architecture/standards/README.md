@@ -24,7 +24,7 @@ Meet these whatever you provision. Policy code checks parts of them. See [what i
 
 ## Per resource
 
-**23 of 74 resources have a standard.**
+**30 of 74 resources have a standard.**
 
 | Resource | Standard |
 | --- | --- |
@@ -83,14 +83,14 @@ Meet these whatever you provision. Policy code checks parts of them. See [what i
 | AI services | Not written |
 | Identity and access (incl. managed identities) | [12 musts, 7 shoulds](managed-identity.md) |
 | Secrets and keys (Key Vault) | [11 musts](key-vault.md) |
-| Defender for Cloud | Not written |
-| Entra External ID | Not written |
+| Defender for Cloud | [14 musts, 1 should](defender-for-cloud.md) |
+| Entra External ID | [16 musts, 1 should](entra-external-id.md) |
 | Azure Monitor (incl. Application Insights) | [6 musts, 17 shoulds](azure-monitor.md) |
 | Log Analytics workspace | [13 musts, 15 shoulds](log-analytics.md) |
-| Backup | Not written |
-| Site Recovery | Not written |
-| Network Watcher | Not written |
-| Automation | Not written |
+| Backup | [17 musts, 1 should](backup.md) |
+| Site Recovery | [14 musts, 2 shoulds](site-recovery.md) |
+| Network Watcher | [12 musts, 2 shoulds](network-watcher.md) |
+| Automation | [16 musts, 1 should](automation.md) |
 | Chaos Studio | Not written |
 | Portal dashboards | Not written |
 | Database watcher (retiring) | Not written |
@@ -101,4 +101,4 @@ Meet these whatever you provision. Policy code checks parts of them. See [what i
 | Bastion | [13 musts, 3 shoulds](bastion.md) |
 | NAT Gateway | [12 musts, 2 shoulds](nat-gateway.md) |
 | Virtual WAN | [14 musts, 1 should](virtual-wan.md) |
-| DDoS Protection | Not written |
+| DDoS Protection | [14 musts, 1 should](ddos-protection.md) |

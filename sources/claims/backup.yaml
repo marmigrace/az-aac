@@ -1,0 +1,26 @@
+# Sampled primary-source evidence, opened 2026-12-13. Not exhaustive or independently accepted.
+document: architecture/standards/backup.md
+claims:
+  - id: C1
+    claim: "Storage replication is set before protection starts."
+    url: "https://learn.microsoft.com/en-us/azure/backup/guidance-best-practices"
+    quote: "Once you configure the backup, the option to modify disables."
+  - id: C2
+    claim: "Backup policy includes schedule and retention."
+    url: "https://learn.microsoft.com/en-us/azure/backup/guidance-best-practices"
+    quote: "Schedule (when to take backup) and Retention (how long to retain backup)."
+  - id: C3
+    claim: "Soft delete is enforced by default for both vault types in public regions."
+    url: "https://learn.microsoft.com/en-us/azure/backup/secure-by-default"
+    quote: "enforces soft delete by default for Recovery Services vaults and Backup vaults in all Azure public regions"
+  - id: C4
+    claim: "Locking immutability is irreversible."
+    url: "https://learn.microsoft.com/en-us/azure/backup/backup-azure-immutable-vault-concept"
+    quote: "You can lock the immutable vault setting to make it irreversible"
+  - id: C5
+    claim: "Resource Guard requires independent ownership."
+    url: "https://learn.microsoft.com/en-us/azure/backup/multi-user-authorization-concept"
+    quote: "A different user must own the Resource Guard instance."
+unverified:
+  - "Verify each workload and vault type, redundancy and cross-region restore, AKS operational versus vault tier, private endpoint variants, CMK recovery, soft-delete exceptions, WORM and time-based immutability, Resource Guard operations and restore limits. No Backup deployment or restore was tested."
+  - "Full service guidance and security-baseline comparison, exact live quote script, native checks and independent source, domain, security and engineering review remain open."
