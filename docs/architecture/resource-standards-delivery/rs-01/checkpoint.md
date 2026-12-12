@@ -17,7 +17,7 @@ The [workflow review](../../resource-standards-preparation/review/workflow-evide
 
 The new quotations cover 131 distinct pages after normalising locale, query and fragment.
 A matching quotation confirms the cited words. Reviewers still need to assess the product version, conditions and complete requirement.
-The source register retains all existing approvals and adds three candidates. No product review date was advanced.
+The eleven new facts files added three candidate pages to the source register. The [combined review](../rs-20/readiness.md) records the subsequent reconciliation. No product review date was advanced.
 
 ## Evidence corrections
 
@@ -52,7 +52,7 @@ The comparison covered all 264 active IDs, requirement wording fingerprints, rep
 The native generators, pattern and traceability checks passed with four existing pending patterns and two pending modules.
 The first test run exposed stale synthetic evidence after the hub evidence changed.
 Regenerating the synthetic output changed only the evidence page and effective design. The subsequent run passed all 362 Python script tests.
-The 37 workflow cases use simulated replies. They do not demonstrate agent execution in the project runtime.
+The 43 workflow cases use simulated replies. They do not demonstrate agent execution in the project runtime.
 
 Local Terraform providers could not open their Unix sockets. Use the GitHub validation run on the proposed revision for those tests.
 No Azure deployment, source approval or acceptance decision was made.

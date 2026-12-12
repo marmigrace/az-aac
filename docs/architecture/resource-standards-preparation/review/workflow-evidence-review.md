@@ -20,10 +20,21 @@ The [independent review](https://github.com/marmigrace/az-aac/pull/193#issuecomm
 
 | Command | Observed result |
 | --- | --- |
-| `node --test scripts/tests/js/resource-standard-workflow.test.cjs` | Seven new cases failed on the original workflow. Two further tests caught lost partial research and incomplete low findings. All 37 now pass with simulated agents. |
+| `node --test scripts/tests/js/resource-standard-workflow.test.cjs` | Seven new cases failed on the original workflow. Two further tests caught lost partial research and incomplete low findings. A further six failures were reproduced during independent review. All 43 cases now pass with simulated agents. |
 | `python3 -m pytest -q scripts/tests/test_resource_standard_snapshot.py scripts/tests/test_resource_standard_workflow.py` | All 11 tests passed, including the Node test wrapper. |
 | `python3 scripts/resource_standard_snapshot.py private-connectivity ai-gateway` | Two ordered records returned. Each contained SHA-256 hashes for the standard, generated page and facts file. |
 | `python3 scripts/check_assistant_files.py` | Passed for skill metadata and selected package pins. |
+
+## Follow-up review
+
+The second reviewer found six remaining cases. Each regression failed before the fix.
+
+- Reject duplicate keys in a snapshot and dates that do not exist.
+- Keep evidence from a blocked scope and its resolved siblings.
+- Require a change record for a repair that changes any of the three files.
+- Report the stage and reason whenever a whole batch stops.
+- Recheck all files before handing off a batch of multiple standards with registration disabled.
+  A writer working on a later resource could otherwise change a file that already passed review.
 
 ## Evidence required before promotion
 

@@ -136,9 +136,8 @@ Not designed. Priority and dates are TBD. None is a commitment.
 
 ## Requirements and traceability
 
-These are design-scoped requirements, not approved enterprise obligations. No
-requirement register exists for Automation. Requirements for a resource belong in its
-[resource standard](../../standards/README.md) once one is written.
+These design requirements need approval from the adopting organisation.
+Use the [Automation standard](../../standards/automation.md) for account and job requirements.
 
 | Source ID | Source | Verification status |
 | --- | --- | --- |
@@ -825,8 +824,7 @@ checked.
 - Patterns: [central monitoring](../../patterns/management/central-monitoring.md),
   [virtual network](../../patterns/networking/virtual-network.md).
 - Guardrails: GR-001, GR-002 and GR-003 above.
-- Resource standard, service guide and selection guide for Automation: none
-  identified in this repository.
+- No service guide or selection guide for Automation was identified in this repository.
 
 Sources, checked 2026-12-08. All are Microsoft Learn except [PYV] and [TFS]:
 

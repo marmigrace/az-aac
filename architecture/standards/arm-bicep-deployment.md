@@ -61,7 +61,7 @@ Not applicable: Template deployment is not the workload runtime. The resilience 
 | ID | Level | Requirement | Rationale | How to verify | Default | Exception | Basis |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | TD-STD-007 | Must | Assign each managed resource to one authoritative infrastructure deployment method. | Multiple tools can overwrite configuration or delete resources unexpectedly. | Inspect ownership inventory and deployment state boundaries. | None | Approved exception only | Our choice |
-| TD-STD-008 | Must | Review legacy Blueprint dependencies against the published migration guidance. | Retirement can remove legacy governance and deployment capabilities. | Inspect legacy dependency inventory and dated migration plan where applicable. | None | Approved exception only | Our choice |
+| TD-STD-008 | Must | Review legacy Blueprint dependencies against the published migration guidance. | Assignment updates stop on 31 December 2026. On 31 January 2027 Azure removes Blueprint locks and deletes unexported definitions, versions and assignments. Deployed resources remain. | Check subscription assignments and unassigned management group definitions. Verify exports before retirement and test the replacement permissions for each lock. | None | Approved exception only | [Our choice](https://learn.microsoft.com/en-us/azure/governance/blueprints/blueprint-retirement-faq) |
 
 ## Change
 

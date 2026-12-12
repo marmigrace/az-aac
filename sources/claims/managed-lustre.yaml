@@ -1,0 +1,41 @@
+document: architecture/standards/managed-lustre.md
+claims:
+  - id: AMLFS-C01
+    claim: A content export can miss file permission changes.
+    url: https://learn.microsoft.com/en-us/azure/azure-managed-lustre/export-data
+    quote: Files with metadata changes only aren't exported.
+  - id: AMLFS-C02
+    claim: Enabling network encryption alone does not exclude cleartext connections.
+    url: https://learn.microsoft.com/en-us/azure/azure-managed-lustre/vnet-encryption
+    quote: Unencrypted traffic is still allowed, even when virtual network encryption is enabled.
+  - id: AMLFS-C03
+    claim: RootOnly restricts root on untrusted clients.
+    url: https://learn.microsoft.com/en-us/azure/azure-managed-lustre/root-squash-configure-settings
+    quote: Affects only the root user on nontrusted systems.
+  - id: AMLFS-C04
+    claim: Blob integration requires storage account key access.
+    url: https://learn.microsoft.com/en-us/azure/azure-managed-lustre/amlfs-prerequisites
+    quote: must have the storage account key access setting set to Enabled.
+  - id: AMLFS-C05
+    claim: A deployed file system cannot move to another subnet.
+    url: https://learn.microsoft.com/en-us/azure/azure-managed-lustre/amlfs-prerequisites
+    quote: can't move a file system from one network or subnet to another
+  - id: AMLFS-C06
+    claim: An expansion cannot be reversed in place.
+    url: https://learn.microsoft.com/en-us/azure/azure-managed-lustre/expand-file-system-portal
+    quote: You can't shrink a file system or reduce its capacity or throughput after expansion.
+  - id: AMLFS-C07
+    claim: The client support matrix includes the kernel and processor architecture.
+    url: https://learn.microsoft.com/en-us/azure/azure-managed-lustre/client-install-plan
+    quote: review the support matrix to confirm your distribution, architecture, and kernel are supported
+  - id: AMLFS-C08
+    claim: Key management type is fixed at creation.
+    url: https://learn.microsoft.com/en-us/azure/azure-managed-lustre/customer-managed-encryption-keys
+    quote: You can't change the type of encryption keys used for an existing Managed Lustre file system.
+  - id: AMLFS-C09
+    claim: Blob integration is configured at creation.
+    url: https://learn.microsoft.com/en-us/azure/azure-managed-lustre/blob-integration
+    quote: Configure a compatible blob container when you create the file system.
+unverified:
+  - Confirm the control exceptions for Blob keys, client transport and any customer key vault before use.
+  - Verify export coverage, client identity mapping and the recovery path against the selected job profile.

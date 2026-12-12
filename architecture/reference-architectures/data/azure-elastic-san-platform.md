@@ -177,9 +177,9 @@ criteria. No separate requirement register exists for Elastic SAN.
 | --- | --- | --- |
 | ES-SRC-001 | Elastic SAN overview, [E-INTRO] | Read 2026-12-08; no quote record |
 
-No Elastic SAN ADR, pattern document, resource standard in
-[standards](../../standards/README.md) or machine-readable traceability model
-exists. This document is the only record of the ES decisions and threats.
+The [Elastic SAN standard](../../standards/elastic-san.md) covers the storage service. There is no
+Elastic SAN ADR, pattern document or machine-readable traceability model.
+This document records the ES decisions and threats.
 
 ## Diagrams
 

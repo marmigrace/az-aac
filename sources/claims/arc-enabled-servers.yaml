@@ -1,0 +1,37 @@
+document: architecture/standards/arc-enabled-servers.md
+claims:
+  - id: ARCS-C01
+    claim: Cloning a connected image duplicates the Azure machine identity.
+    url: https://learn.microsoft.com/en-us/azure/azure-arc/servers/agent-overview
+    quote: If you clone your machines from a connected golden image, each new machine uses the same Azure resource ID
+  - id: ARCS-C02
+    claim: Machine identity token access depends on local group membership.
+    url: https://learn.microsoft.com/en-us/azure/azure-arc/servers/managed-identity-authentication
+    quote: On Linux, you must be a member of the `himds` group.
+  - id: ARCS-C03
+    claim: A dedicated role limits onboarding privileges.
+    url: https://learn.microsoft.com/en-us/azure/azure-arc/servers/security-onboarding
+    quote: The Azure Connected Machine Onboarding role is designed specifically for onboarding credentials
+  - id: ARCS-C04
+    claim: Microsoft recommends explicitly permitting expected extensions.
+    url: https://learn.microsoft.com/en-us/azure/azure-arc/servers/security-extensions
+    quote: The most secure option is to explicitly allow the extensions you expect to be installed.
+  - id: ARCS-C05
+    claim: Monitor mode applies its own extension list and disables remote connectivity.
+    url: https://learn.microsoft.com/en-us/azure/azure-arc/servers/security-machine-configuration
+    quote: Monitor mode, which applies a Microsoft-managed extension allowlist, disables remote connectivity
+  - id: ARCS-C06
+    claim: An Arc private link scope does not route Entra or Resource Manager traffic.
+    url: https://learn.microsoft.com/en-us/azure/azure-arc/servers/private-link-security
+    quote: Network traffic to Microsoft Entra ID and Azure Resource Manager doesn't traverse the Azure Arc private link scope
+  - id: ARCS-C07
+    claim: The agent requires secure connections with verifiable certificates.
+    url: https://learn.microsoft.com/en-us/azure/azure-arc/servers/network-requirements
+    quote: All HTTP connections use HTTPS and SSL/TLS with officially signed and verifiable certificates.
+  - id: ARCS-C08
+    claim: Arc onboarding supports Defender for Servers coverage.
+    url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/plan-defender-for-servers-select-plan
+    quote: Enabling as Azure Arc VMs allows machines to take full advantage of Defender for Servers features.
+unverified:
+  - Verify agent support, host data residency, current destination lists and individual extension requirements.
+  - Confirm the independent host backup and recovery plan. Arc registration alone is insufficient.

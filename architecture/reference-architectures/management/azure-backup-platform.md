@@ -540,7 +540,7 @@ owners are unassigned.
 | BAK-REQ-001–005 | [Management patterns](../../patterns/management/README.md): no Backup pattern. Only central monitoring, guidance only | Vault, protection, restore and operational contract need patterns, constraints, tests and owners. |
 | BAK-REQ-003 | [Network guidance](../../reference-architectures/networking/hub-spoke-landing-zone.md), design; ADR-0001 Recommended | Dependency only, not a selected or verified Backup endpoint pattern; service support and DNS need validation. |
 
-No Backup [resource standard](../../standards/README.md) is written yet.
+Apply the [Backup standard](../../standards/backup.md) to the chosen vault and workload.
 
 ## Well-Architected Framework and evidence
 

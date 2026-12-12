@@ -76,10 +76,14 @@ const snapshotRows = (receipt, slugs) => {
       receipt.exitCode !== 0 || receipt.status !== 'PASS' || !text(receipt.output)) return null
   let rows
   try { rows = JSON.parse(receipt.output) } catch { return null }
-  return list(rows) && rows.length === slugs.length && rows.every((row, i) =>
+  if (!(list(rows) && rows.length === slugs.length && rows.every((row, i) =>
     row?.slug === slugs[i] && Object.keys(row).length === 4 &&
     ['standard', 'page', 'facts'].every(key => typeof row[key] === 'string' && /^[a-f0-9]{64}$/.test(row[key]))
-  ) ? rows : null
+  ))) return null
+  // JSON.parse keeps only the last duplicate key. Match the helper's exact
+  // compact output, including key order, allowing one terminal line ending.
+  const canonical = rows.map(({ slug, standard, page, facts }) => ({ slug, standard, page, facts }))
+  return receipt.output.replace(/\r?\n$/, '') === JSON.stringify(canonical) ? rows : null
 }
 const matchesFiles = (receipt, expected) => {
   const rows = snapshotRows(receipt, expected.map(row => row.slug))
@@ -94,12 +98,22 @@ const claimCommand = slug => `python3 scripts/check_claims.py architecture/stand
 const generatorCommand = slug => `python3 scripts/check_resource_standards.py --write ${slug}`
 const standardCommand = 'python3 scripts/check_resource_standards.py'
 const isPrimary = url => typeof url === 'string' && /^https:\/\/(?:learn\.microsoft\.com|(?:[a-z]+\.)?(?:nist\.gov|apra\.gov\.au|cisecurity\.org))\//i.test(url)
-const goodClaim = c => c && [c.claim, c.quote, c.section, c.applicability, c.checkedOn].every(text) && isPrimary(c.url) && /^\d{4}-\d{2}-\d{2}$/.test(c.checkedOn)
+const calendarDate = value => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000')) return false
+  const date = new Date(value + 'T00:00:00Z')
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
+}
+const goodClaim = c => c && [c.claim, c.quote, c.section, c.applicability, c.checkedOn].every(text) && isPrimary(c.url) && calendarDate(c.checkedOn)
 const results = []
 const prepared = new Set()
 const scopes = []
 const scopeSlugs = new Set()
 const blocked = (name, reason, detail = {}) => ({ name, status: 'blocked', open: [reason], ...detail })
+// Keep partial scope evidence without including unrelated agent diagnostics.
+const scopeRecord = reply => ({
+  ...Object.fromEntries(['status', 'resource', 'slug', 'reason'].filter(k => typeof reply?.[k] === 'string').map(k => [k, reply[k]])),
+  evidence: list(reply?.evidence) ? reply.evidence.filter(text) : [],
+})
 
 async function invoke(prompt, options) {
   try { return await agent(prompt, { model: 'sonnet', ...options }) }
@@ -113,14 +127,14 @@ for (const name of resources) {
   const scope = await invoke(`Read only. Resolve exact resource "${name}" in architecture/resource-coverage.yaml. Inspect existing standard path, actual service boundary, tier and overlaps. ${RULES} Preserve existing slug. For a new unambiguous standard propose one unique safe slug. Do not infer no standard from deployable:false. Return blocked for unresolved composite scope. The only eligible non-authoring disposition is this explicit coordinator-provided owner record: ${JSON.stringify(approved ?? null)}. Validate it against accessible evidence, otherwise block. Return exact resource, status, slug (empty for disposition/blocked), reason and evidence paths.`,
     { label: `scope:${name}`, phase: 'Scope', schema: SCOPE, agentType: 'resource-standard-implementation-reviewer' })
   if (!scope || scope.resource !== name || !nonempty(scope.evidence) || !text(scope.reason)) {
-    results.push(blocked(name, 'Missing or invalid scope review'))
+    results.push(blocked(name, 'Missing or invalid scope review', { scope: scopeRecord(scope) }))
   } else if (scope.status === 'disposition' && approved && scope.slug === '') {
-    results.push({ name, status: 'disposition', scope, disposition: approved, open: [] })
+    results.push({ name, status: 'disposition', scope: scopeRecord(scope), disposition: approved, open: [] })
   } else if (scope.status === 'author' && safeSlug(scope.slug) && !scopeSlugs.has(scope.slug) && !approved) {
     scopeSlugs.add(scope.slug)
-    scopes.push(scope)
+    scopes.push(scopeRecord(scope))
   } else {
-    results.push(blocked(name, `Scope blocked or ambiguous: ${scope.reason}`))
+    results.push(blocked(name, `Scope blocked or ambiguous: ${scope.reason}`, { scope: scopeRecord(scope) }))
   }
 }
 
@@ -162,7 +176,7 @@ Edit only architecture/standards/${slug}.yaml and sources/claims/${slug}.yaml. G
 // Serial writes eliminate conflicts in shared generator inputs. Independent
 // fact, domain, security and engineering reviews run in parallel per resource.
 if (results.some(r => r.status === 'blocked')) {
-  for (const scope of scopes) results.push(blocked(scope.resource, 'Batch scope gate blocked before authoring'))
+  for (const scope of scopes) results.push(blocked(scope.resource, 'Batch scope gate blocked before authoring', { scope }))
 } else {
   for (const scope of scopes) {
     const { resource: name, slug } = scope
@@ -174,6 +188,7 @@ if (results.some(r => r.status === 'blocked')) {
     const attempts = []
     const evidence = { slug, scope, research, attempts }
     let findings = null
+    let previousFiles = null
     for (let round = 1; round <= 2; round++) {
       const made = await author(scope, research.claims, findings)
       const attempt = { author: made }
@@ -182,8 +197,13 @@ if (results.some(r => r.status === 'blocked')) {
         results.push(blocked(name, 'Authoring, evidence, generation or snapshot failed', { ...evidence, authorOpen: made?.unverified ?? [] }))
         break
       }
-      prepared.add(name)
       const files = snapshotRows(made.snapshot, [slug])
+      if (previousFiles && !matchesFiles(made.snapshot, previousFiles) && !nonempty(made.changes)) {
+        results.push(blocked(name, 'Repair changed files without a change record', evidence))
+        break
+      }
+      previousFiles = files
+      prepared.add(name)
       const review = await reviewAll(name, slug, round)
       attempt.review = review
       attempt.afterReview = await snapshot([slug], `after-review:${slug}:${round}`, 'Review')
@@ -223,10 +243,17 @@ const snapshots = {}
 const pairs = verified.map(r => ({ resource: r.name, slug: r.slug }))
 let registration = null
 let status = ready ? 'READY_TO_REGISTER' : 'INCOMPLETE'
+const stillOpen = results.filter(r => r.status === 'blocked')
+const blockBatch = (stage, reason) => {
+  status = 'INCOMPLETE'
+  stillOpen.push(blocked('batch', `${stage}: ${reason}`))
+}
 
-if (ready && register && slugs.length) {
-  snapshots.before = await snapshot(slugs, 'before-registration', 'Register')
-  if (!matchesFiles(snapshots.before, reviewedFiles)) status = 'INCOMPLETE'
+if (ready && (register ? slugs.length > 0 : slugs.length > 1)) {
+  const key = register ? 'before' : 'handoff'
+  const stage = register ? 'before-registration' : 'before-handoff'
+  snapshots[key] = await snapshot(slugs, stage, register ? 'Register' : 'Verify')
+  if (!matchesFiles(snapshots[key], reviewedFiles)) blockBatch(stage, 'Missing or changed batch snapshot')
 }
 if (status === 'READY_TO_REGISTER' && register) {
   const mandatory = [
@@ -246,15 +273,19 @@ if (status === 'READY_TO_REGISTER' && register) {
   const checks = registration?.commands?.length === mandatory.length && mandatory.every(([name, command]) => hasCommand(registration?.commands, name, command))
   if (slugs.length) snapshots.after = await snapshot(slugs, 'after-registration', 'Register')
   const unchanged = !slugs.length || matchesFiles(snapshots.after, reviewedFiles)
-  status = registration?.ok === true && empty(registration.open) && matches && dispositionsMatch && checks && unchanged ? 'COMPLETE' : 'INCOMPLETE'
+  if (registration?.ok !== true || !empty(registration.open) || !matches || !dispositionsMatch || !checks) {
+    blockBatch('register', 'Registration evidence incomplete or inconsistent')
+  }
+  if (!unchanged) blockBatch('after-registration', 'Missing or changed batch snapshot')
+  if (!stillOpen.length) status = 'COMPLETE'
 }
 
 return {
   status, written: prepared.size,
   verified: verified.length,
-  ...(ready && !register ? { toRegister: pairs.map(p => [p.resource, `architecture/standards/${p.slug}.yaml`]), dispositionsToRecord: acceptedDispositions.map(r => r.disposition) } : {}),
+  ...(status === 'READY_TO_REGISTER' ? { toRegister: pairs.map(p => [p.resource, `architecture/standards/${p.slug}.yaml`]), dispositionsToRecord: acceptedDispositions.map(r => r.disposition) } : {}),
   noStandard: acceptedDispositions.map(r => r.disposition),
-  stillOpen: results.filter(r => r.status === 'blocked'),
+  stillOpen,
   unverified: results.reduce((n, r) => n + (r.authorOpen?.length ?? 0) + (r.researchOpen?.length ?? 0), 0),
   lost, registration, snapshots, results,
   parentVerification: 'REQUIRED', promotionAllowed: false,

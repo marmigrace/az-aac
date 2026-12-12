@@ -26,7 +26,7 @@ const resultFor = (label, args) => {
   const [phase, target, round] = label.split(':');
   const slug = target;
   if (phase === 'after-review') return snapshot([slug]);
-  if (phase === 'before-registration' || phase === 'after-registration') {
+  if (phase === 'before-registration' || phase === 'after-registration' || phase === 'before-handoff') {
     return snapshot(args.resources.filter(r => !args.approvedDispositions?.some(d => d.resource === r)).map(r => slugs[r]));
   }
   if (phase === 'scope') return { status: 'author', resource: target, slug: slugs[target], reason: 'fixture scope', evidence: ['coverage row'] };
@@ -276,4 +276,92 @@ test('malformed low findings block review even when the reviewer reports ok', as
     assert.equal(result.status, 'INCOMPLETE', field);
     assert.ok(!calls.includes('register'));
   }
+});
+
+test('snapshot receipts must match the helper format without duplicate or reordered keys', async () => {
+  const good = snapshot(['network-fixture']);
+  const [{ slug, standard, page, facts }] = JSON.parse(good.output);
+  for (const output of [
+    good.output.replace('"facts":', '"facts":"' + 'd'.repeat(64) + '","facts":'),
+    JSON.stringify([{ slug, page, standard, facts }]),
+    JSON.stringify([{ slug, standard, page, facts }], null, 2),
+    good.output + '\n\n',
+  ]) {
+    const { result } = await run(undefined, (l, r) => l === 'after-registration' ? { ...r, output } : r);
+    assert.equal(result.status, 'INCOMPLETE');
+  }
+  for (const ending of ['\n', '\r\n']) {
+    const { result } = await run(undefined, (l, r) => l === 'after-registration'
+      ? { ...r, output: good.output + ending } : r);
+    assert.equal(result.status, 'COMPLETE');
+  }
+});
+
+test('a blocked scope keeps the assigned evidence for both resources without unrelated fields', async () => {
+  for (const status of ['blocked', 'author']) {
+    const { result, calls } = await run({ resources: names }, (l, r) => l === 'scope:Storage fixture'
+      ? { ...r, status, reason: status === 'author' ? '' : 'ambiguous', evidence: ['record 2'], debug: 'unrequested' } : r);
+    assert.equal(result.status, 'INCOMPLETE');
+    assert.equal(result.results.find(r => r.name === names[1]).scope.evidence[0], 'record 2');
+    assert.equal(result.results.find(r => r.name === names[0]).scope.slug, 'network-fixture');
+    assert.ok(!JSON.stringify(result).includes('unrequested'));
+    assert.deepEqual(calls, ['scope:Network fixture', 'scope:Storage fixture']);
+  }
+});
+
+test('a changed repair must document its changes, even if a single hash differs', async () => {
+  for (const field of ['standard', 'page', 'facts']) {
+    const [row] = JSON.parse(snapshot(['network-fixture']).output);
+    const prior = { ...snapshot([row.slug]), output: JSON.stringify([{ ...row, [field]: 'd'.repeat(64) }]) };
+    for (const changes of [[], [' ']]) {
+      const { result, calls } = await run(undefined, (l, r) => {
+        if (l === 'domain:network-fixture:1') return { ...r, ok: false, open: ['review the setting'] };
+        if (l.startsWith('write:')) return { ...r, snapshot: prior };
+        if (l === 'after-review:network-fixture:1') return prior;
+        if (l.startsWith('repair:')) return { ...r, changes };
+        return r;
+      });
+      assert.equal(result.status, 'INCOMPLETE', field);
+      assert.equal(result.results[0].attempts.length, 2);
+      assert.ok(!calls.includes('register'));
+    }
+  }
+});
+
+test('research dates must be real calendar dates, including leap days', async () => {
+  for (const checkedOn of ['2026-02-31', '2025-02-29', '2026-13-01', '2026-04-31', '2024-02-29']) {
+    const { result, calls } = await run(undefined, (l, r) => l.startsWith('research:')
+      ? { ...r, claims: [{ ...r.claims[0], checkedOn }] } : r);
+    const valid = checkedOn === '2024-02-29';
+    assert.equal(result.status, valid ? 'COMPLETE' : 'INCOMPLETE', checkedOn);
+    assert.equal(calls.includes('write:network-fixture'), valid);
+  }
+});
+
+test('registration failures report the blocked stage without copying raw errors into the reason', async () => {
+  for (const stage of ['before-registration', 'register', 'after-registration']) {
+    const { result } = await run(undefined, (l, r) => l === stage ? { error: 'private diagnostic' } : r);
+    assert.equal(result.status, 'INCOMPLETE');
+    assert.equal(result.stillOpen.length, 1);
+    assert.ok(result.stillOpen[0].open[0].includes(stage));
+    assert.ok(!JSON.stringify(result.stillOpen).includes('private diagnostic'));
+    assert.equal(result.results.length, 1);
+    assert.deepEqual([...result.lost], []);
+  }
+});
+
+test('a multi-resource register:false handoff rechecks earlier files before returning the batch', async () => {
+  const input = { resources: names, register: false };
+  const good = await run(input);
+  assert.equal(good.result.status, 'READY_TO_REGISTER');
+  assert.equal(good.calls.at(-1), 'before-handoff');
+  assert.equal(good.result.snapshots.handoff.command, 'python3 scripts/resource_standard_snapshot.py network-fixture storage-fixture');
+  const rows = JSON.parse(good.result.snapshots.handoff.output);
+  rows[0].facts = 'e'.repeat(64);
+  const { result, calls } = await run(input, (l, r) => l === 'before-handoff'
+    ? { ...r, output: JSON.stringify(rows) } : r);
+  assert.equal(result.status, 'INCOMPLETE');
+  assert.ok(!('toRegister' in result) && !('dispositionsToRecord' in result));
+  assert.ok(result.stillOpen[0].open[0].includes('before-handoff'));
+  assert.ok(!calls.includes('register'));
 });

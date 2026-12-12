@@ -4,7 +4,7 @@ Generated from [architecture/resource-coverage.yaml](architecture/resource-cover
 
 ✓ present, ○ outline only, – none. Present does not mean complete, reviewed or approved. `partial` policy checks are listed in [guardrail coverage](architecture/standards/all-resources/coverage.yaml). Standard is the [resource standard](architecture/standards/README.md): what you must have and, where compared, what Microsoft also advises. Ownership and approval are the adopting organisation's, so they are not tracked here.
 
-**74 resources:** 74 full, 0 outline and 0 missing reference architectures, 15 patterns, 11 Terraform modules, 10 with policy checks, 43 resource standards, 10 runbooks, 9 tested in Azure.
+**74 resources:** 74 full, 0 outline and 0 missing reference architectures, 15 patterns, 11 Terraform modules, 10 with policy checks, 74 resource standards, 10 runbooks, 9 tested in Azure.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/coverage/summary-dark.svg">
@@ -71,7 +71,7 @@ The programme is the set of platform and technology topics agreed for delivery o
 | Bastion | ✓ | – | – | – | – | ✓ | – | – | – | – |
 | NAT Gateway | ✓ | – | – | – | – | ✓ | – | – | – | – |
 | Virtual WAN | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| DDoS Protection | ✓ | – | – | – | – | – | – | – | – | – |
+| DDoS Protection | ✓ | – | – | – | – | ✓ | – | – | – | – |
 
 ## Containers
 
@@ -80,8 +80,8 @@ The programme is the set of platform and technology topics agreed for delivery o
 | Container Registry | ✓ | 1 | ✓ | ✓ | partial | ✓ | 1 | ✓ | – | 2026-12-11 |
 | Kubernetes Service (AKS) | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | 2026-12-11 |
 | Container Apps | ✓ | 1 | – | – | – | ✓ | – | – | – | – |
-| Container Instances | ✓ | – | – | – | – | – | – | – | – | – |
-| GitHub Container Registry | ✓ | – | – | – | – | – | – | – | – | – |
+| Container Instances | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| GitHub Container Registry | ✓ | – | – | – | – | ✓ | – | – | – | – |
 
 ## Data
 
@@ -89,36 +89,36 @@ The programme is the set of platform and technology topics agreed for delivery o
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | PostgreSQL | ✓ | 1 | ✓ | ✓ | partial | ✓ | 1 | ✓ | – | 2026-12-11 |
 | Azure SQL (incl. Managed Instance) | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| SQL Server and Oracle on VMs | ✓ | – | – | – | – | – | – | – | – | – |
+| SQL Server and Oracle on VMs | ✓ | – | – | – | – | ✓ | – | – | – | – |
 | Oracle Database@Azure | ✓ | – | – | – | – | ✓ | – | – | – | – |
 | Blob Storage | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | – | – | – |
-| Azure Files | ✓ | – | – | – | – | – | – | – | – | – |
-| MySQL | ✓ | – | – | – | – | – | – | – | 2026-12-08 | – |
-| Managed Redis | ✓ | – | – | – | – | – | – | – | 2026-12-08 | – |
+| Azure Files | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| MySQL | ✓ | – | – | – | – | ✓ | – | – | 2026-12-08 | – |
+| Managed Redis | ✓ | – | – | – | – | ✓ | – | – | 2026-12-08 | – |
 | SQL Server enabled by Arc | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| Database Migration Service | ✓ | – | – | – | – | – | – | – | – | – |
-| Data Lake Storage | ✓ | – | – | – | – | – | – | – | – | – |
-| Data Explorer | ✓ | – | – | – | – | – | – | – | 2026-12-08 | – |
+| Database Migration Service | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| Data Lake Storage | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| Data Explorer | ✓ | – | – | – | – | ✓ | – | – | 2026-12-08 | – |
 | Databricks | ✓ | – | – | – | – | ✓ | – | – | – | – |
 | Fabric | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| Managed Disks | ✓ | – | – | – | – | – | – | – | – | – |
-| Elastic SAN | ✓ | – | – | – | – | – | – | – | – | – |
-| Container Storage | ✓ | – | – | – | – | – | – | – | – | – |
-| NetApp Files | ✓ | – | – | – | – | – | – | – | – | – |
-| Managed Lustre | ✓ | – | – | – | – | – | – | – | – | – |
+| Managed Disks | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| Elastic SAN | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| Container Storage | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| NetApp Files | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| Managed Lustre | ✓ | – | – | – | – | ✓ | – | – | – | – |
 
 ## Compute
 
 | Resource | RA | Patterns | Terraform | Deploy root | Policy checks | Standard | ADRs | Runbook | Sources checked | Tested in Azure |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| App Service | ✓ | – | – | – | – | – | – | – | – | – |
-| Functions | ✓ | – | – | – | – | – | – | – | – | – |
-| Virtual Machines | ✓ | – | – | – | – | – | – | – | – | – |
-| VM Scale Sets | ✓ | – | – | – | – | – | – | – | – | – |
+| App Service | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| Functions | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| Virtual Machines | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| VM Scale Sets | ✓ | – | – | – | – | ✓ | – | – | – | – |
 | Virtual Desktop | ✓ | – | – | – | – | ✓ | – | – | – | – |
 | Batch | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| Arc-enabled servers | ✓ | – | – | – | – | – | – | – | – | – |
-| VM Image Builder | ✓ | – | – | – | – | – | – | – | – | – |
+| Arc-enabled servers | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| VM Image Builder | ✓ | – | – | – | – | ✓ | – | – | – | – |
 | DevTest Labs | ✓ | – | – | – | – | ✓ | – | – | – | – |
 
 ## Integration
@@ -126,13 +126,13 @@ The programme is the set of platform and technology topics agreed for delivery o
 | Resource | RA | Patterns | Terraform | Deploy root | Policy checks | Standard | ADRs | Runbook | Sources checked | Tested in Azure |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | Event Hubs | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | 2026-12-11 |
-| Event Grid | ✓ | 1 | – | – | – | – | – | – | – | – |
+| Event Grid | ✓ | 1 | – | – | – | ✓ | – | – | – | – |
 | Service Bus | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | – | – | – |
 | API Management | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| API Center | ✓ | – | – | – | – | – | – | – | – | – |
-| Application communication | ✓ | – | – | – | – | – | – | – | – | – |
+| API Center | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| Application communication | ✓ | – | – | – | – | ✓ | – | – | – | – |
 | Workflow and data movement (Logic Apps, Data Factory) | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| App Configuration | ✓ | – | – | – | – | – | – | – | – | – |
+| App Configuration | ✓ | – | – | – | – | ✓ | – | – | – | – |
 | Power Platform | ✓ | – | – | – | – | ✓ | – | – | – | – |
 
 ## AI
@@ -150,8 +150,8 @@ The programme is the set of platform and technology topics agreed for delivery o
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | Identity and access (incl. managed identities) | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | 2026-12-11 |
 | Secrets and keys (Key Vault) | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | 2026-12-11 |
-| Defender for Cloud | ✓ | – | – | – | – | – | – | – | – | – |
-| Entra External ID | ✓ | – | – | – | – | – | – | – | – | – |
+| Defender for Cloud | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| Entra External ID | ✓ | – | – | – | – | ✓ | – | – | – | – |
 
 ## Management
 
@@ -159,10 +159,10 @@ The programme is the set of platform and technology topics agreed for delivery o
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | Azure Monitor (incl. Application Insights) | ✓ | 1 | ✓ | – | – | ✓ | – | ✓ | 2026-12-10 | – |
 | Log Analytics workspace | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | 2026-12-11 |
-| Backup | ✓ | – | – | – | – | – | – | – | – | – |
-| Site Recovery | ✓ | – | – | – | – | – | – | – | – | – |
-| Network Watcher | ✓ | – | – | – | – | – | – | – | – | – |
-| Automation | ✓ | – | – | – | – | – | – | – | – | – |
+| Backup | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| Site Recovery | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| Network Watcher | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| Automation | ✓ | – | – | – | – | ✓ | – | – | – | – |
 | Chaos Studio | ✓ | – | – | – | – | ✓ | – | – | – | – |
 | Portal dashboards | ✓ | – | – | – | – | ✓ | – | – | – | – |
 | Database watcher (retiring) | ✓ | – | – | – | – | ✓ | – | – | – | – |

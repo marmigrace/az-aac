@@ -1,0 +1,32 @@
+document: architecture/standards/database-engines-on-vms.md
+claims:
+  - id: C1
+    claim: Network security groups can control traffic for SQL Server virtual machines.
+    url: https://learn.microsoft.com/en-us/azure/azure-sql/virtual-machines/windows/security-considerations-best-practices
+    quote: to filter network traffic to, and from, Azure resources on Azure Virtual Networks
+  - id: C2
+    claim: SQL Server on Windows needs database backups against application errors.
+    url: https://learn.microsoft.com/en-us/azure/azure-sql/virtual-machines/windows/backup-restore
+    quote: you should still back up your SQL Server databases to protect against application or user errors
+  - id: C3
+    claim: Oracle backups to Azure Storage need database-aware tooling.
+    url: https://learn.microsoft.com/en-us/azure/virtual-machines/workloads/oracle/oracle-database-backup-strategies
+    quote: A backup tool such as Oracle Recovery Manager (RMAN) is required to initiate a backup or restore operation
+  - id: C4
+    claim: SQL Server availability group replicas can be separated across zones.
+    url: https://learn.microsoft.com/en-us/azure/azure-sql/virtual-machines/windows/business-continuity-high-availability-disaster-recovery-hadr-overview
+    quote: adding replicas in different availability zones and/or regions
+  - id: C5
+    claim: Oracle Data Guard is an availability option for Oracle databases on Azure virtual machines.
+    url: https://learn.microsoft.com/en-us/azure/virtual-machines/workloads/oracle/oracle-reference-architecture
+    quote: Oracle recommends using Oracle Data Guard with your database
+  - id: C6
+    claim: Defender for Servers protects hosts against threats.
+    url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/plan-defender-for-servers
+    quote: Defender for Servers also helps protect machines against real-time security threats and attacks.
+  - id: C7
+    claim: Defender for SQL Servers on Machines covers SQL Server on Azure virtual machines.
+    url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-sql-on-machines-overview
+    quote: SQL Servers hosted on virtual machines (VMs) in Azure
+unverified:
+  - Confirm each vendor’s support, licensing, operating system, edition, backup tooling and replication terms before deployment.

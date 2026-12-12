@@ -179,7 +179,7 @@ All elements are recommended or externally supplied. Regional placement, runtime
 
 ### Components, standards and interfaces
 
-No ACI resource standard exists in [architecture/standards](../../standards/README.md). Standards for neighbouring resources exist for [Container Registry](../../standards/container-registry.md) and [Virtual Network](../../standards/virtual-network.md).
+Use the [Container Instances standard](../../standards/container-instances.md) alongside the [Container Registry](../../standards/container-registry.md) and [Virtual Network](../../standards/virtual-network.md) standards where applicable.
 
 | Building block | Role and requirements | Interface / dependency | Owner and evidence |
 | --- | --- | --- | --- |
@@ -339,7 +339,7 @@ Architecture approval is not deployability, deployment or operational acceptance
 | ACI-OPEN-001 | 001, 004 | Confirm consumers, OS, region, quota, licence, capacity and supported variants against current Microsoft sources. | Platform owner | Open |
 | ACI-OPEN-002 | 002, 005 | Confirm forced egress support with Microsoft. Resolve the registry bypass and identity-type conflicts. Verify network mode and compatibility, and test DNS, address, egress, registry pull, digest and identity paths. | Network and release owners | Open |
 | ACI-OPEN-003 | 002–003 | Verify supported diagnostics and operational access. Complete threat model, data recovery and runbooks. | Security and operations owners | Open |
-| ACI-OPEN-004 | 001–005 | Establish runtime pattern, resource standard, controls, tested revision, policy scope and separate approvals. | Engineering, policy and repository owners | Open |
+| ACI-OPEN-004 | 001–005 | Check the runtime pattern against the standard. Establish controls, tested revision, policy scope and separate approvals. | Engineering, policy and repository owners | Open |
 | ACI-OPEN-005 | 001–005 | Primary sources checked 2026-12-08 during authoring. Independently verify product behaviour, limits and WAF evidence for the intended context. | Evidence verifier and repository owner | Open |
 
 ## Related artefacts and sources

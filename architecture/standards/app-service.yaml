@@ -1,0 +1,233 @@
+# Web apps and deployment slots. A Linux custom container can lose local writes on restart.
+version: 2
+resource: App Service
+sources_checked: '2026-12-13'
+review_by: '2027-06-13'
+requirements:
+- id: APP-STD-001
+  topic: recovery
+  level: must
+  statement: Store required container data on persistent storage.
+  rationale: Linux custom containers can lose local writes on restart.
+  verify: Restart a test container and confirm files needed for recovery survive.
+  basis: our-choice
+  waf:
+  - RE:09
+  source: https://learn.microsoft.com/en-us/azure/app-service/configure-custom-container
+  when: The web app writes data it must keep.
+  gap: No App Service recovery exercise is recorded.
+- id: APP-STD-002
+  topic: network
+  level: must
+  statement: Use a separate private endpoint for each app slot, including production.
+  rationale: A private production app can still have an exposed staging site.
+  verify: Resolve the application and deployment hostnames from the approved networks and confirm they use that slot's private address.
+  basis: our-choice
+  waf:
+  - SE:06
+  source: https://learn.microsoft.com/en-us/azure/app-service/overview-private-endpoint
+  when: The app supports private endpoints.
+  exception: A GR-001 exception names the reason, compensating controls, approver and expiry or review date.
+  default:
+    value: true
+    input: use_private_endpoint
+    source: our-choice
+    note: Keep release traffic inside approved networks.
+  gap: No App Service network test is recorded.
+- id: APP-STD-003
+  topic: network
+  level: must
+  statement: Disable direct public access to each app origin.
+  rationale: Direct requests can bypass the approved front end.
+  verify: Confirm public access is disabled on the app and each slot, then verify external requests fail.
+  basis: microsoft-recommends
+  waf:
+  - SE:06
+  source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/app-service-web-apps
+  when: The origin offers a public access switch.
+  exception: A GR-001 exception names the reason, compensating controls, approver and expiry or review date.
+  default:
+    value: Disabled
+    input: public_network_access
+    source: our-choice
+    note: Reduce exposure to unauthorised clients.
+  gap: No App Service network test is recorded.
+- id: APP-STD-004
+  topic: network
+  level: must
+  statement: Route outbound dependencies through the approved network path.
+  rationale: Inbound isolation leaves application egress uncontrolled.
+  verify: From the running app, confirm each required dependency resolves and connects through the agreed route.
+  basis: our-choice
+  waf:
+  - SE:06
+  gap: No App Service network test is recorded.
+- id: APP-STD-005
+  topic: identity
+  level: must
+  statement: Disable basic authentication for publishing.
+  rationale: Reusable deployment credentials let a leaked password change production code.
+  verify: Check both publishing credentials switches are off and the release identity can still deploy.
+  basis: our-choice
+  waf:
+  - SE:08
+  source: https://learn.microsoft.com/en-us/azure/app-service/configure-basic-auth-disable
+  default:
+    value: false
+    input: basic_publishing_auth
+    source: our-choice
+    note: Prevent password-based releases.
+  gap: No App Service access test is recorded.
+- id: APP-STD-006
+  topic: identity
+  level: must
+  statement: Assign a separate managed identity to each app that calls supported Azure services.
+  rationale: Shared identities extend a compromise to unrelated data.
+  verify: Inspect the identity and test access to its assigned resource and denial elsewhere.
+  basis: our-choice
+  waf:
+  - SE:05
+  source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/app-service-web-apps
+  when: The destination supports managed identity.
+  gap: No App Service access test is recorded.
+- id: APP-STD-007
+  topic: encryption
+  level: must
+  statement: Require Transport Layer Security (TLS) 1.2 or later for application and deployment traffic.
+  rationale: Old protocols expose session data.
+  verify: Check each endpoint rejects protocols below the approved minimum.
+  basis: microsoft-recommends
+  waf:
+  - SE:07
+  source: https://learn.microsoft.com/en-us/azure/app-service/overview-security
+  default:
+    value: '1.2'
+    input: minimum_tls_version
+    source: https://learn.microsoft.com/en-us/azure/app-service/overview-security
+  gap: No App Service encryption check is recorded.
+- id: APP-STD-008
+  topic: encryption
+  level: must
+  statement: Enable secure web traffic only.
+  rationale: Callers can otherwise submit data over an unencrypted connection.
+  verify: Verify the HTTPS Only setting is on and plain requests cannot serve application content.
+  basis: our-choice
+  waf:
+  - SE:07
+  default:
+    value: true
+    input: https_only
+    source: our-choice
+    note: Require an encrypted application connection.
+  gap: No App Service encryption check is recorded.
+- id: APP-STD-009
+  topic: resilience
+  level: must
+  statement: Enable zone redundancy on the hosting plan.
+  rationale: Losing a zone can take every worker offline.
+  verify: Check regional and plan eligibility, the enabled setting and surviving worker capacity under load.
+  basis: our-choice
+  waf:
+  - RE:05
+  source: https://learn.microsoft.com/en-us/azure/reliability/reliability-app-service
+  when: The service must survive a zone outage and the plan supports zones.
+  default:
+    value: true
+    input: zone_redundant
+    source: our-choice
+    note: Keep workers available during a zone outage.
+  gap: No App Service resilience test is recorded.
+- id: APP-STD-010
+  topic: resilience
+  level: must
+  statement: Test the combined peak load of apps sharing a plan.
+  rationale: A busy neighbour can exhaust worker capacity.
+  verify: 'Compare response times and worker utilisation during concurrent peaks with [your: service targets].'
+  basis: our-choice
+  waf:
+  - PE:06
+  - RE:06
+  when: Several apps share workers.
+  gap: No App Service resilience test is recorded.
+- id: APP-STD-011
+  topic: recovery
+  level: must
+  statement: Rehearse rebuilding the app from the approved release.
+  rationale: An app backup alone may omit linked databases or external settings.
+  verify: Verify the rebuilt app can serve a test request with restored configuration and independently recovered data.
+  basis: our-choice
+  waf:
+  - RE:09
+  gap: No App Service recovery exercise is recorded.
+- id: APP-STD-012
+  topic: monitoring
+  level: must
+  statement: Alert on sustained failures of a representative application request.
+  rationale: A running worker may still fail to serve users.
+  verify: 'Trace an induced dependency failure through application logs to the responder within [your: alert window].'
+  basis: our-choice
+  waf:
+  - RE:10
+  - OE:07
+  gap: No App Service alert test is recorded.
+- id: APP-STD-013
+  topic: threat
+  level: must
+  statement: Enable Defender for App Service for eligible apps.
+  rationale: An active attack can escape ordinary availability monitoring.
+  verify: Confirm the plan covers the app and a sample alert reaches the security responder.
+  basis: microsoft-recommends
+  waf:
+  - SE:10
+  source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/app-service-web-apps
+  when: The selected hosting plan supports this protection.
+  default:
+    value: true
+    input: defender_enabled
+    source: our-choice
+    note: Detect suspicious activity against the web app.
+  gap: No App Service threat detection test is recorded.
+- id: APP-STD-014
+  topic: lifecycle
+  level: must
+  statement: Run each app on a supported language runtime.
+  rationale: Unsupported runtimes can lose security fixes.
+  verify: Match the deployed runtime to the support schedule and check the owner has a dated upgrade plan.
+  basis: our-choice
+  waf:
+  - OE:02
+  - SE:08
+  source: https://learn.microsoft.com/en-us/azure/app-service/language-support-policy
+  when: The app uses a platform runtime.
+  gap: No App Service lifecycle check is recorded.
+- id: APP-STD-015
+  topic: change
+  level: must
+  statement: Test rollback before routing traffic to a new release.
+  rationale: A deployment can change settings or break image pulls.
+  verify: Redeploy the previous build in a test environment and confirm the expected version responds.
+  basis: our-choice
+  waf:
+  - OE:11
+  gap: No App Service release check is recorded.
+- id: APP-STD-016
+  topic: cost
+  level: must
+  statement: Apply the four GR-003 tags to every taggable resource at creation.
+  rationale: Missing tags leave shared charges unallocated.
+  verify: Check cost_centre, owner, environment and data_classification against the approved values on each resource.
+  basis: our-choice
+  waf:
+  - CO:03
+  when: The resource supports tags.
+  gap: No App Service cost check is recorded.
+- id: APP-STD-017
+  topic: cost
+  level: should
+  statement: Review idle worker capacity after demand changes.
+  rationale: Unused capacity can keep shared plan costs high.
+  verify: Compare allocated workers, peak demand and resilience headroom with the last capacity decision.
+  basis: our-choice
+  waf:
+  - CO:12
+  gap: No App Service cost check is recorded.

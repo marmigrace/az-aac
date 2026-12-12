@@ -1,0 +1,257 @@
+# Discrete event routing only. A failed dead-letter write can lose an event. Device messaging is outside scope.
+version: 2
+resource: Event Grid
+sources_checked: '2026-12-13'
+review_by: '2027-06-13'
+requirements:
+- id: EG-STD-001
+  topic: recovery
+  level: must
+  statement: Enable dead-lettering to a protected storage container on every Basic push subscription.
+  rationale: A missing destination can lose undeliverable events.
+  verify: Force a permanent delivery failure in a test environment and find the matching event in storage.
+  basis: our-choice
+  waf:
+  - RE:09
+  source: https://learn.microsoft.com/en-us/azure/event-grid/delivery-and-retry
+  when: The subscription uses Basic push delivery.
+  default:
+    value: true
+    input: dead_letter_enabled
+    source: our-choice
+    note: Preserve failed deliveries for recovery.
+  gap: No Event Grid recovery exercise is recorded.
+- id: EG-STD-002
+  topic: recovery
+  level: must
+  statement: Configure a Blob Storage dead-letter destination for each namespace subscription.
+  rationale: A rejected event may otherwise be lost.
+  verify: Confirm the destination accepts a test dead letter using the configured writer identity.
+  basis: our-choice
+  waf:
+  - RE:09
+  source: https://learn.microsoft.com/en-us/azure/event-grid/dead-letter-event-subscriptions-namespace-topics
+  when: The subscription belongs to a namespace topic.
+  default:
+    value: true
+    input: namespace_dead_letter_enabled
+    source: our-choice
+    note: Keep rejected events available for investigation.
+  gap: No Event Grid recovery exercise is recorded.
+- id: EG-STD-003
+  topic: network
+  level: must
+  statement: Use private endpoints for publishing or pulling wherever supported.
+  rationale: An exposed endpoint adds an unnecessary route into the event system.
+  verify: Resolve the endpoint from the intended network and confirm that the client uses its private address.
+  basis: our-choice
+  waf:
+  - SE:06
+  source: https://learn.microsoft.com/en-us/azure/event-grid/configure-private-endpoints-pull
+  when: The topic or namespace supports private endpoints.
+  exception: A GR-001 exception names the reason, compensating controls, approver and expiry or review date.
+  default:
+    value: true
+    input: use_private_endpoint
+    source: our-choice
+    note: Restrict access to approved networks.
+  gap: No Event Grid network test is recorded.
+- id: EG-STD-004
+  topic: network
+  level: must
+  statement: Disable public network access on configurable topics and namespaces.
+  rationale: A working private route alone leaves public traffic untested.
+  verify: Check that public access is off and an authorised client outside the private network cannot connect.
+  basis: our-choice
+  waf:
+  - SE:06
+  when: The resource offers the public access control.
+  exception: A GR-001 exception names the reason, compensating controls, approver and expiry or review date.
+  default:
+    value: Disabled
+    input: public_network_access
+    source: our-choice
+    note: Reduce exposure to unauthorised clients.
+  gap: No Event Grid network test is recorded.
+- id: EG-STD-005
+  topic: network
+  level: must
+  statement: Record an approved GR-001 exception for the public delivery path before enabling push.
+  rationale: Push delivery cannot use a private endpoint.
+  verify: Check the destination, caller controls, approver and review date against the deployed route.
+  basis: our-choice
+  waf:
+  - SE:06
+  source: https://learn.microsoft.com/en-us/azure/event-grid/consume-private-endpoints
+  when: Event Grid pushes events to the destination.
+  gap: No Event Grid network test is recorded.
+- id: EG-STD-006
+  topic: identity
+  level: must
+  statement: Use a managed identity for each supported delivery or dead-letter write.
+  rationale: A shared key can grant access beyond the intended destination.
+  verify: Confirm that each destination accepts its assigned identity with only the required send or write permission.
+  basis: our-choice
+  waf:
+  - SE:05
+  source: https://learn.microsoft.com/en-us/azure/event-grid/managed-service-identity
+  when: The destination supports managed identity for this operation.
+  gap: No Event Grid access test is recorded.
+- id: EG-STD-007
+  topic: identity
+  level: must
+  statement: Authenticate webhook deliveries against the authorised sender.
+  rationale: An endpoint validation handshake alone cannot authenticate subsequent requests.
+  verify: Confirm a valid event succeeds and an unauthorised request fails before processing.
+  basis: our-choice
+  waf:
+  - SE:05
+  source: https://learn.microsoft.com/en-us/azure/event-grid/security-authentication
+  when: A webhook receives events.
+  gap: No Event Grid access test is recorded.
+- id: EG-STD-008
+  topic: encryption
+  level: must
+  statement: Require Transport Layer Security (TLS) 1.2 or later for event traffic.
+  rationale: Weak transport can expose payloads.
+  verify: Check negotiated protocols on each leg against the approved baseline and reject older versions.
+  basis: microsoft-recommends
+  waf:
+  - SE:07
+  source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-event-grid
+  default:
+    value: '1.2'
+    input: minimum_tls_version
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-event-grid
+  gap: No Event Grid encryption check is recorded.
+- id: EG-STD-009
+  topic: resilience
+  level: must
+  statement: Test duplicate delivery before activating a subscriber.
+  rationale: Retrying a business action can create two transactions.
+  verify: Deliver the same event twice and check for a single committed outcome.
+  basis: our-choice
+  waf:
+  - RE:07
+  gap: No Event Grid resilience test is recorded.
+- id: EG-STD-010
+  topic: resilience
+  level: must
+  statement: Send acknowledgement for a pulled event only after durable processing.
+  rationale: Early acknowledgement can remove the only pending copy.
+  verify: Interrupt processing before commit and confirm the event can be received again after lock expiry.
+  basis: our-choice
+  waf:
+  - RE:07
+  source: https://learn.microsoft.com/en-us/azure/event-grid/pull-delivery-overview
+  when: A consumer pulls events from a namespace.
+  gap: No Event Grid resilience test is recorded.
+- id: EG-STD-011
+  topic: resilience
+  level: must
+  statement: Check the zone resilience of every dependency in the delivery path.
+  rationale: A single-zone handler can interrupt a resilient route.
+  verify: Verify regional support and show how the destination and storage survive the loss of one zone.
+  basis: our-choice
+  waf:
+  - RE:05
+  source: https://learn.microsoft.com/en-us/azure/reliability/reliability-event-grid
+  when: The route must survive a zone outage.
+  gap: No Event Grid resilience test is recorded.
+- id: EG-STD-012
+  topic: recovery
+  level: must
+  statement: Rehearse replay from the dead-letter container.
+  rationale: A backlog without a tested recovery path can outlast retention.
+  verify: 'Check that the replay owner can recover a failed event once within [your: recovery target].'
+  basis: our-choice
+  waf:
+  - RE:09
+  gap: No Event Grid recovery exercise is recorded.
+- id: EG-STD-013
+  topic: monitoring
+  level: must
+  statement: Alert operators when delivery or dead-letter writes fail.
+  rationale: Unseen failures can exhaust the retry window.
+  verify: Test each failure and confirm notification reaches the named responder before the relevant retry window closes.
+  basis: our-choice
+  waf:
+  - RE:10
+  - OE:07
+  gap: No Event Grid alert test is recorded.
+- id: EG-STD-014
+  topic: threat
+  level: must
+  statement: Alert on unauthorised publishing attempts.
+  rationale: A compromised publisher can introduce false business events.
+  verify: Send an unauthorised test request and trace the denial to the security alert.
+  basis: our-choice
+  waf:
+  - SE:10
+  when: Client applications publish directly to the topic.
+  gap: No Event Grid threat detection test is recorded.
+- id: EG-STD-015
+  topic: lifecycle
+  level: must
+  statement: Apply the approved retention rule to dead-letter payloads.
+  rationale: Failed events can expose personal data long after processing ends.
+  verify: 'Compare the storage policy and retained event ages with [your: dead-letter retention period].'
+  basis: our-choice
+  waf:
+  - SE:03
+  - CO:10
+  gap: No Event Grid lifecycle check is recorded.
+- id: EG-STD-016
+  topic: change
+  level: must
+  statement: Test subscription filters before changing routing.
+  rationale: A broad filter can disclose events to the wrong consumer.
+  verify: Show that matching events arrive and excluded events stay out of the subscription.
+  basis: our-choice
+  waf:
+  - OE:11
+  gap: No Event Grid release check is recorded.
+- id: EG-STD-017
+  topic: resilience
+  level: must
+  statement: Test subscriber capacity at peak fan-out.
+  rationale: One publication can overwhelm several destinations at once.
+  verify: 'Replay [your: peak event load] across all subscriptions and check delivery lag against [your: latency target].'
+  basis: our-choice
+  waf:
+  - PE:06
+  - RE:06
+  gap: No Event Grid resilience test is recorded.
+- id: EG-STD-018
+  topic: cost
+  level: must
+  statement: Apply the four GR-003 tags to every taggable resource at creation.
+  rationale: Missing tags leave shared charges unallocated.
+  verify: Check cost_centre, owner, environment and data_classification against the approved values on each resource.
+  basis: our-choice
+  waf:
+  - CO:03
+  when: The resource supports tags.
+  gap: No Event Grid cost check is recorded.
+- id: EG-STD-019
+  topic: cost
+  level: should
+  statement: Record expected routing costs per subscriber.
+  rationale: Additional deliveries and retries can change the cost of a shared topic.
+  verify: Check the estimate includes traffic, retry operations, private connectivity and dead-letter storage.
+  basis: our-choice
+  waf:
+  - CO:02
+  gap: No Event Grid cost check is recorded.
+- id: EG-STD-020
+  topic: identity
+  level: must
+  statement: Restrict each client to its assigned publish or receive operations.
+  rationale: Broad permissions let clients read or inject unrelated events.
+  verify: Check each client succeeds on the approved route and fails for a different topic or unassigned action.
+  basis: our-choice
+  waf:
+  - SE:05
+  source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-event-grid
+  when: An application publishes or receives events directly.
+  gap: No Event Grid access test is recorded.

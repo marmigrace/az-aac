@@ -77,6 +77,8 @@ region, pricing tier, instance size and instance count (AS-SRC-005).
 
 ## Requirements and traceability
 
+For provisioning requirements and verification steps, see the [App Service standard](../../standards/app-service.md).
+
 | Source | What it is |
 | --- | --- |
 | AS-SRC-001 | The [compute guide](../../tech-select-guide/technology-selection-guide-compute.md) and the authoring request |

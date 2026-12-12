@@ -1,0 +1,191 @@
+version: 2
+resource: GitHub Container Registry
+sources_checked: '2026-12-13'
+review_by: '2027-06-13'
+requirements:
+- id: GHCR-STD-001
+  topic: lifecycle
+  level: must
+  statement: Keep each package private unless the owner approves permanent public release.
+  rationale: A public package cannot return to private visibility.
+  verify: Inspect actual package visibility and the dated release approval before a public change.
+  basis: our-choice
+  waf:
+  - SE:03
+  default:
+    value: private
+    input: package_visibility
+    source: our-choice
+    note: Protect build material from anonymous access.
+  gap: No GitHub Container Registry lifecycle check is recorded.
+- id: GHCR-STD-002
+  topic: lifecycle
+  level: must
+  statement: Limit registry use to development, build and tooling images.
+  rationale: Direct production pulls can bypass the approved Azure release process.
+  verify: Trace Azure deployments to the approved Azure Container Registry digest or a recorded exception.
+  basis: our-choice
+  waf:
+  - OE:02
+  exception: An architecture exception documents the runtime dependency, controls, owner and review date.
+  gap: No GitHub Container Registry lifecycle check is recorded.
+- id: GHCR-STD-003
+  topic: network
+  level: must
+  statement: Restrict build runner egress to approved registry and download routes.
+  rationale: An unrestricted runner can send private images to another service.
+  verify: Verify the approved external service boundary and test an allowed pull and a denied destination.
+  basis: our-choice
+  waf:
+  - SE:06
+  gap: No GitHub Container Registry network test is recorded.
+  exception: For direct internet egress, record the GR-001 exception with safeguards, accountable approver and review date.
+- id: GHCR-STD-004
+  topic: identity
+  level: must
+  statement: Check effective package access separately from visibility.
+  rationale: Inherited permissions may give unexpected teams publishing rights.
+  verify: Inspect inherited access and direct grants, then verify read-only consumers cannot publish or delete.
+  basis: our-choice
+  waf:
+  - SE:05
+  gap: No GitHub Container Registry access test is recorded.
+- id: GHCR-STD-005
+  topic: identity
+  level: must
+  statement: Use the job token for publishing from authorised GitHub Actions workflows.
+  rationale: Long-lived personal credentials can outlive the job.
+  verify: Inspect the workflow permissions and confirm only the release job can write packages.
+  basis: our-choice
+  waf:
+  - SE:05
+  when: The workflow has package access and supports the built-in token.
+  default:
+    value: GITHUB_TOKEN
+    input: publishing_credential
+    source: our-choice
+    note: Limit exposure to the authorised job.
+  gap: No GitHub Container Registry access test is recorded.
+- id: GHCR-STD-006
+  topic: identity
+  level: must
+  statement: Protect external client credentials in an approved secret store.
+  rationale: A leaked user token may expose several private packages.
+  verify: Verify the classic personal access token has an owner, expiry and tested rotation. Limit pull-only clients to `read:packages` in the protected store.
+  basis: our-choice
+  waf:
+  - SE:09
+  when: A client outside GitHub Actions requires private access.
+  gap: No GitHub Container Registry access test is recorded.
+- id: GHCR-STD-007
+  topic: encryption
+  level: must
+  statement: Require verified encrypted transport for registry operations.
+  rationale: An insecure registry override can expose credentials.
+  verify: Check client configuration and verify an untrusted endpoint certificate stops the pull.
+  basis: our-choice
+  waf:
+  - SE:07
+  gap: No GitHub Container Registry encryption check is recorded.
+- id: GHCR-STD-008
+  topic: resilience
+  level: must
+  statement: Test build behaviour during a registry outage.
+  rationale: A fallback to an unverified image can compromise the build.
+  verify: Block the registry in a rehearsal and verify the build stops or uses the approved digest from a trusted copy.
+  basis: our-choice
+  waf:
+  - RE:07
+  gap: No GitHub Container Registry resilience test is recorded.
+- id: GHCR-STD-009
+  topic: recovery
+  level: must
+  statement: Rehearse recovery of critical package versions from an independent copy.
+  rationale: Package restoration depends on the original namespace remaining available.
+  verify: Retrieve the retained image from a separate store and verify its digest before launching a test build.
+  basis: our-choice
+  waf:
+  - RE:09
+  when: 'Loss of the package would breach [your: recovery target].'
+  gap: No GitHub Container Registry recovery exercise is recorded.
+- id: GHCR-STD-010
+  topic: monitoring
+  level: must
+  statement: Alert the package owner on repeated pull or publication failures.
+  rationale: A failed publication can leave consumers using an obsolete image.
+  verify: Trace a failed test release from the workflow log to the named responder.
+  basis: our-choice
+  waf:
+  - OE:07
+  gap: No GitHub Container Registry alert test is recorded.
+- id: GHCR-STD-011
+  topic: threat
+  level: must
+  statement: Scan every release digest for vulnerabilities before use.
+  rationale: A trusted account can still publish a vulnerable layer.
+  verify: 'Compare the scan digest with the approved image and apply [your: vulnerability policy].'
+  basis: our-choice
+  waf:
+  - SE:02
+  gap: No GitHub Container Registry threat detection test is recorded.
+- id: GHCR-STD-012
+  topic: threat
+  level: must
+  statement: Alert on unexpected changes to package visibility or publishing rights.
+  rationale: An access change can expose private packages.
+  verify: Check a controlled permission change reaches the security owner with the actor and affected package.
+  basis: our-choice
+  waf:
+  - SE:10
+  gap: No GitHub Container Registry threat detection test is recorded.
+- id: GHCR-STD-013
+  topic: lifecycle
+  level: must
+  statement: Protect digests still referenced by active consumers from deletion.
+  rationale: Removing a referenced version can break reproducible builds.
+  verify: Compare the proposed removal list with all active build manifests and confirm no overlap.
+  basis: our-choice
+  waf:
+  - RE:09
+  gap: No GitHub Container Registry lifecycle check is recorded.
+- id: GHCR-STD-014
+  topic: change
+  level: must
+  statement: Pin each build input to an approved image digest.
+  rationale: A reused tag can silently replace trusted code.
+  verify: Match the digest pulled in the build log to the signed or approved release record.
+  basis: our-choice
+  waf:
+  - OE:06
+  gap: No GitHub Container Registry release check is recorded.
+- id: GHCR-STD-015
+  topic: resilience
+  level: must
+  statement: Test concurrent pulls under expected build demand.
+  rationale: Simultaneous cold starts can delay the entire build queue.
+  verify: 'Run uncached pulls at [your: peak build concurrency] and check completion time against the target.'
+  basis: our-choice
+  waf:
+  - PE:06
+  gap: No GitHub Container Registry resilience test is recorded.
+- id: GHCR-STD-016
+  topic: cost
+  level: must
+  statement: Assign an accountable cost owner to every package namespace.
+  rationale: Shared storage and runner costs can go unassigned.
+  verify: Match each namespace to its owner, usage report and allocation method.
+  basis: our-choice
+  waf:
+  - CO:03
+  gap: No GitHub Container Registry cost check is recorded.
+- id: GHCR-STD-017
+  topic: cost
+  level: should
+  statement: Review image storage and transfer volumes against current package terms.
+  rationale: Unused layers and repeated downloads can waste storage or runner time.
+  verify: Compare retained image sizes and uncached downloads with the account terms and measured build costs.
+  basis: our-choice
+  waf:
+  - CO:03
+  - CO:07
+  gap: No comparison of measured usage with service costs is recorded.
