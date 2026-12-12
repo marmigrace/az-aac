@@ -7,10 +7,15 @@ review_by: 2027-06-08
 
 # Azure Key Vault operations and recovery runbook
 
-Maturity: guidance. **No step in this runbook has been tested**, and the
-Terraform module has not been tested in Azure. Rehearse outside production
-before relying on it. Commands, log fields and operation names are unverified
-unless the text beside them links a Microsoft page.
+Maturity: guidance. Rehearse these procedures outside production.
+
+The [11 December 2026 deployment](../../infra/tests/azure/key-vault/evidence-2026-12-11.md)
+verified the vault settings, an approved private endpoint connection, delete
+lock enforcement and correction of firewall bypass drift. The
+[diagnostics run](../../infra/tests/azure/key-vault/evidence-2026-12-11-diagnostics.md)
+found 14 `AZKVAuditLogs` rows for the test vault. It used the subscription
+owner's access. Private client DNS, consumer permissions, alert delivery,
+rotation and recovery still need separate tests.
 
 ## Scope
 
@@ -67,7 +72,9 @@ Generic roles. No person or team is assigned.
   purge protection, consumers and item owners.
 - A diagnostic setting to a Log Analytics workspace.
   [Logging is not on by default](https://learn.microsoft.com/en-us/security/benchmark/azure/baselines/key-vault-security-baseline).
-  Check that a recent `AuditEvent` row exists.
+  Confirm a recent `AuditEvent` for this vault in `AZKVAuditLogs` (KV-STD-011).
+  For an existing `AzureDiagnostics` configuration, record the agreed migration
+  decision and query the table that receives the logs.
 - Recovery rights agreed in advance. Rights for soft-deleted vaults are needed
   [at subscription level](https://learn.microsoft.com/en-us/azure/key-vault/general/key-vault-recovery).
 - A network path to the private endpoint for data operations.
@@ -77,8 +84,10 @@ Never put secret values in tickets, logs, evidence or this repository.
 
 ## Signals
 
-The [pattern](../patterns/security/private-key-vault.md#build-it) creates the
-alerts. Metric names come from the
+The monitoring owner creates the alerts in
+[step 6 of the pattern](../patterns/security/private-key-vault.md#build-it).
+Test access failures and deletions, then confirm the named responder receives
+both notifications (KV-STD-006, KV-REQ-013). Metric names come from the
 [monitoring reference](https://learn.microsoft.com/en-us/azure/key-vault/general/monitor-key-vault-reference),
 and conditions from Microsoft's
 [recommended alerts](https://learn.microsoft.com/en-us/azure/key-vault/general/alert).
@@ -99,9 +108,9 @@ availability alert wrongly includes long-running operations, that new alerts can
 take up to 10 minutes to notify, and that a rule covering several vaults needs
 them in one region.
 
-Audit events are in the `AuditEvent` category, in the `AzureDiagnostics` or
-`AZKVAuditLogs` table. Logs arrive
-[at most 10 minutes after the operation](https://learn.microsoft.com/en-us/azure/key-vault/general/logging).
+Log ingestion and alert delivery are separate checks. Record the operation
+time, ingestion time and notification time. Investigate any missing stage.
+[Key Vault logging](https://learn.microsoft.com/en-us/azure/key-vault/general/logging).
 Also alert on backup and restore operations.
 
 ## Access review
@@ -142,15 +151,30 @@ Do this at each access review and after a vault recovery.
 1. Read the vault's settings.
 
    ```sh
-   az keyvault show --name <vault-name> --query "{public:properties.publicNetworkAccess, rbac:properties.enableRbacAuthorization, purgeProtection:properties.enablePurgeProtection, retentionDays:properties.softDeleteRetentionInDays, endpoints:properties.privateEndpointConnections[].privateLinkServiceConnectionState.status}" -o json
+   az keyvault show --name <vault-name> --query "{bypass:properties.networkAcls.bypass, public:properties.publicNetworkAccess, rbac:properties.enableRbacAuthorization, purgeProtection:properties.enablePurgeProtection, retentionDays:properties.softDeleteRetentionInDays, endpoints:properties.privateEndpointConnections[].privateLinkServiceConnectionState.status}" -o json
    ```
 
-2. Expected: `public` is `Disabled` and `endpoints` shows `Approved`
-   (KV-STD-002), `rbac` is `True`
-   (KV-STD-004), `purgeProtection` is `True` (KV-STD-005) and `retentionDays`
-   matches the vault record (KV-STD-009). This command is untested.
-3. If a value differs, tell the identity and security owner. Retention cannot be
-   changed after creation.
+2. Compare the response with the vault record. The private baseline requires
+   public access `Disabled`, an `Approved` connection to the intended private
+   endpoint, bypass `None`, RBAC and purge protection enabled, and the agreed
+   retention period (KV-STD-002 to KV-STD-005 and KV-STD-009). A trusted
+   service can bypass the firewall even with public access disabled.
+   Check any deviation against the specific approved exception. Stop on an
+   unexpected difference. Retention is fixed at creation.
+3. Check the lock on the vault itself (KV-STD-008).
+
+   ```sh
+   az lock list --resource-group <resource-group> --resource-name <vault-name> --resource-type Microsoft.KeyVault/vaults --query "[].{id:id,level:level}" -o table
+   ```
+
+   Confirm the lock ID belongs to the intended vault and its level is
+   `CanNotDelete`. Restore a missing lock through the reviewed plan.
+4. From each client network, resolve the vault hostname and compare the
+   address with the intended private endpoint. Read a dummy secret with the
+   authorised consumer identity, recording only its version ID. Repeat with
+   an identity that lacks the data role on the same path. Confirm the vault
+   refuses that identity for lack of permission. A DNS failure or timeout
+   leaves the permission test inconclusive.
 
 ## Expiry and rotation
 
@@ -334,13 +358,12 @@ When to use this: before production use, then on your rehearsal cadence. Run it
 outside production, never on a vault that holds real data. The platform operator
 runs it.
 
-Build a throwaway vault with the
-[pattern](../patterns/security/private-key-vault.md#build-it), steps 2 to 5, with
-its own state, a test name, `lock = {}` and `purge_protection = false`. Decide
-that setting before the first apply, so you can remove the vault afterwards.
-The `KV_STD_005` policy rule denies this plan, because no exception route is
-built. The approver records the throwaway vault exception. Accept that one
-denial only. Assign yourself the officer role for each item type you test.
+Use an isolated test resource group, a unique vault name and separate
+Terraform state. Follow the [pattern](../patterns/security/private-key-vault.md#build-it)
+through the access and monitoring checks. Set `lock = {}` and keep
+`purge_protection = true`. Use dummy data only. Record the subscription,
+vault ID, agreed retention and expected recovery targets. Stop if a policy
+denies the plan. The name stays reserved during retention after teardown.
 
 1. Create a test secret with a dummy value, then record its version ID.
 
@@ -353,24 +376,23 @@ denial only. Assign yourself the officer role for each item type you test.
 2. [Recover it](#recover-a-deleted-secret-key-or-certificate). Expected:
    `az keyvault secret show` returns the same version ID (KV-REQ-010). Repeat for
    keys and certificates if production vaults hold them.
-3. Try `az keyvault delete --name <test-vault>`. Expected: refused because of the
-   lock. If it deletes, the lock is missing, so investigate production vaults.
-4. Apply with `lock = null`, then delete the vault with the same command.
-   Expected: it appears in the deleted list. If you have a vault deletion alert
-   on this subscription, the responder receives it.
-5. [Recover the vault](#recover-a-deleted-vault), steps 2 to 6. Expected: the
-   vault returns with the test secret (KV-REQ-010). Record the time taken, the
-   private endpoint state and the plan result.
-6. Destroy the rehearsal resources with its own state. To free the name, purge
-   it. **Check the name twice, because purge is permanent.** It needs purge
-   permission at subscription level.
-
-   ```sh
-   terraform destroy -var-file=<rehearsal-tfvars>
-   az keyvault purge --name <test-vault>
-   ```
-
-If any result differs, record it and correct this runbook before you rely on it.
+3. Confirm the test subscription and vault ID again. With the lock in place,
+   attempt deletion of the test vault. Expect `ScopeLocked` and confirm the
+   vault still exists. Stop on any other result. A permissions error does
+   not demonstrate lock enforcement.
+4. With deletion authorised for this test, review and apply a plan that
+   changes only the test lock (`lock = null`). Delete the test vault and
+   confirm it appears in the deleted list. Check the configured deletion
+   notification with the responder.
+5. [Recover the vault](#recover-a-deleted-vault). Reconcile the recovered
+   vault with its state, restore `lock = {}` through a reviewed plan and
+   repeat the [vault settings check](#vault-settings-check). Verify the dummy
+   secret version, consumer access, expected refusal and new audit events.
+   Record elapsed time and compare recovered data with the rehearsal record.
+6. After recording results, follow [Remove a vault](#remove-a-vault) for the
+   isolated test resources. Review the destroy plan against the test state.
+   Leave the vault soft-deleted until retention expires. Record its scheduled
+   purge date. The rehearsal needs no purge permission.
 
 ## Backup and restore
 
@@ -415,10 +437,16 @@ when its recovery targets change.
 1. Have the workload owner record the agreed recovery time and recovery point
    for the vault (KV-REQ-012). Expected: both targets are written in the
    workload record. If not, do not release.
-2. Compare the targets with Microsoft-managed failover: several hours without
-   the vault, recent changes lost, and a read-only vault afterwards. Expected:
-   the targets accept all three. If not, design and test a secondary vault
-   before release. This repository does not provide that design.
+2. Check whether the vault's region supports Microsoft-managed failover.
+   For an excluded or unpaired region, assess the workload's own recovery
+   path. In an eligible region, account for an uncertain failover time,
+   possible loss of recent changes, read-only access and private endpoint
+   reconnection. Microsoft decides whether to initiate regional failover.
+3. Rehearse the chosen recovery path against both targets, including a
+   consumer read and any writes needed to resume service. Record elapsed
+   time and the last recovered version. If the evidence is missing or either
+   target is missed, stop release and revise the recovery design. A deleted
+   vault rehearsal alone cannot demonstrate regional recovery.
 
 ## Secret compromise
 
