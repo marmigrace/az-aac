@@ -2,9 +2,9 @@
 
 Generated from [architecture/resource-coverage.yaml](architecture/resource-coverage.yaml) by `python scripts/check_resource_coverage.py --write`. Do not edit by hand.
 
-✓ present, ○ outline only, – none. Present does not mean complete, reviewed or approved. `component` counts a supporting module only. Its `offline` example does not deploy the full service. `partial` policy checks are listed in [guardrail coverage](architecture/standards/all-resources/coverage.yaml). Standard is the [resource standard](architecture/standards/README.md): what you must have and, where compared, what Microsoft also advises. Ownership and approval are the adopting organisation's, so they are not tracked here.
+✓ present, ○ outline only, – none. Present does not mean complete, reviewed or approved. Each `component` counts as a module. Its `offline` example covers only that component. Charts count each resource once per layer, even if it has several modules. `partial` policy checks are listed in [guardrail coverage](architecture/standards/all-resources/coverage.yaml). Standard is the [resource standard](architecture/standards/README.md): what you must have and, where compared, what Microsoft also advises. Ownership and approval are the adopting organisation's, so they are not tracked here.
 
-**74 resources:** 74 full, 0 outline and 0 missing reference architectures, 16 patterns, 12 Terraform modules, 10 with policy checks, 74 resource standards, 10 runbooks, 9 tested in Azure.
+**74 resources:** 74 full, 0 outline and 0 missing reference architectures, 16 patterns, 17 Terraform modules, 10 with policy checks, 74 resource standards, 10 runbooks, 9 tested in Azure.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/coverage/summary-dark.svg">
@@ -39,7 +39,7 @@ The programme is the set of platform and technology topics agreed for delivery o
 | 11 | Azure SQL (incl. Managed Instance) | Data | yes | reference architecture only |
 | 12 | Service Bus | Integration | yes | built, not tested in Azure |
 | 13 | API Management | Integration | yes | reference architecture only |
-| – | Network security and inspection (incl. NSG) | Networking | yes | pattern guidance, no dedicated module |
+| – | Network security and inspection (incl. NSG) | Networking | yes | supporting component only, no service proof |
 | – | Private connectivity (Private Link, DNS) | Networking | yes | supporting component only, no service proof |
 | – | Hybrid connectivity (incl. ExpressRoute) | Networking | yes | reference architecture only |
 | – | Edge traffic management | Networking | yes | reference architecture only |
@@ -63,8 +63,8 @@ The programme is the set of platform and technology topics agreed for delivery o
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | Virtual Network (hub-spoke landing zone) | ✓ | 1 | ✓ | ✓ | partial | ✓ | 1 | ✓ | – | 2026-12-11 |
 | Hub-spoke platform | ✓ | 1 | – | – | – | ✓ | – | ✓ | 2026-12-10 | 2026-12-11 |
-| Network security and inspection (incl. NSG) | ✓ | 1 | – | – | – | ✓ | – | – | – | – |
-| Private connectivity (Private Link, DNS) | ✓ | 1 | component | offline | – | ✓ | – | – | – | – |
+| Network security and inspection (incl. NSG) | ✓ | 1 | 4 components | 4 offline | – | ✓ | – | – | – | – |
+| Private connectivity (Private Link, DNS) | ✓ | 1 | 2 components | 2 offline | – | ✓ | – | – | – | – |
 | Hybrid connectivity (incl. ExpressRoute) | ✓ | – | – | – | – | ✓ | – | – | – | – |
 | Edge traffic management | ✓ | – | – | – | – | ✓ | – | – | – | – |
 | Regional traffic management | ✓ | – | – | – | – | ✓ | – | – | – | – |

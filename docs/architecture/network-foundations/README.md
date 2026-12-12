@@ -1,36 +1,95 @@
 # Network foundations for private service access
 
-Use this handover to separate the offline review from the future Azure test.
-The [programme briefs](../pattern-delivery/README.md) give each workstream its
-scope. Start with [issue 208](https://github.com/marmigrace/az-aac/issues/208)
-and recheck the current revision before preparing a deployment.
+Use this handover for the offline review and the later Azure test.
+[Issue 208](https://github.com/marmigrace/az-aac/issues/208) introduced the
+DNS component. [Issue 213](https://github.com/marmigrace/az-aac/issues/213)
+adds five independent components. See the [delivery briefs](../pattern-delivery/README.md)
+for the other workstreams.
+
+**Keep forwarding off.** The current landing zone cannot implement the
+inspection path. Private registry access has a separate test plan. Neither
+path has an integrated deployment root or live evidence.
 
 ## What you can test now
 
-| Component | Offline check | What it leaves open |
+Each example calls just one module. Use the examples for mock tests only.
+They have no protected backend. Never apply the synthetic inputs.
+
+| Component and example | What to check in the plan | What remains with the owner |
 | --- | --- | --- |
-| [Hub and spokes](../../../architecture/patterns/networking/hub-spoke-platform.md) | Reuse the current landing zone and inspect both peering directions. | The current forwarding policy blocks the inspection design. |
-| [Firewall guidance](../../../architecture/patterns/networking/firewall-standard.md) | Compare the 17 requirements with effective route, rule and monitoring test cases. | An NSG, route and firewall implementation needs separate design agreement. |
-| [Private Link](../../../architecture/patterns/networking/privatelink-standard.md) | Run the [DNS example checks](../../../infra/terraform/examples/private-dns-zone/README.md) in isolation. Check zone ownership first. | The DNS component creates no endpoint, record group, resolver, private client or assigned policy. |
-| [Virtual Network](../../../architecture/runbooks/virtual-network.md) | Review the 23 requirements and the monitoring, change, drift and recovery procedures. | The test kit covered only one network, subnet and security group. Rehearse the dependent steps. |
-| [Container Registry](../../../architecture/runbooks/acr.md) | Review the 26 requirements, recovery objectives, transport, retention and rehearsal steps. | Validate the recovery source, access by digest, denials and actual log delivery. |
+| [Network security group](../../../infra/terraform/examples/network-security-group/README.md) | Match each host pair, direction, port and flow reference. Deny remaining traffic for the specified peer prefixes. | Network owner checks all peer ranges, dependencies, effective rules and subnet associations. |
+| [Route tables](../../../infra/terraform/examples/route-table/README.md) | Each table points to the other subnet through the same appliance IP. | Confirm the next hop, both associations and learned routes. Gateway propagation is off. Stop if required routes would disappear. |
+| [Firewall policy](../../../infra/terraform/examples/firewall-policy/README.md) | Standard tier and threat intelligence set to Deny. No application grants. | Security owner reviews the risk decision, change authority, rule collections and logging. |
+| [Azure Firewall](../../../infra/terraform/examples/azure-firewall/README.md) | Standard tier, policy ID, existing dedicated subnet and supplied public IP. | Network owner confirms address compatibility, capacity, cost, monitoring and zone support. |
+| [Private DNS](../../../infra/terraform/examples/private-dns-zone/README.md) | One new zone and explicit resolution links. | DNS owner supplies an existing zone ID instead if a zone already exists. Verify forwarding and actual answers. |
+| [Private endpoint](../../../infra/terraform/examples/private-endpoint/README.md) | One manual request for a Premium container registry and one DNS zone group. | Registry owner approves the connection. Client teams verify name resolution, private pulls, denied access and logs. |
 
 ## Reproduce the checks
 
-From the repository root, run `python3 scripts/check.py`. For just the
-DNS input contract, run `python3 scripts/check_private_dns_inputs.py`.
-That check runs two valid inputs and nine expected rejections without a provider.
-It overlaps the Terraform tests. It cannot verify planned resource settings.
+Run the repository checks with `python3 scripts/check.py`. Then run all six
+module and example pairs from the repository root with Terraform 1.11 or
+later in major version 1 and access to the locked AzureRM 4.81.0 package.
+Use a disposable checkout. No Azure sign-in is needed for these mock plans.
 
-Run the pinned provider checks from the example and module directories as
-documented in the example. Confirm that all 14 plan tests execute. The authoring
-environment blocked the provider socket, so those results are outstanding.
-Keep backend, plan and state files outside source control.
+```sh
+set -eu
+for component in network-security-group route-table firewall-policy azure-firewall private-dns-zone private-endpoint
+do
+  for parent in infra/terraform/modules/networking infra/terraform/examples
+  do
+    directory="$parent/$component"
+    terraform -chdir="$directory" fmt -check -recursive
+    terraform -chdir="$directory" init -backend=false -input=false -lockfile=readonly
+    terraform -chdir="$directory" validate
+    terraform -chdir="$directory" test
+  done
+done
+```
 
-## Handover for the authorised Azure test
+Record each result with the tested commit. A missing provider schema or a
+blocked provider process leaves the mock plans unverified. The separate
+`python3 scripts/check_private_dns_inputs.py` check exercises DNS inputs only.
 
-1. Stop if the change would replace an existing shared zone or if state ownership is unclear. Use existing IDs through their owners. The DNS example has no backend. Do not apply it as supplied.
-2. Confirm the approved test scope, budget, identities, resource inventory, protected state, rollback and cleanup. Obtain a reviewed root that includes the endpoint and an authorised private client.
-3. Follow the [private registry test matrix](private-connectivity-checks.md) for all 16 requirements. Keep [endpoint checks](https://github.com/marmigrace/az-aac/issues/109) and [log delivery](https://github.com/marmigrace/az-aac/issues/156) open until demonstrated.
-4. Record the revision, client role, expected and observed outcomes, sanitised evidence, test cost, cleanup and residual cost. Keep raw logs and identifiers private. Explicitly mark missing evidence.
-5. Treat inspected spoke traffic as a separate test. Preserve the existing forwarding check. A successful DNS or registry test cannot establish firewall traversal or return routing.
+### Forwarding decision
+
+The [hub standard](../../../architecture/standards/hub-spoke-platform.yaml)
+allows a recorded appliance path. The [landing zone](../../../infra/terraform/environments/reference-landing-zone/main.tf)
+uses one switch for both directions on every spoke. The
+[plan policy](../../../infra/policy-as-code/opa/vnet/HUB_STD_007.rego)
+requires a known false value for every retained peering.
+
+| Proposed setting | Expected offline result |
+| --- | --- |
+| False, including a recorded exception | An otherwise valid overlay generates false. |
+| True without an active exception | The overlay fails and generates no inputs. |
+| True with an active exception | The overlay returns `BLOCKED` and generates no inputs. |
+| True, missing or unknown on a retained peering | The plan policy denies it. |
+
+Run `python3 -m pytest -q scripts/tests/test_check_overlay.py` with OPA
+installed. The tests exercise the two synthetic spokes in both directions.
+Discard stale generated inputs after any failed or blocked check.
+
+## Handover for Claude and the authorised Azure operator
+
+### Test private registry access first
+
+1. Confirm the approved subscription, region, identities, time limit, budget, cleanup authority and protected state. Inventory resources and owners first. Stop on a second writer, an unowned record or any unexpected replacement.
+2. Review a separate integration plan. Use the [VNet runbook](../../../architecture/runbooks/virtual-network.md) to check client paths, endpoint subnet policies, addresses and monitoring. The VNet owner retains subnet associations. Check the [registry runbook](../../../architecture/runbooks/acr.md) for recovery by digest.
+3. Use the existing zone ID or pass the new DNS module's `id` to `private_dns_zone_id`. Pass the registry ID and subnet ID separately. Set `ownership_confirmed` only after checking the inventory. Confirm the exact target, manual approval and record ownership. Stop if the plan changes a shared resource outside the agreed scope.
+4. Follow the [16 private registry checks](private-connectivity-checks.md). Verify login and data names from each intended network, a fresh pull by digest, a denied identity and a blocked public request. Leave [endpoint checks](https://github.com/marmigrace/az-aac/issues/109) and [log delivery](https://github.com/marmigrace/az-aac/issues/156) open until demonstrated.
+5. Record the revision, plan digest, client role, expected and actual outcomes, sanitised evidence and cost. Remove only test-owned assets. Check shared records and other clients again. Reconcile the final inventory and residual costs. Keep actual identifiers, raw logs, state and plans private.
+
+### Keep the inspection test blocked
+
+Do not enable forwarding or bypass a failed policy. Before a separate test,
+the network and policy owners need to agree the specific flows, peering
+directions, policy checks, firewall rules and recovery steps. Demonstrate
+that unrelated spokes keep their existing settings.
+
+Review the [inspection pattern](../../../architecture/patterns/networking/firewall-standard.md)
+against the approved flow matrix. Compare the firewall policy ID with the
+firewall input and the actual private next hop with both routes. Check
+subnet associations and effective routes before any traffic test. Prove
+both directions with a fresh session, separate NSG and firewall denials,
+correlated logs and a recovery exercise. A registry pull alone cannot
+establish firewall traversal.

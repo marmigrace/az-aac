@@ -37,6 +37,18 @@ class CatalogueTests(unittest.TestCase):
 
         return errors({"patterns": list(entries)}, self.root)
 
+    def test_separate_examples_need_code_and_documentation_and_have_no_service_root(self):
+        from check_pattern_catalogue import terraform_cell
+
+        path = "infra/terraform/examples/one"
+        item = entry(component_roots=[path])
+        self.assertEqual(len(self.errors(item)), 2)
+        self.write(path + "/main.tf", "module")
+        self.write(path + "/README.md", "Guide")
+        self.assertEqual(self.errors(item), [])
+        self.assertEqual(terraform_cell(item), f"[one](../{path}/README.md)")
+        self.assertIn("choose a Terraform root", self.errors(dict(item, terraform_root=path))[0])
+
     def test_a_pattern_document_must_be_in_the_catalogue(self):
         self.write("architecture/patterns/data/two.md", "---\nmaturity: guidance\n---\n")
         self.assertEqual(

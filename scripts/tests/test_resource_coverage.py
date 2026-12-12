@@ -248,3 +248,29 @@ def test_guidance_without_dedicated_module_is_visible_in_programme(tmp_path):
     from check_resource_coverage import status
 
     assert status({"patterns": [PATTERN]}, None) == "pattern guidance, no dedicated module"
+
+
+def test_components_count_individually_and_report_only_existing_examples(tmp_path):
+    from check_resource_coverage import errors, render, row_cells, summary_values
+
+    root = repo(tmp_path)
+    other = MODULE + "-second"
+    (root / other).mkdir()
+    (root / "infra/terraform/examples/m").mkdir(parents=True)
+    data = row(architecture=RA, patterns=[PATTERN], supporting_modules=[MODULE, other])
+    coverage = {"services": {"data/m-second": {"GR-001": {"status": "partial"}}}}
+    assert not errors(data, root)
+    assert "| Example | ✓ | 1 | 2 components | 1 offline | partial |" in render(data, coverage, root)
+    assert summary_values([row_cells(data["resources"][0], coverage, root)])[3] == "2"
+    data["resources"].append({"name": "Again", "module": other})
+    assert f"{other}: listed more than once" in errors(data, root)
+
+
+def test_components_need_distinct_module_paths_and_one_kind_of_registration():
+    from check_resource_coverage import schema_problems
+
+    assert not schema_problems(row(supporting_modules=[MODULE, MODULE + "-other"]))
+    for invalid in ([], [MODULE, MODULE], ["elsewhere"]):
+        assert schema_problems(row(supporting_modules=invalid))
+    assert schema_problems(row(module=MODULE, supporting_modules=[MODULE]))
+    assert schema_problems(row(supporting_module=MODULE, supporting_modules=[MODULE]))
