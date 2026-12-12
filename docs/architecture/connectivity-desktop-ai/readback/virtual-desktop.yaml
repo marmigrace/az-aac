@@ -1,0 +1,28 @@
+# Proposed isolated mapping. Azure tests NOT RUN. Never pass captured requests or policy bodies to the evidence writer.
+standard: architecture/standards/virtual-desktop.yaml
+resource_output: host_pool_id
+api_version: '2025-10-10'
+checks:
+- requirement: AVD-STD-006
+  path: properties.hostPoolType
+  equals: Pooled
+- requirement: AVD-STD-006
+  path: properties.loadBalancerType
+  equals: BreadthFirst
+- requirement: AVD-STD-006
+  path: properties.publicNetworkAccess
+  equals: Disabled
+notes:
+  AVD-STD-006: Pool configuration only. Compare maxSessionLimit to the approved input and measure live capacity with one host down.
+not_checked:
+  AVD-STD-001: Inspect public IPs and effective NSG rules, then test that external RDP fails.
+  AVD-STD-002: Test AVD agent, identity, DNS and profile storage flows against the approved allowlist.
+  AVD-STD-003: Export application group assignments and test authorised and unauthorised users.
+  AVD-STD-004: Inspect applicable Conditional Access policies and sign-in results, including emergency access exceptions.
+  AVD-STD-005: Inspect disk and storage encryption and documented key custody.
+  AVD-STD-007: Restore a representative profile and verify sign-in, permissions and data integrity.
+  AVD-STD-008: Verify recent connection diagnostics, agent health and tested alert delivery.
+  AVD-STD-009: Inspect onboarding status and test security alert routing.
+  AVD-STD-010: Compare image, OS and agent inventory with current support guidance.
+  AVD-STD-011: Inspect drain state, session inventory and approved maintenance record.
+  AVD-STD-012: Inspect scaling schedule, entitlements, cost allocation and utilisation review.

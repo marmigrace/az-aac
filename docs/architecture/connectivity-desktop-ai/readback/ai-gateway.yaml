@@ -1,0 +1,19 @@
+# Proposed isolated mapping. Azure tests NOT RUN. Never pass captured requests or policy bodies to the evidence writer.
+standard: architecture/standards/ai-gateway.yaml
+resource_output: policy_id
+api_version: '2022-08-01'
+checks: []
+notes: {}
+not_checked:
+  AIG-STD-001: Effective policy or runtime evidence required. Inspect backend access rules and test unauthorised direct requests.
+  AIG-STD-002: Effective policy or runtime evidence required. Inspect authentication policy and denied unauthenticated requests.
+  AIG-STD-003: Effective policy or runtime evidence required. Inspect backend role scope, credential storage and rotation evidence.
+  AIG-STD-004: Effective policy or runtime evidence required. Verify encrypted transport, logging redaction and authorised diagnostic access.
+  AIG-STD-005: Effective policy or runtime evidence required. Inspect backend map, approved regions and tested outage behaviour.
+  AIG-STD-006: Effective policy or runtime evidence required. Inspect source-controlled policies and a tested rollback or rebuild.
+  AIG-STD-007: Effective policy or runtime evidence required. Inspect telemetry dimensions, alert delivery and representative requests.
+  AIG-STD-008: Effective policy or runtime evidence required. Inspect negative tests for routing, limits and credential handling.
+  AIG-STD-009: Effective policy or runtime evidence required. Inspect supported policy inventory and tier assessment.
+  AIG-STD-010: Effective policy or runtime evidence required. Inspect reviewed policy diff and regression results.
+  AIG-STD-011: Effective policy or runtime evidence required. Inspect applicable policies and test enforcement, including streaming and retries.
+  AIG-STD-012: Effective policy or runtime evidence required. Inspect usage reports and billing reconciliation with accountable owners.
