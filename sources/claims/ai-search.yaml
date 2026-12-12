@@ -1,0 +1,13 @@
+document: architecture/standards/ai-search.md
+claims:
+  - id: C1
+    claim: "Role-based access is recommended."
+    url: "https://learn.microsoft.com/en-us/azure/search/search-security-rbac"
+    quote: "Role-based access is optional but recommended."
+  - id: C2
+    claim: "Caller identity is separate from document permission filtering."
+    url: "https://learn.microsoft.com/en-us/azure/search/search-security-rbac"
+    quote: "This caller authorization is separate from the delegated user identity used for native document-permission filtering."
+unverified:
+  - "Verify tier-specific private endpoints, shared private links, knowledge API lifecycle, index recovery limits, exact authentication properties and Defender eligibility."
+  - "Full applicable Microsoft service-guide and security-baseline review, precise control applicability, live quotation check and independent review remain open. No runtime proof established."

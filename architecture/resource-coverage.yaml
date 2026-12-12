@@ -227,6 +227,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/data/oracle-database-at-azure-platform.md
+  standard: architecture/standards/oracle-database-at-azure.yaml
 - name: Blob Storage
   domain: Data
   deployable: true
@@ -276,6 +277,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/data/sql-server-enabled-by-azure-arc-platform.md
+  standard: architecture/standards/sql-server-enabled-by-arc.yaml
 - name: Database Migration Service
   domain: Data
   deployable: true
@@ -312,6 +314,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/data/azure-databricks-platform.md
+  standard: architecture/standards/databricks.yaml
 - name: Fabric
   domain: Data
   deployable: false
@@ -321,6 +324,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/data/microsoft-fabric-platform.md
+  standard: architecture/standards/fabric.yaml
 - name: Managed Disks
   domain: Data
   deployable: true
@@ -411,6 +415,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/compute/azure-virtual-desktop-platform.md
+  standard: architecture/standards/virtual-desktop.yaml
 - name: Batch
   domain: Compute
   deployable: true
@@ -420,6 +425,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/compute/azure-batch-platform.md
+  standard: architecture/standards/batch.yaml
 - name: Arc-enabled servers
   domain: Compute
   deployable: false
@@ -447,6 +453,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/compute/azure-devtest-labs-platform.md
+  standard: architecture/standards/devtest-labs.yaml
 - name: Event Hubs
   domain: Integration
   deployable: true
@@ -525,6 +532,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/integration/azure-workflow-data-movement-platform.md
+  standard: architecture/standards/workflow-data-movement.yaml
 - name: App Configuration
   domain: Integration
   deployable: true
@@ -543,6 +551,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/integration/power-platform-azure-integration-platform.md
+  standard: architecture/standards/power-platform.yaml
 - name: Microsoft Foundry
   domain: AI
   deployable: true
@@ -552,6 +561,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/ai/microsoft-foundry-platform.md
+  standard: architecture/standards/microsoft-foundry.yaml
 - name: AI Search
   domain: AI
   deployable: true
@@ -561,6 +571,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/ai/azure-ai-search-platform.md
+  standard: architecture/standards/ai-search.yaml
 - name: AI gateway
   domain: AI
   deployable: true
@@ -570,6 +581,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/ai/azure-ai-gateway-platform.md
+  standard: architecture/standards/ai-gateway.yaml
 - name: AI services
   domain: AI
   deployable: true
@@ -579,6 +591,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/ai/azure-ai-services-platform.md
+  standard: architecture/standards/ai-services.yaml
 - name: Identity and access (incl. managed identities)
   domain: Security
   deployable: true
@@ -707,6 +720,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/management/azure-chaos-studio-platform.md
+  standard: architecture/standards/chaos-studio.yaml
 - name: Portal dashboards
   domain: Management
   deployable: false
@@ -716,6 +730,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/management/azure-portal-dashboards-platform.md
+  standard: architecture/standards/portal-dashboards.yaml
 - name: Database watcher (retiring)
   domain: Management
   deployable: false
@@ -725,6 +740,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/management/database-watcher-platform.md
+  standard: architecture/standards/database-watcher.yaml
 - name: ARM and Bicep deployment
   domain: Management
   deployable: false
@@ -734,6 +750,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/management/arm-bicep-deployment-platform.md
+  standard: architecture/standards/arm-bicep-deployment.yaml
 - name: Azure Policy
   domain: Governance
   deployable: false
@@ -743,6 +760,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/governance/azure-policy-governance-platform.md
+  standard: architecture/standards/azure-policy.yaml
 - name: Cost Management
   domain: Governance
   deployable: false
@@ -752,6 +770,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/governance/azure-cost-management-allocation-platform.md
+  standard: architecture/standards/cost-management.yaml
 - name: Management groups and subscriptions
   domain: Governance
   deployable: false
@@ -761,6 +780,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/governance/management-groups-subscriptions-platform.md
+  standard: architecture/standards/management-groups-subscriptions.yaml
 - name: Bastion
   domain: Networking
   deployable: true

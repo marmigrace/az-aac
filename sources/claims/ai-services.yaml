@@ -1,0 +1,9 @@
+document: architecture/standards/ai-services.md
+claims:
+  - id: C1
+    claim: "Some authentication headers accept a resource key or token."
+    url: "https://learn.microsoft.com/en-us/azure/ai-services/authentication"
+    quote: "This header passes along a resource key or authentication token"
+unverified:
+  - "Verify each API authentication, private endpoints, local authentication, purge, custom model export, supported encryption and threat protection variants."
+  - "Full applicable Microsoft service-guide and security-baseline review, precise control applicability, live quotation check and independent review remain open. No runtime proof established."

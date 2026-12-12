@@ -4,7 +4,7 @@ Generated from [architecture/resource-coverage.yaml](architecture/resource-cover
 
 ✓ present, ○ outline only, – none. Present does not mean complete, reviewed or approved. `partial` policy checks are listed in [guardrail coverage](architecture/standards/all-resources/coverage.yaml). Standard is the [resource standard](architecture/standards/README.md): what you must have and, where compared, what Microsoft also advises. Ownership and approval are the adopting organisation's, so they are not tracked here.
 
-**74 resources:** 74 full, 0 outline and 0 missing reference architectures, 15 patterns, 11 Terraform modules, 10 with policy checks, 23 resource standards, 10 runbooks, 9 tested in Azure.
+**74 resources:** 74 full, 0 outline and 0 missing reference architectures, 15 patterns, 11 Terraform modules, 10 with policy checks, 43 resource standards, 10 runbooks, 9 tested in Azure.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/coverage/summary-dark.svg">
@@ -90,17 +90,17 @@ The programme is the set of platform and technology topics agreed for delivery o
 | PostgreSQL | ✓ | 1 | ✓ | ✓ | partial | ✓ | 1 | ✓ | – | 2026-12-11 |
 | Azure SQL (incl. Managed Instance) | ✓ | – | – | – | – | ✓ | – | – | – | – |
 | SQL Server and Oracle on VMs | ✓ | – | – | – | – | – | – | – | – | – |
-| Oracle Database@Azure | ✓ | – | – | – | – | – | – | – | – | – |
+| Oracle Database@Azure | ✓ | – | – | – | – | ✓ | – | – | – | – |
 | Blob Storage | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | – | – | – |
 | Azure Files | ✓ | – | – | – | – | – | – | – | – | – |
 | MySQL | ✓ | – | – | – | – | – | – | – | 2026-12-08 | – |
 | Managed Redis | ✓ | – | – | – | – | – | – | – | 2026-12-08 | – |
-| SQL Server enabled by Arc | ✓ | – | – | – | – | – | – | – | – | – |
+| SQL Server enabled by Arc | ✓ | – | – | – | – | ✓ | – | – | – | – |
 | Database Migration Service | ✓ | – | – | – | – | – | – | – | – | – |
 | Data Lake Storage | ✓ | – | – | – | – | – | – | – | – | – |
 | Data Explorer | ✓ | – | – | – | – | – | – | – | 2026-12-08 | – |
-| Databricks | ✓ | – | – | – | – | – | – | – | – | – |
-| Fabric | ✓ | – | – | – | – | – | – | – | – | – |
+| Databricks | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| Fabric | ✓ | – | – | – | – | ✓ | – | – | – | – |
 | Managed Disks | ✓ | – | – | – | – | – | – | – | – | – |
 | Elastic SAN | ✓ | – | – | – | – | – | – | – | – | – |
 | Container Storage | ✓ | – | – | – | – | – | – | – | – | – |
@@ -115,11 +115,11 @@ The programme is the set of platform and technology topics agreed for delivery o
 | Functions | ✓ | – | – | – | – | – | – | – | – | – |
 | Virtual Machines | ✓ | – | – | – | – | – | – | – | – | – |
 | VM Scale Sets | ✓ | – | – | – | – | – | – | – | – | – |
-| Virtual Desktop | ✓ | – | – | – | – | – | – | – | – | – |
-| Batch | ✓ | – | – | – | – | – | – | – | – | – |
+| Virtual Desktop | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| Batch | ✓ | – | – | – | – | ✓ | – | – | – | – |
 | Arc-enabled servers | ✓ | – | – | – | – | – | – | – | – | – |
 | VM Image Builder | ✓ | – | – | – | – | – | – | – | – | – |
-| DevTest Labs | ✓ | – | – | – | – | – | – | – | – | – |
+| DevTest Labs | ✓ | – | – | – | – | ✓ | – | – | – | – |
 
 ## Integration
 
@@ -131,18 +131,18 @@ The programme is the set of platform and technology topics agreed for delivery o
 | API Management | ✓ | – | – | – | – | ✓ | – | – | – | – |
 | API Center | ✓ | – | – | – | – | – | – | – | – | – |
 | Application communication | ✓ | – | – | – | – | – | – | – | – | – |
-| Workflow and data movement (Logic Apps, Data Factory) | ✓ | – | – | – | – | – | – | – | – | – |
+| Workflow and data movement (Logic Apps, Data Factory) | ✓ | – | – | – | – | ✓ | – | – | – | – |
 | App Configuration | ✓ | – | – | – | – | – | – | – | – | – |
-| Power Platform | ✓ | – | – | – | – | – | – | – | – | – |
+| Power Platform | ✓ | – | – | – | – | ✓ | – | – | – | – |
 
 ## AI
 
 | Resource | RA | Patterns | Terraform | Deploy root | Policy checks | Standard | ADRs | Runbook | Sources checked | Tested in Azure |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| Microsoft Foundry | ✓ | – | – | – | – | – | – | – | – | – |
-| AI Search | ✓ | – | – | – | – | – | – | – | – | – |
-| AI gateway | ✓ | – | – | – | – | – | – | – | – | – |
-| AI services | ✓ | – | – | – | – | – | – | – | – | – |
+| Microsoft Foundry | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| AI Search | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| AI gateway | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| AI services | ✓ | – | – | – | – | ✓ | – | – | – | – |
 
 ## Security
 
@@ -163,15 +163,15 @@ The programme is the set of platform and technology topics agreed for delivery o
 | Site Recovery | ✓ | – | – | – | – | – | – | – | – | – |
 | Network Watcher | ✓ | – | – | – | – | – | – | – | – | – |
 | Automation | ✓ | – | – | – | – | – | – | – | – | – |
-| Chaos Studio | ✓ | – | – | – | – | – | – | – | – | – |
-| Portal dashboards | ✓ | – | – | – | – | – | – | – | – | – |
-| Database watcher (retiring) | ✓ | – | – | – | – | – | – | – | – | – |
-| ARM and Bicep deployment | ✓ | – | – | – | – | – | – | – | – | – |
+| Chaos Studio | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| Portal dashboards | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| Database watcher (retiring) | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| ARM and Bicep deployment | ✓ | – | – | – | – | ✓ | – | – | – | – |
 
 ## Governance
 
 | Resource | RA | Patterns | Terraform | Deploy root | Policy checks | Standard | ADRs | Runbook | Sources checked | Tested in Azure |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| Azure Policy | ✓ | – | – | – | – | – | – | – | – | – |
-| Cost Management | ✓ | – | – | – | – | – | – | – | – | – |
-| Management groups and subscriptions | ✓ | – | – | – | – | – | – | – | – | – |
+| Azure Policy | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| Cost Management | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| Management groups and subscriptions | ✓ | – | – | – | – | ✓ | – | – | – | – |

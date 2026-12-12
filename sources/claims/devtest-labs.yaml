@@ -1,0 +1,17 @@
+document: architecture/standards/devtest-labs.md
+claims:
+  - id: C1
+    claim: "The default subnet enables shared public IP."
+    url: "https://learn.microsoft.com/en-us/azure/devtest-labs/devtest-lab-shared-ip"
+    quote: "The default subnet has Enable shared public IP set to Yes."
+  - id: C2
+    claim: "Deleting labs or VMs is permanent."
+    url: "https://learn.microsoft.com/en-us/azure/devtest-labs/devtest-lab-delete-lab-vm"
+    quote: "Deleting VMs and labs is permanent, and cannot be undone."
+  - id: C3
+    claim: "Development and production should be logically separated."
+    url: "https://learn.microsoft.com/en-us/azure/devtest-labs/devtest-lab-guidance-governance-resources"
+    quote: "a logical separation of development/testing and production environments."
+unverified:
+  - "Verify lab policy variants, allowed public-IP options, deletion and expiry behaviour, auto-shutdown exceptions and VM cost after shutdown."
+  - "Full applicable Microsoft service-guide and security-baseline review, precise control applicability, live quotation check and independent review remain open. No runtime proof established."
