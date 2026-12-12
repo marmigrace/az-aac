@@ -87,9 +87,31 @@ cluster. The passing run took 32 minutes 50 seconds.
 - **The administrator group is a placeholder ID**, so no person can
   administer the cluster. Azure accepted it in the passing run.
 
+## Diagnostics step
+
+Step 5b proves the cluster's admin audit log reaches the shared workspace
+(AKS-STD-006). The example calls the diagnostic-setting module with
+`log_categories = ["kube-audit-admin"]` and `log_analytics_destination_type = "Dedicated"`,
+so rows go to the `AKSAuditAdmin` table. The step then queries the workspace for
+rows for this cluster.
+
+- The kit makes no event. The cluster is private and local accounts are off, so
+  nothing from the test machine reaches the API server. `kube-audit-admin` leaves
+  out `get` and `list` requests, and the cluster's own controllers write to the API
+  server, so the step waits for any row. It waits up to 15 minutes
+  (`DIAG_WAIT_SECONDS`, default 900), polling every 30 seconds (`DIAG_POLL_SECONDS`),
+  and fails the run if no row arrives. The step line says how long the first row
+  took.
+- The kit needs the shared workspace from
+  [setup-groups.sh](../README.md#shared-observability-sink). Step 1 fails if it
+  cannot read it.
+- The cluster costs about US$0.60 an hour while it exists, so the wait adds to the
+  cost of a run.
+- See the [diagnostics evidence](evidence-2026-12-12-diagnostics.md).
+
 ## What is not checked
 
 [as-built.yaml](as-built.yaml) checks AKS-STD-001, 002, 003, 004, 005, 008 and
-009. It does not check diagnostic logs (006), Pod Security Standards (007),
+009. Step 5b covers diagnostic logs (006). It does not check Pod Security Standards (007),
 workload identity in use (010) or Defender for Containers (011). Nothing reaches
 the API server or runs a pod.

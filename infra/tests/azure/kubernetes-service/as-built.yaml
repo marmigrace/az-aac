@@ -59,7 +59,7 @@ notes:
   AKS-STD-008: the kit also reads the tags of every node pool
   AKS-STD-009: the kit also reads every node pool, not just one
 not_checked:
-  AKS-STD-006: the test deploys no Log Analytics workspace or diagnostic setting
+  AKS-STD-006: not read back by the as-built check. The example root adds the kube-audit-admin setting when given the shared workspace. Step 5b of the run proves it, by querying that workspace for AKSAuditAdmin rows
   AKS-STD-007: the test assigns no Azure Policy initiative and runs no pod
   AKS-STD-010: the test runs no workload, so no pod identity or stored secret is looked at
   AKS-STD-011: the test turns on no Defender plan

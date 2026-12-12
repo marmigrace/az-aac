@@ -5,10 +5,19 @@ terraform {
       source  = "Azure/azapi"
       version = "~> 2.12"
     }
+    azurerm = {
+      source  = "hashicorp/azurerm"
+      version = ">= 4.12, < 5.0"
+    }
   }
 }
 
 provider "azapi" {
+  subscription_id = var.subscription_id
+}
+
+provider "azurerm" {
+  features {}
   subscription_id = var.subscription_id
 }
 
@@ -35,4 +44,18 @@ module "kubernetes_service" {
   diagnostic_settings   = var.diagnostic_settings
   lock                  = var.lock
   enable_telemetry      = var.enable_telemetry
+}
+
+# The cluster audit log setting. It is created only when a workspace is given, and it
+# sends the admin audit events to a resource-specific table (AKSAuditAdmin).
+module "diagnostic_setting" {
+  count  = var.log_analytics_workspace_id == null ? 0 : 1
+  source = "../../modules/management/diagnostic-setting"
+
+  enabled                        = true
+  name                           = "diag-${var.name}"
+  resource_id                    = module.kubernetes_service.id
+  workspace_id                   = var.log_analytics_workspace_id
+  log_categories                 = ["kube-audit-admin"]
+  log_analytics_destination_type = "Dedicated"
 }

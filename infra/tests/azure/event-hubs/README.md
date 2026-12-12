@@ -188,6 +188,12 @@ endpoint, plus a fraction of the DNS zone charge. The test sends no events. Expe
 well under US$1. It is worth checking Cost Management the next day to confirm
 nothing is left running.
 
+## Diagnostics
+
+This kit has no diagnostics step. Runtime audit logs need a Premium or Dedicated
+namespace and a client that sends or receives data, which this kit does not have.
+See the [diagnostics evidence](evidence-2026-12-12-diagnostics.md).
+
 ## Record the result
 
 When the run is done, add a row to the Results table in the

@@ -74,13 +74,8 @@ svc_check_prerequisites() {
     record 1 prerequisites FAIL "the subnet or DNS zone ID does not end as expected."
     return 1
   fi
-  # The shared workspace is read, never changed. Its ID stays in the environment:
-  # it holds the subscription ID, so it is not put on a command line or in a log.
-  if ! export_workspace_id; then
-    record 1 prerequisites FAIL "the shared Log Analytics workspace cannot be read, so diagnostics have nowhere to go."
-    return 1
-  fi
-  export TF_VAR_log_analytics_workspace_id=$WORKSPACE_ID
+  # The shared workspace is read, never changed.
+  require_diagnostic_workspace || return 1
   record 1 prerequisites PASS "resource group, network, subnet, DNS zone and the shared workspace are ready."
 }
 
@@ -113,59 +108,21 @@ svc_vars() {
 # vault-level requests such as VaultPatch as AuditEvent. The firewall blocks a
 # data-plane call from here before it reaches the vault, and a blocked call is
 # not logged. The event is sent again every DIAG_RESEND_SECONDS, because one
-# sent before the setting took effect may never be logged. It waits up to
-# DIAG_WAIT_SECONDS for a row and fails if none arrives. The query reads the
-# shared workspace and changes nothing in it.
+# sent before the setting took effect may never be logged. The wait is the shared
+# diagnostics_wait_for_rows in lib.sh: it waits up to DIAG_WAIT_SECONDS for a row
+# and fails if none arrives.
 kv_audit_event() {
   az keyvault update --resource-group "$RG_NAME" --name "$KV_NAME" --bypass None --only-show-errors -o none 2>>"$WORK/step5b-event.log"
 }
 
 svc_diagnostics() {
-  local wait=${DIAG_WAIT_SECONDS:-900} poll=${DIAG_POLL_SECONDS:-30} resend=${DIAG_RESEND_SECONDS:-300}
-  local vault_id customer query body out rows ingest start now elapsed last_event sent=1
+  local vault_id
   if ! vault_id=$(tf output -raw id 2>"$WORK/step5b.log") || [[ -z $vault_id ]]; then
     record 5b diagnostics FAIL "terraform output did not give the vault ID."
     return 1
   fi
-  if ! customer=$(az monitor log-analytics workspace show -g "$LAW_GROUP" -n "$LAW_NAME" --query customerId -o tsv --only-show-errors 2>"$WORK/step5b.log") || [[ -z $customer ]]; then
-    show_tail "$WORK/step5b.log"
-    record 5b diagnostics FAIL "could not read the shared workspace's customer ID to query it."
-    return 1
-  fi
-  query="AZKVAuditLogs | where _ResourceId =~ '$vault_id' | summarize rows=count(), ingest_seconds=datetime_diff('second', min(ingestion_time()), min(TimeGenerated))"
-  body=$(jq -nc --arg q "$query" '{query: $q}')
-  : >"$WORK/step5b-event.log"
-  if ! kv_audit_event; then
-    show_tail "$WORK/step5b-event.log"
-    record 5b diagnostics FAIL "the audit event (a vault update that changes nothing) failed."
-    return 1
-  fi
-  start=$(date +%s)
-  last_event=$start
-  while :; do
-    now=$(date +%s)
-    elapsed=$((now - start))
-    # A table that has no data yet may not exist, so a failed query means not yet.
-    if out=$(az rest --method post --url "https://api.loganalytics.io/v1/workspaces/$customer/query"       --resource https://api.loganalytics.io --body "$body" --only-show-errors 2>>"$WORK/step5b.log"); then
-      rows=$(jq -r '.tables[0].rows[0][0] // 0' <<<"$out" 2>/dev/null)
-      ingest=$(jq -r '.tables[0].rows[0][1] // "unknown"' <<<"$out" 2>/dev/null)
-      if [[ $rows =~ ^[0-9]+$ ]] && ((rows > 0)); then
-        record 5b diagnostics PASS "$rows AZKVAuditLogs rows. First row seen $elapsed seconds after the first audit event ($sent sent, polled every $poll seconds). Azure's own ingestion delay was $ingest seconds. The event was a management-plane vault update, because the kit gives no data role."
-        return 0
-      fi
-    fi
-    if ((elapsed >= wait)); then
-      tail -n 5 "$WORK/step5b.log" | scrub >&2
-      record 5b diagnostics FAIL "no AZKVAuditLogs row arrived within $elapsed seconds ($sent audit events sent). The setting may be wrong, the table may be late, or the query may lack rights."
-      return 1
-    fi
-    sleep "$poll"
-    now=$(date +%s)
-    if ((now - last_event >= resend)); then
-      kv_audit_event && sent=$((sent + 1))
-      last_event=$now
-    fi
-  done
+  diagnostics_wait_for_rows AZKVAuditLogs "_ResourceId =~ '$vault_id'" "the first audit event" kv_audit_event \
+    "The event was a management-plane vault update, because the kit gives no data role."
 }
 
 # If the lock does not hold, this soft-deletes the vault this run made.

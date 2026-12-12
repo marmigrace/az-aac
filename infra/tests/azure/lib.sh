@@ -56,6 +56,85 @@ export_workspace_id() {
   export WORKSPACE_ID
 }
 
+# Step 1 for a kit that proves its logs reach the shared workspace. It reads the
+# workspace and puts its ID in TF_VAR_log_analytics_workspace_id for the example
+# root. The ID stays in the environment: it holds the subscription ID, so it is
+# not put on a command line or in a log. Records the step 1 FAIL itself.
+# shellcheck disable=SC2154
+require_diagnostic_workspace() {
+  if ! export_workspace_id; then
+    record 1 prerequisites FAIL "the shared Log Analytics workspace cannot be read, so diagnostics have nowhere to go."
+    return 1
+  fi
+  export TF_VAR_log_analytics_workspace_id=$WORKSPACE_ID
+}
+
+# Step 5b for a kit that proves its logs reach the shared workspace. A kit's
+# svc_diagnostics supplies the parts that differ and this waits and records:
+#   $1 the table to read, for the messages
+#   $2 the KQL where clause that picks this run's resource, for example
+#      "_ResourceId =~ '<id>'". The query counts the matching rows and measures
+#      the ingestion delay
+#   $3 what the first row is timed from, for example "the first audit event"
+#   $4 the name of a function that makes one event, or "" for a resource that
+#      logs on its own. It runs once, then again every DIAG_RESEND_SECONDS,
+#      because an event sent before the setting took effect may never be logged.
+#   $5 a sentence for the PASS line about what the event was (optional)
+# DIAG_WAIT_SECONDS (900), DIAG_POLL_SECONDS (30) and DIAG_RESEND_SECONDS (300)
+# set the timing. It fails if no row arrives in time. It only reads the shared
+# workspace. It runs inside run.sh and uses its WORK, record, scrub and show_tail.
+# shellcheck disable=SC2154
+diagnostics_wait_for_rows() {
+  local table=$1 where=$2 since=$3 event=$4 note=${5:-}
+  local wait=${DIAG_WAIT_SECONDS:-900} poll=${DIAG_POLL_SECONDS:-30} resend=${DIAG_RESEND_SECONDS:-300}
+  local customer query body out rows ingest start now elapsed last_event sent=0 sent_text=""
+  if ! customer=$(az monitor log-analytics workspace show -g "$LAW_GROUP" -n "$LAW_NAME" --query customerId -o tsv --only-show-errors 2>"$WORK/step5b.log") || [[ -z $customer ]]; then
+    show_tail "$WORK/step5b.log"
+    record 5b diagnostics FAIL "could not read the shared workspace's customer ID to query it."
+    return 1
+  fi
+  query="$table | where $where | summarize rows=count(), ingest_seconds=datetime_diff('second', min(ingestion_time()), min(TimeGenerated))"
+  body=$(jq -nc --arg q "$query" '{query: $q}')
+  if [[ -n $event ]]; then
+    : >"$WORK/step5b-event.log"
+    if ! "$event"; then
+      show_tail "$WORK/step5b-event.log"
+      record 5b diagnostics FAIL "the audit event could not be made."
+      return 1
+    fi
+    sent=1
+  fi
+  start=$(date +%s)
+  last_event=$start
+  while :; do
+    now=$(date +%s)
+    elapsed=$((now - start))
+    # A table that has no data yet may not exist, so a failed query means not yet.
+    if out=$(az rest --method post --url "https://api.loganalytics.io/v1/workspaces/$customer/query" --resource https://api.loganalytics.io --body "$body" --only-show-errors 2>>"$WORK/step5b.log"); then
+      rows=$(jq -r '.tables[0].rows[0][0] // 0' <<<"$out" 2>/dev/null)
+      ingest=$(jq -r '.tables[0].rows[0][1] // "unknown"' <<<"$out" 2>/dev/null)
+      if [[ $rows =~ ^[0-9]+$ ]] && ((rows > 0)); then
+        ((sent > 0)) && sent_text="$sent sent, "
+        record 5b diagnostics PASS "$rows $table rows. First row seen $elapsed seconds after $since (${sent_text}polled every $poll seconds). Azure's own ingestion delay was $ingest seconds.${note:+ $note}"
+        return 0
+      fi
+    fi
+    if ((elapsed >= wait)); then
+      tail -n 5 "$WORK/step5b.log" | scrub >&2
+      record 5b diagnostics FAIL "no $table row arrived within $elapsed seconds${event:+ ($sent audit events sent)}. The setting may be wrong, the table may be late, or the query may lack rights."
+      return 1
+    fi
+    sleep "$poll"
+    if [[ -n $event ]]; then
+      now=$(date +%s)
+      if ((now - last_event >= resend)); then
+        "$event" && sent=$((sent + 1))
+        last_event=$now
+      fi
+    fi
+  done
+}
+
 # Set the group, marker, providers and lock for a resource in ACCESS_ONLY. It
 # reads $service, $location and $suffix. It loads no kit, so a name in
 # ACCESS_ONLY is still an unknown service to load_service.
@@ -114,9 +193,11 @@ load_service() {
   # SVC_NODE_GROUP: a second group that Azure makes and removes with the resource.
   # SVC_CLUSTER_IDENTITY: an identity setup-groups.sh makes for the resource.
   # SVC_TF_SOURCE: a Terraform root other than examples/<service>, relative to infra/terraform.
+  # SVC_LOCAL_STATE: 1 where the root declares a remote backend the test cannot use.
   SVC_NODE_GROUP=""
   SVC_CLUSTER_IDENTITY=""
   SVC_TF_SOURCE=""
+  SVC_LOCAL_STATE=""
   # shellcheck source=/dev/null
   . "$KIT/$service/service.sh"
 }

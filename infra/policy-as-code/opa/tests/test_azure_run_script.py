@@ -158,6 +158,9 @@ if a[:3] == ["eventhubs", "namespace", "delete"]:
     sys.stderr.write("(ScopeLocked) locked\\n"); sys.exit(1)
 if a[:3] == ["eventhubs", "namespace", "show"]:
     print(opt("--name")); sys.exit(0)
+if a[:2] == ["acr", "login"]:
+    # The registry is private, so the data plane refuses the kit.
+    sys.stderr.write("denied: client with IP is not allowed access.\\n"); sys.exit(1)
 if a[:2] == ["keyvault", "update"]:
     # Setting the bypass to the value it already has (None) changes nothing.
     if opt("--bypass") == "None": sys.exit(0)
@@ -279,7 +282,7 @@ TYPES = {"event-hubs": [("azurerm_eventhub_namespace", ""), ("azurerm_eventhub",
                        ("azurerm_monitor_diagnostic_setting", "")],
          "kubernetes-service": [("azapi_resource", "Microsoft.ContainerService/managedClusters@2026-03-01"),
                                 ("azapi_resource", "Microsoft.ContainerService/managedClusters/agentPools@2026-01-02-preview"),
-                                ("azapi_update_resource", "")],
+                                ("azapi_update_resource", ""), ("azurerm_monitor_diagnostic_setting", "")],
          "postgresql-flexible-server": [("azurerm_postgresql_flexible_server", ""), ("azurerm_postgresql_flexible_server_configuration", ""),
                         ("azurerm_postgresql_flexible_server_active_directory_administrator", ""), ("azurerm_private_endpoint", "")],
          "log-analytics-workspace": [("azapi_resource", "Microsoft.OperationalInsights/workspaces@2025-07-01"),
@@ -482,7 +485,7 @@ STEPS = {
     "virtual-network": ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 SKIP", "7 PASS", "8c PASS", "8d PASS"],
     "container-registry": ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 PASS", "7 PASS", "8c SKIP", "8d PASS"],
     "key-vault": ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "5b PASS", "6 PASS", "7 PASS", "8c PASS", "8d PASS"],
-    AKS: ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 PASS", "7 PASS", "8c PASS", "8d PASS", "8e PASS"],
+    AKS: ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "5b PASS", "6 PASS", "7 PASS", "8c PASS", "8d PASS", "8e PASS"],
     PG: ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 PASS", "7 PASS", "8c PASS", "8d PASS"],
     LAW: ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 PASS", "7 PASS", "8c PASS", "8d PASS"],
     HUB: ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 SKIP", "7 PASS", "8c PASS", "8d PASS"],
@@ -579,29 +582,63 @@ def fast_diagnostics(kit, wait="3", poll="1"):
     kit.env.update(DIAG_WAIT_SECONDS=wait, DIAG_POLL_SECONDS=poll, DIAG_RESEND_SECONDS="2")
 
 
-def test_the_key_vault_kit_waits_for_audit_rows_and_reports_the_delay(kit):
+# The kits that prove their logs reach the shared workspace, and the table each one reads.
+# Key Vault makes an event. AKS writes logs on its own.
+DIAGNOSTICS = {"key-vault": "AZKVAuditLogs", AKS: "AKSAuditAdmin"}
+LOGGED = pytest.mark.parametrize("service", list(DIAGNOSTICS))
+
+
+@LOGGED
+def test_a_logging_kit_waits_for_rows_and_reports_the_delay(kit, service):
     fast_diagnostics(kit)
     kit.env["SC_AUDIT_ROWS_AFTER"] = "2"
-    done = run(kit, "key-vault")
+    done = run(kit, service)
     assert done.returncode == 0, done.stdout + done.stderr
     line = next(x for x in done.stdout.splitlines() if x.startswith("STEP 5b diagnostics: PASS"))
-    assert "AZKVAuditLogs" in line and re.search(r"First row seen \d+ seconds after the first audit event", line), line
+    assert DIAGNOSTICS[service] in line and re.search(r"First row seen \d+ seconds after", line), line
     assert "ingestion delay was 240 seconds" in line
     queries = [x for x in calls(kit) if x.startswith("az rest --method post --url https://api.loganalytics.io/")]
-    assert len(queries) == 2 and all("AZKVAuditLogs" in x for x in queries)
+    assert len(queries) == 2 and all(DIAGNOSTICS[service] in x for x in queries)
     evidence = (kit.work / "evidence.md").read_text()
     assert "5b | diagnostics | PASS" in evidence and not ANY_GUID.search(evidence)
     assert state(kit)["group"] is False
 
 
-def test_the_key_vault_kit_fails_when_no_audit_row_arrives_and_still_tears_down(kit):
+@LOGGED
+def test_a_logging_kit_fails_when_no_row_arrives_and_still_tears_down(kit, service):
     fast_diagnostics(kit)
     kit.env["SC_NO_AUDIT_ROWS"] = "1"
-    done = run(kit, "key-vault")
+    done = run(kit, service)
     assert done.returncode == 1, done.stdout + done.stderr
-    assert "STEP 5b diagnostics: FAIL" in done.stdout and "no AZKVAuditLogs row" in done.stdout
+    assert "STEP 5b diagnostics: FAIL" in done.stdout and "no %s row" % DIAGNOSTICS[service] in done.stdout
     assert "STEP 6 " not in done.stdout and "STEP 7 " not in done.stdout
     assert "STEP 8d delete-group: PASS" in done.stdout and state(kit)["group"] is False
+
+
+@LOGGED
+def test_a_logging_kit_stops_in_step_1_when_the_shared_workspace_cannot_be_read(kit, service):
+    kit.env["SC_SINK_MISSING"] = "1"
+    done = run(kit, service)
+    assert done.returncode == 1
+    assert "STEP 1 prerequisites: FAIL" in done.stdout and "workspace" in done.stdout
+    assert not any(x.startswith("terraform apply") for x in calls(kit))
+    assert state(kit)["group"] is False
+
+
+@LOGGED
+def test_a_logging_kit_keeps_the_workspace_id_out_of_command_lines_and_evidence(kit, service):
+    fast_diagnostics(kit)
+    done = run(kit, service)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert not any("Microsoft.OperationalInsights" in x for x in calls(kit) if x.startswith("terraform"))
+    assert not ANY_GUID.search((kit.work / "evidence.md").read_text())
+
+
+@LOGGED
+def test_a_logging_kit_copies_the_diagnostic_setting_module_for_the_example(kit, service):
+    done = run(kit, service)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert (kit.work / "terraform/modules/management/diagnostic-setting/main.tf").is_file()
 
 
 def test_the_key_vault_kit_makes_an_audit_event_without_a_data_role_or_a_change(kit):
@@ -615,27 +652,47 @@ def test_the_key_vault_kit_makes_an_audit_event_without_a_data_role_or_a_change(
     assert state(kit)["drift"] is False
 
 
-def test_the_key_vault_kit_stops_in_step_1_when_the_shared_workspace_cannot_be_read(kit):
-    kit.env["SC_SINK_MISSING"] = "1"
-    done = run(kit, "key-vault")
-    assert done.returncode == 1
-    assert "STEP 1 prerequisites: FAIL" in done.stdout and "workspace" in done.stdout
-    assert not any(x.startswith("terraform apply") for x in calls(kit))
-    assert state(kit)["group"] is False
-
-
-def test_the_key_vault_kit_keeps_the_workspace_id_out_of_command_lines_and_evidence(kit):
+def test_the_aks_kit_makes_no_event_because_the_cluster_logs_on_its_own(kit):
     fast_diagnostics(kit)
-    done = run(kit, "key-vault")
+    done = run(kit, AKS)
     assert done.returncode == 0, done.stdout + done.stderr
-    assert not any("Microsoft.OperationalInsights" in x for x in calls(kit) if x.startswith("terraform"))
-    assert not ANY_GUID.search((kit.work / "evidence.md").read_text())
+    line = next(x for x in done.stdout.splitlines() if x.startswith("STEP 5b diagnostics: PASS"))
+    assert "audit event" not in line
 
 
-def test_the_key_vault_kit_copies_the_diagnostic_setting_module_for_the_example(kit):
-    done = run(kit, "key-vault")
+def test_the_registry_kit_has_no_diagnostics_step_because_a_refused_login_is_not_logged(kit):
+    # Run on 12 December 2026: the registry is private, the kit has no path in, and a refused
+    # `az acr login --expose-token` left no ContainerRegistryLoginEvents row in 15 minutes.
+    done = run(kit, "container-registry")
     assert done.returncode == 0, done.stdout + done.stderr
-    assert (kit.work / "terraform/modules/management/diagnostic-setting/main.tf").is_file()
+    assert "STEP 5b" not in done.stdout
+    assert not any("api.loganalytics.io" in x or x.startswith("az acr login") for x in calls(kit))
+
+
+def test_the_postgresql_kit_has_no_diagnostics_step_because_an_idle_private_server_wrote_no_log_row(kit):
+    # Run on 12 December 2026: an idle, private, Microsoft Entra only server sent no PostgreSQLLogs
+    # row to the shared workspace in 923 seconds.
+    done = run(kit, PG)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "STEP 5b" not in done.stdout
+    assert not any("api.loganalytics.io" in x for x in calls(kit))
+
+
+def test_the_log_query_lives_in_lib_sh_only():
+    # PR 117 added the hooks. Each kit supplies a table and a query and shares one wait loop.
+    for service in SERVICES:
+        text = (KIT / service / "service.sh").read_text()
+        assert "api.loganalytics.io" not in text, service
+
+
+def test_the_registry_kit_runs_on_local_state_because_its_root_declares_a_remote_backend(kit):
+    # The registry root declares an empty azurerm backend, so terraform init asks for storage
+    # settings the kit does not have. The kit's copy drops that block. The repository file keeps it.
+    done = run(kit, "container-registry")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert 'backend "azurerm"' in (REPO / "infra/terraform/examples/container-registry/main.tf").read_text()
+    assert 'backend "' not in (kit.work / "terraform/examples/container-registry/main.tf").read_text()
+    assert "module \"registry\"" in (kit.work / "terraform/examples/container-registry/main.tf").read_text()
 
 
 def test_the_registry_kit_never_switches_off_prevent_destroy(kit):
@@ -1007,12 +1064,12 @@ def test_no_run_or_teardown_touches_the_shared_sink(kit, service):
     given(kit, service)
     cleared = teardown(kit, service, "--keep-group", "--remove-leftovers")
     assert cleared.returncode == 0, cleared.stdout + cleared.stderr
-    # The Key Vault kit reads the sink to send diagnostics to it and to query it.
+    # The kits that prove their logs read the sink to send diagnostics to it and to query it.
     # Those are the only calls it may make there: two reads, never a write or delete.
     # The query goes through az rest to the Log Analytics API, so no CLI extension is needed.
     reads = ("az monitor log-analytics workspace show ", "az rest --method post --url https://api.loganalytics.io/")
     touched = [line for line in calls(kit) if any(word in line for word in SINK) or "api.loganalytics.io" in line]
-    assert all(line.startswith(reads) for line in touched) if service == "key-vault" else not touched
+    assert all(line.startswith(reads) for line in touched) if service in DIAGNOSTICS else not touched
     # Nothing in the three scripts a run uses can name the sink or delete a workspace.
     for script in ("run.sh", "teardown.sh", "prerequisites.sh"):
         # The Checkov directory of the workspace kit is a policy folder, not the sink.
