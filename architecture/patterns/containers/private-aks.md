@@ -373,8 +373,12 @@ have not been run and have no recorded source check.
    It worked if the tier is `Standard`, the sensor setting is `true` and the
    `microsoft-defender` pods are `Running`.
 10. **Let the nodes pull images.** The registry owner grants the kubelet identity
-    pull access. This command grants `AcrPull`. A registry that uses repository
-    permissions needs a different role (unverified).
+    pull access. Check the registry permission mode first. For registry RBAC,
+    grant `AcrPull`. For RBAC Registry + ABAC Repository Permissions, manually
+    assign `Container Registry Repository Reader` instead, with an appropriate
+    repository condition if limiting access. Do not use `--attach-acr` for
+    ABAC-enabled registries. See [AKS–ACR authentication](https://learn.microsoft.com/en-us/azure/aks/cluster-container-registry-integration).
+    The example below is for registry RBAC only.
 
     ```sh
     az aks show --name <cluster-name> --resource-group <resource-group> \
@@ -385,7 +389,11 @@ have not been run and have no recorded source check.
       --acr <registry-login-server>
     ```
 
-    It worked if the last command reports that the cluster can pull.
+    The check is a connectivity diagnostic, not proof of repository isolation.
+    Deploy a pod with an approved digest using the actual kubelet identity.
+    If using repository-scoped ABAC, also test an uncached image from a denied
+    repository. Retain both outcomes; do not grant registry-wide access simply
+    to make a generic connectivity check pass.
 11. **Enforce pod security** before any workload runs. Follow
     [enforce pod security](../../runbooks/aks.md#enforce-pod-security). It worked
     if a privileged test pod is refused. While workloads are being fixed, the

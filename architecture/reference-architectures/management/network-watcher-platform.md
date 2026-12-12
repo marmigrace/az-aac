@@ -630,8 +630,12 @@ local disk [PC]. Choose one:
 - Connection monitor provides `ChecksFailedPercent`, `RoundTripTimeMs` and
   `TestResult` metrics for metric alerts with action groups [CM].
 - Its data is stored in Log Analytics [CM].
-- Azure Monitor stores platform metrics for 93 days. One chart can query at most
-  30 days of them [AMM].
+- Azure Monitor's general platform-metric retention is 93 days, with a maximum
+  30-day query window per Metrics chart [AMM]. The Connection Monitor page
+  still states 30 days [CM]. Treat the longer period as an inference for this
+  resource until confirmed by querying older data. Set Log Analytics retention
+  independently for the required operational and audit history; verify query
+  access and cost rather than relying on the Metrics chart.
 - Traffic analytics has no built-in alerting. Use log search alerts [FAQ].
 - For missing flow records, see
   [check that flow records arrive](#check-that-flow-records-arrive).

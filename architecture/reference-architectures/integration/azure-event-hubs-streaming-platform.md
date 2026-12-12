@@ -271,6 +271,12 @@ and [deployment view](../../diagrams/event-hubs-platform-deployment.drawio).
   [service reliability guidance](https://learn.microsoft.com/en-us/azure/reliability/reliability-event-hubs)
   for tier selection and confirm the target region and namespace properties
   before relying on zone redundancy. Zones do not cover a regional outage.
+- Older non-zone-redundant namespaces cannot be converted in place. Create a
+  new namespace, provision its identities and private paths, and migrate
+  producers and consumers. Events in the old namespace are not transferred
+  automatically. Drain or replay retained events, reconcile checkpoints and
+  verify the actual zone-redundant configuration before decommissioning the
+  original ([service reliability guidance](https://learn.microsoft.com/en-us/azure/reliability/reliability-event-hubs)).
 
 #### Regional recovery
 
@@ -292,7 +298,7 @@ have not replicated. Record who can accept that loss.
 | Consumer | Recovery design for geo-replication |
 | --- | --- |
 | Kafka | Event Hubs replicates committed offsets. On reconnect, check the last committed position and reconcile any gaps or duplicates. |
-| AMQP or Event Hubs SDK | Make the checkpoint store reachable from the recovery region. Use a supported client and save a new checkpoint after pairing, before a forced promotion. |
+| AMQP or Event Hubs SDK | Make checkpoint data available in the recovery region, not merely the storage endpoint. Use a supported client and save a new checkpoint after pairing, before a forced promotion. Rehearse reading it from the secondary region. |
 
 Follow the [checkpoint guidance](https://learn.microsoft.com/en-us/azure/event-hubs/geo-replication).
 Use a stable event ID so replay cannot apply the same business change twice.

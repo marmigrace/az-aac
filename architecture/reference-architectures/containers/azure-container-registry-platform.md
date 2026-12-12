@@ -525,7 +525,8 @@ environment where the security owner accepts the risk.
 The CLI runs in CI/CD pipelines and terminals, scans container images, uploads
 results to Defender for Cloud, and returns exit codes for pipeline gating. It
 authenticates with an Azure DevOps or GitHub connector, or with a token. These
-statements are unverified here
+capabilities are documented by Microsoft (rechecked 2026-12-12); the actual
+connector, network path, scan result and gate are not verified here
 ([Defender CLI](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-cli-overview)).
 No pipeline is supplied or tested.
 
@@ -536,8 +537,15 @@ Two points are open (ACR-OPEN-011):
   ([scan images](https://learn.microsoft.com/azure/container-registry/scan-images-defender)).
   Another says private registries get access automatically
   ([network access](https://learn.microsoft.com/azure/defender-for-cloud/defender-for-containers-network-access)).
-  Both are unverified here. Do not rely on agentless scanning.
-- Nothing yet shows that released images are rescanned for new vulnerabilities.
+  Both source statements were confirmed on 2026-12-12; they conflict. Do not
+  rely on agentless scanning with bypass `None` until a test demonstrates
+  assessment of an actual private image digest with that setting.
+- Pre-release scanning does not cover vulnerabilities disclosed after release.
+  Keep an inventory of deployed digests and schedule rescans of retained
+  approved images through a private runner if agentless assessment cannot be
+  demonstrated. Route new findings to the image owner for triage, rebuild,
+  re-approval and rollout. The security owner chooses the rescan interval and
+  remediation objectives. Test this path without opening public access.
 
 ### Identity and access
 
@@ -788,8 +796,9 @@ do not protect the registry itself. Read
 [protect the registry from deletion](../../runbooks/acr.md#protect-the-registry-from-deletion)
 before any destructive change.
 
-No recovery design exists (ACR-REQ-006, 017–018). One registry and external
-paths do not establish recovery. RTO, RPO, retention and an image restore source
+The recovery options below are design guidance (ACR-REQ-006, 017–018), not an
+implemented recovery capability. One registry and external paths do not
+establish recovery. RTO, RPO, retention and an image restore source
 are TBD. The operations owner with platform and consumer owners must set them.
 
 **Zone failure.** Registries in regions with availability zones are

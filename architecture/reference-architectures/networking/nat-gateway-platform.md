@@ -549,8 +549,10 @@ Include both directions of billable traffic and check the current meters.
 An attached gateway in a peered hub does not provide transit by itself.
 Trace each spoke's next hop through the inspection path before costing it.
 
-- Standard and StandardV2 gateways are the same price, and zone support adds no
-  surcharge.
+- Microsoft lists the same gateway price for Standard and StandardV2
+  ([SKU pricing guidance](https://learn.microsoft.com/en-us/azure/nat-gateway/nat-sku)).
+  This does not establish identical total cost. Compare the number of gateways,
+  addresses, processing, logging and other dependencies for the chosen topology.
 - NAT gateway flow logs on StandardV2 carry an additional monthly fee, prorated
   hourly ([flow logs](https://learn.microsoft.com/en-us/azure/nat-gateway/nat-gateway-flow-logs)). Whether log
   ingestion is billed on top was not checked.

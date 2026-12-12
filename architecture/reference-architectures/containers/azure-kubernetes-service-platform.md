@@ -82,7 +82,7 @@ assignment, policy assignment or backup.
 | Operator path to the private API | Before you can manage the cluster | Network and platform owners. See the options below. |
 | Maintenance window | After apply, before production use | Platform owner. Set it outside the module. |
 | Other role assignments | After apply | Identity owner. |
-| Private registry path and `AcrPull` for the kubelet identity | After apply, before workloads | Registry and network owners. The example root outputs only the cluster ID and private FQDN, so read the kubelet identity from the cluster. |
+| Private registry path and pull permission for the kubelet identity | After apply, before workloads | Registry and network owners. Read the kubelet identity from the cluster. For registry RBAC use `AcrPull`; for RBAC Registry + ABAC Repository Permissions manually assign `Container Registry Repository Reader`, scoped by an appropriate repository condition. Do not use `--attach-acr` in ABAC mode. See [AKS–ACR authentication](https://learn.microsoft.com/en-us/azure/aks/cluster-container-registry-integration). |
 | Policy assignments, pod security and network policies | After apply, before workloads | Security and governance owners. |
 | Ingress | Before workloads that need inbound traffic | Platform and workload owners. Not designed. |
 | Backup | Before workloads hold data you must recover | Operations owner. Not designed. |
@@ -114,7 +114,7 @@ These are recommended checks. None has been run.
 | Read the cluster with `az aks show` | It is private, the public FQDN is off and `disableLocalAccounts` is `true`. |
 | Run `az aks get-credentials` with `--admin` | It fails with a message that [static credentials are not allowed](https://learn.microsoft.com/azure/aks/local-accounts). |
 | Try the API from an unapproved network and with an unauthorised identity | Both are refused. |
-| Deploy a test image by digest from the private registry | The pod runs and the digest matches the approved record. |
+| Deploy a test image by digest from the private registry | The pod runs and the digest matches the approved record. For repository-scoped ABAC, also attempt a pull from a repository outside the condition with an uncached image; it must fail. |
 | Send traffic to an approved and a denied outbound destination | The first succeeds. The second is denied and logged. |
 | Read tags on the cluster and both node pools | The four required tags have approved values. |
 | If you set `diagnostic_settings`, query the workspace | Control plane logs arrive. |
@@ -359,6 +359,8 @@ this repository's choices.
 | Network | A managed network uses Azure CNI Overlay with Cilium and managed NAT. A custom network supports private clusters and other outbound options. | Private API, existing subnet and Cilium. The network team supplies the egress path. |
 | Ingress | New clusters from Kubernetes 1.36 default to Gateway API. Earlier versions default to managed NGINX. Check the version and migration limits above. | No ingress controller is included. Select and test the gateway, certificate, DNS and backend route together. |
 | Maintenance | AKS manages upgrades on the stable and NodeImage channels. | The module chooses the same channels. Set maintenance windows separately and test disruption budgets. |
+
+For either mode, do not choose Azure Linux 2.0 for new node pools. Microsoft ended security updates on 30 November 2025 and began removing its node images on 31 October 2026. Existing affected pools cannot scale once their images are removed. Inventory and migrate them to a supported Kubernetes version or `AzureLinux3` before relying on scaling or replacement ([AKS Automatic overview](https://learn.microsoft.com/en-us/azure/aks/intro-aks-automatic)).
 
 A team using Automatic still owns its application, resource requests, images,
 data recovery and alerts. Test the API path, registry access, denied traffic,
