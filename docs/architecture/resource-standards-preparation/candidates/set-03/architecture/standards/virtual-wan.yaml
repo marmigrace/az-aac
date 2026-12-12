@@ -1,0 +1,153 @@
+# Staged version 2 candidate. Not a registered or approved standard.
+# Scope: Azure Virtual WAN, managed hubs, connections and routing intent. Underlying VNet, hybrid and inspection standards apply separately.
+# sources_checked records a sampled check only, as required by the current schema.
+# Full applicable-source review is open. Do not promote this date as G1 acceptance.
+# review_by is a proposed review date.
+version: 2
+resource: "Virtual WAN"
+sources_checked: '2026-12-13'
+review_by: '2027-03-13'
+
+requirements:
+  - id: VWAN-STD-001
+    topic: "network"
+    level: "must"
+    statement: "Choose the WAN tier from the required connection and transit features."
+    rationale: "An incompatible tier cannot provide required transit or inspection."
+    verify: "Compare VPN, ExpressRoute, VNet transit and firewall capabilities with tier support."
+    basis: "our-choice"
+    waf: ["SE:06", "PE:03"]
+    source: "https://learn.microsoft.com/en-us/azure/virtual-wan/virtual-wan-about"
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: VWAN-STD-002
+    topic: "network"
+    level: "must"
+    statement: "Record hub and connected network address ranges before provisioning connections."
+    rationale: "Overlapping or insufficient ranges prevent routing and growth."
+    verify: "Review hub, spoke and branch address plans against limits."
+    basis: "our-choice"
+    waf: ["PE:02", "SE:04"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: VWAN-STD-003
+    topic: "network"
+    level: "must"
+    statement: "Restrict transit between connected networks to the approved flow matrix."
+    rationale: "Any-to-any connectivity can allow unintended lateral access."
+    verify: "Test permitted, denied and bypass paths between relevant connection types."
+    basis: "our-choice"
+    waf: ["SE:04", "SE:06"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: VWAN-STD-004
+    topic: "network"
+    level: "must"
+    statement: "Choose routing intent or custom route tables for each hub before onboarding."
+    rationale: "The routing models have incompatible configuration conditions."
+    verify: "Record tables, static routes, propagations and next hops against current prerequisites."
+    basis: "our-choice"
+    waf: ["SE:06", "OE:11"]
+    source: "https://learn.microsoft.com/en-us/azure/virtual-wan/how-to-routing-policies"
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: VWAN-STD-005
+    topic: "network"
+    level: "must"
+    statement: "Test inspected traffic across every applicable hub and connection path."
+    rationale: "Correct policy on one hub does not prove inspection across others."
+    verify: "Correlate effective routes and security logs in both directions, including bypass tests."
+    basis: "our-choice"
+    waf: ["SE:06", "RE:02"]
+    when: "Central inspection is required."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: VWAN-STD-006
+    topic: "identity"
+    level: "must"
+    statement: "Restrict hub, gateway, connection and routing policy changes to authorised roles."
+    rationale: "Privileged changes can expose multiple networks."
+    verify: "Review direct and inherited assignments against approved roles."
+    basis: "our-choice"
+    waf: ["SE:05"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: VWAN-STD-007
+    topic: "encryption"
+    level: "must"
+    statement: "Require approved transport encryption on each applicable WAN segment."
+    rationale: "Private circuits or managed transit do not prove encryption."
+    verify: "Record encryption coverage and test protocols for applicable connections."
+    basis: "our-choice"
+    waf: ["SE:07"]
+    exception: "A GR-002 exception names the segment, risk, compensating control and expiry."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: VWAN-STD-008
+    topic: "resilience"
+    level: "must"
+    statement: "Choose hub redundancy and gateway capacity against [your: failure and availability targets]."
+    rationale: "A single hub or saturated appliance can interrupt multiple connections."
+    verify: "Record failure domains, independent paths, regional support and measured demand."
+    basis: "our-choice"
+    waf: ["RE:04", "RE:05", "PE:02"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: VWAN-STD-009
+    topic: "recovery"
+    level: "must"
+    statement: "Rehearse WAN failover and recovery against [your: recovery target]."
+    rationale: "A configured backup does not prove routes or applications recover."
+    verify: "Test agreed failures, route convergence, security and return paths."
+    basis: "our-choice"
+    waf: ["RE:09", "RE:08"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: VWAN-STD-010
+    topic: "monitoring"
+    level: "must"
+    statement: "Monitor hub routing, gateway health and inspection capacity at an approved destination."
+    rationale: "Unhealthy transit or router saturation can affect all connected networks."
+    verify: "Verify applicable metrics, logs and alert delivery."
+    basis: "our-choice"
+    waf: ["RE:10", "OE:07", "PE:04"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: VWAN-STD-011
+    topic: "threat"
+    level: "must"
+    statement: "Review exposure and protection for each WAN internet-facing endpoint."
+    rationale: "Hub-managed endpoints may differ from spoke resources in protection eligibility."
+    verify: "Record current DDoS eligibility, approved controls and residual risk."
+    basis: "our-choice"
+    waf: ["SE:06", "SE:10"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: VWAN-STD-012
+    topic: "lifecycle"
+    level: "must"
+    statement: "Review supported tier transitions before changing the WAN."
+    rationale: "A tier change can be irreversible."
+    verify: "Document the transition, current restrictions and impact on dependent connections."
+    basis: "our-choice"
+    waf: ["OE:11", "RE:03"]
+    source: "https://learn.microsoft.com/en-us/azure/virtual-wan/virtual-wan-about"
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: VWAN-STD-013
+    topic: "change"
+    level: "must"
+    statement: "Keep a copy of the hub routing configuration before enabling routing intent."
+    rationale: "The previous configuration is not automatically restored."
+    verify: "Inspect versioned gateways, connections and route tables and rehearse restoration."
+    basis: "our-choice"
+    waf: ["OE:11", "RE:09"]
+    source: "https://learn.microsoft.com/en-us/azure/virtual-wan/how-to-routing-policies"
+    when: "Routing intent is being enabled or materially changed."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: VWAN-STD-014
+    topic: "change"
+    level: "must"
+    statement: "Test changed route propagation before admitting consumer traffic to a modified hub."
+    rationale: "A routing change can leak prefixes or bypass inspection."
+    verify: "Record routes, fresh allowed and denied paths and the rollback decision."
+    basis: "our-choice"
+    waf: ["OE:11", "SE:11"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: VWAN-STD-015
+    topic: "cost"
+    level: "should"
+    statement: "Review hub and gateway charges against [your: WAN budget]."
+    rationale: "Redundant transport and shared hubs can create unexpected recurring costs."
+    verify: "Compare capacity, processing, inspection and shared allocation with approved estimates."
+    basis: "our-choice"
+    waf: ["CO:02", "CO:03", "PE:02"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
