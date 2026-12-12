@@ -1,0 +1,76 @@
+document: architecture/patterns/integration/apim-standard.md
+claims:
+  - id: C1
+    claim: "Developer is restricted to test workloads without an SLA."
+    url: https://learn.microsoft.com/en-us/azure/api-management/api-management-features
+    quote: "The Developer tier is for non-production use cases and evaluations. It doesn't offer SLA."
+  - id: C2
+    claim: "Purge or expiry ends native recovery."
+    url: https://learn.microsoft.com/en-us/azure/api-management/soft-delete
+    quote: "within 48 hours, the instance is permanently deleted"
+  - id: C3
+    claim: "The injection subnet must meet the minimum address range."
+    url: https://learn.microsoft.com/en-us/azure/api-management/virtual-network-injection-resources
+    quote: "The minimum size of the subnet in which API Management can be deployed is /29"
+  - id: C4
+    claim: "Placement of the service and network must agree."
+    url: https://learn.microsoft.com/en-us/azure/api-management/virtual-network-injection-resources
+    quote: "same region and subscription"
+  - id: C5
+    claim: "The management service tag requires inbound TCP 3443."
+    url: https://learn.microsoft.com/en-us/azure/api-management/virtual-network-reference
+    quote: "ApiManagement * VirtualNetwork 3443 TCP"
+  - id: C6
+    claim: "Developer does not need the inbound load balancer rule."
+    url: https://learn.microsoft.com/en-us/azure/api-management/virtual-network-reference
+    quote: "not required to allow inbound requests from service tag AzureLoadBalancer for the Developer SKU"
+  - id: C7
+    claim: "Resolve the gateway using a service-specific DNS name."
+    url: https://learn.microsoft.com/en-us/azure/api-management/api-management-using-with-internal-vnet
+    quote: "DNS configuration should be limited to the exact host names required for the API Management instance."
+  - id: C8
+    claim: "The classic internal option excludes a private endpoint."
+    url: https://learn.microsoft.com/en-us/azure/api-management/private-endpoint
+    quote: "private endpoints aren't supported in instances injected in an internal or external virtual network"
+  - id: C9
+    claim: "The gateway must have its own network path to dependent services."
+    url: https://learn.microsoft.com/en-us/azure/api-management/breaking-changes/trusted-service-connectivity-retirement-march-2026
+    quote: "no longer rely on trusted service connectivity to Azure services"
+  - id: C10
+    claim: "A classic backup has a limited lifetime."
+    url: https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-disaster-recovery-backup-restore
+    quote: "Each backup expires after 30 days."
+  - id: C11
+    claim: "Grant trusted services access to firewalled recovery storage."
+    url: https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-disaster-recovery-backup-restore
+    quote: "grants access to trusted Azure services"
+  - id: C12
+    claim: "Restore into the same tier."
+    url: https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-disaster-recovery-backup-restore
+    quote: "pricing tier of the service being restored into must match"
+  - id: C13
+    claim: "The gateway service identity can authenticate backend requests."
+    url: https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-use-managed-service-identity
+    quote: "Use the system-assigned identity to authenticate to a backend service"
+  - id: C14
+    claim: "Keep parent scope controls in each policy section."
+    url: https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-policies
+    quote: "include a base element at the beginning of each policy section"
+  - id: C15
+    claim: "Use the service update property to turn off the portal."
+    url: https://learn.microsoft.com/en-us/rest/api/apimanagement/api-management-service/update?view=rest-apimanagement-2024-05-01
+    quote: "Developer Portal is disabled for the service."
+  - id: C16
+    claim: "Compare gateway and backend responses for request errors."
+    url: https://learn.microsoft.com/en-us/azure/api-management/monitor-api-management-reference
+    quote: "GatewayResponseCode, BackendResponseCodeCategory, GatewayResponseCodeCategory"
+  - id: C17
+    claim: "Inspect the table corresponding to the diagnostic setting."
+    url: https://learn.microsoft.com/en-us/azure/api-management/monitor-api-management
+    quote: "ApiManagementGatewayLogs table"
+  - id: C18
+    claim: "Add protected APIs gradually and monitor load."
+    url: https://learn.microsoft.com/en-us/azure/api-management/protect-with-defender-for-apis
+    quote: "gradually onboarding APIs while monitoring the utilization of your instance"
+unverified:
+  - "Confirm selected region, required operations, effective TLS and cipher settings, portal state after service updates and policy support for every downstream API. Azure tests NOT RUN."

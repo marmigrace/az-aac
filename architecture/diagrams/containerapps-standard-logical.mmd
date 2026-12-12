@@ -1,30 +1,16 @@
 flowchart LR
-  client["External: client in a private network"]
-  operator["External: operator or deployment pipeline"]
-  dns["External: private DNS for app names, design unverified"]
-  subgraph vnet["Virtual network"]
-    subgraph subnet["External: delegated Microsoft.App/environments subnet with network security group"]
-      env["Not in code: internal, zone redundant workload profiles environment"]
-      app["Apps and jobs"]
-      host["Container Apps runtime"]
-    end
+  subgraph privateNet["Private network / supplied by network team"]
+    client["Authorised client"]
+    dns["Private DNS / supplied"]
+    pe["Private endpoint / endpoint subnet"]
   end
-  registry["External: private Azure Container Registry"]
-  vault["External: Azure Key Vault"]
-  identity["External: managed identities and role assignments"]
-  egress["External: approved egress, filtering firewall by user-defined routes where restriction is required"]
-  logs["External: Log Analytics or Azure Monitor"]
-  client -->|"resolve app name"| dns
-  client -->|"HTTPS to internal address"| env
-  operator -->|"manage"| env
-  env -->|"hosts"| host
-  host -->|"starts"| app
-  host -->|"pull image with assigned identity"| registry
-  app -->|"read secret reference"| vault
-  host -->|"use pull identity"| identity
-  app -->|"outbound"| egress
-  env -->|"logs"| logs
-  classDef notincode stroke-width:4px
-  classDef external stroke-width:1px,stroke-dasharray:5 5
-  class env,app,host notincode
-  class client,operator,dns,registry,vault,identity,egress,logs external
+  subgraph platform["Managed services and dependencies"]
+    app["Container Apps / one app in a zonal environment"]
+    registry["Private registry / supplied"]
+    logs["Log Analytics / supplied"]
+  end
+  client -->|"Resolve app name"| dns
+  client -->|"HTTPS 443"| pe
+  pe -->|"Private Link"| app
+  app -->|"Pull digest by identity"| registry
+  app -->|"System and console logs"| logs
