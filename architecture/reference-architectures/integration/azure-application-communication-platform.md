@@ -132,16 +132,39 @@ traceability authority are unverified.
 
 ## Platform architecture and decisions
 
-**Diagram placeholder:** separate lanes for application server to SignalR to
-connected clients, sender to Notification Hubs to external PNS to devices, and
-publisher to Web PubSub to connected clients. Show negotiation, management,
-identity, monitoring, trust boundaries, external providers, unknown regions and
-recommended versus external components. Editable source and render are missing.
-Follow the [diagram standard](../../diagrams/README.md).
+The arrows follow an outbound message after client negotiation or device
+registration. The SignalR example uses Default mode. Each row shows a
+separate service choice.
 
-These flows are design candidates, not an implemented topology. Validate service
-modes, connection paths, provider integration, supported client protocols and
-feature status using CM-S03 before adoption.
+```mermaid
+flowchart LR
+  subgraph workload["Application backends"]
+    hub["SignalR hub server"]
+    publisher["WebSocket publisher"]
+    sender["Push notification sender"]
+  end
+  subgraph services["Azure services"]
+    signal["Azure SignalR Service"]
+    web["Azure Web PubSub"]
+    push["Azure Notification Hubs"]
+  end
+  pns["External push provider"]
+  client["Connected SignalR client"]
+  socket["Connected WebSocket client"]
+  device["Registered device"]
+  hub -->|"Send update"| signal
+  signal -->|"Deliver over connection"| client
+  publisher -->|"Publish message"| web
+  web -->|"Deliver over connection"| socket
+  sender -->|"Target registrations"| push
+  push -->|"Submit notification"| pns
+  pns -->|"Attempt delivery"| device
+```
+
+SignalR and Web PubSub deliver to connected clients. Notification Hubs hands
+the notification to an external push provider. A successful hand-off tells
+the sender that the provider accepted the request. Device receipt needs a
+separate check. [Editable source](../../diagrams/application-communication-delivery.mmd).
 
 ### SignalR service mode
 
@@ -223,9 +246,11 @@ These mechanisms add workload complexity.
 For Notification Hubs, the workload or platform owner (to be agreed) must:
 
 1. Keep the authoritative device and tag data in the application backend.
-2. Export registrations in bulk on a schedule, or write installations from the
-   backend to a second hub in another region. Whether export covers
-   installations is unverified.
+2. Choose a recovery method that the tier supports. [Bulk import and export
+   of registrations](https://learn.microsoft.com/azure/notification-hubs/export-modify-registrations-bulk)
+   requires Standard. For Free or Basic, rebuild registrations from the backend.
+   If the app uses installations, test recreating them separately from the
+   backend record, including consent changes and revoked devices.
 3. Test a restore into a new namespace. It works when a test push reaches a test
    device through the restored hub.
 
@@ -244,7 +269,7 @@ except these tier conditions (CM-S05, CM-S06, CM-S03):
 | --- | --- | --- |
 | SignalR Service | Premium for zone redundancy and geo-replication. | Tier, units, each replica's units and outbound messages, cross-region data transfer, private endpoints, logs, environments. |
 | Web PubSub | Premium for autoscale, zone redundancy and geo-replication. | Tier, units, each replica's units and outbound messages, private endpoints, logs, environments. |
-| Notification Hubs | The availability SLA applies only to Basic and Standard. Per-message telemetry and the PNS feedback API need Standard. | Tier, namespaces, pushes, zone redundancy charge, disaster recovery bandwidth, any second hub, private endpoints (preview), logs, environments. |
+| Notification Hubs | The availability SLA applies only to Basic and Standard. Bulk registration import and export, per-message telemetry and the PNS feedback API need Standard. | Tier, namespaces, pushes, zone redundancy charge, disaster recovery bandwidth, any second hub, private endpoints (preview), logs, environments. |
 
 Alternatives include application-hosted communication or another provider,
 subject to protocol, security, delivery and operating review. The guide names no

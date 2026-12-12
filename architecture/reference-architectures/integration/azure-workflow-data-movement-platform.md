@@ -141,14 +141,16 @@ Data flow (recommended):
 Compatibility of runtime, connector, trigger, identity and network is
 **unverified** for your configuration.
 
-**Diagram placeholder:** no diagram source or render exists yet (WD-O04). It
-should show separate swimlanes for each service. For Logic Apps, show workload
-authors, triggers, workflows, connectors and external systems. For Data Factory,
-show data pipelines, integration runtimes, and source and destination stores.
-Also show platform and external boundaries, identity, storage, network and name
-resolution (DNS), monitoring, management, data flow direction, trust changes and
-unknown regions. Follow the
-[diagram standard](../../diagrams/README.md).
+The two examples below show how to choose a service for a workload. Each
+lane stands on its own, as described in [WD-D01](#decisions).
+
+![A Logic Apps workflow calls an external API. A Data Factory pipeline directs an integration runtime to copy data between two stores.](../../diagrams/workflow-and-data-movement.drawio.svg)
+
+The horizontal arrows in the lower lane show where data moves. The pipeline
+directs the copy. Check that the integration runtime can reach both stores
+and that the connections have the required permissions. The [access design](#access-and-network-design-wd-d02)
+covers identity, network and DNS decisions for each path.
+[Editable draw.io source](../../diagrams/workflow-and-data-movement.drawio).
 
 ### Hosting and runtime options
 
@@ -191,6 +193,18 @@ interrupted runs are not restored automatically, so the caller must resubmit.
 Make pipeline activities safe to rerun. Data Factory might rerun an activity
 after a transient fault, which can create duplicate records
 ([reliability in Data Factory](https://learn.microsoft.com/en-us/azure/reliability/reliability-data-factory)).
+
+**Decide where a failed copy restarts.** Data Factory can resume a
+[Copy activity](https://learn.microsoft.com/azure/data-factory/copy-activity-overview#resume-from-last-failed-run)
+at file level when supported connectors copy binary files unchanged and
+preserve the folder hierarchy. Keep the activity settings unchanged between
+runs. An interrupted file is copied again. Some source connectors can also
+recopy earlier files once their tracking limit is reached.
+
+For a table load, a rerun starts from the beginning of the activity. Define
+the source range and how the destination handles records already written.
+Test by interrupting a load after a partial write, rerunning it and comparing
+the resulting keys and totals with the source.
 
 **Warning:** a failed service provider-based trigger in Logic Apps Standard
 might cause unnecessary scaling and dramatically increase billing (WD-S03,
@@ -444,6 +458,6 @@ and live verification are separate steps. Approval is not deployment.
 | WD-O01 | Agree separate contracts, owners, regions, recovery and capacity targets. Missing inputs block platform design | Platform, workflow and data owners. Open |
 | WD-O02 | Verify connector and runtime support, limits and regional availability against WD-S03. Request evidence verification | Evidence verifier, through the repository owner. Open |
 | WD-O03 | Complete the threat model, implementation, control coverage, tests and operational acceptance | Security, engineering and operations. Open |
-| WD-O04 | Agree the diagram, decisions, exceptions and source-of-truth revisions | Repository and platform owners. Open |
+| WD-O04 | Review the logical view against the chosen connectors, runtime placement and network paths. Confirm decisions, exceptions and source revisions. | Repository and platform owners. Open |
 | WD-O05 | Choose Data Factory in Microsoft Fabric or Azure Data Factory. Record rationale and trade-offs, including any departure from Microsoft's advice to newcomers | Platform and data owners. Open |
 | WD-O06 | Confirm how callers authenticate to Standard Request triggers, given the differing Microsoft pages | Identity and security owners. Open |

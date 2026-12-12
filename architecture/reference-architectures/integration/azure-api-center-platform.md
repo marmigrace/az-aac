@@ -125,16 +125,14 @@ Working-tree revisions of the repository sources are not recorded.
 
 ## Platform architecture and decisions
 
-**Diagram placeholder:** show publishers and consumers, the recommended API
-Center inventory, separate API Management and backend systems, management,
-identity, network and DNS and telemetry boundaries, directional metadata and
-discovery flows, regions, and external versus recommended components. Source and
-render are missing. Follow the [diagram standard](../../diagrams/README.md).
+When a publisher links API Management to API Center, the catalogue receives
+API metadata. The lower path shows how an application uses the API after
+the owner grants access.
 
-Publishers add metadata to the inventory. Consumers discover records, then
-obtain runtime access separately from the API owner. Operators govern the
-catalogue through a separate management boundary. No import, synchronisation or
-gateway integration is configured or selected yet.
+![API publishers configure API Management. API Center receives catalogue updates, while client applications call the gateway and backend.](../../diagrams/api-management-discovery-runtime.drawio.svg)
+
+Finding an API gives the developer a catalogue record. The application still
+needs a valid credential and a network path to the gateway. [Editable draw.io source](../../diagrams/api-management-discovery-runtime.drawio).
 
 ### Plan and region
 
@@ -213,6 +211,12 @@ center's managed identity needs the API Management Service Reader role on that
 instance. The instance must be in the same Microsoft Entra directory. The
 instance supplies each synchronised API's title, description and type. You
 cannot delete a synchronised API while the integration exists.
+
+Choose whether to include API definitions when setting up synchronisation.
+For a catalogue that should expose metadata only, leave definitions out and
+verify that a reader can find the test API without retrieving its definition.
+If definitions are required, review the contents before enabling the option
+and verify the expected version appears after synchronisation.
 
 For a private Git repository, the managed identity needs the Key Vault Secrets
 User role. The token is a static credential. GR-002 allows it only as a

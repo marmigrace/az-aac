@@ -93,7 +93,7 @@ claims:
     url: https://learn.microsoft.com/azure/databricks/security/network/deployment-architecture/managed-security
     quote: "Do not enable TLS inspection (decrypt and re-encrypt) on traffic between your clusters and the Azure Databricks control plane. Doing so causes cluster failures."
   - id: C24
-    claim: "The default workspace catalog and its data are retained after workspace deletion."
+    claim: "When Unity Catalog is enabled by default, ordinary workspace deletion retains the default workspace catalog and its managed table data."
     url: https://learn.microsoft.com/azure/databricks/admin/workspace/delete-workspace
     quote: "is retained even after you delete the workspace. This preserves the data files for managed tables in this catalog."
   - id: C25
@@ -492,6 +492,18 @@ claims:
     claim: "External locations that use the deleted connector lose access until remapped."
     url: https://learn.microsoft.com/azure/databricks/security/network/storage/firewall-support
     quote: "Unity Catalog external locations that rely on the deleted connector lose access until you remap them to another connector."
+  - id: C125
+    claim: "External tables replicate metadata only."
+    url: https://learn.microsoft.com/azure/databricks/admin/managed-disaster-recovery
+    quote: "External tables Metadata only."
+  - id: C126
+    claim: "Secondary job schedules start paused."
+    url: https://learn.microsoft.com/azure/databricks/admin/managed-disaster-recovery
+    quote: "Job schedules in the secondary are paused."
+  - id: C127
+    claim: "A cross-catalog policy function prevents replication."
+    url: https://learn.microsoft.com/azure/databricks/admin/managed-disaster-recovery
+    quote: "cannot be replicated, even when both catalogs are in the failover group."
 unverified:
   - "Region availability of Azure Databricks features, and which regions place the control plane in a paired region: the supported regions page was not fetched."
   - "Prices and the bill effect of the Standard to Premium upgrade: the pricing pages are outside Microsoft Learn and were not fetched."

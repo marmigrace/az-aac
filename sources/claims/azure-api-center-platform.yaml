@@ -156,3 +156,7 @@ claims:
   claim: The API Management service guide does not cover API Center.
   url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-api-management
   quote: This guide doesn't cover Azure API Center
+- id: C40
+  claim: Including API definitions in API Management synchronisation is optional.
+  url: https://learn.microsoft.com/en-us/azure/api-center/synchronize-api-management-apis
+  quote: "API definitions also synchronize to the API center if you select the option to include them during integration."

@@ -632,6 +632,14 @@ claims:
     claim: "Admin activity collection is on by default."
     url: https://learn.microsoft.com/power-platform/admin/activity-logging-auditing/activity-logs-overview
     quote: "Admin activity collection is enabled by default on all tenants."
+  - id: C158
+    claim: "Select the region pair mapped to the environment when several are available."
+    url: https://learn.microsoft.com/power-platform/admin/vnet-support-overview
+    quote: "you must use the specific region pair that matches your environment's region"
+  - id: C159
+    claim: "After a DNS address change allow 30 minutes before re-enabling subnet injection."
+    url: https://learn.microsoft.com/power-platform/admin/vnet-support-overview
+    quote: "wait 30 minutes to ensure your changes are propagated"
 unverified:
   - "Coverage and release status of the Power Automate Usage area."
   - "State of solution cloud flows after recovering a deleted environment."

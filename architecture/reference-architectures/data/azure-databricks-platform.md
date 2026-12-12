@@ -112,8 +112,10 @@ Read this before the design detail.
 - **Workspace deletion** is irreversible, including during the soft-delete
   period
   ([delete a workspace](https://learn.microsoft.com/azure/databricks/admin/workspace/delete-workspace)).
-- **Catalog data.** The default workspace catalog and its managed table files
-  are retained after workspace deletion. Force deletion instead permanently
+- **Catalog data.** For workspaces with Unity Catalog enabled by default,
+  ordinary deletion retains the default workspace catalog and its managed
+  table files. Check which storage and access connector remain before closing
+  the resource group. Force deletion permanently
   removes all data in the workspace catalog, including managed tables and
   volumes
   ([delete a workspace](https://learn.microsoft.com/azure/databricks/admin/workspace/delete-workspace)).
@@ -175,35 +177,34 @@ answers where management, compute and data cross trust boundaries. Editable
 source:
 [databricks-platform-logical.mmd](../../diagrams/databricks-platform-logical.mmd).
 Solid arrows are primary flows. Dotted arrows are supporting or optional flows.
-The diagram has not been rendered or visually inspected, and shows no deployed
-component.
+The diagram shows the proposed design. The adopting team still needs to test these paths.
 
 ```mermaid
 flowchart LR
-  users["External: engineers, analysts and applications"]
-  operators["External: operators and deployment pipeline"]
-  entra["External: Microsoft Entra ID"]
-  inbound["Recommended: inbound private endpoints and private DNS"]
+  users["engineers, analysts and applications"]
+  operators["operators and deployment pipeline"]
+  entra["Microsoft Entra ID"]
+  inbound["inbound private endpoints and private DNS"]
   subgraph account["Trust boundary: Azure Databricks account"]
     control["Control plane"]
     serverless["Not offered: serverless compute plane, on by default"]
-    metastore["Recommended: Unity Catalog metastore"]
+    metastore["Unity Catalog metastore"]
   end
   subgraph subscription["Trust boundary: customer Azure subscription"]
-    classic["Recommended: classic compute in injected virtual network"]
+    classic["Classic compute in VNet with private link to control plane"]
     wsstorage["Workspace storage"]
   end
-  data["External: data storage and sources"]
-  egress["Recommended: outbound path with firewall filtering"]
-  destinations["External: approved destinations"]
-  logs["External: Azure Monitor and alerts"]
+  data["data storage and sources"]
+  egress["outbound path with firewall filtering"]
+  destinations["approved destinations"]
+  logs["Azure Monitor and alerts"]
 
   users -->|"workspace access"| inbound
   operators -->|"workspace administration"| inbound
   inbound -->|"private connection"| control
-  operators -->|"Azure resource management"| subscription
-  entra -.->|"identities and sign-in"| account
-  classic -->|"compute plane Private Link"| control
+  operators -->|"Manage workspace"| subscription
+  users -->|"Sign in"| entra
+  classic --> control
   control -.->|"manage"| serverless
   metastore -.->|"data permissions"| classic
   metastore -.->|"data permissions"| serverless
@@ -588,15 +589,25 @@ once access is granted.
 | Own secondary workspace | A second workspace and replication that you design and operate. | Shorter recovery, with added cost and effort. |
 | Managed disaster recovery | Gated. Apply through the account team ([managed DR](https://learn.microsoft.com/azure/databricks/admin/managed-disaster-recovery)). It does not create or replicate your cloud storage. Its exclusions include managed volumes, secrets, ML (machine learning) models and Model Serving endpoints ([managed DR](https://learn.microsoft.com/azure/databricks/admin/managed-disaster-recovery)). | Do not assume access. Design storage replication and the excluded items separately. |
 
+For managed DR, provision storage in the secondary region, register it in
+Unity Catalog and test connectivity before creating the failover group.
+Databricks replicates data and metadata for supported Unity Catalog managed
+Delta tables. For external tables and volumes it replicates metadata only.
+Arrange a separate copy of the external data. During rehearsal, read known
+records from both types of table and check the secondary job schedules
+before resuming writes.
+
 Check these managed DR limits before you choose it
 ([managed DR](https://learn.microsoft.com/azure/databricks/admin/managed-disaster-recovery)):
 
 - You cannot run compute on the secondary workspace while it is enabled.
 - Writes to a replicated managed table from engines other than Azure Databricks
   might not replicate and can be lost during failover.
-- Tables with row filters or column masks fail to replicate. The failures hold up
-  the RPO until you remove those tables from scope. Replication for them is in
-  Private Preview.
+- Replication of row filters, column masks and attribute-based access
+  control policies is in private preview. Check for failed replication on
+  affected tables and tagged resources. A policy function in another catalog
+  blocks replication even when both catalogs belong to the failover group.
+  Resolve the failure before relying on the recovery point.
 
 #### Data and metadata recovery
 

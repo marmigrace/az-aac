@@ -1,28 +1,28 @@
 flowchart LR
-  users["External: engineers, analysts and applications"]
-  operators["External: operators and deployment pipeline"]
-  entra["External: Microsoft Entra ID"]
-  inbound["Recommended: inbound private endpoints and private DNS"]
+  users["engineers, analysts and applications"]
+  operators["operators and deployment pipeline"]
+  entra["Microsoft Entra ID"]
+  inbound["inbound private endpoints and private DNS"]
   subgraph account["Trust boundary: Azure Databricks account"]
     control["Control plane"]
     serverless["Not offered: serverless compute plane, on by default"]
-    metastore["Recommended: Unity Catalog metastore"]
+    metastore["Unity Catalog metastore"]
   end
   subgraph subscription["Trust boundary: customer Azure subscription"]
-    classic["Recommended: classic compute in injected virtual network"]
+    classic["Classic compute in VNet with private link to control plane"]
     wsstorage["Workspace storage"]
   end
-  data["External: data storage and sources"]
-  egress["Recommended: outbound path with firewall filtering"]
-  destinations["External: approved destinations"]
-  logs["External: Azure Monitor and alerts"]
+  data["data storage and sources"]
+  egress["outbound path with firewall filtering"]
+  destinations["approved destinations"]
+  logs["Azure Monitor and alerts"]
 
   users -->|"workspace access"| inbound
   operators -->|"workspace administration"| inbound
   inbound -->|"private connection"| control
-  operators -->|"Azure resource management"| subscription
-  entra -.->|"identities and sign-in"| account
-  classic -->|"compute plane Private Link"| control
+  operators -->|"Manage workspace"| subscription
+  users -->|"Sign in"| entra
+  classic --> control
   control -.->|"manage"| serverless
   metastore -.->|"data permissions"| classic
   metastore -.->|"data permissions"| serverless

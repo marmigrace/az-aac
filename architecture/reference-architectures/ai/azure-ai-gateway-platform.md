@@ -157,20 +157,18 @@ flowchart LR
     monitor["Enterprise monitoring (external)"]
 
     consumer -->|"1. Model request"| profile
-    consumer -->|"Gets caller identity"| identity
+    consumer -->|"Request token"| identity
     profile -->|"2. Call as gateway identity"| provider
-    provider -->|"3. Response"| profile
-    profile -->|"4. Response"| consumer
-    operator -->|"Manages mappings and controls"| apim
+    operator -->|"Configure routing"| profile
     profile -->|"Permitted signals only"| monitor
-    consumer -. "Direct call: deny" .-x provider
 ```
 
 1. A consumer sends a model request across the gateway ingress and
    authorisation boundary.
 2. The AI control profile checks access, usage and routing rules. It then calls
    the provider over a separately authorised connection.
-3. The response returns to the consumer.
+3. The response returns through the gateway to the consumer. Test that the
+   consumer cannot bypass the gateway and call the provider directly.
 
 Operators change provider mappings and controls across the management boundary.
 Only permitted operational signals cross to monitoring. Control execution,
@@ -261,9 +259,14 @@ policy or tier implements them.
 
 **Token limits (AIG-S05).**
 
-- The `llm-token-limit` policy counts separately at each gateway, not across the
-  whole APIM instance. Multi-region or workspace gateways therefore multiply a
-  consumer's allowance.
+- Each regional or workspace gateway tracks its own `llm-token-limit` counter.
+  A consumer that can reach several gateways can use an allowance at each.
+- Within one gateway, scopes that share a `counter-key` share a counter. Use
+  different keys for independent limits. On v2 tiers, keep `tokens-per-minute`
+  consistent wherever the same key applies.
+- Streaming estimates both prompt and completion tokens, even when
+  `estimate-prompt-tokens` is false. Compare streamed requests with provider
+  usage records before using gateway totals to allocate costs.
 - Concurrent calls can temporarily exceed the limit.
 - The policy page does not list the Consumption tier as applicable.
 - The policy works with these API schemas: OpenAI Chat Completions or Responses,
@@ -487,8 +490,7 @@ the full acceptance criteria.
 - [ ] Verify patterns, entrypoints, controls and revision-specific tests.
 - [ ] Accept lifecycle, recovery, gates and environment-specific evidence.
 
-No product tests, live Azure checks, control tests, formal review or rendered
-diagrams were run. The tested repository revision is unrecorded.
+The logical view was rendered for review. Runtime controls and model calls still need deployment evidence.
 
 ## Open items
 

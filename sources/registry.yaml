@@ -534,6 +534,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/api-center/synchronize-api-management-apis"
     cited_in:
       - architecture/reference-architectures/integration/azure-api-center-platform.md
+      - architecture/reference-architectures/integration/azure-api-management-platform.md
   - url: "https://learn.microsoft.com/azure/api-center/synchronize-assets-git"
     cited_in:
       - architecture/reference-architectures/integration/azure-api-center-platform.md
@@ -591,6 +592,7 @@ candidates:
       - architecture/standards/api-management.md
   - url: "https://learn.microsoft.com/azure/api-management/private-endpoint"
     cited_in:
+      - architecture/reference-architectures/integration/azure-api-management-platform.md
       - architecture/standards/api-management.md
   - url: "https://learn.microsoft.com/azure/api-management/protect-with-defender-for-apis"
     cited_in:
@@ -2455,6 +2457,10 @@ candidates:
   - url: "https://learn.microsoft.com/azure/data-factory/concepts-integration-runtime"
     cited_in:
       - architecture/reference-architectures/integration/azure-workflow-data-movement-platform.md
+  - url: "https://learn.microsoft.com/azure/data-factory/copy-activity-overview"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/reference-architectures/integration/azure-workflow-data-movement-platform.md
   - url: "https://learn.microsoft.com/azure/data-factory/create-self-hosted-integration-runtime"
     cited_in:
       - architecture/reference-architectures/data/azure-database-migration-service-platform.md
@@ -3656,6 +3662,10 @@ candidates:
       - architecture/reference-architectures/networking/nat-gateway-platform.md
       - architecture/reference-architectures/networking/virtual-wan-platform.md
   - url: "https://learn.microsoft.com/azure/notification-hubs/create-notification-hub-portal"
+    cited_in:
+      - architecture/reference-architectures/integration/azure-application-communication-platform.md
+  - url: "https://learn.microsoft.com/azure/notification-hubs/export-modify-registrations-bulk"
+    checked_on: 2026-12-12
     cited_in:
       - architecture/reference-architectures/integration/azure-application-communication-platform.md
   - url: "https://learn.microsoft.com/azure/notification-hubs/notification-hubs-gcm-to-fcm"
@@ -5914,6 +5924,10 @@ candidates:
     checked_on: 2026-12-08
     cited_in:
       - architecture/reference-architectures/data/microsoft-fabric-platform.md
+  - url: "https://learn.microsoft.com/fabric/database/sql/restore"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/reference-architectures/data/microsoft-fabric-platform.md
   - url: "https://learn.microsoft.com/fabric/enterprise/capacity-overage-overview"
     cited_in:
       - architecture/reference-architectures/data/microsoft-fabric-platform.md
@@ -6050,6 +6064,10 @@ candidates:
   - url: "https://learn.microsoft.com/kusto/management/data-export"
     cited_in:
       - architecture/reference-architectures/management/database-watcher-platform.md
+  - url: "https://learn.microsoft.com/kusto/management/data-export/continuous-data-export?view=azure-data-explorer"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/reference-architectures/data/azure-data-explorer-platform.md
   - url: "https://learn.microsoft.com/kusto/management/manage-database-security-roles"
     checked_on: 2026-12-08
     cited_in:

@@ -496,6 +496,18 @@ claims:
     claim: "The Well-Architected Framework has pillars."
     url: https://learn.microsoft.com/azure/well-architected/pillars
     quote: "The Azure Well-Architected Framework pillars drive architectural excellence at the fundamental level of a workload."
+  - id: C125
+    claim: "SQL database item recovery is in preview."
+    url: https://learn.microsoft.com/fabric/admin/retention-recovery
+    quote: "SQL database (preview)"
+  - id: C126
+    claim: "A point-in-time restore creates a new database in the same workspace."
+    url: https://learn.microsoft.com/fabric/database/sql/restore
+    quote: "you create a new SQL database in the same Workspace, from backups."
+  - id: C127
+    claim: "Deleting the source database while restore runs cancels the operation."
+    url: https://learn.microsoft.com/fabric/database/sql/restore
+    quote: "If you delete the database during the restore, the restore operation is canceled."
 unverified:
   - "Recovery steps per item type are documented but not tested."
   - "Sharing, publishing, export, external access and loss prevention setting scope and defaults, other than the Copilot default."
