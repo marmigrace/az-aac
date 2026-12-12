@@ -6,8 +6,8 @@ Choose the network boundary and the assurance you need before using an example.
 | --- | --- | --- |
 | One network | [Virtual Network](virtual-network.md) | The [kit](../../../infra/tests/azure/virtual-network/evidence-2026-12-11.md) tested a network, subnet and security group. Check workload paths separately. |
 | A shared hub | [Hub and spoke](hub-spoke-platform.md) | The [root](../../../infra/terraform/environments/reference-landing-zone/README.md) creates peerings. Verify routes, controls and clients. |
-| Inspected traffic between spokes | [Firewall guidance](firewall-standard.md) | The current forwarding controls block this design. No inspection module or Azure proof exists. |
-| Private service access | [Private Link and DNS](privatelink-standard.md) | The [DNS example](../../../infra/terraform/examples/private-dns-zone/README.md) covers a new zone and explicit links only. Verify the endpoint, client lookup, service access and denials. |
+| Inspected traffic between spokes | [Firewall guidance](firewall-standard.md) | Review the NSG, route table, policy and firewall examples separately. Forwarding is blocked. Effective routing and inspection need live tests. |
+| Private service access | [Private Link and DNS](privatelink-standard.md) | The [DNS](../../../infra/terraform/examples/private-dns-zone/README.md) and [registry endpoint](../../../infra/terraform/examples/private-endpoint/README.md) examples run separately. Verify approval, name resolution, authorised pulls and denials. |
 
 See the [network foundations handover](../../../docs/architecture/network-foundations/README.md) for test scope and integration steps.
 

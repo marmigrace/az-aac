@@ -9,7 +9,7 @@ review_by: '2027-03-13'
 
 Guidance, version 0.1, 13 December 2026. The proposed owner is the network security platform owner.
 The [pattern catalogue](../../pattern-catalogue.md) lists this as `networking-firewall-standard`.
-No Terraform module or root builds this inspection path. It has no saved plan, deployment or Azure test result.
+Four Terraform examples cover parts of the design. No root joins them into an inspection path. There is no saved deployment plan or Azure test result.
 
 ## Use this pattern?
 
@@ -104,7 +104,9 @@ All controls and routes shown are proposed. A new connection from the destinatio
 
 The design assumes a regional hub and two workload spokes.
 **The current foundation blocks this path.** The overlay can record an exception to HUB-STD-007.
-It still rejects spoke-to-spoke flows, and the plan control still denies forwarded traffic.
+If the overlay requests forwarding without an active exception, validation fails.
+With an active exception it returns `BLOCKED` and generates no inputs.
+It also rejects direct spoke-to-spoke flows. The plan control requires a known false value.
 Keep the existing checks in place until the model, engineering inputs and controls agree.
 
 | Dependency or constraint | Provided by | How to check |
@@ -127,13 +129,26 @@ Do not reuse the source-preserving spoke design unchanged.
 The [hub test](../../../infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md) treated enabled forwarding as drift.
 Keep that check and the plan policy in force. The present baseline cannot deploy this path.
 
-The first check runs offline. The remaining steps describe what Engineering needs to demonstrate.
-The current root cannot produce an inspection plan.
+### Review the four components separately
+
+| Offline example | What the mock plan checks | What the network owner must verify |
+| --- | --- | --- |
+| [Network security group](../../../infra/terraform/examples/network-security-group/README.md) | Each allow rule has a flow reference. Lower priority rules deny other traffic to and from named peers. | Check both subnet associations, actual peer coverage, platform traffic and effective rules. |
+| [Route tables](../../../infra/terraform/examples/route-table/README.md) | Two tables point opposite subnet prefixes to the same appliance IP. Gateway route propagation is off. | Check learned routes before any association. Stop if suppressing them would remove a required path. |
+| [Firewall policy](../../../infra/terraform/examples/firewall-policy/README.md) | A standalone Standard policy sets threat intelligence to Deny. It creates no allow rules. | Review the risk decision and required rule collections. The policy alone cannot permit the application flow. |
+| [Azure Firewall](../../../infra/terraform/examples/azure-firewall/README.md) | The Standard firewall uses a supplied policy, dedicated subnet and public IP. | Confirm zone compatibility, address ownership, capacity, logging and running cost. |
+
+### Review the proposed integration
+
+Use the policy ID on the firewall and its private IP as the next hop in both tables.
+The subnet owner maps each table and NSG ID to the correct workload subnet.
+Keep the firewall subnet separate. Check for circular dependencies before connecting
+module outputs. The current root cannot produce this plan. Do not deploy the examples.
 
 1. **Confirm the boundary.** From the repository root, run `python3 scripts/check_overlay.py overlay/example`. Expect `BLOCKED` for missing inputs. Never deploy the synthetic overlay.
 2. **Reconcile the path.** Map each approved flow to both subnet filters, the firewall policy, both [user-defined routes](https://learn.microsoft.com/azure/well-architected/service-guides/azure-firewall) and required peering directions. Reject unowned flows, route gaps and unrelated forwarding changes.
 3. **Check rule order.** Review [Azure Virtual Network Manager security admin rules](https://learn.microsoft.com/azure/virtual-network-manager/concept-security-admins) first. An Always Allow rule can bypass NSG denies. Put narrow approved NSG allows first. Deny other peer traffic by peer prefix before default allows. Preserve approved local and platform traffic (HUB-STD-004).
-4. **Test the NSG component separately.** Give each rule a flow reference. Mock a permitted case. Reject ambiguous priorities, unapproved broad access and missing ownership. Check the planned association. A component pass covers only the tested inputs.
+4. **Test the NSG component separately.** Give each rule a flow reference. Mock a permitted case. Reject ambiguous priorities, unapproved broad access and missing ownership. Check the association in the future integrated plan. A component pass covers only the tested inputs.
 5. **Test the composition offline.** Require failures for a missing return route, a direct bypass, a missing firewall policy and a changed unrelated spoke. Check that the approved case passes without disabling existing controls.
 6. **Save and check the plan.** Record the root, input revision, module versions, policy results and plan digest. Reject unexpected replacements, wider access or unknown route targets. Only the authorised operator may apply that reviewed plan later.
 7. **Test the path in an authorised environment.** Use the cases below. Capture the revision, timestamp, flow ID, expected and observed outcomes and sanitised evidence. Keep private inputs, raw logs and plans outside the public repository.
@@ -195,7 +210,7 @@ The [hub](../../runbooks/hub-spoke-platform.md) and [VNet](../../runbooks/virtua
 ## Gaps and limits
 
 No policy suite, release or Azure test kit proves this inspection path.
-A standalone NSG module would supply local filtering only. It cannot establish firewall traversal, route symmetry, application encryption or recovery.
+The NSG module supplies local filtering only. It cannot establish firewall traversal, route symmetry, application encryption or recovery.
 The region, tier, redundancy, capacity, threat settings, test budget and operational targets require owner decisions.
 
 ## Sources

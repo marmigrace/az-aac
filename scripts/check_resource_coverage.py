@@ -11,7 +11,7 @@ REGISTER = "architecture/resource-coverage.yaml"
 SCHEMA = "resource-coverage.schema.json"
 OUTPUT = "COVERAGE.md"
 CHARTS_DIR = "assets/coverage"
-SINGLE = ("architecture", "module", "supporting_module", "standard", "runbook")
+SINGLE = ("architecture", "module", "standard", "runbook")
 HEADINGS = (
     "Resource", "RA", "Patterns", "Terraform", "Deploy root", "Policy checks",
     "Standard", "ADRs", "Runbook",
@@ -27,10 +27,18 @@ GLOBS = (
 )
 
 
+def supporting_modules(row):
+    """A resource may have several components without an integrated service module."""
+    if row.get("supporting_module"):
+        return [row["supporting_module"]]
+    return row.get("supporting_modules") or []
+
+
 def paths(row):
     for key in SINGLE:
         if row.get(key):
             yield row[key]
+    yield from supporting_modules(row)
     yield from row.get("patterns") or []
     yield from row.get("adrs") or []
 
@@ -45,6 +53,8 @@ def errors(register, root):
         if row.get("architecture") in listed:
             found.append(f"{row['architecture']}: listed more than once")
         for path in paths(row):
+            if path.startswith("infra/terraform/modules/") and path in listed:
+                found.append(f"{path}: listed more than once")
             listed.add(path)
             if not (root / path).exists():
                 found.append(f"{row['name']}: missing {path}")
@@ -67,19 +77,30 @@ def metadata(root, path):
 
 def row_cells(row, coverage, root):
     meta = metadata(root, row["architecture"]) if row.get("architecture") else {}
-    support = row.get("supporting_module")
-    module = row.get("module") or support
-    entries = coverage["services"].get(module.split("modules/")[1], {}) if module else {}
-    example = module and (root / "infra/terraform/examples" / module.rstrip("/").split("/")[-1]).is_dir()
+    support = supporting_modules(row)
+    modules = [row["module"]] if row.get("module") else support
+    policies = [
+        entry for path in modules
+        for entry in coverage["services"].get(path.split("modules/")[1], {}).values()
+    ]
+    examples = sum(
+        (root / "infra/terraform/examples" / path.rstrip("/").split("/")[-1]).is_dir()
+        for path in modules
+    )
+    code, roots = tick(modules), tick(examples)
+    if support:
+        code = "component" if len(support) == 1 else f"{len(support)} components"
+        if examples:
+            roots = "offline" if len(support) == 1 else f"{examples} offline"
     patterns = row.get("patterns") or []
     proof = row.get("azure_proof")
     return [
         row["name"],
         "–" if not row.get("architecture") else "○" if meta.get("outline") else "✓",
         str(len(patterns) or "–"),
-        "component" if support else tick(module),
-        "offline" if support and example else tick(example),
-        "partial" if any(e["status"] != "none" for e in entries.values()) else "–",
+        code,
+        roots,
+        "partial" if any(e["status"] != "none" for e in policies) else "–",
         tick(row.get("standard")),
         str(len(row.get("adrs") or []) or "–"),
         tick(row.get("runbook")),
@@ -106,7 +127,7 @@ def status(row, proof):
         return f"tested in Azure {proof['date']}"
     if row.get("module"):
         return "built, not tested in Azure"
-    if row.get("supporting_module"):
+    if supporting_modules(row):
         return "supporting component only, no service proof"
     if row.get("patterns"):
         return "pattern guidance, no dedicated module"
@@ -151,6 +172,11 @@ SUMMARY_HEADINGS = [
 ]
 
 
+def module_count(cells):
+    """Count components individually. The charts count resources with any code."""
+    return sum(int(c[3].split()[0]) if c[3].endswith(" components") else 1 for c in cells if c[3] != "–")
+
+
 def summary_values(cells):
     def count(column, mark=None):
         return sum(c[column] == mark if mark else c[column] != "–" for c in cells)
@@ -159,7 +185,7 @@ def summary_values(cells):
         str(len(cells)),
         str(count(1, "✓")),
         str(sum(int(c[2]) for c in cells if c[2] != "–")),
-        str(count(3)),
+        str(module_count(cells)),
         str(count(6)),
         str(count(8)),
         str(count(10)),
@@ -239,8 +265,9 @@ def render(register, coverage, root):
         "`python scripts/check_resource_coverage.py --write`. Do not edit by hand.",
         "",
         "✓ present, ○ outline only, – none. Present does not mean complete, reviewed or "
-        "approved. `component` counts a supporting module only. Its `offline` example "
-        "does not deploy the full service. `partial` policy checks are listed in "
+        "approved. Each `component` counts as a module. Its `offline` example covers only that component. "
+        "Charts count each resource once per layer, even if it has several modules. "
+        "`partial` policy checks are listed in "
         "[guardrail coverage](architecture/standards/all-resources/coverage.yaml). Standard is the "
         "[resource standard](architecture/standards/README.md): what you must have and, where "
         "compared, what Microsoft also advises. Ownership and approval are the "
@@ -248,7 +275,7 @@ def render(register, coverage, root):
         "",
         f"**{len(cells)} resources:** {count(1, '✓')} full, {count(1, '○')} outline and "
         f"{count(1, '–')} missing reference architectures, "
-        f"{sum(int(c[2]) for c in cells if c[2] != '–')} patterns, {count(3)} Terraform modules, "
+        f"{sum(int(c[2]) for c in cells if c[2] != '–')} patterns, {module_count(cells)} Terraform modules, "
         f"{count(5)} with policy checks, {count(6)} resource standards, "
         f"{count(8)} runbooks, {count(10)} tested in Azure.",
         "",

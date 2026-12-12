@@ -55,14 +55,14 @@ Follow one Event Hubs requirement from the design to the deployed namespace.
 <!-- coverage-summary:start -->
 | Resources mapped | Reference architectures | Patterns | Terraform modules | Resource standards | Runbooks | Tested in Azure |
 | :--------------: | :---------------------: | :------: | :---------------: | :----------------: | :------: | :-------------: |
-|        74        |            74           |    16    |         12        |         74         |    10    |        9        |
+|        74        |            74           |    16    |         17        |         74         |    10    |        9        |
 
 <sub>Counts as of 13 December 2026, generated from [Coverage](COVERAGE.md) by `python scripts/check_resource_coverage.py --write`. Present does not mean complete, reviewed or approved. Only the Tested in Azure column comes from a recorded Azure test run.</sub>
 <!-- coverage-summary:end -->
 
 The [network handover](docs/architecture/network-foundations/README.md)
-explains what the DNS example covers and why the proposed firewall path
-is blocked. Use the [delivery briefs](docs/architecture/pattern-delivery/README.md)
+links six offline examples for inspection and private registry access.
+The hub still blocks forwarding. Neither end-to-end path has Azure evidence. Use the [delivery briefs](docs/architecture/pattern-delivery/README.md)
 to prepare related patterns and modules in parallel.
 
 <a href="COVERAGE.md">

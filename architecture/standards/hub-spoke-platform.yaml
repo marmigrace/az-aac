@@ -127,7 +127,8 @@ requirements:
       - infra/policy-as-code/opa/vnet/HUB_STD_007.rego
       - infra/policy-as-code/opa/vnet/HUB_STD_007_test.rego
       - infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md
-    gap: "The landing zone input `peering_allow_forwarded_traffic` defaults to false. The Azure test detected and corrected one changed flag. OPA rejects enabled forwarding even for a recorded path. The policy has no exception mechanism. No forwarded path was tested."
+      - scripts/tests/test_check_overlay.py
+    gap: "The landing zone now has the input `peering_allow_forwarded_traffic`. It defaults to false and affects both directions for every spoke. The overlay blocks true even with an exception. OPA rejects enabled forwarding. The Azure test detected and corrected one changed flag. No forwarded path was tested."
 
   - id: HUB-STD-008
     topic: network

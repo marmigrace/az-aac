@@ -73,6 +73,11 @@ resources:
   patterns:
   - architecture/patterns/networking/firewall-standard.md
   standard: architecture/standards/network-security-inspection.yaml
+  supporting_modules:
+  - infra/terraform/modules/networking/network-security-group
+  - infra/terraform/modules/networking/route-table
+  - infra/terraform/modules/networking/firewall-policy
+  - infra/terraform/modules/networking/azure-firewall
 - name: Private connectivity (Private Link, DNS)
   domain: Networking
   deployable: true
@@ -85,7 +90,9 @@ resources:
   patterns:
   - architecture/patterns/networking/privatelink-standard.md
   standard: architecture/standards/private-connectivity.yaml
-  supporting_module: infra/terraform/modules/networking/private-dns-zone
+  supporting_modules:
+  - infra/terraform/modules/networking/private-dns-zone
+  - infra/terraform/modules/networking/private-endpoint
 - name: Hybrid connectivity (incl. ExpressRoute)
   domain: Networking
   deployable: true

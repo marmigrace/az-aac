@@ -1,6 +1,9 @@
 import copy
 import datetime
+import json
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -161,12 +164,60 @@ def test_turning_on_forwarded_traffic_without_an_exception_fails(index):
     assert has(fails, "weakening: peering.allow_forwarded_traffic")
 
 
-def test_an_active_exception_allows_forwarded_traffic(index):
+@pytest.mark.parametrize("requested", [False, True])
+def test_recording_an_exception_cannot_enable_forwarding(index, monkeypatch, requested):
     def edit(o):
-        o["peering"]["allow_forwarded_traffic"] = True
+        o["peering"]["allow_forwarded_traffic"] = requested
         o["exceptions"].append(dict(o["exceptions"][0], id="ORG-EXC-002", applies_to="HUB-STD-007"))
-    fails, blocks = run(index, changed(edit))
-    assert (fails, blocks) == ([], [])
+    fixture = ROOT / "overlay/synthetic"
+    monkeypatch.setattr(check, "load_yaml", lambda path: (
+        changed(edit) if path == fixture / "organisation.yaml" else load_yaml(path)
+    ))
+    status, messages, files = check.evaluate(fixture, index, AS_OF)
+    if requested:
+        assert status == "BLOCKED" and files is None
+        assert has(messages, "HUB-STD-007 exception ORG-EXC-002")
+        assert has(messages, "plan policy requires false")
+    else:
+        assert (status, messages) == ("VALID", [])
+        assert json.loads(files["terraform.tfvars.json"])["peering_allow_forwarded_traffic"] is False
+        assert "ORG-EXC-002" in files["effective-design.json"]
+
+
+@pytest.mark.skipif(not shutil.which("opa"), reason="The peering policy needs OPA")
+def test_synthetic_peering_settings_match_the_plan_policy(index):
+    """Check the settings against the real policy, using synthetic changes, not a live plan."""
+    status, _, files = check.evaluate(ROOT / "overlay/synthetic", index, AS_OF)
+    assert status == "VALID"
+    inputs = json.loads(files["terraform.tfvars.json"])
+    setting = inputs["peering_allow_forwarded_traffic"]
+    assert setting is False
+    changes = [
+        {
+            "mode": "managed", "type": "azurerm_virtual_network_peering",
+            "address": f'azurerm_virtual_network_peering.{direction}["{spoke}"]',
+            "change": {"actions": ["create"], "after": {"allow_forwarded_traffic": setting},
+                       "after_unknown": {}},
+        }
+        for spoke in inputs["spokes"] for direction in ("hub_to_spoke", "spoke_to_hub")
+    ]
+    assert len(changes) == 4
+
+    def denied():
+        result = subprocess.run(
+            ["opa", "eval", "--stdin-input", "--format=raw", "--data",
+             str(ROOT / "infra/policy-as-code/opa/vnet/HUB_STD_007.rego"),
+             "data.vnet.guardrails.deny"],
+            input=json.dumps({"resource_changes": changes}), text=True, capture_output=True, check=True,
+        )
+        return json.loads(result.stdout)
+
+    assert denied() == []
+    for change in changes:
+        change["change"]["after"]["allow_forwarded_traffic"] = True
+        violations = denied()
+        assert len(violations) == 1 and change["address"] in violations[0]
+        change["change"]["after"]["allow_forwarded_traffic"] = False
 
 
 def test_a_relationship_the_terraform_root_cannot_build_fails(index):

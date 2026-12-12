@@ -26,7 +26,9 @@ requirements:
     basis: "our-choice"
     waf: ["SE:04","SE:06"]
     source: "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview"
-    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+    proven_by:
+      - infra/terraform/modules/networking/network-security-group/tests/baseline.tftest.hcl
+    gap: "The mock plan checks the rule scope and its flow reference. The owner still needs to reconcile each rule with the approved matrix and check effective subnet and interface rules."
   - id: NSI-STD-003
     topic: "network"
     level: "must"
@@ -36,7 +38,9 @@ requirements:
     basis: "our-choice"
     waf: ["SE:06","SE:11"]
     source: "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview"
-    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+    proven_by:
+      - infra/terraform/modules/networking/network-security-group/tests/baseline.tftest.hcl
+    gap: "The mock plan checks explicit denials for the named peer ranges. Verify subnet association, wider network rules, required platform flows and fresh connections in Azure."
   - id: NSI-STD-004
     topic: "network"
     level: "must"
@@ -47,7 +51,9 @@ requirements:
     waf: ["SE:06","RE:02"]
     source: "https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-firewall"
     when: "Inspection is required."
-    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+    proven_by:
+      - infra/terraform/modules/networking/route-table/tests/baseline.tftest.hcl
+    gap: "The mock plan checks the destination prefix and appliance next hop. The subnet owner must attach both tables and verify effective routes, peering and actual traversal."
   - id: NSI-STD-005
     topic: "network"
     level: "must"
@@ -57,7 +63,9 @@ requirements:
     basis: "our-choice"
     waf: ["SE:06","RE:02"]
     when: "Stateful inspection is required."
-    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+    proven_by:
+      - infra/terraform/modules/networking/route-table/tests/baseline.tftest.hcl
+    gap: "The paired tables model a return path to the same appliance address. Verify both effective paths and correlate a fresh session with firewall logs before claiming symmetry."
   - id: NSI-STD-006
     topic: "network"
     level: "must"
@@ -106,7 +114,9 @@ requirements:
     basis: "our-choice"
     waf: ["RE:04","RE:05","PE:02"]
     when: "Traffic uses shared inspection."
-    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+    proven_by:
+      - infra/terraform/modules/networking/azure-firewall/tests/baseline.tftest.hcl
+    gap: "The mock plan checks only a Standard virtual network firewall in the chosen region. The owner must verify zone support, address compatibility, capacity and failover against agreed scenarios."
   - id: NSI-STD-011
     topic: "recovery"
     level: "must"
@@ -144,7 +154,9 @@ requirements:
     basis: "our-choice"
     waf: ["SE:08","SE:10"]
     when: "The inspection service offers applicable threat protection."
-    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+    proven_by:
+      - infra/terraform/modules/networking/firewall-policy/tests/baseline.tftest.hcl
+    gap: "The mock plan checks the Standard policy threat intelligence mode. The security owner still needs a risk decision, an attached policy, observed logs and a controlled test."
   - id: NSI-STD-015
     topic: "lifecycle"
     level: "must"

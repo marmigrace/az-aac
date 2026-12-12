@@ -12,6 +12,9 @@ review_by: 2027-06-08
 This is guidance for a shared platform that filters and inspects network traffic
 in Azure. It is not deployable. The virtual network module can attach an
 existing route table. It creates neither the routes nor a firewall.
+The [inspection pattern](../../patterns/networking/firewall-standard.md)
+links separate NSG, route, firewall policy and firewall examples.
+The landing zone has no inspection path and the plan policy blocks forwarding.
 
 Use it if your traffic crosses a trust boundary and an approved flow needs a
 network control or inspection. It is not for application authorisation, ingress
@@ -465,7 +468,7 @@ Cost drivers:
 | Requirement ID | Pattern and component | Deployment root | Inputs, dependencies and version | Validation evidence, status and owner |
 | --- | --- | --- | --- | --- |
 | NSI-REQ-001, 005 | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md), network dependency only. | [Single-service root](../../../infra/terraform/examples/virtual-network/README.md). | Existing resource group, approved address allocation and tags. Terraform 1.9 to below 2.0, AzAPI ~> 2.12 and AzureRM 4.11 to below 5.0 per root. | [Azure test](../../../infra/tests/azure/virtual-network/evidence-2026-12-11.md) detected and fixed default outbound access drift. It did not test inspection. |
-| NSI-REQ-001–005 | Firewall, route, policy and telemetry integration components not established. | [Landing-zone root](../../../infra/terraform/environments/reference-landing-zone/README.md) builds the peered topology only. | Approved scope, flow matrix and protected backend. State owner, locking, backup and recovery TBD. | [Azure test](../../../infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md) built one hub, two spokes and four peerings. It did not test inspection. |
+| NSI-REQ-001–005 | [Four isolated examples](../../patterns/networking/firewall-standard.md#review-the-four-components-separately) cover filtering, routing, policy and firewall configuration. Integration and telemetry remain open. | [Landing-zone root](../../../infra/terraform/environments/reference-landing-zone/README.md) builds the peered topology only. | Approved scope, flow matrix and protected backend. State owner, locking, backup and recovery TBD. | [Azure test](../../../infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md) built one hub, two spokes and four peerings. It did not test inspection. |
 
 The [module inputs](../../../infra/terraform/modules/networking/virtual-network/variables.tf)
 accept `route_table_id`, `nat_gateway_id` and `network_security_group_id`

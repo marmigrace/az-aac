@@ -147,6 +147,56 @@ services:
       opa: infra/policy-as-code/opa/acr/GR_003.rego
       opa_test: infra/policy-as-code/opa/acr/acr_test.rego
       azure_policy: infra/policy-as-code/azure-policy/acr/GR-003-acr-tags.json
+  networking/azure-firewall:
+    GR-001:
+      status: none
+      gaps: No policy verifies the firewall subnet, address, policy binding or effective traffic path.
+    GR-002:
+      status: none
+      gaps: Verify application transport separately. This firewall profile supplies no TLS inspection.
+    GR-003:
+      status: none
+      gaps: Terraform checks tag inputs. No dedicated policy verifies the tags or approved values.
+  networking/firewall-policy:
+    GR-001:
+      status: none
+      gaps: No policy checks rule collections, enforcement or traffic. Threat intelligence alone does not grant or verify access.
+    GR-002:
+      status: none
+      gaps: No policy checks application encryption or transport requirements.
+    GR-003:
+      status: none
+      gaps: Terraform checks tag inputs. No dedicated policy verifies the tags or approved values.
+  networking/network-security-group:
+    GR-001:
+      status: none
+      gaps: No policy compares the planned rules with authorised flows or checks effective access after association.
+    GR-002:
+      status: none
+      gaps: Filtering by address and port cannot verify encrypted transport.
+    GR-003:
+      status: none
+      gaps: Terraform checks tag inputs. No dedicated policy verifies the tags or approved values.
+  networking/private-endpoint:
+    GR-001:
+      status: none
+      gaps: No policy checks target authorisation, approval, DNS records, client routes or public access on the registry.
+    GR-002:
+      status: none
+      gaps: Check the registry TLS settings and the actual client connection separately.
+    GR-003:
+      status: none
+      gaps: Terraform checks tag inputs. No dedicated policy verifies the tags or approved values.
+  networking/route-table:
+    GR-001:
+      status: none
+      gaps: No policy checks table associations, effective paths, forwarding or bypass routes.
+    GR-002:
+      status: none
+      gaps: Routing cannot verify the transport protocol or encryption.
+    GR-003:
+      status: none
+      gaps: Terraform checks tag inputs. No dedicated policy verifies the tags or approved values.
   networking/private-dns-zone:
     GR-001:
       status: none

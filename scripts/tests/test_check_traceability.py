@@ -144,29 +144,29 @@ def test_a_module_with_tests_but_missing_steps_stays_pending(monkeypatch, capsys
 
 def test_supporting_modules_prove_only_named_prerequisites():
     """Supporting code must trace to a real plan assertion without claiming a whole requirement."""
+    from check_resource_coverage import supporting_modules
+
     register = check.load_yaml(check.ROOT / "architecture/resource-coverage.yaml")
     for row in register["resources"]:
-        module = row.get("supporting_module")
-        if not module:
-            continue
-        standard = check.load_yaml(check.ROOT / row["standard"])
-        assert not check.sets(standard, module), "Use a primary module for set_by requirements"
-        claims = [
-            (req, path)
-            for req in check.requirements(standard)
-            for path in req.get("proven_by", [])
-            if path.startswith(module + "/tests/") and path.endswith(".tftest.hcl")
-        ]
-        assert claims, f"{module} needs evidence for its part of the service"
-        for req, path in claims:
-            assert req.get("gap"), f"{req['id']} must describe the outstanding service check"
-            tests = check.text(path)
-            assert not check.input_only(tests)
-            prefix = check.runs_name(req["id"]) + "_"
-            assert any(
-                name.startswith(prefix) and "expect_failures" not in body and "command = plan" in body
-                for name, body in check.blocks(tests).items()
-            ), f"{path} needs a positive plan assertion for {req['id']}"
+        for module in supporting_modules(row):
+            standard = check.load_yaml(check.ROOT / row["standard"])
+            assert not check.sets(standard, module), "Use a primary module for set_by requirements"
+            claims = [
+                (req, path)
+                for req in check.requirements(standard)
+                for path in req.get("proven_by", [])
+                if path.startswith(module + "/tests/") and path.endswith(".tftest.hcl")
+            ]
+            assert claims, f"{module} needs evidence for its part of the service"
+            for req, path in claims:
+                assert req.get("gap"), f"{req['id']} must describe the outstanding service check"
+                tests = check.text(path)
+                assert not check.input_only(tests)
+                prefix = check.runs_name(req["id"]) + "_"
+                assert any(
+                    name.startswith(prefix) and "expect_failures" not in body and "command = plan" in body
+                    for name, body in check.blocks(tests).items()
+                ), f"{path} needs a positive plan assertion for {req['id']}"
 
 
 @pytest.mark.skipif(not shutil.which("terraform"), reason="Private DNS input validation needs Terraform")

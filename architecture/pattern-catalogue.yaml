@@ -279,6 +279,11 @@ patterns:
     reference_architecture: architecture/reference-architectures/networking/network-security-inspection-platform.md
     pattern_doc: architecture/patterns/networking/firewall-standard.md
     terraform_root: null
+    component_roots:
+    - infra/terraform/examples/network-security-group
+    - infra/terraform/examples/route-table
+    - infra/terraform/examples/firewall-policy
+    - infra/terraform/examples/azure-firewall
     maturity: guidance
     context: Shared network controls and inspection between platform and consumer trust boundaries.
     problem: It defines forward and return routes, subnet rules, firewall checks and ownership.
@@ -287,8 +292,8 @@ patterns:
       or direct path. It does not replace application, identity or endpoint security.
     needs: [networking-hubspoke-standard, networking-vnet-standard]
     you_supply: [Approved flow matrix, Route ownership, Inspection and recovery requirements]
-    notes: The current hub rejects forwarding and has no inspection root. Resolve the policy
-      and routing design before building. Validate traffic in both directions and assess shared cost.
+    notes: Test the four components separately. The hub blocks forwarding and has no inspection
+      root. Agree policy, peering directions and routing before testing traffic or incurring cost.
     sources:
     - https://learn.microsoft.com/en-us/azure/firewall/overview
     - https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview
@@ -297,7 +302,10 @@ patterns:
     need: To reach Azure services privately with working DNS
     reference_architecture: architecture/reference-architectures/networking/private-service-connectivity-platform.md
     pattern_doc: architecture/patterns/networking/privatelink-standard.md
-    terraform_root: infra/terraform/examples/private-dns-zone
+    terraform_root: null
+    component_roots:
+    - infra/terraform/examples/private-dns-zone
+    - infra/terraform/examples/private-endpoint
     maturity: guidance
     context: Shared private endpoint and DNS integration between consumer networks and supported
       services.
@@ -309,10 +317,10 @@ patterns:
       a documented exception. Service-specific needs may favour service endpoints or another design.
     needs:
     - networking-vnet-standard
-    you_supply: [New private zone name, Existing resource group, Optional network IDs, Tags]
-    notes: The offline Terraform example covers a new DNS zone and selected links only.
-      Use an existing zone through its owner. The example supplies no endpoint, resolver or backend.
-      Verify the target service and each client path separately.
+    you_supply: [Zone owner and ID or new zone name, Registry and subnet IDs, Existing resource group, Tags]
+    notes: One example creates a new DNS zone and links. The other requests a manual registry
+      endpoint with an existing zone. Check ownership before use. Verify approval, public access,
+      the resolver and each client path separately.
     sources:
     - https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns
     - https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns-integration

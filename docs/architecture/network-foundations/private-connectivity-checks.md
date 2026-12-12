@@ -2,10 +2,15 @@
 
 **Review for the network and registry teams • 13 December 2026 • [az-aac e70659c](https://github.com/marmigrace/az-aac/tree/e70659cee1b70178e34299d2975d4e451c4d9e47)**
 
-Start with the [Private DNS module](../../../infra/terraform/modules/networking/private-dns-zone/README.md).
-It creates one new Domain Name System (DNS) zone and links selected virtual networks (VNets).
-The service team still needs an approved endpoint, a zone group, network security group (NSG) rules
-where applicable, an authorised client and monitoring. Test both login and image transfer.
+The inventory and evidence table describe the pinned revision above.
+Since that baseline, the [Private DNS module](../../../infra/terraform/modules/networking/private-dns-zone/README.md)
+can create one new Domain Name System (DNS) zone and link selected virtual networks (VNets).
+The separate [registry endpoint example](../../../infra/terraform/examples/private-endpoint/README.md)
+requests manual approval and supplies a zone group for an existing zone ID.
+Review its [mock assertions](../../../infra/terraform/modules/networking/private-endpoint/tests/baseline.tftest.hcl)
+for the registry target, manual request and single zone group. The service team still needs
+approval, effective network security group (NSG) rules where applicable, a private client
+and monitoring. Test both login and image transfer.
 
 The [offline example](../../../infra/terraform/examples/private-dns-zone/README.md)
 does not manage existing zones. Give an existing zone ID to the endpoint owner.

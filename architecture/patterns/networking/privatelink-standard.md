@@ -11,7 +11,7 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status and version | Design, 0.2. Guidance with a DNS-only example. The private path has no integrated policy checks or Azure proof. |
+| Status and version | Design, 0.2. Guidance with separate DNS and registry endpoint examples. The private path has no integrated policy checks or Azure proof. |
 | Catalogue name | `networking-privatelink-standard` |
 | Domain | Networking; dependencies on security, management and governance |
 | Owner | Network platform owner (recommended role; not appointed) |
@@ -262,8 +262,8 @@ unless a source is cited.
 
 ### Operator inputs
 
-No golden component or deployment entrypoint exists. The
-adopting organisation supplies these values.
+The two offline examples leave integration to the adopting organisation.
+Supply these values before reviewing a deployment plan.
 
 | Input | Baseline or constraint |
 | --- | --- |
@@ -412,7 +412,17 @@ creates one new zone and resolution links for the named networks. The
 uses AzureRM 4.81.0. It has no backend. Do not apply it as supplied.
 The module validates mandatory tag inputs. No policy covers the zone or links.
 
-The service owner supplies the endpoint and zone group. Microsoft's
+The [endpoint module](../../../infra/terraform/modules/networking/private-endpoint/README.md)
+requests manual approval for one Azure Container Registry connection and
+binds a zone group to the supplied `privatelink.azurecr.io` zone ID.
+The [endpoint example](../../../infra/terraform/examples/private-endpoint/README.md)
+uses the same provider version as the DNS example. Check the approved
+inventory and state owners before setting `ownership_confirmed`.
+The flag records a caller decision. It cannot check for other owners.
+The registry owner approves the request separately. Verify public access,
+actual DNS records, allowed clients and denied access before accepting the path.
+
+Microsoft's
 [Terraform quickstart](https://learn.microsoft.com/azure/private-link/create-private-endpoint-terraform)
 shows those components together. Check for existing endpoint ownership
 before proposing a separate deployment. Use the [private registry checks](../../../docs/architecture/network-foundations/private-connectivity-checks.md)
@@ -455,7 +465,7 @@ All gates are open.
 | PLS-OPEN-001 | Agree requirements, service contract, targets and owners. | Platform owner |
 | PLS-OPEN-002 | Verify SKUs or tiers, prices, service level, retirements and the per-subscription limit. The retirement search was not exhaustive. | Evidence verifier |
 | PLS-OPEN-003 | Check Azure DNS Private Resolver limits, regions and cost before choosing a forwarder. | Network owner |
-| PLS-OPEN-004 | Validate the DNS example and assess the verified module. Review endpoint ownership, guardrail controls and the required subnet policy input. | Engineering and policy owners |
+| PLS-OPEN-004 | Review both examples, endpoint ownership, guardrail controls and the required subnet policy input. Test the integrated path. | Engineering and policy owners |
 | PLS-OPEN-005 | Decide alerting for connection state and resolution failures; write a runbook. | Operations owner |
 | PLS-OPEN-006 | Verify forwarding target, inspection routes, default rules, flow logging, role actions, target restriction by policy and the regional DNS choice. | Evidence verifier and network owner |
 
