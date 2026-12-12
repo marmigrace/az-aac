@@ -1,0 +1,144 @@
+# Canonical version 2 guidance, pending independent acceptance.
+# Scope: Regional Network Watcher instances, VNet flow logs, connection monitoring and incident diagnostics. Destination controls belong to Azure Monitor and storage standards.
+# sources_checked records sampled primary-source review only. Full coverage remains open.
+version: 2
+resource: "Network Watcher"
+sources_checked: '2026-12-13'
+review_by: '2027-03-13'
+
+requirements:
+  - id: NW-STD-001
+    topic: "network"
+    level: "must"
+    statement: "Enable Network Watcher in each region where monitored networks require it."
+    rationale: "Without the regional instance diagnostic capabilities are unavailable."
+    verify: "Inventory regions and inspect instances and automatic enablement."
+    basis: "our-choice"
+    waf: ["SE:06","RE:02"]
+    source: "https://learn.microsoft.com/en-us/azure/network-watcher/network-watcher-create"
+    gap: "Scope: Regional Network Watcher instances, VNet flow logs, connection monitoring and incident diagnostics. Destination controls belong to Azure Monitor and storage standards. Sampled source review only. Full factual review, independent acceptance and implementation verification remain open."
+  - id: NW-STD-002
+    topic: "network"
+    level: "must"
+    statement: "Configure virtual network flow logs for supported networks as required by VNET-STD-004."
+    rationale: "Missing records limit investigation."
+    verify: "Inspect scope and destination and verify representative allowed and denied traffic records."
+    basis: "our-choice"
+    waf: ["SE:06","OE:07"]
+    source: "https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-overview"
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: NW-STD-003
+    topic: "network"
+    level: "must"
+    statement: "Record flow log coverage limitations for monitored traffic paths."
+    rationale: "A flow log does not prove every protocol or endpoint is observed."
+    verify: "Compare supported traffic, precedence and records with the approved flow matrix."
+    basis: "our-choice"
+    waf: ["SE:06","RE:02"]
+    source: "https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-overview"
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: NW-STD-004
+    topic: "identity"
+    level: "must"
+    statement: "Restrict flow record access to approved network and security readers."
+    rationale: "Network metadata exposes service relationships."
+    verify: "Review watcher, storage and analytics roles and test denied access."
+    basis: "our-choice"
+    waf: ["SE:05","SE:03"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: NW-STD-005
+    topic: "identity"
+    level: "must"
+    statement: "Restrict packet capture to separately approved time-limited diagnostic roles."
+    rationale: "Captures may include sensitive payloads."
+    verify: "Inspect approval, activation period, host scope and reader roles."
+    basis: "our-choice"
+    waf: ["SE:05"]
+    when: "Packet capture is used."
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: NW-STD-006
+    topic: "encryption"
+    level: "must"
+    statement: "Protect flow logs and captures with approved destination encryption."
+    rationale: "Diagnostic data can reveal sensitive content."
+    verify: "Verify transport, storage encryption and access against the destination standard."
+    basis: "our-choice"
+    waf: ["SE:07","SE:03"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: NW-STD-007
+    topic: "resilience"
+    level: "must"
+    statement: "Configure continuous monitoring for agreed critical network paths."
+    rationale: "On-demand diagnostics cannot detect failures between investigations."
+    verify: "Test Connection Monitor or an approved equivalent from actual clients, including failure criteria."
+    basis: "our-choice"
+    waf: ["RE:07","PE:04"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: NW-STD-008
+    topic: "recovery"
+    level: "must"
+    statement: "Rehearse reconstruction of regional diagnostic configuration from reviewed records."
+    rationale: "Deleting the regional instance can remove resources and history."
+    verify: "Rebuild in isolation and verify replacement flow logs and monitoring."
+    basis: "our-choice"
+    waf: ["RE:09"]
+    source: "https://learn.microsoft.com/en-us/azure/network-watcher/network-watcher-create"
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: NW-STD-009
+    topic: "monitoring"
+    level: "must"
+    statement: "Test arrival of new flow records after storage or logging changes."
+    rationale: "An enabled log may not deliver usable records."
+    verify: "Generate approved test traffic and inspect fresh destination records."
+    basis: "our-choice"
+    waf: ["OE:07","RE:10"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: NW-STD-010
+    topic: "monitoring"
+    level: "should"
+    statement: "Alert on missing expected telemetry where the monitoring design supports it."
+    rationale: "Silent collection failure leaves evidence gaps."
+    verify: "Test a missing-record alarm using an approved monitoring method."
+    basis: "our-choice"
+    waf: ["OE:07","RE:10"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: NW-STD-011
+    topic: "threat"
+    level: "must"
+    statement: "Limit packet capture content and retention to the approved diagnostic purpose."
+    rationale: "Captures may retain confidential data beyond an incident."
+    verify: "Review filter, scope, duration, handling and deletion record."
+    basis: "our-choice"
+    waf: ["SE:03","SE:10"]
+    when: "Packet capture is used."
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: NW-STD-012
+    topic: "lifecycle"
+    level: "must"
+    statement: "Move legacy NSG flow logging to virtual network flow logs before retirement."
+    rationale: "Azure will remove retired logging resources."
+    verify: "Inventory legacy logs, approve migration and verify replacement collection before retirement."
+    basis: "our-choice"
+    waf: ["OE:11","SE:10"]
+    source: "https://learn.microsoft.com/en-us/azure/network-watcher/nsg-flow-logs-migrate"
+    when: "Legacy NSG flow logs remain."
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: NW-STD-013
+    topic: "change"
+    level: "must"
+    statement: "Require explicit approval before deleting a regional Network Watcher instance."
+    rationale: "Deleting the instance removes diagnostic resources and historical data without undo."
+    verify: "Inventory affected logs, captures, monitors and alerts. Preserve required records and obtain owner approval."
+    basis: "our-choice"
+    waf: ["OE:11","RE:09"]
+    source: "https://learn.microsoft.com/en-us/azure/network-watcher/network-watcher-create"
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: NW-STD-014
+    topic: "cost"
+    level: "should"
+    statement: "Review logging and analytics usage against [your: network monitoring budget]."
+    rationale: "Duplicate collection and excess retention increase charges."
+    verify: "Compare network scope, volumes, retention, monitoring frequency and storage costs."
+    basis: "our-choice"
+    waf: ["CO:02","CO:03","PE:02"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."

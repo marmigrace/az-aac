@@ -1,0 +1,149 @@
+# Canonical version 2 guidance, pending independent acceptance.
+# Scope: Azure subscription and resource-level posture assessment and workload threat protection. Multicloud connectors are outside scope.
+# sources_checked records sampled primary-source review only. Full coverage remains open.
+version: 2
+resource: "Defender for Cloud"
+sources_checked: '2026-12-13'
+review_by: '2027-03-13'
+
+requirements:
+  - id: CSP-STD-001
+    topic: "network"
+    level: "must"
+    statement: "Record approved paths for security data collection and export."
+    rationale: "Blocked or overbroad paths can break collection or expose evidence."
+    verify: "Inspect collector and destination connectivity, exceptions and representative path tests."
+    basis: "our-choice"
+    waf: ["SE:06","RE:02"]
+    gap: "Scope: Azure subscription and resource-level posture assessment and workload threat protection. Multicloud connectors are outside scope. Sampled source review only. Full factual review, independent acceptance and implementation verification remain open."
+  - id: CSP-STD-002
+    topic: "identity"
+    level: "must"
+    statement: "Restrict security plan and assessment configuration to authorised roles."
+    rationale: "Excess permissions can disable protection."
+    verify: "Review direct and inherited administration, security reader and remediation roles."
+    basis: "our-choice"
+    waf: ["SE:05"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: CSP-STD-003
+    topic: "identity"
+    level: "must"
+    statement: "Give automated remediation only the permissions required for approved actions."
+    rationale: "An overprivileged identity may change unrelated resources."
+    verify: "Review actions and scope and test a denied out-of-scope operation."
+    basis: "our-choice"
+    waf: ["SE:05","OE:10"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: CSP-STD-004
+    topic: "encryption"
+    level: "must"
+    statement: "Protect exported security records under the destination encryption baseline."
+    rationale: "Findings may contain sensitive resource details."
+    verify: "Verify transport, storage encryption and scoped destination access."
+    basis: "our-choice"
+    waf: ["SE:07","SE:03"]
+    when: "Findings or alerts are exported."
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: CSP-STD-005
+    topic: "resilience"
+    level: "must"
+    statement: "Test alert delivery against [your: security response availability target]."
+    rationale: "A disrupted export can conceal active incidents."
+    verify: "Record delivery failure detection, alternative routing and measured recovery."
+    basis: "our-choice"
+    waf: ["RE:04","RE:10"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: CSP-STD-006
+    topic: "recovery"
+    level: "must"
+    statement: "Rehearse recovery of security plan and notification configuration."
+    rationale: "Accidental configuration changes can leave resources unprotected."
+    verify: "Recover reviewed configuration and verify coverage and sample alert delivery."
+    basis: "our-choice"
+    waf: ["RE:09","OE:11"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: CSP-STD-007
+    topic: "monitoring"
+    level: "must"
+    statement: "Review the assessed resource inventory against the approved scope."
+    rationale: "An enabled subscription does not prove every resource is assessed."
+    verify: "Compare subscriptions, resource types, assessment freshness and exclusions."
+    basis: "our-choice"
+    waf: ["OE:07","SE:10"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: CSP-STD-008
+    topic: "monitoring"
+    level: "must"
+    statement: "Test alert routing with representative sample alerts."
+    rationale: "An enabled plan does not demonstrate responder receipt."
+    verify: "Record sample alert arrival at the accountable incident queue."
+    basis: "our-choice"
+    waf: ["OE:07","SE:10"]
+    source: "https://learn.microsoft.com/en-us/azure/defender-for-cloud/alert-validation"
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: CSP-STD-009
+    topic: "threat"
+    level: "must"
+    statement: "Enable foundational posture assessment across approved Azure subscriptions."
+    rationale: "Unassessed assets may retain unknown weaknesses."
+    verify: "Inspect effective assessment and approved exclusions."
+    basis: "our-choice"
+    waf: ["SE:01","SE:10"]
+    source: "https://learn.microsoft.com/en-us/azure/defender-for-cloud/connect-azure-subscription"
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: CSP-STD-010
+    topic: "threat"
+    level: "must"
+    statement: "Enable applicable workload protection plans required by the resource security baseline."
+    rationale: "Foundational posture assessment alone does not provide runtime threat detection."
+    verify: "Review each workload and plan capability against effective coverage or approved exceptions."
+    basis: "our-choice"
+    waf: ["SE:08","SE:10"]
+    source: "https://learn.microsoft.com/en-us/azure/defender-for-cloud/connect-azure-subscription"
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: CSP-STD-011
+    topic: "threat"
+    level: "must"
+    statement: "Assign an accountable owner to every material security finding."
+    rationale: "Detected weaknesses can remain unresolved."
+    verify: "Inspect severity, target response, remediation and approved risk disposition."
+    basis: "our-choice"
+    waf: ["SE:12","OE:08"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: CSP-STD-012
+    topic: "lifecycle"
+    level: "must"
+    statement: "Review plan coverage and agent compatibility before changing protection."
+    rationale: "A plan change may remove capabilities or introduce dependencies."
+    verify: "Record supported workload, region, feature and affected coverage."
+    basis: "our-choice"
+    waf: ["OE:11","PE:03"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: CSP-STD-013
+    topic: "change"
+    level: "must"
+    statement: "Require security approval before disabling protection or suppressing findings."
+    rationale: "Unreviewed suppression can hide threats."
+    verify: "Inspect approval, expiry and post-change coverage checks."
+    basis: "our-choice"
+    waf: ["OE:11","SE:10"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: CSP-STD-014
+    topic: "cost"
+    level: "must"
+    statement: "Record cost approval before enabling a paid protection plan."
+    rationale: "Trial limits and immediate charges can start billing."
+    verify: "Review plan, usage limits, charge triggers including Storage malware scanning and budget owner."
+    basis: "our-choice"
+    waf: ["CO:02","CO:04"]
+    source: "https://learn.microsoft.com/en-us/azure/defender-for-cloud/connect-azure-subscription"
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: CSP-STD-015
+    topic: "cost"
+    level: "should"
+    statement: "Review protection charges against [your: security budget]."
+    rationale: "Duplicate or unintended coverage increases cost."
+    verify: "Compare billed usage, asset inventory and selected plans."
+    basis: "our-choice"
+    waf: ["CO:03","CO:07","PE:02"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."

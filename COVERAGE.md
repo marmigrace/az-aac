@@ -4,7 +4,7 @@ Generated from [architecture/resource-coverage.yaml](architecture/resource-cover
 
 ✓ present, ○ outline only, – none. Present does not mean complete, reviewed or approved. `partial` policy checks are listed in [guardrail coverage](architecture/standards/all-resources/coverage.yaml). Standard is the [resource standard](architecture/standards/README.md): what you must have and, where compared, what Microsoft also advises. Ownership and approval are the adopting organisation's, so they are not tracked here.
 
-**74 resources:** 74 full, 0 outline and 0 missing reference architectures, 15 patterns, 11 Terraform modules, 10 with policy checks, 23 resource standards, 10 runbooks, 9 tested in Azure.
+**74 resources:** 74 full, 0 outline and 0 missing reference architectures, 15 patterns, 11 Terraform modules, 10 with policy checks, 30 resource standards, 10 runbooks, 9 tested in Azure.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/coverage/summary-dark.svg">
@@ -71,7 +71,7 @@ The programme is the set of platform and technology topics agreed for delivery o
 | Bastion | ✓ | – | – | – | – | ✓ | – | – | – | – |
 | NAT Gateway | ✓ | – | – | – | – | ✓ | – | – | – | – |
 | Virtual WAN | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| DDoS Protection | ✓ | – | – | – | – | – | – | – | – | – |
+| DDoS Protection | ✓ | – | – | – | – | ✓ | – | – | – | – |
 
 ## Containers
 
@@ -150,8 +150,8 @@ The programme is the set of platform and technology topics agreed for delivery o
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | Identity and access (incl. managed identities) | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | 2026-12-11 |
 | Secrets and keys (Key Vault) | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | 2026-12-11 |
-| Defender for Cloud | ✓ | – | – | – | – | – | – | – | – | – |
-| Entra External ID | ✓ | – | – | – | – | – | – | – | – | – |
+| Defender for Cloud | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| Entra External ID | ✓ | – | – | – | – | ✓ | – | – | – | – |
 
 ## Management
 
@@ -159,10 +159,10 @@ The programme is the set of platform and technology topics agreed for delivery o
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | Azure Monitor (incl. Application Insights) | ✓ | 1 | ✓ | – | – | ✓ | – | ✓ | 2026-12-10 | – |
 | Log Analytics workspace | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | 2026-12-11 |
-| Backup | ✓ | – | – | – | – | – | – | – | – | – |
-| Site Recovery | ✓ | – | – | – | – | – | – | – | – | – |
-| Network Watcher | ✓ | – | – | – | – | – | – | – | – | – |
-| Automation | ✓ | – | – | – | – | – | – | – | – | – |
+| Backup | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| Site Recovery | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| Network Watcher | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| Automation | ✓ | – | – | – | – | ✓ | – | – | – | – |
 | Chaos Studio | ✓ | – | – | – | – | – | – | – | – | – |
 | Portal dashboards | ✓ | – | – | – | – | – | – | – | – | – |
 | Database watcher (retiring) | ✓ | – | – | – | – | – | – | – | – | – |

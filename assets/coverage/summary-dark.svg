@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="628" viewBox="0 0 1200 628" role="img" aria-labelledby="title desc">
 <title id="title">Coverage by layer</title>
-<desc id="desc">74 of 74 resources have reference architecture; 15 of 74 resources have pattern; 23 of 74 resources have resource standard; 11 of 74 resources have terraform module; 10 of 74 resources have policy checks; 10 of 74 resources have runbook; 9 of 74 resources have tested in azure. Programme of 30 topics: 20 reference architecture only, 3 built, not tested in azure, 7 tested in azure.</desc>
+<desc id="desc">74 of 74 resources have reference architecture; 15 of 74 resources have pattern; 30 of 74 resources have resource standard; 11 of 74 resources have terraform module; 10 of 74 resources have policy checks; 10 of 74 resources have runbook; 9 of 74 resources have tested in azure. Programme of 30 topics: 20 reference architecture only, 3 built, not tested in azure, 7 tested in azure.</desc>
 <rect width="1200" height="628" rx="20" fill="#0F1923"/>
 <clipPath id="frame"><rect width="1200" height="628" rx="20"/></clipPath>
 <g clip-path="url(#frame)"><rect width="1104" height="6" fill="#6CB4DE"/><rect x="1104" width="96" height="6" fill="#F4A261"/></g>
@@ -17,8 +17,8 @@
 <text x="1020" y="225" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="600" fill="#E6EDF3" text-anchor="start">15 of 74  (20%)</text>
 <text x="48" y="271" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#E6EDF3" text-anchor="start">Resource standard</text>
 <rect x="300" y="252" width="700" height="26" rx="13" fill="#1A2A38" stroke="#3A5266" stroke-width="1.5"/>
-<rect x="300" y="252" width="218" height="26" rx="13" fill="#6CB4DE"/>
-<text x="1020" y="271" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="600" fill="#E6EDF3" text-anchor="start">23 of 74  (31%)</text>
+<rect x="300" y="252" width="284" height="26" rx="13" fill="#6CB4DE"/>
+<text x="1020" y="271" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="600" fill="#E6EDF3" text-anchor="start">30 of 74  (41%)</text>
 <text x="48" y="317" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#E6EDF3" text-anchor="start">Terraform module</text>
 <rect x="300" y="298" width="700" height="26" rx="13" fill="#1A2A38" stroke="#3A5266" stroke-width="1.5"/>
 <rect x="300" y="298" width="104" height="26" rx="13" fill="#6CB4DE"/>

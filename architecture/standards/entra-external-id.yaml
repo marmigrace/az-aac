@@ -1,0 +1,175 @@
+# Canonical version 2 guidance, pending independent acceptance.
+# Scope: External tenants for customer identity, not workforce B2B or legacy Azure AD B2C. App registrations, user flows, token trust and supported extensions.
+# sources_checked records sampled primary-source review only. Full coverage remains open.
+version: 2
+resource: "Entra External ID"
+sources_checked: '2026-12-13'
+review_by: '2027-03-13'
+
+requirements:
+  - id: EID-STD-001
+    topic: "network"
+    level: "must"
+    statement: "Record customer sign-in endpoints and application trust boundaries."
+    rationale: "Unexpected endpoints can bypass intended controls."
+    verify: "Review hosted or custom routes, registered redirects and approved client flows."
+    basis: "our-choice"
+    waf: ["SE:06","SE:04"]
+    gap: "Scope: External tenants for customer identity, not workforce B2B or legacy Azure AD B2C. App registrations, user flows, token trust and supported extensions. Sampled source review only. Full factual review, independent acceptance and implementation verification remain open."
+  - id: EID-STD-002
+    topic: "network"
+    level: "must"
+    statement: "Block default-domain bypass where a custom-domain web application firewall is required."
+    rationale: "Alternate sign-in paths can bypass the edge policy."
+    verify: "Test the protected and default domains and record supported blocking or an approved exception."
+    basis: "our-choice"
+    waf: ["SE:06","SE:11"]
+    source: "https://learn.microsoft.com/en-us/entra/architecture/deployment-external-operations"
+    when: "A custom-domain web application firewall is the chosen protection."
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: EID-STD-003
+    topic: "identity"
+    level: "must"
+    statement: "Use an external tenant for customer identity workloads."
+    rationale: "A workforce tenant does not match the chosen customer model."
+    verify: "Inspect tenant type and app registration scope."
+    basis: "our-choice"
+    waf: ["SE:04","SE:05"]
+    source: "https://learn.microsoft.com/en-us/entra/external-id/customers/how-to-create-external-tenant-portal"
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: EID-STD-004
+    topic: "identity"
+    level: "must"
+    statement: "Separate production customer identity configuration from non-production."
+    rationale: "A test change can interrupt live sign-in or expose customer data."
+    verify: "Review tenant boundaries, credentials, roles and release paths."
+    basis: "our-choice"
+    waf: ["SE:04","OE:11"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: EID-STD-005
+    topic: "identity"
+    level: "must"
+    statement: "Require multifactor authentication for administrator and customer journeys covered by the security baseline."
+    rationale: "Stolen credentials can otherwise grant access."
+    verify: "Test the actual authentication method and approach, including emergency access."
+    basis: "our-choice"
+    waf: ["SE:05","SE:08"]
+    source: "https://learn.microsoft.com/en-us/entra/external-id/customers/how-to-multifactor-authentication-customers"
+    exception: "Unsupported customer journeys need explicit risk acceptance covering exposed data, actions and compensating controls."
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: EID-STD-006
+    topic: "identity"
+    level: "must"
+    statement: "Restrict privileged tenant roles to authorised administrators."
+    rationale: "Broad directory roles can change customer access."
+    verify: "Review standing and activated roles, emergency access and denied privileged operations."
+    basis: "our-choice"
+    waf: ["SE:05"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: EID-STD-007
+    topic: "identity"
+    level: "must"
+    statement: "Require access-token validation at every protected application API."
+    rationale: "Sign-in or a token for another resource does not authorise this API."
+    verify: "Test signature, issuer, expiry, audience, tenant and required scope or role. Reject ID tokens as API credentials."
+    basis: "our-choice"
+    waf: ["SE:05","SE:08"]
+    source: "https://learn.microsoft.com/en-us/entra/identity-platform/access-tokens"
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: EID-STD-008
+    topic: "identity"
+    level: "must"
+    statement: "Require customer-level resource authorisation in the application API."
+    rationale: "An access token from a shared tenant does not grant access to another customer's data."
+    verify: "Test allowed and denied requests across distinct customer accounts and inadequate permissions."
+    basis: "our-choice"
+    waf: ["SE:05","SE:11"]
+    source: "https://learn.microsoft.com/en-us/entra/identity-platform/claims-validation"
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: EID-STD-009
+    topic: "identity"
+    level: "must"
+    statement: "Remove client credentials from public application registrations."
+    rationale: "Browser and mobile applications cannot protect a client secret."
+    verify: "Inspect registrations and app artefacts for secrets or private keys."
+    basis: "our-choice"
+    waf: ["SE:09","SE:08"]
+    source: "https://learn.microsoft.com/en-us/entra/architecture/deployment-external-operations"
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: EID-STD-010
+    topic: "encryption"
+    level: "must"
+    statement: "Protect confidential client and federation credentials in an approved secret store."
+    rationale: "Leaked or expired credentials compromise sign-in."
+    verify: "Review access, credential type, rotation and expiry alerts. Prefer certificates where supported."
+    basis: "our-choice"
+    waf: ["SE:07","SE:09"]
+    when: "The client or federation uses confidential credentials."
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: EID-STD-011
+    topic: "resilience"
+    level: "must"
+    statement: "Test sign-in dependencies against [your: availability and latency targets]."
+    rationale: "Provider, domain or extension failures can block sign-in."
+    verify: "Test degraded dependency behaviour and timeouts without bypassing access checks."
+    basis: "our-choice"
+    waf: ["RE:03","RE:08","PE:01"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: EID-STD-012
+    topic: "recovery"
+    level: "must"
+    statement: "Rehearse recovery of external tenant configuration and customer account access."
+    rationale: "Microsoft Entra Backup and Recovery does not support external tenants."
+    verify: "Record configuration reconstruction, permitted recovery data, re-registration and account re-linking."
+    basis: "our-choice"
+    waf: ["RE:09"]
+    source: "https://learn.microsoft.com/en-us/entra/backup/backup-difference-report-recovery-model"
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: EID-STD-013
+    topic: "monitoring"
+    level: "must"
+    statement: "Collect authentication and directory activity logs at the approved monitoring destination."
+    rationale: "Unobserved failures and privileged changes delay response."
+    verify: "Test log availability, retention, alerts and access to customer records."
+    basis: "our-choice"
+    waf: ["OE:07","SE:10"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: EID-STD-014
+    topic: "threat"
+    level: "must"
+    statement: "Apply bot and sign-up abuse controls to public customer identity journeys."
+    rationale: "Automated sign-up and credential abuse cause fraud or service exhaustion."
+    verify: "Test supported bot, rate and fraud controls and measure false positives."
+    basis: "our-choice"
+    waf: ["SE:08","SE:10"]
+    source: "https://learn.microsoft.com/en-us/entra/architecture/deployment-external-operations"
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: EID-STD-015
+    topic: "lifecycle"
+    level: "must"
+    statement: "Review authentication approach and runtime support before changing user flows."
+    rationale: "A method supported in one approach may fail in another."
+    verify: "Record API or SDK support for sign-in, MFA, passkeys and recovery where used."
+    basis: "our-choice"
+    waf: ["OE:11","PE:03"]
+    source: "https://learn.microsoft.com/en-us/entra/external-id/customers/how-to-multifactor-authentication-customers"
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: EID-STD-016
+    topic: "change"
+    level: "must"
+    statement: "Record the approved country or region before creating an external tenant."
+    rationale: "The selected country or region cannot be changed later."
+    verify: "Review the privacy and residency decision against the tenant creation setting."
+    basis: "our-choice"
+    waf: ["OE:11","SE:03"]
+    source: "https://learn.microsoft.com/en-us/entra/external-id/customers/how-to-create-external-tenant-portal"
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: EID-STD-017
+    topic: "cost"
+    level: "should"
+    statement: "Review monthly active users and extension demand against [your: customer identity budget]."
+    rationale: "Usage, messaging and dependencies may increase cost."
+    verify: "Compare peak requests, SMS, tenant charges and dependency costs."
+    basis: "our-choice"
+    waf: ["CO:02","CO:03","PE:02"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."

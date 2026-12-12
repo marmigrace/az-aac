@@ -622,6 +622,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/security/cloud-security-posture-threat-protection-platform.md
+  standard: architecture/standards/defender-for-cloud.yaml
 - name: Entra External ID
   domain: Security
   deployable: false
@@ -631,6 +632,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+  standard: architecture/standards/entra-external-id.yaml
 - name: Azure Monitor (incl. Application Insights)
   domain: Management
   deployable: true
@@ -671,6 +673,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/management/azure-backup-platform.md
+  standard: architecture/standards/backup.yaml
 - name: Site Recovery
   domain: Management
   deployable: true
@@ -680,6 +683,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/management/azure-site-recovery-platform.md
+  standard: architecture/standards/site-recovery.yaml
 - name: Network Watcher
   domain: Management
   deployable: true
@@ -689,6 +693,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/management/network-watcher-platform.md
+  standard: architecture/standards/network-watcher.yaml
 - name: Automation
   domain: Management
   deployable: true
@@ -698,6 +703,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/management/azure-automation-platform.md
+  standard: architecture/standards/automation.yaml
 - name: Chaos Studio
   domain: Management
   deployable: true
@@ -800,6 +806,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/networking/ddos-protection-platform.md
+  standard: architecture/standards/ddos-protection.yaml
 supporting:
 - architecture/reference-architectures/containers/private-acr-image-release.md
 - architecture/reference-architectures/data/selection-platform-common.md
