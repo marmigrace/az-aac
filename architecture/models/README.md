@@ -119,8 +119,8 @@ Checked on 2026-12-12. "Reuse" means the repository already uses it.
 
 ## Next steps
 
-- Issue #144: use this effective design as the input to a composed Azure
-  Foundation release manifest.
+- The [Azure Foundation release](../releases/README.md) uses this effective
+  design as its input (issue #144).
 - Issue #81: compare `valid_until` and the Azure proof date with later changes.
 - Issue #79: compare a deployed hub and spokes with the effective design.
 - Issue #38: plan from the generated inputs in a pipeline, with owner approval.

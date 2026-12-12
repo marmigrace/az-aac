@@ -69,6 +69,7 @@ To build something:
 | Choose an Azure service | [Selection guides](architecture/tech-select-guide/README.md) |
 | Compare with Microsoft's recommendations | [Resource standards](architecture/standards/README.md), under **Also advised by Microsoft** |
 | Trace a requirement | [Resource standards](architecture/standards/README.md) |
+| See how far a composed capability is proven | [Releases](architecture/releases/README.md) |
 | Turn my organisation's values into checked Terraform inputs | [Architecture models](architecture/models/README.md) and the [overlay](overlay/README.md) |
 | Operate a service | [Runbooks](architecture/runbooks/README.md) |
 | Name a resource | [Naming convention](architecture/naming-convention.md) |

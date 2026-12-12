@@ -1,0 +1,31 @@
+# Release definition: Azure Foundation, hub-spoke network slice.
+#
+# scripts/release_manifest.py reads this file, the overlay's effective design and
+# the latest Azure evidence for each capability, and writes
+# architecture/releases/azure-foundation/manifest.json and test-matrix.md.
+# Everything except the pillar notes below is read from existing records.
+version: 1
+id: azure-foundation
+release: 0.1.0
+name: Azure Foundation, hub-spoke network slice
+overlay: overlay/synthetic # the effective design comes from here
+live_test_plan: architecture/releases/azure-foundation-live-test-plan.md
+
+# What the records cannot show. Each note says what is known and links its
+# evidence. status: GAP (nothing measured), PARTIAL (some evidence) or NOT RUN.
+pillar_notes:
+  Security:
+    status: PARTIAL
+    note: Peering settings are checked at plan time and were read back in Azure by the hub-spoke kit. The synthetic inputs define no subnets, so the subnet controls (GR-001) have nothing to check here. Denied paths, private DNS (#109) and role assignments (HUB-STD-012) are not tested.
+  Reliability:
+    status: GAP
+    note: No failure or recovery test has run. The hub-spoke kit destroys and rebuilds from code, which is not a recovery rehearsal (HUB-STD-017).
+  Performance Efficiency:
+    status: GAP
+    note: No performance target is set and nothing is measured. Peering throughput depends on the workload and is not tested.
+  Cost Optimization:
+    status: PARTIAL
+    note: The hub-spoke kit run estimated AUD 0.00 from resource types. Billed cost was not yet available (infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md).
+  Operational Excellence:
+    status: PARTIAL
+    note: The kit detected and fixed one hand change by plan and as-built check. Diagnostic logs (#118), change alerts (HUB-STD-018) and scheduled drift (#79) are not in place.

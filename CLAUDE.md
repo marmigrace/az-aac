@@ -31,6 +31,8 @@ Run commands from the repository root.
 - `python scripts/check_overlay.py overlay/<name>` (`--write` regenerates
   `overlay/<name>/generated/`, `--check` fails when it is stale; exit 2 means
   BLOCKED)
+- `python scripts/release_manifest.py architecture/releases/<id>.yaml` (`--write`
+  regenerates the manifest and test matrix, `--check` fails when they are stale)
 - `python scripts/check_stale_not_tested.py` (documents that still say nothing
   was deployed when the register row has an Azure PASS)
 - `python scripts/check_stale_proof.py` (warns when a standard, module or
