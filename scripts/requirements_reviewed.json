@@ -142,6 +142,24 @@
     "HUB-STD-033": "2099da2c6a48",
     "HUB-STD-034": "c63d85b22041"
   },
+  "architecture/patterns/networking/privatelink-standard.md": {
+    "PSC-STD-001": "51a3b984bc50",
+    "PSC-STD-002": "081843f33ca8",
+    "PSC-STD-003": "e8892ed2a71a",
+    "PSC-STD-004": "a0a04b2ef211",
+    "PSC-STD-005": "8136b7e6f0c1",
+    "PSC-STD-006": "816de04589e6",
+    "PSC-STD-007": "dcfce89f9d4a",
+    "PSC-STD-008": "d10546f49e20",
+    "PSC-STD-009": "0277f840fd0b",
+    "PSC-STD-010": "2f0d568c8557",
+    "PSC-STD-011": "ac290fdcc7ba",
+    "PSC-STD-012": "f2d4766bb538",
+    "PSC-STD-013": "a109856035a4",
+    "PSC-STD-014": "2afc04a756ff",
+    "PSC-STD-015": "32de3e7cffd7",
+    "PSC-STD-016": "e6b11f8b29f8"
+  },
   "architecture/patterns/security/private-key-vault.md": {
     "KV-REQ-007": "4abc750df753",
     "KV-REQ-008": "3f07aabe827b",
