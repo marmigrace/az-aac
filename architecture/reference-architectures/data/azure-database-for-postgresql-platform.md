@@ -14,7 +14,7 @@ review_by: 2027-06-08
 | Maturity and version | Guidance, 0.2 |
 | Domain | Data. Depends on networking, security, management and governance |
 | Owner | Platform service owner: adopter input |
-| Last reviewed | 2026-12-08. Document and module code. No source check is recorded. Nothing deployed or tested |
+| Last reviewed | Initial review on 8 December 2026. [One test kit run passed in Australia East](../../../infra/tests/azure/postgresql-flexible-server/evidence-2026-12-11.md) after two attempts failed before apply in East US. The run did not prove recovery. |
 
 This is a design for a shared Azure Database for PostgreSQL flexible server
 service. It is for a platform team that offers PostgreSQL to several workload
@@ -50,7 +50,8 @@ too, as for any deletion.
   server. Confirm that you can read it.
 - Review every Terraform plan. Reject any plan that replaces the server.
 - If storage autogrow has grown the disk, raise `storage_mb` to the current size
-  before you apply. A smaller value
+  before you apply. Discard the old plan, refresh the plan against Azure and
+  stop if it still proposes a replacement. A smaller value
   [replaces the server](../../../infra/terraform/modules/data/postgresql-flexible-server/README.md#before-you-turn-on-storage-autogrow).
 - Never change `name` in an existing root or state to point at another server.
   Terraform could replace or destroy the original.
@@ -150,6 +151,14 @@ one server and no databases, so every option needs work outside the module.
 | One server per consumer | Separate compute, parameters, restore point and network endpoint. Highest cost and most servers to operate. | Microsoft Entra group per server role. The platform keeps the server administrator group. | Server cost goes to the consumer through the tags in [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md). |
 | One server, one database per consumer | Consumers share compute, storage, connections, parameters, maintenance and restore. Contention and wider impact of failure. | Microsoft Entra groups mapped to database roles per database. Revoke default cross-database access and test denial. | Server tags cannot split cost between databases. Agree an apportionment key, such as an equal share or measured usage, and who pays unused capacity. |
 | One database, one schema per consumer | Weakest isolation. Depends entirely on database permissions. | Role per schema, with tested denial. | As above. |
+
+Use a separate server when consumers need independent recovery, incompatible
+maintenance windows or different security boundaries. Otherwise, size the
+shared server for concurrent peaks. Compare connection demand, CPU, memory,
+input/output operations per second (IOPS) and latency under load. Include
+capacity for maintenance and failover. Separate workloads if one can exhaust
+another's connection or storage budget. Compare the extra server cost with
+the time needed to recover one consumer from a shared restore.
 
 **Inputs the adopting organisation supplies:** the option per environment and
 data classification, who approves grants, the review interval, and the cost
@@ -336,7 +345,7 @@ server with customer-managed keys.
 
 This is what the
 [module](../../../infra/terraform/modules/data/postgresql-flexible-server/README.md)
-is designed to build. It has not been planned or deployed against Azure.
+defines. The test record covers one deployment in Australia East. It does not establish the availability of this design in other regions.
 
 | Area | Baseline | Can the operator change it? |
 | --- | --- | --- |
@@ -421,16 +430,32 @@ compatibility.
 - The Burstable tier supports neither HA nor read replicas
   ([reliability](https://learn.microsoft.com/en-us/azure/reliability/reliability-azure-database-postgresql),
   [read replicas](https://learn.microsoft.com/en-us/azure/postgresql/read-replica/concepts-read-replicas)).
-- Use long-term backup when you must keep backups longer than 35 days, the limit
-  of automated backup.
-  [Long-term backup](https://learn.microsoft.com/en-us/azure/backup/backup-azure-database-postgresql-flex-overview)
-  takes weekly backups, restores as files, has a 1 TB limit and keeps them up
-  to 10 years. Version 2, with daily backups and restore as a server, is in
-  preview.
-- Long-term backup excludes databases owned by the service's own roles,
-  `azuresu` and `azure_pg_admin`, including the default `postgres` database.
-  Keep consumer data out of such databases. Check the other limits in the
-  [support matrix](https://learn.microsoft.com/en-us/azure/backup/backup-azure-database-postgresql-flex-support-matrix).
+- Choose a backup method that matches the retention period and the recovery
+  unit. Use the following checks before selecting storage.
+
+#### Choose the recovery path
+
+| Recovery need | Design choice | Constraint that changes the decision |
+| --- | --- | --- |
+| Undo a bad write within the automated backup window | Restore to a new server at a point in time. Automated backups support up to 35 days. | All databases share the restore point. To recover one tenant, copy and reconcile its data separately. |
+| Keep long-term copies using generally available vaulted backup | Protect the primary server. Schedule weekly logical backups for up to ten years. Restore to files and import with database tools. | At most **1 TB of user data**, regardless of provisioned disk size. Above that, backup fails. No Premium SSD v2, replica backup or individual database restore. |
+| Evaluate daily vaulted backup or direct server restore | Assess the v2 preview separately. It uses physical snapshots and supports Premium SSD v2. | Preview limits and eligibility differ. Require a successful restore rehearsal before relying on this option. |
+
+The generally available service excludes databases owned by `azuresu` or
+`azure_pg_admin`, including the default `postgres` database. Keep consumer
+data out of them. Compare [long-term backup options](https://learn.microsoft.com/en-us/azure/backup/backup-azure-database-postgresql-flex-overview)
+with the
+[support matrix](https://learn.microsoft.com/en-us/azure/backup/backup-azure-database-postgresql-flex-support-matrix).
+
+#### Return clients to service
+
+Budget recovery time through to the first successful application transaction.
+The [restored server](https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore)
+has a new address. Recreate the applicable private endpoints, network and
+firewall rules. Check DNS, identity, permissions, server parameters, monitoring
+and high availability. Stop conflicting writes, reconcile the recovery point
+and redirect clients only after the application tests pass. The
+[restore runbook](../../runbooks/postgresql.md) covers cutover and rollback.
 
 ### Assessment only: elastic clusters
 
@@ -482,7 +507,7 @@ model or risk acceptance exists. The security owner leads one.
 
 | Pattern and readiness | Design parts used | Requirement IDs | Gap and owner |
 | --- | --- | --- | --- |
-| [Private PostgreSQL flexible server](../../patterns/data/private-postgresql-flexible-server.md), buildable | Built baseline, availability and recovery | PG-REQ-001-006 | Not verified in Azure. Engineering. |
+| [Private PostgreSQL flexible server](../../patterns/data/private-postgresql-flexible-server.md), buildable | Built baseline, availability and recovery | PG-REQ-001-006 | Australia East test kit only. Restore and failover still need a rehearsal. |
 
 ## Well-Architected Framework and evidence
 
@@ -519,7 +544,7 @@ Responsibilities are recommended. Thresholds, times and contacts are inputs.
 
 | Requirements | Component and root | Inputs and dependencies | Status and owner |
 | --- | --- | --- | --- |
-| PG-REQ-001-006 | [Module](../../../infra/terraform/modules/data/postgresql-flexible-server/README.md) and [single-service root](../../../infra/terraform/examples/postgresql-flexible-server/README.md), which exposes the module's production inputs | Resource group, subnet, DNS zone, Entra administrator, version, size, storage and tags. State backend and deployer permissions: inputs. The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffolding. | Mock-provider tests only. No deployment. Engineering. |
+| PG-REQ-001-006 | [Module](../../../infra/terraform/modules/data/postgresql-flexible-server/README.md) and [single-service root](../../../infra/terraform/examples/postgresql-flexible-server/README.md), which exposes the module's production inputs | Resource group, subnet, DNS zone, Entra administrator, version, size, storage and tags. State backend and deployer permissions: inputs. The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffolding. | Test kit run recorded for Australia East. Validate the target configuration separately. |
 
 Work in this order. The suppliers are recommended roles.
 
@@ -605,7 +630,5 @@ After deployment, check each result. None of these checks has been run.
   Recommended. [GR-001](../../standards/all-resources/GR-001-network-isolation.md),
   [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md),
   [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md).
-- Service guide in this repository, workload compositions and deployment
-  evidence: none.
-- Microsoft Learn sources are linked where each claim is made. No source check
-  is recorded, and behaviour is not verified in Azure.
+- The Azure test record covers the kit configuration only. It does not establish workload compatibility or recovery time.
+- The recovery choices above link to the Microsoft Learn backup and restore guidance.

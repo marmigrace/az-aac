@@ -13,6 +13,10 @@ one private ACR registry shared by build, release and runtime consumers. Use it
 if you run that registry or depend on it. It is guidance, not a deployed or
 approved service. To begin, go to [Start here](#start-here).
 
+The [11 December Azure test](../../../infra/tests/azure/container-registry/evidence-2026-12-11.md)
+created and removed a Premium registry. It did not create a private endpoint,
+configure DNS or connect clients. Test those paths before relying on this design.
+
 ## Document information
 
 | Field | Value |
@@ -62,12 +66,12 @@ capability with traceable artefact release, independent of any deployment
 
 | Driver | Source | Status |
 | --- | --- | --- |
-| Reusable private registry with clear consumer boundaries | SRC-001 | Pilot request, not an approved requirements record |
+| Reusable private registry with clear consumer boundaries | SRC-001 | Reference design assumption |
 | Network isolation | SRC-002, GR-001 | Repository guardrail |
 | Encryption and identity control | SRC-002, GR-002 | Repository guardrail |
 | Cost metadata | SRC-002, GR-003 | Repository guardrail |
-| Traceable artefact release | SRC-001, SRC-003 | Pilot request. ADR-0002 (architecture decision record) is Recommended |
-| Operability and recorded evidence gaps | SRC-001 | Pilot request |
+| Traceable artefact release | SRC-001, SRC-003 | ADR-0002 (architecture decision record) is Recommended |
+| Operability and recorded evidence gaps | SRC-001 | Reference design assumption |
 
 GR means guardrail, a repository rule with policy checks. SRC identifies a
 source listed under [requirements](#requirements-and-traceability).
@@ -144,7 +148,7 @@ Not designed. Priority and dates are TBD. None is a commitment.
 | Contract element | Recommended scope, expectation or gap | Owner and evidence |
 | --- | --- | --- |
 | Consumers and interfaces | Build pushes. Release records and verifies artefacts. Runtimes pull. The registry login server and a separately assigned identity are the intended interfaces. API and client versions and eligibility are TBD. | All owners TBD. Consumer agreements unverified. |
-| Variants and prerequisites | One Premium private registry. Module source disables public access, the admin account, anonymous pull and the trusted-services bypass (which lets some Azure services pass network rules). External endpoint, DNS, routes, identities, roles, tags and resource group required. No verified alternative variant. | Owners TBD. [Pattern](../../patterns/containers/private-acr.md). No deployed evidence. |
+| Variants and prerequisites | One Premium private registry. Module source disables public access, the admin account, anonymous pull and the trusted-services bypass (which lets some Azure services pass network rules). External endpoint, DNS, routes, identities, roles, tags and resource group required. No verified alternative variant. | Owners TBD. [Pattern](../../patterns/containers/private-acr.md). Private connectivity remains untested. |
 | Service expectations | Availability, support hours, response times, service level objective (SLO), recovery time objective (RTO), recovery point objective (RPO), capacity and retention are TBD. No commitment is offered. | Owner and agreement TBD. |
 | Ownership and boundaries | The platform team would manage the registry. Network, identity, governance, release and consumer teams would provide their own dependencies. Exact hand-offs and escalation TBD. | All owners and acceptance TBD. |
 
@@ -165,17 +169,16 @@ the checks below.
 
 ## Requirements and traceability
 
-These are pilot-scoped architecture requirements, not independently approved
-enterprise obligations. Guardrails are existing requirements. Measurable
-acceptance criteria are not agreed. Their source of truth is the linked file.
-The pilot request is not a versioned repository record.
+The IDs describe the reusable design. The linked guardrails define the
+repository controls. Record local service targets, owners, evidence and
+approval in the adopting organisation's requirements register.
 
 | Source ID | Source | Verification status |
 | --- | --- | --- |
-| SRC-001 | Public-safe pilot request: private registry platform, traceability, operations and evidence gaps | Request context, 2026-12-08. No separate approved requirements record |
+| SRC-001 | Design scope for a shared private registry | The original request is not a versioned or approved requirements record |
 | SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository guardrails. Applicability reviewed for this recommendation |
 | SRC-003 | [ADR-0002](../../standards/decisions/0002-immutable-container-promotion-acr.md) | Recommended, not accepted. Not implementation evidence |
-| SRC-004 | [Private ACR pattern](../../patterns/containers/private-acr.md) and its cited evidence | Buildable. Selected prior local checks reported, no Azure deployment |
+| SRC-004 | [Private ACR pattern](../../patterns/containers/private-acr.md) and its cited evidence | Module available. The Azure test covered a registry without its private access path |
 
 TLS means Transport Layer Security. DEC identifies a
 [decision](#variants-and-key-decisions) in this document.
@@ -262,7 +265,7 @@ will hold results require owner agreement.
 
 | Artefact or record | Version or revision and provenance | Related IDs and verification |
 | --- | --- | --- |
-| Pilot requirements ACR-REQ-001–022 | This design, 0.1. SRC-001–004 above | Criteria and owner agreement TBD. The [resource standard](../../standards/container-registry.md) lists ACR-REQ-002, 004, 008, 009 and 020 as the former IDs of ACR-STD musts. It lists the other IDs under Also required, as this repository's own requirements, not Microsoft recommendations |
+| Design requirements ACR-REQ-001–022 | This design, 0.1. SRC-001–004 above | Criteria and owner agreement TBD. The [resource standard](../../standards/container-registry.md) lists ACR-REQ-002, 004, 008, 009 and 020 as the former IDs of ACR-STD musts. It lists the other IDs under Also required, as this repository's own requirements, not Microsoft recommendations |
 | ADR-0002 | Dated 2026-12-07. The [ADR record](../../standards/decisions/0002-immutable-container-promotion-acr.md) is authoritative | ACR-REQ-005, 010, 013–016, 021, DEC-002. Recommended |
 | Pattern and module | Pattern 0.5. [Module source](../../../infra/terraform/modules/containers/container-registry/main.tf), working tree revision TBD | ACR-REQ-001, 004, 008–009, 020. Actual deployment unverified |
 | Guardrails and controls | [Control notes](../../../infra/policy-as-code/ACR.md), working tree revision TBD | ACR-REQ-004, 008–009. Partial checks, see the [pattern mapping](../../patterns/containers/private-acr.md#guardrail-lifecycle-mapping) |
@@ -495,17 +498,21 @@ a definitive lifecycle status. Verify the target scenario before adoption.
 ### Effects of the private baseline
 
 The baseline disables public network access and sets the trusted-services
-bypass to `None`. This has two effects
+bypass to `None`. Plan for the following effects
 ([ACR private endpoints](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-private-endpoints)):
 
-- Trusted Azure services, including Defender for Cloud, cannot reach the
-  registry.
+- Users outside the connected network cannot list repositories or tags through
+  the portal, CLI or other tools. An Azure role alone cannot provide a route.
+  Give developers, pipeline runners and emergency operators a private path.
+  Test DNS, listing and the required push or pull from each location.
+- Services that rely on the trusted-services bypass cannot use that route.
 - `az acr build` no longer works without a dedicated agent pool or a firewall
   option.
 
-For ACR-REQ-001, 002 and 005, consumers cannot assume hosted builds or
-service-side scanning. Security and build owners must decide how builds are met,
-and test the alternative, before adoption. Any firewall opening or bypass change
+For ACR-REQ-001, 002 and 005, use a build runner with private network
+access. Build and scan the image there, push the approved digest and verify
+that the runtime can pull that digest. If you need ACR Tasks, assess a
+dedicated agent pool and prove connectivity in your region before adoption. Any firewall opening or bypass change
 needs the GR-001 assessment and exception process. None is designed or approved
 here.
 
@@ -599,7 +606,7 @@ independently checked by the evidence-verifier on 2026-12-08, requires
 trusted-services bypass for a network-restricted source or target. The module
 fixes `network_rule_bypass_option` to `None`.
 
-The pilot contains one registry, so copying is only relevant if a separate
+This design uses one registry, so copying is only relevant if a separate
 registry is required. For ACR-REQ-002 and 005, assess these external options
 before selecting a multi-registry release path. If neither is approved, stop:
 no copy path exists.
@@ -696,7 +703,7 @@ Signing alone does not stop an unsigned image running:
 | Runtime | Verification at deployment, as checked |
 | --- | --- |
 | AKS, self-managed Ratify with Azure Policy | Documented, with `Audit` or `Deny` ([Ratify](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-tutorial-verify-with-ratify-aks)). ABAC mode needs an ABAC-compatible reader role in place of the tutorial's `AcrPull`. |
-| AKS Image Integrity | Preview, `Audit` only. Not for production ([Image Integrity](https://learn.microsoft.com/en-us/azure/aks/image-integrity)). |
+| AKS Image Integrity | Preview, `Audit` only. The cluster supports at most 200 unique signatures concurrently. Budget across all teams. Unsuitable for production enforcement ([Image Integrity](https://learn.microsoft.com/en-us/azure/aks/image-integrity)). |
 | App Service and Container Apps | No platform verification guidance found. Unverified. Verify in the release process. |
 
 **Withdrawing a bad digest.** Setting `read-enabled` to false prevents pulls of
@@ -802,12 +809,23 @@ recovery around this preview without an approved decision.
 
 Soft delete keeps artefacts for 1 to 90 days, does not support geo-replication
 or artifact cache, and cannot be combined with untagged-manifest retention.
-Restoring an image does not restore its referrers or a manifest list's children
+Include deleted artefacts in the storage estimate at the active tier's rate
+for as long as they remain recoverable. Restoring an image does not restore its referrers or a manifest list's children
 ([soft delete](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-soft-delete-policy)).
 
 Geo-replication is not an independent recovery point. Microsoft advises copying
 critical artefacts to external storage or another registry
 ([reliability in ACR](https://learn.microsoft.com/en-us/azure/reliability/reliability-container-registry)).
+
+Choose a recovery path for each release class. For critical releases, keep
+an independently protected copy and practise pulling it by digest.
+
+| Failure | Recovery choice | What to prove |
+| --- | --- | --- |
+| A region is unavailable | Use another geo-replica for pulls. | Test network access from the recovery region. A replicated deletion can still remove the image. |
+| An image is deleted or the registry is unavailable | Keep a copy in a separately administered registry. | Restore access, verify the digest and signatures, and test the alternate pull path. |
+| Both registry copies are unavailable | Keep the release bundle and its attestations in independent storage. | Reimport into a clean registry, verify references and time the recovery. |
+| The release can be recreated | Rebuild from pinned sources and dependencies. | A rebuild may yield a different digest. Re-scan, sign and approve it as a new release if it differs. |
 
 ### Observability
 
@@ -916,8 +934,7 @@ owns the lifecycle mapping, mandatory plan scanner and known policy issues,
 including the unanswered GR-002 finding. Its
 [test report](../../patterns/containers/private-acr.md#tests-and-validation)
 records reported local results. Local unit and mock tests do not prove Azure
-behaviour. No Azure backend initialisation, deployment, policy assignment or
-cloud evaluation occurred.
+behaviour. The separate Azure test did not prove runtime policy assignment or client access.
 
 Checkov and Open Policy Agent (OPA) are the two engines that check a Terraform
 plan.

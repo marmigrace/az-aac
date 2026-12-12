@@ -303,11 +303,25 @@ issues ([overview](https://learn.microsoft.com/en-us/azure/nat-gateway/nat-overv
   one operation might fail.
 
 For Azure Kubernetes Service (AKS), a user-assigned StandardV2 gateway is
-supported. A managed one is in preview. The
+supported. For managed gateways, [AKS outbound types](https://learn.microsoft.com/en-us/azure/aks/egress-outboundtype)
+documents StandardV2 as the default for `managedNATGateway` from API version
+`2026-06-01`. Check the actual API version before relying on that default. The
 [private AKS pattern](../../patterns/containers/private-aks.md) uses
 user-defined routing as its baseline. NAT egress there needs review under
 GR-001. The [AKS standard](../../standards/aks.md) (AKS-MS-014) covers when to
 use a NAT gateway.
+
+#### Terraform support
+
+The [AzureRM 4.81.0 gateway resource](https://github.com/hashicorp/terraform-provider-azurerm/blob/v4.81.0/website/docs/r/nat_gateway.html.markdown)
+accepts `sku_name = "StandardV2"`. Omit `zones` for that SKU. Use a matching
+[StandardV2 public IP](https://github.com/hashicorp/terraform-provider-azurerm/blob/v4.81.0/website/docs/r/public_ip.html.markdown)
+with static allocation. Both SKU changes replace the resource. Plan the
+address change and update downstream allow lists before cutover.
+
+This version exposes both settings directly. An AzAPI resource is unnecessary
+for these two settings. This is a provider documentation check, not a
+deployment test or a claim about the earliest compatible version.
 
 ### Topology, routing and precedence
 
@@ -524,6 +538,17 @@ the [Network Watcher platform](../management/network-watcher-platform.md).
 
 ### Cost
 
+Compare both designs with the same peak connections and monthly traffic.
+Include both directions of billable traffic and check the current meters.
+
+| Option | Include in the estimate | Choose it when |
+| --- | --- | --- |
+| Distributed egress | Gateways and public addresses per network or zone, processing, bandwidth and logs for each path. | Workloads need separate source addresses or failure boundaries. Allow for idle gateways. |
+| Central inspection | Hub gateway and addresses, firewall capacity and processing, peering, bandwidth, logs and resilient routing. | Inspection is required and the shared path can handle the combined peak. Include the impact of a hub outage. |
+
+An attached gateway in a peered hub does not provide transit by itself.
+Trace each spoke's next hop through the inspection path before costing it.
+
 - Standard and StandardV2 gateways are the same price, and zone support adds no
   surcharge.
 - NAT gateway flow logs on StandardV2 carry an additional monthly fee, prorated
@@ -560,7 +585,7 @@ the [Network Watcher platform](../management/network-watcher-platform.md).
 | `Internet` routes in private subnets | The default outbound access page first says these routes break, then that they fail unless the source has an explicit outbound method. The NAT overview says they use an attached gateway ([precedence](#topology-routing-and-precedence)) | Test before converting, see [private subnets](#private-subnets) |
 | Port 25 | The NAT troubleshooting page states the block without a subscription condition. The outbound SMTP page makes it depend on subscription type | Follow the SMTP page |
 | `SNATConnectionCount` | The metrics page describes it both as concurrent active connections and as new connections | Test before setting capacity alerts on it |
-| Not checked | SLA percentage, pricing meters, how the zone policy treats StandardV2, current Terraform support for StandardV2 | Verify before use |
+| Not checked | SLA percentage, pricing meters, how the zone policy treats StandardV2 | Verify before use |
 
 ### Building blocks and interfaces
 
@@ -755,7 +780,7 @@ existing flows keep their old path.
 | --- | --- | --- | --- | --- |
 | NAT-OPEN-001 | NAT-REQ-001–006 | Requirements, targets, owners and register entry missing | Architecture and repository owners | Open |
 | NAT-OPEN-002 | NAT-SRC-003 | No source check record, so `sources_checked` is null. Nothing tested in Azure | Evidence verifier | Open |
-| NAT-OPEN-003 | NAT-DEC-001–005 | No component, deployment root, pattern document or ADR. Terraform support for StandardV2 unchecked | Engineering and architecture owners | Open |
+| NAT-OPEN-003 | NAT-DEC-001–005 | No component, deployment root, pattern document or ADR. Provider syntax checked. Deployment and migration untested | Engineering and architecture owners | Open |
 | NAT-OPEN-004 | NAT-THR-001–006 | No egress flow inventory, threat model or risk acceptance | Security owner | Open |
 | NAT-OPEN-005 | NAT-REQ-005 | No agreed thresholds or exhaustion runbook. Recovery, rollback and SKU replacement steps untested | Operations owner | Open |
 
