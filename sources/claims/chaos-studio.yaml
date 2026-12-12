@@ -1,0 +1,13 @@
+document: architecture/standards/chaos-studio.md
+claims:
+  - id: C1
+    claim: "Workspaces replaces the legacy Experiments model."
+    url: "https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-overview"
+    quote: "Workspaces is replacing Experiments (classic), the legacy resource model."
+  - id: C2
+    claim: "Reports should be paired with application monitoring."
+    url: "https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-overview"
+    quote: "Pair the report with application monitoring to assess recovery."
+unverified:
+  - "Verify current Workspace and classic feature matrix, region, agent identity and networking, cancellation behaviour and fault-specific parameters."
+  - "Full applicable Microsoft service-guide and security-baseline review, precise control applicability, live quotation check and independent review remain open. No runtime proof established."

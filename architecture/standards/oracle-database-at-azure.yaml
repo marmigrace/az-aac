@@ -1,0 +1,121 @@
+# Proposed guidance in draft PR. Scope: Oracle Database@Azure offerings across Azure and OCI control planes, with offering-specific prerequisites.
+# Data loss and irreversible choices: Database, infrastructure or key deletion can make recovery impossible. Verify backup and key custody across both providers.
+# sources_checked records sampled reading only, not completed G1 review.
+# No source approval or acceptance is implied.
+version: 2
+resource: "Oracle Database@Azure"
+sources_checked: '2026-12-13'
+review_by: '2027-03-13'
+
+requirements:
+  - id: ODA-STD-001
+    topic: "network"
+    level: "must"
+    statement: "Restrict database client connectivity to approved private paths."
+    rationale: "Public database access increases exposure."
+    verify: "Inspect delegated network design, DNS, effective rules and denied access tests."
+    basis: "our-choice"
+    waf: ["SE:06"]
+    source: "https://learn.microsoft.com/en-us/azure/oracle/oracle-db/database-overview"
+    exception: "Where private access is unsupported or public access is essential, obtain the GR-001 exception with compensating controls, approver and review date."
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: ODA-STD-002
+    topic: "identity"
+    level: "must"
+    statement: "Assign least privilege across Azure and OCI management planes."
+    rationale: "Privileges in either plane can affect database assets."
+    verify: "Review both identity inventories and test approved administrator access."
+    basis: "our-choice"
+    waf: ["SE:05"]
+    source: "https://learn.microsoft.com/en-us/azure/oracle/oracle-db/database-overview"
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: ODA-STD-003
+    topic: "identity"
+    level: "must"
+    statement: "Separate database administration from application identities."
+    rationale: "Application compromise must not grant administrative access."
+    verify: "Inspect database grants and negative privilege tests."
+    basis: "our-choice"
+    waf: ["SE:05"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: ODA-STD-004
+    topic: "encryption"
+    level: "must"
+    statement: "Encrypt database connections to the approved transport baseline."
+    rationale: "Unencrypted connections expose credentials and data."
+    verify: "Inspect database listener configuration and verify encrypted connections."
+    basis: "our-choice"
+    waf: ["SE:07"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: ODA-STD-005
+    topic: "encryption"
+    level: "must"
+    statement: "Document database encryption key custody for the selected offering."
+    rationale: "Loss of keys may prevent access or restoration."
+    verify: "Inspect key owners, rotation, access and recovery evidence."
+    basis: "our-choice"
+    waf: ["SE:07","RE:09"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: ODA-STD-006
+    topic: "resilience"
+    level: "must"
+    statement: "Choose an offering and topology that meets agreed failure scenarios."
+    rationale: "Infrastructure availability alone does not cover every database failure."
+    verify: "Review database configuration, zone or site design and failover results."
+    basis: "our-choice"
+    waf: ["RE:05","PE:02"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: ODA-STD-007
+    topic: "recovery"
+    level: "must"
+    statement: "Test restoration from independent database backups."
+    rationale: "Cluster redundancy does not replace backups."
+    verify: "Restore to an isolated destination and verify data integrity against recovery targets."
+    basis: "our-choice"
+    waf: ["RE:09"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: ODA-STD-008
+    topic: "monitoring"
+    level: "must"
+    statement: "Collect database and infrastructure health signals across both provider planes."
+    rationale: "Single-plane monitoring can miss failures or support dependencies."
+    verify: "Inspect telemetry coverage, escalation routes and tested alerts."
+    basis: "our-choice"
+    waf: ["OE:07","RE:10"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: ODA-STD-009
+    topic: "threat"
+    level: "must"
+    statement: "Review database audit events and suspicious privileged access."
+    rationale: "Unauthorised SQL or administration may bypass platform controls."
+    verify: "Inspect audit configuration, threat monitoring and investigation ownership."
+    basis: "our-choice"
+    waf: ["SE:10"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: ODA-STD-010
+    topic: "lifecycle"
+    level: "must"
+    statement: "Check offering, region, database version and licensing support before provisioning."
+    rationale: "Unsupported combinations can block deployment or support."
+    verify: "Inspect vendor support and commercial entitlement records."
+    basis: "our-choice"
+    waf: ["SE:08","PE:03"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: ODA-STD-011
+    topic: "change"
+    level: "must"
+    statement: "Require provider approval for maintenance and migration changes."
+    rationale: "Uncoordinated changes can interrupt database availability."
+    verify: "Inspect change ownership, rollback method and tested recovery plan."
+    basis: "our-choice"
+    waf: ["OE:11"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: ODA-STD-012
+    topic: "cost"
+    level: "must"
+    statement: "Assign database, infrastructure and licence charges to accountable owners."
+    rationale: "Cross-provider billing can hide ongoing costs."
+    verify: "Reconcile approved pricing, billing data and consumption allocations."
+    basis: "our-choice"
+    waf: ["CO:02","CO:03"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."

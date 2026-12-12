@@ -1,0 +1,13 @@
+document: architecture/standards/arm-bicep-deployment.md
+claims:
+  - id: C1
+    claim: "DetachAll detaches managed resources and groups."
+    url: "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deployment-stacks"
+    quote: "Detach the managed resources and resource groups."
+  - id: C2
+    claim: "Removing resources from templates can detach or delete them."
+    url: "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deployment-stacks"
+    quote: "If you remove a resource from the template, it can be detached or deleted"
+unverified:
+  - "Verify current Azure Blueprints retirement and export requirements, deployment stack action and deny-setting API, what-if limitations, template spec version and secure parameter semantics."
+  - "Full applicable Microsoft service-guide and security-baseline review, precise control applicability, live quotation check and independent review remain open. No runtime proof established."

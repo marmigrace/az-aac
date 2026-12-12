@@ -1,0 +1,13 @@
+document: architecture/standards/azure-policy.md
+claims:
+  - id: C1
+    claim: "The policy rule determines resources evaluated within assignment scope."
+    url: "https://learn.microsoft.com/en-us/azure/governance/policy/overview"
+    quote: "The policy rule determines which resources in the scope of the assignment get evaluated."
+  - id: C2
+    claim: "Azure Policy objects and data are encrypted at rest."
+    url: "https://learn.microsoft.com/en-us/azure/governance/policy/overview"
+    quote: "All Azure Policy data and objects are encrypted at rest."
+unverified:
+  - "Verify current assignment enforcement and exemptions semantics, alias coverage, evaluation delay, remediation identity permissions and restoration limits."
+  - "Full applicable Microsoft service-guide and security-baseline review, precise control applicability, live quotation check and independent review remain open. No runtime proof established."

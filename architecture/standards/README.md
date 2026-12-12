@@ -24,7 +24,7 @@ Meet these whatever you provision. Policy code checks parts of them. See [what i
 
 ## Per resource
 
-**23 of 74 resources have a standard.**
+**43 of 74 resources have a standard.**
 
 | Resource | Standard |
 | --- | --- |
@@ -43,17 +43,17 @@ Meet these whatever you provision. Policy code checks parts of them. See [what i
 | PostgreSQL | [11 musts](postgresql.md) |
 | Azure SQL (incl. Managed Instance) | [12 musts](azure-sql.md) |
 | SQL Server and Oracle on VMs | Not written |
-| Oracle Database@Azure | Not written |
+| Oracle Database@Azure | [12 musts](oracle-database-at-azure.md) |
 | Blob Storage | [11 musts](blob-storage.md) |
 | Azure Files | Not written |
 | MySQL | Not written |
 | Managed Redis | Not written |
-| SQL Server enabled by Arc | Not written |
+| SQL Server enabled by Arc | [12 musts](sql-server-enabled-by-arc.md) |
 | Database Migration Service | Not written |
 | Data Lake Storage | Not written |
 | Data Explorer | Not written |
-| Databricks | Not written |
-| Fabric | Not written |
+| Databricks | [13 musts](databricks.md) |
+| Fabric | [13 musts](fabric.md) |
 | Managed Disks | Not written |
 | Elastic SAN | Not written |
 | Container Storage | Not written |
@@ -63,24 +63,24 @@ Meet these whatever you provision. Policy code checks parts of them. See [what i
 | Functions | Not written |
 | Virtual Machines | Not written |
 | VM Scale Sets | Not written |
-| Virtual Desktop | Not written |
-| Batch | Not written |
+| Virtual Desktop | [12 musts](virtual-desktop.md) |
+| Batch | [13 musts](batch.md) |
 | Arc-enabled servers | Not written |
 | VM Image Builder | Not written |
-| DevTest Labs | Not written |
+| DevTest Labs | [10 musts, 1 should](devtest-labs.md) |
 | Event Hubs | [11 musts](event-hubs.md) |
 | Event Grid | Not written |
 | Service Bus | [12 musts](service-bus.md) |
 | API Management | [12 musts](api-management.md) |
 | API Center | Not written |
 | Application communication | Not written |
-| Workflow and data movement (Logic Apps, Data Factory) | Not written |
+| Workflow and data movement (Logic Apps, Data Factory) | [14 musts](workflow-data-movement.md) |
 | App Configuration | Not written |
-| Power Platform | Not written |
-| Microsoft Foundry | Not written |
-| AI Search | Not written |
-| AI gateway | Not written |
-| AI services | Not written |
+| Power Platform | [11 musts](power-platform.md) |
+| Microsoft Foundry | [12 musts](microsoft-foundry.md) |
+| AI Search | [13 musts](ai-search.md) |
+| AI gateway | [12 musts](ai-gateway.md) |
+| AI services | [12 musts](ai-services.md) |
 | Identity and access (incl. managed identities) | [12 musts, 7 shoulds](managed-identity.md) |
 | Secrets and keys (Key Vault) | [11 musts](key-vault.md) |
 | Defender for Cloud | Not written |
@@ -91,13 +91,13 @@ Meet these whatever you provision. Policy code checks parts of them. See [what i
 | Site Recovery | Not written |
 | Network Watcher | Not written |
 | Automation | Not written |
-| Chaos Studio | Not written |
-| Portal dashboards | Not written |
-| Database watcher (retiring) | Not written |
-| ARM and Bicep deployment | Not written |
-| Azure Policy | Not written |
-| Cost Management | Not written |
-| Management groups and subscriptions | Not written |
+| Chaos Studio | [10 musts, 1 should](chaos-studio.md) |
+| Portal dashboards | [7 musts, 1 should](portal-dashboards.md) |
+| Database watcher (retiring) | [11 musts](database-watcher.md) |
+| ARM and Bicep deployment | [11 musts, 1 should](arm-bicep-deployment.md) |
+| Azure Policy | [11 musts](azure-policy.md) |
+| Cost Management | [11 musts](cost-management.md) |
+| Management groups and subscriptions | [10 musts, 1 should](management-groups-subscriptions.md) |
 | Bastion | [13 musts, 3 shoulds](bastion.md) |
 | NAT Gateway | [12 musts, 2 shoulds](nat-gateway.md) |
 | Virtual WAN | [14 musts, 1 should](virtual-wan.md) |

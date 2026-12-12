@@ -1,0 +1,9 @@
+document: architecture/standards/power-platform.md
+claims:
+  - id: C1
+    claim: "A data policy violation can suspend or quarantine an app, flow or chatbot."
+    url: "https://learn.microsoft.com/en-us/power-platform/admin/wp-data-loss-prevention"
+    quote: "If a violation occurs, put the app, flow, or chatbot in to a suspended or quarantine state so that it can't operate."
+unverified:
+  - "Verify environment and managed environment licensing, current VNet prerequisites, connector DLP limitations, production connection identity support, backup and recovery variants."
+  - "Full applicable Microsoft service-guide and security-baseline review, precise control applicability, live quotation check and independent review remain open. No runtime proof established."

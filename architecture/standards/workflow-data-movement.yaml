@@ -1,0 +1,147 @@
+# Proposed guidance in draft PR. Scope: Logic Apps Standard and Azure Data Factory, with separate requirements for workflows and integration runtimes. Consumption Logic Apps needs a separate applicability review.
+# Data loss and irreversible choices: Deleting stateful workflow storage or changing runtimes may interrupt runs or lose history. Preserve deployment definitions and required data.
+# sources_checked records sampled reading only, not completed G1 review.
+# No source approval or acceptance is implied.
+version: 2
+resource: "Workflow and data movement (Logic Apps, Data Factory)"
+sources_checked: '2026-12-13'
+review_by: '2027-03-13'
+
+requirements:
+  - id: WD-STD-001
+    topic: "network"
+    level: "must"
+    statement: "Disable public inbound access to supported Logic Apps Standard and Data Factory endpoints."
+    rationale: "Public service endpoints expose integration interfaces."
+    verify: "Inspect network settings and test approved private callers and denied public paths."
+    basis: "our-choice"
+    waf: ["SE:06"]
+    default:
+      value: false
+      input: "public_network_access"
+      source: "our-choice"
+      note: "Proposed starting configuration for the stated scope, subject to documented applicability."
+    exception: "Where private access is unsupported or public access is essential, obtain the GR-001 exception with compensating controls, approver and review date."
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: WD-STD-002
+    topic: "network"
+    level: "must"
+    statement: "Configure approved outbound paths independently of Logic Apps private inbound access."
+    rationale: "Private Link alone does not constrain workflow egress."
+    verify: "Inspect virtual network integration and connector paths, then test required and denied destinations."
+    basis: "our-choice"
+    waf: ["SE:06"]
+    source: "https://learn.microsoft.com/en-us/azure/logic-apps/secure-single-tenant-workflow-virtual-network-private-endpoint"
+    when: "For Logic Apps Standard."
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: WD-STD-003
+    topic: "network"
+    level: "must"
+    statement: "Restrict Data Factory integration runtime connectivity to approved data sources."
+    rationale: "A runtime can move sensitive data across trust boundaries."
+    verify: "Inspect runtime placement, approved private endpoints and denied destination tests."
+    basis: "our-choice"
+    waf: ["SE:06"]
+    when: "For Data Factory."
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: WD-STD-004
+    topic: "identity"
+    level: "must"
+    statement: "Use managed identities for supported workflow and pipeline connections."
+    rationale: "Stored credentials can expose connected systems."
+    verify: "Inspect connection authentication and least-privilege role grants."
+    basis: "our-choice"
+    waf: ["SE:05","SE:09"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: WD-STD-005
+    topic: "encryption"
+    level: "must"
+    statement: "Protect workflow history and pipeline data against unauthorised disclosure."
+    rationale: "Inputs, outputs and error records may contain sensitive data."
+    verify: "Inspect transport encryption, storage protection and sensitive log settings."
+    basis: "our-choice"
+    waf: ["SE:07","SE:03"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: WD-STD-006
+    topic: "resilience"
+    level: "must"
+    statement: "Define retry and duplicate-handling behaviour for integration operations."
+    rationale: "Retries can repeat irreversible writes."
+    verify: "Inspect idempotency design, timeout settings and failed-run recovery tests."
+    basis: "our-choice"
+    waf: ["RE:07","RE:08"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: WD-STD-007
+    topic: "resilience"
+    level: "must"
+    statement: "Set integration runtime capacity against agreed availability and throughput objectives."
+    rationale: "Runtime failure or saturation can interrupt data movement."
+    verify: "Inspect runtime topology, redundancy where supported and capacity tests."
+    basis: "our-choice"
+    waf: ["RE:05","PE:02"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: WD-STD-008
+    topic: "recovery"
+    level: "must"
+    statement: "Rehearse restart and reconciliation of interrupted workflows or pipelines."
+    rationale: "Partial execution can leave inconsistent target data."
+    verify: "Inspect durable state, checkpoints and tested reconciliation procedures."
+    basis: "our-choice"
+    waf: ["RE:09"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: WD-STD-009
+    topic: "monitoring"
+    level: "must"
+    statement: "Alert on failed runs and agreed data freshness breaches."
+    rationale: "A technically successful pipeline may still leave stale data."
+    verify: "Inspect run telemetry, freshness measures and alert delivery."
+    basis: "our-choice"
+    waf: ["OE:07","RE:10"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: WD-STD-010
+    topic: "threat"
+    level: "must"
+    statement: "Review unusual connector changes and data transfers."
+    rationale: "Compromised integration identities can move large volumes of data."
+    verify: "Inspect audit events and threat detection ownership."
+    basis: "our-choice"
+    waf: ["SE:10"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: WD-STD-011
+    topic: "lifecycle"
+    level: "must"
+    statement: "Use supported connectors and integration runtime versions."
+    rationale: "Retiring connectors or runtimes may break dependencies."
+    verify: "Inspect inventory and current support status."
+    basis: "our-choice"
+    waf: ["SE:08","OE:02"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: WD-STD-012
+    topic: "change"
+    level: "must"
+    statement: "Plan integration runtime replacement before changing its network model."
+    rationale: "An existing global runtime cannot switch directly to managed virtual network mode."
+    verify: "Inspect new runtime deployment, dependency tests and cutover procedure."
+    basis: "our-choice"
+    waf: ["OE:11"]
+    source: "https://learn.microsoft.com/en-us/azure/data-factory/managed-virtual-network-private-endpoint"
+    when: "For Data Factory runtime network model changes."
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: WD-STD-013
+    topic: "change"
+    level: "must"
+    statement: "Deploy workflow and pipeline definitions through reviewed releases."
+    rationale: "Uncontrolled trigger or connection changes may interrupt processing."
+    verify: "Inspect source version, trigger state and rollback or reconciliation evidence."
+    basis: "our-choice"
+    waf: ["OE:11","OE:05"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: WD-STD-014
+    topic: "cost"
+    level: "must"
+    statement: "Track workflow executions and data movement costs against approved allocations."
+    rationale: "Connector, runtime and network usage can increase charges."
+    verify: "Inspect usage attribution, utilisation and cost review."
+    basis: "our-choice"
+    waf: ["CO:03","CO:07","PE:02"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."

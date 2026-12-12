@@ -1,0 +1,115 @@
+# Proposed guidance in draft PR. Scope: Management group hierarchy, subscription placement, subscription vending and governance inheritance. Workload resource controls remain in their own standards.
+# Data loss and irreversible choices: Moving a subscription can change inherited policy and access. Directory transfers or subscription cancellation can affect identity, resources and billing records.
+# sources_checked records sampled reading only, not completed G1 review.
+# No source approval or acceptance is implied.
+version: 2
+resource: "Management groups and subscriptions"
+sources_checked: '2026-12-13'
+review_by: '2027-03-13'
+
+not_applicable:
+  network: "Management groups and subscriptions are governance scopes. Connectivity and segmentation are enforced on their workload resources."
+  encryption: "The hierarchy has no workload data-encryption setting. Data, state and logs must follow the applicable resource controls."
+
+requirements:
+  - id: MGS-STD-001
+    topic: "identity"
+    level: "must"
+    statement: "Restrict management group creation and hierarchy changes to approved platform roles."
+    rationale: "Uncontrolled hierarchy changes may weaken governance inheritance."
+    verify: "Inspect tenant hierarchy settings, roles and denied unauthorised changes."
+    basis: "our-choice"
+    waf: ["SE:05"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: MGS-STD-002
+    topic: "identity"
+    level: "must"
+    statement: "Restrict privileged management group access to approved administrative identities."
+    rationale: "Inherited roles can grant access across many subscriptions."
+    verify: "Inspect direct and inherited roles, access reviews and elevation controls."
+    basis: "our-choice"
+    waf: ["SE:05"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: MGS-STD-003
+    topic: "resilience"
+    level: "must"
+    statement: "Check inherited governance before placing critical subscriptions in a management group."
+    rationale: "Unexpected inherited controls may block deployment or recovery."
+    verify: "Inspect effective policy and access and representative recovery-path tests."
+    basis: "our-choice"
+    waf: ["RE:08"]
+    source: "https://learn.microsoft.com/en-us/azure/governance/management-groups/overview"
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: MGS-STD-004
+    topic: "recovery"
+    level: "must"
+    statement: "Retain the approved hierarchy, placement and governance configuration in version control."
+    rationale: "Incorrect moves may require reconstructing inherited controls."
+    verify: "Inspect configuration history and tested reconciliation or restoration plan."
+    basis: "our-choice"
+    waf: ["RE:09","OE:05"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: MGS-STD-005
+    topic: "monitoring"
+    level: "must"
+    statement: "Collect subscription activity and service health signals at approved destinations."
+    rationale: "Missed events may conceal incidents or unauthorised governance changes."
+    verify: "Inspect export settings, health alerts and tested notification routing."
+    basis: "our-choice"
+    waf: ["OE:07","RE:10"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: MGS-STD-006
+    topic: "threat"
+    level: "must"
+    statement: "Review subscription transfers and privileged hierarchy changes for unauthorised activity."
+    rationale: "A transfer may bypass enterprise access or governance boundaries."
+    verify: "Inspect change audit records, alert ownership and response procedures."
+    basis: "our-choice"
+    waf: ["SE:10"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: MGS-STD-007
+    topic: "lifecycle"
+    level: "must"
+    statement: "Place new subscriptions through an approved vending and placement process."
+    rationale: "Uncontrolled creation can leave subscriptions outside guardrails."
+    verify: "Inspect subscription inventory, default placement, owner and baseline acceptance evidence."
+    basis: "our-choice"
+    waf: ["OE:05"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: MGS-STD-008
+    topic: "lifecycle"
+    level: "should"
+    statement: "Use management groups based on governance requirements rather than organisational reporting lines."
+    rationale: "An overly complex tree makes policy and role inheritance difficult to reason about."
+    verify: "Inspect hierarchy design and rationale for each management group."
+    basis: "our-choice"
+    waf: ["OE:02","RE:01"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: MGS-STD-009
+    topic: "change"
+    level: "must"
+    statement: "Review effective policy and access before moving a subscription."
+    rationale: "Inherited conditions change with placement."
+    verify: "Inspect current and target inheritance, impacted workloads and authorised rollback plan."
+    basis: "our-choice"
+    waf: ["OE:11"]
+    source: "https://learn.microsoft.com/en-us/azure/governance/management-groups/overview"
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: MGS-STD-010
+    topic: "change"
+    level: "must"
+    statement: "Require approved handling of identities and historical cost data before directory transfers."
+    rationale: "Transfer can disrupt access and reporting continuity."
+    verify: "Inspect impact assessment, exports and tested post-transfer access procedure."
+    basis: "our-choice"
+    waf: ["OE:11"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: MGS-STD-011
+    topic: "cost"
+    level: "must"
+    statement: "Assign a cost owner and allocation method to each subscription."
+    rationale: "Unowned subscriptions create unaccountable consumption."
+    verify: "Inspect owner metadata, budget coverage and cost allocation reports."
+    basis: "our-choice"
+    waf: ["CO:03","CO:04","PE:02"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."

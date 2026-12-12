@@ -1,0 +1,9 @@
+document: architecture/standards/portal-dashboards.md
+claims:
+  - id: C1
+    claim: "New dashboards are private by default."
+    url: "https://learn.microsoft.com/en-us/azure/azure-portal/azure-portal-dashboards"
+    quote: "When you create a dashboard, it's private by default, which means you're the only one who can see it."
+unverified:
+  - "Verify shared dashboard API, RBAC, tile content visibility, query billing implications and export format."
+  - "Full applicable Microsoft service-guide and security-baseline review, precise control applicability, live quotation check and independent review remain open. No runtime proof established."
