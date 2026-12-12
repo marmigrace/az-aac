@@ -1,0 +1,210 @@
+# A connected image can duplicate a server identity. Keep a separate recovery path if Azure management becomes unavailable.
+# Scope: Azure Arc machine registrations, the Connected Machine agent and installed extensions on supported external servers.
+# Proposed guidance. Source dates refer to the cited pages. See the companion claims for open questions.
+version: 2
+resource: Arc-enabled servers
+sources_checked: '2026-12-13'
+review_by: '2027-06-13'
+requirements:
+  - id: ARCS-STD-001
+    topic: lifecycle
+    level: must
+    statement: Keep Arc registration out of reusable machine images.
+    rationale: Cloned agents can report under the same Azure resource identity.
+    verify: Check two test deployments from the image receive distinct resource identities only after individual onboarding.
+    basis: our-choice
+    waf:
+      - SE:05
+      - OE:06
+    gap: No clone identity test exists.
+    source: https://learn.microsoft.com/en-us/azure/azure-arc/servers/agent-overview
+    when: The organisation creates reusable images.
+  - id: ARCS-STD-002
+    topic: lifecycle
+    level: must
+    statement: Check host eligibility and data location before onboarding.
+    rationale: A registration can route management data outside the agreed boundary.
+    verify: Compare host support, target subscription, location and data flows with approved residency and service requirements.
+    basis: our-choice
+    waf:
+      - OE:11
+      - SE:03
+    gap: No host onboarding record exists.
+  - id: ARCS-STD-003
+    topic: network
+    level: must
+    statement: Use an Arc private link scope for supported management traffic.
+    rationale: A public management path may bypass approved routing.
+    verify: Check name resolution from each connected site. Test Arc traffic separately from Entra ID and Azure Resource Manager access.
+    basis: our-choice
+    waf:
+      - SE:06
+    gap: No private routing test exists.
+    source: https://learn.microsoft.com/en-us/azure/azure-arc/servers/private-link-security
+    default:
+      value: true
+      input: private_link_enabled
+      source: our-choice
+      note: Keep supported management traffic on approved private paths.
+    exception: Record any GR-001 exception with compensating controls, an approver and an expiry date. Obtain a matching check skip where enforced.
+  - id: ARCS-STD-004
+    topic: network
+    level: must
+    statement: Restrict outbound agent traffic to required service destinations.
+    rationale: An Arc private link scope leaves some dependencies on separate routes.
+    verify: Test registration, token renewal and approved extensions through the chosen routes. Verify unrelated destinations fail.
+    basis: our-choice
+    waf:
+      - SE:06
+      - RE:02
+    gap: No route inventory has been tested.
+    source: https://learn.microsoft.com/en-us/azure/azure-arc/servers/private-link-security
+    exception: Record any GR-001 exception with compensating controls, an approver and an expiry date. Obtain a matching check skip where enforced.
+  - id: ARCS-STD-005
+    topic: identity
+    level: must
+    statement: Use dedicated onboarding credentials with only registration permissions.
+    rationale: An overprivileged enrolment credential can change existing servers.
+    verify: Compare effective rights with the Azure Connected Machine Onboarding role at the intended scope. Check expiry and revocation.
+    basis: our-choice
+    waf:
+      - SE:05
+    gap: No onboarding permission test exists.
+    source: https://learn.microsoft.com/en-us/azure/azure-arc/servers/security-onboarding
+  - id: ARCS-STD-006
+    topic: identity
+    level: must
+    statement: Grant machine identities only the Azure permissions needed by authorised host accounts.
+    rationale: A local process could misuse broad cloud permissions.
+    verify: Review token access groups and role assignments. Verify an unapproved local account cannot retrieve a token.
+    basis: our-choice
+    waf:
+      - SE:05
+    gap: No local token access test exists.
+    source: https://learn.microsoft.com/en-us/azure/azure-arc/servers/managed-identity-authentication
+    default:
+      value: []
+      input: machine_role_assignments
+      source: our-choice
+      note: Require a separate decision for every grant.
+  - id: ARCS-STD-007
+    topic: encryption
+    level: must
+    statement: Require trusted encrypted connections for agent traffic.
+    rationale: An untrusted proxy could expose management traffic.
+    verify: Check certificate validation and negotiated transport protection from the host through its configured egress path.
+    basis: our-choice
+    waf:
+      - SE:07
+    gap: No host certificate check exists.
+    source: https://learn.microsoft.com/en-us/azure/azure-arc/servers/network-requirements
+    exception: Record any GR-002 exception with affected data, compensating controls, an approver and an expiry date. Obtain a matching check skip where enforced.
+  - id: ARCS-STD-008
+    topic: threat
+    level: must
+    statement: Limit extensions to a local list of approved publishers and types.
+    rationale: An unrestricted extension can perform privileged actions on the host.
+    verify: Compare installed extensions with the local list and verify a disallowed test extension is refused.
+    basis: microsoft-recommends
+    waf:
+      - SE:08
+    gap: No extension restriction test exists.
+    source: https://learn.microsoft.com/en-us/azure/azure-arc/servers/security-extensions
+    when: The server uses full agent mode.
+  - id: ARCS-STD-009
+    topic: threat
+    level: should
+    statement: Use Monitor mode on hosts that only need monitoring.
+    rationale: Full control exposes capabilities the monitoring team does not need.
+    verify: Inspect the managed extension list and confirm remote connectivity is disabled.
+    basis: our-choice
+    waf:
+      - SE:08
+    gap: No mode test exists.
+    source: https://learn.microsoft.com/en-us/azure/azure-arc/servers/security-machine-configuration
+    when: The server needs monitoring only and the managed extension list covers its requirements.
+    default:
+      value: Monitor
+      input: monitor_only_agent_mode
+      source: our-choice
+      note: Limit unnecessary host management features.
+  - id: ARCS-STD-010
+    topic: threat
+    level: must
+    statement: Enable Defender for Servers on eligible Arc machines.
+    rationale: An unmanaged protection gap can leave a compromised host undetected.
+    verify: Compare covered machines with the Arc inventory and confirm protection status reaches the security operator.
+    basis: our-choice
+    waf:
+      - SE:10
+    gap: No coverage report exists.
+    source: https://learn.microsoft.com/en-us/azure/defender-for-cloud/plan-defender-for-servers-select-plan
+    when: The server configuration supports Defender for Servers.
+    default:
+      value: true
+      input: defender_for_servers
+      source: our-choice
+      note: Cover supported servers outside Azure.
+  - id: ARCS-STD-011
+    topic: resilience
+    level: must
+    statement: Keep a local administration path independent of Arc.
+    rationale: A network outage can otherwise prevent incident response.
+    verify: During a simulated disconnection, verify an authorised operator can still administer the machine through the approved local path.
+    basis: our-choice
+    waf:
+      - RE:08
+    gap: No disconnected administration exercise exists.
+  - id: ARCS-STD-012
+    topic: recovery
+    level: must
+    statement: Rehearse recovery of host management after a server rebuild.
+    rationale: A restored host can inherit invalid credentials or duplicate a live identity.
+    verify: Restore a test server from its host backup. Verify unique registration, intended grants, extension state and monitoring.
+    basis: our-choice
+    waf:
+      - RE:09
+    gap: No recovery exercise covers host and registration.
+  - id: ARCS-STD-013
+    topic: monitoring
+    level: must
+    statement: 'Alert on disconnection beyond [your: management outage limit].'
+    rationale: A disconnected machine can miss management actions.
+    verify: Confirm a controlled interruption produces an alert with the server, last contact and responsible operator.
+    basis: our-choice
+    waf:
+      - OE:07
+      - RE:10
+    gap: No disconnected state alert has been tested.
+  - id: ARCS-STD-014
+    topic: change
+    level: must
+    statement: Test agent and extension updates on a pilot group before wider deployment.
+    rationale: An incompatible update can disrupt management across sites.
+    verify: Check support dates and pilot results for connectivity, extension operation and recovery before rollout.
+    basis: our-choice
+    waf:
+      - OE:11
+      - SE:08
+    gap: No pilot update evidence exists.
+  - id: ARCS-STD-015
+    topic: cost
+    level: must
+    statement: Check resource and spending limits before activating paid management services.
+    rationale: An additional agent can consume host capacity and raise recurring charges.
+    verify: Compare measured host overhead and projected charges with approved limits for the server group.
+    basis: our-choice
+    waf:
+      - CO:04
+      - PE:02
+    gap: No cost and capacity assessment exists.
+  - id: ARCS-STD-016
+    topic: cost
+    level: must
+    statement: Tag each eligible Arc machine at creation under GR-003.
+    rationale: Missing ownership obscures connected server costs.
+    verify: Check cost_centre, owner, environment and data_classification against approved values. Map any untaggable costs to their owner.
+    basis: our-choice
+    waf:
+      - CO:03
+    gap: No cost report ties connected server charges to approved tag values.

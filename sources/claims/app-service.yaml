@@ -1,0 +1,41 @@
+document: architecture/standards/app-service.md
+claims:
+- id: C1
+  claim: Linux custom containers start without persistent storage.
+  url: https://learn.microsoft.com/en-us/azure/app-service/configure-custom-container
+  quote: By default, persistent storage is disabled on Linux custom containers.
+- id: C2
+  claim: The service guide recommends threat protection for App Service.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/app-service-web-apps
+  quote: Enable Microsoft Defender for Cloud for App Service
+- id: C3
+  claim: Slots require separate private endpoints.
+  url: https://learn.microsoft.com/en-us/azure/app-service/overview-private-endpoint
+  quote: You can't share a private endpoint between slots.
+- id: C4
+  claim: Deployment credentials have separate switches.
+  url: https://learn.microsoft.com/en-us/azure/app-service/configure-basic-auth-disable
+  quote: Select Off for SCM Basic Auth Publishing Credentials, FTP Basic Auth Publishing Credentials, or both
+- id: C5
+  claim: The security guide recommends at least TLS 1.2.
+  url: https://learn.microsoft.com/en-us/azure/app-service/overview-security
+  quote: configuring the minimum TLS version to 1.2 or higher
+- id: C6
+  claim: Runtime support follows the community lifecycle.
+  url: https://learn.microsoft.com/en-us/azure/app-service/language-support-policy
+  quote: App Service follows community support timelines for the lifecycle of the runtime.
+- id: C7
+  claim: Zone redundancy is a plan setting.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-app-service
+  quote: zone redundancy on your App Service plan
+- id: C8
+  claim: The service guide advises blocking public access to the origin.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/app-service-web-apps
+  quote: Block all public traffic.
+- id: C9
+  claim: The guide recommends managed identities for application access.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/app-service-web-apps
+  quote: Assign managed identities to the web app.
+unverified:
+- Check the target plan, region, slot limits and deployment method before applying this profile.
+- Confirm runtime image pull compatibility and backup scope for the selected operating system.

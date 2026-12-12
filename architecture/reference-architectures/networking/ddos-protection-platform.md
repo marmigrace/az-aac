@@ -82,9 +82,8 @@ alert recipients, availability targets and risk acceptance.
 ## Requirements and traceability
 
 These requirements respond to the request and existing guardrails within this
-design only. They are not approved enterprise requirements. No DDoS
-Protection resource standard is written yet
-([standards index](../../standards/README.md)). The
+design only. They are not approved enterprise requirements.
+For protection scope, see the [DDoS Protection standard](../../standards/ddos-protection.md). The
 [virtual network standard](../../standards/virtual-network.md) covers choosing
 DDoS protection for a virtual network (VNET-MS-019).
 [HUB-STD-022](../../standards/hub-spoke-platform.md) recommends a dated

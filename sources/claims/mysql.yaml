@@ -1,0 +1,44 @@
+document: architecture/standards/mysql.md
+claims:
+  - id: C1
+    claim: The initial network mode constrains later changes.
+    url: https://learn.microsoft.com/en-us/azure/mysql/flexible-server/concepts-networking
+    quote: you can't modify the connectivity mode
+  - id: C2
+    claim: Microsoft recommends secure transport.
+    url: https://learn.microsoft.com/en-us/azure/mysql/security/security-overview
+    quote: Keep `require_secure_transport` enabled
+  - id: C3
+    claim: Microsoft recommends managed identities for application connections.
+    url: https://learn.microsoft.com/en-us/azure/mysql/security/security-overview
+    quote: Use managed identities for application connections
+  - id: C4
+    claim: Microsoft recommends enabling audit logging.
+    url: https://learn.microsoft.com/en-us/azure/mysql/security/security-overview
+    quote: Set `audit_log_enabled` to `ON`
+  - id: C5
+    claim: Microsoft recommends production deployments across zones.
+    url: https://learn.microsoft.com/en-us/azure/reliability/reliability-database-mysql
+    quote: Use zone-redundant deployments for production servers.
+  - id: C6
+    claim: The service starts with seven days of backup retention.
+    url: https://learn.microsoft.com/en-us/azure/mysql/flexible-server/concepts-backup-restore
+    quote: The default backup retention period is seven days.
+  - id: C7
+    claim: Point-in-time recovery provisions a replacement server.
+    url: https://learn.microsoft.com/en-us/azure/mysql/flexible-server/concepts-backup-restore
+    quote: It creates a new server in the same region as your original server.
+  - id: C8
+    claim: Deleted server backup availability is conditional.
+    url: https://learn.microsoft.com/en-us/azure/mysql/flexible-server/how-to-restore-dropped-server
+    quote: the server backup can be retained for up to five days
+  - id: C9
+    claim: Defender for Open-Source Relational Databases includes MySQL Flexible Server.
+    url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-databases-introduction
+    quote: 'Flexible Server: All pricing tiers.'
+  - id: C10
+    claim: The service guide recommends separate database accounts by role.
+    url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-database-for-mysql
+    quote: Define separate accounts for read-heavy web-tier queries, write-heavy background processing, and admin tasks.
+unverified:
+  - Confirm the region, engine version, identity permissions, backup retention and failover behaviour for the proposed tier.

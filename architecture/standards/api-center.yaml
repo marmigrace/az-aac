@@ -1,0 +1,188 @@
+# Design-time catalogue. Removing an API Management source deletes its synchronised inventory. Preserve needed definitions first.
+version: 2
+resource: API Center
+sources_checked: '2026-12-13'
+review_by: '2027-06-13'
+requirements:
+- id: APIC-STD-001
+  topic: recovery
+  level: must
+  statement: Retain synchronised definitions before removing an API Management source.
+  rationale: Removing the integration deletes its synchronised inventory.
+  verify: Compare the export or upstream copy with every required version, environment and deployment before unlinking.
+  basis: our-choice
+  waf:
+  - RE:09
+  source: https://learn.microsoft.com/en-us/azure/api-center/synchronize-api-management-apis
+  when: A linked API Management source will be removed.
+  gap: No API Center recovery exercise is recorded.
+- id: APIC-STD-002
+  topic: network
+  level: must
+  statement: Limit portal and publishing paths to approved audiences.
+  rationale: An exposed catalogue can disclose internal endpoints.
+  verify: Test access from permitted and excluded networks and retain the GR-001 decision for any unsupported private path.
+  basis: our-choice
+  waf:
+  - SE:06
+  exception: A GR-001 exception names the reason, compensating controls, approver and expiry or review date.
+  gap: No API Center network test is recorded.
+- id: APIC-STD-003
+  topic: identity
+  level: must
+  statement: Require Entra sign-in for a restricted catalogue.
+  rationale: Anonymous discovery can disclose unpublished interfaces.
+  verify: Check anonymous access is off and verify an unauthorised user cannot see a protected entry.
+  basis: our-choice
+  waf:
+  - SE:05
+  source: https://learn.microsoft.com/en-us/azure/api-center/set-up-api-center-portal
+  when: The portal contains non-public metadata.
+  default:
+    value: false
+    input: anonymous_access
+    source: our-choice
+    note: Protect internal discovery.
+  gap: No API Center access test is recorded.
+- id: APIC-STD-004
+  topic: identity
+  level: must
+  statement: Assign readers only the permissions required to discover approved interfaces.
+  rationale: A reader with write access could substitute a false definition.
+  verify: Use a reader account to view an authorised entry and verify a modification is denied.
+  basis: our-choice
+  waf:
+  - SE:05
+  gap: No API Center access test is recorded.
+- id: APIC-STD-005
+  topic: identity
+  level: must
+  statement: Require approval for runtime access separately from catalogue access.
+  rationale: An inventory listing alone cannot establish permission to invoke an interface.
+  verify: Confirm a reader without runtime credentials cannot invoke a protected operation.
+  basis: our-choice
+  waf:
+  - SE:05
+  source: https://learn.microsoft.com/en-us/azure/api-center/overview
+  when: The catalogue lists protected interfaces.
+  gap: No API Center access test is recorded.
+- id: APIC-STD-006
+  topic: encryption
+  level: must
+  statement: Require encrypted connections for inventory access and transfer.
+  rationale: Definitions can reveal internal interfaces and data structures.
+  verify: Verify the approved transport baseline for both portal traffic and automated exports.
+  basis: our-choice
+  waf:
+  - SE:07
+  gap: No API Center encryption check is recorded.
+- id: APIC-STD-007
+  topic: resilience
+  level: must
+  statement: Use the Standard plan for a production catalogue.
+  rationale: The Free plan lacks a service commitment for production discovery.
+  verify: 'Confirm the deployed plan and supported service operations meet [your: availability target].'
+  basis: microsoft-recommends
+  waf:
+  - RE:05
+  - PE:03
+  source: https://learn.microsoft.com/en-us/azure/reliability/reliability-api-center
+  default:
+    value: Standard
+    input: pricing_plan
+    source: https://learn.microsoft.com/en-us/azure/reliability/reliability-api-center
+  gap: No API Center resilience test is recorded.
+- id: APIC-STD-008
+  topic: resilience
+  level: must
+  statement: Keep live request processing independent of catalogue availability.
+  rationale: A discovery outage could interrupt healthy runtime services.
+  verify: Disable catalogue connectivity in a rehearsal and confirm existing clients can still call the gateway.
+  basis: our-choice
+  waf:
+  - RE:07
+  gap: No API Center resilience test is recorded.
+- id: APIC-STD-009
+  topic: recovery
+  level: must
+  statement: Rehearse restoring the inventory into a separate service instance.
+  rationale: A content export alone omits service identity and access assignments.
+  verify: Recreate service access, restore manual entries and compare synchronised entries with their original sources.
+  basis: our-choice
+  waf:
+  - RE:09
+  source: https://learn.microsoft.com/en-us/azure/api-center/backup-restore
+  gap: No API Center recovery exercise is recorded.
+- id: APIC-STD-010
+  topic: monitoring
+  level: must
+  statement: Alert on stale synchronised records.
+  rationale: Developers may select an obsolete endpoint.
+  verify: 'Update an upstream test definition and check that a missed refresh triggers an alert within [your: freshness limit].'
+  basis: our-choice
+  waf:
+  - OE:07
+  - RE:10
+  when: A linked source populates the catalogue.
+  gap: No API Center alert test is recorded.
+- id: APIC-STD-011
+  topic: threat
+  level: must
+  statement: Reject specifications containing credentials before publication.
+  rationale: Readers can copy secrets embedded in examples or request headers.
+  verify: Submit a synthetic secret through each intake path and verify it never reaches the portal.
+  basis: our-choice
+  waf:
+  - SE:09
+  gap: No API Center threat detection test is recorded.
+- id: APIC-STD-012
+  topic: lifecycle
+  level: must
+  statement: Record an accountable publisher and lifecycle state for each version.
+  rationale: Unowned definitions can remain discoverable after retirement.
+  verify: Sample both manual and synchronised entries for a current publisher, status and retirement decision.
+  basis: our-choice
+  waf:
+  - OE:02
+  gap: No API Center lifecycle check is recorded.
+- id: APIC-STD-013
+  topic: change
+  level: must
+  statement: Review publication changes at the authoritative source.
+  rationale: Automatic synchronisation can publish unreviewed details.
+  verify: Trace the displayed version to its approved upstream revision or manual publication record.
+  basis: our-choice
+  waf:
+  - OE:11
+  gap: No API Center release check is recorded.
+- id: APIC-STD-014
+  topic: resilience
+  level: must
+  statement: Test discovery with the expected inventory size.
+  rationale: Growing catalogues can exceed plan limits or slow searches.
+  verify: 'Check search latency and import capacity against [your: catalogue targets] with representative metadata.'
+  basis: our-choice
+  waf:
+  - PE:06
+  gap: No API Center resilience test is recorded.
+- id: APIC-STD-015
+  topic: cost
+  level: must
+  statement: Apply the four GR-003 tags to every taggable resource at creation.
+  rationale: Missing tags leave shared charges unallocated.
+  verify: Check cost_centre, owner, environment and data_classification against the approved values on each resource.
+  basis: our-choice
+  waf:
+  - CO:03
+  when: The resource supports tags.
+  gap: No API Center cost check is recorded.
+- id: APIC-STD-016
+  topic: cost
+  level: should
+  statement: Review the cost of each additional catalogue instance.
+  rationale: Duplicated inventories can add unnecessary service and support costs.
+  verify: Compare the isolation requirement and usage with the cost of another instance.
+  basis: our-choice
+  waf:
+  - CO:07
+  gap: No API Center cost check is recorded.

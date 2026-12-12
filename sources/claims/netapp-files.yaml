@@ -1,0 +1,37 @@
+document: architecture/standards/netapp-files.md
+claims:
+  - id: ANF-C01
+    claim: Reverting a volume discards newer data and snapshots.
+    url: https://learn.microsoft.com/en-us/azure/azure-netapp-files/snapshots-revert-volume
+    quote: Active filesystem data and snapshots taken after the selected snapshot will be lost.
+  - id: ANF-C02
+    claim: A backup restore requires another volume.
+    url: https://learn.microsoft.com/en-us/azure/azure-netapp-files/backup-restore-new-volume
+    quote: You can restore a backup only to a new volume.
+  - id: ANF-C03
+    claim: A volume cannot move between zones.
+    url: https://learn.microsoft.com/en-us/azure/azure-netapp-files/manage-availability-zone-volume-placement
+    quote: You can't move volumes between availability zones.
+  - id: ANF-C04
+    claim: Microsoft advises filtering traffic on the delegated subnet.
+    url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-netapp-files
+    quote: Configure standard network features and an NSG on the Azure NetApp Files delegated subnet
+  - id: ANF-C05
+    claim: Export policies normally grant root access unless restricted.
+    url: https://learn.microsoft.com/en-us/azure/azure-netapp-files/azure-netapp-files-configure-export-policy
+    quote: By default, Root Access is set to On
+  - id: ANF-C06
+    claim: Kerberos privacy encrypts Network File System traffic.
+    url: https://learn.microsoft.com/en-us/azure/azure-netapp-files/understand-data-encryption
+    quote: Kerberos 5p (privacy; `krb5p`) provides end-to-end encryption of all NFS traffic
+  - id: ANF-C07
+    claim: Server Message Block supports session encryption.
+    url: https://learn.microsoft.com/en-us/azure/azure-netapp-files/understand-data-encryption
+    quote: SMB encryption is conducted end-to-end
+  - id: ANF-C08
+    claim: Microsoft advises file access logs on sensitive supported volumes.
+    url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-netapp-files
+    quote: Enable Azure NetApp Files file access logs on critical volumes
+unverified:
+  - Confirm protocol, backup, zone and replication compatibility for the target volume.
+  - Check directory, encryption key recovery and log coverage on the selected service level.

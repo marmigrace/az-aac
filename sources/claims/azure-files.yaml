@@ -1,0 +1,52 @@
+document: architecture/standards/azure-files.md
+claims:
+  - id: C1
+    claim: A private endpoint does not close the public path.
+    url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-files
+    quote: A private endpoint doesn't block connections to the public endpoint.
+  - id: C2
+    claim: A share cannot serve both file protocols.
+    url: https://learn.microsoft.com/en-us/azure/storage/files/files-nfs-protocol
+    quote: Azure file shares don't support accessing an individual Azure file share with both the SMB and NFS protocols.
+  - id: C3
+    claim: Identity-based SMB access supports several permission levels.
+    url: https://learn.microsoft.com/en-us/azure/storage/files/storage-files-active-directory-overview
+    quote: grant permissions to an identity at the share, directory, or file level
+  - id: C4
+    claim: Root squash remaps privileged NFS requests.
+    url: https://learn.microsoft.com/en-us/azure/storage/files/nfs-root-squash
+    quote: Map requests from UID/GID 0 (root) to the anonymous UID/GID.
+  - id: C5
+    claim: Network File System uses network authentication.
+    url: https://learn.microsoft.com/en-us/azure/storage/files/storage-files-networking-overview
+    quote: NFS uses network-based authentication
+  - id: C6
+    claim: Server Message Block uses channel encryption.
+    url: https://learn.microsoft.com/en-us/azure/storage/files/files-encryption-in-transit
+    quote: Azure Files encrypts SMB traffic by using SMB 3.x channel encryption.
+  - id: C7
+    claim: Network File System supports encrypted mounts.
+    url: https://learn.microsoft.com/en-us/azure/storage/files/files-encryption-in-transit
+    quote: TLS encryption through the AzNFS mount helper.
+  - id: C8
+    claim: The initial retention period for deleted shares is seven days.
+    url: https://learn.microsoft.com/en-us/azure/storage/files/storage-files-prevent-file-share-deletion
+    quote: By default, the retention period for file shares is 7 days
+  - id: C9
+    claim: Soft delete protects the share itself.
+    url: https://learn.microsoft.com/en-us/azure/storage/files/files-data-protection-overview
+    quote: Soft delete works on a file share level
+  - id: C10
+    claim: Azure Backup can protect Server Message Block shares.
+    url: https://learn.microsoft.com/en-us/azure/storage/files/files-data-protection-overview
+    quote: You can configure Azure Backup to back up SMB Azure file shares
+  - id: C11
+    claim: The Defender for Storage support matrix lists Server Message Block file shares.
+    url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/support-matrix-defender-for-storage
+    quote: Azure File Standard (SMB) | Azure File Premium Provisioned v1/v2 (SMB)
+  - id: C12
+    claim: The soft delete guidance covers classic shares in storage accounts.
+    url: https://learn.microsoft.com/en-us/azure/storage/files/storage-files-prevent-file-share-deletion
+    quote: Classic SMB and NFS file shares created with the Microsoft.Storage resource provider
+unverified:
+  - Confirm protocol, client support, provider, identity source, backup eligibility and regional redundancy before deployment.

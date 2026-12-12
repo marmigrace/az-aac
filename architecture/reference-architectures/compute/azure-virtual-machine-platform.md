@@ -120,6 +120,8 @@ The existing baseline, target deployment and operational owners are unknown.
 
 ## Requirements and traceability
 
+For provisioning requirements and verification steps, see the [Virtual Machines standard](../../standards/virtual-machines.md).
+
 These design needs come from the programme and task. They are not approved
 enterprise requirements. Guardrails (GR) apply in their stated scopes, and their
 presence does not prove enforcement.

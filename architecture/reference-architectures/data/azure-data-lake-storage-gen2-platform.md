@@ -131,8 +131,8 @@ Not designed. Priority and dates are TBD. None is a commitment.
 
 These are design-scoped requirements, not approved enterprise obligations. Each
 refines the [shared baseline](selection-platform-common.md) requirement shown.
-No requirement register exists for this design. Requirements for a resource belong in its
-[resource standard](../../standards/README.md) once one is written.
+Use the [Data Lake Storage standard](../../standards/data-lake-storage.md) for accounts with a hierarchical namespace.
+Resolve the versioning conflict below before adoption.
 
 | Source ID | Source | Verification status |
 | --- | --- | --- |
@@ -447,7 +447,8 @@ account type. This design applies it as follows. Apply exceptions only where the
 | BLOB-STD-009 | Apply. Its effect on vaulted backup is unverified. |
 | BLOB-STD-010 (versioning) | A hierarchical namespace cannot support versioning [FEAT]. The standard lists no exception. Stop adoption until an authorised decision resolves the conflict and the alternative protection has been tested. |
 
-The standard does not cover directories or ACLs. No lake storage standard exists.
+For directories and access control lists, use the Data Lake Storage standard.
+It grants no exception to BLOB-STD-010.
 
 ### Protection and recovery
 
@@ -771,7 +772,7 @@ Each item says what a pass looks like.
 
 | Item ID | Related IDs | Gap or risk | Owner | Status |
 | --- | --- | --- | --- | --- |
-| DL-OPEN-001 | DL-REQ-001 to 003, DL-D1 to D3 | Namespace, permission and recovery behaviour sourced but not tested. No directory standard | Data and security owners | Open |
+| DL-OPEN-001 | DL-REQ-001 to 003, DL-D1 to D3 | Test namespace, permission and recovery behaviour. Resolve the BLOB-STD-010 conflict before adoption. | Data and security owners | Open |
 | DL-OPEN-002 | DL-REQ-006 | No lake component or lake-specific policy tests | Engineering and policy owners | Open |
 | DL-OPEN-003 | DL-REQ-001 to 006 | Targets, owners and register entry missing | Architecture and repository owners | Open |
 | DL-OPEN-004 | DL-T1 to T5 | Threat scenarios need tests and residual risk assessment | Security owner | Open |

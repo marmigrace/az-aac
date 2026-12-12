@@ -196,12 +196,8 @@ Not designed. Priority and dates are TBD. None is a commitment.
 
 ## Requirements and traceability
 
-These are design-scoped requirements, not approved enterprise obligations. No
-requirement register exists for Network Watcher. Requirements for a resource belong in its
-[resource standard](../../standards/README.md) once one is written.
-
-No Network Watcher resource standard exists in
-[architecture/standards](../../standards/README.md). The
+These design requirements need approval from the adopting organisation.
+The [Network Watcher standard](../../standards/network-watcher.md) covers the monitoring resources. The
 [virtual network](../../standards/virtual-network.md) and
 [Blob Storage](../../standards/blob-storage.md) standards apply to parts of this
 design.

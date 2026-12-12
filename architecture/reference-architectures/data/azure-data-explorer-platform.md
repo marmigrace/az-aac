@@ -601,8 +601,8 @@ access to it. Residual-risk acceptance and risk owners are unverified.
 
 Related patterns cover dependencies, not Data Explorer itself:
 [private Event Hubs](../../patterns/integration/private-event-hubs.md) and
-[central monitoring](../../patterns/management/central-monitoring.md). There is
-no Data Explorer standard in [standards](../../standards/README.md).
+[central monitoring](../../patterns/management/central-monitoring.md).
+For the cluster itself, see the [Data Explorer standard](../../standards/data-explorer.md).
 
 ## Well-Architected Framework and evidence
 

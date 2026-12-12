@@ -113,9 +113,9 @@ The selection guide (DBVM-SRC-001) and request (DBVM-SRC-002) are sources for
 scope, not approved numerical targets. Repository controls are DBVM-SRC-003:
 [GR-001](../../standards/all-resources/GR-001-network-isolation.md),
 [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) and
-[GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md). No
-[resource standard](../../standards/README.md) exists yet for SQL Server and
-Oracle on VMs.
+[GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md).
+Apply the [SQL Server and Oracle on VMs standard](../../standards/database-engines-on-vms.md) to the selected engine alongside
+the [Virtual Machines standard](../../standards/virtual-machines.md).
 
 All decisions are recommendations. This is the local source of truth for its
 IDs at v0.1. Repository revision, shared machine-readable model, owner and

@@ -1,0 +1,207 @@
+# Purge and explicit soft delete bypass retention recovery. A cluster lock does not protect against data commands.
+# Scope: Azure Data Explorer clusters, databases and ingestion connections.
+# Proposed guidance. Source dates refer to the cited pages. See the companion claims for open questions.
+version: 2
+resource: Data Explorer
+sources_checked: '2026-12-13'
+review_by: '2027-06-13'
+requirements:
+  - id: ADX-STD-001
+    topic: change
+    level: must
+    statement: Require explicit approval before issuing a purge or soft delete command.
+    rationale: Neither command can be undone through retention recovery.
+    verify: Compare the target database, affected record count and deletion predicate with the signed data owner request before execution.
+    basis: our-choice
+    waf:
+      - SE:05
+      - OE:11
+    gap: No destructive command approval check exists.
+    source: https://learn.microsoft.com/en-us/kusto/management/retention-policy
+  - id: ADX-STD-002
+    topic: network
+    level: must
+    statement: Use private endpoints for cluster access.
+    rationale: A private query path alone can leave ingestion exposed or unreachable.
+    verify: Resolve both query and ingestion names from client networks and test both paths against approved private addresses.
+    basis: our-choice
+    waf:
+      - SE:06
+    gap: No end-to-end connectivity test exists.
+    source: https://learn.microsoft.com/en-us/azure/data-explorer/security-network-private-endpoint
+    default:
+      value: true
+      input: private_endpoint_enabled
+      source: our-choice
+      note: Cover query and ingestion paths.
+    exception: Record any GR-001 exception with compensating controls, an approver and an expiry date. Obtain a matching check skip where enforced.
+  - id: ADX-STD-003
+    topic: network
+    level: must
+    statement: Disable public network access on the cluster.
+    rationale: Public entry points can bypass client network controls.
+    verify: Inspect network settings and confirm a request from an unapproved public network fails.
+    basis: our-choice
+    waf:
+      - SE:06
+    gap: No public access denial test exists.
+    source: https://learn.microsoft.com/en-us/azure/data-explorer/security-network-private-endpoint
+    default:
+      value: false
+      input: public_network_access
+      source: our-choice
+      note: Close the alternative path.
+    exception: Record any GR-001 exception with compensating controls, an approver and an expiry date. Obtain a matching check skip where enforced.
+  - id: ADX-STD-004
+    topic: network
+    level: must
+    statement: Limit outbound cluster connections to approved destinations.
+    rationale: An external table could transfer data to an unauthorised destination.
+    verify: Check one restriction method is active. Test a permitted connection and an unapproved destination with non-sensitive data.
+    basis: our-choice
+    waf:
+      - SE:06
+    gap: No outbound access test exists.
+    source: https://learn.microsoft.com/en-us/azure/data-explorer/security-network-restrict-outbound-access
+    default:
+      value: true
+      input: restrict_outbound_access
+      source: our-choice
+      note: Constrain external tables and remote connections.
+  - id: ADX-STD-005
+    topic: identity
+    level: must
+    statement: Limit external tenant trust to individually approved tenants.
+    rationale: Unbounded trust widens the set of identities eligible to authenticate.
+    verify: Compare trustedExternalTenants with approved tenant records. Reject wildcard entries and test an unapproved tenant.
+    basis: our-choice
+    waf:
+      - SE:05
+    gap: No cross-tenant denial test exists.
+    source: https://learn.microsoft.com/en-us/azure/data-explorer/cross-tenant-query-and-commands
+    default:
+      value: []
+      input: trusted_external_tenants
+      source: our-choice
+      note: Start with identities from the cluster tenant only.
+  - id: ADX-STD-006
+    topic: identity
+    level: must
+    statement: Separate database readers from ingestion and administrative roles.
+    rationale: A shared privileged identity could change data it only needs to read.
+    verify: Compare effective grants with duties and confirm a reader cannot ingest or alter a table.
+    basis: our-choice
+    waf:
+      - SE:05
+    gap: No database role test exists.
+  - id: ADX-STD-007
+    topic: encryption
+    level: must
+    statement: Enable cluster disk encryption for the hot cache.
+    rationale: Cache files can expose data even when durable storage uses encryption.
+    verify: Check the selected machine size supports disk encryption and inspect the active cluster setting.
+    basis: our-choice
+    waf:
+      - SE:07
+    gap: No cache encryption evidence exists.
+    source: https://learn.microsoft.com/en-us/azure/data-explorer/cluster-encryption-overview
+    default:
+      value: true
+      input: disk_encryption
+      source: our-choice
+      note: Protect cached copies on cluster nodes.
+    exception: Record any GR-002 exception with affected data, compensating controls, an approver and an expiry date. Obtain a matching check skip where enforced.
+  - id: ADX-STD-008
+    topic: resilience
+    level: must
+    statement: Enable availability zone support for zone-critical ingestion.
+    rationale: A single-zone interruption can stall the ingestion pipeline.
+    verify: Check deployed zone placement and confirm clients can resume ingestion after a simulated zone loss.
+    basis: microsoft-recommends
+    waf:
+      - RE:05
+    gap: No zone recovery test exists.
+    source: https://learn.microsoft.com/en-us/azure/reliability/reliability-data-explorer
+    when: The target region supports zones and ingestion must survive a zone outage.
+    default:
+      value: true
+      input: zone_redundancy
+      source: our-choice
+      note: Spread compute and persistent storage across zones.
+  - id: ADX-STD-009
+    topic: recovery
+    level: must
+    statement: Rehearse recovery of retained data and database definitions.
+    rationale: Recreating a cluster without mappings can leave incoming records unreadable.
+    verify: Restore definitions and replay from a protected source. Compare record counts, query results and elapsed time against the recovery targets.
+    basis: our-choice
+    waf:
+      - RE:09
+    gap: No replay test exists.
+  - id: ADX-STD-010
+    topic: monitoring
+    level: must
+    statement: 'Alert on ingestion delay beyond [your: data freshness target].'
+    rationale: Queries can succeed against obsolete data.
+    verify: Delay a test event and verify the alert names the affected connection and destination.
+    basis: our-choice
+    waf:
+      - OE:07
+      - RE:10
+    gap: No ingestion delay alert has been tested.
+  - id: ADX-STD-011
+    topic: threat
+    level: must
+    statement: Collect restricted audit logs for commands and queries.
+    rationale: An unauthorised export or permission change can otherwise go undetected.
+    verify: Find a known command and query in the retained logs. Verify access is limited to the approved review roles.
+    basis: our-choice
+    waf:
+      - SE:10
+    gap: No audit event or access test exists.
+    source: https://learn.microsoft.com/en-us/azure/data-explorer/monitor-data-explorer
+    default:
+      value:
+        - Command
+        - Query
+      input: audit_activity
+      source: our-choice
+      note: Retain evidence for access and change investigations.
+  - id: ADX-STD-012
+    topic: lifecycle
+    level: must
+    statement: Protect the cluster with a management lock.
+    rationale: Accidental deletion can interrupt every database on the cluster.
+    verify: Inspect inherited and direct locks. For Terraform management, check a read-only lock and a controlled unlock procedure for updates.
+    basis: our-choice
+    waf:
+      - RE:09
+      - OE:11
+    gap: No lock or maintenance rehearsal exists.
+    source: https://learn.microsoft.com/en-us/azure/data-explorer/manage-cluster-locks
+    default:
+      value: CanNotDelete
+      input: cluster_lock
+      source: our-choice
+      note: Protect the cluster against deletion. Use ReadOnly for Terraform-managed clusters.
+  - id: ADX-STD-013
+    topic: cost
+    level: should
+    statement: Choose the hot cache window from measured query demand.
+    rationale: Caching rarely queried data can inflate compute costs.
+    verify: Compare representative query latency and cost across candidate cache windows while keeping retention fixed.
+    basis: our-choice
+    waf:
+      - CO:10
+      - PE:06
+    gap: No cache sizing comparison exists.
+  - id: ADX-STD-014
+    topic: cost
+    level: must
+    statement: Tag each eligible cluster at creation under GR-003.
+    rationale: Missing ownership obscures analytics costs.
+    verify: Check cost_centre, owner, environment and data_classification against approved values. Map any untaggable costs to their owner.
+    basis: our-choice
+    waf:
+      - CO:03
+    gap: No cost report ties analytics charges to approved tag values.

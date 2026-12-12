@@ -170,6 +170,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/containers/azure-container-instances-platform.md
+  standard: architecture/standards/container-instances.yaml
 - name: GitHub Container Registry
   domain: Containers
   deployable: false
@@ -179,6 +180,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/containers/github-container-registry-platform.md
+  standard: architecture/standards/github-container-registry.yaml
 - name: PostgreSQL
   domain: Data
   deployable: true
@@ -218,6 +220,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/data/database-engines-on-azure-vms-platform.md
+  standard: architecture/standards/database-engines-on-vms.yaml
 - name: Oracle Database@Azure
   domain: Data
   deployable: false
@@ -250,6 +253,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/data/azure-files-platform.md
+  standard: architecture/standards/azure-files.yaml
 - name: MySQL
   domain: Data
   deployable: true
@@ -259,6 +263,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/data/azure-database-for-mysql-platform.md
+  standard: architecture/standards/mysql.yaml
 - name: Managed Redis
   domain: Data
   deployable: true
@@ -268,6 +273,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/data/azure-managed-redis-platform.md
+  standard: architecture/standards/managed-redis.yaml
 - name: SQL Server enabled by Arc
   domain: Data
   deployable: false
@@ -287,6 +293,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/data/azure-database-migration-service-platform.md
+  standard: architecture/standards/database-migration-service.yaml
 - name: Data Lake Storage
   domain: Data
   deployable: true
@@ -296,6 +303,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
+  standard: architecture/standards/data-lake-storage.yaml
 - name: Data Explorer
   domain: Data
   deployable: true
@@ -305,6 +313,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/data/azure-data-explorer-platform.md
+  standard: architecture/standards/data-explorer.yaml
 - name: Databricks
   domain: Data
   deployable: true
@@ -334,6 +343,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/data/azure-managed-disks-platform.md
+  standard: architecture/standards/managed-disks.yaml
 - name: Elastic SAN
   domain: Data
   deployable: true
@@ -343,6 +353,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/data/azure-elastic-san-platform.md
+  standard: architecture/standards/elastic-san.yaml
 - name: Container Storage
   domain: Data
   deployable: true
@@ -352,6 +363,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/data/azure-container-storage-platform.md
+  standard: architecture/standards/container-storage.yaml
 - name: NetApp Files
   domain: Data
   deployable: true
@@ -361,6 +373,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/data/azure-netapp-files-platform.md
+  standard: architecture/standards/netapp-files.yaml
 - name: Managed Lustre
   domain: Data
   deployable: true
@@ -370,6 +383,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/data/azure-managed-lustre-platform.md
+  standard: architecture/standards/managed-lustre.yaml
 - name: App Service
   domain: Compute
   deployable: true
@@ -379,6 +393,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/compute/azure-app-service-platform.md
+  standard: architecture/standards/app-service.yaml
 - name: Functions
   domain: Compute
   deployable: true
@@ -388,6 +403,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/compute/azure-functions-platform.md
+  standard: architecture/standards/functions.yaml
 - name: Virtual Machines
   domain: Compute
   deployable: true
@@ -397,6 +413,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/compute/azure-virtual-machine-platform.md
+  standard: architecture/standards/virtual-machines.yaml
 - name: VM Scale Sets
   domain: Compute
   deployable: true
@@ -406,6 +423,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
+  standard: architecture/standards/vm-scale-sets.yaml
 - name: Virtual Desktop
   domain: Compute
   deployable: true
@@ -435,6 +453,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/compute/azure-arc-enabled-servers-platform.md
+  standard: architecture/standards/arc-enabled-servers.yaml
 - name: VM Image Builder
   domain: Compute
   deployable: true
@@ -444,6 +463,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/compute/azure-vm-image-builder-platform.md
+  standard: architecture/standards/vm-image-builder.yaml
 - name: DevTest Labs
   domain: Compute
   deployable: true
@@ -482,6 +502,7 @@ resources:
   architecture: architecture/reference-architectures/integration/azure-event-grid-platform.md
   patterns:
   - architecture/patterns/integration/event-grid-event-distribution.md
+  standard: architecture/standards/event-grid.yaml
 - name: Service Bus
   domain: Integration
   deployable: true
@@ -514,6 +535,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/integration/azure-api-center-platform.md
+  standard: architecture/standards/api-center.yaml
 - name: Application communication
   domain: Integration
   deployable: false
@@ -523,6 +545,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/integration/azure-application-communication-platform.md
+  standard: architecture/standards/application-communication.yaml
 - name: Workflow and data movement (Logic Apps, Data Factory)
   domain: Integration
   deployable: false
@@ -542,6 +565,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/integration/azure-app-configuration-platform.md
+  standard: architecture/standards/app-configuration.yaml
 - name: Power Platform
   domain: Integration
   deployable: false

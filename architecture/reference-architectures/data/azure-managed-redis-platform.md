@@ -722,8 +722,7 @@ and logs. A formal threat model and risk acceptance are missing.
 | --- | --- | --- |
 | S-REQ-001–006 | [Data patterns](../../patterns/data/README.md): none documented or deployable for Azure Managed Redis. The [pattern catalogue](../../pattern-catalogue.md) lists it as planned. | Engineering and architecture owners to define and verify one. |
 
-The [resource standards](../../standards/README.md) list has no Managed Redis
-standard yet. The standards for every resource, GR-001 to GR-003, still apply.
+Apply the [Managed Redis standard](../../standards/managed-redis.md) alongside GR-001 to GR-003.
 
 ## Well-Architected Framework and evidence
 

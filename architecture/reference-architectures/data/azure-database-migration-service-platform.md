@@ -411,8 +411,8 @@ unverified, so prove them in rehearsal.
   default does not by itself prove certificate validation.
 
 An Azure SQL Database or Managed Instance target also follows the
-[Azure SQL standard](../../standards/azure-sql.md). No resource standard is
-written for Database Migration Service.
+[Azure SQL standard](../../standards/azure-sql.md). The
+[Database Migration Service standard](../../standards/database-migration-service.md) covers the migration itself.
 
 ### Backup prerequisites and cutover
 

@@ -108,7 +108,7 @@ Use a non-production catalogue first.
 | AC-S01 | [Integration selection guide](../../tech-select-guide/technology-selection-guide-integration.md). Marks API Center as an exception candidate that needs feature and owner checks. Not an approval. |
 | AC-S02 | [GR-001 network isolation](../../standards/all-resources/GR-001-network-isolation.md), [GR-002 encryption and TLS](../../standards/all-resources/GR-002-encryption-and-tls.md) and [GR-003 FinOps tags](../../standards/all-resources/GR-003-mandatory-finops-tags.md). Repository controls that apply where the service supports them. |
 | AC-S03 | Microsoft Learn: [overview](https://learn.microsoft.com/en-us/azure/api-center/overview), [FAQ](https://learn.microsoft.com/en-us/azure/api-center/frequently-asked-questions), [MCP servers](https://learn.microsoft.com/en-us/azure/api-center/register-discover-mcp-server) and the pages linked in this document. Quotes are in the facts file. Your configuration's behaviour is **unverified**. |
-| AC-S04 | [Pattern catalogue](../../pattern-catalogue.md) lists `integration-apicenter-standard` as planned, with no pattern document or Terraform. [Resource standards](../../standards/README.md) has no API Center standard. |
+| AC-S04 | The [API Center standard](../../standards/api-center.md) covers the service. The [pattern catalogue](../../pattern-catalogue.md) lists `integration-apicenter-standard` as planned, with no pattern document or Terraform. |
 
 | ID | Recommended need and source | Design, acceptance and evidence |
 | --- | --- | --- |

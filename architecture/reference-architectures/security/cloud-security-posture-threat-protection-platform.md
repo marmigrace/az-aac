@@ -149,7 +149,7 @@ appetite and a shared machine-readable traceability model are unverified.
 | CSP-REQ-001–005, CSP-DEC-001–003 | This document v0.1. Local recommended traceability, not an automated model. Tested revision unverified. | CSP-SRC-001–012 and tables below. | Repository and security owners confirm source of truth and acceptance. |
 | ADR-0001 and catalogue | CSP-SRC-003. ADR Recommended, catalogue candidates only. | CSP-DEC-003 for relevant network dependencies. | Architecture and security owners. Specific posture decision and acceptance missing. |
 | GR-001–003 | CSP-SRC-002, revision unrecorded. | CSP-REQ-003, 005 and the lifecycle table below. | Security and policy owners verify scope and controls. |
-| Pattern, deployment and evidence | The [pattern catalogue](../../pattern-catalogue.md) lists `security-defender-standard` as planned, not written. The [security pattern index](../../patterns/security/README.md) has no posture or threat protection pattern. No [resource standard](../../standards/README.md) for Defender for Cloud, posture root or evidence. | CSP-REQ-001–005. | Engineering and security owners establish versions, tests and provenance. |
+| Pattern, deployment and evidence | The [Defender for Cloud standard](../../standards/defender-for-cloud.md) covers plan selection. The [pattern catalogue](../../pattern-catalogue.md) lists `security-defender-standard` as planned. No deployment root or implementation evidence exists for this pattern. | CSP-REQ-001–005. | Engineering and security owners establish versions, tests and provenance. |
 
 ## Platform architecture
 
