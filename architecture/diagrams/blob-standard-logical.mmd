@@ -1,22 +1,18 @@
-flowchart LR
-  client["External: workload with managed identity"]
-  operator["External: operators and deployment tooling"]
-  identity["External: Microsoft Entra ID"]
-  arm["External: Azure Resource Manager"]
-  dns["External: private DNS zone"]
-  logs["External: Log Analytics workspace"]
-  backup["Recommended: Azure Backup<br/>vaulted backup"]
-  subgraph subnet["Network boundary: private endpoint subnet"]
-    pe["Recommended: blob private endpoint"]
+flowchart TB
+  client["Workload with managed identity"]
+  identity["Microsoft Entra ID"]
+  dns["DNS resolver with access to the private zone"]
+  subgraph subnet["Client network"]
+    pe["Blob private endpoint"]
   end
-  subgraph service["Trust boundary: storage service, outside the subnet"]
-    account["Recommended: storage account<br/>public access disabled"]
+  subgraph storage["Storage service"]
+    account["Blob Storage account"]
   end
-  client -->|"get token"| identity
-  client -->|"resolve name"| dns
-  client -->|"blob requests over TLS"| pe
+  client -->|"Get token"| identity
+  client -->|"Resolve account name"| dns
+  client -->|"HTTPS"| pe
   pe -->|"Private Link"| account
-  operator -->|"manage account"| arm
-  arm -->|"control plane"| account
-  account -.->|"resource logs, diagnostic setting"| logs
-  backup -.->|"protects"| account
+  operator["Operator"] -->|"Manage settings"| arm["Azure Resource Manager"]
+  arm -->|"Configure"| account
+  account -->|"Blob resource logs"| logs["Log Analytics workspace"]
+  backup["Azure Backup"] -.->|"Separate vaulted protection"| account

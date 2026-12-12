@@ -23,10 +23,10 @@ approved, built or tested.
 
 | Field | Value |
 | --- | --- |
-| Status and version | Design, 0.3 |
+| Status and version | Design, 0.4 |
 | Domain | Data, with dependencies on networking, security, management and governance |
 | Owner | Platform service owner: unverified |
-| Last reviewed | Unverified. Written 2026-12-08 |
+| Last reviewed | 2026-12-12. Checked client paths, migration constraints and recovery evidence. No live service test. |
 
 ## Urgent: Enterprise tier retirement
 
@@ -183,54 +183,29 @@ Standard and Premium caches. Existing customers can continue until retirement
 
 ### Topology and flows
 
-Logical view, version 0.3, 2026-12-08, guidance maturity, owner unverified. It
-answers where data, management and recovery flows cross trust boundaries.
-Editable source:
-[managed-redis-platform-logical.mmd](../../diagrams/managed-redis-platform-logical.mmd).
-Solid arrows are primary flows. Dotted arrows are supporting or optional flows.
-The diagram has not been rendered or visually inspected, and shows no deployed
-component.
+This example separates private application traffic from the optional
+export path. Dashed arrows show the export and copy steps. The platform
+must obtain the storage exception before enabling either step. Version 0.4,
+12 December 2026. [Editable source](../../diagrams/managed-redis-platform-logical.mmd).
 
 ```mermaid
-flowchart LR
-  clients["External: consumer applications"]
-  operators["External: operators and deployment pipeline"]
-  entra["External: Microsoft Entra ID"]
-  pe["Recommended: private endpoint and private DNS"]
-  subgraph cache["Trust boundary: Azure Managed Redis instance, one region"]
-    endpoint["Database endpoint, port 10000"]
-    nodes["Recommended: high availability nodes"]
+flowchart TB
+  subgraph network["Application virtual network"]
+    app["Redis client"]
+    pe["Private endpoint"]
+    app -->|"TLS and token"| pe
   end
-  scheduler["Recommended where needed: export scheduler"]
-  export["Recommended where needed: export storage"]
-  second["Optional: geo-replicated instance in another region"]
-  keys["Optional: customer-managed key in Key Vault"]
-  logs["External: Azure Monitor and alerts"]
-
-  clients -->|"TLS"| pe
-  pe -->|"private connection"| endpoint
-  endpoint -->|"read and write"| nodes
-  operators -->|"Azure resource management"| cache
-  entra -.->|"authentication"| cache
-  scheduler -.->|"start export"| cache
-  nodes -.->|"export"| export
-  nodes -.->|"asynchronous replication"| second
-  second -.->|"asynchronous replication"| nodes
-  keys -.->|"disk encryption key"| cache
-  cache -.->|"metrics and connection logs"| logs
+  app -->|"Request and refresh token"| entra["Microsoft Entra ID"]
+  pe -->|"Private Link"| cache["Azure Managed Redis"]
+  cache -.->|"Export RDB"| stage["Staging storage under exception"]
+  stage -.->|"Verify and copy"| safe["Protected backup account"]
 ```
 
-Text view:
-
-- Applications reach the instance through a private endpoint.
-- Operators manage the Azure resource on a separate privileged path.
-- A scheduler starts exports to storage.
-- Exports and a second geo-replicated instance are optional protection paths.
-
-With the OSS cluster policy, clients also connect to individual nodes on other
-ports, which the diagram does not show. The diagram also omits the second copy
-of exports described under [export requirements](#export-requirements). Network
-reachability does not authorise access to data.
+The client obtains a token and presents it to Redis over TLS. The platform
+schedules exports and copies them to a separately protected account.
+[Export requirements](#export-requirements) cover storage access and retention.
+Management traffic, customer-managed keys and geo-replication are separate
+design decisions. The diagram shows no deployed instance.
 
 Clients connect to `<cachename>.<region>.redis.azure.net` on port 10000
 ([private link](https://learn.microsoft.com/azure/redis/private-link)). Connections to individual nodes use
@@ -381,7 +356,11 @@ policy.
   with subnet network policies enabled
   ([private link](https://learn.microsoft.com/azure/redis/private-link)).
 - A cache is limited to 84 private links ([private link](https://learn.microsoft.com/azure/redis/private-link)).
-- Permit port 10000, and the 85xx range where the OSS policy is used.
+- Permit port 10000. With OSS clustering, clients discover shard ports in
+  the 85xx range. [Shard ports can change](https://learn.microsoft.com/azure/redis/architecture).
+  Avoid pinning the ports observed on the first connection. From each client
+  network, test reads and writes across multiple shards and repeat after
+  failover. A successful ping on port 10000 tests only the initial path.
 
 ### RD-D4: identity and encryption (S-REQ-002)
 
@@ -472,6 +451,14 @@ Use high availability for production.
 
 ### RD-D6: persistence, export and geo-replication (S-REQ-003)
 
+For a disposable cache, the application can reload missing entries from a durable source.
+
+![A cache miss reads the authoritative store. The application validates source data before rebuilding corrupt cache entries.](../../diagrams/redis-recovery.drawio.svg)
+
+Measure the demand on the source during a cold start. If data exists only in Redis, this recovery path cannot recreate it.
+
+[Edit this design example in draw.io](../../diagrams/redis-recovery.drawio). Updated 12 December 2026.
+
 Choose per workload from agreed RPO, RTO and whether data can be rebuilt.
 Persistence writes data to disk for the same instance. Persistence and active
 geo-replication cannot be combined, and persistence needs high availability
@@ -519,8 +506,13 @@ The export shared access signature (SAS, a time-limited storage token) needs
 ([import and export](https://learn.microsoft.com/azure/redis/how-to-import-export-data)). Assume whoever holds
 the export token can delete the copies in that container.
 
-The recommended compensating design is below. Product support for it is
-unverified (RD-OPEN-007).
+Confirm whether the operation accepts a user delegation SAS before choosing
+the staging account. If a key-signed SAS is required, the
+[Blob standard](../../standards/blob-storage.md) also requires a time-limited
+Shared Key exception under BLOB-STD-002. A network exception cannot authorise
+that change. If either approval is missing, use the rebuild path.
+
+Test the following design before relying on it (RD-OPEN-007).
 
 - A named scheduler component, with alerts for failed and missed exports.
 - A least-privilege managed identity to start the export. The import and export
@@ -583,12 +575,19 @@ Restore from export:
 4. Copy the chosen export from the second account to the staging account, or
    another account that import supports. The GR-001 exception must cover that
    account. Give the import a short-lived SAS with `read`, `add`, `create` and
-   `list`, held in a secret store (GR-002).
+   `list`, held in a secret store (GR-002). Before importing, verify the
+   target supports the RDB format and required modules. Redis 7.4 accepts
+   RDB versions through 11. An individual key larger than 2 GB prevents
+   import ([import limits](https://learn.microsoft.com/azure/redis/how-to-import-export-data)).
 5. Import the staged copy. Clients cannot access the cache during the import,
    and its existing data is deleted
    ([import and export](https://learn.microsoft.com/azure/redis/how-to-import-export-data)). Count the copy
    time and the import time in the RTO.
-6. Validate the data with its owner, then redirect clients.
+6. Check sample values, expiry behaviour and the last known write with the
+   data owner. Compare elapsed time and lost writes with the recovery targets.
+   Stop on a mismatch. Redirect clients gradually and cap cache refill
+   concurrency to protect the backing store. Watch latency, errors and hit
+   ratio before restoring full traffic.
 7. Delete the staged copy. Keep the copy in the second account.
 8. For geo-replication, build a new group and add only empty instances. How to
    seed that group with the restored data is unverified (RD-OPEN-009).
@@ -728,7 +727,11 @@ standard yet. The standards for every resource, GR-001 to GR-003, still apply.
 
 ## Well-Architected Framework and evidence
 
-Platform assessment only, not certification.
+Use the [Microsoft service guide](https://learn.microsoft.com/azure/well-architected/service-guides/azure-managed-redis)
+to review these decisions. For a cold start, measure the request rate the
+backing store can handle before setting client retry and refill limits.
+Record application latency, cache hit ratio and backing store load during
+the rehearsal.
 
 | Pillar | Decisions | Trade-off and evidence gap |
 | --- | --- | --- |
@@ -790,7 +793,10 @@ AzAPI form of the resource. Azure Verified Modules are candidates for
 and, for managing existing caches until migration,
 [Azure Cache for Redis](https://registry.terraform.io/modules/Azure/avm-res-cache-redis/azurerm/latest).
 Their versions, feature coverage and the resource types they create are
-unverified. This repository implements neither.
+unverified. This repository implements neither. The
+[coverage register](../../resource-coverage.yaml) has no Managed Redis test
+kit or Azure proof. A successful virtual network deployment would leave
+cache authorisation, shard access, export and restore untested.
 
 | Requirement and guardrail | Coverage | Owner |
 | --- | --- | --- |

@@ -1,26 +1,10 @@
-flowchart LR
-  clients["External: consumer applications"]
-  operators["External: operators and deployment pipeline"]
-  entra["External: Microsoft Entra ID"]
-  pe["Recommended: private endpoint and private DNS"]
-  subgraph cache["Trust boundary: Azure Managed Redis instance, one region"]
-    endpoint["Database endpoint, port 10000"]
-    nodes["Recommended: high availability nodes"]
+flowchart TB
+  subgraph network["Application virtual network"]
+    app["Redis client"]
+    pe["Private endpoint"]
+    app -->|"TLS and token"| pe
   end
-  scheduler["Recommended where needed: export scheduler"]
-  export["Recommended where needed: export storage"]
-  second["Optional: geo-replicated instance in another region"]
-  keys["Optional: customer-managed key in Key Vault"]
-  logs["External: Azure Monitor and alerts"]
-
-  clients -->|"TLS"| pe
-  pe -->|"private connection"| endpoint
-  endpoint -->|"read and write"| nodes
-  operators -->|"Azure resource management"| cache
-  entra -.->|"authentication"| cache
-  scheduler -.->|"start export"| cache
-  nodes -.->|"export"| export
-  nodes -.->|"asynchronous replication"| second
-  second -.->|"asynchronous replication"| nodes
-  keys -.->|"disk encryption key"| cache
-  cache -.->|"metrics and connection logs"| logs
+  app -->|"Request and refresh token"| entra["Microsoft Entra ID"]
+  pe -->|"Private Link"| cache["Azure Managed Redis"]
+  cache -.->|"Export RDB"| stage["Staging storage under exception"]
+  stage -.->|"Verify and copy"| safe["Protected backup account"]

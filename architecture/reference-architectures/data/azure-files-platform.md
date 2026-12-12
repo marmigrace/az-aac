@@ -14,26 +14,22 @@ review_by: 2027-06-08
 | Status and version | Design, 0.1 |
 | Domain | Data. Depends on networking, security, management and governance |
 | Owner | Platform service owner: unverified |
-| Last reviewed | Unverified. Written 2026-12-08 |
+| Last reviewed | 2026-12-12. Checked protocol access, backup limits, transport settings and account controls. |
 
 ## Business need and platform outcome
 
-This design recommends a shared Azure Files service that gives workload teams
-managed file shares. It covers the platform, not a workload's file hierarchy or
-application data model. The programme requested the design (F-SRC-001). The
-business case, approved service catalogue, target estate, funding and deployment
-evidence are absent.
+Choose Azure Files for applications that need a managed file share. Use
+Server Message Block (SMB) for identity-based file permissions. Consider
+Network File System (NFS) for Linux clients in a trusted network.
 
-**You cannot build from this document alone yet.** No Azure Files pattern,
-Terraform module or resource standard exists, and no owner has accepted the
-design.
+**Protect the data before onboarding.** Soft delete protects a classic share
+from deletion. It cannot recover an individual overwritten file. For NFS,
+test a copy outside the account before accepting data. For SMB, confirm that
+the chosen backup method works with your account key restrictions.
 
-You need to decide:
-
-1. The protocol: Server Message Block (SMB) or Network File System (NFS).
-2. The identity source for SMB, and whether the storage account key stays usable.
-3. The media tier, billing model and redundancy.
-4. How you protect and restore data.
+This design covers classic shares. The repository has no Files pattern,
+Terraform module or service standard. The adopting team chooses the identity
+source, media tier, billing model, redundancy and recovery targets.
 
 ### Start here
 
@@ -122,23 +118,13 @@ not proof of implementation or approval.
 
 ### Topology and flows
 
-**Diagram placeholder:** After owner agreement, create an editable context and
-logical flow view that follows the repository diagram standard. Show:
+These examples use separate classic shares. The chosen protocol determines which client and permissions to test.
 
-- separate consumer and operator boundaries
-- the recommended shared file platform and protocol-labelled client paths
-- identity, DNS, network, monitoring and protection dependencies
-- trust crossings and optional components
+![Two separate Azure Files shares use different client protocols and permission checks. Each example uses a private endpoint for the file service.](../../diagrams/files-protocol.drawio.svg)
 
-No editable source or rendered diagram exists or has been visually inspected.
+Check that an authorised user can open the required file and a restricted user cannot. Confirm log delivery and restore a test file separately.
 
-Text view:
-
-- A client starts a share connection over the selected compatible protocol,
-  across network and authorisation boundaries.
-- Operators start management changes across a separate privileged boundary.
-- Telemetry would flow to an enterprise monitoring service.
-- Protection and identity services are external dependencies.
+[Edit this design example in draw.io](../../diagrams/files-protocol.drawio). Updated 12 December 2026.
 
 SMB and NFS designs can have different identity dependencies, so validate each.
 Design account, share and permission boundaries explicitly. Do not assume they
@@ -242,7 +228,7 @@ every share in it. Changing it later temporarily interrupts identity-based acces
 | --- | --- |
 | On-premises Active Directory Domain Services (AD DS) | You already run AD DS and clients can reach its domain controllers. Sync identities to Microsoft Entra ID for user and group share permissions. |
 | Microsoft Entra Domain Services | You already use or need a managed domain in Azure. Join clients to it. |
-| Microsoft Entra Kerberos | Cloud-first or hybrid clients without domain controller access. Linux user authentication is not supported, and macOS is in preview. Exclude the storage account application from applicable multifactor authentication policies. |
+| Microsoft Entra Kerberos | Cloud-first or hybrid clients without domain controller access. Linux user authentication is not supported, and macOS is in preview. Check whether a scoped multifactor authentication exclusion is required. If the identity owner cannot approve it, choose another supported identity source. |
 
 For applications and Azure compute, consider a
 [managed identity](https://learn.microsoft.com/en-us/azure/storage/files/files-managed-identities)
@@ -299,11 +285,12 @@ are missing. The security owner should lead the review.
 - Disable public network access. A private endpoint alone does not block the
   public endpoint. Disabling public access also stops service endpoint access.
   Existing trusted service and resource instance exceptions stay in effect.
-- If you use Azure Backup, enable **Allow trusted Microsoft services to access
-  this resource** and record it as a controlled exception. Test backup and
-  restore with public network access disabled. That this combination works is
-  unverified
-  ([backup support](https://learn.microsoft.com/en-us/azure/backup/azure-file-share-support-matrix)).
+- Select the backup tier before granting a network exception. The
+  [support matrix](https://learn.microsoft.com/en-us/azure/backup/azure-file-share-support-matrix)
+  lists trusted Microsoft services for snapshot backup with firewall rules.
+  For vaulted backup it supports storage accounts with private endpoints.
+  A vault private endpoint does not provide the storage path. Test backup
+  and restore with public access disabled. Record any required exception.
 - Link the private DNS zone `privatelink.file.core.windows.net` (Azure public
   cloud). On-premises clients also need DNS forwarding and a VPN or ExpressRoute
   connection.
@@ -322,6 +309,10 @@ Set these explicitly. Accounts created by Azure PowerShell, Azure CLI or the
 resource provider API start with the SMB and NFS settings **Not selected**.
 **Secure transfer required** then governs them
 ([encryption in transit](https://learn.microsoft.com/en-us/azure/storage/files/files-encryption-in-transit)).
+
+Once set, a protocol setting overrides the account setting for that protocol.
+It can be enabled or disabled but cannot return to **Not selected**. Check each
+protocol after a change.
 
 - SMB: enable **Require Encryption in Transit for SMB**. This allows only SMB 3.x
   with encryption. Disable SMB 1 on clients.
@@ -346,7 +337,7 @@ Restrict these roles.
 Block key use where nothing needs it:
 
 - Remove NTLMv2 from the SMB security settings to stop key mounts.
-- Disallow storage account key access to stop Shared Key requests.
+- Disallow storage account key access to stop Shared Key requests over REST. Test SMB separately.
 
 Check these conflicts first:
 
@@ -410,14 +401,21 @@ Defender for Storage. Estimate them with the
 - Soft delete is set for the whole account and protects whole shares, not single
   files. Your organisation supplies the retention period (1 to 365 days).
 - Deleting a share without soft delete also deletes its snapshots.
-- A share keeps up to 200 snapshots. Remove account locks before deleting
-  snapshots, so plan how snapshot cleanup and locks work together.
+- A share keeps up to 200 snapshots. Monitor the count before it reaches the
+  limit. If snapshot cleanup requires lifting a lock, obtain approval, limit
+  the change window and verify the restored lock afterwards.
 - The vaulted tier (vault-standard) restores a full share only, not single files.
   It supports shares up to 10 TB with up to 10 million files and folders. It is
   not available in some regions. Where it does not fit, keep a separate, tested
   copy.
-- After an unplanned account failover, new backups are not supported. Only
-  cross-region restore from the vault is supported for restore.
+- After a customer-managed unplanned failover, new backups are unsupported.
+  Only cross-region restore from the vault is supported. Check eligibility
+  before relying on it. The support matrix also excludes reprotection of the
+  failed-over account in the secondary region after either type of customer-managed
+  failover. Plan how to protect subsequent writes before cutover.
+- If Azure File Sync is in use, include the Storage Sync Service in the
+  failover plan. Failing over only the account can interrupt sync and cloud
+  tiering. Verify both after the move.
 - Your organisation supplies RPO and RTO.
 
 Sources:
@@ -452,21 +450,21 @@ deletion, throttling and capacity. Log collection is best effort.
 | --- | --- | --- | --- |
 | F-REQ-001–006 | Files pattern and component missing. | The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a composition location, not a verified Files root. State and backend, provider versions, identity, network, protection and operator inputs unverified. | No deployment or test evidence. Engineering owner to coordinate. Cross-domain composition belongs in the reference landing zone. Modules remain flat. |
 
-The repository policy inventory was inspected for this design. No control in it
-covers storage accounts or file shares. The
-[coverage register](../../standards/all-resources/coverage.yaml) records what the
-existing controls check. Azure built-in storage policies exist, but this design
-has not assessed them.
+The [Blob guardrails](../../../infra/policy-as-code/BlobStorage.md) match
+`azurerm_storage_account` resources. They can check account settings on a
+classic Files plan if included in the policy run. They cannot demonstrate
+file share behaviour. The [Azure Policy definitions](../../../infra/policy-as-code/azure-policy/blob-storage/)
+default to Audit. No assignment or Files deployment test is recorded.
 
-| Requirement and guardrail | Checkov | OPA and unit tests | Azure Policy and assignment | Coverage and owner |
-| --- | --- | --- | --- | --- |
-| F-REQ-002, [GR-001](../../standards/all-resources/GR-001-network-isolation.md): controlled network paths | Storage check not found. | Storage policy and tests not found. | Storage definition and live assignment not evidenced. | Protocol paths, DNS and exceptions require manual validation. Network, security and policy owners. |
-| F-REQ-002/003, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md): encryption and identity | Storage check not found. | Storage policy and tests not found. | Storage definition and live assignment not evidenced. | Protocol transport, identity and key lifecycle unverified. Security and engineering. |
-| F-REQ-004, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md): cost tags | Storage check not found. | Storage policy and tests not found. | Storage definition and live assignment not evidenced. | Tag support, values and allocation need review. Governance and engineering. |
+| Requirement | Account check in Checkov and Open Policy Agent | Files checks still needed |
+| --- | --- | --- |
+| F-REQ-002, GR-001 | Public network access disabled | Confirm the `file` endpoint, DNS, ports, trusted service exceptions and denied network path. |
+| F-REQ-002/003, GR-002 | HTTPS and minimum TLS version | Test SMB and NFS encryption independently, key restrictions, permission boundaries and backup. |
+| F-REQ-004, GR-003 | Four account tags | Check the file endpoint separately. Confirm approved values and cost allocation per share. |
 
-No lifecycle test command, result, revision, Azure assignment or enforcement
-evidence is available. Coordinate control implementation with the repository
-owner. Manual review is not an implemented control.
+The Blob module disables Shared Key and creates a Blob endpoint. It does
+not create a file share or a `file` endpoint. Confirm the backup tier's
+key requirements before selecting an account.
 
 ## Promotion gates and acceptance
 
@@ -485,7 +483,10 @@ Suggested gates require agreement with the repository owner. All remain open.
 - [ ] Review architecture, boundaries, threat model and residual risk.
 - [ ] Verify region, protocol, client, authentication, backup and feature compatibility with current primary sources.
 - [ ] Verify patterns, implementation and all guardrail lifecycle evidence.
-- [ ] Exercise onboarding, mounts, operations, change, recovery and offboarding.
+- [ ] Test a permitted and a denied SMB user on the same network. Verify both share and file permissions.
+- [ ] For NFS, check the approved mount, root squash and denial from another network. Confirm the mount uses encryption.
+- [ ] Restore a test file and a deleted classic share separately. Compare content, permissions and recovery time with agreed targets.
+- [ ] Exercise onboarding, operations, change and offboarding.
 - [ ] Record separate gate acceptances and environment-specific evidence.
 
 ## Open items
@@ -496,7 +497,7 @@ Suggested gates require agreement with the repository owner. All remain open.
 | F-OPEN-002 | F-DEC-001–004, F-DEC-006 | Independently verify region, protocol and client, authentication, encrypted transport, backup and feature compatibility against current Microsoft Learn. Request evidence-verifier review. | Evidence verifier and platform | Open. No independent verification result. |
 | F-OPEN-003 | F-RISK-001–005 | Complete threat model, share isolation, protocol and recovery tests, and residual-risk acceptance. | Security and data owners | Open. Evidence absent. |
 | F-OPEN-004 | F-REQ-006 | Develop pattern, root, resource standard and guardrail lifecycle coverage through responsible owners. | Engineering and policy owners | Open. No implementation evidence. |
-| F-OPEN-005 | F-REQ-005 | Agree runbooks, service expectations, ownership and diagrams. | Operations and platform | Open. No acceptance or rendered figure. |
+| F-OPEN-005 | F-REQ-005 | Agree runbooks, service expectations and operating responsibilities. | Operations and platform | Open. Operational acceptance pending. |
 | F-OPEN-006 | F-REQ-003, F-DEC-003 | Choose and test a separate copy method for NFS. A file copy from a Linux client to separate storage is a candidate, not checked here. The [NFS migration guidance](https://learn.microsoft.com/en-us/azure/storage/files/storage-files-migration-nfs) is a place to start, also not checked. | Data protection owner, unverified | Open. No method chosen. |
 
 ## Related artefacts and sources
@@ -505,5 +506,4 @@ See F-SRC-001–005, the
 [storage selection guide](../../tech-select-guide/technology-selection-guide-storage.md),
 [ADR catalogue](../../standards/decisions/README.md) and
 [data patterns](../../patterns/data/README.md). No consuming workload composition
-has been identified. The [diagram standard](../../diagrams/README.md) governs the
-placeholder. No diagram is supplied.
+has been identified.

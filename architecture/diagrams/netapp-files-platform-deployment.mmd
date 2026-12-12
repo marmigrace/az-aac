@@ -1,32 +1,21 @@
 flowchart TB
-  deploy["Recommended: reviewed pipeline and protected state"]
-  subgraph primary["Primary region (adopter input)"]
-    account["Recommended: NetApp account and capacity pool"]
-    subgraph vnet["Virtual network (external)"]
-      clients["External: client compute"]
-      subgraph delegated["Subnet delegated to Microsoft.NetApp/volumes"]
-        volume["Recommended: volume; Optional: zone placement"]
-        zonecopy["Optional: replica volume in a second zone"]
+  subgraph primary["Primary region"]
+    subgraph vnet["Client virtual network"]
+      host["Application host"]
+      subgraph subnet["Delegated subnet"]
+        endpoint["Volume mount address"]
       end
     end
-    vault["Recommended: backup vault"]
-    ad["External: domain controllers and DNS"]
+    source["Source volume"]
+    vault["Backup vault"]
+    host -->|"NFS or SMB"| endpoint
+    endpoint -->|"File access"| source
+    source -->|"Regional backup"| vault
   end
-  subgraph secondary["Secondary region (adopter input)"]
-    account2["Optional: NetApp account, capacity pool and AD connection"]
-    remote["Optional: replica volume in a delegated subnet"]
-    ad2["External: domain controllers and DNS"]
+  subgraph other["Optional recovery region"]
+    replica["Destination volume"]
+    client["Recovery host"]
+    client -->|"Mount after failover"| remote["Mount address in delegated subnet"]
+    remote -->|"File access"| replica
   end
-
-  deploy -->|"deploys"| account
-  deploy -->|"deploys"| volume
-  clients -->|"mount"| volume
-  account -.->|"provides capacity"| volume
-  deploy -->|"deploys"| account2
-  account2 -.->|"provides capacity"| remote
-  account2 -.->|"AD connection"| ad2
-  volume -->|"cross-zone replication"| zonecopy
-  volume -->|"cross-region replication"| remote
-  volume -->|"backup"| vault
-  volume -.->|"SMB, dual protocol and Kerberos"| ad
-  remote -.->|"SMB, dual protocol and Kerberos"| ad2
+  source -.->|"Replicate changes"| replica

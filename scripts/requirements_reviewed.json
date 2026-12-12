@@ -12,6 +12,19 @@
     "AKS-STD-010": "58669aa0d62d",
     "AKS-STD-011": "120a97a77b11"
   },
+  "architecture/patterns/data/blob-standard.md": {
+    "BLOB-STD-001": "4c09a04f47a4",
+    "BLOB-STD-002": "cff7d8a877fa",
+    "BLOB-STD-003": "1a096a4a8d40",
+    "BLOB-STD-004": "c1b5cb1742ff",
+    "BLOB-STD-005": "bdb6b3957a90",
+    "BLOB-STD-006": "ff0e5efa9902",
+    "BLOB-STD-007": "8337ee8b3a07",
+    "BLOB-STD-008": "0a9fdbe3233c",
+    "BLOB-STD-009": "9da45f015e65",
+    "BLOB-STD-010": "cff1a6e7b1b2",
+    "BLOB-STD-011": "8d7ffa488228"
+  },
   "architecture/patterns/data/private-postgresql-flexible-server.md": {
     "PG-STD-001": "08f9bde1359a",
     "PG-STD-002": "747f3e1994a9",

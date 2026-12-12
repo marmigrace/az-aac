@@ -12,10 +12,10 @@ review_by: 2027-06-08
 | Field | Value |
 | --- | --- |
 | Maturity | Guidance. Draft, not deployed |
-| Version | 0.2, replaces outline 0.1 |
+| Version | 0.3 |
 | Domain | Data (storage). Depends on containers, compute, networking, security and management |
 | Owner | Container or storage platform owner recommended. Appointment unverified |
-| Last reviewed | 2026-12-08. Sources checked on that date during research for this document. No design review |
+| Last reviewed | 2026-12-12. Checked backing storage, identity, recovery and deployment coverage. No live service test. |
 
 Azure Container Storage creates volumes for applications on Azure Kubernetes
 Service (AKS). This design covers version 2.x on AKS. Use it if you run a
@@ -235,12 +235,10 @@ still apply.
 
 ## Diagrams
 
-Both views are recommendations, not evidence of deployment. Version 0.2,
-2026-12-08, owner TBD. Not rendered or visually reviewed. Shapes are generic.
-"Recommended" is proposed here, "Option" is one of two backing choices and
-"External" is owned elsewhere. A solid arrow is data or configuration flow. A
-dotted arrow is a signal. Related: [decisions](#variants-and-key-decisions) and
-the [ADR catalogue](../../standards/decisions/README.md).
+The first view shows the provisioning choices. Each claim selects one
+backing type. The second follows the data path for an existing Elastic SAN.
+These are proposed designs, version 0.3, 12 December 2026. See the
+[decisions](#variants-and-key-decisions) and [ADR catalogue](../../standards/decisions/README.md).
 
 ### Context and logical view
 
@@ -248,31 +246,20 @@ the [ADR catalogue](../../standards/decisions/README.md).
 [Source](../../diagrams/container-storage-platform-logical.mmd).
 
 ```mermaid
-flowchart LR
-  consumer["External: workload deployer"]
-  operator["External: cluster operator or pipeline"]
-  subgraph cluster["Trust boundary: AKS cluster"]
-    api["External: Kubernetes API server"]
-    pod["External: pod and application"]
-    driver["Recommended: Azure Container Storage extension and CSI driver"]
-    nvme["Option: local NVMe on the node, data not durable"]
+flowchart TB
+  subgraph cluster["Azure Kubernetes Service"]
+    team["Workload deployment"]
+    api["Kubernetes API"]
+    driver["Container Storage CSI driver"]
+    disk["Node-local NVMe"]
+    team -->|"Request a volume"| api
+    api -->|"Provision the claim"| driver
+    driver -->|"Local class"| disk
   end
-  subgraph cloud["Trust boundary: Azure management and backing storage"]
-    san["Option: Elastic SAN volume group and volumes"]
-  end
-  alerts["External: Prometheus, alerts and incident response"]
-
-  consumer -->|"persistent volume claim"| api
-  operator -->|"install, StorageClass and upgrades"| api
-  api -->|"claim to provision"| driver
-  driver -->|"provision with kubelet identity"| san
-  driver -->|"provision on node"| nvme
-  pod -->|"volume I/O over iSCSI"| san
-  pod -->|"local volume I/O"| nvme
-  driver -.->|"metrics"| alerts
+  driver -->|"SAN class · kubelet identity"| san["Elastic SAN volume"]
 ```
 
-Text description: a workload requests a claim. The driver provisions either a
+A workload requests a claim. The driver provisions either a
 volume on the node's local NVMe or an Elastic SAN volume. Provisioning in Azure
 uses the kubelet identity, which crosses from the cluster boundary into the
 Azure management boundary.
@@ -284,34 +271,26 @@ Azure management boundary.
 
 ```mermaid
 flowchart TB
-  deploy["Recommended: reviewed pipeline and protected state"]
-  subgraph sub["Subscription (adopter input)"]
-    subgraph region["Supported Azure region (adopter input)"]
-      aks["External: AKS cluster"]
-      subgraph vnet["Virtual network (external)"]
-        nodes["External: Linux x86-64 node pools, optional local NVMe"]
-        pe["Recommended: private endpoint for the volume group"]
-      end
-      ext["Recommended: Azure Container Storage cluster extension"]
-      subgraph rg["Recommended, test first: separate resource group, not the AKS node resource group"]
-        san["Option: pre-provisioned Elastic SAN and volume group"]
-      end
+  subgraph region["One Azure region"]
+    aks["AKS with Container Storage"]
+    subgraph network["Virtual network"]
+      nodes["Linux worker nodes"]
+      pe["Volume group private endpoint"]
+    end
+    subgraph storage["Separate storage resource group"]
+      san["Elastic SAN volume group"]
     end
   end
-  egress["External: required outbound endpoints"]
-
-  deploy -->|"deploys"| ext
-  ext -->|"runs on"| nodes
-  aks -->|"manages"| nodes
+  aks -->|"Run CSI driver"| nodes
   nodes -->|"iSCSI"| pe
-  pe -->|"private link"| san
-  nodes -->|"approved egress"| egress
+  pe -->|"Private Link"| san
+  nodes -->|"Approved outbound access"| egress["Extension dependencies"]
 ```
 
-Text description: the extension runs on the cluster's Linux nodes. A SAN that
-must outlive the cluster sits in its own resource group, a layout with no
-documented same-subscription walkthrough (see CS-D5). Nodes reach it through a
-private endpoint and need approved outbound access for the extension.
+The separate resource group is a proposed boundary for storage that must
+outlive AKS. Test this layout before adoption (CS-D5). Private Link provides
+network connectivity. It does not add iSCSI authentication or encryption.
+Verify the outbound dependencies as well as the volume mount.
 
 ## Variants and key decisions
 
@@ -491,8 +470,11 @@ local NVMe, do steps 1, 2, 7 and 8.
    fails, stop. Do not store durable data on this path. Record the gap in
    CS-OPEN-003.
 5. Give the kubelet identity the operator role on the storage resource group
-   only. The person assigning it needs Azure Container Storage Owner or
-   Contributor on the subscription [C-ESAN].
+   only. Check the [role assignment permission](https://learn.microsoft.com/en-us/azure/role-based-access-control/role-assignments-steps)
+   at that scope first. The person granting access needs
+   `Microsoft.Authorization/roleAssignments/write`. Check any restrictions
+   on which roles they can assign. Do not grant this permission to the
+   kubelet to run the driver.
 
    ```azurecli
    export AKS_MI_OBJECT_ID=$(az aks show --name <cluster-name> --resource-group <resource-group> --query "identityProfile.kubeletidentity.objectId" -o tsv)
@@ -603,8 +585,10 @@ allowVolumeExpansion: true
 ### Identity and access
 
 - Dynamic Elastic SAN provisioning needs the Azure Container Storage Operator
-  role on the AKS kubelet identity. The person assigning it needs Azure
-  Container Storage Owner or Contributor on the subscription [C-ESAN].
+  role on the AKS kubelet identity. [C-ESAN] names Azure Container Storage
+  Owner and Azure Container Storage Contributor for the operator who grants
+  access. Check the actual assignment permission in build step 5. A generic
+  Contributor role alone does not grant permission to assign Azure roles.
 - The CLI example scopes the role to the subscription, but it can be narrowed to
   a resource group [C-ESAN].
 - Private endpoints need Network Contributor for the kubelet identity on the AKS
@@ -666,8 +650,20 @@ allowVolumeExpansion: true
 
 ### Backup and recovery
 
+This example uses Azure Container Storage 2.x with Elastic SAN. It shows the order of a recovery test.
+
+![Azure Container Storage with Elastic SAN can restore a snapshot into a new claim. A test pod validates it before workloads switch.](../../diagrams/container-restore.drawio.svg)
+
+Verify the new volume from an isolated pod before switching the workload. This test does not cover loss of the source SAN.
+
+[Edit this design example in draw.io](../../diagrams/container-restore.drawio). Updated 12 December 2026.
+
 - Volume snapshots work with Elastic SAN only, not local ephemeral disks. A
   restore creates a new claim [C-SNAP].
+- A snapshot taken during a write can be crash-consistent only [E-SNAP].
+  For a workload that spans volumes, coordinate writes across all volumes.
+  Follow the application's backup procedure. Freezing a file system alone
+  does not establish application consistency.
 - The example snapshot class uses `deletionPolicy: Delete` [C-SNAP], and Elastic
   SAN snapshots do not survive their volume. A snapshot is not a backup.
 - AKS Backup does not cover these volumes. Microsoft says you can back them up
@@ -679,7 +675,10 @@ allowVolumeExpansion: true
   to a managed disk snapshot [E-SNAP]. This is a candidate method, untested with
   Container Storage volumes. The export stays in the same region and incurs
   managed disk snapshot charges. The export of the first snapshot taken after a
-  volume resize might fail [E-SNAP].
+  volume resize might fail [E-SNAP]. Check the destination snapshot's
+  `CompletionPercentage` reaches 100. Restore into an isolated volume and
+  verify the data before deleting the source. A snapshot ID alone does not
+  demonstrate a usable backup.
 - Restoring from that export means creating an Elastic SAN volume from it
   [E-SNAP] and surfacing it as a static volume. This path is untested, and
   [general availability is unverified](azure-elastic-san-platform.md#snapshots-backup-and-recovery).
@@ -689,8 +688,11 @@ allowVolumeExpansion: true
 **Recommended:** until a supported backup is proven, require application-level
 backup for any data that matters.
 
-**Recover after losing the cluster.** `Retain` keeps the Azure volume, but the
-claim and volume objects go with the cluster. These steps are **unverified**.
+**Recover after losing the cluster.** First verify the original SAN,
+volume and encryption key still exist. The reclaim policy applies to claim
+deletion. It cannot preserve a deleted SAN or recover local NVMe data.
+If the volume is gone, use the tested backup path. Otherwise rehearse the
+following steps with a retained volume before relying on them.
 
 1. Before any loss, and after each change, save these outside the cluster: each
    volume handle, volume attributes, claim namespace and name, size and class.
@@ -703,8 +705,10 @@ claim and volume objects go with the cluster. These steps are **unverified**.
    added by this document. It has not been run. The same page
    also says to use the volume's Azure resource ID, so confirm the format
    against a handle you saved.
-4. It worked when the claim shows `Bound` and the application reads the expected
-   data.
+4. Confirm the claim is `Bound` to the intended volume. Use the application's
+   consistency checks and compare the last recovered transaction with a
+   known marker. Record elapsed time, lost writes and the recovery targets.
+   Stop if either target is missed.
 
 Whether a dynamically created volume can be reattached this way is unverified.
 
@@ -772,7 +776,7 @@ disk snapshot charge for exports [E-SNAP].
 
 | Integration area | Interface, dependency and scope | Responsibilities | Evidence or gap |
 | --- | --- | --- | --- |
-| Landing zone | Provider registration, region, resource groups, state | Enterprise supplies scope. Platform installs | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold |
+| Landing zone | Provider registration, region, resource groups, state | Enterprise supplies scope. Platform installs | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) creates virtual networks and peerings. It does not install Container Storage. |
 | Identity | Kubelet identity roles, user-assigned key identity | Identity team assigns. Platform reviews | Untested |
 | Networking | Private endpoint, DNS, node subnets, egress | Network owner supplies | Untested |
 | Governance | StorageClass policy, tags, exceptions | Governance and security decide | No assignment |
@@ -830,8 +834,14 @@ No retirement notice for version 1.x was seen on its overview page [V1].
 
 ## Deployment and guardrails
 
-This repository has no Container Storage module, pattern document, deployment
-root. Azure Verified Module coverage was not checked.
+The [AKS standard](../../standards/aks.md) covers the cluster. AKS-STD-005
+requires automatic upgrades, so test node replacement with disposable data
+and measure recovery before accepting local NVMe. The
+[AKS example](../../../infra/terraform/examples/kubernetes-service/main.tf)
+does not install this extension. The [coverage register](../../resource-coverage.yaml)
+records no Container Storage test kit or Azure proof. There is no dedicated
+module, deployment root or pattern document. Azure Verified Module coverage
+remains unverified.
 
 | Requirement and guardrail | Checkov, OPA and Azure Policy coverage | Gap and owner |
 | --- | --- | --- |
@@ -866,7 +876,7 @@ Recommended gates, not an agreed governance model.
   volume. Expect the same data.
 - [ ] Test denied access from pods and other networks, and the egress rules.
 - [ ] Rehearse an extension update and ordered removal.
-- [ ] Render and review the diagrams.
+- [x] Render and review the diagrams.
 
 ## Open items
 

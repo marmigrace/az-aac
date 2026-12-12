@@ -1,21 +1,13 @@
-flowchart LR
-  operator["External: operator or pipeline"]
-  subgraph host["Trust boundary: virtual machine and guest (external)"]
-    vm["External: virtual machine, guest file system and application"]
+flowchart TB
+  vm["Virtual machine"]
+  admin["Disk administrator"]
+  subgraph storage["Managed disk resources"]
+    disk["OS and data disks"]
+    snap["Incremental snapshots"]
   end
-  subgraph data["Trust boundary: disk data"]
-    disks["Recommended: managed OS and data disks"]
-    snaps["Recommended: restore points and incremental snapshots"]
-  end
-  des["Recommended where required: disk encryption set"]
-  vault["External: Key Vault or Managed HSM"]
-  backup["External: Azure Backup or Site Recovery"]
-  alerts["External: alerts and incident response"]
-
-  operator -->|"create, attach, resize and delete"| disks
-  vm -->|"block I/O"| disks
-  disks -->|"point-in-time copy"| snaps
-  backup -->|"protect; Disk Backup restores to new disks only"| disks
-  disks -.->|"encryption reference"| des
-  des -->|"uses key"| vault
-  disks -.->|"metrics"| alerts
+  vm -->|"Block reads and writes"| disk
+  admin -->|"Manage attachment and export policy"| disk
+  disk -->|"Capture disk state"| snap
+  disk -.->|"Customer-managed encryption"| des["Disk encryption set"]
+  des -->|"Use key"| key["Key Vault or Managed HSM"]
+  snap -->|"Restore as"| newdisk["New disk"]

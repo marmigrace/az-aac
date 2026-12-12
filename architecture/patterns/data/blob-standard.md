@@ -11,11 +11,11 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status and version | Design, 0.1. Guidance only: no module, no policy controls, not tested in Azure |
+| Status and version | Guidance, 0.2. Terraform example and partial policy checks. No live deployment evidence. |
 | Catalogue name | `data-blob-standard` |
 | Domain | Data; dependencies on networking, security, management and governance |
 | Owner | Storage platform owner (recommended role; not appointed) |
-| Last reviewed | Unverified; written 2026-12-08 from a facts file, sources not opened by the author |
+| Last reviewed | 12 December 2026. Checked protection settings, deployment inputs and policy coverage. |
 
 ## Business need and platform outcome
 
@@ -62,7 +62,7 @@ Read these before the design detail.
 | Deleting the storage account | Its containers and blobs are not recoverable by soft delete ([soft delete](https://learn.microsoft.com/azure/storage/blobs/soft-delete-blob-overview)). | Put a `CanNotDelete` lock on the account and use Azure Backup vaulted backup, which protects against accidental or malicious deletion of blobs or the account ([blob backup](https://learn.microsoft.com/azure/backup/blob-backup-overview)). Operational backup stores data in the source account and does not recover a deleted account. |
 | Relying on the account lock | A lock does not stop containers or blobs being deleted or overwritten ([data protection](https://learn.microsoft.com/azure/storage/blobs/data-protection-overview)). | Add soft delete and recovery measures. |
 | Unplanned failover | Geo-replication is asynchronous, so recent writes can be lost. The account becomes locally redundant until geo-redundancy is enabled again ([Blob reliability](https://learn.microsoft.com/azure/reliability/reliability-storage-blob)). Conversion of such an account to ZRS or GZRS is not supported ([redundancy migration](https://learn.microsoft.com/azure/storage/common/redundancy-migration)). | Agree who decides to fail over. Never drill with unplanned failover on a production account. See [availability and recovery](#availability-and-recovery). |
-| Enabling soft delete on a flat-namespace account | Blocks upgrade to a hierarchical namespace, and operations on the DFS endpoint fail ([soft delete](https://learn.microsoft.com/azure/storage/blobs/soft-delete-blob-overview)). To upgrade, disable soft delete, upgrade, then re-enable it. Design inference: deleted data is unprotected while it is off. | Decide the namespace before enabling protection. |
+| Enabling soft delete on a flat-namespace account | Blocks upgrade to a hierarchical namespace, and operations on the DFS endpoint fail ([soft delete](https://learn.microsoft.com/azure/storage/blobs/soft-delete-blob-overview)). To upgrade, disable soft delete, upgrade, then re-enable it. New deletions lose this protection while it is off. Previously soft-deleted blobs keep their original recovery window. | Decide the namespace before enabling protection. |
 | Infrastructure (double) encryption | The account-level setting can only be set at creation ([secure storage](https://learn.microsoft.com/azure/storage/common/secure-storage)). On an existing account it can be enabled for a new encryption scope ([infrastructure encryption](https://learn.microsoft.com/azure/storage/common/infrastructure-encryption-enable)). | Decide before creating the account. |
 | Disabling a customer-managed key | Read and write operations listed by Microsoft fail with 403 until the key is restored; unlisted data operations can still proceed ([customer-managed keys](https://learn.microsoft.com/azure/storage/common/customer-managed-keys-overview)). | Protect key permissions and monitor key state. Do not use key disablement as a full data freeze. |
 | Account type and performance tier | Treat as fixed at creation (unverified). | Choose from a measured profile before creating the account. |
@@ -77,7 +77,7 @@ repository guardrails. No owner has agreed them.
 | --- | --- | --- |
 | BLS-SRC-001 | [Pattern catalogue](../../pattern-catalogue.md), entry `data-blob-standard`. | Repository file; not a business approval. |
 | BLS-SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md). | Repository requirements. |
-| BLS-SRC-003 | Facts file `sources/claims/blob-standard.yaml`. | Quoted Microsoft Learn evidence; the author did not open the pages. |
+| BLS-SRC-003 | Facts file `sources/claims/blob-standard.yaml`. | Historical excerpts. The network FAQ for C23 could not be verified. Use the private endpoint guidance below. |
 
 | ID | Requirement and source | Response | Acceptance and validation |
 | --- | --- | --- | --- |
@@ -93,45 +93,34 @@ repository guardrails. No owner has agreed them.
 ### Topology and flows
 
 **Private Blob Storage, logical view.** Maturity: guidance; not deployed.
-Version 0.1, 2026-12-08; owner as above. Related:
+Version 0.2, 2026-12-12; owner as above. Related:
 [private connectivity pattern](../networking/privatelink-standard.md).
 [Source](../../diagrams/blob-standard-logical.mmd).
 
 ```mermaid
-flowchart LR
-  client["External: workload with managed identity"]
-  operator["External: operators and deployment tooling"]
-  identity["External: Microsoft Entra ID"]
-  arm["External: Azure Resource Manager"]
-  dns["External: private DNS zone"]
-  logs["External: Log Analytics workspace"]
-  backup["Recommended: Azure Backup<br/>vaulted backup"]
-  subgraph subnet["Network boundary: private endpoint subnet"]
-    pe["Recommended: blob private endpoint"]
+flowchart TB
+  client["Workload with managed identity"]
+  identity["Microsoft Entra ID"]
+  dns["DNS resolver with access to the private zone"]
+  subgraph subnet["Client network"]
+    pe["Blob private endpoint"]
   end
-  subgraph service["Trust boundary: storage service, outside the subnet"]
-    account["Recommended: storage account<br/>public access disabled"]
+  subgraph storage["Storage service"]
+    account["Blob Storage account"]
   end
-  client -->|"get token"| identity
-  client -->|"resolve name"| dns
-  client -->|"blob requests over TLS"| pe
+  client -->|"Get token"| identity
+  client -->|"Resolve account name"| dns
+  client -->|"HTTPS"| pe
   pe -->|"Private Link"| account
-  operator -->|"manage account"| arm
-  arm -->|"control plane"| account
-  account -.->|"resource logs, diagnostic setting"| logs
-  backup -.->|"protects"| account
+  operator["Operator"] -->|"Manage settings"| arm["Azure Resource Manager"]
+  arm -->|"Configure"| account
+  account -->|"Blob resource logs"| logs["Log Analytics workspace"]
+  backup["Azure Backup"] -.->|"Separate vaulted protection"| account
 ```
 
-Legend: "Recommended" is what this pattern provides. "External" is supplied by
-others. Subgraphs mark network and trust boundaries. Dotted lines need separate
-configuration.
-
-Text description: a workload gets a token from Microsoft Entra ID, resolves the
-account name through private DNS and sends blob requests through a private
-endpoint. Operators manage the account through Azure Resource Manager. Resource
-logs reach a workspace only with a diagnostic setting. Azure Backup vaulted
-backup protects the account's data; its configuration was not checked. The
-diagram has not been rendered or visually reviewed.
+The workload requests a token and resolves the normal service name.
+Only the endpoint sits in the client network. The module configures the
+diagnostic setting. The dashed path needs separate backup configuration.
 
 ### Components, standards and interfaces
 
@@ -163,9 +152,10 @@ Check zone support in your region.
   network, private endpoint and DNS answer in the recovery region, with a named
   owner and a test. See the
   [Private Link recovery section](../networking/privatelink-standard.md#availability-and-recovery).
-- Create and validate private endpoints and DNS before disabling the public
-  endpoint
-  ([network security FAQ](https://learn.microsoft.com/troubleshoot/azure/azure-storage/blobs/networking/storage-network-security-faq)).
+- The example disables public access at creation. Prepare the subnet, DNS zone,
+  network links and client routing first. For an existing public account, test
+  the private path before switching off the public endpoint
+  ([storage private endpoints](https://learn.microsoft.com/azure/storage/common/storage-private-endpoints)).
 - Disabling public access after using selected networks leaves resource
   instance rules and trusted service exceptions in effect
   ([network security limitations](https://learn.microsoft.com/azure/storage/common/storage-network-security-limitations)).
@@ -187,12 +177,11 @@ Check zone support in your region.
 - Set the minimum TLS version to 1.2, the recommended minimum. TLS 1.3 cannot
   currently be enforced as the minimum
   ([minimum TLS version](https://learn.microsoft.com/azure/storage/common/transport-layer-security-configure-minimum-version)).
-- Require secure transfer (HTTPS only; in infrastructure code,
-  `supportsHttpsTrafficOnly` set to true). Do not assume a minimum TLS version
-  rejects plain HTTP. The property name and behaviour are unverified.
-- Treat user delegation SAS as still possible when Shared Key is disallowed
-  (unverified). It is a bearer token: set maximum expiry, narrowest scope and a
-  revocation procedure.
+- Set [secure transfer](https://learn.microsoft.com/azure/storage/common/storage-require-secure-transfer)
+  to reject HTTP requests. The module sets `https_traffic_only_enabled = true`
+  separately from its minimum TLS version.
+- A user delegation SAS remains valid with Shared Key disabled. Limit its
+  lifetime and scope, and document how to revoke it.
 - Grant data access at container scope with a read or contributor data role,
   such as Storage Blob Data Reader or Storage Blob Data Contributor (role
   permissions unverified). Grant no standing Owner.
@@ -212,8 +201,10 @@ Check zone support in your region.
 - Customer-managed failover typically completes within 60 minutes. Do not rely
   on Microsoft-managed failover, which is a last resort
   ([Blob reliability](https://learn.microsoft.com/azure/reliability/reliability-storage-blob)).
-- Point-in-time restore covers block blobs, with retention of up to 365 days
-  ([Blob reliability](https://learn.microsoft.com/azure/reliability/reliability-storage-blob)).
+- The example does not enable [point-in-time restore](https://learn.microsoft.com/azure/storage/blobs/point-in-time-restore-overview).
+  It needs change feed, versioning and blob soft delete. For eligible block blobs,
+  set its restore window at least one day shorter than blob soft delete.
+  Seven days of soft delete allows at most six days of point-in-time restore.
 - Soft delete retention is 1 to 365 days. On hierarchical namespace accounts it
   protects against deletes only, not overwrites
   ([soft delete](https://learn.microsoft.com/azure/storage/blobs/soft-delete-blob-overview)).
@@ -227,17 +218,19 @@ Check zone support in your region.
   (see above). A candidate restore route is a new zone-redundant account, a data
   copy and a client cutover. It is unverified and untested.
 
-Compatibility between versioning, point-in-time restore, vaulted backup and
-failover was not checked. The baseline therefore leaves versioning and
-point-in-time restore off. Recovery from overwrite or corruption relies on a
-vaulted backup restore, so changes made after the last recovery point are lost.
-Turn either on only after the compatibility check, where the agreed RPO needs
-it. Each can add stored data and cost (unverified).
+The module enables [versioning](https://learn.microsoft.com/azure/storage/blobs/versioning-overview)
+on a flat namespace. Its lifecycle rule deletes previous block blob versions
+based on their creation time, with a default threshold of 90 days. An old
+version can qualify soon after an overwrite. Do not promise 90 days of
+recovery from the date of replacement. Size retention against the workload
+and test recovery before relying on the rule.
 
-The blob backup support matrix was not read. Confirm that vaulted backup
-supports the account type, region, redundancy and data before relying on it. If
-it does not, the account-deletion and ransomware guard is missing: record the
-gap and get the data owner's decision.
+The module does not create a backup vault. Check the
+[backup support matrix](https://learn.microsoft.com/azure/backup/blob-backup-support-matrix)
+for eligible block blobs, account type, region and restore destination.
+Where account loss is in scope, test restoration into a separate account.
+Validate content, client permissions and elapsed time before cutover.
+An account lock does not stop data operations.
 
 ### Enterprise integration
 
@@ -259,18 +252,20 @@ unless a source is cited.
 | BLS-DEC-001 | BLS-REQ-001 | Default: one account per workload team and environment. Share an account, with container-scoped data roles, only where teams share one trust boundary, redundancy and protection settings. A trust boundary here means the same data classification and the same people allowed to change account-wide settings. Only the platform role changes those settings. More accounts add quota and operating work. | Recommended; platform architect. |
 | BLS-DEC-002 | BLS-REQ-002 | Private endpoint with public access disabled. Needs DNS and a client network path. | Recommended; network and security. |
 | BLS-DEC-003 | BLS-REQ-003 | Entra only: disallow Shared Key and anonymous access; require secure transfer; minimum TLS 1.2. Clients needing service or account SAS do not fit. | Recommended; identity and security. |
-| BLS-DEC-004 | BLS-REQ-004 | ZRS baseline with blob and container soft delete of at least seven days and a `CanNotDelete` lock. Require vaulted backup where account deletion or ransomware is a threat, subject to the support matrix check; operational backup alone does not meet this. Versioning and point-in-time restore off until compatibility is checked. Add geo-redundancy only for a regional recovery need. ZRS excludes the archive tier. | Recommended; service and data owners. |
-| BLS-DEC-005 | BLS-REQ-005 | Choose tiers and performance from a measured profile, and apply lifecycle rules only with known minimum retention. | Recommended; platform and finance. |
-| BLS-DEC-006 | BLS-REQ-006 | Diagnostic setting on the blob service, collecting `StorageRead`, `StorageWrite` and `StorageDelete` (category names unverified), and alerts, before onboarding. An account-level setting alone is not accepted as the data audit. Log volume adds cost. | Recommended; operations. |
+| BLS-DEC-004 | BLS-REQ-004 | ZRS baseline with blob and container soft delete of at least seven days and a `CanNotDelete` lock. Require vaulted backup where account deletion or ransomware is a threat, subject to the support matrix check; operational backup alone does not meet this. Versioning on, with lifecycle management. Assess point-in-time restore separately. Add geo-redundancy only for a regional recovery need. ZRS excludes the archive tier. | Recommended; service and data owners. |
+| BLS-DEC-005 | BLS-REQ-005 | Choose tiers from a measured profile. Review the version expiry threshold before deployment. | Recommended; platform and finance. |
+| BLS-DEC-006 | BLS-REQ-006 | Diagnostic setting on the blob service, collecting `StorageRead`, `StorageWrite` and `StorageDelete`, and alerts, before onboarding. An account-level setting alone is not accepted as the data audit. Log volume adds cost. | Recommended; operations. |
 
-Defender for Storage, including malware scanning for untrusted content, is not
-part of this pattern and was not checked. The security owner decides whether to
-add it and records the gap if not.
+The module enables Microsoft Defender for Storage by default. Confirm the cost
+and decide whether the workload needs malware scanning. The module has no
+malware scanning configuration. Only disable Defender for an accepted
+non-production exception under BLOB-STD-011.
 
 ### Operator inputs
 
-No golden component or deployment entrypoint exists. The
-adopting organisation supplies these values.
+Use the [example inputs](../../../infra/terraform/examples/blob-storage/variables.tf).
+The application and platform teams also agree the recovery targets and operating
+responsibilities below.
 
 | Input | Baseline or constraint |
 | --- | --- |
@@ -315,9 +310,9 @@ Request, ingress and egress targets differ by region.
   2026 are auto-migrated to v2, which may raise bills
   ([GPv1 migration](https://learn.microsoft.com/azure/storage/common/general-purpose-version-1-account-migration-overview)).
   Whether migration has completed is unverified. Check account types and costs.
-- The legacy BlobStorage account type is being retired
+- Microsoft lists October 2026 as the retirement date for legacy BlobStorage accounts
   ([legacy account migration](https://learn.microsoft.com/azure/storage/common/legacy-blob-storage-account-migration-overview)).
-  The date is unverified.
+  Check the actual account type and the bill after conversion.
 - Microsoft set 3 February 2026 as the end of TLS 1.0 and 1.1 support for Blob
   Storage
   ([TLS migration](https://learn.microsoft.com/azure/storage/common/transport-layer-security-configure-migrate-to-tls2)).
@@ -336,7 +331,7 @@ model and risk acceptance are missing.
 | BLS-RISK-004: lost or disabled key | BLS-REQ-003; GR-002 | Purge protection and restricted key roles; security. | Recovery not tested. |
 | BLS-RISK-005: cost or throughput exhaustion | BLS-REQ-005; GR-003 | Budgets, alerts and account separation; platform and finance. | Load not tested. |
 | BLS-RISK-006: control-plane change weakens protection | BLS-REQ-003/004; GR-001/002 | Restrict management roles and alert on account configuration, lock and role changes; security and platform. | Test that a consumer identity cannot change settings. Privileged identities remain. |
-| BLS-RISK-007: data copied out to another account or tenant | BLS-REQ-002 | Private access and disabled public access are not assumed to stop server-side copy or object replication. Turn cross-tenant object replication off and restrict the permitted copy scope; security. Both settings are unverified. | Test that a copy to an unapproved account fails. No control exists. |
+| BLS-RISK-007: data copied to another account or tenant | BLS-REQ-002 | Limit source read permissions and delegation grants. The module disables cross-tenant object replication. The preview [copy scope](https://learn.microsoft.com/azure/storage/common/security-restrict-copy-operations) restricts incoming copies at the destination. | Test authorised and denied copies with dummy data. The module cannot prevent all outbound copying. |
 
 ## Pattern relationships
 
@@ -352,7 +347,7 @@ Design assessment only, not certification.
 | Pillar | Requirements and decisions | Trade-off and evidence gap |
 | --- | --- | --- |
 | Reliability | BLS-REQ-004, BLS-DEC-004 | Geo-redundancy costs more; no restore or failover evidence. |
-| Security | BLS-REQ-002/003, BLS-DEC-002/003 | Entra only excludes some clients; no tests. |
+| Security | BLS-REQ-002/003, BLS-DEC-002/003 | Entra only excludes some clients. Test access from real clients. |
 | Cost Optimization | BLS-REQ-005, BLS-DEC-005 | See cost drivers below; prices not checked. |
 | Operational Excellence | BLS-REQ-006, BLS-DEC-006 | No runbook or agreed alert owner. |
 | Performance Efficiency | BLS-REQ-005, BLS-DEC-005 | Workload profile and load tests missing. |
@@ -376,9 +371,9 @@ Also price these; the charging basis is unverified:
 | Transactions or operations | Load profile |
 | Retrieval from cooler tiers and archive rehydration | Access pattern, restore needs |
 | Outbound and inter-region transfer | Client location, geo-redundancy |
-| Versions or snapshots, if enabled | Change rate and retention |
+| Previous versions and any snapshots | Change rate and retention |
 | Backup vault storage and restores | Protected volume and backup retention |
-| Defender for Storage, if chosen | Security decision |
+| Defender for Storage, on by default | Security decision |
 
 ## Operating model and consumer lifecycle
 
@@ -394,24 +389,44 @@ Roles are recommended, not accepted.
 
 ## Deployment and guardrails
 
-No module, root or deployment steps exist for this pattern. A Microsoft example
-creates the account with `azurerm_storage_account`
-([create a storage account](https://learn.microsoft.com/azure/storage/common/storage-account-create)).
-Terraform resources and arguments for containers, soft delete, locks, role
-assignments and diagnostic settings, and any Azure Verified Module, were not
-checked. State, backend, versions and permissions are not defined.
+The [example root](../../../infra/terraform/examples/blob-storage/main.tf) uses
+Terraform 1.11 or later within 1.x and AzureRM 4.81 or later within 4.x.
+It sets `storage_use_azuread = true`. The
+[module](../../../infra/terraform/modules/data/blob-storage/main.tf) creates the
+account, private endpoint, DNS zone group and protection settings. Supply the
+resource group, subnet, private DNS zone, network links and Log Analytics
+workspace. Provide the runner with appropriate permissions, a private path for
+data operations and a protected state backend.
 
-With Shared Key disallowed and public access off, deployment tooling is
-affected too. Before deploying, give the runner a private network path and the
-data role assignments it needs, and set the provider to use Entra ID for
-storage. The current AzureRM setting (such as `storage_use_azuread`) and
-provider behaviour are unverified.
+The [policy coverage report](../../../infra/policy-as-code/BlobStorage.md)
+describes the Checkov and Open Policy Agent (OPA) checks and Azure Policy
+definitions. No assignment or live enforcement is assumed.
 
-| Guardrail | Intent for this pattern | Checkov, OPA and tests, Azure Policy | Owner |
-| --- | --- | --- | --- |
-| [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | Public access off, private path and DNS | No storage control | Network and policy |
-| [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | Secure transfer required, TLS 1.2 minimum, Entra access, key lifecycle | No storage control | Security and policy |
-| [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Four required tags | No storage control | Governance and policy |
+| Guardrail | Plan check | Separate verification |
+| --- | --- | --- |
+| [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | Public network access disabled | Check DNS from every client network, endpoint approval, bypass settings and denial over the public path. |
+| [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | HTTPS required and minimum TLS 1.2 | Verify the client's negotiated protocol, encryption requirements and identity. |
+| [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Four required tags on account and endpoint | Check values against the agreed catalogue and reconcile actual usage. |
+
+## Requirement inheritance
+
+The [Blob standard](../../standards/blob-storage.md) sets the requirements.
+The [module tests](../../../infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl)
+use mock providers. They check planned settings, not deployed behaviour.
+
+| Requirement | Disposition | Implementation and checks |
+| --- | --- | --- |
+| BLOB-STD-001 | Inherited | Disable public access and use the blob endpoint. Keep trusted service bypass off unless the named exception applies. |
+| BLOB-STD-002 | Inherited | Disable Shared Key and anonymous access. Supply data roles separately and test permitted and denied reads. |
+| BLOB-STD-003 | Inherited | Require HTTPS and TLS 1.2 or later. |
+| BLOB-STD-004 | Inherited | The module accepts ZRS and GZRS only. Other redundancy choices need a different implementation. |
+| BLOB-STD-005 | Inherited | Retain deleted blobs and containers for at least seven days. Test both restores. |
+| BLOB-STD-006 | Inherited | Keep the default account delete lock. OPA can match a lock in the same module when the scope is unknown. Verify the lock applies to this account. |
+| BLOB-STD-007 | Inherited | Send blob read, write and delete logs to the supplied workspace. Confirm receipt and alert delivery. |
+| BLOB-STD-008 | Inherited | Supply the required cost centre, owner, environment and data classification tags. The endpoint also receives these tags. |
+| BLOB-STD-009 | Inherited | Disable cross-tenant object replication. Review other copy paths separately. |
+| BLOB-STD-010 | Inherited | Keep versioning enabled and agree when the lifecycle rule can delete old block blob versions. |
+| BLOB-STD-011 | Inherited | Keep Defender enabled unless the security owner accepts the non-production risk. |
 
 ## Promotion gates and acceptance
 
@@ -428,7 +443,7 @@ All gates are open.
 
 - [ ] Confirm redundancy, zones and region pairing for your region.
 - [ ] Decide namespace, encryption and redundancy before creating the account.
-- [ ] Validate private endpoints and DNS, then disable public access.
+- [ ] Verify private access and prove the public path is blocked.
 - [ ] Prove anonymous, Shared Key and plain HTTP requests fail.
 - [ ] Confirm the backup support matrix covers the account.
 - [ ] Restore a deleted container and a deleted blob.
@@ -442,8 +457,8 @@ All gates are open.
 | --- | --- | --- |
 | BLS-OPEN-001 | Agree requirements, targets, service contract and owners. | Platform owner |
 | BLS-OPEN-002 | Verify prices, service levels, legacy account dates and regional targets. | Evidence verifier |
-| BLS-OPEN-003 | Check the blob backup support matrix, Premium Block Blob features, planned failover, protection and failover compatibility, and immutability needs. | Data protection owner |
-| BLS-OPEN-004 | Check Terraform resources and Azure Verified Modules; build module and guardrail controls. | Engineering and policy owners |
+| BLS-OPEN-003 | Confirm backup eligibility for the chosen configuration and rehearse restore and failover. | Data protection owner |
+| BLS-OPEN-004 | Validate a real plan, deployed settings and the uncovered controls against the policy report. | Engineering and policy owners |
 | BLS-OPEN-005 | Write a runbook and agree alerts. | Operations owner |
 | BLS-OPEN-006 | Verify secure transfer, SAS, data roles, copy and replication restrictions, log categories and provider authentication settings. | Evidence verifier |
 
@@ -453,5 +468,5 @@ All gates are open.
   [storage selection guide](../../tech-select-guide/technology-selection-guide-storage.md)
   and [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md)
   (Recommended).
-- Product statements trace to the facts file
+- Earlier product checks are recorded in
   `sources/claims/blob-standard.yaml`; links are inline.

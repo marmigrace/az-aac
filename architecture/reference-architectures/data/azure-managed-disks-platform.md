@@ -25,7 +25,7 @@ set or use disk standards. It is not for file shares.
 | Version | 0.3. Replaces draft 0.2 and outline 0.1 |
 | Domain | Data (block storage), with compute, security, networking and management dependencies |
 | Owner | Compute or storage platform owner recommended. Appointment unverified |
-| Last reviewed | 2026-12-08. Sources read on that date. No facts file exists, so no script has checked the quotes. No design review |
+| Last reviewed | 2026-12-12. Checked zone recovery, snapshots, backup limits and the landing zone root. No live service test or formal approval. |
 
 Statements marked **Microsoft recommends** are Microsoft advice. Statements
 marked **Recommended** are this repository's design choices. Statements marked
@@ -50,6 +50,8 @@ Read these before designing or changing anything.
 - **Azure Site Recovery does not apply key changes to a protected VM.** This
   includes automatic or manual rotation, a new key URL and a new disk encryption
   set. Disable and re-enable replication to use the new configuration [D-ASRK].
+  Agree how to protect the workload during the gap. Verify a new recovery
+  point and test access to the target key before relying on the replica.
 - **Azure Disk Encryption (ADE) retires on 15 September 2028.** After that,
   disks it encrypted fail to unlock after a VM reboot. Backups of ADE VMs must
   be migrated too [D-ENCO].
@@ -66,8 +68,10 @@ Read these before designing or changing anything.
 - **Microsoft Entra data access authentication removes protection options.**
   Azure Backup and Site Recovery do not currently support disks secured this way
   [D-AAD].
-- **Standard HDD as an OS disk retires on 8 September 2028.** Remaining ones are
-  converted automatically at retirement [D-HDD]. Convert on your own schedule.
+- **Standard HDD as an OS disk retires on 8 September 2028.** Azure automatically
+  converts remaining OS disks to Standard SSD [D-HDD]. Budget for the change.
+  Migrate in a planned window to avoid an unexpected interruption. Data disks
+  are outside this retirement.
 - **Encryption at host needs subscription registration** of
   `Microsoft.Compute/EncryptionAtHost` before deployment [D-EAH].
 
@@ -215,89 +219,67 @@ and threats.
 
 ## Diagrams
 
-Both views are recommendations, not evidence of deployment. Version 0.3,
-2026-12-08, owner TBD. Not rendered or visually reviewed. Shapes are generic.
-"Recommended" and "Optional" are proposed here. "External" is owned elsewhere.
-A solid arrow is data or configuration flow. A dotted arrow is a reference or
-signal. Related: [decisions](#variants-and-key-decisions) and the
+These design examples show proposed paths. Solid arrows show the main
+relationships. Dashed arrows show optional choices. The adopting team
+assigns ownership. Version 0.3, 12 December 2026. See the
+[decisions](#variants-and-key-decisions) and the
 [ADR catalogue](../../standards/decisions/README.md).
 
 ### Context and logical view
 
-**Managed disks platform, context and logical view.**
+The VM uses its attached disks directly. Administrators control export separately.
 [Source](../../diagrams/managed-disks-platform-logical.mmd).
 
 ```mermaid
-flowchart LR
-  operator["External: operator or pipeline"]
-  subgraph host["Trust boundary: virtual machine and guest (external)"]
-    vm["External: virtual machine, guest file system and application"]
+flowchart TB
+  vm["Virtual machine"]
+  admin["Disk administrator"]
+  subgraph storage["Managed disk resources"]
+    disk["OS and data disks"]
+    snap["Incremental snapshots"]
   end
-  subgraph data["Trust boundary: disk data"]
-    disks["Recommended: managed OS and data disks"]
-    snaps["Recommended: restore points and incremental snapshots"]
-  end
-  des["Recommended where required: disk encryption set"]
-  vault["External: Key Vault or Managed HSM"]
-  backup["External: Azure Backup or Site Recovery"]
-  alerts["External: alerts and incident response"]
-
-  operator -->|"create, attach, resize and delete"| disks
-  vm -->|"block I/O"| disks
-  disks -->|"point-in-time copy"| snaps
-  backup -->|"protect; Disk Backup restores to new disks only"| disks
-  disks -.->|"encryption reference"| des
-  des -->|"uses key"| vault
-  disks -.->|"metrics"| alerts
+  vm -->|"Block reads and writes"| disk
+  admin -->|"Manage attachment and export policy"| disk
+  disk -->|"Capture disk state"| snap
+  disk -.->|"Customer-managed encryption"| des["Disk encryption set"]
+  des -->|"Use key"| key["Key Vault or Managed HSM"]
+  snap -->|"Restore as"| newdisk["New disk"]
 ```
 
-Text description: a VM reads and writes its disks. Operators manage the disks
+A VM reads and writes its disks. Operators manage the disks
 through a separate privileged path. Snapshots and backups hold copies of disk
 data, so they need the same protection. A disk encryption set links disks to a
 customer-managed key where one is required.
 
 ### Deployment view
 
-**Managed disks platform, deployment view.**
+The private endpoint is for approved transfers. The recovery region needs a separate copy.
 [Source](../../diagrams/managed-disks-platform-deployment.mmd).
 
 ```mermaid
 flowchart TB
-  deploy["Recommended: reviewed pipeline and protected state"]
-  client["External: approved disk import or export client"]
-  subgraph sub["Subscription (adopter input)"]
-    subgraph region["Primary region (adopter input)"]
-      vm["External: virtual machine, zonal where the design needs it"]
-      disks["Recommended: LRS or ZRS managed disks"]
-      access["Optional: disk access resource, same subscription and region"]
-      des["Recommended where required: disk encryption set"]
-      backup["External: Backup vault"]
-      snaps["Recommended: incremental snapshots"]
-      subgraph vnet["Virtual network (external)"]
-        pe["Optional: private endpoint for disk import and export"]
-      end
+  subgraph primary["Primary region"]
+    subgraph vnet["Virtual network"]
+      client["Transfer client"]
+      pe["Private endpoint"]
     end
+    access["Disk access resource"]
+    disk["Managed disk"]
+    snap["Incremental snapshot"]
+    client -->|"Approved import or export"| pe
+    pe -->|"Private Link"| access
+    access -->|"Restrict transfer path"| disk
+    disk -->|"Snapshot"| snap
   end
-  subgraph second["Recovery region (adopter input)"]
-    copy["Optional: copied snapshots"]
-    replica["Optional: disks replicated by Site Recovery"]
-    des2["Required for Site Recovery with customer-managed keys: disk encryption set and key vault"]
+  subgraph recovery["Optional recovery region"]
+    copy["Snapshot copy"]
+    target["Recovered disk"]
+    copy -->|"Create"| target
   end
-
-  deploy -->|"deploys and configures"| disks
-  vm -->|"attaches"| disks
-  disks -.->|"uses"| des
-  backup -->|"schedules"| snaps
-  disks -->|"snapshot"| snaps
-  snaps -->|"cross-region copy"| copy
-  disks -->|"Site Recovery replication"| replica
-  replica -.->|"uses"| des2
-  client -->|"import or export"| pe
-  pe -->|"private link"| access
-  access -.->|"controls export of"| disks
+  snap -.->|"Copy across regions"| copy
 ```
 
-Text description: disks sit with their VM in the primary region. The private
+Disks sit with their VM in the primary region. The private
 endpoint serves only disk import and export, not the VM's own disk traffic.
 Copies in a second region are optional and need their own
 [regional recovery](#regional-recovery) design. With customer-managed keys, Site
@@ -389,8 +371,13 @@ From [D-TYP]. Check the page for the target region and VM size.
 - Stated durability is 11 nines for LRS and 12 nines for ZRS [D-RED].
 - Disks are designed for 99.999% availability [D-OV]. This is not an SLA, and SLA
   terms were not checked.
-- If a zone failure affects a VM using ZRS disks, data disks can be force
-  detached and used elsewhere. Force detach does not support OS disks [D-RED].
+- If a zone failure affects a VM using ZRS disks, use the
+  [recovery path for the attachment type](https://learn.microsoft.com/en-us/azure/reliability/reliability-storage-disk).
+  For a non-shared data disk, isolate the failed writer before forcing a
+  detach. Attach to a replacement VM in a healthy zone and check the file
+  system and application data. Force detach does not support OS disks [D-RED].
+  For a shared disk, test cluster failover to a VM already attached in a
+  different zone. Verify that only the intended node can write.
 - Zone resilience for the VM itself is in preview. Microsoft says not to use it
   for production VMs [D-RED].
 - ZRS does not protect against a regional outage [D-BDR].
@@ -510,6 +497,14 @@ This sequence has not been tested.
 
 ### Network and import or export
 
+The disk access resource restricts transfers. The running application uses the disk attached to its virtual machine.
+
+![A virtual machine uses an attached disk for normal I/O. Import or export clients use a disk access resource and private endpoint.](../../diagrams/disk-access.drawio.svg)
+
+Test transfer restrictions from an authorised client and a client outside the permitted network. Check disk attachment permissions separately.
+
+[Edit this design example in draw.io](../../diagrams/disk-access.drawio). Updated 12 December 2026.
+
 - There is no private endpoint for the VM-to-disk data path. Disk Private Link
   controls import and export only and does not affect a VM's access to attached
   disks [D-PL]. Do not draw a disk attachment as a private endpoint.
@@ -534,8 +529,18 @@ disk only if all of these are true [D-AKSB]:
 - Microsoft Entra data access authentication is disabled;
 - it has no disk encryption set.
 
-A backup instance supports up to 100 disks [D-AKSB]. **Inference:** `DenyAll` is
-restricted network access, so it makes a disk ineligible.
+A backup instance supports up to 100 disks [D-AKSB]. A successful operational
+backup does not prove every disk reached the vault. Larger disks can be skipped.
+Compare the recovery point inventory with the persistent volumes in use.
+
+Only the first successful backup in a 24-hour period qualifies for vault transfer.
+Allow for up to 24 hours of data loss in the primary region and 36 hours in the
+paired region. The latter needs geo-redundant vault storage and Cross Region
+Restore. The AKS support matrix excludes Terraform deployment of vault tier
+backup [D-AKSB]. Check this before selecting an implementation path.
+
+**Design assumption:** treat `DenyAll` as restricted network access. Verify
+eligibility on a representative disk before committing to the vault tier.
 
 **Recommended** for each such disk:
 
@@ -563,9 +568,9 @@ by soft delete and can be permanently deleted [D-AKSB].
 - **Microsoft recommends** a Resource Manager lock on the disk [D-WAF].
 - Locks apply to management-plane operations only, so they do not protect data
   written inside a disk [D-LOCK].
-- Backups fail with a cannot-delete lock on the resource group that Azure Backup
-  creates [D-LOCK]. **Recommended:** lock the disk resource, not Azure Backup's
-  restore point resource group.
+- For Azure VM Backup, a delete lock on the restore point resource group
+  can prevent cleanup and cause backup failures [D-LOCK]. Apply the lock to
+  the intended disk and test backup expiry as well as creation.
 
 ### Backup and recovery
 
@@ -589,20 +594,26 @@ Azure Disk Backup limits [D-BKM]:
 - no restore to the original location and no multi-disk point in time;
 - retention up to 1 year or 450 disk snapshots, whichever comes first, and the
   policy limits total backups to 420;
-- the vault and disk must be in the same region;
+- the vault and disk must be in the same region. The snapshot resource group
+  must share the disk's subscription. You cannot change that group on an
+  existing backup instance. Restore creates a disk in the snapshot region
+  even if you use another subscription [D-BKM]. This cannot recover a
+  region on its own.
 - for Premium SSD v2 and Ultra Disk, the only schedules are every 12 hours or
   daily;
 - restoring a disk that uses a customer-managed key needs the key active and
   accessible;
 - no cross-subscription restore for disks using customer-managed keys through a
   disk encryption set;
-- **deleting a backup instance deletes all its backup data**.
+- to stop protection while retaining recovery points, choose the retain-data
+  option. **Deleting a backup instance deletes all its backup data** [D-BKM].
 
 For AKS persistent disks, use Azure Backup for AKS [D-BKM]. Its vault tier has
 [eligibility limits](#network-and-import-or-export) that export denial or a disk
 encryption set can break.
 
-Incremental snapshots keep only the changes since the last snapshot. Instant
+The first incremental snapshot is a full copy. Later snapshots keep changes
+[D-SNAP]. Instant
 access is an option for Ultra Disk and Premium SSD v2 snapshots that makes them
 usable before the background copy finishes. Incremental snapshots:
 
@@ -616,10 +627,12 @@ usable before the background copy finishes. Incremental snapshots:
   resized during a copy [D-SNAP].
 
 Instant access lasts 60 to 300 minutes. Until the copy ends, those snapshots do
-not protect against disk failure [D-IA].
+not protect against disk failure [D-IA]. If instant access expires first, wait
+for the copy to finish. An instant access snapshot can create only Ultra Disk
+or Premium SSD v2 disks no larger than the snapshot [D-IA].
 
 Disks created from snapshots might perform worse for a time while data hydrates,
-which means it is still being copied in [D-IA]. Include this, and the
+which means it is still being copied in [D-SNAP]. Include this, and the
 [non-zonal Premium SSD v2 attach block](#disk-types-and-limits), in recovery time
 estimates.
 
@@ -632,7 +645,9 @@ estimates.
   deallocate the VM and detach the disk before expanding beyond 4 TiB. One
   already larger than 4 TiB can be expanded without deallocating [D-EXP].
 - Online expansion of Ultra Disk and Premium SSD v2 is documented for VMs using
-  NVMe controllers [D-EXP].
+  NVMe controllers [D-EXP]. Wait for any background copy to finish before
+  expanding either type. Confirm the guest sees the new size, then extend
+  the partition and file system as needed.
 - Ultra Disk and Premium SSD v2 allow four performance changes in 24 hours.
   Creating a Premium SSD v2 disk counts as one [D-TYP].
 - Premium SSD offers on-demand bursting from P30. Smaller sizes list a 30-minute
@@ -730,7 +745,7 @@ unattached disks [D-WAF].
 
 | Integration area | Interface, dependency and scope | Responsibilities | Evidence or gap |
 | --- | --- | --- | --- |
-| Landing zone | Subscription, region, quota, provider registration, state | Enterprise supplies scope. Platform sets standards | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold |
+| Landing zone | Subscription, region, quota, provider registration, state | Enterprise supplies scope. Platform sets standards | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) creates virtual networks and peerings. It does not deploy managed disks. |
 | Identity | Disk, snapshot and export roles | Identity team assigns. Platform reviews | Untested |
 | Networking | Private endpoint and DNS for import and export only | Network owner supplies | Untested |
 | Governance | Export policy, tags, locks, exceptions | Governance and security decide | No assignment |
@@ -765,8 +780,8 @@ a certification.
 
 | Pillar | IDs | Design response | Trade-off or gap |
 | --- | --- | --- | --- |
-| Reliability | S-REQ-003, MD-D3, D5 | Redundancy by failure type, tested restore | ZRS limited to two types. Objectives unknown |
-| Security | S-REQ-002, MD-D2 | Encryption at host, export denied, restricted roles | Keys add an outage dependency. No threat model |
+| Reliability | S-REQ-003, MD-D3, D5 | Match redundancy to the failure. Rehearse a restore | ZRS limited to two types. Recovery time and data loss untested |
+| Security | S-REQ-002, MD-D2 | Encryption at host, export denied, restricted roles | Keys add an outage dependency. Threat model pending |
 | Cost Optimization | S-REQ-004, MD-D1, D4 | Size to demand. Find unattached disks and old snapshots | Standard SSD trades VM SLA for cost |
 | Operational Excellence | S-REQ-005, MD-D6 | Explicit lifecycle settings, monitored retirements | No component or runbooks |
 | Performance Efficiency | S-REQ-004, MD-D4 | Benchmark disk and VM limits together | No measurements |
@@ -833,7 +848,7 @@ Recommended gates, not an agreed governance model.
 - [ ] Test the key, deletion and backup failure alerts.
 - [ ] If a second region is used, test failover and failback.
 - [ ] Check `deleteOption` and locks on a test VM.
-- [ ] Render and review the diagrams.
+- [x] Render and review the diagrams.
 
 ## Open items
 
@@ -843,7 +858,7 @@ Recommended gates, not an agreed governance model.
 | MD-OPEN-002 | S-REQ-006 | Provider, module, root and control coverage unverified | Engineering owner | Open |
 | MD-OPEN-003 | MD-D2, MD-T4 | ADE, Standard HDD OS disk and unmanaged disk inventory | Compute and security owners | Open |
 | MD-OPEN-004 | MD-D3 | No recovery objectives or restore evidence | Recovery and consumer owners | Open |
-| MD-OPEN-005 | MD-T1–T4 | No threat model or risk acceptance | Security owner | Open |
+| MD-OPEN-005 | MD-T1–T4 | Threat model pending or risk acceptance | Security owner | Open |
 | MD-OPEN-006 | MD-D3 | Regional recovery order, key needs for copied snapshots and failback not designed or tested | Recovery and security owners | Open |
 | MD-OPEN-007 | MD-T1–T3 | Alert operation names and configuration not verified | Operations and security owners | Open |
 

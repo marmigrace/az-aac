@@ -1,6 +1,6 @@
 # Data reference architectures
 
-Place data-domain reference architecture documents and diagrams in this directory.
+Use the [storage and cache review](../../../docs/architecture/storage-review.md) to check recovery risks and outstanding tests across nine designs.
 
 - [Azure Blob Storage platform](azure-blob-storage-platform.md)
 - [Azure Files platform](azure-files-platform.md)

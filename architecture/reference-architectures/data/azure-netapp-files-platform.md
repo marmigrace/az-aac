@@ -23,7 +23,7 @@ more than a general file share gives: see [Applicability](#applicability).
 | Version | 0.3, replaces 0.2 |
 | Domain | Data, with networking, identity, security and management dependencies |
 | Owner | File platform owner recommended. Appointment unverified |
-| Last reviewed | 2026-12-08. Sources read on that date, but the source check is not recorded. No design review |
+| Last reviewed | 2026-12-12. Checked delegated networking, backup and failback constraints. No live service test or formal approval. |
 
 Statements marked **Microsoft recommends** are Microsoft advice. Statements
 marked **Recommended** are this repository's design choices. Statements marked
@@ -143,94 +143,63 @@ No requirement register exists for this design. Requirements for a resource belo
 
 ## Diagrams
 
-Both views are recommendations, not evidence of deployment. Version 0.3,
-2026-12-08, owner TBD. Not rendered or visually reviewed. Generic shapes.
-Legend: "Recommended" is proposed here, "Optional" depends on need and
-"External" is owned elsewhere. A solid arrow is initiation or flow. A dotted
-arrow is a reference or signal. Related:
+These design examples show proposed paths. Solid arrows show the main
+relationships. Dashed arrows show optional choices. The adopting team
+assigns ownership. Version 0.3, 12 December 2026. See the
 [decisions](#variants-and-key-decisions) and
 [ADR (architecture decision record) catalogue](../../standards/decisions/README.md).
 
 ### Context and logical view
 
-**File platform, context and logical view.** Status: recommended, not deployed.
+The management path controls capacity. The file protocol and permissions control access to data.
 [Source](../../diagrams/netapp-files-platform-logical.mmd).
 
 ```mermaid
-flowchart LR
-  clients["External: NFS and SMB clients"]
-  operators["External: operators and deployment pipeline"]
-  ad["External: Active Directory, LDAP and DNS"]
-  subgraph platform["Trust boundary: shared file platform"]
-    account["Recommended: NetApp account"]
-    pool["Recommended: capacity pool"]
-    volume["Recommended: volumes with export policy or ACLs"]
-    snaps["Recommended: snapshots"]
-  end
-  backup["Recommended: backup vault, same region"]
-  replica["Optional: replica volume, another zone or region"]
-  keys["Optional: customer-managed key in Key Vault"]
-  logs["External: Azure Monitor and alerts"]
-
-  clients -->|"mount: NFS or SMB"| volume
-  operators -->|"manage through Azure RBAC"| account
-  account -->|"contains"| pool
-  pool -->|"contains"| volume
-  volume -->|"point-in-time copy"| snaps
-  snaps -->|"vaulted backup"| backup
-  volume -->|"asynchronous replication"| replica
-  account -.->|"AD connection"| ad
-  clients -.->|"authenticate and resolve"| ad
-  account -.->|"encrypt and decrypt"| keys
-  platform -.->|"metrics and logs"| logs
+flowchart TB
+  operator["Platform operator"] -->|"Azure role assignment permits management"| account["NetApp account"]
+  account -->|"Contains"| pool["Capacity pool"]
+  pool -->|"Allocates capacity"| vol["Volume"]
+  client["Authorised client"] -->|"NFS or SMB"| vol
+  vol -->|"Capture changes"| snap["Volume snapshots"]
+  snap -->|"Back up"| backup["Regional backup vault"]
+  vol -.->|"Asynchronous replication"| replica["Replica volume"]
 ```
 
-Text description: clients mount volumes that sit in a capacity pool under a
+Clients mount volumes that sit in a capacity pool under a
 NetApp account. Operators manage resources through Azure role-based access
 control (RBAC), which is separate from file permissions. Snapshots stay with the
 volume. Backups and replicas are separate copies.
 
 ### Deployment view
 
-**File platform, deployment view.** Status: recommended, not deployed.
+Clients use a delegated subnet address. The optional replica needs its own network and capacity.
 [Source](../../diagrams/netapp-files-platform-deployment.mmd).
 
 ```mermaid
 flowchart TB
-  deploy["Recommended: reviewed pipeline and protected state"]
-  subgraph primary["Primary region (adopter input)"]
-    account["Recommended: NetApp account and capacity pool"]
-    subgraph vnet["Virtual network (external)"]
-      clients["External: client compute"]
-      subgraph delegated["Subnet delegated to Microsoft.NetApp/volumes"]
-        volume["Recommended: volume; Optional: zone placement"]
-        zonecopy["Optional: replica volume in a second zone"]
+  subgraph primary["Primary region"]
+    subgraph vnet["Client virtual network"]
+      host["Application host"]
+      subgraph subnet["Delegated subnet"]
+        endpoint["Volume mount address"]
       end
     end
-    vault["Recommended: backup vault"]
-    ad["External: domain controllers and DNS"]
+    source["Source volume"]
+    vault["Backup vault"]
+    host -->|"NFS or SMB"| endpoint
+    endpoint -->|"File access"| source
+    source -->|"Regional backup"| vault
   end
-  subgraph secondary["Secondary region (adopter input)"]
-    account2["Optional: NetApp account, capacity pool and AD connection"]
-    remote["Optional: replica volume in a delegated subnet"]
-    ad2["External: domain controllers and DNS"]
+  subgraph other["Optional recovery region"]
+    replica["Destination volume"]
+    client["Recovery host"]
+    client -->|"Mount after failover"| remote["Mount address in delegated subnet"]
+    remote -->|"File access"| replica
   end
-
-  deploy -->|"deploys"| account
-  deploy -->|"deploys"| volume
-  clients -->|"mount"| volume
-  account -.->|"provides capacity"| volume
-  deploy -->|"deploys"| account2
-  account2 -.->|"provides capacity"| remote
-  account2 -.->|"AD connection"| ad2
-  volume -->|"cross-zone replication"| zonecopy
-  volume -->|"cross-region replication"| remote
-  volume -->|"backup"| vault
-  volume -.->|"SMB, dual protocol and Kerberos"| ad
-  remote -.->|"SMB, dual protocol and Kerberos"| ad2
+  source -.->|"Replicate changes"| replica
 ```
 
-Text description: volume endpoints take addresses from a delegated subnet.
+Volume endpoints take addresses from a delegated subnet.
 Replicas are optional volumes in another zone or region. Cross-zone replication
 needs the source volume to be in a zone [AZ]. The backup vault is regional.
 
@@ -295,13 +264,14 @@ Read these before creating any volume.
   volume. Microsoft does not recommend zones for Terraform-managed volumes, and
   requires the property if you use them. **Microsoft recommends**
   `prevent_destroy` [AZ]. **Recommended:** also review plans for replacement.
-- **Restoring a single file from backup writes into an existing volume**, by
-  default the original, and overwrites the file at that path [SNAP], [SFR].
+- **A single-file restore can overwrite live data.** It writes into an existing
+  volume and replaces a file with the same path and name [SNAP], [SFR].
 - **Deleted backups and snapshots cannot be recovered** [BKDEL], [SNAP].
 - **Losing access to a customer-managed key vault stops reads and writes**
   [CMK].
-- **A full volume returns out of space.** Volumes and pools do not grow
-  automatically [NEW].
+- **A full volume can stop writes and cause backups to fail** [BKREQ].
+  Monitor quota and backup status together. Reserve room for changed data
+  and confirm a successful backup after increasing a volume quota.
 
 | Fixed once chosen | Consequence |
 | --- | --- |
@@ -422,12 +392,13 @@ waits for a 24-hour cool-down [POOL].
 - Usable addresses are 11 in a /28, 59 in a /26 and 251 in a /24.
   **Microsoft recommends** at least /25 for SAP and /26 otherwise [SUB], [NET].
 - Standard network features are the set that supports the controls below. Since
-  July 2026, new volumes use Standard only. Requests for Basic are upgraded and
-  existing Basic volumes continue [NET].
+  July 2026, only Standard is available for new or modified volumes. Existing
+  Basic volumes continue to operate. Check network features before a change [NET].
 - Standard features support network security groups (NSGs), user-defined
-  routes, private endpoints, service endpoints, global peering (charged),
+  routes, connectivity to private and service endpoints, global peering (charged),
   Virtual WAN and ExpressRoute FastPath. Standard V2 NAT Gateway is not
-  supported [NET].
+  supported [NET]. Use IPv4. Clients mount the volume at its delegated
+  subnet address. Do not create a Private Link endpoint for the mount.
 - Load balancers are not supported, nor are Azure policies or an NSG on the
   service network interface. A route's prefix must be equal to or more specific
   than the delegated subnet. Gateway-to-firewall routing needs a specific route
@@ -586,6 +557,14 @@ documented (**Recommended** content):
 
 ### Protection and recovery
 
+Choose the recovery path according to whether the original volume is available.
+
+![A snapshot can restore a file while the volume exists. A separate backup can restore data to a new volume for validation.](../../diagrams/netapp-restore.drawio.svg)
+
+Restore a test file and a separate volume before setting a recovery target. Record elapsed time, restored permissions and application checks.
+
+[Edit this design example in draw.io](../../diagrams/netapp-restore.drawio). Updated 12 December 2026.
+
 Snapshots and backup:
 
 - Snapshots are part of the volume and deleting one cannot be undone.
@@ -595,9 +574,15 @@ Snapshots and backup:
 - A backup vault is required, and restoring a volume creates a new volume in the
   same region. **Do not plan on vault backup for regional recovery** [BKUP].
   **Microsoft recommends** one vault [BKUP].
-- **Single-file restore is different:** it writes into an existing volume, by
-  default the original, and overwrites [SFR]. Choose the destination
-  deliberately.
+- **Single-file restore:** choose an existing, empty destination directory
+  for a test restore. In the portal, the path cannot be blank. Entering
+  `/` selects the original paths and can overwrite live files [SFR].
+- Schedule backups on the source. A replication destination supports backup
+  only from a manually created snapshot. Take it on the source, wait for
+  replication and select the snapshot at the destination [BKREQ].
+- Register for large volumes before using their backup capability [BKREQ].
+  Backup deletion can block new backups until deletion finishes. Check the
+  next recovery point after changing retention.
 - With backup enabled, you can revert only to snapshots newer than the latest
   backup snapshot. With replication, only newer than the latest replication
   snapshot [REVERT].
@@ -663,12 +648,17 @@ operations lead authorise each direction change.
 
 Failover [DR]:
 
-1. On the destination volume, confirm Mirror State is `Mirrored` and
+1. Record the last replicated change and compare it with the agreed recovery
+   point. Stop writes to the original volume or isolate the original clients.
+   If you cannot prevent two active writers, stop and escalate.
+2. On the destination volume, confirm Mirror State is `Mirrored` and
    Relationship Status is `Idle`. Do not break peering if it shows
    `Uninitialized` or `Transferring`.
-2. Break peering on the destination volume.
-3. Mount the destination and redirect clients. Success: clients read and write
-   it.
+3. Break the volume replication relationship on the destination. Leave
+   virtual network peering in place.
+4. Mount the destination and redirect clients. Verify authorised reads and
+   writes, denied access and application consistency. Record elapsed time
+   and actual data loss against both targets.
 
 Failback [DR]:
 
@@ -683,17 +673,19 @@ Failback [DR]:
    and `Idle`.
 5. Stop clients writing to the replica. Wait for a transfer that completes after
    the stop (**Recommended**).
-6. On the destination volume, confirm `Mirrored` and `Idle`, then break peering.
+6. On the destination volume, confirm `Mirrored` and `Idle`, then break
+   replication peering.
 7. On the destination volume, run **Reverse Resync** to restore the original
    direction. It overwrites newer data on the replica (**Inference**).
 8. Remount the source volume for clients. Resume the backup policy [REPL].
    Success: clients write to the source and replication is healthy.
 9. With cross-zone-region replication, restore the secondary relationship:
-   delete the secondary data protection (DP) volume, then reconfigure
-   replication [DR]. Success: both replication relationships are healthy.
+   before deleting the secondary data protection volume, confirm the
+   resource ID, preserve any unique data and get approval. Reconfigure
+   replication [DR]. Verify both relationships and the next backup.
 
-If the source volume did not survive, all destination data is resynchronised to
-a newly created source volume [DR].
+If the source volume did not survive, allow time for a full transfer to a
+new source volume [DR]. Recheck network access and mount paths before use.
 
 To test without breaking replication, create volumes from replicated snapshots,
 run the application against them, then delete them. Replication baseline
@@ -764,7 +756,7 @@ transferred between regions is metered [COST], [REL]. Prices were not checked.
 
 | Integration area | Interface, dependency and scope | Platform, enterprise and consumer responsibilities | Evidence or gap |
 | --- | --- | --- | --- |
-| Landing zone | Subscription, region, quota, state | Enterprise supplies scope. Platform requests quota | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold |
+| Landing zone | Subscription, region, quota, state | Enterprise supplies scope. Platform requests quota | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) creates virtual networks and peerings. It does not deploy Azure NetApp Files. |
 | Identity | Directory connection, groups, management roles | Directory team operates. Consumers manage file permissions | Untested |
 | Networking | Delegated subnet, peering, DNS, routes | Network owner supplies. Consumers state client networks | Untested |
 | Governance | Policy, tags, protocol exceptions | Governance and security owners decide | No assignment |
@@ -823,8 +815,8 @@ volumes [WAF].
 
 | Pillar | IDs | Design response | Trade-off or gap |
 | --- | --- | --- | --- |
-| Reliability | NF-REQ-003, NF-D3, D5 | Layered protection, manual failover plan, clients tolerant of maintenance pauses of up to 30 to 45 seconds [REL] | Objectives missing |
-| Security | NF-REQ-002, NF-D2, D6, D8, D9 | Encrypted protocols, export rules, locks | NFSv3 exception. No threat model |
+| Reliability | NF-REQ-003, NF-D3, D5 | Layered protection, manual failover plan, clients tolerant of maintenance pauses of up to 30 to 45 seconds [REL] | Record the last replicated change and time to resume writes. Targets remain open |
+| Security | NF-REQ-002, NF-D2, D6, D8, D9 | Encrypted protocols, export rules, locks | NFSv3 exception. Threat model pending |
 | Cost Optimization | NF-REQ-004, NF-D4 | Right-size pools. Assess reservations and cool access | Shared chargeback unagreed |
 | Operational Excellence | NF-REQ-005, NF-D7 | Alerts, reviewed plans, change control for the directory connection | No operated runbooks |
 | Performance Efficiency | NF-REQ-004, NF-D4 | Match service level and QoS to measured load | Demand not measured |
@@ -874,7 +866,7 @@ Recommended gates, not an agreed governance model.
       replication returns to healthy and no accepted data is lost.
 - [ ] Trigger capacity and protection alerts. Pass: the named owner receives
       each one.
-- [ ] Render and review the diagrams.
+- [x] Render and review the diagrams.
 
 ## Open items
 
@@ -883,7 +875,7 @@ Recommended gates, not an agreed governance model.
 | NF-OPEN-001 | NF-REQ-001 to 003, NF-D1 to D3 | Protocol, permission and recovery behaviour sourced but not tested | Network, identity and data owners | Open |
 | NF-OPEN-002 | NF-REQ-006 | No deployment component or policy coverage | Engineering owner | Open |
 | NF-OPEN-003 | NF-REQ-001 to 006 | Targets, owners and register entry missing | Architecture and repository owners | Open |
-| NF-OPEN-004 | NF-T1 to T4 | No threat model, exceptions or risk acceptance | Security owner | Open |
+| NF-OPEN-004 | NF-T1 to T4 | Threat model pending, exceptions or risk acceptance | Security owner | Open |
 | NF-OPEN-005 | NF-REQ-003 | No restore or failover exercise | Operations owner | Open |
 | NF-OPEN-006 | NF-D4 | Elastic service level, newer features and Microsoft Entra Kerberos (preview, prerequisites not assessed) not assessed. Page conflicts unresolved | Architecture and evidence-verifier roles | Open |
 | NF-OPEN-007 | NF-REQ-002, NF-D6 | NSG rules untested. Source of the NetApp storage VM address not found | Network owner | Open |

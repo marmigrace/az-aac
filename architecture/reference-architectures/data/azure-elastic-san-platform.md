@@ -26,7 +26,7 @@ that runs over the network. Nothing here has been deployed or tested.
 | Version | 0.3; replaces 0.2 |
 | Domain | Data (block storage); compute, containers, networking, security and management dependencies |
 | Owner | Storage platform owner recommended; appointment unverified |
-| Last reviewed | 2026-12-08; source check not recorded (no claims file); no design review |
+| Last reviewed | 2026-12-12. Checked backup placement, restore limits, networking and the landing zone root. No live service test or formal approval. |
 
 Statements marked **Microsoft recommends** are Microsoft advice. Statements
 marked **Recommended** are this repository's design choices. Statements marked
@@ -37,7 +37,8 @@ Azure. Keys such as [E-INTRO] are listed under
 
 This design covers Elastic SAN (Classic) only. Elastic SAN Next Generation is in
 **preview**, has different limits and behaviour, and is not covered [E-NEXT].
-A Next Generation SAN cannot be reverted to a classic SAN [E-NEXTC].
+The deployment guide [E-NEXTC] could not be rechecked. Do not assume an
+in-place rollback to Classic. Verify the migration and recovery route first.
 
 ## Data loss and deployment risks
 
@@ -182,78 +183,60 @@ exists. This document is the only record of the ES decisions and threats.
 
 ## Diagrams
 
-Both views are recommendations, not evidence of deployment. Version 0.2,
-2026-12-08; owner TBD. Not rendered or visually reviewed; generic shapes.
-"Recommended" and "Optional" are proposed here. "External" is owned elsewhere.
-A solid arrow is data or configuration flow. A dotted arrow is a reference or
-signal. Related: [decisions](#variants-and-key-decisions) and the
+These design examples show proposed paths. Solid arrows show the main
+relationships. Dashed arrows show optional choices. The adopting team
+assigns ownership. Version 0.3, 12 December 2026. See the
+[decisions](#variants-and-key-decisions) and the
 [ADR catalogue](../../standards/decisions/README.md).
 
 ### Context and logical view
 
-**Elastic SAN platform, context and logical view.**
+The volume group controls network access. Export a snapshot before deleting its source volume.
 [Source](../../diagrams/elastic-san-platform-logical.mmd).
 
 ```mermaid
-flowchart LR
-  operator["External: operator or pipeline"]
-  subgraph hosts["Trust boundary: client network (external)"]
-    client["External: VM or AKS node with iSCSI initiator and multipath"]
+flowchart TB
+  client["Host with iSCSI initiator"]
+  admin["SAN operator"]
+  subgraph san["Elastic SAN Classic"]
+    group["Volume group"]
+    vol["Volume"]
+    snap["Volume snapshot"]
+    group -->|"Applies network rules"| vol
+    vol -->|"Capture state"| snap
   end
-  subgraph san["Recommended: Elastic SAN"]
-    subgraph group["Trust boundary: volume group and its network rules"]
-      volumes["Recommended: volumes"]
-      snaps["Recommended: volume snapshots, deleted with the volume"]
-    end
-  end
-  vault["External: Key Vault"]
-  backup["External: Azure Backup and managed disk incremental snapshots"]
-  alerts["External: alerts and incident response"]
-
-  operator -->|"manage SAN, volume groups, volumes and network rules"| san
-  client -->|"iSCSI port 3260, not encrypted"| volumes
-  volumes -->|"point-in-time copy"| snaps
-  backup -->|"export and restore to new volume"| volumes
-  group -.->|"optional customer-managed key"| vault
-  san -.->|"SAN-level metrics and logs"| alerts
+  admin -->|"Configure access"| group
+  client -->|"Unencrypted iSCSI over TCP 3260"| vol
+  snap -->|"Export outside SAN"| exported["Managed disk snapshot"]
+  exported -->|"Restore as"| target["New volume"]
 ```
 
-Text description: clients reach volumes over unencrypted iSCSI. The volume
+Clients reach volumes over unencrypted iSCSI. The volume
 group's network rules are the data-path boundary. Operators change the SAN and
 its rules through the management plane. Durable copies live outside the SAN.
 
 ### Deployment view
 
-**Elastic SAN platform, deployment view.**
+This private access design separates the iSCSI path from backup and optional cross-region recovery.
 [Source](../../diagrams/elastic-san-platform-deployment.mmd).
 
 ```mermaid
 flowchart TB
-  deploy["Recommended: reviewed pipeline and protected state"]
-  subgraph sub["Subscription (adopter input)"]
-    subgraph region["Azure region (adopter input)"]
-      subgraph vnet["Virtual network (external)"]
-        client["External: client VMs, same zone as an LRS SAN"]
-        pe["Recommended: private endpoint per volume group"]
-      end
-      san["Recommended: Elastic SAN, ZRS for production, public access disabled"]
-      vault["External: Backup vault, same subscription and region"]
-      snaps["Recommended: exported managed disk incremental snapshots"]
+  subgraph primary["Primary region and subscription"]
+    subgraph network["Virtual network"]
+      host["Authorised host"] -->|"iSCSI"| pe["Private endpoint"]
     end
+    pe -->|"Private Link"| group["Elastic SAN volume group"]
+    group -->|"Volume snapshot export"| snap["Managed disk snapshot"]
+    vault["Backup vault"] -->|"Schedule export"| group
   end
-  subgraph second["Recovery region (adopter input)"]
-    copy["Optional: copied snapshots"]
+  subgraph secondary["Optional recovery region"]
+    copy["Snapshot copy"] -->|"Restore to new volume"| dest["Recovery SAN"]
   end
-
-  deploy -->|"deploys and configures"| san
-  client -->|"iSCSI"| pe
-  pe -->|"private link"| san
-  vault -->|"schedules export"| snaps
-  san -->|"export"| snaps
-  snaps -->|"cross-region copy"| copy
+  snap -.->|"Copy after export completes"| copy
 ```
 
-Text description: clients connect through private endpoints. Backup exports
+Clients connect through private endpoints. Backup exports
 volumes to managed disk snapshots in the same subscription and region. Copying
 those snapshots to another region is a separate step.
 
@@ -515,6 +498,14 @@ Windows:
 
 ### Snapshots, backup and recovery
 
+A native snapshot can help recover a volume while the source exists. Deleting the source also removes its native snapshots.
+
+![A native snapshot depends on its source volume. A separate recovery copy must be verified before the source is removed.](../../diagrams/san-recovery.drawio.svg)
+
+Before retiring the volume, restore an independent copy and check the application can read it.
+
+[Edit this design example in draw.io](../../diagrams/san-recovery.drawio). Updated 12 December 2026.
+
 Volume snapshots [E-SNAP]:
 
 - up to 200 per volume, using SAN capacity;
@@ -523,35 +514,39 @@ Volume snapshots [E-SNAP]:
 - can be exported to managed disk snapshots. The first snapshot after a resize
   is not incremental and its export might fail.
 
-Azure Backup for Elastic SAN exports to managed disk incremental snapshots that
-are independent of the SAN lifecycle, with up to 450 recovery points. Snapshots
-cannot be deleted while a delete lock is on the resource group. Microsoft says
-to disable the lock to use this feature [E-BKO]. That page does not say which
-resource group.
+Azure Backup creates a temporary volume snapshot, exports an independent
+managed disk incremental snapshot and removes the temporary snapshot.
+The exported snapshot is the recovery point [E-BKO]. Plan for up to 450
+recovery points and include managed disk snapshot charges [E-SNAP].
 
-**Recommended**, until a backup test proves otherwise:
+**Check the actual redundancy of the export.** A ZRS SAN alone does not
+guarantee a ZRS recovery point. Azure Backup defaults to ZRS for a new
+backup instance in a supported region when no previous incremental export
+exists for that volume snapshot. Existing instances keep LRS [E-BKO].
 
-- Put no delete lock on the snapshot resource group, where backup stores its
-  managed disk snapshots.
-- Put no delete lock on the SAN's resource group (**Inference:** backup also
-  deletes its temporary volume snapshot there).
-- Add a lock on the SAN resource only after testing it against backup.
-
-Locks apply to management-plane operations only [E-LOCK]. That page does not
-mention Elastic SAN. **Inference:** a lock blocks management deletes but not
-iSCSI writes, and a lock inherited from the SAN might affect backup's temporary
-volume snapshots.
+**Check delete locks before scheduling backup.** An inherited delete lock
+can prevent snapshot cleanup [E-BKO], [E-LOCK]. Microsoft does not identify
+the affected resource group on the overview page. Verify the SAN and
+snapshot scopes in a test environment. Do not remove a shared lock to
+work around a failed job. Agree the lock scope and test both backup
+and expiry before accepting the design.
 
 Backup limits [E-BKM]:
 
-- operational tier only, so no immutability, soft delete, multi-user
-  authorisation or vault customer-managed key features;
-- daily or weekly backups, restore to an alternate location only;
-- volumes of 16 TB or less;
-- vault and volumes in the same subscription and region;
-- the vault's managed identity needs Elastic SAN Snapshot Exporter, Disk Snapshot
-  Contributor, Reader and Elastic SAN Volume Importer;
-- deleting a backup instance stops the backup and deletes all backup data.
+- The operational tier stores snapshots outside the vault. Vault immutability,
+  soft delete, multi-user authorisation and vault customer-managed keys
+  do not apply to these recovery points.
+- Schedule daily or weekly backups for volumes of 16 TB or less. Each backup
+  instance supports ten on-demand backups and ten restores per day.
+- Keep the Backup vault and volume in the same subscription and region.
+  The snapshot resource group must be in that subscription too.
+- For backup, the vault identity needs Elastic SAN Snapshot Exporter and
+  Disk Snapshot Contributor, the latter on the snapshot resource group.
+  For restore it needs Reader on that group and Elastic SAN Volume Importer.
+- Restore to a new volume in the same or a different subscription. Confirm
+  that the receiving SAN and managed disk snapshot share a region [E-SNAP].
+- Stop protection and retain the data if recovery points are still needed.
+  Deleting a backup instance deletes its backup data.
 
 #### Regional recovery
 
@@ -562,7 +557,8 @@ General availability is unverified.
 
 **Recommended**, if ES-D7 requires it:
 
-- The recovery owner owns the copy.
+- Assign responsibility for copying and restoring snapshots. Verify the export
+  with `CompletionPercentage` before copying it [E-SNAP].
 - Set the schedule from the recovery point objective (RPO), which you supply.
 - Alert when a copy is missing or incomplete. A copy is usable only when its
   completion is 100 percent [E-DCOPY].
@@ -573,7 +569,10 @@ General availability is unverified.
   Without one, include building the SAN, volume groups, private endpoints and DNS
   in the recovery time objective (RTO), which you supply.
 
-No schedule, alert or recovery SAN exists.
+A successful import does not prove the workload can resume. Restored volumes
+may be slower during rehydration [E-SNAP]. Reconnect test hosts, verify
+application data and measure time to normal throughput. Compare the last
+recovered transaction with the RPO. No rehearsal evidence is available.
 
 ### Scaling and performance
 
@@ -618,8 +617,10 @@ No schedule, alert or recovery SAN exists.
 
 - Migration options named by Microsoft are Cirrus Data and managed disk
   snapshots. The latter is labelled **preview** [E-PLAN].
-- Remove in this order: disconnect clients, then delete volumes, volume group
-  and SAN [E-DEL].
+- Before removal, confirm retention requirements and stop writes. Export any
+  required snapshots and verify a restore from the independent copy. Confirm
+  resource IDs and deletion approval. Disconnect clients before deleting
+  volumes, the volume group and the SAN [E-DEL].
 
 ### Source conflicts and unchecked items
 
@@ -647,7 +648,7 @@ No schedule, alert or recovery SAN exists.
 
 | Integration area | Interface, dependency and scope | Responsibilities | Evidence or gap |
 | --- | --- | --- | --- |
-| Landing zone | Subscription, region, SAN quota, state | Enterprise supplies scope; platform manages SAN | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold |
+| Landing zone | Subscription, region, SAN quota, state | Enterprise supplies scope. Platform manages the SAN | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) creates virtual networks and peerings. It does not deploy Elastic SAN. |
 | Identity | Management roles above | Identity team assigns; platform reviews | Untested |
 | Networking | Private endpoints, [DNS](#network), security groups, TCP 3260 | Network owner supplies; consumers connect hosts | Untested |
 | Governance | Tags, delete protection, GR-002 exception | Governance and security decide | None recorded |
@@ -675,7 +676,7 @@ formal threat model or risk acceptance exists.
   not need to download snapshots [E-DISKX].
 - Set the snapshot network access policy to `DenyAll`, or restrict transfer to
   Private Link [E-DISKX]. Test that backup, restore and regional copy still work.
-- Alert on snapshot deletion. A delete lock conflicts with backup [E-BKO].
+- Alert on snapshot deletion. Check lock inheritance before relying on snapshot expiry [E-BKO].
 - The encryption key choice for exported and copied snapshots is unverified.
 
 ## Patterns
@@ -693,7 +694,7 @@ five pillars. It is not a certification.
 
 | Pillar | IDs | Design response | Trade-off or gap |
 | --- | --- | --- | --- |
-| Reliability | S-REQ-003; ES-D3, D5, D7 | ZRS, multipath, external backup | Single region; objectives unknown |
+| Reliability | S-REQ-003; ES-D3, D5, D7 | Verify host reconnection and restore an exported snapshot | Single region. Recovery targets unverified |
 | Security | S-REQ-002; ES-D2, D6, D8 | Network isolation, restricted management | No transport encryption or iSCSI authentication |
 | Cost Optimization | S-REQ-004; ES-D1, D4 | Size base from performance; allocate shared cost | Allocation model unagreed |
 | Operational Excellence | S-REQ-005; ES-D3, D4 | Delete order, naming, host standard | No component or runbooks |
@@ -749,7 +750,7 @@ Each item states the expected result. None has been run.
 - [ ] Alerts fire for a test network rule change.
 - [ ] If ES-D7 applies, a volume is created in the recovery region from a copied
       snapshot within the RTO.
-- [ ] Diagrams rendered and reviewed.
+- [x] Diagrams rendered and reviewed.
 
 ## Open items
 
@@ -758,7 +759,7 @@ Each item states the expected result. None has been run.
 | ES-OPEN-001 | ES-D2, ES-D6, ES-T1 | Connectivity, DNS and key vault network path unvalidated; GR-002 encryption-in-transit exception not decided or approved | Host, network and security owners | Open |
 | ES-OPEN-002 | ES-D3, S-REQ-006 | Backup and deployment unvalidated; no component or controls | Recovery and engineering owners | Open |
 | ES-OPEN-003 | ES-D4, ES-D8 | Host standard, Windows digest setup, thresholds and runbooks missing | Compute and operations owners | Open |
-| ES-OPEN-004 | ES-T1–T4 | No threat model or risk acceptance; exported snapshot keys unverified | Security owner | Open |
+| ES-OPEN-004 | ES-T1–T4 | Threat model pending or risk acceptance; exported snapshot keys unverified | Security owner | Open |
 | ES-OPEN-005 | ES-D7 | Regional recovery not designed or tested | Recovery owner | Open |
 
 ## Related artefacts and sources

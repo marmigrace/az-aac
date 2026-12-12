@@ -1,33 +1,20 @@
 flowchart TB
-  deploy["Recommended: reviewed pipeline and protected state"]
-  client["External: approved disk import or export client"]
-  subgraph sub["Subscription (adopter input)"]
-    subgraph region["Primary region (adopter input)"]
-      vm["External: virtual machine, zonal where the design needs it"]
-      disks["Recommended: LRS or ZRS managed disks"]
-      access["Optional: disk access resource, same subscription and region"]
-      des["Recommended where required: disk encryption set"]
-      backup["External: Backup vault"]
-      snaps["Recommended: incremental snapshots"]
-      subgraph vnet["Virtual network (external)"]
-        pe["Optional: private endpoint for disk import and export"]
-      end
+  subgraph primary["Primary region"]
+    subgraph vnet["Virtual network"]
+      client["Transfer client"]
+      pe["Private endpoint"]
     end
+    access["Disk access resource"]
+    disk["Managed disk"]
+    snap["Incremental snapshot"]
+    client -->|"Approved import or export"| pe
+    pe -->|"Private Link"| access
+    access -->|"Restrict transfer path"| disk
+    disk -->|"Snapshot"| snap
   end
-  subgraph second["Recovery region (adopter input)"]
-    copy["Optional: copied snapshots"]
-    replica["Optional: disks replicated by Site Recovery"]
-    des2["Required for Site Recovery with customer-managed keys: disk encryption set and key vault"]
+  subgraph recovery["Optional recovery region"]
+    copy["Snapshot copy"]
+    target["Recovered disk"]
+    copy -->|"Create"| target
   end
-
-  deploy -->|"deploys and configures"| disks
-  vm -->|"attaches"| disks
-  disks -.->|"uses"| des
-  backup -->|"schedules"| snaps
-  disks -->|"snapshot"| snaps
-  snaps -->|"cross-region copy"| copy
-  disks -->|"Site Recovery replication"| replica
-  replica -.->|"uses"| des2
-  client -->|"import or export"| pe
-  pe -->|"private link"| access
-  access -.->|"controls export of"| disks
+  snap -.->|"Copy across regions"| copy

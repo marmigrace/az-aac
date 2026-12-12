@@ -1,23 +1,13 @@
 flowchart TB
-  deploy["Recommended: reviewed pipeline and protected state"]
-  subgraph sub["Subscription (adopter input)"]
-    subgraph region["Azure region (adopter input)"]
-      subgraph vnet["Virtual network (external)"]
-        client["External: client VMs, same zone as an LRS SAN"]
-        pe["Recommended: private endpoint per volume group"]
-      end
-      san["Recommended: Elastic SAN, ZRS for production, public access disabled"]
-      vault["External: Backup vault, same subscription and region"]
-      snaps["Recommended: exported managed disk incremental snapshots"]
+  subgraph primary["Primary region and subscription"]
+    subgraph network["Virtual network"]
+      host["Authorised host"] -->|"iSCSI"| pe["Private endpoint"]
     end
+    pe -->|"Private Link"| group["Elastic SAN volume group"]
+    group -->|"Volume snapshot export"| snap["Managed disk snapshot"]
+    vault["Backup vault"] -->|"Schedule export"| group
   end
-  subgraph second["Recovery region (adopter input)"]
-    copy["Optional: copied snapshots"]
+  subgraph secondary["Optional recovery region"]
+    copy["Snapshot copy"] -->|"Restore to new volume"| dest["Recovery SAN"]
   end
-
-  deploy -->|"deploys and configures"| san
-  client -->|"iSCSI"| pe
-  pe -->|"private link"| san
-  vault -->|"schedules export"| snaps
-  san -->|"export"| snaps
-  snaps -->|"cross-region copy"| copy
+  snap -.->|"Copy after export completes"| copy
