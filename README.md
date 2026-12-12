@@ -13,7 +13,7 @@
 
 **Status:** Active. The repository is being built in phases.
 
-An architecture diagram tells you what should exist. It can't tell you whether the platform you deployed still meets the design. This project connects Azure design decisions to numbered requirements. Each requirement leads to a pattern, Terraform, checks on the Terraform plan and an Azure Policy definition. Where a recorded Azure test exists, a deployed requirement is read back and can fail.
+An architecture diagram tells you what should exist. It can't tell you whether the platform you deployed still meets the design, and it won't complain when someone changes a setting by hand on a Friday afternoon. This project connects Azure design decisions to numbered requirements. Each requirement leads to a pattern, Terraform, checks on the Terraform plan and an Azure Policy definition. Where a recorded Azure test exists, a deployed requirement is read back and can fail.
 
 It's for platform engineers and cloud architects who want Azure guardrails they can trace and test, and for reviewers who want to see the evidence behind a design.
 
@@ -21,7 +21,7 @@ It's for platform engineers and cloud architects who want Azure guardrails they 
 
 Start with [Follow one requirement through the chain](#follow-one-requirement-through-the-chain), then pick the path for your role in [Why architecture as code](docs/architecture/why-architecture-as-code.md#start-by-role).
 
-This is an independent open-source project maintained by [Marmi Richardson](https://github.com/marmigrace), a platform architect, in her own time. It isn't connected to any employer or client.
+This is an independent open-source project maintained by [Marmi Richardson](https://github.com/marmigrace), a systems architect, in her own time and on a lot of coffee. It isn't connected to any employer or client.
 
 *Where it's heading:* a reusable library where every Azure resource has a cited standard, a pattern, Terraform and a policy that enforces it at runtime.
 
