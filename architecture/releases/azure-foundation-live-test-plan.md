@@ -10,12 +10,19 @@ Read that kit first. This plan lists only what differs.
 
 ## What would change from the kit run
 
-- The kit's fixed `hub-spoke-platform.tfvars.json` is replaced by the overlay's
+- The kit's fixed values are replaced by the overlay's
   `generated/terraform.tfvars.json`. For `overlay/synthetic` that means the
   three `/24` documentation ranges, the overlay's names and the overlay's tags.
+
 - The resource group comes from `setup-groups.sh`, as for the kit. The overlay's
   `resource_group` values must name that group, so a real run uses an overlay
   copy with the test group's name. That copy is not committed.
+
+**The kit cannot do this yet.** Its `service.sh` passes the hub and spokes as
+fixed `-var` values, its checks use its own network names, and its plan check
+expects subnets, which the synthetic inputs do not define. A kit change under
+`infra/tests/azure/hub-spoke-platform/` comes first. It needs its own issue and
+the owner's approval, because it changes `infra/`.
 
 ## Region, resources and cost
 
@@ -39,9 +46,9 @@ no role.
 ## Steps and how to tell each worked
 
 1. Run `python3 scripts/check_overlay.py overlay/<copy> --write`. It prints VALID.
-2. Run the kit's `run.sh hub-spoke-platform` with the generated variables file.
-   Steps 1 to 8d print PASS, step 6 prints SKIP and the run ends
-   `RESULT: PASS`.
+2. After the kit change, run `run.sh hub-spoke-platform` with the generated
+   variables file. It worked when the run ends `RESULT: PASS` and
+   `az group exists` prints `false`.
 3. Run `python3 scripts/release_manifest.py architecture/releases/azure-foundation.yaml --write`
    and record the run as new evidence under the kit folder.
 

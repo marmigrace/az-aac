@@ -11,9 +11,12 @@ the module's pinned Azure Verified Module version.
 
 Each requirement gets the highest level its records support, at the scope stated:
 
-  azure tested       the latest Azure evidence's as-built table says "passed".
-                     This is the capability's test kit, not this overlay's values.
-  offline validated  a design check, a Terraform test or a policy control covers it.
+  azure tested       a passed Azure run (RESULT: PASS) of a kit that builds this
+                     release's Terraform root has "passed" in its as-built table.
+                     The kit used its own values, not this overlay's.
+  offline validated  a design check, a Terraform test or a policy control exists
+                     for it. CI runs them. This script does not run them.
+  buildable          the root or a module it uses sets it (set_by), with no test.
   guidance           only a runbook or document covers it.
 
 "end-to-end verified" is never assigned: no test sends traffic through the
@@ -39,7 +42,8 @@ PILLARS = {
     "CO": "Cost Optimization",
     "OE": "Operational Excellence",
 }
-LEVELS = ("guidance", "offline validated", "azure tested")
+LEVELS = ("guidance", "buildable", "offline validated", "azure tested")
+KIT_SOURCE = re.compile(r"^SVC_TF_SOURCE=(\S+)", re.M)
 ROW = re.compile(r"^\|\s*([A-Z0-9]+-(?:STD|REQ|MS)-\d{3})\s*\|\s*(.+?)\s*\|\s*$", re.M)
 OFFLINE = re.compile(r"\.tftest\.hcl$|/opa/.+\.rego$|/checkov/.+\.py$")
 
@@ -49,21 +53,42 @@ def as_built(text):
     return {rid: outcome for rid, outcome in ROW.findall(text)}
 
 
-def evidence_for(standard, index):
-    """(coverage row, as-built outcomes) for the capability whose standard this is."""
+def kit_root(root, kit):
+    """The Terraform root a test kit builds, as a repository path."""
+    service = root / "infra/tests/azure" / kit / "service.sh"
+    found = KIT_SOURCE.search(service.read_text(encoding="utf-8")) if service.exists() else None
+    return f"infra/terraform/{found.group(1) if found else 'examples/' + kit}"
+
+
+def evidence_for(standard, index, terraform_root):
+    """(coverage row or None, {id: outcome}, note) for the capability whose standard this is.
+
+    Outcomes count only from a passed run of a kit that builds terraform_root.
+    """
     for row in index.capabilities.values():
-        if row.get("standard") == standard and row.get("azure_proof"):
-            path = index.root / row["azure_proof"]["evidence"]
-            outcomes = as_built(path.read_text(encoding="utf-8")) if path.exists() else {}
-            return row, outcomes
-    return None, {}
+        if row.get("standard") != standard or not row.get("azure_proof"):
+            continue
+        proof = row["azure_proof"]
+        path = index.root / proof["evidence"]
+        if not path.is_file():
+            return row, {}, f"evidence file {proof['evidence']} is missing"
+        text = path.read_text(encoding="utf-8")
+        if proof.get("result") != "PASS" or "RESULT: PASS" not in text:
+            return row, {}, f"{proof['evidence']} does not record RESULT: PASS"
+        built = kit_root(index.root, row["kit"]) if row.get("kit") else None
+        if built != terraform_root:
+            return row, {}, f"Azure tested by the {row['kit']} kit, which builds {built}, not this composition"
+        return row, as_built(text), None
+    return None, {}, None
 
 
-def level_of(req, outcome):
+def level_of(req, outcome, terraform_root=None):
     if outcome and outcome.lower().startswith("passed"):
         return "azure tested"
     if req.get("design_check") or req.get("policy_controls") or any(OFFLINE.search(p) for p in req["proven_by"]):
         return "offline validated"
+    if req.get("set_by") and terraform_root:
+        return "buildable"
     return "guidance"
 
 
@@ -87,25 +112,29 @@ def build(definition_path, index, as_of):
     design = json.loads(generated["effective-design.json"])
     model = load_yaml(index.root / design["model"]["path"])
 
+    root = design["capability"]["terraform_root"]
+    lock = index.root / root / ".terraform.lock.hcl"
+    if not lock.is_file():
+        return "FAIL", [f"{root}: no .terraform.lock.hcl, so provider versions cannot be pinned"], None
     evidence, rows = {}, []
     for req in design["requirements"]:
         rec = index.requirements[req["id"]]
         if rec["standard"] not in evidence:
-            evidence[rec["standard"]] = evidence_for(rec["standard"], index)
-        cap, outcomes = evidence[rec["standard"]]
+            evidence[rec["standard"]] = evidence_for(rec["standard"], index, root)
+        cap, outcomes, note = evidence[rec["standard"]]
         outcome = outcomes.get(req["id"])
         rows.append({
             "id": req["id"],
             "level": req["level"],
             "status": req["status"],
-            "maturity": level_of(req, outcome),
+            "maturity": level_of(req, outcome, root),
             "pillars": sorted({PILLARS[w.split(":")[0]] for w in rec.get("waf", []) if w.split(":")[0] in PILLARS}),
-            "azure_outcome": outcome or (
+            "azure_outcome": outcome or note or (
                 "not in the as-built table" if cap
                 else "a guardrail has no as-built row of its own" if req["id"].startswith("GR-")
                 else "no Azure evidence"
             ),
-            "azure_evidence": cap["azure_proof"]["evidence"] if cap else None,
+            "azure_evidence": cap["azure_proof"]["evidence"] if cap and outcome else None,
             "azure_date": cap["azure_proof"]["date"] if cap else None,
         })
 
@@ -139,10 +168,12 @@ def build(definition_path, index, as_of):
         },
         "pins": pins(index.root, design["capability"]["terraform_root"], modules),
         "maturity": {
-            "release": "offline validated" if counts["offline validated"] + counts["azure tested"] else "guidance",
+            "lowest_must": min((LEVELS.index(r["maturity"]) for r in rows if r["level"] == "must"), default=0),
             "statement": (
-                "The composed design is checked offline. Some requirements were read back in Azure by the "
-                "capability test kits, with the kits' own values. No end-to-end test of this composition has run."
+                "Design checks ran on the overlay's values"
+                + (", which are synthetic" if "SYNTHETIC" in design["notice"] else "")
+                + ". Requirements marked Azure tested were read back in Azure by a kit that builds this root, "
+                "with the kit's own values. No end-to-end test of this composition has run."
             ),
             "requirements": counts,
             "end_to_end_verified": 0,
@@ -171,7 +202,10 @@ def matrix_page(m):
         "",
         f"> {m['notice']}",
         "",
-        f"Release maturity: **{m['maturity']['release']}**. {m['maturity']['statement']}",
+        f"Lowest level among the must requirements: **{LEVELS[m['maturity']['lowest_must']]}**. "
+        + ", ".join(f"{level}: {n}" for level, n in m["maturity"]["requirements"].items()) + ".",
+        "",
+        m["maturity"]["statement"],
         "",
         f"Live test with these values: **{m['live_test']['status']}**. See the [live test plan](../../../{m['live_test']['plan']}).",
         "",
@@ -179,14 +213,15 @@ def matrix_page(m):
         "",
         "## By pillar",
         "",
-        "| Pillar | Reviewer status | Azure tested | Offline validated | Guidance only | What is known |",
-        "| --- | --- | --- | --- | --- | --- |",
+        "| Pillar | Reviewer status | Azure tested | Offline validated | Buildable | Guidance only | What is known |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
     ]
     for name, p in m["pillars"].items():
         r = p["requirements"]
         lines.append(
             f"| {name} | {p['status']} | {', '.join(r['azure tested']) or 'none'} | "
-            f"{', '.join(r['offline validated']) or 'none'} | {', '.join(r['guidance']) or 'none'} | {p['note']} |"
+            f"{', '.join(r['offline validated']) or 'none'} | {', '.join(r['buildable']) or 'none'} | "
+            f"{', '.join(r['guidance']) or 'none'} | {p['note']} |"
         )
     lines += [
         "",
@@ -196,11 +231,12 @@ def matrix_page(m):
         "",
         "## By requirement",
         "",
-        "| Requirement | Level | Maturity | Azure as-built outcome | Status |",
-        "| --- | --- | --- | --- | --- |",
+        "| Requirement | Level | Maturity | Azure as-built outcome | Evidence | Status |",
+        "| --- | --- | --- | --- | --- | --- |",
     ]
     for r in m["requirements"]:
-        lines.append(f"| {r['id']} | {r['level']} | {r['maturity']} | {r['azure_outcome']} | {r['status']} |")
+        source = f"`{r['azure_evidence']}`" if r["azure_evidence"] else "none"
+        lines.append(f"| {r['id']} | {r['level']} | {r['maturity']} | {r['azure_outcome']} | {source} | {r['status']} |")
     lines += ["", "## Pins", ""]
     lines += [f"- Provider `{k}` {v}" for k, v in m["pins"]["providers"].items()]
     lines += [f"- Module `{k}` {v}" for k, v in m["pins"]["avm_modules"].items()]

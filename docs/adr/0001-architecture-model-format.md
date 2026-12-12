@@ -1,7 +1,7 @@
 # Decision: Keep architecture models in this repository's YAML and JSON Schema, and export to FINOS CALM
 
 - **Status:** accepted
-- **Date:** 2026-12-12 (accepted by the repository owner on 2026-12-12)
+- **Date:** 2026-12-12. The repository owner chose option B on 2026-12-12. Merging the pull request that set this status records it.
 - **Decision owner:** Repository owner
 
 ## Context

@@ -49,6 +49,7 @@ def test_only_a_passed_as_built_row_counts_as_azure_tested():
     assert release.level_of(req, None) == "guidance"
     assert release.level_of(req, "SKIP") == "guidance"
     assert release.level_of(dict(req, proven_by=["infra/x/tests/a.tftest.hcl"]), None) == "offline validated"
+    assert release.level_of(dict(req, set_by="infra/terraform/modules/x"), None, "root") == "buildable"
 
 
 def test_no_requirement_is_called_end_to_end_verified(manifest):
@@ -58,7 +59,7 @@ def test_no_requirement_is_called_end_to_end_verified(manifest):
 
 def test_the_live_test_is_not_run_and_the_release_is_offline_only(manifest):
     assert manifest["live_test"]["status"] == "NOT RUN"
-    assert manifest["maturity"]["release"] == "offline validated"
+    assert "No end-to-end test" in manifest["maturity"]["statement"]
 
 
 def test_azure_outcomes_are_read_from_the_evidence_file(manifest):
@@ -75,8 +76,12 @@ def test_every_pillar_is_present_with_a_status(manifest):
 
 
 def test_pins_come_from_the_lock_file_and_module(manifest):
-    assert manifest["pins"]["providers"]["hashicorp/azurerm"] == "4.81.0"
-    assert manifest["pins"]["avm_modules"] == {"Azure/avm-res-network-virtualnetwork/azurerm": "0.23.0"}
+    lock = (ROOT / "infra/terraform/environments/reference-landing-zone/.terraform.lock.hcl").read_text()
+    for name, version in manifest["pins"]["providers"].items():
+        assert f'provider "registry.terraform.io/{name}" {{\n  version     = "{version}"' in lock
+    module = (ROOT / "infra/terraform/modules/networking/virtual-network/main.tf").read_text()
+    assert manifest["pins"]["avm_modules"]
+    assert all(f'version = "{v}"' in module for v in manifest["pins"]["avm_modules"].values())
 
 
 def test_a_missing_pillar_note_fails(index, tmp_path):
@@ -106,3 +111,49 @@ def test_an_expired_exception_stops_the_release(index):
 def test_the_as_built_parser_reads_only_requirement_rows():
     text = "| Requirement | Outcome |\n| --- | --- |\n| HUB-STD-002 | passed |\n| 6 | lock | SKIP | x |\n"
     assert release.as_built(text) == {"HUB-STD-002": "passed"}
+
+
+def with_proof(index, monkeypatch, standard, **change):
+    """Point the capability row for a standard at changed proof data."""
+    rows = copy.deepcopy(index.capabilities)
+    row = next(r for r in rows.values() if r.get("standard") == standard)
+    for key, value in change.items():
+        if key in ("evidence", "result"):
+            row["azure_proof"][key] = value
+        else:
+            row[key] = value
+    monkeypatch.setattr(index, "capabilities", rows)
+
+
+HUB = "architecture/standards/hub-spoke-platform.yaml"
+ROOT_TF = "infra/terraform/environments/reference-landing-zone"
+
+
+def test_a_kit_that_builds_another_root_does_not_count(index, monkeypatch):
+    _, outcomes, note = release.evidence_for("architecture/standards/virtual-network.yaml", index, ROOT_TF)
+    assert outcomes == {} and "not this composition" in note
+    with_proof(index, monkeypatch, HUB, kit="virtual-network")
+    _, outcomes, note = release.evidence_for(HUB, index, ROOT_TF)
+    assert outcomes == {} and "not this composition" in note
+
+
+def test_a_missing_evidence_file_is_named_not_hidden(index, monkeypatch):
+    with_proof(index, monkeypatch, HUB, evidence="infra/tests/azure/hub-spoke-platform/evidence-1999-01-01.md")
+    _, outcomes, note = release.evidence_for(HUB, index, ROOT_TF)
+    assert outcomes == {} and "is missing" in note
+
+
+def test_a_run_without_result_pass_does_not_count(index, monkeypatch, tmp_path):
+    text = (ROOT / "infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md").read_text()
+    failed = tmp_path / "evidence-fail.md"  # absolute, so index.root / it is this file
+    failed.write_text(text.replace("RESULT: PASS", "RESULT: FAIL"))
+    with_proof(index, monkeypatch, HUB, evidence=str(failed))
+    _, outcomes, note = release.evidence_for(HUB, index, ROOT_TF)
+    assert outcomes == {} and "does not record RESULT: PASS" in note
+
+
+def test_the_release_reports_its_weakest_must(manifest):
+    musts = [r for r in manifest["requirements"] if r["level"] == "must"]
+    weakest = min(release.LEVELS.index(r["maturity"]) for r in musts)
+    assert manifest["maturity"]["lowest_must"] == weakest
+    assert weakest < release.LEVELS.index("offline validated")

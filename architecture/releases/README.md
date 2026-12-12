@@ -6,7 +6,7 @@ existing records. Nobody writes it by hand.
 
 | Release | Version | Maturity | Live test with its values |
 | --- | --- | --- | --- |
-| [Azure Foundation, hub-spoke network slice](azure-foundation/test-matrix.md) | 0.1.0 | Offline validated | [NOT RUN](azure-foundation-live-test-plan.md) |
+| [Azure Foundation, hub-spoke network slice](azure-foundation/test-matrix.md) | 0.1.0 | Lowest must: guidance. 3 Azure tested, 14 offline validated. | [NOT RUN](azure-foundation-live-test-plan.md) |
 
 ## Maturity levels
 
@@ -16,12 +16,20 @@ inferred from a lower one.
 | Level | Means | Does not mean |
 | --- | --- | --- |
 | Guidance | A runbook or document covers it | Anything is built or checked |
-| Offline validated | A design check, Terraform mock test or policy control covers it | Azure behaves that way |
-| Azure tested | The capability's test kit read it back in Azure and it passed | It holds for your values or after later changes |
+| Buildable | The root or a module it uses sets it, with no test | It is tested or checked |
+| Offline validated | A design check, Terraform mock test or policy control exists for it. CI runs them. | Azure behaves that way, or that this release's run passed |
+| Azure tested | A passed run of a kit that builds this release's root read it back in Azure | It holds for your values or after later changes |
 | End-to-end verified | Traffic or a failure was tested through the composed design | No requirement has this yet |
 
-A skipped step, a missing evidence file or a row the as-built table does not
-list is never counted as a pass.
+A skipped step, a missing evidence file, a run without `RESULT: PASS`, a kit
+that builds a different root or a row the as-built table does not list is
+never counted as Azure tested. The manifest reports the lowest level among the
+must requirements, not the highest.
+
+Patterns use a shorter ladder: guidance, buildable and verified (see the
+[pattern catalogue](../patterns/README.md)). Offline validated sits inside
+buildable. Verified in a pattern means Azure tested here. The hub-spoke pattern
+still says guidance. It needs the pattern workflow to update.
 
 ## How the Azure Foundation slice is composed
 
@@ -64,8 +72,9 @@ flowchart LR
 ## Upgrade and roll back
 
 - The manifest pins provider versions from the root's lock file and the AVM
-  module version from the module. An upgrade changes those pins, so the
-  manifest changes and `--check` fails until someone regenerates it.
+  module version from the module. CI runs `scripts/check.py`, which includes
+  `release_manifest.py --check`, so an upgrade fails CI until someone
+  regenerates the manifest and reviews the change.
 - A newer Azure proof does not cover a change made after its date. Run
   `python3 scripts/check_stale_proof.py`, which warns when that happens.
 - To roll back, check out the earlier release commit and plan. Terraform shows
@@ -76,6 +85,8 @@ flowchart LR
 ## Known limits
 
 - Guardrail coverage is partial. The policy manifest lists each control's gaps.
+- A policy control passes a plan that has no matching resource. The synthetic
+  inputs define no subnets, so GR-001's subnet checks pass with nothing to check.
 - The release is checked with the synthetic overlay. No organisation's values
   have been tested in Azure.
 - Only the hub-spoke network slice exists. It has no firewall, gateway, DNS,

@@ -4,7 +4,9 @@
 
 > SYNTHETIC. Every value, owner and approval here is invented. Do not deploy it or treat it as evidence.
 
-Release maturity: **offline validated**. The composed design is checked offline. Some requirements were read back in Azure by the capability test kits, with the kits' own values. No end-to-end test of this composition has run.
+Lowest level among the must requirements: **guidance**. guidance: 6, buildable: 2, offline validated: 14, azure tested: 3.
+
+Design checks ran on the overlay's values, which are synthetic. Requirements marked Azure tested were read back in Azure by a kit that builds this root, with the kit's own values. No end-to-end test of this composition has run.
 
 Live test with these values: **NOT RUN**. See the [live test plan](../../../architecture/releases/azure-foundation-live-test-plan.md).
 
@@ -12,13 +14,13 @@ Freshness: Not checked here. Run scripts/check_stale_proof.py (issue #81).
 
 ## By pillar
 
-| Pillar | Reviewer status | Azure tested | Offline validated | Guidance only | What is known |
-| --- | --- | --- | --- | --- | --- |
-| Security | PARTIAL | HUB-STD-002, HUB-STD-007, HUB-STD-008, VNET-STD-002, VNET-STD-003, VNET-STD-005 | HUB-STD-003, HUB-STD-024, VNET-REQ-002, VNET-REQ-006 | HUB-STD-009, HUB-STD-020 | Peering settings and subnet network security group association are checked at plan time and read back in Azure. Denied paths, private DNS (#109) and role assignments (HUB-STD-012) are not tested. |
-| Reliability | GAP | HUB-STD-002 | HUB-STD-013 | HUB-STD-009, HUB-STD-014, HUB-STD-016, HUB-STD-019, HUB-STD-020 | No failure or recovery test has run. The hub-spoke kit destroys and rebuilds from code, which is not a recovery rehearsal (HUB-STD-017). |
-| Performance Efficiency | GAP | none | HUB-STD-001, HUB-STD-013, VNET-REQ-004, VNET-STD-001 | none | No performance target is set and nothing is measured. Peering throughput depends on the workload and is not tested. |
-| Cost Optimization | PARTIAL | VNET-STD-005 | VNET-REQ-006 | none | The hub-spoke kit run estimated AUD 0.00 from resource types. Billed cost was not yet available (infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md). |
-| Operational Excellence | PARTIAL | none | HUB-STD-001, HUB-STD-023, HUB-STD-024, VNET-REQ-003, VNET-REQ-012 | HUB-STD-016, HUB-STD-019, HUB-STD-020, HUB-STD-029 | The kit detected and fixed one hand change by plan and as-built check. Diagnostic logs (#118), change alerts (HUB-STD-018) and scheduled drift (#79) are not in place. |
+| Pillar | Reviewer status | Azure tested | Offline validated | Buildable | Guidance only | What is known |
+| --- | --- | --- | --- | --- | --- | --- |
+| Security | PARTIAL | HUB-STD-002, HUB-STD-007, HUB-STD-008 | HUB-STD-003, HUB-STD-024, VNET-REQ-002, VNET-REQ-006, VNET-STD-005 | VNET-STD-002, VNET-STD-003 | HUB-STD-009, HUB-STD-020 | Peering settings are checked at plan time and were read back in Azure by the hub-spoke kit. The synthetic inputs define no subnets, so the subnet controls (GR-001) have nothing to check here. Denied paths, private DNS (#109) and role assignments (HUB-STD-012) are not tested. |
+| Reliability | GAP | HUB-STD-002 | HUB-STD-013 | none | HUB-STD-009, HUB-STD-014, HUB-STD-016, HUB-STD-019, HUB-STD-020 | No failure or recovery test has run. The hub-spoke kit destroys and rebuilds from code, which is not a recovery rehearsal (HUB-STD-017). |
+| Performance Efficiency | GAP | none | HUB-STD-001, HUB-STD-013, VNET-REQ-004, VNET-STD-001 | none | none | No performance target is set and nothing is measured. Peering throughput depends on the workload and is not tested. |
+| Cost Optimization | PARTIAL | none | VNET-REQ-006, VNET-STD-005 | none | none | The hub-spoke kit run estimated AUD 0.00 from resource types. Billed cost was not yet available (infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md). |
+| Operational Excellence | PARTIAL | none | HUB-STD-001, HUB-STD-023, HUB-STD-024, VNET-REQ-003, VNET-REQ-012 | none | HUB-STD-016, HUB-STD-019, HUB-STD-020, HUB-STD-029 | The kit detected and fixed one hand change by plan and as-built check. Diagnostic logs (#118), change alerts (HUB-STD-018) and scheduled drift (#79) are not in place. |
 
 The reviewer status comes from the release definition's pillar notes. The ID columns come from
 the standards' WAF tags. A requirement can count for more than one pillar. One with no WAF tag
@@ -26,33 +28,33 @@ is in the table below only.
 
 ## By requirement
 
-| Requirement | Level | Maturity | Azure as-built outcome | Status |
-| --- | --- | --- | --- | --- |
-| GR-001 | must | offline validated | a guardrail has no as-built row of its own | applies |
-| GR-003 | must | offline validated | a guardrail has no as-built row of its own | applies |
-| HUB-STD-001 | must | offline validated | not checked as built: the root refuses overlapping ranges at plan time, and the test uses three ranges that do not overlap, but the address plan is a document | applies |
-| HUB-STD-002 | must | azure tested | passed (hub side only here, and every peering must match. Step 5 of run.sh also reads the spoke side) | applies |
-| HUB-STD-003 | must | offline validated | not checked as built: the test builds no spoke-to-spoke peering or route, and has no approved flow matrix | applies |
-| HUB-STD-007 | should | azure tested | passed (hub side only here, and every peering must match. Step 5 of run.sh also reads the spoke side) | applies |
-| HUB-STD-008 | should | azure tested | passed (hub side only here, and every peering must match. Step 5 of run.sh also reads the spoke side) | applies |
-| HUB-STD-009 | should | guidance | not checked as built: the hub holds a subnet and no service, and what belongs in a hub is a design decision | applies |
-| HUB-STD-013 | should | offline validated | not checked as built: the test builds one hub in one region, so there is no second hub to count | applies |
-| HUB-STD-014 | should | guidance | not checked as built: the hub and both spokes are in one region by the root's single location input, and the test does not read each location back | applies |
-| HUB-STD-016 | must | guidance | not checked as built: step 7 of run.sh plans after the fix and finds no change, but it does not check that the state is protected | applies |
-| HUB-STD-019 | should | guidance | not checked as built: a dated check record is a document, though step 5 reads peeringState on both sides once | applies |
-| HUB-STD-020 | should | guidance | not checked as built: the test builds no connection monitor and approves no flow | excepted by ORG-EXC-001 until 2027-06-30. Recorded only: the generated inputs do not change |
-| HUB-STD-023 | must | offline validated | not checked as built: owners are named in a record, not in Azure | applies |
-| HUB-STD-024 | must | offline validated | not checked as built: an onboarding record is a document | applies |
-| HUB-STD-029 | must | guidance | not checked as built: the test uses one Terraform state for every peering | applies |
-| VNET-REQ-002 | must | offline validated | not checked as built: an approved flow matrix is a document, not an Azure setting | applies |
-| VNET-REQ-003 | must | offline validated | not checked as built: an input rule, proved by the module tests | applies |
-| VNET-REQ-004 | must | offline validated | not checked as built: address reservation is held by the network owner, not in Azure | applies |
-| VNET-REQ-006 | must | offline validated | not checked as built: there is no approved tag catalogue to compare | applies |
-| VNET-REQ-012 | must | offline validated | not checked as built: an input rule, proved by the module tests | applies |
-| VNET-STD-001 | must | offline validated | not checked as built: overlap with connected or planned networks needs your address inventory | applies |
-| VNET-STD-002 | must | azure tested | passed (this check asks for one matching subnet. Step 5 of run.sh checks every subnet) | applies |
-| VNET-STD-003 | must | azure tested | passed (this check asks for one matching subnet. Step 5 of run.sh checks every subnet) | applies |
-| VNET-STD-005 | must | azure tested | passed (virtual network tags only, security group tags are not read back) | applies |
+| Requirement | Level | Maturity | Azure as-built outcome | Evidence | Status |
+| --- | --- | --- | --- | --- | --- |
+| GR-001 | must | offline validated | a guardrail has no as-built row of its own | none | applies |
+| GR-003 | must | offline validated | a guardrail has no as-built row of its own | none | applies |
+| HUB-STD-001 | must | offline validated | not checked as built: the root refuses overlapping ranges at plan time, and the test uses three ranges that do not overlap, but the address plan is a document | `infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md` | applies |
+| HUB-STD-002 | must | azure tested | passed (hub side only here, and every peering must match. Step 5 of run.sh also reads the spoke side) | `infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md` | applies |
+| HUB-STD-003 | must | offline validated | not checked as built: the test builds no spoke-to-spoke peering or route, and has no approved flow matrix | `infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md` | applies |
+| HUB-STD-007 | should | azure tested | passed (hub side only here, and every peering must match. Step 5 of run.sh also reads the spoke side) | `infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md` | applies |
+| HUB-STD-008 | should | azure tested | passed (hub side only here, and every peering must match. Step 5 of run.sh also reads the spoke side) | `infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md` | applies |
+| HUB-STD-009 | should | guidance | not checked as built: the hub holds a subnet and no service, and what belongs in a hub is a design decision | `infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md` | applies |
+| HUB-STD-013 | should | offline validated | not checked as built: the test builds one hub in one region, so there is no second hub to count | `infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md` | applies |
+| HUB-STD-014 | should | guidance | not checked as built: the hub and both spokes are in one region by the root's single location input, and the test does not read each location back | `infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md` | applies |
+| HUB-STD-016 | must | guidance | not checked as built: step 7 of run.sh plans after the fix and finds no change, but it does not check that the state is protected | `infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md` | applies |
+| HUB-STD-019 | should | guidance | not checked as built: a dated check record is a document, though step 5 reads peeringState on both sides once | `infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md` | applies |
+| HUB-STD-020 | should | guidance | not checked as built: the test builds no connection monitor and approves no flow | `infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md` | excepted by ORG-EXC-001 until 2027-06-30. Recorded only: the generated inputs do not change |
+| HUB-STD-023 | must | offline validated | not checked as built: owners are named in a record, not in Azure | `infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md` | applies |
+| HUB-STD-024 | must | offline validated | not checked as built: an onboarding record is a document | `infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md` | applies |
+| HUB-STD-029 | must | guidance | not checked as built: the test uses one Terraform state for every peering | `infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md` | applies |
+| VNET-REQ-002 | must | offline validated | Azure tested by the virtual-network kit, which builds infra/terraform/examples/virtual-network, not this composition | none | applies |
+| VNET-REQ-003 | must | offline validated | Azure tested by the virtual-network kit, which builds infra/terraform/examples/virtual-network, not this composition | none | applies |
+| VNET-REQ-004 | must | offline validated | Azure tested by the virtual-network kit, which builds infra/terraform/examples/virtual-network, not this composition | none | applies |
+| VNET-REQ-006 | must | offline validated | Azure tested by the virtual-network kit, which builds infra/terraform/examples/virtual-network, not this composition | none | applies |
+| VNET-REQ-012 | must | offline validated | Azure tested by the virtual-network kit, which builds infra/terraform/examples/virtual-network, not this composition | none | applies |
+| VNET-STD-001 | must | offline validated | Azure tested by the virtual-network kit, which builds infra/terraform/examples/virtual-network, not this composition | none | applies |
+| VNET-STD-002 | must | buildable | Azure tested by the virtual-network kit, which builds infra/terraform/examples/virtual-network, not this composition | none | applies |
+| VNET-STD-003 | must | buildable | Azure tested by the virtual-network kit, which builds infra/terraform/examples/virtual-network, not this composition | none | applies |
+| VNET-STD-005 | must | offline validated | Azure tested by the virtual-network kit, which builds infra/terraform/examples/virtual-network, not this composition | none | applies |
 
 ## Pins
 

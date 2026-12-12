@@ -19,13 +19,14 @@
   },
   "maturity": {
     "end_to_end_verified": 0,
-    "release": "offline validated",
+    "lowest_must": 0,
     "requirements": {
-      "azure tested": 6,
+      "azure tested": 3,
+      "buildable": 2,
       "guidance": 6,
-      "offline validated": 13
+      "offline validated": 14
     },
-    "statement": "The composed design is checked offline. Some requirements were read back in Azure by the capability test kits, with the kits' own values. No end-to-end test of this composition has run."
+    "statement": "Design checks ran on the overlay's values, which are synthetic. Requirements marked Azure tested were read back in Azure by a kit that builds this root, with the kit's own values. No end-to-end test of this composition has run."
   },
   "notice": "SYNTHETIC. Every value, owner and approval here is invented. Do not deploy it or treat it as evidence.",
   "out_of_scope": [
@@ -154,12 +155,12 @@
     "Cost Optimization": {
       "note": "The hub-spoke kit run estimated AUD 0.00 from resource types. Billed cost was not yet available (infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md).",
       "requirements": {
-        "azure tested": [
-          "VNET-STD-005"
-        ],
+        "azure tested": [],
+        "buildable": [],
         "guidance": [],
         "offline validated": [
-          "VNET-REQ-006"
+          "VNET-REQ-006",
+          "VNET-STD-005"
         ]
       },
       "status": "PARTIAL"
@@ -168,6 +169,7 @@
       "note": "The kit detected and fixed one hand change by plan and as-built check. Diagnostic logs (#118), change alerts (HUB-STD-018) and scheduled drift (#79) are not in place.",
       "requirements": {
         "azure tested": [],
+        "buildable": [],
         "guidance": [
           "HUB-STD-016",
           "HUB-STD-019",
@@ -188,6 +190,7 @@
       "note": "No performance target is set and nothing is measured. Peering throughput depends on the workload and is not tested.",
       "requirements": {
         "azure tested": [],
+        "buildable": [],
         "guidance": [],
         "offline validated": [
           "HUB-STD-001",
@@ -204,6 +207,7 @@
         "azure tested": [
           "HUB-STD-002"
         ],
+        "buildable": [],
         "guidance": [
           "HUB-STD-009",
           "HUB-STD-014",
@@ -218,15 +222,16 @@
       "status": "GAP"
     },
     "Security": {
-      "note": "Peering settings and subnet network security group association are checked at plan time and read back in Azure. Denied paths, private DNS (#109) and role assignments (HUB-STD-012) are not tested.",
+      "note": "Peering settings are checked at plan time and were read back in Azure by the hub-spoke kit. The synthetic inputs define no subnets, so the subnet controls (GR-001) have nothing to check here. Denied paths, private DNS (#109) and role assignments (HUB-STD-012) are not tested.",
       "requirements": {
         "azure tested": [
           "HUB-STD-002",
           "HUB-STD-007",
-          "HUB-STD-008",
+          "HUB-STD-008"
+        ],
+        "buildable": [
           "VNET-STD-002",
-          "VNET-STD-003",
-          "VNET-STD-005"
+          "VNET-STD-003"
         ],
         "guidance": [
           "HUB-STD-009",
@@ -236,7 +241,8 @@
           "HUB-STD-003",
           "HUB-STD-024",
           "VNET-REQ-002",
-          "VNET-REQ-006"
+          "VNET-REQ-006",
+          "VNET-STD-005"
         ]
       },
       "status": "PARTIAL"
@@ -457,8 +463,8 @@
     },
     {
       "azure_date": "2026-12-11",
-      "azure_evidence": "infra/tests/azure/virtual-network/evidence-2026-12-11.md",
-      "azure_outcome": "not checked as built: an approved flow matrix is a document, not an Azure setting",
+      "azure_evidence": null,
+      "azure_outcome": "Azure tested by the virtual-network kit, which builds infra/terraform/examples/virtual-network, not this composition",
       "id": "VNET-REQ-002",
       "level": "must",
       "maturity": "offline validated",
@@ -469,8 +475,8 @@
     },
     {
       "azure_date": "2026-12-11",
-      "azure_evidence": "infra/tests/azure/virtual-network/evidence-2026-12-11.md",
-      "azure_outcome": "not checked as built: an input rule, proved by the module tests",
+      "azure_evidence": null,
+      "azure_outcome": "Azure tested by the virtual-network kit, which builds infra/terraform/examples/virtual-network, not this composition",
       "id": "VNET-REQ-003",
       "level": "must",
       "maturity": "offline validated",
@@ -481,8 +487,8 @@
     },
     {
       "azure_date": "2026-12-11",
-      "azure_evidence": "infra/tests/azure/virtual-network/evidence-2026-12-11.md",
-      "azure_outcome": "not checked as built: address reservation is held by the network owner, not in Azure",
+      "azure_evidence": null,
+      "azure_outcome": "Azure tested by the virtual-network kit, which builds infra/terraform/examples/virtual-network, not this composition",
       "id": "VNET-REQ-004",
       "level": "must",
       "maturity": "offline validated",
@@ -493,8 +499,8 @@
     },
     {
       "azure_date": "2026-12-11",
-      "azure_evidence": "infra/tests/azure/virtual-network/evidence-2026-12-11.md",
-      "azure_outcome": "not checked as built: there is no approved tag catalogue to compare",
+      "azure_evidence": null,
+      "azure_outcome": "Azure tested by the virtual-network kit, which builds infra/terraform/examples/virtual-network, not this composition",
       "id": "VNET-REQ-006",
       "level": "must",
       "maturity": "offline validated",
@@ -506,8 +512,8 @@
     },
     {
       "azure_date": "2026-12-11",
-      "azure_evidence": "infra/tests/azure/virtual-network/evidence-2026-12-11.md",
-      "azure_outcome": "not checked as built: an input rule, proved by the module tests",
+      "azure_evidence": null,
+      "azure_outcome": "Azure tested by the virtual-network kit, which builds infra/terraform/examples/virtual-network, not this composition",
       "id": "VNET-REQ-012",
       "level": "must",
       "maturity": "offline validated",
@@ -518,8 +524,8 @@
     },
     {
       "azure_date": "2026-12-11",
-      "azure_evidence": "infra/tests/azure/virtual-network/evidence-2026-12-11.md",
-      "azure_outcome": "not checked as built: overlap with connected or planned networks needs your address inventory",
+      "azure_evidence": null,
+      "azure_outcome": "Azure tested by the virtual-network kit, which builds infra/terraform/examples/virtual-network, not this composition",
       "id": "VNET-STD-001",
       "level": "must",
       "maturity": "offline validated",
@@ -530,11 +536,11 @@
     },
     {
       "azure_date": "2026-12-11",
-      "azure_evidence": "infra/tests/azure/virtual-network/evidence-2026-12-11.md",
-      "azure_outcome": "passed (this check asks for one matching subnet. Step 5 of run.sh checks every subnet)",
+      "azure_evidence": null,
+      "azure_outcome": "Azure tested by the virtual-network kit, which builds infra/terraform/examples/virtual-network, not this composition",
       "id": "VNET-STD-002",
       "level": "must",
-      "maturity": "azure tested",
+      "maturity": "buildable",
       "pillars": [
         "Security"
       ],
@@ -542,11 +548,11 @@
     },
     {
       "azure_date": "2026-12-11",
-      "azure_evidence": "infra/tests/azure/virtual-network/evidence-2026-12-11.md",
-      "azure_outcome": "passed (this check asks for one matching subnet. Step 5 of run.sh checks every subnet)",
+      "azure_evidence": null,
+      "azure_outcome": "Azure tested by the virtual-network kit, which builds infra/terraform/examples/virtual-network, not this composition",
       "id": "VNET-STD-003",
       "level": "must",
-      "maturity": "azure tested",
+      "maturity": "buildable",
       "pillars": [
         "Security"
       ],
@@ -554,11 +560,11 @@
     },
     {
       "azure_date": "2026-12-11",
-      "azure_evidence": "infra/tests/azure/virtual-network/evidence-2026-12-11.md",
-      "azure_outcome": "passed (virtual network tags only, security group tags are not read back)",
+      "azure_evidence": null,
+      "azure_outcome": "Azure tested by the virtual-network kit, which builds infra/terraform/examples/virtual-network, not this composition",
       "id": "VNET-STD-005",
       "level": "must",
-      "maturity": "azure tested",
+      "maturity": "offline validated",
       "pillars": [
         "Cost Optimization",
         "Security"
