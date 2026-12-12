@@ -7,8 +7,11 @@ review_by: '2027-03-09'
 
 # User-assigned managed identity operations and recovery
 
-Maturity: guidance. **No step in this runbook has been tested.** A module, an
-example root and a tag control exist, and nothing has run in Azure. The Microsoft
+Maturity: guidance. A module, example root and tag control exist. The
+[11 December Azure component test](../../infra/tests/azure/managed-identity/evidence-2026-12-11.md)
+proved lock enforcement and tag drift correction, not all procedures below.
+Token exchange, target authorisation, alert delivery and recovery require
+separate rehearsals. The Microsoft
 Learn pages were partly checked on 2026-12-09 and there are no claims files yet.
 A command, operation name or statement is unverified unless the text beside it
 links a page that supports it. The pattern's

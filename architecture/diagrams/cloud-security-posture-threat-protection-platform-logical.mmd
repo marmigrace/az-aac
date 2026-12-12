@@ -1,0 +1,23 @@
+flowchart LR
+  gov["External: governance and inventory"]
+  ops["Privileged operator"]
+  subgraph scope["Approved subscription scope"]
+    res["Consumer resources"]
+  end
+  subgraph svc["Microsoft Defender for Cloud"]
+    posture["Posture assessment"]
+    protect["Optional: paid workload protection plans"]
+  end
+  soc["External: security operations"]
+  tel["Optional: telemetry or SIEM"]
+  own["External: resource owner"]
+  gov -->|"approved scope"| posture
+  ops -->|"configure plans"| protect
+  res -->|"configuration and inventory"| posture
+  res -.->|"supported workload signals"| protect
+  posture -->|"findings"| soc
+  protect -.->|"threat alerts"| soc
+  soc -.->|"export selected records"| tel
+  soc -->|"route findings"| own
+  own -->|"remediate"| res
+  own -->|"return evidence"| soc
