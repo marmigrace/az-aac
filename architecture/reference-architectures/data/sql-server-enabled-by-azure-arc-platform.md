@@ -253,7 +253,13 @@ licence value on a scope is not an opt-out. If no tag is set and you have Softwa
 Assurance or a SQL Server subscription with available licences, Microsoft sets
 newly onboarded instances to `Paid`
 ([automatic connection](https://learn.microsoft.com/sql/sql-server/azure-arc/manage-autodeploy)).
-Check the licence type on every connected host.
+For a Cloud Solution Provider (CSP) subscription, enabling a new SQL Server
+pay-as-you-go subscription requires explicit consent to recurring billing.
+For automatic deployment, Microsoft documents the `PAYG-Recurring` tag value.
+Confirm the intended scope before applying it. Changing registered consent
+requires reinstalling the extension. Check the licence type and, where
+applicable, the consent record on each host.
+[Recurring billing consent](https://learn.microsoft.com/sql/sql-server/azure-arc/manage-pay-as-you-go-transition).
 
 The workflow checks for the tag on the subscription first, then the resource
 group, then the resource
@@ -268,42 +274,32 @@ licence value for this tag.
 ### Topology and flows
 
 Logical view, version 0.4, 2026-12-08, guidance maturity, owner unverified. It
-answers what runs on the host and what leaves it. Editable source:
+shows the application connection and the separate outbound paths for Arc management and SQL reporting. Editable source:
 [sql-server-enabled-by-azure-arc-platform-logical.mmd](../../diagrams/sql-server-enabled-by-azure-arc-platform-logical.mmd).
 Solid arrows are primary flows. Dotted arrows are optional or conditional flows.
-The diagram has not been rendered or visually inspected, and shows no deployed
-component.
+The diagram shows the proposed host and service connections.
 
 ```mermaid
 flowchart LR
-  clients["External: application clients"]
-  operators["External: operators and deployment pipeline"]
-  subgraph host["Customer-operated SQL Server host outside Azure"]
-    sql["External: SQL Server instance"]
-    agent["Recommended: Connected Machine agent"]
-    ext["Recommended: Azure extension for SQL Server"]
-    ama["Optional: Azure Monitor agent"]
+  clients["Application clients"]
+  subgraph host["Customer-operated SQL Server host"]
+    agent["Connected Machine agent"]
+    ext["Azure extension for SQL Server"]
+    sql["SQL Server instance"]
   end
-  backups["Optional, preview: automated backups on local storage or network share"]
-  egress["Recommended: controlled outbound path, firewall or proxy"]
-  arm["Azure: Arc resources and management"]
-  dps["Azure: data processing service, no Private Link"]
-  entra["External: Microsoft Entra ID"]
-  kv["Optional, SQL Server 2022: certificate in Azure Key Vault"]
-  law["Optional: Log Analytics workspace"]
+  egress["Approved outbound route"]
+  subgraph azure["Azure management services"]
+    arm["Arc management"]
+    dps["Arc data processing service"]
+  end
 
-  clients -->|"SQL connections"| sql
-  operators -->|"manage resources, including Run Command"| arm
-  arm -.->|"installs the extension automatically unless opted out"| ext
-  ext -->|"configure and inventory"| sql
-  ext -.->|"automated backup"| backups
-  agent -->|"outbound HTTPS 443"| egress
-  ext -->|"outbound HTTPS 443"| egress
-  egress -->|"agent and extension management"| arm
-  egress -->|"inventory and usage upload"| dps
-  sql -.->|"Entra authentication, not through the agent proxy setting"| entra
-  agent -.->|"download certificate"| kv
-  ama -.->|"assessment and security data"| law
+  clients -->|"Connect to database"| sql
+  agent -.->|"Install unless opted out"| ext
+  ext -->|"Read inventory and usage"| sql
+  agent -->|"Open HTTPS connection"| egress
+  ext -->|"Send SQL reports"| egress
+  egress -->|"Exchange management requests"| arm
+  egress -->|"Upload inventory and usage"| dps
 ```
 
 Text view: applications connect to SQL Server as before. The agent and extension
@@ -318,7 +314,7 @@ opt out.
 
 #### Network constraints
 
-Open these outbound paths from every SQL host:
+For direct or enterprise-proxy egress, allow the destinations below for the features in use. With [Azure Arc gateway](https://learn.microsoft.com/azure/azure-arc/servers/arc-gateway) in Azure public cloud, Microsoft lists the SQL extension among the scenarios covered by the gateway. The extension still needs to reach the data processing service. Confirm a recent usage upload over the chosen route. Check SQL sign-in and monitoring paths separately.
 
 | Destination | When | Source |
 | --- | --- | --- |
@@ -789,7 +785,7 @@ This order is a design recommendation. It has not been exercised.
 8. Verify the result. Pass: all of these are true:
    - The SQL extension is provisioned.
    - The **SQL Server - Azure Arc** resource is visible.
-   - The licence type is the approved one.
+   - The licence type is the approved one. For CSP pay-as-you-go, the extension records consent to recurring billing.
    - Least privilege mode is on where supported.
    - Unapproved features are off (AR-D6).
    - **Last Usage Upload Time** is recent.

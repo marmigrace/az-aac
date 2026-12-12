@@ -896,6 +896,11 @@ candidates:
   - url: "https://learn.microsoft.com/azure/azure-arc/servers/agent-overview"
     cited_in:
       - architecture/reference-architectures/compute/azure-arc-enabled-servers-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-arc/servers/arc-gateway"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/reference-architectures/compute/azure-arc-enabled-servers-platform.md
+      - architecture/reference-architectures/data/sql-server-enabled-by-azure-arc-platform.md
   - url: "https://learn.microsoft.com/azure/azure-arc/servers/azcmagent-config"
     cited_in:
       - architecture/reference-architectures/compute/azure-arc-enabled-servers-platform.md
@@ -2961,6 +2966,10 @@ candidates:
   - url: "https://learn.microsoft.com/azure/event-grid/security-authentication"
     cited_in:
       - architecture/reference-architectures/integration/azure-event-grid-platform.md
+  - url: "https://learn.microsoft.com/azure/event-hubs/apache-kafka-transactions"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/tech-select-guide/technology-selection-guide-integration.md
   - url: "https://learn.microsoft.com/azure/event-hubs/authenticate-shared-access-signature"
     cited_in:
       - architecture/patterns/integration/private-event-hubs.md
@@ -3037,6 +3046,10 @@ candidates:
       - architecture/reference-architectures/integration/azure-event-hubs-streaming-platform.md
       - architecture/runbooks/event-hubs.md
       - infra/terraform/modules/integration/event-hubs/README.md
+  - url: "https://learn.microsoft.com/azure/event-hubs/event-processor-balance-partition-load"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/reference-architectures/integration/azure-event-hubs-streaming-platform.md
   - url: "https://learn.microsoft.com/azure/event-hubs/exceptions-dotnet"
     cited_in:
       - architecture/runbooks/event-hubs.md
@@ -3048,7 +3061,9 @@ candidates:
       - architecture/standards/event-hubs.md
       - architecture/standards/event-hubs.yaml
   - url: "https://learn.microsoft.com/azure/event-hubs/monitor-event-hubs"
+    checked_on: 2026-12-12
     cited_in:
+      - architecture/reference-architectures/integration/azure-event-hubs-streaming-platform.md
       - architecture/runbooks/event-hubs.md
   - url: "https://learn.microsoft.com/azure/event-hubs/monitor-event-hubs-reference"
     cited_in:
@@ -3747,6 +3762,10 @@ candidates:
     cited_in:
       - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
       - architecture/runbooks/postgresql.md
+  - url: "https://learn.microsoft.com/azure/postgresql/migrate/migration-service/overview-migration-service-postgresql"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/reference-architectures/data/azure-database-migration-service-platform.md
   - url: "https://learn.microsoft.com/azure/postgresql/network/concepts-networking-private-link"
     cited_in:
       - architecture/pattern-catalogue.md
@@ -4237,6 +4256,11 @@ candidates:
   - url: "https://learn.microsoft.com/azure/service-bus-messaging/message-sessions"
     cited_in:
       - architecture/patterns/integration/servicebus-standard.md
+  - url: "https://learn.microsoft.com/azure/service-bus-messaging/message-transfers-locks-settlement"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/patterns/integration/servicebus-standard.md
+      - architecture/reference-architectures/integration/azure-service-bus-messaging-platform.md
   - url: "https://learn.microsoft.com/azure/service-bus-messaging/monitor-service-bus"
     cited_in:
       - architecture/patterns/integration/servicebus-standard.md

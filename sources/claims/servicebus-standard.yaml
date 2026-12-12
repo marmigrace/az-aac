@@ -244,6 +244,10 @@ claims:
     claim: "With Geo-Replication, use one privatelink.servicebus.windows.net zone per region, linked to that region's network only."
     url: https://learn.microsoft.com/azure/service-bus-messaging/service-bus-geo-replication
     quote: "Use one privatelink.servicebus.windows.net private DNS zone per region, linked to that region's virtual network only."
+  - id: C62
+    claim: "ReceiveAndDelete can lose a message in transit. With PeekLock, the receiver must settle explicitly."
+    url: https://learn.microsoft.com/azure/service-bus-messaging/message-transfers-locks-settlement
+    quote: "If the message transfer fails, the message is lost."
 unverified:
   - "That a topic message matching no subscription is discarded, that a full entity rejects sends, and that dead-lettered messages count towards entity size."
   - "Whether duplicate detection and sessions are fixed at entity creation; allowed partition counts; partitioning limits on Geo-Replication, Geo-Disaster Recovery or migration."
@@ -252,6 +256,6 @@ unverified:
   - "The catalogue name 'standard' does not say which tier the pattern uses. Private endpoints need Premium, so the author must not read 'standard' as the Standard tier."
   - "Prices and the numeric SLA percentages: the pricing page and SLA documents are outside Microsoft Learn and were not fetched."
   - "Regional availability of the service, Premium capacity and Geo-Replication in any chosen region."
-  - "The azurerm provider resource names for namespaces, queues, topics and subscriptions: Terraform Registry, not checked. The pinned version of the Azure Verified Module and the resource types it creates were not checked."
+  - "The azurerm provider resource names for namespaces, queues, topics and subscriptions: Terraform Registry, not checked."
   - "The retirement date for TLS 1.0 and 1.1 on Service Bus: only Q&A answers were found, which are not primary documentation."
   - "Whether all retirement notices for Service Bus are covered: only the SDK libraries and SBMP were confirmed from product documentation."

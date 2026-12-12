@@ -480,6 +480,18 @@ claims:
     claim: "The Arc Log Replay Service preparation page lists the permissions for that method."
     url: https://learn.microsoft.com/sql/sql-server/azure-arc/migration-sql-mi-prepare-log-replay-service
     quote: "To migrate with LRS, you need one of the following permissions on the SQL Managed Instance target"
+  - id: C121
+    claim: "The dedicated PostgreSQL migration service supports both offline and online migrations for supported sources."
+    url: https://learn.microsoft.com/azure/postgresql/migrate/migration-service/overview-migration-service-postgresql
+    quote: "The following table describes offline and online options:"
+  - id: C122
+    claim: "For SQL Server 2016 to 2019, cutover drops the Managed Instance link."
+    url: https://learn.microsoft.com/azure/azure-sql/managed-instance/managed-instance-link-migrate
+    quote: "cutover to SQL Managed Instance drops the link"
+  - id: C123
+    claim: "A SQL VM online cutover requires all incoming source transactions to stop before the final log backup."
+    url: https://learn.microsoft.com/data-migration/sql-server/virtual-machines/database-migration-service-online
+    quote: "Stop all incoming transactions to the source database."
 unverified:
   - "Whether Log Replay Service limits apply to an online migration started directly in DMS, and whether DMS still offers a new Managed Instance migration in the portal."
   - "Whether a SQL Server 2012 source can use the Azure Arc route, which the Arc page says is available by default from SQL Server 2014."

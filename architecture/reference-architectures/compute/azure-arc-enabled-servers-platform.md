@@ -201,34 +201,34 @@ Logical view, version 0.4, 2026-12-08, guidance maturity, owner unverified. It
 shows what runs on the server, what leaves it and what Azure can send back.
 Editable source:
 [azure-arc-enabled-servers-platform-logical.mmd](../../diagrams/azure-arc-enabled-servers-platform-logical.mmd).
-Solid arrows are primary flows and dotted arrows are optional flows. The diagram
-has not been rendered or visually inspected, and shows no deployed component.
+Solid arrows show common operations. Dotted arrows show the chosen network path or an optional service. The diagram shows the proposed design.
 
 ```mermaid
 flowchart LR
-  operators["External: operators and deployment pipeline"]
+  operators["Platform operators"]
   subgraph server["Customer-operated server outside Azure"]
-    workload["External: operating system and workload"]
-    agent["Recommended: Connected Machine agent with local allowlist"]
-    ext["Optional: approved extensions"]
+    agent["Connected Machine agent"]
+    ext["Approved extensions"]
+    workload["Operating system and workload"]
   end
-  egress["Recommended: controlled outbound path, proxy or firewall"]
-  pls["Optional: private link scope over ExpressRoute or VPN"]
-  arc["Azure: Arc-enabled server resource"]
-  core["External: Microsoft Entra ID, Azure Resource Manager and notification service"]
-  services["Optional: separately enabled Azure services"]
+  egress["Controlled outbound network"]
+  gateway["Azure Arc gateway"]
+  pe["Arc private endpoint"]
+  arc["Azure Arc services"]
+  deps["Other required Azure endpoints"]
+  services["Extension services"]
 
-  operators -->|"manage resource"| arc
-  agent -->|"outbound TCP 443"| egress
-  egress -->|"Arc service traffic"| arc
-  egress -.->|"Arc service traffic when private link is chosen"| pls
-  pls -.->|"private path"| arc
-  egress -->|"public endpoints, default route"| core
-  arc -->|"actions relayed through the agent"| agent
-  agent -->|"install and manage"| ext
-  ext -->|"act on the host"| workload
-  ext -.->|"service data"| egress
-  egress -.->|"extension service traffic"| services
+  operators -->|"Manage server resource"| arc
+  agent -->|"Open HTTPS connection"| egress
+  egress -.->|"Direct or enterprise proxy"| arc
+  egress -.->|"Gateway route"| gateway
+  gateway -.->|"Forward supported traffic"| arc
+  egress -.->|"VPN or ExpressRoute"| pe
+  pe -.->|"Private Link"| arc
+  egress -->|"Reach required dependencies"| deps
+  agent -.->|"Apply extension configuration"| ext
+  ext -.->|"Act on host"| workload
+  ext -.->|"Report through approved route"| services
 ```
 
 Text view: the agent on each server communicates outbound over TCP 443
@@ -267,7 +267,7 @@ These are recommendations, not accepted decisions or Microsoft requirements.
 | --- | --- | --- | --- |
 | ARC-D1 | ARC-REQ-001/002 | Choose subscription and resource group scopes deliberately, and consider a separate subscription for Tier 0 servers. More scopes add administration. | Security and platform. |
 | ARC-D2 | ARC-REQ-002 | Set a deny-by-default local extension allowlist and disable unused remote features. Changes then need work on the server. | Security and server owner. |
-| ARC-D3 | ARC-REQ-002 | Choose public endpoints, proxy or private link scope for each DNS resolution domain, not each server. Private link narrows exposure but adds connectivity, DNS, region and scope limits. | Network and security. |
+| ARC-D3 | ARC-REQ-002 | Choose the public egress route or plan the private link scope and DNS for all servers that share name resolution. Private link narrows exposure but adds connectivity, DNS, region and scope limits. | Network and security. |
 | ARC-D4 | ARC-REQ-001 | Choose the region to meet data residency and recovery needs. With private link, the choice applies to a whole DNS resolution domain. | Platform and data owner. |
 | ARC-D5 | ARC-REQ-002/004 | Protect, scope and expire onboarding credentials, and keep agents current. Adds rotation and update work. | Security and operations. |
 | ARC-D6 | ARC-REQ-001 | Check eligibility before onboarding and roll out in waves, starting with a pilot. Slower than bulk onboarding. | Platform and server owner. |
@@ -393,6 +393,8 @@ Without private link, the agent uses the default route to the internet, directly
 or through a proxy. Build firewall rules from the full endpoint and service tag
 lists in the
 [network requirements](https://learn.microsoft.com/azure/azure-arc/servers/network-requirements).
+
+In Azure public cloud, [Azure Arc gateway](https://learn.microsoft.com/azure/azure-arc/servers/arc-gateway) is another public egress option. It forwards supported agent and extension traffic through a smaller set of public destinations. Some extensions still need extra endpoints. A gateway does not support the agent's proxy bypass setting. Where the design calls for private connectivity, assess the private link scope separately.
 
 Private link limits
 ([private link security](https://learn.microsoft.com/azure/azure-arc/servers/private-link-security)):
@@ -575,7 +577,8 @@ organisation sets.
 | Option | IDs | Fit and trade-off |
 | --- | --- | --- |
 | Manage servers without Arc | ARC-D6 | Keeps existing tools and removes the Azure control path. Forgoes Azure-based management. |
-| Public endpoints or proxy | ARC-D3 | Simpler than private link. Relies on controlled internet egress. |
+| Public endpoints, directly or through an enterprise proxy | ARC-D3 | The network team maintains the required destination list. |
+| Azure Arc gateway | ARC-D3 | Consolidates public egress for supported scenarios. Check each extension and whether the design needs proxy bypass. |
 | Private link scope | ARC-D3 | Narrows the Arc service path, subject to the limits above. |
 | Move the server to Azure | ARC-D6 | A migration, outside this design. Arc is not for virtual machines in Azure. |
 

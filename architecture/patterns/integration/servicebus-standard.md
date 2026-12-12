@@ -11,7 +11,7 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Maturity | Guidance only, no Terraform yet; no policy-as-code or tests exist |
+| Maturity | Premium Terraform component with offline tests. No Azure deployment recorded |
 | Version | 0.1 |
 | Domain | Integration |
 | Owner | Integration platform owner (recommended role; not appointed) |
@@ -56,8 +56,8 @@ broker, and receivers can tolerate repeats.
 
 | Unsuitable situation | Why not | Use instead |
 | --- | --- | --- |
-| Receivers cannot tolerate duplicates | [Delivery is at least once](https://learn.microsoft.com/azure/reliability/reliability-service-bus) | Make the receiver idempotent first |
-| Total ordering across a partitioned entity | [Ordering is guaranteed only within one partition](https://learn.microsoft.com/azure/reliability/reliability-service-bus) | [Use sessions](https://learn.microsoft.com/azure/service-bus-messaging/message-sessions) where messages must be processed in order; not partitioning alone is not enough |
+| Receivers cannot tolerate duplicates | With PeekLock, an expired lock or uncertain completion can result in redelivery. [Receive modes and settlement](https://learn.microsoft.com/azure/service-bus-messaging/message-transfers-locks-settlement) | Make the receiver idempotent first |
+| Total ordering across a partitioned entity | [Ordering is guaranteed only within one partition](https://learn.microsoft.com/azure/reliability/reliability-service-bus) | [Use sessions](https://learn.microsoft.com/azure/service-bus-messaging/message-sessions) where messages must be processed in order; partitioning alone does not provide ordered processing |
 | High-volume event streaming | Assess as a streaming need; design recommendation | [Private event streaming](private-event-hubs.md) |
 | Distributing discrete events to many handlers | Assess as an eventing need; design recommendation | [Event Grid distribution](event-grid-event-distribution.md) |
 | A store of record for messages | [No backup or restore for message data](https://learn.microsoft.com/azure/reliability/reliability-service-bus) | Keep the authoritative copy in a data store |
@@ -127,22 +127,20 @@ retirement notices have not been checked.
 ## Logical diagram
 
 **Standard brokered messaging, logical view.** Maturity: guidance; not
-deployed. Version 0.1, 2026-12-08; owner as above.
-[Source](../../diagrams/servicebus-standard-logical.mmd). Not rendered or
-visually inspected.
+deployed. [Editable Mermaid source](../../diagrams/servicebus-standard-logical.mmd).
 
 ```mermaid
 flowchart LR
   producer["External: producer application"]
   receiver["External: receiver application"]
-  identity["External: managed identities and role assignments"]
+  identity["External: workload identities"]
   dns["External: private DNS zone privatelink.servicebus.windows.net"]
   subgraph vnet["Consumer private network"]
-    endpoint["Not in code: private endpoint"]
+    endpoint["Module: private endpoint"]
   end
   subgraph service["Azure Service Bus"]
-    namespace["Not in code: Premium namespace, public access disabled"]
-    entities["Not in code: queues, topics, subscriptions and dead-letter queues"]
+    namespace["Module: private Premium namespace"]
+    entities["From inputs: queues, topics and subscriptions"]
   end
   monitor["External: Azure Monitor and log destination"]
   producer -->|"send, AMQP over TLS"| endpoint
@@ -154,15 +152,13 @@ flowchart LR
   producer -.->|"use identity"| identity
   receiver -.->|"use identity"| identity
   namespace -->|"metrics and routed resource logs"| monitor
-  classDef notincode stroke-width:4px
+  classDef module stroke-width:4px
   classDef external stroke-width:1px,stroke-dasharray:5 5
-  class endpoint,namespace,entities notincode
+  class endpoint,namespace,entities module
   class producer,receiver,identity,dns,monitor external
 ```
 
-Legend: "Not in code" is within the recommended component and is not in source.
-"External" is supplied by someone else. Subgraphs mark trust boundaries. The
-diagram shows the single-region baseline only.
+The module configures the namespace and endpoint. Supply the identities and resources marked external. Messaging entities and data-role assignments are optional module inputs.
 
 Text description: producers and receivers resolve the namespace through private
 DNS and connect through a private endpoint to a Premium namespace that holds
@@ -212,37 +208,24 @@ log destination are external.
 
 | Field | Value |
 | --- | --- |
-| Implementation status | Guidance only, no Terraform yet |
-| Terraform component | Gap; no Service Bus module exists |
-| Version or revision | Gap: no code |
-| Preconfigured baseline | Recommended, not in code: Premium; not partitioned unless needed; private endpoint; public network access disabled; local authentication disabled; minimum TLS 1.2 or the organisation's higher baseline; dead-lettering on expiry; `AutoDeleteOnIdle` off; `CanNotDelete` lock; diagnostic setting; GR-003 tags |
-
-The namespace type is `Microsoft.ServiceBus/namespaces`, which
-[Terraform can create with AzAPI](https://learn.microsoft.com/azure/templates/microsoft.servicebus/namespaces).
-[An Azure Verified Module exists](https://learn.microsoft.com/azure/templates/microsoft.servicebus/namespaces).
-Its version and the resource types it creates have not been checked. Check
-both before writing policy controls.
-[Public network access is enabled by default](https://learn.microsoft.com/azure/templates/microsoft.servicebus/namespaces),
-so the component must set it.
+| Implementation status | [Service Bus module](../../../infra/terraform/modules/integration/service-bus/README.md), with mock-provider tests |
+| Upstream module | Azure Verified Module `Azure/avm-res-servicebus-namespace/azurerm` 0.5.0 |
+| Baseline | Premium, private endpoint, public access off, local authentication off, minimum TLS 1.2, diagnostic setting, alerts and a namespace deletion lock by default |
 
 ### Deployment entrypoint
 
-Gap for every field: root configuration or deployment mechanism, prerequisites, state and migration, deployment steps and
-verification evidence. Nothing has been run. Parameter types, defaults and
-validation below are not designed.
+Use the [single-service example](../../../infra/terraform/examples/service-bus/README.md).
+Supply placement, tags, messaging units, an existing subnet and private DNS
+zone, workspace, action group and alert thresholds. Configure an approved
+remote backend before deployment.
 
-| Parameter | Type and default | Allowed values / constraints | Required operator input and reason |
-| --- | --- | --- | --- |
-| Name, location, resource group, tags | Required | Not designed | Placement and cost allocation |
-| Messaging units | No value chosen | [1, 2, 4, 8 or 16](https://learn.microsoft.com/azure/service-bus-messaging/service-bus-premium-messaging); a multiple of the partition count | Measured load and budget |
-| Partition count | Recommended: not partitioned | Fixed at creation; allowed values unverified | Throughput, availability and ordering needs; capacity and budget approval |
-| Entities | Required | Queue, or topic and subscriptions | Consumer contract, including sessions and duplicate detection |
-| Time to live, delivery count, lock duration | No value chosen | Not checked | Set from measured processing and recovery time |
-| Private endpoint subnet and DNS zone | Required, in each region used | Existing resources | GR-001 |
-| Replication mode, Geo-Replication only | No value chosen | Synchronous or asynchronous | Loss tolerance and, if asynchronous, maximum lag |
-| Customer-managed key | Off unless required | New or empty namespace only | A documented obligation, per GR-002 |
-
-No outputs exist in code. A change to the baseline above needs architecture review.
+Queues, topics and role assignments default to empty collections. Specify
+`dead_lettering_on_message_expiration = true` on each queue or subscription
+that must retain expired messages. The module defaults it to false. Confirm
+the setting with a short-lived test message. Auto-delete on idle is omitted.
+The root returns the namespace ID and name, and maps of queue and topic IDs.
+Sessions, partition choices, customer-managed keys and regional replication
+need a separate design before use with this component.
 
 ## Implementation variants
 
@@ -323,18 +306,15 @@ risk acceptance exists. Owners are recommended roles, not appointed.
 
 This pattern does not yet record how it meets each line of a resource
 standard. This is a gap. The table in Purpose and selection lists recommended
-needs, not registered requirements.
+needs. Use the [resource standard](../../standards/service-bus.md) to review each requirement.
 
 ## Guardrail lifecycle mapping
 
-| Guardrail and requirement | Checkov check and evidence | OPA policy and unit tests | Azure Policy definition, assignment and effect | Status, gaps and owner |
-| --- | --- | --- | --- | --- |
-| [GR-001](../../standards/all-resources/GR-001-network-isolation.md): private endpoint, public access disabled | Missing | Policy and tests missing | No repository definition or assignment | Gap; network and policy owners |
-| [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md): TLS minimum and Entra ID only | Missing | Policy and tests missing | No repository definition or assignment; [a built-in definition flags local authentication](https://learn.microsoft.com/azure/service-bus-messaging/disable-local-authentication), not assigned | Gap; security and policy owners |
-| [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md): four required tags | Missing | Policy and tests missing | No repository definition or assignment | Gap; governance and policy owners |
-
-No check runs at any stage. Runtime compliance, drift monitoring and exception
-handling are not set up; follow each guardrail's exception rules.
+The [Service Bus control inventory](../../../infra/policy-as-code/ServiceBus.md)
+maps GR-001 to public access, GR-002 to TLS and local authentication, and
+GR-003 to tag keys. Checkov and OPA use synthetic plans. Verify the Azure
+Policy aliases, assignments, effective network paths and client permissions
+before recording live enforcement.
 
 ## Tests and validation
 
@@ -349,7 +329,7 @@ handling are not set up; follow each guardrail's exception rules.
 | Logging | Denied requests and configuration changes reach the log destination and raise alerts | Not run | Operations owner |
 | Rebuild | Namespace, entities and roles are recreated from code; producers replay | Not run | Operations owner |
 | Regional recovery, if selected | Exercise promotion or failover, roles, and client reconnection by the agreed name through the private path | Not run | Operations owner |
-| Guardrails | Compliant and non-compliant cases for Checkov, OPA and Azure Policy | Gap; no controls | Policy engineer |
+| Guardrails | Compliant and non-compliant cases for Checkov, OPA and Azure Policy | Offline checks exist. Verify aliases and assignment effects in Azure | Policy engineer |
 
 ### Reviews needed before relying on this pattern
 
@@ -386,10 +366,10 @@ No runbook exists (gap).
 
 ## Known limitations
 
-- No component, entrypoint, controls or tests.
+- No recorded Azure test of this Service Bus component.
 - Prices, SLA percentages and regional availability are unverified.
 - Retirement dates for older TLS versions on Service Bus are unverified.
-- Management-plane roles, alert thresholds and entity defaults are not designed.
+- Management-plane roles and workload-specific alert thresholds still need a decision.
 - Geo-Disaster Recovery private DNS and name resolution are not designed.
 
 ## Related artefacts and sources

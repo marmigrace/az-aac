@@ -247,7 +247,17 @@ and [deployment view](../../diagrams/event-hubs-platform-deployment.drawio).
 - Ordering applies only within a partition. Consumers must not assume order
   across an event hub (EH-S06).
 - Consumers read by position within the retention period. With AMQP, saving
-  checkpoints is the consumer's job (EH-S07).
+  checkpoints is the consumer's job (EH-S07). Record a checkpoint after the
+  business change succeeds. A restart before that checkpoint can deliver the
+  event again. Checkpointing first can skip unfinished work on restart.
+  Test both failure points using a stable event ID.
+  [Event processor checkpoints](https://learn.microsoft.com/azure/event-hubs/event-processor-balance-partition-load).
+
+The component kit runs Standard without an authorised producer or consumer.
+Runtime audit logs require Premium or Dedicated. Use an authorised client on
+a supported tier to send and receive an event, then query the destination
+workspace before claiming runtime audit coverage.
+[Event Hubs monitoring](https://learn.microsoft.com/azure/event-hubs/monitor-event-hubs).
 
 #### Retention
 
@@ -505,14 +515,16 @@ Engineering and the repository owner must agree them.
 
 | Requirement | Pattern and component | Root and dependencies | Evidence and owner |
 | --- | --- | --- | --- |
-| EH-REQ-001–005 | [Pattern](../../patterns/integration/private-event-hubs.md) and Event Hubs service module. | Single-service root. Identity, network, telemetry and governance external. | [Azure test](../../../infra/tests/azure/event-hubs/evidence-2026-12-11.md) covers selected settings and drift. Client paths remain open. |
+| EH-REQ-001–005 | [Pattern](../../patterns/integration/private-event-hubs.md) and Event Hubs service module. | Single-service root. Identity, network, telemetry and governance external. | [Azure test](../../../infra/tests/azure/event-hubs/evidence-2026-12-11.md) covers selected settings and drift. The [12 December diagnostics review](../../../infra/tests/azure/event-hubs/evidence-2026-12-12-diagnostics.md) was blocked before a run. Client paths and runtime audit log delivery remain open. |
 
 GR-002 and GR-003 are relevant to integration. GR-001 also applies to workload
 and shared network paths in scope. Private endpoints need Standard or higher
 (EH-S08). Microsoft built-in policy definitions exist for Event Hubs
 ([policy reference](https://learn.microsoft.com/en-us/azure/event-hubs/policy-reference)).
-None is mapped or assigned here. Existing ACR (Azure Container Registry) and
-VNet (virtual network) controls are not Event Hubs controls. The
+The [Event Hubs policy inventory](../../../infra/policy-as-code/EventHubs.md)
+maps Checkov, OPA and repository Azure Policy definitions to specific
+namespace properties. Azure Policy assignment and private client reachability
+still need evidence. The
 [guardrail coverage register](../../standards/all-resources/coverage.yaml), entry
 `integration/event-hubs`, records which controls exist and their gaps.
 
