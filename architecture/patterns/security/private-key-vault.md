@@ -479,8 +479,10 @@ Who may lift the lock is your input. For recovery, use the
 - **No Azure test has run.** A
   [test kit](../../../infra/tests/azure/key-vault/README.md) exists. It reads
   back KV-STD-002, 003, 004, 005, 007, 008 and 009 on one throwaway deployment.
-  It does not run the diagnostic-setting module, so KV-STD-011 has no Azure
-  proof. No step or alert here has been tested.
+  A later run on 11 December 2026 also ran the diagnostic-setting module, and
+  14 `AZKVAuditLogs` rows reached the workspace
+  ([evidence](../../../infra/tests/azure/key-vault/evidence-2026-12-11-diagnostics.md)).
+  No alert has been tested.
 - **The lock is not a destroy guard.** We infer `terraform destroy` removes the
   lock before the vault (untested). Reject destroy plans by reading them.
 - **No certificate rotation procedure**, and no rotation automation. Microsoft
