@@ -11,7 +11,7 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Maturity | Guidance. One module creates diagnostic settings and has mock tests. No code exists for alert rules, action groups or the link to the workspace. No policy-as-code exists for diagnostic settings, alert rules or action groups. The workspace has Checkov, OPA and Azure Policy for GR-001 and GR-003, described in the [private workspace pattern](private-log-analytics-workspace.md) |
+| Maturity | Guidance. Diagnostic-setting and workspace modules exist. The [workspace test](../../../infra/tests/azure/log-analytics-workspace/evidence-2026-12-11.md) covers selected settings, lock and drift. There is no integrated alerting deployment. Workspace controls are partial; see the [private workspace pattern](private-log-analytics-workspace.md). |
 | Version | 0.2 |
 | Domain | Management |
 | Owner | Monitoring platform owner (recommended role; not appointed) |
@@ -60,38 +60,42 @@ Illustrative, none tested:
 
 ```mermaid
 flowchart LR
-  resources["External: Azure resources and activity log"]
-  agents["External: agent-monitored machines"]
-  operators["External: operators and workload teams"]
-  settings["External: diagnostic settings and data collection rules"]
-  subgraph subnet["Trust boundary: private endpoint subnet (external, optional)"]
-    pe["External: private endpoint"]
+  subgraph sources["External sources"]
+    res["Azure resource logs"]
+    agent["Agent or application telemetry"]
+    reader["Operator or workload reader"]
   end
-  subgraph monitor["Trust boundary: Azure Monitor service"]
-    law["Not in code: Log Analytics workspace"]
-    alerts["Not in code: alert rules"]
-    actions["Not in code: action groups"]
+  subgraph net["Connected network (external)"]
+    dns["Private DNS"]
+    pe["Private endpoint"]
   end
-  ampls["External: Azure Monitor Private Link Scope"]
-  incident["External: incident tooling"]
-  resources -->|"emit"| settings
-  agents -->|"collect by rule"| settings
-  settings -->|"send"| law
-  operators -->|"query"| law
-  law -->|"evaluated by"| alerts
-  alerts -->|"trigger"| actions
-  actions -->|"notify"| incident
-  agents -.->|"private path"| pe
-  pe -.->|"Private Link"| ampls
-  ampls -.->|"includes"| law
-  classDef notincode stroke-width:4px
-  classDef external stroke-width:1px,stroke-dasharray:5 5
-  class law,alerts,actions notincode
-  class resources,agents,operators,settings,pe,ampls,incident external
+  subgraph svc["Azure Monitor service boundary"]
+    scope["Azure Monitor Private Link Scope"]
+    ws["Log Analytics workspace: module available"]
+    di["Diagnostic settings"]
+    dcr["Data collection rules and endpoints"]
+    alerts["Alert rules and action groups: not built"]
+  end
+  entra["Microsoft Entra ID"]
+  responder["External: incident responder"]
+  res -->|"emit resource logs"| di
+  di -->|"Microsoft service channel"| ws
+  agent -->|"supported private ingestion"| pe
+  reader -->|"approved private query"| pe
+  reader -->|"resolve endpoint names"| dns
+  agent -->|"resolve endpoint names"| dns
+  agent -->|"authenticate where supported"| entra
+  reader -->|"authenticate"| entra
+  pe -->|"Private Link"| scope
+  scope -->|"includes"| ws
+  scope -->|"includes applicable endpoints"| dcr
+  dcr -->|"route collected logs"| ws
+  ws -->|"evaluate selected logs"| alerts
+  alerts -->|"notify"| responder
 ```
 
-Legend: "Not in code" is within the recommended component and is not in source.
-"External" is supplied by someone else. Subgraphs mark trust boundaries.
+Legend: module available does not mean deployed. External dependencies and
+unbuilt alerting are labelled. Subgraphs mark responsibility and network boundaries.
 
 Text description: resources and machines send telemetry through diagnostic
 settings and data collection rules to a workspace. Alert rules evaluate data
@@ -133,8 +137,8 @@ Most resources can send only to a workspace in the
 | --- | --- |
 | Implementation status | Guidance. Code exists for diagnostic settings only |
 | Terraform component | [`infra/terraform/modules/management/diagnostic-setting/`](../../../infra/terraform/modules/management/diagnostic-setting/README.md) creates one diagnostic setting on an existing resource, for a workspace only. The workspace comes from the [Log Analytics workspace module](../../../infra/terraform/modules/management/log-analytics-workspace/README.md). A `monitor/` module for alert rules and action groups is a planned path and does not exist |
-| Version or revision | Gap: nothing is composed or deployed. The module has mock tests for one verified case, Key Vault |
-| Preconfigured baseline | Recommended, not in code: one workspace, role-based access, an alert for daily cap if one is set, an ingestion alert, GR-003 tags |
+| Version or revision | Workspace component and separate diagnostics evidence exist. No complete central monitoring composition or alert-delivery test. |
+| Preconfigured baseline | Workspace module sets selected access, network and tag settings. Role assignments, cap and ingestion alerts, AMPLS and integrated routing remain external. |
 
 ### Deployment entrypoint
 
@@ -151,7 +155,7 @@ validation below are not designed.
 | Access control mode | No value chosen | Resource or workspace permissions; workspace permissions only | Data sensitivity |
 | Action group receivers | Required | Not designed | Alert ownership |
 
-No outputs exist in code. A change to the baseline above needs architecture review.
+The component modules have outputs; no composition-level output contract exists. A change to the baseline above needs architecture review.
 
 ## Implementation variants
 
@@ -249,9 +253,9 @@ change, removal, monitoring, drift review and recovery. No step has been tested.
 
 ## Known limitations
 
-- Code exists for diagnostic settings only. No module for alert rules or action groups,
-  no entrypoint that composes the pattern, no policy controls for diagnostic settings,
-  alert rules or action groups, and no Azure run.
+- Diagnostic-setting and workspace modules and component evidence exist. No
+  alert-rule or action-group module, integrated entrypoint, or end-to-end alert
+  and monitoring test. Workspace controls are partial.
 - AZMON-STD-004 is Excepted only once the operations owner accepts the dated export as an
   interim control and supplies the date by which code replaces it. That acceptance is not
   recorded here, so the line is not met.

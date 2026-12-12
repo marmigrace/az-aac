@@ -5,6 +5,7 @@ These platform reference designs are not verified end-to-end.
 | Document | Maturity | Scope |
 | --- | --- | --- |
 | [Azure Monitor platform](azure-monitor-platform.md) | Guidance | Shared monitoring interfaces, ownership and operating boundaries |
+| [Log Analytics workspace](log-analytics-workspace-platform.md) | Guidance | Log storage, access, private connectivity, retention and recovery; component test recorded |
 | [Azure Backup platform](azure-backup-platform.md) | Guidance | Shared protection and restore interfaces, ownership and operating boundaries |
 | [Azure Site Recovery platform](azure-site-recovery-platform.md) | Guidance | Shared replication and failover interfaces, ownership and operating boundaries |
 | [Network Watcher platform](network-watcher-platform.md) | Guidance | Network monitoring, diagnostics and flow logs |

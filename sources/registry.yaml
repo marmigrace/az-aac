@@ -1155,6 +1155,7 @@ candidates:
       - architecture/standards/log-analytics.md
       - architecture/standards/log-analytics.yaml
       - architecture/reference-architectures/management/azure-monitor-platform.md
+      - architecture/reference-architectures/management/log-analytics-workspace-platform.md
   - url: "https://learn.microsoft.com/azure/azure-monitor/fundamentals/roles-permissions-security"
     cited_in:
       - architecture/reference-architectures/governance/management-groups-subscriptions-platform.md
@@ -1174,6 +1175,7 @@ candidates:
       - architecture/reference-architectures/management/azure-monitor-platform.md
       - architecture/standards/log-analytics.md
       - architecture/standards/log-analytics.yaml
+      - architecture/reference-architectures/management/log-analytics-workspace-platform.md
   - url: "https://learn.microsoft.com/azure/azure-monitor/logs/data-collector-api"
     cited_in:
       - architecture/reference-architectures/management/azure-monitor-platform.md
@@ -1189,12 +1191,14 @@ candidates:
       - architecture/runbooks/log-analytics.md
       - architecture/standards/log-analytics.md
       - architecture/standards/log-analytics.yaml
+      - architecture/reference-architectures/management/log-analytics-workspace-platform.md
   - url: "https://learn.microsoft.com/azure/azure-monitor/logs/delete-workspace"
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/patterns/management/private-log-analytics-workspace.md
       - architecture/standards/log-analytics.md
       - architecture/standards/log-analytics.yaml
+      - architecture/reference-architectures/management/log-analytics-workspace-platform.md
   - url: "https://learn.microsoft.com/azure/azure-monitor/logs/cost-logs"
     cited_in:
       - architecture/standards/log-analytics.md
@@ -1208,6 +1212,7 @@ candidates:
       - architecture/reference-architectures/management/azure-monitor-platform.md
       - architecture/standards/log-analytics.md
       - architecture/standards/log-analytics.yaml
+      - architecture/reference-architectures/management/log-analytics-workspace-platform.md
   - url: "https://learn.microsoft.com/azure/azure-monitor/logs/manage-table-access"
     cited_in:
       - architecture/reference-architectures/management/azure-monitor-platform.md
@@ -1235,6 +1240,7 @@ candidates:
       - architecture/patterns/management/private-log-analytics-workspace.md
       - architecture/reference-architectures/management/azure-monitor-platform.md
       - architecture/standards/azure-monitor.yaml
+      - architecture/reference-architectures/management/log-analytics-workspace-platform.md
   - url: "https://learn.microsoft.com/azure/azure-monitor/logs/workspace-replication"
     cited_in:
       - architecture/standards/log-analytics.md
@@ -4141,6 +4147,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/reliability/reliability-monitor-logs"
     cited_in:
       - architecture/reference-architectures/management/azure-monitor-platform.md
+      - architecture/reference-architectures/management/log-analytics-workspace-platform.md
   - url: "https://learn.microsoft.com/azure/reliability/reliability-nat-gateway"
     cited_in:
       - architecture/reference-architectures/networking/nat-gateway-platform.md
@@ -6519,3 +6526,7 @@ candidates:
     checked_on: 2026-12-12
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-monitor/logs/granular-rbac-log-analytics"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/reference-architectures/management/log-analytics-workspace-platform.md

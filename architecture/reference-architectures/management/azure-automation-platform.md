@@ -479,9 +479,12 @@ a role on a host identity is exposed to whoever compromises that host.
   documents runbook scope for Runbook Operator [RBAC]. The security guidelines
   also recommend runbook-level access control [SEC]. Verify in the target
   tenant.
-- Runbook scoping does not limit who can start runbooks. The role page's
-  runbook-scope script also grants Automation Job Operator at account scope, so
-  those users can start every runbook in the account [RBAC].
+- Runbook-level read permissions alone do not restrict job creation. The role
+  page's example grants Automation Job Operator at account scope, permitting
+  job management for all runbooks [RBAC]. Treat job submission as access to the
+  runbook's privileges. Separate accounts and identities by trust boundary.
+  Test permitted and denied job starts as the actual caller. Do not use the
+  example as proof of per-runbook execution isolation.
 - **Microsoft recommends** least privilege, no wildcard actions and Privileged
   Identity Management (PIM, time-limited role activation) [SEC].
 
@@ -503,6 +506,10 @@ a role on a host identity is exposed to whoever compromises that host.
   State Configuration and agent-based hybrid workers [DLA]. It takes a few
   minutes to apply. See AA-D8. [DLA] does not list extension-based workers as
   affected. Test yours.
+- Prefer authenticated job submission using Azure Resource Manager, the
+  Microsoft alternative to a webhook [DLA]. Give the caller narrow permissions,
+  validate the payload and target scope, and handle duplicate execution.
+  Replace and test every incompatible trigger before disabling local auth.
 - A webhook URL holds a token that starts the runbook with no further
   authentication. Input parameters, including the caller's payload, are logged
   with the job. **Microsoft recommends** not using webhooks for highly
@@ -512,7 +519,10 @@ a role on a host identity is exposed to whoever compromises that host.
   with Reader on the resource group. Do not return webhook URLs or secrets as
   outputs [WH].
 - **Recommended:** keep them out of Terraform outputs too, and save the URL to an
-  approved secret store when you create it.
+  approved secret store when you create it. Treat a leaked URL as a credential
+  incident: disable it, issue a replacement, update approved callers and test
+  that the old URL cannot start a job. Validate the request before privileged
+  actions; keep secrets out of webhook payloads.
 - **Warning:** Terraform stores secret values from configuration, and sensitive
   resource attributes, in state and plan files. Marking a value `sensitive` does
   not remove it [TFS].

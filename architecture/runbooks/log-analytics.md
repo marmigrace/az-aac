@@ -7,9 +7,11 @@ review_by: '2027-03-09'
 
 # Log Analytics workspace operations and recovery
 
-Maturity: guidance. **No step in this runbook has been tested.** A
-[module and example root](../../infra/terraform/modules/management/log-analytics-workspace/README.md)
-exist and pass mock-provider tests, but nothing has been run in Azure. The
+Maturity: guidance. The [11 December Azure test](../../infra/tests/azure/log-analytics-workspace/evidence-2026-12-11.md)
+verified configuration, lock enforcement and drift correction on one workspace.
+The [module](../../infra/terraform/modules/management/log-analytics-workspace/README.md)
+and example root have mock-provider tests. Recovery, retention changes,
+ingestion, query access and alert delivery still require rehearsal. The
 recover, list-deleted and table delete commands and the retention, delete and cap
 behaviour were checked against Microsoft Learn but never run. Anything marked
 unverified is unchecked. Rehearse outside production before relying on it.

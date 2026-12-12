@@ -1,29 +1,33 @@
 flowchart LR
-  resources["External: Azure resources and activity log"]
-  agents["External: agent-monitored machines"]
-  operators["External: operators and workload teams"]
-  settings["External: diagnostic settings and data collection rules"]
-  subgraph subnet["Trust boundary: private endpoint subnet (external, optional)"]
-    pe["External: private endpoint"]
+  subgraph sources["External sources"]
+    res["Azure resource logs"]
+    agent["Agent or application telemetry"]
+    reader["Operator or workload reader"]
   end
-  subgraph monitor["Trust boundary: Azure Monitor service"]
-    law["Not in code: Log Analytics workspace"]
-    alerts["Not in code: alert rules"]
-    actions["Not in code: action groups"]
+  subgraph net["Connected network (external)"]
+    dns["Private DNS"]
+    pe["Private endpoint"]
   end
-  ampls["External: Azure Monitor Private Link Scope"]
-  incident["External: incident tooling"]
-  resources -->|"emit"| settings
-  agents -->|"collect by rule"| settings
-  settings -->|"send"| law
-  operators -->|"query"| law
-  law -->|"evaluated by"| alerts
-  alerts -->|"trigger"| actions
-  actions -->|"notify"| incident
-  agents -.->|"private path"| pe
-  pe -.->|"Private Link"| ampls
-  ampls -.->|"includes"| law
-  classDef notincode stroke-width:4px
-  classDef external stroke-width:1px,stroke-dasharray:5 5
-  class law,alerts,actions notincode
-  class resources,agents,operators,settings,pe,ampls,incident external
+  subgraph svc["Azure Monitor service boundary"]
+    scope["Azure Monitor Private Link Scope"]
+    ws["Log Analytics workspace: module available"]
+    di["Diagnostic settings"]
+    dcr["Data collection rules and endpoints"]
+    alerts["Alert rules and action groups: not built"]
+  end
+  entra["Microsoft Entra ID"]
+  responder["External: incident responder"]
+  res -->|"emit resource logs"| di
+  di -->|"Microsoft service channel"| ws
+  agent -->|"supported private ingestion"| pe
+  reader -->|"approved private query"| pe
+  reader -->|"resolve endpoint names"| dns
+  agent -->|"resolve endpoint names"| dns
+  agent -->|"authenticate where supported"| entra
+  reader -->|"authenticate"| entra
+  pe -->|"Private Link"| scope
+  scope -->|"includes"| ws
+  scope -->|"includes applicable endpoints"| dcr
+  dcr -->|"route collected logs"| ws
+  ws -->|"evaluate selected logs"| alerts
+  alerts -->|"notify"| responder

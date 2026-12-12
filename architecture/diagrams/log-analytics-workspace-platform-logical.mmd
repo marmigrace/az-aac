@@ -1,0 +1,28 @@
+flowchart LR
+  subgraph clients["External workload and operator boundaries"]
+    res["Azure resource"]
+    sender["Supported telemetry sender"]
+    reader["Authorised query client"]
+  end
+  subgraph vnet["Connected virtual network (external)"]
+    dns["Private DNS"]
+    pe["Private endpoint"]
+  end
+  subgraph svc["Azure Monitor managed service boundary"]
+    ampls["Azure Monitor Private Link Scope"]
+    workspace["Log Analytics workspace"]
+    tables["Analytics or Basic tables"]
+  end
+  auth["Microsoft Entra ID"]
+  audit["Optional: approved independent audit or export destination"]
+  res -->|"diagnostic setting via Microsoft channel"| workspace
+  sender -->|"supported private ingestion"| pe
+  reader -->|"private query"| pe
+  sender -->|"resolve endpoint"| dns
+  reader -->|"resolve endpoint"| dns
+  sender -->|"token where supported"| auth
+  reader -->|"authenticate"| auth
+  pe -->|"Private Link"| ampls
+  ampls -->|"includes workspace"| workspace
+  workspace -->|"store logs"| tables
+  workspace -.->|"configured audit or selected export"| audit

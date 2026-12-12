@@ -10,9 +10,11 @@ review_by: 2027-06-08
 ## What this is
 
 This is guidance for a shared monitoring service that platform and workload
-teams use together. You cannot deploy it as a whole. Code exists for diagnostic
-settings only, as one module with mock tests. No code exists for alert rules or
-action groups, and there is no policy control or Azure test. The
+teams use together. The whole platform is not an integrated deployment. The
+diagnostic-setting and Log Analytics workspace modules exist, with component
+evidence. No module exists for alert rules or action groups. See the
+[workspace reference architecture](log-analytics-workspace-platform.md) for
+its tested baseline, partial controls and limits. The
 [standard](../../standards/azure-monitor.md) and the
 [runbook](../../runbooks/azure-monitor.md) cover the same ground, and the runbook is
 untested. Read this if you run that service or send telemetry to it.
@@ -33,8 +35,9 @@ The two workspace types are separate resource types with separate data stores
 [start with one Log Analytics workspace](https://learn.microsoft.com/azure/azure-monitor/logs/workspace-design)
 and split only for a recorded reason. The
 [central monitoring pattern](../../patterns/management/central-monitoring.md)
-lists those reasons. It is a guidance pattern. Code exists for diagnostic settings
-only, with no policy controls or Azure tests. This design does not select or design an Azure Monitor workspace.
+lists those reasons. The pattern is guidance; the workspace component has
+partial controls and recorded Azure evidence, not end-to-end monitoring proof.
+This design does not select or design an Azure Monitor workspace.
 
 ## Start here
 
@@ -135,7 +138,7 @@ guidance, not proof of enforcement.
 | SRC-001 | [Programme](../../../COVERAGE.md) and public-safe task request | Programme agreed 2026-12-08. The request is not a versioned requirements record. |
 | SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository source. Check applicability to paths and resources. |
 | SRC-003 | [Azure Monitor overview](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/overview) | Checked by the author on 2026-12-08, with no independent design review recorded. Covers collection, logs, metrics and the two workspace types. |
-| SRC-004 | [Management patterns](../../patterns/management/README.md) | The [central monitoring pattern](../../patterns/management/central-monitoring.md) is guidance. Code exists for diagnostic settings only, with no controls or Azure tests. |
+| SRC-004 | [Management patterns](../../patterns/management/README.md) | Central monitoring is guidance. Diagnostic-setting and workspace modules exist; workspace component evidence is linked in the [workspace design](log-analytics-workspace-platform.md). |
 | SRC-005 | [HTTP Data Collector API](https://learn.microsoft.com/en-us/azure/azure-monitor/logs/data-collector-api) | Checked 2026-12-08. Covers end of support and lack of Private Link Scope support. |
 
 The pattern named in the table below is the
@@ -155,16 +158,50 @@ The [traceability records](#appendix-traceability-records) are at the end.
 
 ### Topology and flows
 
-**Diagram placeholder:** create a logical context view. When placement is
-agreed, create a separate deployment view. Show:
+**Azure Monitor logical view.** Guidance, 12 December 2026. Service-managed
+diagnostic delivery is separate from client ingestion and query paths.
+[Editable source](../../diagrams/azure-monitor-platform-logical.mmd).
+Visual inspection is outstanding.
 
-- recommended platform and external boundaries
-- regions and identities
-- collection, query, alert and control flows
-- network dependencies and trust transitions.
+```mermaid
+flowchart LR
+  subgraph sources["External sources"]
+    res["Azure resource logs"]
+    agent["Agent or application telemetry"]
+    reader["Operator or workload reader"]
+  end
+  subgraph net["Connected network (external)"]
+    dns["Private DNS"]
+    pe["Private endpoint"]
+  end
+  subgraph svc["Azure Monitor service boundary"]
+    scope["Azure Monitor Private Link Scope"]
+    ws["Log Analytics workspace: module available"]
+    di["Diagnostic settings"]
+    dcr["Data collection rules and endpoints"]
+    alerts["Alert rules and action groups: not built"]
+  end
+  entra["Microsoft Entra ID"]
+  responder["External: incident responder"]
+  res -->|"emit resource logs"| di
+  di -->|"Microsoft service channel"| ws
+  agent -->|"supported private ingestion"| pe
+  reader -->|"approved private query"| pe
+  reader -->|"resolve endpoint names"| dns
+  agent -->|"resolve endpoint names"| dns
+  agent -->|"authenticate where supported"| entra
+  reader -->|"authenticate"| entra
+  pe -->|"Private Link"| scope
+  scope -->|"includes"| ws
+  scope -->|"includes applicable endpoints"| dcr
+  dcr -->|"route collected logs"| ws
+  ws -->|"evaluate selected logs"| alerts
+  alerts -->|"notify"| responder
+```
 
-Editable source and render are pending. There is no evidence of a diagram or a
-deployment. The pattern has its own logical diagram.
+A workspace and diagnostic settings can be built separately. The adopter
+supplies identity, network and collection prerequisites, and alert delivery.
+The view does not imply every Azure Monitor feature uses Private Link.
 
 Recommended logical flow, not an implementation:
 
@@ -308,10 +345,16 @@ reader can access. Grant the least access that does the job
 
 | Option | Use it when | Watch for |
 | --- | --- | --- |
-| Resource-context access, with access control mode **Use resource or workspace permissions** | Resource owners should see logs for their own resources. Recommended starting point. | Anyone with read access to a resource can see its logs. Resource-context queries cover Analytics plan tables only. |
+| Resource-context access, with access control mode **Use resource or workspace permissions** | Resource owners are authorised to see their associated logs. | Resource read permissions can grant access to associated logs, ignoring workspace conditions in resource context. Only Analytics tables support resource-context queries. The private workspace defaults to Require workspace permissions. |
 | **Require workspace permissions** | Resource read access must not grant log access | You must grant each reader access to the workspace or tables. |
 | [Table-level access](https://learn.microsoft.com/azure/azure-monitor/logs/manage-table-access) | Some tables hold sensitive data | Microsoft recommends protected tables (preview) or granular role-based access control. Granular conditions are ignored for resource-context queries unless the mode requires workspace permissions. The standard Reader and Contributor roles override table-level role assignments and granular conditions. They do not open protected tables. |
 | Workspace-wide read | Central operators need all data | It exposes all consumers' data. |
+
+Do not assume that a query condition isolates sensitive shared logs. The
+[workspace access decision](log-analytics-workspace-platform.md#identity-and-data-access)
+explains the baseline and conflicting Microsoft wording. Test both query
+contexts, inherited roles and exported data. Use separate workspaces where
+isolation cannot be demonstrated.
 
 ### Private connectivity
 
@@ -373,7 +416,10 @@ Verify current options and prices, then record each choice:
 routine cost control. When reached, it stops collection of billable data in
 Analytics and Basic tables, security data included. Auxiliary tables are not
 capped. Alerts and security monitoring can go blind. Data collected above the
-cap is still billed. If you set a cap, alert when it is reached.
+cap is still billed. For workspace-based Application Insights, the lower of
+its own and the workspace cap applies. Alert before the cap and on collection
+silence through an independently monitored path. Do not let a quiet workspace
+appear healthy.
 
 ### Resilience options
 
@@ -417,7 +463,7 @@ must produce a threat model and risk acceptance. All owners are unassigned.
 
 | Requirements | Pattern and readiness | Platform fit and gap |
 | --- | --- | --- |
-| MON-REQ-001–005 | [Central monitoring](../../patterns/management/central-monitoring.md), guidance: code for diagnostic settings only, no controls or Azure tests | Covers a baseline workspace and alerting. Application Insights, Azure Monitor workspaces and private link are not designed. Constraints, tests and owners are still needed. |
+| MON-REQ-001–005 | [Central monitoring](../../patterns/management/central-monitoring.md) and [private workspace](../../patterns/management/private-log-analytics-workspace.md) | Workspace component is buildable with partial controls and recorded Azure evidence; alert rules, action groups and AMPLS composition remain unimplemented. |
 | MON-REQ-002 | [Network guidance](../../reference-architectures/networking/hub-spoke-landing-zone.md), design. ADR-0001 is Recommended. | Dependency only, not a selected or verified Monitor endpoint pattern. Service support and DNS need validation. |
 
 ## Well-Architected Framework and evidence
@@ -467,33 +513,27 @@ inputs the adopting organisation supplies.
 1. Run a query in the workspace for the new source. It works when that source's
    records appear.
 2. Sign in as a user who should not see the data, then run the same query. It
-   works when no data returns. In the default access control mode, this user
-   must also have no read access to the resource.
+   works when a positive control confirms the test record exists and the
+   unauthorised caller cannot retrieve it. Test both contexts and inherited
+   permissions; empty results alone do not prove the access boundary.
 3. Trigger a test condition for the alert. It works when the named responder
    receives the notification.
 
 ## Deployment and guardrails
 
-The
-[diagnostic-setting module](../../../infra/terraform/modules/management/diagnostic-setting/README.md)
-exists and has mock tests. No runnable root is identified. The
-`management/monitor/` path, for alert rules and action groups only, is planned and does
-not exist. The
-[reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md)
-is scaffolding only.
-
-Engineering must agree versions, region, inputs, identity, backend and state
-ownership, access, recovery and transition. Modules must remain flat and
-independent. Compose across domains only in the reference landing zone.
-A Terraform root must not bypass that boundary.
+The [diagnostic-setting module](../../../infra/terraform/modules/management/diagnostic-setting/README.md)
+and [Log Analytics workspace module](../../../infra/terraform/modules/management/log-analytics-workspace/README.md)
+exist. The workspace has an example root and [11 December workspace test](../../../infra/tests/azure/log-analytics-workspace/evidence-2026-12-11.md). Individual
+diagnostic paths have separate test records. There is no integrated monitor
+root, alert-rule module or action-group module. The adopter supplies placement,
+state, identity, and collection and response paths.
 
 | Requirements | Pattern and component | Root, inputs and evidence |
 | --- | --- | --- |
-| MON-REQ-001–005 | [Guidance pattern](../../patterns/management/central-monitoring.md): Terraform for diagnostic settings only, no controls or Azure tests. Component: the diagnostic-setting module. None for alert rules or action groups. | Root and versions missing. Source inventory, region, access, retention, routing and cost inputs TBD. No test result or deployment. Engineering owner. |
+| MON-REQ-001–005 | [Central monitoring](../../patterns/management/central-monitoring.md) and [workspace design](log-analytics-workspace-platform.md) | [Workspace example](../../../infra/terraform/examples/log-analytics-workspace/README.md) and component evidence; integrated alert delivery and workload monitoring remain unverified. |
 
-The [control inventory](../../../infra/policy-as-code/README.md) lists partial
-controls for other services only. No listed control covers Azure Monitor. File
-existence does not demonstrate equivalent coverage or live enforcement.
+The [control inventory](../../../infra/policy-as-code/README.md) records partial
+workspace controls, not platform-wide enforcement.
 
 | Requirement and guardrail | Checkov | OPA and unit tests | Azure Policy and assignment | Coverage and owner |
 | --- | --- | --- | --- | --- |
@@ -501,8 +541,8 @@ existence does not demonstrate equivalent coverage or live enforcement.
 | MON-REQ-002, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md): encryption and transport | Monitor-specific check missing | Policy and tests missing | No definition or assignment | Service encryption, endpoint and key evidence missing. Security and policy owners. |
 | MON-REQ-004, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md): taggable resources | Monitor-specific check missing | Policy and tests missing | No definition or assignment | Tag support, values and attribution unverified. Finance and policy owners. |
 
-OPA is Open Policy Agent. No local control test command, result, revision or
-live assignment evidence is available for this design. Coordinate control
+OPA is Open Policy Agent. No end-to-end control test or live policy assignment
+is evidenced by the workspace component run. Coordinate control
 implementation with the repository owner and engineering. Do not infer
 enforcement.
 
@@ -544,9 +584,9 @@ them. No gate or reviewer acceptance has been agreed.
 | MON-OPEN-001 | MON-REQ-001/003 | Contract, owners, objectives and retention missing, so adoption cannot be assessed. | Platform and consumer owners: agree criteria and service expectations. Date TBD. | Open |
 | MON-OPEN-002 | MON-DEC-001/002/006 | Workspace layout, region, data boundaries, endpoint support and limits unverified for this estate. | Architecture and evidence-verifier: check current Microsoft sources and document choices. Date TBD. | Open |
 | MON-OPEN-003 | MON-REQ-002/005 | Threat model, lifecycle controls and risk acceptance missing. | Security and policy owners: assess and test. Date TBD. | Open |
-| MON-OPEN-004 | MON-REQ-001–005 | The [guidance pattern](../../patterns/management/central-monitoring.md) has Terraform for diagnostic settings only, and no controls or Azure tests. Root, state and run evidence are absent. The [runbook](../../runbooks/azure-monitor.md) exists and is untested. | Repository owner to coordinate engineering and operations. Date TBD. | Open |
+| MON-OPEN-004 | MON-REQ-001–005 | Workspace and diagnostic-setting components exist. Integrated root, alerts, action groups, AMPLS and operating evidence remain missing. | Repository owner to coordinate engineering and operations. Date TBD. | Open |
 | MON-OPEN-005 | MON-REQ-004 | Usage, pricing, budget and attribution unknown. | Platform and finance owners: estimate and reconcile. Date TBD. | Open |
-| MON-OPEN-006 | MON-REQ-005 | Diagram, shared traceability model, gate decisions and reviewer acceptance absent. | Repository owner: agree model and arrange views. Reviewers record evidence. Date TBD. | Open |
+| MON-OPEN-006 | MON-REQ-005 | Logical view available; native drawing visual review, shared traceability and reviewer acceptance outstanding. | Repository owner and reviewers. | Open |
 
 ## Related artefacts and sources
 
@@ -570,9 +610,9 @@ them. No gate or reviewer acceptance has been agreed.
 | Record | Version, provenance and source of truth | Related IDs and owner action |
 | --- | --- | --- |
 | Requirements and MON-DEC-001–007 | This design v0.1, from the request and repository sources above. Enterprise source of truth unverified. | MON-REQ-001–005. Platform owner to agree criteria and decision authority. |
-| Pattern and component | SRC-004. The [guidance pattern](../../patterns/management/central-monitoring.md) has Terraform for diagnostic settings only, and no controls or Azure tests. The diagnostic-setting module exists with mock tests. No module exists for alert rules or action groups. | MON-REQ-001–005. Engineering to define scope and revision. |
+| Pattern and component | SRC-004. Central monitoring, workspace and diagnostic-setting components exist; alert-rule and action-group modules are missing. | MON-REQ-001–005. Engineering to confirm revision and integration. |
 | Guardrails and controls | SRC-002 files, working-tree revision unverified. [Control inventory](../../../infra/policy-as-code/README.md). | MON-REQ-002, 004–005. Policy owner to establish applicable coverage. |
-| Deployment, tests and evidence | No Monitor root, test revision or results identified. The [landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold. | MON-REQ-001–005. Engineering and operations to supply evidence. |
+| Deployment, tests and evidence | [11 December workspace test](../../../infra/tests/azure/log-analytics-workspace/evidence-2026-12-11.md) covers only a workspace configuration, lock and drift. No integrated monitoring deployment result. | MON-REQ-001–005. Engineering and operations to supply integration evidence. |
 
 No shared machine-readable traceability model, or agreed single record across
 artefacts, was identified. The repository owner must confirm provenance,

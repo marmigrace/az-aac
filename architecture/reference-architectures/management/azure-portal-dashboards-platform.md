@@ -317,7 +317,12 @@ Viewers also need the appropriate permissions on the resources behind each tile
 resource or data owner chooses them (PD-OPEN-001).
 
 Review inherited subscription access. It is often wider than the intended
-editor list.
+editor list. Dashboard and tile-data permissions are separate. Do not grant
+workspace-wide Reader or Log Analytics Reader merely to make a tile visible.
+Test a dashboard-only reader, an authorised data reader and an unauthorised
+user. Distinguish access errors, no data and valid data; a blank tile is not a
+healthy signal. Apply the [workspace access design](log-analytics-workspace-platform.md#identity-and-data-access)
+to sensitive logs and review both dashboard JSON and tile queries.
 
 ### Content and Markdown
 
