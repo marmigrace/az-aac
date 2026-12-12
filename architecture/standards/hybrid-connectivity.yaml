@@ -16,6 +16,9 @@ requirements:
     verify: "Review address plan, advertised and accepted prefixes and exceptions."
     basis: "our-choice"
     waf: ["SE:04","SE:06","PE:02"]
+    proven_by:
+      - architecture/patterns/networking/hybrid-standard.md
+      - architecture/runbooks/hybrid-connectivity.md
     gap: "Scope: Site-to-site VPN Gateway and ExpressRoute private peering. Virtual WAN-managed hub routing belongs to the Virtual WAN standard. Sampled source review only. Full factual review, independent acceptance and implementation verification remain open."
   - id: HYC-STD-002
     topic: "network"
@@ -25,6 +28,9 @@ requirements:
     verify: "Test allowed, denied, alternate and return paths from both sides."
     basis: "our-choice"
     waf: ["SE:06","RE:02"]
+    proven_by:
+      - architecture/patterns/networking/hybrid-standard.md
+      - architecture/runbooks/hybrid-connectivity.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: HYC-STD-003
     topic: "network"
@@ -35,6 +41,9 @@ requirements:
     basis: "our-choice"
     waf: ["SE:06","RE:03"]
     when: "A backup transport is deployed."
+    proven_by:
+      - architecture/patterns/networking/hybrid-standard.md
+      - architecture/runbooks/hybrid-connectivity.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: HYC-STD-004
     topic: "identity"
@@ -44,6 +53,9 @@ requirements:
     verify: "Review assignments and provider handover permissions."
     basis: "our-choice"
     waf: ["SE:05"]
+    proven_by:
+      - architecture/patterns/networking/hybrid-standard.md
+      - architecture/runbooks/hybrid-connectivity.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: HYC-STD-005
     topic: "encryption"
@@ -55,6 +67,9 @@ requirements:
     waf: ["SE:07"]
     source: "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-about-encryption"
     exception: "An approved GR-002 exception names the unencrypted segment, data classification, compensating control and expiry."
+    proven_by:
+      - architecture/patterns/networking/hybrid-standard.md
+      - architecture/runbooks/hybrid-connectivity.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: HYC-STD-006
     topic: "encryption"
@@ -65,6 +80,9 @@ requirements:
     basis: "our-choice"
     waf: ["SE:07","SE:09"]
     when: "The transport uses shared keys or certificates."
+    proven_by:
+      - architecture/patterns/networking/hybrid-standard.md
+      - architecture/runbooks/hybrid-connectivity.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: HYC-STD-007
     topic: "resilience"
@@ -75,6 +93,9 @@ requirements:
     basis: "our-choice"
     waf: ["RE:03","RE:04"]
     source: "https://learn.microsoft.com/en-us/azure/expressroute/designing-for-disaster-recovery-with-expressroute-privatepeering"
+    proven_by:
+      - architecture/patterns/networking/hybrid-standard.md
+      - architecture/runbooks/hybrid-connectivity.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: HYC-STD-008
     topic: "resilience"
@@ -86,7 +107,12 @@ requirements:
     waf: ["RE:04"]
     source: "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-highlyavailable"
     when: "Site-to-site VPN carries a service with a failover target."
-    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+    proven_by:
+      - architecture/patterns/networking/hybrid-standard.md
+      - architecture/runbooks/hybrid-connectivity.md
+      - infra/terraform/modules/networking/hybrid-connectivity/tests/baseline.tftest.hcl
+    set_by: infra/terraform/modules/networking/hybrid-connectivity
+    gap: "The plan checks two gateway interfaces. Verify address zones, peer capabilities and path recovery under load."
   - id: HYC-STD-009
     topic: "resilience"
     level: "must"
@@ -96,6 +122,9 @@ requirements:
     basis: "our-choice"
     waf: ["RE:05","PE:02"]
     source: "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-vpngateways"
+    proven_by:
+      - architecture/patterns/networking/hybrid-standard.md
+      - architecture/runbooks/hybrid-connectivity.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: HYC-STD-010
     topic: "recovery"
@@ -106,6 +135,9 @@ requirements:
     basis: "our-choice"
     waf: ["RE:09","RE:08"]
     when: "A redundant or backup path is part of the design."
+    proven_by:
+      - architecture/patterns/networking/hybrid-standard.md
+      - architecture/runbooks/hybrid-connectivity.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: HYC-STD-011
     topic: "monitoring"
@@ -115,6 +147,9 @@ requirements:
     verify: "Verify applicable circuit, gateway, tunnel and route signals and test escalation."
     basis: "our-choice"
     waf: ["OE:07","RE:10"]
+    proven_by:
+      - architecture/patterns/networking/hybrid-standard.md
+      - architecture/runbooks/hybrid-connectivity.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: HYC-STD-012
     topic: "threat"
@@ -124,6 +159,9 @@ requirements:
     verify: "Test a change alert and its investigation procedure."
     basis: "our-choice"
     waf: ["SE:10","OE:07"]
+    proven_by:
+      - architecture/patterns/networking/hybrid-standard.md
+      - architecture/runbooks/hybrid-connectivity.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: HYC-STD-013
     topic: "lifecycle"
@@ -133,6 +171,9 @@ requirements:
     verify: "Record current support and migration plans for affected components."
     basis: "our-choice"
     waf: ["OE:11","RE:03"]
+    proven_by:
+      - architecture/patterns/networking/hybrid-standard.md
+      - architecture/runbooks/hybrid-connectivity.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: HYC-STD-014
     topic: "change"
@@ -142,6 +183,9 @@ requirements:
     verify: "Inspect saved configuration, approval, rollback trigger and traffic tests."
     basis: "our-choice"
     waf: ["OE:11","RE:09"]
+    proven_by:
+      - architecture/patterns/networking/hybrid-standard.md
+      - architecture/runbooks/hybrid-connectivity.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: HYC-STD-015
     topic: "cost"
@@ -151,4 +195,7 @@ requirements:
     verify: "Reconcile gateway costs, throughput, redundancy and allocation with the business case."
     basis: "our-choice"
     waf: ["CO:02","CO:03","PE:02"]
+    proven_by:
+      - architecture/patterns/networking/hybrid-standard.md
+      - architecture/runbooks/hybrid-connectivity.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."

@@ -6,15 +6,15 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 
 `planned` means the menu has the item, but its pattern is not written.
 
-**75 entries:** 16 with a pattern doc, 8 with a Terraform root, 2 with component examples only, 59 planned.
+**75 entries:** 22 with a pattern doc, 14 with a Terraform root, 2 with component examples only, 53 planned.
 
 ## AI
 
 | I need | Name | Reference architecture | Pattern doc | Terraform | Maturity |
 | --- | --- | --- | --- | --- | --- |
-| A shared platform for AI models and agents | [`ai-foundry-standard`](#ai-foundry-standard) | [Yes](reference-architectures/ai/microsoft-foundry-platform.md) | No | No | planned |
-| To index content and let applications search it | [`ai-search-standard`](#ai-search-standard) | [Yes](reference-architectures/ai/azure-ai-search-platform.md) | No | No | planned |
-| To control team access to AI models centrally | [`ai-gateway-standard`](#ai-gateway-standard) | [Yes](reference-architectures/ai/azure-ai-gateway-platform.md) | No | No | planned |
+| To prepare a Foundry account and project | [`ai-foundry-standard`](#ai-foundry-standard) | [Yes](reference-architectures/ai/microsoft-foundry-platform.md) | [Yes](patterns/ai/foundry-standard.md) | [Yes](../infra/terraform/examples/microsoft-foundry/README.md) | guidance |
+| To run a private search service for direct indexing | [`ai-search-standard`](#ai-search-standard) | [Yes](reference-architectures/ai/azure-ai-search-platform.md) | [Yes](patterns/ai/search-standard.md) | [Yes](../infra/terraform/examples/ai-search/README.md) | guidance |
+| To control access to one model through an existing API | [`ai-gateway-standard`](#ai-gateway-standard) | [Yes](reference-architectures/ai/azure-ai-gateway-platform.md) | [Yes](patterns/ai/gateway-standard.md) | [Yes](../infra/terraform/examples/ai-gateway/README.md) | guidance |
 | To offer prebuilt AI APIs such as speech, translation and document reading | [`ai-services-standard`](#ai-services-standard) | [Yes](reference-architectures/ai/azure-ai-services-platform.md) | No | No | planned |
 
 ## Compute
@@ -25,7 +25,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 | To run short-lived code when events happen | [`compute-functions-standard`](#compute-functions-standard) | [Yes](reference-architectures/compute/azure-functions-platform.md) | No | No | planned |
 | To run a server with operating system control | [`compute-vm-standard`](#compute-vm-standard) | [Yes](reference-architectures/compute/azure-virtual-machine-platform.md) | No | No | planned |
 | A group of virtual machines that scales together | [`compute-vmss-standard`](#compute-vmss-standard) | [Yes](reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md) | No | No | planned |
-| To give people remote desktops or applications | [`compute-virtualdesktop-standard`](#compute-virtualdesktop-standard) | [Yes](reference-architectures/compute/azure-virtual-desktop-platform.md) | No | No | planned |
+| To prepare pooled virtual desktops | [`compute-virtualdesktop-standard`](#compute-virtualdesktop-standard) | [Yes](reference-architectures/compute/azure-virtual-desktop-platform.md) | [Yes](patterns/compute/virtualdesktop-standard.md) | [Yes](../infra/terraform/examples/virtual-desktop/README.md) | guidance |
 | To run large batch or high-performance computing jobs | [`compute-batch-standard`](#compute-batch-standard) | [Yes](reference-architectures/compute/azure-batch-platform.md) | No | No | planned |
 | To manage servers that run outside Azure | [`compute-arcservers-standard`](#compute-arcservers-standard) | [Yes](reference-architectures/compute/azure-arc-enabled-servers-platform.md) | No | No | planned |
 | To build and publish virtual machine images for several teams | [`compute-imagebuilder-standard`](#compute-imagebuilder-standard) | [Yes](reference-architectures/compute/azure-vm-image-builder-platform.md) | No | No | planned |
@@ -110,8 +110,8 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 | To share connectivity services across separately managed networks | [`networking-hubspoke-standard`](#networking-hubspoke-standard) | [Yes](reference-architectures/networking/hub-spoke-platform.md) | [Yes](patterns/networking/hub-spoke-platform.md) | No | guidance |
 | To inspect traffic between two workload spokes | [`networking-firewall-standard`](#networking-firewall-standard) | [Yes](reference-architectures/networking/network-security-inspection-platform.md) | [Yes](patterns/networking/firewall-standard.md) | [network-security-group](../infra/terraform/examples/network-security-group/README.md), [route-table](../infra/terraform/examples/route-table/README.md), [firewall-policy](../infra/terraform/examples/firewall-policy/README.md), [azure-firewall](../infra/terraform/examples/azure-firewall/README.md) | guidance |
 | To reach Azure services privately with working DNS | [`networking-privatelink-standard`](#networking-privatelink-standard) | [Yes](reference-architectures/networking/private-service-connectivity-platform.md) | [Yes](patterns/networking/privatelink-standard.md) | [private-dns-zone](../infra/terraform/examples/private-dns-zone/README.md), [private-endpoint](../infra/terraform/examples/private-endpoint/README.md) | guidance |
-| To connect external networks to Azure | [`networking-hybrid-standard`](#networking-hybrid-standard) | [Yes](reference-architectures/networking/hybrid-connectivity-platform.md) | No | No | planned |
-| To route global web traffic to my origins | [`networking-edge-global`](#networking-edge-global) | [Yes](reference-architectures/networking/edge-connectivity-traffic-management-platform.md) | No | No | planned |
+| To prepare a redundant VPN gateway for one site | [`networking-hybrid-standard`](#networking-hybrid-standard) | [Yes](reference-architectures/networking/hybrid-connectivity-platform.md) | [Yes](patterns/networking/hybrid-standard.md) | [Yes](../infra/terraform/examples/hybrid-connectivity/README.md) | guidance |
+| To direct DNS clients to a primary or standby site | [`networking-edge-global`](#networking-edge-global) | [Yes](reference-architectures/networking/edge-connectivity-traffic-management-platform.md) | [Yes](patterns/networking/edge-global.md) | [Yes](../infra/terraform/examples/edge-traffic-management/README.md) | guidance |
 | To balance traffic across backends within one region | [`networking-loadbalancing-regional`](#networking-loadbalancing-regional) | [Yes](reference-architectures/networking/regional-traffic-management-platform.md) | No | No | planned |
 | To administer VMs without giving them public IPs | [`networking-bastion-standard`](#networking-bastion-standard) | [Yes](reference-architectures/networking/azure-bastion-platform.md) | No | No | planned |
 | To give private subnets predictable outbound internet access | [`networking-natgateway-standard`](#networking-natgateway-standard) | [Yes](reference-architectures/networking/nat-gateway-platform.md) | No | No | planned |
@@ -132,32 +132,32 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 
 ### ai-foundry-standard
 
-- **Architectural context:** A governed AI service for application teams, relying on enterprise identity, network, data and monitoring services.
-- **Problem it solves:** It gives eligible teams a governed way to use model, agent and project capabilities.
-- **When to apply:** Use for teams needing a shared AI capability with agreed identity, data and operating boundaries.
-- **When not to apply:** Consider a separate or isolated service where teams cannot meet the shared contract or need different residency, safety or isolation.
-- **You supply:** Not defined yet
-- **Notes:** Retired models return 410 Gone, and provisioned deployments are not upgraded automatically. Global deployment types may process prompts in any Azure region.
+- **Architectural context:** A private AIServices account with a project and separate system identities.
+- **Problem it solves:** Separates project setup from chargeable model deployment.
+- **When to apply:** The owner can verify private access, role inheritance and the processing boundary.
+- **When not to apply:** An agent, a legacy hub or a provisioned deployment is required.
+- **You supply:** location, model, name, project_name, resource_group_name, subscription_id, tags
+- **Notes:** Leave model unset unless separately approved. Check instant access, geography, version support, quota and safety before inference.
 - **Source:** <https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirements>, <https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types>
 
 ### ai-search-standard
 
-- **Architectural context:** A governed index and query service between data producers and consuming applications.
-- **Problem it solves:** It provides search with clear producer, consumer and operator boundaries.
-- **When to apply:** Consider for independently managed indexes where data owners can define classification, permitted content and access.
-- **When not to apply:** Assess alternatives where required isolation, residency, query capability or data handling cannot be demonstrated.
-- **You supply:** Not defined yet
-- **Notes:** There is no built-in backup and index deletion cannot be undone, so keep source data or a tested export. The Serverless pricing model cannot migrate to or from other tiers.
+- **Architectural context:** A Standard S1 service with managed identity, public access disabled and client key authentication off.
+- **Problem it solves:** Separates search capacity from producer and consumer access to indexes.
+- **When to apply:** The producer can rebuild the index from retained data and use push ingestion.
+- **When not to apply:** The design needs a managed indexer, agentic retrieval or a different service tier.
+- **You supply:** location, name, partitions, replicas, resource_group_name, subscription_id, tags
+- **Notes:** Supply private access and grants separately. Test allowed results, denials and a rebuild with synthetic records.
 - **Source:** <https://learn.microsoft.com/en-us/azure/reliability/reliability-foundry-iq>, <https://learn.microsoft.com/en-us/azure/search/search-sku-tier>
 
 ### ai-gateway-standard
 
-- **Architectural context:** AI capabilities of Azure API Management between consumers and model providers, not a separate service.
-- **Problem it solves:** It gives a common control point for provider access, token usage, data handling and monitoring.
-- **When to apply:** Consider for teams needing controlled access to approved model endpoints through a common gateway.
-- **When not to apply:** It is not a model host, application, agent orchestrator or safety certification.
-- **You supply:** Not defined yet
-- **Notes:** Classic tier analytics dashboard and reports retire on 15 March 2027. The token limit policy counts per gateway and can be exceeded, so it is not a spend cap.
+- **Architectural context:** An API-level policy for one isolated POST operation on an existing internal API Management service.
+- **Problem it solves:** Authenticates one client, limits calls and routes to one approved deployment with managed identity.
+- **When to apply:** The owner can isolate the API and check inherited behaviour and diagnostic settings.
+- **When not to apply:** An existing API policy must be retained, several clients share the operation or token spend needs a hard cap.
+- **You supply:** api_management_id, api_name, api_version, audience, backend_host, calls_per_day, calls_per_minute, client_id, deployment_name, subscription_id, tenant_id
+- **Notes:** Supply the parent service ID, API and model endpoint. The policy creates none of them. Check direct model denial and logging separately.
 - **Source:** <https://learn.microsoft.com/en-us/azure/api-management/genai-gateway-capabilities>, <https://learn.microsoft.com/en-us/azure/api-management/llm-token-limit-policy>
 
 ### ai-services-standard
@@ -212,12 +212,12 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 
 ### compute-virtualdesktop-standard
 
-- **Architectural context:** A governed service for delivering virtual desktops and applications. Identity, client devices, profile storage, networking and monitoring are external dependencies.
-- **Problem it solves:** It sets a common access, session host and lifecycle contract for remote desktop users.
-- **When to apply:** Remote access to virtual desktops or applications is needed, and licensing, client, identity, network, region and operations requirements can be met.
-- **When not to apply:** A virtual desktop service is unnecessary and a virtual machine or physical endpoint would do. It is not a general replacement for VM or container hosting.
-- **You supply:** Not defined yet
-- **Notes:** Azure Virtual Desktop (classic) was retired on 30 September 2026, so remediate any remaining classic estate urgently. The Windows MSI Remote Desktop client reached end of support on 27 March 2026 for public cloud, so require Windows App.
+- **Architectural context:** A private pool, workspace, desktop group and association for supplied session hosts.
+- **Problem it solves:** Separates desktop control-plane ownership from the host image, network, profiles and identity.
+- **When to apply:** The host owner supplies compatible virtual machines and capacity during one host outage.
+- **When not to apply:** Personal desktops, RemoteApp or automated host provisioning are required.
+- **You supply:** host_subnet_id, location, max_sessions, name, required_sessions, resource_group_name, session_host_ids, subscription_id, tags
+- **Notes:** Host registration, private endpoints, discovery, user access and profile recovery need separate evidence.
 - **Source:** <https://learn.microsoft.com/en-us/azure/virtual-desktop/overview>, <https://learn.microsoft.com/en-us/previous-versions/remote-desktop-client/whats-new-windows>
 
 ### compute-batch-standard
@@ -762,22 +762,22 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 
 ### networking-hybrid-standard
 
-- **Architectural context:** A shared VPN or ExpressRoute interface between external networks and Azure consumer networks.
-- **Problem it solves:** It provides an agreed path, with route, flow and ownership hand-offs, between external networks and Azure.
-- **When to apply:** A consumer needs an approved external path and provider and platform teams can operate it.
-- **When not to apply:** Workloads are isolated and have no approved need for external connectivity.
-- **You supply:** Not defined yet
-- **Notes:** Microsoft lists VPN Gateway legacy SKU retirement in June 2026, non-AZ SKU retirement in September 2026 and Linux VPN client retirement on 31 August 2026. ExpressRoute traffic is not encrypted by default.
+- **Architectural context:** An active-active VPN gateway on a supplied hub subnet with two public addresses.
+- **Problem it solves:** Provides the Azure gateway boundary for a separately authorised site connection.
+- **When to apply:** The hub and site owners agree both paths, capacity and failover responsibilities.
+- **When not to apply:** A managed WAN hub, a circuit or a complete connection is required.
+- **You supply:** gateway_subnet_id, location, name, public_ip_ids, resource_group_name, subscription_id, tags
+- **Notes:** The example creates no peer, tunnel, connection, route or ExpressRoute circuit. Confirm both paths separately.
 - **Source:** <https://learn.microsoft.com/en-us/azure/vpn-gateway/whats-new>, <https://learn.microsoft.com/en-us/azure/expressroute/expressroute-about-encryption>
 
 ### networking-edge-global
 
-- **Architectural context:** A shared global edge between clients and consumer origins, with Front Door or Traffic Manager as candidates.
-- **Problem it solves:** It provides a controlled, observable way to expose and manage traffic across the edge-to-origin boundary.
-- **When to apply:** HTTP traffic is globally distributed. Traffic Manager is a DNS-based candidate where a reverse proxy is not the fit.
-- **When not to apply:** Traffic is regional only, or uses other protocols that need separate assessment.
-- **You supply:** Not defined yet
-- **Notes:** Front Door (classic) retires on 31 March 2027, so use Standard or Premium. Managed WAF rule sets are not available in Standard, and private origins need Premium.
+- **Architectural context:** A Traffic Manager priority profile selects between two owner-approved public HTTPS sites.
+- **Problem it solves:** Redirects new DNS lookups when a health probe fails. Clients connect directly to the selected site.
+- **When to apply:** Both sites can enforce their own access, certificate and cache controls.
+- **When not to apply:** A reverse proxy, origin isolation or inline inspection is required.
+- **You supply:** endpoints, name, probe_path, resource_group_name, subscription_id, tags
+- **Notes:** The profile can generate probes before any DNS cutover. Allow for cached answers and test degraded sites.
 - **Source:** <https://learn.microsoft.com/en-us/azure/frontdoor/front-door-overview>, <https://learn.microsoft.com/en-us/azure/frontdoor/classic-retirement-faq>
 
 ### networking-loadbalancing-regional

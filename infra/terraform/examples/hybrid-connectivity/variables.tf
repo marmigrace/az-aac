@@ -37,6 +37,14 @@ variable "subscription_id" {
     condition     = can(regex("(?i)^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", var.subscription_id))
     error_message = "Provide a subscription ID in GUID format."
   }
+
+  validation {
+    condition = alltrue([
+      for id in concat([var.gateway_subnet_id], var.public_ip_ids) :
+      try(lower(split("/", id)[2]) == lower(var.subscription_id), false)
+    ])
+    error_message = "The gateway subnet and both public IPs must belong to the lab subscription."
+  }
 }
 
 variable "tags" {

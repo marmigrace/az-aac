@@ -8,19 +8,20 @@ review_by: 2027-06-08
 # AI gateway platform on Azure API Management
 
 This design puts one controlled gateway between your applications and the AI
-models they call. The gateway is Azure API Management (APIM). It checks who is
-calling, limits token use, routes to reviewed models and records usage.
+models they call. The gateway is Azure API Management (APIM).
+The wider design calls for identity checks, token limits, routing to reviewed models and usage records.
 
 Use it if several teams need shared, controlled access to approved model
-endpoints. It is guidance only. You cannot deploy it from this repository, and
-nothing in it has been verified in Azure. To begin, follow
-[Start here](#start-here).
+endpoints. The [AI gateway pattern](../../patterns/ai/gateway-standard.md)
+limits requests for one application on one existing API. Token metering and
+spend controls remain separate. The wider platform has no Azure test evidence.
+To begin, follow [Start here](#start-here).
 
 ## Document information
 
 | Field | Value |
 | --- | --- |
-| Maturity | Guidance. Not deployable or verified in Azure |
+| Maturity | Guidance. Offline API policy only. Azure tests NOT RUN |
 | Version | 0.1 |
 | Domain | AI and integration, with security, networking, governance and management dependencies |
 | Owner | An AI gateway service owner is recommended. The appointment and shared APIM ownership are unverified |
@@ -55,13 +56,17 @@ Work in this order. Each step depends on the ones before it.
    verified ([AIG-O06](#open-items)).
 6. Choose what is logged (AIG-D02). Default to operational metadata only. Done
    when the data owner has recorded the decision.
-7. Build a non-production trial with synthetic data. No module or pattern
-   exists, so configure it yourself:
-   1. Create the APIM instance using the
-      [APIM platform design](../integration/azure-api-management-platform.md).
-   2. Add the model API and give the gateway identity access to the provider.
-   3. Close direct access to the provider.
-   4. Add routing, token limit, token metric and logging settings.
+7. Prepare a separately authorised trial with synthetic data.
+   1. Ask the APIM owner for an existing internal classic instance and an
+      isolated API with one HTTPS POST operation and no API-level policy.
+      Confirm the [APIM platform design](../integration/azure-api-management-platform.md).
+   2. Block the route independently. Grant the gateway identity access to the
+      approved deployment and close direct access to the provider.
+   3. Inspect inherited rules and compare the [example](../../../infra/terraform/examples/ai-gateway/README.md)
+      with the [AI gateway standard](../../standards/ai-gateway.md).
+   4. Check the effective policy with the [runbook](../../runbooks/ai-gateway.md).
+      Confirm the logging settings. Test any additional token limits and
+      token metrics separately before releasing the route.
 8. Run the [acceptance checks](#acceptance-checks). The trial works when every
    check passes.
 
@@ -132,11 +137,11 @@ architecture guardrail in this repository.
 
 | Requirement ID | Need and source | Acceptance | Design and pattern | Validation and evidence |
 | --- | --- | --- | --- | --- |
-| AIG-R01 | Offer versioned AI consumer and provider interfaces (AIG-S01, AIG-S03, AIG-S04) | Schema, models, provider and compatibility criteria TBD | AIG-D01. No AI pattern | Contract and provider interoperability tests missing. Gateway owner. |
-| AIG-R02 | Bound access, network paths and data exposure (AIG-S02) | GR-001 and GR-002 by scope. Identity, data and transport criteria TBD | AIG-D02. No AI pattern | Allowed and denied access, data-flow and TLS (Transport Layer Security) tests missing. Security and data owners. |
-| AIG-R03 | Govern demand, token usage and cost (AIG-S01, AIG-S02) | Budgets, attribution, enforcement and GR-003 values TBD | AIG-D03, AIG-D05. No AI pattern | Token accounting, load and billing reconciliation missing. FinOps owner. |
-| AIG-R04 | Manage provider failure, recovery and change (AIG-S01) | Service level objective (SLO), RTO, RPO, failover and compatibility criteria TBD | AIG-D04. No AI pattern | Provider failure, rollback and recovery exercises missing. Operations owner. |
-| AIG-R05 | Monitor AI-specific controls without uncontrolled content disclosure (AIG-S01, AIG-S02) | Signal coverage, classification, retention and response TBD | AIG-D02, AIG-D03. No AI pattern | Log inspection and incident tests missing. Security and operations owners. |
+| AIG-R01 | Offer versioned AI consumer and provider interfaces (AIG-S01, AIG-S03, AIG-S04) | Schema, models, provider and compatibility criteria TBD | AIG-D01. [One model route](../../patterns/ai/gateway-standard.md) | Contract and provider interoperability tests missing. Gateway owner. |
+| AIG-R02 | Bound access, network paths and data exposure (AIG-S02) | GR-001 and GR-002 by scope. Identity, data and transport criteria TBD | AIG-D02. [Caller and backend checks](../../runbooks/ai-gateway.md#verify-identity-and-routing) | Allowed and denied access, data-flow and TLS (Transport Layer Security) tests missing. Security and data owners. |
+| AIG-R03 | Govern demand, token usage and cost (AIG-S01, AIG-S02) | Budgets, attribution, enforcement and GR-003 values TBD | AIG-D03, AIG-D05. [Request limits](../../patterns/ai/gateway-standard.md) for one application | Token accounting, load and billing reconciliation missing. FinOps owner. |
+| AIG-R04 | Manage provider failure, recovery and change (AIG-S01) | Service level objective (SLO), RTO, RPO, failover and compatibility criteria TBD | AIG-D04. [Rollback](../../runbooks/ai-gateway.md#rollback) for one route | Provider failure, rollback and recovery exercises missing. Operations owner. |
+| AIG-R05 | Monitor AI-specific controls without uncontrolled content disclosure (AIG-S01, AIG-S02) | Signal coverage, classification, retention and response TBD | AIG-D02, AIG-D03. [Usage and error checks](../../runbooks/ai-gateway.md#check-usage-and-failures) | Log inspection and incident tests missing. Security and operations owners. |
 
 ## Platform architecture
 
@@ -197,7 +202,7 @@ validation remain open.
 
 | Building block | Role and requirements | Interface and dependency | Owner and evidence |
 | --- | --- | --- | --- |
-| APIM foundation | General gateway, management and network controls (AIG-R01 to AIG-R05) | [APIM design](../integration/azure-api-management-platform.md). Version and deployment choice TBD | APIM owner. No implementation evidence. |
+| APIM foundation | General gateway, management and network controls (AIG-R01 to AIG-R05) | [APIM design](../integration/azure-api-management-platform.md). Version and deployment choice TBD | APIM owner supplies the existing service and verifies the target scope. |
 | AI control profile | Recommended model API exposure, provider mapping, usage controls and telemetry (AIG-R01 to AIG-R05) | Policy support, execution order, scope and versions need verification | AI gateway owner. AIG-S03 describes the capabilities, not a tested configuration. |
 | Model provider | External inference endpoint and account (AIG-R01 to AIG-R04) | Provider API, model and version, credentials, region and terms. Compatibility TBD | Provider and data owners. |
 | Identity, network and monitoring | Authorise paths and operate the service (AIG-R02 to AIG-R05) | Enterprise identity, DNS, certificates, logging and incident interfaces | Enterprise owners. Support and integration missing. |
@@ -425,8 +430,8 @@ to make model outputs safe.
 
 | Requirements | Pattern and readiness | Fit, dependencies and gap |
 | --- | --- | --- |
-| AIG-R01 to AIG-R05 | [AI pattern index](../../patterns/ai/README.md): no AI pattern documented or deployable | No AI gateway golden component. Engineering to define provider, policy, identity and telemetry parameters. |
-| AIG-R01 to AIG-R05 | [Integration pattern index](../../patterns/integration/README.md): no pattern for this service, and none deployable | No APIM foundation pattern. The API Management design is a reference architecture, not a deployment pattern. |
+| AIG-R01 to AIG-R05 | [API policy](../../patterns/ai/gateway-standard.md) in the [AI pattern index](../../patterns/ai/README.md) | One approved client and one Azure OpenAI deployment. Requires a managed identity, private backend path and external telemetry. |
+| AIG-R01 to AIG-R05 | [Integration pattern index](../../patterns/integration/README.md) and [API Management standard](../../standards/api-management.md) | The APIM owner provides the service ID and isolated API. Verify the tier, network controls and policy inheritance separately. |
 
 ## Well-Architected Framework and evidence
 
@@ -451,21 +456,22 @@ availability, token and streaming behaviour. No independent review is claimed.
 | Activity | Recommended platform responsibility | Consumer or dependency responsibility | Evidence and action |
 | --- | --- | --- | --- |
 | Onboarding | Review provider mapping, caller access, budget, controls and telemetry. | Supply owner, classification, model and API version, demand and safety test needs. The provider owner approves access. | Contract, support and data approval missing. |
-| Operations | Monitor availability, errors, usage, abuse and cost. Coordinate provider incidents and credential lifecycle without exposing content. | Consumers handle application and output incidents. The provider owns backend health. | Signals, escalation, retention and runbooks TBD. On classic tiers, plan Azure Monitor workbooks. The built-in analytics dashboard and reports retire on 15 March 2027 (AIG-S08). |
+| Operations | Monitor availability, errors, usage, abuse and cost. Coordinate provider incidents and credential lifecycle without exposing content. | Consumers handle application and output incidents. The provider owns backend health. | Use the [runbook](../../runbooks/ai-gateway.md). Agree signals, escalation and retention. On classic tiers, plan Azure Monitor workbooks. The built-in analytics dashboard and reports retire on 15 March 2027 (AIG-S08). |
 | Change and transition | Assess provider, model, API and policy version impacts. Communicate and stage change with rollback triggers. | Consumers test compatibility and safety. The data owner reviews new destinations. | Migration and approval missing. Where rollback cannot restore earlier model behaviour, agree forward recovery. |
 | Exceptions and deprecation | Record scope, risk, compensating controls, approver, review or expiry date and notice. | The risk owner accepts explicitly. Consumers migrate. | No exception or notice period approved. |
-| Offboarding | Revoke gateway and provider access, remove mappings and retire allocations after retention review. | Consumer and data owners authorise export, retention or disposal. | Evidence and runbook missing. |
+| Offboarding | Revoke gateway and provider access, remove mappings and retire allocations after retention review. | Consumer and data owners authorise export, retention or disposal. | Follow the [policy rollback procedure](../../runbooks/ai-gateway.md#rollback) under an independent access block. Full offboarding evidence remains open. |
 
 ## Deployment and guardrails
 
 | Requirement | Pattern or component | Root, inputs and dependencies | Evidence and owner |
 | --- | --- | --- | --- |
-| AIG-R01 to AIG-R05 | No AI gateway or APIM pattern or module identified. The register's Azure OpenAI path is planned and is not a gateway implementation. | No runnable gateway root identified. Cross-domain composition belongs in the [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md), currently scaffolding. Provider, identity, network and telemetry are external. | Region, versions, state and backend, inputs, tests and owner TBD. Engineering and repository owner. |
+| AIG-R01 to AIG-R05 | [API policy module](../../../infra/terraform/modules/ai/ai-gateway/README.md) on an existing service | The [example](../../../infra/terraform/examples/ai-gateway/README.md) takes the parent ID, API name, caller, model route and request limits. The owners supply the identity, private paths and telemetry. | Engineering reviews the [mock plans](../../../infra/terraform/modules/ai/ai-gateway/tests/baseline.tftest.hcl) and [XML tests](../../../infra/terraform/modules/ai/ai-gateway/tests/check_policy.py). Effective policy and runtime behaviour remain unverified. |
 
-GR-001, GR-002 and GR-003 are relevant to the AI and integration
-domains. The [policy inventory](../../../infra/policy-as-code/README.md)
-describes partial controls for container registry, Kubernetes, PostgreSQL, Event
-Hubs and virtual networks. None covers APIM or the AI gateway.
+Use a separate state key for the child policy. Cross-domain composition belongs in the
+[reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md).
+The [policy inventory](../../../infra/policy-as-code/README.md) and the
+[guardrail register](../../standards/all-resources/coverage.yaml) distinguish
+service checks from the API policy itself.
 
 | Requirement and guardrail intent | Checkov | Open Policy Agent (OPA) and unit tests | Azure Policy and assignment | Coverage and action |
 | --- | --- | --- | --- | --- |
@@ -473,9 +479,9 @@ Hubs and virtual networks. None covers APIM or the AI gateway.
 | AIG-R02, AIG-R05, GR-002: encryption, TLS and identity | No gateway-specific check identified. | No gateway-specific policy or tests identified. | No gateway-specific definition or assignment evidence identified. | Security and policy owners verify each path, credentials and data handling. |
 | AIG-R03, GR-003: cost tags | No gateway-specific check identified. | No gateway-specific policy or tests identified. | No gateway-specific definition or assignment evidence identified. | FinOps and policy owners verify tag support and allocation. Tags alone do not account for tokens. |
 
-No gateway control test command, result, tested revision or live assignment is
-available. Policy and engineering owners coordinate implementation through the
-repository owner. Matching names would not prove coverage.
+The offline tests cover the child policy only. The gateway and security owners
+must verify the inherited rules, role scope, denied requests and all log destinations.
+No live assignment or gateway enforcement evidence is available.
 
 ## Promotion gates and acceptance
 
@@ -494,8 +500,9 @@ Architecture approval, deployability and environment deployment are distinct.
 
 ### Acceptance checks
 
-Run these in each environment. Each one passes or fails. They are a minimum, not
-the full acceptance criteria.
+Run these checks in each authorised environment. Record a gap for each missing control.
+The single-API example counts requests. It cannot satisfy the token limit or token usage
+checks on its own. Verify those separately before accepting the wider design.
 
 - [ ] An authorised caller gets a model response through the gateway.
 - [ ] A call with no credential, or an unauthorised one, is rejected.
@@ -536,8 +543,8 @@ The logical view was rendered for review. Runtime controls and model calls still
   [Foundry platform](microsoft-foundry-platform.md): related designs, not
   deployments.
 - [AI patterns](../../patterns/ai/README.md) and
-  [integration patterns](../../patterns/integration/README.md): no gateway
-  pattern. No AI gateway service guide identified.
+  [integration patterns](../../patterns/integration/README.md).
+  The [gateway runbook](../../runbooks/ai-gateway.md) covers the isolated API policy.
 - [Integration selection guide](../../tech-select-guide/technology-selection-guide-integration.md).
 - [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md), Recommended.
 - [GR-001](../../standards/all-resources/GR-001-network-isolation.md),
@@ -568,9 +575,9 @@ not security, availability or a working configuration.
 | --- | --- | --- |
 | AIG-R01 to AIG-R05, AIG-D01 to AIG-D05 | This design v0.1, local recommendations only | Gateway owner to agree requirements and decisions. |
 | APIM foundation and ADR-0001 | AIG-S04: APIM design v0.1. ADR Recommended, repository revision unrecorded | AIG-R01 to AIG-R05. Both platform owners resolve control ownership. |
-| GR-001 to GR-003 and patterns | AIG-S02 guardrail files, AIG-S04 pattern index. Working-tree revision unrecorded | AIG-R02, AIG-R03. Policy and engineering owners establish coverage. |
-| Deployment, tests and evidence | No AI gateway entrypoint, test revision or operational records identified | AIG-R01 to AIG-R05. Engineering and operations to supply versioned evidence. |
+| GR-001 to GR-003 and patterns | AIG-S02 guardrail files, AIG-S04 pattern index. See the [AI gateway standard](../../standards/ai-gateway.md) | AIG-R02, AIG-R03. Policy and engineering owners establish coverage. |
+| Deployment, tests and evidence | [Policy example](../../../infra/terraform/examples/ai-gateway/README.md) and [offline checks](../../../docs/architecture/connectivity-desktop-ai/validation.md). Azure tests NOT RUN | AIG-R01 to AIG-R05. Engineering and operations to supply versioned evidence. |
 
-No shared machine-readable traceability model was identified. The repository
-owner is to confirm provenance and revision. IDs and links do not enforce
-anything.
+The [requirement trace](../../../docs/architecture/connectivity-desktop-ai/requirements.md#ai-gateway)
+links the service standard to the policy checks and operating procedures.
+Record the exact configuration and test revision for each authorised trial.

@@ -2,7 +2,7 @@
 
 Pass the checkout as argv[1] and a log directory as argv[2]. Run with Terraform 1.17.3.
 Copy variables.tf byte-for-byte. Use the baseline synthetic fixture, distinct positive
-input overrides and original expect_failures blocks. These tests make no assertion
+input overrides and variable rejection cases. These tests make no assertion
 on resources or outputs and must never replace full validate and mock-provider tests.
 """
 from hashlib import sha256
@@ -48,7 +48,10 @@ for service, domain in services.items():
                     if "command = plan" not in block:
                         raise ValueError("Only mock plans expected")
                     if "expect_failures" in block:
-                        cases.append(block)
+                        if re.search(r"expect_failures\s*=\s*\[var\.\w+\]", block):
+                            cases.append(block)
+                        else:
+                            print("Native mock only:", block.splitlines()[0], file=fp)
                     elif "variables {" in block:
                         override = block[block.index("variables {"):block.index("  assert {")]
                         if override not in seen:

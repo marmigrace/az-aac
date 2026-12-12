@@ -9,7 +9,7 @@ Create one route-based virtual private network (VPN) gateway in a supplied hub.
 Use Terraform 1.11 or later within 1.x and the locked AzureRM 4.81.0 provider.
 For a future authorised lab, confirm `Microsoft.Network` is already registered.
 Ask the access owner for gateway permissions plus read and join on the subnet and both public IPs.
-Use an isolated group and a dedicated state key. Budget gateway hours, both addresses, data transfer and monitoring. Stop without approved public exposure, test funding, a peer owner or a withdrawal plan.
+Keep the subnet and both public IPs in the lab subscription. The example rejects mismatched IDs. Use an isolated group and a dedicated state key. Budget gateway hours, both addresses, data transfer and monitoring. Stop without approved public exposure, test funding, a peer owner or a withdrawal plan.
 
 ## Usage
 

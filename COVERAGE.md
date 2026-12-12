@@ -4,7 +4,7 @@ Generated from [architecture/resource-coverage.yaml](architecture/resource-cover
 
 ✓ present, ○ outline only, – none. Present does not mean complete, reviewed or approved. Each `component` counts as a module. Its `offline` example covers only that component. Charts count each resource once per layer, even if it has several modules. `partial` policy checks are listed in [guardrail coverage](architecture/standards/all-resources/coverage.yaml). Standard is the [resource standard](architecture/standards/README.md): what you must have and, where compared, what Microsoft also advises. Ownership and approval are the adopting organisation's, so they are not tracked here.
 
-**74 resources:** 74 full, 0 outline and 0 missing reference architectures, 16 patterns, 17 Terraform modules, 10 with policy checks, 74 resource standards, 10 runbooks, 9 tested in Azure.
+**74 resources:** 74 full, 0 outline and 0 missing reference architectures, 22 patterns, 23 Terraform modules, 12 with policy checks, 74 resource standards, 16 runbooks, 9 tested in Azure.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/coverage/summary-dark.svg">
@@ -41,16 +41,16 @@ The programme is the set of platform and technology topics agreed for delivery o
 | 13 | API Management | Integration | yes | reference architecture only |
 | – | Network security and inspection (incl. NSG) | Networking | yes | supporting component only, no service proof |
 | – | Private connectivity (Private Link, DNS) | Networking | yes | supporting component only, no service proof |
-| – | Hybrid connectivity (incl. ExpressRoute) | Networking | yes | reference architecture only |
-| – | Edge traffic management | Networking | yes | reference architecture only |
+| – | Hybrid connectivity (incl. ExpressRoute) | Networking | yes | built, not tested in Azure |
+| – | Edge traffic management | Networking | yes | built, not tested in Azure |
 | – | Container Instances | Containers | yes | reference architecture only |
 | – | Azure Files | Data | yes | reference architecture only |
 | – | Virtual Machines | Compute | yes | reference architecture only |
 | – | VM Scale Sets | Compute | yes | reference architecture only |
-| – | Virtual Desktop | Compute | yes | reference architecture only |
-| – | Microsoft Foundry | AI | yes | reference architecture only |
-| – | AI Search | AI | yes | reference architecture only |
-| – | AI gateway | AI | yes | reference architecture only |
+| – | Virtual Desktop | Compute | yes | built, not tested in Azure |
+| – | Microsoft Foundry | AI | yes | built, not tested in Azure |
+| – | AI Search | AI | yes | built, not tested in Azure |
+| – | AI gateway | AI | yes | built, not tested in Azure |
 | – | Defender for Cloud | Security | no | reference architecture only |
 | – | Backup | Management | yes | reference architecture only |
 | – | Site Recovery | Management | yes | reference architecture only |
@@ -65,8 +65,8 @@ The programme is the set of platform and technology topics agreed for delivery o
 | Hub-spoke platform | ✓ | 1 | – | – | – | ✓ | – | ✓ | 2026-12-10 | 2026-12-11 |
 | Network security and inspection (incl. NSG) | ✓ | 1 | 4 components | 4 offline | – | ✓ | – | – | – | – |
 | Private connectivity (Private Link, DNS) | ✓ | 1 | 2 components | 2 offline | – | ✓ | – | – | – | – |
-| Hybrid connectivity (incl. ExpressRoute) | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| Edge traffic management | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| Hybrid connectivity (incl. ExpressRoute) | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
+| Edge traffic management | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
 | Regional traffic management | ✓ | – | – | – | – | ✓ | – | – | – | – |
 | Bastion | ✓ | – | – | – | – | ✓ | – | – | – | – |
 | NAT Gateway | ✓ | – | – | – | – | ✓ | – | – | – | – |
@@ -115,7 +115,7 @@ The programme is the set of platform and technology topics agreed for delivery o
 | Functions | ✓ | – | – | – | – | ✓ | – | – | – | – |
 | Virtual Machines | ✓ | – | – | – | – | ✓ | – | – | – | – |
 | VM Scale Sets | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| Virtual Desktop | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| Virtual Desktop | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
 | Batch | ✓ | – | – | – | – | ✓ | – | – | – | – |
 | Arc-enabled servers | ✓ | – | – | – | – | ✓ | – | – | – | – |
 | VM Image Builder | ✓ | – | – | – | – | ✓ | – | – | – | – |
@@ -139,9 +139,9 @@ The programme is the set of platform and technology topics agreed for delivery o
 
 | Resource | RA | Patterns | Terraform | Deploy root | Policy checks | Standard | ADRs | Runbook | Sources checked | Tested in Azure |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| Microsoft Foundry | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| AI Search | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| AI gateway | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| Microsoft Foundry | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | – |
+| AI Search | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | – |
+| AI gateway | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
 | AI services | ✓ | – | – | – | – | ✓ | – | – | – | – |
 
 ## Security

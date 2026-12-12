@@ -54,6 +54,9 @@ tests or runbooks. AKS and Key Vault controls are partial, with none for GR-002.
 tested in Azure or that control coverage is complete. Even a verified pattern
 requires environment-specific validation and operational ownership.
 
+The [connectivity, desktop and AI candidates](../../docs/architecture/connectivity-desktop-ai/validation.md)
+remain guidance. Check the service boundary, owner dependencies and outstanding tests before selecting one.
+
 ## Domains
 
 | Domain | Pattern scope |

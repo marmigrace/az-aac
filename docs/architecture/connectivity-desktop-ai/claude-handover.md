@@ -18,7 +18,7 @@
    terraform test
    ```
 
-5. Run `python3 scripts/check.py` from the integrated repository. Recheck the [shared changes](shared-changes.md), primary requirement [trace](requirements.md), policy tests and controls. Do not treat an unmatched policy as a pass. Resolve the pending review records through the owner.
+5. Run `python3 scripts/check.py` from the integrated repository. Recheck the [integration record](shared-changes.md), primary requirement [trace](requirements.md), policy tests and controls. Do not treat an unmatched policy as a pass. Resolve the pending review records through the owner.
 6. Use a separate clean directory for any authorised deployment. Set `LAB_DIR` to a protected directory outside the checkout. Keep a unique backend key per service and run. Obtain Entra access to the specific state container, including blob lease and write rights. Verify state encryption, recovery, access logs and locking. Do not store keys, credentials or client secrets in files.
 7. Configure the partial `azurerm` backend in `$LAB_DIR/lab.hcl`. Supply `resource_group_name`, `storage_account_name`, `container_name` and `key` for state. The example sets `use_azuread_auth = true`. Check the backend subscription and intended workload subscription independently. Use the approved short-lived identity.
 8. Populate `$LAB_DIR/lab.tfvars` with the inputs below. Never use mock identifiers or hostnames. Verify resource provider registration beforehand. None of the examples registers providers. Stop if the identity has unexpected privileges or the state key is shared.
@@ -27,7 +27,9 @@
 
 Check the [network foundations handover](../network-foundations/README.md) before relying on private access.
 The [zone outputs](../../../infra/terraform/modules/networking/private-dns-zone/outputs.tf) identify a zone and links. Use an existing zone through its owner.
-The service and network owners must arrange the endpoint, record group, resolver and client tests separately. Do not use the zone example as a deployment root for these services.
+The [foundation endpoint component](../../../infra/terraform/modules/networking/private-endpoint/README.md) accepts only a container registry and its private zone.
+Do not pass a Foundry account, Search service or desktop resource to it. Obtain service-specific endpoint, zone group, resolver and client arrangements from their owners.
+Record the reason, compensating controls, accountable approver and expiry or review date under [GR-001](../../../architecture/standards/all-resources/GR-001-network-isolation.md) before exposing the VPN addresses, edge sites or public desktop discovery path.
 
 ## Inputs and evidence
 
@@ -40,7 +42,7 @@ Each record needs the commit, input and plan digests, UTC window, tester role, e
 Use PASS, FAIL, BLOCKED or NOT RUN for each test. Omit IDs, internal addresses, bodies, token values, raw logs and personal details from shared evidence.
 
 The [draft read-back mappings](readback/) cover the six service slugs. The shared harness is unchanged.
-After integration, put the reviewed mapping at `infra/tests/azure/<slug>/as-built.yaml` in a disposable checkout. Verify the API version and actual field casing first.
+After kit approval, put the reviewed mapping at `infra/tests/azure/<slug>/as-built.yaml` in a disposable checkout. Verify the API version and actual field casing first.
 For services with checks, run `python3 scripts/check_as_built.py "$slug" --terraform-dir "$root" --evidence "$LAB_DIR/as-built.md"` from the repository root.
 Set `root` to the authorised example directory and `slug` to its exact folder name. Review failures and each manual row against the pattern. Record the reason for every excluded case. Only test applicable behaviour, including child resources outside the primary read.
 For AI gateway use manual effective-policy inspection only. Raw policy XML can disclose sensitive configuration and a child document cannot establish inherited behaviour.
@@ -52,7 +54,7 @@ For AI gateway use manual effective-policy inspection only. Raw policy XML can d
 Use [networking/hybrid-connectivity](../../../infra/terraform/examples/hybrid-connectivity/README.md), its [pattern](../../../architecture/patterns/networking/hybrid-standard.md) and [runbook](../../../architecture/runbooks/hybrid-connectivity.md).
 Azure tests **NOT RUN**.
 
-- Supply `gateway_subnet_id` and ordered `public_ip_ids`. Require an unused hub GatewaySubnet, two static Standard addresses with the approved zone configuration and the network owner's sign-off. Confirm no unsupported subnet controls.
+- Supply `gateway_subnet_id` and ordered `public_ip_ids`. Require an unused hub GatewaySubnet, two static Standard addresses with the approved zone configuration and the network owner's sign-off. Use the deployment subscription for the subnet and both addresses. Keep propagation enabled. Do not attach the workload spoke route table or a network security group to GatewaySubnet.
 - Grant gateway read, write and delete in the lab, plus subnet and IP read and join. No route, peering, circuit or production connection rights are required.
 - Expect one VpnGw2AZ Generation2 route-based gateway, active-active with BGP off. Check both attachments and zone attributes. No tunnel is expected. Record `gateway-bindings.md`.
 - Without approved peers, leave tunnel, encryption, throughput and failover evidence NOT RUN. Otherwise test authorised paths, denials, direction and recovery under the site owner's change. Record `site-paths.md`.
@@ -89,6 +91,7 @@ Azure tests **NOT RUN**.
 - Supply `project_name` and leave `model = null`. Require account and project management rights only, private network support and an owner for identity and DNS. Check processing geography, state, retention, outbound paths and instant access independently.
 - Expect an S0 AIServices account, project management enabled, system identities on both, default deny, no public or key access, and zero explicit deployments. Verify project membership, denied access and private DNS in `project-access.md`. A model-free test ends here.
 - Only a separately approved test may grant model deployment rights and supply `model.deployment_name`, `name`, `version`, `capacity` and `rai_policy_name` within that object. Check Standard quota, exact version support, safety settings and token budget. Stop on unapproved processing boundaries.
+- Follow the separate model plan, approval and apply steps in the pattern. Verify the live deployment settings against the approval before inference.
 - Use `model-evaluation.md` for synthetic responses, misuse refusal, throttling, safety and recovery. Keep inference NOT RUN if excluded. Stop callers, remove a lab deployment, detach dedicated endpoints and remove project then account. No purge.
 
 ### AI Search
@@ -108,9 +111,9 @@ Use [ai/ai-gateway](../../../infra/terraform/examples/ai-gateway/README.md), its
 Azure tests **NOT RUN**.
 
 - Supply `api_management_id`, `api_name`, `tenant_id`, `client_id`, `audience`, `backend_host`, `deployment_name`, `api_version`, `calls_per_minute` and `calls_per_day`.
-- The [workload proposal at aea7eb0](https://github.com/marmigrace/az-aac/blob/aea7eb0eb175427f9e3b95beed41ef026934a65f/infra/terraform/examples/api-management/outputs.tf) exports `service_id` for `api_management_id`. Confirm `network_type`, `sku_name` and the backend grant for `principal_id` with the service owner. Recheck the approved interface at integration. Supply the child API separately.
+- The [API Management example](../../../infra/terraform/examples/api-management/outputs.tf) exports `service_id` for `api_management_id`. Confirm `network_type`, `sku_name` and the backend grant for `principal_id` with the service owner. Confirm the exact provider subscription and service with the gateway owner. Supply the child API separately.
 - Require an internal classic Premium or lab Developer service, one isolated HTTPS POST, no local API policy, no conflicting inherited backend and an external deny during attachment. Confirm the parent subscription, identity, scoped model grant, private destination and custom metric sink.
-- Allow policy read, write and delete on that API only, with read access to effective policies. Do not change locks. Stop without an approved model, controlled request budget, app-only claim and role, or an independent way to deny access.
+- Confirm the provider subscription matches the parent ID. A module precondition rejects a mismatch. Allow policy read, write and delete on that API only, with read access to effective policies. Do not change locks. Stop without an approved model, controlled request budget, app-only claim and role, or an independent way to deny access.
 - Expect one API policy only. Compare the effective XML and caller and backend identities. Test wrong credentials, direct model denial, substituted routes, header overrides and no alternate model on failure. Record `policy-effective.md`.
 - Use `quota-redaction.md` for 429 rate and 403 daily responses, usage, latency and absence of synthetic payload markers in every log sink. Stop immediately on leakage. Request limits cannot bound token cost.
 - Deny access, return to the reviewed mapping or remove only the new policy behind the deny. Confirm the parent and operation remain untouched.

@@ -1,5 +1,9 @@
 # Only a mocked plan. All identifiers and hostnames are synthetic.
-mock_provider "azurerm" {}
+mock_provider "azurerm" {
+  mock_data "azurerm_client_config" {
+    defaults = { subscription_id = "00000000-0000-0000-0000-000000000000" }
+  }
+}
 
 variables {
   api_management_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-lab/providers/Microsoft.ApiManagement/service/apim-lab"
@@ -20,6 +24,14 @@ run "AIG_STD_001_existing_parent" {
     condition     = azurerm_api_management_api_policy.this.api_management_name == "apim-lab" && azurerm_api_management_api_policy.this.resource_group_name == "rg-lab" && azurerm_api_management_api_policy.this.api_name == "lab-chat"
     error_message = "Bind to the supplied child API only."
   }
+}
+
+run "AIG_STD_001_reject_wrong_provider_subscription" {
+  command = plan
+  variables {
+    api_management_id = "/subscriptions/00000000-0000-0000-0000-000000000009/resourceGroups/rg-lab/providers/Microsoft.ApiManagement/service/apim-lab"
+  }
+  expect_failures = [azurerm_api_management_api_policy.this]
 }
 
 run "AIG_STD_002_one_caller" {

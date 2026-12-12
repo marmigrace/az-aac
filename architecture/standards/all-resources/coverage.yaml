@@ -292,3 +292,73 @@ services:
       opa: infra/policy-as-code/opa/managed-identity/GR_003.rego
       opa_test: infra/policy-as-code/opa/managed-identity/GR_003_test.rego
       azure_policy: infra/policy-as-code/azure-policy/managed-identity/GR-003-managed-identity-tags.json
+  ai/ai-search:
+    GR-001:
+      status: partial
+      checks: Explicitly disabled public network access for Azure AI Search (azurerm_search_service).
+      gaps: Private endpoint creation, DNS, trusted service bypass, egress, reachability and AzAPI changes. Azure alias and assignment unverified.
+      checkov: infra/policy-as-code/checkov/ai-search/checks/GR_001_aisearch_network.py
+      opa: infra/policy-as-code/opa/ai-search/GR_001.rego
+      opa_test: infra/policy-as-code/opa/ai-search/GR_001_test.rego
+      azure_policy: infra/policy-as-code/azure-policy/ai-search/GR-001-ai-search-public-access.json
+    GR-002:
+      status: none
+      gaps: No service-specific encryption, key or TLS guardrail checks.
+    GR-003:
+      status: none
+      gaps: Terraform validates tag inputs. No service-specific Checkov, OPA or Azure Policy controls check cost allocation.
+  ai/microsoft-foundry:
+    GR-001:
+      status: partial
+      checks: Explicitly disabled public network access for Foundry AIServices account (azurerm_cognitive_account). Plans with unresolved account kind fail.
+      gaps: Private endpoint creation, DNS, trusted service bypass, egress, reachability and AzAPI changes. Azure alias and assignment unverified. Azure rule targets explicit AIServices kind only.
+      checkov: infra/policy-as-code/checkov/microsoft-foundry/checks/GR_001_foundry_network.py
+      opa: infra/policy-as-code/opa/microsoft-foundry/GR_001.rego
+      opa_test: infra/policy-as-code/opa/microsoft-foundry/GR_001_test.rego
+      azure_policy: infra/policy-as-code/azure-policy/microsoft-foundry/GR-001-microsoft-foundry-public-access.json
+    GR-002:
+      status: none
+      gaps: No service-specific encryption, key or TLS guardrail checks.
+    GR-003:
+      status: none
+      gaps: Terraform validates tag inputs. No service-specific Checkov, OPA or Azure Policy controls check cost allocation.
+  networking/hybrid-connectivity:
+    GR-001:
+      status: none
+      gaps: No matching Checkov, OPA or Azure Policy check. Subnet isolation, traffic rules, IP attributes and all active peer paths.
+    GR-002:
+      status: none
+      gaps: No matching Checkov, OPA or Azure Policy check. Negotiated encryption, key handling and rotation are external.
+    GR-003:
+      status: none
+      gaps: No matching Checkov, OPA or Azure Policy check. Gateway tag values, IP allocation and provider charges.
+  networking/edge-traffic-management:
+    GR-001:
+      status: none
+      gaps: No matching Checkov, OPA or Azure Policy check. Direct access, endpoint ownership and target-origin protection.
+    GR-002:
+      status: none
+      gaps: No matching Checkov, OPA or Azure Policy check. Probe settings cannot prove client certificate or transport validation.
+    GR-003:
+      status: none
+      gaps: No matching Checkov, OPA or Azure Policy check. Profile tags, endpoint attribution and external site costs.
+  compute/virtual-desktop:
+    GR-001:
+      status: none
+      gaps: No matching Checkov, OPA or Azure Policy check. Pool and workspace settings, endpoint approval and VM connectivity.
+    GR-002:
+      status: none
+      gaps: No matching Checkov, OPA or Azure Policy check. Host disks, profile encryption and session transport.
+    GR-003:
+      status: none
+      gaps: No matching Checkov, OPA or Azure Policy check. Pool, workspace and group tags, host and licence allocation.
+  ai/ai-gateway:
+    GR-001:
+      status: none
+      gaps: No matching Checkov, OPA or Azure Policy check. APIM ingress, private backend access and direct consumer denial.
+    GR-002:
+      status: none
+      gaps: No matching Checkov, OPA or Azure Policy check. Effective policy inheritance, TLS, identity and logging.
+    GR-003:
+      status: none
+      gaps: No matching Checkov, OPA or Azure Policy check. No tags on the policy. Reconcile parent costs by API and consumer.
