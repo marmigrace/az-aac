@@ -1,0 +1,22 @@
+# Sampled source evidence for the future generated standard. Not exhaustive.
+document: architecture/standards/hybrid-connectivity.md
+claims:
+  - id: C1
+    claim: "ExpressRoute traffic is not encrypted by default."
+    url: "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-about-encryption"
+    quote: "By default, traffic over an ExpressRoute connection isn't encrypted."
+  - id: C2
+    claim: "VPN tunnels share gateway bandwidth."
+    url: "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-vpngateways"
+    quote: "all VPN tunnels share the available gateway bandwidth."
+  - id: C3
+    claim: "Active-active gateway is one option for cross-premises availability."
+    url: "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-highlyavailable"
+    quote: "Active-active Azure VPN gateway"
+  - id: C4
+    claim: "Site-to-site VPN can back up ExpressRoute private peering."
+    url: "https://learn.microsoft.com/en-us/azure/expressroute/designing-for-disaster-recovery-with-expressroute-privatepeering"
+    quote: "Use a site-to-site VPN as a backup for private peering traffic."
+unverified:
+  - "Verify retirement paths, ExpressRoute Direct MACsec scope, IPsec over private peering constraints, BGP and route preference and provider limits. Existing VNet code does not implement a tested hybrid path."
+  - "Complete service-guide and security-baseline comparison, exact live quote checks, full applicability and independent review remain outstanding."

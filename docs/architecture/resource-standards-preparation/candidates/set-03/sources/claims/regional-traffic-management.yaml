@@ -1,0 +1,18 @@
+# Sampled source evidence for the future generated standard. Not exhaustive.
+document: architecture/standards/regional-traffic-management.md
+claims:
+  - id: C1
+    claim: "Application Gateway stops forwarding traffic to unhealthy backend servers."
+    url: "https://learn.microsoft.com/en-us/azure/application-gateway/application-gateway-probe-overview"
+    quote: "automatically stops sending traffic to any server it considers unhealthy"
+  - id: C2
+    claim: "Established TCP connections can continue when a single backend probe fails."
+    url: "https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-custom-probe-overview"
+    quote: "Established TCP connections to this backend endpoint continue."
+  - id: C3
+    claim: "Detection mode does not block incoming requests."
+    url: "https://learn.microsoft.com/en-us/azure/web-application-firewall/ag/ag-overview"
+    quote: "A web application firewall doesn't block incoming requests when it's operating in detection mode."
+unverified:
+  - "Verify current private deployment constraints, required probe sources, Standard Load Balancer outbound rules, zone support and ruleset lifecycle. No equivalent module or live tests established."
+  - "Complete service-guide and security-baseline comparison, exact live quote checks, full applicability and independent review remain outstanding."

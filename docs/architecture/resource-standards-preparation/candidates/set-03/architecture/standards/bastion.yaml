@@ -1,0 +1,174 @@
+# Staged version 2 candidate. Not a registered or approved standard.
+# Scope: Dedicated Azure Bastion hosts for production administration. Developer is outside this proposed production baseline.
+# sources_checked records a sampled check only, as required by the current schema.
+# Full applicable-source review is open. Do not promote this date as G1 acceptance.
+# review_by is a proposed review date.
+version: 2
+resource: "Bastion"
+sources_checked: '2026-12-13'
+review_by: '2027-03-13'
+
+requirements:
+  - id: BAS-STD-001
+    topic: "network"
+    level: "must"
+    statement: "Use a dedicated subnet named AzureBastionSubnet for a dedicated Bastion host."
+    rationale: "Incorrect subnet placement prevents deployment."
+    verify: "Inspect subnet name, network, resource group and dedicated use."
+    basis: "our-choice"
+    waf: ["SE:04", "SE:06"]
+    source: "https://learn.microsoft.com/en-us/azure/bastion/configuration-settings"
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: BAS-STD-002
+    topic: "network"
+    level: "must"
+    statement: "Use an AzureBastionSubnet of /26 or larger for a new dedicated host."
+    rationale: "A smaller subnet cannot meet current deployment requirements."
+    verify: "Inspect the prefix before deployment."
+    basis: "our-choice"
+    waf: ["PE:02", "RE:05"]
+    source: "https://learn.microsoft.com/en-us/azure/bastion/configuration-settings"
+    default:
+      value: "/26"
+      input: "bastion_subnet_prefix_size"
+      source: "our-choice"
+      note: "Starting size for a new dedicated host. Reserve more space for required scale."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: BAS-STD-003
+    topic: "network"
+    level: "must"
+    statement: "Configure the complete required Bastion NSG rule set when an NSG is attached."
+    rationale: "Omitted platform rules can prevent connections or updates."
+    verify: "Compare effective rules with current service requirements and exercise a fresh session."
+    basis: "our-choice"
+    waf: ["SE:06", "RE:02"]
+    source: "https://learn.microsoft.com/en-us/azure/bastion/bastion-nsg"
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: BAS-STD-004
+    topic: "network"
+    level: "must"
+    statement: "Restrict target management ports to approved administration paths."
+    rationale: "An unrestricted management port bypasses Bastion."
+    verify: "Test Bastion access and confirm unauthorised direct SSH or RDP connections fail."
+    basis: "our-choice"
+    waf: ["SE:06", "SE:11"]
+    exception: "Approved emergency access has restricted sources, an owner, expiry and monitoring."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: BAS-STD-005
+    topic: "network"
+    level: "should"
+    statement: "Use private-only Bastion where the administration workflow supports it."
+    rationale: "A public host increases external exposure."
+    verify: "Record private client routing, Premium SKU, supported client method and session test."
+    basis: "our-choice"
+    waf: ["SE:06"]
+    source: "https://learn.microsoft.com/en-us/azure/bastion/private-only-deployment"
+    when: "Private-only supports the required workflow."
+    exception: "A public host requires justification and the applicable GR-001 exception."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: BAS-STD-006
+    topic: "network"
+    level: "must"
+    statement: "Use a static Standard public IP for a dedicated publicly accessible Bastion deployment."
+    rationale: "An incompatible IP prevents deployment."
+    verify: "Inspect public IP SKU and allocation before deployment."
+    basis: "our-choice"
+    waf: ["SE:06", "RE:02"]
+    source: "https://learn.microsoft.com/en-us/azure/bastion/configuration-settings"
+    when: "The selected dedicated configuration requires a public IP."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: BAS-STD-007
+    topic: "identity"
+    level: "must"
+    statement: "Restrict Bastion access and target sign-in rights to approved administrator roles."
+    rationale: "Host access must not grant unrestricted guest privileges."
+    verify: "Review direct and inherited host, VM and guest roles and test denied access."
+    basis: "our-choice"
+    waf: ["SE:05"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: BAS-STD-008
+    topic: "identity"
+    level: "should"
+    statement: "Use time-limited administrator access instead of standing privileged assignments."
+    rationale: "Standing access extends the period of credential misuse."
+    verify: "Inspect activation, expiry and inherited assignments."
+    basis: "our-choice"
+    waf: ["SE:05"]
+    exception: "A documented emergency identity has controlled access and monitoring."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: BAS-STD-009
+    topic: "encryption"
+    level: "must"
+    statement: "Require approved encrypted administration protocols."
+    rationale: "Unprotected traffic can disclose credentials and session data."
+    verify: "Test selected client and target transport, certificate trust and permitted protocol."
+    basis: "our-choice"
+    waf: ["SE:07"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: BAS-STD-010
+    topic: "resilience"
+    level: "must"
+    statement: "Choose host SKU, zone placement and capacity against [your: concurrent session and availability targets]."
+    rationale: "An undersized host can block shared administration."
+    verify: "Record feature support, regional zone options and session load tests."
+    basis: "our-choice"
+    waf: ["RE:04", "PE:02"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: BAS-STD-011
+    topic: "recovery"
+    level: "must"
+    statement: "Rehearse an approved administrative access recovery path."
+    rationale: "A failed host can prevent operators recovering workloads."
+    verify: "Record a host outage exercise and evidence of restricted alternative or restored access."
+    basis: "our-choice"
+    waf: ["RE:09", "SE:06"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: BAS-STD-012
+    topic: "monitoring"
+    level: "must"
+    statement: "Collect Bastion audit logs at an approved destination."
+    rationale: "Unrecorded sessions and configuration changes obstruct investigation."
+    verify: "Verify a session and host configuration change produce usable records."
+    basis: "our-choice"
+    waf: ["OE:07", "SE:10"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: BAS-STD-013
+    topic: "threat"
+    level: "must"
+    statement: "Check recording compatibility before relying on Bastion session recording."
+    rationale: "Unsupported clients or storage can leave privileged activity unrecorded."
+    verify: "Retrieve a recording using the exact client, authentication and storage configuration or record an approved alternative."
+    basis: "our-choice"
+    waf: ["SE:10", "OE:07"]
+    source: "https://learn.microsoft.com/en-us/azure/bastion/session-recording"
+    when: "Recording is required."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: BAS-STD-014
+    topic: "lifecycle"
+    level: "must"
+    statement: "Review SKU and client feature support before changing Bastion."
+    rationale: "A tier or client change can remove required access features."
+    verify: "Record feature compatibility, regional support and migration conditions."
+    basis: "our-choice"
+    waf: ["OE:11", "RE:03"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: BAS-STD-015
+    topic: "change"
+    level: "must"
+    statement: "Plan a replacement outage before converting regular Bastion to private-only."
+    rationale: "The deployment cannot be converted in place."
+    verify: "Approve replacement and test alternative access before removing the existing host."
+    basis: "our-choice"
+    waf: ["OE:11", "RE:09"]
+    source: "https://learn.microsoft.com/en-us/azure/bastion/private-only-deployment"
+    when: "An existing regular host must become private-only."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: BAS-STD-016
+    topic: "cost"
+    level: "should"
+    statement: "Review host sharing and session capacity against [your: administration budget]."
+    rationale: "Unnecessary hosts increase cost while excessive sharing increases the failure scope."
+    verify: "Compare SKU, host hours, recording storage and shared failure domains."
+    basis: "our-choice"
+    waf: ["CO:02", "CO:14", "PE:02"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
