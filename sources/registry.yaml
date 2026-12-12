@@ -2073,8 +2073,10 @@ candidates:
     cited_in:
       - architecture/patterns/containers/containerapps-standard.md
   - url: "https://learn.microsoft.com/azure/container-apps/managed-identity-image-pull"
-    checked_on: 2026-12-08
+    checked_on: 2026-12-12
     cited_in:
+      - architecture/patterns/containers/containerapps-standard.md
+      - architecture/reference-architectures/containers/azure-container-apps-platform.md
       - architecture/reference-architectures/containers/azure-container-registry-platform.md
       - architecture/standards/container-apps.md
   - url: "https://learn.microsoft.com/azure/container-apps/networking"
@@ -2118,6 +2120,7 @@ candidates:
     cited_in:
       - architecture/reference-architectures/containers/azure-container-instances-platform.md
   - url: "https://learn.microsoft.com/azure/container-instances/container-instances-environment-variables"
+    checked_on: 2026-12-12
     cited_in:
       - architecture/reference-architectures/containers/azure-container-instances-platform.md
   - url: "https://learn.microsoft.com/azure/container-instances/container-instances-managed-identity"
@@ -2226,7 +2229,9 @@ candidates:
     cited_in:
       - infra/terraform/modules/containers/container-registry/README.md
   - url: "https://learn.microsoft.com/azure/container-registry/container-registry-rbac-abac-repository-permissions"
+    checked_on: 2026-12-12
     cited_in:
+      - architecture/patterns/containers/containerapps-standard.md
       - architecture/reference-architectures/compute/azure-app-service-platform.md
       - architecture/reference-architectures/containers/azure-container-registry-platform.md
   - url: "https://learn.microsoft.com/azure/container-registry/container-registry-rbac-built-in-roles-overview"
@@ -3526,8 +3531,7 @@ candidates:
       - architecture/reference-architectures/data/azure-database-for-mysql-platform.md
   - url: "https://learn.microsoft.com/azure/mysql/flexible-server/security-customer-managed-key"
     checked_on: 2026-12-08
-    cited_in:
-      - architecture/reference-architectures/data/azure-database-for-mysql-platform.md
+    cited_in: []  # Replaced by the MySQL security article below.
   - url: "https://learn.microsoft.com/azure/mysql/security/security-entra-authentication"
     checked_on: 2026-12-08
     cited_in:
@@ -6364,3 +6368,15 @@ candidates:
   - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/postgresql_flexible_server"
     cited_in:
       - infra/terraform/modules/data/postgresql-flexible-server/README.md
+  - url: "https://learn.microsoft.com/azure/azure-sql/managed-instance/point-in-time-restore"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/reference-architectures/data/azure-sql-platform.md
+  - url: "https://learn.microsoft.com/azure/mysql/security/security-customer-managed-key"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/reference-architectures/data/azure-database-for-mysql-platform.md
+  - url: "https://learn.microsoft.com/sql/relational-databases/backup-restore/restore-and-recovery-overview-sql-server"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/reference-architectures/data/database-engines-on-azure-vms-platform.md

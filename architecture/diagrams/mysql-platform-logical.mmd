@@ -1,30 +1,30 @@
-flowchart LR
-  clients["External: application clients"]
-  operators["External: operators and deployment pipeline"]
-  entra["External: Microsoft Entra ID"]
-  pe["Recommended: private endpoint and private DNS"]
-  subgraph region["Primary region: flexible server service boundary"]
-    primary["Recommended: primary server"]
-    standby["Recommended for production: zone-redundant HA standby"]
+flowchart TB
+  clients["Application clients"]
+  export["Logical export job"]
+  archive["Independent export storage"]
+  pe["Private endpoint"]
+  dns["Private DNS"]
+  entra["Microsoft Entra ID"]
+  subgraph region["Primary region · Azure Database for MySQL"]
+    primary["Primary server"]
+    standby["Zone-redundant HA standby"]
     backup["Automated backups"]
   end
-  replica["Optional: read replica, same or another region"]
-  replicape["Recommended: replica private endpoint and private DNS"]
-  geo["Optional: geo-redundant backup copy"]
-  export["Recommended: independent logical export"]
-  keys["Optional: customer-managed key in Key Vault"]
-  logs["External: Azure Monitor and alerts"]
+  replica["Read replica"]
+  replicape["Replica private endpoint"]
+  geo["Geo-redundant backup copy"]
+  keys["Customer-managed key in Key Vault"]
 
-  clients -->|"MySQL over TLS, by server name"| pe
-  pe -->|"private connection"| primary
-  clients -.->|"optional read traffic over TLS"| replicape
-  replicape -.->|"private connection"| replica
-  operators -->|"manage server configuration"| region
-  entra -.->|"authentication"| primary
-  primary -->|"synchronous replication"| standby
-  primary -->|"snapshots and transaction logs"| backup
-  primary -.->|"asynchronous replication"| replica
-  backup -.->|"geo-replication"| geo
-  primary -.->|"scheduled export job"| export
-  keys -.->|"data encryption key"| primary
-  primary -.->|"metrics and resource logs"| logs
+  clients -->|"Resolve server name"| dns
+  clients -.->|"Request Entra token"| entra
+  clients -->|"Connect over TLS"| pe
+  export -->|"Read over TLS"| pe
+  export -->|"Write export"| archive
+  pe -->|"Private Link"| primary
+  clients -.->|"Read over TLS"| replicape
+  replicape -.->|"Private Link"| replica
+  primary -->|"Replicate synchronously"| standby
+  primary -->|"Back up"| backup
+  primary -.->|"Replicate asynchronously"| replica
+  backup -.->|"Copy to paired region"| geo
+  primary -.->|"Wrap or unwrap data key"| keys

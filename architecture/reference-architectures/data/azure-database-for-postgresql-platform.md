@@ -213,7 +213,12 @@ guardrail, ADR an architecture decision record, and HA high availability.
 | PG-REQ-006 | Trace implementation and controls before promotion (PG-SRC-003/004). | Each applicable guardrail has recorded coverage or a recorded gap. Input: approver and exception record. | PG-DEC-005, [coverage register](../../standards/all-resources/coverage.yaml). | Engineering and security. |
 
 PG-SRC, PG-REQ, PG-DEC, PG-RISK and PG-OPEN identifiers are held in this
-document. No machine-readable PostgreSQL requirement register exists.
+document. The [PostgreSQL resource standard](../../standards/postgresql.yaml)
+records the separate PG-STD requirements. The [11 December Australia East run](../../../infra/tests/azure/postgresql-flexible-server/evidence-2026-12-11.md)
+verified the private endpoint connection, public access setting, TLS drift and
+configured retention. It used a server without HA. The [12 December diagnostics run](../../../infra/tests/azure/postgresql-flexible-server/evidence-2026-12-12-diagnostics.md)
+applied a diagnostic setting but observed no database log row. Client DNS,
+database login, audit delivery, failover and restore still need evidence.
 
 ## Diagrams
 
@@ -457,9 +462,13 @@ with the
 
 Budget recovery time through to the first successful application transaction.
 The [restored server](https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore)
-has a new address. Recreate the applicable private endpoints, network and
-firewall rules. Check DNS, identity, permissions, server parameters, monitoring
-and high availability. Stop conflicting writes, reconcile the recovery point
+has a new address. Point-in-time restore keeps the source networking mode.
+The module uses Private Link on a server with public network access disabled.
+A restore cannot switch that server to delegated-subnet integration. Keep
+public access disabled, recreate the private endpoint and check name resolution
+and a TLS connection from an authorised client. A delegated-subnet source can
+restore into the same or another virtual network. In either case, check
+identity, permissions, server parameters, monitoring and high availability. Stop conflicting writes, reconcile the recovery point
 and redirect clients only after the application tests pass. The
 [restore runbook](../../runbooks/postgresql.md) covers cutover and rollback.
 

@@ -53,7 +53,7 @@ claims:
     url: https://learn.microsoft.com/azure/reliability/reliability-database-mysql
     quote: "You can deploy up to 10 read replicas, which can optionally be in different Azure regions."
   - id: C14
-    claim: "Read replicas cannot have high availability, even after promotion."
+    claim: "Read replicas run without HA. Immediately after promotion HA is disabled, and the operator must configure it."
     url: https://learn.microsoft.com/azure/reliability/reliability-database-mysql
     quote: "Read replicas can't have HA enabled, and when they're failed over to become the primary server, they also don't have HA."
   - id: C15
@@ -214,11 +214,11 @@ claims:
     quote: "You can turn off TLS enforcement by setting the `require_secure_transport` server parameter and then setting the minimum `tls_version` value for your server."
   - id: C54
     claim: "A customer-managed key vault must be in the same region as the server."
-    url: https://learn.microsoft.com/azure/mysql/flexible-server/security-customer-managed-key
+    url: https://learn.microsoft.com/en-us/azure/mysql/security/security-customer-managed-key
     quote: "The Key Vault and Azure Database for MySQL flexible server instance must reside in the same region."
   - id: C55
     claim: "Losing access to the customer-managed key stops all connections within 10 minutes."
-    url: https://learn.microsoft.com/azure/mysql/flexible-server/security-customer-managed-key
+    url: https://learn.microsoft.com/en-us/azure/mysql/security/security-customer-managed-key
     quote: "If the flexible server loses access to the customer-managed key in Key Vault, the server begins denying all connections within 10 minutes."
   - id: C56
     claim: "Scheduled maintenance cannot be opted out of."
@@ -462,23 +462,23 @@ claims:
     quote: "CREATE AADUSER 'user1@yourtenant.onmicrosoft.com';"
   - id: C116
     claim: "The key vault needs 90-day retention."
-    url: https://learn.microsoft.com/azure/mysql/flexible-server/security-customer-managed-key
+    url: https://learn.microsoft.com/en-us/azure/mysql/security/security-customer-managed-key
     quote: "Set the retention period to 90 days."
   - id: C117
     claim: "The customer-managed key has no expiry date set."
-    url: https://learn.microsoft.com/azure/mysql/flexible-server/security-customer-managed-key
+    url: https://learn.microsoft.com/en-us/azure/mysql/security/security-customer-managed-key
     quote: "The expiration date isn't set."
   - id: C118
     claim: "With geo-redundant backup, a restored server needs an identity and key in the paired region."
-    url: https://learn.microsoft.com/azure/mysql/flexible-server/security-customer-managed-key
+    url: https://learn.microsoft.com/en-us/azure/mysql/security/security-customer-managed-key
     quote: "you must configure the restore server with the managed identity and key to which the identity has access and that resides in the server's geo-paired region."
   - id: C119
     claim: "With geo-redundant backup, a replica needs an identity and key in the paired region."
-    url: https://learn.microsoft.com/azure/mysql/flexible-server/security-customer-managed-key
+    url: https://learn.microsoft.com/en-us/azure/mysql/security/security-customer-managed-key
     quote: "you must configure the replica with the managed identity and key to which the identity has access and which resides in the server's geo-paired region."
   - id: C120
     claim: "The key is revalidated on restored and replica servers."
-    url: https://learn.microsoft.com/azure/mysql/flexible-server/security-customer-managed-key
+    url: https://learn.microsoft.com/en-us/azure/mysql/security/security-customer-managed-key
     quote: "revalidate the CMK in the data encryption settings"
   - id: C121
     claim: "A Modify policy can make a major upgrade fail."
@@ -552,6 +552,18 @@ claims:
     claim: "The metric backup_storage_used exists."
     url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-monitor-mysql-reference
     quote: "backup_storage_used"
+  - id: C139
+    claim: "MySQL uses its user-assigned managed identity to wrap and unwrap the data encryption key in Key Vault."
+    url: https://learn.microsoft.com/en-us/azure/mysql/security/security-customer-managed-key
+    quote: "Wrap Key: To encrypt the DEK."
+  - id: C140
+    claim: "Azure upgrades the HA standby and primary as one operation."
+    url: https://learn.microsoft.com/azure/mysql/flexible-server/how-to-upgrade
+    quote: "The service manages both stages as a single upgrade operation."
+  - id: C141
+    claim: "Stopped MySQL servers do not incur the Extended Support charge."
+    url: https://learn.microsoft.com/azure/mysql/concepts-version-policy
+    quote: "Servers in stopped state aren't charged for Extended Support."
 unverified:
   - "SLA percentages for each high availability configuration."
   - "Prices and reservation terms."

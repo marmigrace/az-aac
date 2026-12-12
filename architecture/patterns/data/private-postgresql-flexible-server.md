@@ -11,18 +11,13 @@ Buildable, version 0.3, 2026-12-09. Owner role: data platform owner (recommended
 not appointed). Buildable means the Terraform, tests and partial controls exist.
 It does not mean proven in Azure.
 
-**Azure run status.** On 2026-12-09 the
-[Azure test kit](../../../infra/tests/azure/postgresql-flexible-server/README.md)
-passed kit steps 1 to 8 once on real Azure in `australiaeast`, under its earlier
-names, after earlier runs that failed (the first on destroy with `ServerIsBusy`
-and on a step 6 CLI error, later ones on apply, step 6 and the drift step). The
-passing run included the public-access read-back and the drift step, with a test
-managed identity as the Microsoft Entra administrator. The kit's names have
-changed since, and it has **not** been run again, in any other region or under
-the current names. The kit makes no delete lock and no high availability. It does
-not exercise diagnostic settings, Defender, DNS resolution or a client
-connection, and the restore procedure was not run. Other steps and commands are
-untested, except the reads named in Build it.
+**Azure run status.** The [11 December Australia East run](../../../infra/tests/azure/postgresql-flexible-server/evidence-2026-12-11.md)
+deployed the server and private endpoint, verified public access was disabled,
+detected a change to TLS enforcement and removed the resources. It used no HA
+or delete lock. The [12 December diagnostics run](../../../infra/tests/azure/postgresql-flexible-server/evidence-2026-12-12-diagnostics.md)
+applied a diagnostic setting in Australia East. No database log row arrived
+during the 923-second check. Private client access, audit delivery, HA,
+failover and restore remain unverified.
 
 **Before you build, read "Decide before you create it" below.** Deleting the
 server deletes all its backups. A smaller `storage_mb` or a changed name,
@@ -197,11 +192,9 @@ integration.
 
 ## Build it
 
-These steps are untested except as "Azure run status" says: the Azure test kit
-(step 4) ran once, and its commands and reads, including the step 6 REST reads,
-ran then. Other commands, and the Azure CLI output field names, are unverified:
-they have not been run and have no recorded source check. No commands are
-supplied for backend setup.
+The linked kit records show which commands ran against Azure, including
+the REST reads in step 6. The other commands and Azure CLI output field names
+still need verification. The operator supplies the state backend.
 
 1. **Decide and record.** The platform operator records the application, region,
    environment, name, size, version, high availability mode, retention days and
@@ -280,11 +273,10 @@ supplied for backend setup.
 4. **Optional: rehearse in a test subscription.** The
    [Azure test kit](../../../infra/tests/azure/postgresql-flexible-server/README.md)
    builds the root, reads it back, changes one server setting by hand, fixes it
-   and deletes everything. It passed once on 2026-12-09 (see "Azure run status"
-   at the top) and has not been run since its names changed. It uses no high
-   availability, sets no lock or diagnostic setting and creates no database, so
-   it does not test PG-STD-005, 006 or 007. Follow its README for setup and the
-   command. It worked if the run ends `RESULT: PASS` and the group is empty.
+   and deletes the resources. The 11 December run passed. The diagnostics
+   run on 12 December left log delivery unverified. HA (PG-STD-005), audit
+   logging (PG-STD-006) and the delete lock (PG-STD-007) still need testing.
+   Follow the kit README for setup and the command. It worked if the run ends `RESULT: PASS` and the group is empty.
 5. **Apply that file** once your change approval allows it. It worked if the
    apply finishes without errors. If it fails in a region with blocked
    zone-redundant deployments, stop and use the exception route in step 1. Do not
@@ -516,5 +508,5 @@ both recommended and not accepted; the
 [restore runbook](../../runbooks/postgresql.md); the
 [Azure test kit](../../../infra/tests/azure/postgresql-flexible-server/README.md).
 Statements in step 6 about firewall rules and endpoint connections come from the
-kit's `as-built.yaml`, whose reads ran in the 2026-12-09 run only. The Defender plan name
+kit's `as-built.yaml` and the linked 11 December evidence. The Defender plan name
 `OpenSourceRelationalDatabases` comes from the runbook and is unverified.

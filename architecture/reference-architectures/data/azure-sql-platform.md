@@ -72,7 +72,7 @@ A vCore is a virtual processor core. The table comes from the Microsoft
 | Choice | Why it is hard to undo |
 | --- | --- |
 | Moving a database to Hyperscale | Only a database previously migrated to Hyperscale can reverse migrate (move back). It can go only to General Purpose, within 45 days of the original migration. |
-| Hyperscale zone redundancy and backup storage redundancy | Both are set only when the database is created. |
+| Hyperscale zone redundancy and backup storage redundancy | Choose them when creating the Hyperscale database. To add zones to an existing single database, plan a copy and cutover. See [zone redundancy](https://learn.microsoft.com/en-us/azure/azure-sql/database/enable-zone-redundancy). |
 | Managed Instance update policy | The update policy sets which SQL Server engine version the instance follows. Every upward change is permanent. |
 | Managed Instance subnet range | The address range cannot be changed while resources exist in the subnet. |
 | Failover group DNS zone for Managed Instance | The secondary instance must share the primary's DNS zone. You set it when you create the secondary. |
@@ -651,7 +651,7 @@ Responsibilities are recommended, not accepted.
 
 | Setting | SQL Database | Managed Instance |
 | --- | --- | --- |
-| Point-in-time retention | 7 days by default, 1 to 35 days | 7 days by default, 1 to 35 days (0 to 35 for deleted databases) |
+| Point-in-time retention | 7 days by default. Choose 1 to 7 days on Basic, or 1 to 35 days on other tiers. | 7 days by default, 1 to 35 days (0 to 35 for deleted databases) |
 | Backup storage redundancy | Geo-redundant (GRS) by default. LRS, ZRS or GZRS also offered. Hyperscale sets it only at creation. | GRS by default. Changing it affects new short-term backups and starts a failover. |
 | Long-term retention | Off by default, up to 10 years | Off by default, up to 10 years. Redundancy is fixed when the policy is created. Immutability is preview. |
 | Regional recovery | Failover group, or geo-restore | Failover group, or geo-restore |
@@ -669,7 +669,10 @@ hour for geo-restore.
    [SQL Database](https://learn.microsoft.com/en-us/azure/azure-sql/database/recovery-using-backups)
    point-in-time restore uses the same logical server. A
    [Managed Instance](https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/recovery-using-backups)
-   restore can use the same or another instance.
+   restore can use the same instance or another instance in the same region.
+   For a target in another subscription, check the shared tenant, subscription
+   type, permissions and key access before relying on recovery there.
+   [Managed Instance point-in-time restore limits](https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/point-in-time-restore).
 2. Make sure the target can use any customer-managed key.
 3. The consumer checks the data, then repoints the application.
 4. Reapply tags and settings, then confirm backups and auditing are on.

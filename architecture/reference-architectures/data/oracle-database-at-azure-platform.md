@@ -71,7 +71,7 @@ pay-as-you-go offer. See the onboarding page and the
 
 ### Purchasing checks
 
-These come from the
+For purchasing terms, see the
 [Microsoft FAQ](https://learn.microsoft.com/en-us/azure/oracle/oracle-db/faq-oracle-database-azure).
 
 - Do you buy through a Cloud Solution Provider (CSP) or an Outsourcer Channel
@@ -83,11 +83,9 @@ These come from the
   Budget another way.
 - Do you have a Microsoft Azure Consumption Commitment (MACC)? Payment for this
   service counts toward it.
-- Does your data residency allow managed backups in OCI object storage?
-  Automated and managed backups go there.
-- Do you need another backup destination? The FAQ also lists self-managed
-  backups using Oracle AI Database Autonomous Recovery Service to Azure NetApp
-  Files. Confirm who operates them and where the data resides.
+- Where must Exadata backups and recovery keys reside? Confirm the destination,
+  region and protection policy before purchase. See [Recovery](#recovery) for
+  the Oracle-managed options. Check other offerings separately.
 
 ### Service contract
 
@@ -157,15 +155,12 @@ These choices are hard or impossible to reverse.
   page).
 - Before you delete or terminate anything, confirm that an independent, tested
   copy of the data exists. What deletion or contract termination does to
-  backups in OCI is unverified.
+  each retained backup and its keys needs confirmation.
 
 ### Flows and boundaries
 
-**Diagram placeholder:** create editable logical and trust-boundary views
-showing consumers, Azure network and management, Oracle provider and database
-infrastructure, identity, DNS, telemetry, backup and optional recovery paths.
-Label recommended versus external and show administrative and data flows
-separately. No diagram or visual inspection exists.
+The [Exadata backup view](#recovery) shows where recovery data can reside.
+The client and management network layout still depends on the chosen offering and region.
 
 Clients connect to private IP addresses in your virtual network
 ([Microsoft FAQ](https://learn.microsoft.com/en-us/azure/oracle/oracle-db/faq-oracle-database-azure)).
@@ -248,6 +243,20 @@ backbone
 To keep cross-region traffic on Azure, use advanced network features and
 cross-region peering.
 
+For **Exadata Database**, Oracle lists Object Storage and Autonomous Recovery
+Service as separate destinations for automatic backups. With Recovery Service,
+the protection policy controls the storage location. Backups default to Oracle
+Cloud. An eligible policy can keep them in the same cloud as the database.
+[Exadata automatic backups](https://docs.oracle.com/en-us/iaas/Content/database-at-azure/azubu-backup-exadata-database-automatic.html) · [Recovery Service backup location](https://docs.oracle.com/en-us/iaas/recovery-service/doc/azure-multicloud-recoveryservice.html).
+
+The two paths below show what to check before accepting Exadata backup residency.
+
+![Exadata automatic backups can use Object Storage or Recovery Service. Recovery Service stores backups in Oracle Cloud by default, or in Azure with the same-cloud policy option.](../../diagrams/exadata-automatic-backups.drawio.svg)
+
+Record the selected destination, policy and key location. Restore a database with
+those keys and record the recovered application data and elapsed time.
+[Editable drawing](../../diagrams/exadata-automatic-backups.drawio).
+
 Assess database node failure separately from site failure, backup, logical
 corruption and restore.
 
@@ -278,14 +287,10 @@ dependencies and cross-region support.
 - Confirm how tags and charges are allocated. Do not assume Azure tags cover
   provider charges.
 
-Statements with a Microsoft Learn link, or marked as from the same page or the
-FAQ, come from pages opened on 2026-12-08. Other design statements are
-recommendations. Oracle's own documentation was not checked, so provider,
-support and feature assertions without a Microsoft source are **unverified**.
-Request evidence-verifier review of primary Microsoft and Oracle sources,
-current offering, networking, availability, supported regions and lifecycle.
-Obtain written commercial and vendor support evidence. No selection is
-approved.
+The original review checked Microsoft Learn on 8 December 2026. The recovery
+review checked Oracle's Exadata backup and protection policy guidance on
+12 December 2026. Confirm current regional availability, commercial terms and
+vendor support for the chosen offering before selection.
 
 ## Security and threats
 
