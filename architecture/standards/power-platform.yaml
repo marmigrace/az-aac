@@ -1,0 +1,111 @@
+# Proposed guidance in draft PR. Scope: Governed Power Platform tenant, environments, data policies, connectors and approved Azure integration paths.
+# Data loss and irreversible choices: Deleting environments or altering data policies may remove data or suspend apps. Test impact and recoverability before broad changes.
+# sources_checked records sampled reading only, not completed G1 review.
+# No source approval or acceptance is implied.
+version: 2
+resource: "Power Platform"
+sources_checked: '2026-12-13'
+review_by: '2027-03-13'
+
+requirements:
+  - id: PP-STD-001
+    topic: "network"
+    level: "must"
+    statement: "Restrict Power Platform connections to approved Azure and external destinations."
+    rationale: "Uncontrolled connector paths can bypass network boundaries."
+    verify: "Inspect connector allowlists, private connectivity support and denied-path tests."
+    basis: "our-choice"
+    waf: ["SE:06"]
+    exception: "Where private access is unsupported or public access is essential, obtain the GR-001 exception with compensating controls, approver and review date."
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: PP-STD-002
+    topic: "identity"
+    level: "must"
+    statement: "Separate production environments from the default and development environments."
+    rationale: "Mixed environment permissions expose production data and configuration."
+    verify: "Inspect environment inventory, ownership and access assignments."
+    basis: "our-choice"
+    waf: ["SE:04","SE:05"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: PP-STD-003
+    topic: "identity"
+    level: "must"
+    statement: "Use accountable non-personal identities for production connections where supported."
+    rationale: "Personal connections may fail when a user leaves."
+    verify: "Inspect connector authentication, ownership, credential lifecycle and fallback approval."
+    basis: "our-choice"
+    waf: ["SE:05","SE:09"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: PP-STD-004
+    topic: "encryption"
+    level: "must"
+    statement: "Protect sensitive data in connector traffic and flow run history."
+    rationale: "Run records may expose credentials or business data."
+    verify: "Inspect transport, data storage and secure input and output settings where supported."
+    basis: "our-choice"
+    waf: ["SE:07","SE:03"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: PP-STD-005
+    topic: "resilience"
+    level: "must"
+    statement: "Define service limits and dependency failure handling for critical apps and flows."
+    rationale: "Capacity exhaustion or connector outage can interrupt business operations."
+    verify: "Inspect workload targets, dependency map and load or failure tests."
+    basis: "our-choice"
+    waf: ["RE:03","PE:02"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: PP-STD-006
+    topic: "recovery"
+    level: "must"
+    statement: "Test recovery of critical environments, solution definitions and data."
+    rationale: "Solution exports alone may not contain business data."
+    verify: "Inspect backup scope, solution exports and representative restore results."
+    basis: "our-choice"
+    waf: ["RE:09"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: PP-STD-007
+    topic: "monitoring"
+    level: "must"
+    statement: "Collect tenant audit and critical flow health signals."
+    rationale: "Unobserved configuration changes and run failures delay response."
+    verify: "Inspect audit access, failure telemetry and tested alerts."
+    basis: "our-choice"
+    waf: ["OE:07"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: PP-STD-008
+    topic: "threat"
+    level: "must"
+    statement: "Restrict connector combinations through approved environment data policies."
+    rationale: "Cross-group connector use can facilitate unintended data transfer."
+    verify: "Inspect effective data policies and negative transfer tests."
+    basis: "our-choice"
+    waf: ["SE:04","SE:10"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: PP-STD-009
+    topic: "lifecycle"
+    level: "must"
+    statement: "Check connector support and licence requirements before adoption."
+    rationale: "Premium or retiring capabilities may alter cost and availability."
+    verify: "Inspect connector inventory, entitlement and lifecycle review."
+    basis: "our-choice"
+    waf: ["PE:03","OE:02"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: PP-STD-010
+    topic: "change"
+    level: "must"
+    statement: "Test data policy changes against affected apps and flows before broad enforcement."
+    rationale: "A violation may suspend existing workloads."
+    verify: "Inspect impact assessment, test environment results and staged rollout approval."
+    basis: "our-choice"
+    waf: ["OE:11"]
+    source: "https://learn.microsoft.com/en-us/power-platform/admin/wp-data-loss-prevention"
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: PP-STD-011
+    topic: "cost"
+    level: "must"
+    statement: "Assign environment capacity and licence costs to accountable owners."
+    rationale: "Shared capacity and premium connectors can conceal costs."
+    verify: "Inspect capacity usage, licence allocation and budget review."
+    basis: "our-choice"
+    waf: ["CO:03","CO:05","PE:02"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."

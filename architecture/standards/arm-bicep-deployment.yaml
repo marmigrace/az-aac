@@ -1,0 +1,138 @@
+# Proposed guidance in draft PR. Scope: Azure Resource Manager deployments, Bicep templates, template specs and deployment stacks. This is not a replacement for the repository Terraform baseline.
+# Data loss and irreversible choices: Complete deployments or stack deletion actions can delete managed resources. Inspect removal behaviour and preserve state before changes.
+# sources_checked records sampled reading only, not completed G1 review.
+# No source approval or acceptance is implied.
+version: 2
+resource: "ARM and Bicep deployment"
+sources_checked: '2026-12-13'
+review_by: '2027-03-13'
+
+not_applicable:
+  network: "The deployment record and stack are control-plane artefacts. Network controls for deployed resources remain in their own standards."
+  resilience: "Template deployment is not the workload runtime. The resilience of deployed resources is addressed by their own standards."
+
+requirements:
+  - id: TD-STD-001
+    topic: "identity"
+    level: "must"
+    statement: "Use a dedicated deployment identity with least-privilege scope."
+    rationale: "Overprivileged automation can change unrelated resources."
+    verify: "Inspect deployment role grants and test denied out-of-scope operations."
+    basis: "our-choice"
+    waf: ["SE:05","OE:05"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: TD-STD-002
+    topic: "identity"
+    level: "must"
+    statement: "Assign stack deny-setting exemptions only to approved identities."
+    rationale: "Broad exemptions can bypass deployment protection."
+    verify: "Inspect stack deny settings, excluded principals and emergency access approval."
+    basis: "our-choice"
+    waf: ["SE:05"]
+    when: "Where stack deny settings are used."
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: TD-STD-003
+    topic: "encryption"
+    level: "must"
+    statement: "Keep secrets out of template parameters, outputs and deployment logs."
+    rationale: "Deployment history can expose unprotected sensitive values."
+    verify: "Inspect secure parameter references and scan source, outputs and deployment records."
+    basis: "our-choice"
+    waf: ["SE:09","SE:07"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: TD-STD-004
+    topic: "recovery"
+    level: "must"
+    statement: "Retain versioned templates and approved deployment parameters."
+    rationale: "A destructive or failed change may require configuration reconstruction."
+    verify: "Inspect source version, recoverable parameters and tested redeployment procedure."
+    basis: "our-choice"
+    waf: ["RE:09","OE:05"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: TD-STD-005
+    topic: "monitoring"
+    level: "must"
+    statement: "Collect deployment failures and privileged stack changes centrally."
+    rationale: "Unnoticed changes can undermine infrastructure controls."
+    verify: "Inspect activity and deployment logs and verify alert delivery."
+    basis: "our-choice"
+    waf: ["OE:07","SE:10"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: TD-STD-006
+    topic: "threat"
+    level: "must"
+    statement: "Scan templates and referenced modules before approved deployment."
+    rationale: "Untrusted configuration can provision insecure resources."
+    verify: "Inspect source integrity checks and reviewed security findings."
+    basis: "our-choice"
+    waf: ["SE:02","OE:06"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: TD-STD-007
+    topic: "lifecycle"
+    level: "must"
+    statement: "Assign each managed resource to one authoritative infrastructure deployment method."
+    rationale: "Multiple tools can overwrite configuration or delete resources unexpectedly."
+    verify: "Inspect ownership inventory and deployment state boundaries."
+    basis: "our-choice"
+    waf: ["OE:05"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: TD-STD-008
+    topic: "lifecycle"
+    level: "must"
+    statement: "Review legacy Blueprint dependencies against the published migration guidance."
+    rationale: "Retirement can remove legacy governance and deployment capabilities."
+    verify: "Inspect legacy dependency inventory and dated migration plan where applicable."
+    basis: "our-choice"
+    waf: ["OE:02"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: TD-STD-009
+    topic: "change"
+    level: "should"
+    statement: "Set deployment stack removal behaviour to detach managed resources by default."
+    rationale: "Automatic deletion can permanently remove workloads and data."
+    verify: "Inspect action-on-unmanage settings and approved impact assessment before any delete action."
+    basis: "our-choice"
+    waf: ["OE:11","RE:09"]
+    source: "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deployment-stacks"
+    when: "Where deployment stacks manage resources."
+    default:
+      value: "detachAll"
+      input: "action_on_unmanage"
+      source: "our-choice"
+      note: "Proposed starting configuration for the stated scope, subject to documented applicability."
+    exception: "Deletion requires explicit resource-owner approval and recovery evidence."
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: TD-STD-010
+    topic: "change"
+    level: "must"
+    statement: "Review a deployment what-if result before applying production changes."
+    rationale: "Unexpected resource changes may cause downtime or data loss."
+    verify: "Inspect reviewed preview, known limitations and explicit deletion approvals."
+    basis: "our-choice"
+    waf: ["OE:11"]
+    source: "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deployment-stacks"
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: TD-STD-011
+    topic: "change"
+    level: "must"
+    statement: "Use incremental deployment mode for ordinary ARM template deployments."
+    rationale: "Complete mode may remove resources that are absent from the template."
+    verify: "Inspect deployment mode in approved pipeline configuration."
+    basis: "our-choice"
+    waf: ["OE:11"]
+    when: "For ordinary ARM template deployments, excluding deployment stacks."
+    default:
+      value: "Incremental"
+      input: "deployment_mode"
+      source: "our-choice"
+      note: "Proposed starting configuration for the stated scope, subject to documented applicability."
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: TD-STD-012
+    topic: "cost"
+    level: "must"
+    statement: "Assign costs for resources created by deployment templates to accountable owners."
+    rationale: "Automated deployment can create unbudgeted capacity."
+    verify: "Inspect deployed resource tags, approved estimates and billing allocation."
+    basis: "our-choice"
+    waf: ["CO:02","CO:03","PE:02"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."

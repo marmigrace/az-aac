@@ -1,0 +1,112 @@
+# Proposed guidance in draft PR. Scope: Transition-only controls for existing Database watcher resources and associated data stores and alerts. No new deployments or dependency adoption.
+# Data loss and irreversible choices: Service retirement ends collection. Export required history before deletion and validate replacement alerting before cutover.
+# sources_checked records sampled reading only, not completed G1 review.
+# No source approval or acceptance is implied.
+version: 2
+resource: "Database watcher (retiring)"
+sources_checked: '2026-12-13'
+review_by: '2027-03-13'
+
+requirements:
+  - id: DW-STD-001
+    topic: "network"
+    level: "must"
+    statement: "Restrict remaining watcher and data store paths until offboarding completes."
+    rationale: "Unneeded access may expose retained database telemetry."
+    verify: "Inspect existing paths, store network controls and removal records without changing frozen watchers."
+    basis: "our-choice"
+    waf: ["SE:06"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: DW-STD-002
+    topic: "identity"
+    level: "must"
+    statement: "Restrict access to retained database monitoring history."
+    rationale: "Telemetry can reveal database activity and sensitive operational information."
+    verify: "Inspect reader roles and deny tests for the retained data store."
+    basis: "our-choice"
+    waf: ["SE:05"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: DW-STD-003
+    topic: "encryption"
+    level: "must"
+    statement: "Protect retained watcher data and exports using approved encryption."
+    rationale: "Exported monitoring history may contain sensitive information."
+    verify: "Inspect store encryption, transport and archive access controls."
+    basis: "our-choice"
+    waf: ["SE:07"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: DW-STD-004
+    topic: "resilience"
+    level: "must"
+    statement: "Test replacement monitoring before the watcher stops collecting data."
+    rationale: "A monitoring gap could conceal database incidents."
+    verify: "Compare representative health signals and alert coverage across both solutions."
+    basis: "our-choice"
+    waf: ["RE:10","RE:08","PE:04"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: DW-STD-005
+    topic: "recovery"
+    level: "must"
+    statement: "Retain required monitoring history outside stores scheduled for deletion."
+    rationale: "Store deletion may permanently remove required evidence."
+    verify: "Inspect retention agreement, exported history and representative retrieval tests."
+    basis: "our-choice"
+    waf: ["RE:09"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: DW-STD-006
+    topic: "monitoring"
+    level: "must"
+    statement: "Test replacement alert delivery before removing existing watcher alerts."
+    rationale: "Old rules may remain active after retirement or stop providing useful signals."
+    verify: "Inspect alert mappings and test replacement notifications before removal."
+    basis: "our-choice"
+    waf: ["OE:07"]
+    source: "https://learn.microsoft.com/en-us/azure/azure-sql/database-watcher-overview"
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: DW-STD-007
+    topic: "threat"
+    level: "must"
+    statement: "Review watcher identity and retained store access during offboarding."
+    rationale: "Unused identities and permissions may retain access to monitored databases."
+    verify: "Inspect revocation and residual access tests after cutover."
+    basis: "our-choice"
+    waf: ["SE:10","SE:05"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: DW-STD-008
+    topic: "lifecycle"
+    level: "must"
+    statement: "Block new adoption of Database watcher."
+    rationale: "The service is retiring and new resources or edits are unavailable."
+    verify: "Inspect the resource inventory and verify that no new dependency is approved."
+    basis: "our-choice"
+    waf: ["OE:02"]
+    source: "https://learn.microsoft.com/en-us/azure/azure-sql/database-watcher-overview"
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: DW-STD-009
+    topic: "lifecycle"
+    level: "must"
+    statement: "Set a migration completion date before the published retirement date."
+    rationale: "Monitoring collection will cease at retirement."
+    verify: "Inspect dated migration plan, owner and replacement acceptance evidence."
+    basis: "our-choice"
+    waf: ["OE:11"]
+    source: "https://learn.microsoft.com/en-us/azure/azure-sql/database-watcher-overview"
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: DW-STD-010
+    topic: "change"
+    level: "must"
+    statement: "Remove obsolete watcher dependencies only after confirming they are not shared."
+    rationale: "Premature removal may disrupt other workloads or destroy evidence."
+    verify: "Inspect dependency inventory, approved cutover and deletion record."
+    basis: "our-choice"
+    waf: ["OE:11"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: DW-STD-011
+    topic: "cost"
+    level: "must"
+    statement: "Check residual charges for data stores, archives, and alerts after migration."
+    rationale: "Residual resources may continue generating costs."
+    verify: "Inspect post-cutover inventory and billing review."
+    basis: "our-choice"
+    waf: ["CO:03","CO:07"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."

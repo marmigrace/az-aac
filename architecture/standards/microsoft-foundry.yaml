@@ -1,0 +1,127 @@
+# Proposed guidance in draft PR. Scope: Foundry resources, projects, model deployments and separately approved agent capabilities. Hub-based legacy projects require separate applicability assessment.
+# Data loss and irreversible choices: Model retirement or project deletion can break inference and destroy agent state. Preserve deployable definitions and external state.
+# sources_checked records sampled reading only, not completed G1 review.
+# No source approval or acceptance is implied.
+version: 2
+resource: "Microsoft Foundry"
+sources_checked: '2026-12-13'
+review_by: '2027-03-13'
+
+requirements:
+  - id: FND-STD-001
+    topic: "network"
+    level: "must"
+    statement: "Disable public access to Foundry resource endpoints where supported."
+    rationale: "Public model endpoints increase exposure."
+    verify: "Inspect selected resource network settings and test private client and dependency paths."
+    basis: "our-choice"
+    waf: ["SE:06"]
+    default:
+      value: false
+      input: "public_network_access"
+      source: "our-choice"
+      note: "Proposed starting configuration for the stated scope, subject to documented applicability."
+    exception: "Where private access is unsupported or public access is essential, obtain the GR-001 exception with compensating controls, approver and review date."
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: FND-STD-002
+    topic: "network"
+    level: "must"
+    statement: "Restrict agent and tool outbound paths to approved destinations."
+    rationale: "Agents may disclose data through unintended tools or endpoints."
+    verify: "Inspect tool inventory, destination controls and denied egress tests."
+    basis: "our-choice"
+    waf: ["SE:06"]
+    when: "When agent capabilities are enabled."
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: FND-STD-003
+    topic: "identity"
+    level: "must"
+    statement: "Assign project and deployment access at the narrowest supported scope."
+    rationale: "Shared resources may expose other consumers through broad roles."
+    verify: "Inspect resource and project roles and test denied cross-project access."
+    basis: "our-choice"
+    waf: ["SE:05"]
+    source: "https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry"
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: FND-STD-004
+    topic: "identity"
+    level: "must"
+    statement: "Use managed identities for supported model and dependency authentication."
+    rationale: "Long-lived keys may expose multiple projects."
+    verify: "Inspect role grants, endpoint authentication and credential-free request tests."
+    basis: "our-choice"
+    waf: ["SE:05","SE:09"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: FND-STD-005
+    topic: "encryption"
+    level: "must"
+    statement: "Check data protection for every selected deployment and tool."
+    rationale: "Model processing and state may cross approved data boundaries."
+    verify: "Inspect approved processing locations, retention, transport and encryption arrangements."
+    basis: "our-choice"
+    waf: ["SE:03","SE:07"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: FND-STD-006
+    topic: "resilience"
+    level: "must"
+    statement: "Define model capacity and failure behaviour against workload objectives."
+    rationale: "Model quotas and regional availability can interrupt consumers."
+    verify: "Inspect approved deployment types, load tests and explicit fallback behaviour."
+    basis: "our-choice"
+    waf: ["RE:06","PE:02"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: FND-STD-007
+    topic: "recovery"
+    level: "must"
+    statement: "Retain reproducible model and agent configuration outside the runtime resource."
+    rationale: "Deletion or retirement may require reconstruction."
+    verify: "Inspect versioned definitions and rebuild tests, including dependent state stores."
+    basis: "our-choice"
+    waf: ["RE:09","OE:05"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: FND-STD-008
+    topic: "monitoring"
+    level: "must"
+    statement: "Collect inference health, usage and safety telemetry without unnecessary sensitive content."
+    rationale: "Unmonitored failures or prompt logging can expose data."
+    verify: "Inspect diagnostic configuration, redaction and tested alerts."
+    basis: "our-choice"
+    waf: ["OE:07","PE:04"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: FND-STD-009
+    topic: "threat"
+    level: "must"
+    statement: "Test agent permissions and model safety controls against approved misuse scenarios."
+    rationale: "Untrusted instructions may bypass intended application boundaries."
+    verify: "Inspect negative tests for prompt injection, unsafe tool calls and unauthorised data access."
+    basis: "our-choice"
+    waf: ["SE:10","SE:11"]
+    when: "When agents or generative models are used."
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: FND-STD-010
+    topic: "lifecycle"
+    level: "must"
+    statement: "Use approved supported model versions and deployment types."
+    rationale: "Version retirement and unsupported previews can disrupt production."
+    verify: "Inspect model inventory, lifecycle dates and approved replacement plans."
+    basis: "our-choice"
+    waf: ["SE:08","OE:02"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: FND-STD-011
+    topic: "change"
+    level: "must"
+    statement: "Require approval of model, content safety and agent tool changes before production rollout."
+    rationale: "Behaviour changes can weaken security or application quality."
+    verify: "Inspect evaluation results and explicit rollback or replacement plan."
+    basis: "our-choice"
+    waf: ["OE:11"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: FND-STD-012
+    topic: "cost"
+    level: "must"
+    statement: "Assign model usage and capacity costs to each accountable consumer."
+    rationale: "Shared quotas and usage can conceal cost drivers."
+    verify: "Inspect consumption reports, quota allocations and alert thresholds."
+    basis: "our-choice"
+    waf: ["CO:03","CO:04","PE:02"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."

@@ -1,0 +1,13 @@
+document: architecture/standards/cost-management.md
+claims:
+  - id: C1
+    claim: "Budgets do not stop resource consumption."
+    url: "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets"
+    quote: "Resources aren't affected, and your consumption isn't stopped."
+  - id: C2
+    claim: "Expired budgets are automatically deleted."
+    url: "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets"
+    quote: "When a budget expires, it automatically gets deleted."
+unverified:
+  - "Verify current supported billing scopes, budget alert timing, export overwrite and backfill behaviour, historical access after transfer, and storage firewall support."
+  - "Full applicable Microsoft service-guide and security-baseline review, precise control applicability, live quotation check and independent review remain open. No runtime proof established."

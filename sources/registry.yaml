@@ -393,6 +393,9 @@ candidates:
   - url: "https://learn.microsoft.com/azure/ai-services/authentication"
     cited_in:
       - architecture/reference-architectures/ai/azure-ai-services-platform.md
+      - architecture/standards/ai-services.yaml
+      - architecture/standards/ai-services.md
+      - sources/claims/ai-services.yaml
   - url: "https://learn.microsoft.com/azure/ai-services/autoscale"
     cited_in:
       - architecture/reference-architectures/ai/azure-ai-services-platform.md
@@ -618,6 +621,9 @@ candidates:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/ai/azure-ai-gateway-platform.md
       - architecture/reference-architectures/integration/azure-api-management-platform.md
+      - architecture/standards/ai-gateway.yaml
+      - architecture/standards/ai-gateway.md
+      - sources/claims/ai-gateway.yaml
   - url: "https://learn.microsoft.com/azure/api-management/integrate-vnet-outbound"
     cited_in:
       - architecture/reference-architectures/integration/azure-api-management-platform.md
@@ -1470,6 +1476,9 @@ candidates:
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/management/azure-portal-dashboards-platform.md
+      - architecture/standards/portal-dashboards.yaml
+      - architecture/standards/portal-dashboards.md
+      - sources/claims/portal-dashboards.yaml
   - url: "https://learn.microsoft.com/azure/azure-portal/azure-portal-dashboards-create-programmatically"
     cited_in:
       - architecture/reference-architectures/management/azure-portal-dashboards-platform.md
@@ -1494,6 +1503,9 @@ candidates:
   - url: "https://learn.microsoft.com/azure/azure-resource-manager/bicep/deployment-stacks"
     cited_in:
       - architecture/reference-architectures/management/arm-bicep-deployment-platform.md
+      - architecture/standards/arm-bicep-deployment.yaml
+      - architecture/standards/arm-bicep-deployment.md
+      - sources/claims/arm-bicep-deployment.yaml
   - url: "https://learn.microsoft.com/azure/azure-resource-manager/bicep/deployment-stacks-known-issues"
     cited_in:
       - architecture/reference-architectures/management/arm-bicep-deployment-platform.md
@@ -1598,6 +1610,9 @@ candidates:
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/management/database-watcher-platform.md
+      - architecture/standards/database-watcher.yaml
+      - architecture/standards/database-watcher.md
+      - sources/claims/database-watcher.yaml
   - url: "https://learn.microsoft.com/azure/azure-sql/database/auditing-overview"
     cited_in:
       - architecture/reference-architectures/data/azure-sql-platform.md
@@ -2057,6 +2072,9 @@ candidates:
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/compute/azure-batch-platform.md
+      - architecture/standards/batch.yaml
+      - architecture/standards/batch.md
+      - sources/claims/batch.yaml
   - url: "https://learn.microsoft.com/azure/batch/simplified-compute-node-communication"
     cited_in:
       - architecture/reference-architectures/compute/azure-batch-platform.md
@@ -2073,6 +2091,9 @@ candidates:
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/management/azure-chaos-studio-platform.md
+      - architecture/standards/chaos-studio.yaml
+      - architecture/standards/chaos-studio.md
+      - sources/claims/chaos-studio.yaml
   - url: "https://learn.microsoft.com/azure/chaos-studio/chaos-studio-region-availability"
     cited_in:
       - architecture/reference-architectures/management/azure-chaos-studio-platform.md
@@ -2447,6 +2468,9 @@ candidates:
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/governance/azure-cost-management-allocation-platform.md
+      - architecture/standards/cost-management.yaml
+      - architecture/standards/cost-management.md
+      - sources/claims/cost-management.yaml
   - url: "https://learn.microsoft.com/azure/cost-management-billing/costs/tutorial-improved-exports"
     cited_in:
       - architecture/reference-architectures/governance/azure-cost-management-allocation-platform.md
@@ -2978,9 +3002,15 @@ candidates:
   - url: "https://learn.microsoft.com/azure/devtest-labs/devtest-lab-delete-lab-vm"
     cited_in:
       - architecture/reference-architectures/compute/azure-devtest-labs-platform.md
+      - architecture/standards/devtest-labs.yaml
+      - architecture/standards/devtest-labs.md
+      - sources/claims/devtest-labs.yaml
   - url: "https://learn.microsoft.com/azure/devtest-labs/devtest-lab-guidance-governance-resources"
     cited_in:
       - architecture/reference-architectures/compute/azure-devtest-labs-platform.md
+      - architecture/standards/devtest-labs.yaml
+      - architecture/standards/devtest-labs.md
+      - sources/claims/devtest-labs.yaml
   - url: "https://learn.microsoft.com/azure/devtest-labs/devtest-lab-overview"
     cited_in:
       - architecture/pattern-catalogue.md
@@ -2995,6 +3025,9 @@ candidates:
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/compute/azure-devtest-labs-platform.md
+      - architecture/standards/devtest-labs.yaml
+      - architecture/standards/devtest-labs.md
+      - sources/claims/devtest-labs.yaml
   - url: "https://learn.microsoft.com/azure/devtest-labs/devtest-lab-standard-load-balancer"
     cited_in:
       - architecture/reference-architectures/compute/azure-devtest-labs-platform.md
@@ -3405,6 +3438,9 @@ candidates:
   - url: "https://learn.microsoft.com/azure/foundry/what-is-foundry"
     cited_in:
       - architecture/reference-architectures/ai/microsoft-foundry-platform.md
+      - architecture/standards/microsoft-foundry.yaml
+      - architecture/standards/microsoft-foundry.md
+      - sources/claims/microsoft-foundry.yaml
   - url: "https://learn.microsoft.com/azure/frontdoor/classic-retirement-faq"
     cited_in:
       - architecture/pattern-catalogue.md
@@ -3477,6 +3513,9 @@ candidates:
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/governance/management-groups-subscriptions-platform.md
+      - architecture/standards/management-groups-subscriptions.yaml
+      - architecture/standards/management-groups-subscriptions.md
+      - sources/claims/management-groups-subscriptions.yaml
   - url: "https://learn.microsoft.com/azure/governance/policy/assign-policy-portal"
     cited_in:
       - architecture/reference-architectures/governance/azure-policy-governance-platform.md
@@ -3524,6 +3563,9 @@ candidates:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/governance/azure-policy-governance-platform.md
       - architecture/standards/decisions/README.md
+      - architecture/standards/azure-policy.yaml
+      - architecture/standards/azure-policy.md
+      - sources/claims/azure-policy.yaml
   - url: "https://learn.microsoft.com/azure/key-vault/general/access-control-default"
     cited_in:
       - architecture/patterns/security/private-key-vault.md
@@ -3687,6 +3729,9 @@ candidates:
   - url: "https://learn.microsoft.com/azure/logic-apps/secure-single-tenant-workflow-virtual-network-private-endpoint"
     cited_in:
       - architecture/reference-architectures/integration/azure-workflow-data-movement-platform.md
+      - architecture/standards/workflow-data-movement.yaml
+      - architecture/standards/workflow-data-movement.md
+      - sources/claims/workflow-data-movement.yaml
   - url: "https://learn.microsoft.com/azure/logic-apps/single-tenant-overview-compare"
     cited_in:
       - architecture/pattern-catalogue.md
@@ -3936,6 +3981,9 @@ candidates:
   - url: "https://learn.microsoft.com/azure/oracle/oracle-db/database-overview"
     cited_in:
       - architecture/reference-architectures/data/oracle-database-at-azure-platform.md
+      - architecture/standards/oracle-database-at-azure.yaml
+      - architecture/standards/oracle-database-at-azure.md
+      - sources/claims/oracle-database-at-azure.yaml
   - url: "https://learn.microsoft.com/azure/oracle/oracle-db/faq-oracle-database-azure"
     cited_in:
       - architecture/pattern-catalogue.md
@@ -4463,6 +4511,9 @@ candidates:
   - url: "https://learn.microsoft.com/azure/search/search-security-rbac"
     cited_in:
       - architecture/reference-architectures/ai/azure-ai-search-platform.md
+      - architecture/standards/ai-search.yaml
+      - architecture/standards/ai-search.md
+      - sources/claims/ai-search.yaml
   - url: "https://learn.microsoft.com/azure/search/search-security-trimming-for-azure-search"
     cited_in:
       - architecture/reference-architectures/ai/azure-ai-search-platform.md
@@ -5156,9 +5207,15 @@ candidates:
   - url: "https://learn.microsoft.com/azure/virtual-desktop/security-recommendations"
     cited_in:
       - architecture/reference-architectures/compute/azure-virtual-desktop-platform.md
+      - architecture/standards/virtual-desktop.yaml
+      - architecture/standards/virtual-desktop.md
+      - sources/claims/virtual-desktop.yaml
   - url: "https://learn.microsoft.com/azure/virtual-desktop/service-architecture-resilience"
     cited_in:
       - architecture/reference-architectures/compute/azure-virtual-desktop-platform.md
+      - architecture/standards/virtual-desktop.yaml
+      - architecture/standards/virtual-desktop.md
+      - sources/claims/virtual-desktop.yaml
   - url: "https://learn.microsoft.com/azure/virtual-desktop/session-host-update"
     cited_in:
       - architecture/reference-architectures/compute/azure-virtual-desktop-platform.md
@@ -6760,6 +6817,9 @@ candidates:
   - url: "https://learn.microsoft.com/power-platform/admin/wp-data-loss-prevention"
     cited_in:
       - architecture/reference-architectures/integration/power-platform-azure-integration-platform.md
+      - architecture/standards/power-platform.yaml
+      - architecture/standards/power-platform.md
+      - sources/claims/power-platform.yaml
   - url: "https://learn.microsoft.com/power-platform/developer/plan"
     cited_in:
       - architecture/reference-architectures/integration/power-platform-azure-integration-platform.md
@@ -6898,6 +6958,9 @@ candidates:
     checked_on: 2026-12-08
     cited_in:
       - architecture/reference-architectures/data/sql-server-enabled-by-azure-arc-platform.md
+      - architecture/standards/sql-server-enabled-by-arc.yaml
+      - architecture/standards/sql-server-enabled-by-arc.md
+      - sources/claims/sql-server-enabled-by-arc.yaml
   - url: "https://learn.microsoft.com/sql/sql-server/azure-arc/security-overview"
     checked_on: 2026-12-08
     cited_in:
@@ -7050,3 +7113,23 @@ candidates:
     cited_in:
       - architecture/standards/ddos-protection.md
       - architecture/standards/defender-for-cloud.md
+  - url: "https://learn.microsoft.com/en-us/azure/batch/nodes-and-pools"
+    cited_in:
+      - architecture/standards/batch.yaml
+      - architecture/standards/batch.md
+      - sources/claims/batch.yaml
+  - url: "https://learn.microsoft.com/en-us/azure/databricks/security/"
+    cited_in:
+      - architecture/standards/databricks.yaml
+      - architecture/standards/databricks.md
+      - sources/claims/databricks.yaml
+  - url: "https://learn.microsoft.com/en-us/fabric/security/security-overview"
+    cited_in:
+      - architecture/standards/fabric.yaml
+      - architecture/standards/fabric.md
+      - sources/claims/fabric.yaml
+  - url: "https://learn.microsoft.com/en-us/azure/data-factory/managed-virtual-network-private-endpoint"
+    cited_in:
+      - architecture/standards/workflow-data-movement.yaml
+      - architecture/standards/workflow-data-movement.md
+      - sources/claims/workflow-data-movement.yaml

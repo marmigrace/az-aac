@@ -1,6 +1,8 @@
 # Set 4 resource standards (RS-07 and RS-08)
 
-Status: canonical draft PR pending independent review and owner acceptance. The review boundary is the pull request, not a separate candidate directory. Base: merged Set 3 PR #201, main at `fc0425da9e0a88881bc85d714d604acf152b968a`. The merged tree matches the Set 3 draft base exactly. [Issue #198](https://github.com/marmigrace/az-aac/issues/198).
+Set 4 adds seven standards to the 43 on main after [PR #203](https://github.com/marmigrace/az-aac/pull/203).
+This update reconciles Set 4 at `006665e` with main at `4405161`.
+The standards need independent review and owner acceptance under [issue #198](https://github.com/marmigrace/az-aac/issues/198).
 
 ## Delivered
 
@@ -15,7 +17,7 @@ Status: canonical draft PR pending independent review and owner acceptance. The 
 | RS-08 | [Site Recovery](../../architecture/standards/site-recovery.md) | 14 | 2 | 5 |
 | Total | Seven resource standards | 103 | 9 | 36 |
 
-The YAML, corresponding Markdown and claims are in their canonical paths. Each includes the version 2 requirements, applicability, verification, WAF mappings, defaults where appropriate, and implementation gaps. The register and all derived coverage views show 30 of 74 resource entries with standards after both sets are merged. This is document presence, not approval or production readiness.
+The YAML, corresponding Markdown and claims are in their canonical paths. Each includes the version 2 requirements, applicability, verification, WAF mappings, defaults where appropriate, and implementation gaps. The regenerated catalogue covers 50 of 74 entries. This count measures document presence only.
 
 ## Key assurance boundaries
 
@@ -31,6 +33,32 @@ The YAML, corresponding Markdown and claims are in their canonical paths. Each i
 
 The author consulted 24 distinct product pages and the five WAF checklists on Microsoft Learn. The 36 short quotations are sampled evidence, not comprehensive or independent source assurance. The standard-specific facts files record unresolved checks and implementation gaps. No Microsoft recommendation comparison is marked complete.
 
-Connector-side checks passed against the pinned version 2 schema constraints, statement rules, all ten topics, all five pillars, unique new identifiers, default inputs, and claim URL presence in the generated pages. Markdown and derived coverage views reproduce the pinned generator logic through connector-side calculations. Native generator, live quote checker and full repository validation were not run: local GitHub DNS resolution failed. Separate independent agents were unavailable. No autonomous review, Terraform, policy enforcement, runtime evidence, source approval or deployment is claimed.
+## Reconciliation on 13 December 2026
 
-Before acceptance, run the native generators and checks on the exact reviewed revision, live source verification, and independent factual, security, reliability and engineering reviews. Resolve material findings. Preserve existing source approvals, priorities and Azure proof. Owner review and manual squash merge only. Formal acceptance gates in #194, #195 and #191 remain open unless the owner explicitly revises them.
+The independent comparison found only seven added standard paths across the 74 resource rows.
+All other row values, including priorities and Azure evidence, match main.
+The combined register retained all 1,737 existing URLs, added five candidates and preserved the 13 source approvals.
+
+| Check | Result |
+| --- | --- |
+| Standards and coverage generators | Both native Python generators ran with `--write` and passed again in check mode. |
+| Links, documents, public safety and plain writing | Passed. |
+| Standards, patterns and coverage tests | 65 focused tests passed. |
+| Live claims | All 36 quotations across the seven pages passed. The checker matched quotations and covered the cited links. |
+| Full catalogue scan | All 39 standards with facts files passed. The 11 earlier standards without files failed. Follow up under #194 and #191. |
+| Repository checks | The documents, registers, pattern mapping and traceability checks passed. Local Terraform provider setup failed because the runner denied its Unix socket. Check the GitHub validation result on the updated branch. |
+
+## Private Link pattern
+
+The [Private Link pattern](../../architecture/patterns/networking/privatelink-standard.md#requirement-inheritance) now records the 16 requirements from the [private connectivity standard](../../architecture/standards/private-connectivity.md).
+The writer preserved the original pattern IDs and described each verification task.
+A different reviewer checked every mapping before recording the wording fingerprints.
+The pattern check went from 17 errors to zero. Four other patterns retain their existing pending status.
+The live claims check also passed for the pattern. No test exercised a deployed network path.
+
+## What remains
+
+Confirm all material product claims, compare the seven standards with the security and reliability guidance, and review the implementation gaps.
+Owner acceptance and source approvals remain separate.
+[Issue #205](https://github.com/marmigrace/az-aac/issues/205) tracks the other 24 resources and Event Grid inheritance.
+The foundation pilot and programme assurance remain open.

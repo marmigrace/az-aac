@@ -1,0 +1,142 @@
+# Proposed guidance in draft PR. Scope: Azure AI Search (Foundry IQ) direct indexing and query APIs. Knowledge bases and knowledge source APIs need separate capability approval.
+# Data loss and irreversible choices: Deleting an index can remove the searchable copy. Maintain authoritative source data and reproducible index definitions.
+# sources_checked records sampled reading only, not completed G1 review.
+# No source approval or acceptance is implied.
+version: 2
+resource: "AI Search"
+sources_checked: '2026-12-13'
+review_by: '2027-03-13'
+
+requirements:
+  - id: SEA-STD-001
+    topic: "network"
+    level: "must"
+    statement: "Disable public search endpoint access where the selected service supports private connectivity."
+    rationale: "Public query endpoints increase exposure."
+    verify: "Inspect network settings, private DNS and allowed and denied client tests."
+    basis: "our-choice"
+    waf: ["SE:06"]
+    default:
+      value: false
+      input: "public_network_access"
+      source: "our-choice"
+      note: "Proposed starting configuration for the stated scope, subject to documented applicability."
+    exception: "Where private access is unsupported or public access is essential, obtain the GR-001 exception with compensating controls, approver and review date."
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: SEA-STD-002
+    topic: "network"
+    level: "must"
+    statement: "Restrict indexer connectivity to approved source and enrichment services."
+    rationale: "Private query access alone does not secure indexing paths."
+    verify: "Inspect source network and authentication configuration and denied source tests."
+    basis: "our-choice"
+    waf: ["SE:06"]
+    when: "When indexers are used."
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: SEA-STD-003
+    topic: "identity"
+    level: "must"
+    statement: "Use Entra role-based authentication for search clients."
+    rationale: "Shared API keys weaken access accountability."
+    verify: "Inspect service authentication settings and verify data-plane role-based requests."
+    basis: "our-choice"
+    waf: ["SE:05"]
+    source: "https://learn.microsoft.com/en-us/azure/search/search-security-rbac"
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: SEA-STD-004
+    topic: "identity"
+    level: "must"
+    statement: "Disable API-key authentication where all approved clients support Entra roles."
+    rationale: "Service keys can grant excessive data-plane access."
+    verify: "Verify rejected key-authenticated requests and successful approved identity access."
+    basis: "our-choice"
+    waf: ["SE:05","SE:09"]
+    default:
+      value: false
+      input: "local_auth"
+      source: "our-choice"
+      note: "Proposed starting configuration for the stated scope, subject to documented applicability."
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: SEA-STD-005
+    topic: "identity"
+    level: "must"
+    statement: "Test document-level access restrictions independently of service role assignments."
+    rationale: "A valid service caller may retrieve documents outside the intended user scope."
+    verify: "Run representative allowed and denied document retrieval tests."
+    basis: "our-choice"
+    waf: ["SE:05","SE:11"]
+    source: "https://learn.microsoft.com/en-us/azure/search/search-security-rbac"
+    when: "Where documents have different access entitlements."
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: SEA-STD-006
+    topic: "encryption"
+    level: "must"
+    statement: "Protect indexed content and source connections to the approved encryption baseline."
+    rationale: "Searchable content may duplicate sensitive source data."
+    verify: "Inspect data classification, transport, service encryption and key requirements."
+    basis: "our-choice"
+    waf: ["SE:07"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: SEA-STD-007
+    topic: "resilience"
+    level: "must"
+    statement: "Set replica and partition counts against agreed availability and query objectives."
+    rationale: "Insufficient capacity can disrupt indexing or query service."
+    verify: "Inspect tier limits, redundancy and representative load and failure tests."
+    basis: "our-choice"
+    waf: ["RE:05","PE:02"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: SEA-STD-008
+    topic: "recovery"
+    level: "must"
+    statement: "Rehearse rebuilding critical indexes from authoritative data."
+    rationale: "Index deletion or corruption may require a full reload."
+    verify: "Inspect versioned schema, source inventory and measured rebuild result."
+    basis: "our-choice"
+    waf: ["RE:09"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: SEA-STD-009
+    topic: "monitoring"
+    level: "must"
+    statement: "Alert on indexing failures, query errors and sustained capacity pressure."
+    rationale: "Silent indexing errors can return incomplete results."
+    verify: "Inspect service metrics, indexer results and tested alert delivery."
+    basis: "our-choice"
+    waf: ["OE:07","PE:04"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: SEA-STD-010
+    topic: "threat"
+    level: "must"
+    statement: "Review abnormal retrieval patterns and privileged configuration changes."
+    rationale: "Compromised callers can extract large volumes of content."
+    verify: "Inspect threat detections and security response ownership."
+    basis: "our-choice"
+    waf: ["SE:10"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: SEA-STD-011
+    topic: "lifecycle"
+    level: "must"
+    statement: "Require approval of search API versions and knowledge capabilities before production use."
+    rationale: "Preview or retiring interfaces may change behaviour."
+    verify: "Inspect supported API inventory and migration plan."
+    basis: "our-choice"
+    waf: ["OE:04","SE:08"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: SEA-STD-012
+    topic: "change"
+    level: "must"
+    statement: "Test schema changes against representative search results before switching production queries."
+    rationale: "Schema changes can break query contracts or require reindexing."
+    verify: "Inspect versioned index configuration, result comparison and rollback evidence."
+    basis: "our-choice"
+    waf: ["OE:11","PE:06"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: SEA-STD-013
+    topic: "cost"
+    level: "must"
+    statement: "Review index storage and query capacity against measured demand."
+    rationale: "Overprovisioning wastes capacity while underprovisioning increases throttling."
+    verify: "Inspect storage, query load, capacity and cost reports."
+    basis: "our-choice"
+    waf: ["CO:07","PE:05"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."

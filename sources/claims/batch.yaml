@@ -1,0 +1,17 @@
+document: architecture/standards/batch.md
+claims:
+  - id: C1
+    claim: "Entra ID is recommended for Batch account authentication."
+    url: "https://learn.microsoft.com/en-us/azure/batch/security-best-practices"
+    quote: "We strongly recommend using Microsoft Entra ID for Batch account authentication."
+  - id: C2
+    claim: "Simplified node communication is advised."
+    url: "https://learn.microsoft.com/en-us/azure/batch/security-best-practices"
+    quote: "use the simplified node communication model"
+  - id: C3
+    claim: "Node removal loses local changes."
+    url: "https://learn.microsoft.com/en-us/azure/batch/nodes-and-pools"
+    quote: "When a node is removed from a pool, any changes that are made to the operating system or files are lost"
+unverified:
+  - "Verify private endpoint subresources, supported encryption options, allocation mode limitations, retirement dates and quota requirements."
+  - "Full applicable Microsoft service-guide and security-baseline review, precise control applicability, live quotation check and independent review remain open. No runtime proof established."

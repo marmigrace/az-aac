@@ -1,0 +1,13 @@
+document: architecture/standards/virtual-desktop.md
+claims:
+  - id: C1
+    claim: "Reverse connect does not require inbound ports."
+    url: "https://learn.microsoft.com/en-us/azure/virtual-desktop/security-recommendations"
+    quote: "no inbound network ports are required to be open"
+  - id: C2
+    claim: "The customer creates and manages session hosts."
+    url: "https://learn.microsoft.com/en-us/azure/virtual-desktop/service-architecture-resilience"
+    quote: "You're responsible for creating and managing session hosts"
+unverified:
+  - "Validate exact current supported image and client lifecycle, profile recovery options, private link topology, licensing and Defender eligibility."
+  - "Full applicable Microsoft service-guide and security-baseline review, precise control applicability, live quotation check and independent review remain open. No runtime proof established."

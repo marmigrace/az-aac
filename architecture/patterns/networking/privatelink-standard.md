@@ -65,7 +65,7 @@ Read these before the design detail.
 | --- | --- | --- |
 | Linking a private link DNS zone to a network | A resource with private endpoints elsewhere and no record in the zone gets `NXDOMAIN` ([private endpoint DNS](https://learn.microsoft.com/azure/private-link/private-endpoint-dns)). | Inventory the resources of that service type that clients reach publicly before linking. |
 | Using one zone for endpoints of two different Azure services | The first A record is deleted ([private endpoint DNS](https://learn.microsoft.com/azure/private-link/private-endpoint-dns)). | One zone per service name, as Microsoft recommends. |
-| Deleting an endpoint that has a DNS zone group | All DNS records in the zone group are deleted ([DNS integration](https://learn.microsoft.com/azure/private-link/private-endpoint-dns-integration)). | Treat endpoint deletion or replacement as a planned outage; review plans for replacement. |
+| Deleting an endpoint that has a DNS zone group | All DNS records in the zone group are deleted ([DNS integration](https://learn.microsoft.com/azure/private-link/private-endpoint-dns-integration)). | Plan for an outage before removal or replacement. List affected names, clients and owners. Agree how to restore each record and test resolution afterwards. |
 | Turning High Scale Private Endpoints on or off | Connections reset once ([endpoint limits](https://learn.microsoft.com/azure/private-link/increase-private-endpoint-vnet-limits)). | Use a maintenance window. |
 | Creating an endpoint and assuming the service is now private | Public network access is not necessarily restricted ([private endpoint overview](https://learn.microsoft.com/azure/private-link/private-endpoint-overview)). | Set and test the target's public access setting separately. |
 
@@ -85,9 +85,9 @@ repository guardrails. No owner has agreed them.
 | --- | --- | --- | --- |
 | PLS-REQ-001 | Reach supported services privately (PLS-SRC-001, 002). | PLS-DEC-001 | Connection succeeds from each intended client network; not run. |
 | PLS-REQ-002 | Resolve service names to the private address (PLS-SRC-001, 002). | PLS-DEC-002 | Resolution tested from Azure and connected networks; not run. |
-| PLS-REQ-003 | Control approval and public access (PLS-SRC-002). | PLS-DEC-003 | Unapproved and public paths fail; not run. |
+| PLS-REQ-003 | Control approval and public access (PLS-SRC-002). | PLS-DEC-003 | Test denial of unapproved connections and public access outside any approved exception. Test pending. |
 | PLS-REQ-004 | Control traffic to endpoints (PLS-SRC-002, 003). | PLS-DEC-004 | Allowed and denied flows tested; not run. |
-| PLS-REQ-005 | Redeploy and recover (PLS-SRC-001). | PLS-DEC-005 | Rebuild and regional failover exercised; targets are your inputs. |
+| PLS-REQ-005 | Redeploy and recover (PLS-SRC-001). | PLS-DEC-005 | Rehearse recovery against your targets. Include regional failover where required. Neither test has run. |
 | PLS-REQ-006 | Own monitoring, limits and cost (PLS-SRC-001, 002). | PLS-DEC-006 | Alerts, quota review and tags verified; not run. |
 
 ## Platform architecture
@@ -151,8 +151,9 @@ Private Link stores no customer data
 - Use Microsoft's recommended zone names. Zone configurations are generated
   automatically only with those names
   ([private endpoint DNS](https://learn.microsoft.com/azure/private-link/private-endpoint-dns)).
-- In hub and spoke, link the same zones to every hub and spoke network that has
-  clients needing resolution
+- For clients using Azure-provided DNS, link the same zones to each hub and
+  spoke network that needs them. For central forwarding, link the zones to
+  the network where the forwarder queries Azure DNS
   ([DNS integration](https://learn.microsoft.com/azure/private-link/private-endpoint-dns-integration)).
 - On premises, point conditional forwarders at the public zone name, not the
   `privatelink` name
@@ -167,7 +168,9 @@ Private Link stores no customer data
 - Fallback to internet is set per virtual network link and retries public
   resolution after `NXDOMAIN`
   ([DNS fallback](https://learn.microsoft.com/azure/dns/private-dns-fallback)).
-  Recommended: decide it per link and record why.
+  Decide whether each link needs fallback and record why. Reject any
+  configuration that returns a public address for a name that must resolve
+  privately.
 
 ### Traffic control
 
@@ -223,8 +226,9 @@ Private Link stores no customer data
   infrastructure code
   ([securing Private Link](https://learn.microsoft.com/azure/private-link/secure-private-link)).
 
-**Regional DNS choice.** One shared zone gives one answer per name, so a
-recovery endpoint for the same resource needs one of these:
+**Regional DNS choice.** Clients using a shared zone see the same record
+set. To direct them to a recovery endpoint for the same resource, choose
+one of these approaches.
 
 - a separate zone instance for each DNS scope (region), linked only to that
   scope's networks; or
@@ -249,12 +253,12 @@ unless a source is cited.
 | ID | Requirements | Choice, alternatives and trade-off | Status and owner |
 | --- | --- | --- | --- |
 | PLS-DEC-001 | PLS-REQ-001 | One endpoint per resource and subresource for a network sharing one DNS setup, following [Microsoft's recommended practice](https://learn.microsoft.com/azure/private-link/private-endpoint-overview). More endpoints add cost and DNS conflicts to manage. | Recommended; network owner. |
-| PLS-DEC-002 | PLS-REQ-002 | Default placement: a shared endpoint in a hub or shared network, with central private DNS zones using recommended names, linked to client networks, records managed by zone groups. Per-network or per-region endpoints need their own DNS scope (see regional DNS choice). Central zones are simpler to govern but widen the effect of a mistake. | Recommended; network and DNS owners. |
-| PLS-DEC-003 | PLS-REQ-003 | Resource owner approves connections; public network access disabled where the service allows. Requesters lack approval permission on the target, or use the manual connection method. Manual approval slows onboarding. | Recommended; security and service owners. |
+| PLS-DEC-002 | PLS-REQ-002 | Share an endpoint in a hub or shared network by default. Link central zones as described in [DNS design](#dns-design). Prefer a zone group where the service supports it and the DNS owner agrees to how it manages records. Central zones simplify governance but widen the effect of a mistake. | Recommended by the pattern for network and DNS owners. |
+| PLS-DEC-003 | PLS-REQ-003 | Keep requester and approver separate. Require the service owner's explicit approval for each connection. Use manual requests and restrict approval permissions. Disable public access where supported. Manual approval adds time to onboarding. | Recommended by the pattern for security and service owners. |
 | PLS-DEC-004 | PLS-REQ-004 | Enable subnet network policies; allow named sources and ports and deny other virtual network traffic; add routes only where inspection is required. Inspection adds hops, cost and failure points. | Recommended; network and security owners. |
 | PLS-DEC-005 | PLS-REQ-005 | Define endpoints, DNS and rules in Terraform; add regional endpoints only for an agreed recovery need. | Recommended; engineering and operations. |
-| PLS-DEC-006 | PLS-REQ-006 | Alert on connection state changes and on zone, record and link changes. Review metrics, activity logs, limits and orphaned resources on an agreed schedule. | Recommended; operations and finance. |
-| PLS-DEC-007 | PLS-REQ-001, 002 | A platform-run pipeline creates the endpoint and zone group from a consumer request. Alternative: consumers create endpoints and automation, such as Azure Policy, assigns the zone group; faster, but needs more delegated rights and an unverified policy. The permissions needed on the central zone and subnet are unverified. | Recommended; network and DNS owners. |
+| PLS-DEC-006 | PLS-REQ-006 | Alert on connection state changes, failed or unexpected DNS answers and changes to zones, records and links. Review metrics, activity logs, limits and orphaned resources on an agreed schedule. | Recommended by the pattern for operations and finance. |
+| PLS-DEC-007 | PLS-REQ-001, 002 | A platform pipeline would create the endpoint and, where PLS-DEC-002 applies, the zone group. Delegating endpoint creation to consumers could speed up onboarding. Automating zone group assignment with Azure Policy would need additional rights and an unverified policy. The central zone and subnet permissions remain unverified. | Recommended by the pattern for network and DNS owners. |
 
 ### Operator inputs
 
@@ -269,6 +273,7 @@ adopting organisation supplies these values.
 | DNS zone subscription, owner and forwarder | Central by default. |
 | Approver and requester identities | Kept separate. |
 | Fallback to internet, inspection | Decide per link and per path, with reason. |
+| Availability target and private connectivity budget | Supply both for the endpoint, DNS path and shared dependencies. |
 | Recovery region, RTO and regional DNS choice | Required only for an agreed recovery need. |
 | Tag values, alert responders and review schedule | Required. |
 
@@ -276,7 +281,7 @@ adopting organisation supplies these values.
 
 | Option | Fit and trade-off |
 | --- | --- |
-| Shared endpoint in a hub or shared network (default) | Fewer endpoints and one answer per name; consumers depend on peering, routing and the central team. |
+| Shared endpoint in a hub or shared network (default) | Fewer endpoints and one shared set of records. Consumers depend on peering, routing and the central team. |
 | Endpoint in the consumer network | Clear ownership and cost; more endpoints, and each network needs its own zone instance linked only to it, not the central zone. |
 | Regional endpoints for recovery | Needs the regional DNS choice above; each endpoint is charged ([storage failover and private endpoints](https://learn.microsoft.com/azure/storage/common/storage-failover-private-endpoints)). |
 | Public access with network rules, or a service endpoint | Outside this pattern. GR-001 needs a recorded exception where public access stays on. |
@@ -302,8 +307,9 @@ manual depending on the requester's permissions on the target
 ([overview](https://learn.microsoft.com/azure/private-link/private-endpoint-overview)).
 Requests across tenants need manual approval
 ([FAQ](https://learn.microsoft.com/azure/private-link/private-link-faq)).
-Private Link does not change the target's encryption behaviour; enforce TLS 1.2
-or later on the service
+For this pattern, automatic approval alone cannot establish the service
+owner's consent. Private Link leaves encryption to the service. Enforce
+TLS 1.2 or later for TLS connections
 ([securing Private Link](https://learn.microsoft.com/azure/private-link/secure-private-link)).
 
 | Risk | Requirements and controls | Recommended mitigation and owner | Test and residual risk |
@@ -312,7 +318,7 @@ or later on the service
 | PLS-RISK-002: unwanted connection approved | PLS-REQ-003; GR-001 | Limit who holds approval permissions on targets; review connection events; resource owner. | Test a request without permission. Privileged identities can still approve. |
 | PLS-RISK-003: wrong or missing DNS answer | PLS-REQ-002; GR-001 | Control zone changes, test resolution before and after; DNS owner. | Shared zones keep a wide effect. |
 | PLS-RISK-004: unrestricted traffic to the endpoint | PLS-REQ-004; GR-001 | Enable network policies and restrict sources; network owner. | Test denied sources. Rules do not authorise users. |
-| PLS-RISK-005: weak transport or identity on the service | PLS-REQ-001; GR-002 | Enforce TLS and identity on the target; service owner. | Test per service; not covered by this pattern. |
+| PLS-RISK-005: weak transport or identity on the service | PLS-REQ-001 and GR-002 | The service owner enforces authentication, authorisation and approved encrypted transport on the target. | Test identity and transport separately on the private path. No automated test covers this pattern. |
 | PLS-RISK-006: endpoint to an unapproved or other-tenant resource sends data out | PLS-REQ-003/006; GR-001 | The remote resource owner approves, so PLS-DEC-003 does not protect. Restrict who can create endpoints and manual connections; deny or alert on cross-tenant and out-of-scope `privateLinkServiceId` targets with Azure Policy (unverified); review activity logs and the endpoint inventory; network and security owners. | Test that an unapproved target is denied. No control exists. |
 
 ## Pattern relationships
@@ -355,7 +361,44 @@ Roles are recommended, not accepted.
 | Onboarding | Check support, limits, subnet free addresses and zone name; create endpoint and records. | Name the resource, subresource and clients; owner approves. | Test resolution, access and denial. |
 | Monitoring | Watch endpoint Bytes In and Bytes Out, and activity log events for connections created, approved, rejected or removed ([securing Private Link](https://learn.microsoft.com/azure/private-link/secure-private-link)). | Monitor application errors. | Microsoft advises alerts on connection state changes ([securing Private Link](https://learn.microsoft.com/azure/private-link/secure-private-link)). No built-in alert for resolution failure is verified; design your own check. |
 | Change | Plan zone links, routing and endpoint replacement. | Retest clients. | See the connectivity warnings above. |
-| Offboarding | Remove endpoint, then check zones and links. Deleting an endpoint does not always remove them; audit for orphans, which add cost ([design guide](https://learn.microsoft.com/azure/networking/design-guide/private-platform-as-a-service)). | Confirm no client still depends on the path. | Audit schedule is your input. |
+| Offboarding | Check dependencies and [plan DNS recovery](#changes-that-can-break-connectivity) before removing the endpoint. Check for remaining zones and links afterwards. Orphaned resources add cost ([design guide](https://learn.microsoft.com/azure/networking/design-guide/private-platform-as-a-service)). | Confirm no client still depends on the path before removal. | Check that remaining clients still resolve their names. Set an audit schedule. |
+
+## Requirement inheritance
+
+The [private connectivity standard](../../standards/private-connectivity.md)
+applies to this pattern. Each inherited line below identifies the task and
+evidence the adopting team supplies. Zone groups and cost reviews carry
+the standard's `should` level. Record the reason for any departure from
+those recommendations. All other lines are mandatory where applicable.
+
+The [guardrail coverage register](../../standards/all-resources/coverage.yaml)
+shows which checks exist for individual services. No deployment or test
+proves the complete path here.
+
+Check the [virtual network](../../standards/virtual-network.md),
+[network security and inspection](../../standards/network-security-inspection.md)
+and [identity](../../standards/managed-identity.md) standards for each
+supporting resource in scope. Use the [target service's standard](../../standards/README.md)
+for its access and encryption settings.
+
+| ID | Disposition | Task and evidence |
+| --- | --- | --- |
+| PSC-STD-001 | Inherited | For each service interface, confirm support for the target subresource. Record the target, region, subscription, endpoint subnet and client-facing service names in the request. |
+| PSC-STD-002 | Inherited | Under PLS-DEC-003, match each connection's `Approved` state to the service owner's approval for that target and subresource before use. |
+| PSC-STD-003 | Inherited | Where configurable, set public access to `Disabled`. Check the setting and test denial from an untrusted network. Any retained public path needs an approved GR-001 exception covering flows, filtering, approver and review date. Record any policy skip separately. |
+| PSC-STD-004 | Inherited | Record each service name's DNS answers from every intended network, including peered and on-premises clients where present. Match each address to the approved endpoint. |
+| PSC-STD-005 | Inherited | Under PLS-DEC-002, check the zone group and record owner where supported and agreed. If using another method, record why and who maintains and restores the records. |
+| PSC-STD-006 | Inherited | Where rules or routes enforce the path, enable the matching endpoint subnet policies. Inspect the policy mode, effective routes and rules. Test allowed and denied flows. |
+| PSC-STD-007 | Inherited | Review role assignments on the endpoint, target, zone, links and resolver. Restrict approvals and DNS changes to the designated roles at each scope. |
+| PSC-STD-008 | Inherited | Require the target to authenticate callers. From the same client network, show that an authorised identity succeeds and an unauthorised identity fails the same operation. |
+| PSC-STD-009 | Inherited | Test the negotiated encrypted transport against the service baseline. For a documented GR-002 exception, verify the agreed safeguards and expiry. |
+| PSC-STD-010 | Inherited | Compare endpoint, resolver and target failure scenarios with the availability target. Record shared dependencies, regional exposure and redundancy for each. |
+| PSC-STD-011 | Inherited | Rehearse restoring the endpoint, DNS and rules from reviewed configuration. Repeat the name, private service access and public denial tests. Record recovery time. |
+| PSC-STD-012 | Inherited | Monitor connection state and query service names from representative client networks. Demonstrate that responders receive alerts for a state change and a failed lookup. |
+| PSC-STD-013 | Inherited | Investigate unexpected approvals and DNS edits against authorised changes. Use controlled test changes to show detection, investigation and outcome for both. |
+| PSC-STD-014 | Inherited | Before a service or provider upgrade, record target and regional support, DNS compatibility, resolver limits and provider versions. Resolve incompatibilities before proceeding. |
+| PSC-STD-015 | Inherited | Before deleting or replacing an endpoint with a zone group, follow the [DNS recovery precautions](#changes-that-can-break-connectivity). Restore any missing required records and retest affected names. |
+| PSC-STD-016 | Inherited | Reconcile endpoint and DNS charges with the endpoint inventory, query volume and agreed allocation of shared resolver costs. Compare the total with the private connectivity budget. |
 
 ## Deployment and guardrails
 
@@ -389,10 +432,12 @@ All gates are open.
 - [ ] Confirm private endpoint support for the target service and region.
 - [ ] Check zone links will not cause `NXDOMAIN` for other resources.
 - [ ] Resolve the name to the private address from every client network.
-- [ ] Confirm the connection is approved and public access fails.
+- [ ] Check the service owner's approval, connection state and public access controls. Verify any GR-001 exception and test denial outside the approved flows.
+- [ ] Test authorised and unauthorised identities on the same network and verify the encrypted transport.
 - [ ] Test allowed and denied flows, including any inspection path.
 - [ ] Confirm an endpoint to an unapproved target is denied or alerted.
-- [ ] Check limits, subnet free addresses, tags, monitoring and orphan review.
+- [ ] Test connection and DNS alerts, then trace a test change through investigation.
+- [ ] Check limits, subnet free addresses, tags, cost allocation and orphan review.
 - [ ] Exercise rebuild, zone restore and, where required, regional failover.
 
 ## Open items

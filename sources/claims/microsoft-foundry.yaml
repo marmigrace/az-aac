@@ -1,0 +1,9 @@
+document: architecture/standards/microsoft-foundry.md
+claims:
+  - id: C1
+    claim: "Foundry groups access, networking and policy under one provider namespace."
+    url: "https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry"
+    quote: "streamlined management through unified role-based access control (RBAC), networking, and policies under one Azure resource provider namespace."
+unverified:
+  - "Verify exact supported network and local authentication settings, project isolation, regional processing per deployment type, agent state recovery, content safety controls and Defender coverage."
+  - "Full applicable Microsoft service-guide and security-baseline review, precise control applicability, live quotation check and independent review remain open. No runtime proof established."

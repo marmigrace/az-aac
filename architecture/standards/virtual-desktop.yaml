@@ -1,0 +1,128 @@
+# Proposed guidance in draft PR. Scope: ARM-based Azure Virtual Desktop host pools, application groups, workspaces and associated session hosts. Not classic AVD.
+# Data loss and irreversible choices: Draining or deleting hosts can terminate sessions. Preserve user profiles and recoverable images before replacement.
+# sources_checked records sampled reading only, not completed G1 review.
+# No source approval or acceptance is implied.
+version: 2
+resource: "Virtual Desktop"
+sources_checked: '2026-12-13'
+review_by: '2027-03-13'
+
+requirements:
+  - id: AVD-STD-001
+    topic: "network"
+    level: "must"
+    statement: "Block unsolicited inbound internet access to session hosts."
+    rationale: "Public RDP exposes the desktop estate to attack."
+    verify: "Inspect public IPs and effective NSG rules, then test that external RDP fails."
+    basis: "our-choice"
+    waf: ["SE:06"]
+    source: "https://learn.microsoft.com/en-us/azure/virtual-desktop/security-recommendations"
+    default:
+      value: false
+      input: "allow_public_rdp"
+      source: "our-choice"
+      note: "Proposed starting configuration for the stated scope, subject to documented applicability."
+    exception: "Where private access is unsupported or public access is essential, obtain the GR-001 exception with compensating controls, approver and review date."
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: AVD-STD-002
+    topic: "network"
+    level: "must"
+    statement: "Restrict session host egress to approved service dependencies."
+    rationale: "Unrestricted egress permits data theft while overblocking breaks sign-in."
+    verify: "Test AVD agent, identity, DNS and profile storage flows against the approved allowlist."
+    basis: "our-choice"
+    waf: ["SE:06","RE:02"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: AVD-STD-003
+    topic: "identity"
+    level: "must"
+    statement: "Assign application groups only to approved identity groups."
+    rationale: "Unrestricted assignment exposes published desktops."
+    verify: "Export application group assignments and test authorised and unauthorised users."
+    basis: "our-choice"
+    waf: ["SE:05"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: AVD-STD-004
+    topic: "identity"
+    level: "must"
+    statement: "Require multifactor authentication for desktop access."
+    rationale: "Stolen credentials can grant access to sensitive sessions."
+    verify: "Inspect applicable Conditional Access policies and sign-in results, including emergency access exceptions."
+    basis: "our-choice"
+    waf: ["SE:05"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: AVD-STD-005
+    topic: "encryption"
+    level: "must"
+    statement: "Protect session host disks and profile storage with approved encryption."
+    rationale: "Profiles and disks may contain sensitive user data."
+    verify: "Inspect disk and storage encryption and documented key custody."
+    basis: "our-choice"
+    waf: ["SE:07"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: AVD-STD-006
+    topic: "resilience"
+    level: "must"
+    statement: "Set host pool capacity for the agreed session demand during host failure."
+    rationale: "Loss of a host can exhaust capacity."
+    verify: "Record pooled or personal design, zone support, spare capacity and load test results."
+    basis: "our-choice"
+    waf: ["RE:05","PE:02"]
+    source: "https://learn.microsoft.com/en-us/azure/virtual-desktop/service-architecture-resilience"
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: AVD-STD-007
+    topic: "recovery"
+    level: "must"
+    statement: "Test recovery of user profiles against agreed recovery objectives."
+    rationale: "A host replacement must not destroy durable user data."
+    verify: "Restore a representative profile and verify sign-in, permissions and data integrity."
+    basis: "our-choice"
+    waf: ["RE:09"]
+    source: "https://learn.microsoft.com/en-us/azure/virtual-desktop/service-architecture-resilience"
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: AVD-STD-008
+    topic: "monitoring"
+    level: "must"
+    statement: "Collect connection and session host health telemetry centrally."
+    rationale: "Without health signals, failed connections remain invisible."
+    verify: "Verify recent connection diagnostics, agent health and tested alert delivery."
+    basis: "our-choice"
+    waf: ["OE:07","RE:10"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: AVD-STD-009
+    topic: "threat"
+    level: "must"
+    statement: "Enable approved endpoint threat protection on eligible session hosts."
+    rationale: "A compromised host can expose multiple users."
+    verify: "Inspect onboarding status and test security alert routing."
+    basis: "our-choice"
+    waf: ["SE:10"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: AVD-STD-010
+    topic: "lifecycle"
+    level: "must"
+    statement: "Use supported session host images and AVD agents."
+    rationale: "Unsupported components may miss fixes or fail connectivity."
+    verify: "Compare image, OS and agent inventory with current support guidance."
+    basis: "our-choice"
+    waf: ["SE:08","OE:02"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: AVD-STD-011
+    topic: "change"
+    level: "must"
+    statement: "Stop new sessions on pooled hosts before disruptive maintenance."
+    rationale: "Updates may terminate active sessions."
+    verify: "Inspect drain state, session inventory and approved maintenance record."
+    basis: "our-choice"
+    waf: ["OE:11"]
+    when: "For pooled host maintenance."
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: AVD-STD-012
+    topic: "cost"
+    level: "must"
+    statement: "Define scaling and licensing rules for each host pool."
+    rationale: "Idle hosts and invalid licensing increase cost and risk."
+    verify: "Inspect scaling schedule, entitlements, cost allocation and utilisation review."
+    basis: "our-choice"
+    waf: ["CO:05","CO:12","PE:05"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."

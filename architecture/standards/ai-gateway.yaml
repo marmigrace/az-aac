@@ -1,0 +1,120 @@
+# Proposed guidance in draft PR. Scope: AI-specific control profile on Azure API Management. Apply the existing API Management resource standard as the base, not a separate gateway product.
+# Data loss and irreversible choices: Changing routing, policies or model endpoints may alter output, data processing and client behaviour. Preserve previous policy versions.
+# sources_checked records sampled reading only, not completed G1 review.
+# No source approval or acceptance is implied.
+version: 2
+resource: "AI gateway"
+sources_checked: '2026-12-13'
+review_by: '2027-03-13'
+
+requirements:
+  - id: AIG-STD-001
+    topic: "network"
+    level: "must"
+    statement: "Restrict model backend access to approved gateway and operational paths."
+    rationale: "Direct client access can bypass gateway policy and quotas."
+    verify: "Inspect backend access rules and test unauthorised direct requests."
+    basis: "our-choice"
+    waf: ["SE:06"]
+    exception: "Where private access is unsupported or public access is essential, obtain the GR-001 exception with compensating controls, approver and review date."
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: AIG-STD-002
+    topic: "identity"
+    level: "must"
+    statement: "Authenticate each gateway consumer with a distinct approved identity."
+    rationale: "Shared caller identities prevent reliable usage attribution and revocation."
+    verify: "Inspect authentication policy and denied unauthenticated requests."
+    basis: "our-choice"
+    waf: ["SE:05"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: AIG-STD-003
+    topic: "identity"
+    level: "must"
+    statement: "Use narrowly scoped backend identities or approved protected credentials."
+    rationale: "Gateway compromise could expose every model backend."
+    verify: "Inspect backend role scope, credential storage and rotation evidence."
+    basis: "our-choice"
+    waf: ["SE:05","SE:09"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: AIG-STD-004
+    topic: "encryption"
+    level: "must"
+    statement: "Protect model traffic and diagnostic content to the approved data classification."
+    rationale: "Prompts and outputs may contain sensitive data."
+    verify: "Verify encrypted transport, logging redaction and authorised diagnostic access."
+    basis: "our-choice"
+    waf: ["SE:07","SE:03"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: AIG-STD-005
+    topic: "resilience"
+    level: "must"
+    statement: "Define explicit model routing and failover behaviour for each exposed API."
+    rationale: "Silent substitution can change model output or data processing location."
+    verify: "Inspect backend map, approved regions and tested outage behaviour."
+    basis: "our-choice"
+    waf: ["RE:03","RE:05"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: AIG-STD-006
+    topic: "recovery"
+    level: "must"
+    statement: "Retain versioned gateway policies and backend mappings."
+    rationale: "A configuration error may require rapid reconstruction."
+    verify: "Inspect source-controlled policies and a tested rollback or rebuild."
+    basis: "our-choice"
+    waf: ["RE:09","OE:05"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: AIG-STD-007
+    topic: "monitoring"
+    level: "must"
+    statement: "Collect per-consumer usage, latency and gateway error signals."
+    rationale: "Unattributed failures and consumption impede operations."
+    verify: "Inspect telemetry dimensions, alert delivery and representative requests."
+    basis: "our-choice"
+    waf: ["OE:07","PE:04"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: AIG-STD-008
+    topic: "threat"
+    level: "must"
+    statement: "Test gateway policies against unauthorised model access and policy bypass."
+    rationale: "Malicious requests can defeat intended safeguards."
+    verify: "Inspect negative tests for routing, limits and credential handling."
+    basis: "our-choice"
+    waf: ["SE:11"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: AIG-STD-009
+    topic: "lifecycle"
+    level: "must"
+    statement: "Check AI gateway capabilities against the selected APIM tier."
+    rationale: "Required capabilities may be unavailable on the selected tier."
+    verify: "Inspect supported policy inventory and tier assessment."
+    basis: "our-choice"
+    waf: ["PE:03"]
+    source: "https://learn.microsoft.com/en-us/azure/api-management/genai-gateway-capabilities"
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: AIG-STD-010
+    topic: "change"
+    level: "must"
+    statement: "Test policy and backend model changes with representative inference requests before approval."
+    rationale: "Routing changes can alter application behaviour or residency."
+    verify: "Inspect reviewed policy diff and regression results."
+    basis: "our-choice"
+    waf: ["OE:11"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: AIG-STD-011
+    topic: "cost"
+    level: "must"
+    statement: "Set per-consumer token or request limits against agreed consumption targets."
+    rationale: "Uncontrolled usage can cause cost spikes or contention."
+    verify: "Inspect applicable policies and test enforcement, including streaming and retries."
+    basis: "our-choice"
+    waf: ["CO:04","PE:02"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: AIG-STD-012
+    topic: "cost"
+    level: "must"
+    statement: "Check gateway usage against actual provider billing."
+    rationale: "Gateway token metrics do not establish a hard spending cap."
+    verify: "Inspect usage reports and billing reconciliation with accountable owners."
+    basis: "our-choice"
+    waf: ["CO:03"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."

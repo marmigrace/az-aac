@@ -1,0 +1,13 @@
+document: architecture/standards/databricks.md
+claims:
+  - id: C1
+    claim: "Serverless compute has egress control policies."
+    url: "https://learn.microsoft.com/en-us/azure/databricks/security/"
+    quote: "Understand and configure serverless egress control policies."
+  - id: C2
+    claim: "Private workspace user access is documented."
+    url: "https://learn.microsoft.com/en-us/azure/databricks/security/"
+    quote: "Set up private connections for users accessing Azure Databricks workspaces."
+unverified:
+  - "Verify workspace and serverless private connectivity tiers, egress enforcement, identity support, backup and DR coverage, audit categories and threat protection eligibility."
+  - "Full applicable Microsoft service-guide and security-baseline review, precise control applicability, live quotation check and independent review remain open. No runtime proof established."

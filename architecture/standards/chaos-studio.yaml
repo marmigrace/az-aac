@@ -1,0 +1,116 @@
+# Proposed guidance in draft PR. Scope: Chaos Studio Workspaces and Scenarios, with classic experiments only where capability gaps justify them.
+# Data loss and irreversible choices: Fault injection can cause outage, data loss or charges. Prove recovery before running disruptive scenarios.
+# sources_checked records sampled reading only, not completed G1 review.
+# No source approval or acceptance is implied.
+version: 2
+resource: "Chaos Studio"
+sources_checked: '2026-12-13'
+review_by: '2027-03-13'
+
+requirements:
+  - id: CHAOS-STD-001
+    topic: "network"
+    level: "must"
+    statement: "Restrict scenario execution to approved target and service dependency paths."
+    rationale: "Agent or service connections may reach unintended systems."
+    verify: "Inspect target inventory, allowed endpoints and tested connectivity."
+    basis: "our-choice"
+    waf: ["SE:06","RE:02"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: CHAOS-STD-002
+    topic: "identity"
+    level: "must"
+    statement: "Grant scenario identities only the actions needed for approved faults."
+    rationale: "Broad roles allow disruption outside the intended scope."
+    verify: "Inspect target-level role assignments and deny tests outside scope."
+    basis: "our-choice"
+    waf: ["SE:05"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: CHAOS-STD-003
+    topic: "identity"
+    level: "must"
+    statement: "Separate scenario authoring from production run approval."
+    rationale: "A single privileged author could run unreviewed destructive faults."
+    verify: "Inspect role assignments and approval evidence for a production run."
+    basis: "our-choice"
+    waf: ["SE:05","OE:02"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: CHAOS-STD-004
+    topic: "encryption"
+    level: "must"
+    statement: "Protect scenario definitions and execution reports according to classification."
+    rationale: "Fault descriptions may reveal sensitive topology or credentials."
+    verify: "Inspect data classification, storage protection and authorised report access."
+    basis: "our-choice"
+    waf: ["SE:03","SE:07"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: CHAOS-STD-005
+    topic: "resilience"
+    level: "must"
+    statement: "Define measurable abort conditions before a disruptive run."
+    rationale: "An uncontrolled fault may exceed the tolerated impact."
+    verify: "Inspect tested stop criteria, blast radius and stop procedure."
+    basis: "our-choice"
+    waf: ["RE:08"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: CHAOS-STD-006
+    topic: "recovery"
+    level: "must"
+    statement: "Rehearse recovery outside production before disruptive production scenarios."
+    rationale: "Fault cancellation alone may not restore the workload."
+    verify: "Inspect independent recovery runbook and measured recovery results."
+    basis: "our-choice"
+    waf: ["RE:08","RE:09"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: CHAOS-STD-007
+    topic: "monitoring"
+    level: "must"
+    statement: "Check scenario execution reports against workload health signals."
+    rationale: "A successful API call does not prove the intended fault or recovery."
+    verify: "Inspect timestamps, target fault status and application measurements."
+    basis: "our-choice"
+    waf: ["RE:04","OE:07","PE:04"]
+    source: "https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-overview"
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: CHAOS-STD-008
+    topic: "threat"
+    level: "must"
+    statement: "Review scenario activity for unexpected targets or unauthorised executions."
+    rationale: "Misuse can resemble an intentional resilience test."
+    verify: "Inspect audit records, alert routing and review evidence."
+    basis: "our-choice"
+    waf: ["SE:10"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: CHAOS-STD-009
+    topic: "lifecycle"
+    level: "should"
+    statement: "Use Workspaces for new scenarios unless a required fault needs the classic model."
+    rationale: "Legacy experiments introduce migration and support risk."
+    verify: "Inspect resource model and documented capability gap for any classic use."
+    basis: "our-choice"
+    waf: ["OE:04"]
+    source: "https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-overview"
+    default:
+      value: "workspaces"
+      input: "resource_model"
+      source: "our-choice"
+      note: "Proposed starting configuration for the stated scope, subject to documented applicability."
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: CHAOS-STD-010
+    topic: "change"
+    level: "must"
+    statement: "Require explicit risk approval before any destructive fault."
+    rationale: "Some actions may cause permanent damage."
+    verify: "Inspect fault parameters, scope, stop criteria and signed approval."
+    basis: "our-choice"
+    waf: ["OE:11","RE:08"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: CHAOS-STD-011
+    topic: "cost"
+    level: "must"
+    statement: "Review the cost impact of each scenario before execution."
+    rationale: "Faults can trigger scaling, replacement and extra service charges."
+    verify: "Inspect predicted impact and actual post-run cost review."
+    basis: "our-choice"
+    waf: ["CO:02","CO:04"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."

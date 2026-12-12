@@ -1,0 +1,13 @@
+document: architecture/standards/sql-server-enabled-by-arc.md
+claims:
+  - id: C1
+    claim: "Arc connected machine network requirements apply."
+    url: "https://learn.microsoft.com/en-us/sql/sql-server/azure-arc/prerequisites"
+    quote: "Verify Arc connected machine agent network requirements."
+  - id: C2
+    claim: "Full agent mode is required."
+    url: "https://learn.microsoft.com/en-us/sql/sql-server/azure-arc/prerequisites"
+    quote: "The Arc agent must run in the typical 'full' mode."
+unverified:
+  - "Verify automatic extension installation triggers, OS-specific privileges and backup/Defender support, disconnected billing, licence types and extended security update obligations."
+  - "Full applicable Microsoft service-guide and security-baseline review, precise control applicability, live quotation check and independent review remain open. No runtime proof established."
