@@ -113,8 +113,7 @@ no retirement date is verified.
 
 **Standard serverless containers, logical view.** Maturity: guidance; not
 deployed. Version 0.1, 2026-12-08; owner as above.
-[Source](../../diagrams/containerapps-standard-logical.mmd). Not rendered or
-visually inspected.
+[Editable Mermaid source](../../diagrams/containerapps-standard-logical.mmd).
 
 ```mermaid
 flowchart LR
@@ -124,7 +123,8 @@ flowchart LR
   subgraph vnet["Virtual network"]
     subgraph subnet["External: delegated Microsoft.App/environments subnet with network security group"]
       env["Not in code: internal, zone redundant workload profiles environment"]
-      app["Not in code: container apps and jobs"]
+      app["Apps and jobs"]
+      host["Container Apps runtime"]
     end
   end
   registry["External: private Azure Container Registry"]
@@ -132,18 +132,19 @@ flowchart LR
   identity["External: managed identities and role assignments"]
   egress["External: approved egress, filtering firewall by user-defined routes where restriction is required"]
   logs["External: Log Analytics or Azure Monitor"]
-  client -.->|"resolve app name"| dns
+  client -->|"resolve app name"| dns
   client -->|"HTTPS to internal address"| env
   operator -->|"manage"| env
-  env -->|"runs"| app
-  app -->|"pull image with identity"| registry
+  env -->|"hosts"| host
+  host -->|"starts"| app
+  host -->|"pull image with assigned identity"| registry
   app -->|"read secret reference"| vault
-  app -.->|"use identity"| identity
+  host -->|"use pull identity"| identity
   app -->|"outbound"| egress
   env -->|"logs"| logs
   classDef notincode stroke-width:4px
   classDef external stroke-width:1px,stroke-dasharray:5 5
-  class env,app notincode
+  class env,app,host notincode
   class client,operator,dns,registry,vault,identity,egress,logs external
 ```
 
@@ -151,8 +152,8 @@ Legend: "Not in code" is within the recommended component and is not in source.
 "External" is supplied by someone else. Subgraphs mark network boundaries.
 
 Text description: a private client resolves an app name through private DNS and
-reaches apps in an internal environment placed in a delegated subnet. Apps pull
-images and read secrets using managed identities, and send outbound traffic
+reaches apps in an internal environment placed in a delegated subnet. The runtime pulls images using the configured identity. Apps consume
+secret references and send outbound traffic
 through the approved egress path. DNS, the registry, vault, identities, egress
 and log destination are external.
 
@@ -281,7 +282,7 @@ environment, because the accessibility level cannot change.
 | Cost Optimization | [Consumption bills allocated resources per second](https://learn.microsoft.com/azure/container-apps/billing). [Private endpoints and planned maintenance add a Dedicated Plan Management charge on any plan](https://learn.microsoft.com/azure/container-apps/billing). [A custom virtual network adds billed managed resources](https://learn.microsoft.com/azure/container-apps/custom-virtual-networks). Two minimum replicas give each production app a standing cost. Also estimate log ingestion, the egress device and the private registry. Request charges, Dedicated profile instance charges and prices are unverified. |
 | Operational Excellence | [Log storage can be disabled](https://learn.microsoft.com/azure/container-apps/log-options); keep it on. [The Application Insights auto-instrumentation agent is not supported](https://learn.microsoft.com/azure/container-apps/observability), so instrument code with SDKs. |
 | Performance Efficiency | Load test scale rules, replica limits and quotas. |
-| Identity | [Pull from a private registry with a managed identity](https://learn.microsoft.com/azure/container-apps/managed-identity). [Hide identities used only for pull, scale rules or secrets from application code](https://learn.microsoft.com/azure/container-apps/managed-identity). Recommended: a user-assigned identity per app or trust boundary, with pull-only and secret-read-only roles at the narrowest scope. `AcrPull` and `Key Vault Secrets User` are candidates; confirm them against the registry's role assignment mode and the vault's permission model. |
+| Identity | [Pull from a private registry with a managed identity](https://learn.microsoft.com/azure/container-apps/managed-identity). [Hide identities used only for pull, scale rules or secrets from application code](https://learn.microsoft.com/azure/container-apps/managed-identity). Recommended: a user-assigned identity per app or trust boundary, with pull-only and secret-read-only roles at the narrowest scope. For ACR's RBAC-only mode use `AcrPull`. For an ABAC-enabled registry use `Container Registry Repository Reader` with a repository condition if access is restricted. [ACR repository permissions](https://learn.microsoft.com/azure/container-registry/container-registry-rbac-abac-repository-permissions). Check the vault's permission model before choosing its secret-read role. |
 | Network | [HTTPS ingress uses TLS 1.2 or 1.3, terminated at the ingress point](https://learn.microsoft.com/azure/container-apps/ingress-overview). Refuse plain HTTP on every app (`allowInsecure` set to `false`; setting behaviour unverified). Allow TCP ingress or extra ports only with application TLS or a recorded exception. [Peer-to-peer encryption inside the environment is off by default](https://learn.microsoft.com/azure/container-apps/ingress-environment-configuration); turn it on for GR-002 and test the performance effect. |
 | Egress | Put a network security group on the subnet. Where destinations must be restricted, send traffic by user-defined routes to a filtering firewall. Do not rely on a NAT gateway to filter destinations; treat it only as a fixed source address (unverified). |
 | Data | [Use Key Vault references rather than direct secret values in production](https://learn.microsoft.com/azure/container-apps/manage-secrets). Encryption at rest for platform data and secrets, and any customer-managed key option, are unverified. |
@@ -354,7 +355,7 @@ handling are not set up; follow each guardrail's exception rules.
   exist and are healthy.
 - Alert on failed revisions, replica shortfall, request errors, latency,
   restarts, job failures and quota use; thresholds are not designed.
-- Release by digest. Record the previous digest and how to return to it.
+- Record the approved image digest and retain the previous one for rollback. [Container Apps checks the registry at each container start and its managed identity pull requires ACR to accept ARM audience tokens](https://learn.microsoft.com/azure/container-apps/managed-identity-image-pull). Test a fresh start against both digests with the actual pull identity.
   Revision mode and traffic shifting are not designed (gap).
 - Before choosing a log destination, check whether the Azure Monitor option
   needs a diagnostic setting, and whether the Log Analytics option uses a

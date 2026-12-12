@@ -131,44 +131,43 @@ every infrastructure plan for replacement before applying it.
 
 ### Topology and flows
 
-Logical view, version 0.2, 2026-12-08, guidance maturity, owner unverified. It
-answers how clients reach the server and where its copies are. Editable source:
-[mysql-platform-logical.mmd](../../diagrams/mysql-platform-logical.mmd). Solid
-arrows are primary flows. Dotted arrows are supporting or optional flows. The
-diagram has not been rendered or visually inspected, and shows no deployed
-component.
+The diagram follows client connections and shows how the recommended production
+design protects its data. Solid arrows show the baseline, dotted arrows show
+optional paths. The standby is part of the zone-redundant variant. A read
+replica can be in the same or another region.
+[Editable diagram source](../../diagrams/mysql-platform-logical.mmd).
 
 ```mermaid
-flowchart LR
-  clients["External: application clients"]
-  operators["External: operators and deployment pipeline"]
-  entra["External: Microsoft Entra ID"]
-  pe["Recommended: private endpoint and private DNS"]
-  subgraph region["Primary region: flexible server service boundary"]
-    primary["Recommended: primary server"]
-    standby["Recommended for production: zone-redundant HA standby"]
+flowchart TB
+  clients["Application clients"]
+  export["Logical export job"]
+  archive["Independent export storage"]
+  pe["Private endpoint"]
+  dns["Private DNS"]
+  entra["Microsoft Entra ID"]
+  subgraph region["Primary region · Azure Database for MySQL"]
+    primary["Primary server"]
+    standby["Zone-redundant HA standby"]
     backup["Automated backups"]
   end
-  replica["Optional: read replica, same or another region"]
-  replicape["Recommended: replica private endpoint and private DNS"]
-  geo["Optional: geo-redundant backup copy"]
-  export["Recommended: independent logical export"]
-  keys["Optional: customer-managed key in Key Vault"]
-  logs["External: Azure Monitor and alerts"]
+  replica["Read replica"]
+  replicape["Replica private endpoint"]
+  geo["Geo-redundant backup copy"]
+  keys["Customer-managed key in Key Vault"]
 
-  clients -->|"MySQL over TLS, by server name"| pe
-  pe -->|"private connection"| primary
-  clients -.->|"optional read traffic over TLS"| replicape
-  replicape -.->|"private connection"| replica
-  operators -->|"manage server configuration"| region
-  entra -.->|"authentication"| primary
-  primary -->|"synchronous replication"| standby
-  primary -->|"snapshots and transaction logs"| backup
-  primary -.->|"asynchronous replication"| replica
-  backup -.->|"geo-replication"| geo
-  primary -.->|"scheduled export job"| export
-  keys -.->|"data encryption key"| primary
-  primary -.->|"metrics and resource logs"| logs
+  clients -->|"Resolve server name"| dns
+  clients -.->|"Request Entra token"| entra
+  clients -->|"Connect over TLS"| pe
+  export -->|"Read over TLS"| pe
+  export -->|"Write export"| archive
+  pe -->|"Private Link"| primary
+  clients -.->|"Read over TLS"| replicape
+  replicape -.->|"Private Link"| replica
+  primary -->|"Replicate synchronously"| standby
+  primary -->|"Back up"| backup
+  primary -.->|"Replicate asynchronously"| replica
+  backup -.->|"Copy to paired region"| geo
+  primary -.->|"Wrap or unwrap data key"| keys
 ```
 
 Text view: clients connect by server name through a private endpoint. The
@@ -217,8 +216,9 @@ Build new servers on MySQL 8.4, after client compatibility tests.
 | 8.0 | 31 January 2027 | 31 May 2029 |
 
 Servers past standard support are enrolled in Extended Support (paid support for
-old versions) automatically and charged for it. The charge is per vCore (virtual
-core) hour, so standbys and replicas add cost
+old versions) automatically. Azure charges per vCore (virtual core) hour
+while the server is in the Succeeded state. Stopped servers incur no Extended
+Support charge. Include eligible standbys and replicas when estimating cost
 ([version policy](https://learn.microsoft.com/azure/mysql/concepts-version-policy)).
 Do not run production on Innovation Release versions. Each such server is removed
 automatically 30 days after creation, and they lack high availability, replicas
@@ -241,7 +241,8 @@ cannot be reversed. Before each production upgrade:
    feature is in preview for 8.0 to 8.4.
 3. Check for Azure Policy with the Modify effect, such as a tag policy. It can
    make the upgrade fail. Update it or temporarily exempt the server.
-4. Upgrade older read replicas before the primary.
+4. Upgrade each read replica to the target major version before the primary.
+   For an HA pair, Azure upgrades the standby and primary in one operation.
 5. Take an on-demand backup.
 
 These points come from the
@@ -309,7 +310,7 @@ The private endpoint subresource is `mysqlServer` and the DNS zone is
 Data at rest is encrypted with service-managed keys by default
 ([security overview](https://learn.microsoft.com/azure/mysql/security/security-overview)).
 Use a customer-managed key only for a documented need. These rules come from the
-[customer-managed key](https://learn.microsoft.com/azure/mysql/flexible-server/security-customer-managed-key)
+[customer-managed key](https://learn.microsoft.com/en-us/azure/mysql/security/security-customer-managed-key)
 page:
 
 - The key vault must be in the server's region.
@@ -381,8 +382,9 @@ that replaces the server.
   Do not design on it. Use the logical export in MY-D7 for longer retention,
   object-level recovery and deletion cover.
 
-**Regional recovery.** Read replicas cannot have high availability, even after
-promotion, and Azure never fails over to them automatically
+**Regional recovery.** Read replicas run without HA. Promoting one creates a
+standalone server with HA disabled. The operator decides when to promote it
+and configures HA afterwards
 ([reliability](https://learn.microsoft.com/azure/reliability/reliability-database-mysql)).
 Choose an option and document who decides to fail over.
 
@@ -398,14 +400,24 @@ geo-redundancy option disabled on the new server
 ([backup and restore](https://learn.microsoft.com/azure/mysql/flexible-server/concepts-backup-restore)).
 
 **Return to the production standard.** A restored server or promoted replica has
-no high availability. Zone-redundant HA needs a new server and a data migration
+no high availability. An eligible standalone server can enable locally redundant
+HA in place. The zone-redundant production target needs a new server and data migration
 ([high availability](https://learn.microsoft.com/azure/mysql/flexible-server/concepts-high-availability)).
-The recovery runbook has two stages.
+The diagram shows the two ways back to HA.
+
+![Restore and replica promotion both return a server without HA. Local HA can be enabled in place on an eligible server. Zone-redundant HA requires migration.](../../diagrams/mysql-recovery-ha.drawio.svg)
+
+Include the migration and client cutover in the recovery time for a
+zone-redundant service. [Editable draw.io source](../../diagrams/mysql-recovery-ha.drawio).
 
 Stage 1, return service:
 
-1. Restore or promote.
-2. Complete the checks below.
+1. For a planned replica cutover, stop writes to the old primary and verify
+   the replica has caught up before stopping replication. If the old primary
+   is unavailable, record the last known lag and agree how to reconcile
+   missing writes. Keep the old primary out of service when it returns.
+2. Restore or promote the target. For replica promotion, check that it accepts
+   writes before routing clients to it. Complete the checks below.
 3. Return service without high availability, only if the data owner accepts that
    risk.
 

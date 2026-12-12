@@ -138,15 +138,7 @@ three-digit number is the ACA-REQ requirement with that number.
 
 ### Topology and flows
 
-**Platform diagrams are pending, not rendered.** This design still needs a
-context and logical view for platform architects. It needs a deployment and
-network view once environment and connectivity decisions are confirmed. Those
-views must show recommended platform and external services, responsibility and
-trust boundaries, flow direction, and unknown regions and paths. Their editable
-source and rendered figures do not exist. Owner and review date are unverified.
-Follow the [diagram standard](../../diagrams/README.md). The pattern has its own
-[logical diagram](../../patterns/containers/containerapps-standard.md#logical-diagram),
-not yet rendered or inspected.
+The [Container Apps logical view](../../patterns/containers/containerapps-standard.md#logical-diagram) shows the private client path, app ingress and outbound dependencies. It applies to the proposed internal workload profiles environment. The deployment layout still depends on the subnet, DNS and routing decisions.
 
 Recommended flows, not evidence of deployment:
 
@@ -268,6 +260,19 @@ need current primary-source verification.
 | ACA-DEC-006 | 006 scale and cost | Offer only verified scaling options and limits after representative testing. Assess cost and capacity alongside responsiveness. | Recommended. Platform owner. |
 | ACA-DEC-007 | 007 images | Assess ADR-0002's recorded digest and provenance flow with an external registry. Verify compatibility and delivery path. | Recommended ADR, not a runtime capability claim. Release owner. |
 
+**Image pulls and rollback (ACA-DEC-007).** Container Apps checks the registry
+each time it starts a container. A revision that refers to a movable tag can
+therefore start a different image after a restart or scale-out. Record the
+digest from the build, deploy the approved digest and keep the previous digest
+pullable until the rollback window closes. Test a fresh start of both releases.
+
+For a managed identity pull from ACR, check that the registry accepts Azure
+Resource Manager (ARM) audience tokens and that the configured pull identity
+can read the repository. If the registry requires a narrower token audience,
+resolve that constraint before selecting this design. Test private DNS and
+reachability from the environment separately from authorisation.
+[Microsoft Learn: managed identity image pulls](https://learn.microsoft.com/azure/container-apps/managed-identity-image-pull).
+
 **Scale-to-zero can strand an app.** The default minimum is 0 replicas. An app
 with ingress disabled, no `minReplicas` and no custom scale rule scales to zero
 and cannot start again
@@ -329,8 +334,8 @@ The following are candidate threats only.
 | Requirements | Pattern / readiness | Fit and gap |
 | --- | --- | --- |
 | 001–006 | [Container Apps pattern](../../patterns/containers/containerapps-standard.md), listed in the [containers index](../../patterns/containers/README.md). Guidance only, no Terraform. | No component, controls or tests. Private name resolution, subnet sizing and outbound destinations block a build. Not deployment-ready. |
-| 002–004 | [Virtual Network](../../patterns/networking/virtual-network.md), buildable, not verified in Azure. | Needed for the recommended baseline. It does not establish routing, DNS or isolation. Network owner must confirm integration. |
-| 007, 002–003 | [Private ACR](../../patterns/containers/private-acr.md), buildable, not verified in Azure. | Optional external registry, not Container Apps implementation. Endpoint, DNS, identity and release inputs are external. Review fixed import bypass and CMK (customer-managed key) limitations. |
+| 002–004 | [Virtual Network](../../patterns/networking/virtual-network.md), component exercised in the [virtual network component test](../../../infra/tests/azure/virtual-network/evidence-2026-12-11.md). | Needed for the recommended baseline. It does not establish routing, DNS or isolation. Network owner must confirm integration. |
+| 007, 002–003 | [Private ACR](../../patterns/containers/private-acr.md), component exercised in the [ACR component test](../../../infra/tests/azure/container-registry/evidence-2026-12-11.md). | Optional external registry, not Container Apps implementation. Endpoint, DNS, identity and release inputs are external. Review fixed import bypass and CMK (customer-managed key) limitations. |
 
 ## Well-Architected Framework and evidence
 
@@ -415,8 +420,8 @@ dependencies are the registry operator's responsibility.
 | Requirements | Pattern / component / entrypoint | Inputs, evidence and owner |
 | --- | --- | --- |
 | 001–006 | Container Apps pattern is guidance only. No component or root identified. | Region, environment, networking, identities, tags, versions and protected backend TBD. Engineering owner. |
-| 002–004 | Optional VNet pattern, buildable, not verified in Azure. | Address management and external network dependencies TBD. Network and engineering owners check control notes before use. |
-| 007 | Optional private ACR pattern, buildable, and registry-only root above. | Existing resource group, name, location and tags. Network and identity external. Local reports are in the pattern, tested revision missing. No runtime integration evidence. |
+| 002–004 | Optional VNet pattern. See the [virtual network component test](../../../infra/tests/azure/virtual-network/evidence-2026-12-11.md). | Address management and external network dependencies TBD. Network and engineering owners check control notes before use. |
+| 007 | Optional private ACR pattern, buildable, and registry-only root above. | Existing resource group, name, location and tags. Network and identity external. The [ACR component test](../../../infra/tests/azure/container-registry/evidence-2026-12-11.md) covers registry settings. A Container Apps pull remains untested. |
 
 The following are partial lifecycle mappings, not evidence of equivalent
 coverage or enforcement. No Container Apps-specific controls were identified.

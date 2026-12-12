@@ -5,7 +5,8 @@ flowchart LR
   subgraph vnet["Virtual network"]
     subgraph subnet["External: delegated Microsoft.App/environments subnet with network security group"]
       env["Not in code: internal, zone redundant workload profiles environment"]
-      app["Not in code: container apps and jobs"]
+      app["Apps and jobs"]
+      host["Container Apps runtime"]
     end
   end
   registry["External: private Azure Container Registry"]
@@ -13,16 +14,17 @@ flowchart LR
   identity["External: managed identities and role assignments"]
   egress["External: approved egress, filtering firewall by user-defined routes where restriction is required"]
   logs["External: Log Analytics or Azure Monitor"]
-  client -.->|"resolve app name"| dns
+  client -->|"resolve app name"| dns
   client -->|"HTTPS to internal address"| env
   operator -->|"manage"| env
-  env -->|"runs"| app
-  app -->|"pull image with identity"| registry
+  env -->|"hosts"| host
+  host -->|"starts"| app
+  host -->|"pull image with assigned identity"| registry
   app -->|"read secret reference"| vault
-  app -.->|"use identity"| identity
+  host -->|"use pull identity"| identity
   app -->|"outbound"| egress
   env -->|"logs"| logs
   classDef notincode stroke-width:4px
   classDef external stroke-width:1px,stroke-dasharray:5 5
-  class env,app notincode
+  class env,app,host notincode
   class client,operator,dns,registry,vault,identity,egress,logs external

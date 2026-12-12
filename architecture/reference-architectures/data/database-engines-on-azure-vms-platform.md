@@ -58,7 +58,7 @@ Follow these steps in order. [Roles](#roles) says what each role provides.
   corrupt data. See the [data-loss warning](#data-loss-warning-for-sql-server-on-azure-vms).
 - A lost encryption certificate or key can make a database and its backups
   unreadable.
-- Replication copies deletions and corruption. Only a backup gets the data back.
+- A standby can replay an unwanted change. Keep an independent recovery point and test how to return to it.
 
 ## Business need, scope and service contract
 
@@ -208,7 +208,7 @@ Windows VMs. Options for SQL Server on Linux VMs are unverified.
 | VM or database instance | Always On availability group (replica copies of databases). Failover cluster instance (FCI, one instance on shared storage). | Data Guard (standby copy of the database). |
 | Availability zone | Availability group replicas in different zones. | Data Guard across zones, optionally with Fast-Start Failover (automatic failover). GoldenGate (transaction replication) needs application design for two-way use. |
 | Region | Availability group replica in another region, log shipping, backups copied to another region, or Azure Site Recovery. | Data Guard standby in another region. GoldenGate. |
-| Deletion or logical corruption | Point-in-time restore from backup. | Point-in-time recovery from backup (unverified). |
+| Deletion or logical corruption | Restore to a usable backup or a point covered by the transaction log chain. | For Oracle 19c, recover a backup to the chosen time with Recovery Manager (RMAN) and the required redo. |
 
 Recommended starting position, not approved:
 
@@ -230,9 +230,19 @@ failover.
 | SQL Server: Azure Backup for SQL Server in VMs | Recommended start. Central policy, point-in-time restore, long retention and log backups up to every 15 minutes. Disable Automated Backup first. |
 | SQL Server: Automated Backup (SQL IaaS Agent extension) to a storage account | Simple scheduled backups without long-term retention policy. It does not delete old backup files for you. |
 | SQL Server: native backup to Blob Storage or attached disks | You manage schedule, storage and protection yourself. |
-| Oracle: Recovery Manager (RMAN) to Azure Blob Storage or Azure Files | Recommended start where it finishes inside the backup and restore targets. |
+| Oracle: RMAN to Azure Blob Storage or Azure Files | Recommended start where it finishes inside the backup and restore targets. |
 | Oracle: application-consistent snapshots with Azure Backup or Azure NetApp Files | Very large databases. Online backup needs archive log mode. |
 | Oracle: application-consistent snapshots from non-Microsoft Azure Marketplace storage, such as Silk | The database already uses that storage for its throughput and IOPS needs. |
+
+For SQL Server, the database recovery model determines which times you can restore.
+Full recovery needs an unbroken log backup chain through the target time. With
+simple recovery you can restore a full or differential backup. With bulk-logged
+recovery, a log backup containing bulk-logged changes cannot be stopped partway.
+[SQL Server restore and recovery](https://learn.microsoft.com/en-us/sql/relational-databases/backup-restore/restore-and-recovery-overview-sql-server).
+
+For Oracle 19c, test that RMAN can restore a backup from before the target and
+apply the required redo. Record the recovered application transaction and elapsed time.
+[Oracle RMAN point-in-time recovery](https://docs.oracle.com/en/database/oracle/oracle-database/19/bradv/rman-performing-flashback-dbpitr.html).
 
 Sources:
 [SQL Server VM backup and restore](https://learn.microsoft.com/en-us/azure/azure-sql/virtual-machines/windows/backup-restore)

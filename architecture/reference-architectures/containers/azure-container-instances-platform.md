@@ -104,7 +104,7 @@ Either way, define outbound network security group rules on the subnet and test 
 
 ### Secrets
 
-Credentials passed through the command line are stored as plain text in the service back end. Do not pass secrets that way. Microsoft advises storing them in CLI environment variables, so they are encrypted or transformed when stored (ACI-SRC-003).
+A shell variable only supplies the deployment input. Passing its contents as an ordinary ACI environment variable can expose the value in the group properties. For an application secret the group needs at start-up, supply the value through the service's `secureValue` field and keep the deployment input out of source control and logs. [Microsoft Learn: secure environment values](https://learn.microsoft.com/azure/container-instances/container-instances-environment-variables).
 
 Recommended, in this order, under [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md):
 
@@ -162,12 +162,11 @@ No shared machine-readable traceability model or canonical cross-artefact eviden
 
 ### Topology and flows
 
-**Diagram placeholders:** two views are needed for platform architects.
+The image pull has a network dependency and an identity dependency. The proposed layout below shows the two subnets needed for a private registry endpoint.
 
-- A context and logical view.
-- A deployment and network view, after the networking choice.
+![A container group uses a user-assigned identity to pull an image via a private endpoint on a separate subnet. The endpoint connects to the registry service.](../../diagrams/aci-private-registry-pull.drawio.svg)
 
-They should show consumers, management and runtime boundaries, container groups, registry, identity, network, telemetry and external data services. Include the unknown region, directional flows, ownership, and recommended versus external elements. Editable source and rendered figures are missing. Follow the [diagram standard](../../diagrams/README.md).
+The registry owner must also address the [trusted services prerequisite](#image-pull-from-a-private-registry). The repository's ACR module disables that bypass. This path remains untested. [Editable draw.io diagram](../../diagrams/aci-private-registry-pull.drawio).
 
 Recommended flows, not deployment evidence:
 
@@ -263,8 +262,8 @@ The [pattern catalogue](../../pattern-catalogue.md) lists the ACI pattern (`cont
 | Requirements | Pattern and readiness | Fit and gap |
 | --- | --- | --- |
 | 001–004 | [Container patterns](../../patterns/containers/README.md): no ACI runtime pattern. | No golden runtime component or supported variants. Engineering owner to recommend one. |
-| 005 | [Private ACR](../../patterns/containers/private-acr.md) v0.5, buildable, not verified in Azure. | External registry component only. Premium, with private endpoint, DNS and pull identity dependencies. **Bypass `None` conflicts with the [ACI pull prerequisite](#image-pull-from-a-private-registry).** ACI compatibility and digest support unverified. |
-| 002 | [VNet pattern](../../patterns/networking/virtual-network.md), buildable, not verified in Azure. | Potential network dependency only. It does not establish the ACI subnet, NAT gateway, routing, DNS or registry connectivity. |
+| 005 | [Private ACR](../../patterns/containers/private-acr.md) component exercised in the [ACR component test](../../../infra/tests/azure/container-registry/evidence-2026-12-11.md). | External registry component only. Premium, with private endpoint, DNS and pull identity dependencies. **Bypass `None` conflicts with the [ACI pull prerequisite](#image-pull-from-a-private-registry).** ACI compatibility and digest support unverified. |
+| 002 | [VNet pattern](../../patterns/networking/virtual-network.md), component exercised in the [virtual network component test](../../../infra/tests/azure/virtual-network/evidence-2026-12-11.md). | Potential network dependency only. It does not establish the ACI subnet, NAT gateway, routing, DNS or registry connectivity. |
 
 ## Well-Architected Framework and evidence
 
@@ -302,7 +301,7 @@ No ACI pattern, module or Terraform root was identified. The [landing zone](../.
 | Requirements | Pattern / component and entrypoint | Inputs and evidence |
 | --- | --- | --- |
 | 001–004 | No ACI component or runnable root identified. | OS, region, image, capacity, network and identities TBD. No tested revision or Azure evidence. Engineering owner. |
-| 005 | [ACR module and single-service root](../../../infra/terraform/examples/container-registry/README.md). | Registry only, not ACI, with [bypass `None`](#image-pull-from-a-private-registry). The root expects an existing protected backend. The ACR pattern documents Terraform and provider versions and external network, DNS and identity inputs. Backend, Azure and runtime pull unverified. |
+| 005 | [ACR module and single-service root](../../../infra/terraform/examples/container-registry/README.md). | Registry only, not ACI, with [bypass `None`](#image-pull-from-a-private-registry). The root expects an existing protected backend. The ACR pattern documents Terraform and provider versions and external network, DNS and identity inputs. The ACR test covered registry settings. Backend integration and an ACI pull remain unverified. |
 
 | Requirements / guardrail | Checkov | OPA and tests | Azure Policy | Coverage and action |
 | --- | --- | --- | --- | --- |

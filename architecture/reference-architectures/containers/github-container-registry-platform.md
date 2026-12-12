@@ -23,12 +23,12 @@ you cannot deploy from it.
   Treat any change to public visibility as irreversible. Require explicit
   approval before it. Recommended approver: the security owner. Your
   organisation names the person.
-- **Tokens.** Outside GitHub Actions, GitHub Packages authentication supports
+- **Tokens.** For private pulls outside GitHub Actions, GitHub Packages supports
   only a personal access token (classic), which belongs to a user account.
   Public images can be pulled without signing in.
 - **Inherited access.** By default, a package linked to a repository before
-  publishing inherits that repository's access permissions. People may then
-  have package access that nobody granted on the package.
+  publishing inherits its access permissions. Package visibility is set separately.
+  Inspect both before publishing or sharing a private image.
 - **Deletion.** Removing a package version can break consumers that pull it.
   Do not delete a version that a deployed or approved digest references. A
   digest is the `sha256` value that identifies one exact image.
@@ -90,19 +90,24 @@ Use a test image with no sensitive content. Keep the package private.
    Done when you have listed who can read, write and administer.
 3. Build owner:
    [publish a private test package](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry).
-   In GitHub Actions, use `GITHUB_TOKEN`. This is the token GitHub provides to
-   a workflow, so you do not store or rotate it yourself. Elsewhere, sign in
-   with a classic token that has the `write:packages` scope. Done when the
-   package shows as private.
+   In GitHub Actions, give the publishing job `packages: write` and use its
+   `GITHUB_TOKEN`. If a command-line push created an existing package, check
+   that the workflow repository has write access to it. A matching repository
+   and package name does not grant access. For a first command-line publish,
+   GitHub recommends the `org.opencontainers.image.source` image label to link
+   the source repository. Use a classic token with `write:packages` for that push.
+   Capture the returned manifest digest with the source revision. Verify the
+   package visibility and grants before giving the digest to a consumer.
 
    ```shell
-   echo $CR_PAT | docker login ghcr.io -u USERNAME --password-stdin
+   printf '%s\n' "$CR_PAT" | docker login ghcr.io -u USERNAME --password-stdin
    docker push ghcr.io/NAMESPACE/IMAGE_NAME:TAG
    ```
 
-4. Consumer owner: pull by digest, using a token with only `read:packages`.
-   Done when the pull succeeds and the digest matches the one recorded at
-   publish.
+4. Consumer owner: pull the approved digest. For this private test package,
+   the account needs read access and a classic token with `read:packages`
+   when pulling outside GitHub Actions. Compare the result with the build
+   record. Test a second identity without package access.
 
    ```shell
    docker pull ghcr.io/NAMESPACE/IMAGE_NAME@sha256:DIGEST
@@ -140,8 +145,7 @@ GitHub states:
 - GitHub Packages authentication supports only a personal access token
   (classic). A GitHub Actions workflow can use `GITHUB_TOKEN` (GH-SRC-003).
 
-Inference, not a quoted statement: Azure runtimes cannot pull private packages
-with a managed identity. They would hold a long-lived, broadly scoped token.
+For an Azure runtime pulling a private image, the documented GHCR sign-in methods require a classic token with package read scope and an account with access. Azure managed identity alone does not satisfy that requirement. Test token expiry and revocation before adoption.
 Prefer ACR for Azure runtimes. Other behaviour, permissions and limits are
 **unverified** and untested. The request context is not a versioned
 requirements record.
@@ -159,16 +163,16 @@ shared machine-readable traceability are unverified.
 
 ## Platform architecture and decisions
 
-**Diagram placeholders:** context and deployment or flow views are needed. They
-show the GitHub organisation and package boundary, build and release
-identities, registry, clients, enterprise identity and network, telemetry,
-trust boundaries and external provider. They distinguish recommendations from
-dependencies. The editable source and render are missing. Follow the
-[diagram standard](../../diagrams/README.md).
+The figure follows one private image from publication to use by development or
+build tooling. The release record carries the digest chosen for use.
 
-1. Build clients publish an image across the enterprise-to-GitHub boundary.
-2. Release owners record provenance and the image digest.
-3. Authorised clients pull over an approved external network path.
+![A build workflow pushes a private image to GitHub Container Registry and records its digest. An external client receives the approved digest and requests that image with read access.](../../diagrams/github-container-registry-private-pull.drawio.svg)
+
+Publishing requires write access to the package. The consumer needs read access
+and a network path to the registry. Recording an approval grants neither.
+[Editable draw.io source](../../diagrams/github-container-registry-private-pull.drawio).
+Figure v0.1, 12 December 2026. This proposed flow illustrates GH-DEC-002 and
+GH-DEC-003. The registry platform owner remains unassigned.
 
 Package administration, build credentials and runtime credentials are separate
 trust paths. Telemetry and cost records cross provider and operations
