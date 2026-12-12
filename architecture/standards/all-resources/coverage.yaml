@@ -362,3 +362,43 @@ services:
     GR-003:
       status: none
       gaps: No matching Checkov, OPA or Azure Policy check. No tags on the policy. Reconcile parent costs by API and consumer.
+  compute/virtual-machines:
+    GR-001:
+      status: none
+      gaps: Private interface, routes, NAT and effective access need verification. No aligned Checkov, OPA and Azure Policy suite.
+    GR-002:
+      status: none
+      gaps: Host encryption has a separate VM-STD-003 probe. Check guest transport and disks. No aligned Checkov, OPA and Azure Policy suite.
+    GR-003:
+      status: none
+      gaps: Verify approved tag values on the VM, interface and disk at creation. No aligned Checkov, OPA and Azure Policy suite.
+  compute/vm-scale-sets:
+    GR-001:
+      status: none
+      gaps: Check effective rules, egress and instance network settings. No aligned Checkov, OPA and Azure Policy suite.
+    GR-002:
+      status: none
+      gaps: Host encryption has a separate VMSS-STD-006 probe. Inspect actual workers and transports. No aligned Checkov, OPA and Azure Policy suite.
+    GR-003:
+      status: none
+      gaps: Verify effective tags on new workers, interfaces and disks. No aligned Checkov, OPA and Azure Policy suite.
+  containers/container-instances:
+    GR-001:
+      status: none
+      gaps: ACI-STD-004 checks the private address type only. Verify delegation, NAT, registry exception and access. No aligned Checkov, OPA and Azure Policy suite.
+    GR-002:
+      status: none
+      gaps: Check image pull and application TLS with real endpoints. No aligned Checkov, OPA and Azure Policy suite.
+    GR-003:
+      status: none
+      gaps: Compare group tags with the approved catalogue and map external costs. No aligned Checkov, OPA and Azure Policy suite.
+  management/backup:
+    GR-001:
+      status: none
+      gaps: Verify effective vault and recovery paths. No aligned Checkov, OPA and Azure Policy suite.
+    GR-002:
+      status: none
+      gaps: Verify vault, staging and disk encryption and restore access. No aligned Checkov, OPA and Azure Policy suite.
+    GR-003:
+      status: none
+      gaps: No tag argument on the two bindings. Attribute cost through verified vault, source, snapshot and restore records. No aligned Checkov, OPA and Azure Policy suite.

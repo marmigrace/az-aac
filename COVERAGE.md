@@ -4,7 +4,7 @@ Generated from [architecture/resource-coverage.yaml](architecture/resource-cover
 
 ✓ present, ○ outline only, – none. Present does not mean complete, reviewed or approved. Each `component` counts as a module. Its `offline` example covers only that component. Charts count each resource once per layer, even if it has several modules. `partial` policy checks are listed in [guardrail coverage](architecture/standards/all-resources/coverage.yaml). Standard is the [resource standard](architecture/standards/README.md): what you must have and, where compared, what Microsoft also advises. Ownership and approval are the adopting organisation's, so they are not tracked here.
 
-**74 resources:** 74 full, 0 outline and 0 missing reference architectures, 22 patterns, 23 Terraform modules, 12 with policy checks, 74 resource standards, 16 runbooks, 9 tested in Azure.
+**74 resources:** 74 full, 0 outline and 0 missing reference architectures, 27 patterns, 27 Terraform modules, 12 with policy checks, 74 resource standards, 21 runbooks, 9 tested in Azure.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/coverage/summary-dark.svg">
@@ -43,17 +43,17 @@ The programme is the set of platform and technology topics agreed for delivery o
 | – | Private connectivity (Private Link, DNS) | Networking | yes | supporting component only, no service proof |
 | – | Hybrid connectivity (incl. ExpressRoute) | Networking | yes | built, not tested in Azure |
 | – | Edge traffic management | Networking | yes | built, not tested in Azure |
-| – | Container Instances | Containers | yes | reference architecture only |
+| – | Container Instances | Containers | yes | built, not tested in Azure |
 | – | Azure Files | Data | yes | reference architecture only |
-| – | Virtual Machines | Compute | yes | reference architecture only |
-| – | VM Scale Sets | Compute | yes | reference architecture only |
+| – | Virtual Machines | Compute | yes | built, not tested in Azure |
+| – | VM Scale Sets | Compute | yes | built, not tested in Azure |
 | – | Virtual Desktop | Compute | yes | built, not tested in Azure |
 | – | Microsoft Foundry | AI | yes | built, not tested in Azure |
 | – | AI Search | AI | yes | built, not tested in Azure |
 | – | AI gateway | AI | yes | built, not tested in Azure |
 | – | Defender for Cloud | Security | no | reference architecture only |
-| – | Backup | Management | yes | reference architecture only |
-| – | Site Recovery | Management | yes | reference architecture only |
+| – | Backup | Management | yes | built, not tested in Azure |
+| – | Site Recovery | Management | yes | pattern guidance, no dedicated module |
 | – | Azure Policy | Governance | no | reference architecture only |
 | – | Cost Management | Governance | no | reference architecture only |
 
@@ -80,7 +80,7 @@ The programme is the set of platform and technology topics agreed for delivery o
 | Container Registry | ✓ | 1 | ✓ | ✓ | partial | ✓ | 1 | ✓ | – | 2026-12-11 |
 | Kubernetes Service (AKS) | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | 2026-12-11 |
 | Container Apps | ✓ | 1 | – | – | – | ✓ | – | – | – | – |
-| Container Instances | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| Container Instances | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
 | GitHub Container Registry | ✓ | – | – | – | – | ✓ | – | – | – | – |
 
 ## Data
@@ -113,8 +113,8 @@ The programme is the set of platform and technology topics agreed for delivery o
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | App Service | ✓ | – | – | – | – | ✓ | – | – | – | – |
 | Functions | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| Virtual Machines | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| VM Scale Sets | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| Virtual Machines | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
+| VM Scale Sets | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
 | Virtual Desktop | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
 | Batch | ✓ | – | – | – | – | ✓ | – | – | – | – |
 | Arc-enabled servers | ✓ | – | – | – | – | ✓ | – | – | – | – |
@@ -159,8 +159,8 @@ The programme is the set of platform and technology topics agreed for delivery o
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | Azure Monitor (incl. Application Insights) | ✓ | 1 | ✓ | – | – | ✓ | – | ✓ | 2026-12-10 | – |
 | Log Analytics workspace | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | 2026-12-11 |
-| Backup | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| Site Recovery | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| Backup | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
+| Site Recovery | ✓ | 1 | – | – | – | ✓ | – | ✓ | – | – |
 | Network Watcher | ✓ | – | – | – | – | ✓ | – | – | – | – |
 | Automation | ✓ | – | – | – | – | ✓ | – | – | – | – |
 | Chaos Studio | ✓ | – | – | – | – | ✓ | – | – | – | – |

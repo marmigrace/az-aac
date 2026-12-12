@@ -201,6 +201,7 @@ sources:
     approved_on: "2026-12-12"
     review_by: "2027-06-12"
     cited_in:
+      - sources/claims/azure-virtual-machine-scale-sets-platform.yaml
       - architecture/standards/virtual-network.yaml
       - sources/claims/virtual-network.yaml
       - architecture/patterns/networking/hub-spoke-platform.md
@@ -258,6 +259,10 @@ sources:
     approved_on: "2026-12-12"
     review_by: "2027-06-12"
     cited_in:
+      - sources/claims/azure-backup-platform.yaml
+      - sources/claims/azure-container-instances-platform.yaml
+      - sources/claims/azure-site-recovery-platform.yaml
+      - sources/claims/azure-virtual-machine-scale-sets-platform.yaml
       - .claude/skills/azure-technology-reference-architecture/SKILL.md
       - architecture/patterns/networking/virtual-network.md
       - architecture/reference-architectures/ai/azure-ai-gateway-platform.md
@@ -2255,6 +2260,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/backup/azure-kubernetes-service-cluster-backup-support-matrix"
     checked_on: 2026-12-13
     cited_in:
+      - sources/claims/azure-backup-platform.yaml
       - architecture/reference-architectures/data/azure-container-storage-platform.md
       - architecture/reference-architectures/data/azure-managed-disks-platform.md
       - architecture/reference-architectures/management/azure-backup-platform.md
@@ -2264,15 +2270,21 @@ candidates:
   - url: "https://learn.microsoft.com/azure/backup/azure-kubernetes-service-backup-overview"
     checked_on: 2026-12-12
     cited_in:
+      - sources/claims/azure-backup-platform.yaml
       - architecture/reference-architectures/management/azure-backup-platform.md
   - url: "https://learn.microsoft.com/azure/backup/backup-azure-arm-restore-vms"
     cited_in:
+      - architecture/runbooks/backup-operations.md
+      - sources/claims/azure-backup-platform.yaml
+      - sources/claims/backup-operations.yaml
       - architecture/reference-architectures/management/azure-backup-platform.md
   - url: "https://learn.microsoft.com/azure/backup/backup-azure-arm-vms-prepare"
     cited_in:
+      - sources/claims/azure-backup-platform.yaml
       - architecture/reference-architectures/management/azure-backup-platform.md
   - url: "https://learn.microsoft.com/azure/backup/backup-azure-backup-faq"
     cited_in:
+      - sources/claims/azure-backup-platform.yaml
       - architecture/reference-architectures/management/azure-backup-platform.md
   - url: "https://learn.microsoft.com/azure/backup/backup-azure-database-postgresql-flex-overview"
     cited_in:
@@ -2288,6 +2300,9 @@ candidates:
   - url: "https://learn.microsoft.com/azure/backup/backup-azure-immutable-vault-concept"
     checked_on: 2026-12-13
     cited_in:
+      - architecture/patterns/management/management-backup-standard.md
+      - sources/claims/azure-backup-platform.yaml
+      - sources/claims/management-backup-standard.yaml
       - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
       - architecture/reference-architectures/management/azure-backup-platform.md
       - architecture/standards/backup.md
@@ -2295,33 +2310,44 @@ candidates:
       - sources/claims/backup.yaml
   - url: "https://learn.microsoft.com/azure/backup/backup-azure-monitoring-built-in-monitor"
     cited_in:
+      - sources/claims/azure-backup-platform.yaml
       - architecture/reference-architectures/management/azure-backup-platform.md
   - url: "https://learn.microsoft.com/azure/backup/backup-azure-private-endpoints-concept"
     cited_in:
+      - sources/claims/azure-backup-platform.yaml
       - architecture/reference-architectures/management/azure-backup-platform.md
   - url: "https://learn.microsoft.com/azure/backup/backup-azure-private-endpoints-configure-manage"
     cited_in:
+      - sources/claims/azure-backup-platform.yaml
       - architecture/reference-architectures/management/azure-backup-platform.md
   - url: "https://learn.microsoft.com/azure/backup/backup-azure-vms-introduction"
     cited_in:
       - architecture/reference-architectures/data/azure-managed-disks-platform.md
   - url: "https://learn.microsoft.com/azure/backup/backup-create-rs-vault"
     cited_in:
+      - sources/claims/azure-backup-platform.yaml
       - architecture/reference-architectures/management/azure-backup-platform.md
   - url: "https://learn.microsoft.com/azure/backup/backup-encryption"
     cited_in:
+      - sources/claims/azure-backup-platform.yaml
       - architecture/reference-architectures/management/azure-backup-platform.md
   - url: "https://learn.microsoft.com/azure/backup/backup-managed-disks"
     cited_in:
+      - sources/claims/azure-backup-platform.yaml
       - architecture/reference-architectures/management/azure-backup-platform.md
   - url: "https://learn.microsoft.com/azure/backup/backup-rbac-rs-vault"
     cited_in:
+      - architecture/runbooks/backup-operations.md
+      - sources/claims/azure-backup-platform.yaml
+      - sources/claims/backup-operations.yaml
       - architecture/reference-architectures/management/azure-backup-platform.md
   - url: "https://learn.microsoft.com/azure/backup/backup-support-matrix"
     cited_in:
+      - sources/claims/azure-backup-platform.yaml
       - architecture/reference-architectures/management/azure-backup-platform.md
   - url: "https://learn.microsoft.com/azure/backup/blob-backup-configure-manage"
     cited_in:
+      - sources/claims/azure-backup-platform.yaml
       - architecture/reference-architectures/management/azure-backup-platform.md
   - url: "https://learn.microsoft.com/azure/backup/blob-backup-overview"
     cited_in:
@@ -2333,22 +2359,29 @@ candidates:
       - architecture/reference-architectures/data/azure-blob-storage-platform.md
   - url: "https://learn.microsoft.com/azure/backup/create-manage-backup-vault"
     cited_in:
+      - sources/claims/azure-backup-platform.yaml
       - architecture/reference-architectures/management/azure-backup-platform.md
   - url: "https://learn.microsoft.com/azure/backup/disk-backup-overview"
     cited_in:
+      - sources/claims/azure-backup-platform.yaml
       - architecture/reference-architectures/management/azure-backup-platform.md
   - url: "https://learn.microsoft.com/azure/backup/disk-backup-support-matrix"
     cited_in:
       - architecture/reference-architectures/data/azure-managed-disks-platform.md
   - url: "https://learn.microsoft.com/azure/backup/encryption-at-rest-with-cmk"
     cited_in:
+      - sources/claims/azure-backup-platform.yaml
       - architecture/reference-architectures/management/azure-backup-platform.md
   - url: "https://learn.microsoft.com/azure/backup/encryption-at-rest-with-cmk-for-backup-vault"
     cited_in:
+      - sources/claims/azure-backup-platform.yaml
       - architecture/reference-architectures/management/azure-backup-platform.md
   - url: "https://learn.microsoft.com/azure/backup/guidance-best-practices"
     checked_on: 2026-12-13
     cited_in:
+      - architecture/patterns/management/management-backup-standard.md
+      - sources/claims/azure-backup-platform.yaml
+      - sources/claims/management-backup-standard.yaml
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/management/azure-backup-platform.md
       - architecture/standards/backup.md
@@ -2356,10 +2389,14 @@ candidates:
       - sources/claims/backup.yaml
   - url: "https://learn.microsoft.com/azure/backup/monitoring-and-alerts-overview"
     cited_in:
+      - sources/claims/azure-backup-platform.yaml
       - architecture/reference-architectures/management/azure-backup-platform.md
   - url: "https://learn.microsoft.com/azure/backup/multi-user-authorization-concept"
     checked_on: 2026-12-13
     cited_in:
+      - architecture/patterns/management/management-backup-standard.md
+      - sources/claims/azure-backup-platform.yaml
+      - sources/claims/management-backup-standard.yaml
       - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
       - architecture/reference-architectures/management/azure-backup-platform.md
       - architecture/standards/backup.md
@@ -2367,6 +2404,7 @@ candidates:
       - sources/claims/backup.yaml
   - url: "https://learn.microsoft.com/azure/backup/private-endpoints-overview"
     cited_in:
+      - sources/claims/azure-backup-platform.yaml
       - architecture/reference-architectures/management/azure-backup-platform.md
   - url: "https://learn.microsoft.com/azure/backup/secure-backup"
     cited_in:
@@ -2374,6 +2412,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/backup/secure-by-default"
     checked_on: 2026-12-13
     cited_in:
+      - sources/claims/azure-backup-platform.yaml
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
       - architecture/reference-architectures/management/azure-backup-platform.md
@@ -2731,29 +2770,38 @@ candidates:
       - architecture/patterns/containers/containerapps-standard.md
   - url: "https://learn.microsoft.com/azure/container-instances/container-instances-best-practices-and-considerations"
     cited_in:
+      - sources/claims/azure-container-instances-platform.yaml
       - architecture/reference-architectures/containers/azure-container-instances-platform.md
   - url: "https://learn.microsoft.com/azure/container-instances/container-instances-egress-ip-address"
     cited_in:
+      - sources/claims/azure-container-instances-platform.yaml
       - architecture/reference-architectures/containers/azure-container-instances-platform.md
   - url: "https://learn.microsoft.com/azure/container-instances/container-instances-environment-variables"
     checked_on: 2026-12-12
     cited_in:
+      - sources/claims/azure-container-instances-platform.yaml
       - architecture/reference-architectures/containers/azure-container-instances-platform.md
   - url: "https://learn.microsoft.com/azure/container-instances/container-instances-managed-identity"
     checked_on: 2026-12-13
     cited_in:
+      - sources/claims/azure-container-instances-platform.yaml
       - architecture/reference-architectures/containers/azure-container-instances-platform.md
       - architecture/standards/container-instances.md
       - architecture/standards/container-instances.yaml
       - sources/claims/container-instances.yaml
   - url: "https://learn.microsoft.com/azure/container-instances/container-instances-overview"
     cited_in:
+      - sources/claims/azure-container-instances-platform.yaml
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/containers/azure-container-instances-platform.md
       - architecture/tech-select-guide/technology-selection-guide-compute.md
   - url: "https://learn.microsoft.com/azure/container-instances/container-instances-restart-policy"
     checked_on: 2026-12-13
     cited_in:
+      - architecture/patterns/containers/containers-containerinstances-standard.md
+      - infra/terraform/modules/containers/container-instances/README.md
+      - sources/claims/azure-container-instances-platform.yaml
+      - sources/claims/containers-containerinstances-standard.yaml
       - architecture/reference-architectures/containers/azure-container-instances-platform.md
       - architecture/standards/container-instances.md
       - architecture/standards/container-instances.yaml
@@ -2761,6 +2809,10 @@ candidates:
   - url: "https://learn.microsoft.com/azure/container-instances/container-instances-virtual-network-concepts"
     checked_on: 2026-12-13
     cited_in:
+      - architecture/patterns/containers/containers-containerinstances-standard.md
+      - infra/terraform/modules/containers/container-instances/README.md
+      - sources/claims/azure-container-instances-platform.yaml
+      - sources/claims/containers-containerinstances-standard.yaml
       - architecture/reference-architectures/containers/azure-container-instances-platform.md
       - architecture/standards/container-instances.md
       - architecture/standards/container-instances.yaml
@@ -2768,12 +2820,17 @@ candidates:
   - url: "https://learn.microsoft.com/azure/container-instances/using-azure-container-registry-mi"
     checked_on: 2026-12-13
     cited_in:
+      - architecture/patterns/containers/containers-containerinstances-standard.md
+      - infra/terraform/modules/containers/container-instances/README.md
+      - sources/claims/azure-container-instances-platform.yaml
+      - sources/claims/containers-containerinstances-standard.yaml
       - architecture/reference-architectures/containers/azure-container-instances-platform.md
       - architecture/standards/container-instances.md
       - architecture/standards/container-instances.yaml
       - sources/claims/container-instances.yaml
   - url: "https://learn.microsoft.com/azure/container-registry/allow-access-trusted-services"
     cited_in:
+      - sources/claims/azure-container-instances-platform.yaml
       - architecture/reference-architectures/containers/azure-container-instances-platform.md
   - url: "https://learn.microsoft.com/azure/container-registry/container-registry-access-selected-networks"
     cited_in:
@@ -2872,6 +2929,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/container-registry/container-registry-rbac-abac-repository-permissions"
     checked_on: 2026-12-12
     cited_in:
+      - infra/terraform/modules/containers/container-instances/README.md
       - architecture/patterns/containers/containerapps-standard.md
       - architecture/reference-architectures/compute/azure-app-service-platform.md
       - architecture/reference-architectures/containers/azure-container-registry-platform.md
@@ -5034,6 +5092,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/reliability/reliability-container-instances"
     checked_on: 2026-12-13
     cited_in:
+      - sources/claims/azure-container-instances-platform.yaml
       - architecture/reference-architectures/containers/azure-container-instances-platform.md
       - architecture/standards/container-instances.md
       - architecture/standards/container-instances.yaml
@@ -5167,6 +5226,9 @@ candidates:
   - url: "https://learn.microsoft.com/azure/reliability/reliability-site-recovery"
     checked_on: 2026-12-13
     cited_in:
+      - architecture/patterns/management/management-siterecovery-standard.md
+      - sources/claims/azure-site-recovery-platform.yaml
+      - sources/claims/management-siterecovery-standard.yaml
       - architecture/reference-architectures/management/azure-site-recovery-platform.md
       - architecture/standards/site-recovery.md
       - architecture/standards/site-recovery.yaml
@@ -5474,56 +5536,78 @@ candidates:
       - architecture/patterns/integration/servicebus-standard.md
   - url: "https://learn.microsoft.com/azure/site-recovery/azure-to-azure-how-to-enable-replication-cmk-disks"
     cited_in:
+      - sources/claims/azure-site-recovery-platform.yaml
       - architecture/reference-architectures/data/azure-managed-disks-platform.md
       - architecture/reference-architectures/management/azure-site-recovery-platform.md
   - url: "https://learn.microsoft.com/azure/site-recovery/azure-to-azure-how-to-enable-zone-to-zone-disaster-recovery"
     checked_on: 2026-12-13
     cited_in:
+      - architecture/patterns/management/management-siterecovery-standard.md
+      - sources/claims/azure-site-recovery-platform.yaml
+      - sources/claims/management-siterecovery-standard.yaml
       - architecture/reference-architectures/management/azure-site-recovery-platform.md
       - architecture/standards/site-recovery.md
       - architecture/standards/site-recovery.yaml
       - sources/claims/site-recovery.yaml
   - url: "https://learn.microsoft.com/azure/site-recovery/azure-to-azure-how-to-reprotect"
     cited_in:
+      - sources/claims/azure-site-recovery-platform.yaml
       - architecture/reference-architectures/data/azure-managed-disks-platform.md
       - architecture/reference-architectures/management/azure-site-recovery-platform.md
   - url: "https://learn.microsoft.com/azure/site-recovery/azure-to-azure-support-matrix"
     cited_in:
+      - architecture/patterns/management/management-siterecovery-standard.md
+      - sources/claims/azure-site-recovery-platform.yaml
+      - sources/claims/management-siterecovery-standard.yaml
       - architecture/reference-architectures/management/azure-site-recovery-platform.md
   - url: "https://learn.microsoft.com/azure/site-recovery/azure-to-azure-tutorial-dr-drill"
     checked_on: 2026-12-13
     cited_in:
+      - architecture/runbooks/site-recovery-operations.md
+      - sources/claims/azure-site-recovery-platform.yaml
+      - sources/claims/site-recovery-operations.yaml
       - architecture/reference-architectures/management/azure-site-recovery-platform.md
       - architecture/standards/site-recovery.md
       - architecture/standards/site-recovery.yaml
       - sources/claims/site-recovery.yaml
   - url: "https://learn.microsoft.com/azure/site-recovery/azure-to-azure-tutorial-enable-replication"
     cited_in:
+      - sources/claims/azure-site-recovery-platform.yaml
       - architecture/reference-architectures/management/azure-site-recovery-platform.md
   - url: "https://learn.microsoft.com/azure/site-recovery/azure-to-azure-tutorial-failover-failback"
     cited_in:
+      - architecture/runbooks/site-recovery-operations.md
+      - sources/claims/azure-site-recovery-platform.yaml
+      - sources/claims/site-recovery-operations.yaml
       - architecture/reference-architectures/management/azure-site-recovery-platform.md
   - url: "https://learn.microsoft.com/azure/site-recovery/concepts-azure-to-azure-high-churn-support"
     cited_in:
+      - sources/claims/azure-site-recovery-platform.yaml
       - architecture/reference-architectures/management/azure-site-recovery-platform.md
   - url: "https://learn.microsoft.com/azure/site-recovery/hyper-v-azure-support-matrix"
     cited_in:
+      - sources/claims/azure-site-recovery-platform.yaml
       - architecture/reference-architectures/management/azure-site-recovery-platform.md
   - url: "https://learn.microsoft.com/azure/site-recovery/site-recovery-cost"
     cited_in:
+      - sources/claims/azure-site-recovery-platform.yaml
       - architecture/reference-architectures/management/azure-site-recovery-platform.md
   - url: "https://learn.microsoft.com/azure/site-recovery/site-recovery-manage-registration-and-protection"
     cited_in:
+      - sources/claims/azure-site-recovery-platform.yaml
       - architecture/reference-architectures/management/azure-site-recovery-platform.md
   - url: "https://learn.microsoft.com/azure/site-recovery/site-recovery-monitor-and-troubleshoot"
     cited_in:
+      - sources/claims/azure-site-recovery-platform.yaml
       - architecture/reference-architectures/management/azure-site-recovery-platform.md
   - url: "https://learn.microsoft.com/azure/site-recovery/site-recovery-overview"
     cited_in:
+      - sources/claims/azure-site-recovery-platform.yaml
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/management/azure-site-recovery-platform.md
   - url: "https://learn.microsoft.com/azure/site-recovery/vmware-physical-azure-support-matrix"
     cited_in:
+      - sources/claims/azure-site-recovery-platform.yaml
       - architecture/reference-architectures/management/azure-site-recovery-platform.md
   - url: "https://learn.microsoft.com/azure/storage/blobs/access-tiers-overview"
     cited_in:
@@ -6233,35 +6317,51 @@ candidates:
       - architecture/reference-architectures/compute/azure-virtual-desktop-platform.md
   - url: "https://learn.microsoft.com/azure/virtual-machine-scale-sets/overview"
     cited_in:
+      - sources/claims/azure-virtual-machine-scale-sets-platform.yaml
       - architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
   - url: "https://learn.microsoft.com/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-automatic-instance-repairs"
     checked_on: 2026-12-13
     cited_in:
+      - architecture/runbooks/vm-scale-sets-operations.md
+      - sources/claims/azure-virtual-machine-scale-sets-platform.yaml
+      - sources/claims/vm-scale-sets-operations.yaml
       - architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
       - architecture/standards/vm-scale-sets.md
       - architecture/standards/vm-scale-sets.yaml
       - sources/claims/vm-scale-sets.yaml
   - url: "https://learn.microsoft.com/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-automatic-upgrade"
     cited_in:
+      - sources/claims/azure-virtual-machine-scale-sets-platform.yaml
       - architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
   - url: "https://learn.microsoft.com/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-configure-customer-selected-zones"
     cited_in:
+      - sources/claims/azure-virtual-machine-scale-sets-platform.yaml
       - architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
   - url: "https://learn.microsoft.com/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-health-extension"
     cited_in:
+      - architecture/patterns/compute/compute-vmss-standard.md
+      - infra/terraform/modules/compute/vm-scale-sets/README.md
+      - sources/claims/azure-virtual-machine-scale-sets-platform.yaml
+      - sources/claims/compute-vmss-standard.yaml
       - architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
   - url: "https://learn.microsoft.com/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-instance-protection"
     cited_in:
+      - sources/claims/azure-virtual-machine-scale-sets-platform.yaml
       - architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
   - url: "https://learn.microsoft.com/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-manage-fault-domains"
     cited_in:
+      - sources/claims/azure-virtual-machine-scale-sets-platform.yaml
       - architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
   - url: "https://learn.microsoft.com/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-maxsurge"
     cited_in:
+      - sources/claims/azure-virtual-machine-scale-sets-platform.yaml
       - architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
   - url: "https://learn.microsoft.com/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-orchestration-modes"
     checked_on: 2026-12-13
     cited_in:
+      - architecture/patterns/compute/compute-vmss-standard.md
+      - sources/claims/azure-virtual-machine-scale-sets-platform.yaml
+      - sources/claims/compute-vmss-standard.yaml
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
       - architecture/standards/vm-scale-sets.md
@@ -6269,19 +6369,27 @@ candidates:
       - sources/claims/vm-scale-sets.yaml
   - url: "https://learn.microsoft.com/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-scale-in-policy"
     cited_in:
+      - sources/claims/azure-virtual-machine-scale-sets-platform.yaml
       - architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
   - url: "https://learn.microsoft.com/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-terminate-notification"
     cited_in:
+      - sources/claims/azure-virtual-machine-scale-sets-platform.yaml
       - architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
   - url: "https://learn.microsoft.com/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-upgrade-policy"
     checked_on: 2026-12-13
     cited_in:
+      - architecture/patterns/compute/compute-vmss-standard.md
+      - architecture/runbooks/vm-scale-sets-operations.md
+      - sources/claims/azure-virtual-machine-scale-sets-platform.yaml
+      - sources/claims/compute-vmss-standard.yaml
+      - sources/claims/vm-scale-sets-operations.yaml
       - architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
       - architecture/standards/vm-scale-sets.md
       - architecture/standards/vm-scale-sets.yaml
       - sources/claims/vm-scale-sets.yaml
   - url: "https://learn.microsoft.com/azure/virtual-machines/automatic-vm-guest-patching"
     cited_in:
+      - sources/claims/azure-virtual-machine-scale-sets-platform.yaml
       - architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
   - url: "https://learn.microsoft.com/azure/virtual-machines/availability"
     cited_in:
@@ -6297,13 +6405,19 @@ candidates:
       - architecture/reference-architectures/data/azure-managed-disks-platform.md
   - url: "https://learn.microsoft.com/azure/virtual-machines/capacity-reservation-overview"
     cited_in:
+      - sources/claims/azure-site-recovery-platform.yaml
       - architecture/reference-architectures/management/azure-site-recovery-platform.md
   - url: "https://learn.microsoft.com/azure/virtual-machines/custom-data"
     cited_in:
+      - sources/claims/azure-virtual-machine-scale-sets-platform.yaml
       - architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
   - url: "https://learn.microsoft.com/azure/virtual-machines/delete"
     checked_on: 2026-12-13
     cited_in:
+      - architecture/patterns/compute/compute-vm-standard.md
+      - architecture/runbooks/virtual-machines-operations.md
+      - sources/claims/compute-vm-standard.yaml
+      - sources/claims/virtual-machines-operations.yaml
       - architecture/reference-architectures/compute/azure-virtual-machine-platform.md
       - architecture/reference-architectures/data/azure-managed-disks-platform.md
       - architecture/standards/managed-disks.md
@@ -6322,6 +6436,9 @@ candidates:
   - url: "https://learn.microsoft.com/azure/virtual-machines/disk-encryption-migrate"
     checked_on: 2026-12-13
     cited_in:
+      - architecture/patterns/compute/compute-vm-standard.md
+      - sources/claims/azure-virtual-machine-scale-sets-platform.yaml
+      - sources/claims/compute-vm-standard.yaml
       - architecture/reference-architectures/compute/azure-virtual-desktop-platform.md
       - architecture/reference-architectures/compute/azure-virtual-machine-platform.md
       - architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
@@ -6332,6 +6449,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/virtual-machines/disk-encryption-overview"
     checked_on: 2026-12-13
     cited_in:
+      - sources/claims/azure-virtual-machine-scale-sets-platform.yaml
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/compute/azure-virtual-desktop-platform.md
       - architecture/reference-architectures/compute/azure-virtual-machine-platform.md
@@ -6356,6 +6474,9 @@ candidates:
   - url: "https://learn.microsoft.com/azure/virtual-machines/disks-enable-host-based-encryption-portal"
     checked_on: 2026-12-13
     cited_in:
+      - infra/terraform/modules/compute/virtual-machines/README.md
+      - infra/terraform/modules/compute/vm-scale-sets/README.md
+      - sources/claims/azure-virtual-machine-scale-sets-platform.yaml
       - architecture/reference-architectures/compute/azure-virtual-machine-platform.md
       - architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
       - architecture/reference-architectures/data/azure-managed-disks-platform.md
@@ -6447,6 +6568,8 @@ candidates:
       - architecture/reference-architectures/compute/azure-vm-image-builder-platform.md
   - url: "https://learn.microsoft.com/azure/virtual-machines/linux/disks-enable-host-based-encryption-cli"
     cited_in:
+      - architecture/patterns/compute/compute-vm-standard.md
+      - sources/claims/compute-vm-standard.yaml
       - architecture/reference-architectures/data/azure-managed-disks-platform.md
   - url: "https://learn.microsoft.com/azure/virtual-machines/linux/expand-disks"
     checked_on: 2026-12-13
@@ -6492,12 +6615,15 @@ candidates:
       - architecture/reference-architectures/compute/azure-vm-image-builder-platform.md
   - url: "https://learn.microsoft.com/azure/virtual-machines/sizes/lifecycle/retirements-and-capacity-restrictions"
     cited_in:
+      - sources/claims/azure-virtual-machine-scale-sets-platform.yaml
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/compute/azure-virtual-machine-platform.md
       - architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
       - architecture/reference-architectures/compute/azure-vm-image-builder-platform.md
   - url: "https://learn.microsoft.com/azure/virtual-machines/states-billing"
     cited_in:
+      - architecture/runbooks/virtual-machines-operations.md
+      - sources/claims/virtual-machines-operations.yaml
       - architecture/reference-architectures/compute/azure-virtual-machine-platform.md
   - url: "https://learn.microsoft.com/azure/virtual-machines/unmanaged-disks-deprecation"
     cited_in:
@@ -8958,6 +9084,8 @@ candidates:
   - url: "https://learn.microsoft.com/azure/container-instances/container-instances-volume-azure-files"
     checked_on: 2026-12-13
     cited_in:
+      - architecture/patterns/containers/containers-containerinstances-standard.md
+      - sources/claims/containers-containerinstances-standard.yaml
       - architecture/standards/container-instances.md
       - architecture/standards/container-instances.yaml
       - sources/claims/container-instances.yaml
@@ -9323,3 +9451,77 @@ candidates:
   - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/traffic_manager_external_endpoint"
     cited_in:
       - infra/terraform/modules/networking/edge-traffic-management/README.md
+  - url: "https://learn.microsoft.com/en-us/azure/backup/backup-azure-troubleshoot-vm-backup-fails-snapshot-timeout"
+    cited_in:
+      - architecture/runbooks/backup-operations.md
+      - sources/claims/backup-operations.yaml
+  - url: "https://learn.microsoft.com/en-us/azure/backup/backup-azure-vms-enhanced-policy"
+    cited_in:
+      - architecture/patterns/management/management-backup-standard.md
+      - sources/claims/management-backup-standard.yaml
+  - url: "https://learn.microsoft.com/en-us/azure/backup/backup-support-matrix-iaas"
+    cited_in:
+      - architecture/patterns/management/management-backup-standard.md
+      - sources/claims/management-backup-standard.yaml
+  - url: "https://learn.microsoft.com/en-us/azure/container-instances/container-instances-reference-yaml"
+    cited_in:
+      - architecture/patterns/containers/containers-containerinstances-standard.md
+      - infra/terraform/modules/containers/container-instances/README.md
+      - sources/claims/containers-containerinstances-standard.yaml
+  - url: "https://learn.microsoft.com/en-us/azure/container-instances/container-instances-stop-start"
+    cited_in:
+      - architecture/runbooks/container-instances-operations.md
+      - sources/claims/container-instances-operations.yaml
+  - url: "https://learn.microsoft.com/en-us/azure/virtual-machines/linux/cli-ps-findimage"
+    cited_in:
+      - architecture/patterns/compute/compute-vm-standard.md
+      - infra/terraform/modules/compute/virtual-machines/README.md
+      - infra/terraform/modules/compute/vm-scale-sets/README.md
+      - sources/claims/compute-vm-standard.yaml
+  - url: "https://learn.microsoft.com/en-us/rest/api/backup/protected-items/get?view=rest-backup-2025-02-01"
+    cited_in:
+      - docs/architecture/compute-recovery/as-built/backup.yaml
+  - url: "https://learn.microsoft.com/en-us/rest/api/backup/protection-policies/get?view=rest-backup-2025-02-01"
+    cited_in:
+      - docs/architecture/compute-recovery/as-built/backup.yaml
+  - url: "https://learn.microsoft.com/en-us/rest/api/compute/virtual-machine-scale-sets/get?view=rest-compute-2025-04-01"
+    cited_in:
+      - docs/architecture/compute-recovery/as-built/vm-scale-sets.yaml
+  - url: "https://learn.microsoft.com/en-us/rest/api/compute/virtual-machines/get?view=rest-compute-2025-04-01"
+    cited_in:
+      - docs/architecture/compute-recovery/as-built/virtual-machines.yaml
+  - url: "https://learn.microsoft.com/en-us/rest/api/container-instances/container-groups/get?view=rest-container-instances-2023-05-01"
+    cited_in:
+      - docs/architecture/compute-recovery/as-built/container-instances.yaml
+  - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/data-sources/recovery_services_vault"
+    cited_in:
+      - infra/terraform/modules/management/backup/README.md
+  - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/data-sources/resources"
+    cited_in:
+      - infra/terraform/modules/management/backup/README.md
+  - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/guides/features-block"
+    cited_in:
+      - infra/terraform/examples/backup/README.md
+  - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/backup_policy_vm"
+    cited_in:
+      - architecture/patterns/management/management-backup-standard.md
+      - infra/terraform/modules/management/backup/README.md
+  - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/backup_protected_vm"
+    cited_in:
+      - architecture/patterns/management/management-backup-standard.md
+      - infra/terraform/modules/management/backup/README.md
+  - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/container_group"
+    cited_in:
+      - architecture/patterns/containers/containers-containerinstances-standard.md
+      - infra/terraform/modules/containers/container-instances/README.md
+  - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/linux_virtual_machine"
+    cited_in:
+      - architecture/patterns/compute/compute-vm-standard.md
+      - infra/terraform/modules/compute/virtual-machines/README.md
+  - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/orchestrated_virtual_machine_scale_set"
+    cited_in:
+      - architecture/patterns/compute/compute-vmss-standard.md
+      - infra/terraform/modules/compute/vm-scale-sets/README.md
+  - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/site_recovery_replicated_vm"
+    cited_in:
+      - architecture/patterns/management/management-siterecovery-standard.md

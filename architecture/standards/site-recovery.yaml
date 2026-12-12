@@ -8,6 +8,9 @@ review_by: '2027-03-13'
 
 requirements:
   - id: ASR-STD-001
+    proven_by:
+      - architecture/patterns/management/management-siterecovery-standard.md
+      - architecture/runbooks/site-recovery-operations.md
     topic: "network"
     level: "must"
     statement: "Record source and recovery network topology before enabling replication."
@@ -17,6 +20,9 @@ requirements:
     waf: ["SE:06","RE:02"]
     gap: "Scope: Supported Azure VM region-to-region and zone-to-zone replication, and supported external sources to Azure. Independent backups remain separate. Sampled source review only. Full factual review, independent acceptance and implementation verification remain open."
   - id: ASR-STD-002
+    proven_by:
+      - architecture/patterns/management/management-siterecovery-standard.md
+      - architecture/runbooks/site-recovery-operations.md
     topic: "network"
     level: "must"
     statement: "Use an isolated non-production network for disaster recovery test failovers."
@@ -32,6 +38,9 @@ requirements:
       note: "Separate test recovery from production."
     gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
   - id: ASR-STD-003
+    proven_by:
+      - architecture/patterns/management/management-siterecovery-standard.md
+      - architecture/runbooks/site-recovery-operations.md
     topic: "identity"
     level: "must"
     statement: "Restrict replication configuration and failover authority to approved recovery roles."
@@ -41,6 +50,9 @@ requirements:
     waf: ["SE:05"]
     gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
   - id: ASR-STD-004
+    proven_by:
+      - architecture/patterns/management/management-siterecovery-standard.md
+      - architecture/runbooks/site-recovery-operations.md
     topic: "encryption"
     level: "must"
     statement: "Require approved encryption across source, cache and replicated data paths."
@@ -50,6 +62,9 @@ requirements:
     waf: ["SE:07"]
     gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
   - id: ASR-STD-005
+    proven_by:
+      - architecture/patterns/management/management-siterecovery-standard.md
+      - architecture/runbooks/site-recovery-operations.md
     topic: "resilience"
     level: "must"
     statement: "Choose a supported replication variant against [your: failure and residency requirements]."
@@ -60,6 +75,9 @@ requirements:
     source: "https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-how-to-enable-zone-to-zone-disaster-recovery"
     gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
   - id: ASR-STD-006
+    proven_by:
+      - architecture/patterns/management/management-siterecovery-standard.md
+      - architecture/runbooks/site-recovery-operations.md
     topic: "resilience"
     level: "must"
     statement: "Plan recovery capacity against [your: peak compute and storage recovery demand]."
@@ -70,6 +88,9 @@ requirements:
     source: "https://learn.microsoft.com/en-us/azure/reliability/reliability-site-recovery"
     gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
   - id: ASR-STD-007
+    proven_by:
+      - architecture/patterns/management/management-siterecovery-standard.md
+      - architecture/runbooks/site-recovery-operations.md
     topic: "resilience"
     level: "should"
     statement: "Use zone-redundant cache storage for supported Azure-to-Azure replication configurations."
@@ -86,6 +107,9 @@ requirements:
       note: "Prefer supported zone redundancy for source cache."
     gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
   - id: ASR-STD-008
+    proven_by:
+      - architecture/patterns/management/management-siterecovery-standard.md
+      - architecture/runbooks/site-recovery-operations.md
     topic: "recovery"
     level: "must"
     statement: "Configure replication policy against [your: recovery point objective]."
@@ -95,6 +119,9 @@ requirements:
     waf: ["RE:04","RE:09"]
     gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
   - id: ASR-STD-009
+    proven_by:
+      - architecture/patterns/management/management-siterecovery-standard.md
+      - architecture/runbooks/site-recovery-operations.md
     topic: "recovery"
     level: "must"
     statement: "Rehearse test failover against [your: recovery time objective]."
@@ -105,6 +132,9 @@ requirements:
     source: "https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-tutorial-dr-drill"
     gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
   - id: ASR-STD-010
+    proven_by:
+      - architecture/patterns/management/management-siterecovery-standard.md
+      - architecture/runbooks/site-recovery-operations.md
     topic: "recovery"
     level: "must"
     statement: "Test reprotection and return procedures for the selected replication variant."
@@ -114,6 +144,9 @@ requirements:
     waf: ["RE:08","RE:09"]
     gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
   - id: ASR-STD-011
+    proven_by:
+      - architecture/patterns/management/management-siterecovery-standard.md
+      - architecture/runbooks/site-recovery-operations.md
     topic: "recovery"
     level: "must"
     statement: "Require independent backups where the data recovery requirement cannot be met by replication."
@@ -123,6 +156,9 @@ requirements:
     waf: ["RE:03","RE:09"]
     gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
   - id: ASR-STD-012
+    proven_by:
+      - architecture/patterns/management/management-siterecovery-standard.md
+      - architecture/runbooks/site-recovery-operations.md
     topic: "monitoring"
     level: "must"
     statement: "Alert on replication health and recovery point age against [your: alert thresholds]."
@@ -132,6 +168,9 @@ requirements:
     waf: ["RE:10","OE:07"]
     gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
   - id: ASR-STD-013
+    proven_by:
+      - architecture/patterns/management/management-siterecovery-standard.md
+      - architecture/runbooks/site-recovery-operations.md
     topic: "threat"
     level: "must"
     statement: "Review unexpected replication, recovery plan and target network changes."
@@ -141,6 +180,9 @@ requirements:
     waf: ["SE:10","OE:07"]
     gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
   - id: ASR-STD-014
+    proven_by:
+      - architecture/patterns/management/management-siterecovery-standard.md
+      - architecture/runbooks/site-recovery-operations.md
     topic: "lifecycle"
     level: "must"
     statement: "Review current VM, operating system, disk and agent support before enabling replication."
@@ -150,6 +192,9 @@ requirements:
     waf: ["OE:11","PE:03"]
     gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
   - id: ASR-STD-015
+    proven_by:
+      - architecture/patterns/management/management-siterecovery-standard.md
+      - architecture/runbooks/site-recovery-operations.md
     topic: "change"
     level: "must"
     statement: "Require recovery authority approval before production failover or commit."
@@ -159,6 +204,9 @@ requirements:
     waf: ["OE:11","RE:09"]
     gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
   - id: ASR-STD-016
+    proven_by:
+      - architecture/patterns/management/management-siterecovery-standard.md
+      - architecture/runbooks/site-recovery-operations.md
     topic: "cost"
     level: "should"
     statement: "Review replication and recovery charges against [your: disaster recovery budget]."

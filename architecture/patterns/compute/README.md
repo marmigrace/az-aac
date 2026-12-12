@@ -1,5 +1,12 @@
 # Compute patterns
 
+The VM and scale set patterns use existing network and identity resources. The examples have only run with mock providers.
+
+| Pattern | Maturity |
+| --- | --- |
+| [Run one private Ubuntu virtual machine in an availability zone](compute-vm-standard.md) | Guidance with an offline example |
+| [Roll out stateless Linux workers in a Flexible scale set](compute-vmss-standard.md) | Guidance with an offline example |
+
 Use the [pooled desktop pattern](virtualdesktop-standard.md) to review the host pool, workspace and desktop group.
 The [example](../../../infra/terraform/examples/virtual-desktop/README.md) accepts an existing subnet and host inventory.
 The host owner supplies the VMs, image, registration and profiles. Rehearse a login, drain and restore before relying on the service.

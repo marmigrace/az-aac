@@ -189,6 +189,10 @@ resources:
   azure_proof: null
   architecture: architecture/reference-architectures/containers/azure-container-instances-platform.md
   standard: architecture/standards/container-instances.yaml
+  patterns:
+  - architecture/patterns/containers/containers-containerinstances-standard.md
+  runbook: architecture/runbooks/container-instances-operations.md
+  module: infra/terraform/modules/containers/container-instances
 - name: GitHub Container Registry
   domain: Containers
   deployable: false
@@ -432,6 +436,10 @@ resources:
   azure_proof: null
   architecture: architecture/reference-architectures/compute/azure-virtual-machine-platform.md
   standard: architecture/standards/virtual-machines.yaml
+  patterns:
+  - architecture/patterns/compute/compute-vm-standard.md
+  runbook: architecture/runbooks/virtual-machines-operations.md
+  module: infra/terraform/modules/compute/virtual-machines
 - name: VM Scale Sets
   domain: Compute
   deployable: true
@@ -442,6 +450,10 @@ resources:
   azure_proof: null
   architecture: architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
   standard: architecture/standards/vm-scale-sets.yaml
+  patterns:
+  - architecture/patterns/compute/compute-vmss-standard.md
+  runbook: architecture/runbooks/vm-scale-sets-operations.md
+  module: infra/terraform/modules/compute/vm-scale-sets
 - name: Virtual Desktop
   domain: Compute
   deployable: true
@@ -745,6 +757,10 @@ resources:
   azure_proof: null
   architecture: architecture/reference-architectures/management/azure-backup-platform.md
   standard: architecture/standards/backup.yaml
+  patterns:
+  - architecture/patterns/management/management-backup-standard.md
+  runbook: architecture/runbooks/backup-operations.md
+  module: infra/terraform/modules/management/backup
 - name: Site Recovery
   domain: Management
   deployable: true
@@ -755,6 +771,9 @@ resources:
   azure_proof: null
   architecture: architecture/reference-architectures/management/azure-site-recovery-platform.md
   standard: architecture/standards/site-recovery.yaml
+  patterns:
+  - architecture/patterns/management/management-siterecovery-standard.md
+  runbook: architecture/runbooks/site-recovery-operations.md
 - name: Network Watcher
   domain: Management
   deployable: true

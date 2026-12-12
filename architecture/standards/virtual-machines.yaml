@@ -7,6 +7,9 @@ sources_checked: '2026-12-13'
 review_by: '2027-06-13'
 requirements:
   - id: VM-STD-001
+    proven_by:
+      - architecture/patterns/compute/compute-vm-standard.md
+      - architecture/runbooks/virtual-machines-operations.md
     topic: lifecycle
     level: must
     statement: Keep required managed disks when deleting the virtual machine (VM).
@@ -24,6 +27,9 @@ requirements:
       source: our-choice
       note: Retain the disk until the data owner authorises disposal.
   - id: VM-STD-002
+    proven_by:
+      - architecture/patterns/compute/compute-vm-standard.md
+      - architecture/runbooks/virtual-machines-operations.md
     topic: encryption
     level: must
     statement: Move workloads off Azure Disk Encryption before 15 September 2028.
@@ -37,6 +43,13 @@ requirements:
     source: https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-migrate
     when: The estate includes Azure Disk Encryption workloads or their backups.
   - id: VM-STD-003
+    set_by: infra/terraform/modules/compute/virtual-machines
+    proven_by:
+      - architecture/patterns/compute/compute-vm-standard.md
+      - architecture/runbooks/virtual-machines-operations.md
+      - infra/terraform/modules/compute/virtual-machines/tests/requirements.tftest.hcl
+      - infra/policy-as-code/opa/virtual-machines/VM_STD_003.rego
+      - infra/policy-as-code/opa/virtual-machines/VM_STD_003_test.rego
     topic: encryption
     level: must
     statement: Enable encryption at host on eligible new VMs.
@@ -45,7 +58,7 @@ requirements:
     basis: our-choice
     waf:
       - SE:07
-    gap: No host encryption check exists.
+    gap: "The mock and scoped OPA check require host encryption in the plan. Check size support, encryption history and the active setting on the VM."
     source: https://learn.microsoft.com/en-us/azure/virtual-machines/disks-enable-host-based-encryption-portal
     when: The selected security type and size support encryption at host.
     default:
@@ -55,6 +68,11 @@ requirements:
       note: Protect temporary storage and cached data.
     exception: Record any GR-002 exception with affected data, compensating controls, an approver and an expiry date. Obtain a matching check skip where enforced.
   - id: VM-STD-004
+    set_by: infra/terraform/modules/compute/virtual-machines
+    proven_by:
+      - architecture/patterns/compute/compute-vm-standard.md
+      - architecture/runbooks/virtual-machines-operations.md
+      - infra/terraform/modules/compute/virtual-machines/tests/requirements.tftest.hcl
     topic: network
     level: must
     statement: Block direct public administration of each VM.
@@ -63,7 +81,7 @@ requirements:
     basis: our-choice
     waf:
       - SE:06
-    gap: No guest administration path has been tested.
+    gap: "Terraform rejects public addresses on the supplied interface. Inspect NAT associations, effective rules and both allowed and denied administration paths in Azure."
     default:
       value: false
       input: public_admin_access
@@ -71,6 +89,9 @@ requirements:
       note: Limit guest access to controlled administration paths.
     exception: Record any GR-001 exception with compensating controls, an approver and an expiry date. Obtain a matching check skip where enforced.
   - id: VM-STD-005
+    proven_by:
+      - architecture/patterns/compute/compute-vm-standard.md
+      - architecture/runbooks/virtual-machines-operations.md
     topic: network
     level: must
     statement: Route required outbound traffic through an explicit egress path.
@@ -82,6 +103,10 @@ requirements:
       - RE:02
     gap: No VM egress test exists.
   - id: VM-STD-006
+    proven_by:
+      - architecture/patterns/compute/compute-vm-standard.md
+      - architecture/runbooks/virtual-machines-operations.md
+      - infra/terraform/modules/compute/virtual-machines/tests/requirements.tftest.hcl
     topic: identity
     level: must
     statement: Restrict guest administration to named privileged roles.
@@ -90,8 +115,13 @@ requirements:
     basis: our-choice
     waf:
       - SE:05
-    gap: No guest privilege review exists.
+    gap: "The mock checks a named SSH user and disabled password authentication. The guest owner must review actual privileged roles, emergency accounts and escalation paths."
   - id: VM-STD-007
+    set_by: infra/terraform/modules/compute/virtual-machines
+    proven_by:
+      - architecture/patterns/compute/compute-vm-standard.md
+      - architecture/runbooks/virtual-machines-operations.md
+      - infra/terraform/modules/compute/virtual-machines/tests/requirements.tftest.hcl
     topic: identity
     level: must
     statement: Use a least-privilege managed identity for workload access.
@@ -101,9 +131,12 @@ requirements:
     waf:
       - SE:05
       - SE:09
-    gap: No identity access test exists.
+    gap: "The module attaches a user-assigned identity. Verify effective grants through an allowed operation and an unrelated denied operation."
     when: The target service supports managed identity authentication.
   - id: VM-STD-008
+    proven_by:
+      - architecture/patterns/compute/compute-vm-standard.md
+      - architecture/runbooks/virtual-machines-operations.md
     topic: resilience
     level: must
     statement: Spread redundant VMs across availability zones.
@@ -116,6 +149,9 @@ requirements:
     gap: No zone failure exercise exists.
     when: Zone survival is required and supported by all critical dependencies.
   - id: VM-STD-009
+    proven_by:
+      - architecture/patterns/compute/compute-vm-standard.md
+      - architecture/runbooks/virtual-machines-operations.md
     topic: recovery
     level: must
     statement: Rehearse recovery of each distinct VM configuration.
@@ -126,6 +162,9 @@ requirements:
       - RE:09
     gap: No VM recovery record exists.
   - id: VM-STD-010
+    proven_by:
+      - architecture/patterns/compute/compute-vm-standard.md
+      - architecture/runbooks/virtual-machines-operations.md
     topic: recovery
     level: should
     statement: Store persistent workload data on a separate data disk.
@@ -138,6 +177,9 @@ requirements:
     source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/virtual-machines
     when: The VM stores persistent workload data locally.
   - id: VM-STD-011
+    proven_by:
+      - architecture/patterns/compute/compute-vm-standard.md
+      - architecture/runbooks/virtual-machines-operations.md
     topic: monitoring
     level: must
     statement: Alert on loss of guest health telemetry.
@@ -149,6 +191,9 @@ requirements:
       - RE:10
     gap: No heartbeat alert test exists.
   - id: VM-STD-012
+    proven_by:
+      - architecture/patterns/compute/compute-vm-standard.md
+      - architecture/runbooks/virtual-machines-operations.md
     topic: threat
     level: must
     statement: Enable Defender for Servers on supported VMs.
@@ -166,6 +211,9 @@ requirements:
       source: our-choice
       note: Detect guest changes outside the deployment process.
   - id: VM-STD-013
+    proven_by:
+      - architecture/patterns/compute/compute-vm-standard.md
+      - architecture/runbooks/virtual-machines-operations.md
     topic: change
     level: must
     statement: 'Patch the guest operating system within [your: patch deadline].'
@@ -177,6 +225,11 @@ requirements:
       - SE:08
     gap: No patch compliance report exists.
   - id: VM-STD-014
+    set_by: infra/terraform/modules/compute/virtual-machines
+    proven_by:
+      - architecture/patterns/compute/compute-vm-standard.md
+      - architecture/runbooks/virtual-machines-operations.md
+      - infra/terraform/modules/compute/virtual-machines/tests/requirements.tftest.hcl
     topic: lifecycle
     level: must
     statement: Deploy a supported, versioned machine image.
@@ -186,8 +239,11 @@ requirements:
     waf:
       - OE:06
       - SE:08
-    gap: No release provenance check exists.
+    gap: "The mock checks a specific Ubuntu image version. Verify its provenance, support dates and regional availability before release."
   - id: VM-STD-015
+    proven_by:
+      - architecture/patterns/compute/compute-vm-standard.md
+      - architecture/runbooks/virtual-machines-operations.md
     topic: cost
     level: should
     statement: Review VM size against peak demand before renewing capacity.
@@ -199,6 +255,11 @@ requirements:
       - PE:02
     gap: No sizing review exists.
   - id: VM-STD-016
+    set_by: infra/terraform/modules/compute/virtual-machines
+    proven_by:
+      - architecture/patterns/compute/compute-vm-standard.md
+      - architecture/runbooks/virtual-machines-operations.md
+      - infra/terraform/modules/compute/virtual-machines/tests/requirements.tftest.hcl
     topic: cost
     level: must
     statement: Tag each eligible VM or attached resource at creation under GR-003.
@@ -207,4 +268,4 @@ requirements:
     basis: our-choice
     waf:
       - CO:03
-    gap: No cost report ties compute charges to approved tag values.
+    gap: "The mock checks the VM tags. Verify approved values and tag coverage on each interface and disk, then reconcile charges."

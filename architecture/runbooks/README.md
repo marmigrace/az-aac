@@ -15,6 +15,11 @@ tested.
 - [Microsoft Foundry](microsoft-foundry.md)
 - [AI Search](ai-search.md)
 - [AI gateway policy](ai-gateway.md)
+- [Ubuntu virtual machine operations and recovery](virtual-machines-operations.md)
+- [Flexible scale set operations and recovery](vm-scale-sets-operations.md)
+- [Container Instances operations and recovery](container-instances-operations.md)
+- [Azure VM backup operations and isolated restore](backup-operations.md)
+- [Zone-to-zone Site Recovery exercise and return](site-recovery-operations.md)
 
 Requirements they support are in the
 [resource standards](../standards/README.md).

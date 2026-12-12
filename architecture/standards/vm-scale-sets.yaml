@@ -7,6 +7,11 @@ sources_checked: '2026-12-13'
 review_by: '2027-06-13'
 requirements:
   - id: VMSS-STD-001
+    set_by: infra/terraform/modules/compute/vm-scale-sets
+    proven_by:
+      - architecture/patterns/compute/compute-vmss-standard.md
+      - architecture/runbooks/vm-scale-sets-operations.md
+      - infra/terraform/modules/compute/vm-scale-sets/tests/requirements.tftest.hcl
     topic: lifecycle
     level: must
     statement: Choose Flexible orchestration when creating a scale set.
@@ -16,7 +21,7 @@ requirements:
     waf:
       - OE:11
       - RE:03
-    gap: No mode validation exists.
+    gap: "The mock checks the Flexible resource. Verify the deployed mode and required features before handing over the scale set."
     source: https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-orchestration-modes
     default:
       value: Flexible
@@ -24,6 +29,9 @@ requirements:
       source: https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-orchestration-modes
     exception: Uniform requires an approved feature need, a compatibility review and a plan for gaps in health checks and protection.
   - id: VMSS-STD-002
+    proven_by:
+      - architecture/patterns/compute/compute-vmss-standard.md
+      - architecture/runbooks/vm-scale-sets-operations.md
     topic: recovery
     level: must
     statement: Keep required state recoverable outside replaceable virtual machine (VM) instances.
@@ -35,6 +43,11 @@ requirements:
     gap: No instance replacement test exists.
     source: https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-automatic-instance-repairs
   - id: VMSS-STD-003
+    set_by: infra/terraform/modules/compute/vm-scale-sets
+    proven_by:
+      - architecture/patterns/compute/compute-vmss-standard.md
+      - architecture/runbooks/vm-scale-sets-operations.md
+      - infra/terraform/modules/compute/vm-scale-sets/tests/requirements.tftest.hcl
     topic: network
     level: must
     statement: Block direct public administration on every instance.
@@ -43,7 +56,7 @@ requirements:
     basis: our-choice
     waf:
       - SE:06
-    gap: No post-scale network test exists.
+    gap: "The planned model uses a private network configuration and SSH keys. Verify public access fails on an existing worker and after scale-out."
     default:
       value: false
       input: public_admin_access
@@ -51,6 +64,9 @@ requirements:
       note: Keep management on approved private paths.
     exception: Record any GR-001 exception with compensating controls, an approver and an expiry date. Obtain a matching check skip where enforced.
   - id: VMSS-STD-004
+    proven_by:
+      - architecture/patterns/compute/compute-vmss-standard.md
+      - architecture/runbooks/vm-scale-sets-operations.md
     topic: network
     level: must
     statement: Configure an explicit route for approved outbound traffic.
@@ -62,6 +78,10 @@ requirements:
       - RE:02
     gap: No provisioning route test exists.
   - id: VMSS-STD-005
+    proven_by:
+      - architecture/patterns/compute/compute-vmss-standard.md
+      - architecture/runbooks/vm-scale-sets-operations.md
+      - infra/terraform/modules/compute/vm-scale-sets/tests/requirements.tftest.hcl
     topic: identity
     level: must
     statement: Restrict instance identities to the resources needed by the workload.
@@ -70,8 +90,15 @@ requirements:
     basis: our-choice
     waf:
       - SE:05
-    gap: No instance role comparison exists.
+    gap: "The mock checks the assigned identity. The operator must compare actual role assignments on new workers and test denied access."
   - id: VMSS-STD-006
+    set_by: infra/terraform/modules/compute/vm-scale-sets
+    proven_by:
+      - architecture/patterns/compute/compute-vmss-standard.md
+      - architecture/runbooks/vm-scale-sets-operations.md
+      - infra/terraform/modules/compute/vm-scale-sets/tests/requirements.tftest.hcl
+      - infra/policy-as-code/opa/vm-scale-sets/VMSS_STD_006.rego
+      - infra/policy-as-code/opa/vm-scale-sets/VMSS_STD_006_test.rego
     topic: encryption
     level: must
     statement: Use encryption at host for eligible new instances.
@@ -80,7 +107,7 @@ requirements:
     basis: our-choice
     waf:
       - SE:07
-    gap: No instance encryption inventory exists.
+    gap: "The model and scoped OPA check require host encryption. Verify each active worker, including replacements, on a supported size."
     source: https://learn.microsoft.com/en-us/azure/virtual-machines/disks-enable-host-based-encryption-portal
     when: The selected security type and size support encryption at host.
     default:
@@ -90,6 +117,11 @@ requirements:
       note: Protect cached data as the set scales.
     exception: Record any GR-002 exception with affected data, compensating controls, an approver and an expiry date. Obtain a matching check skip where enforced.
   - id: VMSS-STD-007
+    set_by: infra/terraform/modules/compute/vm-scale-sets
+    proven_by:
+      - architecture/patterns/compute/compute-vmss-standard.md
+      - architecture/runbooks/vm-scale-sets-operations.md
+      - infra/terraform/modules/compute/vm-scale-sets/tests/requirements.tftest.hcl
     topic: resilience
     level: must
     statement: Spread instances across supported zones before accepting production traffic.
@@ -99,9 +131,12 @@ requirements:
     waf:
       - RE:05
       - RE:08
-    gap: No failure simulation exists.
+    gap: "The plan balances workers across the selected zones. Check deployed placement and measure capacity after losing a zone."
     when: The workload requires zone survival and the selected size supports zones.
   - id: VMSS-STD-008
+    proven_by:
+      - architecture/patterns/compute/compute-vmss-standard.md
+      - architecture/runbooks/vm-scale-sets-operations.md
     topic: resilience
     level: must
     statement: Block automated scale-in until active work can finish or resume safely.
@@ -118,6 +153,11 @@ requirements:
       source: our-choice
       note: Preserve active work until safe removal is proven.
   - id: VMSS-STD-009
+    set_by: infra/terraform/modules/compute/vm-scale-sets
+    proven_by:
+      - architecture/patterns/compute/compute-vmss-standard.md
+      - architecture/runbooks/vm-scale-sets-operations.md
+      - infra/terraform/modules/compute/vm-scale-sets/tests/requirements.tftest.hcl
     topic: resilience
     level: must
     statement: Set capacity bounds from measured demand and available quota.
@@ -127,8 +167,13 @@ requirements:
     waf:
       - RE:06
       - PE:02
-    gap: No load or quota assessment exists.
+    gap: "Terraform checks desired capacity against the supplied limits. Validate those limits with demand, quota and rollout headroom. The example does not configure autoscaling."
   - id: VMSS-STD-010
+    set_by: infra/terraform/modules/compute/vm-scale-sets
+    proven_by:
+      - architecture/patterns/compute/compute-vmss-standard.md
+      - architecture/runbooks/vm-scale-sets-operations.md
+      - infra/terraform/modules/compute/vm-scale-sets/tests/requirements.tftest.hcl
     topic: monitoring
     level: must
     statement: Monitor application health independently of VM power state.
@@ -138,8 +183,11 @@ requirements:
     waf:
       - OE:07
       - RE:10
-    gap: No health signal test exists.
+    gap: "The mock checks the application health extension. Test the real endpoint with a failed dependency and confirm the affected worker is identified."
   - id: VMSS-STD-011
+    proven_by:
+      - architecture/patterns/compute/compute-vmss-standard.md
+      - architecture/runbooks/vm-scale-sets-operations.md
     topic: threat
     level: must
     statement: Enable Defender for Servers for each supported instance configuration.
@@ -157,6 +205,10 @@ requirements:
       source: our-choice
       note: Detect threats as instances join the set.
   - id: VMSS-STD-012
+    proven_by:
+      - architecture/patterns/compute/compute-vmss-standard.md
+      - architecture/runbooks/vm-scale-sets-operations.md
+      - infra/terraform/modules/compute/vm-scale-sets/tests/requirements.tftest.hcl
     topic: change
     level: must
     statement: Use staged upgrades with a health check between batches.
@@ -165,7 +217,7 @@ requirements:
     basis: our-choice
     waf:
       - OE:11
-    gap: No staged rollout test exists.
+    gap: "The mock checks manual upgrade mode. The operator controls batches and must demonstrate that failed health stops the next batch."
     source: https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-upgrade-policy
     default:
       value: Staged
@@ -173,6 +225,9 @@ requirements:
       source: our-choice
       note: Limit the number of instances affected by a defective release.
   - id: VMSS-STD-013
+    proven_by:
+      - architecture/patterns/compute/compute-vmss-standard.md
+      - architecture/runbooks/vm-scale-sets-operations.md
     topic: change
     level: must
     statement: Rehearse rollback to the last approved image and model.
@@ -184,6 +239,9 @@ requirements:
       - RE:09
     gap: No rollback record exists.
   - id: VMSS-STD-014
+    proven_by:
+      - architecture/patterns/compute/compute-vmss-standard.md
+      - architecture/runbooks/vm-scale-sets-operations.md
     topic: cost
     level: should
     statement: Review scaling rules after sustained oscillation.
@@ -195,6 +253,11 @@ requirements:
       - PE:05
     gap: No scaling cost review exists.
   - id: VMSS-STD-015
+    set_by: infra/terraform/modules/compute/vm-scale-sets
+    proven_by:
+      - architecture/patterns/compute/compute-vmss-standard.md
+      - architecture/runbooks/vm-scale-sets-operations.md
+      - infra/terraform/modules/compute/vm-scale-sets/tests/requirements.tftest.hcl
     topic: cost
     level: must
     statement: Tag each eligible scale set or instance at creation under GR-003.
@@ -203,4 +266,4 @@ requirements:
     basis: our-choice
     waf:
       - CO:03
-    gap: No cost report ties elastic compute charges to approved tag values.
+    gap: "The mock checks the model tags. Verify approved values on new workers, interfaces and disks, then reconcile charges."

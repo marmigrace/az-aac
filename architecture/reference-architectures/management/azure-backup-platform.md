@@ -117,7 +117,7 @@ guidance, not evidence of enforcement. GR means guardrail.
 | SRC-001 | [Programme](../../../COVERAGE.md) and public-safe task request | Programme agreed 2026-12-08; request is not a versioned requirements record. |
 | SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository source; scope and resource applicability need verification. |
 | SRC-003 | [Azure Backup best practices](https://learn.microsoft.com/en-us/azure/backup/guidance-best-practices) | Checked by the author on 2026-12-08; no independent design review recorded. Covers RPO, RTO, scope, retention, vault ownership, storage replication default and lock-in, retention reduction and stopping protection. |
-| SRC-004 | [Management patterns](../../patterns/management/README.md) | Checked 2026-12-08. Only a central monitoring pattern. No Backup module or pattern. |
+| SRC-004 | [Management patterns](../../patterns/management/README.md) | Checked 2026-12-08. The current [VM profile](#pattern-selection) covers one standalone guest. |
 | SRC-005 | [Secure by default in Azure Backup](https://learn.microsoft.com/en-us/azure/backup/secure-by-default) | Checked 2026-12-08. Covers enforced soft delete, its retention period and charges, in Azure public regions. |
 | SRC-006 | [Backup FAQ](https://learn.microsoft.com/en-us/azure/backup/backup-azure-backup-faq) and [support matrix](https://learn.microsoft.com/en-us/azure/backup/backup-support-matrix) | FAQ checked 2026-12-08, support matrix read as search extracts only. Data sources per vault type, and redundancy and secondary region access. |
 | SRC-007 | [Create a Recovery Services vault](https://learn.microsoft.com/en-us/azure/backup/backup-create-rs-vault) and [create a Backup vault](https://learn.microsoft.com/en-us/azure/backup/create-manage-backup-vault) | Checked 2026-12-08. Region, storage redundancy and Cross Region Restore. |
@@ -129,18 +129,18 @@ guidance, not evidence of enforcement. GR means guardrail.
 
 | Requirement ID | Need and source | Acceptance criterion | Design and decision | Validation and evidence |
 | --- | --- | --- | --- | --- |
-| BAK-REQ-001 | Define eligible assets, vault ownership and protection interfaces (SRC-001, SRC-003) | Inventory, interface versions and coverage TBD | Contract, BAK-DEC-001; no pattern | Onboarding and coverage tests missing; platform and consumer owners. |
-| BAK-REQ-002 | Define and test recovery and retention (SRC-001, SRC-003) | RPO, RTO, restore scope and retention TBD | BAK-DEC-002; no pattern | Restore exercise and consumer acceptance missing; recovery owner. |
-| BAK-REQ-003 | Protect backup data, management and restore paths (SRC-001, SRC-002) | Access, encryption and network criteria TBD; GR-001/002 apply by scope | BAK-DEC-003; no pattern | Access, path and encryption tests missing; security and network owners. |
-| BAK-REQ-004 | Manage performance, capacity and cost (SRC-001, SRC-002) | Asset volume, change rate, restore throughput, budget and GR-003 values TBD | BAK-DEC-004; no pattern | Forecast, restore performance and cost reconciliation missing; finance and platform owners. |
-| BAK-REQ-005 | Operate, monitor and trace protection and changes (SRC-001) | Alert routing, support, gates and evidence TBD | BAK-DEC-005; no pattern | Coverage, alert and change tests missing; operations and engineering owners. |
+| BAK-REQ-001 | Define eligible assets, vault ownership and protection interfaces (SRC-001, SRC-003) | Inventory, interface versions and coverage TBD | Contract, BAK-DEC-001, [daily VM backup](#pattern-selection) | Onboarding and coverage tests missing; platform and consumer owners. |
+| BAK-REQ-002 | Define and test recovery and retention (SRC-001, SRC-003) | RPO, RTO, restore scope and retention TBD | BAK-DEC-002, [daily VM backup](#pattern-selection) | Restore exercise and consumer acceptance missing; recovery owner. |
+| BAK-REQ-003 | Protect backup data, management and restore paths (SRC-001, SRC-002) | Access, encryption and network criteria TBD; GR-001/002 apply by scope | BAK-DEC-003, [daily VM backup](#pattern-selection) | Access, path and encryption tests missing; security and network owners. |
+| BAK-REQ-004 | Manage performance, capacity and cost (SRC-001, SRC-002) | Asset volume, change rate, restore throughput, budget and GR-003 values TBD | BAK-DEC-004, [daily VM backup](#pattern-selection) | Forecast, restore performance and cost reconciliation missing; finance and platform owners. |
+| BAK-REQ-005 | Operate, monitor and trace protection and changes (SRC-001) | Alert routing, support, gates and evidence TBD | BAK-DEC-005, [daily VM backup](#pattern-selection) | Coverage, alert and change tests missing; operations and engineering owners. |
 
 | Record | Version, provenance and source of truth | Related IDs and owner action |
 | --- | --- | --- |
 | Requirements and BAK-DEC-001–005 | This design v0.1; request and sources above; enterprise source of truth unverified | BAK-REQ-001–005; platform owner to agree criteria and decision authority. |
-| Pattern and component | SRC-004; no Backup pattern or component identified | BAK-REQ-001–005; engineering to define scope and revision. |
+| Pattern and component | SRC-004. The [deployment profile](#deployment-and-guardrails) covers one standalone VM. | BAK-REQ-001–005. Engineering must confirm scope and the live revision. |
 | Guardrails and controls | SRC-002 files, working-tree revision unverified; [control inventory](../../../infra/policy-as-code/README.md) | BAK-REQ-003–005; policy owner to establish applicable coverage. |
-| Deployment, tests and evidence | No Backup root, test revision or results identified; [landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold | BAK-REQ-001–005; engineering and operations to supply evidence. |
+| Deployment, tests and evidence | See the [offline checks](../../../docs/architecture/compute-recovery/validation.md). The [landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold | BAK-REQ-001–005; engineering and operations to supply evidence. |
 
 No shared machine-readable traceability model or agreed canonical
 cross-artefact record was identified. Repository owner to confirm provenance,
@@ -462,7 +462,7 @@ access, endpoints and interoperability are unverified.
 | Identity | Identity owner provides lifecycle and access process; platform scopes administration and restore; consumer authorises asset recovery. | Roles, separation and denied-access tests TBD. |
 | Networking | Network owner supplies approved paths and DNS; platform and consumers validate service-specific connectivity. | GR-001 applies to relevant networks; [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) is Recommended, not accepted. |
 | Governance | Governance owner agrees scopes, tag values, policy and exceptions; platform maintains protection configuration. | Assignments, exception approval and coverage unverified. |
-| Monitoring | Platform monitors protection and restore status; consumers own workload validation; incident service owner provides routing. | Alert integration, recipients, service hours and runbooks missing. See [monitoring and alerts](#monitoring-and-alerts). |
+| Monitoring | Platform monitors protection and restore status; consumers own workload validation; incident service owner provides routing. | Alert integration, recipients, service hours and a live runbook exercise remain outstanding. See [monitoring and alerts](#monitoring-and-alerts). |
 
 ### Monitoring and alerts
 
@@ -537,7 +537,7 @@ owners are unassigned.
 
 | Requirements | Pattern and readiness | Platform fit and gap |
 | --- | --- | --- |
-| BAK-REQ-001–005 | [Management patterns](../../patterns/management/README.md): no Backup pattern. Only central monitoring, guidance only | Vault, protection, restore and operational contract need patterns, constraints, tests and owners. |
+| BAK-REQ-001–005 | The [daily VM backup pattern](../../patterns/management/management-backup-standard.md) is guidance. See the [management index](../../patterns/management/README.md). | An Enhanced policy protects one VM in an existing Recovery Services vault. Confirm eligibility, ownership and restore results. |
 | BAK-REQ-003 | [Network guidance](../../reference-architectures/networking/hub-spoke-landing-zone.md), design; ADR-0001 Recommended | Dependency only, not a selected or verified Backup endpoint pattern; service support and DNS need validation. |
 
 Apply the [Backup standard](../../standards/backup.md) to the chosen vault and workload.
@@ -555,7 +555,7 @@ review is recorded.
 | Reliability | BAK-REQ-001/002, BAK-DEC-001/002: agree scope and exercise restore | RPO, RTO, regional recovery and consistency unverified | SRC-003 |
 | Security | BAK-REQ-003, BAK-DEC-003: protect copies, access and restore paths | Control support and privileged recovery unverified | SRC-002, SRC-003 |
 | Cost Optimization | BAK-REQ-004, BAK-DEC-004: estimate retention and usage | Rates, quantities and budget unverified | SRC-003 |
-| Operational Excellence | BAK-REQ-005, BAK-DEC-005: monitor coverage and route failures | Runbook, support agreement and alert tests missing | SRC-003 |
+| Operational Excellence | BAK-REQ-005, BAK-DEC-005: monitor coverage and route failures | Runbook exercise, support agreement and alert tests missing | SRC-003 |
 | Performance Efficiency | BAK-REQ-002/004, BAK-DEC-002/004: measure backup and restore performance | Scale, throughput, concurrency and representative tests missing | SRC-003 |
 
 ## Operating model and consumer lifecycle
@@ -564,11 +564,11 @@ Roles and activities are recommended, not accepted.
 
 | Activity | Platform responsibility | Consumer or dependency responsibility | Evidence or action |
 | --- | --- | --- | --- |
-| Onboarding | Check service compatibility. Before first protection, set storage redundancy (default GRS, then fixed), private endpoints with DNS and the encryption key, where the vault type requires that order. Agree vault, policy, access, safeguards, alerting and allocation. Follow [Start here](#start-here). | Supply asset inventory, classification, objectives, retention and restore authority. | Contract, coverage acceptance and runbook missing. |
+| Onboarding | Check service compatibility. Before first protection, set storage redundancy (default GRS, then fixed), private endpoints with DNS and the encryption key, where the vault type requires that order. Agree vault, policy, access, safeguards, alerting and allocation. Follow [Start here](#start-here). | Supply asset inventory, classification, objectives, retention and restore authority. | Contract, coverage acceptance and runbook exercise outstanding. |
 | Operations | Review failed and missing protection, capacity, cost, changes and recovery exercises; coordinate incidents. | Validate recovered data and workload sequence; dependency owners maintain access and connectivity. | Support hours, escalation and exercise cadence TBD. |
 | Change and transition | Assess impact on coverage, copies, interfaces and retention; version, communicate and test migration with rollback triggers. | Test recovery and approve workload change; dependency owners confirm compatibility. | Plan and approvals missing; reducing retention prunes recovery points at the next clean-up (SRC-003). Soft delete holds them only for its period, with [exceptions](#soft-delete) (SRC-005). Require data owner authorisation first. |
 | Exceptions and deprecation | Record risk, approval and expiry; agree notice, support period and migration before retirement. | Authorised owner accepts risk and validates replacement recovery. | No exception, schedule or approval evidenced. |
-| Offboarding | Remove access and protection only after authorised retention, hold, handover and disposal decisions. Stop protection with data retained unless deletion is authorised; deleted backup data can be restored only by undeleting it within the soft-delete period, where soft delete applies (SRC-003, SRC-005). Disposal is not immediate while soft delete retains the data. A locked immutable vault blocks deletion while recovery points are immutable (SRC-010). | Confirm legal obligations, including any legal hold (an order to keep data), restore or transfer needs and deletion authority. | Evidence and runbook missing. |
+| Offboarding | Remove access and protection only after authorised retention, hold, handover and disposal decisions. Stop protection with data retained unless deletion is authorised; deleted backup data can be restored only by undeleting it within the soft-delete period, where soft delete applies (SRC-003, SRC-005). Disposal is not immediate while soft delete retains the data. A locked immutable vault blocks deletion while recovery points are immutable (SRC-010). | Confirm legal obligations, including any legal hold (an order to keep data), restore or transfer needs and deletion authority. | Offboarding evidence and owner approval outstanding. |
 
 Recovery and retention assumptions: no numeric objective, schedule or period
 is assumed. Owners must decide eligible assets, recovery point selection,
@@ -581,7 +581,7 @@ and budget are unverified. Validate the selected service's actual charging and r
 
 ## Deployment and guardrails
 
-No Backup module or runnable root is identified. The
+The VM example uses a separately managed vault in the same region as the source. The
 [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md)
 is scaffolding only. Engineering must agree versions, inputs, region, identity,
 backend and state ownership, access, recovery and transition. Modules must
@@ -590,11 +590,11 @@ landing zone. A Terraform root must not bypass that boundary.
 
 | Requirements | Pattern and component | Root, inputs and evidence |
 | --- | --- | --- |
-| BAK-REQ-001–005 | No Backup pattern or component | Root and versions missing; inventory, vault type, region, access, retention, restore and cost inputs TBD. No test result or deployment; engineering owner. |
+| BAK-REQ-001–005 | VM protection [module](../../../infra/terraform/modules/management/backup/README.md) and [runbook](../../runbooks/backup-operations.md). | The [example](../../../infra/terraform/examples/backup/README.md) pins AzureRM 4.81.0. Supply source ID, vault, daily schedule and retention. Engineering must verify access, restore results and cost. |
 
-No control in the [control inventory](../../../infra/policy-as-code/README.md)
-covers Backup. File existence does not demonstrate equivalent coverage or live
-enforcement. OPA means Open Policy Agent.
+The [control inventory](../../../infra/policy-as-code/README.md) has no aligned Backup guardrail suite.
+The separate Open Policy Agent (OPA) rule [BAK-STD-017](../../../infra/policy-as-code/opa/backup/BAK_STD_017.rego) and its [tests](../../../infra/policy-as-code/opa/backup/BAK_STD_017_test.rego) check for reductions in retention and destructive changes.
+This check does not establish live enforcement.
 
 | Requirement and guardrail | Checkov | OPA and unit tests | Azure Policy and assignment | Coverage and owner |
 | --- | --- | --- | --- | --- |
@@ -602,9 +602,7 @@ enforcement. OPA means Open Policy Agent.
 | BAK-REQ-003, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md): encryption and transport | Backup-specific check missing | Policy and tests missing | No definition or assignment | Service encryption, endpoint and key evidence missing; security and policy owners. |
 | BAK-REQ-004, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md): taggable resources | Backup-specific check missing | Policy and tests missing | No definition or assignment | Tag support, values and attribution unverified; finance and policy owners. |
 
-No local control test command, result, revision or live assignment evidence is
-available for this design. Coordinate control implementation with the
-repository owner and engineering; do not infer enforcement.
+No live assignment evidence is available for this design. Coordinate control implementation with the repository owner and engineering.
 
 ## Promotion gates and acceptance
 
@@ -650,7 +648,7 @@ approval. No gate or reviewer acceptance has been agreed.
 | BAK-OPEN-001 | BAK-REQ-001/002 | Inventory, contract, owners, RPO/RTO and retention missing; protection cannot be assessed. | Platform and consumer owners: agree scope and criteria; date TBD. | Open |
 | BAK-OPEN-002 | BAK-DEC-001/002/003 | Support for each asset and region, deletion safeguards and restore capabilities not tested. AKS preview status and Cross Region Restore with private-only access need resolving. | Architecture and evidence-verifier: check current Microsoft sources and document choices; date TBD. | Open |
 | BAK-OPEN-003 | BAK-REQ-003/005 | Threat model, lifecycle controls and risk acceptance missing. | Security and policy owners: assess and test; date TBD. | Open |
-| BAK-OPEN-004 | BAK-REQ-001–005 | Pattern, root, state, tests, runbooks and evidence absent. | Repository owner coordinate engineering and operations; date TBD. | Open |
+| BAK-OPEN-004 | BAK-REQ-001–005 | Review the VM profile and example. Confirm state ownership and exercise the restore procedure in Azure. | Repository owner coordinate engineering and operations; date TBD. | Open |
 | BAK-OPEN-005 | BAK-REQ-004 | Protected volume, pricing, budget and attribution unknown. | Platform and finance owners: estimate and reconcile; date TBD. | Open |
 | BAK-OPEN-006 | BAK-REQ-005 | Diagram, shared traceability model, gate decisions and reviewer acceptance absent. | Repository owner: agree model and arrange views; reviewers record evidence; date TBD. | Open |
 

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="660" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
 <title id="title">Coverage by layer</title>
-<desc id="desc">74 of 74 resources have reference architecture; 22 of 74 resources have pattern; 74 of 74 resources have resource standard; 19 of 74 resources have terraform module; 12 of 74 resources have policy checks; 16 of 74 resources have runbook; 9 of 74 resources have tested in azure. Programme of 30 topics: 11 reference architecture only, 1 guidance only, 2 component only, 9 built, not tested in azure, 7 tested in azure.</desc>
+<desc id="desc">74 of 74 resources have reference architecture; 27 of 74 resources have pattern; 74 of 74 resources have resource standard; 23 of 74 resources have terraform module; 12 of 74 resources have policy checks; 21 of 74 resources have runbook; 9 of 74 resources have tested in azure. Programme of 30 topics: 6 reference architecture only, 2 guidance only, 2 component only, 13 built, not tested in azure, 7 tested in azure.</desc>
 <rect width="1200" height="660" rx="20" fill="#F5F7F9"/>
 <clipPath id="frame"><rect width="1200" height="660" rx="20"/></clipPath>
 <g clip-path="url(#frame)"><rect width="1104" height="6" fill="#2B6A8F"/><rect x="1104" width="96" height="6" fill="#C4512F"/></g>
@@ -13,50 +13,50 @@
 <text x="1020" y="179" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="600" fill="#14202B" text-anchor="start">74 of 74  (100%)</text>
 <text x="48" y="225" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#14202B" text-anchor="start">Pattern</text>
 <rect x="300" y="206" width="700" height="26" rx="13" fill="#EEF2F5" stroke="#C9D1D9" stroke-width="1.5"/>
-<rect x="300" y="206" width="208" height="26" rx="13" fill="#2B6A8F"/>
-<text x="1020" y="225" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="600" fill="#14202B" text-anchor="start">22 of 74  (30%)</text>
+<rect x="300" y="206" width="255" height="26" rx="13" fill="#2B6A8F"/>
+<text x="1020" y="225" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="600" fill="#14202B" text-anchor="start">27 of 74  (36%)</text>
 <text x="48" y="271" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#14202B" text-anchor="start">Resource standard</text>
 <rect x="300" y="252" width="700" height="26" rx="13" fill="#EEF2F5" stroke="#C9D1D9" stroke-width="1.5"/>
 <rect x="300" y="252" width="700" height="26" rx="13" fill="#2B6A8F"/>
 <text x="1020" y="271" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="600" fill="#14202B" text-anchor="start">74 of 74  (100%)</text>
 <text x="48" y="317" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#14202B" text-anchor="start">Terraform module</text>
 <rect x="300" y="298" width="700" height="26" rx="13" fill="#EEF2F5" stroke="#C9D1D9" stroke-width="1.5"/>
-<rect x="300" y="298" width="180" height="26" rx="13" fill="#2B6A8F"/>
-<text x="1020" y="317" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="600" fill="#14202B" text-anchor="start">19 of 74  (26%)</text>
+<rect x="300" y="298" width="218" height="26" rx="13" fill="#2B6A8F"/>
+<text x="1020" y="317" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="600" fill="#14202B" text-anchor="start">23 of 74  (31%)</text>
 <text x="48" y="363" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#14202B" text-anchor="start">Policy checks</text>
 <rect x="300" y="344" width="700" height="26" rx="13" fill="#EEF2F5" stroke="#C9D1D9" stroke-width="1.5"/>
 <rect x="300" y="344" width="114" height="26" rx="13" fill="#2B6A8F"/>
 <text x="1020" y="363" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="600" fill="#14202B" text-anchor="start">12 of 74  (16%)</text>
 <text x="48" y="409" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#14202B" text-anchor="start">Runbook</text>
 <rect x="300" y="390" width="700" height="26" rx="13" fill="#EEF2F5" stroke="#C9D1D9" stroke-width="1.5"/>
-<rect x="300" y="390" width="151" height="26" rx="13" fill="#2B6A8F"/>
-<text x="1020" y="409" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="600" fill="#14202B" text-anchor="start">16 of 74  (22%)</text>
+<rect x="300" y="390" width="199" height="26" rx="13" fill="#2B6A8F"/>
+<text x="1020" y="409" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="600" fill="#14202B" text-anchor="start">21 of 74  (28%)</text>
 <text x="48" y="455" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#14202B" text-anchor="start">Tested in Azure</text>
 <rect x="300" y="436" width="700" height="26" rx="13" fill="#EEF2F5" stroke="#C9D1D9" stroke-width="1.5"/>
 <rect x="300" y="436" width="85" height="26" rx="13" fill="#276E4F"/>
 <text x="1020" y="455" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="600" fill="#14202B" text-anchor="start">9 of 74  (12%)</text>
 <text x="48" y="496" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#5B6773" text-anchor="start">Programme: 30 topics by status</text>
-<rect x="48.0" y="518" width="404.8" height="38" fill="#EEF2F5" stroke="#C9D1D9" stroke-width="1.5"/>
-<text x="250.4" y="543" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" font-weight="700" fill="#14202B" text-anchor="middle">11</text>
-<rect x="452.8" y="518" width="36.8" height="38" fill="#EEF2F5" stroke="#5B6773" stroke-width="1.5"/>
-<text x="471.2" y="543" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" font-weight="700" fill="#14202B" text-anchor="middle">1</text>
-<rect x="489.6" y="518" width="73.6" height="38" fill="#FFFFFF" stroke="#2B6A8F" stroke-width="1.5"/>
-<text x="526.4" y="543" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" font-weight="700" fill="#14202B" text-anchor="middle">2</text>
-<rect x="563.2" y="518" width="331.2" height="38" fill="#E3EEF5" stroke="#2B6A8F" stroke-width="1.5"/>
-<text x="728.8" y="543" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" font-weight="700" fill="#14202B" text-anchor="middle">9</text>
+<rect x="48.0" y="518" width="220.8" height="38" fill="#EEF2F5" stroke="#C9D1D9" stroke-width="1.5"/>
+<text x="158.4" y="543" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" font-weight="700" fill="#14202B" text-anchor="middle">6</text>
+<rect x="268.8" y="518" width="73.6" height="38" fill="#EEF2F5" stroke="#5B6773" stroke-width="1.5"/>
+<text x="305.6" y="543" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" font-weight="700" fill="#14202B" text-anchor="middle">2</text>
+<rect x="342.4" y="518" width="73.6" height="38" fill="#FFFFFF" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="379.2" y="543" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" font-weight="700" fill="#14202B" text-anchor="middle">2</text>
+<rect x="416.0" y="518" width="478.4" height="38" fill="#E3EEF5" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="655.2" y="543" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" font-weight="700" fill="#14202B" text-anchor="middle">13</text>
 <rect x="894.4" y="518" width="257.6" height="38" fill="#E2F2EA" stroke="#276E4F" stroke-width="1.5"/>
 <text x="1023.2" y="543" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" font-weight="700" fill="#14202B" text-anchor="middle">7</text>
 <rect x="48" y="574" width="18" height="18" rx="4" fill="#FFFFFF" stroke="#C9D1D9" stroke-width="1.5"/>
 <text x="76" y="588" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#14202B" text-anchor="start">No reference architecture: 0</text>
 <rect x="356" y="574" width="18" height="18" rx="4" fill="#EEF2F5" stroke="#C9D1D9" stroke-width="1.5"/>
-<text x="384" y="588" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#14202B" text-anchor="start">Reference architecture only: 11</text>
-<rect x="691" y="574" width="18" height="18" rx="4" fill="#EEF2F5" stroke="#5B6773" stroke-width="1.5"/>
-<text x="719" y="588" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#14202B" text-anchor="start">Guidance only: 1</text>
-<rect x="891" y="574" width="18" height="18" rx="4" fill="#FFFFFF" stroke="#2B6A8F" stroke-width="1.5"/>
-<text x="919" y="588" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#14202B" text-anchor="start">Component only: 2</text>
+<text x="384" y="588" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#14202B" text-anchor="start">Reference architecture only: 6</text>
+<rect x="682" y="574" width="18" height="18" rx="4" fill="#EEF2F5" stroke="#5B6773" stroke-width="1.5"/>
+<text x="710" y="588" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#14202B" text-anchor="start">Guidance only: 2</text>
+<rect x="882" y="574" width="18" height="18" rx="4" fill="#FFFFFF" stroke="#2B6A8F" stroke-width="1.5"/>
+<text x="910" y="588" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#14202B" text-anchor="start">Component only: 2</text>
 <rect x="48" y="606" width="18" height="18" rx="4" fill="#E3EEF5" stroke="#2B6A8F" stroke-width="1.5"/>
-<text x="76" y="620" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#14202B" text-anchor="start">Built, not tested in Azure: 9</text>
-<rect x="365" y="606" width="18" height="18" rx="4" fill="#E2F2EA" stroke="#276E4F" stroke-width="1.5"/>
-<text x="393" y="620" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#14202B" text-anchor="start">Tested in Azure: 7</text>
+<text x="76" y="620" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#14202B" text-anchor="start">Built, not tested in Azure: 13</text>
+<rect x="374" y="606" width="18" height="18" rx="4" fill="#E2F2EA" stroke="#276E4F" stroke-width="1.5"/>
+<text x="402" y="620" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#14202B" text-anchor="start">Tested in Azure: 7</text>
 <rect x="0.5" y="0.5" width="1199" height="659" rx="19.5" fill="none" stroke="#D0D7DE"/>
 </svg>

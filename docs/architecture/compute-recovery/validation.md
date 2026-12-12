@@ -1,7 +1,7 @@
 # Offline verification of compute and recovery
 
 The starting revision was `e70659cee1b70178e34299d2975d4e451c4d9e47` on 13 December 2026.
-The [integration steps](integration.md) and [Azure handover](claude-handover.md) are separate.
+The [integration record](integration.md) describes the shared changes following [PR 217](https://github.com/marmigrace/az-aac/pull/217). See the [Azure handover](claude-handover.md) for live prerequisites.
 All five Azure exercises remain **NOT RUN**.
 
 ## What was reviewed
@@ -9,7 +9,7 @@ All five Azure exercises remain **NOT RUN**.
 The starting point was `main` after [PR 207](https://github.com/marmigrace/az-aac/pull/207).
 Open issues, branches and pull requests showed no competing implementation for these five entries.
 [Issue 140](https://github.com/marmigrace/az-aac/issues/140) ranks the work. It stays open.
-The changes are isolated from the other delivery groups. No deployment, recovery, purchase or publication is implied by these results.
+The comparison starts at the merge of PR 217 and includes the six registrations from PR 219. No live deployment or recovery exercise took place.
 
 A platform architect wrote the patterns and procedures in two groups. The Terraform engineer built the compute modules,
 examples and readback fixtures. The coordinator built the Backup component, diagrams, policy checks and handover.
@@ -37,7 +37,7 @@ Ran the tests on Linux x86-64 with Terraform 1.17.3 and the pinned AzureRM 4.81.
 The host blocked the Unix sockets Terraform uses for plugins. A local Linux guest with no network adapter ran the CLI and provider together.
 The guest used clean copies of the modules, example configuration and tests. No Azure session, remote backend, external state, live plan, apply or destroy was used.
 
-For each of the eight roots in the [integration list](integration.md), start from a fresh copy of this revision.
+For each of the eight roots in the [integration record](integration.md), start from a fresh copy of this revision.
 Run the following from that root with the provider available. Inspect any changes to tests before running them.
 
 ```sh
@@ -76,36 +76,54 @@ All four valid mock plans passed. All four invalid subscription runs produced in
 A wrong package or missing resource must stop the command.
 Do not store real plan JSON in Git.
 
-## Repository gates
+## Repository checks after integration
 
-The isolated branch intentionally omits the shared registers. The disposable copy combined only the proposed edits for these five entries with the starting revision.
-Both use the original review and pending lists. The second column below shows the exit code for the isolated candidate.
+The [original GitHub run](https://github.com/marmigrace/az-aac/actions/runs/49035972690) on `7b6f05f` passed the Terraform job and 870 Python tests with 397 subtests.
+Three checks failed because that revision kept shared files separate. The follow-up adds those records.
 
-| Script under `scripts/` | Exit | Disposable copy | What the result covers |
-| --- | ---: | ---: | --- |
-| `check_resource_standards.py` | 0 | 0 | Generated pages and requirement format |
-| `check_guardrail_coverage.py` | 1 | 0 | Twelve missing entries. The proposal records the gaps, without granting coverage |
-| `check_resource_coverage.py` | 1 | 0 | Five patterns, five runbooks and four module registrations needed |
-| `check_pattern_catalogue.py` | 1 | 0 | Five missing pattern links |
-| `check_pattern_standards.py` | 0 | 1 | Existing register misses all five. The combined copy checks them and requires five wording reviews |
-| `check_traceability.py` | 0 | 1 | Existing register misses the four new modules. The combined copy requires four module and four runbook reviews |
-| `check_links.py`, `validate_docs.py` | 0 | 0 | Local document links and document structure |
+The table counts errors from the same scripts on three revisions. The first column uses [the merge of PR 217](https://github.com/marmigrace/az-aac/commit/6633c6d8da0e066ea2ccf98d494b13e0398bb595).
+The next uses [the six registrations from PR 219](https://github.com/marmigrace/az-aac/commit/d529529802606eb475d4cb1fa84403725e10ecee).
+The last adds the five compute and recovery entries from [issue 220](https://github.com/marmigrace/az-aac/issues/220).
 
-The final Markdown lint run checked all 21 new Markdown files. Plain writing and public safety passed.
-The existing pattern exclusions are `networking/virtual-network`, `containers/private-acr`, `containers/containerapps-standard` and
-`integration/servicebus-standard`. Traceability excludes the existing `networking/virtual-network` and `containers/container-registry` modules.
-No exclusion, acceptance, workflow, guardrail or approval record changed.
+| Check | After PR 217 | With PR 219 | With both integrations |
+| --- | ---: | ---: | ---: |
+| Guardrail coverage | 50 | 24 | 12 |
+| Resource coverage | 43 | 25 | 11 |
+| Pattern catalogue | 14 | 8 | 3 |
+| Pattern standards | 1 | 7 | 12 |
+| Traceability | 0 | 12 | 20 |
 
-**The full repository check failed with exit 1.** The first run preceded the final recovery files and lacked rsync.
-It reported 478 passes, 347 skips, four lock failures and 35 setup errors. Installed rsync for the rerun and resolved the missing link.
-The full rerun of `python3 scripts/check.py` with six local pytest workers reported 825 passes, 387 passing subtests,
-four lock failures and 35 setup errors. The three register checks above also failed.
-The four lock failures were corrected afterwards and the affected tests passed. There is no full green run.
+All 31 registration errors introduced by PR 217 are resolved. The remaining 26 registration errors concern Container Apps, Azure SQL Database,
+Azure Files and API Management from [PR 212](https://github.com/marmigrace/az-aac/pull/212).
 
-The 35 setup errors occurred while starting provider plugins in the existing AKS (8), Key Vault (5), Log Analytics (11),
-managed identity (6) and PostgreSQL (5) plan fixtures. Rerun the full suite on a host that permits local provider sockets.
-The existing proof-history check skipped a shallow checkout. After fetching history, it returned 0 with 14 warnings on older proofs.
-The existing Key Vault review menu also warns about a mismatch. Leave both with their owners.
+The checks now see the five compute and recovery patterns, four modules and four associated runbooks. Each requires review against its standard.
+The six services in PR 219 account for a further six pattern reviews and twelve module and runbook reviews.
+The pre-existing pattern finding concerns the Container Apps pending entry. Service Bus remains excluded from the pattern check.
+Module traceability has no pending exclusions. The base comparison found no removed requirement IDs.
+The acceptance menu still lists Key Vault. The review workflow, exclusions, approvals and shared policy code remain unchanged.
+
+The integrated copy passed 17 of 22 standalone checks. The five failing checks are in the table.
+Generated standards, links, public safety, documentation, formatting and all 219 OPA tests passed.
+The focused tests for the catalogue, coverage, traceability, readback and provider locks passed 157 tests with 45 subtests.
+
+### Compute and recovery reviews still required
+
+| Service | Pattern | Module and runbook |
+| --- | --- | --- |
+| Virtual Machines | compute-vm-standard | virtual-machines and virtual-machines-operations |
+| VM Scale Sets | compute-vmss-standard | vm-scale-sets and vm-scale-sets-operations |
+| Container Instances | containers-containerinstances-standard | container-instances and container-instances-operations |
+| Backup | management-backup-standard | backup and backup-operations |
+| Site Recovery | management-siterecovery-standard | No module. The exercise runbook needs separate operational review |
+
+### Full local check and environment limits
+
+`python3 scripts/check.py` returned 1 during integration on the base after PR 215.
+It reported five pattern reviews and eight traceability reviews, 835 Python passes, 397 passing subtests and 35 provider setup errors.
+The host blocked local plugin sockets for existing AKS (8), Key Vault (5), Log Analytics (11), managed identity (6) and PostgreSQL (5) fixtures.
+The separate Linux guest ran the eight new Terraform roots without network access.
+The hosted run linked above used the original candidate. The integration changes documentation and registers only. No Terraform, policy or test code changed.
+Earlier local attempts also found missing rsync, an incomplete runbook link and missing macOS lock checksums. All three were corrected and retested.
 
 ## Findings and repairs
 
@@ -121,7 +139,7 @@ The existing Key Vault review menu also warns about a mismatch. Leave both with 
 
 ## Possible reductions for owner review
 
-1. After authorised integration, retire the separate citation list once the register holds all paths. This saves duplicate maintenance but loses a compact audit of proposed links.
+1. Retire the separate citation list after the register changes merge. This saves duplicate maintenance but loses a compact audit of proposed links.
 2. Consolidate repeated example verification commands only if each README remains usable on its own. This saves editing time but makes a copied example harder to operate safely.
 
 No proposed cut has been applied. Resolve the owner decisions and obtain separate live authority through the [deployment handover](claude-handover.md).
