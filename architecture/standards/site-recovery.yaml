@@ -1,0 +1,169 @@
+# Canonical version 2 guidance, pending independent acceptance.
+# Scope: Supported Azure VM region-to-region and zone-to-zone replication, and supported external sources to Azure. Independent backups remain separate.
+# sources_checked records sampled primary-source review only. Full coverage remains open.
+version: 2
+resource: "Site Recovery"
+sources_checked: '2026-12-13'
+review_by: '2027-03-13'
+
+requirements:
+  - id: ASR-STD-001
+    topic: "network"
+    level: "must"
+    statement: "Record source and recovery network topology before enabling replication."
+    rationale: "Recovered machines may be unreachable or use unintended networks."
+    verify: "Review target subnets, IPs, DNS, dependencies and traffic redirection."
+    basis: "our-choice"
+    waf: ["SE:06","RE:02"]
+    gap: "Scope: Supported Azure VM region-to-region and zone-to-zone replication, and supported external sources to Azure. Independent backups remain separate. Sampled source review only. Full factual review, independent acceptance and implementation verification remain open."
+  - id: ASR-STD-002
+    topic: "network"
+    level: "must"
+    statement: "Use an isolated non-production network for disaster recovery test failovers."
+    rationale: "Test VMs may conflict with production or reach live dependencies."
+    verify: "Inspect test routes and security controls and verify isolation during the drill."
+    basis: "our-choice"
+    waf: ["SE:04","SE:06"]
+    source: "https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-tutorial-dr-drill"
+    default:
+      value: "non-production"
+      input: "test_failover_network_class"
+      source: "our-choice"
+      note: "Separate test recovery from production."
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: ASR-STD-003
+    topic: "identity"
+    level: "must"
+    statement: "Restrict replication configuration and failover authority to approved recovery roles."
+    rationale: "A privileged actor may disrupt production or expose replica workloads."
+    verify: "Review permissions for configuration, failover, commit, reprotection and VM creation."
+    basis: "our-choice"
+    waf: ["SE:05"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: ASR-STD-004
+    topic: "encryption"
+    level: "must"
+    statement: "Require approved encryption across source, cache and replicated data paths."
+    rationale: "Replication can expose data if transport or keys are misconfigured."
+    verify: "Inspect supported encryption and key access in both environments and test recovery."
+    basis: "our-choice"
+    waf: ["SE:07"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: ASR-STD-005
+    topic: "resilience"
+    level: "must"
+    statement: "Choose a supported replication variant against [your: failure and residency requirements]."
+    rationale: "Zone-only designs cannot recover from complete regional loss."
+    verify: "Record locations, VM and disk support and failure scenarios."
+    basis: "our-choice"
+    waf: ["RE:03","RE:04","PE:03"]
+    source: "https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-how-to-enable-zone-to-zone-disaster-recovery"
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: ASR-STD-006
+    topic: "resilience"
+    level: "must"
+    statement: "Plan recovery capacity against [your: peak compute and storage recovery demand]."
+    rationale: "Replication does not reserve target VM capacity by itself."
+    verify: "Record quotas, VM SKUs, reservations or approved risk and exercise capacity."
+    basis: "our-choice"
+    waf: ["RE:04","PE:02"]
+    source: "https://learn.microsoft.com/en-us/azure/reliability/reliability-site-recovery"
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: ASR-STD-007
+    topic: "resilience"
+    level: "should"
+    statement: "Use zone-redundant cache storage for supported Azure-to-Azure replication configurations."
+    rationale: "A zonal cache outage may interrupt replication."
+    verify: "Inspect source cache redundancy and compatibility."
+    basis: "our-choice"
+    waf: ["RE:05"]
+    source: "https://learn.microsoft.com/en-us/azure/reliability/reliability-site-recovery"
+    when: "The selected configuration supports ZRS."
+    default:
+      value: "ZRS"
+      input: "replication_cache_redundancy"
+      source: "our-choice"
+      note: "Prefer supported zone redundancy for source cache."
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: ASR-STD-008
+    topic: "recovery"
+    level: "must"
+    statement: "Configure replication policy against [your: recovery point objective]."
+    rationale: "An outdated point may exceed acceptable data loss."
+    verify: "Inspect replication health, recovery point age, consistency and measured change rate."
+    basis: "our-choice"
+    waf: ["RE:04","RE:09"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: ASR-STD-009
+    topic: "recovery"
+    level: "must"
+    statement: "Rehearse test failover against [your: recovery time objective]."
+    rationale: "Healthy replication does not demonstrate usable recovery."
+    verify: "Record recovery point, dependency order, application checks and recovery time in isolation."
+    basis: "our-choice"
+    waf: ["RE:08","RE:09"]
+    source: "https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-tutorial-dr-drill"
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: ASR-STD-010
+    topic: "recovery"
+    level: "must"
+    statement: "Test reprotection and return procedures for the selected replication variant."
+    rationale: "Failover can leave the workload without an agreed return path."
+    verify: "Record supported reprotection, reverse replication, failback and consumer acceptance steps and test results."
+    basis: "our-choice"
+    waf: ["RE:08","RE:09"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: ASR-STD-011
+    topic: "recovery"
+    level: "must"
+    statement: "Require independent backups where the data recovery requirement cannot be met by replication."
+    rationale: "Replicated destructive changes can affect both environments."
+    verify: "Record applicable backup standard and demonstrate an independent recovery point."
+    basis: "our-choice"
+    waf: ["RE:03","RE:09"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: ASR-STD-012
+    topic: "monitoring"
+    level: "must"
+    statement: "Alert on replication health and recovery point age against [your: alert thresholds]."
+    rationale: "Replication failure may go unnoticed until a disaster."
+    verify: "Verify alerts and test escalation for degraded or stale replicated items."
+    basis: "our-choice"
+    waf: ["RE:10","OE:07"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: ASR-STD-013
+    topic: "threat"
+    level: "must"
+    statement: "Review unexpected replication, recovery plan and target network changes."
+    rationale: "Unauthorised changes can redirect copies or disrupt recovery."
+    verify: "Verify audit records, routing and investigation of a test change."
+    basis: "our-choice"
+    waf: ["SE:10","OE:07"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: ASR-STD-014
+    topic: "lifecycle"
+    level: "must"
+    statement: "Review current VM, operating system, disk and agent support before enabling replication."
+    rationale: "Unsupported combinations can prevent failover or updates."
+    verify: "Record support-matrix results and required agent or appliance update method."
+    basis: "our-choice"
+    waf: ["OE:11","PE:03"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: ASR-STD-015
+    topic: "change"
+    level: "must"
+    statement: "Require recovery authority approval before production failover or commit."
+    rationale: "Commit or traffic redirection can affect production and discard alternatives."
+    verify: "Inspect point choice, data-loss estimate, authority, traffic cutover and rollback decision."
+    basis: "our-choice"
+    waf: ["OE:11","RE:09"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: ASR-STD-016
+    topic: "cost"
+    level: "should"
+    statement: "Review replication and recovery charges against [your: disaster recovery budget]."
+    rationale: "Replica storage, reservations and test compute increase costs."
+    verify: "Compare assets, change rate, cache, target capacity and drill charges."
+    basis: "our-choice"
+    waf: ["CO:02","CO:03","PE:02"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."

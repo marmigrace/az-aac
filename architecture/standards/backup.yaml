@@ -1,0 +1,186 @@
+# Canonical version 2 guidance, pending independent acceptance.
+# Scope: Recovery Services vaults and Backup vaults for supported sources. Workload-native backup and replication requirements are distinct.
+# sources_checked records sampled primary-source review only. Full coverage remains open.
+version: 2
+resource: "Backup"
+sources_checked: '2026-12-13'
+review_by: '2027-03-13'
+
+requirements:
+  - id: BAK-STD-001
+    topic: "network"
+    level: "must"
+    statement: "Choose the vault type and region from the protected data source's supported configuration."
+    rationale: "An incompatible vault cannot protect or restore an asset."
+    verify: "Record asset, vault type, region, tier and support-matrix result."
+    basis: "our-choice"
+    waf: ["SE:06","PE:03"]
+    gap: "Scope: Recovery Services vaults and Backup vaults for supported sources. Workload-native backup and replication requirements are distinct. Sampled source review only. Full factual review, independent acceptance and implementation verification remain open."
+  - id: BAK-STD-002
+    topic: "network"
+    level: "must"
+    statement: "Restrict backup and recovery paths to the approved service-specific network design."
+    rationale: "Blocked paths may prevent backup while exposure may reveal data."
+    verify: "Test selected private or approved public paths for backup, restore and management."
+    basis: "our-choice"
+    waf: ["SE:06","RE:02"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: BAK-STD-003
+    topic: "identity"
+    level: "must"
+    statement: "Separate privileged backup administration from routine restore access."
+    rationale: "A compromised vault administrator may delete or expose protected data."
+    verify: "Review roles and test denied destructive actions for restore operators."
+    basis: "our-choice"
+    waf: ["SE:05"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: BAK-STD-004
+    topic: "identity"
+    level: "must"
+    statement: "Use independently owned Resource Guard for supported critical backup operations."
+    rationale: "One privileged identity may bypass deletion safeguards."
+    verify: "Inspect association, independent owner, protected operations and denied actions without approval."
+    basis: "our-choice"
+    waf: ["SE:05","SE:08"]
+    source: "https://learn.microsoft.com/en-us/azure/backup/multi-user-authorization-concept"
+    when: "The vault and workload support multiuser authorisation."
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: BAK-STD-005
+    topic: "encryption"
+    level: "must"
+    statement: "Require approved encryption of backup data and transfer paths."
+    rationale: "Unprotected copies can expose workload data."
+    verify: "Inspect supported key mode and transport for the vault and backup type."
+    basis: "our-choice"
+    waf: ["SE:07"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: BAK-STD-006
+    topic: "encryption"
+    level: "must"
+    statement: "Test continued access to customer-managed encryption keys during recovery."
+    rationale: "Unavailable keys may render backups unusable."
+    verify: "Record key version, permissions, recovery path and actual restore using the key."
+    basis: "our-choice"
+    waf: ["SE:07","RE:09"]
+    when: "Customer-managed keys are selected."
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: BAK-STD-007
+    topic: "resilience"
+    level: "must"
+    statement: "Choose vault redundancy before starting backup protection."
+    rationale: "Storage replication selection may become irreversible after protection starts."
+    verify: "Record redundancy support, residency, regional failure requirements and selected setting."
+    basis: "our-choice"
+    waf: ["RE:04","PE:03"]
+    source: "https://learn.microsoft.com/en-us/azure/backup/guidance-best-practices"
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: BAK-STD-008
+    topic: "resilience"
+    level: "must"
+    statement: "Configure backup frequency against [your: recovery point objective]."
+    rationale: "An infrequent backup may exceed acceptable data loss."
+    verify: "Compare effective policy and actual recovery-point timestamps against the objective."
+    basis: "our-choice"
+    waf: ["RE:04","RE:07"]
+    source: "https://learn.microsoft.com/en-us/azure/backup/guidance-best-practices"
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: BAK-STD-009
+    topic: "recovery"
+    level: "must"
+    statement: "Set backup retention according to [your: approved retention schedule]."
+    rationale: "Insufficient retention can remove the last usable recovery point."
+    verify: "Review effective retention and protected recovery points per asset class."
+    basis: "our-choice"
+    waf: ["RE:09","SE:03"]
+    source: "https://learn.microsoft.com/en-us/azure/backup/guidance-best-practices"
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: BAK-STD-010
+    topic: "recovery"
+    level: "must"
+    statement: "Rehearse restoration against [your: recovery time objective]."
+    rationale: "Successful backup does not prove recoverability."
+    verify: "Record restore to an approved isolated destination, integrity checks and measured recovery."
+    basis: "our-choice"
+    waf: ["RE:08","RE:09"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: BAK-STD-011
+    topic: "recovery"
+    level: "must"
+    statement: "Keep independent backups where replication alone cannot meet recovery requirements."
+    rationale: "Replication can copy corruption or destructive changes."
+    verify: "Demonstrate a usable independent recovery point for required failure scenarios."
+    basis: "our-choice"
+    waf: ["RE:03","RE:09"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: BAK-STD-012
+    topic: "monitoring"
+    level: "must"
+    statement: "Monitor backup job failures and missing expected recovery points."
+    rationale: "Nominally protected assets may have stale recovery data."
+    verify: "Compare inventory with successful recent recovery points and test alerts."
+    basis: "our-choice"
+    waf: ["OE:07","RE:10"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: BAK-STD-013
+    topic: "threat"
+    level: "must"
+    statement: "Keep soft delete enabled for protected vaults where the feature applies."
+    rationale: "Deleted backups may otherwise be irrecoverable."
+    verify: "Inspect actual soft-delete state and approved retention."
+    basis: "our-choice"
+    waf: ["SE:08","RE:09"]
+    source: "https://learn.microsoft.com/en-us/azure/backup/secure-by-default"
+    default:
+      value: "Enabled"
+      input: "backup_soft_delete"
+      source: "our-choice"
+      note: "Maintain deletion recovery where supported."
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: BAK-STD-014
+    topic: "threat"
+    level: "must"
+    statement: "Enable immutable backup protection where the workload protection class requires it."
+    rationale: "A privileged actor may remove usable recovery points."
+    verify: "Verify vault and workload support, immutability state and denied destructive operations on approved test resources."
+    basis: "our-choice"
+    waf: ["SE:08","RE:07"]
+    source: "https://learn.microsoft.com/en-us/azure/backup/backup-azure-immutable-vault-concept"
+    when: "The protection class requires immutability."
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: BAK-STD-015
+    topic: "lifecycle"
+    level: "must"
+    statement: "Review backup support for workload versions and vault features before onboarding."
+    rationale: "Unsupported combinations may produce incomplete protection or restore coverage."
+    verify: "Record current support matrix, asset, key and network support and restore constraints."
+    basis: "our-choice"
+    waf: ["OE:11","PE:03"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: BAK-STD-016
+    topic: "change"
+    level: "must"
+    statement: "Require explicit approval before locking backup immutability."
+    rationale: "The locked state cannot be reversed."
+    verify: "Review retention duties, supported immutability option, duration and exit implications before locking."
+    basis: "our-choice"
+    waf: ["OE:11","RE:07"]
+    source: "https://learn.microsoft.com/en-us/azure/backup/backup-azure-immutable-vault-concept"
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: BAK-STD-017
+    topic: "change"
+    level: "must"
+    statement: "Require explicit approval before reducing retention or deleting retained recovery points."
+    rationale: "The change can permanently remove usable data."
+    verify: "Inventory affected points, document data loss and obtain approval before change."
+    basis: "our-choice"
+    waf: ["OE:11","RE:09"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+  - id: BAK-STD-018
+    topic: "cost"
+    level: "should"
+    statement: "Review protected size and retention charges against [your: backup budget]."
+    rationale: "Overlapping protection or excess retention increases charges."
+    verify: "Compare protected instances, data, tier and restore costs with the cost model."
+    basis: "our-choice"
+    waf: ["CO:02","CO:07","PE:02"]
+    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
