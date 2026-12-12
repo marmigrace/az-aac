@@ -185,6 +185,7 @@ sources:
     approved_by: Marmi
     approved_on: "2026-12-12"
     review_by: "2027-06-12"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/patterns/networking/hub-spoke-platform.md
@@ -199,6 +200,9 @@ sources:
       - architecture/reference-architectures/networking/network-security-inspection-platform.md
       - architecture/runbooks/virtual-network.md
       - architecture/standards/hub-spoke-platform.yaml
+      - architecture/standards/network-security-inspection.md
+      - architecture/standards/network-security-inspection.yaml
+      - sources/claims/network-security-inspection.yaml
   - url: "https://learn.microsoft.com/azure/well-architected/pillars"
     approved_by: Marmi
     approved_on: "2026-12-12"
@@ -262,6 +266,14 @@ sources:
       - architecture/standards/key-vault.md
       - architecture/standards/postgresql.md
       - architecture/standards/service-bus.md
+      - architecture/standards/bastion.md
+      - architecture/standards/edge-traffic-management.md
+      - architecture/standards/hybrid-connectivity.md
+      - architecture/standards/nat-gateway.md
+      - architecture/standards/network-security-inspection.md
+      - architecture/standards/private-connectivity.md
+      - architecture/standards/regional-traffic-management.md
+      - architecture/standards/virtual-wan.md
 candidates:
   - url: "https://learn.microsoft.com/azure/foundry/responsible-ai/openai/data-privacy"
     checked_on: 2026-12-12
@@ -705,9 +717,12 @@ candidates:
       - architecture/reference-architectures/networking/regional-traffic-management-platform.md
       - architecture/reference-architectures/networking/virtual-wan-platform.md
   - url: "https://learn.microsoft.com/azure/application-gateway/application-gateway-probe-overview"
-    checked_on: 2026-12-12
+    checked_on: 2026-12-13
     cited_in:
       - architecture/reference-architectures/networking/regional-traffic-management-platform.md
+      - architecture/standards/regional-traffic-management.md
+      - architecture/standards/regional-traffic-management.yaml
+      - sources/claims/regional-traffic-management.yaml
   - url: "https://learn.microsoft.com/azure/application-gateway/configuration-infrastructure"
     cited_in:
       - architecture/reference-architectures/networking/regional-traffic-management-platform.md
@@ -1884,9 +1899,13 @@ candidates:
       - architecture/reference-architectures/networking/azure-bastion-platform.md
       - architecture/reference-architectures/networking/virtual-wan-platform.md
   - url: "https://learn.microsoft.com/azure/bastion/bastion-nsg"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/reference-architectures/networking/azure-bastion-platform.md
       - infra/terraform/examples/virtual-network/README.md
+      - architecture/standards/bastion.md
+      - architecture/standards/bastion.yaml
+      - sources/claims/bastion.yaml
   - url: "https://learn.microsoft.com/azure/bastion/bastion-overview"
     cited_in:
       - architecture/pattern-catalogue.md
@@ -1899,8 +1918,12 @@ candidates:
     cited_in:
       - architecture/reference-architectures/networking/azure-bastion-platform.md
   - url: "https://learn.microsoft.com/azure/bastion/configuration-settings"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/reference-architectures/networking/azure-bastion-platform.md
+      - architecture/standards/bastion.md
+      - architecture/standards/bastion.yaml
+      - sources/claims/bastion.yaml
   - url: "https://learn.microsoft.com/azure/bastion/configure-host-scaling"
     cited_in:
       - architecture/reference-architectures/networking/azure-bastion-platform.md
@@ -1923,8 +1946,12 @@ candidates:
     cited_in:
       - architecture/reference-architectures/networking/azure-bastion-platform.md
   - url: "https://learn.microsoft.com/azure/bastion/private-only-deployment"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/reference-architectures/networking/azure-bastion-platform.md
+      - architecture/standards/bastion.md
+      - architecture/standards/bastion.yaml
+      - sources/claims/bastion.yaml
   - url: "https://learn.microsoft.com/azure/bastion/quickstart-host-portal"
     cited_in:
       - architecture/reference-architectures/networking/azure-bastion-platform.md
@@ -1935,8 +1962,12 @@ candidates:
     cited_in:
       - architecture/reference-architectures/networking/azure-bastion-platform.md
   - url: "https://learn.microsoft.com/azure/bastion/session-recording"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/reference-architectures/networking/azure-bastion-platform.md
+      - architecture/standards/bastion.md
+      - architecture/standards/bastion.yaml
+      - sources/claims/bastion.yaml
   - url: "https://learn.microsoft.com/azure/bastion/vnet-peering"
     cited_in:
       - architecture/reference-architectures/networking/azure-bastion-platform.md
@@ -3160,9 +3191,13 @@ candidates:
       - architecture/reference-architectures/integration/azure-event-hubs-streaming-platform.md
       - architecture/runbooks/event-hubs.md
   - url: "https://learn.microsoft.com/azure/expressroute/expressroute-about-encryption"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/networking/hybrid-connectivity-platform.md
+      - architecture/standards/hybrid-connectivity.md
+      - architecture/standards/hybrid-connectivity.yaml
+      - sources/claims/hybrid-connectivity.yaml
   - url: "https://learn.microsoft.com/azure/expressroute/expressroute-connection-manage-advertised-routes"
     cited_in:
       - architecture/reference-architectures/networking/hybrid-connectivity-platform.md
@@ -3320,9 +3355,12 @@ candidates:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
   - url: "https://learn.microsoft.com/azure/frontdoor/front-door-caching"
-    checked_on: 2026-12-12
+    checked_on: 2026-12-13
     cited_in:
       - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
+      - architecture/standards/edge-traffic-management.md
+      - architecture/standards/edge-traffic-management.yaml
+      - sources/claims/edge-traffic-management.yaml
   - url: "https://learn.microsoft.com/azure/frontdoor/front-door-overview"
     cited_in:
       - architecture/pattern-catalogue.md
@@ -3338,8 +3376,12 @@ candidates:
     cited_in:
       - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
   - url: "https://learn.microsoft.com/azure/frontdoor/origin-security"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
+      - architecture/standards/edge-traffic-management.md
+      - architecture/standards/edge-traffic-management.yaml
+      - sources/claims/edge-traffic-management.yaml
   - url: "https://learn.microsoft.com/azure/frontdoor/private-link"
     cited_in:
       - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
@@ -3559,8 +3601,12 @@ candidates:
     cited_in:
       - architecture/reference-architectures/networking/regional-traffic-management-platform.md
   - url: "https://learn.microsoft.com/azure/load-balancer/load-balancer-custom-probe-overview"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/reference-architectures/networking/regional-traffic-management-platform.md
+      - architecture/standards/regional-traffic-management.md
+      - architecture/standards/regional-traffic-management.yaml
+      - sources/claims/regional-traffic-management.yaml
   - url: "https://learn.microsoft.com/azure/load-balancer/load-balancer-outbound-connections"
     checked_on: 2026-12-12
     cited_in:
@@ -3696,12 +3742,20 @@ candidates:
     cited_in:
       - architecture/reference-architectures/networking/nat-gateway-platform.md
   - url: "https://learn.microsoft.com/azure/nat-gateway/nat-overview"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/networking/nat-gateway-platform.md
+      - architecture/standards/nat-gateway.md
+      - architecture/standards/nat-gateway.yaml
+      - sources/claims/nat-gateway.yaml
   - url: "https://learn.microsoft.com/azure/nat-gateway/nat-sku"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/reference-architectures/networking/nat-gateway-platform.md
+      - architecture/standards/nat-gateway.md
+      - architecture/standards/nat-gateway.yaml
+      - sources/claims/nat-gateway.yaml
   - url: "https://learn.microsoft.com/azure/nat-gateway/quickstart-create-nat-gateway"
     cited_in:
       - architecture/reference-architectures/networking/nat-gateway-platform.md
@@ -3746,9 +3800,13 @@ candidates:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/management/network-watcher-platform.md
   - url: "https://learn.microsoft.com/azure/network-watcher/nsg-flow-logs-overview"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/reference-architectures/networking/azure-bastion-platform.md
       - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
+      - architecture/standards/network-security-inspection.md
+      - architecture/standards/network-security-inspection.yaml
+      - sources/claims/network-security-inspection.yaml
   - url: "https://learn.microsoft.com/azure/network-watcher/packet-capture-overview"
     cited_in:
       - architecture/reference-architectures/management/network-watcher-platform.md
@@ -3948,32 +4006,48 @@ candidates:
     cited_in:
       - architecture/patterns/networking/privatelink-standard.md
   - url: "https://learn.microsoft.com/azure/private-link/disable-private-endpoint-network-policy"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/patterns/networking/privatelink-standard.md
       - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
       - architecture/reference-architectures/networking/network-security-inspection-platform.md
       - architecture/reference-architectures/networking/private-service-connectivity-platform.md
       - architecture/reference-architectures/networking/virtual-wan-platform.md
+      - architecture/standards/private-connectivity.md
+      - architecture/standards/private-connectivity.yaml
+      - sources/claims/private-connectivity.yaml
   - url: "https://learn.microsoft.com/azure/private-link/increase-private-endpoint-vnet-limits"
     cited_in:
       - architecture/patterns/networking/privatelink-standard.md
   - url: "https://learn.microsoft.com/azure/private-link/inspect-traffic-with-azure-firewall"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/reference-architectures/networking/network-security-inspection-platform.md
       - architecture/reference-architectures/networking/private-service-connectivity-platform.md
+      - architecture/standards/network-security-inspection.md
+      - architecture/standards/network-security-inspection.yaml
+      - sources/claims/network-security-inspection.yaml
   - url: "https://learn.microsoft.com/azure/private-link/network-security-perimeter-transition"
     cited_in:
       - architecture/reference-architectures/security/secrets-key-management-platform.md
   - url: "https://learn.microsoft.com/azure/private-link/private-endpoint-dns-integration"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/patterns/networking/privatelink-standard.md
       - architecture/reference-architectures/networking/private-service-connectivity-platform.md
+      - architecture/standards/private-connectivity.md
+      - architecture/standards/private-connectivity.yaml
+      - sources/claims/private-connectivity.yaml
   - url: "https://learn.microsoft.com/azure/private-link/private-endpoint-overview"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/patterns/networking/privatelink-standard.md
       - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
       - architecture/reference-architectures/networking/private-service-connectivity-platform.md
+      - architecture/standards/private-connectivity.md
+      - architecture/standards/private-connectivity.yaml
+      - sources/claims/private-connectivity.yaml
   - url: "https://learn.microsoft.com/azure/private-link/private-link-faq"
     cited_in:
       - architecture/patterns/networking/privatelink-standard.md
@@ -4179,8 +4253,12 @@ candidates:
       - architecture/reference-architectures/management/azure-monitor-platform.md
       - architecture/reference-architectures/management/log-analytics-workspace-platform.md
   - url: "https://learn.microsoft.com/azure/reliability/reliability-nat-gateway"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/reference-architectures/networking/nat-gateway-platform.md
+      - architecture/standards/nat-gateway.md
+      - architecture/standards/nat-gateway.yaml
+      - sources/claims/nat-gateway.yaml
   - url: "https://learn.microsoft.com/azure/reliability/reliability-netapp-files"
     cited_in:
       - architecture/reference-architectures/data/azure-netapp-files-platform.md
@@ -4950,8 +5028,12 @@ candidates:
     cited_in:
       - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
   - url: "https://learn.microsoft.com/azure/traffic-manager/traffic-manager-how-it-works"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
+      - architecture/standards/edge-traffic-management.md
+      - architecture/standards/edge-traffic-management.yaml
+      - sources/claims/edge-traffic-management.yaml
   - url: "https://learn.microsoft.com/azure/traffic-manager/traffic-manager-monitoring"
     cited_in:
       - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
@@ -5333,8 +5415,12 @@ candidates:
     cited_in:
       - architecture/reference-architectures/networking/virtual-wan-platform.md
   - url: "https://learn.microsoft.com/azure/virtual-wan/how-to-routing-policies"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/reference-architectures/networking/virtual-wan-platform.md
+      - architecture/standards/virtual-wan.md
+      - architecture/standards/virtual-wan.yaml
+      - sources/claims/virtual-wan.yaml
   - url: "https://learn.microsoft.com/azure/virtual-wan/howto-connect-vnet-hub"
     cited_in:
       - architecture/reference-architectures/networking/virtual-wan-platform.md
@@ -5369,9 +5455,13 @@ candidates:
     cited_in:
       - architecture/reference-architectures/networking/virtual-wan-platform.md
   - url: "https://learn.microsoft.com/azure/virtual-wan/virtual-wan-about"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/networking/virtual-wan-platform.md
+      - architecture/standards/virtual-wan.md
+      - architecture/standards/virtual-wan.yaml
+      - sources/claims/virtual-wan.yaml
   - url: "https://learn.microsoft.com/azure/virtual-wan/virtual-wan-expressroute-about"
     cited_in:
       - architecture/reference-architectures/networking/virtual-wan-platform.md
@@ -5434,9 +5524,13 @@ candidates:
       - architecture/reference-architectures/networking/hybrid-connectivity-platform.md
       - infra/policy-as-code/VNet.md
   - url: "https://learn.microsoft.com/azure/vpn-gateway/vpn-gateway-about-vpngateways"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/reference-architectures/networking/hub-spoke-platform.md
       - architecture/reference-architectures/networking/hybrid-connectivity-platform.md
+      - architecture/standards/hybrid-connectivity.md
+      - architecture/standards/hybrid-connectivity.yaml
+      - sources/claims/hybrid-connectivity.yaml
   - url: "https://learn.microsoft.com/azure/vpn-gateway/vpn-gateway-vpn-faq"
     cited_in:
       - architecture/reference-architectures/networking/hybrid-connectivity-platform.md
@@ -5452,8 +5546,12 @@ candidates:
     cited_in:
       - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
   - url: "https://learn.microsoft.com/azure/web-application-firewall/ag/ag-overview"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/reference-architectures/networking/regional-traffic-management-platform.md
+      - architecture/standards/regional-traffic-management.md
+      - architecture/standards/regional-traffic-management.yaml
+      - sources/claims/regional-traffic-management.yaml
   - url: "https://learn.microsoft.com/azure/web-application-firewall/ag/application-gateway-crs-rulegroups-rules"
     cited_in:
       - architecture/reference-architectures/networking/regional-traffic-management-platform.md
@@ -5485,9 +5583,22 @@ candidates:
       - architecture/standards/postgresql.md
       - architecture/standards/service-bus.md
       - architecture/standards/virtual-network.md
+      - architecture/standards/hybrid-connectivity.md
+      - architecture/standards/nat-gateway.md
+      - architecture/standards/network-security-inspection.md
+      - architecture/standards/private-connectivity.md
+      - architecture/standards/virtual-wan.md
   - url: "https://learn.microsoft.com/azure/well-architected/cost-optimization/cost-model"
     cited_in:
       - architecture/standards/container-registry.md
+      - architecture/standards/bastion.md
+      - architecture/standards/edge-traffic-management.md
+      - architecture/standards/hybrid-connectivity.md
+      - architecture/standards/nat-gateway.md
+      - architecture/standards/network-security-inspection.md
+      - architecture/standards/private-connectivity.md
+      - architecture/standards/regional-traffic-management.md
+      - architecture/standards/virtual-wan.md
   - url: "https://learn.microsoft.com/azure/well-architected/cost-optimization/optimize-data-costs"
     cited_in:
       - architecture/standards/blob-storage.md
@@ -5502,6 +5613,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/well-architected/operational-excellence/enable-automation"
     cited_in:
       - architecture/standards/aks.md
+      - architecture/standards/network-security-inspection.md
   - url: "https://learn.microsoft.com/azure/well-architected/operational-excellence/formalize-operations-tasks"
     cited_in:
       - architecture/standards/container-registry.md
@@ -5511,6 +5623,7 @@ candidates:
       - architecture/reference-architectures/management/arm-bicep-deployment-platform.md
       - architecture/standards/api-management.md
       - architecture/standards/virtual-network.md
+      - architecture/standards/private-connectivity.md
   - url: "https://learn.microsoft.com/azure/well-architected/operational-excellence/observability"
     cited_in:
       - architecture/standards/aks.md
@@ -5524,9 +5637,25 @@ candidates:
       - architecture/standards/postgresql.md
       - architecture/standards/service-bus.md
       - architecture/standards/virtual-network.md
+      - architecture/standards/bastion.md
+      - architecture/standards/edge-traffic-management.md
+      - architecture/standards/hybrid-connectivity.md
+      - architecture/standards/nat-gateway.md
+      - architecture/standards/network-security-inspection.md
+      - architecture/standards/private-connectivity.md
+      - architecture/standards/regional-traffic-management.md
+      - architecture/standards/virtual-wan.md
   - url: "https://learn.microsoft.com/azure/well-architected/operational-excellence/safe-deployments"
     cited_in:
       - architecture/standards/container-registry.md
+      - architecture/standards/bastion.md
+      - architecture/standards/edge-traffic-management.md
+      - architecture/standards/hybrid-connectivity.md
+      - architecture/standards/nat-gateway.md
+      - architecture/standards/network-security-inspection.md
+      - architecture/standards/private-connectivity.md
+      - architecture/standards/regional-traffic-management.md
+      - architecture/standards/virtual-wan.md
   - url: "https://learn.microsoft.com/azure/well-architected/operational-excellence/tools-processes"
     cited_in:
       - architecture/standards/container-registry.md
@@ -5538,6 +5667,14 @@ candidates:
     cited_in:
       - architecture/standards/container-registry.md
       - architecture/standards/virtual-network.md
+      - architecture/standards/bastion.md
+      - architecture/standards/edge-traffic-management.md
+      - architecture/standards/hybrid-connectivity.md
+      - architecture/standards/nat-gateway.md
+      - architecture/standards/network-security-inspection.md
+      - architecture/standards/private-connectivity.md
+      - architecture/standards/regional-traffic-management.md
+      - architecture/standards/virtual-wan.md
   - url: "https://learn.microsoft.com/azure/well-architected/performance-efficiency/checklist"
     cited_in:
       - .claude/workflows/resource-standard.js
@@ -5548,6 +5685,9 @@ candidates:
       - architecture/standards/event-hubs.md
       - architecture/standards/key-vault.md
       - architecture/standards/service-bus.md
+      - architecture/standards/nat-gateway.md
+      - architecture/standards/network-security-inspection.md
+      - architecture/standards/virtual-wan.md
   - url: "https://learn.microsoft.com/azure/well-architected/performance-efficiency/performance-targets"
     cited_in:
       - architecture/standards/container-registry.md
@@ -5555,6 +5695,11 @@ candidates:
     cited_in:
       - architecture/standards/api-management.md
       - architecture/standards/container-registry.md
+      - architecture/standards/edge-traffic-management.md
+      - architecture/standards/nat-gateway.md
+      - architecture/standards/private-connectivity.md
+      - architecture/standards/regional-traffic-management.md
+      - architecture/standards/virtual-wan.md
   - url: "https://learn.microsoft.com/azure/well-architected/reliability/checklist"
     cited_in:
       - .claude/workflows/resource-standard.js
@@ -5567,15 +5712,36 @@ candidates:
       - architecture/standards/key-vault.md
       - architecture/standards/postgresql.md
       - architecture/standards/virtual-network.md
+      - architecture/standards/bastion.md
+      - architecture/standards/edge-traffic-management.md
+      - architecture/standards/hybrid-connectivity.md
+      - architecture/standards/nat-gateway.md
+      - architecture/standards/network-security-inspection.md
+      - architecture/standards/private-connectivity.md
+      - architecture/standards/regional-traffic-management.md
+      - architecture/standards/virtual-wan.md
   - url: "https://learn.microsoft.com/azure/well-architected/reliability/identify-flows"
     cited_in:
       - architecture/standards/virtual-network.md
+      - architecture/standards/bastion.md
+      - architecture/standards/hybrid-connectivity.md
+      - architecture/standards/nat-gateway.md
+      - architecture/standards/network-security-inspection.md
+      - architecture/standards/private-connectivity.md
+      - architecture/standards/virtual-wan.md
   - url: "https://learn.microsoft.com/azure/well-architected/reliability/metrics"
     cited_in:
       - architecture/standards/azure-sql.md
       - architecture/standards/container-registry.md
       - architecture/standards/key-vault.md
       - architecture/standards/postgresql.md
+      - architecture/standards/bastion.md
+      - architecture/standards/hybrid-connectivity.md
+      - architecture/standards/nat-gateway.md
+      - architecture/standards/network-security-inspection.md
+      - architecture/standards/private-connectivity.md
+      - architecture/standards/regional-traffic-management.md
+      - architecture/standards/virtual-wan.md
   - url: "https://learn.microsoft.com/azure/well-architected/reliability/monitoring"
     cited_in:
       - architecture/standards/api-management.md
@@ -5585,6 +5751,13 @@ candidates:
       - architecture/standards/key-vault.md
       - architecture/standards/service-bus.md
       - architecture/standards/virtual-network.md
+      - architecture/standards/edge-traffic-management.md
+      - architecture/standards/hybrid-connectivity.md
+      - architecture/standards/nat-gateway.md
+      - architecture/standards/network-security-inspection.md
+      - architecture/standards/private-connectivity.md
+      - architecture/standards/regional-traffic-management.md
+      - architecture/standards/virtual-wan.md
   - url: "https://learn.microsoft.com/azure/well-architected/reliability/redundancy"
     cited_in:
       - architecture/standards/aks.md
@@ -5594,9 +5767,18 @@ candidates:
       - architecture/standards/container-apps.md
       - architecture/standards/postgresql.md
       - architecture/standards/service-bus.md
+      - architecture/standards/bastion.md
+      - architecture/standards/hybrid-connectivity.md
+      - architecture/standards/nat-gateway.md
+      - architecture/standards/network-security-inspection.md
+      - architecture/standards/virtual-wan.md
   - url: "https://learn.microsoft.com/azure/well-architected/reliability/reliability-test"
     cited_in:
       - architecture/standards/key-vault.md
+      - architecture/standards/edge-traffic-management.md
+      - architecture/standards/hybrid-connectivity.md
+      - architecture/standards/regional-traffic-management.md
+      - architecture/standards/virtual-wan.md
   - url: "https://learn.microsoft.com/azure/well-architected/reliability/self-preservation"
     cited_in:
       - architecture/standards/api-management.md
@@ -5608,6 +5790,9 @@ candidates:
       - architecture/standards/key-vault.md
       - architecture/standards/postgresql.md
       - architecture/standards/service-bus.md
+      - architecture/standards/edge-traffic-management.md
+      - architecture/standards/private-connectivity.md
+      - architecture/standards/regional-traffic-management.md
   - url: "https://learn.microsoft.com/azure/well-architected/security/application-secrets"
     cited_in:
       - architecture/patterns/security/private-key-vault.md
@@ -5617,6 +5802,7 @@ candidates:
       - architecture/standards/container-apps.md
       - architecture/standards/key-vault.md
       - architecture/standards/key-vault.yaml
+      - architecture/standards/hybrid-connectivity.md
   - url: "https://learn.microsoft.com/azure/well-architected/security/checklist"
     cited_in:
       - .claude/workflows/resource-standard.js
@@ -5633,6 +5819,8 @@ candidates:
       - architecture/standards/postgresql.md
       - architecture/standards/service-bus.md
       - architecture/standards/virtual-network.md
+      - architecture/standards/edge-traffic-management.md
+      - architecture/standards/network-security-inspection.md
   - url: "https://learn.microsoft.com/azure/well-architected/security/encryption"
     cited_in:
       - architecture/standards/api-management.md
@@ -5644,6 +5832,14 @@ candidates:
       - architecture/standards/postgresql.md
       - architecture/standards/service-bus.md
       - architecture/standards/virtual-network.md
+      - architecture/standards/bastion.md
+      - architecture/standards/edge-traffic-management.md
+      - architecture/standards/hybrid-connectivity.md
+      - architecture/standards/nat-gateway.md
+      - architecture/standards/network-security-inspection.md
+      - architecture/standards/private-connectivity.md
+      - architecture/standards/regional-traffic-management.md
+      - architecture/standards/virtual-wan.md
   - url: "https://learn.microsoft.com/azure/well-architected/security/establish-baseline"
     cited_in:
       - architecture/standards/container-apps.md
@@ -5660,6 +5856,9 @@ candidates:
       - architecture/standards/postgresql.md
       - architecture/standards/service-bus.md
       - architecture/standards/virtual-network.md
+      - architecture/standards/edge-traffic-management.md
+      - architecture/standards/network-security-inspection.md
+      - architecture/standards/regional-traffic-management.md
   - url: "https://learn.microsoft.com/azure/well-architected/security/monitor-threats"
     cited_in:
       - architecture/standards/aks.md
@@ -5670,6 +5869,14 @@ candidates:
       - architecture/standards/key-vault.md
       - architecture/standards/postgresql.md
       - architecture/standards/virtual-network.md
+      - architecture/standards/bastion.md
+      - architecture/standards/edge-traffic-management.md
+      - architecture/standards/hybrid-connectivity.md
+      - architecture/standards/nat-gateway.md
+      - architecture/standards/network-security-inspection.md
+      - architecture/standards/private-connectivity.md
+      - architecture/standards/regional-traffic-management.md
+      - architecture/standards/virtual-wan.md
   - url: "https://learn.microsoft.com/azure/well-architected/security/networking"
     cited_in:
       - architecture/standards/aks.md
@@ -5683,6 +5890,14 @@ candidates:
       - architecture/standards/postgresql.md
       - architecture/standards/service-bus.md
       - architecture/standards/virtual-network.md
+      - architecture/standards/bastion.md
+      - architecture/standards/edge-traffic-management.md
+      - architecture/standards/hybrid-connectivity.md
+      - architecture/standards/nat-gateway.md
+      - architecture/standards/network-security-inspection.md
+      - architecture/standards/private-connectivity.md
+      - architecture/standards/regional-traffic-management.md
+      - architecture/standards/virtual-wan.md
   - url: "https://learn.microsoft.com/azure/well-architected/security/secure-development-lifecycle"
     cited_in:
       - architecture/standards/container-registry.md
@@ -5691,9 +5906,19 @@ candidates:
       - architecture/standards/blob-storage.md
       - architecture/standards/key-vault.md
       - architecture/standards/virtual-network.md
+      - architecture/standards/bastion.md
+      - architecture/standards/hybrid-connectivity.md
+      - architecture/standards/network-security-inspection.md
+      - architecture/standards/virtual-wan.md
   - url: "https://learn.microsoft.com/azure/well-architected/security/test"
     cited_in:
       - architecture/standards/virtual-network.md
+      - architecture/standards/bastion.md
+      - architecture/standards/edge-traffic-management.md
+      - architecture/standards/nat-gateway.md
+      - architecture/standards/network-security-inspection.md
+      - architecture/standards/regional-traffic-management.md
+      - architecture/standards/virtual-wan.md
   - url: "https://learn.microsoft.com/azure/well-architected/service-guides"
     cited_in:
       - architecture/reference-architectures/data/azure-container-storage-platform.md
@@ -5738,8 +5963,12 @@ candidates:
     cited_in:
       - architecture/reference-architectures/data/azure-files-platform.md
   - url: "https://learn.microsoft.com/azure/well-architected/service-guides/azure-firewall"
+    checked_on: 2026-12-13
     cited_in:
       - architecture/reference-architectures/networking/network-security-inspection-platform.md
+      - architecture/standards/network-security-inspection.md
+      - architecture/standards/network-security-inspection.yaml
+      - sources/claims/network-security-inspection.yaml
   - url: "https://learn.microsoft.com/azure/well-architected/service-guides/azure-front-door"
     cited_in:
       - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
@@ -6560,3 +6789,28 @@ candidates:
     checked_on: 2026-12-12
     cited_in:
       - architecture/reference-architectures/management/log-analytics-workspace-platform.md
+  - url: "https://learn.microsoft.com/azure/expressroute/designing-for-disaster-recovery-with-expressroute-privatepeering"
+    checked_on: 2026-12-13
+    cited_in:
+      - architecture/standards/hybrid-connectivity.md
+      - architecture/standards/hybrid-connectivity.yaml
+      - sources/claims/hybrid-connectivity.yaml
+  - url: "https://learn.microsoft.com/azure/vpn-gateway/vpn-gateway-highlyavailable"
+    checked_on: 2026-12-13
+    cited_in:
+      - architecture/standards/hybrid-connectivity.md
+      - architecture/standards/hybrid-connectivity.yaml
+      - sources/claims/hybrid-connectivity.yaml
+  - url: "https://learn.microsoft.com/azure/well-architected/cost-optimization/consolidation"
+    cited_in:
+      - architecture/standards/bastion.md
+  - url: "https://learn.microsoft.com/azure/well-architected/cost-optimization/optimize-component-costs"
+    cited_in:
+      - architecture/standards/edge-traffic-management.md
+      - architecture/standards/regional-traffic-management.md
+  - url: "https://learn.microsoft.com/azure/well-architected/reliability/failure-mode-analysis"
+    cited_in:
+      - architecture/standards/bastion.md
+      - architecture/standards/hybrid-connectivity.md
+      - architecture/standards/private-connectivity.md
+      - architecture/standards/virtual-wan.md

@@ -70,6 +70,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/networking/network-security-inspection-platform.md
+  standard: architecture/standards/network-security-inspection.yaml
 - name: Private connectivity (Private Link, DNS)
   domain: Networking
   deployable: true
@@ -81,6 +82,7 @@ resources:
   architecture: architecture/reference-architectures/networking/private-service-connectivity-platform.md
   patterns:
   - architecture/patterns/networking/privatelink-standard.md
+  standard: architecture/standards/private-connectivity.yaml
 - name: Hybrid connectivity (incl. ExpressRoute)
   domain: Networking
   deployable: true
@@ -90,6 +92,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/networking/hybrid-connectivity-platform.md
+  standard: architecture/standards/hybrid-connectivity.yaml
 - name: Edge traffic management
   domain: Networking
   deployable: true
@@ -99,6 +102,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
+  standard: architecture/standards/edge-traffic-management.yaml
 - name: Regional traffic management
   domain: Networking
   deployable: true
@@ -108,6 +112,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/networking/regional-traffic-management-platform.md
+  standard: architecture/standards/regional-traffic-management.yaml
 - name: Container Registry
   domain: Containers
   deployable: true
@@ -765,6 +770,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/networking/azure-bastion-platform.md
+  standard: architecture/standards/bastion.yaml
 - name: NAT Gateway
   domain: Networking
   deployable: true
@@ -774,6 +780,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/networking/nat-gateway-platform.md
+  standard: architecture/standards/nat-gateway.yaml
 - name: Virtual WAN
   domain: Networking
   deployable: true
@@ -783,6 +790,7 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/networking/virtual-wan-platform.md
+  standard: architecture/standards/virtual-wan.yaml
 - name: DDoS Protection
   domain: Networking
   deployable: true
