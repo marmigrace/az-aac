@@ -159,6 +159,7 @@ sources:
     approved_on: "2026-12-12"
     review_by: "2027-06-12"
     cited_in:
+      - architecture/patterns/networking/hub-spoke-platform.md
       - architecture/patterns/networking/virtual-network.md
       - architecture/reference-architectures/compute/azure-devtest-labs-platform.md
       - architecture/reference-architectures/compute/azure-virtual-desktop-platform.md
@@ -677,10 +678,18 @@ candidates:
   - url: "https://learn.microsoft.com/azure/app-service/troubleshoot-diagnostic-logs"
     cited_in:
       - architecture/reference-architectures/compute/azure-app-service-platform.md
+  - url: "https://learn.microsoft.com/azure/application-gateway/application-gateway-autoscaling-zone-redundant"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/reference-architectures/networking/regional-traffic-management-platform.md
   - url: "https://learn.microsoft.com/azure/application-gateway/application-gateway-private-deployment"
     cited_in:
       - architecture/reference-architectures/networking/regional-traffic-management-platform.md
       - architecture/reference-architectures/networking/virtual-wan-platform.md
+  - url: "https://learn.microsoft.com/azure/application-gateway/application-gateway-probe-overview"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/reference-architectures/networking/regional-traffic-management-platform.md
   - url: "https://learn.microsoft.com/azure/application-gateway/configuration-infrastructure"
     cited_in:
       - architecture/reference-architectures/networking/regional-traffic-management-platform.md
@@ -1106,8 +1115,13 @@ candidates:
   - url: "https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-overview"
     cited_in:
       - architecture/patterns/management/central-monitoring.md
+      - architecture/reference-architectures/management/network-watcher-platform.md
       - architecture/runbooks/azure-monitor.md
       - architecture/standards/azure-monitor.yaml
+  - url: "https://learn.microsoft.com/azure/azure-monitor/alerts/resource-manager-alerts-metric"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/reference-architectures/management/network-watcher-platform.md
   - url: "https://learn.microsoft.com/azure/azure-monitor/app/app-insights-overview"
     cited_in:
       - architecture/reference-architectures/management/azure-monitor-platform.md
@@ -1240,6 +1254,10 @@ candidates:
   - url: "https://learn.microsoft.com/azure/azure-monitor/reference/tables/microsoftazurebastionauditlogs"
     cited_in:
       - architecture/reference-architectures/networking/azure-bastion-platform.md
+  - url: "https://learn.microsoft.com/azure/azure-monitor/reference/tables/ntanetanalytics"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/reference-architectures/management/network-watcher-platform.md
   - url: "https://learn.microsoft.com/azure/azure-monitor/visualize/best-practices-visualize"
     cited_in:
       - architecture/pattern-catalogue.md
@@ -2657,6 +2675,11 @@ candidates:
   - url: "https://learn.microsoft.com/azure/ddos-protection/ddos-protection-features"
     cited_in:
       - architecture/reference-architectures/networking/ddos-protection-platform.md
+  - url: "https://learn.microsoft.com/azure/ddos-protection/ddos-protection-nat-gateway-standardv2"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/reference-architectures/networking/ddos-protection-platform.md
+      - architecture/reference-architectures/networking/nat-gateway-platform.md
   - url: "https://learn.microsoft.com/azure/ddos-protection/ddos-protection-overview"
     cited_in:
       - architecture/pattern-catalogue.md
@@ -3163,9 +3186,17 @@ candidates:
   - url: "https://learn.microsoft.com/azure/firewall/firewall-multi-hub-spoke"
     cited_in:
       - architecture/reference-architectures/networking/hybrid-connectivity-platform.md
+  - url: "https://learn.microsoft.com/azure/firewall/forced-tunneling"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/reference-architectures/networking/network-security-inspection-platform.md
   - url: "https://learn.microsoft.com/azure/firewall/integrate-with-nat-gateway"
     cited_in:
       - architecture/reference-architectures/networking/nat-gateway-platform.md
+  - url: "https://learn.microsoft.com/azure/firewall/management-nic"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/reference-architectures/networking/network-security-inspection-platform.md
   - url: "https://learn.microsoft.com/azure/firewall/monitor-firewall"
     cited_in:
       - architecture/reference-architectures/networking/network-security-inspection-platform.md
@@ -3177,6 +3208,10 @@ candidates:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/networking/network-security-inspection-platform.md
   - url: "https://learn.microsoft.com/azure/firewall/prescaling"
+    cited_in:
+      - architecture/reference-architectures/networking/network-security-inspection-platform.md
+  - url: "https://learn.microsoft.com/azure/firewall/rule-processing"
+    checked_on: 2026-12-12
     cited_in:
       - architecture/reference-architectures/networking/network-security-inspection-platform.md
   - url: "https://learn.microsoft.com/azure/firewall/secure-firewall"
@@ -3253,11 +3288,19 @@ candidates:
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
+  - url: "https://learn.microsoft.com/azure/frontdoor/front-door-caching"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
   - url: "https://learn.microsoft.com/azure/frontdoor/front-door-overview"
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
   - url: "https://learn.microsoft.com/azure/frontdoor/front-door-routing-limits"
+    cited_in:
+      - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
+  - url: "https://learn.microsoft.com/azure/frontdoor/health-probes"
+    checked_on: 2026-12-12
     cited_in:
       - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
   - url: "https://learn.microsoft.com/azure/frontdoor/high-availability"
@@ -3467,7 +3510,15 @@ candidates:
   - url: "https://learn.microsoft.com/azure/lab-services/retirement-guide"
     cited_in:
       - architecture/reference-architectures/compute/azure-devtest-labs-platform.md
+  - url: "https://learn.microsoft.com/azure/load-balancer/backend-pool-management"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/reference-architectures/networking/regional-traffic-management-platform.md
   - url: "https://learn.microsoft.com/azure/load-balancer/load-balancer-custom-probe-overview"
+    cited_in:
+      - architecture/reference-architectures/networking/regional-traffic-management-platform.md
+  - url: "https://learn.microsoft.com/azure/load-balancer/load-balancer-outbound-connections"
+    checked_on: 2026-12-12
     cited_in:
       - architecture/reference-architectures/networking/regional-traffic-management-platform.md
   - url: "https://learn.microsoft.com/azure/load-balancer/load-balancer-overview"
@@ -3475,6 +3526,10 @@ candidates:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/networking/regional-traffic-management-platform.md
       - architecture/tech-select-guide/technology-selection-guide-networking.md
+  - url: "https://learn.microsoft.com/azure/load-balancer/outbound-rules"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/reference-architectures/networking/regional-traffic-management-platform.md
   - url: "https://learn.microsoft.com/azure/logic-apps/logic-apps-limits-and-config"
     cited_in:
       - architecture/reference-architectures/integration/azure-workflow-data-movement-platform.md
@@ -3587,6 +3642,10 @@ candidates:
     cited_in:
       - architecture/reference-architectures/networking/nat-gateway-platform.md
   - url: "https://learn.microsoft.com/azure/nat-gateway/nat-gateway-resource"
+    cited_in:
+      - architecture/reference-architectures/networking/nat-gateway-platform.md
+  - url: "https://learn.microsoft.com/azure/nat-gateway/nat-gateway-v2-migrate"
+    checked_on: 2026-12-12
     cited_in:
       - architecture/reference-architectures/networking/nat-gateway-platform.md
   - url: "https://learn.microsoft.com/azure/nat-gateway/nat-metrics"
@@ -5171,6 +5230,7 @@ candidates:
     cited_in:
       - architecture/patterns/networking/hub-spoke-platform.md
       - architecture/reference-architectures/networking/hub-spoke-platform.md
+      - architecture/reference-architectures/networking/network-security-inspection-platform.md
       - architecture/standards/hub-spoke-platform.yaml
   - url: "https://learn.microsoft.com/azure/virtual-network/virtual-network-peering-overview"
     cited_in:
@@ -5319,6 +5379,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/vpn-gateway/vpn-gateway-vpn-faq"
     cited_in:
       - architecture/reference-architectures/networking/hybrid-connectivity-platform.md
+      - architecture/reference-architectures/networking/private-service-connectivity-platform.md
   - url: "https://learn.microsoft.com/azure/vpn-gateway/whats-new"
     cited_in:
       - architecture/pattern-catalogue.md

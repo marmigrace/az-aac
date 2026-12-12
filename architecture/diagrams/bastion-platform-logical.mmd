@@ -1,17 +1,16 @@
-flowchart LR
-  admin["External: administrator"]
-  identity["External: identity and role assignments"]
-  subgraph hub["Trust boundary: hub virtual network (recommended)"]
-    bastion["Recommended: Bastion host in AzureBastionSubnet"]
+flowchart TB
+  admin["Administrator"]
+  identity["Microsoft Entra ID"]
+  subgraph hub["Hub virtual network"]
+    bastion["Azure Bastion"]
   end
-  subgraph spoke["Trust boundary: peered consumer network (external)"]
-    vm["External: virtual machine, private IP only"]
+  subgraph spoke["Peered virtual network"]
+    vm["Virtual machine with private IP"]
   end
-  logs["Recommended: audit logs"]
-  recording["Optional: recording storage"]
-
-  admin -->|"authenticate"| identity
+  logs["Log Analytics workspace"]
+  recording["Recording storage account"]
+  admin -->|"Sign in to Azure"| identity
   admin -->|"HTTPS 443"| bastion
   bastion -->|"RDP 3389 or SSH 22"| vm
-  bastion -.->|"BastionAuditLogs"| logs
-  bastion -.->|"session recordings, Premium"| recording
+  bastion -->|"Audit logs"| logs
+  bastion -.->|"Eligible Premium sessions"| recording

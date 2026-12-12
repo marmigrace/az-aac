@@ -11,11 +11,11 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Maturity | Guidance; not verified end-to-end. Networking work is partial and not yet verified end to end |
+| Maturity | Guidance. Peering configuration tested in Azure. No traffic tests. |
 | Version | 0.1 |
 | Domain | Networking; security, governance and management dependencies |
 | Owner | Network platform owner recommended; appointment unverified |
-| Last reviewed | 2026-12-08. Source check 2026-12-10 covers only the pages cited by the hub-spoke pattern, standard and runbook. Other pages here were not rechecked |
+| Last reviewed | 2026-12-12. Checked topology, peering, outbound access, Terraform and the recorded Azure test. |
 
 ## Business need and platform outcome
 
@@ -30,9 +30,10 @@ In it:
   other through it unless you also build a route and a forwarder.
 
 Use it if several networks need the same shared services and a team can run
-them. The repository does **not** build a hub, peering, routes or a firewall. It
-has code for one VNet and its subnets only. [Start here](#start-here) gives the
-order of work.
+them. The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md)
+creates one hub, spokes, their listed subnets and both directions of each
+peering in one subscription and region. It creates no routes, firewall or
+gateway. [Start here](#start-here) gives the order of work.
 
 The [programme](../../../COVERAGE.md) requests a reusable hub-and-spoke platform
 capability. The intended outcome is a shared connectivity contract for
@@ -49,7 +50,9 @@ Read these warnings before you change a network that is in use:
   endpoints needs an outbound method that you choose.
 - **Existing virtual machines:** a change to or from a private subnet takes
   effect on them only after they are stopped and deallocated.
-- **Routes with next hop type `Internet`** break in a private subnet.
+- **A route with next hop `Internet`** provides no outbound translation.
+  In a private subnet, check that each destination has an explicit outbound
+  method. A more specific internet route can bypass a firewall default route.
 - **Deleting a peering** stops traffic between the two VNets.
 - **Peered networks are open by default.** See [Topology and flows](#topology-and-flows).
 
@@ -71,28 +74,36 @@ These are generic roles. Your organisation appoints the people.
 
 1. Collect the inputs above and make the [decisions](#technical-design-and-decisions).
    Done when each has a named owner.
-2. Create the hub VNet and its subnets with the
-   [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md).
-   Create each network security group (NSG, a list of allow and deny rules)
-   first and supply it. Done when the plan passes the VNet checks and the
-   subnets exist.
-3. Create each spoke VNet the same way. Add
-   [deny and allow rules](https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview)
-   from the approved flows. Done when the rules match the flow list.
-4. By hand, or with code you write, add any shared services the design selects:
-   firewall or appliance, gateway and DNS. No code exists here for them.
-   If you select a NAT gateway (outbound internet address translation) for
-   egress, create it in the VNet of the subnet that uses it. Attach it with the
-   module's `nat_gateway_id`. No code here creates the gateway. Peering alone
-   does not share it. Spokes can use a hub NAT gateway only through a
-   [hub firewall or appliance](nat-gateway-platform.md).
-5. [Peer each spoke with the hub](https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-manage-peering)
-   by hand. Create both directions. Done when both show `Connected`.
-6. [Create route tables and routes](https://learn.microsoft.com/azure/virtual-network/manage-route-table),
-   including return paths, and attach them to subnets with the module's
-   `route_table_id`. Turn on [logging and alerts](#operating-model-and-consumer-lifecycle).
-7. Run [the verification](#verify-that-it-works). Done when every check gives
-   the expected result and you keep the evidence.
+2. Record each spoke owner, address allocation and approved flow list before
+   peering (HUB-STD-024). Prepare the resource groups and protected remote
+   state. The reference landing zone has no backend block.
+3. Supply an existing network security group (NSG) for each non-reserved
+   subnet. Set [allow and deny rules](https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview)
+   before you connect the networks. Include the hub in the review.
+4. Review the plan for the reference landing zone. Check every range and
+   both directions of each peering against the flow list. Stop on a policy
+   denial. Apply the reviewed plan with no workloads in the new spokes.
+5. [Verify each peering](https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-manage-peering).
+   Check both sides show `Connected` and allow virtual network access.
+   Keep each peering in one state (HUB-STD-029).
+6. Configure the selected services and
+   [create routes](https://learn.microsoft.com/azure/virtual-network/manage-route-table)
+   for both directions. The root accepts existing route tables through
+   `route_table_id`. Only the underlying VNet module accepts `nat_gateway_id`.
+   A spoke can use a [hub NAT gateway](nat-gateway-platform.md) through a
+   hub firewall or appliance. Peering alone cannot share the gateway.
+   Turn on [logging and alerts](#operating-model-and-consumer-lifecycle).
+7. Run [the verification](#verify-that-it-works) with test clients. Keep
+   workloads out until the approved, denied and bypass tests pass.
+
+**Check the peering settings before choosing a path.** The root applies the
+same forwarding and gateway options to every spoke. Its Open Policy Agent
+(OPA) checks require [network access](../../../infra/policy-as-code/opa/vnet/HUB_STD_002.rego)
+and reject [forwarded traffic](../../../infra/policy-as-code/opa/vnet/HUB_STD_007.rego)
+and [gateway transit or remote gateways](../../../infra/policy-as-code/opa/vnet/HUB_STD_008.rego).
+A documented need under the [hub standard](../../standards/hub-spoke-platform.md)
+does not override these checks. Resolve the policy and implementation gap
+before deploying a path that needs those settings.
 
 Use the [VNet runbook](../../runbooks/virtual-network.md#add-or-change-a-subnet-or-connection)
 for changes to a VNet. Use the [hub-spoke runbook](../../runbooks/hub-spoke-platform.md)
@@ -151,11 +162,11 @@ are TBD unless explicitly stated. The guardrails are:
 | HSN-SRC-001 | [Programme](../../../COVERAGE.md), first networking topic and platform viewpoint | Repository, 2026-12-08; business requirements unverified. |
 | HSN-SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository guardrails; applicability assessed here. |
 | HSN-SRC-003 | [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) (architecture decision record) and [workload design](hub-spoke-landing-zone.md) | Recommended ADR dated 2026-12-07; design 0.1, not acceptance. |
-| HSN-SRC-004 | [Microsoft hub-spoke topology](https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke) | Describes regional hubs, spokes, central shared services and optional connectivity, not automatic transitive connectivity. No source check recorded. |
+| HSN-SRC-004 | [Microsoft hub-spoke topology](https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke) | Describes regional hubs, spokes, central shared services and optional connectivity, not automatic transitive connectivity. Checked 2026-12-12 for peering and topology. |
 
 | Requirement ID | Platform requirement and source ID | Target or acceptance criteria | Design, decision and pattern links | Validation and evidence |
 | --- | --- | --- | --- | --- |
-| HSN-REQ-001 | Offer a bounded shared-network interface (HSN-SRC-001, 003). | Consumer contract and topology approval TBD. | HSN-DEC-001, 004; [VNet pattern](../../patterns/networking/virtual-network.md). | Consumer onboarding and peering tests unverified; network owner. |
+| HSN-REQ-001 | Offer a bounded shared-network interface (HSN-SRC-001, 003). | Consumer contract and topology approval TBD. | HSN-DEC-001, 004; [VNet pattern](../../patterns/networking/virtual-network.md). | Peering settings checked. Network owner to verify consumer onboarding and traffic. |
 | HSN-REQ-002 | Limit ingress, egress and inter-segment paths to documented needs (HSN-SRC-002). | GR-001 flow matrix and permitted/denied paths; actual approvals TBD. | HSN-DEC-002, 004, 005; separately managed routes and rules. | Test both directions, including bypass; network and security owners; no evidence. |
 | HSN-REQ-003 | Protect applicable transport and account for shared resources (HSN-SRC-002). | GR-002 approved transport; GR-003 four tag keys, approved values TBD. | HSN-DEC-002, HSN-DEC-003; VNet pattern. | TLS, effective tags and allocation unverified; security and governance owners. |
 | HSN-REQ-004 | Operate and recover shared connectivity (HSN-SRC-001). | SLO, support and recovery targets TBD. | HSN-DEC-001; operating model. | Failure and restoration exercises unverified; operations owner. |
@@ -172,33 +183,27 @@ are TBD unless explicitly stated. The guardrails are:
 
 ### Topology and flows
 
-Logical view. This is a design, not a deployed network. Dashed lines are
-optional.
+Each spoke needs two peering resources. The solid arrows show the direction
+of each peering resource. Dashed arrows show optional traffic paths.
 
 ```mermaid
-flowchart LR
-  onprem["External network"]
-  internet["Internet"]
-  subgraph region["One Azure region"]
-    subgraph hub["Hub VNet (platform team)"]
-      fw["Firewall or appliance (optional)"]
-      gw["VPN or ExpressRoute gateway (optional)"]
-    end
-    a["Spoke A VNet (consumer)"]
-    b["Spoke B VNet (consumer)"]
+flowchart TB
+  subgraph region["One Azure region and subscription"]
+    h["Regional hub VNet"]
+    a["Spoke A VNet"]
+    b["Spoke B VNet"]
+    fw["Firewall or appliance in the hub"]
+    h -->|"Peering pair A"| a
+    h -->|"Peering pair B"| b
+    a -.->|"Routed egress"| fw
+    b -.->|"Routed egress"| fw
   end
-  a <-->|peering| hub
-  b <-->|peering| hub
-  a -. "routed through hub" .-> fw
-  b -. "routed through hub" .-> fw
-  fw -. "egress" .-> internet
-  onprem -. "hybrid connection" .- gw
+  fw -.->|"Approved destinations"| internet["Internet"]
 ```
 
-Text description: two consumer spokes each peer with one regional hub. If
-selected, routes send spoke traffic to a firewall or appliance in the hub for
-egress or for the other spoke. A gateway, if selected, connects an external
-network. DNS, management access and monitoring are not drawn.
+Each solid line represents two peerings created by the landing zone root, one in each direction. The optional egress path
+needs separate routing, forwarding and inspection controls. The diagram
+omits hybrid access, DNS and management traffic.
 
 The Microsoft source (HSN-SRC-004) describes regional hubs and spokes with
 central shared services and optional network connectivity. The local
@@ -230,9 +235,10 @@ NSG has Azure's default rules only.
    consume separately configured signals. These control flows have their own
    identity and network boundaries.
 
-The repository contains a single-VNet component, not evidence of an existing
-hub, peering, security controls or integrated baseline. The target is
-recommended. Azure deployment and tested connectivity are unverified.
+The [11 December Azure run](../../../infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md)
+created three VNets, three subnets and four peerings. It detected and
+corrected a change to forwarded traffic. It sent no traffic, so it cannot
+establish isolation, inspection or reachability.
 
 ### Components, standards and interfaces
 
@@ -250,7 +256,7 @@ applies to the hub and every spoke.
 
 | Integration area | Interface, dependency and scope | Platform, enterprise and consumer responsibilities | Evidence or gap |
 | --- | --- | --- | --- |
-| Landing zone | Placement, region, resource groups and state | Enterprise supplies scope; platform manages shared resources; consumer supplies spoke needs. | [Composition scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md); no deployment. |
+| Landing zone | Placement, region, resource groups and state | Enterprise supplies scope; platform manages shared resources; consumer supplies spoke needs. | [Hub and spoke composition](../../../infra/terraform/environments/reference-landing-zone/README.md). One subscription and region. |
 | Identity | Management and operational access | Identity team supplies access; platform and consumers review roles. | Assignments and tests unverified. |
 | Networking | Address plan, DNS, paths and external connections | Network team reserves space and shared paths; consumers approve flows. | Route, DNS and reachability evidence missing. |
 | Governance | GR-001–003, policy scopes and exceptions | Governance and security owners review; consumers document needs. | Control coverage and assignments incomplete. |
@@ -316,7 +322,7 @@ on any perimeter VNet. The security owner decides this from risk and cost.
 ## Pattern selection
 
 The [pattern catalogue](../../pattern-catalogue.md) lists the
-[hub-and-spoke pattern](../../patterns/networking/hub-spoke-platform.md) as guidance, written and untested.
+[hub-and-spoke pattern](../../patterns/networking/hub-spoke-platform.md) as guidance. The Azure run covered part of the pattern.
 It lists the firewall, hybrid and NAT Gateway patterns as planned, not written.
 
 | Requirement ID | Pattern and readiness | Platform role and fit | Dependencies, parameters, variant or gap |
@@ -401,8 +407,8 @@ Check these limits and capacities against your design before use. See
 
 | Requirement ID | Pattern and component | Deployment root | Inputs, dependencies and version | Validation evidence, status and owner |
 | --- | --- | --- | --- | --- |
-| HSN-REQ-001, 003 | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md); one VNet and its listed subnets only. | [Single-service root](../../../infra/terraform/examples/virtual-network/README.md). The root cannot attach a route table or NAT gateway, so call the module directly for either. | Existing resource group, IPv4 allocation, region, tags, authorised identity and protected backend; Terraform 1.9+, AzAPI 2.x and AzureRM 4.x per root; tested revision unverified. | Source exists; local test results not verified during authoring; Azure unverified. Engineering owner. |
-| HSN-REQ-002, 004–005 | Hub integration, routes, rules, monitoring and recovery components not established. | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffold only. | Operators must agree state ownership, locking, backup, no local-state fallback and no duplicate resource management. | No integration deployment or tests; engineering and operations owners. |
+| HSN-REQ-001, 003 | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md); one VNet and its listed subnets only. | [Single-service root](../../../infra/terraform/examples/virtual-network/README.md). The root cannot attach a route table or NAT gateway, so call the module directly for either. | Existing resource group, IPv4 allocation, region, tags, authorised identity and protected backend; Terraform 1.9+, AzAPI 2.x and AzureRM 4.x per root; tested revision unverified. | [VNet test](../../../infra/tests/azure/virtual-network/evidence-2026-12-11.md) detected and corrected default outbound access drift. No path test. |
+| HSN-REQ-002, 004–005 | Hub, spokes and peerings. Routes, rules, monitoring and recovery remain external. | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) calls the VNet module and creates the peerings. | Operators must agree state ownership, locking, backup, no local-state fallback and no duplicate resource management. | HUB-STD-002, 007 and 008 checked in Azure. Engineering and operations still need to test traffic and recovery. |
 
 Cross-domain composition belongs only in the reference landing zone. Modules
 remain flat and do not call siblings. Coordinate implementation and policy
@@ -412,7 +418,7 @@ gaps through the repository owner.
 | --- | --- | --- | --- | --- |
 | HSN-REQ-002, GR-001: approved isolation | [VNet check](../../../infra/policy-as-code/checkov/vnet/checks/GR_001_vnet_subnets.py) and [tests](../../../infra/policy-as-code/checkov/vnet/tests/test_vnet.py). | [Rule](../../../infra/policy-as-code/opa/vnet/GR_001.rego), [tests](../../../infra/policy-as-code/opa/vnet/GR_001_test.rego). | [VNet definition](../../../infra/policy-as-code/azure-policy/vnet/GR-001-vnet-subnets.json); assignment unverified, default Audit. | Partial: subnet NSG association (except reserved subnets) and default outbound access off. No NSG rules, routes, peering, flows or reachability. Checkov and OPA do not match `azurerm_subnet`, inline `subnet` blocks on `azurerm_virtual_network`, `azapi_resource_action`, or other templates or tools. Manual end-to-end flow tests required; policy and network owners. |
 | HSN-REQ-003, GR-002: encrypted paths | No VNet transport check identified. | No VNet transport policy/test identified. | Definition and assignment for actual paths unverified. | VNet alone does not configure TLS; security and policy owners verify dependent services. |
-| HSN-REQ-003, GR-003: tag metadata | [VNet check](../../../infra/policy-as-code/checkov/vnet/checks/GR_003_vnet_tags.py) and [tests](../../../infra/policy-as-code/checkov/vnet/tests/test_vnet.py). | [Rule](../../../infra/policy-as-code/opa/vnet/GR_003.rego), [tests](../../../infra/policy-as-code/opa/vnet/GR_003_test.rego). | [VNet definition](../../../infra/policy-as-code/azure-policy/vnet/GR-003-vnet-tags.json); assignment unverified, default Audit. | Partial VNet-only non-empty checks; whitespace, approved values and attribution gaps; [notes](../../../infra/policy-as-code/VNet.md). No test run or revision established here; policy/governance owners. |
+| HSN-REQ-003, GR-003: tag metadata | [VNet check](../../../infra/policy-as-code/checkov/vnet/checks/GR_003_vnet_tags.py) and [tests](../../../infra/policy-as-code/checkov/vnet/tests/test_vnet.py). | [Rule](../../../infra/policy-as-code/opa/vnet/GR_003.rego), [tests](../../../infra/policy-as-code/opa/vnet/GR_003_test.rego). | [VNet definition](../../../infra/policy-as-code/azure-policy/vnet/GR-003-vnet-tags.json); assignment unverified, default Audit. | Partial VNet-only non-empty checks; whitespace, approved values and attribution gaps; [notes](../../../infra/policy-as-code/VNet.md). The Azure run checked the plan. Policy assignment remains unverified. |
 
 Files do not prove equivalent coverage, successful tests, Azure assignment or
 enforcement. Other resources and live effects require separate validation.
@@ -427,8 +433,8 @@ machines in the spokes. Open new connections after a rule change.
 | Peering state | List the peerings on the hub and each spoke. | Both directions show `Connected`. |
 | Effective routes | `az network nic show-effective-route-table --resource-group <resource-group> --name <nic-name> --output table` on source and destination. | Forward and return next hops match the design. |
 | Allowed connection | [Connection troubleshoot](https://learn.microsoft.com/azure/network-watcher/connection-troubleshoot-manage) from a test client to an approved destination and port. | Reachable, over the designed path. |
-| Denied connection | Same tool, to a port or destination not in the flow matrix, including hub to spoke. | Blocked. |
-| Bypass attempt | Try a direct path that should go through inspection, such as spoke to spoke or direct internet. | Blocked, or seen in the firewall or appliance logs. |
+| Denied connection | Use a known listening service from a prohibited source, including hub to spoke. | Match the refusal to the intended rule. A timeout alone is inconclusive. |
+| Bypass attempt | Try a direct path that should go through inspection, such as spoke to spoke or direct internet. | No direct connection succeeds. Correlate each permitted test with its inspection log and both route tables. |
 | Name resolution | Resolve each required name from a test client. | The designed address. |
 
 ## Promotion gates and acceptance
@@ -464,7 +470,7 @@ verification.
 | HSN-OPEN-002 | HSN-DEC-001–002 | ADR Recommended, not Accepted; no tested revision recorded for the buildable VNet pattern. | Architecture and engineering owners | Review the ADR and record a tested revision; approval TBD. | Open |
 | HSN-OPEN-003 | HSN-REQ-002–003, GR-001–003 | Partial controls; no live assignment or integrated flow evidence. | Policy and security owners | Test lifecycle and approved/denied flows after authorisation; evidence TBD. | Open |
 | HSN-OPEN-004 | HSN-REQ-004–005 | Recovery, monitoring, capacity and cost ownership unverified. | Operations and FinOps owners | Set targets and exercise restoration; evidence TBD. | Open |
-| HSN-OPEN-005 | HSN-SRC-004 | No source check recorded; limits and product behaviour unverified. | Evidence verifier/network owner | Check sources, regional limits and behaviour before use; date TBD. | Open |
+| HSN-OPEN-005 | HSN-SRC-004 | Regional limits and environment behaviour remain unverified. | Evidence verifier/network owner | Check sources, regional limits and behaviour before use; date TBD. | Open |
 | HSN-OPEN-006 | HSN-REQ-001–005 | No shared machine-readable traceability model identified. | Repository owner | Confirm the source of truth. | Open |
 
 ## Related artefacts and sources
@@ -487,4 +493,4 @@ verification.
   [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md),
   [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md).
 - Microsoft Learn: [hub-spoke topology](https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke).
-  No source check is recorded. Behaviour and limits unverified.
+  Checked 2026-12-12 for peering and topology. Confirm regional limits separately.

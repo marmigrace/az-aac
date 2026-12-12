@@ -15,7 +15,7 @@ review_by: 2027-06-08
 | Version | 0.1 |
 | Domain | Networking; security, identity, governance and management dependencies |
 | Owner | Network platform owner recommended; appointment unverified |
-| Last reviewed | 2026-12-08; Microsoft Learn sources checked on that date |
+| Last reviewed | 2026-12-12. Checked hub connections, routing intent, failover paths and VPN diagnostics. |
 
 ## Business need and platform outcome
 
@@ -121,17 +121,60 @@ under `architecture/standards/`. Spokes follow the
 
 ### Topology and flows
 
-Editable source: [logical view](../../diagrams/virtual-wan-platform-logical.mmd)
-and [deployment view](../../diagrams/virtual-wan-platform-deployment.mmd). No
-rendered image exists and neither view has been visually checked.
+This [logical view](../../diagrams/virtual-wan-platform-logical.mmd) follows a
+branch request to a local or remote spoke. Both secured hubs apply private
+traffic routing policies ([V-RI]). Arrows follow the request from the branch.
 
-The logical view shows one virtual WAN with hubs in two regions. Spokes connect
-to one hub. Dotted lines show two things, named on each line: the second-region
-paths you must build for branches, ExpressRoute and users, and the optional
-secured-hub inspection. A secured hub sends selected traffic to a firewall or
-NVA. Both hubs are drawn with an optional firewall because inter-hub inspection
-needs routing intent on all hubs. A plain hub has no inspection step. The
-deployment view shows resource placement and the proposed deployment path.
+```mermaid
+%% Virtual WAN, logical view. Guidance 0.1, 2026-12-12. Network owner.
+%% Related: ../reference-architectures/networking/virtual-wan-platform.md
+flowchart TB
+  site["Branch"]
+  subgraph wan["Standard Virtual WAN"]
+    subgraph ra["Secured hub A"]
+      vpn["Site-to-site VPN gateway"]
+      fa["Azure Firewall A"]
+    end
+    subgraph rb["Secured hub B"]
+      fb["Azure Firewall B"]
+    end
+  end
+  site -->|"IPsec tunnel"| vpn
+  vpn -->|"Private traffic policy"| fa
+  fa -->|"Hub connection"| sa["Workload spoke A"]
+  fa -->|"Inter-hub transit"| fb
+  fb -->|"Hub connection"| sb["Workload spoke B"]
+```
+
+The remote path crosses both firewalls. Verify their rules, the return path
+and the effective routes. A plain hub provides no equivalent inspection.
+The single branch tunnel illustrates routing only. Recovery needs a second
+connection and a tested failover path.
+
+The [deployment view](../../diagrams/virtual-wan-platform-deployment.mmd)
+separates platform resources from consumer networks. Arrows show resource
+relationships and diagnostic destinations.
+
+```mermaid
+%% Virtual WAN, deployment view. Guidance 0.1, 2026-12-12. Network owner.
+%% Related: ../reference-architectures/networking/virtual-wan-platform.md
+flowchart TB
+  subgraph platform["Connectivity subscription"]
+    wan["Standard Virtual WAN"]
+    a["Secured hub A · Region A"]
+    b["Secured hub B · Region B"]
+    wan -->|"Contains"| a
+    wan -->|"Contains"| b
+  end
+  a -->|"Hub connection"| sa["Spoke A in consumer subscription A"]
+  a -->|"VPN and firewall logs"| logs["Log Analytics workspace"]
+  b -->|"Firewall logs"| logs
+  b -->|"Hub connection"| sb["Spoke B in consumer subscription B"]
+```
+
+Each spoke has one hub connection. Configure diagnostic settings on the
+gateway and firewalls and confirm their logs arrive ([V-REF], [V-FWLOG]).
+Both views describe a proposed design.
 
 Behaviour:
 
@@ -290,8 +333,11 @@ az network vnet subnet show --resource-group <resource-group> \
   --query privateEndpointNetworkPolicies
 ```
 
-It passes if the result is `RouteTableEnabled` or `Enabled` ([V-PE]). The command
-was not run against Azure.
+The subnet setting passes if the result is `RouteTableEnabled` or `Enabled`
+([V-PE]). This check alone cannot prove inspection. From an on-premises
+client, confirm private DNS resolution and match a test connection to its
+firewall log. Verify the return path and an expected denial. These checks
+have not run in Azure.
 
 #### Limitations
 
@@ -511,7 +557,7 @@ No prices are given and the pricing page was not checked.
 
 | Integration area | Interface, dependency and scope | Platform, enterprise and consumer responsibilities | Evidence or gap |
 | --- | --- | --- | --- |
-| Landing zone | Connectivity subscription, resource groups, state | Enterprise supplies scope. Platform manages shared resources. | [Composition scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md). No deployment. |
+| Landing zone | Connectivity subscription, resource groups, state | Enterprise supplies scope. Platform manages shared resources. | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) creates self-managed hub and spoke networks. No Virtual WAN deployment. |
 | Identity | Management roles and user VPN sign-in | Identity team supplies access. Platform reviews roles. See [identity platform](../security/platform-identity-access.md). | Assignments unverified. |
 | Networking | Address plan, DNS, branches, circuits | Network team reserves space. Consumers approve flows. See [hybrid connectivity](hybrid-connectivity-platform.md) and [inspection](network-security-inspection-platform.md). | Reachability evidence missing. |
 | Governance | GR-001 to GR-003, policy scopes, exceptions | Governance and security owners review. | No Virtual WAN controls. |
@@ -616,8 +662,8 @@ Operational facts:
 
 Retirements and changes to check:
 
-- The Azure VPN Client for Linux preview was due to retire on 31 August 2026
-  ([V-NEW]).
+- The Azure VPN Client for Linux preview retired on 31 August 2026
+  ([V-NEW]). Check that affected users can connect with a supported client.
 - VMware SD-WAN is now Arista VeloCloud. New deployments on the older version
   were to be blocked from July 2026 ([V-NEW]).
 - Azure Virtual Network Manager integration was still in preview on 2026-12-08.
@@ -635,7 +681,7 @@ Retirements and changes to check:
 No Virtual WAN module or deployment root exists. Cross-domain
 composition belongs only in the
 [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md),
-which is a scaffold. State ownership, locking and backup are adopter inputs.
+which builds VNet peerings and has no Virtual WAN resources. State ownership, locking and backup are adopter inputs.
 State must also meet the [secret protections](#identity-and-encryption) above.
 
 ### Build order and checks
@@ -658,15 +704,17 @@ and there is no runbook.
    configure [routing intent][V-RI] (**not reversible to the previous
    configuration**) or [custom route tables][V-ISO]. Done when the hub's
    [effective routes][V-EFF] show the intended next hops.
-7. Connect [branches][V-S2S], circuits and users. Done when site connectivity
-   status shows `Connected`, `BgpPeerStatus` is not below 1, and on-premises
-   routers receive only the expected prefixes.
+7. Connect [branches][V-S2S], circuits and users. Verify the site and circuit
+   connections in use. For BGP sessions, check each expected peer is up and
+   both sides learn only approved prefixes. For user VPN, test sign-in and
+   access to a permitted destination.
 8. [Connect each spoke][V-CONN] after its onboarding prerequisites. Done when
    effective routes on a spoke VM network interface show the expected routes,
    including `0.0.0.0/0` only where intended ([V-EFF]).
 9. Test one allowed and one denied flow for each segment, in both directions.
-   Done when the allowed flow works, the denied flow fails and, on a secured hub,
-   both appear in the firewall logs.
+   Check the permitted connection reaches its destination. Match the denial
+   to the intended control. A spoke rule can block traffic before the firewall.
+   For inspected flows, correlate logs at each firewall on the path.
 10. Exercise [region loss](#losing-a-region) and ExpressRoute failover in an
     authorised environment. Done when results meet the adopter's targets.
 

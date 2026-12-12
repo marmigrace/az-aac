@@ -172,9 +172,7 @@ requirement register exists for NAT Gateway. Requirements for a resource belong 
 
 ## Diagrams
 
-Both views are recommendations, not evidence of deployment. Version 0.1,
-2026-12-08, owner TBD. They have not been rendered or visually reviewed and use
-generic shapes.
+Both views show proposed designs. Version 0.2, 2026-12-12. Owner to confirm.
 
 ### Context and logical view
 
@@ -182,19 +180,20 @@ generic shapes.
 deployed. [Source](../../diagrams/nat-gateway-platform-logical.mmd).
 
 ```mermaid
-flowchart LR
-  subgraph vnet["Trust boundary: virtual network (external)"]
-    workload["External: workload in private subnet"]
+flowchart TB
+  subgraph vnet["Workload virtual network"]
+    workload["Workload in private subnet"]
+    pe["Private endpoint"]
   end
-  nat["Recommended: NAT gateway and public IP addresses"]
-  internet["External: internet destinations"]
-  paas["External: Azure services over private endpoints"]
-  monitor["Recommended: metrics and alerts"]
-
-  workload -->|"outbound TCP or UDP"| nat
-  nat -->|"translated source address"| internet
-  workload -->|"private path, not through NAT"| paas
-  nat -.->|"platform metrics"| monitor
+  nat["NAT Gateway"]
+  internet["Internet destination"]
+  service["Azure service"]
+  monitor["Azure Monitor"]
+  workload -->|"Outbound TCP or UDP"| nat
+  nat -->|"Translated public source IP"| internet
+  workload -->|"Private address"| pe
+  pe -->|"Private Link"| service
+  nat -->|"Platform metrics"| monitor
 ```
 
 Text description: a workload in a private subnet starts connections that leave
@@ -209,30 +208,29 @@ recommended variant, not deployed.
 
 ```mermaid
 flowchart TB
-  subgraph region["Azure region (adopter input)"]
-    subgraph spoke["Spoke virtual network (external)"]
-      workload["External: workload subnet with route to firewall"]
+  subgraph region["Azure region"]
+    subgraph spoke["Spoke virtual network"]
+      workload["Workload subnet"]
     end
-    subgraph hub["Hub virtual network (external)"]
+    subgraph hub["Hub virtual network"]
       subgraph fwsubnet["AzureFirewallSubnet"]
-        firewall["External: Azure Firewall"]
+        firewall["Azure Firewall"]
       end
     end
-    nat["Recommended: NAT gateway associated with AzureFirewallSubnet"]
-    pip["Recommended: public IP prefix"]
+    nat["NAT Gateway"]
+    pip["Public IP prefix"]
   end
-  internet["External: internet"]
-
-  workload -->|"user-defined route over peering"| firewall
-  nat -.->|"associated with"| fwsubnet
-  pip -.->|"attached to"| nat
-  firewall -->|"outbound through NAT gateway"| internet
+  internet["Internet destination"]
+  workload -->|"Route over peering"| firewall
+  firewall -->|"Allowed internet traffic"| nat
+  pip -->|"Provides outbound addresses"| nat
+  nat -->|"Translated source IP"| internet
 ```
 
 Text description: spoke traffic is routed to the firewall in the hub. The NAT
 gateway associated with the firewall subnet supplies the outbound addresses.
-Without central inspection, the gateway is associated directly with each
-workload subnet that needs it. Deployment tooling and state placement are not
+A dedicated gateway on a spoke subnet needs a recorded alternative egress
+decision under [VNET-STD-006](../../standards/virtual-network.md). Deployment tooling and state placement are not
 designed (NAT-OPEN-003).
 
 ## Variants and key decisions
@@ -240,7 +238,7 @@ designed (NAT-OPEN-003).
 | Decision ID | Requirement IDs | Choice, rationale and trade-off | Status and evidence | Owner |
 | --- | --- | --- | --- | --- |
 | NAT-DEC-001 | NAT-REQ-001–002 | Make subnets private and give outbound access only to those that need it. This does not apply to delegated or managed subnets that host platform services. Configure access before changing an existing subnet, see [private subnets](#private-subnets). More explicit work per subnet. | Recommended. [Secure NAT Gateway](https://learn.microsoft.com/en-us/azure/nat-gateway/secure-nat-gateway). | TBD |
-| NAT-DEC-002 | NAT-REQ-002 | Where you require central inspection, route through the firewall and attach NAT to the firewall subnet. Otherwise attach to workload subnets. Central egress adds cost, latency and a shared dependency. | Recommended. [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) is Recommended and does not decide egress. | TBD |
+| NAT-DEC-002 | NAT-REQ-002 | Where you require central inspection, route through the firewall and attach NAT to the firewall subnet. For direct spoke egress, record the approved alternative under VNET-STD-006 first. Central egress adds cost, latency and a shared dependency. | Recommended. [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) is Recommended and does not decide egress. | TBD |
 | NAT-DEC-003 | NAT-REQ-003, 006 | Size addresses from measured demand (see [sizing](#capacity-and-connection-handling)) and use a public IP prefix for allow-listing. Fix connection handling before adding addresses. | Recommended. Demand unmeasured. | TBD |
 | NAT-DEC-004 | NAT-REQ-004 | Prefer StandardV2 where the region and workload support it. It is the newer SKU, with known issues and no in-place upgrade from Standard. | Recommended, following Microsoft. You confirm. | TBD |
 | NAT-DEC-005 | NAT-REQ-005–006 | Alert on datapath, failed connections and connection volume. Keep virtual network flow logs on ([VNET-STD-004](../../standards/virtual-network.md)). Add NAT gateway flow logs only for a stated need. | Recommended. Thresholds not agreed. | TBD |
@@ -291,7 +289,8 @@ and the
 - A Standard gateway does not support a public IP address with distributed
   denial of service (DDoS) protection enabled.
 - Neither SKU supports public IP addresses with the Internet routing preference.
-- Both SKUs are the same price.
+- Microsoft lists the same gateway price for both SKUs. Compare the
+  [cost of each path](#cost) before choosing one.
 
 StandardV2 is not available in every region. Microsoft documents these known
 issues ([overview](https://learn.microsoft.com/en-us/azure/nat-gateway/nat-overview)):
@@ -423,8 +422,13 @@ egress address allow-list for those paths.
 - TLS (transport encryption) in the application, because the gateway works at
   layer 4.
 
-DDoS protection with StandardV2 is in preview and is not supported with
-Standard. You configure it on the virtual network or public IP, not the gateway.
+[DDoS protection for StandardV2](https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-nat-gateway-standardv2)
+is in preview. Standard gateways are ineligible. If you use a prefix, attach
+the gateway to a subnet in a virtual network with Network Protection.
+The prefix inherits that protection. IP Protection requires an eligible
+individual StandardV2 address. Neither option supports a custom DDoS policy.
+Verify the [protection status](ddos-protection-platform.md#first-time-setup)
+after any change to the addresses or subnet association.
 
 ### Identity and access
 
@@ -602,7 +606,7 @@ Trace each spoke's next hop through the inspection path before costing it.
 
 | Integration area | Interface, dependency and scope | Platform, enterprise and consumer responsibilities | Evidence or gap |
 | --- | --- | --- | --- |
-| Landing zone | Region, resource groups and state | Enterprise supplies scope. Platform operates gateways | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold |
+| Landing zone | Region, resource groups and state | Enterprise supplies scope. Platform operates gateways | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) creates peered networks but exposes no NAT gateway input |
 | Identity | Management roles | Identity team assigns. Platform reviews | Untested |
 | Networking | Private subnets, routes, firewall and DNS | Network owner supplies. Consumers state destinations | Untested |
 | Governance | Tags, policy scope, egress exceptions | Governance and security owners review | No assignment |
@@ -669,8 +673,10 @@ Standard IP SKU, limit public IP addresses and use infrastructure as code.
 
 ### Replace a Standard gateway with StandardV2
 
-**Recommended** order, not tested. A subnet holds only one gateway, so the
-cutover drops active connections.
+Follow the [migration guidance](https://learn.microsoft.com/en-us/azure/nat-gateway/nat-gateway-v2-migrate).
+Allow for downtime on both cutover and rollback. Drain active connections
+and agree when to revert before changing the subnet. This sequence still
+needs rehearsal.
 
 1. Confirm the region, workload and addresses suit StandardV2, including its
    known issues. Check: no unsupported item remains.
@@ -680,10 +686,12 @@ cutover drops active connections.
    beside the old ones. Check: each owner confirms.
 4. In a maintenance window, move the subnet association to the new gateway.
    Check: run the [post-association checks](#post-association-checks).
-5. Keep the old gateway and addresses until the change is accepted. To roll back,
-   associate the subnet with the old gateway again.
-6. Delete the old gateway, release its addresses and ask destinations to remove
-   them.
+5. Keep the old gateway and its addresses until the change is accepted.
+   To roll back, confirm the original addresses are attached, restore each
+   subnet association and repeat the checks.
+6. Have destination owners remove the old allow-list entries. Confirm that
+   no workload or rule still relies on those addresses before releasing them
+   and deleting the old gateway.
 
 ### Recovery and rollback
 
@@ -707,7 +715,14 @@ repository. The
 [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md)
 accepts the ID of an existing gateway per subnet. The
 [single-network example root](../../../infra/terraform/examples/virtual-network/README.md)
-cannot attach a NAT gateway. Call the module directly with `nat_gateway_id`.
+cannot attach a NAT gateway. For subnets managed by the reference landing zone,
+extend that root through review before use. A second state or a manual
+association can conflict with the configuration that owns the subnet.
+
+The module accepts `nat_gateway_id` but
+validates subnet prefixes as IPv4 only. Its inputs cannot express a dual-stack
+subnet for the IPv6 or NAT64 variants. For NAT64, enable translation on the
+gateway and supply a [StandardV2 IPv4 address and DNS64](https://learn.microsoft.com/en-us/azure/nat-gateway/nat-gateway-resource#nat64).
 
 ### First build steps
 
@@ -721,7 +736,10 @@ cannot attach a NAT gateway. Call the module directly with `nat_gateway_id`.
    Check: the gateway lists the address.
 3. Create the [alerts](#monitoring) and test the action group (the alert's
    notification list). Check: the test notification arrives.
-4. Add the NSG [outbound rules](#network-security-and-private-access).
+4. Apply [outbound rules](#network-security-and-private-access) on workload
+   subnets. For central inspection, verify the spoke routes and firewall rules.
+   The [VNet module](../../../infra/terraform/modules/networking/virtual-network/variables.tf)
+   rejects an NSG on `AzureFirewallSubnet`.
 5. Associate the subnet. Where the VNet module manages it, supply
    `nat_gateway_id` and do not associate it by hand. Check: the subnet shows the
    gateway.
@@ -765,14 +783,15 @@ Recommended gates, not an agreed governance model.
 
 ### Post-association checks
 
-Run these from a workload in the associated subnet. Open new connections, because
-existing flows keep their old path.
+Test from each workload subnet, including spokes that use a hub firewall.
+Open new connections for each test. Existing flows can keep their old path
+or drop during migration.
 
 | Check | How | Expected result |
 | --- | --- | --- |
-| Source address | Run `curl ifconfig.me`, as the Microsoft quickstart does, or call an address echo service your organisation trusts | An address attached to the gateway. With central inspection, test from a spoke workload |
+| Source address | Call an approved HTTPS endpoint that reports the caller's address | An address attached to the gateway. With central inspection, test from a spoke workload |
 | Effective routes | View the effective routes of the VM's network interface | No route sends the test traffic to an appliance or gateway you did not intend |
-| Denied destination | Connect to a destination your rules deny | The connection fails |
+| Denied destination | Attempt a new connection to an approved test target your rules deny | The expected control records the denial. DNS failure or timeout alone is inconclusive |
 | Datapath | Chart `DatapathAvailability`, average | Not below your alert threshold |
 | Traffic | Chart `SNATConnectionCount`, sum, split by `ConnectionState` | `Attempted` rises with your test and `Failed` stays at 0 |
 

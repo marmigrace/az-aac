@@ -14,7 +14,7 @@ review_by: 2027-06-08
 | Maturity | Guidance; not implemented or tested end-to-end. Related networking work is partial and not yet verified end to end |
 | Version | 0.1 |
 | Domain | Networking; governance, security and management |
-| Last reviewed | 2026-12-08 |
+| Last reviewed | 2026-12-12. Checked the Terraform composition, peering and outbound access. |
 
 ## Summary
 
@@ -104,9 +104,10 @@ the named owner has recorded and approved it.
 | What | Today |
 | --- | --- |
 | One VNet and its subnets | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md) and [example root](../../../infra/terraform/examples/virtual-network/README.md) exist, not verified end to end. Do not deploy with the root's local-state default. The root gives its subnets no outbound internet path. |
-| Peering, routes, security rules, outbound resources, inspection | Not built here. Configure and test them separately. |
-| Private endpoints and private DNS | No module. Design and configure them separately. |
-| Policy assignment, monitoring, cost allocation | No assignment or module. Configure them separately. |
+| Hub and spoke peering | The [reference landing zone](#deployment-composition) creates both peering directions. |
+| Routes, security rules, outbound resources and inspection | Configure and test these separately. |
+| Private endpoints and private DNS | No shared DNS or endpoint module. Some services create their own endpoints. |
+| Policy assignment, monitoring, cost allocation | The landing zone does not configure these. Plan them separately. |
 
 ## Workload requirements
 
@@ -127,27 +128,13 @@ each VNet must have.
 
 ### Logical diagram and trust boundaries
 
-```text
- Optional users / hybrid clients (external trust boundary)
-             |
-   approved ingress or hybrid connectivity, if needed
-             |
- +-----------v--------------------------------------------------+
- | Azure landing zone: governance and identity boundaries       |
- |                                                              |
- |  Hub network (shared platform trust boundary)                 |
- |  connectivity, DNS integration, optional inspection / egress |
- |        | peering and explicitly controlled routes            |
- |        +-------------------------+                            |
- |        v                         v                            |
- |  Spoke A: workload boundary   Spoke B: separate boundary      |
- |  workload + private endpoint  workload + private endpoint    |
- |        |                         |                            |
- +--------|-------------------------|----------------------------+
-          v                         v
-   supported Azure services (service and data boundaries)
-   Private Link path; service authentication still required
-```
+The upper view shows the network relationships. The lower view follows a workload request in one spoke.
+
+![Each spoke peers independently with the regional hub. A workload can use a local private endpoint without sending service traffic through the hub.](../../diagrams/landing-zone-boundaries.drawio.svg)
+
+The two peering pairs connect each spoke to the hub. The application still needs permission to use the service.
+
+[Edit the logical view in draw.io](../../diagrams/landing-zone-boundaries.drawio). Design example, 12 December 2026.
 
 A **private endpoint** is a private IP address in your VNet for a service
 reached through Azure Private Link.
@@ -177,8 +164,11 @@ and [virtual network peering](https://learn.microsoft.com/azure/virtual-network/
 A **golden pattern** is a reusable design for one service, mapped to a Terraform
 component and its guardrails. The name does not mean it is built or tested.
 The names in the table are **recommended names**, not deployable components.
-Two related component patterns exist:
+Related patterns include:
 
+- [Hub and spoke](../../patterns/networking/hub-spoke-platform.md): one
+  subscription and region. [Check the peering policy limits](hub-spoke-platform.md#build-order)
+  before choosing inspection or gateway transit.
 - [Virtual Network](../../patterns/networking/virtual-network.md): buildable,
   not verified end to end.
 - [Private Link and private DNS](../../patterns/networking/privatelink-standard.md):
@@ -298,7 +288,8 @@ another approved egress path. See the
 
 **Warning for existing subnets:** a change to or from a private subnet takes
 effect on existing virtual machines only after they are stopped and
-deallocated. Routes with next hop type `Internet` break in a private subnet.
+deallocated. An `Internet` next hop alone cannot replace default outbound
+access. Check the outbound method for each route that bypasses inspection.
 Plan the outage and have the replacement outbound method working first.
 
 ## Workload-specific design decisions
@@ -411,7 +402,7 @@ the [five pillars](https://learn.microsoft.com/azure/well-architected/pillars).
 | Reliability | Identify shared hub, DNS and connectivity failure domains. | Set recovery targets, design redundancy and test failure and restoration. |
 | Security | Apply GR-001 and GR-002, least privilege and service authorisation across boundaries. | Verify service support, actual paths, policy coverage and exceptions. |
 | Cost Optimization | Apply GR-003 and attribute shared costs. | Select budgets and allocation rules; tags alone do not ensure attribution. |
-| Operational Excellence | Assign platform and workload ownership, telemetry and change procedures. | Build runbooks, alerts, escalation and evidence collection. Only a [VNet runbook](../../runbooks/virtual-network.md) exists, untested; none covers hub-spoke operation. |
+| Operational Excellence | Assign platform and workload ownership, telemetry and change procedures. | Build runbooks, alerts, escalation and evidence collection. Rehearse the [VNet](../../runbooks/virtual-network.md) and [hub-spoke](../../runbooks/hub-spoke-platform.md) runbooks with the workload. |
 | Performance Efficiency | Size shared paths using workload traffic and latency requirements. | Benchmark inspection, DNS and service paths; review capacity and limits. |
 
 ## Alternatives and variants
@@ -428,7 +419,10 @@ the [five pillars](https://learn.microsoft.com/azure/well-architected/pillars).
 
 The only cross-domain composition location is
 [`infra/terraform/environments/reference-landing-zone/`](../../../infra/terraform/environments/reference-landing-zone/README.md).
-It is scaffolding with no deployable configuration.
+It creates a hub and spokes in one subscription and region. It accepts
+existing security groups and route tables. The [Azure test](../../../infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md)
+checked peering configuration and drift without sending traffic. A design
+across subscriptions needs a different provider and access configuration.
 
 Future composition should connect independently owned, flat modules without
 sibling module calls. Each module uses the provider it requires. The VNet module
@@ -439,13 +433,8 @@ plan, routing and DNS decisions, identity and access, tags, state and
 service-specific inputs. No tenant identifiers, addresses or credentials belong
 in this document or source control.
 
-A single-VNet module and
-[example root](../../../infra/terraform/examples/virtual-network/README.md)
-exist but are not verified end to end. The private endpoint and DNS,
-governance and monitoring modules described above do not exist. Terraform and
-policy engineering owners must implement and test the components and applicable
-controls, with cross-area work coordinated through the repository owner. No
-deployment, integration or production readiness is claimed.
+The root does not create private endpoints, DNS, governance controls or
+monitoring. Test those integrations separately before onboarding workloads.
 
 ## Workload validation checklist
 

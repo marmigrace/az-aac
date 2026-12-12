@@ -10,8 +10,8 @@ review_by: 2027-06-08
 ## Start here
 
 This is guidance for a shared platform that filters and inspects network traffic
-in Azure. It is not deployable. No firewall, route or inspection code exists in
-this repository.
+in Azure. It is not deployable. The virtual network module can attach an
+existing route table. It creates neither the routes nor a firewall.
 
 Use it if your traffic crosses a trust boundary and an approved flow needs a
 network control or inspection. It is not for application authorisation, ingress
@@ -122,12 +122,13 @@ block design acceptance. No real addresses are used.
 
 ### Topology and flows
 
-**Diagram placeholder:** show external, hybrid and consumer boundaries, shared
-hub, optional inspection service, separately controlled spokes, DNS, management
-and telemetry. Label inbound, outbound, inter-segment, private-service and return
-flows. Distinguish recommended inspection paths, direct paths, external
-dependencies and trust transitions. Do not imply all traffic crosses the
-firewall. Editable source and render are missing.
+This example follows one approved flow between spokes through a stateful hub firewall.
+
+![A routed request from spoke A reaches spoke B through a hub firewall. The reply traverses the same firewall in reverse.](../../diagrams/network-inspection-path.drawio.svg)
+
+Check both route tables against the flow matrix. Test an allowed connection and a prohibited connection, then compare the results with firewall logs. Hybrid and internet paths need their own checks.
+
+[Edit the logical view in draw.io](../../diagrams/network-inspection-path.drawio). Design example, 12 December 2026.
 
 Consumers submit the source, destination, protocol, direction, sensitivity,
 expected volume and required inspection for each flow. Network and security
@@ -167,13 +168,39 @@ Check these when you write routes:
   virtual network. Use NSGs there
   ([Azure Firewall guidance](https://learn.microsoft.com/azure/well-architected/service-guides/azure-firewall)).
 
-Spoke traffic leaving Azure is also covered by `VNET-STD-006` in the
-[virtual network standard](../../standards/virtual-network.md).
+[VNET-STD-006](../../standards/virtual-network.md) calls for a firewall or
+appliance on the spoke egress path unless the design records another approved
+path. For [central NAT](nat-gateway-platform.md#topology-routing-and-precedence),
+keep the spoke route to the firewall. Associate the NAT gateway with
+`AzureFirewallSubnet` for outbound address translation.
+
+Check the [Azure Firewall rule order](https://learn.microsoft.com/en-us/azure/firewall/rule-processing)
+as well as the route. A matching network rule stops application rule processing,
+even when the application rule collection has a lower priority number.
+For example, a broad network allow on TCP 443 can defeat a domain restriction.
+Use fresh connections to test an allowed name and a prohibited name. Check
+which rule handled each request. A timeout alone cannot prove a policy denial.
+
+**Check the firewall management path before changing a default route.**
+For [forced tunnelling](https://learn.microsoft.com/en-us/azure/firewall/forced-tunneling)
+to an on-premises appliance, enable the
+[management network interface](https://learn.microsoft.com/en-us/azure/firewall/management-nic).
+Basic already enables it. For a virtual network deployment with this interface,
+reserve `AzureFirewallManagementSubnet` of `/26` or larger and a management
+public IP. Keep the management subnet's default route to the internet and
+gateway route propagation off. Do not copy the data subnet's routes to it.
+
+Enabling the interface on an existing firewall requires a stop and restart.
+Schedule downtime and recheck the firewall's private IP and every route that
+uses it. The IP can change. Forced tunnelling rules out inbound internet
+access through destination network address translation. Enabling the
+management interface alone does not impose that restriction.
 
 ### Private endpoints bypass NSGs and default routes
 
 A private endpoint is a private IP address in your network for an Azure service.
-By default, NSG rules and UDRs do not apply to private endpoint traffic.
+By default, the endpoint subnet has network policies disabled for its private
+endpoints. This does not disable filtering on the client subnet.
 
 1. Enable private endpoint network policies on the subnet that hosts the
    endpoint, for NSGs, route tables or both. The setting affects all private
@@ -188,8 +215,11 @@ By default, NSG rules and UDRs do not apply to private endpoint traffic.
    translation (SNAT). With network rules or another virtual appliance, you must
    configure SNAT
    ([inspect private endpoint traffic](https://learn.microsoft.com/azure/private-link/inspect-traffic-with-azure-firewall)).
-4. Test the path. It worked when the firewall logs show the connection and a
-   denied source cannot connect.
+4. Resolve the service name from each client network. Match the address to
+   the intended private endpoint. Check the effective route and correlate a
+   successful service request with the expected firewall rule.
+5. Repeat from a source the firewall should deny. Confirm a matching deny
+   log. A DNS error or service authorisation failure leaves inspection unproven.
 
 Application rules filter by name for HTTP, HTTPS and MSSQL only. SQL name
 filtering in application rules needs SQL proxy mode (port 1433). For redirect
@@ -249,12 +279,12 @@ yours to supply.
 | --- | --- | --- |
 | SKU ([choose a SKU](https://learn.microsoft.com/azure/firewall/choose-firewall-sku)) | Basic: up to 250 Mbps, threat intelligence alerts only, no network-rule FQDN (domain name) filtering, DNS proxy or web categories. Standard: up to 30 Gbps, adds those. Premium: up to 100 Gbps, adds TLS inspection and intrusion detection and prevention (IDPS). | Lowest SKU that meets your security and throughput needs. Check [features by SKU](https://learn.microsoft.com/azure/firewall/features-by-sku) and region availability. |
 | Single connection size | Largest single flow: 1 Gbps on Standard, 10 Gbps on Premium. Not stated for Basic ([choose a SKU](https://learn.microsoft.com/azure/firewall/choose-firewall-sku)). | Compare with your largest flow. |
-| Subnet | A dedicated subnet named `AzureFirewallSubnet`, `/26` ([guidance](https://learn.microsoft.com/azure/well-architected/service-guides/azure-firewall)). | Reserve the address space. |
+| Subnet | A dedicated subnet named `AzureFirewallSubnet`, `/26` or larger ([guidance](https://learn.microsoft.com/azure/well-architected/service-guides/azure-firewall)). | Reserve the address space. |
 | SNAT ports | 2,496 ports per public IP per firewall instance. Two instances by default, up to 20. Microsoft advises at least five public IPs where port exhaustion is a risk (same source). | Expected outbound connections and number of public IPs. |
-| Zones ([reliability](https://learn.microsoft.com/azure/reliability/reliability-firewall)) | Zone-redundant by default in regions with multiple availability zones. A zonal firewall alone does not survive loss of its zone. | Whether any reason justifies a zonal deployment. |
+| Zones ([reliability](https://learn.microsoft.com/azure/reliability/reliability-firewall)) | Zone-redundant by default in regions with multiple availability zones. A zonal firewall alone does not survive loss of its zone. | For new deployments, [leave zones unspecified](https://learn.microsoft.com/azure/firewall/features-by-sku). Check regional support and record the evidence for existing deployments. A blank zone list alone proves neither configuration. |
 | Region loss (same source) | The firewall is a single-region service. Another region needs its own firewall, routing and failover logic that you build. | Recovery target and design. This design has none. |
 | Scaling (same source) | Scaling out takes five to seven minutes. | Whether bursts need [prescaling](https://learn.microsoft.com/azure/firewall/prescaling). |
-| Default route from on-premises | If `AzureFirewallSubnet` learns one by BGP (a routing protocol), configure forced tunnelling ([guidance](https://learn.microsoft.com/azure/well-architected/service-guides/azure-firewall)). | Check advertised routes before deployment. |
+| Default route from on-premises | If `AzureFirewallSubnet` learns one by BGP (a routing protocol), check the egress design before accepting that route ([guidance](https://learn.microsoft.com/azure/well-architected/service-guides/azure-firewall)). | For forced tunnelling, check the [management path](#route-traffic-through-inspection) and inbound requirements. |
 | Firewall unavailable | Not verified here. Do not assume routed traffic fails open (bypasses the firewall) or fails closed (is dropped). | Network owner tests it and records the result. |
 
 ### Logging and alerts
@@ -281,7 +311,7 @@ Alert thresholds and recipients are unverified.
 
 | Integration area | Interface, dependency and scope | Platform, enterprise and consumer responsibilities | Evidence or gap |
 | --- | --- | --- | --- |
-| Landing zone | Placement, region, quotas and protected state. | Enterprise supplies scope. Platform manages shared controls. | [Scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md) only. |
+| Landing zone | Placement, region, quotas and protected state. | Enterprise supplies scope. Platform manages shared controls. | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) creates networks and peerings. It can associate existing route tables. |
 | Identity | Management and emergency access. | Identity team supplies scoped roles. Platform reviews. Consumer owns workload identity. | Assignments and access tests missing. |
 | Networking | Route, DNS, hybrid, egress and private-service paths. | Network supplies path inventory. Consumers approve flows and validate clients. | Effective routes and bypass evidence missing. |
 | Governance | GR-001–003, policy scopes and exceptions. | Governance/security review controls. Consumers document impact. | Coverage and assignment unverified. |
@@ -389,7 +419,7 @@ as planned.
 | Requirement ID | Pattern and readiness | Platform role and fit | Dependencies, parameters, variant or gap |
 | --- | --- | --- | --- |
 | NSI-REQ-001–002 | [VNet pattern](../../patterns/networking/virtual-network.md), buildable. [VNet standard](../../standards/virtual-network.md). | One VNet and its listed subnets only. Creates no rules, routes or inspection. | Address capacity, supplied security groups and external controls. |
-| NSI-REQ-001–002 | [Private Link pattern](../../patterns/networking/privatelink-standard.md), guidance only, no Terraform. | Private endpoint traffic control and DNS. | Inspection routes and tests are yours. |
+| NSI-REQ-001–002 | [Private Link pattern](../../patterns/networking/privatelink-standard.md), guidance. | The [Key Vault](../../../infra/terraform/modules/security/key-vault/main.tf) and [Event Hubs](../../../infra/terraform/modules/integration/event-hubs/main.tf) modules configure service-specific endpoints. | Neither module establishes an inspected path. Verify DNS, endpoint subnet policies, routes and return traffic. |
 | NSI-REQ-001–005 | No firewall, route integration or inspection pattern. [Security patterns](../../patterns/security/README.md) have none deployable. | Platform owns path and operating integration. | Engineering/security owners define component, variants, tests and lifecycle. |
 
 ## Well-Architected Framework and evidence
@@ -434,12 +464,29 @@ Cost drivers:
 
 | Requirement ID | Pattern and component | Deployment root | Inputs, dependencies and version | Validation evidence, status and owner |
 | --- | --- | --- | --- | --- |
-| NSI-REQ-001, 005 | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md), network dependency only. | [Single-service root](../../../infra/terraform/examples/virtual-network/README.md). | Existing resource group, approved address allocation and tags. Terraform 1.9+, AzAPI 2.x and AzureRM 4.x per root. Tested revision unknown. | Source exists. No tests run here. Engineering owner. |
-| NSI-REQ-001–005 | Firewall, route, policy and telemetry integration components not established. | [Landing-zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md), not deployable. | Approved scope, flow matrix and protected backend. State owner, locking, backup and recovery TBD. | No integration deployment or evidence. Engineering/operations owners. |
+| NSI-REQ-001, 005 | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md), network dependency only. | [Single-service root](../../../infra/terraform/examples/virtual-network/README.md). | Existing resource group, approved address allocation and tags. Terraform 1.9 to below 2.0, AzAPI ~> 2.12 and AzureRM 4.11 to below 5.0 per root. | [Azure test](../../../infra/tests/azure/virtual-network/evidence-2026-12-11.md) detected and fixed default outbound access drift. It did not test inspection. |
+| NSI-REQ-001–005 | Firewall, route, policy and telemetry integration components not established. | [Landing-zone root](../../../infra/terraform/environments/reference-landing-zone/README.md) builds the peered topology only. | Approved scope, flow matrix and protected backend. State owner, locking, backup and recovery TBD. | [Azure test](../../../infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md) built one hub, two spokes and four peerings. It did not test inspection. |
+
+The [module inputs](../../../infra/terraform/modules/networking/virtual-network/variables.tf)
+accept `route_table_id`, `nat_gateway_id` and `network_security_group_id`
+per subnet, subject to the reserved subnet rules. They expose no switch for
+private endpoint network policies. Verify the deployed setting before relying
+on an inspection route.
 
 The single-service root attaches one NSG with only Azure's default rules to each
 subnet that can take one. It cannot attach a route table or NAT gateway, so its
 subnets get no outbound internet path from the root.
+
+The landing-zone root defaults [forwarded traffic](https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-manage-peering)
+(`peering_allow_forwarded_traffic`) to `false` in both directions. It applies
+one value to every spoke. The root can attach an existing route table with
+`route_table_id`, but it does not expose `nat_gateway_id`.
+
+The [forwarding rule](../../../infra/policy-as-code/opa/vnet/HUB_STD_007.rego)
+rejects plans that enable forwarding. The inspected example above needs
+forwarding on the receiving peerings. Stop until the design, policy and
+per-spoke configuration agree. A successful peering test alone cannot
+demonstrate inspection.
 
 Cross-domain composition belongs only in the reference landing zone. Modules
 remain flat without sibling calls. Avoid local-state fallback or duplicate
@@ -453,8 +500,7 @@ resource ownership. Coordinate implementation with the repository owner.
 
 Passing the GR-001 checks does not mean flows are restricted. An NSG with only
 default rules passes them. File existence is not proof of equivalent coverage,
-successful tests, Azure assignment or enforcement. Command, result, date and
-revision are missing.
+successful end-to-end inspection, Azure assignment or enforcement.
 
 ## Promotion gates and acceptance
 

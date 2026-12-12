@@ -101,11 +101,13 @@ acceptance are unverified.
 
 ## Platform architecture and decisions
 
-**Diagram placeholder:** create editable logical and trust-boundary views. Show
-clients, regional frontend, gateway or load balancer, backends, health probes,
-management, telemetry, DNS and certificate dependencies. Label what is
-recommended, what is external and each trust crossing. No figure or visual
-review exists.
+The choice of frontend determines where the client TLS session ends.
+
+![Application Gateway opens a second HTTPS connection. Standard Load Balancer distributes a TCP flow without terminating TLS.](../../diagrams/regional-ingress-paths.drawio.svg)
+
+For the gateway path, test both certificates and the backend hostname. For the load balancer path, test TLS at the application.
+
+[Edit the logical view in draw.io](../../diagrams/regional-ingress-paths.drawio). Design example, 12 December 2026.
 
 1. Clients resolve an agreed name and reach the regional frontend.
 2. The gateway or load balancer forwards traffic to consumer backends.
@@ -195,20 +197,28 @@ Record each result as evidence. No step here has been run.
    they exist and match the rules table.
 3. Create the certificate and identity (see
    [certificates](#certificates-and-tls)). Done when the certificate is in Key
-   Vault and the identity has its secret role or Get secret permission.
+   Vault and the identity can read the secret using its assigned role.
 4. Create the gateway with its frontend, listeners, rules, backend pool, backend
    settings and health probe. Done when:
    - the gateway reports a successful state
    - a client receives the expected certificate
    - backend health shows **Healthy**
    - a client request succeeds.
+
+   The [default probe](https://learn.microsoft.com/en-us/azure/application-gateway/application-gateway-probe-overview)
+   accepts HTTP 200 to 399. A redirect to a sign-in page can mask an outage.
+   For a named HTTPS site, attach a custom probe to its backend settings.
+   Use the site's host name for the Host header and TLS Server Name Indication.
+   Choose a readiness path and require HTTP 200.
 5. Attach a WAF policy with the latest Default Rule Set (DRS). That was
    [DRS 2.2](https://learn.microsoft.com/en-us/azure/web-application-firewall/ag/application-gateway-crs-rulegroups-rules)
    when read. Older Core Rule Set (CRS) versions are legacy.
 6. Turn on [logs and alerts](#logs-and-alerts). Done when a test request appears
    in the access log.
-7. Tune, then set WAF to **Prevention** mode. Done when a safe test attack
-   returns 403 and normal requests still succeed.
+7. Tune, then set WAF to **Prevention** mode. Use a safe test request
+   that should trigger a block. Check the configured response, matching WAF
+   log and a successful normal request. A single managed rule match can
+   contribute to an anomaly score without triggering a block.
 8. Run the [acceptance tests](#acceptance-tests).
 
 **Detection mode logs threats but does not block them.** Require Prevention mode
@@ -231,17 +241,22 @@ firewall. Applications must protect their own protocol and credentials. See the
 Record each result as evidence. No step here has been run.
 
 1. Agree the inputs. Done when each has a named owner.
-2. Add an NSG on the backend subnet or network interface. Standard Load Balancer
-   is closed to inbound connections by default. Traffic is blocked where neither
-   has an NSG. Done when only the agreed client sources and ports are allowed.
+2. Associate an NSG with the backend subnet (VNET-STD-002). A network
+   interface rule alone cannot meet the subnet requirement. If both scopes
+   have rules, check the effective permissions. Test that only the agreed
+   client sources and ports can reach the application.
 3. Keep probes allowed. IPv4 probes come from `168.63.129.16`, covered by the
    `AzureLoadBalancer` service tag. An explicit deny rule can override the
    default allow. Allow the probe in the guest firewall too.
 4. Create the frontend (internal and zone redundant where the region supports
    it), backend pool with at least two instances, probe and rules. Prefer an HTTP
    or HTTPS probe that reflects application health. Done when the health probe
-   status metric shows every instance up and a client connects.
-5. Choose an outbound method. An inbound rule does not provide outbound access.
+   status metric shows every instance up and a client connects. Load Balancer
+   [HTTP and HTTPS probes](https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-custom-probe-overview)
+   require HTTP 200. A redirect fails the probe.
+5. If outbound access is needed, choose an explicit method. Check the source address
+   from each backend against the destination's allow list. If outbound
+   access is prohibited, verify that a test connection fails.
 6. Turn on [logs and alerts](#logs-and-alerts).
 7. Run the [acceptance tests](#acceptance-tests). Check the backend return path
    and zone behaviour separately.
@@ -258,8 +273,16 @@ to reach public endpoints:
 - a public IP address on the network interface.
 - a route to a firewall or network appliance.
 
-A backend pool configured by IP address uses default outbound access, because of
-a known issue. Microsoft advises a NAT gateway for those backends.
+Check two settings before relying on that design (RT-REQ-002).
+
+- A public load-balancing rule can provide
+  [implicit outbound source network address translation (SNAT)](https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-outbound-connections).
+  To use an [outbound rule](https://learn.microsoft.com/en-us/azure/load-balancer/outbound-rules)
+  on the same frontend address, set `disableOutboundSnat` to `true` on
+  the load-balancing rule.
+- Microsoft documents [default outbound access for IP-based pools](https://learn.microsoft.com/en-us/azure/load-balancer/backend-pool-management).
+  Prefer network interface membership. Check the actual subnet, effective
+  routes and observed traffic before claiming that internet access is blocked.
 
 If non-web traffic needs inspection, the
 [service guide](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-load-balancer)
@@ -276,8 +299,10 @@ For Application Gateway, keep listener certificates in Azure Key Vault
 ([Key Vault certificates](https://learn.microsoft.com/en-us/azure/application-gateway/key-vault-certs)):
 
 - Use a user-assigned managed identity. A gateway can use only one.
-- Give it the **Key Vault Secrets User** role on the vault, or the Get secret
-  permission under access policies.
+- Give it the **Key Vault Secrets User** role on the vault under
+  [KV-STD-004](../../standards/key-vault.md), which requires Azure role-based
+  access control. A legacy vault using access policies needs Get secret
+  permission instead and falls outside that standard.
 - Reference the secret without a version, so renewal is picked up. The gateway
   polls every four hours.
 - Use a PFX certificate with an exportable private key. This integration does
@@ -285,7 +310,10 @@ For Application Gateway, keep listener certificates in Azure Key Vault
 - Alert on Key Vault errors. If the gateway cannot read the certificate, it
   disables the listener.
 - Recommendation: keep private keys out of Terraform variables and state.
-- Check network and DNS access from the gateway to a restricted vault.
+- For a vault with a private endpoint, link the private DNS zone
+  `privatelink.vaultcore.azure.net` containing its record to the gateway's
+  virtual network, even with custom DNS. Verify private resolution and test
+  renewal with the gateway identity.
 
 To encrypt to the backend, use HTTPS in the backend settings. A backend
 certificate from a private authority or self-signed needs its root certificate
@@ -299,8 +327,8 @@ With Load Balancer, TLS passes through. The backend team owns certificates.
 
 | Topic | What to decide |
 | --- | --- |
-| Gateway scale | Set minimum and maximum instance counts. Autoscaling takes about three to five minutes. The maximum can be up to 125, if the subnet has room. Values are adopter inputs. |
-| Outbound ports | Source network address translation (SNAT) ports can run out, on the gateway to backends and on load-balanced outbound traffic. Size and alert for it. |
+| Gateway scale | Set minimum and maximum instance counts. [New instances](https://learn.microsoft.com/en-us/azure/application-gateway/application-gateway-autoscaling-zone-redundant) can take three to five minutes on Standard and Network Isolated deployments. The autoscale maximum defaults to 10. Allow enough addresses for the configured maximum, up to 125. Values are adopter inputs. |
+| Outbound ports | SNAT ports can run out, on the gateway to backends and on load-balanced outbound traffic. Size and alert for it. |
 | Zone loss | Deploy zone redundant where the region supports it. Test it. |
 | Region loss | Both designs are regional. Cross-region failover is outside this design and is a gap. |
 | Rebuild | No rebuild runbook or recovery target exists. Include certificates, identity, WAF policy and DNS records. |
@@ -382,12 +410,18 @@ balancer pattern, runnable entrypoint, state owner, version or test evidence
 exists. No Application Gateway or Load Balancer resource standard exists.
 
 The [VNet pattern](../../patterns/networking/virtual-network.md) is a buildable
-network dependency, not an ingress implementation. The
-[virtual network standard](../../standards/virtual-network.md) also applies to
-that dependency. The
+network dependency. The [module](../../../infra/terraform/modules/networking/virtual-network/main.tf)
+passes the subnet delegation, route table and NSG references to the underlying
+module. The [virtual network standard](../../standards/virtual-network.md)
+requires a subnet NSG and disables default outbound access within its scope
+(VNET-STD-002 and VNET-STD-003). GR-001 checks those settings. Verify the
+actual outbound method and test permitted and denied paths separately
+(VNET-REQ-009 and VNET-REQ-011).
+
+The
 [landing-zone root](../../../infra/terraform/environments/reference-landing-zone/README.md)
-is scaffolding. Engineering and the repository owner must coordinate
-implementation. Cross-domain composition belongs there, not in sibling modules.
+builds networks and peerings. The [Azure test](../../../infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md)
+covered neither service. Keep cross-domain composition in that root.
 
 | Trace | Checkov | OPA and tests | Azure Policy and assignment | Gap and owner |
 | --- | --- | --- | --- | --- |
@@ -424,7 +458,7 @@ appropriate. All reviewers, outcomes and evidence remain unverified.
 | RT-OPEN-001 | Network and consumers agree requirements, contract, SLOs, region and owners. |
 | RT-OPEN-002 | Product behaviour, combinations, SKUs, limits and regional availability remain unverified for the intended context. The network owner verifies them. A person runs the source check. |
 | RT-OPEN-003 | Security and consumer complete the threat model, flow, certificate, WAF and failure tests, and accept residual risks. |
-| RT-OPEN-004 | Engineering, policy and operations establish the pattern, control lifecycle, deployment, tests, diagrams and separate gate evidence. |
+| RT-OPEN-004 | Engineering, policy and operations establish the pattern, control lifecycle, deployment, tests, deployment view and separate gate evidence. |
 | RT-OPEN-005 | Engineering verifies that the virtual network module, which turns default outbound access off, works for a gateway subnet. Unverified. |
 
 Drafting read the source guides, template, existing edge design, guardrails and
