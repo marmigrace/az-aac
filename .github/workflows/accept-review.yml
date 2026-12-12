@@ -14,7 +14,8 @@ on:
         # The list is the items still awaiting a review. If it lags, check.py warns.
         options:
           # BEGIN pending reviews (python scripts/pending_reviews.py --write)
-          - nothing-is-pending
+          - infra/terraform/modules/security/key-vault
+          - architecture/runbooks/key-vault.md
           # END pending reviews
       confirmed:
         description: "I have read it against its standard"
