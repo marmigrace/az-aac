@@ -1,35 +1,23 @@
 flowchart LR
-  users["External: users and makers"]
-  admins["External: platform administrators"]
-  subgraph saas["Trust boundary: Power Platform environment in one tenant and geography"]
-    runtime["Not in code: Dataverse plug-ins and supported connectors"]
-    other["Not in code: other connectors, controlled by connector policies"]
+  subgraph env["Power Platform environment"]
+    runtime["Supported connectors and Dataverse plug-ins"]
+    other["Connectors outside the supported list"]
   end
-  subgraph vnet["Trust boundary: adopter virtual networks"]
-    subnet1["Not in code: delegated subnet, first region"]
-    subnet2["Not in code: delegated subnet, second region where required"]
-    pe["External: private endpoints and private DNS"]
-    egress["External: egress control"]
+  policy["Azure enterprise policy"]
+  subgraph vnet["Azure virtual network in each required region"]
+    first["Delegated subnet"]
+    dns["DNS resolver"]
+    endpoint["Private endpoint"]
+    outbound["Approved outbound route"]
   end
-  policy["Not in code: enterprise policy in Azure subscription"]
-  backend["External: Azure services and APIs"]
-  public["External: public endpoints"]
-  telemetry["Optional: Application Insights"]
-  users -->|"use apps and flows"| runtime
-  admins -->|"manage environment and connector policies"| runtime
-  admins -->|"configure"| policy
-  policy -.->|"links delegation"| runtime
-  runtime -->|"outbound runtime calls"| subnet1
-  runtime -.->|"outbound runtime calls"| subnet2
-  subnet1 -->|"private path"| pe
-  subnet2 -.->|"private path"| pe
-  pe -->|"reach"| backend
-  subnet1 -->|"internet-bound calls"| egress
-  subnet2 -.->|"internet-bound calls"| egress
-  egress -->|"allowed destinations"| public
-  other -.->|"assumed to bypass delegated subnets"| public
-  runtime -.->|"export telemetry"| telemetry
-  classDef notincode stroke-width:4px
-  classDef external stroke-width:1px,stroke-dasharray:5 5
-  class runtime,other,subnet1,subnet2,policy notincode
-  class users,admins,pe,egress,backend,public,telemetry external
+  backend["Azure service"]
+  public["Allowed public destination"]
+  review["Separate connector and access review"]
+  policy -->|"Link environment"| runtime
+  runtime -->|"Outbound call"| first
+  first -->|"Resolve name"| dns
+  first -->|"Connect privately"| endpoint
+  endpoint -->|"Private Link"| backend
+  first -.->|"If permitted"| outbound
+  outbound -.->|"Public request"| public
+  other -->|"Verify actual route"| review

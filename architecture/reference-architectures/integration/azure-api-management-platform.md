@@ -192,21 +192,13 @@ monitoring. Implementation, exact policy execution, order and scope, network
 paths and product support are unverified. No baseline or target deployment is
 evidenced.
 
-**Diagram placeholders:** produce context and logical trust-boundary views for
-platform architects. Produce a deployment view only when placement is known.
-Follow the [diagram standard](../../diagrams/README.md). Show:
+In this example, a publisher maintains the API in API Management (APIM).
+A linked [API Center catalogue](azure-api-center-platform.md) helps developers
+find it. Applications send requests to the APIM gateway.
 
-- external consumers, API publishers and operators
-- the recommended APIM gateway, management interfaces and developer portal
-- backend APIs, identity, network and DNS, telemetry and governance
-- directional request, response, management and telemetry flows
-- consumer, gateway, backend, portal and administrator trust boundaries
-- unknown regions, and which elements are recommended or external
-- the optional AI control boundary from the
-  [AI gateway design](../ai/azure-ai-gateway-platform.md)
+![API publishers configure API Management. API Center receives catalogue updates, while client applications call the gateway and backend.](../../diagrams/api-management-discovery-runtime.drawio.svg)
 
-Do not depict a separate Azure AI gateway service or an unverified deployment.
-Editable source and render are missing.
+[Synchronisation](https://learn.microsoft.com/en-us/azure/api-center/synchronize-api-management-apis) copies metadata into the catalogue. The gateway applies the runtime policies, including any [AI gateway controls](../ai/azure-ai-gateway-platform.md). [Editable draw.io source](../../diagrams/api-management-discovery-runtime.drawio).
 
 ### Components, standards and interfaces
 
@@ -264,14 +256,17 @@ actual methods and versions.
 
 Sources: APM-S08, APM-S09 and APM-S11. Zones also depend on the region. For
 Standard v2 zones, the reliability and security pages say yes. The tier
-comparison page says no. Verify before you rely on it. Combining a private
-endpoint with injection is unverified here.
+comparison page says no. Verify before you rely on it. In classic Developer and Premium, choose
+either virtual network injection or an inbound private endpoint. An injected
+instance cannot use an inbound private endpoint in either internal or external
+mode. Standard v2 can combine an inbound private endpoint with outbound
+integration. [Private endpoint limitations](https://learn.microsoft.com/en-us/azure/api-management/private-endpoint).
 
 What the network terms mean:
 
 - **Private endpoint:** a private IP address for inbound calls to the managed
   gateway only. It gives the gateway no outbound path, and does not serve a
-  self-hosted gateway. You can disable public network access only after you
+  self-hosted or workspace gateway. You can disable public network access only after you
   configure one (APM-S09).
 - **Injection:** the instance or gateway sits in your virtual network. In
   classic internal mode its endpoints are reachable only from the network. In
@@ -545,8 +540,8 @@ On each deployed instance and published API, with the expected result:
 - [ ] A restore or redeployment exercise returns working APIs within the agreed
   RTO.
 
-No product tests, live Azure checks, control tests, formal review or rendered
-diagrams were run. The exact tested repository revision is unrecorded.
+The figure illustrates a proposed configuration. The product, network and
+recovery tests above still need deployment evidence and independent review.
 
 ## Open items
 

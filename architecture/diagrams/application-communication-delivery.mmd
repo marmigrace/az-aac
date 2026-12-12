@@ -1,0 +1,22 @@
+flowchart LR
+  subgraph workload["Application backends"]
+    hub["SignalR hub server"]
+    publisher["WebSocket publisher"]
+    sender["Push notification sender"]
+  end
+  subgraph services["Azure services"]
+    signal["Azure SignalR Service"]
+    web["Azure Web PubSub"]
+    push["Azure Notification Hubs"]
+  end
+  pns["External push provider"]
+  client["Connected SignalR client"]
+  socket["Connected WebSocket client"]
+  device["Registered device"]
+  hub -->|"Send update"| signal
+  signal -->|"Deliver over connection"| client
+  publisher -->|"Publish message"| web
+  web -->|"Deliver over connection"| socket
+  sender -->|"Target registrations"| push
+  push -->|"Submit notification"| pns
+  pns -->|"Attempt delivery"| device

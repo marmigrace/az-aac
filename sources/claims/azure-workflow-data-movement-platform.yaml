@@ -276,3 +276,11 @@ claims:
   claim: App Service Environment hosting has optional zone redundancy.
   url: https://learn.microsoft.com/en-us/azure/reliability/reliability-logic-apps
   quote: For Standard workflows that have the App Service Environment hosting option, you can optionally enable zone redundancy.
+- id: C70
+  claim: A supported binary copy resumes at the file boundary.
+  url: https://learn.microsoft.com/azure/data-factory/copy-activity-overview
+  quote: "Resume happens at file level."
+- id: C71
+  claim: A non-binary Copy activity starts over when rerun.
+  url: https://learn.microsoft.com/azure/data-factory/copy-activity-overview
+  quote: "For other scenarios than binary file copy, copy activity rerun starts from the beginning."

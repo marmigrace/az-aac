@@ -105,9 +105,10 @@ These points can lose data, block access, add cost or be hard to reverse.
   Explicit settings are kept. A tenant that turned it off stays off, and deleted
   items are then not retained ([item recovery][item]). Check your tenant now. A
   deletion found after a weekend can already be permanent at three days.
-- **SQL databases.** Deleting a workspace deletes its SQL databases, and they
-  cannot be recovered ([SQL database backup][sql-backup]). Do not rely on
-  workspace retention for them (FB-OPEN-014).
+- **SQL databases.** Fabric lists recovery of a deleted SQL database item in
+  a retained workspace as [preview][retention]. The [SQL backup guide][sql-backup]
+  warns that deleting the workspace loses its databases. Keep an independent
+  recovery copy and rehearse both cases separately (FB-OPEN-014).
 - **OneLake files.** Soft delete keeps deleted files for seven days by default.
   Workspace admins can turn it off or change the period
   ([OneLake recovery][onelake-dr]).
@@ -190,29 +191,29 @@ FB-D records below are local recommendations, not architecture decision records
 ### Topology and flows
 
 [Editable source](../../diagrams/fabric-platform-logical.mmd). Recommended
-logical view, version 0.3, 2026-12-08. Owner TBD. Not rendered or visually
-reviewed. Generic shapes.
+logical view, version 0.3, 2026-12-08. The view separates access to the
+workspace from access to its data sources. Test both paths before onboarding.
 
 ```mermaid
 flowchart LR
-  users["External: engineers, analysts and report consumers"]
-  admins["External: tenant and platform administrators"]
-  pipeline["External: deployment pipeline and Git repository"]
-  entra["External: Microsoft Entra ID"]
-  sources["External: data sources"]
-  subgraph client["Recommended: client virtual network"]
-    pe["Recommended: private endpoint and private DNS"]
+  users["engineers, analysts and report consumers"]
+  admins["tenant and platform administrators"]
+  pipeline["deployment pipeline and Git repository"]
+  entra["Microsoft Entra ID"]
+  sources["data sources"]
+  subgraph client["client virtual network"]
+    pe["private endpoint and private DNS"]
   end
   subgraph tenant["Trust boundary: Microsoft Fabric tenant (SaaS)"]
-    subgraph ws["Recommended: workspace per data product and environment"]
-      items["Recommended: items such as lakehouse, warehouse and reports"]
-      onelake["Recommended: OneLake data"]
+    subgraph ws["workspace per data product and environment"]
+      items["items such as lakehouse, warehouse and reports"]
+      onelake["OneLake data"]
     end
-    egress["Recommended: outbound access protection with approved exceptions"]
+    egress["outbound access protection with approved exceptions"]
   end
   gateway["Where needed: virtual network data gateway"]
-  capacity["Recommended: F capacity in an Azure subscription"]
-  logs["External: activity log export and alerting"]
+  capacity["F capacity in an Azure subscription"]
+  logs["activity log export and alerting"]
 
   users -->|"sign in and use"| pe
   admins -->|"tenant and workspace settings"| pe
@@ -221,9 +222,9 @@ flowchart LR
   admins -->|"manage capacity"| capacity
   entra -.->|"authentication"| tenant
   items -->|"outbound requests"| egress
-  egress -->|"approved connections"| sources
+  egress -->|"Approved access"| sources
   egress -->|"approved gateway connections"| gateway
-  gateway --> sources
+  gateway -->|"Read data"| sources
   items -->|"read and write"| onelake
   capacity -.->|"compute for assigned workspaces"| ws
   tenant -.->|"activity and capacity signals"| logs
@@ -382,7 +383,7 @@ signals allow.
 | Secondary region and failover | The secondary region follows Azure pairing and cannot be changed. Replication is asynchronous and file level, so failover can lose data and leave files inconsistent ([OneLake recovery][onelake-dr]). Microsoft initiates failover, and the portal is unavailable until it finishes ([reliability][reliability]). | Check residency of the pair. Plan reconciliation. |
 | KQL databases and query sets | Data is outside OneLake and needs a separate recovery approach ([reliability][reliability]). | Design and test it per workload. |
 | Warehouse | System restore points every eight hours while active and capacity is not paused. Eight-hour RPO ([warehouse restore][wh-restore]). Data history 30 days by default, 1 to 120 days ([data retention][wh-retention]). | Take a restore point before risky changes. |
-| SQL database | Point-in-time restore within seven days by default, up to 35 days. Restore only from a live database and only into the same workspace. No geo-replicated backups ([SQL database backup][sql-backup]). | Set retention to the agreed need. Design a separate copy for workspace or region loss. |
+| SQL database | [Point-in-time restore](https://learn.microsoft.com/fabric/database/sql/restore) creates a new database in the same workspace. The [backup window][sql-backup] defaults to seven days and supports up to 35. Backups stay in one region. | Keep the source database live until restore completes. Deleting it cancels the restore. Validate the recovered data and redirect clients to the new database. |
 | Recovered items | Shared item permissions are not restored. A Git sync can re-create a soft-deleted item without its data ([retention and recovery][retention]). | Recover from the recycle bin before syncing. Share again. |
 | Definitions and code | Git integration captures item definitions, not data ([Git capture][git-data]). It ignores [unsupported items][git], and some supported items are in preview. Lakehouse tables and files are not versioned in Git ([lakehouse Git][lh-git]). | Commit often. Protect data separately. |
 
@@ -600,7 +601,7 @@ Keep the test result, settings export or record as evidence for each item.
 | FB-OPEN-011 | Choose workspace, item recovery and OneLake retention periods, and set them. | Platform | Open |
 | FB-OPEN-012 | Decide capacity overage and surge protection settings, and their cost limit. | Platform and finance | Open |
 | FB-OPEN-013 | Decide where the pipeline runner sits, verify deployment and Git under private link, and test how administrators regain access if the link or DNS fails. | Engineering and network | Open |
-| FB-OPEN-014 | Confirm SQL database loss on workspace deletion. The backup page may predate current workspace retention guidance. | Evidence verifier and data owners | Open |
+| FB-OPEN-014 | Test SQL item recovery in a disposable workspace. Separately rehearse recovery from an independent copy after workspace loss. Record the recovered rows, permissions and elapsed time. | Evidence verifier and data owners | Open |
 
 ## Related artefacts and sources
 

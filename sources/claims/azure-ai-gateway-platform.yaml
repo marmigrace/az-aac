@@ -112,3 +112,15 @@ claims:
     claim: "Premium v2 supports virtual network injection."
     url: https://learn.microsoft.com/azure/api-management/api-management-key-concepts
     quote: "Premium v2 also supports virtual network injection"
+  - id: C28
+    claim: "Within a gateway, a counter key shares a counter across policy scopes."
+    url: https://learn.microsoft.com/azure/api-management/llm-token-limit-policy
+    quote: "The counter is updated at all scopes at which the policy is configured with that key value."
+  - id: C29
+    claim: "On v2 tiers, use the same tokens-per-minute value when reusing a counter key across scopes."
+    url: https://learn.microsoft.com/azure/api-management/llm-token-limit-policy
+    quote: "Inconsistent values can cause unpredictable behavior."
+  - id: C30
+    claim: "For streaming responses the policy estimates prompt and completion token counts."
+    url: https://learn.microsoft.com/azure/api-management/llm-token-limit-policy
+    quote: "Completion tokens are also estimated when responses are streamed."

@@ -151,60 +151,40 @@ supplied.
 
 ### Topology and flows
 
-**Power Platform calling Azure, logical view.** Maturity: guidance, not
-deployed. Version 0.1, 2026-12-08. Owner unverified.
-[Source](../../diagrams/power-platform-azure-integration-logical.mmd). No render
-has been visually inspected.
+This view shows one regional network. Repeat the checks in each required
+region. The DNS resolver supplies an address. The application connects to
+the private endpoint or, where permitted, uses the dotted outbound path.
 
 ```mermaid
 flowchart LR
-  users["External: users and makers"]
-  admins["External: platform administrators"]
-  subgraph saas["Trust boundary: Power Platform environment in one tenant and geography"]
-    runtime["Not in code: Dataverse plug-ins and supported connectors"]
-    other["Not in code: other connectors, controlled by connector policies"]
+  subgraph env["Power Platform environment"]
+    runtime["Supported connectors and Dataverse plug-ins"]
+    other["Connectors outside the supported list"]
   end
-  subgraph vnet["Trust boundary: adopter virtual networks"]
-    subnet1["Not in code: delegated subnet, first region"]
-    subnet2["Not in code: delegated subnet, second region where required"]
-    pe["External: private endpoints and private DNS"]
-    egress["External: egress control"]
+  policy["Azure enterprise policy"]
+  subgraph vnet["Azure virtual network in each required region"]
+    first["Delegated subnet"]
+    dns["DNS resolver"]
+    endpoint["Private endpoint"]
+    outbound["Approved outbound route"]
   end
-  policy["Not in code: enterprise policy in Azure subscription"]
-  backend["External: Azure services and APIs"]
-  public["External: public endpoints"]
-  telemetry["Optional: Application Insights"]
-  users -->|"use apps and flows"| runtime
-  admins -->|"manage environment and connector policies"| runtime
-  admins -->|"configure"| policy
-  policy -.->|"links delegation"| runtime
-  runtime -->|"outbound runtime calls"| subnet1
-  runtime -.->|"outbound runtime calls"| subnet2
-  subnet1 -->|"private path"| pe
-  subnet2 -.->|"private path"| pe
-  pe -->|"reach"| backend
-  subnet1 -->|"internet-bound calls"| egress
-  subnet2 -.->|"internet-bound calls"| egress
-  egress -->|"allowed destinations"| public
-  other -.->|"assumed to bypass delegated subnets"| public
-  runtime -.->|"export telemetry"| telemetry
-  classDef notincode stroke-width:4px
-  classDef external stroke-width:1px,stroke-dasharray:5 5
-  class runtime,other,subnet1,subnet2,policy notincode
-  class users,admins,pe,egress,backend,public,telemetry external
+  backend["Azure service"]
+  public["Allowed public destination"]
+  review["Separate connector and access review"]
+  policy -->|"Link environment"| runtime
+  runtime -->|"Outbound call"| first
+  first -->|"Resolve name"| dns
+  first -->|"Connect privately"| endpoint
+  endpoint -->|"Private Link"| backend
+  first -.->|"If permitted"| outbound
+  outbound -.->|"Public request"| public
+  other -->|"Verify actual route"| review
 ```
 
-Text view:
-
-- Users run apps and flows in an environment.
-- Plug-ins and supported connectors make outbound calls through delegated
-  subnets. The calls reach private endpoints, or public endpoints through
-  controlled egress (outbound traffic).
-- Other connectors are assumed not to use the delegated subnets. Only connector
-  policies (PP-D2) are relied on to control them.
-- Administrators manage environments, connector policies and the Azure
-  enterprise policy.
-- Telemetry export is optional.
+The enterprise policy links the environment to its delegated network.
+Supported runtime calls use that network. For each other connector, check
+which route it actually uses and apply the appropriate connector and
+destination controls. [Editable source](../../diagrams/power-platform-azure-integration-logical.mmd).
 
 Virtual network support
 [manages outbound runtime traffic](https://learn.microsoft.com/power-platform/admin/vnet-support-overview).
@@ -337,10 +317,17 @@ Access controls to assess for PP-D14:
   drill targets. Add five reserved addresses per subnet.
 - **Regions.** Look up the environment's region and its
   [supported Azure regions](https://learn.microsoft.com/power-platform/admin/vnet-support-overview).
-  Where the geography has two or more supported regions,
-  [two virtual networks in different regions are needed](https://learn.microsoft.com/power-platform/admin/vnet-support-setup-configure),
+  If Microsoft lists several pairs, use the specific pair mapped to the
+  environment. Where two regions are required,
+  [create a virtual network in each](https://learn.microsoft.com/power-platform/admin/vnet-support-setup-configure),
   for non-production environments too. Both subnets then need
   [the same number of available addresses](https://learn.microsoft.com/power-platform/admin/vnet-support-setup-configure).
+- **DNS changes.** A change to the virtual network's DNS server address affects
+  every environment linked to the policy. Schedule the outage, unlink all
+  affected environments, change the address and
+  [wait 30 minutes for propagation](https://learn.microsoft.com/power-platform/admin/vnet-support-overview)
+  before re-enabling subnet injection. Verify name resolution and connectivity
+  from a supported connector in each affected environment.
 - **Mapping.** One enterprise policy
   [can serve several environments](https://learn.microsoft.com/power-platform/admin/vnet-support-overview),
   but a subnet cannot be reused across policies.
@@ -376,8 +363,10 @@ unverified. Rehearse in non-production first.
    person. Confirm they can see it.
 5. Platform administrator: schedule the outage window, then link the environment
    to the policy. Confirm the environment **History** shows **Succeeded**.
-6. Network and service owners: test DNS resolution, each approved connector path,
-   and that public access is denied. Record the results.
+6. Network and service owners: test DNS resolution and each approved connector
+   path. Confirm a private-only target refuses public access. Where public
+   egress is required, test an allowed destination and a denied one. Record
+   the results for each delegated network.
 
 To remove the link, see [Network link removal](#operating-model-and-consumer-lifecycle).
 

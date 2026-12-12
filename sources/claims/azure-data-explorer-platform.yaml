@@ -448,6 +448,18 @@ claims:
     claim: 'Resources inherit a lock applied at a parent scope.'
     url: https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources
     quote: "When you apply a lock at a parent scope, all resources within that scope inherit the same lock."
+  - id: C113
+    claim: "Historical data needs a separate export."
+    url: https://learn.microsoft.com/kusto/management/data-export/continuous-data-export?view=azure-data-explorer
+    quote: "Continuous export starts exporting data only from the point of its creation."
+  - id: C114
+    claim: "A failed write can leave corrupt files outside the successful export list."
+    url: https://learn.microsoft.com/kusto/management/data-export/continuous-data-export?view=azure-data-explorer
+    quote: "If a write operation was aborted before completion, the external table might contain corrupted files."
+  - id: C115
+    claim: "The managed identity for key access cannot cross directories."
+    url: https://learn.microsoft.com/azure/data-explorer/security
+    quote: "Managed identities don't support cross-directory scenarios."
 unverified:
   - "SLA percentage."
   - "Prices."

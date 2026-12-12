@@ -149,31 +149,33 @@ answers where data, queries and management cross trust boundaries. Editable
 source:
 [data-explorer-platform-logical.mmd](../../diagrams/data-explorer-platform-logical.mmd).
 Solid arrows are primary flows. Dotted arrows are supporting or optional flows.
-The diagram has not been rendered or visually inspected, and shows no deployed
-component.
+The diagram shows the proposed design. The adopting team still needs to test these paths.
 
 ```mermaid
 flowchart LR
-  sources["External: event sources and pipelines"]
-  hubs["Optional: Event Hubs data connection source"]
-  consumers["External: query consumers and applications"]
-  operators["External: operators and deployment pipeline"]
-  entra["External: Microsoft Entra ID"]
-  pe["Recommended: private endpoint and private DNS"]
+  sources["event sources and pipelines"]
+  hubs["Event Hubs data connection source"]
+  consumers["query consumers and applications"]
+  operators["operators and deployment pipeline"]
+  entra["Microsoft Entra ID"]
+  pe["private endpoint and private DNS"]
   subgraph cluster["Trust boundary: Data Explorer cluster, one region"]
     ingest["Ingestion: queued, or optional streaming"]
-    db["Recommended: databases, roles and retention policy"]
+    db["databases, roles and retention policy"]
     query["Query and command endpoint"]
+    identity["Cluster managed identity"]
+    diag["Cluster diagnostic setting"]
   end
-  keys["Optional: customer-managed key in Key Vault"]
-  logs["External: Azure Monitor and alerts"]
-  second["Optional: second cluster in a paired region, with its own private endpoint and DNS"]
-  outbound["To prove: approved outbound path from the cluster"]
+  keys["Customer-managed key in Key Vault"]
+  logs["Azure Monitor and alerts"]
+  copy["Protected recovery storage"]
+  second["Recovery cluster with private endpoint and DNS"]
+  outbound["Outbound access to verify"]
 
   sources -->|"send data"| pe
   ingest -.->|"reach restricted source"| outbound
   outbound -.->|"access approved by source owner"| hubs
-  hubs -->|"data connection, managed identity"| ingest
+  hubs -.->|"Events"| ingest
   sources -.->|"publish events"| hubs
   sources -.->|"parallel ingestion"| second
   hubs -.->|"own data connection and consumer group"| second
@@ -185,9 +187,10 @@ flowchart LR
   pe -->|"private connection"| query
   ingest -->|"write"| db
   query -->|"read and manage"| db
-  entra -.->|"authentication"| cluster
-  keys -.->|"data encryption key"| cluster
-  cluster -.->|"metrics and diagnostic logs"| logs
+  consumers -->|"Sign in"| entra
+  identity -.->|"Wrap or unwrap key"| keys
+  db -.->|"Export history and new records"| copy
+  diag -->|"Diagnostic logs"| logs
 ```
 
 Text view:
@@ -363,7 +366,8 @@ Decide on double encryption at creation.
 Use a customer-managed key only for a documented need (GR-002). These apply
 ([security](https://learn.microsoft.com/azure/data-explorer/security)):
 
-- The key vault must be in the cluster's region.
+- Keep the vault in the cluster's region and Microsoft Entra directory.
+  The cluster's managed identity cannot use a key across directories.
 - The key vault must have soft delete and purge protection ("Do Not Purge")
   enabled.
 - The identity used for key access needs the Get, Unwrap Key and Wrap Key
@@ -422,6 +426,14 @@ separately protected storage, which cluster administrators cannot delete
 (DX-OPEN-006). The data owner names who holds the authoritative copy, how long
 it is kept and who proves it can be loaded. See the
 [Blob Storage standard](../../standards/blob-storage.md).
+
+[Continuous export](https://learn.microsoft.com/kusto/management/data-export/continuous-data-export?view=azure-data-explorer)
+starts with new records. Export older rows separately through the job's
+`StartCursor` so the two exports meet at the same boundary. Keep a list of the
+historical files and the files that the continuous export job reports as successful.
+An interrupted write can leave duplicate or incomplete files in storage.
+Rebuild from the verified list and reconcile record counts and keys on both
+sides of the boundary before relying on the copy.
 
 **Accidental table drop.** Set recoverability to enabled in the retention policy
 before you need it. A database admin can then undo the drop
