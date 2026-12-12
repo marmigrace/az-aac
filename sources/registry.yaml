@@ -34,6 +34,231 @@ sources:
       - architecture/runbooks/managed-identity.md
       - architecture/standards/managed-identity.md
       - architecture/standards/managed-identity.yaml
+  - url: "https://learn.microsoft.com/azure/azure-monitor/data-collection/diagnostic-settings"
+    approved_by: Marmi
+    approved_on: "2026-12-12"
+    review_by: "2027-06-12"
+    cited_in:
+      - architecture/standards/log-analytics.md
+      - architecture/standards/log-analytics.yaml
+      - architecture/patterns/integration/private-event-hubs.md
+      - architecture/patterns/management/central-monitoring.md
+      - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
+      - architecture/reference-architectures/integration/azure-event-hubs-streaming-platform.md
+      - architecture/reference-architectures/management/azure-monitor-platform.md
+      - architecture/runbooks/event-hubs.md
+      - architecture/standards/event-hubs.md
+      - architecture/runbooks/azure-monitor.md
+      - architecture/standards/azure-monitor.yaml
+  - url: "https://learn.microsoft.com/azure/azure-monitor/fundamentals/activity-log"
+    approved_by: Marmi
+    approved_on: "2026-12-12"
+    review_by: "2027-06-12"
+    cited_in:
+      - architecture/reference-architectures/data/azure-data-explorer-platform.md
+      - architecture/reference-architectures/governance/azure-cost-management-allocation-platform.md
+      - architecture/reference-architectures/governance/azure-policy-governance-platform.md
+      - architecture/reference-architectures/governance/management-groups-subscriptions-platform.md
+      - architecture/reference-architectures/integration/azure-api-center-platform.md
+      - architecture/reference-architectures/management/arm-bicep-deployment-platform.md
+      - architecture/reference-architectures/management/azure-automation-platform.md
+      - architecture/reference-architectures/management/azure-chaos-studio-platform.md
+      - architecture/patterns/security/user-assigned-managed-identity.md
+      - architecture/runbooks/managed-identity.md
+      - architecture/standards/managed-identity.md
+      - architecture/standards/managed-identity.yaml
+  - url: "https://learn.microsoft.com/azure/azure-resource-manager/management/azure-subscription-service-limits"
+    approved_by: Marmi
+    approved_on: "2026-12-12"
+    review_by: "2027-06-12"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/patterns/networking/hub-spoke-platform.md
+      - architecture/patterns/security/private-key-vault.md
+      - architecture/reference-architectures/data/azure-data-explorer-platform.md
+      - architecture/reference-architectures/integration/azure-api-center-platform.md
+      - architecture/reference-architectures/management/arm-bicep-deployment-platform.md
+      - architecture/reference-architectures/management/azure-automation-platform.md
+      - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
+      - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
+      - architecture/reference-architectures/networking/hub-spoke-platform.md
+      - architecture/reference-architectures/networking/virtual-wan-platform.md
+      - architecture/runbooks/hub-spoke-platform.md
+      - architecture/standards/hub-spoke-platform.yaml
+  - url: "https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources"
+    approved_by: Marmi
+    approved_on: "2026-12-12"
+    review_by: "2027-06-12"
+    cited_in:
+      - architecture/patterns/security/user-assigned-managed-identity.md
+      - architecture/standards/log-analytics.md
+      - architecture/standards/log-analytics.yaml
+      - architecture/reference-architectures/data/azure-data-explorer-platform.md
+      - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
+      - architecture/reference-architectures/data/azure-elastic-san-platform.md
+      - architecture/reference-architectures/data/azure-managed-disks-platform.md
+      - architecture/reference-architectures/data/azure-netapp-files-platform.md
+      - architecture/reference-architectures/data/azure-sql-platform.md
+      - architecture/reference-architectures/management/arm-bicep-deployment-platform.md
+      - architecture/reference-architectures/management/network-watcher-platform.md
+      - architecture/reference-architectures/networking/ddos-protection-platform.md
+      - architecture/runbooks/event-hubs.md
+      - architecture/standards/api-management.md
+      - architecture/standards/azure-sql.md
+      - architecture/standards/azure-sql.yaml
+      - architecture/standards/event-hubs.md
+      - architecture/standards/key-vault.md
+      - architecture/standards/managed-identity.md
+      - architecture/standards/managed-identity.yaml
+      - architecture/standards/service-bus.md
+      - infra/terraform/modules/containers/container-registry/README.md
+  - url: "https://learn.microsoft.com/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging"
+    approved_by: Marmi
+    approved_on: "2026-12-12"
+    review_by: "2027-06-12"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/standards/aks.md
+      - architecture/standards/blob-storage.md
+      - architecture/standards/container-registry.md
+      - architecture/standards/event-hubs.md
+      - architecture/standards/key-vault.md
+      - architecture/standards/log-analytics.md
+      - architecture/standards/log-analytics.yaml
+      - architecture/standards/managed-identity.md
+      - architecture/standards/managed-identity.yaml
+      - architecture/standards/service-bus.md
+      - architecture/standards/virtual-network.md
+  - url: "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
+    approved_by: Marmi
+    approved_on: "2026-12-12"
+    review_by: "2027-06-12"
+    checked_on: 2026-12-08
+    cited_in:
+      - architecture/pattern-catalogue.md
+      - architecture/patterns/containers/private-acr.md
+      - architecture/patterns/networking/privatelink-standard.md
+      - architecture/reference-architectures/ai/azure-ai-services-platform.md
+      - architecture/reference-architectures/ai/microsoft-foundry-platform.md
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+      - architecture/reference-architectures/data/azure-container-storage-platform.md
+      - architecture/reference-architectures/data/azure-data-explorer-platform.md
+      - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
+      - architecture/reference-architectures/data/azure-database-for-mysql-platform.md
+      - architecture/reference-architectures/data/azure-elastic-san-platform.md
+      - architecture/reference-architectures/data/azure-files-platform.md
+      - architecture/reference-architectures/data/azure-managed-redis-platform.md
+      - architecture/reference-architectures/integration/azure-app-configuration-platform.md
+      - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
+      - architecture/reference-architectures/networking/private-service-connectivity-platform.md
+      - architecture/standards/all-resources/GR-001-network-isolation.md
+      - architecture/standards/decisions/0001-hub-spoke-private-link-networking.md
+      - infra/terraform/modules/security/key-vault/README.md
+  - url: "https://learn.microsoft.com/azure/virtual-network/ip-services/default-outbound-access"
+    approved_by: Marmi
+    approved_on: "2026-12-12"
+    review_by: "2027-06-12"
+    cited_in:
+      - architecture/patterns/networking/virtual-network.md
+      - architecture/reference-architectures/compute/azure-devtest-labs-platform.md
+      - architecture/reference-architectures/compute/azure-virtual-desktop-platform.md
+      - architecture/reference-architectures/compute/azure-virtual-machine-platform.md
+      - architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
+      - architecture/reference-architectures/management/azure-chaos-studio-platform.md
+      - architecture/reference-architectures/management/network-watcher-platform.md
+      - architecture/reference-architectures/networking/azure-bastion-platform.md
+      - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
+      - architecture/reference-architectures/networking/hub-spoke-platform.md
+      - architecture/reference-architectures/networking/nat-gateway-platform.md
+      - architecture/reference-architectures/networking/network-security-inspection-platform.md
+      - architecture/reference-architectures/networking/regional-traffic-management-platform.md
+      - architecture/runbooks/virtual-network.md
+      - architecture/standards/virtual-network.md
+      - architecture/workload-designs/virtual-network-sample.md
+      - infra/policy-as-code/VNet.md
+      - infra/terraform/examples/virtual-network/README.md
+      - infra/terraform/modules/networking/virtual-network/README.md
+  - url: "https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview"
+    approved_by: Marmi
+    approved_on: "2026-12-12"
+    review_by: "2027-06-12"
+    cited_in:
+      - architecture/pattern-catalogue.md
+      - architecture/patterns/networking/hub-spoke-platform.md
+      - architecture/patterns/networking/virtual-network.md
+      - architecture/reference-architectures/compute/azure-devtest-labs-platform.md
+      - architecture/reference-architectures/data/azure-elastic-san-platform.md
+      - architecture/reference-architectures/data/azure-netapp-files-platform.md
+      - architecture/reference-architectures/networking/azure-bastion-platform.md
+      - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
+      - architecture/reference-architectures/networking/hub-spoke-platform.md
+      - architecture/reference-architectures/networking/nat-gateway-platform.md
+      - architecture/reference-architectures/networking/network-security-inspection-platform.md
+      - architecture/runbooks/virtual-network.md
+      - architecture/standards/hub-spoke-platform.yaml
+  - url: "https://learn.microsoft.com/azure/well-architected/pillars"
+    approved_by: Marmi
+    approved_on: "2026-12-12"
+    review_by: "2027-06-12"
+    cited_in:
+      - .claude/skills/azure-technology-reference-architecture/SKILL.md
+      - architecture/patterns/networking/virtual-network.md
+      - architecture/reference-architectures/ai/azure-ai-gateway-platform.md
+      - architecture/reference-architectures/ai/azure-ai-search-platform.md
+      - architecture/reference-architectures/ai/azure-ai-services-platform.md
+      - architecture/reference-architectures/ai/microsoft-foundry-platform.md
+      - architecture/reference-architectures/compute/azure-arc-enabled-servers-platform.md
+      - architecture/reference-architectures/compute/azure-virtual-desktop-platform.md
+      - architecture/reference-architectures/compute/azure-virtual-machine-platform.md
+      - architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
+      - architecture/reference-architectures/containers/azure-container-apps-platform.md
+      - architecture/reference-architectures/containers/azure-container-instances-platform.md
+      - architecture/reference-architectures/containers/azure-container-registry-platform.md
+      - architecture/reference-architectures/containers/azure-kubernetes-service-platform.md
+      - architecture/reference-architectures/containers/private-acr-image-release.md
+      - architecture/reference-architectures/data/azure-blob-storage-platform.md
+      - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
+      - architecture/reference-architectures/data/azure-database-migration-service-platform.md
+      - architecture/reference-architectures/data/azure-files-platform.md
+      - architecture/reference-architectures/data/azure-sql-platform.md
+      - architecture/reference-architectures/data/microsoft-fabric-platform.md
+      - architecture/reference-architectures/data/selection-platform-common.md
+      - architecture/reference-architectures/data/sql-server-enabled-by-azure-arc-platform.md
+      - architecture/reference-architectures/governance/azure-cost-management-allocation-platform.md
+      - architecture/reference-architectures/governance/azure-policy-governance-platform.md
+      - architecture/reference-architectures/integration/azure-api-management-platform.md
+      - architecture/reference-architectures/integration/azure-event-hubs-streaming-platform.md
+      - architecture/reference-architectures/integration/azure-service-bus-messaging-platform.md
+      - architecture/reference-architectures/integration/power-platform-azure-integration-platform.md
+      - architecture/reference-architectures/management/azure-backup-platform.md
+      - architecture/reference-architectures/management/azure-monitor-platform.md
+      - architecture/reference-architectures/management/azure-site-recovery-platform.md
+      - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
+      - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
+      - architecture/reference-architectures/networking/hybrid-connectivity-platform.md
+      - architecture/reference-architectures/networking/network-security-inspection-platform.md
+      - architecture/reference-architectures/security/cloud-security-posture-threat-protection-platform.md
+      - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+      - template/reference-architecture-template.md
+  - url: "https://learn.microsoft.com/azure/well-architected/security/identity-access"
+    approved_by: Marmi
+    approved_on: "2026-12-12"
+    review_by: "2027-06-12"
+    cited_in:
+      - architecture/pattern-catalogue.md
+      - architecture/reference-architectures/data/selection-platform-common.md
+      - architecture/reference-architectures/security/platform-identity-access.md
+      - architecture/standards/aks.md
+      - architecture/standards/api-management.md
+      - architecture/standards/azure-sql.md
+      - architecture/standards/blob-storage.md
+      - architecture/standards/container-apps.md
+      - architecture/standards/container-registry.md
+      - architecture/standards/decisions/README.md
+      - architecture/standards/event-hubs.md
+      - architecture/standards/key-vault.md
+      - architecture/standards/postgresql.md
+      - architecture/standards/service-bus.md
 candidates:
   - url: "https://azure.github.io/AppService/2025/04/01/Docker-compose-migration.html"
     cited_in:
@@ -882,33 +1107,6 @@ candidates:
   - url: "https://learn.microsoft.com/azure/azure-monitor/app/opentelemetry-sampling"
     cited_in:
       - architecture/reference-architectures/compute/azure-functions-platform.md
-  - url: "https://learn.microsoft.com/azure/azure-monitor/data-collection/diagnostic-settings"
-    cited_in:
-      - architecture/standards/log-analytics.md
-      - architecture/standards/log-analytics.yaml
-      - architecture/patterns/integration/private-event-hubs.md
-      - architecture/patterns/management/central-monitoring.md
-      - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
-      - architecture/reference-architectures/integration/azure-event-hubs-streaming-platform.md
-      - architecture/reference-architectures/management/azure-monitor-platform.md
-      - architecture/runbooks/event-hubs.md
-      - architecture/standards/event-hubs.md
-      - architecture/runbooks/azure-monitor.md
-      - architecture/standards/azure-monitor.yaml
-  - url: "https://learn.microsoft.com/azure/azure-monitor/fundamentals/activity-log"
-    cited_in:
-      - architecture/reference-architectures/data/azure-data-explorer-platform.md
-      - architecture/reference-architectures/governance/azure-cost-management-allocation-platform.md
-      - architecture/reference-architectures/governance/azure-policy-governance-platform.md
-      - architecture/reference-architectures/governance/management-groups-subscriptions-platform.md
-      - architecture/reference-architectures/integration/azure-api-center-platform.md
-      - architecture/reference-architectures/management/arm-bicep-deployment-platform.md
-      - architecture/reference-architectures/management/azure-automation-platform.md
-      - architecture/reference-architectures/management/azure-chaos-studio-platform.md
-      - architecture/patterns/security/user-assigned-managed-identity.md
-      - architecture/runbooks/managed-identity.md
-      - architecture/standards/managed-identity.md
-      - architecture/standards/managed-identity.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/fundamentals/cost-usage"
     cited_in:
       - architecture/standards/log-analytics.md
@@ -1211,21 +1409,6 @@ candidates:
   - url: "https://learn.microsoft.com/azure/azure-resource-manager/bicep/scenarios-secrets"
     cited_in:
       - architecture/reference-architectures/management/arm-bicep-deployment-platform.md
-  - url: "https://learn.microsoft.com/azure/azure-resource-manager/management/azure-subscription-service-limits"
-    checked_on: 2026-12-08
-    cited_in:
-      - architecture/patterns/networking/hub-spoke-platform.md
-      - architecture/patterns/security/private-key-vault.md
-      - architecture/reference-architectures/data/azure-data-explorer-platform.md
-      - architecture/reference-architectures/integration/azure-api-center-platform.md
-      - architecture/reference-architectures/management/arm-bicep-deployment-platform.md
-      - architecture/reference-architectures/management/azure-automation-platform.md
-      - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
-      - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
-      - architecture/reference-architectures/networking/hub-spoke-platform.md
-      - architecture/reference-architectures/networking/virtual-wan-platform.md
-      - architecture/runbooks/hub-spoke-platform.md
-      - architecture/standards/hub-spoke-platform.yaml
   - url: "https://learn.microsoft.com/azure/azure-resource-manager/management/create-private-link-access-portal"
     cited_in:
       - architecture/reference-architectures/integration/azure-app-configuration-platform.md
@@ -1233,30 +1416,6 @@ candidates:
   - url: "https://learn.microsoft.com/azure/azure-resource-manager/management/delete-resource-group"
     cited_in:
       - architecture/runbooks/event-hubs.md
-  - url: "https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources"
-    cited_in:
-      - architecture/patterns/security/user-assigned-managed-identity.md
-      - architecture/standards/log-analytics.md
-      - architecture/standards/log-analytics.yaml
-      - architecture/reference-architectures/data/azure-data-explorer-platform.md
-      - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
-      - architecture/reference-architectures/data/azure-elastic-san-platform.md
-      - architecture/reference-architectures/data/azure-managed-disks-platform.md
-      - architecture/reference-architectures/data/azure-netapp-files-platform.md
-      - architecture/reference-architectures/data/azure-sql-platform.md
-      - architecture/reference-architectures/management/arm-bicep-deployment-platform.md
-      - architecture/reference-architectures/management/network-watcher-platform.md
-      - architecture/reference-architectures/networking/ddos-protection-platform.md
-      - architecture/runbooks/event-hubs.md
-      - architecture/standards/api-management.md
-      - architecture/standards/azure-sql.md
-      - architecture/standards/azure-sql.yaml
-      - architecture/standards/event-hubs.md
-      - architecture/standards/key-vault.md
-      - architecture/standards/managed-identity.md
-      - architecture/standards/managed-identity.yaml
-      - architecture/standards/service-bus.md
-      - infra/terraform/modules/containers/container-registry/README.md
   - url: "https://learn.microsoft.com/azure/azure-resource-manager/management/monitor-resource-manager"
     cited_in:
       - architecture/reference-architectures/management/arm-bicep-deployment-platform.md
@@ -1823,20 +1982,6 @@ candidates:
   - url: "https://learn.microsoft.com/azure/cloud-adoption-framework/ready/azure-best-practices/resource-naming"
     cited_in:
       - architecture/naming-convention.md
-  - url: "https://learn.microsoft.com/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging"
-    checked_on: 2026-12-08
-    cited_in:
-      - architecture/standards/aks.md
-      - architecture/standards/blob-storage.md
-      - architecture/standards/container-registry.md
-      - architecture/standards/event-hubs.md
-      - architecture/standards/key-vault.md
-      - architecture/standards/log-analytics.md
-      - architecture/standards/log-analytics.yaml
-      - architecture/standards/managed-identity.md
-      - architecture/standards/managed-identity.yaml
-      - architecture/standards/service-bus.md
-      - architecture/standards/virtual-network.md
   - url: "https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone"
     cited_in:
       - .claude/skills/azure-technology-reference-architecture/SKILL.md
@@ -3670,28 +3815,6 @@ candidates:
   - url: "https://learn.microsoft.com/azure/private-link/network-security-perimeter-transition"
     cited_in:
       - architecture/reference-architectures/security/secrets-key-management-platform.md
-  - url: "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
-    checked_on: 2026-12-08
-    cited_in:
-      - architecture/pattern-catalogue.md
-      - architecture/patterns/containers/private-acr.md
-      - architecture/patterns/networking/privatelink-standard.md
-      - architecture/reference-architectures/ai/azure-ai-services-platform.md
-      - architecture/reference-architectures/ai/microsoft-foundry-platform.md
-      - architecture/reference-architectures/containers/azure-container-registry-platform.md
-      - architecture/reference-architectures/data/azure-container-storage-platform.md
-      - architecture/reference-architectures/data/azure-data-explorer-platform.md
-      - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
-      - architecture/reference-architectures/data/azure-database-for-mysql-platform.md
-      - architecture/reference-architectures/data/azure-elastic-san-platform.md
-      - architecture/reference-architectures/data/azure-files-platform.md
-      - architecture/reference-architectures/data/azure-managed-redis-platform.md
-      - architecture/reference-architectures/integration/azure-app-configuration-platform.md
-      - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
-      - architecture/reference-architectures/networking/private-service-connectivity-platform.md
-      - architecture/standards/all-resources/GR-001-network-isolation.md
-      - architecture/standards/decisions/0001-hub-spoke-private-link-networking.md
-      - infra/terraform/modules/security/key-vault/README.md
   - url: "https://learn.microsoft.com/azure/private-link/private-endpoint-dns-integration"
     cited_in:
       - architecture/pattern-catalogue.md
@@ -4960,27 +5083,6 @@ candidates:
   - url: "https://learn.microsoft.com/azure/virtual-network/concepts-and-best-practices"
     cited_in:
       - architecture/standards/virtual-network.md
-  - url: "https://learn.microsoft.com/azure/virtual-network/ip-services/default-outbound-access"
-    cited_in:
-      - architecture/patterns/networking/virtual-network.md
-      - architecture/reference-architectures/compute/azure-devtest-labs-platform.md
-      - architecture/reference-architectures/compute/azure-virtual-desktop-platform.md
-      - architecture/reference-architectures/compute/azure-virtual-machine-platform.md
-      - architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
-      - architecture/reference-architectures/management/azure-chaos-studio-platform.md
-      - architecture/reference-architectures/management/network-watcher-platform.md
-      - architecture/reference-architectures/networking/azure-bastion-platform.md
-      - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
-      - architecture/reference-architectures/networking/hub-spoke-platform.md
-      - architecture/reference-architectures/networking/nat-gateway-platform.md
-      - architecture/reference-architectures/networking/network-security-inspection-platform.md
-      - architecture/reference-architectures/networking/regional-traffic-management-platform.md
-      - architecture/runbooks/virtual-network.md
-      - architecture/standards/virtual-network.md
-      - architecture/workload-designs/virtual-network-sample.md
-      - infra/policy-as-code/VNet.md
-      - infra/terraform/examples/virtual-network/README.md
-      - infra/terraform/modules/networking/virtual-network/README.md
   - url: "https://learn.microsoft.com/azure/virtual-network/ip-services/public-ip-basic-upgrade-guidance"
     cited_in:
       - architecture/reference-architectures/networking/ddos-protection-platform.md
@@ -4989,21 +5091,6 @@ candidates:
   - url: "https://learn.microsoft.com/azure/virtual-network/manage-route-table"
     cited_in:
       - architecture/reference-architectures/networking/hub-spoke-platform.md
-  - url: "https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview"
-    cited_in:
-      - architecture/pattern-catalogue.md
-      - architecture/patterns/networking/hub-spoke-platform.md
-      - architecture/patterns/networking/virtual-network.md
-      - architecture/reference-architectures/compute/azure-devtest-labs-platform.md
-      - architecture/reference-architectures/data/azure-elastic-san-platform.md
-      - architecture/reference-architectures/data/azure-netapp-files-platform.md
-      - architecture/reference-architectures/networking/azure-bastion-platform.md
-      - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
-      - architecture/reference-architectures/networking/hub-spoke-platform.md
-      - architecture/reference-architectures/networking/nat-gateway-platform.md
-      - architecture/reference-architectures/networking/network-security-inspection-platform.md
-      - architecture/runbooks/virtual-network.md
-      - architecture/standards/hub-spoke-platform.yaml
   - url: "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
     cited_in:
       - architecture/reference-architectures/data/azure-netapp-files-platform.md
@@ -5295,47 +5382,6 @@ candidates:
     cited_in:
       - architecture/standards/api-management.md
       - architecture/standards/container-registry.md
-  - url: "https://learn.microsoft.com/azure/well-architected/pillars"
-    cited_in:
-      - .claude/skills/azure-technology-reference-architecture/SKILL.md
-      - architecture/patterns/networking/virtual-network.md
-      - architecture/reference-architectures/ai/azure-ai-gateway-platform.md
-      - architecture/reference-architectures/ai/azure-ai-search-platform.md
-      - architecture/reference-architectures/ai/azure-ai-services-platform.md
-      - architecture/reference-architectures/ai/microsoft-foundry-platform.md
-      - architecture/reference-architectures/compute/azure-arc-enabled-servers-platform.md
-      - architecture/reference-architectures/compute/azure-virtual-desktop-platform.md
-      - architecture/reference-architectures/compute/azure-virtual-machine-platform.md
-      - architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
-      - architecture/reference-architectures/containers/azure-container-apps-platform.md
-      - architecture/reference-architectures/containers/azure-container-instances-platform.md
-      - architecture/reference-architectures/containers/azure-container-registry-platform.md
-      - architecture/reference-architectures/containers/azure-kubernetes-service-platform.md
-      - architecture/reference-architectures/containers/private-acr-image-release.md
-      - architecture/reference-architectures/data/azure-blob-storage-platform.md
-      - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
-      - architecture/reference-architectures/data/azure-database-migration-service-platform.md
-      - architecture/reference-architectures/data/azure-files-platform.md
-      - architecture/reference-architectures/data/azure-sql-platform.md
-      - architecture/reference-architectures/data/microsoft-fabric-platform.md
-      - architecture/reference-architectures/data/selection-platform-common.md
-      - architecture/reference-architectures/data/sql-server-enabled-by-azure-arc-platform.md
-      - architecture/reference-architectures/governance/azure-cost-management-allocation-platform.md
-      - architecture/reference-architectures/governance/azure-policy-governance-platform.md
-      - architecture/reference-architectures/integration/azure-api-management-platform.md
-      - architecture/reference-architectures/integration/azure-event-hubs-streaming-platform.md
-      - architecture/reference-architectures/integration/azure-service-bus-messaging-platform.md
-      - architecture/reference-architectures/integration/power-platform-azure-integration-platform.md
-      - architecture/reference-architectures/management/azure-backup-platform.md
-      - architecture/reference-architectures/management/azure-monitor-platform.md
-      - architecture/reference-architectures/management/azure-site-recovery-platform.md
-      - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
-      - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
-      - architecture/reference-architectures/networking/hybrid-connectivity-platform.md
-      - architecture/reference-architectures/networking/network-security-inspection-platform.md
-      - architecture/reference-architectures/security/cloud-security-posture-threat-protection-platform.md
-      - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
-      - template/reference-architecture-template.md
   - url: "https://learn.microsoft.com/azure/well-architected/reliability/checklist"
     cited_in:
       - .claude/workflows/resource-standard.js
@@ -5441,22 +5487,6 @@ candidates:
       - architecture/standards/postgresql.md
       - architecture/standards/service-bus.md
       - architecture/standards/virtual-network.md
-  - url: "https://learn.microsoft.com/azure/well-architected/security/identity-access"
-    cited_in:
-      - architecture/pattern-catalogue.md
-      - architecture/reference-architectures/data/selection-platform-common.md
-      - architecture/reference-architectures/security/platform-identity-access.md
-      - architecture/standards/aks.md
-      - architecture/standards/api-management.md
-      - architecture/standards/azure-sql.md
-      - architecture/standards/blob-storage.md
-      - architecture/standards/container-apps.md
-      - architecture/standards/container-registry.md
-      - architecture/standards/decisions/README.md
-      - architecture/standards/event-hubs.md
-      - architecture/standards/key-vault.md
-      - architecture/standards/postgresql.md
-      - architecture/standards/service-bus.md
   - url: "https://learn.microsoft.com/azure/well-architected/security/monitor-threats"
     cited_in:
       - architecture/standards/aks.md
