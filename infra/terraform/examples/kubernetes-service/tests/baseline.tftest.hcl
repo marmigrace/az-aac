@@ -1,4 +1,5 @@
 mock_provider "azapi" {}
+mock_provider "azurerm" {}
 mock_provider "random" {}
 
 variables {
@@ -66,4 +67,34 @@ run "diagnostic_categories_and_storage_are_kept" {
     )
     error_message = "The chosen categories and storage account must not be dropped."
   }
+}
+
+run "no_workspace_makes_no_diagnostic_setting" {
+  command = plan
+  assert {
+    condition     = output.diagnostic_setting_name == null
+    error_message = "Without a workspace the root must create no diagnostic setting."
+  }
+}
+
+run "a_workspace_makes_the_audit_admin_setting" {
+  command = plan
+  variables {
+    log_analytics_workspace_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.OperationalInsights/workspaces/law-example-test-example-region-001"
+  }
+  assert {
+    condition     = output.diagnostic_setting_name == "diag-${var.name}"
+    error_message = "A workspace must create one setting named for the resource."
+  }
+}
+
+run "a_workspace_and_module_settings_are_refused_together" {
+  command = plan
+  variables {
+    log_analytics_workspace_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.OperationalInsights/workspaces/law-example-test-example-region-001"
+    diagnostic_settings = {
+      example = { workspace_resource_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.OperationalInsights/workspaces/law-example-test-example-region-001" }
+    }
+  }
+  expect_failures = [var.log_analytics_workspace_id]
 }

@@ -82,7 +82,7 @@ assignment, policy assignment or backup.
 | Operator path to the private API | Before you can manage the cluster | Network and platform owners. See the options below. |
 | Maintenance window | After apply, before production use | Platform owner. Set it outside the module. |
 | Other role assignments | After apply | Identity owner. |
-| Private registry path and pull permission for the kubelet identity | After apply, before workloads | Registry and network owners. Read the kubelet identity from the cluster. For registry RBAC use `AcrPull`; for RBAC Registry + ABAC Repository Permissions manually assign `Container Registry Repository Reader`, scoped by an appropriate repository condition. Do not use `--attach-acr` in ABAC mode. See [AKS–ACR authentication](https://learn.microsoft.com/en-us/azure/aks/cluster-container-registry-integration). |
+| Private registry path and pull permission for the kubelet identity | After apply, before workloads | Registry and network owners. Read the kubelet identity from the cluster. For traditional registry RBAC, grant `AcrPull`. For RBAC Registry + ABAC Repository Permissions, manually assign `Container Registry Repository Reader`. Add a repository condition when limiting access. Do not use `--attach-acr` in ABAC mode. See [AKS–ACR authentication](https://learn.microsoft.com/en-us/azure/aks/cluster-container-registry-integration). |
 | Policy assignments, pod security and network policies | After apply, before workloads | Security and governance owners. |
 | Ingress | Before workloads that need inbound traffic | Platform and workload owners. Not designed. |
 | Backup | Before workloads hold data you must recover | Operations owner. Not designed. |
@@ -114,7 +114,7 @@ These are recommended checks. None has been run.
 | Read the cluster with `az aks show` | It is private, the public FQDN is off and `disableLocalAccounts` is `true`. |
 | Run `az aks get-credentials` with `--admin` | It fails with a message that [static credentials are not allowed](https://learn.microsoft.com/azure/aks/local-accounts). |
 | Try the API from an unapproved network and with an unauthorised identity | Both are refused. |
-| Deploy a test image by digest from the private registry | The pod runs and the digest matches the approved record. For repository-scoped ABAC, also attempt a pull from a repository outside the condition with an uncached image; it must fail. |
+| Deploy a test image by digest from the private registry | The pod runs and the digest matches the approved record. For repository-scoped ABAC, also attempt a pull from a repository outside the condition with an uncached image. Confirm the registry denies access and record the reason. |
 | Send traffic to an approved and a denied outbound destination | The first succeeds. The second is denied and logged. |
 | Read tags on the cluster and both node pools | The four required tags have approved values. |
 | If you set `diagnostic_settings`, query the workspace | Control plane logs arrive. |

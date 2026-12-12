@@ -220,7 +220,7 @@ document. No machine-readable PostgreSQL requirement register exists.
 ### Context and logical view
 
 Guidance, not deployed. Version 0.2, 2026-12-08.
-[Source](../../diagrams/postgresql-platform-context.mmd). Not visually reviewed.
+[Editable Mermaid source](../../diagrams/postgresql-platform-context.mmd).
 TLS means Transport Layer Security.
 
 ```mermaid
@@ -260,7 +260,8 @@ activity log
 
 Guidance, not deployed. Version 0.2, 2026-12-08.
 [Source](../../diagrams/postgresql-platform-deployment.mmd). Region,
-subscription and network placement are adopter inputs.
+subscription and network placement are adopter inputs. This view shows the module default,
+`ZoneRedundant`. The module also accepts `SameZone` or `null` for a server without a standby.
 
 ```mermaid
 flowchart LR
@@ -405,8 +406,7 @@ compatibility.
 - A major in-place version upgrade or conversion of a primary server into a
   read replica disables HA. Re-enable and verify HA after the operation before
   declaring the change complete. Azure CLI 2.87.0 and later use
-  `--zonal-resiliency` rather than `--high-availability`; same-zone fallback
-  is a separate choice. Do not assume that the Terraform provider exposes the
+  `--zonal-resiliency`. Same-zone fallback requires a separate choice. Do not assume that the Terraform provider exposes the
   same interface ([configure HA](https://learn.microsoft.com/en-us/azure/postgresql/high-availability/how-to-configure-high-availability)).
 - The HA standby does not serve client traffic and is not a backup. Use
   point-in-time restore for user errors

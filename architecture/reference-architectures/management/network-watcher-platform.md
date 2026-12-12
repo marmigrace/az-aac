@@ -634,8 +634,7 @@ local disk [PC]. Choose one:
   30-day query window per Metrics chart [AMM]. The Connection Monitor page
   still states 30 days [CM]. Treat the longer period as an inference for this
   resource until confirmed by querying older data. Set Log Analytics retention
-  independently for the required operational and audit history; verify query
-  access and cost rather than relying on the Metrics chart.
+  independently for the required operational and audit history. Query the oldest required date and check the storage cost.
 - Traffic analytics has no built-in alerting. Use log search alerts [FAQ].
 - For missing flow records, see
   [check that flow records arrive](#check-that-flow-records-arrive).

@@ -524,9 +524,8 @@ environment where the security owner accepts the risk.
 
 The CLI runs in CI/CD pipelines and terminals, scans container images, uploads
 results to Defender for Cloud, and returns exit codes for pipeline gating. It
-authenticates with an Azure DevOps or GitHub connector, or with a token. These
-capabilities are documented by Microsoft (rechecked 2026-12-12); the actual
-connector, network path, scan result and gate are not verified here
+authenticates with an Azure DevOps or GitHub connector, or with a token. Microsoft documents these capabilities. The adopting team still needs to test its
+connector, private network path, scan result and release gate
 ([Defender CLI](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-cli-overview)).
 No pipeline is supplied or tested.
 
@@ -537,9 +536,8 @@ Two points are open (ACR-OPEN-011):
   ([scan images](https://learn.microsoft.com/azure/container-registry/scan-images-defender)).
   Another says private registries get access automatically
   ([network access](https://learn.microsoft.com/azure/defender-for-cloud/defender-for-containers-network-access)).
-  Both source statements were confirmed on 2026-12-12; they conflict. Do not
-  rely on agentless scanning with bypass `None` until a test demonstrates
-  assessment of an actual private image digest with that setting.
+  With bypass set to `None`, verify that Defender produces an assessment for a
+  known private image digest before relying on agentless scanning.
 - Pre-release scanning does not cover vulnerabilities disclosed after release.
   Keep an inventory of deployed digests and schedule rescans of retained
   approved images through a private runner if agentless assessment cannot be

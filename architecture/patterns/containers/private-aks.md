@@ -389,11 +389,12 @@ have not been run and have no recorded source check.
       --acr <registry-login-server>
     ```
 
-    The check is a connectivity diagnostic, not proof of repository isolation.
-    Deploy a pod with an approved digest using the actual kubelet identity.
-    If using repository-scoped ABAC, also test an uncached image from a denied
-    repository. Retain both outcomes; do not grant registry-wide access simply
-    to make a generic connectivity check pass.
+    Use the same kubelet identity and registry for both pull tests. Use published
+    digests, set `imagePullPolicy: Always` and omit image pull secrets so the
+    kubelet uses its own credentials. Confirm the allowed image starts.
+    For repository-scoped access, try an uncached digest in a repository
+    outside the condition. Record the pod events showing the registry denied
+    access. A DNS failure, timeout or missing digest leaves that test inconclusive.
 11. **Enforce pod security** before any workload runs. Follow
     [enforce pod security](../../runbooks/aks.md#enforce-pod-security). It worked
     if a privileged test pod is refused. While workloads are being fixed, the

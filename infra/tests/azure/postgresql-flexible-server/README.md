@@ -104,6 +104,12 @@ connect to the server.
   check must both notice (PG-STD-003). The run then applies the plan to put it
   back.
 
+## Diagnostics
+
+This kit has no diagnostics step. An idle, private server sent no `PostgreSQLLogs`
+row to the shared workspace in 15 minutes. See the
+[diagnostics evidence](evidence-2026-12-12-diagnostics.md).
+
 ## What is not checked
 
 [as-built.yaml](as-built.yaml) checks PG-STD-001, 002, 003, 004, 008 and 010,

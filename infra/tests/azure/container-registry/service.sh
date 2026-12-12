@@ -10,6 +10,9 @@ SVC_PROVIDERS="Microsoft.ContainerRegistry"
 SVC_MODULE=containers/container-registry
 SVC_PLAN_TYPES="azurerm_container_registry"
 SVC_OUTPUTS="registry_id login_server"
+# The example declares an empty azurerm backend (see its README). The test keeps
+# state in its work directory, so its copy of the example drops that block.
+SVC_LOCAL_STATE=1
 SVC_PRIMARY_TYPE=Microsoft.ContainerRegistry/registries
 SVC_PRIMARY_LABEL="container registry"
 SVC_OTHER_TYPES=""

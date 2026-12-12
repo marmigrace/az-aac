@@ -213,12 +213,22 @@ copy_extra_modules() {
   done
 }
 
+# SVC_LOCAL_STATE=1: the example declares a remote backend whose settings a test
+# does not have. The test's copy drops that block and keeps its state in the work
+# directory. Only the copy changes, never the repository file.
+use_local_state() {
+  local file=$TFDIR/main.tf
+  sed '/^[[:space:]]*backend "azurerm" {}[[:space:]]*$/d' "$file" >"$file.new" && mv "$file.new" "$file" || return 1
+  ! grep -q 'backend "' "$file"
+}
+
 step2() {
   local log=$WORK/step2.log
   mkdir -p "$WORK/terraform/$TF_COPY_PARENT" "$WORK/terraform/modules/${SVC_MODULE%/*}"
   if ! { rsync -a --exclude=tests --exclude=.terraform "$REPO/infra/terraform/$SVC_TF_SOURCE/" "$TFDIR/" &&
     rsync -a --exclude=tests --exclude=.terraform "$REPO/infra/terraform/modules/$SVC_MODULE" "$WORK/terraform/modules/${SVC_MODULE%/*}/" &&
-    copy_extra_modules; } >"$log" 2>&1; then
+    copy_extra_modules &&
+    { [[ -z ${SVC_LOCAL_STATE:-} ]] || use_local_state; }; } >"$log" 2>&1; then
     show_tail "$log"
     record 2 plan FAIL "copying the code failed."
     return 1
@@ -474,7 +484,9 @@ terraform_teardown() {
       record 8c destroy FAIL "terraform show could not read the state, so nothing is deleted."
       return 1
     fi
-    OWN_ID=$(jq -r --arg type "$SVC_PLAN_TYPES" '[.. | objects | select(.mode? == "managed" and .type? == $type) | .values.id] | if length == 1 then .[0] else empty end' "$WORK/state-show.json")
+    # The first type in SVC_PLAN_TYPES is the resource under test. Others, such as a
+    # diagnostic setting, go with it when the group is deleted.
+    OWN_ID=$(jq -r --arg type "${SVC_PLAN_TYPES%% *}" '[.. | objects | select(.mode? == "managed" and .type? == $type) | .values.id] | if length == 1 then .[0] else empty end' "$WORK/state-show.json")
     if [[ -n $OWN_ID ]]; then
       record 8c destroy SKIP "Terraform may not destroy this resource (prevent_destroy). teardown.sh deletes it."
     else
