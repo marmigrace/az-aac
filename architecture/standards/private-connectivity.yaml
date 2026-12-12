@@ -53,7 +53,9 @@ requirements:
     basis: "our-choice"
     waf: ["SE:06","RE:02"]
     source: "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns-integration"
-    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+    proven_by:
+      - infra/terraform/modules/networking/private-dns-zone/tests/baseline.tftest.hcl
+    gap: "The mock plan checks explicit resolution links only. The service owner still needs an endpoint and records. Verify each client lookup against the approved endpoint. Neither a planned link nor this test proves name resolution."
   - id: PSC-STD-005
     topic: "network"
     level: "should"

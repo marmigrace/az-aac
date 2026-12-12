@@ -2,11 +2,11 @@
 
 Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scripts/check_pattern_catalogue.py --write`. Do not edit by hand.
 
-**No entry is verified end to end in Azure.** `Terraform: Yes` means code exists, not that it is ready for production. Costs are not estimated. Every Terraform root needs a subscription, a name, a location, the required tags and an existing resource group.
+**No entry is verified end to end in Azure.** `Terraform: Yes` means code exists, not that it is ready for production. Costs are not estimated. Check each root for its inputs and scope. The Private Link example covers a DNS zone and links only.
 
 `planned` means the menu has the item, but its pattern is not written.
 
-**75 entries:** 15 with a pattern doc, 8 with Terraform, 60 planned.
+**75 entries:** 16 with a pattern doc, 9 with Terraform, 59 planned.
 
 ## AI
 
@@ -108,8 +108,8 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 | --- | --- | --- | --- | --- | --- |
 | A network to put workloads in | [`networking-vnet-standard`](#networking-vnet-standard) | [Yes](reference-architectures/networking/hub-spoke-landing-zone.md) | [Yes](patterns/networking/virtual-network.md) | [Yes](../infra/terraform/examples/virtual-network/README.md) | buildable |
 | To share connectivity services across separately managed networks | [`networking-hubspoke-standard`](#networking-hubspoke-standard) | [Yes](reference-architectures/networking/hub-spoke-platform.md) | [Yes](patterns/networking/hub-spoke-platform.md) | No | guidance |
-| To control and inspect traffic across network boundaries | [`networking-firewall-standard`](#networking-firewall-standard) | [Yes](reference-architectures/networking/network-security-inspection-platform.md) | No | No | planned |
-| To reach Azure services privately with working DNS | [`networking-privatelink-standard`](#networking-privatelink-standard) | [Yes](reference-architectures/networking/private-service-connectivity-platform.md) | [Yes](patterns/networking/privatelink-standard.md) | No | guidance |
+| To inspect traffic between two workload spokes | [`networking-firewall-standard`](#networking-firewall-standard) | [Yes](reference-architectures/networking/network-security-inspection-platform.md) | [Yes](patterns/networking/firewall-standard.md) | No | guidance |
+| To reach Azure services privately with working DNS | [`networking-privatelink-standard`](#networking-privatelink-standard) | [Yes](reference-architectures/networking/private-service-connectivity-platform.md) | [Yes](patterns/networking/privatelink-standard.md) | [Yes](../infra/terraform/examples/private-dns-zone/README.md) | guidance |
 | To connect external networks to Azure | [`networking-hybrid-standard`](#networking-hybrid-standard) | [Yes](reference-architectures/networking/hybrid-connectivity-platform.md) | No | No | planned |
 | To route global web traffic to my origins | [`networking-edge-global`](#networking-edge-global) | [Yes](reference-architectures/networking/edge-connectivity-traffic-management-platform.md) | No | No | planned |
 | To balance traffic across backends within one region | [`networking-loadbalancing-regional`](#networking-loadbalancing-regional) | [Yes](reference-architectures/networking/regional-traffic-management-platform.md) | No | No | planned |
@@ -743,11 +743,11 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 ### networking-firewall-standard
 
 - **Architectural context:** Shared network controls and inspection between platform and consumer trust boundaries.
-- **Problem it solves:** It provides an interface for controlled network paths, policy and operational evidence.
+- **Problem it solves:** It defines forward and return routes, subnet rules, firewall checks and ownership.
 - **When to apply:** Traffic crosses boundaries and approved flows require network controls or inspection.
 - **When not to apply:** Central inspection is not required and the owner agrees to a local rule or direct path. It does not replace application, identity or endpoint security.
-- **You supply:** Not defined yet
-- **Notes:** NSG flow logs retire on 30 September 2027 and existing resources are then deleted, so use virtual network flow logs. A shared firewall concentrates failure and capacity, and encrypted payloads may not be inspected.
+- **You supply:** Approved flow matrix, Route ownership, Inspection and recovery requirements
+- **Notes:** The current hub rejects forwarding and has no inspection root. Resolve the policy and routing design before building. Validate traffic in both directions and assess shared cost.
 - **Source:** <https://learn.microsoft.com/en-us/azure/firewall/overview>, <https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview>
 
 ### networking-privatelink-standard
@@ -756,8 +756,8 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 - **Problem it solves:** It gives an agreed network path and name resolution interface for private service access.
 - **When to apply:** Consumers need private access and the service, region, endpoint type and client network support it.
 - **When not to apply:** Private access is unsupported or public access is necessary, which needs a documented exception. Service-specific needs may favour service endpoints or another design.
-- **You supply:** Not defined yet
-- **Notes:** A private path does not replace service authorisation. Shared DNS increases the blast radius, so test every intended client resolution path. The pattern is a draft whose sources have not been checked. The virtual network module has no setting for private endpoint network policies.
+- **You supply:** New private zone name, Existing resource group, Optional network IDs, Tags
+- **Notes:** The offline Terraform example covers a new DNS zone and selected links only. Use an existing zone through its owner. The example supplies no endpoint, resolver or backend. Verify the target service and each client path separately.
 - **Source:** <https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns>, <https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns-integration>
 
 ### networking-hybrid-standard

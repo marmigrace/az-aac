@@ -173,6 +173,8 @@ sources:
     review_by: "2027-06-12"
     checked_on: 2026-12-08
     cited_in:
+      - docs/architecture/network-foundations/private-connectivity-checks.md
+      - infra/terraform/modules/networking/private-dns-zone/README.md
       - architecture/pattern-catalogue.md
       - architecture/patterns/containers/private-acr.md
       - architecture/patterns/networking/privatelink-standard.md
@@ -226,6 +228,9 @@ sources:
     review_by: "2027-06-12"
     checked_on: 2026-12-13
     cited_in:
+      - architecture/patterns/networking/firewall-standard.md
+      - docs/architecture/network-foundations/private-connectivity-checks.md
+      - sources/claims/firewall-standard.yaml
       - architecture/standards/hub-spoke-platform.md
       - sources/claims/hub-spoke-platform.yaml
       - sources/claims/virtual-network.yaml
@@ -2840,6 +2845,7 @@ candidates:
       - architecture/reference-architectures/containers/azure-container-registry-platform.md
   - url: "https://learn.microsoft.com/azure/container-registry/container-registry-private-endpoints"
     cited_in:
+      - docs/architecture/network-foundations/private-connectivity-checks.md
       - sources/claims/container-registry.yaml
       - architecture/patterns/containers/private-acr.md
       - architecture/reference-architectures/containers/azure-container-registry-platform.md
@@ -2859,6 +2865,7 @@ candidates:
       - architecture/reference-architectures/containers/azure-container-registry-platform.md
   - url: "https://learn.microsoft.com/azure/container-registry/container-registry-rbac-built-in-roles-overview"
     cited_in:
+      - docs/architecture/network-foundations/private-connectivity-checks.md
       - sources/claims/container-registry.yaml
       - architecture/patterns/containers/private-acr.md
       - architecture/reference-architectures/containers/azure-container-registry-platform.md
@@ -3618,6 +3625,7 @@ candidates:
       - architecture/standards/hub-spoke-platform.yaml
   - url: "https://learn.microsoft.com/azure/dns/private-dns-fallback"
     cited_in:
+      - infra/terraform/modules/networking/private-dns-zone/README.md
       - architecture/patterns/networking/privatelink-standard.md
       - architecture/reference-architectures/networking/private-service-connectivity-platform.md
   - url: "https://learn.microsoft.com/azure/dns/private-dns-privatednszone"
@@ -3899,9 +3907,13 @@ candidates:
       - architecture/reference-architectures/networking/network-security-inspection-platform.md
   - url: "https://learn.microsoft.com/azure/firewall/features-by-sku"
     cited_in:
+      - architecture/patterns/networking/firewall-standard.md
+      - sources/claims/firewall-standard.yaml
       - architecture/reference-architectures/networking/network-security-inspection-platform.md
   - url: "https://learn.microsoft.com/azure/firewall/firewall-faq"
     cited_in:
+      - architecture/patterns/networking/firewall-standard.md
+      - sources/claims/firewall-standard.yaml
       - architecture/standards/hub-spoke-platform.md
       - sources/claims/hub-spoke-platform.yaml
       - architecture/patterns/networking/hub-spoke-platform.md
@@ -3923,6 +3935,8 @@ candidates:
       - architecture/reference-architectures/networking/network-security-inspection-platform.md
   - url: "https://learn.microsoft.com/azure/firewall/monitor-firewall"
     cited_in:
+      - architecture/patterns/networking/firewall-standard.md
+      - sources/claims/firewall-standard.yaml
       - architecture/reference-architectures/networking/network-security-inspection-platform.md
   - url: "https://learn.microsoft.com/azure/firewall/monitor-firewall-reference"
     cited_in:
@@ -4508,6 +4522,8 @@ candidates:
   - url: "https://learn.microsoft.com/azure/network-watcher/nsg-flow-logs-migrate"
     checked_on: 2026-12-13
     cited_in:
+      - architecture/patterns/networking/firewall-standard.md
+      - sources/claims/firewall-standard.yaml
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/management/network-watcher-platform.md
       - architecture/standards/network-watcher.md
@@ -4516,6 +4532,8 @@ candidates:
   - url: "https://learn.microsoft.com/azure/network-watcher/nsg-flow-logs-overview"
     checked_on: 2026-12-13
     cited_in:
+      - architecture/patterns/networking/firewall-standard.md
+      - sources/claims/firewall-standard.yaml
       - architecture/reference-architectures/networking/azure-bastion-platform.md
       - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
       - architecture/standards/network-security-inspection.md
@@ -4748,10 +4766,12 @@ candidates:
       - infra/terraform/modules/data/postgresql-flexible-server/README.md
   - url: "https://learn.microsoft.com/azure/private-link/create-private-endpoint-terraform"
     cited_in:
+      - infra/terraform/modules/networking/private-dns-zone/README.md
       - architecture/patterns/networking/privatelink-standard.md
   - url: "https://learn.microsoft.com/azure/private-link/disable-private-endpoint-network-policy"
     checked_on: 2026-12-13
     cited_in:
+      - docs/architecture/network-foundations/private-connectivity-checks.md
       - architecture/patterns/networking/privatelink-standard.md
       - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
       - architecture/reference-architectures/networking/network-security-inspection-platform.md
@@ -4766,6 +4786,8 @@ candidates:
   - url: "https://learn.microsoft.com/azure/private-link/inspect-traffic-with-azure-firewall"
     checked_on: 2026-12-13
     cited_in:
+      - architecture/patterns/networking/firewall-standard.md
+      - sources/claims/firewall-standard.yaml
       - architecture/reference-architectures/networking/network-security-inspection-platform.md
       - architecture/reference-architectures/networking/private-service-connectivity-platform.md
       - architecture/standards/network-security-inspection.md
@@ -4777,6 +4799,8 @@ candidates:
   - url: "https://learn.microsoft.com/azure/private-link/private-endpoint-dns-integration"
     checked_on: 2026-12-13
     cited_in:
+      - docs/architecture/network-foundations/private-connectivity-checks.md
+      - infra/terraform/modules/networking/private-dns-zone/README.md
       - architecture/pattern-catalogue.md
       - architecture/patterns/networking/privatelink-standard.md
       - architecture/reference-architectures/networking/private-service-connectivity-platform.md
@@ -4786,6 +4810,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/private-link/private-endpoint-overview"
     checked_on: 2026-12-13
     cited_in:
+      - docs/architecture/network-foundations/private-connectivity-checks.md
       - architecture/patterns/networking/privatelink-standard.md
       - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
       - architecture/reference-architectures/networking/private-service-connectivity-platform.md
@@ -6494,6 +6519,8 @@ candidates:
       - architecture/patterns/networking/virtual-network.md
   - url: "https://learn.microsoft.com/azure/virtual-network/virtual-networks-udr-overview"
     cited_in:
+      - architecture/patterns/networking/firewall-standard.md
+      - sources/claims/firewall-standard.yaml
       - architecture/standards/hub-spoke-platform.md
       - sources/claims/hub-spoke-platform.yaml
       - architecture/patterns/networking/hub-spoke-platform.md
@@ -7801,6 +7828,8 @@ candidates:
   - url: "https://learn.microsoft.com/azure/well-architected/service-guides/azure-firewall"
     checked_on: 2026-12-13
     cited_in:
+      - architecture/patterns/networking/firewall-standard.md
+      - sources/claims/firewall-standard.yaml
       - architecture/reference-architectures/networking/network-security-inspection-platform.md
       - architecture/standards/network-security-inspection.md
       - architecture/standards/network-security-inspection.yaml
@@ -8963,3 +8992,33 @@ candidates:
       - architecture/standards/database-migration-service.md
       - architecture/standards/database-migration-service.yaml
       - sources/claims/database-migration-service.yaml
+  - url: "https://learn.microsoft.com/azure/dns/private-dns-virtual-network-links"
+    checked_on: 2026-12-13
+    cited_in:
+      - docs/architecture/network-foundations/private-connectivity-checks.md
+      - infra/terraform/modules/networking/private-dns-zone/README.md
+  - url: "https://learn.microsoft.com/azure/firewall/snat-private-range"
+    checked_on: 2026-12-13
+    cited_in:
+      - architecture/patterns/networking/firewall-standard.md
+      - sources/claims/firewall-standard.yaml
+  - url: "https://learn.microsoft.com/azure/virtual-network-manager/concept-security-admins"
+    checked_on: 2026-12-13
+    cited_in:
+      - architecture/patterns/networking/firewall-standard.md
+      - sources/claims/firewall-standard.yaml
+  - url: "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/supported-logs/microsoft-containerregistry-registries-logs"
+    checked_on: 2026-12-13
+    cited_in:
+      - docs/architecture/network-foundations/private-connectivity-checks.md
+  - url: "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/containerregistryloginevents"
+    checked_on: 2026-12-13
+    cited_in:
+      - docs/architecture/network-foundations/private-connectivity-checks.md
+  - url: "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-firewall-rules"
+    checked_on: 2026-12-13
+    cited_in:
+      - docs/architecture/network-foundations/private-connectivity-checks.md
+  - url: "https://registry.terraform.io/modules/Azure/avm-res-network-privatednszone/azurerm/latest?tab=dependencies"
+    cited_in:
+      - infra/terraform/modules/networking/private-dns-zone/README.md

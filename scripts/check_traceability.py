@@ -29,10 +29,7 @@ RUN = re.compile(r'^\s*run\s+"([A-Z0-9]+_(?:STD|REQ)_\d+)_', re.M)
 CITED = re.compile(r"(?<![A-Za-z0-9])[A-Z0-9]+[-_](?:STD|REQ)[-_]\d{3}(?![0-9])")
 # Modules not yet traced. Remove each one when its tests and delivery steps are
 # complete. Never add one.
-PENDING = {
-    "infra/terraform/modules/containers/container-registry",
-    "infra/terraform/modules/networking/virtual-network",
-}
+PENDING = set()
 
 
 def runs_name(name):

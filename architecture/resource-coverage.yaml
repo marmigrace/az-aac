@@ -70,6 +70,8 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/networking/network-security-inspection-platform.md
+  patterns:
+  - architecture/patterns/networking/firewall-standard.md
   standard: architecture/standards/network-security-inspection.yaml
 - name: Private connectivity (Private Link, DNS)
   domain: Networking
@@ -83,6 +85,7 @@ resources:
   patterns:
   - architecture/patterns/networking/privatelink-standard.md
   standard: architecture/standards/private-connectivity.yaml
+  supporting_module: infra/terraform/modules/networking/private-dns-zone
 - name: Hybrid connectivity (incl. ExpressRoute)
   domain: Networking
   deployable: true

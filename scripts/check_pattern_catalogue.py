@@ -41,9 +41,8 @@ def render(catalogue):
         "`python scripts/check_pattern_catalogue.py --write`. Do not edit by hand.",
         "",
         "**No entry is verified end to end in Azure.** `Terraform: Yes` means code exists, "
-        "not that it is ready for production. Costs are not estimated. Every Terraform root "
-        "needs a subscription, a name, a location, the required tags and an existing "
-        "resource group.",
+        "not that it is ready for production. Costs are not estimated. Check each root for its inputs and scope. "
+        "The Private Link example covers a DNS zone and links only.",
         "",
         "`planned` means the menu has the item, but its pattern is not written.",
     ]

@@ -7,8 +7,10 @@ review_by: 2027-06-08
 
 # Private Azure Container Registry runbook
 
-Maturity: guidance. **No step in this runbook has been tested**, and nothing has been
-deployed to Azure. ACR work is partial and not verified end to end.
+The [11 December Azure kit](../../infra/tests/azure/container-registry/evidence-2026-12-11.md)
+tested a registry alone. The [diagnostic test](../../infra/tests/azure/container-registry/evidence-2026-12-12-diagnostics.md)
+stopped before authentication. Log delivery remains open.
+These operating procedures still need a rehearsal.
 
 ## Scope
 
@@ -203,6 +205,38 @@ vulnerabilities.
   one first.
 - Check for drift with a reviewed plan.
 
+## Protect and recover release content
+
+The registry operator and release owner record their target times and the
+approved recovery source before starting. Use the [private access checks](../../docs/architecture/network-foundations/private-connectivity-checks.md)
+to verify the client path. Keep all raw results outside the repository.
+
+### Set recovery objectives, ACR-REQ-006
+
+1. List the release digests required by running workloads and rollback plans. Owners agree time to restore usable pulls, tolerable loss and the recovery source for each set.
+2. Compare the source inventory and age with those objectives. If there is no independent source for a required digest, record a recovery gap and escalate before retiring the original.
+3. Record the target and accountable approver. A completed deployment alone cannot set or meet the target.
+
+### Verify transport, ACR-REQ-013
+
+1. Obtain the approved transport baseline. Test the registry and data endpoints from each authorised build, release and runtime network.
+2. Record the negotiated protocol, certificate trust and hostname match without recording credentials. Fail on an unexpected target, untrusted chain or weaker transport. Preserve the failing layer and notify its owner.
+3. Demonstrate a permitted pull by digest and an expected denial with a different test identity. Record authorisation results separately from transport results.
+
+### Review retention, ACR-REQ-017
+
+1. The release owner approves the retention period and lists protected production, rollback and investigation digests. Compare them to the actual inventory, locks and any purge schedules.
+2. Review proposed removals without deleting anything. Stop if a protected digest, its evidence or the last recovery copy is at risk. Escalate any mismatch for a separate decision.
+3. Record the comparison and next review date. A registry resource lock alone does not meet the evidence requirement for individual release artefacts.
+
+### Rehearse recovery, ACR-REQ-018
+
+1. Select a known test digest and an approved, independent recovery copy. Preserve the source. Record the start time, revision and expected provenance.
+2. From an authorised private client, copy the release by digest to an isolated target. Include every required platform manifest, signature and attestation.
+3. Read the destination digest and verify it against the approved record. Check the platform list and provenance. Stop on any mismatch or missing content.
+4. Restore the intended access. Lock the tag and manifest and check both protections. Confirm a permitted pull, an unauthorised denial and receipt of the matching diagnostic event. Measure time to a usable pull and compare recovered content age to the agreed objective.
+5. Compare restored releases and elapsed time with both recovery objectives. Stop handback on failure. Obtain workload owner confirmation. Keep sanitised evidence and remove only confirmed disposable test resources under separate authorisation. Confirm remaining cost and access.
+
 ## Monitoring signals to define
 
 No diagnostics, thresholds or alert routes are configured. Owners must define:
@@ -223,9 +257,9 @@ No diagnostics, thresholds or alert routes are configured. Owners must define:
 | Approved image is missing | Stop releases. Preserve audit records. Review purge tasks and recent deletions. Restore only from a source whose digest matches the record. If artefact soft delete was already on, see the note below. |
 | Digest does not match | Stop the release and treat it as a security incident until explained. |
 | Unauthorised change or suspected compromise | Escalate to the security owner, restrict access and preserve evidence. |
-| Region or registry unavailable | No recovery design exists. Escalate; do not improvise a second state for the same resources. |
+| Region or registry unavailable | Escalate to the service owner. Use only a rehearsed recovery path with a verified source. Do not create a second state for the same resources. |
 
-Recovery objectives, retention and an image restore source are undefined.
+The adopting team must agree recovery objectives, retention and an image restore source.
 
 [Artefact soft delete](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-soft-delete-policy)
 is a **preview** feature that can restore deleted artefacts. Its default
@@ -251,6 +285,6 @@ store credentials, identifiers or addresses in this repository.
 
 ## Untested items
 
-All of this runbook, including deployment, private access, DNS, identity,
-image release, locks, purge review, monitoring, recovery and rollback. No
-backend initialisation or Azure Policy assignment has occurred.
+The kit did not rehearse this runbook. Verify the target backend and policy
+assignments. Test private access, release, locking, purge safeguards,
+diagnostics, recovery and rollback before operational handover.

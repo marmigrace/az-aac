@@ -141,10 +141,10 @@ customer-managed keys, networking, DNS, role assignments, pipelines or runtime.
 
 | Field | Contract / evidence |
 | --- | --- |
-| Implementation status | Module and root exist; Azure and end-to-end verification are outstanding |
+| Implementation status | The kit tested one registry. Private pulls and end-to-end release verification remain open. |
 | Terraform component | [Module and interface](../../../infra/terraform/modules/containers/container-registry/README.md); [resource configuration](../../../infra/terraform/modules/containers/container-registry/main.tf) |
 | Version or revision | Repository working tree; final revision and test evidence TBD |
-| Baseline in source | One Premium ACR; public network access, admin and anonymous pull disabled; trusted-services bypass `None`; GR-003 tags supplied as input. Deployed configuration has not been verified. |
+| Baseline in source | One Premium ACR; public network access, admin and anonymous pull disabled; trusted-services bypass `None`; GR-003 tags supplied as input. Check the tested revision and scope below. |
 
 ### Deployment entrypoint
 
@@ -220,33 +220,39 @@ verified against an actual deployment.
 
 ## Requirement inheritance
 
-IDs are those of the [resource standard](../../standards/container-registry.md): an
-`also_required` line, or the old ID a must replaced. "Inherited" means the
-component or pattern carries it, not that it is met or verified.
-No exception is recorded.
+The [standard](../../standards/container-registry.md) lists current IDs and
+their earlier aliases. The component covers one registry. External owners
+carry the remaining obligations through the [runbook](../../runbooks/acr.md).
+Inherited requirements still need evidence. No exception is recorded.
 
-Inherited with no further note: ACR-REQ-004, ACR-REQ-008, ACR-REQ-009, ACR-REQ-020.
-
-| ID | Disposition | Reason |
+| ID | Disposition | Owner and evidence needed |
 | --- | --- | --- |
-| ACR-REQ-001 | Inherited | Component level only. The pattern defines inputs, outputs, external dependencies and their owners; the platform service contract stays with the reference architecture. |
-| ACR-REQ-002 | Not applicable | Outside the component. Private endpoint and routes are handled by the platform and network owner. The component only sets the Premium tier and outputs the registry ID. |
-| ACR-REQ-003 | Not applicable | Handled by the platform. The component configures no customer-managed key and relies on service default encryption. |
-| ACR-REQ-005 | Not applicable | Outside the component. Digest and provenance records belong to the release process. |
-| ACR-REQ-006 | Not applicable | Handled by the platform. Recovery objectives are an owner agreement. |
-| ACR-REQ-007 | Not applicable | Handled by the platform. The component fixes the Premium tier but does not size or measure the registry. |
-| ACR-REQ-010 | Not applicable | Outside the component. No lock configuration exists; locking is a platform and release operation. |
-| ACR-REQ-011 | Not applicable | Outside the component. The module accepts any non-blank value; the tag catalogue is handled by governance. |
-| ACR-REQ-012 | Not applicable | Outside the component. Private DNS is handled by the platform and network owner. |
-| ACR-REQ-013 | Not applicable | Handled by the platform. The component configures no TLS setting. |
-| ACR-REQ-014 | Not applicable | Handled by the platform. The component configures no identities or role assignments. |
-| ACR-REQ-015 | Not applicable | Outside the component. Copy verification belongs to the release process. |
-| ACR-REQ-016 | Not applicable | Outside the component. Deployment by digest belongs to the release process and runtime. |
-| ACR-REQ-017 | Not applicable | Handled by the platform. The component has no retention configuration. |
-| ACR-REQ-018 | Not applicable | Handled by the platform. The component has no replication or recovery configuration. |
-| ACR-REQ-019 | Not applicable | Handled by the platform. The component does not budget the registry. |
-| ACR-REQ-021 | Not applicable | Outside the component. Lock, purge and retention authority is a platform and release operation. |
-| ACR-REQ-022 | Not applicable | Outside the component. Cost reconciliation is handled by governance. |
+| ACR-STD-001 | Inherited | The module fixes the tier to Premium. Verify the planned and actual SKU. |
+| ACR-STD-002 | Inherited | The network and registry owners provide the approved private endpoint separately. Check its connection and pull a known digest through it. |
+| ACR-STD-003 | Inherited | The module disables public network access. Verify the live setting and test refusal from an external client. |
+| ACR-STD-004 | Inherited | The module disables the administrator account. Check the actual setting and look for dependent build jobs before migration. |
+| ACR-STD-005 | Inherited | The module disables anonymous pull. Verify the setting and a denied unauthenticated pull from a connected private client. |
+| ACR-STD-006 | Inherited | The monitoring owner routes registry logs to Log Analytics and correlates a real login and repository event. The previous diagnostic attempt left this open. |
+| ACR-STD-007 | Inherited | The registry owner verifies an Azure CanNotDelete lock. Terraform prevent_destroy alone leaves this obligation open. |
+| ACR-STD-008 | Inherited | The module requires four nonblank resource tags. Inspect the plan and the actual tag set. |
+| ACR-STD-009 | Inherited | The security owner sets the severity threshold. The build owner demonstrates the Defender for Cloud CLI image scan and a blocked release above the threshold. |
+| ACR-REQ-001 | Inherited | The platform owner publishes inputs, outputs, identity, network dependencies and support contacts for consumers. |
+| ACR-REQ-003 | Inherited | The security owner checks service encryption at rest against the agreed baseline and records any required key ownership. |
+| ACR-REQ-005 | Inherited | The release owner links the immutable digest to the source revision, builder and provenance evidence. |
+| ACR-REQ-006 | Inherited | Service and workload owners agree acceptable content loss and time to restore usable pulls. |
+| ACR-REQ-007 | Inherited | Measure concurrent pulls, latency and throttling against expected release and scale-out demand. The SKU alone cannot demonstrate capacity. |
+| ACR-REQ-010 | Inherited | Release engineering verifies both tag and manifest protections on approved content. Track registry resource locks separately. |
+| ACR-REQ-011 | Inherited | The governance owner checks resource tag values against the approved catalogue. |
+| ACR-REQ-012 | Inherited | The DNS owner checks the registry and data names from each build, release and runtime network against the expected private addresses. |
+| ACR-REQ-013 | Inherited | Client owners verify the negotiated connection, certificate chain and hostname against the transport baseline. |
+| ACR-REQ-014 | Inherited | Identity owners test intended and prohibited operations for each build, release and runtime identity at its actual repository scope. |
+| ACR-REQ-015 | Inherited | Release engineering compares the target digest to the approved source after every copy. Stop promotion on a mismatch. |
+| ACR-REQ-016 | Inherited | Workload owners verify the deployed reference uses the approved digest where supported. Record any platform limitation. |
+| ACR-REQ-017 | Inherited | The service owner reconciles purge rules and inventory with the approved retention period, including rollback content. |
+| ACR-REQ-018 | Inherited | The recovery owner rehearses restoration in isolation and times a verified pull. Retain the source throughout. |
+| ACR-REQ-019 | Inherited | The cost owner compares planned and actual registry, storage, transfer, endpoint and monitoring charges with the approved budget. |
+| ACR-REQ-021 | Inherited | The service owner publishes the authority to lock, unlock, purge and change retention. Reconcile that authority with effective permissions. |
+| ACR-REQ-022 | Inherited | The cost owner reconciles resource tags with actual cost reporting and investigates unmatched charges. |
 
 ## Guardrail lifecycle mapping
 
@@ -331,13 +337,16 @@ passing. The requester reported independent reruns of scanner 14/14 and
 backend-guard 8/8 passing. These are not the latest tag test
 results.
 
-The requester reported these independent reruns on the current working tree;
-the temporary tools are not retained. No commit or tested revision was
+The 8 December report described local reruns on the working tree.
+The temporary tools are not retained. No commit or tested revision was
 provided for them; the engineer's commands and tested revision, and retained
 artefacts, remain outstanding. The scanner tests and mocks do not establish
-that a real saved plan, backend or Azure resource was checked. No Azure backend
-initialisation, deployment, policy assignment or cloud evaluation occurred;
-the security review finding and integration validation remain unresolved.
+that a real saved plan, backend or Azure resource was checked. Those reruns did not test the Azure backend, a deployment or assigned policies.
+The security review finding and integration validation remain unresolved.
+
+The [11 December kit](../../../infra/tests/azure/container-registry/evidence-2026-12-11.md)
+verified a single registry. The [12 December diagnostics exercise](../../../infra/tests/azure/container-registry/evidence-2026-12-12-diagnostics.md)
+stopped before login. It supplied no evidence of private pulls or log delivery.
 
 | Requirement | Required positive and negative validation | Owner |
 | --- | --- | --- |
@@ -350,6 +359,8 @@ the security review finding and integration validation remain unresolved.
 
 ## Operations
 
+Use the [private access checks](../../../docs/architecture/network-foundations/private-connectivity-checks.md)
+for endpoint approval, private pulls and correlated login events.
 Define registry monitoring, audit review, retention, recovery and incident
 ownership before use. Test lock and unlock authority and cleanup effects
 before relying on image locks; see

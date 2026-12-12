@@ -28,7 +28,9 @@ address.
 Use this document if you run the platform network or DNS, or you need private
 access to a service. The next document to use is the
 [private service access pattern](../../patterns/networking/privatelink-standard.md).
-The pattern has no shared Terraform module or generic policy checks.
+The [DNS module](../../../infra/terraform/modules/networking/private-dns-zone/README.md)
+covers a new zone and explicit links. The endpoint, forwarding and generic
+policy checks remain separate.
 Individual service deployments provide [partial evidence](#deployment-and-guardrails).
 
 The [programme](../../../COVERAGE.md) requests reusable private service connectivity
@@ -117,7 +119,7 @@ shared machine-readable traceability model are unverified.
 | --- | --- | --- | --- | --- |
 | PSC-REQ-001–005, PSC-DEC-001–003 | This design 0.1 | Request and repository guardrails. Approved requirements record unverified. | See requirements and lifecycle mappings. | Network owner to confirm. |
 | ADR-0001 | 2026-12-07 | [ADR](../../standards/decisions/0001-hub-spoke-private-link-networking.md) is Recommended, not accepted. | PSC-DEC-001–002. Decision owner unconfirmed. | Architecture owner to review. |
-| Private service access pattern | 0.1, guidance | [Pattern](../../patterns/networking/privatelink-standard.md). No generic module or controls. Client traffic still needs testing. | PSC-REQ-001–002, 004. | Engineering and repository owners to agree module boundary and version. |
+| Private service access pattern | 0.2, guidance | [Pattern](../../patterns/networking/privatelink-standard.md). Only the DNS component has an example. Client traffic still needs testing. | PSC-REQ-001–002, 004. | Engineering and repository owners to agree module boundary and version. |
 | VNet (virtual network) dependency | Pattern 0.1, buildable. [Module source](../../../infra/terraform/modules/networking/virtual-network/README.md) and [root](../../../infra/terraform/examples/virtual-network/README.md) exist. | Not verified end to end. Revision and tests unverified. | PSC-REQ-001. The module creates no endpoint or DNS. | Repository and engineering owners record tested revision. |
 | GR-001–003 and control/test evidence | Repository guardrails. Working-tree revision unverified. | [Control coverage](../../standards/all-resources/coverage.yaml) is partial. [VNet control notes](../../../infra/policy-as-code/VNet.md) are not endpoint or DNS controls. | PSC-REQ-002–003, 005. | Policy owner to establish applicable coverage, command, date and revision. |
 
@@ -364,7 +366,7 @@ assessment and accepted residual risks were not identified.
 
 | Requirement ID | Pattern and readiness | Platform role and fit | Dependencies, parameters, variant or gap |
 | --- | --- | --- | --- |
-| PSC-REQ-001–002, 004 | [Private service access with Azure Private Link and private DNS](../../patterns/networking/privatelink-standard.md), guidance only. | Endpoint, DNS, approval, traffic control and recovery guidance. The platform still owns integration, resolution and end-to-end tests. | No shared module, root or policy controls. Define service and subresource, placement, DNS ownership and approval with the engineering owner. |
+| PSC-REQ-001–002, 004 | [Private service access with Azure Private Link and private DNS](../../patterns/networking/privatelink-standard.md), guidance only. | Endpoint, DNS, approval, traffic control and recovery guidance. The platform still owns integration, resolution and end-to-end tests. | No shared endpoint root or end-to-end policy controls. Define service and subresource, placement, DNS ownership and approval with the engineering owner. |
 | PSC-REQ-001 | [VNet pattern](../../patterns/networking/virtual-network.md), buildable. | Network dependency only: one VNet and its listed subnets. No endpoint, DNS or connectivity. | Address capacity, supplied security groups and separate network controls. |
 | PSC-REQ-003, 005 | No generic service authorisation, DNS operation or endpoint cost pattern identified. | Service and governance dependencies stay external. | Confirm service-specific controls, telemetry and allocation. |
 
@@ -395,7 +397,7 @@ below are local.
 
 | Requirement ID | Pattern and component | Deployment root | Inputs, dependencies and version | Validation evidence, status and owner |
 | --- | --- | --- | --- | --- |
-| PSC-REQ-001–005 | [Guidance pattern](../../patterns/networking/privatelink-standard.md). No shared endpoint or DNS module. | No shared endpoint or DNS root. [Landing-zone composition](../../../infra/terraform/environments/reference-landing-zone/README.md) omits private endpoints and DNS. | Service support, endpoint approval, DNS, routes, identity, region, tags and protected state required. Versions TBD. | No test of shared DNS and consumer connectivity. Engineering owner. |
+| PSC-REQ-001–005 | [Guidance pattern](../../patterns/networking/privatelink-standard.md). The DNS module creates a new zone and explicit links. | [Offline DNS example](../../../infra/terraform/examples/private-dns-zone/README.md) without an endpoint. [Landing-zone composition](../../../infra/terraform/environments/reference-landing-zone/README.md) omits private endpoints and DNS. | Service support, endpoint approval, DNS, routes, identity, region, tags and protected state required. DNS example pins AzureRM 4.81.0. | No test of shared DNS and consumer connectivity. Engineering owner. |
 | PSC-REQ-001 | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md), separate dependency only. | [Single-service VNet root](../../../infra/terraform/examples/virtual-network/README.md). | IPv4 address space, resource group, region and tags. Terraform 1.9+, AzAPI 2.x and AzureRM 4.x per root. Protected backend required. | Not verified end to end. No connectivity evidence. Engineering owner. |
 
 The Key Vault, Event Hubs and PostgreSQL modules each create a private endpoint
@@ -460,7 +462,7 @@ and does not prove a working endpoint.
 | --- | --- | --- | --- | --- | --- |
 | PSC-OPEN-001 | PSC-REQ-001, PSC-DEC-001–002 | No agreed service contract, endpoint placement, DNS ownership or client inventory. | Network, DNS and service owners | Agree variants, interface and acceptance with consumers. Date TBD. | Open |
 | PSC-OPEN-002 | PSC-REQ-002–003, GR-001–002 | Service support, public settings, transport, identity and exceptions not verified. | Service and security owners | Verify primary service sources and test permitted and denied paths after authorisation. | Open |
-| PSC-OPEN-003 | PSC-REQ-001–005, GR-001–003 | Shared endpoint/DNS module, deployment and full lifecycle controls missing. The pattern is guidance only. | Repository, engineering and policy owners | Implement and test within role boundaries. Revision and date TBD. | Open |
+| PSC-OPEN-003 | PSC-REQ-001–005, GR-001–003 | Endpoint integration, deployed DNS evidence and lifecycle controls remain open. The pattern is guidance only. | Repository, engineering and policy owners | Implement and test within role boundaries. Revision and date TBD. | Open |
 | PSC-OPEN-004 | PSC-REQ-004–005 | DNS recovery, monitoring, cost and capacity targets unagreed. | DNS, operations and FinOps owners | Exercise failure, restoration and allocation after agreement. Evidence TBD. | Open |
 | PSC-OPEN-005 | PSC-SRC-004 | Source checked 2026-12-12. Service-specific caveats and limits remain unverified. | Evidence verifier and network owner | Check chosen service behaviour and limits. Date TBD. | Open |
 | PSC-OPEN-006 | PSC-REQ-004, PSC-DEC-002 | No per-network or regional DNS scope chosen for more than one endpoint to a resource. | DNS and network owners | Choose, name who runs it and include it in the failover test. Date TBD. | Open |

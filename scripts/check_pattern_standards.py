@@ -23,9 +23,7 @@ WORDING = ("level", "must", "statement", "when", "verify", "unless", "exception"
 # Patterns with no complete record yet. Remove each one as it is written. Never add one.
 PENDING = {
     "architecture/patterns/containers/containerapps-standard.md",
-    "architecture/patterns/containers/private-acr.md",
     "architecture/patterns/integration/servicebus-standard.md",
-    "architecture/patterns/networking/virtual-network.md",
 }
 
 

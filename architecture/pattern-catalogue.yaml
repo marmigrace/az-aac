@@ -6,8 +6,7 @@
 # is verified or ready for production. No entry is verified end to end in Azure,
 # and costs are not estimated.
 # needs lists entries that can supply an input, such as a subnet.
-# Every Terraform root also needs a subscription, a name, a location, the
-# required tags and an existing resource group.
+# Each root documents its required inputs. Global DNS zones take no location.
 version: 1
 patterns:
   - name: networking-vnet-standard
@@ -276,21 +275,20 @@ patterns:
     - https://learn.microsoft.com/azure/virtual-network/virtual-network-peering-overview
 
   - name: networking-firewall-standard
-    need: To control and inspect traffic across network boundaries
+    need: To inspect traffic between two workload spokes
     reference_architecture: architecture/reference-architectures/networking/network-security-inspection-platform.md
-    pattern_doc: null
+    pattern_doc: architecture/patterns/networking/firewall-standard.md
     terraform_root: null
-    maturity: planned
+    maturity: guidance
     context: Shared network controls and inspection between platform and consumer trust boundaries.
-    problem: It provides an interface for controlled network paths, policy and operational evidence.
+    problem: It defines forward and return routes, subnet rules, firewall checks and ownership.
     apply_when: Traffic crosses boundaries and approved flows require network controls or inspection.
     do_not_apply_when: Central inspection is not required and the owner agrees to a local rule
       or direct path. It does not replace application, identity or endpoint security.
-    needs: []
-    you_supply: []
-    notes: NSG flow logs retire on 30 September 2027 and existing resources are then deleted,
-      so use virtual network flow logs. A shared firewall concentrates failure and capacity, and
-      encrypted payloads may not be inspected.
+    needs: [networking-hubspoke-standard, networking-vnet-standard]
+    you_supply: [Approved flow matrix, Route ownership, Inspection and recovery requirements]
+    notes: The current hub rejects forwarding and has no inspection root. Resolve the policy
+      and routing design before building. Validate traffic in both directions and assess shared cost.
     sources:
     - https://learn.microsoft.com/en-us/azure/firewall/overview
     - https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview
@@ -299,7 +297,7 @@ patterns:
     need: To reach Azure services privately with working DNS
     reference_architecture: architecture/reference-architectures/networking/private-service-connectivity-platform.md
     pattern_doc: architecture/patterns/networking/privatelink-standard.md
-    terraform_root: null
+    terraform_root: infra/terraform/examples/private-dns-zone
     maturity: guidance
     context: Shared private endpoint and DNS integration between consumer networks and supported
       services.
@@ -311,11 +309,10 @@ patterns:
       a documented exception. Service-specific needs may favour service endpoints or another design.
     needs:
     - networking-vnet-standard
-    you_supply: []
-    notes: A private path does not replace service authorisation. Shared DNS increases the blast
-      radius, so test every intended client resolution path. The pattern is a draft whose sources
-      have not been checked. The virtual network module has no setting for private endpoint
-      network policies.
+    you_supply: [New private zone name, Existing resource group, Optional network IDs, Tags]
+    notes: The offline Terraform example covers a new DNS zone and selected links only.
+      Use an existing zone through its owner. The example supplies no endpoint, resolver or backend.
+      Verify the target service and each client path separately.
     sources:
     - https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns
     - https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns-integration
