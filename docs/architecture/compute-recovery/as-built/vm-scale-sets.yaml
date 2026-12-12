@@ -1,0 +1,58 @@
+# Candidate only. Azure NOT RUN. GET contract checked 2026-12-13.
+# https://learn.microsoft.com/en-us/rest/api/compute/virtual-machine-scale-sets/get?view=rest-compute-2025-04-01
+standard: architecture/standards/vm-scale-sets.yaml
+resource_output: id
+api_version: '2025-04-01'
+checks:
+  - requirement: VMSS-STD-001
+    path: properties.orchestrationMode
+    equals: Flexible
+  - requirement: VMSS-STD-005
+    path: identity.type
+    equals: UserAssigned
+  - requirement: VMSS-STD-006
+    path: properties.virtualMachineProfile.securityProfile.encryptionAtHost
+    equals: true
+  - requirement: VMSS-STD-007
+    all:
+      - path: properties.zoneBalance
+        equals: true
+      - path: properties.platformFaultDomainCount
+        equals: 1
+  - requirement: VMSS-STD-010
+    path: properties.virtualMachineProfile.extensionProfile.extensions
+    any:
+      all:
+        - path: properties.publisher
+          equals: Microsoft.ManagedServices
+        - path: properties.type
+          equals: ApplicationHealthLinux
+        - path: properties.settings.protocol
+          equals: http
+        - path: properties.settings.port
+          equals: 8080
+        - path: properties.settings.requestPath
+          equals: /health
+  - requirement: VMSS-STD-012
+    path: properties.upgradePolicy.mode
+    equals: Manual
+  - requirement: VMSS-STD-015
+    path: tags
+    keys_not_empty: [cost_centre, owner, environment, data_classification]
+notes:
+  VMSS-STD-001: Orchestration model only. Confirm workload compatibility.
+  VMSS-STD-005: Model identity type only. Check each member and its permissions.
+  VMSS-STD-006: Model only. Inspect both existing and new instances.
+  VMSS-STD-007: Balance and spreading settings only. Compare zones, actual placement and surviving capacity.
+  VMSS-STD-010: Extension configuration only. Check version and simulate an application failure on a worker.
+  VMSS-STD-012: Manual mode only. Test staged rollout and the stop decision on failed health.
+  VMSS-STD-015: Parent keys only. Check whitespace, approved values, member and interface costs.
+not_checked:
+  VMSS-STD-002: Inspect disk delete options and prove checkpoint recovery after worker removal.
+  VMSS-STD-003: Test public access refusal on old and new members.
+  VMSS-STD-004: Exercise provisioning routes from a new member.
+  VMSS-STD-008: Audit external scaling rules and exercise drain and retry.
+  VMSS-STD-009: Compare sku.capacity with the approved input bounds, live count and available quota.
+  VMSS-STD-011: Query effective Defender coverage on the fleet.
+  VMSS-STD-013: Roll back the model and image and verify application health.
+  VMSS-STD-014: Review scaling history against usage and cost.

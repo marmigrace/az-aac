@@ -1,0 +1,12 @@
+document: architecture/runbooks/vm-scale-sets-operations.md
+claims:
+  - id: C1
+    claim: "Automatic repair defaults to replacement."
+    url: https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-automatic-instance-repairs
+    quote: "The default repair action is Replace"
+  - id: C2
+    claim: "New instances can use a newer model than existing workers."
+    url: https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-upgrade-policy
+    quote: "New instances added to the scale set use the most update-to-date model available."
+unverified:
+  - "Measure draining, replacement, failure isolation, worker lifecycle and rollback under load."
