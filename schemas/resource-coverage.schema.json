@@ -13,6 +13,11 @@
         "required": ["name", "domain", "deployable", "test_group", "kit", "programme", "priority", "azure_proof"],
         "properties": {
           "name": { "type": "string", "minLength": 1 },
+          "supporting_module": {
+            "description": "A component that implements part of a topic without owning its service standard.",
+            "type": "string",
+            "pattern": "^infra/terraform/modules/[a-z0-9-]+/[a-z0-9-]+$"
+          },
           "domain": { "type": "string", "minLength": 1 },
           "deployable": { "type": "boolean" },
           "test_group": { "type": ["string", "null"], "pattern": "^[a-z][a-z0-9]{1,6}$" },
@@ -31,6 +36,7 @@
           }
         },
         "allOf": [
+          { "not": { "required": ["module", "supporting_module"] } },
           {
             "if": { "properties": { "deployable": { "const": false } } },
             "then": { "properties": { "test_group": { "type": "null" }, "kit": { "type": "null" } } },

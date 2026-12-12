@@ -147,6 +147,16 @@ services:
       opa: infra/policy-as-code/opa/acr/GR_003.rego
       opa_test: infra/policy-as-code/opa/acr/acr_test.rego
       azure_policy: infra/policy-as-code/azure-policy/acr/GR-003-acr-tags.json
+  networking/private-dns-zone:
+    GR-001:
+      status: none
+      gaps: The module links named networks only. No policy verifies link ownership, the endpoint, forwarding or the client path.
+    GR-002:
+      status: none
+      gaps: Resolution cannot establish encrypted transport. Check the target service and each client separately.
+    GR-003:
+      status: none
+      gaps: Terraform validates four tag values and passes tags to both resources. No dedicated policy checks the zone, links or approved values.
   networking/virtual-network:
     GR-001:
       status: partial

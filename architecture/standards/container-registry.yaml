@@ -118,7 +118,9 @@ also_required:
   - id: ACR-REQ-006
     waf: ["RE:04"]
     statement: "The registry service must have agreed recovery objectives."
-    gap: "No objectives are agreed, so nothing can be tested. The runbook records that recovery objectives are undefined. A single registry is not a recovery strategy."
+    proven_by:
+      - architecture/runbooks/acr.md
+    gap: "The runbook describes how to agree recovery targets. No owner has supplied or tested them here."
   - id: ACR-REQ-007
     waf: ["PE:01", "PE:02", "PE:03"]
     statement: "The registry must be sized to meet agreed demand and performance criteria."
@@ -149,7 +151,9 @@ also_required:
   - id: ACR-REQ-013
     waf: ["SE:07"]
     statement: "Registry data in transit must be encrypted to an approved baseline."
-    gap: "No test checks TLS. The minimum TLS version for ACR is unverified. The runbook has no transport encryption step. ACR supports access over HTTPS, but no minimum TLS setting or service baseline is established."
+    proven_by:
+      - architecture/runbooks/acr.md
+    gap: "The transport check is untested. The baseline and negotiated TLS version remain unverified."
   - id: ACR-REQ-014
     waf: ["SE:05"]
     statement: "Build, release and runtime identities must have no more registry access than their tasks need."
@@ -172,11 +176,15 @@ also_required:
     # WAF: the checklist puts retention under data costs; the requirement states no cost aim.
     waf: ["CO:10"]
     statement: "The registry service must apply an agreed retention period to release content."
-    gap: "No retention period is agreed or tested. The runbook records that retention is undefined."
+    proven_by:
+      - architecture/runbooks/acr.md
+    gap: "The release inventory and purge review require an agreed period and a test against protected content."
   - id: ACR-REQ-018
     waf: ["RE:09"]
     statement: "The registry service must have a tested recovery procedure."
-    gap: "No recovery design, procedure or test exists."
+    proven_by:
+      - architecture/runbooks/acr.md
+    gap: "The recovery exercise needs an independent copy, agreed objectives and a timed private pull. It has not run."
   - id: ACR-REQ-019
     waf: ["CO:02", "CO:03"]
     statement: "Registry cost must stay within the agreed budget."

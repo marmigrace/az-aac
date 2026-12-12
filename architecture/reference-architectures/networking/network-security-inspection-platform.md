@@ -411,16 +411,16 @@ acceptance was identified. The security owner is to lead one.
 
 ## Pattern selection
 
-No firewall, route integration or inspection pattern or resource standard exists.
-The catalogue lists
-[`networking-firewall-standard`](../../pattern-catalogue.md#networking-firewall-standard)
-as planned.
+The [inspection pattern](../../patterns/networking/firewall-standard.md)
+applies the [network security standard](../../standards/network-security-inspection.md)
+to traffic between spokes. The current hub controls reject forwarded traffic.
+The network and policy owners must resolve this before implementation.
 
 | Requirement ID | Pattern and readiness | Platform role and fit | Dependencies, parameters, variant or gap |
 | --- | --- | --- | --- |
 | NSI-REQ-001–002 | [VNet pattern](../../patterns/networking/virtual-network.md), buildable. [VNet standard](../../standards/virtual-network.md). | One VNet and its listed subnets only. Creates no rules, routes or inspection. | Address capacity, supplied security groups and external controls. |
 | NSI-REQ-001–002 | [Private Link pattern](../../patterns/networking/privatelink-standard.md), guidance. | The [Key Vault](../../../infra/terraform/modules/security/key-vault/main.tf) and [Event Hubs](../../../infra/terraform/modules/integration/event-hubs/main.tf) modules configure service-specific endpoints. | Neither module establishes an inspected path. Verify DNS, endpoint subnet policies, routes and return traffic. |
-| NSI-REQ-001–005 | No firewall, route integration or inspection pattern. [Security patterns](../../patterns/security/README.md) have none deployable. | Platform owns path and operating integration. | Engineering/security owners define component, variants, tests and lifecycle. |
+| NSI-REQ-001–005 | [Firewall and routing guidance](../../patterns/networking/firewall-standard.md). No deployable inspection root. | Platform owns path and operating integration. | Engineering/security owners define component, variants, tests and lifecycle. |
 
 ## Well-Architected Framework and evidence
 
@@ -549,7 +549,7 @@ confirm them.
 | NSI-REQ-002 | Limit ingress, egress and inter-segment flows (NSI-SRC-002). | GR-001 approved flows and exceptions. Actual matrix TBD. | NSI-DEC-002. Routing and rules. | Network/security: test permitted, denied, bypass and return paths. Missing. |
 | NSI-REQ-003 | Protect transport, management and retained data (NSI-SRC-002). | GR-002 approved transport and data protection. TLS baseline and exceptions TBD. | NSI-DEC-003. Endpoint and identity dependencies. | Security/consumer: test endpoints, access and telemetry protection. Missing. |
 | NSI-REQ-004 | Operate and recover inspection safely (NSI-SRC-001). | SLO, support, retention and recovery targets TBD. | NSI-DEC-004. Operating model. | Operations: failure, alert and restoration exercises missing. |
-| NSI-REQ-005 | Manage capacity, cost and attribution (NSI-SRC-001–002). | Traffic, headroom and budget TBD. GR-003 tags where supported. | NSI-DEC-004. No inspection pattern identified. | Network/FinOps: measure and reconcile allocation. Evidence missing. |
+| NSI-REQ-005 | Manage capacity, cost and attribution (NSI-SRC-001–002). | Traffic, headroom and budget TBD. GR-003 tags where supported. | NSI-DEC-004. The inspection pattern identifies shared costs and evidence needs. | Network/FinOps: measure and reconcile allocation. Evidence missing. |
 
 | Artefact or record and stable ID | Version or revision | Provenance and source of truth | Related IDs and links | Owner and verification |
 | --- | --- | --- | --- | --- |
@@ -564,7 +564,7 @@ confirm them.
 | --- | --- | --- | --- | --- | --- |
 | NSI-OPEN-001 | NSI-REQ-001, 004–005 | Contract, inspection scope, targets and accountable owners unknown. | Network/security/repository owners | Agree requirements and decision rights. Dated agreement missing. | Open |
 | NSI-OPEN-002 | NSI-DEC-001–003, GR-001–002 | Paths, product features for your flows, firewall failure behaviour, decryption, threat model and residual risk unverified. | Network/security/privacy owners | Review each path. Request `evidence-verifier` for uncertain product behaviour and retain assessment. | Open |
-| NSI-OPEN-003 | NSI-REQ-001–005, GR-001–003 | Inspection patterns, implementation, lifecycle controls and tests missing. | Engineering/policy owners via repository owner | Define contracts and record versioned results and coverage. | Open |
+| NSI-OPEN-003 | NSI-REQ-001–005, GR-001–003 | The inspection pattern is guidance. The implementation, lifecycle controls and tests remain open. | Engineering/policy owners via repository owner | Define contracts and record versioned results and coverage. | Open |
 | NSI-OPEN-004 | NSI-DEC-004 | Operations, recovery, cost allocation and independent reviews missing. | Operations/FinOps/architecture owners | Agree runbooks, evidence and promotion gates. | Open |
 
 ## Related artefacts and sources

@@ -7,8 +7,9 @@ review_by: 2027-06-08
 
 # Virtual Network runbook
 
-Maturity: guidance. **No step in this runbook has been tested**, and nothing has been
-deployed to Azure. VNet work is partial and not verified end to end.
+The [11 December Azure kit](../../infra/tests/azure/virtual-network/evidence-2026-12-11.md)
+tested one network, subnet and network security group.
+These operating procedures still need a rehearsal.
 
 ## Scope
 
@@ -49,7 +50,7 @@ Generic roles; no person or team is assigned.
 
 ### Change the VNet
 
-This covers the VNet and its subnets only. See [Not covered](#not-covered).
+This covers the VNet and its subnets only. See [Operating the connected network](#operating-the-connected-network) for dependencies.
 
 1. Run the local commands in the
    [example root guide](../../infra/terraform/examples/virtual-network/README.md)
@@ -182,7 +183,7 @@ No diagnostics or alerts are configured. Owners must define:
 | Unexpected access path | Escalate to the security owner, contain with an approved rule change and preserve evidence. |
 | Overlapping address space | Stop connection work and return it to the network owner. |
 | VNet changed outside Terraform | Review a plan before applying; confirm the change is not an authorised emergency fix. |
-| VNet or state lost | Recover state from the protected backend and inventory dependants before recreating anything. No recovery procedure is agreed. |
+| VNet or state lost | Recover state from the protected backend and inventory dependants before recreating anything. Follow the recovery exercise below with each dependency owner. |
 
 ## Rollback
 
@@ -192,17 +193,34 @@ No diagnostics or alerts are configured. Owners must define:
   agree rollback or forward-fix steps before applying them.
 - A rollback must not weaken a guardrail. Use the exception process instead.
 
-## Not covered
+## Operating the connected network
 
-These are open gaps against the standard. The network owner must write each
-procedure.
+Agree the monitoring interval, recovery objective, contact list and test window
+with each dependency owner. Keep raw network details in a restricted evidence store.
 
-- Monitoring: no procedure exists. Only the signals to define are listed.
-- Change: nothing covers security group rules, route tables, peering, gateways,
-  private endpoints or DNS.
-- Drift review: the plan check covers only what this configuration manages. No
-  procedure reviews drift in the other dependencies.
-- Recovery: no procedure is agreed for the VNet or its dependencies.
+### Monitor a client path, VNET-REQ-010
+
+1. The network operator selects a representative approved path and a prohibited case from the approved flow matrix. Record which DNS, endpoint, route, gateway and inspection services each needs.
+2. At the agreed interval compare fresh probes, next hops, peering state and log arrival with the baseline. Identify the failing layer before escalating. Missing telemetry is an unknown result.
+3. Test the alert path to the named responder. Escalate a prohibited success immediately to the security owner. Record detection and acknowledgement times. Restore monitoring before closing the incident.
+
+### Change a dependency, VNET-REQ-017
+
+1. Map upstream and downstream consumers, Terraform state owners and affected return routes. Obtain the approved change window, previous configuration and rollback criteria.
+2. Compare the plan against the flow matrix. Review replacements, rule priorities, route changes, peerings, gateway dependencies and private DNS links. Stop on unknown ownership or broader access.
+3. Have the authorised operator change one dependency boundary at a time. Repeat fresh allowed and denied checks after each stage. On failure, stop, preserve the evidence and obtain approval for a new plan against the last working configuration.
+
+### Review drift, VNET-REQ-018
+
+1. Compare the approved configuration with each owner's current resource readback and reviewed plan. Check effective routes, security rules, gateway state, peerings and DNS from the intended clients. Include services managed outside this Terraform state.
+2. Link each difference to an approved change or an incident. Ask the incident owner before reversing an emergency control.
+3. For unresolved drift, record impact and owner. Recheck the approved fix and the complete path, then keep the clean comparison or the remaining exception reference.
+
+### Recover connectivity, VNET-REQ-019
+
+1. Confirm the incident boundary, recovery target, latest known-good state and last approved configuration. Preserve current evidence and stop conflicting changes. Do not create a second state owner.
+2. In a recovery exercise, reconcile actual resources with the protected state. Validate reserved ranges and dependent network IDs before proposing a restoration sequence. Have the service owners restore prerequisites, routes and return path, DNS and endpoint bindings under an approved plan.
+3. Confirm telemetry, test each permitted and prohibited path from fresh clients and verify workload health. Measure elapsed time from the start of disruption. Stop handback if isolation or the recovery objective fails.
 
 ## Evidence to keep
 
@@ -212,7 +230,6 @@ reviews, exceptions and incident notes. Protect state, plans and outputs.
 
 ## Untested items
 
-All of this runbook, including deployment, address changes, outbound design,
-flow testing, monitoring, recovery and rollback. No Azure Policy assignment or
-backend initialisation has occurred. How Azure applies the module's
-`default_outbound_access_enabled` setting is unverified.
+Rehearse the full change, detection, rollback and recovery sequence. The kit
+detected and corrected drift in the default outbound setting on its test subnet.
+It did not verify a production backend, assigned policies, workload traffic or recovery.

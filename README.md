@@ -55,10 +55,15 @@ Follow one Event Hubs requirement from the design to the deployed namespace.
 <!-- coverage-summary:start -->
 | Resources mapped | Reference architectures | Patterns | Terraform modules | Resource standards | Runbooks | Tested in Azure |
 | :--------------: | :---------------------: | :------: | :---------------: | :----------------: | :------: | :-------------: |
-|        74        |            74           |    15    |         11        |         74         |    10    |        9        |
+|        74        |            74           |    16    |         12        |         74         |    10    |        9        |
 
 <sub>Counts as of 13 December 2026, generated from [Coverage](COVERAGE.md) by `python scripts/check_resource_coverage.py --write`. Present does not mean complete, reviewed or approved. Only the Tested in Azure column comes from a recorded Azure test run.</sub>
 <!-- coverage-summary:end -->
+
+The [network handover](docs/architecture/network-foundations/README.md)
+explains what the DNS example covers and why the proposed firewall path
+is blocked. Use the [delivery briefs](docs/architecture/pattern-delivery/README.md)
+to prepare related patterns and modules in parallel.
 
 <a href="COVERAGE.md">
   <picture>
@@ -187,7 +192,7 @@ Run `python scripts/check.py` to run the offline checks together.
 | Check | What it compares |
 | --- | --- |
 | `scripts/check_pattern_standards.py` | Each pattern records every requirement of its standard. It flags a missing line and a reworded one. It cannot tell that "Inherited" is true, and some patterns are not checked yet |
-| `scripts/check_traceability.py` | A requirement a module sets has a test named after it that reads the planned value. Other requirements are cited in the runbook or pattern. Some modules are not enforced yet |
+| `scripts/check_traceability.py` | A requirement a module sets has a test named after it that reads the planned value. Other requirements are cited in the runbook or pattern. The [DNS component](infra/terraform/modules/networking/private-dns-zone/README.md) checks a prerequisite. Client resolution still needs a live test |
 | `scripts/check_guardrail_coverage.py` | Each module states, for each guardrail, whether controls exist. Where it says some do, the Checkov check, the OPA policy with tests and the Azure Policy definition must exist and match the guardrail ID |
 | `scripts/check_as_built.py` | A deployed resource against its standard, one pass or fail per requirement. It is not part of the offline checks. The Azure test runs it |
 

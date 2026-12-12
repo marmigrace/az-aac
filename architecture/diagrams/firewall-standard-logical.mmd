@@ -1,0 +1,22 @@
+flowchart TB
+  accTitle: Proposed inspection between workload spokes
+  accDescr: A client request crosses subnet controls and the shared hub firewall. Its reply returns through the same firewall.
+  subgraph A["Workload A trust boundary"]
+    C["Workload client"]
+    S["Source subnet NSG"]
+  end
+  subgraph H["Shared hub trust boundary"]
+    F["Azure Firewall and policy"]
+  end
+  subgraph B["Workload B trust boundary"]
+    D["Destination subnet NSG"]
+    W["Workload service"]
+  end
+  C -->|"Request"| S
+  S -->|"Forward route"| F
+  F -->|"Inspected request"| D
+  D -->|"Allowed request"| W
+  W -->|"Response"| D
+  D -->|"Return route"| F
+  F -->|"Inspected response"| S
+  S -->|"Response"| C

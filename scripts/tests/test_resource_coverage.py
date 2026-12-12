@@ -226,3 +226,25 @@ def test_readme_without_markers_fails():
 
     found, _ = readme_problems("no markers", CELLS)
     assert found and "missing" in found[0]
+
+
+def test_supporting_module_is_listed_without_claiming_service_implementation(tmp_path):
+    from check_resource_coverage import errors, render
+
+    root = repo(tmp_path)
+    data = register(programme=True, deployable=True, supporting_module=MODULE)
+    del data["resources"][0]["module"]
+    (root / "infra/terraform/examples/m").mkdir(parents=True)
+    assert not errors(data, root)
+    table = render(data, {"services": {}}, root)
+    assert "| Example | ✓ | 1 | component | offline | – |" in table
+    assert "supporting component only, no service proof" in table
+    assert "1 Terraform modules" in table
+    data["resources"][0]["supporting_module"] = MODULE + "-missing"
+    assert "Example: missing " + MODULE + "-missing" in errors(data, root)
+
+
+def test_guidance_without_dedicated_module_is_visible_in_programme(tmp_path):
+    from check_resource_coverage import status
+
+    assert status({"patterns": [PATTERN]}, None) == "pattern guidance, no dedicated module"

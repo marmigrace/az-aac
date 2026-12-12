@@ -11,7 +11,7 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status and version | Design, 0.1. Guidance only: no module, no policy controls, not tested in Azure |
+| Status and version | Design, 0.2. Guidance with a DNS-only example. The private path has no integrated policy checks or Azure proof. |
 | Catalogue name | `networking-privatelink-standard` |
 | Domain | Networking; dependencies on security, management and governance |
 | Owner | Network platform owner (recommended role; not appointed) |
@@ -402,13 +402,21 @@ for its access and encryption settings.
 
 ## Deployment and guardrails
 
-No module, root or deployment steps exist for this pattern. Microsoft's
+**Check ownership first.** Replacing a shared zone can remove records and
+interrupt other services. Ask the existing owner for the zone ID and any
+required links. Skip zone creation when that owner already manages the zone.
+
+The [DNS module](../../../infra/terraform/modules/networking/private-dns-zone/README.md)
+creates one new zone and resolution links for the named networks. The
+[offline example](../../../infra/terraform/examples/private-dns-zone/README.md)
+uses AzureRM 4.81.0. It has no backend. Do not apply it as supplied.
+The module validates mandatory tag inputs. No policy covers the zone or links.
+
+The service owner supplies the endpoint and zone group. Microsoft's
 [Terraform quickstart](https://learn.microsoft.com/azure/private-link/create-private-endpoint-terraform)
-uses `azurerm_private_endpoint` with `private_service_connection` and
-`private_dns_zone_group` blocks, plus `azurerm_private_dns_zone` and
-`azurerm_private_dns_zone_virtual_network_link`. It is an example, not a module
-of this repository. Current provider behaviour and any Azure Verified Module
-were not checked. State, backend, versions and permissions are not defined.
+shows those components together. Check for existing endpoint ownership
+before proposing a separate deployment. Use the [private registry checks](../../../docs/architecture/network-foundations/private-connectivity-checks.md)
+for the proposed integration test and the evidence required from each client.
 
 | Guardrail | Intent for this pattern | Checkov, OPA and tests, Azure Policy | Owner |
 | --- | --- | --- | --- |
@@ -424,7 +432,7 @@ All gates are open.
 | --- | --- | --- |
 | Design | Sources checked, requirements and gaps reviewed. | Network and architecture owners. |
 | Architecture approval | Threat model, trade-offs and responsibilities accepted. | Architecture, security and operations. |
-| Deployable | Module, root, versions, control tests and runbook. | Engineering, security and operations. |
+| Deployable | Integrated endpoint and DNS configuration, protected state, versions, control tests and runbook. | Engineering, security and operations. |
 | Environment verification | Resolution, access, denial and failover tests in the target environment. | Environment owner. |
 
 ## Validation checklist
@@ -447,7 +455,7 @@ All gates are open.
 | PLS-OPEN-001 | Agree requirements, service contract, targets and owners. | Platform owner |
 | PLS-OPEN-002 | Verify SKUs or tiers, prices, service level, retirements and the per-subscription limit. The retirement search was not exhaustive. | Evidence verifier |
 | PLS-OPEN-003 | Check Azure DNS Private Resolver limits, regions and cost before choosing a forwarder. | Network owner |
-| PLS-OPEN-004 | Check provider versions and Azure Verified Modules; build module and guardrail controls. Add the private endpoint network policy subnet setting to the virtual network module when Terraform work resumes. | Engineering and policy owners |
+| PLS-OPEN-004 | Validate the DNS example and assess the verified module. Review endpoint ownership, guardrail controls and the required subnet policy input. | Engineering and policy owners |
 | PLS-OPEN-005 | Decide alerting for connection state and resolution failures; write a runbook. | Operations owner |
 | PLS-OPEN-006 | Verify forwarding target, inspection routes, default rules, flow logging, role actions, target restriction by policy and the regional DNS choice. | Evidence verifier and network owner |
 

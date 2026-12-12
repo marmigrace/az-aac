@@ -11,7 +11,7 @@ REGISTER = "architecture/resource-coverage.yaml"
 SCHEMA = "resource-coverage.schema.json"
 OUTPUT = "COVERAGE.md"
 CHARTS_DIR = "assets/coverage"
-SINGLE = ("architecture", "module", "standard", "runbook")
+SINGLE = ("architecture", "module", "supporting_module", "standard", "runbook")
 HEADINGS = (
     "Resource", "RA", "Patterns", "Terraform", "Deploy root", "Policy checks",
     "Standard", "ADRs", "Runbook",
@@ -67,7 +67,8 @@ def metadata(root, path):
 
 def row_cells(row, coverage, root):
     meta = metadata(root, row["architecture"]) if row.get("architecture") else {}
-    module = row.get("module")
+    support = row.get("supporting_module")
+    module = row.get("module") or support
     entries = coverage["services"].get(module.split("modules/")[1], {}) if module else {}
     example = module and (root / "infra/terraform/examples" / module.rstrip("/").split("/")[-1]).is_dir()
     patterns = row.get("patterns") or []
@@ -76,8 +77,8 @@ def row_cells(row, coverage, root):
         row["name"],
         "–" if not row.get("architecture") else "○" if meta.get("outline") else "✓",
         str(len(patterns) or "–"),
-        tick(module),
-        tick(example),
+        "component" if support else tick(module),
+        "offline" if support and example else tick(example),
         "partial" if any(e["status"] != "none" for e in entries.values()) else "–",
         tick(row.get("standard")),
         str(len(row.get("adrs") or []) or "–"),
@@ -105,6 +106,10 @@ def status(row, proof):
         return f"tested in Azure {proof['date']}"
     if row.get("module"):
         return "built, not tested in Azure"
+    if row.get("supporting_module"):
+        return "supporting component only, no service proof"
+    if row.get("patterns"):
+        return "pattern guidance, no dedicated module"
     if row.get("architecture"):
         return "reference architecture only"
     return "no reference architecture"
@@ -234,7 +239,8 @@ def render(register, coverage, root):
         "`python scripts/check_resource_coverage.py --write`. Do not edit by hand.",
         "",
         "✓ present, ○ outline only, – none. Present does not mean complete, reviewed or "
-        "approved. `partial` policy checks are listed in "
+        "approved. `component` counts a supporting module only. Its `offline` example "
+        "does not deploy the full service. `partial` policy checks are listed in "
         "[guardrail coverage](architecture/standards/all-resources/coverage.yaml). Standard is the "
         "[resource standard](architecture/standards/README.md): what you must have and, where "
         "compared, what Microsoft also advises. Ownership and approval are the "

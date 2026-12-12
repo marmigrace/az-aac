@@ -1,3 +1,4 @@
+import shutil
 import sys
 from pathlib import Path
 
@@ -139,3 +140,37 @@ def test_a_module_with_tests_but_missing_steps_stays_pending(monkeypatch, capsys
         check.main()
     assert done.value.code == 0
     assert "NOT CHECKED m: 1 problem(s), pending" in capsys.readouterr().out
+
+
+def test_supporting_modules_prove_only_named_prerequisites():
+    """Supporting code must trace to a real plan assertion without claiming a whole requirement."""
+    register = check.load_yaml(check.ROOT / "architecture/resource-coverage.yaml")
+    for row in register["resources"]:
+        module = row.get("supporting_module")
+        if not module:
+            continue
+        standard = check.load_yaml(check.ROOT / row["standard"])
+        assert not check.sets(standard, module), "Use a primary module for set_by requirements"
+        claims = [
+            (req, path)
+            for req in check.requirements(standard)
+            for path in req.get("proven_by", [])
+            if path.startswith(module + "/tests/") and path.endswith(".tftest.hcl")
+        ]
+        assert claims, f"{module} needs evidence for its part of the service"
+        for req, path in claims:
+            assert req.get("gap"), f"{req['id']} must describe the outstanding service check"
+            tests = check.text(path)
+            assert not check.input_only(tests)
+            prefix = check.runs_name(req["id"]) + "_"
+            assert any(
+                name.startswith(prefix) and "expect_failures" not in body and "command = plan" in body
+                for name, body in check.blocks(tests).items()
+            ), f"{path} needs a positive plan assertion for {req['id']}"
+
+
+@pytest.mark.skipif(not shutil.which("terraform"), reason="Private DNS input validation needs Terraform")
+def test_private_dns_input_contract_without_provider():
+    import check_private_dns_inputs
+
+    assert check_private_dns_inputs.main() == 0
