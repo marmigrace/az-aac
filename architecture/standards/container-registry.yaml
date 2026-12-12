@@ -64,6 +64,8 @@ musts:
     source: https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry
     set_by: null
     checked_by: null
+    proven_by:
+      - architecture/runbooks/acr.md
   - id: ACR-STD-007
     waf: ["RE:07"]
     must: "Put a CanNotDelete lock on the registry."
@@ -129,7 +131,7 @@ also_required:
     statement: "Approved release content must have both its tag and its manifest locked."
     proven_by:
       - architecture/runbooks/acr.md
-    gap: "No test checks lock state."
+    gap: "No test checks the tag and manifest independently. A registry resource lock alone does not prevent changes to stored images."
   - id: ACR-REQ-011
     # WAF: an approved catalogue keeps cost and classification values consistent.
     waf: ["CO:03", "SE:03"]
@@ -228,7 +230,7 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/reference-architectures/containers/azure-container-registry-platform.md
-    note: Describes zone behaviour; the region is your input and nothing checks it for zone support.
+    note: "Azure enables zone redundancy automatically across registry tiers in supported regions. The module selects Premium for private connectivity. It does not check regional zone support or test a zone failure."
   - id: ACR-MS-003
     pillar: reliability
     section: configuration
@@ -562,13 +564,14 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/runbooks/acr.md
-    note: Says to define diagnostic collection; no diagnostic setting or workspace is configured. Also define access and failure alerts, retention, incident response and periodic access review; none is supplied.
+    - infra/tests/azure/container-registry/evidence-2026-12-12-diagnostics.md
+    note: "ACR-STD-006 remains open. The 12 December 2026 test applied a temporary setting but found no `ContainerRegistryLoginEvents` row in 905 seconds. The network blocked the client before authentication. The example and kit retain no diagnostic setting. Repository events, metrics, alert delivery and retention remain untested."
   - id: ACR-MS-042
     pillar: operational-excellence
     section: configuration
     summary: Audit sign-ins with the registry login events table.
     answer: not-covered
-    note: The table is not named. The runbook only lists failed authentication as a signal to define.
+    note: "Repeat the test with an authorised client on a working private path. Match a sign-in to its `ContainerRegistryLoginEvents` record. The blocked request in ACR-MS-041 cannot establish whether delivery works."
   - id: ACR-MS-043
     pillar: operational-excellence
     section: configuration

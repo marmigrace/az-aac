@@ -119,7 +119,7 @@ Summaries are in our words; read the source before relying on a row.
 | APIM-MS-091 | Authenticate to backends with client certificates. | You do it | [api-management.yaml](../../architecture/standards/api-management.yaml). APIM-STD-004 accepts a client certificate but does not prefer one. |
 | APIM-MS-092 | Enable DDoS Protection for classic instances injected in external mode. | Not covered | Not designed. |
 | APIM-MS-093 | Front backends protected by a network security perimeter and authenticate to them with managed identity. | Not covered | Not designed. |
-| APIM-MS-094 | Connect clients through a private endpoint, then disable public network access. | You do it | [api-management.yaml](../../architecture/standards/api-management.yaml). APIM-STD-002. Public access can be disabled only after the instance and endpoint exist. |
+| APIM-MS-094 | Connect clients through a private endpoint, then disable public network access. | You do it | [api-management.yaml](../../architecture/standards/api-management.yaml). Check the tier and the gateway type first. The inbound private endpoint covers the managed gateway only. Verify private DNS and public access after creating the endpoint. Test outbound backend connectivity separately. Review the management endpoint and developer portal independently. |
 | APIM-MS-095 | Keep the platform on stv2. | Not covered | No check of platform version. |
 | APIM-MS-096 | Turn off username and password sign-in for the developer portal. | You do it | [api-management.yaml](../../architecture/standards/api-management.yaml). APIM-STD-012. |
 | APIM-MS-097 | Set the minimum control plane API version to 2019-12-01 or higher. | Not covered | Not set or checked. |
