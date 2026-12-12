@@ -15,6 +15,6 @@ output "private_fqdn" {
 }
 
 output "kubelet_identity" {
-  description = "Grant this identity AcrPull on your registry."
+  description = "Kubelet identity for image pulls. Grant AcrPull for traditional registry RBAC or Container Registry Repository Reader for an ABAC-enabled registry."
   value       = module.cluster.kubelet_identity
 }

@@ -192,8 +192,8 @@ TLS means Transport Layer Security. DEC identifies a
 | ACR-REQ-005 | Record release digest and provenance (SRC-001, SRC-003) | Record and release acceptance TBD | DEC-002. External release process | No release record evidence. Owner TBD |
 | ACR-REQ-006 | Agree recovery objectives (SRC-001) | SLO, RTO and RPO TBD | Operating model. Recovery design missing | Agreement missing. Owner TBD |
 | ACR-REQ-007 | Size for demand and performance (SRC-001) | Demand, latency and throughput TBD | Premium recommendation, WAF assessment | Representative load tests missing. Owner TBD |
-| ACR-REQ-008 | Disable public network access (SRC-002, SRC-004) | Setting disabled | DEC-001, module setting | Source and local checks only. Deployed setting unverified. Owner TBD |
-| ACR-REQ-009 | Disable the admin account (SRC-004) | Setting disabled | DEC-001, module setting | Source and local checks only. Deployed setting unverified. Owner TBD |
+| ACR-REQ-008 | Disable public network access (SRC-002, SRC-004) | Setting disabled | DEC-001, module setting | See the [registry test](../../../infra/tests/azure/container-registry/evidence-2026-12-11.md) for the value read back. |
+| ACR-REQ-009 | Disable the admin account (SRC-004) | Setting disabled | DEC-001, module setting | See the [registry test](../../../infra/tests/azure/container-registry/evidence-2026-12-11.md) for the value read back. |
 | ACR-REQ-010 | Lock tag and manifest of approved content (SRC-003) | Content in scope TBD | DEC-002. External release process | Lock state untested. Owner TBD |
 | ACR-REQ-011 | Use catalogue tag values (SRC-002) | Approved catalogue TBD | DEC-001, registry tags | No value check. Owner TBD |
 | ACR-REQ-012 | Resolve registry and data endpoints privately (SRC-002) | GR-001. Intended client networks TBD | DEC-001. DNS external | Resolution tests missing. Owner TBD |
@@ -204,7 +204,7 @@ TLS means Transport Layer Security. DEC identifies a
 | ACR-REQ-017 | Apply an agreed retention period (SRC-001) | Retention period TBD | Operating model. Retention design missing | No retention evidence. Owner TBD |
 | ACR-REQ-018 | Test the recovery procedure (SRC-001) | Exercise against ACR-REQ-006 objectives | Operating model. Recovery design missing | Recovery exercise missing. Owner TBD |
 | ACR-REQ-019 | Keep cost within budget (SRC-001) | Budget TBD | Premium recommendation, WAF assessment | Cost evidence missing. Owner TBD |
-| ACR-REQ-020 | Disable anonymous pull (SRC-004) | Setting disabled | DEC-001, module setting | Source and local Terraform test only. Deployed setting unverified. Owner TBD |
+| ACR-REQ-020 | Disable anonymous pull (SRC-004) | Setting disabled | DEC-001, module setting | See the [registry test](../../../infra/tests/azure/container-registry/evidence-2026-12-11.md) for the value read back. |
 | ACR-REQ-021 | Document lock, purge and retention authority (SRC-003) | Authorised roles TBD | DEC-002. Operating model | No authority record. Owner TBD |
 | ACR-REQ-022 | Reconcile tags with cost reporting (SRC-002) | Allocation method TBD | DEC-001, registry tags | No reconciliation evidence. Owner TBD |
 
@@ -284,7 +284,7 @@ record or evaluation flows.
 
 ### Context and logical view
 
-**ACR platform, context and logical view.** Status: recommended, not deployed.
+**ACR platform, context and logical view.** The registry was tested separately. The client paths shown here still need verification.
 [Source](../../diagrams/acr-platform-logical.mmd).
 
 ```mermaid
@@ -302,7 +302,7 @@ flowchart LR
   end
 
   subgraph service["Trust boundary: Azure Container Registry service, outside the subnet"]
-    acr["In source: Premium registry, not deployed"]
+    acr["Premium registry: tested component"]
   end
 
   subgraph enterprise["Enterprise services (external)"]
@@ -362,7 +362,7 @@ network access and operational authority remain separate.
 
 ### Deployment view
 
-**ACR platform, deployment view.** Status: recommended, not deployed.
+**ACR platform, deployment view.** The registry was tested separately. The client paths shown here still need verification.
 [Source](../../diagrams/acr-platform-deployment.mmd).
 
 ```mermaid
@@ -376,7 +376,7 @@ flowchart TB
 
   subgraph subscription["Trust boundary: Azure subscription, selected at run time, region TBD"]
     subgraph rg["External: existing resource group"]
-      acr["In source: Premium registry, not deployed"]
+      acr["Premium registry: tested component"]
     end
   end
 
@@ -510,8 +510,8 @@ bypass to `None`. Plan for the following effects
   option.
 
 For ACR-REQ-001, 002 and 005, use a build runner with private network
-access. Build and scan the image there, push the approved digest and verify
-that the runtime can pull that digest. If you need ACR Tasks, assess a
+access. Record the digest returned by the push. Match the scan and release
+approval to that digest, then verify that the runtime can pull it. If you need ACR Tasks, assess a
 dedicated agent pool and prove connectivity in your region before adoption. Any firewall opening or bypass change
 needs the GR-001 assessment and exception process. None is designed or approved
 here.
@@ -524,8 +524,8 @@ environment where the security owner accepts the risk.
 
 The CLI runs in CI/CD pipelines and terminals, scans container images, uploads
 results to Defender for Cloud, and returns exit codes for pipeline gating. It
-authenticates with an Azure DevOps or GitHub connector, or with a token. These
-statements are unverified here
+authenticates with an Azure DevOps or GitHub connector, or with a token. Microsoft documents these capabilities. The adopting team still needs to test its
+connector, private network path, scan result and release gate
 ([Defender CLI](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-cli-overview)).
 No pipeline is supplied or tested.
 
@@ -536,8 +536,14 @@ Two points are open (ACR-OPEN-011):
   ([scan images](https://learn.microsoft.com/azure/container-registry/scan-images-defender)).
   Another says private registries get access automatically
   ([network access](https://learn.microsoft.com/azure/defender-for-cloud/defender-for-containers-network-access)).
-  Both are unverified here. Do not rely on agentless scanning.
-- Nothing yet shows that released images are rescanned for new vulnerabilities.
+  With bypass set to `None`, verify that Defender produces an assessment for a
+  known private image digest before relying on agentless scanning.
+- Pre-release scanning does not cover vulnerabilities disclosed after release.
+  Keep an inventory of deployed digests and schedule rescans of retained
+  approved images through a private runner if agentless assessment cannot be
+  demonstrated. Route new findings to the image owner for triage, rebuild,
+  re-approval and rollout. The security owner chooses the rescan interval and
+  remediation objectives. Test this path without opening public access.
 
 ### Identity and access
 
@@ -788,8 +794,9 @@ do not protect the registry itself. Read
 [protect the registry from deletion](../../runbooks/acr.md#protect-the-registry-from-deletion)
 before any destructive change.
 
-No recovery design exists (ACR-REQ-006, 017–018). One registry and external
-paths do not establish recovery. RTO, RPO, retention and an image restore source
+The recovery options below are design guidance (ACR-REQ-006, 017–018), not an
+implemented recovery capability. One registry and external paths do not
+establish recovery. RTO, RPO, retention and an image restore source
 are TBD. The operations owner with platform and consumer owners must set them.
 
 **Zone failure.** Registries in regions with availability zones are

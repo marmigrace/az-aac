@@ -159,8 +159,7 @@ This module always uses your subnet, so it rejects `managedNATGateway`.
 
 ## Logical diagram
 
-**Private AKS cluster, logical view.** Maturity: buildable, not deployed. Version
-0.3, 2026-12-09, owner as above.
+**Private AKS cluster, logical view.** The [cluster test](../../../infra/tests/azure/kubernetes-service/evidence-2026-12-11.md) deployed the AKS component. The operator connection, external registry pull and egress paths in this view still need end-to-end tests.
 [Source](../../diagrams/private-aks-logical.mmd). Related:
 [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md)
 and
@@ -373,8 +372,12 @@ have not been run and have no recorded source check.
    It worked if the tier is `Standard`, the sensor setting is `true` and the
    `microsoft-defender` pods are `Running`.
 10. **Let the nodes pull images.** The registry owner grants the kubelet identity
-    pull access. This command grants `AcrPull`. A registry that uses repository
-    permissions needs a different role (unverified).
+    pull access. Check the registry permission mode first. For registry RBAC,
+    grant `AcrPull`. For RBAC Registry + ABAC Repository Permissions, manually
+    assign `Container Registry Repository Reader` instead, with an appropriate
+    repository condition if limiting access. Do not use `--attach-acr` for
+    ABAC-enabled registries. See [AKS–ACR authentication](https://learn.microsoft.com/en-us/azure/aks/cluster-container-registry-integration).
+    The example below is for registry RBAC only.
 
     ```sh
     az aks show --name <cluster-name> --resource-group <resource-group> \
@@ -385,7 +388,12 @@ have not been run and have no recorded source check.
       --acr <registry-login-server>
     ```
 
-    It worked if the last command reports that the cluster can pull.
+    Use the same kubelet identity and registry for both pull tests. Use published
+    digests, set `imagePullPolicy: Always` and omit image pull secrets so the
+    kubelet uses its own credentials. Confirm the allowed image starts.
+    For repository-scoped access, try an uncached digest in a repository
+    outside the condition. Record the pod events showing the registry denied
+    access. A DNS failure, timeout or missing digest leaves that test inconclusive.
 11. **Enforce pod security** before any workload runs. Follow
     [enforce pod security](../../runbooks/aks.md#enforce-pod-security). It worked
     if a privileged test pod is refused. While workloads are being fixed, the

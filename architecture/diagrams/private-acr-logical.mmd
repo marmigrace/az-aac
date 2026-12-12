@@ -14,7 +14,7 @@ flowchart LR
   end
 
   subgraph service["Trust boundary: Azure Container Registry service, outside the subnet"]
-    acr["In source: one Premium registry, not deployed<br/>public access, admin and anonymous pull disabled<br/>trusted-services bypass None"]
+    acr["Tested component: one Premium registry<br/>public access, admin and anonymous pull disabled<br/>trusted-services bypass None"]
   end
 
   clients["External: build, release and runtime clients"]

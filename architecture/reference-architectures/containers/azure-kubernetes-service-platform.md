@@ -82,7 +82,7 @@ assignment, policy assignment or backup.
 | Operator path to the private API | Before you can manage the cluster | Network and platform owners. See the options below. |
 | Maintenance window | After apply, before production use | Platform owner. Set it outside the module. |
 | Other role assignments | After apply | Identity owner. |
-| Private registry path and `AcrPull` for the kubelet identity | After apply, before workloads | Registry and network owners. The example root outputs only the cluster ID and private FQDN, so read the kubelet identity from the cluster. |
+| Private registry path and pull permission for the kubelet identity | After apply, before workloads | Registry and network owners. Read the kubelet identity from the cluster. For traditional registry RBAC, grant `AcrPull`. For RBAC Registry + ABAC Repository Permissions, manually assign `Container Registry Repository Reader`. Add a repository condition when limiting access. Do not use `--attach-acr` in ABAC mode. See [AKS–ACR authentication](https://learn.microsoft.com/en-us/azure/aks/cluster-container-registry-integration). |
 | Policy assignments, pod security and network policies | After apply, before workloads | Security and governance owners. |
 | Ingress | Before workloads that need inbound traffic | Platform and workload owners. Not designed. |
 | Backup | Before workloads hold data you must recover | Operations owner. Not designed. |
@@ -114,7 +114,7 @@ These are recommended checks. None has been run.
 | Read the cluster with `az aks show` | It is private, the public FQDN is off and `disableLocalAccounts` is `true`. |
 | Run `az aks get-credentials` with `--admin` | It fails with a message that [static credentials are not allowed](https://learn.microsoft.com/azure/aks/local-accounts). |
 | Try the API from an unapproved network and with an unauthorised identity | Both are refused. |
-| Deploy a test image by digest from the private registry | The pod runs and the digest matches the approved record. |
+| Deploy a test image by digest from the private registry | The pod runs and the digest matches the approved record. For repository-scoped ABAC, also attempt a pull from a repository outside the condition with an uncached image. Confirm the registry denies access and record the reason. |
 | Send traffic to an approved and a denied outbound destination | The first succeeds. The second is denied and logged. |
 | Read tags on the cluster and both node pools | The four required tags have approved values. |
 | If you set `diagnostic_settings`, query the workspace | Control plane logs arrive. |
@@ -239,20 +239,13 @@ consumption.
 | AKS-REQ-001 to 007 and AKS-DEC-001 to 006 | This design 0.1. Canonical requirements and approval record unverified. | Trace below. Accountable owners and acceptance missing. |
 | ADR-0001 and ADR-0002 | Repository ADRs, 2026-12-07, Recommended, not approved. | AKS-DEC-002 and 006. Validate applicability. |
 | Pattern and controls | [Pattern index](../../patterns/README.md), [control inventory](../../../infra/policy-as-code/README.md). Working-tree revision unverified. | An AKS module and single-service root exist. See deployment and guardrails. |
-| Tests and evidence | Mock-provider tests exist for the AKS module and root. No AKS test report, tested revision or deployed evidence identified. | Engineering and security to establish evidence. No shared machine-readable traceability model identified. |
+| Tests and evidence | Mock-provider tests exist for the AKS module and root. The kit records cluster [configuration and drift](../../../infra/tests/azure/kubernetes-service/evidence-2026-12-11.md) and [audit log delivery](../../../infra/tests/azure/kubernetes-service/evidence-2026-12-12-diagnostics.md). | Engineering and security to establish evidence. No shared machine-readable traceability model identified. |
 
 ## Platform architecture
 
 ### Topology and flows
 
-**Diagram placeholders: pending, not rendered.** Request a context and logical
-view for platform architects. Add a deployment and network view after the
-placement decision. Show recommended versus external elements, trust
-boundaries, direction and purpose of flows, unknowns, and regions only when
-known. Editable source and rendered figures do not yet exist. Diagram owner and
-review date are unverified. Follow the
-[diagram standard](../../diagrams/README.md). The pattern has a
-[logical view of one cluster](../../patterns/containers/private-aks.md#logical-diagram).
+The [private AKS pattern](../../patterns/containers/private-aks.md#logical-diagram) shows one implementation of this platform. Its logical view separates the kubelet’s private registry path from the operator’s path to the Kubernetes API. The platform’s deployment layout depends on the chosen region, network and identities.
 
 Recommended logical flows, not deployed paths:
 
@@ -359,6 +352,8 @@ this repository's choices.
 | Network | A managed network uses Azure CNI Overlay with Cilium and managed NAT. A custom network supports private clusters and other outbound options. | Private API, existing subnet and Cilium. The network team supplies the egress path. |
 | Ingress | New clusters from Kubernetes 1.36 default to Gateway API. Earlier versions default to managed NGINX. Check the version and migration limits above. | No ingress controller is included. Select and test the gateway, certificate, DNS and backend route together. |
 | Maintenance | AKS manages upgrades on the stable and NodeImage channels. | The module chooses the same channels. Set maintenance windows separately and test disruption budgets. |
+
+For either mode, do not choose Azure Linux 2.0 for new node pools. Microsoft ended security updates on 30 November 2025 and began removing its node images on 31 October 2026. Existing affected pools cannot scale once their images are removed. Inventory and migrate them to a supported Kubernetes version or `AzureLinux3` before relying on scaling or replacement ([AKS Automatic overview](https://learn.microsoft.com/en-us/azure/aks/intro-aks-automatic)).
 
 A team using Automatic still owns its application, resource requests, images,
 data recovery and alerts. Test the API path, registry access, denied traffic,
@@ -495,8 +490,8 @@ and [single-service root](../../../infra/terraform/examples/kubernetes-service/R
 exist. They build the private AKS Standard mode cluster
 that the pattern describes, with its own system and user node pools. They have
 mock-provider tests, and the test kit passed one Azure test run on 2026-12-11
-([evidence](../../../infra/tests/azure/kubernetes-service/evidence-2026-12-11.md)). That run built no
-workload and no Log Analytics workspace, Azure Policy initiative or Defender plan.
+([evidence](../../../infra/tests/azure/kubernetes-service/evidence-2026-12-11.md)). The 11 December run omitted workloads, logging, policy assignments and Defender.
+The [AKS diagnostics test](../../../infra/tests/azure/kubernetes-service/evidence-2026-12-12-diagnostics.md) subsequently recorded 908 admin audit rows in a shared workspace. Workload image pulls still need a test from the private cluster.
 The root exposes the module's production inputs. The pattern is buildable, which does not mean
 deployable. State and backend
 ownership are unverified, and engineering must define and test them.

@@ -29,8 +29,7 @@ its digest, approve that digest and deploy it.
   revision, base image digest and build record.
 
 Use it if you need to trace a tested image to a deployment and can supply the
-private network, DNS, identities, build, release and runtime yourself. It is not
-production-ready, and nothing has been deployed to Azure.
+private network, DNS, identities, build, release and runtime yourself. The [registry test](../../../infra/tests/azure/container-registry/evidence-2026-12-11.md) records the component settings. The complete release path still needs a workload test.
 
 Before you create the registry, decide:
 
@@ -83,21 +82,12 @@ scanning will work. For wider registry design, see the
 
 ### Logical flow and boundaries
 
-```text
-[Build client, external]
-   | 1. push image over private path
-   v
-[Private endpoint + DNS, external] ----> [One Premium ACR]
-   ^
-   | 3. pull approved digest
-[Runtime + runtime identity, external]
+Follow the digest from the build runner through release approval to deployment.
+The build and runtime clients also need a private path to the registry.
 
-[Release system, external]
-   2. approves the recorded digest (copies it only if there is a second registry)
-```
+![The build runner records the pushed digest. The release system approves that digest, and the runtime pulls it through a private endpoint.](../../diagrams/private-acr-image-release.drawio.svg)
 
-The arrows show who starts each intended access, not provisioned routes. A
-release system that reads or locks images also needs a private path.
+The registry stores image content. The release record identifies which digest the workload may deploy. The adopting team supplies private connectivity and identities, including access for a release process that reads or locks images. [Editable draw.io source](../../diagrams/private-acr-image-release.drawio).
 
 Platform owners supply the private endpoint, network and DNS for each client
 path. Premium supports Private Link. Registry and data endpoint DNS records must
@@ -113,7 +103,7 @@ The module disables public network access and sets the trusted-services bypass
 to `None`. That bypass is the setting that lets certain trusted Azure services
 through the registry's network restrictions. As a result:
 
-- Trusted services, including Defender for Cloud, are blocked.
+- Services that depend on the trusted-services bypass lose that route. Microsoft’s guidance differs for Defender agentless scanning. Verify an assessment for the actual private digest with bypass disabled. See the [two source statements](azure-container-registry-platform.md#effects-of-the-private-baseline).
 - `az acr build` no longer works without a dedicated agent pool or a firewall
   opening.
 - Agents managed by Azure DevOps cannot use private endpoints, so Azure
@@ -143,7 +133,7 @@ pipeline is supplied or tested. See the
 
 | Workload requirement | Component / role | Readiness and dependency |
 | --- | --- | --- |
-| Private registry baseline | [Private ACR pattern](../../patterns/containers/private-acr.md): one Premium registry, public access, admin and anonymous pull disabled, trusted-services bypass `None`, mandatory tags | Module and single-service root exist, with partial controls. The pattern is buildable, with no Azure deployment or end-to-end evidence. Operators supply name, location, resource group and approved tag values. |
+| Private registry baseline | [Private ACR pattern](../../patterns/containers/private-acr.md): one Premium registry, public access, admin and anonymous pull disabled, trusted-services bypass `None`, mandatory tags | Module and single-service root exist, with partial controls. The [registry test](../../../infra/tests/azure/container-registry/evidence-2026-12-11.md) covered the registry. Private client connectivity and image release still need testing. Operators supply name, location, resource group and approved tag values. |
 | Private connectivity | External network, private endpoint and DNS | The network owner must design, operate and test client resolution and reachability. |
 | Approved release | External build and release systems | The build/release owner records digest and provenance, approves release and verifies any destination digest. |
 | Deployment | External runtime and identities | Workload and identity owners configure least-privilege access and prove digest-based pulls. |
@@ -169,19 +159,26 @@ and [recovery](azure-container-registry-platform.md#recovery).
 
 Release an image:
 
-1. Build once and push over the approved, authenticated build path. Record the
-   digest and provenance. To read the digest, run this from a client with private access:
+1. Capture the manifest digest returned by the build and push operation. Record
+   the registry, repository, digest and build revision together. Confirm that
+   the manifest exists by querying the registry with that digest:
 
    ```bash
-   az acr manifest show-metadata -r <registry> -n "<repository>:<tag>" --query digest -o tsv
+   az acr manifest show-metadata -r <registry> -n "<repository>@<digest>" --query digest -o tsv
    ```
 
-2. Scan the image and approve the recorded digest, not the tag. The release does
-   not rebuild the image. With one registry, no copy is needed.
+   Compare the returned digest with the build record. A lookup by tag can
+   resolve to a different build if the tag moves.
+2. Scan the image identified by the recorded digest. The release owner checks
+   that the scan subject matches the build record before approving that same
+   digest for deployment. Stop if the digest differs or the evidence is missing.
+
 3. Lock both the tag and the manifest of the approved content by setting
    `write-enabled` to false, which also blocks deletion
    ([image locks](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-image-lock)).
-   Test lock and unlock authority and cleanup effects before you rely on locks.
+   Restrict who can move the release tag. Check that the locked tag resolves
+   to the approved digest and stop on a mismatch. Test who can unlock the
+   content and whether cleanup excludes it.
 4. Deploy by the approved digest. The runtime resolves the registry over its
    approved private path and authenticates with its assigned identity. Record
    deployment evidence and investigate failures.
@@ -294,8 +291,7 @@ pass without checking any registry.
 
 Local mock and fixture tests are listed in the
 [pattern test report](../../patterns/containers/private-acr.md#tests-and-validation),
-with no tested revision. No Azure deployment has been reported, and integration
-validation remains pending. Network, identity, release and runtime owners must
+alongside the [registry test](../../../infra/tests/azure/container-registry/evidence-2026-12-11.md). The kit did not publish an image or deploy a consumer. Network, identity, release and runtime owners must
 supply and validate their own dependencies. Coordinate through the repository
 owner with engineering, security and operational owners to review final evidence
 and update gaps and readiness.

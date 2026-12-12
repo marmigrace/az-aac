@@ -435,6 +435,11 @@ candidates:
   - url: "https://learn.microsoft.com/azure/aks/best-practices-storage-nvme"
     cited_in:
       - architecture/reference-architectures/data/azure-container-storage-platform.md
+  - url: "https://learn.microsoft.com/azure/aks/cluster-container-registry-integration"
+    checked_on: "2026-12-12"
+    cited_in:
+      - architecture/patterns/containers/private-aks.md
+      - architecture/reference-architectures/containers/azure-kubernetes-service-platform.md
   - url: "https://learn.microsoft.com/azure/aks/concepts-cluster-authorization"
     cited_in:
       - architecture/standards/aks.md
@@ -3736,6 +3741,7 @@ candidates:
       - architecture/tech-select-guide/technology-selection-guide-databases.md
   - url: "https://learn.microsoft.com/azure/postgresql/high-availability/how-to-configure-high-availability"
     cited_in:
+      - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
       - architecture/runbooks/postgresql.md
   - url: "https://learn.microsoft.com/azure/postgresql/network/concepts-networking-private-link"
     cited_in:

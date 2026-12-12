@@ -330,7 +330,7 @@ microsoft:
     - architecture/patterns/containers/private-aks.md
     - infra/terraform/modules/containers/kubernetes-service/main.tf
     - infra/terraform/modules/containers/kubernetes-service/outputs.tf
-    note: The module creates no registry or role assignment. It outputs the kubelet identity for you to grant AcrPull.
+    note: The registry owner grants the kubelet identity AcrPull for traditional registry RBAC or Container Registry Repository Reader for ABAC-enabled registries. Add a repository condition to limit access to specific repositories.
   - id: AKS-MS-028
     pillar: security
     section: configuration

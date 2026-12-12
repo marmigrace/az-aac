@@ -69,7 +69,7 @@ Illustrative, none tested:
 
 ## Logical diagram
 
-**Private ACR component, logical view.** Maturity: buildable; not deployed.
+**Private ACR component, logical view.** The registry was tested separately from the private client paths.
 Version 0.5, 2026-12-08; owner as above.
 [Source](../../diagrams/private-acr-logical.mmd).
 
@@ -90,7 +90,7 @@ flowchart LR
   end
 
   subgraph service["Trust boundary: Azure Container Registry service, outside the subnet"]
-    acr["In source: one Premium registry, not deployed<br/>public access, admin and anonymous pull disabled<br/>trusted-services bypass None"]
+    acr["Tested component: one Premium registry<br/>public access, admin and anonymous pull disabled<br/>trusted-services bypass None"]
   end
 
   clients["External: build, release and runtime clients"]
@@ -171,7 +171,7 @@ The root uses an operator-provided existing Azure Storage backend. Its
 specifies runtime backend inputs, Entra authentication, locking, state
 migration and approval. The backend owner is TBD, and actual backend
 initialisation and migration remain unverified. Protect state and plans and
-never commit them. No Azure deployment has been reported and end-to-end
+never commit them. The [registry test](../../../infra/tests/azure/container-registry/evidence-2026-12-11.md) covered the registry. End-to-end
 behaviour is unverified. Network, identity and release owners must supply
 dependencies.
 
@@ -199,7 +199,7 @@ verified against an actual deployment.
 
 | Variant | When it fits | Status and impact |
 | --- | --- | --- |
-| Single-service root, offline checks | Validation without state, using `terraform init -backend=false` | In source. Not deployed. |
+| Single-service root, offline checks | Validation without state, using `terraform init -backend=false` | The [registry test](../../../infra/tests/azure/container-registry/evidence-2026-12-11.md) deployed a test copy of the root. |
 | Single-service root with a backend | Shared state in an existing Azure Storage backend | In source; backend initialisation unverified. |
 | Customer-managed key | A documented regulatory, contractual or risk requirement | Not supported. Needs a separate design before registry creation, coordinated with the repository owner. |
 | Other SKU or network settings | None identified | Not supported; settings are fixed in source and a change needs engineering and architecture review. |
@@ -376,7 +376,7 @@ after review.
   protect the registry from deletion. See
   [Protect the registry from deletion](../../runbooks/acr.md#protect-the-registry-from-deletion).
 - No fail-closed saved-plan provenance workflow.
-- No Azure deployment or end-to-end verification.
+- The registry kit ran in Azure. End-to-end release validation is still outstanding.
 - Image builds need another route; neither an agent pool nor a firewall rule is
   supplied. Image scanning runs in your build pipeline (ACR-STD-009). No pipeline
   is supplied.

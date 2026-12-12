@@ -64,7 +64,7 @@ Decide these before you create the server:
 | --- | --- | --- |
 | Geo-redundant backup | Off | Cannot be changed |
 | Encryption key mode | Service-managed. The module has no input for customer-managed keys | Cannot be changed |
-| Primary and standby availability zones | The module has no input | Cannot be changed without creating the server again |
+| Primary and standby availability zones | The module has no input | Primary and standby roles can reverse on failover. Azure supports configuring a standby zone when enabling HA on an existing server. Check the supported transition and Terraform plan rather than assuming replacement is necessary. See [configure HA](https://learn.microsoft.com/en-us/azure/postgresql/high-availability/how-to-configure-high-availability). |
 
 [Backup immutability](https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore)
 is in **preview**. Microsoft says it keeps backups for the retention period,
@@ -220,7 +220,7 @@ document. No machine-readable PostgreSQL requirement register exists.
 ### Context and logical view
 
 Guidance, not deployed. Version 0.2, 2026-12-08.
-[Source](../../diagrams/postgresql-platform-context.mmd). Not visually reviewed.
+[Editable Mermaid source](../../diagrams/postgresql-platform-context.mmd).
 TLS means Transport Layer Security.
 
 ```mermaid
@@ -260,7 +260,8 @@ activity log
 
 Guidance, not deployed. Version 0.2, 2026-12-08.
 [Source](../../diagrams/postgresql-platform-deployment.mmd). Region,
-subscription and network placement are adopter inputs.
+subscription and network placement are adopter inputs. This view shows the module default,
+`ZoneRedundant`. The module also accepts `SameZone` or `null` for a server without a standby.
 
 ```mermaid
 flowchart LR
@@ -402,6 +403,11 @@ compatibility.
 
 ### Availability and recovery
 
+- A major in-place version upgrade or conversion of a primary server into a
+  read replica disables HA. Re-enable and verify HA after the operation before
+  declaring the change complete. Azure CLI 2.87.0 and later use
+  `--zonal-resiliency`. Same-zone fallback requires a separate choice. Do not assume that the Terraform provider exposes the
+  same interface ([configure HA](https://learn.microsoft.com/en-us/azure/postgresql/high-availability/how-to-configure-high-availability)).
 - The HA standby does not serve client traffic and is not a backup. Use
   point-in-time restore for user errors
   ([reliability](https://learn.microsoft.com/en-us/azure/reliability/reliability-azure-database-postgresql)).

@@ -45,8 +45,9 @@ Generic roles; no person or team is assigned.
   work on this baseline without a dedicated agent pool or a firewall option
   ([private endpoints](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-private-endpoints)).
 - A build pipeline that can run the Microsoft Defender for Cloud CLI, with a
-  connector or token. The baseline blocks trusted services, including Defender
-  for Cloud, from reaching the registry (same source).
+  connector or token. For agentless scanning, verify that Defender assesses a
+  known private digest with trusted-services bypass disabled. See the
+  [ACR platform design](../reference-architectures/containers/azure-container-registry-platform.md#effects-of-the-private-baseline).
 
 ## Protect the registry from deletion
 
@@ -152,22 +153,23 @@ module does not support them**
 ### Release an image
 
 1. Record the digest and provenance of the tested image (ACR-REQ-005). Expected:
-   the release record holds both.
+   the release record holds both. Take the digest from the build and push result.
+   Compare the scan subject and deployment reference with that digest.
 2. In the build pipeline, scan that image with the Microsoft Defender for Cloud
    CLI before release (ACR-STD-009):
 
    ```bash
-   defender scan image <image>
+   defender scan image "<image-reference>" --defender-output results.sarif
    ```
 
-   Authenticate with an Azure DevOps or GitHub connector, or with a token. Gate
-   the pipeline on the CLI exit code and the severity your security owner sets.
-   Expected: the results appear in Defender for Cloud, with no finding above that
-   severity. If the scan fails or a finding is above it, do not release. Only a
-   non-production environment may skip this, where the security owner accepts the
-   risk. How to set the severity threshold is not written here. These CLI
-   statements are unverified here
-   ([Defender CLI](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-cli-overview)).
+   Authenticate using a connector or token. Record the scanned image digest,
+   scanner version and results with the build. Microsoft documents
+   `--defender-break` for critical findings. To enforce the security owner's
+   chosen threshold, have the pipeline evaluate the exported findings against
+   that rule. Stop on a scan error, a missing or unreadable report, a digest
+   mismatch or a finding that breaches the rule. Test both an allowed and a
+   blocked release. Only the non-production exception in ACR-STD-009 applies.
+   [Microsoft Defender for Cloud CLI reference](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-cli-syntax).
 3. If a copy is needed, stop: the import and copy path is undecided. See the
    [pattern](../patterns/containers/private-acr.md#promotion-gap-for-network-restricted-registries).
    Once your organisation approves a copy route, compare the copied image's
