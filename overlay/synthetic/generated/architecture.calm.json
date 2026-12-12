@@ -4,7 +4,7 @@
   "metadata": [
     {
       "generated_by": "scripts/check_overlay.py",
-      "model_sha256": "c8afed3e568df2f7c19dce90b51fb8fca3758f58280f62d5e9aa67f52a23eed8"
+      "model_sha256": "f6840c035acf8398b6f92b48f4c6b0c3a28c9bffd7d408e48e1e599796d7da51"
     }
   ],
   "name": "Hub-spoke network foundation (effective design)",
@@ -52,12 +52,42 @@
               "status": "applies"
             },
             {
+              "id": "VNET-STD-001",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
               "id": "VNET-STD-002",
               "source": "architecture/standards/virtual-network.yaml",
               "status": "applies"
             },
             {
+              "id": "VNET-STD-003",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
               "id": "VNET-STD-005",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-REQ-003",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-REQ-004",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-REQ-006",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-REQ-012",
               "source": "architecture/standards/virtual-network.yaml",
               "status": "applies"
             },
@@ -104,12 +134,47 @@
               "status": "applies"
             },
             {
+              "id": "VNET-STD-001",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
               "id": "VNET-STD-002",
               "source": "architecture/standards/virtual-network.yaml",
               "status": "applies"
             },
             {
+              "id": "VNET-STD-003",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
               "id": "VNET-STD-005",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-REQ-002",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-REQ-003",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-REQ-004",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-REQ-006",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-REQ-012",
               "source": "architecture/standards/virtual-network.yaml",
               "status": "applies"
             },
@@ -156,12 +221,47 @@
               "status": "applies"
             },
             {
+              "id": "VNET-STD-001",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
               "id": "VNET-STD-002",
               "source": "architecture/standards/virtual-network.yaml",
               "status": "applies"
             },
             {
+              "id": "VNET-STD-003",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
               "id": "VNET-STD-005",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-REQ-002",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-REQ-003",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-REQ-004",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-REQ-006",
+              "source": "architecture/standards/virtual-network.yaml",
+              "status": "applies"
+            },
+            {
+              "id": "VNET-REQ-012",
               "source": "architecture/standards/virtual-network.yaml",
               "status": "applies"
             },
@@ -217,7 +317,7 @@
             {
               "id": "HUB-STD-020",
               "source": "architecture/standards/hub-spoke-platform.yaml",
-              "status": "excepted by ORG-EXC-001 until 2027-06-30"
+              "status": "excepted by ORG-EXC-001 until 2027-06-30. Recorded only: the generated inputs do not change"
             },
             {
               "id": "HUB-STD-029",
@@ -272,7 +372,7 @@
             {
               "id": "HUB-STD-020",
               "source": "architecture/standards/hub-spoke-platform.yaml",
-              "status": "excepted by ORG-EXC-001 until 2027-06-30"
+              "status": "excepted by ORG-EXC-001 until 2027-06-30. Recorded only: the generated inputs do not change"
             },
             {
               "id": "HUB-STD-029",

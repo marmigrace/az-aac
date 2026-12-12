@@ -59,6 +59,12 @@
         }
       }
     },
+    "out_of_scope": {
+      "type": "object",
+      "description": "Musts in the linked standards that the model does not assign, each with the reason.",
+      "propertyNames": { "pattern": "^(?:[A-Z0-9]+-(?:STD|REQ|MS)-\\d{3}|GR-\\d{3})$" },
+      "additionalProperties": { "type": "string", "minLength": 10 }
+    },
     "relationships": {
       "type": "array",
       "items": {

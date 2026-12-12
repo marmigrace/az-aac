@@ -50,9 +50,10 @@ Proposed: option B.
   `architecture.calm.json` with the other generated files. The YAML is the
   source. The export is generated and never edited.
 - `calm-cli` is not a repository dependency. A person can run it on the export
-  by hand. On 2026-12-12 `calm validate --strict` passed the synthetic export
-  with 0 errors and 0 warnings, and rejected a copy with a relationship to a
-  missing node.
+  by hand. A one-off manual run on 2026-12-12 with `@finos/calm-cli` 1.74.4,
+  `calm validate -a overlay/synthetic/generated/architecture.calm.json --strict`,
+  reported 0 errors and 0 warnings. The same command rejected a copy with a
+  relationship to a missing node. No CI step repeats it.
 
 ## Consequences and follow-up
 
@@ -61,8 +62,9 @@ Proposed: option B.
 - Cost: no new paid service or runtime. The check adds about two seconds of
   Python to `scripts/check.py`.
 - Security: the model and overlay hold no credentials. The schema rejects
-  unknown keys. Generated files carry no subscription or tenant ID, and a test
-  checks that.
+  unknown keys and resource IDs as names. The check fails an overlay that
+  holds a GUID or a `/subscriptions/` path, so none reaches the generated
+  files. Tests cover both. It cannot find a secret written as free text.
 - Limitations: one model exists (hub-spoke foundation). Requirements appear as
   CALM metadata, so CALM's own control checks do not see them. Only one
   Terraform root is supported, and the script states which relationships it

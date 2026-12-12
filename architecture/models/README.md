@@ -2,8 +2,9 @@
 
 An architecture model says which networks and services a platform capability
 has, how they connect, which trust boundary each sits in and which requirement
-IDs apply to each. It links to the standard, pattern and Terraform root. It
-does not copy their text.
+IDs it assigns to each. Every must in the linked standards is assigned or
+listed under `out_of_scope` with a reason. It links to the standard, pattern
+and Terraform root. It does not copy their text.
 
 `scripts/check_overlay.py` combines a model with your
 [organisation overlay](../../overlay/README.md). It returns VALID, BLOCKED or
@@ -14,8 +15,8 @@ It never deploys anything.
 | --- | --- | --- | --- |
 | [hub-spoke-foundation](hub-spoke-foundation.yaml) | Hub-spoke platform | `infra/terraform/environments/reference-landing-zone` | Offline pilot. Synthetic overlay only. |
 
-Why YAML and not CALM is in
-[decision 0001](../../docs/adr/0001-architecture-model-format.md).
+Why YAML and not CALM is in the repository decision
+[Architecture model format](../../docs/adr/0001-architecture-model-format.md).
 
 ## How it works
 
@@ -53,7 +54,9 @@ For an architect:
 
 1. Read the model and the [hub-spoke standard](../standards/hub-spoke-platform.md).
 2. In a private fork, copy `overlay/example` to `overlay/<your-name>`.
-3. Record your decision on ADR-0001, your exceptions and your owner roles.
+3. Record your decision on
+   [ADR-0001 hub-spoke and Private Link networking](../standards/decisions/0001-hub-spoke-private-link-networking.md),
+   your exceptions and your owner roles.
 4. Run the check. Work through each `BLOCKED:` line until none remain.
 
 For a platform engineer:
@@ -71,16 +74,23 @@ For a platform engineer:
 | Checked before any plan | Not checked |
 | --- | --- |
 | Every requirement and ADR ID exists | That an approval or evidence link is genuine |
+| Every must in the linked standards is assigned or listed as out of scope | That the out-of-scope reasons are right |
+| The overlay holds no GUID or `/subscriptions/` path | Secrets in free text that look like neither |
 | Required values are present. TBD blocks and is never defaulted. | Anything in Azure, or that a deployment matches |
 | Address ranges do not overlap (HUB-STD-001) | Network security group rules, routes or reachability |
 | Tag values come from your catalogue (GR-003) | Requirements with no design check, policy control or test |
 | Spoke-to-spoke flows need a hub appliance (HUB-STD-003) | Other Terraform roots or capabilities |
-| Exceptions are approved, in date and compensated when they relax a must | Whether an exception is a good idea |
+| Every exception is approved, in date and compensated when it relaxes a must | Whether an exception is a good idea |
 | A weakening setting has an active exception (HUB-STD-007) | |
-| The Terraform root can build each relationship | |
+| The Terraform root can build each node and relationship | That the standard's own review date has passed (shown, not enforced) |
 
 An exception expires on its `review_by` date. After that date the check fails
-until someone renews or removes it.
+until someone renews or removes it. Most exceptions are recorded only: the
+generated inputs change only when an exception allows a setting, such as
+forwarded traffic. The evidence page says which.
+
+`scripts/check.py` checks the synthetic overlay with a fixed date, so an
+expiry never fails an unrelated pull request. The tests prove expiry.
 
 ## Where each generated field comes from
 

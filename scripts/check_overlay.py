@@ -40,11 +40,16 @@ GUARDRAILS = STANDARDS / "all-resources"
 DECISIONS = STANDARDS / "decisions"
 OPA = ROOT / "infra/policy-as-code/opa"
 TBD = "TBD"
+GUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.I)
 # GR-003 minimum tag set, as enforced by the VNet module and its policy controls.
 REQUIRED_TAGS = ("cost_centre", "owner", "environment", "data_classification")
 # What each Terraform root can build: (relationship-type, source role, destination role).
 SUPPORTED = {
     "infra/terraform/environments/reference-landing-zone": {("connects", "hub", "spoke")},
+}
+# Node shapes each Terraform root can render: (node-type, role), and how many of each.
+RENDERABLE = {
+    "infra/terraform/environments/reference-landing-zone": {("network", "hub"): (1, 1), ("network", "spoke"): (1, None)},
 }
 # Peering settings: (overlay key, requirement it weakens, what the model must hold to allow it).
 WEAKENING = {
@@ -59,7 +64,13 @@ DESIGN_CHECKS = {
     "HUB-STD-003": "no spoke-to-spoke flow without a hub appliance",
     "HUB-STD-007": "forwarded traffic on only with an active exception",
     "HUB-STD-008": "gateway transit off, as no gateway exists",
-    "HUB-STD-013": "a primary region is set",
+    "HUB-STD-013": "a primary region is set (one hub per region is not checked)",
+    "VNET-STD-001": "no overlap between the model's own networks",
+    "VNET-REQ-002": "an approved flow matrix with evidence",
+    "VNET-REQ-003": "each range is a canonical prefix",
+    "VNET-REQ-004": "address plan approved, with an owner role per range",
+    "VNET-REQ-006": "tag values are in the catalogue",
+    "VNET-REQ-012": "ranges do not overlap or repeat",
     "HUB-STD-023": "an owner role for the hub and each spoke",
     "HUB-STD-024": "an approved flow matrix with evidence",
 }
@@ -113,6 +124,10 @@ class Index:
         } - {"ADR-0000"}
         coverage = load_yaml(root / "architecture/resource-coverage.yaml")["resources"]
         self.capabilities = {row["name"]: row for row in coverage}
+        self.module_standard = {
+            row["module"].removeprefix("infra/terraform/modules/"): row["standard"]
+            for row in coverage if row.get("module") and row.get("standard")
+        }
         self.guardrails = load_yaml(root / "architecture/standards/all-resources/coverage.yaml")["services"]
         self.base_prefixes = {rid.split("-")[0] for rid in self.requirements}
 
@@ -133,7 +148,7 @@ def is_tbd(value):
     if value is None or value == "" or value == [] or value == {}:
         return True
     if isinstance(value, str):
-        return value.strip() == TBD or "[your:" in value
+        return value.strip().upper() == TBD or "[your:" in value
     if isinstance(value, list):
         return any(is_tbd(v) for v in value)
     return False
@@ -162,6 +177,28 @@ def check_model(model, index):
             fails.append(f"model: node {node['unique-id']} is in unknown trust boundary {node['trust_boundary']}")
         if node.get("module") and node["module"] not in index.guardrails:
             fails.append(f"model: node {node['unique-id']} names module {node['module']}, which has no guardrail coverage entry")
+    shapes = RENDERABLE.get(model["terraform_root"], {})
+    for node in model["nodes"]:
+        if (node["node-type"], node["role"]) not in shapes:
+            fails.append(
+                f"model: node {node['unique-id']} is a {node['node-type']} {node['role']}, which "
+                f"{model['terraform_root']} cannot build"
+            )
+    for (kind, role), (low, high) in shapes.items():
+        count = sum(1 for n in model["nodes"] if (n["node-type"], n["role"]) == (kind, role))
+        if count < low or (high is not None and count > high):
+            fails.append(f"model: {model['terraform_root']} needs {low} to {high or 'any number of'} {role} nodes, found {count}")
+    assigned = set(in_scope(model))
+    skipped = model.get("out_of_scope") or {}
+    linked = {model["standard"]} | {index.module_standard.get(n.get("module")) for n in model["nodes"]} - {None}
+    for rid, rec in sorted(index.requirements.items()):
+        if rec["standard"] in linked and rec["level"] == "must" and rid not in assigned and rid not in skipped:
+            fails.append(f"model: must {rid} in {rec['standard']} is neither assigned to a node nor listed in out_of_scope")
+    for rid in sorted(skipped):
+        if rid in assigned:
+            fails.append(f"model: {rid} is both assigned and listed in out_of_scope")
+        elif rid not in index.requirements:
+            fails.append(f"model: out_of_scope lists unknown requirement {rid}")
     supported = SUPPORTED.get(model["terraform_root"], set())
     for rel in model["relationships"]:
         ends = [nodes.get(rel["source"]), nodes.get(rel["destination"])]
@@ -196,6 +233,11 @@ def check_overlay(model, overlay, index, as_of):
     scope = in_scope(model)
     nodes = {n["unique-id"]: n for n in model["nodes"]}
 
+    text = json.dumps(overlay)
+    if GUID.search(text) or "/subscriptions/" in text.lower():
+        fails.append("overlay: holds a GUID or /subscriptions/ path. Never record subscription, tenant or resource IDs")
+    if not overlay.get("synthetic") and "SYNTHETIC" in text:
+        fails.append("overlay: says SYNTHETIC in a value but synthetic is not true. Replace the invented evidence")
     if overlay.get("model") != model["id"]:
         fails.append(f"overlay: model is {overlay.get('model')!r}, expected {model['id']!r}")
     if is_tbd(overlay.get("organisation")):
@@ -208,6 +250,8 @@ def check_overlay(model, overlay, index, as_of):
     # Tags: every GR-003 key needs a value, and the value must be in the catalogue.
     catalogue = overlay.get("tag_catalogue") or {}
     tags = overlay.get("platform_tags") or {}
+    for key in sorted(set(tags) - set(catalogue)):
+        fails.append(f"contradiction: platform_tags.{key} has no tag_catalogue entry")
     for key in REQUIRED_TAGS:
         if is_tbd(tags.get(key)):
             blocks.append(f"platform_tags.{key}: needs a value (GR-003)")
@@ -256,6 +300,8 @@ def check_overlay(model, overlay, index, as_of):
         ends = [nodes.get(flow["from"]), nodes.get(flow["to"])]
         if None in ends:
             fails.append(f"contradiction: flow {flow['from']} -> {flow['to']} names a node that is not in {model['id']}")
+        elif is_tbd(flow["ports"]):
+            blocks.append(f"flow_matrix: flow {flow['from']} -> {flow['to']} has TBD ports (HUB-STD-024)")
         elif {e["role"] for e in ends} == {"spoke"}:
             fails.append(
                 f"contradiction: flow {flow['from']} -> {flow['to']} is spoke to spoke. It needs a path through "
@@ -278,19 +324,21 @@ def check_overlay(model, overlay, index, as_of):
             fails.append(f"{adr}: rejected. {model['id']} depends on it and has no alternative design")
         elif any(is_tbd(row.get(k)) for k in ("decided_by_role", "date", "evidence")):
             blocks.append(f"{adr}: accepted, but decided_by_role, date or evidence is missing")
+        elif parse_date(row["date"]) is None or parse_date(row["date"]) > as_of:
+            fails.append(f"{adr}: decision date {row['date']} is not a real date on or before {as_of}")
 
     # Exceptions: known target, approved, in date, compensated if it relaxes a must.
     active = {}
     ids = [e["id"] for e in overlay.get("exceptions") or []]
+    for eid in sorted({i for i in ids if ids.count(i) > 1}):
+        fails.append(f"exceptions: {eid} is used more than once")
     for exc in overlay.get("exceptions") or []:
         eid, target = exc["id"], exc["applies_to"]
-        if ids.count(eid) > 1:
-            fails.append(f"exceptions: {eid} is used more than once")
         if target not in index.requirements:
             fails.append(f"exceptions: {eid} applies to unknown requirement {target}")
             continue
-        if target not in scope:
-            continue  # it may belong to another model; it changes nothing here
+        # Every exception is checked, even one for a requirement this model does
+        # not assign. Only an in-scope one changes the effective design.
         due = parse_date(exc["review_by"])
         if is_tbd(exc["approval_evidence"]):
             blocks.append(f"exceptions: {eid} has no approval evidence, so {target} still applies in full")
@@ -300,7 +348,7 @@ def check_overlay(model, overlay, index, as_of):
             fails.append(f"exceptions: {eid} expired on {due}. Renew or remove it ({target} applies again)")
         elif index.requirements[target]["level"] == "must" and is_tbd(exc.get("compensating_control")):
             fails.append(f"exceptions: {eid} relaxes must requirement {target} with no compensating_control")
-        else:
+        elif target in scope:
             active[target] = exc
 
     # Settings that weaken a should requirement need an approved exception.
@@ -315,12 +363,20 @@ def check_overlay(model, overlay, index, as_of):
 
     # Extra requirements must not reuse a base prefix.
     extra = [r["id"] for r in overlay.get("extra_requirements") or []]
-    for rid in extra:
+    for rid in sorted(set(extra)):
         if rid.split("-")[0] in index.base_prefixes:
             fails.append(f"extra_requirements: {rid} reuses a base prefix. Use your own, such as ORG-REQ-001")
         if extra.count(rid) > 1:
             fails.append(f"extra_requirements: {rid} is used more than once")
     return fails, sorted(set(blocks)), active
+
+
+def exception_status(rid, exc, overlay):
+    text = f"excepted by {exc['id']} until {exc['review_by']}"
+    settings = [k for k, (r, _) in WEAKENING.items() if r == rid and (overlay.get("peering") or {}).get(k)]
+    if settings:
+        return f"{text}. Turns on {', '.join(settings)}"
+    return f"{text}. Recorded only: the generated inputs do not change"
 
 
 def policy_controls(rid, model, index):
@@ -335,7 +391,8 @@ def policy_controls(rid, model, index):
 
 
 def sha256(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    """Of the text with LF line endings, so a CRLF checkout gives the same value."""
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def effective(model, overlay, index, active, model_path, overlay_path):
@@ -375,7 +432,7 @@ def effective(model, overlay, index, active, model_path, overlay_path):
             "proven_by": rec["proven_by"],
             "policy_controls": policy_controls(rid, model, index),
             "design_check": DESIGN_CHECKS.get(rid),
-            "status": f"excepted by {exc['id']} until {exc['review_by']}" if exc else "applies",
+            "status": exception_status(rid, exc, overlay) if exc else "applies",
         })
 
     review_dates = [index.review_by.get(model["standard"])] + [e["review_by"] for e in active.values()]
@@ -398,6 +455,10 @@ def effective(model, overlay, index, active, model_path, overlay_path):
         "peering": peering,
         "requirements": reqs,
         "exceptions": [active[k] for k in sorted(active)],
+        "out_of_scope": [
+            {"id": rid, "level": index.requirements[rid]["level"], "reason": why}
+            for rid, why in sorted((model.get("out_of_scope") or {}).items())
+        ],
         "extra_requirements": overlay.get("extra_requirements") or [],
         "not_enforced": [
             "Nothing here is deployed, planned or checked in Azure by this script.",
@@ -518,7 +579,8 @@ def evidence_page(design):
         "",
         f"> {design['notice']}",
         "",
-        f"Valid until {design['valid_until']}, the earliest review date among the standard and the applied exceptions.",
+        f"Review by {design['valid_until']}, the earliest review date among the standard and the applied exceptions.",
+        "The check fails when an exception expires. The standard's date is informational here.",
         "",
         f"- Capability: {cap['name']}",
         f"- Latest Azure proof: {proof_text}",
@@ -538,6 +600,15 @@ def evidence_page(design):
             f"| {r['id']} | {r['level']} | {', '.join(r['applies_to'])} | {r['design_check'] or 'none'} "
             f"| {proof} | {controls} | {r['status']} |"
         )
+    lines += [
+        "",
+        "## Musts this model does not assign",
+        "",
+        "They still apply. The runbook or a workload pattern carries them.",
+        "",
+        "| Requirement | Reason |",
+        "| --- | --- |",
+    ] + [f"| {r['id']} | {r['reason']} |" for r in design["out_of_scope"]]
     lines += ["", "## What this does not prove", ""] + [f"- {t}" for t in design["not_enforced"]]
     return "\n".join(lines) + "\n"
 

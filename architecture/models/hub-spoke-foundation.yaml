@@ -2,8 +2,10 @@
 #
 # A machine-readable description of one platform capability: its nodes, the
 # relationships between them, the trust boundaries they sit in and the
-# requirement IDs that apply to each. It links to the resource standard,
-# pattern and Terraform root. It does not copy their text.
+# requirement IDs this model assigns to each. Every must in the linked
+# standards is either assigned below or listed in out_of_scope with a reason,
+# and scripts/check_overlay.py fails if one is neither. It links to the
+# resource standard, pattern and Terraform root. It does not copy their text.
 #
 # scripts/check_overlay.py combines this model with an organisation overlay
 # (overlay/<name>/organisation.yaml) and either blocks, fails or writes an
@@ -23,6 +25,7 @@ terraform_root: infra/terraform/environments/reference-landing-zone
 
 # ADRs an organisation must accept before the design is usable. Pending blocks.
 # Rejected fails, because this model has no alternative design.
+# ADR-0001 is architecture/standards/decisions/0001-hub-spoke-private-link-networking.md.
 mandatory_decisions:
   - ADR-0001
 
@@ -38,19 +41,19 @@ nodes:
     role: hub
     trust_boundary: platform
     module: networking/virtual-network # key in architecture/standards/all-resources/coverage.yaml
-    requirements: [HUB-STD-001, HUB-STD-009, HUB-STD-013, HUB-STD-016, HUB-STD-023, VNET-STD-002, VNET-STD-005, GR-001, GR-003]
+    requirements: [HUB-STD-001, HUB-STD-009, HUB-STD-013, HUB-STD-016, HUB-STD-023, VNET-STD-001, VNET-STD-002, VNET-STD-003, VNET-STD-005, VNET-REQ-003, VNET-REQ-004, VNET-REQ-006, VNET-REQ-012, GR-001, GR-003]
   - unique-id: spoke-a
     node-type: network
     role: spoke
     trust_boundary: workload
     module: networking/virtual-network
-    requirements: [HUB-STD-001, HUB-STD-014, HUB-STD-023, HUB-STD-024, VNET-STD-002, VNET-STD-005, GR-001, GR-003]
+    requirements: [HUB-STD-001, HUB-STD-014, HUB-STD-023, HUB-STD-024, VNET-STD-001, VNET-STD-002, VNET-STD-003, VNET-STD-005, VNET-REQ-002, VNET-REQ-003, VNET-REQ-004, VNET-REQ-006, VNET-REQ-012, GR-001, GR-003]
   - unique-id: spoke-b
     node-type: network
     role: spoke
     trust_boundary: workload
     module: networking/virtual-network
-    requirements: [HUB-STD-001, HUB-STD-014, HUB-STD-023, HUB-STD-024, VNET-STD-002, VNET-STD-005, GR-001, GR-003]
+    requirements: [HUB-STD-001, HUB-STD-014, HUB-STD-023, HUB-STD-024, VNET-STD-001, VNET-STD-002, VNET-STD-003, VNET-STD-005, VNET-REQ-002, VNET-REQ-003, VNET-REQ-004, VNET-REQ-006, VNET-REQ-012, GR-001, GR-003]
 
 # connects = a virtual network peering, created in both directions by the
 # Terraform root (HUB-STD-002). The root builds only hub-to-spoke peerings.
@@ -65,3 +68,32 @@ relationships:
     source: hub
     destination: spoke-b
     requirements: [HUB-STD-002, HUB-STD-003, HUB-STD-007, HUB-STD-008, HUB-STD-019, HUB-STD-020, HUB-STD-029]
+
+# Musts this model does not assign, with the reason. The standards still apply.
+# The runbook (architecture/runbooks/hub-spoke-platform.md) and the workload
+# patterns carry them. Shoulds that are not assigned are not listed.
+out_of_scope:
+  HUB-STD-004: Network security group rules are workload inputs. The root takes group IDs and writes no rules.
+  HUB-STD-005: The model has no hub firewall or route tables, so no path runs through the hub.
+  HUB-STD-006: Name resolution needs private DNS, which this model does not include. Issue #109 covers DNS readback.
+  HUB-STD-012: Role assignments are outside the Terraform root. The adopting organisation grants them.
+  HUB-STD-018: Change alerts need monitoring resources this model does not include.
+  HUB-STD-025: A retirement procedure. It is in the runbook, not a design value.
+  HUB-STD-028: The model has no route tables.
+  HUB-STD-030: A change review procedure. It is in the runbook, not a design value.
+  HUB-STD-031: Path tests run after deployment. Nothing in this model deploys.
+  HUB-STD-032: Drift review runs after deployment. Issue #79 covers it.
+  VNET-STD-004: Flow logs need a storage account and network watcher this model does not include.
+  VNET-STD-006: The model has no firewall or user-defined routes.
+  VNET-REQ-001: Boundary choices beyond hub and spoke are the network owner's design input.
+  VNET-REQ-007: Transport encryption is owned by each workload (GR-002).
+  VNET-REQ-008: Private endpoints belong to workload patterns, not the network foundation.
+  VNET-REQ-009: The model has no outbound method. Default outbound access is off (VNET-STD-003).
+  VNET-REQ-010: A monitoring procedure. It is in the runbook, not a design value.
+  VNET-REQ-011: Path tests run after deployment. Nothing in this model deploys.
+  VNET-REQ-014: Cost reconciliation happens after deployment.
+  VNET-REQ-015: Private endpoint DNS belongs to workload patterns. Issue #109 covers DNS readback.
+  VNET-REQ-016: Public network access is a setting of each workload service.
+  VNET-REQ-017: A change procedure. It is in the runbook, not a design value.
+  VNET-REQ-018: A drift review procedure. Issue #79 covers automation.
+  VNET-REQ-019: A recovery procedure. It is in the runbook, not a design value.

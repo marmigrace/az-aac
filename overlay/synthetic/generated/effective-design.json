@@ -38,14 +38,14 @@
       "owner_role": "Network operator",
       "source": "Synthetic organisation rule",
       "statement": "Every spoke has a named workload owner role in the address plan.",
-      "validation": "scripts/check_overlay.py reads owner_role for each allocation"
+      "validation": "scripts/check_overlay.py blocks when an allocation has no owner_role (it checks this for HUB-STD-023)"
     }
   ],
   "generated_by": "scripts/check_overlay.py",
   "model": {
     "id": "hub-spoke-foundation",
     "path": "architecture/models/hub-spoke-foundation.yaml",
-    "sha256": "c8afed3e568df2f7c19dce90b51fb8fca3758f58280f62d5e9aa67f52a23eed8",
+    "sha256": "f6840c035acf8398b6f92b48f4c6b0c3a28c9bffd7d408e48e1e599796d7da51",
     "version": 1
   },
   "nodes": [
@@ -92,10 +92,132 @@
     "Requirements without a set_by or policy control are enforced only by the runbook and review."
   ],
   "notice": "SYNTHETIC. Every value, owner and approval here is invented. Do not deploy it or treat it as evidence.",
+  "out_of_scope": [
+    {
+      "id": "HUB-STD-004",
+      "level": "must",
+      "reason": "Network security group rules are workload inputs. The root takes group IDs and writes no rules."
+    },
+    {
+      "id": "HUB-STD-005",
+      "level": "must",
+      "reason": "The model has no hub firewall or route tables, so no path runs through the hub."
+    },
+    {
+      "id": "HUB-STD-006",
+      "level": "must",
+      "reason": "Name resolution needs private DNS, which this model does not include. Issue"
+    },
+    {
+      "id": "HUB-STD-012",
+      "level": "must",
+      "reason": "Role assignments are outside the Terraform root. The adopting organisation grants them."
+    },
+    {
+      "id": "HUB-STD-018",
+      "level": "must",
+      "reason": "Change alerts need monitoring resources this model does not include."
+    },
+    {
+      "id": "HUB-STD-025",
+      "level": "must",
+      "reason": "A retirement procedure. It is in the runbook, not a design value."
+    },
+    {
+      "id": "HUB-STD-028",
+      "level": "must",
+      "reason": "The model has no route tables."
+    },
+    {
+      "id": "HUB-STD-030",
+      "level": "must",
+      "reason": "A change review procedure. It is in the runbook, not a design value."
+    },
+    {
+      "id": "HUB-STD-031",
+      "level": "must",
+      "reason": "Path tests run after deployment. Nothing in this model deploys."
+    },
+    {
+      "id": "HUB-STD-032",
+      "level": "must",
+      "reason": "Drift review runs after deployment. Issue"
+    },
+    {
+      "id": "VNET-REQ-001",
+      "level": "must",
+      "reason": "Boundary choices beyond hub and spoke are the network owner's design input."
+    },
+    {
+      "id": "VNET-REQ-007",
+      "level": "must",
+      "reason": "Transport encryption is owned by each workload (GR-002)."
+    },
+    {
+      "id": "VNET-REQ-008",
+      "level": "must",
+      "reason": "Private endpoints belong to workload patterns, not the network foundation."
+    },
+    {
+      "id": "VNET-REQ-009",
+      "level": "must",
+      "reason": "The model has no outbound method. Default outbound access is off (VNET-STD-003)."
+    },
+    {
+      "id": "VNET-REQ-010",
+      "level": "must",
+      "reason": "A monitoring procedure. It is in the runbook, not a design value."
+    },
+    {
+      "id": "VNET-REQ-011",
+      "level": "must",
+      "reason": "Path tests run after deployment. Nothing in this model deploys."
+    },
+    {
+      "id": "VNET-REQ-014",
+      "level": "must",
+      "reason": "Cost reconciliation happens after deployment."
+    },
+    {
+      "id": "VNET-REQ-015",
+      "level": "must",
+      "reason": "Private endpoint DNS belongs to workload patterns. Issue"
+    },
+    {
+      "id": "VNET-REQ-016",
+      "level": "must",
+      "reason": "Public network access is a setting of each workload service."
+    },
+    {
+      "id": "VNET-REQ-017",
+      "level": "must",
+      "reason": "A change procedure. It is in the runbook, not a design value."
+    },
+    {
+      "id": "VNET-REQ-018",
+      "level": "must",
+      "reason": "A drift review procedure. Issue"
+    },
+    {
+      "id": "VNET-REQ-019",
+      "level": "must",
+      "reason": "A recovery procedure. It is in the runbook, not a design value."
+    },
+    {
+      "id": "VNET-STD-004",
+      "level": "must",
+      "reason": "Flow logs need a storage account and network watcher this model does not include."
+    },
+    {
+      "id": "VNET-STD-006",
+      "level": "must",
+      "reason": "The model has no firewall or user-defined routes."
+    }
+  ],
   "overlay": {
     "organisation": "Example organisation (synthetic)",
     "path": "overlay/synthetic/organisation.yaml",
-    "sha256": "9b15b4b53b42adafd2bfc922574dcca68d0ed5102703dc5a14f9ff35a130a3a5"
+    "sha256": "b38ab931e1aa14142019c601e2490e38f28f572ce7d49da6b3306b3bf875ac15"
   },
   "peering": {
     "allow_forwarded_traffic": false,
@@ -297,7 +419,7 @@
       "applies_to": [
         "hub"
       ],
-      "design_check": "a primary region is set",
+      "design_check": "a primary region is set (one hub per region is not checked)",
       "id": "HUB-STD-013",
       "level": "should",
       "policy_controls": [],
@@ -374,7 +496,7 @@
       "set_by": null,
       "source": "architecture/standards/hub-spoke-platform.yaml",
       "statement": "Monitor each approved flow with a connection monitor.",
-      "status": "excepted by ORG-EXC-001 until 2027-06-30"
+      "status": "excepted by ORG-EXC-001 until 2027-06-30. Recorded only: the generated inputs do not change"
     },
     {
       "applies_to": [
@@ -430,6 +552,115 @@
     },
     {
       "applies_to": [
+        "spoke-a",
+        "spoke-b"
+      ],
+      "design_check": "an approved flow matrix with evidence",
+      "id": "VNET-REQ-002",
+      "level": "must",
+      "policy_controls": [],
+      "proven_by": [
+        "architecture/runbooks/virtual-network.md"
+      ],
+      "set_by": null,
+      "source": "architecture/standards/virtual-network.yaml",
+      "statement": "Ingress, egress and inter-segment flows must be recorded in an approved flow matrix.",
+      "status": "applies"
+    },
+    {
+      "applies_to": [
+        "hub",
+        "spoke-a",
+        "spoke-b"
+      ],
+      "design_check": "each range is a canonical prefix",
+      "id": "VNET-REQ-003",
+      "level": "must",
+      "policy_controls": [],
+      "proven_by": [
+        "infra/terraform/modules/networking/virtual-network/tests/baseline.tftest.hcl",
+        "architecture/runbooks/virtual-network.md"
+      ],
+      "set_by": null,
+      "source": "architecture/standards/virtual-network.yaml",
+      "statement": "Address prefixes supplied to the VNet component must be canonical IPv4 prefixes.",
+      "status": "applies"
+    },
+    {
+      "applies_to": [
+        "hub",
+        "spoke-a",
+        "spoke-b"
+      ],
+      "design_check": "address plan approved, with an owner role per range",
+      "id": "VNET-REQ-004",
+      "level": "must",
+      "policy_controls": [],
+      "proven_by": [
+        "architecture/runbooks/virtual-network.md"
+      ],
+      "set_by": null,
+      "source": "architecture/standards/virtual-network.yaml",
+      "statement": "Address space must be reserved by the network owner.",
+      "status": "applies"
+    },
+    {
+      "applies_to": [
+        "hub",
+        "spoke-a",
+        "spoke-b"
+      ],
+      "design_check": "tag values are in the catalogue",
+      "id": "VNET-REQ-006",
+      "level": "must",
+      "policy_controls": [],
+      "proven_by": [
+        "architecture/runbooks/virtual-network.md"
+      ],
+      "set_by": null,
+      "source": "architecture/standards/virtual-network.yaml",
+      "statement": "Virtual network tag values must come from the approved catalogue.",
+      "status": "applies"
+    },
+    {
+      "applies_to": [
+        "hub",
+        "spoke-a",
+        "spoke-b"
+      ],
+      "design_check": "ranges do not overlap or repeat",
+      "id": "VNET-REQ-012",
+      "level": "must",
+      "policy_controls": [],
+      "proven_by": [
+        "infra/terraform/modules/networking/virtual-network/tests/baseline.tftest.hcl",
+        "architecture/runbooks/virtual-network.md"
+      ],
+      "set_by": null,
+      "source": "architecture/standards/virtual-network.yaml",
+      "statement": "Address prefixes supplied to the VNet component must not overlap or repeat one another.",
+      "status": "applies"
+    },
+    {
+      "applies_to": [
+        "hub",
+        "spoke-a",
+        "spoke-b"
+      ],
+      "design_check": "no overlap between the model's own networks",
+      "id": "VNET-STD-001",
+      "level": "must",
+      "policy_controls": [],
+      "proven_by": [
+        "architecture/runbooks/virtual-network.md"
+      ],
+      "set_by": null,
+      "source": "architecture/standards/virtual-network.yaml",
+      "statement": "Use an address space that does not overlap any network this one connects to or is planned to connect to.",
+      "status": "applies"
+    },
+    {
+      "applies_to": [
         "hub",
         "spoke-a",
         "spoke-b"
@@ -442,6 +673,22 @@
       "set_by": "infra/terraform/modules/networking/virtual-network",
       "source": "architecture/standards/virtual-network.yaml",
       "statement": "Associate a network security group with every subnet.",
+      "status": "applies"
+    },
+    {
+      "applies_to": [
+        "hub",
+        "spoke-a",
+        "spoke-b"
+      ],
+      "design_check": null,
+      "id": "VNET-STD-003",
+      "level": "must",
+      "policy_controls": [],
+      "proven_by": [],
+      "set_by": "infra/terraform/modules/networking/virtual-network",
+      "source": "architecture/standards/virtual-network.yaml",
+      "statement": "Turn off default outbound access on every subnet.",
       "status": "applies"
     },
     {

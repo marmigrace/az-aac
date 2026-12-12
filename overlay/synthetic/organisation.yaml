@@ -110,4 +110,4 @@ extra_requirements:
     statement: Every spoke has a named workload owner role in the address plan.
     source: Synthetic organisation rule
     owner_role: Network operator
-    validation: scripts/check_overlay.py reads owner_role for each allocation
+    validation: scripts/check_overlay.py blocks when an allocation has no owner_role (it checks this for HUB-STD-023)

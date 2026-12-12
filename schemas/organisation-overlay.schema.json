@@ -35,7 +35,7 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "primary": { "$ref": "#/$defs/text" },
+        "primary": { "type": "string", "pattern": "^(?:[a-z][a-z0-9]*|TBD)$", "description": "An Azure region name, such as eastus, or TBD." },
         "secondary": { "$ref": "#/$defs/text" },
         "data_residency": { "$ref": "#/$defs/text" }
       }
@@ -70,8 +70,8 @@
             "additionalProperties": false,
             "properties": {
               "node": { "$ref": "#/$defs/text" },
-              "name": { "$ref": "#/$defs/text" },
-              "resource_group": { "$ref": "#/$defs/text" },
+              "name": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$" },
+              "resource_group": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._()-]{0,89}$" },
               "address_space": { "$ref": "#/$defs/string_list_or_tbd" },
               "owner_role": { "$ref": "#/$defs/text" }
             }

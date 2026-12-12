@@ -204,3 +204,76 @@ def test_check_mode_fails_when_generated_files_are_stale(tmp_path, monkeypatch, 
     assert check.main([str(overlay), "--check"]) == 1
     assert check.main([str(overlay), "--write"]) == 0
     assert check.main([str(overlay), "--check"]) == 0
+
+
+@pytest.mark.parametrize("edit, outcome, text", [
+    (lambda o: o["exceptions"].append(dict(o["exceptions"][0], id="ORG-EXC-002", applies_to="HUB-STD-004",
+                                           review_by="2020-01-01")), "fail", "ORG-EXC-002 expired on 2020-01-01"),
+    (lambda o: o["exceptions"].append(dict(o["exceptions"][0], id="ORG-EXC-002", applies_to="HUB-STD-004",
+                                           approval_evidence="TBD")), "block", "ORG-EXC-002 has no approval evidence"),
+])
+def test_an_exception_outside_the_model_is_still_checked(index, edit, outcome, text):
+    fails, blocks = run(index, changed(edit))
+    assert has(fails if outcome == "fail" else blocks, text)
+
+
+def test_every_must_in_the_linked_standards_is_assigned_or_explained(index):
+    model = changed(lambda m: m["out_of_scope"].pop("HUB-STD-004"), MODEL)
+    fails, _ = run(index, model=model)
+    assert has(fails, "must HUB-STD-004 in architecture/standards/hub-spoke-platform.yaml is neither assigned")
+    model = changed(lambda m: m["out_of_scope"].pop("VNET-STD-004"), MODEL)
+    fails, _ = run(index, model=model)
+    assert has(fails, "must VNET-STD-004 in architecture/standards/virtual-network.yaml")
+
+
+@pytest.mark.parametrize("edit, text", [
+    (lambda m: m["out_of_scope"].update({"HUB-STD-999": "a reason long enough"}), "out_of_scope lists unknown requirement HUB-STD-999"),
+    (lambda m: m["out_of_scope"].update({"HUB-STD-001": "a reason long enough"}), "HUB-STD-001 is both assigned and listed"),
+    (lambda m: m["nodes"].append(dict(m["nodes"][1], **{"unique-id": "fw", "node-type": "service", "role": "firewall"})),
+     "node fw is a service firewall"),
+    (lambda m: m["nodes"].append(dict(m["nodes"][0], **{"unique-id": "hub-2"})), "needs 1 to 1 hub nodes, found 2"),
+])
+def test_a_model_the_root_cannot_render_fails(index, edit, text):
+    fails, _ = run(index, model=changed(edit, MODEL))
+    assert has(fails, text), fails
+
+
+@pytest.mark.parametrize("edit, text", [
+    (lambda o: o["platform_tags"].update(extra="value"), "platform_tags.extra has no tag_catalogue entry"),
+    (lambda o: o["address_plan"]["allocations"][0].update(owner_role="0f1e2d3c-1111-2222-3333-444455556666"), "GUID"),
+    (lambda o: o["flow_matrix"]["flows"][0].update(purpose="see /subscriptions/x"), "GUID or /subscriptions/"),
+    (lambda o: o.update(synthetic=False), "says SYNTHETIC in a value"),
+    (lambda o: o["adr_decisions"][0].update(date="2099-01-01"), "decision date 2099-01-01"),
+    (lambda o: o["adr_decisions"][0].update(date="2026-02-30"), "decision date 2026-02-30"),
+])
+def test_ids_invented_evidence_and_impossible_dates_fail(index, edit, text):
+    fails, _ = run(index, changed(edit))
+    assert has(fails, text), fails
+
+
+@pytest.mark.parametrize("edit, text", [
+    (lambda o: o.update(organisation="tbd"), "organisation: name the organisation"),
+    (lambda o: o["flow_matrix"]["flows"][0].update(ports=["TBD"]), "has TBD ports"),
+])
+def test_tbd_blocks_in_any_case_and_in_flows(index, edit, text):
+    fails, blocks = run(index, changed(edit))
+    assert fails == [] and has(blocks, text)
+
+
+def test_the_schema_rejects_a_resource_id_as_a_name(index, tmp_path):
+    overlay = changed(lambda o: o["address_plan"]["allocations"][0].update(
+        resource_group="/subscriptions/x/resourceGroups/y"))
+    assert check.schema_errors(overlay, "organisation-overlay.schema.json", "overlay")
+
+
+def test_an_exception_that_changes_no_input_says_so(index):
+    _, _, files = check.evaluate(ROOT / "overlay/synthetic", index, AS_OF)
+    assert "excepted by ORG-EXC-001 until 2027-06-30. Recorded only" in files["evidence.md"]
+
+
+def test_a_blocked_overlay_writes_nothing(tmp_path):
+    overlay = tmp_path / "blocked"
+    overlay.mkdir()
+    (overlay / "organisation.yaml").write_text((ROOT / "overlay/example/organisation.yaml").read_text())
+    assert check.main([str(overlay), "--write"]) == 2
+    assert not (overlay / "generated").exists()
