@@ -182,7 +182,7 @@ Two related component patterns exist:
 - [Virtual Network](../../patterns/networking/virtual-network.md): buildable,
   not verified end to end.
 - [Private Link and private DNS](../../patterns/networking/privatelink-standard.md):
-  guidance only, with no module, no policy controls and no Azure test run.
+  guidance only. The VNet test did not exercise the Private Link pattern, which has no module or policy controls.
 
 Each recommended pattern needs a pattern contract, parameters, tests,
 operational ownership and **guardrail lifecycle** evidence for each applicable
