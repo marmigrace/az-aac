@@ -115,7 +115,11 @@ Read this before you change the hierarchy, transfer a subscription or retire one
 - **System-assigned and user-assigned managed identities break** [MG-SRC-011].
 - **Azure Policy objects are affected**: custom definitions, assignments,
   exemptions and compliance data [MG-SRC-011]. Export definitions first.
-- Key vaults need a new tenant ID and new access policies [MG-SRC-011].
+- Key vaults need a new tenant ID. For vaults using access policies, replace
+  the source-tenant policies. For vaults using Azure RBAC, rebuild the data-plane
+  role assignments instead of assuming access policies apply. Preserve the
+  chosen access model and validate actual key, secret and certificate operations
+  from the intended target identities before declaring recovery complete.
 - Some resources cannot be transferred, including Azure Kubernetes Service (AKS)
   clusters, and Azure SQL or MySQL databases with Microsoft Entra authentication
   [MG-SRC-011].
@@ -127,6 +131,11 @@ Read this before you change the hierarchy, transfer a subscription or retire one
   before a transfer. Microsoft says the page is not comprehensive.
 - Cloud Solution Provider (CSP) subscriptions do not support changing the
   Microsoft Entra directory [MG-SRC-011].
+- Removing role assignments does not revoke access keys, certificates or remote
+  credentials held by the former tenant's users. Inventory those access paths,
+  plan approved rotation or revocation, and test that old credentials no longer
+  work. Treat the transfer as irreversible. Moving back does not restore the
+  deleted role assignments [MG-SRC-011].
 
 ### Changing the hierarchy
 
@@ -134,6 +143,22 @@ Read this before you change the hierarchy, transfer a subscription or retire one
 - Moving a subscription between management groups moves all of its historical
   cost with it in management group cost views [MG-SRC-007]. Tell finance before
   a move.
+
+A same-directory hierarchy move is not a directory transfer. Moving a
+subscription changes which parent access and policy assignments it inherits.
+Record the before and after effective RBAC, denies, assignments, exemptions,
+resource selectors and expected remediation. Compare access for operators and
+workloads, including emergency recovery. A move can be refused if the mover
+has Owner only through the current management group and would lose Owner at
+the destination [MG-SRC-001]. Verify direct versus inherited roles and all
+required permissions on both parents before approval.
+
+Where an existing destination policy would block an approved move, Microsoft
+documents an exemption with `assignmentScopeValidation` set to
+`DoNotValidate` in the [exemption structure](https://learn.microsoft.com/azure/governance/policy/concepts/exemption-structure).
+Use the narrowest approved destination assignment and initiative reference IDs,
+expiry and compensating controls. Reassess and remove or renew the exception
+after placement. Do not relax the parent baseline for unrelated subscriptions.
 
 ### Azure Blueprints retirement
 
@@ -180,7 +205,7 @@ Logical view, version 0.3, 2026-12-08, guidance maturity, owner unverified. It
 answers how the hierarchy, subscription issue and telemetry relate. Editable
 source:
 [management-groups-subscriptions-platform-logical.mmd](../../diagrams/management-groups-subscriptions-platform-logical.mmd).
-Solid arrows are primary flows. Dotted arrows are supporting flows. The diagram
+Solid arrows are primary flows. Dotted arrows are optional supporting flows. The diagram
 has not been rendered or visually inspected, and shows no deployed component.
 
 ```mermaid
@@ -188,6 +213,7 @@ flowchart TB
   requester["External: workload team"]
   operators["External: platform operators and deployment pipeline"]
   entra["External: Microsoft Entra ID"]
+  gate["Reviewed placement, inherited access and policy gate"]
   subgraph tenant["Trust boundary: one Microsoft Entra directory"]
     root["Root management group"]
     top["Recommended: intermediate root"]
@@ -200,8 +226,9 @@ flowchart TB
   logs["External: log store and alerts"]
 
   requester -->|"subscription request"| operators
-  operators -->|"hierarchy and subscription changes"| root
-  entra -.->|"authentication"| operators
+  operators -->|"propose hierarchy and subscription changes"| gate
+  gate -->|"approve tested placement"| root
+  entra -->|"authenticate"| operators
   root -->|"inheritance"| top
   top -->|"inheritance"| platform
   top -->|"inheritance"| zones
@@ -222,6 +249,40 @@ in through Microsoft Entra ID, create or reuse one and place it under a branch
 of the hierarchy. Access and policy flow down from higher scopes. Management
 group events, subscription events and Microsoft Entra logs are exported
 separately.
+
+**Subscription move and inheritance view.** Guidance, 12 December 2026. [Editable source](../../diagrams/management-groups-subscriptions-platform-deployment.mmd). Visual inspection remains open.
+
+```mermaid
+flowchart TB
+  operator["Authorised placement operator"]
+  gate["Approved move and recovery plan"]
+  subgraph tenant["One Microsoft Entra tenant"]
+    root["Root management group"]
+    top["Intermediate governance group"]
+    subgraph current["Current management group"]
+      oldpolicy["Current inherited policy and access"]
+    end
+    subgraph destination["Destination management group"]
+      newpolicy["Destination inherited policy and access"]
+    end
+    subscription["Subscription being moved"]
+    direct["Direct subscription role assignments"]
+    exception["Optional: pre-approved destination exemption"]
+  end
+  finance["External: finance and monitoring"]
+  operator -->|"compare effective controls and recovery access"| gate
+  gate -->|"approved placement change"| subscription
+  root -->|"inherit governance"| top
+  top -->|"parent"| current
+  top -->|"parent"| destination
+  oldpolicy -->|"before move"| subscription
+  newpolicy -->|"after move"| subscription
+  direct -->|"direct access remains within tenant"| subscription
+  exception -.->|"approved narrow destination exception"| newpolicy
+  subscription -->|"verify access, policy and cost attribution"| finance
+```
+
+The subscription has only one management group parent at a time. The two policy arrows describe before and after, not concurrent membership. Direct grants, approved destination exceptions, effective inherited controls and reporting need separate verification. A directory transfer is a different operation and is not shown.
 
 The starting hierarchy below is a recommendation based on the
 [Cloud Adoption Framework hierarchy](https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/design-area/resource-org-management-groups)
@@ -376,8 +437,12 @@ Recommended:
 5. To revert, apply the last reviewed version from source control. Check for
    changes already made to resources. Do not assume that removing an assignment
    reverses them.
-6. Wait out hierarchy caching, up to 30 minutes [MG-SRC-001], before judging a
-   test or a rollback.
+6. Allow for hierarchy caching, up to 30 minutes [MG-SRC-001]. Verify the
+   actual parent, effective grants, policy assignments and fresh compliance
+   results before accepting a move or rollback. Cache expiry is not a guarantee
+   that all policy evaluations and remediation have completed. Check allowed
+   and denied operations, including recovery access. A successful placement
+   API call alone is insufficient.
 
 A change that can only be made at the root cannot be fully rehearsed in a lower
 branch. Record that residual risk when approving it.
@@ -611,7 +676,10 @@ The organisation names who holds each role.
    both parents, except where a parent is the root group [MG-SRC-001]. See the
    full list in
    [manage management groups](https://learn.microsoft.com/azure/governance/management-groups/manage).
-   Expected: the subscription shows under its target and the workload tests pass.
+   Expected: the subscription shows under its target, effective access and
+   policy match the reviewed destination record, intended workload operations
+   pass, disallowed operations fail, and finance confirms reporting attribution.
+   Keep a separately authorised recovery operator and a tested reversal plan.
 
 ### Resource types and modules
 

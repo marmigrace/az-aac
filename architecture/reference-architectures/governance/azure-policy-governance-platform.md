@@ -136,12 +136,76 @@ All requirements are affected by the pattern and deployment gaps below.
 
 ### Topology and flows
 
-**Diagram placeholders:** two views are needed. One is a context and control
-flow view for platform architects. The other is a deployment view, once scopes
-and placement are known. They should show external hierarchy, users, identity
-and telemetry, the recommended policy service, scope and trust boundaries, flows
-and status. Editable source and rendered figure are missing. No visual
-inspection has occurred.
+**Azure Policy logical view.** Guidance, 12 December 2026. [Editable source](../../diagrams/azure-policy-governance-platform-logical.mmd). Visual inspection remains open.
+
+```mermaid
+flowchart LR
+  author["Policy author"]
+  reviewer["Independent change reviewer"]
+  subgraph gov["Governance administration boundary"]
+    definition["Versioned policy definition or initiative"]
+    assignment["Policy assignment and scope"]
+    exception["Optional: approved exemption"]
+    identity["Optional: remediation managed identity"]
+  end
+  subgraph workload["Governed resource boundary"]
+    caller["Deployment caller"]
+    evaluate["Azure Policy evaluation"]
+    resources["Azure resources"]
+  end
+  ops["Compliance reviewer and responder"]
+  author -->|"propose reviewed definition"| definition
+  reviewer -->|"approve effect, scope and change"| assignment
+  definition -->|"assign"| assignment
+  assignment -->|"apply effect"| evaluate
+  exception -.->|"approved scoped waiver"| evaluate
+  caller -->|"submit create, update or applicable delete"| evaluate
+  evaluate -->|"allow or deny applicable request"| resources
+  evaluate -->|"compliance record"| ops
+  assignment -.->|"optional modifying effect"| identity
+  identity -.->|"approved remediation using scoped grants"| resources
+  ops -->|"verify actual resource settings"| resources
+```
+
+The caller's request is evaluated against an assignment. A separate, scoped identity performs remediation when required. A compliance record alone is not proof of enforcement. Dashed paths are optional.
+
+**Azure Policy deployment view.** Guidance, 12 December 2026. [Editable source](../../diagrams/azure-policy-governance-platform-deployment.mmd). Visual inspection remains open.
+
+```mermaid
+flowchart TB
+  pipeline["Reviewed governance deployment pipeline"]
+  subgraph tenant["Microsoft Entra tenant"]
+    subgraph hierarchy["Governance hierarchy"]
+      definitions["Higher-scope definitions and initiatives"]
+      parent["Parent assignments"]
+      subgraph test["Canary management group"]
+        trial["Trial assignment"]
+        canary["Canary subscription and test resources"]
+      end
+      subgraph prod["Approved workload management group"]
+        live["Enforced assignment"]
+        sub["Workload subscription"]
+        exception["Optional: scoped time-bound exemption"]
+      end
+    end
+    identity["Optional: assignment managed identity"]
+    control["Azure Policy and Policy Insights"]
+  end
+  records["External: controlled evidence and incident routing"]
+  pipeline -->|"publish reviewed policy"| definitions
+  definitions -->|"reference"| trial
+  definitions -->|"reference approved revision"| live
+  parent -->|"inherit"| canary
+  parent -->|"inherit"| sub
+  trial -->|"evaluate and test"| canary
+  live -->|"enforce within supported scope"| sub
+  exception -.->|"exception to named assignment"| live
+  live -.->|"managed identity for remediation"| identity
+  identity -.->|"approved repair at target scope"| sub
+  control -->|"compliance and event evidence"| records
+```
+
+The canary and workload branches inherit parent assignments. A staged assignment and an approved exemption do not cancel other inherited policies. Scope placement, managed identity grants and telemetry are adopter decisions. No deployed configuration is shown.
 
 Recommended logical flow:
 
@@ -215,7 +279,8 @@ not an accepted organisation-wide topology.
 | --- | --- | --- |
 | Observe | `audit`, `auditIfNotExists` | Reports non-compliance. `auditIfNotExists` checks a related resource. Microsoft advises starting here (POL-SRC-004). |
 | Observe an enforcing assignment | `enforcementMode` set to `DoNotEnforce` | Evaluates compliance without enforcing the effect on create or update. Writes no Activity log entry for it (POL-SRC-007). |
-| Block | `deny`, `denyAction` | `deny` refuses a create or update. `denyAction` blocks certain actions on resources (POL-SRC-004, POL-SRC-009). |
+| Staged enrolment (preview) | `enforcementMode` set to `Enroll` | Enforce on enrolled scopes or resources. Unenrolled resources normally have compliance records without enforcement. See POL-SRC-017. Not selected for production here. |
+| Block | `deny`, `denyAction` | `deny` refuses a create or update. `denyAction` currently supports only the delete action, with important cascade limits (POL-SRC-009, POL-SRC-018). |
 | Change | `modify`, `append`, `deployIfNotExists` | Alters the request or resource, or deploys related resources (POL-SRC-004, POL-SRC-009). |
 | Switch off | `disabled` | The rule is not evaluated (POL-SRC-009). |
 
@@ -228,6 +293,22 @@ automation (POL-SRC-004).
 > **Warning:** `DoNotEnforce` does not stop remediation. A remediation task for
 > `deployIfNotExists` can still be started and can change resources
 > (POL-SRC-007).
+
+**Deletion coverage:** `denyAction` does not block resource removal during
+subscription deletion. Resource group deletion protection depends on indexed
+resources and the configured cascade behaviour. Protection of a child or
+extension resource does not stop deletion through its parent
+([denyAction](https://learn.microsoft.com/azure/governance/policy/concepts/effect-deny-action)).
+Test each deletion path separately. Do not count this effect as a backup,
+retention or subscription-cancellation control.
+
+**Enrolment preview:** Microsoft's [enrolment structure](https://learn.microsoft.com/azure/governance/policy/concepts/enrollment-structure)
+describes a distinct enforcement path. Verify the effective enrolment scope,
+definition reference IDs, selectors and any configured behaviour for unenrolled
+resources. Do not use a compliance result to infer enrolment. Use the existing
+staged `DoNotEnforce` and `Default` approach until preview adoption is separately
+approved and provider compatibility is proved. Never change a production
+assignment to preview enrolment merely to stage a rollout.
 
 ### Effects that change resources
 
@@ -243,11 +324,25 @@ non-compliant resources. Before allowing either effect:
   hand for resources outside the assignment scope, or for roles added to the
   definition later (POL-SRC-011).
 - Recheck access after editing a definition. The edit does not update the
-  assignment identity or its roles (POL-SRC-011).
+  assignment identity or its roles (POL-SRC-011). Policy evaluation uses the
+  caller's identity for the initiating API request, while deployment or
+  modification by the assignment uses its managed identity. Test both paths.
+  A successful evaluation is not proof that the assignment can remediate.
+  Keep manual remediation authority separate from the observation-only stage.
 - Review who can edit the definition. Inference: they can change what the
   identity deploys.
 - Agree how to reverse the change. Disabling the policy is not a rollback of
   changes already made. No rollback procedure is verified.
+
+For `modify`, an alias must be modifiable for the request API version and the
+operation must use the correct token type. Otherwise the configured conflict
+effect applies. Microsoft's [modify effect guidance](https://learn.microsoft.com/azure/governance/policy/concepts/effect-modify)
+also describes skipped changes for omitted nested properties. Test actual
+Terraform and portal request shapes, conflicting assignments, existing
+resources and post-remediation resource state. An audit conflict effect can
+leave a change unapplied. A deny conflict effect can block an otherwise
+legitimate request. Choose the behaviour explicitly and record the residual
+risk rather than assuming automatic correction.
 
 ### Roll out a change
 
@@ -321,8 +416,16 @@ About exemptions (POL-SRC-006):
   (non-compliance is temporarily accepted).
 - The creator needs `Microsoft.Authorization/policyExemptions/write` on the
   scope, and `exempt/Action` on the assignment.
-- An exemption can also let named users or groups bypass enforcement. Review
-  these closely.
+- Identity-based selectors can let a user, managed identity, service principal
+  or security group bypass enforcement. Restrict creation and membership,
+  require expiry and independently review effective permissions. Exempted
+  resources contribute to reported compliance without being evaluated normally.
+  Report exempt, compliant, non-compliant, unknown and not applicable separately.
+- The `assignmentScopeValidation` property normally checks that an exemption
+  is within the assignment scope. `DoNotValidate` permits a destination-scope
+  exemption before a subscription move. Use it only for a reviewed move,
+  with the specific assignment and definition references, expiry, compensating
+  controls and a post-move removal or renewal decision (POL-SRC-006).
 
 **When a deny blocks urgent work.** Recommended: create a short exemption on the
 affected resource or resource group. If that is not enough, set the assignment
@@ -565,6 +668,9 @@ approval or independent review.
 | POL-SRC-014 | [Arc data services FAQ](https://learn.microsoft.com/en-us/azure/azure-arc/data/faq) | Search extract read 2026-12-08. |
 | POL-SRC-015 | [Assign a policy in the portal](https://learn.microsoft.com/en-us/azure/governance/policy/assign-policy-portal) | Read 2026-12-08. |
 | POL-SRC-016 | [Windows Server Management enabled by Azure Arc](https://learn.microsoft.com/en-us/azure/azure-arc/servers/windows-server-management-overview) | Search extract read 2026-12-08. |
+| POL-SRC-017 | [Enrolment structure (preview)](https://learn.microsoft.com/azure/governance/policy/concepts/enrollment-structure) | Opened 2026-12-12. Preview, not selected or tested. |
+| POL-SRC-018 | [denyAction effect](https://learn.microsoft.com/azure/governance/policy/concepts/effect-deny-action) | Opened 2026-12-12 for delete and cascade limits. |
+| POL-SRC-019 | [Modify effect](https://learn.microsoft.com/azure/governance/policy/concepts/effect-modify) | Opened 2026-12-12 for API version, conflict and skip behaviour. |
 
 | Record | Version, provenance and source of truth | Related IDs and owner action |
 | --- | --- | --- |

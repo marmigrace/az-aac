@@ -418,6 +418,23 @@ claims:
     url: https://learn.microsoft.com/entra/identity/monitoring-health/howto-configure-diagnostic-settings
     quote: "access to create general diagnostic settings for the Microsoft Entra tenant."
 
+  - id: C99
+    claim: "A subscription inherits access and policy from its new parent management group."
+    url: https://learn.microsoft.com/azure/governance/management-groups/manage
+    quote: "inherits all user access and policies from the parent management group"
+  - id: C100
+    claim: "Inherited subscription Owner constrains the destination management group."
+    url: https://learn.microsoft.com/azure/governance/management-groups/manage
+    quote: "You can move the subscription only to another management group where you have the Owner role."
+  - id: C101
+    claim: "An exemption can be created outside the assignment scope before a management group move."
+    url: https://learn.microsoft.com/azure/governance/policy/concepts/exemption-structure
+    quote: "allow an exemption to bypass this validation and be created outside of the assignment scope"
+  - id: C102
+    claim: "Old credentials can continue to allow access after a directory transfer."
+    url: https://learn.microsoft.com/azure/role-based-access-control/transfer-subscription
+    quote: "Until the credentials are updated, users will continue to have access after the transfer."
+
 unverified:
   - "Access needed to create a management group diagnostic setting, and to create budgets."
   - "Any charge for management groups or subscriptions themselves: no Microsoft Learn statement seen."

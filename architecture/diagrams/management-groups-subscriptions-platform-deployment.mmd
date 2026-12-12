@@ -1,0 +1,27 @@
+flowchart TB
+  operator["Authorised placement operator"]
+  gate["Approved move and recovery plan"]
+  subgraph tenant["One Microsoft Entra tenant"]
+    root["Root management group"]
+    top["Intermediate governance group"]
+    subgraph current["Current management group"]
+      oldpolicy["Current inherited policy and access"]
+    end
+    subgraph destination["Destination management group"]
+      newpolicy["Destination inherited policy and access"]
+    end
+    subscription["Subscription being moved"]
+    direct["Direct subscription role assignments"]
+    exception["Optional: pre-approved destination exemption"]
+  end
+  finance["External: finance and monitoring"]
+  operator -->|"compare effective controls and recovery access"| gate
+  gate -->|"approved placement change"| subscription
+  root -->|"inherit governance"| top
+  top -->|"parent"| current
+  top -->|"parent"| destination
+  oldpolicy -->|"before move"| subscription
+  newpolicy -->|"after move"| subscription
+  direct -->|"direct access remains within tenant"| subscription
+  exception -.->|"approved narrow destination exception"| newpolicy
+  subscription -->|"verify access, policy and cost attribution"| finance

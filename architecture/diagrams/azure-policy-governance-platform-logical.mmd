@@ -1,0 +1,26 @@
+flowchart LR
+  author["Policy author"]
+  reviewer["Independent change reviewer"]
+  subgraph gov["Governance administration boundary"]
+    definition["Versioned policy definition or initiative"]
+    assignment["Policy assignment and scope"]
+    exception["Optional: approved exemption"]
+    identity["Optional: remediation managed identity"]
+  end
+  subgraph workload["Governed resource boundary"]
+    caller["Deployment caller"]
+    evaluate["Azure Policy evaluation"]
+    resources["Azure resources"]
+  end
+  ops["Compliance reviewer and responder"]
+  author -->|"propose reviewed definition"| definition
+  reviewer -->|"approve effect, scope and change"| assignment
+  definition -->|"assign"| assignment
+  assignment -->|"apply effect"| evaluate
+  exception -.->|"approved scoped waiver"| evaluate
+  caller -->|"submit create, update or applicable delete"| evaluate
+  evaluate -->|"allow or deny applicable request"| resources
+  evaluate -->|"compliance record"| ops
+  assignment -.->|"optional modifying effect"| identity
+  identity -.->|"approved remediation using scoped grants"| resources
+  ops -->|"verify actual resource settings"| resources

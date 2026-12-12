@@ -1,0 +1,27 @@
+flowchart LR
+  subgraph azure["Azure billing and resource scopes"]
+    data["Cost and usage records"]
+    cm["Microsoft Cost Management"]
+    invoice["Billing invoice"]
+  end
+  operators["Authorised FinOps operators"]
+  responders["Budget responders"]
+  subgraph protected["Protected reporting boundary"]
+    raw["Original exports and manifests"]
+    process["Validate complete run and reconcile"]
+    allocate["Optional: approved internal allocation"]
+    publish["Approved reporting dataset"]
+  end
+  rules["Versioned ownership and allocation rules"]
+  finance["Finance and authorised consumers"]
+  data -->|"cost and usage"| cm
+  operators -->|"configure scope, budget and exports"| cm
+  cm -->|"budget notifications"| responders
+  cm -->|"scheduled export"| raw
+  raw -->|"one complete run per scope and period"| process
+  invoice -->|"reconcile actual charges"| process
+  rules -->|"approved mapping and version"| process
+  process -.->|"optional chargeback adjustment"| allocate
+  allocate -.->|"allocated view"| publish
+  process -->|"reconciled source view"| publish
+  publish -->|"reports and exceptions"| finance

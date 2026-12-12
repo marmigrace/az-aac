@@ -1,0 +1,31 @@
+flowchart TB
+  pipeline["Reviewed governance deployment pipeline"]
+  subgraph tenant["Microsoft Entra tenant"]
+    subgraph hierarchy["Governance hierarchy"]
+      definitions["Higher-scope definitions and initiatives"]
+      parent["Parent assignments"]
+      subgraph test["Canary management group"]
+        trial["Trial assignment"]
+        canary["Canary subscription and test resources"]
+      end
+      subgraph prod["Approved workload management group"]
+        live["Enforced assignment"]
+        sub["Workload subscription"]
+        exception["Optional: scoped time-bound exemption"]
+      end
+    end
+    identity["Optional: assignment managed identity"]
+    control["Azure Policy and Policy Insights"]
+  end
+  records["External: controlled evidence and incident routing"]
+  pipeline -->|"publish reviewed policy"| definitions
+  definitions -->|"reference"| trial
+  definitions -->|"reference approved revision"| live
+  parent -->|"inherit"| canary
+  parent -->|"inherit"| sub
+  trial -->|"evaluate and test"| canary
+  live -->|"enforce within supported scope"| sub
+  exception -.->|"exception to named assignment"| live
+  live -.->|"managed identity for remediation"| identity
+  identity -.->|"approved repair at target scope"| sub
+  control -->|"compliance and event evidence"| records
