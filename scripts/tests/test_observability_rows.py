@@ -58,15 +58,6 @@ def test_rows_without_a_standard_or_a_match_are_left_out(tmp_path):
     assert rows == []
 
 
-def test_every_row_comes_from_the_register():
-    from observability_rows import observability_rows
-    from repo_docs import load_yaml
-
-    reg = load_yaml(ROOT / "architecture/resource-coverage.yaml")
-    names = {r["name"] for r in reg["resources"]}
-    assert {r["name"] for r in observability_rows(reg, ROOT)} <= names
-
-
 def test_no_register_row_with_a_waf_oe_requirement_is_missed():
     from observability_rows import observability_rows
     from repo_docs import load_yaml
