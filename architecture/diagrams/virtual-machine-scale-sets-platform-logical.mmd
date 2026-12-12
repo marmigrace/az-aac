@@ -1,0 +1,19 @@
+flowchart LR
+  operator["External: compute operator"]
+  model["Scale set model and orchestration mode"]
+  image["External: approved image version"]
+  subgraph net["Customer workload network"]
+    instances["Scale set VM instances"]
+    health["Application Health extension"]
+  end
+  demand["External: capacity signals"]
+  traffic["Optional: workload traffic entry"]
+  monitor["External: Azure Monitor"]
+  operator -->|"Set upgrade and repair policy"| model
+  image -->|"Select image version"| model
+  model -->|"Create or replace instances"| instances
+  health -->|"Probe application"| instances
+  health -->|"Report instance health"| model
+  demand -.->|"Trigger autoscale if enabled"| model
+  traffic -.->|"Route workload traffic"| instances
+  instances -->|"Send telemetry"| monitor

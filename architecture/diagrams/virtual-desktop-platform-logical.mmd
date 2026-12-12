@@ -1,0 +1,25 @@
+flowchart LR
+  user["User with approved client"]
+  entra["Microsoft Entra ID"]
+  service["Azure Virtual Desktop service (Microsoft runs it)"]
+  operator["Operator or deployment system"]
+  subgraph yours["Your network and subscription"]
+    hosts["Session hosts in a host pool"]
+    egress["Explicit, filtered outbound path"]
+    profiles["Profile storage"]
+    apps["Application and data services"]
+    dc["Domain controllers and DNS (if domain joined)"]
+  end
+  monitor["Monitoring"]
+  user -->|signs in| entra
+  user -->|lists and connects| service
+  user -.->|"optional UDP transport"| hosts
+  hosts -->|outbound through| egress
+  egress -->|registers and connects| service
+  hosts -->|"read and write profiles"| profiles
+  hosts -->|"access applications and data"| apps
+  hosts -.->|"domain services if joined"| dc
+  operator -->|configures| service
+  operator -->|administers guest| hosts
+  hosts -->|logs and metrics| monitor
+  service -->|diagnostics| monitor

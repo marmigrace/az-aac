@@ -188,9 +188,10 @@ truth and tested revision. A link is not evidence of deployment.
 ### Topology and flows
 
 This logical view shows who initiates each connection. It is a recommendation,
-not a deployed system. Dotted lines are optional. A separate source file under
-`architecture/diagrams/` and a deployment view are still missing, as the
-[diagram standard](../../diagrams/README.md) requires.
+not a deployed system. Dashed lines are optional. Guidance, version 0.1, reviewed
+2026-12-12, owner unassigned. Editable source:
+[virtual-desktop-platform-logical.mmd](../../diagrams/virtual-desktop-platform-logical.mmd).
+See the deployment view below. Independent visual inspection remains required.
 
 ```mermaid
 flowchart LR
@@ -208,11 +209,12 @@ flowchart LR
   monitor["Monitoring"]
   user -->|signs in| entra
   user -->|lists and connects| service
+  user -.->|"optional UDP transport"| hosts
   hosts -->|outbound through| egress
   egress -->|registers and connects| service
-  hosts --> profiles
-  hosts --> apps
-  hosts -.-> dc
+  hosts -->|"read and write profiles"| profiles
+  hosts -->|"access applications and data"| apps
+  hosts -.->|"domain services if joined"| dc
   operator -->|configures| service
   operator -->|administers guest| hosts
   hosts -->|logs and metrics| monitor
@@ -227,7 +229,12 @@ Recommended flows:
 2. The service connects the user to an eligible session host. Hosts and users
    make a
    [reverse connection](https://learn.microsoft.com/en-us/azure/virtual-desktop/prerequisites)
-   to the service, so no inbound port is needed.
+   to the service, so no inbound port is needed for that baseline. Optional
+   [DS Shortpath](https://learn.microsoft.com/azure/virtual-desktop/rdp-shortpath)
+   can establish UDP after the TCP connection. TCP remains the fallback.
+   Managed-network listener mode needs an explicitly allowed inbound UDP path,
+   unlike the STUN-based mode. Select and test the transport and fallback without
+   opening public RDP.
 3. The host reaches profile storage, applications and data across separately
    controlled network and identity boundaries. Network reachability alone does
    not grant authorisation.
@@ -239,6 +246,18 @@ Recommended flows:
    user recovery.
 
 Baseline and implemented topology are unknown.
+
+### Deployment view
+
+Show the Microsoft-managed service and customer-hosted session hosts separately. The baseline uses outbound reverse connectivity.
+
+![Virtual Desktop reverse connectivity. Show the Microsoft-managed service and customer-hosted session hosts separately. The baseline uses outbound reverse connectivity.](../../diagrams/virtual-desktop-platform-deployment.drawio.svg)
+
+Microsoft Entra sign-in and profile storage are shown in the logical view. Select and test optional UDP separately. TCP is the fallback. Do not open public RDP.
+
+[Editable Draw.io source](../../diagrams/virtual-desktop-platform-deployment.drawio). Guidance only,
+not a deployed topology. Independent visual inspection and configuration
+validation remain open.
 
 ### Network paths
 

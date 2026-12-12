@@ -172,7 +172,7 @@ Logical view, version 0.4, 2026-12-08, guidance maturity, owner unverified. It
 shows how a definition becomes a published image and where privilege sits.
 Editable source:
 [vm-image-builder-platform-logical.mmd](../../diagrams/vm-image-builder-platform-logical.mmd).
-Solid arrows are primary flows. Dotted arrows are supporting flows. The diagram
+Solid arrows are required in this design. Dashed arrows are optional. The diagram
 has not been rendered or visually inspected, and shows no deployed component.
 
 ```mermaid
@@ -197,7 +197,7 @@ flowchart LR
   source -->|"base image"| vm
   files -.->|"scriptUri and fileUri files"| aci
   files -.->|"downloads made by your scripts"| vm
-  aci -.->|"write logs"| logs
+  aci -->|"write logs"| logs
   template -->|"distribute image version"| testgallery
   testgallery -->|"candidate version"| gate
   gate -->|"promote passed version"| gallery
@@ -216,6 +216,18 @@ Text view:
 When a build finishes, build resources are deleted except the staging resource
 group and its storage account ([overview](https://learn.microsoft.com/azure/virtual-machines/image-builder-overview)). Those remain until you delete
 the template.
+
+### Deployment view
+
+Show the supplied build-network option, temporary build components and image promotion. The image template is a management resource.
+
+![VM Image Builder isolated build. Show the supplied build-network option, temporary build components and image promotion. The image template is a management resource.](../../diagrams/vm-image-builder-platform-deployment.drawio.svg)
+
+Staging resources and build logs have their own lifecycle. Verify network and cleanup behaviour for the selected operating system and API. Public IP guidance conflicts.
+
+[Editable Draw.io source](../../diagrams/vm-image-builder-platform-deployment.drawio). Guidance only,
+not a deployed topology. Independent visual inspection and configuration
+validation remain open.
 
 ### Components, standards and interfaces
 
@@ -246,6 +258,10 @@ Sources conflict on public IP addresses when you supply no virtual network:
   deployed for direct connectivity.
 
 Inspect the resources a build creates before relying on either (IB-OPEN-001).
+Do not claim a private build from the absence of a public IP alone. Check the
+actual staging resource group, delegated container instance subnet, separate
+build subnet, outbound paths and storage access. Test the selected operating
+system and template API version, and verify cleanup after success and failure.
 
 Virtual networks created after 31 March 2026 default to private subnets without
 default outbound access ([release notes](https://learn.microsoft.com/azure/virtual-machines/image-builder-api-update-release-notes)).

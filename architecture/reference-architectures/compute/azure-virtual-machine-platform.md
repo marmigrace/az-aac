@@ -104,9 +104,12 @@ The existing baseline, target deployment and operational owners are unknown.
 - **Leaving Azure Disk Encryption (ADE) is a rebuild.** It needs new disks, new
   VMs and downtime. Back up first (VM-SRC-007). See
   [disk encryption](#disk-encryption).
-- **Deleting a VM can delete its disks.** In the portal, a new OS disk is set to
-  **Delete with VM** by default. Check each delete option before deleting
-  (VM-SRC-015).
+- **Deleting a VM can delete its disks.** In the portal, a new OS disk defaults
+  to deletion with the VM, whereas an existing OS disk defaults to detachment.
+  These are portal defaults, not Terraform guarantees. Before deletion, record
+  the actual delete option for the OS disk, every data disk, network interface
+  and public IP. Confirm required data can be restored and account for charges
+  on retained resources (VM-SRC-015).
 - **Local temporary storage is not durable.** Its data is lost when the VM is
   deallocated (released from its host) or deleted (VM-SRC-003).
 - **Retired sizes stop.** At the retirement date, remaining VMs in a retired
@@ -148,11 +151,38 @@ presence does not prove enforcement.
 
 ### Topology and flows
 
-**Diagram placeholder:** a logical context view and a separate deployment view.
-They should show the recommended VM platform, guest, disks, consumer and operator
-boundaries, region and placement. They should also show identity, network, image,
-monitoring and recovery dependencies, directional flows, and recommended versus
-external elements. Editable source and render are missing.
+Logical view, guidance, version 0.1, reviewed 2026-12-12, owner unassigned.
+This logical view shows management, guest access, data and recovery as separate paths for a VM.
+Editable source: [virtual-machine-platform-logical.mmd](../../diagrams/virtual-machine-platform-logical.mmd).
+Solid arrows are required in this view. Dashed arrows are optional.
+
+```mermaid
+flowchart LR
+  consumer["External: workload team"]
+  operator["External: authorised operator"]
+  arm["Azure Resource Manager"]
+  image["External: approved image"]
+  subgraph net["Customer virtual network"]
+    admin["Approved private admin path"]
+    vm["Virtual machine and guest"]
+  end
+  disks["Managed disks"]
+  entra["External: Microsoft Entra ID"]
+  backup["External: backup service"]
+  monitor["External: Azure Monitor"]
+  consumer -->|"Request VM"| arm
+  operator -->|"Manage resources"| arm
+  arm -->|"Provision"| vm
+  image -->|"Supply base image"| vm
+  operator -->|"Connect privately"| admin
+  admin -->|"SSH or RDP"| vm
+  vm -->|"Read and write"| disks
+  vm -->|"Get token"| entra
+  backup -->|"Protect supported VM data"| vm
+  vm -->|"Send telemetry"| monitor
+```
+
+The deployment interface creates the VM. Approved administrators reach its guest through a private path. Disks, images and backup are separate lifecycle dependencies. See the deployment view below. Independent visual inspection remains required. This source has not been rendered or visually inspected.
 
 1. A consumer requests a VM with approved inputs. An authorised operator or
    deployment interface crosses the identity boundary to the Azure management
@@ -169,6 +199,18 @@ external elements. Editable source and render are missing.
 
 Baseline and implemented topology are unknown. All building blocks below are
 recommendations or external dependencies, not verified services.
+
+### Deployment view
+
+Show private guest administration, managed disk attachment and backup as distinct responsibilities.
+
+![Virtual machine access and protection. Show private guest administration, managed disk attachment and backup as distinct responsibilities.](../../diagrams/virtual-machine-platform-deployment.drawio.svg)
+
+Managed disks are not subnet resources. Check delete options and prove restore before offboarding.
+
+[Editable Draw.io source](../../diagrams/virtual-machine-platform-deployment.drawio). Guidance only,
+not a deployed topology. Independent visual inspection and configuration
+validation remain open.
 
 ### Administration access
 

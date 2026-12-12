@@ -75,6 +75,7 @@ sources:
     cited_in:
       - architecture/patterns/networking/hub-spoke-platform.md
       - architecture/patterns/security/private-key-vault.md
+      - architecture/reference-architectures/compute/azure-devtest-labs-platform.md
       - architecture/reference-architectures/data/azure-data-explorer-platform.md
       - architecture/reference-architectures/integration/azure-api-center-platform.md
       - architecture/reference-architectures/management/arm-bicep-deployment-platform.md
@@ -262,6 +263,10 @@ sources:
       - architecture/standards/postgresql.md
       - architecture/standards/service-bus.md
 candidates:
+  - url: "https://learn.microsoft.com/azure/virtual-desktop/rdp-shortpath"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/reference-architectures/compute/azure-virtual-desktop-platform.md
   - url: "https://azure.github.io/AppService/2025/04/01/Docker-compose-migration.html"
     cited_in:
       - architecture/reference-architectures/compute/azure-app-service-platform.md

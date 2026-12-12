@@ -120,6 +120,9 @@ Consumption plan holds only one app, so each app has its own plan.
 ([source](https://learn.microsoft.com/azure/azure-functions/flex-consumption-plan)):
 
 - Linux only. Windows and .NET Framework apps need another plan.
+- The hosting options page lists Linux worker-only containers on Flex as
+  preview (FN-SRC-004). Do not treat that as full custom-container support.
+  Use a compatible generally available container hosting plan for that need.
 - No deployment slots.
 - One app per plan.
 - Not available in all regions.
@@ -202,6 +205,10 @@ unverified. Acceptance is not agreed.
 
 ## Platform architecture and decisions
 
+Logical view, guidance, version 0.1, reviewed 2026-12-12, owner unassigned.
+It shows required event, identity, storage and telemetry paths. Editable source:
+[functions-platform-logical.mmd](../../diagrams/functions-platform-logical.mmd).
+
 ```mermaid
 flowchart LR
   operator["External: operators, consumer teams and release pipeline"]
@@ -218,15 +225,14 @@ flowchart LR
   fn -->|"get token"| entra
   fn -->|"state and packages"| storage
   fn -->|"read and write"| data
-  fn -.->|"telemetry"| monitor
+  fn -->|"telemetry"| monitor
 ```
 
 Logical view, v0.1, 2026-12-08. Owner unassigned. Operators and consumer teams
 configure and deploy the app. Callers and event sources start functions. The functions use an
 identity to reach storage, data and secrets, and send telemetry to monitoring.
-The diagram is not evidence of any deployment. Context and deployment views,
-network boundaries, a separate source file and a rendered image are still
-missing. Follow the [diagram standard](../../diagrams/README.md).
+The diagram is not evidence of deployment. The deployment view below separates
+network paths. Independent visual inspection remains required. Follow the [diagram standard](../../diagrams/README.md).
 
 Each connection is controlled separately: management, event delivery, data and
 secrets. Storage and event infrastructure are dependencies. This platform does
@@ -247,6 +253,18 @@ and source owners must verify them.
 | FN-DEC-002 | Use managed identity, private access and authenticated callers by default, as set out below. More setup, and deployment must be able to reach a private app | Recommended. Security and network owners |
 | FN-DEC-003 | Agree retry, idempotency, replay, state recovery, zone redundancy and region recovery with event and consumer owners. Retries may increase downstream load | Recommended. Operations and consumer owners |
 | FN-DEC-004 | Measure scale, cold start and cost for representative demand. Set a maximum instance count. Always-ready capacity or another plan changes spend and latency | Recommended. Platform and FinOps owners |
+
+### Deployment view
+
+Illustrate private HTTP ingress, event execution and dependency access for an eligible plan. Event-source networking depends on its trigger.
+
+![Functions event and dependency paths. Illustrate private HTTP ingress, event execution and dependency access for an eligible plan. Event-source networking depends on its trigger.](../../diagrams/functions-platform-deployment.drawio.svg)
+
+The trigger row is conceptual, not a universal push topology. Identity and telemetry are shown in the logical view.
+
+[Editable Draw.io source](../../diagrams/functions-platform-deployment.drawio). Guidance only,
+not a deployed topology. Independent visual inspection and configuration
+validation remain open.
 
 ### FN-DEC-002: identity and network defaults
 
@@ -404,9 +422,13 @@ Choose a site update strategy
   executions. Use it when interruption is acceptable or the change is breaking.
 - **Rolling update**
   ([public preview](https://learn.microsoft.com/azure/azure-functions/flex-consumption-plan)):
-  no downtime, and running executions can finish within the grace period. An app
-  running on one instance still has brief downtime, similar to recreate. Changes
-  must be backward compatible.
+  drains instances in batches. Executions have up to 60 minutes to finish,
+  and HTTP responses remain limited to 230 seconds. An app running on one
+  instance can still experience interruption. Changes must be backward
+  compatible, including event schemas and stateful orchestration versions.
+  Check the selected deployment type and regional availability before relying
+  on rolling updates. The site update and plan pages differ on availability.
+  Test interruption and replay rather than promise zero downtime.
 
 There is no feature that rolls back a site update. To
 [recover from a bad deployment](https://learn.microsoft.com/azure/azure-functions/functions-rollback-deployments),

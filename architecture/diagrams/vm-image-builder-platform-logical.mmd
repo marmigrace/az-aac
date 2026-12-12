@@ -19,7 +19,7 @@ flowchart LR
   source -->|"base image"| vm
   files -.->|"scriptUri and fileUri files"| aci
   files -.->|"downloads made by your scripts"| vm
-  aci -.->|"write logs"| logs
+  aci -->|"write logs"| logs
   template -->|"distribute image version"| testgallery
   testgallery -->|"candidate version"| gate
   gate -->|"promote passed version"| gallery

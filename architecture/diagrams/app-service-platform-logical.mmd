@@ -1,0 +1,20 @@
+flowchart LR
+  client["External: application client"]
+  release["External: release agent"]
+  subgraph vnet["Customer virtual network"]
+    pe["Slot private endpoint (app and SCM)"]
+    integration["Delegated integration subnet"]
+  end
+  app["Azure App Service app and plan"]
+  entra["External: Microsoft Entra ID"]
+  deps["External: data and secret services"]
+  registry["Optional: container registry"]
+  monitor["External: Azure Monitor"]
+  client -->|"HTTPS to app"| pe
+  release -->|"HTTPS to SCM"| pe
+  pe -->|"Private Link"| app
+  app -->|"Outbound integration"| integration
+  integration -->|"Read and write"| deps
+  integration -.->|"Pull image when configured"| registry
+  app -->|"Get token"| entra
+  app -->|"Send telemetry"| monitor

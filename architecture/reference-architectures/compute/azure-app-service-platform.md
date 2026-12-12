@@ -117,10 +117,35 @@ Owners still need to agree the criteria and decision authority.
 
 ## Platform architecture and decisions
 
-**Diagram placeholders:** context and deployment views are missing, both editable
-source and render. They should show consumers, plans, apps, container registry,
-identity, network, telemetry, data services, flow direction, and recommended
-versus external boundaries. Follow the [diagram standard](../../diagrams/README.md).
+Logical view, guidance, version 0.1, reviewed 2026-12-12, owner unassigned.
+This logical view separates inbound client and deployment access from outbound application traffic. The private endpoints and integration subnet are distinct. The managed App Service app is outside the customer subnet.
+Editable source: [app-service-platform-logical.mmd](../../diagrams/app-service-platform-logical.mmd).
+Solid arrows are required in this view. Dashed arrows are optional.
+
+```mermaid
+flowchart LR
+  client["External: application client"]
+  release["External: release agent"]
+  subgraph vnet["Customer virtual network"]
+    pe["Slot private endpoint (app and SCM)"]
+    integration["Delegated integration subnet"]
+  end
+  app["Azure App Service app and plan"]
+  entra["External: Microsoft Entra ID"]
+  deps["External: data and secret services"]
+  registry["Optional: container registry"]
+  monitor["External: Azure Monitor"]
+  client -->|"HTTPS to app"| pe
+  release -->|"HTTPS to SCM"| pe
+  pe -->|"Private Link"| app
+  app -->|"Outbound integration"| integration
+  integration -->|"Read and write"| deps
+  integration -.->|"Pull image when configured"| registry
+  app -->|"Get token"| entra
+  app -->|"Send telemetry"| monitor
+```
+
+Clients and release agents reach the app and SCM endpoint through private connectivity. The app uses virtual network integration for outbound dependencies, with identity and monitoring separately controlled. See the deployment view below. Independent visual inspection remains required. This source has not been rendered or visually inspected.
 
 A consumer submits code or a container reference to the management or deployment
 interface. The app runs in a plan. Clients reach the app inbound. The app calls
@@ -141,6 +166,18 @@ secrets cross separately owned management boundaries.
 | AS-DEC-003 | Release through a staging slot where the tier has slots. Protect external state separately, because a slot swap is not data recovery. Do not assume slots or recovery are available. | Recommended. Operations and consumer owners. |
 | AS-DEC-004 | One workload per plan by default. Size it against measured demand. | Recommended. Platform and FinOps owners. |
 | AS-DEC-005 | Pick instance, zone, health check, backup and region options from your targets. See [Reliability choices](#reliability-choices). | Recommended. Operations and consumer owners. |
+
+### Deployment view
+
+Separate inbound application and deployment access from outbound integration. The managed application remains outside the customer virtual network.
+
+![App Service private network paths. Separate inbound application and deployment access from outbound integration. The managed application remains outside the customer virtual network.](../../diagrams/app-service-platform-deployment.drawio.svg)
+
+Both inbound rows show the same app and private endpoint for one slot. App and SCM DNS records can resolve to that endpoint. Configure each slot separately and verify its routing and permissions.
+
+[Editable Draw.io source](../../diagrams/app-service-platform-deployment.drawio). Guidance only,
+not a deployed topology. Independent visual inspection and configuration
+validation remain open.
 
 ### Choose code or container
 
@@ -199,7 +236,16 @@ outbound controls are separate. One does not give you the other.
 Without application or all-traffic routing, application traffic to the internet
 leaves directly (AS-SRC-008). Configuration traffic, such as image pulls, also uses the
 public route by default. The integration subnet must be at least `/28`.
-Microsoft recommends twice the addresses of your planned maximum scale.
+Microsoft recommends twice the addresses of your planned maximum scale. The
+`/28` minimum applies to ordinary integration. Multi-plan subnet join requires
+at least `/26`, with the joined plans in the same subscription. Size for all
+instances and platform upgrades.
+
+For Windows apps, a connection fails if its destination matches a worker
+infrastructure address. Check the [worker address ranges by SKU](https://learn.microsoft.com/azure/app-service/overview-vnet-integration)
+for both current and intended plan sizes. Check destination subnets, including
+private endpoints and VM interfaces, not just the integration subnet. Verify
+connectivity after a plan change or scale operation (AS-SRC-008).
 
 Verify private connectivity and public access controls for each path and tier.
 

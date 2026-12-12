@@ -16,9 +16,9 @@ flowchart LR
   users -->|"create and manage VMs"| control
   control -->|"create"| vms
   control -->|"read artefacts and templates"| repos
-  control -.->|"keep lab data"| store
+  control -->|"keep lab data"| store
   users -->|"connect"| bastion
   bastion -->|"RDP or SSH"| vms
   vms -->|"allowed destinations only"| egress
   control -.->|"keep user secrets"| secrets
-  control -.->|"operations and cost data"| monitor
+  control -->|"operations and cost data"| monitor

@@ -176,8 +176,9 @@ unverified.
 
 Version 0.1, 2026-12-08, guidance maturity, owner unassigned. It shows how work,
 data and monitoring flow between recommended and external parts. Solid arrows
-are job and data flows. Dotted arrows are supporting flows. It shows no
-deployed component, and it has not been visually inspected.
+are required flows in this design. Dashed arrows, where used, are optional. It shows no
+deployed component, and it has not been visually inspected. Editable source:
+[batch-platform-logical.mmd](../../diagrams/batch-platform-logical.mmd).
 
 ```mermaid
 flowchart LR
@@ -199,15 +200,27 @@ flowchart LR
   nodepe -->|"private connection"| account
   nodes -->|"read input, write results"| stores
   nodes -->|"fetch dependencies"| egress
-  submitter -.->|"authenticate"| entra
-  account -.->|"metrics and logs"| monitor
+  submitter -->|"authenticate"| entra
+  account -->|"metrics and logs"| monitor
 ```
 
 In text: a submitter authenticates and sends jobs to the account. Nodes connect
 to the account for work, read input from storage and write results back. Check
 scheduling, connectivity, data movement and retry behaviour for your
 configuration. The [diagram standard](../../diagrams/README.md) also asks for
-deployment views, saved source and a render. Those are missing.
+a deployment view and an inspected render. See the deployment view below. Visual inspection remains open.
+
+### Deployment view
+
+Separate job submission, node management and task data. Batch account and storage remain managed services outside the customer subnet.
+
+![Batch private control and data paths. Separate job submission, node management and task data. Batch account and storage remain managed services outside the customer subnet.](../../diagrams/batch-platform-deployment.drawio.svg)
+
+Choose a supported storage access method. Check both Batch endpoint DNS names, node readiness, permissions and durable output independently.
+
+[Editable Draw.io source](../../diagrams/batch-platform-deployment.drawio). Guidance only,
+not a deployed topology. Independent visual inspection and configuration
+validation remain open.
 
 ### Network design
 
@@ -231,7 +244,12 @@ Recommended for BT-DEC-002:
 7. Provide a separate outbound path for workload dependencies only, such as a
    NAT gateway or a firewall route. Do not rely on default outbound access
    (BT-SRC-006).
-8. Give nodes a path to storage and any container registry, then test it.
+8. Give nodes a separately authorised path to task storage and any container
+   registry, then test it. A private endpoint to Batch does not provide that
+   path. Resolve and test the `batchAccount` and `nodeManagement` names from
+   their respective client and pool networks before testing durable task output.
+   Do not treat a public egress route as a substitute for the private endpoints
+   in this design.
 
 Check these conditions before you choose:
 
