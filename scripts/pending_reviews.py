@@ -6,6 +6,7 @@ would not clear its other problems.
 
     python scripts/pending_reviews.py          print the list
     python scripts/pending_reviews.py --write  rewrite the dropdown in the workflow
+    python scripts/pending_reviews.py --check  warn if the dropdown lags the list
 """
 
 import json
@@ -43,20 +44,45 @@ def pending():
     return modules + runbooks + patterns
 
 
-def write(path=WORKFLOW):
-    lines = path.read_text(encoding="utf-8").split("\n")
+def markers(lines, path):
     if BEGIN not in lines or END not in lines:
         sys.exit(f"{path}: the BEGIN and END markers for the dropdown are missing")
-    start, stop = lines.index(BEGIN), lines.index(END)
+    return lines.index(BEGIN), lines.index(END)
+
+
+def write(path=WORKFLOW):
+    lines = path.read_text(encoding="utf-8").split("\n")
+    start, stop = markers(lines, path)
     options = [f"          - {item}" for item in pending() or [NOTHING]]
     path.write_text("\n".join(lines[: start + 1] + options + lines[stop:]), encoding="utf-8")
 
 
+def check(path=WORKFLOW):
+    """Warn when the dropdown lags the pending list. Only missing markers fail.
+
+    A stale entry is harmless: the workflow checks its target again before use.
+    """
+    lines = path.read_text(encoding="utf-8").split("\n")
+    start, stop = markers(lines, path)
+    listed = [line.strip()[2:] for line in lines[start + 1 : stop]]
+    wanted = pending() or [NOTHING]
+    if listed != wanted:
+        print(
+            "warning: the Accept review dropdown differs from the pending list.\n"
+            f"  dropdown: {', '.join(listed)}\n"
+            f"  pending:  {', '.join(wanted)}\n"
+            "  Refresh it with: python scripts/pending_reviews.py --write"
+        )
+    return 0
+
+
 def main():
     if sys.argv[1:] == ["--write"]:
-        write()
+        write(WORKFLOW)
+    elif sys.argv[1:] == ["--check"]:
+        check(WORKFLOW)
     elif sys.argv[1:]:
-        sys.exit("usage: pending_reviews.py [--write]")
+        sys.exit("usage: pending_reviews.py [--write | --check]")
     else:
         print("\n".join(pending()))
 

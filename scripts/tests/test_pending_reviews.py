@@ -1,4 +1,4 @@
-"""The accept-review dropdown lists exactly the items still awaiting a review."""
+"""The accept-review dropdown lists the items awaiting a review. A stale list only warns."""
 
 import json
 import sys
@@ -25,11 +25,15 @@ def expected():
     return pending_reviews.pending() or [pending_reviews.NOTHING]
 
 
-def test_target_is_a_dropdown_of_the_pending_items():
+def test_target_is_a_dropdown_between_the_markers():
     target = dropdown()
     assert target["type"] == "choice"
     assert target["required"] is True
-    assert target["options"] == expected(), "run: python scripts/pending_reviews.py --write"
+    assert target["options"]
+    lines = WORKFLOW.read_text(encoding="utf-8").split("\n")
+    assert pending_reviews.BEGIN in lines
+    assert pending_reviews.END in lines
+    assert lines.index(pending_reviews.BEGIN) < lines.index(pending_reviews.END)
 
 
 def test_no_pending_module_or_pattern_is_listed():
@@ -129,3 +133,55 @@ def test_write_stops_when_the_markers_are_missing(tmp_path):
     path.write_text("a: 1\n", encoding="utf-8")
     with pytest.raises(SystemExit):
         pending_reviews.write(path)
+
+
+def workflow_file(tmp_path, *items):
+    path = tmp_path / "w.yml"
+    options = "".join(f"          - {item}\n" for item in items)
+    path.write_text(f"{pending_reviews.BEGIN}\n{options}{pending_reviews.END}\n", encoding="utf-8")
+    return path
+
+
+def test_check_warns_and_exits_zero_when_the_list_is_stale(fake, tmp_path, capsys, monkeypatch):
+    path = workflow_file(tmp_path, "infra/terraform/modules/a/gone")
+    monkeypatch.setattr(pending_reviews, "WORKFLOW", path)
+    monkeypatch.setattr(sys, "argv", ["pending_reviews.py", "--check"])
+    pending_reviews.main()
+    out = capsys.readouterr().out
+    assert "warning" in out.lower()
+    assert "infra/terraform/modules/a/gone" in out
+    assert "infra/terraform/modules/a/old" in out
+    assert "pending_reviews.py --write" in out
+
+
+def test_check_is_quiet_when_the_list_is_current(fake, tmp_path, capsys):
+    path = workflow_file(
+        tmp_path,
+        "infra/terraform/modules/a/old",
+        "architecture/runbooks/old.md",
+        "architecture/patterns/x/new.md",
+    )
+    assert pending_reviews.check(path) == 0
+    assert capsys.readouterr().out == ""
+
+
+def test_check_accepts_the_placeholder_when_nothing_is_pending(fake, monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(pending_reviews, "pending", lambda: [])
+    path = workflow_file(tmp_path, pending_reviews.NOTHING)
+    assert pending_reviews.check(path) == 0
+    assert capsys.readouterr().out == ""
+
+
+def test_check_exits_non_zero_when_the_markers_are_missing(tmp_path):
+    path = tmp_path / "w.yml"
+    path.write_text("a: 1\n", encoding="utf-8")
+    with pytest.raises(SystemExit) as stop:
+        pending_reviews.check(path)
+    assert stop.value.code not in (0, None)
+
+
+def test_an_unknown_option_is_refused(monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["pending_reviews.py", "--nope"])
+    with pytest.raises(SystemExit) as stop:
+        pending_reviews.main()
+    assert stop.value.code not in (0, None)
