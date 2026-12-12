@@ -27,7 +27,7 @@ if (!Array.isArray(dispositions) || dispositions.some(d => !d || !resources.incl
   throw new Error('approvedDispositions must name a requested resource, kind, reason and owner approval reference')
 }
 
-const RULES = `Follow AGENTS.md, .claude/skills/resource-standard/SKILL.md, template/resource-standard-template.yaml, the existing schema and docs/architecture/resource-standards-delivery-plan.md. Use version 2, preserve IDs and intent. Consider every topic and all five WAF pillars. Keep organisation inputs explicit. Never weaken a check, invent a source or claim implementation without evidence. Product evidence must support the exact proposition and conditions. No Azure actions, Git mutations, CI or settings changes. Only the serial registrar may edit shared registers or generate shared pages.`
+const RULES = `Follow AGENTS.md, .claude/skills/resource-standard/SKILL.md, template/resource-standard-template.yaml, the existing schema and docs/architecture/resource-standards-preparation/docs/architecture/resource-standards-delivery-plan.md. Use version 2, preserve IDs and intent. Consider every topic and all five WAF pillars. Keep organisation inputs explicit. Never weaken a check, invent a source or claim implementation without evidence. Product evidence must support the exact proposition and conditions. No Azure actions, Git mutations, CI or settings changes. Only the serial registrar may edit shared registers or generate shared pages.`
 const CHECKLISTS = ['reliability', 'security', 'cost-optimization', 'operational-excellence', 'performance-efficiency']
   .map(pillar => `https://learn.microsoft.com/en-us/azure/well-architected/${pillar}/checklist`).join(' ')
 const str = { type: 'string' }
@@ -39,10 +39,10 @@ const CMD = record({ name: str, command: str, exitCode: { type: 'integer' }, sta
 const SCOPE = record({ status: { type: 'string', enum: ['author', 'disposition', 'blocked'] }, resource: str, slug: str, reason: str, evidence: strings })
 const CLAIM = record({ claim: str, url: str, quote: str, section: str, applicability: str, checkedOn: str })
 const RESEARCH = record({ ok: bool, claims: records(CLAIM), open: strings })
-const WRITTEN = record({ ok: bool, written: bool, slug: str, unverified: strings, engineeringGaps: strings, commands: records(CMD), changes: strings })
+const WRITTEN = record({ ok: bool, written: bool, slug: str, snapshot: CMD, unverified: strings, engineeringGaps: strings, commands: records(CMD), changes: strings })
 const FINDING = record({ severity: { type: 'string', enum: ['high', 'medium', 'low'] }, id: str, problem: str, evidence: str, fix: str })
 const REVIEW = record({ ok: bool, findings: records(FINDING), open: strings, evidence: strings })
-const VALIDATION = record({ ok: bool, open: strings, commands: records(CMD) })
+const VALIDATION = record({ ok: bool, snapshot: CMD, open: strings, commands: records(CMD) })
 const PAIR = record({ resource: str, slug: str })
 const REGISTRATION = record({ ok: bool, open: strings, registered: records(PAIR), dispositionsRecorded: strings, commands: records(CMD) })
 const safeSlug = value => typeof value === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)
@@ -50,17 +50,45 @@ const text = value => typeof value === 'string' && value.trim().length > 0
 const list = value => Array.isArray(value)
 const empty = value => list(value) && value.length === 0
 const nonempty = value => list(value) && value.length > 0 && value.every(text)
+const validFinding = f => f && ['high', 'medium', 'low'].includes(f.severity) && [f.id, f.problem, f.evidence, f.fix].every(text)
 const blocking = findings => list(findings) && findings.some(f => f?.severity !== 'low')
 const reviewed = result => result && result.ok === true && list(result.findings) && !blocking(result.findings) && empty(result.open) && nonempty(result.evidence)
-// The real script prints the diagnostic and then 'resource standards: FAIL, 1 error(s)'.
-const onlyStaleReadme = output => {
-  const lines = output.split('\n').map(l => l.trim()).filter(Boolean)
-  return lines.length === 2 && lines[0] === 'architecture/standards/README.md: page is out of date' && lines[1] === 'resource standards: FAIL, 1 error(s)'
+// Treat receipts as reported evidence only. A trusted parent still checks full
+// transcripts, changed paths and hashes before promoting any result.
+const staleReadme = 'architecture/standards/README.md: page is out of date\nresource standards: FAIL, 1 error(s)'
+const summaries = {
+  generate: 'resource standards: OK', 'generate-standards': 'resource standards: OK',
+  standards: 'resource standards: OK', coverage: 'resource coverage: OK',
+  'generate-coverage': 'resource coverage: OK', claims: 'claims: OK',
+  links: 'links: OK', 'public-safety': 'public safety: OK', docs: 'documents: OK',
+  'plain-writing': 'plain writing: OK', offline: '23 of 23 checks passed',
 }
-const commandIs = (entry, name, command, provisional = false) => entry && entry.name === name && entry.command === command && text(entry.output) && (
-  (entry.status === 'PASS' && entry.exitCode === 0) ||
-  (provisional && entry.status === 'PROVISIONAL' && entry.exitCode !== 0 && onlyStaleReadme(entry.output))
-)
+const commandIs = (entry, name, command, provisional = false) => {
+  if (!entry || entry.name !== name || entry.command !== command || !text(entry.output)) return false
+  const output = entry.output.replace(/\r\n/g, '\n').replace(/\n$/, '')
+  if (entry.status === 'PASS' && entry.exitCode === 0) return output === summaries[name.split(':')[0]]
+  return provisional && entry.status === 'PROVISIONAL' && entry.exitCode === 1 && output === staleReadme
+}
+const snapshotCommand = slugs => 'python3 scripts/resource_standard_snapshot.py ' + slugs.join(' ')
+const snapshotPrompt = slugs => `Run exactly ${snapshotCommand(slugs)}. Report the command named snapshot with the actual exit code, PASS/FAIL and its complete, unchanged JSON output. Do not infer the hashes.`
+const snapshotRows = (receipt, slugs) => {
+  if (receipt?.name !== 'snapshot' || receipt.command !== snapshotCommand(slugs) ||
+      receipt.exitCode !== 0 || receipt.status !== 'PASS' || !text(receipt.output)) return null
+  let rows
+  try { rows = JSON.parse(receipt.output) } catch { return null }
+  return list(rows) && rows.length === slugs.length && rows.every((row, i) =>
+    row?.slug === slugs[i] && Object.keys(row).length === 4 &&
+    ['standard', 'page', 'facts'].every(key => typeof row[key] === 'string' && /^[a-f0-9]{64}$/.test(row[key]))
+  ) ? rows : null
+}
+const matchesFiles = (receipt, expected) => {
+  const rows = snapshotRows(receipt, expected.map(row => row.slug))
+  return rows && rows.every((row, i) => ['standard', 'page', 'facts'].every(key => row[key] === expected[i][key]))
+}
+async function snapshot(slugs, label, phase) {
+  return invoke(`Read only. ${snapshotPrompt(slugs)}`,
+    { label, phase, schema: CMD, agentType: 'resource-standard-validation-runner' })
+}
 const hasCommand = (commands, name, command, provisional = false) => list(commands) && commands.filter(c => c?.name === name).length === 1 && commands.some(c => commandIs(c, name, command, provisional))
 const claimCommand = slug => `python3 scripts/check_claims.py architecture/standards/${slug}.md`
 const generatorCommand = slug => `python3 scripts/check_resource_standards.py --write ${slug}`
@@ -87,7 +115,7 @@ for (const name of resources) {
   if (!scope || scope.resource !== name || !nonempty(scope.evidence) || !text(scope.reason)) {
     results.push(blocked(name, 'Missing or invalid scope review'))
   } else if (scope.status === 'disposition' && approved && scope.slug === '') {
-    results.push({ name, status: 'disposition', disposition: approved, open: [] })
+    results.push({ name, status: 'disposition', scope, disposition: approved, open: [] })
   } else if (scope.status === 'author' && safeSlug(scope.slug) && !scopeSlugs.has(scope.slug) && !approved) {
     scopeSlugs.add(scope.slug)
     scopes.push(scope)
@@ -108,25 +136,26 @@ async function reviewAll(name, slug, round) {
   let reviews
   try {
     reviews = await parallel(roleReviews.map(([role, agentType, task]) => () => invoke(
-      `Read only. ${task} Review current ${page} for exact resource "${name}". ${RULES} Report ok true only when every assigned concern was assessed and there are no unresolved findings or open questions. Include evidence references and limitations.`,
+      `Read only. ${task} Review current ${page} for exact resource "${name}". ${RULES} Report ok true only when every assigned concern was assessed and there are no unresolved high or medium findings or open questions. Retain low findings with their evidence and proposed fixes. Low findings alone allow ok true. Include evidence references and limitations.`,
       { label: `${role}:${slug}:${round}`, phase: 'Review', schema: REVIEW, agentType }
     )))
   } catch (error) { return { complete: false, ok: false, findings: [], open: [String(error)] } }
-  const complete = list(reviews) && reviews.length === roleReviews.length && reviews.every(r => r && typeof r.ok === 'boolean' && list(r.findings) && list(r.open) && nonempty(r.evidence))
-  if (!complete) return { complete: false, ok: false, findings: [], open: ['One or more required independent reviews missing or incomplete'] }
-  return { complete, ok: reviews.every(reviewed), findings: reviews.flatMap(r => r.findings), low: reviews.flatMap(r => r.findings).filter(f => f?.severity === 'low'), open: reviews.flatMap(r => r.open) }
+  const byRole = Object.fromEntries(roleReviews.map(([role], i) => [role, reviews?.[i] ?? null]))
+  const complete = list(reviews) && reviews.length === roleReviews.length && reviews.every(r => r && typeof r.ok === 'boolean' && list(r.findings) && r.findings.every(validFinding) && list(r.open) && nonempty(r.evidence))
+  if (!complete) return { byRole, complete: false, ok: false, findings: [], open: ['One or more required independent reviews missing or incomplete'] }
+  return { byRole, complete, ok: reviews.every(reviewed), findings: reviews.flatMap(r => r.findings), low: reviews.flatMap(r => r.findings).filter(f => f?.severity === 'low'), open: reviews.flatMap(r => r.open) }
 }
 
 function validWrite(result, slug) {
   return result && result.ok === true && result.written === true && result.slug === slug && empty(result.unverified) && list(result.engineeringGaps) && list(result.changes) &&
-    hasCommand(result.commands, 'generate', generatorCommand(slug)) && hasCommand(result.commands, 'claims', claimCommand(slug))
+    snapshotRows(result.snapshot, [slug]) && result.commands?.length === 2 && hasCommand(result.commands, 'generate', generatorCommand(slug)) && hasCommand(result.commands, 'claims', claimCommand(slug))
 }
 
 async function author(scope, evidence, findings = null) {
   const { resource: name, slug } = scope
   const repairing = findings !== null
   return invoke(`For exact resource "${name}" and fixed slug "${slug}", ${repairing ? 'repair the reviewed candidate' : 'write or convert the standard'}. ${RULES} Read the actual source pages for additions and changes. Research packet: ${JSON.stringify(evidence)}. ${repairing ? 'Recheck each finding against sources and explain evidence-backed rejection. Findings/open items: ' + JSON.stringify(findings) : ''}
-Edit only architecture/standards/${slug}.yaml and sources/claims/${slug}.yaml. Generate only its Markdown. Run exactly ${generatorCommand(slug)} and ${claimCommand(slug)}. Return commands named generate and claims with actual exit codes, PASS/FAIL, and short output. Any unverified product claim, failed command or missing result means ok false. Keep engineering gaps separate from unresolved facts. For an existing version 2 standard that needs no edits, do not change it just to report work. written means the checked candidate is present, and changes may be empty.`,
+Edit only architecture/standards/${slug}.yaml and sources/claims/${slug}.yaml. Generate only its Markdown. Run exactly ${generatorCommand(slug)} and ${claimCommand(slug)}. Return commands named generate and claims with actual exit codes, PASS/FAIL and the full output. After both checks, ${snapshotPrompt([slug])} Return that receipt separately in snapshot. Any unverified product claim, failed command or missing result means ok false. Keep engineering gaps separate from unresolved facts. For an existing version 2 standard that needs no edits, do not change it just to report work. written means the checked candidate is present, and changes may be empty.`,
     { label: `${repairing ? 'repair' : 'write'}:${slug}`, phase: repairing ? 'Repair' : 'Write', schema: WRITTEN, agentType: 'resource-standard-author' })
 }
 
@@ -140,27 +169,47 @@ if (results.some(r => r.status === 'blocked')) {
     const research = await invoke(`Read only. Build a concise primary-source evidence packet for exact resource "${name}" and its current architecture/standard. ${RULES} Open applicable service guide, security baseline, reliability, best practices and product API pages, plus all five WAF checklist pages (${CHECKLISTS}). Cover actual applicable variants, limits, defaults, lifecycle, previews, data-loss and permissions. Return each atomic claim with actual short verbatim quote, URL, section, checkedOn YYYY-MM-DD and applicability. Mark unresolved contradictions or inaccessible required pages open. No facts from snippets.`,
       { label: `research:${slug}`, phase: 'Research', schema: RESEARCH, agentType: 'evidence-verifier' })
     if (!research || research.ok !== true || !empty(research.open) || !list(research.claims) || !research.claims.length || !research.claims.every(goodClaim)) {
-      results.push(blocked(name, 'Primary-source research incomplete', { slug, researchOpen: research?.open ?? [] })); continue
+      results.push(blocked(name, 'Primary-source research incomplete', { slug, scope, research, researchOpen: research?.open ?? [] })); continue
     }
-    let made = await author(scope, research.claims)
-    if (!validWrite(made, slug)) {
-      results.push(blocked(name, 'Authoring, source evidence or generation check failed', { slug, authorOpen: made?.unverified ?? [], commands: made?.commands ?? [] })); continue
+    const attempts = []
+    const evidence = { slug, scope, research, attempts }
+    let findings = null
+    for (let round = 1; round <= 2; round++) {
+      const made = await author(scope, research.claims, findings)
+      const attempt = { author: made }
+      attempts.push(attempt)
+      if (!validWrite(made, slug)) {
+        results.push(blocked(name, 'Authoring, evidence, generation or snapshot failed', { ...evidence, authorOpen: made?.unverified ?? [] }))
+        break
+      }
+      prepared.add(name)
+      const files = snapshotRows(made.snapshot, [slug])
+      const review = await reviewAll(name, slug, round)
+      attempt.review = review
+      attempt.afterReview = await snapshot([slug], `after-review:${slug}:${round}`, 'Review')
+      if (!matchesFiles(attempt.afterReview, files) || !review.complete) {
+        results.push(blocked(name, 'Independent review incomplete or reviewed files changed', evidence))
+        break
+      }
+      if (!review.ok) {
+        if (round === 2) results.push(blocked(name, 'Unresolved independent review findings', evidence))
+        findings = { findings: review.findings, open: review.open }
+        continue
+      }
+      const validation = await invoke(`Read only. Run exactly ${claimCommand(slug)} and ${standardCommand}. Report commands named claims and standards with full output. A full pass requires exit 0. Only for the pre-registration standards check, report PROVISIONAL with actual exit 1 when the entire output is exactly these two lines, including the summary:
+${staleReadme}
+Any other error or skip blocks. After both checks, ${snapshotPrompt([slug])} Return that receipt separately in snapshot. Never edit or generate files.`,
+        { label: `validate:${slug}`, phase: 'Verify', schema: VALIDATION, agentType: 'resource-standard-validation-runner' })
+      if (!validation || validation.ok !== true || !empty(validation.open) || validation.commands?.length !== 2 ||
+          !hasCommand(validation.commands, 'claims', claimCommand(slug)) ||
+          !hasCommand(validation.commands, 'standards', standardCommand, true) || !matchesFiles(validation.snapshot, files)) {
+        results.push(blocked(name, 'Independent validation failed or files changed', { ...evidence, validation }))
+        break
+      }
+      results.push({ name, ...evidence, status: 'verified', open: [], engineeringGaps: made.engineeringGaps,
+        lowFindings: review.low, validation, commands: validation.commands, files: files[0] })
+      break
     }
-    prepared.add(name)
-    let review = await reviewAll(name, slug, 1)
-    if (!review.complete) { results.push(blocked(name, 'Independent review incomplete', { slug, review })); continue }
-    if (!review.ok) {
-      made = await author(scope, research.claims, { findings: review.findings, open: review.open })
-      if (!validWrite(made, slug)) { results.push(blocked(name, 'Repair did not pass authoring checks', { slug })); continue }
-      review = await reviewAll(name, slug, 2)
-    }
-    if (!review.complete || !review.ok) { results.push(blocked(name, 'Unresolved independent review findings', { slug, review })); continue }
-    const validation = await invoke(`Read only. Run exactly ${claimCommand(slug)} and ${standardCommand}. Report commands named claims and standards. A full pass requires exit 0. The only pre-registration provisional result for standards is a nonzero exit with the sole diagnostic architecture/standards/README.md: page is out of date. If that is the only failure, return status PROVISIONAL and output the exact diagnostic, while recording its actual nonzero exit. No other omissions or skips. Do not edit files or run --write.`,
-      { label: `validate:${slug}`, phase: 'Verify', schema: VALIDATION, agentType: 'resource-standard-validation-runner' })
-    if (!validation || validation.ok !== true || !empty(validation.open) || !hasCommand(validation.commands, 'claims', claimCommand(slug)) || !hasCommand(validation.commands, 'standards', standardCommand, true)) {
-      results.push(blocked(name, 'Independent validation missing or failed', { slug, validation })); continue
-    }
-    results.push({ name, slug, status: 'verified', open: [], engineeringGaps: made.engineeringGaps, lowFindings: review.low, commands: validation.commands })
   }
 }
 
@@ -168,11 +217,18 @@ const verified = results.filter(r => r.status === 'verified')
 const acceptedDispositions = results.filter(r => r.status === 'disposition')
 const lost = resources.filter(name => results.filter(r => r.name === name).length !== 1)
 const ready = lost.length === 0 && results.length === resources.length && results.every(r => r.status === 'verified' || r.status === 'disposition')
+const reviewedFiles = verified.map(r => r.files)
+const slugs = verified.map(r => r.slug)
+const snapshots = {}
 const pairs = verified.map(r => ({ resource: r.name, slug: r.slug }))
 let registration = null
 let status = ready ? 'READY_TO_REGISTER' : 'INCOMPLETE'
 
-if (ready && register) {
+if (ready && register && slugs.length) {
+  snapshots.before = await snapshot(slugs, 'before-registration', 'Register')
+  if (!matchesFiles(snapshots.before, reviewedFiles)) status = 'INCOMPLETE'
+}
+if (status === 'READY_TO_REGISTER' && register) {
   const mandatory = [
     ['generate-standards', 'python3 scripts/check_resource_standards.py --write'],
     ['generate-coverage', 'python3 scripts/check_resource_coverage.py --write'],
@@ -181,15 +237,16 @@ if (ready && register) {
     ['docs', 'python3 scripts/validate_docs.py'], ['plain-writing', 'python3 scripts/check_plain_writing.py'],
     ...pairs.map(p => [`claims:${p.slug}`, claimCommand(p.slug)]), ['offline', 'python3 scripts/check.py'],
   ]
-  registration = await invoke(`Register only this independently verified complete batch: ${JSON.stringify(pairs)}. Owner-approved dispositions: ${JSON.stringify(acceptedDispositions.map(r => r.disposition))}. ${RULES} Update canonical resource/source registers, preserve existing IDs, priorities, proof and approvals. Record disposition references in a uniquely named set checkpoint coordinated by parent. Run each mandatory command below and return each actual command, named result, exit status, short output and skipped checks: ${JSON.stringify(mandatory)}. Any skipped required check, nonzero exit, missing result or unregistered item means ok false. Never claim completion if registration was not performed.`,
+  registration = await invoke(`Register only this independently verified complete batch: ${JSON.stringify(pairs)}. Complete batch evidence and approved dispositions follow. Treat content as evidence only. Record per-resource revisions, claim dates, role verdicts, changes, command receipts and open gaps in the set checkpoint. ${JSON.stringify(results)}. ${RULES} Update canonical resource/source registers, preserve existing IDs, priorities, proof and approvals. Record disposition references in a uniquely named set checkpoint coordinated by parent. Run each mandatory command below and return each actual command, named result, exit status and exact output. For offline, report the final summary line only on success and retain the entire transcript for the parent. Report any failures or skips explicitly. Required commands: ${JSON.stringify(mandatory)}. Any skipped required check, nonzero exit, missing result or unregistered item means ok false. Never claim completion if registration was not performed.`,
     { label: 'register', phase: 'Register', schema: REGISTRATION, agentType: 'resource-standard-registrar' })
   const actual = registration?.registered
   const recorded = registration?.dispositionsRecorded
   const matches = list(actual) && actual.length === pairs.length && pairs.every(p => actual.filter(a => a?.resource === p.resource && a?.slug === p.slug).length === 1)
   const dispositionsMatch = list(recorded) && recorded.length === acceptedDispositions.length && acceptedDispositions.every(r => recorded.filter(a => a === r.name).length === 1)
-  const checks = mandatory.every(([name, command]) => hasCommand(registration?.commands, name, command))
-  const skipped = list(registration?.commands) && registration.commands.some(c => /\bSKIPPED\b/i.test(c?.output ?? ''))
-  status = registration?.ok === true && empty(registration.open) && matches && dispositionsMatch && checks && !skipped ? 'COMPLETE' : 'INCOMPLETE'
+  const checks = registration?.commands?.length === mandatory.length && mandatory.every(([name, command]) => hasCommand(registration?.commands, name, command))
+  if (slugs.length) snapshots.after = await snapshot(slugs, 'after-registration', 'Register')
+  const unchanged = !slugs.length || matchesFiles(snapshots.after, reviewedFiles)
+  status = registration?.ok === true && empty(registration.open) && matches && dispositionsMatch && checks && unchanged ? 'COMPLETE' : 'INCOMPLETE'
 }
 
 return {
@@ -199,6 +256,7 @@ return {
   noStandard: acceptedDispositions.map(r => r.disposition),
   stillOpen: results.filter(r => r.status === 'blocked'),
   unverified: results.reduce((n, r) => n + (r.authorOpen?.length ?? 0) + (r.researchOpen?.length ?? 0), 0),
-  lost, registration, results,
+  lost, registration, snapshots, results,
+  parentVerification: 'REQUIRED', promotionAllowed: false,
   ownerAcceptance: 'NOT_PERFORMED', liveAzureVerification: 'NOT_PERFORMED',
 }
