@@ -6,7 +6,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 
 `planned` means the menu has the item, but its pattern is not written.
 
-**75 entries:** 27 with a pattern doc, 18 with a Terraform root, 2 with component examples only, 48 planned.
+**75 entries:** 30 with a pattern doc, 22 with a Terraform root, 2 with component examples only, 45 planned.
 
 ## AI
 
@@ -37,7 +37,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 | --- | --- | --- | --- | --- | --- |
 | To store and serve container images | [`containers-acr-private`](#containers-acr-private) | [Yes](reference-architectures/containers/azure-container-registry-platform.md) | [Yes](patterns/containers/private-acr.md) | [Yes](../infra/terraform/examples/container-registry/README.md) | buildable |
 | To run containers on Kubernetes | [`containers-aks-private`](#containers-aks-private) | [Yes](reference-architectures/containers/azure-kubernetes-service-platform.md) | [Yes](patterns/containers/private-aks.md) | [Yes](../infra/terraform/examples/kubernetes-service/README.md) | buildable |
-| To run containers on a managed serverless platform | [`containers-containerapps-standard`](#containers-containerapps-standard) | [Yes](reference-architectures/containers/azure-container-apps-platform.md) | [Yes](patterns/containers/containerapps-standard.md) | No | guidance |
+| Run a private HTTP application from an approved container image | [`containers-containerapps-standard`](#containers-containerapps-standard) | [Yes](reference-architectures/containers/azure-container-apps-platform.md) | [Yes](patterns/containers/containerapps-standard.md) | [Yes](../infra/terraform/examples/container-apps/README.md) | guidance |
 | To run individual containers without managing virtual machines | [`containers-containerinstances-standard`](#containers-containerinstances-standard) | [Yes](reference-architectures/containers/azure-container-instances-platform.md) | [Yes](patterns/containers/containers-containerinstances-standard.md) | [Yes](../infra/terraform/examples/container-instances/README.md) | guidance |
 | A GitHub-hosted registry for build and tooling images | [`containers-ghcr-standard`](#containers-ghcr-standard) | [Yes](reference-architectures/containers/github-container-registry-platform.md) | No | No | planned |
 
@@ -46,7 +46,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 | I need | Name | Reference architecture | Pattern doc | Terraform | Maturity |
 | --- | --- | --- | --- | --- | --- |
 | A PostgreSQL database | [`data-postgresql-private`](#data-postgresql-private) | [Yes](reference-architectures/data/azure-database-for-postgresql-platform.md) | [Yes](patterns/data/private-postgresql-flexible-server.md) | [Yes](../infra/terraform/examples/postgresql-flexible-server/README.md) | buildable |
-| A managed SQL Server compatible database for workload teams | [`data-azuresql-standard`](#data-azuresql-standard) | [Yes](reference-architectures/data/azure-sql-platform.md) | No | No | planned |
+| A private Azure SQL Database on a logical server | [`data-azuresql-standard`](#data-azuresql-standard) | [Yes](reference-architectures/data/azure-sql-platform.md) | [Yes](patterns/data/azuresql-standard.md) | [Yes](../infra/terraform/examples/azure-sql/README.md) | guidance |
 | To run SQL Server or Oracle on virtual machines | [`data-databasevm-standard`](#data-databasevm-standard) | [Yes](reference-architectures/data/database-engines-on-azure-vms-platform.md) | No | No | planned |
 | To run Oracle with RAC or Exadata on Azure | [`data-oracle-managed`](#data-oracle-managed) | [Yes](reference-architectures/data/oracle-database-at-azure-platform.md) | No | No | planned |
 | A managed MySQL database for workload teams | [`data-mysql-standard`](#data-mysql-standard) | [Yes](reference-architectures/data/azure-database-for-mysql-platform.md) | No | No | planned |
@@ -56,7 +56,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 | To analyse high volumes of events and telemetry quickly | [`data-explorer-standard`](#data-explorer-standard) | [Yes](reference-architectures/data/azure-data-explorer-platform.md) | No | No | planned |
 | A shared data engineering and analytics workspace | [`data-databricks-standard`](#data-databricks-standard) | [Yes](reference-architectures/data/azure-databricks-platform.md) | No | No | planned |
 | A shared object store for several workload teams | [`data-blob-standard`](#data-blob-standard) | [Yes](reference-architectures/data/azure-blob-storage-platform.md) | [Yes](patterns/data/blob-standard.md) | No | guidance |
-| A managed file share for SMB or NFS clients | [`data-files-standard`](#data-files-standard) | [Yes](reference-architectures/data/azure-files-platform.md) | No | No | planned |
+| A private Azure Files share for Windows clients | [`data-files-standard`](#data-files-standard) | [Yes](reference-architectures/data/azure-files-platform.md) | [Yes](patterns/data/files-standard.md) | [Yes](../infra/terraform/examples/azure-files/README.md) | guidance |
 | A data lake with real directories and fine-grained permissions | [`data-datalake-standard`](#data-datalake-standard) | [Yes](reference-architectures/data/azure-data-lake-storage-gen2-platform.md) | No | No | planned |
 | A single SaaS analytics platform for engineers and analysts | [`data-fabric-standard`](#data-fabric-standard) | [Yes](reference-architectures/data/microsoft-fabric-platform.md) | No | No | planned |
 | To give virtual machines durable block storage | [`data-disks-managed`](#data-disks-managed) | [Yes](reference-architectures/data/azure-managed-disks-platform.md) | No | No | planned |
@@ -80,7 +80,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 | To take in an event stream | [`integration-eventhubs-private`](#integration-eventhubs-private) | [Yes](reference-architectures/integration/azure-event-hubs-streaming-platform.md) | [Yes](patterns/integration/private-event-hubs.md) | [Yes](../infra/terraform/examples/event-hubs/README.md) | buildable |
 | To route events to subscribers | [`integration-eventgrid-standard`](#integration-eventgrid-standard) | [Yes](reference-architectures/integration/azure-event-grid-platform.md) | [Yes](patterns/integration/event-grid-event-distribution.md) | No | guidance |
 | To exchange messages between applications through a broker | [`integration-servicebus-standard`](#integration-servicebus-standard) | [Yes](reference-architectures/integration/azure-service-bus-messaging-platform.md) | [Yes](patterns/integration/servicebus-standard.md) | No | guidance |
-| To publish and govern APIs through a gateway | [`integration-apim-standard`](#integration-apim-standard) | [Yes](reference-architectures/integration/azure-api-management-platform.md) | No | No | planned |
+| An internal API Management gateway for development and testing | [`integration-apim-standard`](#integration-apim-standard) | [Yes](reference-architectures/integration/azure-api-management-platform.md) | [Yes](patterns/integration/apim-standard.md) | [Yes](../infra/terraform/examples/api-management/README.md) | guidance |
 | To find APIs and MCP servers in one inventory | [`integration-apicenter-standard`](#integration-apicenter-standard) | [Yes](reference-architectures/integration/azure-api-center-platform.md) | No | No | planned |
 | To send live updates or push notifications to users | [`integration-appcommunication-standard`](#integration-appcommunication-standard) | [Yes](reference-architectures/integration/azure-application-communication-platform.md) | No | No | planned |
 | To orchestrate workflows across systems or move bulk data | [`integration-workflow-standard`](#integration-workflow-standard) | [Yes](reference-architectures/integration/azure-workflow-data-movement-platform.md) | No | No | planned |
@@ -284,10 +284,10 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 
 - **Architectural context:** Shared container runtime that relies on enterprise identity, network, DNS, registry and monitoring services.
 - **Problem it solves:** Gives consumer teams managed serverless containers, with ingress and scaling, under a clear operating contract.
-- **When to apply:** Consumer teams want managed serverless containers.
-- **When not to apply:** A Kubernetes-facing platform contract or specific controls are needed; evaluate AKS instead.
-- **You supply:** Not defined yet
-- **Notes:** The network type cannot be changed after an environment is created, and environments are public by default. An app with ingress disabled and neither minReplicas nor a custom scale rule scales to zero and cannot restart. The pattern is a draft that is not ready to build from, because private name resolution, subnet sizing and platform outbound destinations are unverified.
+- **When to apply:** Use for an HTTP service with application authentication and at least two replicas.
+- **When not to apply:** Choose a different profile for jobs, privileged application identities or Kubernetes controls.
+- **You supply:** Dedicated infrastructure subnet, endpoint subnet and private zone, pull identity, approved digest, image with health endpoints on port 8081, new revision suffix, workspace and replica bounds
+- **Notes:** Verify the subnet size, private name resolution, outbound destinations and registry access before rollout. Prove that the application rejects unauthorised callers.
 - **Source:** <https://learn.microsoft.com/en-us/azure/container-apps/networking>, <https://learn.microsoft.com/en-us/azure/container-apps/scale-app>
 
 ### containers-containerinstances-standard
@@ -322,12 +322,12 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 
 ### data-azuresql-standard
 
-- **Architectural context:** A shared data platform service for provisioning, access, protection and operation of Azure SQL Database or Managed Instance. Consumers own schemas, queries and recovery validation.
+- **Architectural context:** One private SQL Database on a logical server. Consumers own schemas, queries and recovery validation.
 - **Problem it solves:** Gives multiple workload teams a reusable managed database boundary instead of separately run database servers.
-- **When to apply:** Compatibility, vendor support and operational needs fit Azure SQL Database or SQL Managed Instance.
-- **When not to apply:** The need cannot fit a managed option; assess SQL Server on Azure VMs, which is a separate alternative.
-- **You supply:** Not defined yet
-- **Notes:** Treat a move to Hyperscale as one-way, with only a limited 45-day reverse migration. On Managed Instance, the Always-up-to-date update policy cannot be reversed and removes restore to SQL Server 2022 and 2025.
+- **When to apply:** Use for a General Purpose database with a private endpoint and Microsoft Entra authentication.
+- **When not to apply:** Managed Instance, elastic pools and Hyperscale need separate implementations.
+- **You supply:** Server and database names, administrator group, endpoint subnet and zone, workspace, backup retention and approved tags
+- **Notes:** Record why the fixed GP_Gen5_2 tier and Proxy suit the workload before departing from the Hyperscale and Redirect recommendations. Test a restore and verify audit delivery.
 - **Source:** <https://learn.microsoft.com/en-us/azure/azure-sql/database/service-tier-hyperscale>, <https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/update-policy>
 
 ### data-databasevm-standard
@@ -424,10 +424,10 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 
 - **Architectural context:** A shared platform capability for file shares across workload teams. Consumer teams keep application permissions, file structure and migration.
 - **Problem it solves:** Gives teams managed file shares without each building their own. Protocol, client, identity and feature combinations still need checking.
-- **When to apply:** You need managed file shares for compatible SMB or NFS clients.
-- **When not to apply:** You need object or block storage, or the required file behaviour, dual-protocol access or client support cannot be established.
-- **You supply:** Not defined yet
-- **Notes:** NFS shares have no user-based authentication, so network rules decide who gets in. NFS also has no Azure file share backup or geo-redundant storage, so keep a separate tested copy.
+- **When to apply:** Use for one classic SMB 3.1.1 share with domain-joined Windows clients and a separately protected copy.
+- **When not to apply:** NFS, multiple protocols and account key mounts need a different design.
+- **You supply:** Microsoft Entra Domain Services, client permissions, account and share names, endpoint name and subnet, private zone, quota, retention and workspace
+- **Notes:** Prove remounts and recovery of overwritten content and permissions. Share soft delete alone is insufficient.
 - **Source:** <https://learn.microsoft.com/en-us/azure/storage/files/files-nfs-protocol>, <https://learn.microsoft.com/en-us/azure/storage/files/storage-files-introduction>
 
 ### data-datalake-standard
@@ -564,10 +564,10 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 
 - **Architectural context:** A shared gateway between API consumers and separately owned backend services.
 - **Problem it solves:** It provides reusable, governed API access and management with explicit consumer and backend contracts.
-- **When to apply:** Use for managed synchronous API interfaces, including internal or partner access where appropriate.
-- **When not to apply:** It is not a message broker, workflow engine, API implementation or complete edge security design.
-- **You supply:** Not defined yet
-- **Notes:** Classic tier analytics dashboard and reports retire on 15 March 2027. Since 15 March 2026 the gateway cannot rely on trusted service firewall bypass to reach several Azure services.
+- **When to apply:** Use a new Developer instance to test private gateway access and backend policies.
+- **When not to apply:** Exclude production, existing services, API imports and policy rollout from this example.
+- **You supply:** Unused service name, publisher contact, dedicated subnet, private name resolution, workspace and test ownership
+- **Notes:** Use a dedicated subnet in the same region and subscription. Keep deployment separate from API imports. Confirm the service ID and backend access before attaching a policy.
 - **Source:** <https://learn.microsoft.com/en-us/azure/api-management/breaking-changes/analytics-dashboard-retirement-march-2027>, <https://learn.microsoft.com/en-us/azure/api-management/breaking-changes/trusted-service-connectivity-retirement-march-2026>
 
 ### integration-apicenter-standard

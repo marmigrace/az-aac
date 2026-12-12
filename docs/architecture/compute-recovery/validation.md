@@ -3,6 +3,7 @@
 The starting revision was `e70659cee1b70178e34299d2975d4e451c4d9e47` on 13 December 2026.
 The [integration record](integration.md) describes the shared changes following [PR 217](https://github.com/marmigrace/az-aac/pull/217). See the [Azure handover](claude-handover.md) for live prerequisites.
 All five Azure exercises remain **NOT RUN**.
+These results describe the original batch. See the [later reconciliation](../pattern-delivery/reconciliation.md) for current registrations and technical reviews.
 
 ## What was reviewed
 
@@ -106,7 +107,7 @@ The integrated copy passed 17 of 22 standalone checks. The five failing checks a
 Generated standards, links, public safety, documentation, formatting and all 219 OPA tests passed.
 The focused tests for the catalogue, coverage, traceability, readback and provider locks passed 157 tests with 45 subtests.
 
-### Compute and recovery reviews still required
+### Reviews outstanding at the original integration
 
 | Service | Pattern | Module and runbook |
 | --- | --- | --- |

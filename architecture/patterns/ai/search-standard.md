@@ -130,7 +130,7 @@ Follow the [Search runbook](../../runbooks/ai-search.md). Recovery remains untes
 ## Gaps and limits
 
 The example restricts capacity choices. It implements no document filter, query application or recovery automation.
-The [guardrail register](../../standards/all-resources/coverage.yaml) awaits integration.
+The [guardrail register](../../standards/all-resources/coverage.yaml) records partial GR-001 coverage.
 The GR-001 [Checkov check](../../../infra/policy-as-code/checkov/ai-search/checks/GR_001_aisearch_network.py),
 [OPA rule](../../../infra/policy-as-code/opa/ai-search/GR_001.rego),
 [tests](../../../infra/policy-as-code/opa/ai-search/GR_001_test.rego) and

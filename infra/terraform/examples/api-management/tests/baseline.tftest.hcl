@@ -37,3 +37,9 @@ run "refuse_invalid_subscription" {
   variables { subscription_id = "invalid" }
   expect_failures = [var.subscription_id]
 }
+
+run "APIM_STD_002_reject_subnet_in_another_subscription" {
+  command = plan
+  variables { subscription_id = "00000000-0000-0000-0000-000000000009" }
+  expect_failures = [var.subscription_id]
+}

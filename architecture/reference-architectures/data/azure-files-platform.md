@@ -27,8 +27,9 @@ from deletion. It cannot recover an individual overwritten file. For NFS,
 test a copy outside the account before accepting data. For SMB, confirm that
 the chosen backup method works with your account key restrictions.
 
-This design covers classic shares. The repository has no Files pattern,
-Terraform module or service standard. The adopting team chooses the identity
+This design covers classic shares. The [Azure Files pattern](../../patterns/data/files-standard.md)
+covers one encrypted SMB 3.1.1 share for domain-joined Windows clients. Azure tests have not run.
+Apply the [Azure Files standard](../../standards/azure-files.md). The adopting team chooses the identity
 source, media tier, billing model, redundancy and recovery targets.
 
 ### Start here
@@ -96,9 +97,9 @@ workloads have not been supplied.
 
 | ID | Requirement and source | Response and trace | Acceptance and validation |
 | --- | --- | --- | --- |
-| F-REQ-001 | Provide managed file-share interfaces to compatible consumers (F-SRC-001/002). | F-DEC-001. SMB/NFS candidates. Pattern gap. | Client, protocol version and mount tests unverified. Platform and consumer. |
+| F-REQ-001 | Provide managed file-share interfaces to compatible consumers (F-SRC-001/002). | F-DEC-001. The example covers SMB only. NFS needs a separate implementation. | Client, protocol version and mount tests unverified. Platform and consumer. |
 | F-REQ-002 | Define network, authentication and share-access boundaries (F-SRC-003). | F-DEC-002/006. GR-001/002. F-RISK-001/002/005. | Client access, DNS, transport and negative tests not run. Security and network. |
-| F-REQ-003 | Define share protection and recovery (F-SRC-001/003). | F-DEC-003. GR-002. F-RISK-003. | RPO/RTO, backup, protocol compatibility and restore tests unverified. Service and data owners. |
+| F-REQ-003 | Define share protection and recovery (F-SRC-001/003). | F-DEC-003. GR-002. F-RISK-003. Resolve the backup gap in [pattern selection](#pattern-selection). | RPO/RTO, backup, protocol compatibility and restore tests unverified. Service and data owners. |
 | F-REQ-004 | Address capacity, performance and cost allocation (F-SRC-001/003). | F-DEC-004. GR-003. | Usage profile, quotas, budgets and tag validation unverified. Platform and finance. |
 | F-REQ-005 | Define operations and consumer lifecycle (F-SRC-001/004). | F-DEC-005. Operating model. | Support, runbooks, alerts and handover unverified. Operations. |
 | F-REQ-006 | Trace implementation and controls before promotion (F-SRC-003/004). | F-DEC-005. Deployment and guardrail table. | Implementation, tests and enforcement unverified. Engineering and security. |
@@ -110,9 +111,8 @@ The F-DEC records are local recommendations, not architecture decision records
 [ADR catalogue](../../standards/decisions/README.md) records ADR-0001 as
 Recommended.
 
-Files patterns, components, tests and deployment evidence are missing.
-Engineering and security owners must establish provenance and versions. Links are
-not proof of implementation or approval.
+The [mock plan tests](../../../infra/terraform/modules/data/azure-files/tests/baseline.tftest.hcl) check selected account and share settings.
+Engineering and security owners still need evidence of client access, recovery and enforcement in Azure.
 
 ## Platform architecture
 
@@ -365,7 +365,10 @@ name who can read it, rotate it and monitor its use.
 
 | Requirements | Pattern and readiness | Fit and gap |
 | --- | --- | --- |
-| F-REQ-001–006 | [Data patterns](../../patterns/data/README.md): none for Azure Files. The [pattern catalogue](../../pattern-catalogue.md) lists `data-files-standard` as planned, not documented or deployable. | No Azure Files golden component, protocol variants or supported parameters recorded. Engineering and architecture owners must define and verify them. Connectivity and identity remain external. |
+| F-REQ-001–006 | [Azure Files pattern](../../patterns/data/files-standard.md) in the [pattern catalogue](../../pattern-catalogue.md). Guidance. | One transaction-optimised SMB share in a dedicated Standard StorageV2 account. Supply Microsoft Entra Domain Services, private connectivity, client permissions and recovery arrangements. |
+
+F-DEC-003 recommends Azure Backup for SMB. This example disables account key access and omits Azure Backup.
+Prove an independent copy and an isolated restore before onboarding. If Azure Backup is required, choose another design.
 
 ## Well-Architected Framework and evidence
 
@@ -380,7 +383,7 @@ guide items come from F-SRC-005.
 | Reliability | F-REQ-003, F-DEC-003 | Adopted: zone or geo redundancy where supported, soft delete, snapshots and a recovery plan. | Failure scenarios, region, backup compatibility and restore evidence missing. Protection can increase cost. |
 | Security | F-REQ-002, F-DEC-002/006 | Adopted: separate SMB and NFS accounts, identity-based SMB, network restrictions, account lock, TLS 1.2. Deviation: remove NTLMv2 where nothing needs the key. Not assessed: Microsoft Defender for Storage, which covers SMB and REST and can be costly for busy shares. | Access and encrypted paths need verification for each protocol. Added dependencies complicate operations. |
 | Cost Optimization | F-REQ-004, F-DEC-004 | Adopted: choose billing model by use, set budgets and monitor. Consider one HDD share per account for billing visibility. Reservations not assessed. | Capacity, billing model, client usage and allocation unverified. Lower cost may limit performance. |
-| Operational Excellence | F-REQ-005/006, F-DEC-005 | Adopted: infrastructure as code, diagnostic logs, metrics and alerts. None is implemented. | Mount diagnostics, alerts, escalation and tested changes missing. Shared operations add coordination. |
+| Operational Excellence | F-REQ-005/006, F-DEC-005 | Adopted: infrastructure as code, diagnostic logs, metrics and alerts. The example configures file service logs. Operators still need to verify signals and alerts. | Mount diagnostics, alerts, escalation and tested changes missing. Shared operations add coordination. |
 | Performance Efficiency | F-REQ-004, F-DEC-004 | Consider SMB Multichannel and metadata caching for SSD SMB, and `nconnect` for NFS. Place storage in the clients' region. | File sizes, concurrency, latency, throughput and load tests unknown. Performance choices can increase cost. |
 
 Cost drivers include capacity, IOPS, throughput or transactions (by billing
@@ -433,7 +436,7 @@ Roles are recommended, not accepted.
 | Activity | Platform | Consumer or dependency | Evidence and action |
 | --- | --- | --- | --- |
 | Onboarding | Review client protocol, identity, access, network and protection inputs. Agree the contract. | Supply classification, client compatibility, usage and recovery needs. Test mount and permissions. | Intake and acceptance unverified. |
-| Operations | Monitor share capacity, access, performance, cost and health. Coordinate incidents and restoration. | Own client configuration, application alerts and data validation. Enterprise teams support dependencies. | Runbooks, escalation, targets and restore exercises missing. |
+| Operations | Monitor share capacity, access, performance, cost and health. Coordinate incidents and restoration. | Own client configuration, application alerts and data validation. Enterprise teams support dependencies. | Confirm targets and rehearse escalation and restore using the [SMB runbook](../../runbooks/azure-files.md). |
 | Change and transition | Assess protocol, client, permission, dependency and control compatibility. Plan migration, communication and rollback triggers. | Test mounts, file permissions and transfer. Approve cutover. | Migration plan absent. Destructive changes may not be reversible without verified recovery. |
 | Exceptions and deprecation | Record scope, risk, compensating controls, approver and review or expiry. Recommend a notice and retirement process. | The risk owner accepts explicitly. The consumer plans migration. | No exception approval or schedule evidenced. |
 | Offboarding | Revoke access and retire shares only after authorised retention or disposal and dependency review. | The data owner confirms export, retention, deletion and recovery obligations. | Procedure and evidence unverified. |
@@ -448,7 +451,7 @@ deletion, throttling and capacity. Log collection is best effort.
 
 | Requirements | Pattern and component | Root and dependencies | Status and owner |
 | --- | --- | --- | --- |
-| F-REQ-001–006 | Files pattern and component missing. | The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a composition location, not a verified Files root. State and backend, provider versions, identity, network, protection and operator inputs unverified. | No deployment or test evidence. Engineering owner to coordinate. Cross-domain composition belongs in the reference landing zone. Modules remain flat. |
+| F-REQ-001–006 | [Azure Files module](../../../infra/terraform/modules/data/azure-files/README.md) for one classic share and a file private endpoint. | The [example root](../../../infra/terraform/examples/azure-files/README.md) pins AzureRM 4.81.0. Supply the endpoint subnet, private DNS zone, workspace, quota, retention and tags. | Engineering must verify protected state, access and recovery. Cross-domain composition belongs in the [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md). |
 
 The [Blob guardrails](../../../infra/policy-as-code/BlobStorage.md) match
 `azurerm_storage_account` resources. They can check account settings on a
@@ -496,7 +499,7 @@ Suggested gates require agreement with the repository owner. All remain open.
 | F-OPEN-001 | F-REQ-001–006 | Confirm programme source, baseline, targets, service contract and accountable owners. | Programme and platform owners | Open. Evidence and review date unverified. |
 | F-OPEN-002 | F-DEC-001–004, F-DEC-006 | Independently verify region, protocol and client, authentication, encrypted transport, backup and feature compatibility against current Microsoft Learn. Request evidence-verifier review. | Evidence verifier and platform | Open. No independent verification result. |
 | F-OPEN-003 | F-RISK-001–005 | Complete threat model, share isolation, protocol and recovery tests, and residual-risk acceptance. | Security and data owners | Open. Evidence absent. |
-| F-OPEN-004 | F-REQ-006 | Develop the pattern and deployment root. Verify the standard and guardrails with the responsible owners. | Engineering and policy owners | Open. No implementation evidence. |
+| F-OPEN-004 | F-REQ-006 | Verify the SMB example against the standard and guardrails. Assess NFS separately. | Engineering and policy owners | Open. No Azure evidence. |
 | F-OPEN-005 | F-REQ-005 | Agree runbooks, service expectations and operating responsibilities. | Operations and platform | Open. Operational acceptance pending. |
 | F-OPEN-006 | F-REQ-003, F-DEC-003 | Choose and test a separate copy method for NFS. A file copy from a Linux client to separate storage is a candidate, not checked here. The [NFS migration guidance](https://learn.microsoft.com/en-us/azure/storage/files/storage-files-migration-nfs) is a place to start, also not checked. | Data protection owner, unverified | Open. No method chosen. |
 

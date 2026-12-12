@@ -1,0 +1,147 @@
+# Selected evidence for the linked pages. No approval or live verification is implied.
+document: architecture/reference-architectures/data/azure-sql-platform.md
+claims:
+- id: C1
+  claim: The comparison lists maximum compute sizes of 192 vCores for SQL Database and 128 for Managed Instance.
+  url: https://learn.microsoft.com/azure/azure-sql/database/features-comparison
+  quote: Compute size Up to 192 vCores Up to 128 vCores
+- id: C2
+  claim: Adding zones to an existing Hyperscale single database requires transferring its data.
+  url: https://learn.microsoft.com/azure/azure-sql/database/enable-zone-redundancy
+  quote: you need to perform a data transfer from your existing Hyperscale service tier single database
+- id: C3
+  claim: Microsoft lists December 2026 as the end month for eligible existing provisioned Hyperscale single databases to use Azure Hybrid Benefit.
+  url: https://learn.microsoft.com/azure/azure-sql/database/service-tier-hyperscale
+  quote: can continue to use Azure Hybrid Benefit to save on compute costs until December 2026.
+- id: C4
+  claim: The Azure SQL family uses the SQL Server database engine.
+  url: https://learn.microsoft.com/azure/azure-sql/azure-sql-iaas-vs-paas-what-is-overview
+  quote: Azure SQL is a family of managed, secure, and intelligent products that use the SQL Server database engine
+- id: C5
+  claim: The vCore guide describes General Purpose as the default for general workloads.
+  url: https://learn.microsoft.com/azure/azure-sql/database/service-tiers-sql-database-vcore
+  quote: The General Purpose service tier is the default service tier in Azure SQL Database designed for most of generic workloads.
+- id: C6
+  claim: Microsoft Entra-only authentication disables SQL authentication on the server or managed instance.
+  url: https://learn.microsoft.com/azure/azure-sql/database/authentication-azure-ad-only-authentication
+  quote: When you enable Microsoft Entra-only authentication, you disable SQL authentication at the server or managed instance level.
+- id: C7
+  claim: Enforcing a minimum TLS version prevents returning to the default.
+  url: https://learn.microsoft.com/azure/azure-sql/database/connectivity-settings
+  quote: After you enforce a version of TLS, it's not possible to revert to the default.
+- id: C8
+  claim: Creating a private endpoint leaves the public route available by default.
+  url: https://learn.microsoft.com/azure/azure-sql/database/private-endpoint-overview
+  quote: When you add a private endpoint connection, public routing to your logical server isn't blocked by default.
+- id: C9
+  claim: Microsoft recommends Proxy only when client or network constraints prevent Redirect.
+  url: https://learn.microsoft.com/azure/azure-sql/database/connectivity-connection-policy
+  quote: Only use Proxy when client or network constraints prevent the use of Redirect.
+- id: C10
+  claim: SQL Database auditing can send events to storage, a Log Analytics workspace or Event Hubs.
+  url: https://learn.microsoft.com/azure/azure-sql/database/auditing-overview
+  quote: writes them to an audit log in your Azure storage account, Log Analytics workspace, or Event Hubs
+- id: C11
+  claim: Hyperscale zone redundancy is a creation-time choice.
+  url: https://learn.microsoft.com/azure/azure-sql/database/high-availability-sla-local-zone-redundancy
+  quote: Zone redundant configuration can only be specified during database creation. This setting can't be modified once the resource is provisioned.
+- id: C12
+  claim: The Managed Instance subnet needs delegation to Microsoft.Sql/managedInstances.
+  url: https://learn.microsoft.com/azure/azure-sql/managed-instance/connectivity-architecture-overview
+  quote: subnet must be delegated to the Microsoft.Sql/managedInstances resource provider
+- id: C13
+  claim: Managed Instance integrates with a virtual network.
+  url: https://learn.microsoft.com/azure/azure-sql/managed-instance/sql-managed-instance-paas-overview
+  quote: It provides a native virtual network (VNet) implementation
+- id: C14
+  claim: The T-SQL differences page lists command shell as unsupported. Check the conflicting job automation guidance before migration.
+  url: https://learn.microsoft.com/azure/azure-sql/managed-instance/transact-sql-tsql-differences-sql-server
+  quote: Command shell isn't yet supported.
+- id: C15
+  claim: The job automation page lists operating system and PowerShell steps. Test each required step before migration.
+  url: https://learn.microsoft.com/azure/azure-sql/managed-instance/job-automation-managed-instance
+  quote: OS command/PowerShell steps that can execute custom OS script.
+- id: C16
+  claim: An upgrade from the SQL Server 2022 policy cannot be undone.
+  url: https://learn.microsoft.com/azure/azure-sql/managed-instance/update-policy
+  quote: You can't change the update policy back to SQL Server 2022
+- id: C17
+  claim: Changing the update policy to SQL Server 2025 or Always-up-to-date rules out restore to SQL Server 2022.
+  url: https://learn.microsoft.com/azure/azure-sql/managed-instance/restore-database-to-sql-server
+  quote: restoring a database to SQL Server 2022 is no longer possible
+- id: C18
+  claim: The SQL Server 2022 lifecycle page reports support dates in Pacific Time.
+  url: https://learn.microsoft.com/lifecycle/products/sql-server-2022
+  quote: Support dates are shown in the Pacific Time Zone (PT)
+- id: C19
+  claim: The general recovery guide warns that deleting the server removes databases and their point-in-time backups. Check soft delete separately.
+  url: https://learn.microsoft.com/azure/azure-sql/database/recovery-using-backups
+  quote: If you delete a server, all of its databases and their PITR backups are also deleted.
+- id: C20
+  claim: The preview guide describes seven days of automatic soft delete retention for logical servers older than 90 days. Check the effective setting.
+  url: https://learn.microsoft.com/azure/azure-sql/database/deleted-logical-server-restore
+  quote: Any logical server older than 90 days automatically has a soft delete retention period of seven days
+- id: C21
+  claim: Microsoft advises contacting support within five days of accidentally deleting a managed instance. Recovery is not guaranteed.
+  url: https://learn.microsoft.com/azure/azure-sql/managed-instance/recovery-using-backups
+  quote: contact Microsoft support team within 5 days of the delete operation
+- id: C22
+  claim: Long-term retention can keep backups for up to ten years.
+  url: https://learn.microsoft.com/azure/azure-sql/database/long-term-retention-overview
+  quote: Long-term retention can be configured for up to 10 years
+- id: C23
+  claim: An Azure resource lock protects management operations only.
+  url: https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources
+  quote: Locks only apply to control plane Azure operations and not to data plane operations
+- id: C24
+  claim: Keep earlier encryption key versions available for restores after rotation.
+  url: https://learn.microsoft.com/azure/azure-sql/database/transparent-data-encryption-byok-overview
+  quote: Keep previous versions of the key in the key vault or Managed HSM when rotating keys
+- id: C25
+  claim: Managed Instance auditing can write database events to an Azure storage account.
+  url: https://learn.microsoft.com/azure/azure-sql/managed-instance/auditing-configure
+  quote: tracks database events and writes them to an audit log in your Azure storage account
+- id: C26
+  claim: Use the Well-Architected pillars to assess where a workload can improve.
+  url: https://learn.microsoft.com/azure/well-architected/pillars
+  quote: Assess your workload by using the core pillars to identify and prioritize opportunities
+- id: C27
+  claim: The SQL Database guide recommends alerts for failed connections.
+  url: https://learn.microsoft.com/azure/well-architected/service-guides/azure-sql-database
+  quote: Configure alerts for failed connections.
+- id: C28
+  claim: The Managed Instance guide recommends disabling the public endpoint for production.
+  url: https://learn.microsoft.com/azure/well-architected/service-guides/azure-sql-managed-instance
+  quote: Keep the public endpoint turned off for production instances.
+- id: C29
+  claim: Managed Instance vCore limits apply per subscription, region and hardware generation.
+  url: https://learn.microsoft.com/azure/azure-sql/managed-instance/resource-limits
+  quote: The max number of vCore units limit applies to each subscription per hardware generation in a region.
+- id: C30
+  claim: A Business Critical instance can be unavailable for up to 20 seconds during a management operation that triggers failover.
+  url: https://learn.microsoft.com/azure/azure-sql/managed-instance/management-operations-duration
+  quote: Business Critical service tier, your instance is unavailable for up to 20 seconds
+- id: C31
+  claim: A Managed Instance subnet requires at least 32 addresses.
+  url: https://learn.microsoft.com/azure/azure-sql/managed-instance/vnet-subnet-determine-size
+  quote: each SQL managed instance needs a minimum of 32 IP addresses in a subnet
+- id: C32
+  claim: SQL Database defaults to seven days of point-in-time retention. Basic has a shorter maximum than other tiers.
+  url: https://learn.microsoft.com/azure/azure-sql/database/automated-backups-overview
+  quote: 7 days by default, configurable between 1 and 35 days (except Basic databases, which are configurable between 1 and 7 days)
+- id: C33
+  claim: Changing backup redundancy for Managed Instance initiates a failover.
+  url: https://learn.microsoft.com/azure/azure-sql/managed-instance/automated-backups-overview
+  quote: Changing backup redundancy is an update management operation that initiates a failover.
+- id: C34
+  claim: Cross-subscription Managed Instance point-in-time restore requires the same tenant.
+  url: https://learn.microsoft.com/azure/azure-sql/managed-instance/point-in-time-restore
+  quote: Both subscriptions must be in the same tenant.
+- id: C35
+  claim: Microsoft recommends customer-managed failover for SQL Database failover groups.
+  url: https://learn.microsoft.com/azure/azure-sql/database/failover-group-sql-db
+  quote: 'Failover groups support two failover policies: Customer managed (recommended)'
+- id: C36
+  claim: A managed instance can belong to only one failover group.
+  url: https://learn.microsoft.com/azure/azure-sql/managed-instance/failover-group-sql-mi
+  quote: only one failover group can be configured on an instance.

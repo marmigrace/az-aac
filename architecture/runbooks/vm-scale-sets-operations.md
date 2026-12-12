@@ -43,11 +43,11 @@ If any job cannot be retried safely, stop before reducing capacity.
 ## Check serving capacity
 
 1. Compare `az vmss show -g "$GROUP" -n "$SET"` with the approved Flexible model. Confirm manual upgrades and no automatic repair. Run `az monitor autoscale list -g "$GROUP"` for every monitoring group. Stop if an enabled setting targets this set.
-2. Inventory actual VM instances, zones and image revisions. Compare healthy count, load, boot time, available quota and spare addresses with the safe minimum (VMSS-STD-009).
+2. Inventory actual VM instances, zones and image revisions. Compare minimum and maximum capacity with load tests, healthy worker counts, boot time, headroom, available quota and spare addresses (VMSS-STD-009).
 3. Test a simulated zone loss in isolation. Withhold one zone from job intake. Confirm remaining capacity meets the target, then restore intake (VMSS-STD-007).
 4. Verify private administration and denied public access on old and new workers. Test required outbound dependencies and a forbidden destination (VMSS-STD-003, VMSS-STD-004).
-5. Compare effective identity grants, host encryption, disk export restrictions and Defender for Servers status on each supported worker. Quarantine mismatches (VMSS-STD-005, VMSS-STD-006, VMSS-STD-011).
-6. Check the binary extension against `/health` on local port 8080. Expect HTTP 200 only with working dependencies. Fail a test dependency and check the unhealthy signal (VMSS-STD-010).
+5. Compare effective identity grants, host encryption, disk export restrictions and Defender for Servers status on each supported worker. Record compensating monitoring for any unsupported feature. Quarantine mismatches (VMSS-STD-005, VMSS-STD-006, VMSS-STD-011).
+6. Check the binary extension against `/health` on local port 8080. Expect HTTP 200 only with working dependencies. Fail a test dependency in isolation and confirm the unhealthy signal identifies the affected worker (VMSS-STD-010).
 
 ## Stage a change
 
@@ -62,7 +62,7 @@ If any job cannot be retried safely, stop before reducing capacity.
 1. Pause new work on every possible removal candidate. Wait for active jobs to finish or record a durable checkpoint for safe replay.
 2. Rehearse a reduction under test load. Confirm each accepted job has exactly one committed result before authorising routine scale-in (VMSS-STD-008).
 3. Inspect the reviewed lower count and verify resulting placement. Inventory residual disks, interfaces and grants. Remove only approved test assets.
-4. Compare capacity reversals, start time and charges. Check cost_centre, owner, environment and data_classification on new workers and disks at creation (VMSS-STD-014, VMSS-STD-015).
+4. Compare capacity reversals, start time and charges. Check cost_centre, owner, environment and data_classification on the scale set, workers, interfaces and disks at creation. Allocate untaggable costs to the owner (VMSS-STD-014, VMSS-STD-015).
 
 ## Rollback
 

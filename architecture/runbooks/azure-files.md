@@ -68,14 +68,14 @@ NFS host trust (AFS-STD-003), root squash (AFS-STD-005), transport (AFS-STD-007)
 ## Capacity and incidents
 
 1. Compare current share use with `quota_gib`, allowing for metric delay. Confirm one share per account. Account metrics cannot distinguish multiple pay-as-you-go shares.
-2. Check `Transactions` by `ResponseType` for `ClientAccountRequestThrottlingError`, `ClientAccountBandwidthThrottlingError` and `SuccessWithThrottling`. Alert on sustained breaches. Prove notification with a temporary test threshold, then restore it (AFS-STD-013).
+2. Check `Transactions` by `ResponseType` for `ClientAccountRequestThrottlingError`, `ClientAccountBandwidthThrottlingError` and `SuccessWithThrottling`. Alert on sustained breaches. Set a temporary test threshold. Confirm the operator receives the affected account and share details, then restore the threshold (AFS-STD-013).
 3. Slow competing jobs and retry a bounded test. If capacity is the constraint, review a quota increase. A larger quota alone cannot solve transaction throttling.
-4. Compare measured capacity, transactions, data transfer, protected storage and monitoring costs with provisioned v2. Verify account and endpoint tags against approved values. Attribute untaggable items explicitly (AFS-STD-018, AFS-STD-019).
+4. Compare capacity, peak throughput, transactions, data transfer, retained snapshots, protected storage and monitoring costs with provisioned v2. Verify account and endpoint tags against approved values. Attribute untaggable items explicitly (AFS-STD-018, AFS-STD-019).
 
 ## Security alerts
 
 1. Check read, write and delete events reach the workspace from `fileServices/default`. Correlate synthetic events with timestamps. Escalate missing records to operations.
-2. Alert security on account network changes, role writes, lock removals and key listing. Compare directory permissions against the approved baseline separately. Test a reversible access change on a disposable share (AFS-STD-014).
+2. Alert security on account network changes, role writes, lock removals and key listing. Compare directory permissions against the approved baseline separately. Make an authorised, reversible access change on a disposable share. Confirm security receives the alert and restore the original permissions (AFS-STD-014).
 3. Confirm Defender for Storage activity monitoring covers the account. Verify a sample alert reaches security. Keep malware scanning outside the claimed SMB coverage (AFS-STD-015).
 4. Contain unauthorised access with the security owner. Preserve logs and clean copies. Revoke suspect grants, stop affected writes and repeat the denial tests before reopening access.
 

@@ -14,6 +14,8 @@ Recheck decisions before use.
 
 ## Integration
 
+Use the [combined review and Claude handover](reconciliation.md) for the three registered batches and the remaining live checks.
+
 One integrator reconciles shared catalogues, coverage, references, ownership
 and test evidence. Validate the combined change against the latest main.
 Keep approved priorities and recorded evidence intact. [Issue 140](https://github.com/marmigrace/az-aac/issues/140)

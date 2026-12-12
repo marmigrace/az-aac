@@ -29,10 +29,11 @@ Forced logoff can lose unsaved work. Never overwrite the only profile copy. The 
 
 Confirm the shared discovery workspace, private feed and connection endpoints, name resolution, join method and approved access group.
 Verify the documented GR-001 decision for the public discovery path before admitting users.
-Check disk and profile encryption, endpoint protection health and a recent restorable profile copy (AVD-STD-005, AVD-STD-009).
+Check disk and profile encryption, endpoint protection health and a recent restorable profile copy.
+Confirm the responder receives a simulated endpoint protection alert (AVD-STD-005, AVD-STD-009).
 Check client, image and agent support dates, licence eligibility and the minimum healthy host schedule (AVD-STD-010, AVD-STD-012).
 Agree the maximum disruption, data loss, alert destination and named stop authority.
-Stop on an unexpected resource, public route, confidential payload or unpriced dependency.
+Stop on an unexpected resource, unapproved public route, confidential payload or unpriced dependency.
 
 ## Signals
 
