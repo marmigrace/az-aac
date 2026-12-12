@@ -1,0 +1,47 @@
+# Selected evidence for the linked pages. No approval or live verification is implied.
+document: architecture/reference-architectures/containers/azure-container-instances-platform.md
+claims:
+- id: C1
+  claim: A process inside a container can access a secure environment value.
+  url: https://learn.microsoft.com/azure/container-instances/container-instances-environment-variables
+  quote: can be accessed only from within the container
+- id: C2
+  claim: ACI runs Linux or Windows containers without requiring VM management.
+  url: https://learn.microsoft.com/azure/container-instances/container-instances-overview
+  quote: without having to manage any virtual machines
+- id: C3
+  claim: A network-integrated container group requires NAT Gateway for outbound traffic.
+  url: https://learn.microsoft.com/azure/container-instances/container-instances-virtual-network-concepts
+  quote: must use a NAT gateway for outbound connectivity
+- id: C4
+  claim: Microsoft documents an Azure Firewall configuration for static egress.
+  url: https://learn.microsoft.com/azure/container-instances/container-instances-egress-ip-address
+  quote: single egress IP address
+- id: C5
+  claim: A Windows container in a virtual network cannot acquire a managed identity token.
+  url: https://learn.microsoft.com/azure/container-instances/container-instances-managed-identity
+  quote: virtual network can't connect to the managed identity endpoint
+- id: C6
+  claim: A nonzonal standalone container group cannot gain zones in place.
+  url: https://learn.microsoft.com/azure/reliability/reliability-container-instances
+  quote: can't enable availability zones on an existing nonzonal container group
+- id: C7
+  claim: A restart can change the container group's IP address.
+  url: https://learn.microsoft.com/azure/container-instances/container-instances-best-practices-and-considerations
+  quote: container group’s IP may change
+- id: C8
+  claim: The documented private registry pull requires trusted services access.
+  url: https://learn.microsoft.com/azure/container-instances/using-azure-container-registry-mi
+  quote: Your container registry must have Trusted Services enabled
+- id: C9
+  claim: The ACR trusted services table lists both managed identity types for ACI.
+  url: https://learn.microsoft.com/azure/container-registry/allow-access-trusted-services
+  quote: either system-assigned or user-assigned identity
+- id: C10
+  claim: Even the Never restart policy can allow a retry after failure.
+  url: https://learn.microsoft.com/azure/container-instances/container-instances-restart-policy
+  quote: might still be restarted by the platform
+- id: C11
+  claim: A container job needs observable operations and safe deployment procedures.
+  url: https://learn.microsoft.com/azure/well-architected/pillars
+  quote: comprehensive monitoring, and safe deployment practices

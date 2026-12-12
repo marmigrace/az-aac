@@ -6,7 +6,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 
 `planned` means the menu has the item, but its pattern is not written.
 
-**75 entries:** 22 with a pattern doc, 14 with a Terraform root, 2 with component examples only, 53 planned.
+**75 entries:** 27 with a pattern doc, 18 with a Terraform root, 2 with component examples only, 48 planned.
 
 ## AI
 
@@ -23,8 +23,8 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 | --- | --- | --- | --- | --- | --- |
 | To host a web application without managing servers | [`compute-appservice-standard`](#compute-appservice-standard) | [Yes](reference-architectures/compute/azure-app-service-platform.md) | No | No | planned |
 | To run short-lived code when events happen | [`compute-functions-standard`](#compute-functions-standard) | [Yes](reference-architectures/compute/azure-functions-platform.md) | No | No | planned |
-| To run a server with operating system control | [`compute-vm-standard`](#compute-vm-standard) | [Yes](reference-architectures/compute/azure-virtual-machine-platform.md) | No | No | planned |
-| A group of virtual machines that scales together | [`compute-vmss-standard`](#compute-vmss-standard) | [Yes](reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md) | No | No | planned |
+| To run a server with operating system control | [`compute-vm-standard`](#compute-vm-standard) | [Yes](reference-architectures/compute/azure-virtual-machine-platform.md) | [Yes](patterns/compute/compute-vm-standard.md) | [Yes](../infra/terraform/examples/virtual-machines/README.md) | guidance |
+| A group of virtual machines that scales together | [`compute-vmss-standard`](#compute-vmss-standard) | [Yes](reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md) | [Yes](patterns/compute/compute-vmss-standard.md) | [Yes](../infra/terraform/examples/vm-scale-sets/README.md) | guidance |
 | To prepare pooled virtual desktops | [`compute-virtualdesktop-standard`](#compute-virtualdesktop-standard) | [Yes](reference-architectures/compute/azure-virtual-desktop-platform.md) | [Yes](patterns/compute/virtualdesktop-standard.md) | [Yes](../infra/terraform/examples/virtual-desktop/README.md) | guidance |
 | To run large batch or high-performance computing jobs | [`compute-batch-standard`](#compute-batch-standard) | [Yes](reference-architectures/compute/azure-batch-platform.md) | No | No | planned |
 | To manage servers that run outside Azure | [`compute-arcservers-standard`](#compute-arcservers-standard) | [Yes](reference-architectures/compute/azure-arc-enabled-servers-platform.md) | No | No | planned |
@@ -38,7 +38,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 | To store and serve container images | [`containers-acr-private`](#containers-acr-private) | [Yes](reference-architectures/containers/azure-container-registry-platform.md) | [Yes](patterns/containers/private-acr.md) | [Yes](../infra/terraform/examples/container-registry/README.md) | buildable |
 | To run containers on Kubernetes | [`containers-aks-private`](#containers-aks-private) | [Yes](reference-architectures/containers/azure-kubernetes-service-platform.md) | [Yes](patterns/containers/private-aks.md) | [Yes](../infra/terraform/examples/kubernetes-service/README.md) | buildable |
 | To run containers on a managed serverless platform | [`containers-containerapps-standard`](#containers-containerapps-standard) | [Yes](reference-architectures/containers/azure-container-apps-platform.md) | [Yes](patterns/containers/containerapps-standard.md) | No | guidance |
-| To run individual containers without managing virtual machines | [`containers-containerinstances-standard`](#containers-containerinstances-standard) | [Yes](reference-architectures/containers/azure-container-instances-platform.md) | No | No | planned |
+| To run individual containers without managing virtual machines | [`containers-containerinstances-standard`](#containers-containerinstances-standard) | [Yes](reference-architectures/containers/azure-container-instances-platform.md) | [Yes](patterns/containers/containers-containerinstances-standard.md) | [Yes](../infra/terraform/examples/container-instances/README.md) | guidance |
 | A GitHub-hosted registry for build and tooling images | [`containers-ghcr-standard`](#containers-ghcr-standard) | [Yes](reference-architectures/containers/github-container-registry-platform.md) | No | No | planned |
 
 ## Data
@@ -93,8 +93,8 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 | --- | --- | --- | --- | --- | --- |
 | To collect logs and alert centrally | [`management-monitoring-central`](#management-monitoring-central) | [Yes](reference-architectures/management/azure-monitor-platform.md) | [Yes](patterns/management/central-monitoring.md) | No | guidance |
 | To store logs where only private networks can reach them | [`management-loganalytics-private`](#management-loganalytics-private) | [Yes](reference-architectures/management/azure-monitor-platform.md) | [Yes](patterns/management/private-log-analytics-workspace.md) | [Yes](../infra/terraform/examples/log-analytics-workspace/README.md) | buildable |
-| To protect platform assets and restore them when needed | [`management-backup-standard`](#management-backup-standard) | [Yes](reference-architectures/management/azure-backup-platform.md) | No | No | planned |
-| To replicate workloads and fail over during a disruption | [`management-siterecovery-standard`](#management-siterecovery-standard) | [Yes](reference-architectures/management/azure-site-recovery-platform.md) | No | No | planned |
+| To protect platform assets and restore them when needed | [`management-backup-standard`](#management-backup-standard) | [Yes](reference-architectures/management/azure-backup-platform.md) | [Yes](patterns/management/management-backup-standard.md) | [Yes](../infra/terraform/examples/backup/README.md) | guidance |
+| To replicate workloads and fail over during a disruption | [`management-siterecovery-standard`](#management-siterecovery-standard) | [Yes](reference-architectures/management/azure-site-recovery-platform.md) | [Yes](patterns/management/management-siterecovery-standard.md) | No | guidance |
 | To diagnose, monitor and log Azure network traffic | [`management-networkwatcher-standard`](#management-networkwatcher-standard) | [Yes](reference-architectures/management/network-watcher-platform.md) | No | No | planned |
 | To run scheduled or event-driven operational tasks safely | [`management-automation-standard`](#management-automation-standard) | [Yes](reference-architectures/management/azure-automation-platform.md) | No | No | planned |
 | To test resilience by injecting controlled faults | [`management-chaos-standard`](#management-chaos-standard) | [Yes](reference-architectures/management/azure-chaos-studio-platform.md) | No | No | planned |
@@ -196,7 +196,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 - **Problem it solves:** It gives teams one contract for images, sizes, access, disk protection and lifecycle of individual machines.
 - **When to apply:** Consumers need operating system level control and accept the responsibility for managing it.
 - **When not to apply:** A coordinated group needs scaling (assess scale sets) or another hosting model gives suitable lower operating effort.
-- **You supply:** Not defined yet
+- **You supply:** Private interface, designated subnet, release version, size, zone, identity and named SSH key
 - **Notes:** Do not use Azure Disk Encryption: it retires on 15 September 2028, after which its encrypted disks fail to unlock after a reboot. Design outbound access explicitly, as newer API versions default to private subnets.
 - **Source:** <https://learn.microsoft.com/en-us/azure/virtual-machines/overview>, <https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-overview>
 
@@ -206,7 +206,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 - **Problem it solves:** It coordinates group creation, capacity changes, image rollout and instance health.
 - **When to apply:** Consumers need a coordinated VM group and can define capacity, health, rollout and instance lifecycle expectations.
 - **When not to apply:** Instances need to be managed individually (assess the virtual machine platform) or another compute model fits better.
-- **You supply:** Not defined yet
+- **You supply:** Subnet, zones, capacity bounds, image, named SSH key, identity, health endpoint and drain contract
 - **Notes:** Do not use Azure Disk Encryption, which retires on 15 September 2028 and then leaves its disks unable to unlock after a reboot. Orchestration mode (Flexible by default) cannot be changed after creation.
 - **Source:** <https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-orchestration-modes>, <https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-overview>
 
@@ -296,8 +296,8 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 - **Problem it solves:** Gives a controlled way to run short-lived or other suitable containers without VM administration or a higher-level service.
 - **When to apply:** Consumers need individual container execution and can accept its networking, lifecycle, scale and operational limits.
 - **When not to apply:** Kubernetes orchestration or a managed application platform is required; evaluate AKS or Container Apps.
-- **You supply:** Not defined yet
-- **Notes:** A container group in a virtual network must use a NAT gateway for outbound traffic, so forced egress through a firewall route does not fit. Do not pass secrets on the command line, because they are stored as plain text.
+- **You supply:** Delegated subnet, NAT, private registry variant, user-assigned identity, approved digest and review references
+- **Notes:** Block deployment pending registry exception and provider confirmation. A container group in a virtual network must use a NAT gateway for outbound traffic, so forced egress through a firewall route does not fit. Do not pass secrets on the command line, because they are stored as plain text.
 - **Source:** <https://learn.microsoft.com/en-us/azure/container-instances/container-instances-overview>
 
 ### containers-ghcr-standard
@@ -646,7 +646,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 - **Problem it solves:** Gives consumers a controlled way to request protection, review status and request authorised restores.
 - **When to apply:** Consumers can identify protectable assets, owners, recovery needs and retention obligations, and service and vault choices are verified for their asset types and regions.
 - **When not to apply:** Assets are unsupported or incompatible, or you need workload disaster recovery or replication. Backup does not replace a tested workload recovery plan.
-- **You supply:** Not defined yet
+- **You supply:** Standalone VM, existing same-region Recovery Services vault, retention and UTC start
 - **Notes:** Choose storage redundancy before protecting anything, as it defaults to geo-redundant and cannot be changed afterwards. Reducing retention or deleting backup data can destroy recovery points.
 - **Source:** <https://learn.microsoft.com/en-us/azure/backup/guidance-best-practices>, <https://learn.microsoft.com/en-us/azure/backup/secure-by-default>
 
@@ -656,8 +656,8 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 - **Problem it solves:** Gives a governed way to request, configure, observe and exercise replication and failover with clear consumer responsibilities.
 - **When to apply:** A consumer can identify its assets, dependencies, recovery authority and objectives, and the source, destination and configurations are verified as supported.
 - **When not to apply:** You need backup or long-term retention, or a complete workload disaster recovery solution. Consider workload-native recovery where compatibility or consistency needs differ.
-- **You supply:** Not defined yet
-- **Notes:** Replication may carry corruption to the recovery copy, so assess independent backup. Supported variants, regions, limits and failback prerequisites are still unverified.
+- **You supply:** Decision on zonal recovery, independent protection, cache, isolated network and return authority
+- **Notes:** Design only. Do not combine zonal replication and VM-level Backup. Replication may carry corruption to the recovery copy, so assess independent backup. Supported variants, regions, limits and failback prerequisites are still unverified.
 - **Source:** <https://learn.microsoft.com/en-us/azure/site-recovery/site-recovery-overview>
 
 ### management-networkwatcher-standard

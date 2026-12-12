@@ -497,9 +497,9 @@ patterns:
   - name: containers-containerinstances-standard
     need: To run individual containers without managing virtual machines
     reference_architecture: architecture/reference-architectures/containers/azure-container-instances-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
+    pattern_doc: architecture/patterns/containers/containers-containerinstances-standard.md
+    terraform_root: infra/terraform/examples/container-instances
+    maturity: guidance
     context: Container execution service that relies on an external registry, identity, network,
       DNS and monitoring.
     problem: Gives a controlled way to run short-lived or other suitable containers without VM
@@ -508,9 +508,9 @@ patterns:
       scale and operational limits.
     do_not_apply_when: Kubernetes orchestration or a managed application platform is required;
       evaluate AKS or Container Apps.
-    needs: []
-    you_supply: []
-    notes: A container group in a virtual network must use a NAT gateway for outbound traffic,
+    needs: [networking-vnet-standard, security-managedidentity-userassigned]
+    you_supply: [Delegated subnet, NAT, private registry variant, user-assigned identity, approved digest and review references]
+    notes: Block deployment pending registry exception and provider confirmation. A container group in a virtual network must use a NAT gateway for outbound traffic,
       so forced egress through a firewall route does not fit. Do not pass secrets on the command
       line, because they are stored as plain text.
     sources:
@@ -1139,9 +1139,9 @@ patterns:
   - name: compute-vm-standard
     need: To run a server with operating system control
     reference_architecture: architecture/reference-architectures/compute/azure-virtual-machine-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
+    pattern_doc: architecture/patterns/compute/compute-vm-standard.md
+    terraform_root: infra/terraform/examples/virtual-machines
+    maturity: guidance
     context: A managed service for provisioning and operating individually managed virtual machines.
       It relies on an existing landing zone, identity, network, monitoring and recovery services.
     problem: It gives teams one contract for images, sizes, access, disk protection and lifecycle
@@ -1150,8 +1150,8 @@ patterns:
       managing it.
     do_not_apply_when: A coordinated group needs scaling (assess scale sets) or another hosting
       model gives suitable lower operating effort.
-    needs: []
-    you_supply: []
+    needs: [networking-vnet-standard, security-managedidentity-userassigned]
+    you_supply: [Private interface, designated subnet, release version, size, zone, identity and named SSH key]
     notes: 'Do not use Azure Disk Encryption: it retires on 15 September 2028, after which its
       encrypted disks fail to unlock after a reboot. Design outbound access explicitly, as newer
       API versions default to private subnets.'
@@ -1162,9 +1162,9 @@ patterns:
   - name: compute-vmss-standard
     need: A group of virtual machines that scales together
     reference_architecture: architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
+    pattern_doc: architecture/patterns/compute/compute-vmss-standard.md
+    terraform_root: infra/terraform/examples/vm-scale-sets
+    maturity: guidance
     context: A managed group lifecycle and capacity interface for virtual machines. Traffic routing,
       health meaning, state and application recovery stay with the consumer.
     problem: It coordinates group creation, capacity changes, image rollout and instance health.
@@ -1172,8 +1172,8 @@ patterns:
       and instance lifecycle expectations.
     do_not_apply_when: Instances need to be managed individually (assess the virtual machine platform)
       or another compute model fits better.
-    needs: []
-    you_supply: []
+    needs: [networking-vnet-standard, security-managedidentity-userassigned]
+    you_supply: [Subnet, zones, capacity bounds, image, named SSH key, identity, health endpoint and drain contract]
     notes: Do not use Azure Disk Encryption, which retires on 15 September 2028 and then leaves
       its disks unable to unlock after a reboot. Orchestration mode (Flexible by default) cannot
       be changed after creation.
@@ -1514,9 +1514,9 @@ patterns:
   - name: management-backup-standard
     need: To protect platform assets and restore them when needed
     reference_architecture: architecture/reference-architectures/management/azure-backup-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
+    pattern_doc: architecture/patterns/management/management-backup-standard.md
+    terraform_root: infra/terraform/examples/backup
+    maturity: guidance
     context: A governed platform protection and restore interface, with vaults and policies run
       by operators and restore acceptance held by consumers.
     problem: Gives consumers a controlled way to request protection, review status and request
@@ -1525,8 +1525,8 @@ patterns:
       obligations, and service and vault choices are verified for their asset types and regions.
     do_not_apply_when: Assets are unsupported or incompatible, or you need workload disaster recovery
       or replication. Backup does not replace a tested workload recovery plan.
-    needs: []
-    you_supply: []
+    needs: [compute-vm-standard]
+    you_supply: [Standalone VM, existing same-region Recovery Services vault, retention and UTC start]
     notes: Choose storage redundancy before protecting anything, as it defaults to geo-redundant
       and cannot be changed afterwards. Reducing retention or deleting backup data can destroy
       recovery points.
@@ -1537,9 +1537,9 @@ patterns:
   - name: management-siterecovery-standard
     need: To replicate workloads and fail over during a disruption
     reference_architecture: architecture/reference-architectures/management/azure-site-recovery-platform.md
-    pattern_doc: null
+    pattern_doc: architecture/patterns/management/management-siterecovery-standard.md
     terraform_root: null
-    maturity: planned
+    maturity: guidance
     context: A platform recovery service interface for replication and failover, separate from
       the backup platform.
     problem: Gives a governed way to request, configure, observe and exercise replication and
@@ -1549,9 +1549,9 @@ patterns:
     do_not_apply_when: You need backup or long-term retention, or a complete workload disaster
       recovery solution. Consider workload-native recovery where compatibility or consistency
       needs differ.
-    needs: []
-    you_supply: []
-    notes: Replication may carry corruption to the recovery copy, so assess independent backup.
+    needs: [compute-vm-standard]
+    you_supply: [Decision on zonal recovery, independent protection, cache, isolated network and return authority]
+    notes: Design only. Do not combine zonal replication and VM-level Backup. Replication may carry corruption to the recovery copy, so assess independent backup.
       Supported variants, regions, limits and failback prerequisites are still unverified.
     sources:
     - https://learn.microsoft.com/en-us/azure/site-recovery/site-recovery-overview

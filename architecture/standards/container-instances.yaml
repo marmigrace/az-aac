@@ -5,6 +5,9 @@ sources_checked: '2026-12-13'
 review_by: '2027-06-13'
 requirements:
 - id: ACI-STD-001
+  proven_by:
+    - architecture/patterns/containers/containers-containerinstances-standard.md
+    - architecture/runbooks/container-instances-operations.md
   topic: recovery
   level: must
   statement: Keep required state outside the container group.
@@ -17,6 +20,11 @@ requirements:
   when: The task produces data that must survive an interruption.
   gap: No Container Instances recovery exercise is recorded.
 - id: ACI-STD-002
+  set_by: infra/terraform/modules/containers/container-instances
+  proven_by:
+    - architecture/patterns/containers/containers-containerinstances-standard.md
+    - architecture/runbooks/container-instances-operations.md
+    - infra/terraform/modules/containers/container-instances/tests/requirements.tftest.hcl
   topic: network
   level: must
   statement: Place network-integrated groups in a dedicated delegated subnet.
@@ -27,8 +35,11 @@ requirements:
   - SE:06
   source: https://learn.microsoft.com/en-us/azure/container-instances/container-instances-virtual-network-concepts
   when: The group runs in a virtual network.
-  gap: No Container Instances network test is recorded.
+  gap: "The mock checks a single subnet reference. Inspect delegation and exclusive use of the supplied subnet before deployment."
 - id: ACI-STD-003
+  proven_by:
+    - architecture/patterns/containers/containers-containerinstances-standard.md
+    - architecture/runbooks/container-instances-operations.md
   topic: network
   level: must
   statement: Configure a network address translation (NAT) gateway for virtual network egress.
@@ -41,6 +52,13 @@ requirements:
   when: A group in a virtual network needs outbound internet connectivity.
   gap: No Container Instances network test is recorded.
 - id: ACI-STD-004
+  set_by: infra/terraform/modules/containers/container-instances
+  proven_by:
+    - architecture/patterns/containers/containers-containerinstances-standard.md
+    - architecture/runbooks/container-instances-operations.md
+    - infra/terraform/modules/containers/container-instances/tests/requirements.tftest.hcl
+    - infra/policy-as-code/opa/container-instances/ACI_STD_004.rego
+    - infra/policy-as-code/opa/container-instances/ACI_STD_004_test.rego
   topic: network
   level: must
   statement: Restrict inbound access to approved private callers.
@@ -56,8 +74,13 @@ requirements:
     input: public_ip_enabled
     source: our-choice
     note: Keep application ports off the internet.
-  gap: No Container Instances network test is recorded.
+  gap: "The plan and scoped OPA check require a private address type. Verify effective ingress restrictions, including the declared private port."
 - id: ACI-STD-005
+  set_by: infra/terraform/modules/containers/container-instances
+  proven_by:
+    - architecture/patterns/containers/containers-containerinstances-standard.md
+    - architecture/runbooks/container-instances-operations.md
+    - infra/terraform/modules/containers/container-instances/tests/requirements.tftest.hcl
   topic: identity
   level: must
   statement: Use a least-privilege managed identity for supported Azure dependencies.
@@ -68,8 +91,12 @@ requirements:
   - SE:05
   source: https://learn.microsoft.com/en-us/azure/container-instances/container-instances-managed-identity
   when: The target supports managed identity.
-  gap: No Container Instances access test is recorded.
+  gap: "The mock checks the user-assigned identity on the group. Verify its actual permissions and denied access to unrelated resources."
 - id: ACI-STD-006
+  proven_by:
+    - architecture/patterns/containers/containers-containerinstances-standard.md
+    - architecture/runbooks/container-instances-operations.md
+    - infra/terraform/modules/containers/container-instances/tests/requirements.tftest.hcl
   topic: identity
   level: must
   statement: Test the approved identity path for private Azure Container Registry pulls.
@@ -81,8 +108,11 @@ requirements:
   - SE:06
   source: https://learn.microsoft.com/en-us/azure/container-instances/using-azure-container-registry-mi
   when: The group pulls from a network-restricted Azure container registry.
-  gap: The private registry module disables the required bypass.
+  gap: "The mock checks the registry identity and requires review references. The shared registry disables the required bypass. Resolve provider support and grant an approved exception before a fresh pull test."
 - id: ACI-STD-007
+  proven_by:
+    - architecture/patterns/containers/containers-containerinstances-standard.md
+    - architecture/runbooks/container-instances-operations.md
   topic: encryption
   level: must
   statement: Require encrypted transport for each container connection.
@@ -93,6 +123,11 @@ requirements:
   - SE:07
   gap: No Container Instances encryption check is recorded.
 - id: ACI-STD-008
+  set_by: infra/terraform/modules/containers/container-instances
+  proven_by:
+    - architecture/patterns/containers/containers-containerinstances-standard.md
+    - architecture/runbooks/container-instances-operations.md
+    - infra/terraform/modules/containers/container-instances/tests/requirements.tftest.hcl
   topic: resilience
   level: must
   statement: Set a restart policy that matches the task completion rule.
@@ -108,8 +143,11 @@ requirements:
     input: restart_policy
     source: our-choice
     note: Avoid restarting a successful one-off task.
-  gap: No Container Instances resilience test is recorded.
+  gap: "The mock checks the Never restart policy. Exercise success, failed exit and an explicit restart. Verify only one durable result."
 - id: ACI-STD-009
+  proven_by:
+    - architecture/patterns/containers/containers-containerinstances-standard.md
+    - architecture/runbooks/container-instances-operations.md
   topic: resilience
   level: must
   statement: Spread independent container groups across supported zones.
@@ -122,6 +160,9 @@ requirements:
   when: The service must continue through a zone outage and zonal deployment is available.
   gap: No Container Instances resilience test is recorded.
 - id: ACI-STD-010
+  proven_by:
+    - architecture/patterns/containers/containers-containerinstances-standard.md
+    - architecture/runbooks/container-instances-operations.md
   topic: recovery
   level: must
   statement: Rehearse recreation from a versioned group definition.
@@ -132,6 +173,9 @@ requirements:
   - RE:09
   gap: No Container Instances recovery exercise is recorded.
 - id: ACI-STD-011
+  proven_by:
+    - architecture/patterns/containers/containers-containerinstances-standard.md
+    - architecture/runbooks/container-instances-operations.md
   topic: monitoring
   level: must
   statement: Alert when a group fails to start or finish as expected.
@@ -143,6 +187,9 @@ requirements:
   - RE:10
   gap: No Container Instances alert test is recorded.
 - id: ACI-STD-012
+  proven_by:
+    - architecture/patterns/containers/containers-containerinstances-standard.md
+    - architecture/runbooks/container-instances-operations.md
   topic: threat
   level: must
   statement: Scan the exact image before authorising deployment.
@@ -153,6 +200,10 @@ requirements:
   - SE:02
   gap: No Container Instances threat detection test is recorded.
 - id: ACI-STD-013
+  proven_by:
+    - architecture/patterns/containers/containers-containerinstances-standard.md
+    - architecture/runbooks/container-instances-operations.md
+    - infra/terraform/modules/containers/container-instances/tests/requirements.tftest.hcl
   topic: lifecycle
   level: must
   statement: Check the image platform against supported group configurations before release.
@@ -161,8 +212,13 @@ requirements:
   basis: our-choice
   waf:
   - SE:08
-  gap: No Container Instances lifecycle check is recorded.
+  gap: "The mock checks the Linux group setting. The release owner must verify the image architecture and regional support for the complete configuration."
 - id: ACI-STD-014
+  set_by: infra/terraform/modules/containers/container-instances
+  proven_by:
+    - architecture/patterns/containers/containers-containerinstances-standard.md
+    - architecture/runbooks/container-instances-operations.md
+    - infra/terraform/modules/containers/container-instances/tests/requirements.tftest.hcl
   topic: change
   level: must
   statement: Pin the deployed image to its approved digest.
@@ -171,8 +227,11 @@ requirements:
   basis: our-choice
   waf:
   - OE:06
-  gap: No Container Instances release check is recorded.
+  gap: "The mock checks digest pinning. Match the pulled digest to the approved release record."
 - id: ACI-STD-015
+  proven_by:
+    - architecture/patterns/containers/containers-containerinstances-standard.md
+    - architecture/runbooks/container-instances-operations.md
   topic: resilience
   level: must
   statement: Test processor and memory requests against peak task demand.
@@ -183,6 +242,11 @@ requirements:
   - PE:06
   gap: No Container Instances resilience test is recorded.
 - id: ACI-STD-016
+  set_by: infra/terraform/modules/containers/container-instances
+  proven_by:
+    - architecture/patterns/containers/containers-containerinstances-standard.md
+    - architecture/runbooks/container-instances-operations.md
+    - infra/terraform/modules/containers/container-instances/tests/requirements.tftest.hcl
   topic: cost
   level: must
   statement: Apply the four GR-003 tags to every taggable resource at creation.
@@ -192,8 +256,11 @@ requirements:
   waf:
   - CO:03
   when: The resource supports tags.
-  gap: No Container Instances cost check is recorded.
+  gap: "The mock checks the group tags. Confirm approved values at creation and reconcile costs for the external dependencies."
 - id: ACI-STD-017
+  proven_by:
+    - architecture/patterns/containers/containers-containerinstances-standard.md
+    - architecture/runbooks/container-instances-operations.md
   topic: cost
   level: should
   statement: Review container groups still running after their scheduled finish.

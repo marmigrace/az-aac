@@ -161,7 +161,7 @@ Acceptance criteria and accountable authority remain unverified.
 | ASR-SRC-001 | [Programme](../../../COVERAGE.md), agreed for delivery 2026-12-08, and task request | The request is not a versioned requirements record. No workload requirements or approval implied. |
 | ASR-SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository guidance. Applicability depends on paths and resource scope. Not evidence of enforcement. |
 | ASR-SRC-003 | [Azure Site Recovery overview](https://learn.microsoft.com/en-us/azure/site-recovery/site-recovery-overview) | Opened 2026-12-08 for what can be replicated, failover, failback, dependencies and recovery planning. |
-| ASR-SRC-004 | [Management patterns](../../patterns/management/README.md) | Lists a central monitoring guidance pattern and a planned Monitor path. No Site Recovery pattern or component. |
+| ASR-SRC-004 | [Management patterns](../../patterns/management/README.md) | The [zonal profile](#pattern-selection) is design guidance only. No deployment component exists. |
 | ASR-SRC-005 | [Reliability in Azure Site Recovery](https://learn.microsoft.com/en-us/azure/reliability/reliability-site-recovery) | Opened 2026-12-08 for vault and cache placement, outage behaviour, agent updates, capacity and drills. |
 | ASR-SRC-006 | [Azure-to-Azure support matrix](https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-support-matrix) | Opened 2026-12-08 for the Windows change and region support only. |
 | ASR-SRC-007 | [Enable replication](https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-tutorial-enable-replication), [drill](https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-tutorial-dr-drill), [failover](https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-tutorial-failover-failback) and [reprotect](https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-how-to-reprotect) | Opened 2026-12-08 for Azure-to-Azure region behaviour. |
@@ -170,16 +170,16 @@ Acceptance criteria and accountable authority remain unverified.
 
 | Requirement ID | Platform need and source | Acceptance criteria | Design, decision and pattern | Validation and evidence |
 | --- | --- | --- | --- | --- |
-| ASR-REQ-001 | Define consumers, eligible variants, interfaces and dependencies (ASR-SRC-001/003/004). | Support matrix, interface versions and onboarding criteria TBD. | Contract, ASR-DEC-001. No pattern. | Compatibility and onboarding review missing. Platform and consumer owners. |
-| ASR-REQ-002 | Coordinate replication, recovery planning and authorised failover with consumers (ASR-SRC-001/003). | Scope, RPO, RTO, recovery point, exercise and acceptance criteria TBD. | Flows, ASR-DEC-002/006. No pattern. | Replication health, isolated exercise, failover and return evidence missing. Recovery and consumer owners. |
-| ASR-REQ-003 | Protect management, replicated data and recovery paths, including recovered and test environments (ASR-SRC-001/002). | Access, encryption and network criteria TBD. GR-001/002 apply by scope. | ASR-DEC-003/006. No pattern. | Access, path and encryption tests missing. Security and network owners. |
-| ASR-REQ-004 | Plan capacity, performance and cost (ASR-SRC-001/002). | Change rate, capacity, budget, attribution and GR-003 values TBD. | ASR-DEC-004/007. No pattern. | Capacity, throughput and cost review missing. Platform and finance owners. |
-| ASR-REQ-005 | Monitor, operate and govern the service lifecycle (ASR-SRC-001/002). | Ownership, alerting, gates, control and evidence criteria TBD. | ASR-DEC-005. No pattern. | Alert, lifecycle control and review evidence missing. Operations and engineering owners. |
+| ASR-REQ-001 | Define consumers, eligible variants, interfaces and dependencies (ASR-SRC-001/003/004). | Support matrix, interface versions and onboarding criteria TBD. | Contract, ASR-DEC-001, [zonal recovery](#pattern-selection). | Compatibility and onboarding review missing. Platform and consumer owners. |
+| ASR-REQ-002 | Coordinate replication, recovery planning and authorised failover with consumers (ASR-SRC-001/003). | Scope, RPO, RTO, recovery point, exercise and acceptance criteria TBD. | Flows, ASR-DEC-002/006, [zonal recovery](#pattern-selection). | Replication health, isolated exercise, failover and return evidence missing. Recovery and consumer owners. |
+| ASR-REQ-003 | Protect management, replicated data and recovery paths, including recovered and test environments (ASR-SRC-001/002). | Access, encryption and network criteria TBD. GR-001/002 apply by scope. | ASR-DEC-003/006, [zonal recovery](#pattern-selection). | Access, path and encryption tests missing. Security and network owners. |
+| ASR-REQ-004 | Plan capacity, performance and cost (ASR-SRC-001/002). | Change rate, capacity, budget, attribution and GR-003 values TBD. | ASR-DEC-004/007, [zonal recovery](#pattern-selection). | Capacity, throughput and cost review missing. Platform and finance owners. |
+| ASR-REQ-005 | Monitor, operate and govern the service lifecycle (ASR-SRC-001/002). | Ownership, alerting, gates, control and evidence criteria TBD. | ASR-DEC-005, [zonal recovery](#pattern-selection). | Alert, lifecycle control and review evidence missing. Operations and engineering owners. |
 
 | Record | Version, provenance and source of truth | Related IDs and owner action |
 | --- | --- | --- |
 | Requirements and ASR-DEC-001–007 | This design v0.1 and ASR-SRC-001–009. Enterprise source of truth unverified. | ASR-REQ-001–005. Platform owner to agree criteria and decision authority. |
-| Pattern and component | ASR-SRC-004. No Site Recovery pattern or golden component identified. | ASR-REQ-001–005. Engineering to identify or recommend an implementation. |
+| Pattern and component | ASR-SRC-004. The [zonal profile](#pattern-selection) has no deployment component. | ASR-REQ-001–005. Engineering to identify or recommend an implementation. |
 | Guardrails and controls | ASR-SRC-002, working-tree revision unverified. [Control inventory](../../../infra/policy-as-code/README.md). | ASR-REQ-003–005. Policy owner to verify scope and lifecycle coverage. |
 | Deployment, tests and evidence | No Site Recovery root, tested revision or results identified. The [landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold only. | ASR-REQ-001–005. Engineering and operations to supply evidence. |
 
@@ -362,7 +362,7 @@ remain separately owned dependencies.
 | Cache storage account (Azure-to-Azure) | Stages changed data in the source region, ASR-REQ-002/004 | Microsoft recommends zone-redundant storage (ZRS). Do not use geo-redundant storage (GRS). | Platform. ASR-SRC-005. |
 | Mobility service or replication appliance | Sends source data, ASR-REQ-002/005 | Mobility service on Azure VMs. VMware also uses a replication appliance. Other source components unverified. | Platform and consumer. Update duty unassigned. |
 | Source and recovery environments | Replicated assets, destination capacity and recovery paths, ASR-REQ-001–004 | Compute, storage, network, identity and dependency readiness. Compatibility TBD. | Consumer and dependency owners. No environment evidenced. |
-| Recovery coordination | Authorised exercise, failover, return and validation, ASR-REQ-002/005 | Recovery plan and runbooks. Workload ordering and acceptance are external. | Recovery and consumer owners. Runbooks missing. |
+| Recovery coordination | Authorised exercise, failover, return and validation, ASR-REQ-002/005 | Recovery plan and runbooks. Workload ordering and acceptance are external. | Recovery and consumer owners. The [runbook](../../runbooks/site-recovery-operations.md) still needs an authorised exercise. |
 | Identity, network, telemetry and governance | Controlled access, connectivity, alerts and attribution, ASR-REQ-003–005 | Enterprise services and GR-001–003. Integration and support TBD. | Dependency owners. Configuration and tests missing. |
 
 #### Vault region rules
@@ -471,7 +471,7 @@ produce a threat model and obtain risk acceptance. All roles are unassigned.
 
 | Requirements | Pattern and readiness | Platform fit and gap |
 | --- | --- | --- |
-| ASR-REQ-001–005 | [Management patterns](../../patterns/management/README.md): no Site Recovery pattern is documented. | No Site Recovery golden component, supported variants or constraints. Engineering owner to recommend and validate. |
+| ASR-REQ-001–005 | The [zone-to-zone recovery pattern](../../patterns/management/management-siterecovery-standard.md) is guidance. See the [management index](../../patterns/management/README.md). | No deployment component. Engineering must verify the source, zone pair, cache, isolated network and independent protection before implementation. |
 | ASR-REQ-003 | [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md), Recommended. Not a service pattern. | Network dependency only. No verified Site Recovery endpoint, DNS or path design. |
 
 ## Well-Architected Framework and evidence
@@ -489,7 +489,7 @@ before reliance. No such review is evidenced.
 | Reliability | ASR-REQ-001/002, ASR-DEC-001/002/007: place the vault outside the source region, map dependencies and exercise recovery. | Recovery objectives, consistency, return and destination availability unverified. | ASR-SRC-003/005. |
 | Security | ASR-REQ-003, ASR-DEC-003/006: control recovery authority, data, paths and test environments. | Service controls and threat assessment unverified. | ASR-SRC-002. |
 | Cost Optimization | ASR-REQ-004, ASR-DEC-004/007: forecast and allocate protection and recovery costs. | Pricing, licence, quantities, budget and attribution unverified. | ASR-SRC-002/008. |
-| Operational Excellence | ASR-REQ-005, ASR-DEC-005: reconcile health, update agents and route incidents. | Runbooks, support agreement, alert and change tests missing. | ASR-SRC-003/005. |
+| Operational Excellence | ASR-REQ-005, ASR-DEC-005: reconcile health, update agents and route incidents. | Runbook exercise, support agreement, alert and change tests missing. | ASR-SRC-003/005. |
 | Performance Efficiency | ASR-REQ-002/004, ASR-DEC-002/004: assess change rate and destination capacity against agreed recovery needs. | Throughput, scale, concurrency and representative measurements missing. | ASR-SRC-003/005. |
 
 ## Operating model and consumer lifecycle
@@ -503,7 +503,7 @@ boundaries remain unagreed.
 | Operations | Monitor coverage and health, failures, capacity, cost and changes. Update agents and appliances. Coordinate incidents and exercises. | Own workload runbook, dependency order, data validation and business acceptance. The incident owner supplies escalation. | Support hours, alert tests and exercise cadence TBD. |
 | Change and transition | Assess compatibility and impact on protection, interfaces and controls. Version and communicate changes. Agree migration, rollback triggers and recovery procedures. | Test workload recovery and approve changes. Dependency owners validate source and destination. | Plan and approvals missing. Reversal and recovery point availability are not assumed. Verify before change. |
 | Exceptions and deprecation | Record risk, approval and expiry. Agree notice, support period and replacement before retirement. | An authorised owner accepts risk and validates alternative recovery. | No exception, schedule or approval evidenced. |
-| Offboarding | Remove protection, access and resources only after authorised handover and disposition decisions. | Confirm replacement coverage, recovery point and data obligations, and deletion authority. | Runbook and disposition evidence missing. |
+| Offboarding | Remove protection, access and resources only after authorised handover and disposition decisions. | Confirm replacement coverage, recovery point and data obligations, and deletion authority. | Workload retirement procedure and disposition evidence missing. |
 
 Minimum recommended alerts are replication health, recovery point age against
 the agreed RPO, and a failed or overdue exercise. Microsoft publishes
@@ -536,7 +536,7 @@ in the reference landing zone. A Terraform root must not bypass that boundary.
 
 | Requirements | Pattern and component | Root, inputs and evidence |
 | --- | --- | --- |
-| ASR-REQ-001–005 | No Site Recovery pattern or component. | Root, backend and versions missing. Inventory, variant, placement, identity, network, recovery and cost inputs TBD. No test result or deployment. Engineering owner. |
+| ASR-REQ-001–005 | Zonal design and exercise [runbook](../../runbooks/site-recovery-operations.md) only. | Root, backend and versions missing. Inventory, variant, placement, identity, network, recovery and cost inputs TBD. No test result or deployment. Engineering owner. |
 
 The [control inventory](../../../infra/policy-as-code/README.md) has partial
 controls for several services and none for Site Recovery. File existence does
@@ -594,7 +594,7 @@ Each protected workload:
 | ASR-OPEN-001 | ASR-REQ-001/002 | Inventory, contract, owners, recovery authority, RPO/RTO and acceptance missing. Protection cannot be assessed. | Platform and consumer owners: agree scope and criteria. Date TBD. | Open |
 | ASR-OPEN-002 | ASR-DEC-001/002/003 | Service variants, support matrix, regions, limits, paths, encryption and failback prerequisites unverified for this platform. No variant can be offered yet. | Architecture owner to request evidence-verifier review of current Microsoft sources and document choices. Date TBD. | Open |
 | ASR-OPEN-003 | ASR-REQ-003/005 | Threat model, lifecycle controls and risk acceptance missing. | Security and policy owners: assess and test. Date TBD. | Open |
-| ASR-OPEN-004 | ASR-REQ-001–005 | Pattern, root, state, tests, runbooks and operational evidence absent. | Repository owner to coordinate engineering and operations. Date TBD. | Open |
+| ASR-OPEN-004 | ASR-REQ-001–005 | Approve a topology before implementation. Root, state, live tests and operational evidence remain outstanding. | Repository owner to coordinate engineering and operations. Date TBD. | Open |
 | ASR-OPEN-005 | ASR-REQ-004 | Change rate, destination capacity, pricing, licence, budget and attribution unknown. | Platform and finance owners: verify assumptions and estimate. Date TBD. | Open |
 | ASR-OPEN-006 | ASR-REQ-005 | Diagram, shared traceability model, gate decisions and reviewer acceptance absent. | Repository owner: agree model and arrange views. Reviewers record evidence. Date TBD. | Open |
 | ASR-OPEN-007 | ASR-REQ-001/002 | Machines on the listed Windows versions cannot be newly replicated from 1 March 2027. Existing ones lose support. | Platform and consumer owners: inventory and plan upgrades before 1 March 2027. | Open |

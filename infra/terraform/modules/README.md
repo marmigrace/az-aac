@@ -14,10 +14,14 @@ secrets or state files.
 
 | Module | Single-service example |
 | --- | --- |
+| [Virtual Machines](compute/virtual-machines/README.md) | [virtual-machines](../examples/virtual-machines/README.md) |
+| [VM Scale Sets](compute/vm-scale-sets/README.md) | [vm-scale-sets](../examples/vm-scale-sets/README.md) |
+| [Container Instances](containers/container-instances/README.md) | [container-instances](../examples/container-instances/README.md) |
 | [Container Registry](containers/container-registry/README.md) | [container-registry](../examples/container-registry/README.md) |
 | [Kubernetes Service](containers/kubernetes-service/README.md) | [kubernetes-service](../examples/kubernetes-service/README.md) |
 | [PostgreSQL flexible server](data/postgresql-flexible-server/README.md) | [postgresql-flexible-server](../examples/postgresql-flexible-server/README.md) |
 | [Event Hubs](integration/event-hubs/README.md) | [event-hubs](../examples/event-hubs/README.md) |
+| [Backup](management/backup/README.md) | [backup](../examples/backup/README.md) |
 | [Virtual Network](networking/virtual-network/README.md) | [virtual-network](../examples/virtual-network/README.md) |
 | [Key Vault](security/key-vault/README.md) | [key-vault](../examples/key-vault/README.md) |
 | [Hybrid VPN gateway](networking/hybrid-connectivity/README.md) | [hybrid-connectivity](../examples/hybrid-connectivity/README.md) |
