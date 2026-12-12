@@ -13,7 +13,9 @@ SVC_RG="rg-aacaks-test-${code}-${suffix}"
 SVC_MARKER=aac-kubernetes-service-test
 SVC_PROVIDERS="Microsoft.ContainerService Microsoft.Compute Microsoft.Network Microsoft.ManagedIdentity Microsoft.PolicyInsights"
 SVC_MODULE=containers/kubernetes-service
-SVC_PLAN_TYPES="azapi_resource:Microsoft.ContainerService/managedClusters azapi_resource:Microsoft.ContainerService/managedClusters/agentPools azapi_update_resource"
+# The example also calls the diagnostic-setting module (AKS-STD-006).
+SVC_EXTRA_MODULES=management/diagnostic-setting
+SVC_PLAN_TYPES="azapi_resource:Microsoft.ContainerService/managedClusters azapi_resource:Microsoft.ContainerService/managedClusters/agentPools azapi_update_resource azurerm_monitor_diagnostic_setting"
 SVC_OUTPUTS="id private_fqdn"
 SVC_PRIMARY_TYPE=Microsoft.ContainerService/managedClusters
 SVC_PRIMARY_LABEL="AKS cluster"
@@ -72,7 +74,9 @@ svc_check_prerequisites() {
     record 1 prerequisites FAIL "the subnet or identity ID does not end as expected."
     return 1
   fi
-  record 1 prerequisites PASS "resource group, network, subnet and cluster identity are ready."
+  # The shared workspace is read, never changed.
+  require_diagnostic_workspace || return 1
+  record 1 prerequisites PASS "resource group, network, subnet, cluster identity and the shared workspace are ready."
 }
 
 svc_vars() {
@@ -84,6 +88,21 @@ svc_vars() {
     -var "node_subnet_id=$SUBNET_ID"
     -var "identity_id=$IDENTITY_ID"
   )
+}
+
+# Step 5b. Admin audit events reach the shared workspace (AKS-STD-006). The
+# cluster is private, local accounts are off and the kit has no network path in,
+# so it makes no event. kube-audit-admin leaves out get and list requests, and the
+# cluster's own controllers write to the API server, so the step waits for any
+# AKSAuditAdmin row. The shared diagnostics_wait_for_rows in lib.sh waits up to
+# DIAG_WAIT_SECONDS and fails if none arrives.
+svc_diagnostics() {
+  local cluster_id
+  if ! cluster_id=$(tf output -raw id 2>"$WORK/step5b.log") || [[ -z $cluster_id ]]; then
+    record 5b diagnostics FAIL "terraform output did not give the cluster ID."
+    return 1
+  fi
+  diagnostics_wait_for_rows AKSAuditAdmin "_ResourceId =~ '$cluster_id'" "the diagnostic setting was applied" ""
 }
 
 # Local accounts are off, so Azure must refuse the local administrator

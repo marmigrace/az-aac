@@ -165,9 +165,11 @@ are in `config.sh`, and each can be set in the environment: `LAW_NAME`,
   the command: `az extension add --name application-insights`.
 - **Kits can read the workspace.** `workspace_id` in `lib.sh` prints its resource
   ID. `export_workspace_id` sets `WORKSPACE_ID` for a later change to pass to a
-  module's `diagnostic_settings`. The Key Vault kit uses it, through the example's
-  `log_analytics_workspace_id`, and only reads the workspace. The ID holds the
-  subscription ID, so keep it in a variable and out of logs.
+  module's `diagnostic_settings`. The Key Vault and
+  Kubernetes Service kits use it, through the example's
+  `log_analytics_workspace_id`, and only read the workspace. The ID holds the
+  subscription ID, so keep it in a variable and out of logs. The wait for rows is
+  one function, `diagnostics_wait_for_rows` in `lib.sh`.
 
 It worked when `az monitor log-analytics workspace show --resource-group <LAW_GROUP> --name <LAW_NAME>`
 returns the retention and cap above.
@@ -225,7 +227,7 @@ and logs with real resource IDs. Do not copy them into this repository.
 | 3 | policy-checks | The expected resource types are in the plan, OPA denies nothing and Checkov passes. Otherwise nothing is applied |
 | 4 | apply | The saved plan applies as planned |
 | 5 | as-built | Azure's settings match the requirements in `<service>/as-built.yaml` |
-| 5b | diagnostics | Key Vault only: `AZKVAuditLogs` rows for the vault reach the shared workspace within 15 minutes |
+| 5b | diagnostics | Key Vault and Kubernetes Service only: rows for the resource reach the shared workspace within 15 minutes (`AZKVAuditLogs`, `AKSAuditAdmin`). The other kits have no such step, see [Diagnostics by kit](#diagnostics-by-kit) |
 | 6 | per service | A delete is refused (Event Hubs, Container Registry, Key Vault, managed identity, Log Analytics workspace), a local administrator credential is refused (AKS), or public network access reads Disabled and no firewall rule is listed (PostgreSQL) |
 | 7 | drift | A hand change is caught by plan and as-built, then fixed |
 | 8 | destroy and clean up | Nothing is left behind. For AKS, 8e shows the node group has gone |
@@ -233,6 +235,22 @@ and logs with real resource IDs. Do not copy them into this repository.
 Teardown runs on a normal finish, a failure, Ctrl-C, TERM or HUP, and ignores a
 second signal while it runs. For Event Hubs it first removes the delete lock with
 `lock=null`, because Azure refuses to delete child resources that inherit it.
+
+## Diagnostics by kit
+
+Step 5b proves a resource's logs reach the shared workspace. Azure Monitor's
+supported-logs reference, read 12 December 2026, gives the category for each kit.
+
+| Kit | Category | Table | Status |
+| --- | --- | --- | --- |
+| Key Vault | `AuditEvent` | `AZKVAuditLogs` | Step 5b, proved on 11 December 2026 |
+| Container Registry | `ContainerRegistryLoginEvents` | `ContainerRegistryLoginEvents` | Not wired. See its [evidence](container-registry/evidence-2026-12-12-diagnostics.md) |
+| Kubernetes Service | `kube-audit-admin` | `AKSAuditAdmin` | Wired. PASS, 68 seconds. See its [evidence](kubernetes-service/evidence-2026-12-12-diagnostics.md) |
+| PostgreSQL | `PostgreSQLLogs` | `PGSQLServerLogs` | Not wired. See its [evidence](postgresql-flexible-server/evidence-2026-12-12-diagnostics.md) |
+| Event Hubs | `RuntimeAuditLogs` | `AZMSRuntimeAuditLogs` | Not wired. See its [evidence](event-hubs/evidence-2026-12-12-diagnostics.md) |
+| Virtual Network, Hub-spoke platform | `VMProtectionAlerts` | `AzureDiagnostics` | Not proven. The category records DDoS alerts only, so rows may never arrive. They return when a category that produces rows exists |
+| Managed identity | None | None | Unsupported. Azure Monitor's supported-logs and supported-metrics reference has no page for `Microsoft.ManagedIdentity/userAssignedIdentities`, so there is no category to send. Checked 12 December 2026 |
+| Log Analytics workspace | `Audit` | Not checked | Out of scope here. It has its own ticket |
 
 ## A run was cancelled
 

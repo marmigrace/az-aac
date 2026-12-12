@@ -16,6 +16,11 @@ run's Terraform state holds the registry, and it deletes only that ID. If the
 group holds anything else, it deletes nothing and the run fails. A run does not
 start while the group holds a resource.
 
+The registry example declares an empty remote `backend "azurerm"` block. The test
+has no storage account for state, so its copy of the example drops that block and
+keeps the state in the work directory. The file in the repository is not changed.
+Without this, step 2 stopped at `terraform init` asking for backend settings.
+
 ## Inputs and command
 
 Set up once as the [Azure tests README](../README.md#one-time-setup) says. The
@@ -42,6 +47,12 @@ charged by the day, so check the current price and that teardown passed.
 
 Public network access is off. The test creates no private endpoint, DNS zone or
 role assignment, so nothing can push or pull.
+
+## Diagnostics
+
+This kit has no diagnostics step. A refused sign-in to the private registry is not
+logged, and the kit has no way to make a sign-in that is accepted. See the
+[diagnostics evidence](evidence-2026-12-12-diagnostics.md).
 
 ## What is not checked
 
