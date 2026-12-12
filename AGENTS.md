@@ -46,16 +46,12 @@ Use Terraform for infrastructure. Prefer an
 [Azure Verified Module](https://azure.github.io/Azure-Verified-Modules/) where
 one fits, pinned to an exact version, with the provider that module requires
 (often `azapi`). Use `azurerm` for resources written in this repository. A
-policy check must match the resource types the module creates. Keep
-Terraform
-modules flat beneath `infra/terraform/modules/<domain>/<service>/`. Modules
+policy check must match the resource types the module creates. Keep Terraform modules flat beneath `infra/terraform/modules/<domain>/<service>/`. Modules
 must not call sibling modules. Compose across domains only in
 `infra/terraform/environments/reference-landing-zone/`.
 
 Treat architecture guardrails as a complete lifecycle: each
-`architecture/standards/all-resources/GR-xxx.md` must have a matching Checkov check, OPA
-policy and `*_test.rego` unit tests. It must also have a matching Azure Policy definition. Keep their
-identifiers and intent aligned.
+`architecture/standards/all-resources/GR-xxx.md` must have a matching Checkov check, OPA policy, `*_test.rego` unit tests and Azure Policy definition. Keep their identifiers and intent aligned.
 
 ## Organisation neutral
 
@@ -66,11 +62,8 @@ Mark them as such instead of choosing them.
 
 ## Language and documentation
 
-- Write naturally in plain Australian English for the intended audience. Use
-  clear headings and direct language. Explain necessary jargon and avoid filler.
-- Follow applicable Microsoft guidance across Azure architecture, ADRs,
-  patterns, infrastructure, controls, operations and
-  validation. Base community defaults on that guidance. Where guidance is
+- Write plain Australian English for the intended audience, with clear headings and direct language. Explain necessary jargon and avoid filler.
+- Follow applicable Microsoft guidance across Azure architecture, ADRs, patterns, infrastructure, controls, operations and validation. Base community defaults on that guidance. Where guidance is
   unavailable, conflicting or cannot be verified, record the gap and do not
   present a recommendation as a Microsoft requirement. Document justified
   deviations and their trade-offs.
@@ -101,9 +94,8 @@ file or workflow, read
 
 ## Engineering practices
 
-- Make small, reviewable changes and follow existing repository conventions.
-- Read the relevant context and reuse existing guidance or implementation before
-  adding new tools, dependencies or abstractions.
+- Make small, reviewable changes that follow existing repository conventions.
+- Reuse existing guidance or implementation before adding new tools, dependencies or abstractions.
 - Validate changes with the narrowest relevant repository check. Do not claim a
   check passed unless it was run successfully.
 - Keep secrets, state files, local settings, generated output and environment-

@@ -13,7 +13,7 @@
 
 **Status:** Active. The repository is being built in phases.
 
-An architecture diagram tells you what should exist. It can't tell you whether the platform you deployed still meets the design. This project connects Azure design decisions to numbered requirements. Each requirement leads to a pattern, Terraform, checks on the Terraform plan and an Azure Policy definition. Where a recorded Azure test exists, a deployed requirement is read back and can fail.
+An architecture diagram tells you what should exist. It can't tell you whether the platform you deployed still meets the design, and it won't complain when someone changes a setting by hand on a Friday afternoon. This project connects Azure design decisions to numbered requirements. Each requirement leads to a pattern, Terraform, checks on the Terraform plan and an Azure Policy definition. Where a recorded Azure test exists, a deployed requirement is read back and can fail.
 
 It's for platform engineers and cloud architects who want Azure guardrails they can trace and test, and for reviewers who want to see the evidence behind a design.
 
@@ -21,7 +21,7 @@ It's for platform engineers and cloud architects who want Azure guardrails they 
 
 Start with [Follow one requirement through the chain](#follow-one-requirement-through-the-chain), then pick the path for your role in [Why architecture as code](docs/architecture/why-architecture-as-code.md#start-by-role).
 
-This is an independent open-source project maintained by [Marmi Richardson](https://github.com/marmigrace), a platform architect, in her own time. It isn't connected to any employer or client.
+This is an independent open-source project maintained by [Marmi Richardson](https://github.com/marmigrace), a systems architect, in her own time and on a lot of coffee. It isn't connected to any employer or client.
 
 *Where it's heading:* a reusable library where every Azure resource has a cited standard, a pattern, Terraform and a policy that enforces it at runtime.
 
@@ -39,7 +39,7 @@ This is an independent open-source project maintained by [Marmi Richardson](http
 
 ## Overview
 
-Most Azure guidance stops at a diagram. Someone still has to decide what a "good" Key Vault looks like and write the Terraform. Then they hope nobody changes it by hand. This repository joins those steps up. Every resource standard says what must be true and a pattern shows how to build it. A check then tests it, first in the pull request and again at runtime in Azure Policy once your organisation assigns the definitions.
+Most Azure guidance stops at a diagram. Someone still has to decide what a "good" Key Vault looks like and write the Terraform. Then they hope nobody changes it by hand. This repository joins those steps up: every resource standard says what must be true and a pattern shows how to build it. A check then tests it, first in the pull request and again at runtime in Azure Policy once your organisation assigns the definitions.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/overview-dark.excalidraw.svg">
@@ -95,7 +95,7 @@ and checks it, or that nothing does. It may also link the test or runbook behind
 each automated control does and does not check. `sources_checked` in a document's
 front matter is the date its cited sources were checked. It is not approval.
 
-The repository is being built in phases. Examples have not been verified end to
+Examples have not been verified end to
 end and are not a substitute for service-specific design, security review,
 operational readiness or validation in your own Azure environment.
 
@@ -138,7 +138,7 @@ Terms used on this page:
 | [Runbook](architecture/runbooks/README.md) | How does an operator change it, check it and recover it? | `architecture/runbooks/<service>.md` |
 | [Azure test](infra/tests/azure/README.md) | Does it work in real Azure, and does it match the design? | `infra/tests/azure/<service>/` |
 
-Four things to know:
+Four things to know.
 
 - A reference architecture is advice for people. No script checks it against a
   deployed resource. It states data loss and one-way choices before the design
@@ -239,8 +239,8 @@ identity, because it should not depend on an agent session.
 
 #### The drift lifecycle
 
-Drift is an operations matter, but the outcome is for the repository: the code,
-the standard and Azure end up agreeing again, with a record of why.
+Drift is an operations matter. The outcome is that the code, the standard and
+Azure agree again, with a record of why.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/the-drift-lifecycle-dark.excalidraw.svg">
@@ -262,8 +262,7 @@ the standard and Azure end up agreeing again, with a record of why.
    Azure evidence.
 
 What is not built yet: scheduled drift checks on long-lived deployments and a
-check that flags stale Azure proof. Until
-they exist, the owner of each deployed service runs steps 1 and 2 on a schedule
+check that flags stale Azure proof. Until they exist, the owner of each deployed service runs steps 1 and 2 on a schedule
 that your organisation sets.
 
 ### How a service matures
@@ -295,7 +294,7 @@ One resource is done when all of these exist:
   <img alt="Flow from left to right: an issue, then a branch with one small change, then offline checks (python scripts/check.py), then review by someone other than the author, then the reviewer runs --accept, recorded in scripts/requirements_reviewed.json, then a pull request that closes the issue, then a person merges. If the checks fail, fix and rerun. If the review has findings, fix and review again. Both loops return to the branch." src="./docs/diagrams/how-a-change-gets-in-light.excalidraw.svg">
 </picture>
 
-The scripts cannot tell who reviewed, so the rule rests on people. Only a
+The scripts can't tell who reviewed, so the rule rests on people. Only a
 person approves a source or merges a pull request. Read
 [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) before you write
 or change a document.
@@ -375,4 +374,4 @@ Microsoft icons are subject to their own limited-use terms. See the
 
 ---
 
-<p align="center"><a href="https://github.com/marmigrace"><img src="assets/readme/avatar.png" height="120" alt="Marmi's avatar, a marker caricature"></a><br><sub>Built by <a href="https://github.com/marmigrace">Marmi</a>.</sub></p>
+<p align="center"><a href="https://github.com/marmigrace"><img src="assets/readme/avatar.png" height="120" alt="Marmi's avatar, a marker caricature"></a> <img src="assets/readme/obie-and-yuki.jpg" height="120" alt="Watercolour of Yuki, a cream long-haired dachshund with red speckles, and Obie, a black and tan long-haired dachshund, beside a code review with a pawprint stamp. AI-generated with Gemini."><br><sub>Built by <a href="https://github.com/marmigrace">Marmi</a>. Reviewed by Yuki and Obie, mostly for snacks. Dog illustration AI-generated with Gemini.</sub></p>
