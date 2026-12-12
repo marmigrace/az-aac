@@ -25,14 +25,12 @@ variables {
 run "AFS_STD_001_private_only" {
   command = plan
   assert {
-    condition = (
-      !azurerm_storage_account.this.public_network_access_enabled &&
+    condition = (!azurerm_storage_account.this.public_network_access_enabled &&
       azurerm_storage_account.this.network_rules[0].default_action == "Deny" &&
       one(azurerm_storage_account.this.network_rules[0].bypass) == "None" &&
       length(azurerm_storage_account.this.network_rules[0].ip_rules) == 0 &&
       length(azurerm_storage_account.this.network_rules[0].virtual_network_subnet_ids) == 0 &&
-      !azurerm_storage_account.this.allow_nested_items_to_be_public
-    )
+    !azurerm_storage_account.this.allow_nested_items_to_be_public)
     error_message = "Deny public access and bypass."
   }
 }
@@ -40,13 +38,11 @@ run "AFS_STD_001_private_only" {
 run "AFS_STD_002_file_endpoint" {
   command = plan
   assert {
-    condition = (
-      azurerm_private_endpoint.file.private_service_connection[0].private_connection_resource_id == azurerm_storage_account.this.id &&
+    condition = (azurerm_private_endpoint.file.private_service_connection[0].private_connection_resource_id == azurerm_storage_account.this.id &&
       azurerm_private_endpoint.file.subnet_id == var.private_endpoint_subnet_id &&
       one(azurerm_private_endpoint.file.private_service_connection[0].subresource_names) == "file" &&
       one(azurerm_private_endpoint.file.private_dns_zone_group[0].private_dns_zone_ids) == var.private_dns_zone_id &&
-      !azurerm_private_endpoint.file.private_service_connection[0].is_manual_connection
-    )
+    !azurerm_private_endpoint.file.private_service_connection[0].is_manual_connection)
     error_message = "Use the file service and its matching zone."
   }
 }
@@ -60,13 +56,11 @@ run "AFS_STD_002_wrong_zone" {
 run "AFS_STD_004_kerberos_only" {
   command = plan
   assert {
-    condition = (
-      azurerm_storage_account.this.azure_files_authentication[0].directory_type == "AADDS" &&
+    condition = (azurerm_storage_account.this.azure_files_authentication[0].directory_type == "AADDS" &&
       azurerm_storage_account.this.azure_files_authentication[0].default_share_level_permission == "None" &&
       !azurerm_storage_account.this.shared_access_key_enabled &&
       one(azurerm_storage_account.this.share_properties[0].smb[0].authentication_types) == "Kerberos" &&
-      one(azurerm_storage_account.this.share_properties[0].smb[0].kerberos_ticket_encryption_type) == "AES-256"
-    )
+    one(azurerm_storage_account.this.share_properties[0].smb[0].kerberos_ticket_encryption_type) == "AES-256")
     error_message = "Keep Kerberos and explicit grants only."
   }
 }
@@ -74,12 +68,10 @@ run "AFS_STD_004_kerberos_only" {
 run "AFS_STD_006_encrypted_sessions" {
   command = plan
   assert {
-    condition = (
-      azurerm_storage_account.this.https_traffic_only_enabled &&
+    condition = (azurerm_storage_account.this.https_traffic_only_enabled &&
       azurerm_storage_account.this.min_tls_version == "TLS1_2" &&
       one(azurerm_storage_account.this.share_properties[0].smb[0].versions) == "SMB3.1.1" &&
-      azurerm_storage_account.this.share_properties[0].smb[0].channel_encryption_type == toset(["AES-128-GCM", "AES-256-GCM"])
-    )
+    azurerm_storage_account.this.share_properties[0].smb[0].channel_encryption_type == toset(["AES-128-GCM", "AES-256-GCM"]))
     error_message = "Keep secure transfer and approved SMB channel ciphers."
   }
 }
@@ -87,11 +79,9 @@ run "AFS_STD_006_encrypted_sessions" {
 run "AFS_STD_008_zonal" {
   command = plan
   assert {
-    condition = (
-      azurerm_storage_account.this.account_tier == "Standard" &&
+    condition = (azurerm_storage_account.this.account_tier == "Standard" &&
       azurerm_storage_account.this.account_kind == "StorageV2" &&
-      azurerm_storage_account.this.account_replication_type == "ZRS"
-    )
+    azurerm_storage_account.this.account_replication_type == "ZRS")
     error_message = "Keep classic Standard ZRS."
   }
 }
@@ -129,10 +119,8 @@ run "AFS_STD_009_long_retention" {
 run "AFS_STD_009_account_lock" {
   command = plan
   assert {
-    condition = (
-      azurerm_management_lock.account.lock_level == "CanNotDelete" &&
-      azurerm_management_lock.account.scope == azurerm_storage_account.this.id
-    )
+    condition = (azurerm_management_lock.account.lock_level == "CanNotDelete" &&
+    azurerm_management_lock.account.scope == azurerm_storage_account.this.id)
     error_message = "Protect the storage account against management-plane deletion."
   }
 }
@@ -140,11 +128,9 @@ run "AFS_STD_009_account_lock" {
 run "AFS_STD_014_access_log_source" {
   command = plan
   assert {
-    condition = (
-      azurerm_monitor_diagnostic_setting.file.target_resource_id == "${azurerm_storage_account.this.id}/fileServices/default" &&
+    condition = (azurerm_monitor_diagnostic_setting.file.target_resource_id == "${azurerm_storage_account.this.id}/fileServices/default" &&
       azurerm_monitor_diagnostic_setting.file.log_analytics_workspace_id == var.log_analytics_workspace_id &&
-      toset([for log in azurerm_monitor_diagnostic_setting.file.enabled_log : log.category]) == toset(["StorageRead", "StorageWrite", "StorageDelete"])
-    )
+    toset([for log in azurerm_monitor_diagnostic_setting.file.enabled_log : log.category]) == toset(["StorageRead", "StorageWrite", "StorageDelete"]))
     error_message = "Emit file service logs. Access change alerts need separate coverage."
   }
 }
@@ -152,11 +138,9 @@ run "AFS_STD_014_access_log_source" {
 run "AFS_STD_016_smb" {
   command = plan
   assert {
-    condition = (
-      azurerm_storage_share.this.storage_account_id == azurerm_storage_account.this.id &&
+    condition = (azurerm_storage_share.this.storage_account_id == azurerm_storage_account.this.id &&
       azurerm_storage_share.this.enabled_protocol == "SMB" &&
-      azurerm_storage_share.this.name == var.share_name
-    )
+    azurerm_storage_share.this.name == var.share_name)
     error_message = "Use one named SMB share."
   }
 }

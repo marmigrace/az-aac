@@ -36,10 +36,8 @@ run "APIM_STD_001_refuse_production" {
 run "APIM_STD_002_internal_gateway" {
   command = plan
   assert {
-    condition = (
-      azurerm_api_management.this.virtual_network_type == "Internal" &&
-      azurerm_api_management.this.virtual_network_configuration[0].subnet_id == var.subnet_id
-    )
+    condition = (azurerm_api_management.this.virtual_network_type == "Internal" &&
+    azurerm_api_management.this.virtual_network_configuration[0].subnet_id == var.subnet_id)
     error_message = "Keep the gateway on the supplied internal subnet."
   }
 }
@@ -61,11 +59,9 @@ run "APIM_STD_004_gateway_identity" {
 run "APIM_STD_006_protocols_and_ciphers" {
   command = plan
   assert {
-    condition = (
-      alltrue([for k, v in azurerm_api_management.this.security[0] : v == false if endswith(k, "_enabled")]) &&
+    condition = (alltrue([for k, v in azurerm_api_management.this.security[0] : v == false if endswith(k, "_enabled")]) &&
       !azurerm_api_management.this.security[0].frontend_tls11_enabled &&
-      !azurerm_api_management.this.security[0].backend_tls11_enabled
-    )
+    !azurerm_api_management.this.security[0].backend_tls11_enabled)
     error_message = "Disable all legacy options on both sides of the gateway."
   }
 }
@@ -73,12 +69,10 @@ run "APIM_STD_006_protocols_and_ciphers" {
 run "APIM_STD_007_gateway_logs" {
   command = plan
   assert {
-    condition = (
-      azurerm_monitor_diagnostic_setting.gateway.target_resource_id == azurerm_api_management.this.id &&
+    condition = (azurerm_monitor_diagnostic_setting.gateway.target_resource_id == azurerm_api_management.this.id &&
       azurerm_monitor_diagnostic_setting.gateway.log_analytics_workspace_id == var.log_analytics_workspace_id &&
       one(azurerm_monitor_diagnostic_setting.gateway.enabled_log).category == "GatewayLogs" &&
-      azurerm_monitor_diagnostic_setting.gateway.log_analytics_destination_type == "Dedicated"
-    )
+    azurerm_monitor_diagnostic_setting.gateway.log_analytics_destination_type == "Dedicated")
     error_message = "Route gateway logs to the agreed workspace."
   }
 }
@@ -106,11 +100,9 @@ run "APIM_STD_011_blank_owner" {
 run "APIM_STD_012_restrict_management" {
   command = plan
   assert {
-    condition = (
-      !azurerm_api_management.this.tenant_access[0].enabled &&
+    condition = (!azurerm_api_management.this.tenant_access[0].enabled &&
       !azurerm_api_management.this.sign_up[0].enabled &&
-      azurerm_api_management.this.sign_in[0].enabled
-    )
+    azurerm_api_management.this.sign_in[0].enabled)
     error_message = "Block direct management and sign-up and require redirection to sign in."
   }
 }
