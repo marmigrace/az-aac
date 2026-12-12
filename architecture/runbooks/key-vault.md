@@ -407,6 +407,19 @@ If you built your own secondary vault, fail the application over to it by your
 own procedure. This repository does not design one. Do not plan targets around
 Microsoft-triggered failover.
 
+### Check recovery targets before release
+
+When to use this: before a workload that depends on the vault goes live, and
+when its recovery targets change.
+
+1. Have the workload owner record the agreed recovery time and recovery point
+   for the vault (KV-REQ-012). Expected: both targets are written in the
+   workload record. If not, do not release.
+2. Compare the targets with Microsoft-managed failover: several hours without
+   the vault, recent changes lost, and a read-only vault afterwards. Expected:
+   the targets accept all three. If not, design and test a secondary vault
+   before release. This repository does not provide that design.
+
 ## Secret compromise
 
 1. Raise a security incident.
