@@ -162,42 +162,70 @@ and revisions. Links and IDs do not prove enforcement or approval.
 
 ### Topology and flows
 
-Context and allocation-flow view, for platform and finance architects. Version
-0.1, 2026-12-08, guidance maturity, owner unassigned. A separate editable
-`.mmd` source, a deployment view and a visual inspection are missing. Add the
-deployment view when scopes and placement are agreed. The view shows
-recommendations, not deployed components. It marks the two trust boundaries to
-assess and the export's managed identity. The identity of the separate
-allocation process is not defined.
+**Cost Management logical and allocation view.** Guidance, 12 December 2026. [Editable source](../../diagrams/azure-cost-management-allocation-platform-logical.mmd). Visual inspection remains open.
 
 ```mermaid
 flowchart LR
   subgraph azure["Azure billing and resource scopes"]
-    data["External: cost and usage data"]
-    cm["Recommended: Cost Management budgets, exports, tag inheritance, allocation rules"]
+    data["Cost and usage records"]
+    cm["Microsoft Cost Management"]
+    invoice["Billing invoice"]
   end
-  operators["Operators"]
-  reviewers["Authorised reviewers"]
-  responders["Alert responders"]
-  subgraph protected["Protected data boundary"]
-    store["Recommended: operator-provided storage account"]
-    process["Optional: separate allocation process"]
+  operators["Authorised FinOps operators"]
+  responders["Budget responders"]
+  subgraph protected["Protected reporting boundary"]
+    raw["Original exports and manifests"]
+    process["Validate complete run and reconcile"]
+    allocate["Optional: approved internal allocation"]
+    publish["Approved reporting dataset"]
   end
-  rules["External: approved ownership details and rules"]
-  identity["Export system-assigned managed identity, for firewalled storage"]
-  finance["External: finance system and consumers"]
-
-  data --> cm
-  operators -->|"configure, with billing or Azure role"| cm
-  reviewers -->|"view cost, with billing or Azure role"| cm
-  cm -->|"budget alerts"| responders
-  cm -->|"scheduled export (trust boundary: billing to reporting)"| store
-  cm -.->|"uses"| identity
-  identity -.->|"Storage Blob Data Contributor on container"| store
-  store -->|"cost records"| process
-  rules --> process
-  process -->|"reports to reconcile (trust boundary: reporting to finance)"| finance
+  rules["Versioned ownership and allocation rules"]
+  finance["Finance and authorised consumers"]
+  data -->|"cost and usage"| cm
+  operators -->|"configure scope, budget and exports"| cm
+  cm -->|"budget notifications"| responders
+  cm -->|"scheduled export"| raw
+  raw -->|"one complete run per scope and period"| process
+  invoice -->|"reconcile actual charges"| process
+  rules -->|"approved mapping and version"| process
+  process -.->|"optional chargeback adjustment"| allocate
+  allocate -.->|"allocated view"| publish
+  process -->|"reconciled source view"| publish
+  publish -->|"reports and exceptions"| finance
 ```
+
+Native Cost Management reporting, the invoice and internal allocations are separate records. The protected reporting process validates the complete export and keeps the original cost data distinct from any adjusted view. Dashed paths are optional.
+
+**Cost reporting deployment view.** Guidance, 12 December 2026. [Editable source](../../diagrams/azure-cost-management-allocation-platform-deployment.mmd). Visual inspection remains open.
+
+```mermaid
+flowchart TB
+  subgraph billing["Agreement-specific billing scope"]
+    invoice["Invoice and actual charges"]
+    export["Supported cost export"]
+  end
+  subgraph subscription["Reporting subscription"]
+    subgraph storage["Protected storage boundary"]
+      raw["Raw export partitions and manifest"]
+      history["Retained validated snapshots"]
+    end
+    processor["Reporting workload: not built"]
+    reports["Approved reporting dataset: not built"]
+    id["Export managed identity where supported"]
+  end
+  finance["External: finance and report readers"]
+  alert["External: budget responder"]
+  export -->|"deliver complete export run"| raw
+  id -.->|"scoped write grant for firewalled destination"| raw
+  raw -->|"validate schema, partition counts and scope"| processor
+  processor -->|"retain approved source snapshot"| history
+  invoice -->|"reconcile actual charges"| processor
+  processor -->|"publish separate actual and allocated views"| reports
+  reports -->|"authorised reads"| finance
+  export -.->|"monitor export health separately"| alert
+```
+
+The supported billing scope exports to a controlled reporting subscription. The workload, identity permissions, storage network requirements, reconciliation and publication must be designed and tested separately. The export service is not a private endpoint client in the reporting subnet.
 
 Text view:
 
@@ -236,7 +264,12 @@ that automation.
   MCA, and can take up to 72 hours for pay-as-you-go (COST-SRC-006).
 - Budgets are evaluated every 24 hours. Email normally follows within an hour of
   the evaluation (COST-SRC-007).
-- Budgets evaluate actual cost, not amortised cost (COST-SRC-007).
+- Budgets can alert on actual or forecasted cost based on actual-cost data,
+  not amortised cost (COST-SRC-007). Set both thresholds where supported.
+  Budget notifications are not admission controls. Use separate approved
+  capacity limits, quotas and cost safeguards. If automation is selected,
+  test the responder identity, allowed actions and unintended interruption
+  before permitting any shutdown or resource change.
 - An expired budget is deleted automatically (COST-SRC-007).
 - Subscriptions in a budget scope must use one currency, or you may miss alerts.
   An MCA billing account budget is evaluated in US dollars, except in some
@@ -349,7 +382,10 @@ The invoice is the final record. When you match Cost Management data to it:
   non-MCA accounts (COST-SRC-004, COST-SRC-006).
 - Use actual cost. Amortised cost does not match the invoice (COST-SRC-009).
 - Filter out allocation rows, using the `costAllocationRuleName` column
-  (COST-SRC-005).
+  (COST-SRC-005). Keep actual invoice reconciliation separate from allocated
+  or amortised showback. Verify the sum of allocations and unallocated amounts
+  against the original applicable dataset. Do not add actual and amortised
+  totals together or treat a change in chargeback as a change to the invoice.
 - Check your offer. History for credit-based and pay-in-advance offers might not
   match the invoice (COST-SRC-006).
 
@@ -369,7 +405,10 @@ Allocation rule limits (COST-SRC-005):
 - They do not support purchases, including reservations and savings plans.
 - They do not change the invoice or billing responsibility.
 - Percentages stay fixed until you edit the rule. Rules run in creation order
-  and can take up to 24 hours.
+  and can take up to 24 hours. A later rule can have no remaining source cost
+  after an earlier rule allocates it. Test overlapping source and target rules
+  using representative cost records and check the unallocated balance. Retain
+  the rule order and effective-date record for each reporting period.
 - The Cost Management Power BI app, the Power BI Desktop connector and the Usage
   Details API do not support allocation data.
 - A target with no cost receives none.
@@ -385,7 +424,11 @@ Tag inheritance limits (COST-SRC-008):
 - A resource's own tag wins by default. You can choose the inherited tag
   instead.
 - Purchases, and resources that do not emit usage at subscription scope, do not
-  get subscription tags.
+  get subscription tags. Keep an explicit unallocated category for those costs.
+  Store the approved mapping and retained source records with the reporting
+  period. Tag inheritance changes the current month's usage records, so a
+  rerun can change an already distributed report. Do not treat cost tags as
+  proof that an Azure resource satisfies GR-003.
 
 ## Security and threat model
 
@@ -490,7 +533,15 @@ Recovery facts for exports (COST-SRC-010):
 - Reservation recommendations give only the current snapshot.
 - A daily export created on days 1 to 5 of a month does not produce the previous
   month.
-- Large exports are split into files. Use `manifest.json` to read all of them.
+- The current export experience partitions data by default and provides a
+  manifest for each run. Do not guess file names or ingest all runs in one month
+  as if they were incremental data. Read the manifest, check the expected
+  partitions, byte and row counts, period, data version and scope, then publish
+  only a complete validated run. A missing or partial run is a reporting
+  incident, not zero spend. Retain previously reconciled snapshots separately
+  from overwrite-enabled delivery folders. Preserve null subscription IDs for
+  unused commitments and rounding adjustments and allocate them only under an
+  approved rule (COST-SRC-010).
 
 ## Deployment and guardrails
 

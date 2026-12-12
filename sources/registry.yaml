@@ -3396,9 +3396,22 @@ candidates:
   - url: "https://learn.microsoft.com/azure/governance/policy/concepts/effect-deny"
     cited_in:
       - architecture/reference-architectures/governance/azure-policy-governance-platform.md
+  - url: "https://learn.microsoft.com/azure/governance/policy/concepts/enrollment-structure"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/reference-architectures/governance/azure-policy-governance-platform.md
+  - url: "https://learn.microsoft.com/azure/governance/policy/concepts/effect-deny-action"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/reference-architectures/governance/azure-policy-governance-platform.md
+  - url: "https://learn.microsoft.com/azure/governance/policy/concepts/effect-modify"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/reference-architectures/governance/azure-policy-governance-platform.md
   - url: "https://learn.microsoft.com/azure/governance/policy/concepts/exemption-structure"
     cited_in:
       - architecture/reference-architectures/governance/azure-policy-governance-platform.md
+      - architecture/reference-architectures/governance/management-groups-subscriptions-platform.md
   - url: "https://learn.microsoft.com/azure/governance/policy/how-to/get-compliance-data"
     cited_in:
       - architecture/reference-architectures/governance/azure-policy-governance-platform.md

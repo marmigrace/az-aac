@@ -1,0 +1,24 @@
+flowchart TB
+  subgraph billing["Agreement-specific billing scope"]
+    invoice["Invoice and actual charges"]
+    export["Supported cost export"]
+  end
+  subgraph subscription["Reporting subscription"]
+    subgraph storage["Protected storage boundary"]
+      raw["Raw export partitions and manifest"]
+      history["Retained validated snapshots"]
+    end
+    processor["Reporting workload: not built"]
+    reports["Approved reporting dataset: not built"]
+    id["Export managed identity where supported"]
+  end
+  finance["External: finance and report readers"]
+  alert["External: budget responder"]
+  export -->|"deliver complete export run"| raw
+  id -.->|"scoped write grant for firewalled destination"| raw
+  raw -->|"validate schema, partition counts and scope"| processor
+  processor -->|"retain approved source snapshot"| history
+  invoice -->|"reconcile actual charges"| processor
+  processor -->|"publish separate actual and allocated views"| reports
+  reports -->|"authorised reads"| finance
+  export -.->|"monitor export health separately"| alert

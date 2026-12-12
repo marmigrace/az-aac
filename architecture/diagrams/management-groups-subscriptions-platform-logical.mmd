@@ -2,6 +2,7 @@ flowchart TB
   requester["External: workload team"]
   operators["External: platform operators and deployment pipeline"]
   entra["External: Microsoft Entra ID"]
+  gate["Reviewed placement, inherited access and policy gate"]
   subgraph tenant["Trust boundary: one Microsoft Entra directory"]
     root["Root management group"]
     top["Recommended: intermediate root"]
@@ -14,8 +15,9 @@ flowchart TB
   logs["External: log store and alerts"]
 
   requester -->|"subscription request"| operators
-  operators -->|"hierarchy and subscription changes"| root
-  entra -.->|"authentication"| operators
+  operators -->|"propose hierarchy and subscription changes"| gate
+  gate -->|"approve tested placement"| root
+  entra -->|"authenticate"| operators
   root -->|"inheritance"| top
   top -->|"inheritance"| platform
   top -->|"inheritance"| zones
