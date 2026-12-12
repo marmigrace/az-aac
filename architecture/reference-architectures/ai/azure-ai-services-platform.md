@@ -105,7 +105,11 @@ The platform team therefore:
    ([instant access](https://learn.microsoft.com/azure/foundry/concepts/instant-models)).
 
 Whether model router Auto can be called on an account with no project is
-unverified (AIS-OPEN-020). The account `kind` values on each side, and a role or
+unverified (AIS-OPEN-020). Test denied project creation, deployment creation,
+instant model calls and Auto on the selected account kind and API. Do not infer
+that a deployment inventory proves the boundary. If Content Understanding
+requires a foundation model deployment or project, apply the Foundry design to
+the model-enabled dependency and assess its identity, residency and cost. The account `kind` values on each side, and a role or
 policy that enforces the rule, are unverified (AIS-OPEN-010). Until they are
 verified, the check is manual.
 
@@ -252,7 +256,7 @@ Logical view, version 0.4, 2026-12-08, guidance maturity, owner unverified. It
 answers how an application reaches an account and what the account depends on.
 Editable source:
 [azure-ai-services-platform-logical.mmd](../../diagrams/azure-ai-services-platform-logical.mmd).
-Solid arrows are primary flows. Dotted arrows are lookups or optional flows. The
+Solid arrows show required flows in this view. Dashed arrows are optional. The
 diagram has not been rendered or visually inspected, and shows no deployed
 component.
 
@@ -272,7 +276,7 @@ flowchart LR
   logs["Recommended: monitoring destination"]
   data["Optional: customer storage for training and input data"]
 
-  app -.->|"resolve endpoint name"| dns
+  app -->|"resolve endpoint name"| dns
   app -->|"get token"| entra
   app -->|"content to analyse"| pe
   pe -->|"private connection"| account
@@ -292,6 +296,18 @@ Text view:
 A key vault is involved only where you choose customer-managed keys. Customer
 storage is involved only where an API reads training or input data from it.
 Sharing one account between consumers is not isolation between them.
+
+### Deployment paths
+
+This view shows the private API route for an eligible client, independent account management and optional training or input data access. Authentication and outbound support must be verified for each API.
+
+![Foundry Tools access and boundaries. This view shows the private API route for an eligible client, independent account management and optional training or input data access. Authentication and outbound support must be verified for each API.](../../diagrams/azure-ai-services-platform-deployment.drawio.svg)
+
+The managed account remains outside the client subnet. Choose API-specific endpoints and keyless authentication where supported. If foundation models or projects are required, assess those dependencies under the Microsoft Foundry design. A lack of deployments alone does not prove no model use.
+
+[Editable Draw.io source](../../diagrams/azure-ai-services-platform-deployment.drawio). This is guidance,
+not evidence of deployment. Actual visual inspection and configuration
+validation remain open.
 
 ### Components, standards and interfaces
 
@@ -344,8 +360,12 @@ These are recommendations, not accepted decisions or Microsoft requirements.
 
 #### Speech clients
 
-**Default:** for a Speech client without a private endpoint, keep keys under a
-recorded exception until a test shows Microsoft Entra ID works.
+**Default:** do not enable key-based access as a standing exception for Speech.
+Validate the chosen SDK, method, endpoint and network with a synthetic resource
+before changing production. Where keyless authentication cannot be supported,
+block the variant or obtain a scoped, time-limited exception from the security
+owner. Check ConversationTranslator separately. The custom subdomain choice
+cannot be reversed on that resource.
 
 Microsoft's pages do not agree clearly for this case (AIS-OPEN-005):
 

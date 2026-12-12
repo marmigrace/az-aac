@@ -1,0 +1,28 @@
+flowchart LR
+  user["External: requesting user"]
+  app["External: trusted query application"]
+  entra["External: Microsoft Entra ID"]
+  subgraph search["Search service trust boundary"]
+    query["Search query interface"]
+    index["Index and permission metadata"]
+    indexer["Optional: indexer"]
+    kb["Optional: knowledge base"]
+  end
+  source["External: source data"]
+  models["Optional: model and skill endpoints"]
+  remote["Optional: remote knowledge source"]
+  ops["External: operator"]
+  logs["External: approved monitoring"]
+  user -->|"Request with user identity"| app
+  app -->|"Obtain Search token"| entra
+  app -->|"Query and delegated user token"| query
+  query -->|"Evaluate supported permissions"| index
+  source -.->|"Trusted push ingestion if selected"| index
+  indexer -.->|"Pull from source if selected"| source
+  indexer -.->|"Populate index and permissions"| index
+  app -.->|"Retrieve if selected"| kb
+  kb -.->|"Query indexed content"| index
+  kb -.->|"Call approved model"| models
+  kb -.->|"Retrieve from approved remote source"| remote
+  ops -->|"Manage definitions and access"| search
+  query -->|"Approved metadata"| logs

@@ -13,7 +13,7 @@ flowchart LR
   logs["Recommended: monitoring destination"]
   data["Optional: customer storage for training and input data"]
 
-  app -.->|"resolve endpoint name"| dns
+  app -->|"resolve endpoint name"| dns
   app -->|"get token"| entra
   app -->|"content to analyse"| pe
   pe -->|"private connection"| account

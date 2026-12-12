@@ -143,7 +143,9 @@ architecture guardrail in this repository.
 ### Topology and flows
 
 This logical view shows the recommended request path. It does not show a
-deployed system, a region or network placement.
+deployed system, a region or network placement. Guidance, 2026-12-12,
+owner unassigned. Editable source:
+[azure-ai-gateway-platform-logical.mmd](../../diagrams/azure-ai-gateway-platform-logical.mmd).
 
 ```mermaid
 flowchart LR
@@ -176,8 +178,20 @@ supported policies, streaming behaviour and provider integration are
 unverified. Nothing here says these features are configured or available
 everywhere.
 
-A context view, a data classification view and rendered diagram files are still
-missing ([AIG-O05](#open-items)).
+See the focused deployment paths below. Full data classification, actual
+visual inspection and configuration evidence remain open ([AIG-O05](#open-items)).
+
+### Deployment paths
+
+This view shows a candidate private ingress and approved provider route, separate from administrative changes and operational metering. Network support is tier- and provider-specific.
+
+![AI gateway enforcement paths. This view shows a candidate private ingress and approved provider route, separate from administrative changes and operational metering. Network support is tier- and provider-specific.](../../diagrams/azure-ai-gateway-platform-deployment.drawio.svg)
+
+Authenticate the consumer and derive its counter key at the gateway. Provider-side permissions and network rules deny bypass. Do not silently substitute a model or fall back to a different data boundary. Provider usage remains the billing reference.
+
+[Editable Draw.io source](../../diagrams/azure-ai-gateway-platform-deployment.drawio). This is guidance,
+not evidence of deployment. Actual visual inspection and configuration
+validation remain open.
 
 ### Components, standards and interfaces
 
@@ -241,6 +255,12 @@ can bypass all of them. For each provider served by the gateway:
   these.
 
 Test that a direct call fails ([acceptance checks](#acceptance-checks)).
+Include alternate project and provider endpoints, instant model names, Auto,
+and unapproved header-selected guardrails. Restrict routes and forwarded
+headers to the reviewed API contract. A gateway policy only governs traffic
+that actually traverses that policy. Keep the provider-side controls in the
+[Foundry design](microsoft-foundry-platform.md) and the delegated-user access
+contract in the [Search design](azure-ai-search-platform.md).
 Approved direct access is an exception, recorded as described below.
 
 ### AI-specific controls
@@ -253,7 +273,7 @@ policy or tier implements them.
 | Provider and model routing | Allow only reviewed destinations and API versions. Test unsupported versions, provider errors, timeouts and any fallback before enabling it. Check data transfer and model equivalence separately. |
 | Token and request usage | Set up per-consumer attribution and a budget response. Compare gateway measurements with provider records. Test concurrent requests, estimated against actual usage, and streaming before relying on any limit. |
 | Content and telemetry | Default to minimal operational metadata, not prompt or response capture. The data owner must approve any content logging, access, retention and deletion. Check failure paths and debugging as well as normal operation. |
-| Caching and safety | Treat caching as optional until tenant isolation, semantic equivalence, staleness and data retention are assessed. Content filtering or safety integration needs separate support and effectiveness evidence. Consumers remain accountable for safe use. |
+| Caching and safety | Treat caching as optional until tenant isolation, authorisation context, model and version, semantic equivalence, staleness and data retention are assessed. Test that a consumer cannot receive another consumer's cached content. Content filtering or safety integration needs separate support and effectiveness evidence. Consumers remain accountable for safe use. |
 
 ### Documented behaviour that limits these controls
 
@@ -267,7 +287,14 @@ policy or tier implements them.
 - Streaming estimates both prompt and completion tokens, even when
   `estimate-prompt-tokens` is false. Compare streamed requests with provider
   usage records before using gateway totals to allocate costs.
-- Concurrent calls can temporarily exceed the limit.
+- Concurrent calls can temporarily exceed the limit. The count includes input
+  and output tokens. Estimation can overcount image inputs. Fixed quota windows
+  start on the corresponding UTC boundary. The remaining-quota value can be
+  missing or optimistic. A rate breach returns 429, a quota breach returns 403
+  (AIG-S05).
+- Derive the counter key from a trusted, authenticated consumer identity or
+  subscription, not a caller-selected header. Test shared keys, distinct keys,
+  spoofed attribution and concurrent requests across each reachable gateway.
 - The policy page does not list the Consumption tier as applicable.
 - The policy works with these API schemas: OpenAI Chat Completions or Responses,
   Anthropic Messages and Google Vertex AI. Anthropic Messages is currently

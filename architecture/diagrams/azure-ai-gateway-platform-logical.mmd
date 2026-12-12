@@ -1,0 +1,15 @@
+flowchart LR
+    consumer["Consumer application (external)"]
+    operator["Gateway operator"]
+    identity["Enterprise identity (external)"]
+    subgraph apim["API Management: gateway boundary"]
+        profile["AI control profile (recommended)"]
+    end
+    provider["Model provider endpoint (separately owned)"]
+    monitor["Enterprise monitoring (external)"]
+
+    consumer -->|"1. Model request"| profile
+    consumer -->|"Request token"| identity
+    profile -->|"2. Call as gateway identity"| provider
+    operator -->|"Configure routing"| profile
+    profile -->|"Permitted signals only"| monitor
