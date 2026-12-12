@@ -1,0 +1,124 @@
+TAP version 13
+# Subtest: successful batch registers and verifies all commands
+ok 1 - successful batch registers and verifies all commands
+  ---
+  duration_ms: 5.50925
+  type: 'test'
+  ...
+# Subtest: duplicate or oversized batch fails before agents
+ok 2 - duplicate or oversized batch fails before agents
+  ---
+  duration_ms: 1.300702
+  type: 'test'
+  ...
+# Subtest: register false returns provisional handoff, not completion
+ok 3 - register false returns provisional handoff, not completion
+  ---
+  duration_ms: 1.918054
+  type: 'test'
+  ...
+# Subtest: unapproved no-standard disposition cannot pass
+ok 4 - unapproved no-standard disposition cannot pass
+  ---
+  duration_ms: 0.692064
+  type: 'test'
+  ...
+# Subtest: explicit approved disposition must be recorded
+ok 5 - explicit approved disposition must be recorded
+  ---
+  duration_ms: 0.813006
+  type: 'test'
+  ...
+# Subtest: scope slug collision blocks all authoring
+ok 6 - scope slug collision blocks all authoring
+  ---
+  duration_ms: 0.749821
+  type: 'test'
+  ...
+# Subtest: inaccessible research blocks the resource
+ok 7 - inaccessible research blocks the resource
+  ---
+  duration_ms: 0.732945
+  type: 'test'
+  ...
+# Subtest: unverified author claim blocks even if ok true
+ok 8 - unverified author claim blocks even if ok true
+  ---
+  duration_ms: 0.869421
+  type: 'test'
+  ...
+# Subtest: missing reviewer is not a passing review
+ok 9 - missing reviewer is not a passing review
+  ---
+  duration_ms: 0.995812
+  type: 'test'
+  ...
+# Subtest: findings require repair and fresh full review
+ok 10 - findings require repair and fresh full review
+  ---
+  duration_ms: 1.179109
+  type: 'test'
+  ...
+# Subtest: unresolved findings after repair block registration
+ok 11 - unresolved findings after repair block registration
+  ---
+  duration_ms: 1.815088
+  type: 'test'
+  ...
+# Subtest: one exact provisional index diagnostic is accepted only pending final full check
+ok 12 - one exact provisional index diagnostic is accepted only pending final full check
+  ---
+  duration_ms: 1.12016
+  type: 'test'
+  ...
+# Subtest: unexpected validation errors block
+ok 13 - unexpected validation errors block
+  ---
+  duration_ms: 0.703502
+  type: 'test'
+  ...
+# Subtest: missing registrar response cannot complete
+ok 14 - missing registrar response cannot complete
+  ---
+  duration_ms: 0.970394
+  type: 'test'
+  ...
+# Subtest: missing registrar command result cannot complete
+ok 15 - missing registrar command result cannot complete
+  ---
+  duration_ms: 0.786637
+  type: 'test'
+  ...
+# Subtest: skipped applicable offline checks cannot complete
+ok 16 - skipped applicable offline checks cannot complete
+  ---
+  duration_ms: 1.078156
+  type: 'test'
+  ...
+# Subtest: failed resource blocks otherwise verified sibling from registration
+ok 17 - failed resource blocks otherwise verified sibling from registration
+  ---
+  duration_ms: 0.880689
+  type: 'test'
+  ...
+# Subtest: unchanged existing candidate may pass without gratuitous edits
+ok 18 - unchanged existing candidate may pass without gratuitous edits
+  ---
+  duration_ms: 0.84883
+  type: 'test'
+  ...
+# Subtest: malformed command records cannot complete
+ok 19 - malformed command records cannot complete
+  ---
+  duration_ms: 0.9679
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 85.03395
