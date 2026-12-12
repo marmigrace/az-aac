@@ -442,6 +442,23 @@ flow logging is enabled on the ExpressRoute gateway subnet. Record them at the
 VM's subnet or network interface instead [VFL]. Capturing traffic at private
 endpoint network interfaces is not currently supported [VFL].
 
+#### Choose evidence for the path
+
+An empty log cannot distinguish a quiet network from a blind spot. Send a
+known request with a timestamp. Match the source, destination and result
+across the signals available for that path.
+
+| Path or workload | Gap in virtual network flow logs | Evidence to collect instead |
+| --- | --- | --- |
+| Private endpoint | No capture on the endpoint network interface. Version 5 Private Link Service context applies at the provider backend only [VFL]. | Check client DNS, the connection from the source and destination service diagnostics. |
+| ExpressRoute | Logging only at the gateway subnet misses FastPath and outbound VM flows [VFL]. | Capture at a supported source subnet or VM interface and compare with the receiving application's records. |
+| Unsupported managed workload | A missing flow cannot establish that access was denied. | Match application dependency telemetry with service logs and any firewall actually on the route. |
+| Application request over an established connection | Connection evidence alone cannot establish that a request succeeded. | Correlate a request ID with the application result and dependency logs. |
+
+If the expected signal is absent, record the observation gap and leave the
+result unresolved. Repeat with a known denied request before relying on the
+monitoring design.
+
 ### Check that flow records arrive
 
 The operations owner (recommended) checks arrival after setup, after any change

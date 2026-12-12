@@ -145,10 +145,12 @@ deployment.
 
 ### Built baseline
 
+Here, built means the configuration defined in Terraform. The test record covers a particular run.
+
 The repository's code differs from the recommended starting point. The
 [module](../../../infra/terraform/modules/containers/kubernetes-service/README.md)
 builds an AKS **Standard mode** cluster (`Base` SKU, `Standard` tier), not
-Automatic. It has not been deployed.
+Automatic. The recorded Azure test covers the test kit configuration only.
 
 | Area | Baseline |
 | --- | --- |
@@ -201,10 +203,9 @@ Roles used in this document. Named people are an input from your organisation.
 
 ## Requirements and traceability
 
-The request is not a versioned requirements record. These are design
-requirements and existing repository guardrail requirements, not invented
-organisational targets. "Input" marks a value the adopting organisation
-supplies. A bare number such as 002 means AKS-REQ-002:
+The IDs below describe the design and the repository guardrails. The
+adopting organisation supplies the values marked as inputs. A short ID such
+as 002 refers to AKS-REQ-002.
 
 001 consumer service, 002 network paths, 003 data and identity, 004 cost tags,
 005 recovery and operations, 006 capacity, performance and cost, 007 image
@@ -345,71 +346,52 @@ sources.
 
 ### Automatic variant: recommended service design
 
-The compute selection guide (SRC-005) names AKS Automatic as the Kubernetes
-exception candidate, subject to architecture justification. This subsection
-expands AKS-DEC-001. It does not approve that exception or establish a supported
-service. It also draws on SRC-002, SRC-004 and SRC-006. Windows node pools need
-AKS Standard (SRC-004). The
-[pattern](../../patterns/containers/private-aks.md#aks-automatic-and-why-this-pattern-does-not-use-it)
-summarises the Automatic behaviour cited from Microsoft Learn. Behaviour,
-restrictions, region, versions and limits stated only in this subsection are
-**unverified**. Request evidence verification before you select a variant.
+Start with Automatic when its managed defaults fit. Choose Standard when
+the workload needs control that Automatic cannot provide, such as Windows
+node pools. The repository supplies Terraform for the Standard configuration
+only. The [Microsoft comparison](https://learn.microsoft.com/en-us/azure/aks/intro-aks-automatic)
+describes the product defaults. The table distinguishes those defaults from
+this repository's choices.
 
-| Area and requirements | Recommended response and acceptance gap |
-| --- | --- |
-| Compatibility (001, 006) | Offer an Automatic-specific Kubernetes interface and compatibility catalogue. Verify cluster configuration, APIs, workload features and regional quota. Consumer and platform owners. |
-| Network and identity (002, 003) | Document Automatic networking, identity and isolation choices and their limits. Test API, ingress, egress, DNS, inter-workload and denied access. Network and security owners. |
-| Operating split (005, 006) | Agree who provisions, scales, upgrades and recovers: provider, platform or consumer. Verify maintenance behaviour, version compatibility and failure recovery. Operations and platform owners. |
-| Images and cost (004, 007) | Govern image supply, cost and capacity. Test pull identity, provenance, resource limits, load and attribution. Release and cost management owners. |
+| Decision | Automatic | Standard in this repository |
+| --- | --- | --- |
+| Nodes and scaling | AKS provisions nodes from workload requests. Teams must set realistic requests and test scale-out against quota. | The module defines system and user pools. Size them for peak load and upgrades. |
+| Network | A managed network uses Azure CNI Overlay with Cilium and managed NAT. A custom network supports private clusters and other outbound options. | Private API, existing subnet and Cilium. The network team supplies the egress path. |
+| Ingress | New clusters from Kubernetes 1.36 default to Gateway API. Earlier versions default to managed NGINX. Check the version and migration limits above. | No ingress controller is included. Select and test the gateway, certificate, DNS and backend route together. |
+| Maintenance | AKS manages upgrades on the stable and NodeImage channels. | The module chooses the same channels. Set maintenance windows separately and test disruption budgets. |
 
-Contract variant: authorised teams would submit Kubernetes workloads to an
-Automatic cluster. They supply images, resource requests, access, service
-dependencies, availability and recovery needs. The platform owner would govern
-onboarding, tenant boundaries, configuration and operations. Consumers own
-workload manifests, images, alerts and data recovery. Confirm provider and
-operator duties for node provisioning, scaling, patching and upgrades from
-current documentation and service terms. Interface versions, eligibility,
-support hours, SLO, RTO, RPO and capacity commitments remain unagreed.
+A team using Automatic still owns its application, resource requests, images,
+data recovery and alerts. Test the API path, registry access, denied traffic,
+scale-out and upgrade behaviour before offering either mode. The Automatic
+variant has no deployment root or environment test here.
 
-Recommended flow:
+### Choose a tenant boundary
 
-1. Operators configure the cluster through the Azure management boundary.
-2. Authorised consumers deploy through the Kubernetes API.
-3. The runtime pulls images across a separate registry boundary.
-4. It serves client traffic through an approved ingress path and reaches
-   external services through controlled egress.
-5. Cluster and workload signals reach external monitoring.
+| Boundary | Use when | Remaining exposure and cost |
+| --- | --- | --- |
+| Namespaces | Teams trust the same administrators and can share upgrades. Apply role assignments, quotas and default-deny network policies. | Lowest overhead. A cluster fault or privileged change can affect every team. |
+| Separate node pools | Workloads need different compute or scheduling. Enforce placement and restrict who can change it. | Dedicated capacity costs more. The control plane and cluster administrators are shared. |
+| Separate clusters | Teams need independent administration, failure containment or upgrade windows. | More capacity and operational work. Isolate network access, identities and shared dependencies separately. |
 
-Network topology, node configuration, isolation and which controls you can
-customise in Automatic are unresolved. Namespace separation alone is not
-evidence of adequate isolation for a regulated boundary.
+### Establish egress before provisioning
 
-| Design area | Automatic-specific assessment and trade-off |
-| --- | --- |
-| Configuration and nodes | Compare the permitted node, scheduling and configuration choices with workload requirements. Managed defaults may reduce administration but limit customisation. Confirm what the provider manages. Do not assume it. |
-| Network and identity | Map management plane, API, ingress, egress, DNS, image pull and inter-workload flows to supported settings. Test isolation and GR-001 and GR-002 exceptions for the mode and region. |
-| Scaling and capacity | Find out how workload resource requests and node scaling interact for your version. Test scale-out, quota exhaustion, cold capacity and cost. No scaling behaviour or target is established here. |
-| Maintenance and resilience | Verify who starts and controls node and cluster upgrades, maintenance windows and disruption handling. Exercise readiness, availability and recovery with consumers. Do not assume upgrade rollback is available. |
-| Security and operations | Validate supported policies, logging, runtime protection, workload identities and release paths. Monitor workload and platform signals separately. Agree incident routing and access to diagnostics. |
+For `userDefinedRouting`, associate the node subnet with a route table.
+Send `0.0.0.0/0` to the chosen gateway or firewall. The next hop must
+forward traffic and provide the required outbound translation. AKS does
+not build that path. Check DNS, effective routes and the
+[required outbound destinations](https://learn.microsoft.com/en-us/azure/aks/outbound-rules-control-egress)
+from the intended network before provisioning. Verify API connectivity and
+image pulls after deployment. Stop if a required path is blocked.
 
-Compare Standard if a verified Automatic limitation blocks an essential
-control. Compare Container Apps if Kubernetes operations are unnecessary. The
-[Well-Architected assessment](#well-architected-framework-and-evidence), threat
-table and operating model also apply to this variant. Revalidate each for the
-chosen mode. No Automatic-specific deployment root or control exists. No
-mode-specific control or environment test has been run.
+For a user-assigned NAT gateway, create and associate it before cluster
+creation. Do not assume a subnet NAT gateway overrides a route to a firewall.
 
-**Automatic gates and open items.** These feed the
-[gates](#promotion-gates-and-acceptance). They are not approvals.
-
-- Platform and consumers must establish compatibility and a service contract.
-- The evidence owner must check SRC-006 and applicable mode limitations.
-- Security and network owners must review trust boundaries and exceptions.
-- Engineering and operations must provide implementation, upgrade, recovery,
-  load and control evidence.
-- Mode-specific diagrams must extend the existing placeholders with node
-  management, maintenance and responsibility boundaries. Editable source and
-  render are missing.
+**Changing outbound type interrupts existing connections and can change
+public source addresses.** Check the [migration table](https://learn.microsoft.com/en-us/azure/aks/egress-outboundtype)
+for the network type and direction. Allow the new addresses in downstream
+firewalls and API authorised ranges where applicable. Schedule downtime,
+test reconnects and remove old entries after cutover. If the reverse change
+is unsupported, plan a replacement cluster before starting.
 
 ## Security and threat model
 
@@ -432,9 +414,9 @@ a completed review.
 
 | Requirements | Pattern / readiness | Fit and gap |
 | --- | --- | --- |
-| 001 to 006 | [Private AKS](../../patterns/containers/private-aks.md), buildable, not verified in Azure. AKS Standard mode, as built by the [module](../../../infra/terraform/modules/containers/kubernetes-service/README.md). | Deviates from the Automatic starting point. Platform owner to accept it or assess Automatic. No deployment readiness. |
+| 001 to 006 | [Private AKS](../../patterns/containers/private-aks.md), Standard test kit run recorded. AKS Standard mode, as built by the [module](../../../infra/terraform/modules/containers/kubernetes-service/README.md). | Deviates from the Automatic starting point. Platform owner to accept it or assess Automatic. No deployment readiness. |
 | 002 to 004 | [Virtual Network](../../patterns/networking/virtual-network.md), buildable, not verified in Azure. | Assess only if you need a virtual network. It does not establish routing, DNS or isolation. Network owner must confirm integration. |
-| 007, 002, 003 | [Private ACR](../../patterns/containers/private-acr.md), buildable, not verified in Azure. | Optional external registry, not part of the AKS code. Endpoint, DNS, identity and release inputs stay external. Review its fixed import bypass and customer-managed key (CMK) limitations. |
+| 007, 002, 003 | [Private ACR](../../patterns/containers/private-acr.md), module available. | Optional external registry, not part of the AKS code. Endpoint, DNS, identity and release inputs stay external. Review its fixed import bypass and customer-managed key (CMK) limitations. |
 
 ## Well-Architected Framework and evidence
 
@@ -443,11 +425,11 @@ the starting-point decision, not the detailed operating recommendations below.
 
 | Pillar | Requirements / decision | Trade-off and evidence gap |
 | --- | --- | --- |
-| Reliability | 005. AKS-DEC-005 | Recovery and regional design versus cost. Targets and exercises missing. |
-| Security | 002, 003, 007. AKS-DEC-002, 003 and 006 | Isolation versus access and operational complexity. Threat review and tests missing. |
-| Cost Optimization | 004, 006. AKS-DEC-004 and 005 | Capacity and resilience choices affect spend. Budget and attribution unverified. |
+| Reliability | 005. AKS-DEC-005 | Test node loss during an upgrade. Reserve capacity for rescheduling and compare measured recovery with the workload target. |
+| Security | 002, 003, 007. AKS-DEC-002, 003 and 006 | Match the tenant boundary to the administration model. Test denied traffic as well as permitted flows. Separate pools still share administrators. |
+| Cost Optimization | 004, 006. AKS-DEC-004 and 005 | Compare spare capacity per cluster with shared pools. Attribute idle capacity as well as running workloads. |
 | Operational Excellence | 001, 005. AKS-DEC-001 and 005 | Mode choice affects the operating contract. Ownership is not agreed. The upgrade and failure [runbook](../../runbooks/aks.md) is untested, and security incident response is missing. |
-| Performance Efficiency | 006. AKS-DEC-001 and 005 | Capacity versus cost. Quotas, load profiles and performance evidence missing. |
+| Performance Efficiency | 006. AKS-DEC-001 and 005 | Replay a peak workload. Measure scheduling delay, quota exhaustion and scale-out time before promising capacity. |
 
 Cost drivers for the built cluster. No estimate or budget exists.
 
