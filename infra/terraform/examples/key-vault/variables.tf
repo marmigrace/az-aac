@@ -97,7 +97,7 @@ variable "lock" {
     kind = optional(string, "CanNotDelete")
     name = optional(string)
   })
-  default = null
+  default = { kind = "CanNotDelete" }
 }
 
 variable "enable_telemetry" {

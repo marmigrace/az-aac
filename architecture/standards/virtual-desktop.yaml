@@ -102,7 +102,7 @@ requirements:
     proven_by:
       - architecture/patterns/compute/virtualdesktop-standard.md
       - architecture/runbooks/virtual-desktop.md
-    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+    gap: "Test the external profile store independently from the session hosts. Restore a representative profile, verify ownership and permissions, then sign in from a replacement host. A host recovery test alone is insufficient."
   - id: AVD-STD-008
     topic: "monitoring"
     level: "must"

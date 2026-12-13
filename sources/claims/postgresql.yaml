@@ -52,6 +52,10 @@ claims:
   claim: A maintenance window can use a chosen day and time.
   url: https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-maintenance
   quote: You can schedule maintenance during a specific day of the week
+- id: C14
+  claim: "Check the pricing identifier separately from evidence of protection for each server."
+  url: https://learn.microsoft.com/rest/api/defenderforcloud/pricings/list
+  quote: "OpenSourceRelationalDatabases"
 unverified:
 - PG-STD-006 has no passing delivery evidence in the diagnostics attempt. Verify both log streams.
 - PG-STD-010 needs a client recovery exercise, including role and connectivity recovery. Check the deleted-server recovery prerequisites

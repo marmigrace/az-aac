@@ -129,16 +129,14 @@ musts:
   set_by: null
   checked_by: null
 - id: CONTAINERAPPS-STD-014
-  proven_by:
-    - architecture/patterns/containers/containerapps-standard.md
-    - architecture/runbooks/container-apps.md
-    - infra/terraform/modules/containers/container-apps/tests/baseline.tftest.hcl
+  proven_by: ["architecture/patterns/containers/containerapps-standard.md", "architecture/runbooks/container-apps.md", "infra/terraform/modules/containers/container-apps/tests/baseline.tftest.hcl", "architecture/standards/all-resources/GR-003-mandatory-finops-tags.md"]
   waf: ["CO:03", "SE:03"]
   must: Tag the environment, apps and jobs with non-blank cost_centre, owner, environment and data_classification
     values (repository tag keys, GR-003).
-  source: https://learn.microsoft.com/en-us/azure/container-apps/secure-deployment
+  source: "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging"
   set_by: infra/terraform/modules/containers/container-apps
   checked_by: null
+  gap: "GR-003 defines these four keys. Microsoft tagging guidance does not set their names. Verify the environment, apps and jobs individually. The mock plan cannot establish effective Azure tags."
 microsoft:
   source_url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-container-apps
   sources_checked: '2026-12-08'

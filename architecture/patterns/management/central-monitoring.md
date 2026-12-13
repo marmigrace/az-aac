@@ -29,7 +29,7 @@ incident processes. Platform context is in the
 | Fewest workspaces that meet needs | [Start with one workspace](https://learn.microsoft.com/azure/azure-monitor/logs/workspace-design); split for a recorded reason | For example tenant, region, ownership, billing, retention, access or resilience can justify more. Separating operational from security data and commitment tiers are other reasons. |
 | Resource logs are collected | [Diagnostic settings per resource](https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings); they are not collected by default | More categories cost more. |
 | Controlled access. Check role assignments separately from encryption and TLS. | Role-based access, with resource-context or table-level access as needed | Workspace-wide read exposes all data. |
-| Private access, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | Assess an [Azure Monitor Private Link Scope](https://learn.microsoft.com/azure/azure-monitor/fundamentals/private-link-security) | DNS changes affect other monitoring clients on the same network. Not decided. |
+| Private access, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | Assess an [Azure Monitor Private Link Scope](https://learn.microsoft.com/azure/azure-monitor/fundamentals/private-link-security) | Apply LAW-STD-007. Verify private DNS from each client and record named GR-001 exceptions. |
 | Cost metadata, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Require its four tag keys on taggable resources | Operators supply approved values. |
 
 ### When to use
@@ -107,7 +107,7 @@ link scope is an optional path.
 | Workspace | Log Analytics workspace | Stores and queries logs | Required | Monitoring platform |
 | Collection | Diagnostic settings, data collection rules | Selects and routes telemetry | Required | Resource owners |
 | Alerting | Azure Monitor alert rules and action groups | Detects and notifies | Required | Platform and workload owners |
-| Private connectivity | Private Link Scope, private endpoint, DNS | Private ingestion and query | Not decided | Network owner |
+| Private connectivity | Private Link Scope, private endpoint, DNS | Private ingestion and query | Verify each path under LAW-D03 and LAW-STD-007 | Network owner |
 
 | From | To | Interaction | Protocol and identity |
 | --- | --- | --- | --- |
@@ -128,7 +128,7 @@ Most resources can send only to a workspace in the
 | --- | --- | --- |
 | Telemetry inventory and volume | Workload owners | Needed for cost and retention; unknown now. |
 | Access model | Identity and security owners | Test allowed and denied queries. |
-| Private link scope and DNS | Network owner | Use [one scope for networks that share DNS](https://learn.microsoft.com/azure/azure-monitor/fundamentals/private-link-security); choose open or private-only access modes. |
+| Private link scope and DNS | Network owner | Use [one scope for networks that share DNS](https://learn.microsoft.com/azure/azure-monitor/fundamentals/private-link-security); apply LAW-STD-028 and test outbound restrictions separately. |
 | Incident tooling and on-call | Operations owner | Test notification end to end. |
 
 ## Golden component and parameters
@@ -179,6 +179,13 @@ The component modules have outputs; no composition-level output contract exists.
 | Network | Private link is optional and not designed. |
 | Data | Classification, residency and retention values are gaps. |
 | Operations | Include Service Health and workspace health alerts; not designed. |
+
+## Before adoption
+
+Review AZMON-STD-003 and LAW-STD-013 together where regional continuity is required.
+The patterns do not provide that design. AZMON-STD-011 still needs a tested silence signal per sender.
+AZMON-STD-019 still needs reviewed alert and action group code.
+Record any decision to depart from these recommendations and retain the interim checks until replacement tests pass.
 
 ## Requirement inheritance
 

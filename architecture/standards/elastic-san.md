@@ -9,6 +9,8 @@ review_by: 2027-06-13
 
 Generated from the YAML file beside this page by `python scripts/check_resource_standards.py --write`. Do not edit by hand.
 
+**Stop · ESAN-STD-006** Do not use this iSCSI profile without a scoped GR-002 decision. Private connectivity and encryption at rest do not protect the transport. Record compensating controls, expiry and a retest or choose another service.
+
 What to meet if you provision Elastic SAN.
 
 - **Level** is the MoSCoW Must or Should. To deviate from a Must you need an exception your organisation approves. To deviate from a Should you record the reason.
@@ -92,8 +94,8 @@ not show that a test passed or that a procedure has been exercised.
 | ID | Set by | Checked by | Test or runbook | Gap | WAF |
 | --- | --- | --- | --- | --- | --- |
 | ESAN-STD-001 | You set it | Not checked | [elastic-san-operations.md](../../architecture/runbooks/elastic-san-operations.md) | No end-to-end network test for this path. | [SE:04](https://learn.microsoft.com/en-us/azure/well-architected/security/segmentation) |
-| ESAN-STD-002 | You set it | Not checked | [elastic-san-operations.md](../../architecture/runbooks/elastic-san-operations.md), [baseline.tftest.hcl](../../infra/terraform/modules/data/elastic-san/tests/baseline.tftest.hcl) | The test covers one endpoint and volume group. Inventory all groups and verify initiator routing, private DNS and denied access. | [SE:06](https://learn.microsoft.com/en-us/azure/well-architected/security/networking) |
-| ESAN-STD-003 | You set it | Not checked | [elastic-san-operations.md](../../architecture/runbooks/elastic-san-operations.md) | No end-to-end network test for this path. | [SE:06](https://learn.microsoft.com/en-us/azure/well-architected/security/networking) |
+| ESAN-STD-002 | You set it | Not checked | [elastic-san-operations.md](../../architecture/runbooks/elastic-san-operations.md), [baseline.tftest.hcl](../../infra/terraform/modules/data/elastic-san/tests/baseline.tftest.hcl), [main.tf](../../infra/terraform/modules/data/elastic-san/main.tf) | The managed SAN profile disables public access and configures a volume group endpoint. Inspect an existing SAN independently. No client reachability or isolation test was performed. | [SE:06](https://learn.microsoft.com/en-us/azure/well-architected/security/networking) |
+| ESAN-STD-003 | You set it | Not checked | [elastic-san-operations.md](../../architecture/runbooks/elastic-san-operations.md), [main.tf](../../infra/terraform/modules/data/elastic-san/main.tf), [baseline.tftest.hcl](../../infra/terraform/modules/data/elastic-san/tests/baseline.tftest.hcl) | The managed SAN profile disables public access and configures a volume group endpoint. Inspect an existing SAN independently. No client reachability or isolation test was performed. | [SE:06](https://learn.microsoft.com/en-us/azure/well-architected/security/networking) |
 | ESAN-STD-004 | You set it | Not checked | [elastic-san-operations.md](../../architecture/runbooks/elastic-san-operations.md) | No effective access test for this role. | [SE:05](https://learn.microsoft.com/en-us/azure/well-architected/security/identity-access) |
 | ESAN-STD-005 | You set it | Not checked | [elastic-san-operations.md](../../architecture/runbooks/elastic-san-operations.md) | No effective access test for this role. | [SE:05](https://learn.microsoft.com/en-us/azure/well-architected/security/identity-access), [SE:06](https://learn.microsoft.com/en-us/azure/well-architected/security/networking) |
 | ESAN-STD-006 | You set it | Not checked | [elastic-san-operations.md](../../architecture/runbooks/elastic-san-operations.md) | No exception or compensating control is approved. | [SE:07](https://learn.microsoft.com/en-us/azure/well-architected/security/encryption) |

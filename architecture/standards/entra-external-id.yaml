@@ -26,7 +26,8 @@ requirements:
     waf: ["SE:06","SE:11"]
     source: "https://learn.microsoft.com/en-us/entra/architecture/deployment-external-operations"
     when: "A custom-domain web application firewall is the chosen protection."
-    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+    gap: "Test both domains through the protected path and attempt direct access to the default domain. If blocking is unsupported, stop until the risk owner records the compensating control, scope and expiry. A successful custom domain sign-in cannot prove bypass prevention."
+    exception: "If blocking is unsupported, require a named risk owner, expiry, compensating controls and a dated bypass test. Retest before expiry."
   - id: EID-STD-003
     topic: "identity"
     level: "must"
@@ -56,7 +57,7 @@ requirements:
     waf: ["SE:05","SE:08"]
     source: "https://learn.microsoft.com/en-us/entra/external-id/customers/how-to-multifactor-authentication-customers"
     exception: "Unsupported customer journeys need explicit risk acceptance covering exposed data, actions and compensating controls."
-    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+    gap: "Test administrators, emergency access and each covered customer journey separately. Retain sign-in evidence for each required challenge and denial. The customer MFA reference does not substantiate administrative coverage."
   - id: EID-STD-006
     topic: "identity"
     level: "must"

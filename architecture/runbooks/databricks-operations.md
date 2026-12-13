@@ -56,7 +56,7 @@ A mock plan cannot establish any of these operational outcomes.
 | --- | --- | --- |
 | DBX-STD-001 | Always | Inspect inbound connectivity and DNS from approved client networks. |
 | DBX-STD-002 | Always | Inspect compute network design, effective rules and denied egress tests. |
-| DBX-STD-003 | Always | Inspect serverless connectivity, egress policy and negative tests. |
+| DBX-STD-003 | Before using serverless compute | Inspect serverless connectivity, egress policy and negative tests. Apply the serverless check only when serverless compute is proposed. Verify prior approval, allowed destinations and a denied outbound request. The classic profile supplies no serverless evidence. |
 | DBX-STD-004 | Always | Export catalog, schema and object permissions and test denied access. |
 | DBX-STD-005 | Always | Inspect access connectors, storage grants and authentication logs. |
 | DBX-STD-006 | Always | Inspect data locations, encryption settings and key recovery obligations. |

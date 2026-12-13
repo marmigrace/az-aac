@@ -9,6 +9,8 @@ review_by: 2027-06-13
 
 Generated from the YAML file beside this page by `python scripts/check_resource_standards.py --write`. Do not edit by hand.
 
+**Scope** Persistent operating system disks, data disks and their snapshots. Temporary storage is excluded.
+
 What to meet if you provision Managed Disks.
 
 - **Level** is the MoSCoW Must or Should. To deviate from a Must you need an exception your organisation approves. To deviate from a Should you record the reason.

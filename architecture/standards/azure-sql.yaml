@@ -96,6 +96,7 @@ musts:
   source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-database
   set_by: null
   checked_by: null
+  gap: "Check SQL Database and Managed Instance signals independently. Test lost key access only on an isolated customer-managed key profile. For service-managed keys record a tabletop exercise separately. It cannot demonstrate an alert fired."
 - id: SQL-STD-009
   proven_by:
     - architecture/patterns/data/azuresql-standard.md

@@ -40,16 +40,8 @@ musts:
     source: https://learn.microsoft.com/en-us/azure/event-hubs/authenticate-shared-access-signature
     set_by: infra/terraform/modules/integration/event-hubs
     checked_by: GR-004
-    proven_by:
-      - infra/policy-as-code/checkov/event-hubs/checks/GR_004_event_hubs_local_auth.py
-      - infra/policy-as-code/opa/event-hubs/GR_004.rego
-      - infra/policy-as-code/opa/event-hubs/GR_004_test.rego
-      - infra/policy-as-code/azure-policy/event-hubs/GR-004-event-hubs-local-auth.json
-      - infra/policy-as-code/checkov/event-hubs/checks/GR_002_event_hubs_tls.py
-      - infra/policy-as-code/checkov/event-hubs/tests/test_event_hubs.py
-      - infra/policy-as-code/opa/event-hubs/GR_002.rego
-      - infra/policy-as-code/opa/event-hubs/GR_002_test.rego
-      - infra/policy-as-code/azure-policy/event-hubs/GR-002-event-hubs-tls.json
+    proven_by: ["infra/policy-as-code/checkov/event-hubs/checks/GR_004_event_hubs_local_auth.py", "infra/policy-as-code/opa/event-hubs/GR_004.rego", "infra/policy-as-code/opa/event-hubs/GR_004_test.rego", "infra/policy-as-code/azure-policy/event-hubs/GR-004-event-hubs-local-auth.json", "infra/policy-as-code/checkov/event-hubs/tests/test_event_hubs.py", "infra/terraform/modules/integration/event-hubs/tests/baseline.tftest.hcl"]
+    gap: "GR-004 covers local authentication. Verify a token-based connection and a rejected shared access signature. TLS controls belong to GR-002 and cannot establish identity enforcement."
   - id: EH-STD-005
     waf: ["SE:07"]
     must: "Require TLS 1.2 or later on the namespace."
@@ -106,6 +98,7 @@ musts:
     source: https://learn.microsoft.com/en-us/azure/event-hubs/monitor-event-hubs-reference
     set_by: null
     checked_by: null
+    gap: "Record expected traffic and consumer commit intervals. Test an idle partition, a stalled consumer and lost telemetry separately. Check responder receipt. Missing lag alone does not distinguish those conditions."
   - id: EH-STD-011
     waf: ["RE:07"]
     must: "Reject a plan that deletes or replaces the namespace or an event hub unless the data owner approves (repository position: deleted events are not recoverable, and Capture is the archive)."
@@ -116,6 +109,7 @@ musts:
     proven_by:
       - infra/policy-as-code/opa/event-hubs/EH_STD_011.rego
       - infra/policy-as-code/opa/event-hubs/EH_STD_011_test.rego
+    gap: "The rule covers AzureRM namespace and event hub changes. Match the exact address to a current data owner approval independently. Non-empty fields cannot prove authority. Confirm archive availability before removal."
 microsoft:
   source_url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-event-hubs
   sources_checked: '2026-12-08'

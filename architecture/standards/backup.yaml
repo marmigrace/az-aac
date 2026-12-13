@@ -83,7 +83,7 @@ requirements:
     basis: "our-choice"
     waf: ["SE:07","RE:09"]
     when: "Customer-managed keys are selected."
-    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+    gap: "The supplied pattern excludes customer-managed keys. Its runbook cannot prove keyed recovery. For a keyed deployment, test a restore using the intended key version, permissions and recovery procedure in a separate profile."
   - id: BAK-STD-007
     proven_by:
       - architecture/patterns/management/management-backup-standard.md

@@ -80,12 +80,12 @@ requirements:
     topic: "lifecycle"
     level: "must"
     statement: "Review legacy Blueprint dependencies against the published migration guidance."
-    rationale: "Assignment updates stop on 31 December 2026. On 31 January 2027 Azure removes Blueprint locks and deletes unexported definitions, versions and assignments. Deployed resources remain."
+    rationale: "Assignment updates stop on 31 December 2026. On 31 January 2027 the portal removes definitions and assignments. Azure ultimately deletes them. Replace Blueprint locks before retirement."
     verify: "Check subscription assignments and unassigned management group definitions. Verify exports before retirement and test the replacement permissions for each lock."
     source: "https://learn.microsoft.com/en-us/azure/governance/blueprints/blueprint-retirement-faq"
     basis: "our-choice"
     waf: ["OE:02"]
-    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+    gap: "Export definitions and assignments before retirement. Check assignment freezes, removal of each lock and the replacement permissions. Portal removal does not prove immediate deletion of stored definitions. Keep export and migration evidence."
   - id: TD-STD-009
     topic: "change"
     level: "should"

@@ -203,7 +203,7 @@ If any result differs, record it and correct this runbook before you rely on it.
 When to use this: a workspace or table needs a different retention period
 (LAW-STD-017, LAW-STD-018). The
 [retention page](https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure)
-gives the ranges and the 30-day wait before shortened data is removed.
+explains the 30-day grace period for reductions in total table retention. Check workspace retention separately.
 
 1. Record the current values from the read-back. Expected: workspace days and
    each affected table's retention and total retention.
@@ -211,7 +211,7 @@ gives the ranges and the 30-day wait before shortened data is removed.
    get the approver's agreement (LAW-STD-020) and [verify the retained copy](#verify-the-retained-copy)
    where the data must be kept (LAW-STD-019). If not, stop. Leave the
    `immediatePurgeDataOn30Days` flag alone without the approver, because it
-   purges at once and cannot be recovered.
+   makes removal at day 30 irreversible for a workspace with 30-day retention.
 3. Change the value in your infrastructure code, plan, read the plan and apply
    the saved plan. Expected: the plan shows only that value.
 4. Read the value back. Expected: it equals the agreed number.
@@ -229,12 +229,10 @@ Before shortening retention or removing a table, record the table, time range, d
 
 ## Remove a table
 
-When to use this: a table nobody reads is costing money, or holds data that must
-go. Only a custom table can be removed. Whether Azure-created tables can be
-removed is unverified. A custom table on the Analytics or Basic plan keeps its
-data, which falls back to workspace retention after 15 days, and its name stays
-reserved for 15 days. Auxiliary plan data is deleted permanently after 15 days. A
-search results table is deleted at once and for good.
+Treat deletion as irreversible. Identify the table type and plan before removal.
+Check current service guidance for deletion, recovery, billing and name reuse for that type.
+Record the source and applicable period with the approval. Stop if any consequence is unknown.
+Do not assume a grace period or apply the retention change rules to deletion.
 
 1. List what uses the table. Search your code, alert rules, workbooks, data
    collection rules and export rules for its name. Expected: no consumer, or each
@@ -260,12 +258,8 @@ search results table is deleted at once and for good.
 
 - Retention lengthened: set the old value. Data removed under an earlier,
   shorter value is not restored.
-- Retention shortened: restoring the old value inside the 30-day wait probably
-  keeps the data (inferred, untested). After the wait, or after an immediate
-  purge, no rollback.
-- Table deleted: see [Remove a table](#remove-a-table). Recreating the table
-  inside the 15 days is untested. Auxiliary and search results table data has no
-  rollback.
+- Retention shortened: restore the old setting before the applicable grace period ends and verify retained records. Do not promise recovery of removed data.
+- Table deleted: use the verified independent copy. Recreating the table does not demonstrate recovery.
 - Permanent delete: no rollback.
 - Ordinary delete: recover inside the window.
 - Lock or setting changed by hand: apply the saved plan again.

@@ -61,7 +61,7 @@ requirements:
     proven_by:
       - architecture/runbooks/automation-operations.md
       - infra/terraform/modules/management/automation/tests/requirements.tftest.hcl
-    gap: "Verify job execution and rejection of local authentication after migrating dependent features."
+    gap: "Verify job execution and rejection of local authentication after migrating dependent features. The baseline disables local authentication. Inventory webhooks and synchronisation dependencies before migration. Test each replacement trigger. Do not enable local authentication to make a failed test pass."
   - id: AA-STD-004
     topic: "identity"
     level: "must"
@@ -96,7 +96,7 @@ requirements:
     when: "An approved webhook is used."
     proven_by:
       - architecture/runbooks/automation-operations.md
-    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+    gap: "The supplied profile cannot establish a compatible webhook path. Require a separate design under AA-STD-003 before use. Treat the webhook URL as a secret. Check expiry, rotation and absence from logs."
   - id: AA-STD-007
     topic: "encryption"
     level: "must"

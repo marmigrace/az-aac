@@ -40,17 +40,8 @@ musts:
   source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/disable-local-authentication
   set_by: infra/terraform/modules/integration/service-bus
   checked_by: GR-004
-  proven_by:
-    - infra/policy-as-code/checkov/service-bus/checks/GR_004_service_bus_local_auth.py
-    - infra/policy-as-code/opa/service-bus/GR_004.rego
-    - infra/policy-as-code/opa/service-bus/GR_004_test.rego
-    - infra/policy-as-code/azure-policy/service-bus/GR-004-service-bus-local-auth.json
-    - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
-    - infra/policy-as-code/checkov/service-bus/checks/GR_002_service_bus_tls.py
-    - infra/policy-as-code/checkov/service-bus/tests/test_service_bus.py
-    - infra/policy-as-code/opa/service-bus/GR_002.rego
-    - infra/policy-as-code/opa/service-bus/GR_002_test.rego
-    - infra/policy-as-code/azure-policy/service-bus/GR-002-service-bus-tls.json
+  proven_by: ["infra/policy-as-code/checkov/service-bus/checks/GR_004_service_bus_local_auth.py", "infra/policy-as-code/opa/service-bus/GR_004.rego", "infra/policy-as-code/opa/service-bus/GR_004_test.rego", "infra/policy-as-code/azure-policy/service-bus/GR-004-service-bus-local-auth.json", "infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl", "infra/policy-as-code/checkov/service-bus/tests/test_service_bus.py"]
+  gap: "Use GR-004 for local authentication and GR-002 for transport. Check a successful Entra connection and a rejected shared access signature separately."
 - id: SB-STD-005
   waf: ["SE:05"]
   must: Give applications only the Data Sender or Data Receiver role, not Data Owner, at namespace scope or narrower (our limit), on the queue, topic or subscription where possible.
@@ -130,6 +121,7 @@ musts:
   checked_by: null
   proven_by:
     - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
+  gap: "Read back effective idle deletion settings on every queue, topic and subscription. The mock queue sentinel and null topic or subscription inputs cannot prove deployed behaviour. Message lifetime is a separate control."
 microsoft:
   source_url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus
   sources_checked: '2026-12-08'

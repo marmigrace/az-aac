@@ -236,7 +236,7 @@ this section changes the server.
 | PG-STD-007 | `az lock list --resource-group <group> --resource-name <server-name> --resource-type Microsoft.DBforPostgreSQL/flexibleServers` | A `CanNotDelete` lock on a production server |
 | PG-STD-009 | `version` from the settings read (check item 1), against the [version policy](https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-version-policy) | A major version inside standard support. The module accepts 15 or later, which is not a support check |
 | PG-STD-010 | `retentionDays` and `geoBackup` from the settings read (check item 1) | Retention from 7 to 35 days that meets your recovery target. Geo-redundant backup is chosen at creation and cannot be changed later |
-| PG-STD-011 | `az security pricing show --name OpenSourceRelationalDatabases` (the plan name is unverified) | `pricingTier` is `Standard`, unless the security owner accepts the risk for a non-production server |
+| PG-STD-011 | `az security pricing show --name OpenSourceRelationalDatabases` (confirm the subscription, server coverage and exclusions separately) | `pricingTier` is `Standard`, unless the security owner accepts the risk for a non-production server |
 
 The module can set PG-STD-006 and PG-STD-007 through its `diagnostic_settings`
 and `lock` inputs, and PG-STD-010 through its backup inputs. They are optional

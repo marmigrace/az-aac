@@ -78,6 +78,7 @@ requirements:
     gap: No key exception or approved skip is recorded.
     source: https://learn.microsoft.com/en-us/azure/azure-managed-lustre/amlfs-prerequisites
     when: The file system integrates with Blob Storage.
+    adoption_stop: "Keep Blob integration off without the time-limited BLOB-STD-002 exception. Confirm dedicated account scope, expiry, key rotation and disabled anonymous access. Do not enable account keys for unrelated clients."
   - id: AMLFS-STD-006
     topic: encryption
     level: must

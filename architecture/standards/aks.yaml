@@ -21,6 +21,7 @@ musts:
     proven_by:
       - infra/policy-as-code/opa/tests/test_aks_planned_cluster.py
       - architecture/runbooks/aks.md
+    gap: "Adding Kubernetes RBAC does not waive Entra authentication or the local account restriction. Verify disableLocalAccounts on the cluster and deny local administrator credential retrieval. The module covers Azure RBAC only."
   - id: AKS-STD-003
     waf: ["RE:05"]
     must: "Use the Standard or Premium pricing tier for production clusters, not Free."
@@ -67,6 +68,7 @@ musts:
     checked_by: null
     proven_by:
       - architecture/runbooks/aks.md
+    gap: "The add-on alone cannot prove enforcement. Check the Linux initiative scope and submit a noncompliant test pod. An audit-only interval needs a recorded end date and owner under the AKS runbook. Record any unsupported hosts separately."
   - id: AKS-STD-008
     waf: ["CO:03", "SE:03"]
     must: "Tag the cluster and node pools with non-blank cost_centre, owner, environment and data_classification values."

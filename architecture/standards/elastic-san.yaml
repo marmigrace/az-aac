@@ -30,10 +30,8 @@ requirements:
     waf:
       - SE:06
     source: https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-networking
-    proven_by:
-      - architecture/runbooks/elastic-san-operations.md
-      - infra/terraform/modules/data/elastic-san/tests/baseline.tftest.hcl
-    gap: "The test covers one endpoint and volume group. Inventory all groups and verify initiator routing, private DNS and denied access."
+    proven_by: ["architecture/runbooks/elastic-san-operations.md", "infra/terraform/modules/data/elastic-san/tests/baseline.tftest.hcl", "infra/terraform/modules/data/elastic-san/main.tf"]
+    gap: "The managed SAN profile disables public access and configures a volume group endpoint. Inspect an existing SAN independently. No client reachability or isolation test was performed."
   - id: ESAN-STD-003
     topic: network
     level: must
@@ -50,9 +48,8 @@ requirements:
       source: our-choice
       note: Keep volume access on private paths.
     exception: For essential public access, require a GR-001 exception with safeguards, approver and expiry.
-    proven_by:
-      - architecture/runbooks/elastic-san-operations.md
-    gap: No end-to-end network test for this path.
+    proven_by: ["architecture/runbooks/elastic-san-operations.md", "infra/terraform/modules/data/elastic-san/main.tf", "infra/terraform/modules/data/elastic-san/tests/baseline.tftest.hcl"]
+    gap: "The managed SAN profile disables public access and configures a volume group endpoint. Inspect an existing SAN independently. No client reachability or isolation test was performed."
   - id: ESAN-STD-004
     topic: identity
     level: must
@@ -93,6 +90,7 @@ requirements:
     proven_by:
       - architecture/runbooks/elastic-san-operations.md
     gap: No exception or compensating control is approved.
+    adoption_stop: "Do not use this iSCSI profile without a scoped GR-002 decision. Private connectivity and encryption at rest do not protect the transport. Record compensating controls, expiry and a retest or choose another service."
   - id: ESAN-STD-007
     topic: encryption
     level: must

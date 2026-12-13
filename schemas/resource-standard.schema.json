@@ -75,6 +75,7 @@
     "additionalProperties": false,
     "properties": {
       "version": { "const": 2 },
+      "scope": { "$ref": "#/$defs/text" },
       "resource": { "type": "string", "minLength": 1 },
       "sources_checked": { "$ref": "#/$defs/date" },
       "review_by": { "$ref": "#/$defs/date" },
@@ -145,6 +146,7 @@
           "properties": {
             "id": { "type": "string", "pattern": "^[A-Z0-9]+-STD-[0-9]{3}$" },
             "must": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[^|]+$" },
+            "gap": { "$ref": "#/$defs/text" },
             "unless": { "type": "string", "maxLength": 200, "pattern": "^[^|]+$" },
             "source": { "$ref": "#/$defs/learn" },
             "set_by": { "type": ["string", "null"], "pattern": "^(architecture|infra)/" },

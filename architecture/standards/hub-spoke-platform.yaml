@@ -70,13 +70,13 @@ requirements:
     level: must
     statement: "Add network security group deny rules for peered traffic that the flow matrix does not approve."
     rationale: Peered networks are open to each other by default, so a missing deny rule leaves every port reachable.
-    verify: "Each subnet's network security group has an explicit deny rule, with a higher priority than the default allow rules, for hub-to-spoke and spoke-to-spoke traffic outside the flow matrix. A deny rule must not block traffic inside a spoke: scope it with the peered address ranges as source or destination, or put an allow rule for the spoke's own range at a higher priority. The `VirtualNetwork` service tag is thought to cover peered address spaces as well as the VNet's own, which is unverified here."
+    verify: "For eligible subnets, compare effective peer rules with the approved flow matrix. Check explicit denies ahead of default allows and preserve authorised local traffic. The VirtualNetwork tag includes peered networks. Test new allowed and denied connections."
     basis: our-choice
     source: https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview
     waf: ["SE:04", "SE:06"]
     proven_by:
       - architecture/runbooks/hub-spoke-platform.md
-    gap: "GR-001 checks group association only. The [service tag definition](https://learn.microsoft.com/en-us/azure/virtual-network/service-tags-overview) confirms that VirtualNetwork includes peered networks. The Azure test used default rules only. It did not demonstrate isolation."
+    gap: "GR-001 checks group association only. The [service tag definition](https://learn.microsoft.com/en-us/azure/virtual-network/service-tags-overview) confirms that VirtualNetwork includes peered networks. The Azure test used default rules only. It did not demonstrate isolation. The VirtualNetwork tag includes peered networks. Check explicit peer denies against higher-priority local allows on eligible subnets. Exclude the reserved service subnets in VNET-STD-002. GR-001 checks association only. The earlier deployment did not prove isolation."
 
   - id: HUB-STD-005
     topic: network
@@ -102,9 +102,8 @@ requirements:
     basis: our-choice
     source: https://learn.microsoft.com/azure/dns/dns-private-resolver-overview
     waf: ["SE:06", "RE:03"]
-    proven_by:
-      - architecture/runbooks/hub-spoke-platform.md
-    gap: "No DNS design or code exists here. The private connectivity row owns private endpoint DNS. The claim that default resolution does not cross a peering is from the reference architecture and is unverified."
+    proven_by: ["architecture/runbooks/hub-spoke-platform.md", "infra/terraform/environments/reference-landing-zone/private-connectivity.tf"]
+    gap: "The optional registry profile creates a private zone and network links. It does not provide general name resolution across peered networks. Test every required name from each consuming spoke and record the resolver and zone owner."
 
   - id: HUB-STD-007
     topic: network
@@ -121,14 +120,8 @@ requirements:
       input: peering_allow_forwarded_traffic
       source: our-choice
       note: The reference architecture starts with it off unless the path needs it. The input name is an adopter input. No Terraform variable of this name exists yet.
-    proven_by:
-      - architecture/runbooks/hub-spoke-platform.md
-      - infra/terraform/environments/reference-landing-zone/tests/hub_spoke.tftest.hcl
-      - infra/policy-as-code/opa/vnet/HUB_STD_007.rego
-      - infra/policy-as-code/opa/vnet/HUB_STD_007_test.rego
-      - infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md
-      - scripts/tests/test_check_overlay.py
-    gap: "The landing zone now has the input `peering_allow_forwarded_traffic`. It defaults to false and affects both directions for every spoke. The overlay blocks true even with an exception. OPA rejects enabled forwarding. The Azure test detected and corrected one changed flag. No forwarded path was tested."
+    proven_by: ["architecture/runbooks/hub-spoke-platform.md", "infra/terraform/environments/reference-landing-zone/tests/hub_spoke.tftest.hcl", "infra/policy-as-code/opa/vnet/HUB_STD_007.rego", "infra/policy-as-code/opa/vnet/HUB_STD_007_test.rego", "infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md", "scripts/tests/test_check_overlay.py", "infra/terraform/environments/reference-landing-zone/inspection.tf"]
+    gap: "The inspection profile requests forwarding on both peerings for selected spokes. The HUB-STD-007 plan rule denies it. Hold the inspection profile until the network owner records each direction and the policy supports that scope. Do not bypass the denial."
 
   - id: HUB-STD-008
     topic: network
@@ -228,7 +221,7 @@ requirements:
     waf: ["RE:05", "PE:02"]
     proven_by:
       - architecture/runbooks/hub-spoke-platform.md
-    gap: "Multi-region recovery is out of scope of this platform. A separate design is needed. The pattern builds one hub in one region and marks this line Not applicable. Build step 2 stops if the plan lists more than one region."
+    gap: "The pattern inherits this requirement. Step 2 selects one hub in its single region. This is a local design choice. A second hub or regional recovery requires a separate design decision."
 
   - id: HUB-STD-014
     topic: resilience
@@ -270,9 +263,8 @@ requirements:
       The comparison must show no difference.
     basis: our-choice
     waf: ["RE:09", "OE:05"]
-    proven_by:
-      - architecture/runbooks/hub-spoke-platform.md
-    gap: "The Azure test deployed three networks, three subnets and four peering resources from the landing zone code. It did not test protected state or a rebuild. The root creates no route tables or hub services. No network owner acceptance of the interim export is recorded."
+    proven_by: ["architecture/runbooks/hub-spoke-platform.md", "infra/terraform/environments/reference-landing-zone/inspection.tf"]
+    gap: "The optional inspection profile creates a firewall and routes. The original peering test did not rebuild them. Recreate the selected topology from protected state and code in isolation, then compare effective paths. A clean plan alone cannot prove recovery."
 
   - id: HUB-STD-017
     topic: recovery
@@ -334,9 +326,8 @@ requirements:
     verify: "The hub VNet, and each firewall, gateway or other hub service that has diagnostic settings, has a diagnostic setting that sends to the central workspace, with the retention the organisation sets. The VNet's own diagnostic settings are VNET-MS-036."
     basis: our-choice
     waf: ["SE:10", "OE:07"]
-    proven_by:
-      - architecture/patterns/networking/hub-spoke-platform.md
-    gap: "No code creates hub services or their diagnostic settings. The pattern covers the hub VNet only (build step 7). The firewall and gateway rows own their services. Log volume from a firewall can be large and is unmeasured."
+    proven_by: ["architecture/patterns/networking/hub-spoke-platform.md", "infra/terraform/environments/reference-landing-zone/inspection.tf"]
+    gap: "Pattern steps 7 and 8 cover the hub network and each supported hub service. Check every deployed service, category, workspace and retention setting. The optional inspection profile does not prove delivery. Trace a test event from each source."
 
   - id: HUB-STD-022
     topic: threat

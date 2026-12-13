@@ -59,7 +59,7 @@ A mock plan cannot establish any of these operational outcomes.
 | AA-STD-003 | No required feature depends on local authentication. | Read disableLocalAuth as true and test every required trigger and job path. |
 | AA-STD-004 | Always | Inspect identity and actual target roles and test denial of out-of-scope actions. |
 | AA-STD-005 | Always | Review account access, execution roles and identity assignments. |
-| AA-STD-006 | An approved webhook is used. | Inspect approved storage, expiry and secret-free deployment outputs and logs. |
+| AA-STD-006 | Before enabling a webhook | Inspect approved storage, expiry and secret-free deployment outputs and logs. The supplied profile cannot establish a compatible webhook path. Require a separate design under AA-STD-003 before use. Treat the webhook URL as a secret. Check expiry, rotation and absence from logs. |
 | AA-STD-007 | Always | Inspect a representative job and state handling for secrets. |
 | AA-STD-008 | Always | Measure queue, execution time and worker failure under representative demand. |
 | AA-STD-009 | Always | Rebuild in isolation, restore triggers disabled and test a representative job. |

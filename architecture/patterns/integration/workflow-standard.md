@@ -73,7 +73,7 @@ Inherited requirements still need evidence. A named test checks only the represe
 | WD-STD-004 | Inherited | [Operator check 004](../../runbooks/workflow-data-movement-operations.md) applies. Inspect connection authentication and least-privilege role grants. |
 | WD-STD-005 | Inherited | [Operator check 005](../../runbooks/workflow-data-movement-operations.md) applies. Inspect transport encryption, storage protection and sensitive log settings. |
 | WD-STD-006 | Inherited | [Operator check 006](../../runbooks/workflow-data-movement-operations.md) applies. Inspect idempotency design, timeout settings and failed-run recovery tests. |
-| WD-STD-007 | Inherited | [Operator check 007](../../runbooks/workflow-data-movement-operations.md) applies. Inspect runtime topology, redundancy where supported and capacity tests. |
+| WD-STD-007 | Inherited | [Operator check 007](../../runbooks/workflow-data-movement-operations.md) applies. Test the Logic Apps runtime against peak demand and recovery targets. Data Factory integration runtimes are outside this pattern. |
 | WD-STD-008 | Inherited | [Operator check 008](../../runbooks/workflow-data-movement-operations.md) applies. Inspect durable state, checkpoints and tested reconciliation procedures. |
 | WD-STD-009 | Inherited | [Operator check 009](../../runbooks/workflow-data-movement-operations.md) applies. Inspect run telemetry, freshness measures and alert delivery. |
 | WD-STD-010 | Inherited | [Operator check 010](../../runbooks/workflow-data-movement-operations.md) applies. Inspect audit events and threat detection ownership. |
