@@ -230,7 +230,7 @@ consumption.
 | AKS-REQ-004 | Apply cost metadata to taggable resources, SRC-002. | Required tags present and cost reconciles to an owner. Input: tag values and allocation. | AKS-DEC-004 and GR-003 cost tags. | Not run. Governance owner. |
 | AKS-REQ-005 | Recoverable service and operations, SRC-001. | A recovery exercise meets the targets. Input: SLO, RTO, RPO and retention. | AKS-DEC-005 and the operating model. | Not run. Operations owner. |
 | AKS-REQ-006 | Capacity, performance and cost management, SRC-001. | Load test passes within budget. Input: demand and budget. | AKS-DEC-005 and the Well-Architected assessment. | Not run. Platform owner. |
-| AKS-REQ-007 | Controlled image consumption, SRC-001 and SRC-003. | The deployed digest matches the approved record. Input: release criteria. | AKS-DEC-006 and the external [private ACR pattern](../../patterns/containers/private-acr.md), buildable, not verified in Azure. | Not run. Release and platform owners. |
+| AKS-REQ-007 | Controlled image consumption, SRC-001 and SRC-003. | The deployed digest matches the approved record. Input: release criteria. | AKS-DEC-006 and the external [private ACR pattern](../../patterns/containers/private-acr.md), buildable (standalone registry tested in Azure, private pulls unverified). | Not run. Release and platform owners. |
 
 | Record | Version, provenance and source of truth | Trace and verification |
 | --- | --- | --- |
@@ -243,7 +243,7 @@ consumption.
 
 ### Topology and flows
 
-The [private AKS pattern](../../patterns/containers/private-aks.md#logical-diagram) shows one implementation of this platform. Its logical view separates the kubelet’s private registry path from the operator’s path to the Kubernetes API. The platform’s deployment layout depends on the chosen region, network and identities.
+The [private AKS pattern](../../patterns/containers/private-aks.md#logical-diagram) shows one implementation of this platform. Its logical view separates the kubelet's private registry path from the operator's path to the Kubernetes API. The platform's deployment layout depends on the chosen region, network and identities.
 
 Recommended logical flows, not deployed paths:
 
@@ -408,7 +408,7 @@ a completed review.
 | Requirements | Pattern / readiness | Fit and gap |
 | --- | --- | --- |
 | 001 to 006 | [Private AKS](../../patterns/containers/private-aks.md), Standard test kit run recorded. AKS Standard mode, as built by the [module](../../../infra/terraform/modules/containers/kubernetes-service/README.md). | Deviates from the Automatic starting point. Platform owner to accept it or assess Automatic. No deployment readiness. |
-| 002 to 004 | [Virtual Network](../../patterns/networking/virtual-network.md), buildable, not verified in Azure. | Assess only if you need a virtual network. It does not establish routing, DNS or isolation. Network owner must confirm integration. |
+| 002 to 004 | [Virtual Network](../../patterns/networking/virtual-network.md), buildable, component exercised in the [virtual network component test](../../../infra/tests/azure/virtual-network/evidence-2026-12-11.md). | Assess only if you need a virtual network. It does not establish routing, DNS or isolation. Network owner must confirm integration. |
 | 007, 002, 003 | [Private ACR](../../patterns/containers/private-acr.md), module available. | Optional external registry, not part of the AKS code. Endpoint, DNS, identity and release inputs stay external. Review its fixed import bypass and customer-managed key (CMK) limitations. |
 
 ## Well-Architected Framework and evidence
@@ -512,7 +512,7 @@ before you apply to a running cluster.
 | Requirements | Pattern / component / entrypoint | Inputs, evidence and owner |
 | --- | --- | --- |
 | 001 to 006 | [Private AKS pattern](../../patterns/containers/private-aks.md), buildable. AKS Standard mode module and single-service root. | Operator supplies region, network, outbound path, identity, administrator groups, VM sizes and tags. Mode decision and protected backend TBD. Engineering owner. |
-| 002 to 004 | Optional VNet pattern, buildable, not verified in Azure. | Address management and external network dependencies TBD. Network and engineering owners check control notes before use. |
+| 002 to 004 | Optional VNet pattern, buildable. See the [virtual network component test](../../../infra/tests/azure/virtual-network/evidence-2026-12-11.md). | Address management and external network dependencies TBD. Network and engineering owners check control notes before use. |
 | 007 | Optional private ACR pattern, buildable, and the registry-only root above. | Existing resource group, name, location and tags. Network and identity external. Local reports are in the pattern, tested revision missing. No runtime integration evidence. |
 
 AKS guardrail coverage is partial. The

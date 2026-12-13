@@ -144,6 +144,7 @@ roll back based on requests and business outcomes. See the [runbook](../../runbo
 ## Gaps and limits
 
 [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) and [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) lack service-specific Checkov checks, Open Policy Agent rules and tests, and Azure Policy definitions here.
+Partial [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) checks (Checkov, OPA and an Audit Azure Policy definition covering `ACR-REQ-016`) compare regular containers against an owner-supplied approved-image list and reject init containers in plan checks, without verifying signatures, jobs or live pulls.
 [AzureRM 4.81.0](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/container_app_environment)
 labels mutual TLS as preview. Confirm the organisation accepts it and inspect both peer flags directly.
 The 30-replica cap is a module choice. Regional capacity, peer encryption, digest pulls, access, recovery time, spend and alert delivery remain unproven.

@@ -222,7 +222,7 @@ private network.
 | Pod and service address ranges. The module sets none | Network owner | The defaults do not clash with connected networks |
 | Management network and pipelines. Run Command is off, and Azure DevOps Microsoft-hosted agents are not supported with private clusters | Platform and release owners | Step 7 |
 | A Log Analytics workspace | Monitoring owner | Step 8 |
-| A private registry reachable from the nodes. See the [private ACR pattern](private-acr.md), not verified in Azure | Registry and network owners | Step 10 |
+| A private registry reachable from the nodes. See the [private ACR pattern](private-acr.md) (standalone registry tested in Azure, private pulls and end-to-end release not verified) | Registry and network owners | Step 10 |
 
 ## Build it
 
@@ -486,11 +486,14 @@ For failures, use the [runbook](../../runbooks/aks.md). It is untested.
 
 ## Gaps and limits
 
-- **One Azure test run has passed.** The module has mock-provider tests and an
-  offline plan. The
+- **Azure component and diagnostics tests have passed.** The module has
+  mock-provider tests and an offline plan. The
   [test kit](../../../infra/tests/azure/kubernetes-service/README.md) passed one
-  run on 2026-12-11 ([evidence](../../../infra/tests/azure/kubernetes-service/evidence-2026-12-11.md)). It does not check logs, pod security, workload
-  identity in use or Defender, and it uses load balancer egress.
+  run on 2026-12-11 ([evidence](../../../infra/tests/azure/kubernetes-service/evidence-2026-12-11.md)),
+  and the [diagnostics run](../../../infra/tests/azure/kubernetes-service/evidence-2026-12-12-diagnostics.md)
+  on 2026-12-12 recorded 908 `AKSAuditAdmin` rows in a shared workspace. The kit
+  does not check `kube-audit`, other log categories, metrics, pod security,
+  workload identity in use or Defender, and it uses load balancer egress.
 - **Backup and recovery are not designed.** Persistent storage, encryption key
   choice and data recovery are not designed either.
 - **No regional design.** Microsoft advises multiple regions for critical
