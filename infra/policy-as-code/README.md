@@ -17,14 +17,15 @@ Operators still verify private paths, DNS, encryption, TLS and approved
 tag values. The Azure definitions remain unassigned and unverified.
 
 [AKS](AKS.md), [PostgreSQL](PostgreSQL.md), [Event Hubs](EventHubs.md),
-[virtual networks](VNet.md), [Key Vault](KeyVault.md),
-[Blob storage](BlobStorage.md),
+[Service Bus](ServiceBus.md), [virtual networks](VNet.md),
+[Key Vault](KeyVault.md), [Blob storage](BlobStorage.md),
 [Log Analytics](LogAnalytics.md) and
 [managed identities](ManagedIdentity.md) also have partial
 controls. Each page describes its limits. The
 [coverage register](../../architecture/standards/all-resources/coverage.yaml)
 lists all services, checks and outstanding work, including the additional
-scope for Backup, Virtual Machines, AI services, Container Apps and Azure SQL.
+scope for AI Search, Microsoft Foundry, AI services, Backup, Virtual Machines,
+Container Apps, Azure SQL, Container Instances and VM Scale Sets.
 
 Use the [verification guide](../../architecture/standards/all-resources/verification.md)
 to evaluate the plan and check the review evidence. Apply the

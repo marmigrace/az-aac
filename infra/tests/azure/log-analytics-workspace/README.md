@@ -3,9 +3,10 @@
 This test builds the
 [Log Analytics workspace example](../../../terraform/examples/log-analytics-workspace/README.md),
 reads it back, tries to delete the locked workspace, allows shared-key
-authentication by hand, fixes it, and removes it. **It has not been run against
-Azure.** Every command, API path and read in this kit is untested against real
-Azure.
+authentication by hand, fixes it, and removes it. On 11 December 2026 the kit
+passed steps 1 to 8 ([evidence](evidence-2026-12-11.md)). Note that
+the module changed on 13 December 2026 (`check_stale_proof.py`) and has not been
+re-run since that change.
 
 ## What this deletes, and what stays
 
@@ -62,7 +63,7 @@ for your region, and that teardown passed.
 
 - Step 3 runs the repository's Checkov checks (`CKV_AAC_*`) and OPA policy on
   the plan, and refuses to apply if either reports a problem. OPA covers GR-001,
-  GR-003 and LAW-STD-016. The Checkov directory is
+  GR-003, GR-007 and LAW-STD-016. The Checkov directory is
   `infra/policy-as-code/checkov/log-analytics/checks`.
 - Step 5 reads the workspace back with [as-built.yaml](as-built.yaml).
 - Step 6 (`lock-refuses-delete`) tries to delete the workspace with the CLI.
@@ -72,8 +73,8 @@ for your region, and that teardown passed.
   else.
 - Step 7 sets `disableLocalAuth` to `false` by hand. The plan and the as-built
   check must both notice (LAW-STD-003). The run then applies the plan to put it
-  back. The plan text the step looks for, `disableLocalAuth`, has not been seen
-  in a real azapi plan.
+  back. The 11 December 2026 run verified `disableLocalAuth` drift detection in
+  a real `azapi` plan.
 
 ## What is not checked
 

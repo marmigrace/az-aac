@@ -53,4 +53,8 @@ terraform test
 ```
 
 Tests use mock providers and do not contact Azure. They worked when every run
-passes. No Azure test has been run for this root.
+passes. The [Azure test kit](../../../tests/azure/log-analytics-workspace/README.md)
+passed for this root on 11 December 2026
+([evidence](../../../tests/azure/log-analytics-workspace/evidence-2026-12-11.md)),
+though the module changed on 13 December 2026 (`check_stale_proof.py`) and has
+not been re-run since.
