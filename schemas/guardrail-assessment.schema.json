@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Minimum guardrail evidence by release scope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "platform", "ai"],
+  "properties": {
+    "version": {"const": 1},
+    "platform": {
+      "type": "object", "minProperties": 12,
+      "propertyNames": {"maxLength": 6, "pattern": "^GR-0(0[1-9]|1[0-2])$"},
+      "additionalProperties": {"$ref": "#/$defs/control"}
+    },
+    "ai": {
+      "type": "object", "minProperties": 9,
+      "propertyNames": {"maxLength": 9, "pattern": "^AI-GR-00[1-9]$"},
+      "additionalProperties": {
+        "allOf": [{"$ref": "#/$defs/control"}, {"required": ["requirements"]}]
+      }
+    }
+  },
+  "$defs": {
+    "control": {
+      "type": "object", "required": ["minimum", "checks"], "additionalProperties": false,
+      "properties": {
+        "minimum": {"enum": ["passed_offline", "observed_in_azure", "verified_end_to_end"]},
+        "checks": {
+          "type": "array", "minItems": 2, "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]+$"}
+        },
+        "requirements": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^(FND|AIS|AIG|SEA)-STD-[0-9]{3}$"}
+        }
+      }
+    }
+  }
+}

@@ -21,7 +21,13 @@ tag values. The Azure definitions remain unassigned and unverified.
 [Blob storage](BlobStorage.md),
 [Log Analytics](LogAnalytics.md) and
 [managed identities](ManagedIdentity.md) also have partial
-controls. Each page states what is covered and what is not. Other
-guardrail implementations remain gaps.
-A pattern must identify applicable controls, evidence and remaining gaps;
-it must not claim enforcement until verified.
+controls. Each page describes its limits. The
+[coverage register](../../architecture/standards/all-resources/coverage.yaml)
+lists all services, checks and outstanding work, including the additional
+scope for Backup, Virtual Machines, AI services, Container Apps and Azure SQL.
+
+Use the [verification guide](../../architecture/standards/all-resources/verification.md)
+to evaluate the plan and check the review evidence. Apply the
+[AI profile](../../architecture/standards/all-resources/ai-profile.md)
+to workloads that use models, agents or retrieval. A pattern must identify
+applicable controls, evidence and gaps. Only claim enforcement after verification.

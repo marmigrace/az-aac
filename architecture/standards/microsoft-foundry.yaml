@@ -68,11 +68,15 @@ requirements:
     basis: "our-choice"
     waf: ["SE:05","SE:09"]
     proven_by:
+      - infra/policy-as-code/checkov/microsoft-foundry/checks/GR_004_microsoft_foundry_local_auth.py
+      - infra/policy-as-code/opa/microsoft-foundry/GR_004.rego
+      - infra/policy-as-code/opa/microsoft-foundry/GR_004_test.rego
+      - infra/policy-as-code/azure-policy/microsoft-foundry/GR-004-microsoft-foundry-local-auth.json
       - architecture/patterns/ai/foundry-standard.md
       - architecture/runbooks/microsoft-foundry.md
       - infra/terraform/modules/ai/microsoft-foundry/tests/baseline.tftest.hcl
     set_by: infra/terraform/modules/ai/microsoft-foundry
-    gap: "The plan enables system identities. Verify effective grants and credential-free access to each dependency."
+    gap: "GR-004 checks local authentication only. Verify the system identities, grants and credential-free access to each dependency."
   - id: FND-STD-005
     topic: "encryption"
     level: "must"
@@ -94,6 +98,8 @@ requirements:
     basis: "our-choice"
     waf: ["RE:06","PE:02"]
     proven_by:
+      - scripts/check_ai_deployment.py
+      - scripts/tests/test_ai_deployment.py
       - architecture/patterns/ai/foundry-standard.md
       - architecture/runbooks/microsoft-foundry.md
       - infra/terraform/modules/ai/microsoft-foundry/tests/baseline.tftest.hcl
@@ -145,6 +151,8 @@ requirements:
     basis: "our-choice"
     waf: ["SE:08","OE:02"]
     proven_by:
+      - scripts/check_ai_deployment.py
+      - scripts/tests/test_ai_deployment.py
       - architecture/patterns/ai/foundry-standard.md
       - architecture/runbooks/microsoft-foundry.md
       - infra/terraform/modules/ai/microsoft-foundry/tests/baseline.tftest.hcl
@@ -159,6 +167,8 @@ requirements:
     basis: "our-choice"
     waf: ["OE:11"]
     proven_by:
+      - scripts/check_ai_deployment.py
+      - scripts/tests/test_ai_deployment.py
       - architecture/patterns/ai/foundry-standard.md
       - architecture/runbooks/microsoft-foundry.md
       - infra/terraform/modules/ai/microsoft-foundry/tests/baseline.tftest.hcl

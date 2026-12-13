@@ -364,6 +364,10 @@ def add_guardrails(req, standard, policies, variables):
         return
     for service in policies.values():
         rule = service.get(guard, {})
+        if rule.get("status") not in ("partial", "implemented"):
+            continue
+        if req["id"] != guard and "requirements" in rule and req["id"] not in rule["requirements"]:
+            continue
         for key in ("checkov", "opa", "azure_policy"):
             if rule.get(key) and rule[key] not in req["policy_controls"]:
                 req["policy_controls"].append(rule[key])

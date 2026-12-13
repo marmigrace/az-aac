@@ -475,6 +475,10 @@ candidates:
   - url: "https://learn.microsoft.com/security/benchmark/azure/mcsb-identity-management"
     checked_on: 2026-12-13
     cited_in:
+      - sources/claims/guardrail-gr-004-identity-and-authentication.yaml
+      - sources/claims/guardrail-gr-006-secrets-and-keys.yaml
+      - architecture/standards/all-resources/GR-004-identity-and-authentication.md
+      - architecture/standards/all-resources/GR-006-secrets-and-keys.md
       - sources/claims/managed-identity.yaml
   - url: "https://learn.microsoft.com/azure/foundry/responsible-ai/openai/data-privacy"
     checked_on: 2026-12-12
@@ -1739,6 +1743,8 @@ candidates:
       - architecture/standards/log-analytics.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure"
     cited_in:
+      - sources/claims/guardrail-gr-007-security-logging-and-monitoring.yaml
+      - architecture/standards/all-resources/GR-007-security-logging-and-monitoring.md
       - sources/claims/central-monitoring.yaml
       - sources/claims/log-analytics.yaml
       - architecture/patterns/management/central-monitoring.md
@@ -3177,6 +3183,8 @@ candidates:
       - infra/terraform/modules/containers/container-registry/README.md
   - url: "https://learn.microsoft.com/azure/container-registry/container-registry-image-tag-version"
     cited_in:
+      - sources/claims/guardrail-gr-011-change-and-deployment-integrity.yaml
+      - architecture/standards/all-resources/GR-011-change-and-deployment-integrity.md
       - sources/claims/container-registry.yaml
       - architecture/patterns/containers/private-acr.md
       - architecture/reference-architectures/containers/azure-container-registry-platform.md
@@ -4696,6 +4704,8 @@ candidates:
       - architecture/reference-architectures/networking/azure-bastion-platform.md
   - url: "https://learn.microsoft.com/azure/key-vault/general/rbac-guide"
     cited_in:
+      - sources/claims/guardrail-gr-005-least-privilege.yaml
+      - architecture/standards/all-resources/GR-005-least-privilege.md
       - sources/claims/key-vault.yaml
       - architecture/patterns/security/private-key-vault.md
       - architecture/reference-architectures/security/secrets-key-management-platform.md
@@ -4721,6 +4731,8 @@ candidates:
       - architecture/standards/key-vault.yaml
   - url: "https://learn.microsoft.com/azure/key-vault/general/soft-delete-overview"
     cited_in:
+      - sources/claims/guardrail-gr-006-secrets-and-keys.yaml
+      - architecture/standards/all-resources/GR-006-secrets-and-keys.md
       - architecture/standards/key-vault.yaml
       - sources/claims/key-vault.yaml
       - architecture/patterns/security/private-key-vault.md
@@ -5763,6 +5775,8 @@ candidates:
       - architecture/reference-architectures/ai/azure-ai-search-platform.md
   - url: "https://learn.microsoft.com/azure/search/search-document-level-access-overview"
     cited_in:
+      - sources/claims/guardrail-ai-profile.yaml
+      - architecture/standards/all-resources/ai-profile.md
       - architecture/reference-architectures/ai/azure-ai-search-platform.md
   - url: "https://learn.microsoft.com/azure/search/search-faq-frequently-asked-questions"
     cited_in:
@@ -10034,6 +10048,8 @@ candidates:
       - sources/claims/backup-operations.yaml
   - url: "https://learn.microsoft.com/en-us/azure/backup/backup-azure-vms-enhanced-policy"
     cited_in:
+      - sources/claims/guardrail-gr-008-backup-and-recoverability.yaml
+      - architecture/standards/all-resources/GR-008-backup-and-recoverability.md
       - architecture/patterns/management/management-backup-standard.md
       - sources/claims/management-backup-standard.yaml
   - url: "https://learn.microsoft.com/en-us/azure/backup/backup-support-matrix-iaas"
@@ -10051,6 +10067,8 @@ candidates:
       - sources/claims/container-instances-operations.yaml
   - url: "https://learn.microsoft.com/en-us/azure/virtual-machines/linux/cli-ps-findimage"
     cited_in:
+      - sources/claims/guardrail-gr-009-secure-configuration-and-vulnerability-management.yaml
+      - architecture/standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md
       - architecture/patterns/compute/compute-vm-standard.md
       - infra/terraform/modules/compute/virtual-machines/README.md
       - infra/terraform/modules/compute/vm-scale-sets/README.md
@@ -10149,6 +10167,8 @@ candidates:
       - sources/claims/containerapps-standard.yaml
   - url: "https://learn.microsoft.com/en-us/azure/defender-for-cloud/sql-azure-vulnerability-assessment-enable"
     cited_in:
+      - sources/claims/guardrail-gr-012-continuous-assessment-and-drift-detection.yaml
+      - architecture/standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md
       - architecture/patterns/data/azuresql-standard.md
       - sources/claims/azuresql-standard.yaml
   - url: "https://learn.microsoft.com/en-us/azure/storage/files/files-redundancy"
@@ -10293,3 +10313,60 @@ candidates:
   - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/virtual_wan"
     cited_in:
       - infra/terraform/modules/networking/virtual-wan/README.md
+  - url: "https://learn.microsoft.com/azure/azure-sql/database/policy-reference"
+    cited_in:
+      - sources/claims/guardrail-gr-012-continuous-assessment-and-drift-detection.yaml
+      - architecture/standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md
+  - url: "https://learn.microsoft.com/azure/governance/policy/concepts/effect-audit-if-not-exists"
+    cited_in:
+      - sources/claims/guardrail-gr-012-continuous-assessment-and-drift-detection.yaml
+      - architecture/standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md
+  - url: "https://learn.microsoft.com/azure/governance/policy/how-to/author-policies-for-arrays"
+    cited_in:
+      - sources/claims/guardrail-gr-011-change-and-deployment-integrity.yaml
+      - architecture/standards/all-resources/GR-011-change-and-deployment-integrity.md
+  - url: "https://learn.microsoft.com/azure/governance/policy/samples/pattern-fields"
+    cited_in:
+      - sources/claims/guardrail-gr-010-data-protection-and-approved-locations.yaml
+      - architecture/standards/all-resources/GR-010-data-protection-and-approved-locations.md
+  - url: "https://learn.microsoft.com/azure/templates/microsoft.recoveryservices/vaults/backuppolicies"
+    cited_in:
+      - sources/claims/guardrail-gr-008-backup-and-recoverability.yaml
+      - architecture/standards/all-resources/GR-008-backup-and-recoverability.md
+  - url: "https://learn.microsoft.com/azure/templates/microsoft.sql/2023-08-01/servers/sqlvulnerabilityassessments"
+    cited_in:
+      - sources/claims/guardrail-gr-012-continuous-assessment-and-drift-detection.yaml
+      - architecture/standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md
+  - url: "https://learn.microsoft.com/security/benchmark/azure/mcsb-backup-recovery"
+    cited_in:
+      - sources/claims/guardrail-gr-008-backup-and-recoverability.yaml
+      - architecture/standards/all-resources/GR-008-backup-and-recoverability.md
+  - url: "https://learn.microsoft.com/security/benchmark/azure/mcsb-data-protection"
+    cited_in:
+      - sources/claims/guardrail-gr-006-secrets-and-keys.yaml
+      - sources/claims/guardrail-gr-010-data-protection-and-approved-locations.yaml
+      - architecture/standards/all-resources/GR-006-secrets-and-keys.md
+      - architecture/standards/all-resources/GR-010-data-protection-and-approved-locations.md
+  - url: "https://learn.microsoft.com/security/benchmark/azure/mcsb-devops-security"
+    cited_in:
+      - sources/claims/guardrail-gr-011-change-and-deployment-integrity.yaml
+      - architecture/standards/all-resources/GR-011-change-and-deployment-integrity.md
+  - url: "https://learn.microsoft.com/security/benchmark/azure/mcsb-logging-threat-detection"
+    cited_in:
+      - sources/claims/guardrail-gr-007-security-logging-and-monitoring.yaml
+      - architecture/standards/control-mappings/pilot.yaml
+      - architecture/standards/all-resources/GR-007-security-logging-and-monitoring.md
+  - url: "https://learn.microsoft.com/security/benchmark/azure/mcsb-posture-vulnerability-management"
+    cited_in:
+      - sources/claims/guardrail-gr-009-secure-configuration-and-vulnerability-management.yaml
+      - sources/claims/guardrail-gr-012-continuous-assessment-and-drift-detection.yaml
+      - architecture/standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md
+      - architecture/standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md
+  - url: "https://learn.microsoft.com/security/benchmark/azure/mcsb-privileged-access"
+    cited_in:
+      - sources/claims/guardrail-gr-005-least-privilege.yaml
+      - architecture/standards/all-resources/GR-005-least-privilege.md
+  - url: "https://learn.microsoft.com/security/benchmark/azure/mcsb-v2-artificial-intelligence-security"
+    cited_in:
+      - sources/claims/guardrail-ai-profile.yaml
+      - architecture/standards/all-resources/ai-profile.md

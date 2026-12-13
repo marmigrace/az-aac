@@ -13,6 +13,7 @@ and OPA controls match `azapi_resource` by the Azure type inside it.
 | GR-001 (`CKV_AAC_LAW_001`) | Public network access for query and for ingestion are both explicitly `Disabled` on the workspace. A resource whose type is not known is failed. | Private link scope, private endpoint and its approval, private DNS, routing, reachability, and logs that diagnostic settings send over the Microsoft channel. |
 | GR-002 | Nothing. | Encryption at rest and TLS. The module sets neither, and the standard has no requirement for either. |
 | GR-003 (`CKV_AAC_LAW_003`) | Four required tags on the workspace, non-blank. | Approved values, sensitive content and other resources, such as the optional Application Insights component. |
+| GR-007 (`CKV_AAC_LAW_007`) | Workspace default retention between 30 and 730 whole days for LAW-STD-017. | The approved value, table overrides, event delivery and alerts. |
 
 ## Requirement controls
 
@@ -38,8 +39,8 @@ workspace, so confirm the workspace is in the plan.
 
 ## Azure Policy limitations
 
-All three definitions default to audit. They never deny. The property aliases
-(`publicNetworkAccessForQuery`, `publicNetworkAccessForIngestion` and
+All four definitions default to audit. They never deny. The property aliases
+(`retentionInDays`, `publicNetworkAccessForQuery`, `publicNetworkAccessForIngestion` and
 `Microsoft.Authorization/locks/level`) are **unverified**: they were not checked
 against Microsoft's alias list. Each definition carries `aliasStatus:
 unverified` in its metadata. No definition has been evaluated in Azure. Verify

@@ -169,7 +169,7 @@ The [Event Hubs standard](architecture/standards/event-hubs.yaml) gives this rul
 | --- | --- | --- |
 | Which configuration follows the rule? | [Private Event Hubs pattern](architecture/patterns/integration/private-event-hubs.md) | The pattern inherits the requirement. The module has no switch to allow SAS. |
 | What will Terraform configure? | [Module](infra/terraform/modules/integration/event-hubs/main.tf) and [module test](infra/terraform/modules/integration/event-hubs/tests/baseline.tftest.hcl) | `local_authentication_enabled = false`. The test is `EH_STD_004_sas_off`. |
-| What would a plan check reject? | [Open Policy Agent rule GR-002](infra/policy-as-code/opa/event-hubs/GR_002.rego) | The plan must explicitly disable local authentication. |
+| What would a plan check reject? | [Open Policy Agent rule GR-004](infra/policy-as-code/opa/event-hubs/GR_004.rego) | The plan must disable local authentication. The [older GR-002 rule](infra/policy-as-code/opa/event-hubs/GR_002.rego) still checks this flag alongside TLS. |
 | What is running? | [Deployed resource check](infra/tests/azure/event-hubs/as-built.yaml) | Azure reports the inverse setting. `properties.disableLocalAuth` must be `true`. |
 | What happened when the setting changed? | [Drift test](infra/tests/azure/event-hubs/evidence-2026-12-11.md#drift-check-result) | The check failed on this ID and passed after the fix. |
 
@@ -180,7 +180,7 @@ Compare the two settings below. Terraform names what it enables. Azure names wha
   <img src="./docs/diagrams/follow-one-requirement-through-the-chain-light.drawio.svg" width="100%" alt="EH-STD-004 disables local authentication. Terraform sets local_authentication_enabled to false. Azure reports properties.disableLocalAuth as true. The recorded test detected drift and passed after repair.">
 </picture>
 
-*Figure 3. The [recorded drift test](infra/tests/azure/event-hubs/evidence-2026-12-11.md#drift-check-result) covered one namespace. It did not test an [Azure Policy assignment](infra/policy-as-code/azure-policy/event-hubs/GR-002-event-hubs-tls.json) or client traffic.*
+*Figure 3. The [recorded drift test](infra/tests/azure/event-hubs/evidence-2026-12-11.md#drift-check-result) covered one namespace. It did not test an [Azure Policy assignment](infra/policy-as-code/azure-policy/event-hubs/GR-004-event-hubs-local-auth.json) or client traffic.*
 
 Where traceability checks apply, a wording change flags the affected pattern, module or runbook for independent review.
 

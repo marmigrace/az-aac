@@ -16,11 +16,22 @@ To add or change a standard, copy the [template](../../template/resource-standar
 
 ## For every resource
 
-Meet these whatever you provision. Policy code checks parts of them. See [what is and is not checked](all-resources/coverage.yaml).
+Assess all twelve guardrails for each workload. Check the [coverage register](all-resources/coverage.yaml) for the scope of each policy and apply the [evidence rules](all-resources/verification.md) before release.
 
-- [GR-001](all-resources/GR-001-network-isolation.md): keep it off the public internet.
-- [GR-002](all-resources/GR-002-encryption-and-tls.md): encrypt it and use secure TLS.
-- [GR-003](all-resources/GR-003-mandatory-finops-tags.md): tag it for cost and ownership.
+- [GR-001](all-resources/GR-001-network-isolation.md) network isolation
+- [GR-002](all-resources/GR-002-encryption-and-tls.md) encryption and tls
+- [GR-003](all-resources/GR-003-mandatory-finops-tags.md) mandatory finops tags
+- [GR-004](all-resources/GR-004-identity-and-authentication.md) identity and authentication
+- [GR-005](all-resources/GR-005-least-privilege.md) least privilege
+- [GR-006](all-resources/GR-006-secrets-and-keys.md) secrets and keys
+- [GR-007](all-resources/GR-007-security-logging-and-monitoring.md) security logging and monitoring
+- [GR-008](all-resources/GR-008-backup-and-recoverability.md) backup and recoverability
+- [GR-009](all-resources/GR-009-secure-configuration-and-vulnerability-management.md) secure configuration and vulnerability management
+- [GR-010](all-resources/GR-010-data-protection-and-approved-locations.md) data protection and approved locations
+- [GR-011](all-resources/GR-011-change-and-deployment-integrity.md) change and deployment integrity
+- [GR-012](all-resources/GR-012-continuous-assessment-and-drift-detection.md) continuous assessment and drift detection
+
+For AI workloads also apply the [nine AI guardrails](all-resources/ai-profile.md).
 
 ## Per resource
 

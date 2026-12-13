@@ -39,8 +39,12 @@ musts:
     unless: "An approved exception covers a client that cannot use Entra ID."
     source: https://learn.microsoft.com/en-us/azure/event-hubs/authenticate-shared-access-signature
     set_by: infra/terraform/modules/integration/event-hubs
-    checked_by: GR-002
+    checked_by: GR-004
     proven_by:
+      - infra/policy-as-code/checkov/event-hubs/checks/GR_004_event_hubs_local_auth.py
+      - infra/policy-as-code/opa/event-hubs/GR_004.rego
+      - infra/policy-as-code/opa/event-hubs/GR_004_test.rego
+      - infra/policy-as-code/azure-policy/event-hubs/GR-004-event-hubs-local-auth.json
       - infra/policy-as-code/checkov/event-hubs/checks/GR_002_event_hubs_tls.py
       - infra/policy-as-code/checkov/event-hubs/tests/test_event_hubs.py
       - infra/policy-as-code/opa/event-hubs/GR_002.rego

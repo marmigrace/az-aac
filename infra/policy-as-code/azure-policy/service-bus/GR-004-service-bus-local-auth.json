@@ -1,0 +1,32 @@
+{
+  "properties": {
+    "displayName": "GR-004 Disable local authentication on Service Bus",
+    "description": "Audit Service Bus namespaces where local authentication is not disabled. Verify client permissions separately.",
+    "mode": "All",
+    "metadata": {
+      "category": "Service Bus",
+      "guardrail": "GR-004",
+      "requirementIds": [
+        "SB-STD-004"
+      ],
+      "aliasStatus": "Unverified in Azure. No assignment or enforcement tested."
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.ServiceBus/namespaces"
+          },
+          {
+            "field": "Microsoft.ServiceBus/namespaces/disableLocalAuth",
+            "notEquals": true
+          }
+        ]
+      },
+      "then": {
+        "effect": "Audit"
+      }
+    }
+  }
+}

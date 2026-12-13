@@ -39,8 +39,12 @@ musts:
   unless: An approved exception covers a client that cannot use Entra ID, and each shared access policy it uses covers one queue or topic with only Send or Listen rights.
   source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/disable-local-authentication
   set_by: infra/terraform/modules/integration/service-bus
-  checked_by: GR-002
+  checked_by: GR-004
   proven_by:
+    - infra/policy-as-code/checkov/service-bus/checks/GR_004_service_bus_local_auth.py
+    - infra/policy-as-code/opa/service-bus/GR_004.rego
+    - infra/policy-as-code/opa/service-bus/GR_004_test.rego
+    - infra/policy-as-code/azure-policy/service-bus/GR-004-service-bus-local-auth.json
     - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
     - infra/policy-as-code/checkov/service-bus/checks/GR_002_service_bus_tls.py
     - infra/policy-as-code/checkov/service-bus/tests/test_service_bus.py

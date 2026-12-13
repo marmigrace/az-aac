@@ -1,0 +1,40 @@
+{
+  "properties": {
+    "displayName": "GR-004 Disallow Shared Key and anonymous blob access at the account",
+    "description": "Audit storage accounts that allow Shared Key or anonymous blob access. Check container access and delegated tokens separately.",
+    "mode": "All",
+    "metadata": {
+      "category": "Storage",
+      "guardrail": "GR-004",
+      "requirementIds": [
+        "BLOB-STD-002"
+      ],
+      "aliasStatus": "Unverified in Azure. No assignment or enforcement tested."
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Storage/storageAccounts"
+          },
+          {
+            "anyOf": [
+              {
+                "field": "Microsoft.Storage/storageAccounts/allowSharedKeyAccess",
+                "notEquals": false
+              },
+              {
+                "field": "Microsoft.Storage/storageAccounts/allowBlobPublicAccess",
+                "notEquals": false
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "effect": "Audit"
+      }
+    }
+  }
+}

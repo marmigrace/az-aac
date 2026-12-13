@@ -21,8 +21,12 @@ musts:
     unless: "Shared Key only: a client cannot use Entra ID, approved as a time-limited exception."
     source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
     set_by: infra/terraform/modules/data/blob-storage
-    checked_by: null
+    checked_by: GR-004
     proven_by:
+      - infra/policy-as-code/checkov/blob-storage/checks/GR_004_blob_storage_shared_key_and_public_read.py
+      - infra/policy-as-code/opa/blob-storage/GR_004.rego
+      - infra/policy-as-code/opa/blob-storage/GR_004_test.rego
+      - infra/policy-as-code/azure-policy/blob-storage/GR-004-blob-storage-shared-key-and-public-read.json
       - infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl
   - id: BLOB-STD-003
     waf: ["SE:07"]

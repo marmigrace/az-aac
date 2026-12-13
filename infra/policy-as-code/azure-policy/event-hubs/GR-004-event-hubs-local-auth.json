@@ -1,0 +1,32 @@
+{
+  "properties": {
+    "displayName": "GR-004 Disable local authentication on Event Hubs",
+    "description": "Audit Event Hubs namespaces where local authentication is not disabled. Verify client permissions separately.",
+    "mode": "All",
+    "metadata": {
+      "category": "Event Hub",
+      "guardrail": "GR-004",
+      "requirementIds": [
+        "EH-STD-004"
+      ],
+      "aliasStatus": "Unverified in Azure. No assignment or enforcement tested."
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.EventHub/namespaces"
+          },
+          {
+            "field": "Microsoft.EventHub/namespaces/disableLocalAuth",
+            "notEquals": true
+          }
+        ]
+      },
+      "then": {
+        "effect": "Audit"
+      }
+    }
+  }
+}

@@ -226,7 +226,12 @@ requirements:
     gap: No patch compliance report exists.
   - id: VM-STD-014
     set_by: infra/terraform/modules/compute/virtual-machines
+    checked_by: GR-009
     proven_by:
+      - infra/policy-as-code/checkov/virtual-machines/checks/GR_009_vm_image.py
+      - infra/policy-as-code/opa/virtual-machines/GR_009.rego
+      - infra/policy-as-code/opa/virtual-machines/GR_009_test.rego
+      - infra/policy-as-code/azure-policy/virtual-machines/GR-009-approved-image.json
       - architecture/patterns/compute/compute-vm-standard.md
       - architecture/runbooks/virtual-machines-operations.md
       - infra/terraform/modules/compute/virtual-machines/tests/requirements.tftest.hcl

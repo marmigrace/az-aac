@@ -1,0 +1,52 @@
+{
+  "properties": {
+    "displayName": "GR-007 Check the workspace default retention range",
+    "description": "Audit defaults outside this repository profile of 30 to 730 days. Verify effective table retention and delivery separately.",
+    "mode": "All",
+    "metadata": {
+      "guardrail": "GR-007",
+      "requirementIds": [
+        "LAW-STD-017"
+      ],
+      "aliasStatus": "unverified"
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "defaultValue": "Audit",
+        "allowedValues": [
+          "Audit"
+        ]
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.OperationalInsights/workspaces"
+          },
+          {
+            "anyOf": [
+              {
+                "field": "Microsoft.OperationalInsights/workspaces/retentionInDays",
+                "exists": "false"
+              },
+              {
+                "field": "Microsoft.OperationalInsights/workspaces/retentionInDays",
+                "less": 30
+              },
+              {
+                "field": "Microsoft.OperationalInsights/workspaces/retentionInDays",
+                "greater": 730
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

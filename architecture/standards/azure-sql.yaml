@@ -72,6 +72,10 @@ musts:
   checked_by: null
 - id: SQL-STD-007
   proven_by:
+    - infra/policy-as-code/checkov/azure-sql/checks/GR_012_assessment.py
+    - infra/policy-as-code/opa/azure-sql/GR_012.rego
+    - infra/policy-as-code/opa/azure-sql/GR_012_test.rego
+    - infra/policy-as-code/azure-policy/azure-sql/GR-012-assessment.json
     - architecture/patterns/data/azuresql-standard.md
     - architecture/runbooks/azure-sql.md
     - infra/terraform/modules/data/azure-sql/tests/baseline.tftest.hcl

@@ -1,0 +1,36 @@
+{
+  "properties": {
+    "displayName": "GR-004 Disable local authentication on Foundry AIServices",
+    "description": "Audit AIServices accounts where local authentication is not disabled. Verify project identities and model access separately.",
+    "mode": "All",
+    "metadata": {
+      "category": "Cognitive Services",
+      "guardrail": "GR-004",
+      "requirementIds": [
+        "FND-STD-004"
+      ],
+      "aliasStatus": "Unverified in Azure. No assignment or enforcement tested."
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.CognitiveServices/accounts"
+          },
+          {
+            "field": "kind",
+            "equals": "AIServices"
+          },
+          {
+            "field": "Microsoft.CognitiveServices/accounts/disableLocalAuth",
+            "notEquals": true
+          }
+        ]
+      },
+      "then": {
+        "effect": "Audit"
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+document: architecture/standards/all-resources/GR-004-identity-and-authentication.md
+claims:
+- id: C1
+  claim: IM-3 covers secure management of application identities.
+  url: https://learn.microsoft.com/security/benchmark/azure/mcsb-identity-management
+  quote: 'IM-3: Manage application identities securely and automatically'

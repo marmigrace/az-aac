@@ -77,8 +77,12 @@ requirements:
     basis: "our-choice"
     waf: ["SE:07","SE:03"]
     proven_by:
+      - infra/policy-as-code/checkov/ai-services/checks/GR_010_location.py
+      - infra/policy-as-code/opa/ai-services/GR_010.rego
+      - infra/policy-as-code/opa/ai-services/GR_010_test.rego
+      - infra/policy-as-code/azure-policy/ai-services/GR-010-location.json
       - architecture/runbooks/ai-services-operations.md
-    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+    gap: "GR-010 checks the account location. Verify API processing, storage and retention separately."
   - id: AIS-STD-006
     topic: "resilience"
     level: "must"

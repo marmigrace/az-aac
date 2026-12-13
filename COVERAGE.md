@@ -4,7 +4,7 @@ Generated from [architecture/resource-coverage.yaml](architecture/resource-cover
 
 ✓ present, ○ outline only, – none. Present does not mean complete, reviewed or approved. Each `component` counts as a module. Its `offline` example covers only that component. Charts count each resource once per layer, even if it has several modules. `partial` policy checks are listed in [guardrail coverage](architecture/standards/all-resources/coverage.yaml). Standard is the [resource standard](architecture/standards/README.md): what you must have and, where compared, what Microsoft also advises. Ownership and approval are the adopting organisation's, so they are not tracked here.
 
-**74 resources:** 74 full, 0 outline and 0 missing reference architectures, 75 patterns, 60 Terraform modules across 56 resources, 12 with policy checks, 74 resource standards, 74 runbooks, 9 tested in Azure.
+**74 resources:** 74 full, 0 outline and 0 missing reference architectures, 75 patterns, 60 Terraform modules across 56 resources, 17 with policy checks, 74 resource standards, 74 runbooks, 9 tested in Azure.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/coverage/summary-dark.svg">
@@ -16,7 +16,7 @@ Generated from [architecture/resource-coverage.yaml](architecture/resource-cover
   <img src="assets/coverage/by-domain-light.svg" width="100%" alt="Grid of domains against layers, showing how many resources in each domain have each layer.">
 </picture>
 
-Jump to: [Coverage gaps](#coverage-gaps) · [Programme](#programme) · [Networking](#networking) · [Containers](#containers) · [Data](#data) · [Compute](#compute) · [Integration](#integration) · [AI](#ai) · [Security](#security) · [Management](#management) · [Governance](#governance)
+Jump to: [Coverage gaps](#coverage-gaps) · [Guardrail checks](#guardrail-checks) · [Programme](#programme) · [Networking](#networking) · [Containers](#containers) · [Data](#data) · [Compute](#compute) · [Integration](#integration) · [AI](#ai) · [Security](#security) · [Management](#management) · [Governance](#governance)
 
 ## Coverage gaps
 
@@ -24,12 +24,31 @@ Only resources marked deployable are counted here. The programme is a subset. A 
 
 | Scope | Resources | No pattern | No module or component | No policy checks | No runbook | No Azure test record |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| All deployable resources | 58 | 0 | 2 | 46 | 0 | 49 |
-| Deployable programme topics | 27 | 0 | 2 | 17 | 0 | 20 |
+| All deployable resources | 58 | 0 | 2 | 41 | 0 | 49 |
+| Deployable programme topics | 27 | 0 | 2 | 13 | 0 | 20 |
 
 ### Patterns without a registered module or component
 
 Hub-spoke platform, Site Recovery.
+
+## Guardrail checks
+
+Each row counts Terraform modules. Partial means the policy tests part of the requirement. The last column includes unassessed cases and gaps. An implementation does not establish live enforcement. Review the [evidence rules](architecture/standards/all-resources/verification.md) and the separate [AI profile](architecture/standards/all-resources/ai-profile.md).
+
+| Guardrail | Partial | Implemented | No credited check |
+| --- | ---: | ---: | ---: |
+| GR-001 | 11 | 0 | 49 |
+| GR-002 | 4 | 0 | 56 |
+| GR-003 | 10 | 0 | 50 |
+| GR-004 | 5 | 0 | 55 |
+| GR-005 | 1 | 0 | 59 |
+| GR-006 | 1 | 0 | 59 |
+| GR-007 | 1 | 0 | 59 |
+| GR-008 | 1 | 0 | 59 |
+| GR-009 | 1 | 0 | 59 |
+| GR-010 | 1 | 0 | 59 |
+| GR-011 | 1 | 0 | 59 |
+| GR-012 | 1 | 0 | 59 |
 
 ## Programme
 
@@ -92,7 +111,7 @@ The programme is the set of platform and technology topics agreed for delivery o
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | Container Registry | ✓ | 1 | ✓ | ✓ | partial | ✓ | 1 | ✓ | – | 2026-12-11 |
 | Kubernetes Service (AKS) | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | 2026-12-11 |
-| Container Apps | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
+| Container Apps | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | – |
 | Container Instances | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
 | GitHub Container Registry | ✓ | 1 | – | – | – | ✓ | – | ✓ | – | – |
 
@@ -101,7 +120,7 @@ The programme is the set of platform and technology topics agreed for delivery o
 | Resource | RA | Patterns | Terraform | Deploy root | Policy checks | Standard | ADRs | Runbook | Sources checked | Tested in Azure |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | PostgreSQL | ✓ | 1 | ✓ | ✓ | partial | ✓ | 1 | ✓ | – | 2026-12-11 |
-| Azure SQL (incl. Managed Instance) | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
+| Azure SQL (incl. Managed Instance) | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | – |
 | SQL Server and Oracle on VMs | ✓ | 1 | component | offline | – | ✓ | – | ✓ | – | – |
 | Oracle Database@Azure | ✓ | 1 | – | – | – | ✓ | – | ✓ | – | – |
 | Blob Storage | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | – |
@@ -126,7 +145,7 @@ The programme is the set of platform and technology topics agreed for delivery o
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | App Service | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
 | Functions | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
-| Virtual Machines | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
+| Virtual Machines | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | – |
 | VM Scale Sets | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
 | Virtual Desktop | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
 | Batch | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
@@ -155,7 +174,7 @@ The programme is the set of platform and technology topics agreed for delivery o
 | Microsoft Foundry | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | – |
 | AI Search | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | – |
 | AI gateway | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
-| AI services | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
+| AI services | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | – |
 
 ## Security
 
@@ -172,7 +191,7 @@ The programme is the set of platform and technology topics agreed for delivery o
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | Azure Monitor (incl. Application Insights) | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | 2026-12-10 | – |
 | Log Analytics workspace | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | 2026-12-11 |
-| Backup | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
+| Backup | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | – |
 | Site Recovery | ✓ | 1 | – | – | – | ✓ | – | ✓ | – | – |
 | Network Watcher | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
 | Automation | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |

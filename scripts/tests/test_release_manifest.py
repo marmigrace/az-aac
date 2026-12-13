@@ -621,3 +621,14 @@ def test_changed_terraform_input_set_is_stale(tmp_path, action):
         extra.unlink()
     save(tmp_path)
     assert assess(tmp_path, req, context, record)["status"] == "stale"
+
+
+def test_a_requirement_cannot_borrow_another_services_authentication_policy():
+    policies = {name: {"GR-004": {"status": "partial", "requirements": [rid], "opa": name}}
+                for name, rid in (("blob", "BLOB-STD-002"), ("events", "EH-STD-004"))}
+    req = {"id": "BLOB-STD-002", "policy_controls": [], "proven_by": []}
+    release.add_guardrails(req, {"checked_by": "GR-004"}, policies, {})
+    assert req["policy_controls"] == ["blob"]
+    global_req = {"id": "GR-004", "policy_controls": [], "proven_by": []}
+    release.add_guardrails(global_req, {}, policies, {})
+    assert global_req["policy_controls"] == ["blob", "events"]

@@ -15,6 +15,7 @@ creates `azurerm` resources. The controls match `azurerm_eventhub_namespace`
 | GR-001 (`CKV_AAC_EH_001`) | Public network access is explicitly disabled on the namespace and in its network rules. [While it is not, OPA also requires the default action `Deny`](#default-action). | Private endpoint existence and approval, private DNS, trusted-services bypass, IP and virtual network rules, routing, outbound paths and reachability. |
 | GR-002 (`CKV_AAC_EH_002`) | Minimum TLS version is 1.2 or higher. Local (SAS) authentication is explicitly disabled. No shared access authorization rule is declared. | Encryption at rest, customer-managed keys, cipher suites, client TLS behaviour, role assignments and managed identity use by clients. |
 | GR-003 (`CKV_AAC_EH_003`) | Four required tags on the namespace and on its private endpoint. | Approved values, sensitive content, other resources and cost allocation. |
+| GR-004 (`CKV_AAC_EH_004`) | Local authentication is disabled on the namespace. Count the flag once alongside GR-002. | Effective client permissions and key rejection. |
 
 Event hubs and consumer groups have no checked setting.
 

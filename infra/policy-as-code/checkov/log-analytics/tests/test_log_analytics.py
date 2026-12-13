@@ -160,6 +160,7 @@ class AzurePolicyTest(unittest.TestCase):
     EXPECTED = {
         FOLDER / "GR-001-log-analytics-public-access.json": ("GR-001", ["LAW-STD-005", "LAW-STD-006"]),
         FOLDER / "GR-003-log-analytics-tags.json": ("GR-003", ["LAW-STD-027"]),
+        FOLDER / "GR-007-log-analytics-retention.json": ("GR-007", ["LAW-STD-017"]),
         REQUIREMENTS / "LAW-STD-016-log-analytics-lock.json": (None, ["LAW-STD-016"]),
     }
 

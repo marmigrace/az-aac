@@ -394,7 +394,7 @@ def policy_controls(rid, model, index):
         for module in sorted({n["module"] for n in model["nodes"] if n.get("module")}):
             entry = index.guardrails[module].get(rid) or {}
             # A legacy path can remain for history without proving this guardrail.
-            if entry.get("status") == "none":
+            if entry.get("status") not in ("partial", "implemented"):
                 continue
             found += [entry[k] for k in ("checkov", "opa", "azure_policy") if entry.get(k)]
         return found

@@ -10,7 +10,7 @@ import yaml
 
 from check_guardrail_coverage import CONTROLS, REGISTER, control_errors
 from check_pattern_standards import requirements
-from repo_docs import ROOT, load_yaml, schema_errors
+from repo_docs import ROOT, load_unique_yaml as read, load_yaml, schema_errors
 
 FOLDER = ROOT / "architecture/standards"
 PILOT = FOLDER / "control-mappings/pilot.yaml"
@@ -49,20 +49,6 @@ CLAIM = re.compile(
     r"\b(?:complian(?:t|ce)|certifi(?:ed|cation)|fully (?:met|satisfie[sd]|covered)|"
     r"(?:proves?|meets?|satisfies?) (?:every|all) (?:NIST )?controls?|(?:fully|completely) implements?|100% coverage|all controls (?:met|passed))\b", re.I
 )
-
-
-class UniqueLoader(yaml.SafeLoader):
-    """Reject duplicate keys before PyYAML can silently discard a decision."""
-
-    def construct_mapping(self, node, deep=False):
-        result = super().construct_mapping(node, deep)
-        if len(node.value) != len(result):
-            raise ValueError(f"duplicate YAML key near line {node.start_mark.line + 1}")
-        return result
-
-
-def read(path):
-    return yaml.load(path.read_text(encoding="utf-8"), Loader=UniqueLoader)
 
 
 def standards():
