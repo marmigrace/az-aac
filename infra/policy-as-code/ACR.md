@@ -21,7 +21,7 @@ The scanner rejects unsupported AzAPI registries. Neither engine verifies extern
 
 GR-001 does not verify private endpoint existence, connection approval,
 private DNS, routing, firewall rules, ingress, egress, access paths or
-reachability. Microsoft’s built-in private endpoint policy checks approved
+reachability. Microsoft's built-in private endpoint policy checks approved
 connections, not end-to-end DNS/routing. The module deliberately disables
 trusted-services bypass; ACR import to or from a network-restricted registry
 requires trusted services on the restricted source and/or target and will

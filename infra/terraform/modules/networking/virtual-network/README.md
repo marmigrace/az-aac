@@ -25,7 +25,7 @@ and [VNet policy notes](../../../../policy-as-code/VNet.md).
 | `ddos_protection_plan_id` | No | Existing DDoS protection plan; the plan has its own charge. |
 | `enable_telemetry` | No | Defaults to `false`; the Microsoft module defaults to `true`. |
 
-Outputs: `id`, `name`, `parent_id`, `location`, `address_space`, `subnet_ids`.
+Outputs: `id`, `name`, `parent_id`, `location`, `address_space`, `subnet_ids`, `subnet_settings`.
 
 ## Defaults to check
 
