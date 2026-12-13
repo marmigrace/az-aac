@@ -740,6 +740,7 @@ candidates:
     cited_in:
       - architecture/patterns/containers/private-aks.md
       - architecture/reference-architectures/containers/azure-kubernetes-service-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-compute.md
   - url: "https://learn.microsoft.com/azure/aks/local-accounts"
     cited_in:
       - architecture/reference-architectures/containers/azure-kubernetes-service-platform.md
@@ -1015,6 +1016,7 @@ candidates:
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/compute/azure-app-service-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-compute.md
   - url: "https://learn.microsoft.com/azure/app-service/overview-access-restrictions"
     cited_in:
       - architecture/reference-architectures/compute/azure-app-service-platform.md
@@ -2457,6 +2459,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/azure-sql/virtual-machines/windows/sql-server-on-azure-vm-iaas-what-is-overview"
     cited_in:
       - architecture/reference-architectures/data/database-engines-on-azure-vms-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-databases.md
   - url: "https://learn.microsoft.com/azure/azure-sql/virtual-machines/windows/sql-vm-create-portal-quickstart"
     cited_in:
       - architecture/reference-architectures/data/database-engines-on-azure-vms-platform.md
@@ -7211,6 +7214,7 @@ candidates:
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/compute/azure-virtual-machine-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-compute.md
   - url: "https://learn.microsoft.com/azure/virtual-machines/sizes/general-purpose/ddsv4-series"
     cited_in:
       - architecture/reference-architectures/compute/azure-vm-image-builder-platform.md
