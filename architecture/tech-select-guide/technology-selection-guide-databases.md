@@ -20,7 +20,7 @@ Consider the skills and operational responsibilities required for each database 
 | In scope | Out of scope |
 | --- | --- |
 | New builds, migrations and vendor products with a relational database need | Non-relational data stores, which this guide does not compare |
-| | Detailed design for a chosen technology is covered by its Reference Architecture ([Azure SQL](../reference-architectures/data/azure-sql-platform.md), [PostgreSQL](../reference-architectures/data/azure-database-for-postgresql-platform.md), [database engines on Azure VMs](../reference-architectures/data/database-engines-on-azure-vms-platform.md)) and patterns. |
+| | Detailed design for a chosen technology is covered by its Reference Architecture ([Azure SQL](../reference-architectures/data/azure-sql-platform.md), [PostgreSQL](../reference-architectures/data/azure-database-for-postgresql-platform.md), [database engines on Azure VMs](../reference-architectures/data/database-engines-on-azure-vms-platform.md), and exception candidate [Oracle AI Database@Azure](../reference-architectures/data/oracle-database-at-azure-platform.md)) and patterns. |
 
 ## 2. Selection Guidance
 
@@ -83,8 +83,8 @@ Microsoft calls [Hyperscale](https://learn.microsoft.com/en-us/azure/azure-sql/d
 | --- | --- | --- | --- |
 | Azure SQL Managed Instance | PaaS | Managed SQL Server with close to full SQL Server compatibility | [Microsoft Learn](https://learn.microsoft.com/azure/azure-sql/managed-instance/sql-managed-instance-paas-overview) |
 | Azure Database for PostgreSQL Flexible Server | PaaS | Managed PostgreSQL. Microsoft runs patching, backups and HA once enabled. No database licence charge (unverified) | [Microsoft Learn](https://learn.microsoft.com/en-us/azure/postgresql/overview) |
-| SQL Server on Azure VMs | IaaS | SQL Server on a virtual machine you run | not assessed |
-| Oracle on Azure VMs | IaaS | Oracle Database on a virtual machine you run | not assessed |
+| SQL Server on Azure VMs | IaaS | SQL Server on a virtual machine you run | [Microsoft Learn](https://learn.microsoft.com/azure/azure-sql/virtual-machines/windows/sql-server-on-azure-vm-iaas-what-is-overview) |
+| Oracle on Azure VMs | IaaS | Oracle Database on a virtual machine you run | [Microsoft Learn](https://learn.microsoft.com/azure/virtual-machines/workloads/oracle/oracle-reference-architecture) |
 
 ### 3.2 Compatibility and Features
 
