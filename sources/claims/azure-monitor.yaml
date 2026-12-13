@@ -56,8 +56,16 @@ claims:
   claim: Auxiliary tables are excluded from workspace replication.
   url: https://learn.microsoft.com/azure/azure-monitor/logs/workspace-replication
   quote: doesn't replicate data in tables with the Auxiliary log plan
+- id: C15
+  claim: "The diagnostics extension retired in March 2026."
+  url: https://learn.microsoft.com/azure/azure-monitor/agents/diagnostics-extension-overview
+  quote: "Azure Diagnostics extension was retired on March 31, 2026"
+- id: C16
+  claim: "Support for the legacy collector API ended in September 2026."
+  url: https://learn.microsoft.com/azure/azure-monitor/logs/custom-logs-migrate
+  quote: "Support ended for the legacy Data Collector API September 14, 2026"
 unverified:
 - AZMON-STD-001 needs correction for network-restricted Storage and Event Hubs. Their trusted-services bypass requirement does not apply to every destination.
 - AZMON-STD-006 and 007 require evidence of each selected category reaching its intended table. The AKS audit result does not prove registry sign-in delivery.
-- For AZMON-STD-011, test missing and silent sources. A log search example does not prove alert delivery. For AZMON-STD-018, verify extension and HTTP API dates separately.
+- For AZMON-STD-011, test missing and silent sources. A log search example does not prove alert delivery. For AZMON-STD-018, verify that senders have migrated.
 - Workspace replication alone does not prove the availability of alert rules, action groups or responders. End-to-end recovery and routing tests remain open.

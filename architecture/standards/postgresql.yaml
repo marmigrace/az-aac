@@ -51,6 +51,8 @@ musts:
     source: https://learn.microsoft.com/en-us/azure/postgresql/security/security-overview
     set_by: null
     checked_by: null
+    gap: "The 12 December probe found no PGSQLServerLogs record after 923 seconds. Generate separate server and audit events and match both at the destination. A diagnostic setting or one event cannot prove both paths."
+    proven_by: ["infra/tests/azure/postgresql-flexible-server/evidence-2026-12-12-diagnostics.md"]
   - id: PG-STD-007
     waf: ["RE:07"]
     must: "Put a CanNotDelete lock on the production server to prevent accidental deletion."
@@ -85,6 +87,7 @@ musts:
     source: "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-databases-introduction"
     set_by: null
     checked_by: null
+    gap: "Confirm the effective OpenSourceRelationalDatabases pricing tier in the intended subscription and check the server is covered. An enabled subscription plan alone cannot prove alert delivery."
 microsoft:
   source_url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/postgresql
   other_sources:

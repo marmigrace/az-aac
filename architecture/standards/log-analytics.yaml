@@ -143,7 +143,7 @@ requirements:
     waf: ["SE:06"]
     proven_by:
       - architecture/patterns/management/private-log-analytics-workspace.md
-    gap: The private endpoint and DNS are supplied by the network owner and are not built here.
+    gap: "The network owner supplies the private endpoint and DNS. Apply LAW-D03 and test private ingestion and query independently. Record any named sender exception under GR-001. An exception does not permit public query access."
 
   - id: LAW-STD-008
     topic: network
@@ -179,7 +179,7 @@ requirements:
     level: must
     statement: "Send the workspace Audit logs to a destination your organisation approves, with a diagnostic setting."
     rationale: Query audit records help identify who ran a query. Workspace configuration changes require separate evidence.
-    verify: "A diagnostic setting on the workspace sends the query audit category. A recent row exists in the destination, in the `LAQueryLogs` table if it is a workspace. Only user-context queries are logged, not scheduled alert queries or service-to-service queries. The diagnostic category name `Audit` is unverified."
+    verify: "Check the Audit category on the workspace diagnostic setting. Trace a user-context query to a recent record in the intended destination, using LAQueryLogs for a workspace. Scheduled alert queries are not a substitute."
     basis: our-choice
     source: https://learn.microsoft.com/azure/azure-monitor/logs/query-audit
     waf: ["OE:07", "SE:10"]
@@ -188,7 +188,7 @@ requirements:
       - architecture/patterns/management/private-log-analytics-workspace.md
       - infra/terraform/modules/management/log-analytics-workspace/tests/baseline.tftest.hcl
       - infra/policy-as-code/opa/tests/test_log_analytics_planned_workspace.py
-    gap: The module creates the setting only when you pass it, and no policy control requires one. Whether the destination may be the same workspace is the adopter's decision.
+    gap: "The module creates the setting only when you pass it, and no policy control requires one. Whether the destination may be the same workspace is the adopter's decision. The mock lists requested keys only. Run a user query with a unique marker and find the matching LAQueryLogs event at the intended destination. The earlier Azure test did not record this evidence."
 
   - id: LAW-STD-011
     topic: monitoring
@@ -277,7 +277,7 @@ requirements:
     level: must
     statement: "Set the workspace default retention to [your: default retention days]."
     rationale: An unplanned value can delete logs sooner than the organisation allows or keep them longer than they are worth.
-    verify: "`retentionInDays` equals the agreed value and is from 30 to 730. A workspace below 30 days was rejected when the shared test workspace was created in the test subscription on 2026-12-09, not by this module. Microsoft Learn is not yet checked. The 4-day minimum applies to each table only. Shortening does not remove data at once, because Azure Monitor Logs waits 30 days. The `immediatePurgeDataOn30Days` flag allows an immediate purge that cannot be recovered."
+    verify: "Compare retentionInDays with the approved workspace value and pricing plan. Check table overrides separately. Reducing total table retention has a 30-day grace period. On a 30-day workspace, immediatePurgeDataOn30Days makes removal at day 30 irreversible. It is not an on-demand purge."
     basis: our-choice
     source: https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure
     waf: ["CO:10", "SE:03"]
@@ -292,7 +292,7 @@ requirements:
       - infra/terraform/modules/management/log-analytics-workspace/tests/baseline.tftest.hcl
       - infra/policy-as-code/opa/tests/test_log_analytics_planned_workspace.py
       - infra/tests/azure/log-analytics-workspace/evidence-2026-12-11.md
-    gap: The test read back 30 days. The module accepts 30 to 730 days. Check the workspace pricing plan before relying on that range. The verification text needs clarification. The purge flag removes data irreversibly at 30 days on a workspace with 30-day retention. It cannot purge data on demand. The separate 30-day grace period concerns a reduction in total table retention. GR-007 checks the default range. Confirm the agreed value and table overrides separately.
+    gap: "The module and GR-007 check the 30 to 730 day range. Check the pricing plan and approved value separately. The historical test read back 30 days. Do not infer table retention or a recovery window from this value."
 
   - id: LAW-STD-018
     topic: lifecycle
@@ -309,7 +309,7 @@ requirements:
       - architecture/runbooks/log-analytics.md
       - infra/terraform/modules/management/log-analytics-workspace/tests/baseline.tftest.hcl
       - infra/policy-as-code/opa/tests/test_log_analytics_planned_workspace.py
-    gap: The module sets table retention from the tables input. No policy control checks it, and which tables need it is the adopter's decision.
+    gap: "The Basic plan fixes analytics retention at 30 days. Omit retention_in_days for Basic. Configure total retention separately and verify it by reading the table. The module rejects an explicit Basic analytics retention override."
 
   - id: LAW-STD-019
     adoption_stop: "An export rule can succeed without sending records from an unsupported table. Before shortening retention or deleting a table, confirm receipt of all required data, including historical records. Keep the source if coverage is incomplete."
@@ -329,13 +329,13 @@ requirements:
     level: must
     statement: "Require a named approver before a table is deleted or its retention is shortened."
     rationale: Deleting a table or shortening its retention can lead to log data being removed for good.
-    verify: Each table delete or retention reduction has a recorded approval and a recorded read-back of the new value. A deleted custom table on the Analytics or Basic plan keeps its data, which falls back to the workspace retention after 15 days, and its name stays reserved for 15 days. Auxiliary plan data is deleted permanently after 15 days. Search results tables are deleted at once and for good.
+    verify: "Match the named approval to the affected tables and retention changes. Confirm the deletion rules for the specific table type before removal. Verify required copies and record the resulting configuration or deletion evidence."
     basis: our-choice
     source: https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure
     waf: ["RE:09", "OE:02"]
     proven_by:
       - architecture/runbooks/log-analytics.md
-    gap: Retained data can still incur costs. Confirm the deletion and name reservation periods in the verification text for the selected table type before relying on recovery. The kit deleted no table.
+    gap: "Obtain table-specific deletion evidence before disposal. Keep the source until the owner confirms retention, restoration, name reuse and any required export. A workspace retention page alone cannot establish deletion timing for each table class."
 
   - id: LAW-STD-021
     topic: change
@@ -352,11 +352,11 @@ requirements:
     level: must
     statement: "Alert the cost owner when workspace ingestion cost exceeds [your: monthly ingestion budget]."
     rationale: Ingestion volume can rise without warning and the bill follows it.
-    verify: A budget or cost alert on the workspace scope names the owner, and a test notification was received.
+    verify: "Record the supported budget scope, workspace filter, named owner and receipt of a test cost notification. Verify which charges the filter includes."
     basis: our-choice
     source: https://learn.microsoft.com/azure/azure-monitor/fundamentals/cost-usage
     waf: ["CO:03", "CO:04"]
-    gap: The budget is the adopter's. No alert exists.
+    gap: "Use a supported parent scope such as a subscription or resource group. Check the workspace filter against actual charges and test the notification. Record shared charges separately. No delivery result is available."
 
   - id: LAW-STD-023
     topic: cost
@@ -388,7 +388,7 @@ requirements:
     proven_by:
       - infra/terraform/modules/management/log-analytics-workspace/tests/baseline.tftest.hcl
       - infra/policy-as-code/opa/tests/test_log_analytics_planned_workspace.py
-    gap: The module accepts Analytics and Basic only. The test configured no table plan. Check the query scope and retention requirements before choosing a plan.
+    gap: "Apply LAW-D04 before comparing cost. Check detection rules, query context, query frequency and retention. The module accepts Analytics or Basic only. An Auxiliary plan needs a separate implementation and evidence."
 
   - id: LAW-STD-025
     topic: cost
@@ -434,7 +434,7 @@ requirements:
     statement: "Set the private link scope ingestion access mode to Private Only."
     rationale: Private Only restricts ingestion for endpoints that honour the scope. Log Analytics ingestion uses resource-specific endpoints outside this control.
     when: Every Azure Monitor resource that the connected networks use is already in the scope.
-    verify: "`accessModeSettings.ingestionAccessMode` on the scope is `PrivateOnly`. The mode applies to every network that shares the DNS. Whether it controls Log Analytics ingestion itself is unverified, so LAW-STD-006 still applies."
+    verify: "Check that accessModeSettings.ingestionAccessMode is PrivateOnly. Log Analytics ingestion does not follow that mode. Verify LAW-STD-006 independently and test outbound denial to unintended public endpoints."
     basis: our-choice
     source: https://learn.microsoft.com/azure/azure-monitor/fundamentals/private-link-design
     waf: ["SE:06"]
@@ -443,4 +443,4 @@ requirements:
       input: scope_ingestion_access_mode
       source: our-choice
       note: Start in Open mode only while resources are being added to the scope, then change it.
-    gap: The verification text leaves this unresolved. Log Analytics ingestion ignores the scope access mode. Check LAW-STD-006 and test outbound restrictions against unintended public destinations. The kit created no private link scope.
+    gap: "The test kit created no private link scope. Verify the workspace public ingestion setting, test sender egress to unintended public destinations and retain both the successful private test and denial evidence."

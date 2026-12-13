@@ -79,7 +79,7 @@ requirements:
     verify: "Inspect runtime topology, redundancy where supported and capacity tests."
     basis: "our-choice"
     waf: ["RE:05","PE:02"]
-    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+    gap: "Identify the runtime serving this workflow and test its capacity and recovery. The Logic Apps profile excludes Data Factory. Do not claim evidence for a separate integration runtime from this profile."
   - id: WD-STD-008
     topic: "recovery"
     level: "must"

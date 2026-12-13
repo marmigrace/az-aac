@@ -64,7 +64,7 @@ A mock plan cannot establish any of these operational outcomes.
 | ODA-STD-008 | Always | Inspect telemetry coverage, escalation routes and tested alerts. |
 | ODA-STD-009 | Always | Inspect audit configuration, threat monitoring and investigation ownership. |
 | ODA-STD-010 | Always | Inspect vendor support and commercial entitlement records. |
-| ODA-STD-011 | Always | Inspect change ownership, rollback method and tested recovery plan. |
+| ODA-STD-011 | Maintenance or migration | Inspect change ownership, rollback method and tested recovery plan. Identify the provider responsible for each maintenance or migration operation. Match the dated provider approval to the service, change window and rollback record before work starts. Internal approval alone is insufficient. |
 | ODA-STD-012 | Always | Reconcile approved pricing, billing data and consumption allocations. |
 
 ## Not covered

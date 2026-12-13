@@ -55,7 +55,7 @@ requirements:
     exception: For a client without token support, require a time-limited GR-002 exception and a rotated, protected credential.
     proven_by:
       - architecture/runbooks/managed-redis-operations.md
-    gap: No effective access test for this role.
+    gap: "For fallback credentials, record GR-004 approval and expiry, GR-006 storage and rotation, and GR-002 transport controls. Test authorised access and denial after revocation."
   - id: AMR-STD-004
     topic: identity
     level: must

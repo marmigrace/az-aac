@@ -200,6 +200,10 @@ claims:
   claim: 'MS-085: test disaster recovery.'
   url: https://learn.microsoft.com/en-us/azure/container-apps/secure-deployment
   quote: Regularly test backup and recovery procedures
+- id: C51
+  claim: "Tags describe resources. The repository defines the required keys."
+  url: https://learn.microsoft.com/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
+  quote: "Azure resource tags add metadata to your Azure resources through key-value pairs"
 unverified:
 - 'Delete protection (a resource lock) for environments: no Container Apps page read recommends one, so it is not a must.'
 - 'That excluding jobs from the probe line is right: the service guide says all services and does not mention jobs.'

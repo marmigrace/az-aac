@@ -61,7 +61,7 @@ A mock plan cannot establish any of these operational outcomes.
 | WD-STD-004 | Always | Inspect connection authentication and least-privilege role grants. |
 | WD-STD-005 | Always | Inspect transport encryption, storage protection and sensitive log settings. |
 | WD-STD-006 | Always | Inspect idempotency design, timeout settings and failed-run recovery tests. |
-| WD-STD-007 | Always | Inspect runtime topology, redundancy where supported and capacity tests. |
+| WD-STD-007 | For the selected runtime | Inspect runtime topology, redundancy where supported and capacity tests. Identify the runtime serving this workflow and test its capacity and recovery. The Logic Apps profile excludes Data Factory. Do not claim evidence for a separate integration runtime from this profile. |
 | WD-STD-008 | Always | Inspect durable state, checkpoints and tested reconciliation procedures. |
 | WD-STD-009 | Always | Inspect run telemetry, freshness measures and alert delivery. |
 | WD-STD-010 | Always | Inspect audit events and threat detection ownership. |

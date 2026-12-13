@@ -58,7 +58,7 @@ A mock plan cannot establish any of these operational outcomes.
 | --- | --- | --- |
 | AMR-STD-001 | Always | Resolve the cache name from the application network. Confirm the connection uses the approved endpoint. |
 | AMR-STD-002 | Always | Inspect the access setting. Confirm that an external connection fails while a private client succeeds. |
-| AMR-STD-003 | Always | Inspect data access assignments. Test access with an authorised identity and a denied identity. |
+| AMR-STD-003 | Always | Inspect data access assignments. Test access with an authorised identity and a denied identity. For fallback credentials, record GR-004 approval and expiry, GR-006 storage and rotation, and GR-002 transport controls. Test authorised access and denial after revocation. |
 | AMR-STD-004 | All clients can authenticate with Entra ID. | Inspect the setting. Check client reconnection after the change disconnects active sessions. |
 | AMR-STD-005 | The client authenticates with Entra ID. | Run a client across token expiry. Confirm successful commands on the renewed session. |
 | AMR-STD-006 | Always | Check encrypted mode, certificate validation and rejection of an unencrypted client. |

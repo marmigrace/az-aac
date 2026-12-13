@@ -32,13 +32,13 @@ requirements:
     statement: "Check the trusted-services bypass before sending diagnostic logs to a network-restricted destination."
     rationale: A destination firewall can prevent log delivery even when the diagnostic setting exists.
     when: A diagnostic setting writes to an Event Hubs namespace or a storage account that restricts network access.
-    verify: "Each such setting has a recorded decision on the trusted-services bypass, with the GR-001 exception where one is needed. Whether the bypass covers diagnostic settings is unverified here."
+    verify: "For Storage and Event Hubs destinations with virtual network rules, check the trusted services bypass and GR-001 approval. Verify delivery of a fresh diagnostic event to the intended destination."
     basis: our-choice
     source: https://learn.microsoft.com/azure/azure-monitor/data-collection/diagnostic-settings
     waf: ["SE:06", "RE:03"]
     proven_by:
       - architecture/runbooks/azure-monitor.md
-    gap: "The verification text needs updating. Microsoft documents the trusted-services firewall bypass for Storage and Event Hubs destinations that use virtual network rules. The module sends only to Log Analytics. It cannot test either destination. Confirm regional placement and storage tier support before enabling the route."
+    gap: "Diagnostic settings need the trusted services bypass for Storage and Event Hubs destinations restricted by virtual network rules. The workspace example proves neither path. Without GR-001 approval, select another supported destination."
 
   - id: AZMON-STD-002
     topic: identity
@@ -85,7 +85,7 @@ requirements:
     waf: ["RE:09", "OE:05"]
     proven_by:
       - architecture/runbooks/azure-monitor.md
-    gap: "No code creates alert rules or action groups. The diagnostic-setting module creates diagnostic settings only. The export is a weaker control than code, and the operations owner's acceptance is not recorded here. The export method is the runbook's Prerequisites, step 3 (commands not checked)."
+    gap: "Rebuild alert rules and action groups from protected inputs in an isolated environment. Compare destinations, conditions and delivery. The module only creates diagnostic settings. A clean plan against the original state cannot establish recovery."
 
   - id: AZMON-STD-005
     topic: recovery
@@ -187,7 +187,7 @@ requirements:
     waf: ["OE:07", "RE:10"]
     proven_by:
       - architecture/runbooks/azure-monitor.md
-    gap: "No such alert exists. A log search alert on the newest `TimeGenerated` is our own choice and has a documented misfire risk. The page at learn.microsoft.com/azure/azure-monitor/alerts/alerts-types says log search alerts work best to detect specific data, not a lack of data, and suggests metric alerts to avoid misfires. That is the documented alternative. The create page limits the query range to two days (verified 2026-12-10). No documented signal for a source that stopped sending was found, so the gap stays open. The pattern's baseline ingestion alert is a volume alert. It is not a source-silence alert and does not meet this line. The daily cap alert is LAW-STD-011."
+    gap: "No such alert exists. A log search alert on the newest `TimeGenerated` is our own choice and has a documented misfire risk. The page at learn.microsoft.com/azure/azure-monitor/alerts/alerts-types says log search alerts work best to detect specific data, not a lack of data, and suggests metric alerts to avoid misfires. That is the documented alternative. The create page limits the query range to two days (verified 2026-12-10). No documented signal for a source that stopped sending was found, so the gap stays open. The pattern's baseline ingestion alert is a volume alert. It is not a source-silence alert and does not meet this line. The daily cap alert is LAW-STD-011. Stop one test source while a peer continues, then stop the group. Confirm the responder can identify each missing source. A group timestamp can hide a silent sender. No verified per-source alert exists."
 
   - id: AZMON-STD-012
     topic: monitoring
@@ -254,7 +254,7 @@ requirements:
     waf: ["OE:02", "SE:10"]
     proven_by:
       - architecture/runbooks/azure-monitor.md
-    gap: "The module README says setting `enabled` to `false` or removing the module deletes the setting. Nothing blocks that, and no policy requires a setting to stay."
+    gap: "The module README says setting `enabled` to `false` or removing the module deletes the setting. Nothing blocks that, and no policy requires a setting to stay. For emergency removal, record the incident, owner, restoration time and retrospective approval deadline under the incident policy. If no deadline exists, escalate to the incident owner. Verify resumed delivery and record the missing interval."
 
   - id: AZMON-STD-017
     topic: lifecycle
@@ -279,7 +279,7 @@ requirements:
     waf: ["OE:02", "RE:10"]
     proven_by:
       - architecture/runbooks/azure-monitor.md
-    gap: "Verified 2026-12-10, per sender. Log Analytics agent: retired 31 August 2024, and after 2 March 2026 upload can stop at any time without notice (a machine that reports only to System Center Operations Manager is exempt). Azure Diagnostics extension: retired 31 March 2026 and no longer supported. Its replacement is Azure Monitor Agent for storage and Logs data export for Event Hubs. HTTP Data Collector API: support ended 14 September 2026 though ingestion continues, it does not support Azure Monitor Private Link Scope, and TLS below 1.2 was refused from 1 March 2026. The reference architecture says a custom table moved in place cannot be rolled back, which is unverified here. The extension page is at learn.microsoft.com/azure/azure-monitor/agents/diagnostics-extension-overview and the API page is at learn.microsoft.com/previous-versions/azure/azure-monitor/logs/data-collector-api."
+    gap: "Track three migrations separately. The Log Analytics agent retired on 31 August 2024. The Diagnostics extension retired on 31 March 2026. HTTP Data Collector API support ended on 14 September 2026 although ingestion can continue. Confirm replacement delivery for each sender before removal."
 
   - id: AZMON-STD-019
     topic: change
@@ -316,7 +316,7 @@ requirements:
     waf: ["OE:02", "OE:07"]
     proven_by:
       - architecture/runbooks/azure-monitor.md
-    gap: "The tests are manual. No test has been run. The interval test is AZMON-STD-012."
+    gap: "After an alert change, trigger the actual rule with a test signal and verify both firing and recovery with the intended responder. A group notification test covers routing only. No end-to-end result is recorded."
 
   - id: AZMON-STD-022
     topic: change

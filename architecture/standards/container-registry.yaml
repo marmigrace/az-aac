@@ -13,9 +13,9 @@ musts:
     source: https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry
     set_by: null
     checked_by: null
-    proven_by:
-      - architecture/runbooks/acr.md
+    proven_by: ["architecture/runbooks/acr.md", "infra/terraform/environments/reference-landing-zone/private-connectivity.tf"]
     replaces: [ACR-REQ-002]
+    gap: "The optional landing zone creates a registry endpoint and private DNS links outside the registry module. Check resolution for both registry and data endpoints from each consumer and demonstrate a private pull. No runtime result follows from the template."
   - id: ACR-STD-003
     waf: ["SE:06", "SE:08"]
     must: "Turn off public network access."
@@ -64,6 +64,7 @@ musts:
       - infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl
       - architecture/runbooks/acr.md
     replaces: [ACR-REQ-020]
+    gap: "Anonymous pull affects every repository. Keep it disabled in the private profile. A public registry decision does not waive GR-001, private path requirements or selected IP restrictions. Test an unsigned-in pull from a reachable client."
   - id: ACR-STD-006
     waf: ["OE:07"]
     must: "Send the registry resource logs to a Log Analytics workspace."

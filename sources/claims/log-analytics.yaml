@@ -112,8 +112,20 @@ claims:
   claim: A successful export rule can omit an unsupported table.
   url: https://learn.microsoft.com/azure/azure-monitor/logs/logs-data-export
   quote: the configuration will succeed, but no data will be exported for that table.
+- id: C29
+  claim: "Basic tables have a fixed query period."
+  url: https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure
+  quote: "Basic plan tables have a fixed period of 30 days for queries"
+- id: C30
+  claim: "Check the network restrictions on diagnostic destinations."
+  url: https://learn.microsoft.com/azure/azure-monitor/platform/diagnostic-settings
+  quote: "Diagnostic settings can't access event hubs when virtual networks are enabled."
+- id: C31
+  claim: The Audit category maps to the LAQueryLogs table for workspace query events.
+  url: https://learn.microsoft.com/azure/azure-monitor/reference/supported-logs/microsoft-operationalinsights-workspaces-logs
+  quote: Audit logs for queries executed in Log Analytics Workspaces.
 unverified:
-- LAW-STD-028 needs correction. Private Only on the scope cannot establish workspace ingestion isolation. Check public ingestion access and the actual sender path separately.
-- LAW-STD-017 needs a pricing-plan-specific retention check. The purge flag concerns removal at 30 days. Do not apply a table minimum to the workspace.
-- Verify LAW-STD-003 client support, LAW-STD-005 and 006 public path exceptions, LAW-STD-010 category name and LAW-STD-020 table deletion timelines against dedicated references.
+- Private Only on the scope cannot establish workspace ingestion isolation. Check public ingestion access and the actual sender path separately.
+- Test LAW-STD-017 against the deployed plan. The purge flag concerns removal at 30 days. Do not apply a table minimum to the workspace.
+- Verify LAW-STD-003 client support, LAW-STD-005 and 006 public path exceptions, LAW-STD-010 receipt of query events and LAW-STD-020 table deletion timelines against dedicated references.
 - LAW-STD-013 needs pre-existing log and Auxiliary table exclusions when assessing regional recovery. No recovery rehearsal or receipt of logs was verified here.

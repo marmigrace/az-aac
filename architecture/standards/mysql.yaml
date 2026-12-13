@@ -53,7 +53,7 @@ requirements:
     exception: Incompatible clients require a GR-002 decision and a rotated credential from a protected secret store.
     proven_by:
       - architecture/runbooks/mysql-operations.md
-    gap: No effective access test for this role.
+    gap: "For a permitted fallback, record the GR-004 owner and expiry, GR-006 secret storage and rotation, and GR-002 transport controls. Test the application principal and reject an unauthorised login."
   - id: MYSQL-STD-004
     topic: identity
     level: must

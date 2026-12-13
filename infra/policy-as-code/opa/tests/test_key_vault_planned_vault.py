@@ -47,6 +47,7 @@ run "defaults" {
 run "exceptions" {
   command = plan
   variables {
+    soft_delete_retention_days     = 7
     purge_protection               = false
     trusted_service_access_enabled = true
   }
@@ -116,3 +117,8 @@ def test_kv_std_005_purge_protection_on_unless_asked(vaults):
 def test_kv_std_007_vault_tagged(vaults):
     tags = vaults["defaults"].get("tags") or {}
     assert all(str(tags.get(k, "")).strip() for k in ("cost_centre", "owner", "environment", "data_classification")), tags
+
+
+def test_kv_std_009_retention_on_planned_vault(vaults):
+    assert properties(vaults)["softDeleteRetentionInDays"] == 90
+    assert properties(vaults, "exceptions")["softDeleteRetentionInDays"] == 7

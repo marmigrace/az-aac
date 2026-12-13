@@ -29,7 +29,7 @@ Read this before you build. These choices lose data or cannot be undone.
 | Permanent delete | The workspace and its data, with no recovery window. An ordinary delete is [soft](https://learn.microsoft.com/azure/azure-monitor/logs/delete-workspace) and recoverable for 14 days | Name an approver (LAW-STD-014). Use the lock (LAW-STD-016) |
 | Soft-deleted name | The name stays reserved for 14 days while the workspace is soft-deleted | Recover it, or choose another name |
 | Resource group delete | A workspace deleted with its resource group needs the group re-created before recovery. Whether the lock stops this is unverified | Lock the workspace and read destroy plans |
-| Shorter retention | Azure Monitor Logs [waits 30 days](https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure) before it removes the data. The `immediatePurgeDataOn30Days` flag allows an immediate purge that cannot be recovered | Approver agrees (LAW-STD-020). Export first where needed (LAW-STD-019). We infer that restoring the old value inside the 30 days keeps the data (untested) |
+| Shorter retention | [Reducing total table retention](https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure) has a 30-day grace period. On a 30-day workspace, `immediatePurgeDataOn30Days` makes removal at day 30 irreversible. | Obtain approval under LAW-STD-020 and verify any required copy under LAW-STD-019. |
 | Table delete | A custom table on the Analytics or Basic plan keeps its data, which falls back to workspace retention after 15 days, and its name stays reserved for 15 days. Auxiliary plan data is deleted permanently after 15 days. A search results table goes at once and for good. Retained data still costs money | Same approval. See [remove a table](../../runbooks/log-analytics.md#remove-a-table) |
 | Data purge | The purged data. It is destructive and cannot be reversed. Purge is limited to 50 requests an hour with a 30-day service level | Restrict Data Purger and Log Analytics Contributor, which both hold the purge action (LAW-STD-004) |
 | Reaching the daily cap | New billable data stops, security data included, except Auxiliary plan tables. Nothing collected in that time can be recovered. The reset hour cannot be configured | Alert (LAW-STD-011), and also before the cap is reached. Do not use a [cap as routine cost control](https://learn.microsoft.com/azure/azure-monitor/logs/daily-cap) |
@@ -92,7 +92,7 @@ takes these inputs. Pricing tier is not an input yet.
 | Subscription, resource group, `location` | An existing resource group. The region is unverified as fixed, so treat it as fixed | Platform operator |
 | `name` | A name that follows your convention. Naming limits are unverified | Platform operator |
 | `tags` | Non-blank `cost_centre`, `owner`, `environment` and `data_classification` | Governance owner |
-| `retention_in_days` | LAW-STD-017. No default. From 30 to 730 days for the workspace (Azure rejected less when the shared test workspace was created in the test subscription, not by this module. Microsoft Learn is unchecked). Per-table values as LAW-STD-018 needs, from 4 to 730 | Approver |
+| `retention_in_days` | LAW-STD-017. No default. From 30 to 730 days for the workspace (Azure rejected less when the shared test workspace was created in the test subscription, not by this module. Microsoft Learn is unchecked). For Basic, omit the fixed analytics retention. Check total retention separately | Approver |
 | `daily_quota_gb` | LAW-STD-023. No default. Leave unset only by decision | Approver |
 | Pricing tier | LAW-STD-026. Not an input. The module leaves Azure's `PerGB2018` | Cost owner |
 | `resource_only_permissions_allowed`, `local_authentication_enabled` | LAW-STD-002 and LAW-STD-003. Both default to `false` | Identity and security owner |
@@ -271,6 +271,11 @@ run. No backend commands are supplied.
     ([runbook](../../runbooks/log-analytics.md#recovery-rehearsal)). It worked
     if every result matches (LAW-STD-015).
 
+## Before adoption
+
+If logs must remain available during a regional failure, resolve LAW-STD-013 together with AZMON-STD-003.
+Neither pattern demonstrates that recovery. Record the service owner's recovery targets and a tested design or the reason for deviation.
+
 ## Requirement inheritance
 
 The [standard](../../standards/log-analytics.md) lines apply to this pattern.
@@ -332,7 +337,7 @@ inputs.
 | Alert | Signal | Note |
 | --- | --- | --- |
 | Daily cap reached | A log search alert on the [cap signal](../../runbooks/log-analytics.md#signals) | A cap stops collection of security data too. Also alert before the cap |
-| Ingestion cost above budget | Cost alert on the workspace scope | Alerts on cost are not instant |
+| Ingestion cost above budget | Cost alert at a supported parent scope with verified workspace filtering | Alerts on cost are not instant |
 | Workspace deleted | Not alerted. No activity-log alert is defined here. Whether to add one is an owner question | Deletion shows only when someone reads the activity log |
 | Logs stop from a sender | No verified signal. See the [runbook](../../runbooks/log-analytics.md#signals) | A sender with no private path fails silently |
 

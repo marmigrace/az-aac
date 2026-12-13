@@ -17,7 +17,7 @@ requirements:
     basis: "our-choice"
     waf: ["SE:06"]
     exception: "Where private access is unsupported or public access is essential, obtain the GR-001 exception with compensating controls, approver and review date."
-    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+    gap: "Confirm that the selected export service can write without account keys. Reconcile BLOB-STD-001 and GR-001 before considering a trusted services exception. Verify a fresh object at the restricted destination and deny other writers."
   - id: COST-STD-002
     topic: "identity"
     level: "must"

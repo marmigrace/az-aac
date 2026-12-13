@@ -2,6 +2,7 @@
 # Persistent Azure managed operating system and data disks with their snapshots. Exclude temporary storage.
 # The source date covers the evidence in the companion claims file. Adoption needs a workload review.
 version: 2
+scope: Persistent operating system disks, data disks and their snapshots. Temporary storage is excluded.
 resource: Managed Disks
 sources_checked: '2026-12-13'
 review_by: '2027-06-13'

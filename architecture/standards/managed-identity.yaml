@@ -129,11 +129,8 @@ requirements:
     basis: our-choice
     source: https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/how-manage-user-assigned-managed-identities
     waf: ["SE:05", "OE:05"]
-    proven_by:
-      - architecture/patterns/security/user-assigned-managed-identity.md
-      - architecture/runbooks/managed-identity.md
-      - infra/tests/azure/managed-identity/evidence-2026-12-11.md
-    gap: "The Azure test read back the name, issuer and audience of two credentials. It did not compare an owner-approved trust record with Azure. The module fixes a single audience for the public cloud. Other clouds remain unverified."
+    proven_by: ["architecture/patterns/security/user-assigned-managed-identity.md", "architecture/runbooks/managed-identity.md", "infra/tests/azure/managed-identity/evidence-2026-12-11.md", "infra/terraform/modules/security/managed-identity/tests/baseline.tftest.hcl"]
+    gap: "Compare each Azure credential with the owner-approved issuer, subject and audience inventory. Test a valid exchange and reject a mismatched subject. The earlier read-back covered two credentials without that comparison. The public cloud audience does not establish sovereign cloud support."
 
   - id: MI-STD-006
     set_by: infra/terraform/modules/security/managed-identity

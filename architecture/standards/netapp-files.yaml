@@ -70,9 +70,8 @@ requirements:
     basis: our-choice
     waf:
       - SE:05
-    proven_by:
-      - architecture/runbooks/netapp-files-operations.md
-    gap: No root access test exists.
+    proven_by: ["architecture/runbooks/netapp-files-operations.md", "infra/terraform/modules/data/netapp-files/volumes.tf", "infra/terraform/modules/data/netapp-files/tests/volumes.tftest.hcl"]
+    gap: "The NFS 4.1 profile disables root access and requests Kerberos privacy. Verify negotiated protection and denial of privileged writes on actual clients."
     source: https://learn.microsoft.com/en-us/azure/azure-netapp-files/azure-netapp-files-configure-export-policy
     when: The export offers a Root Access setting.
     default:
@@ -102,9 +101,8 @@ requirements:
     basis: our-choice
     waf:
       - SE:07
-    proven_by:
-      - architecture/runbooks/netapp-files-operations.md
-    gap: No client negotiation evidence exists.
+    proven_by: ["architecture/runbooks/netapp-files-operations.md", "infra/terraform/modules/data/netapp-files/volumes.tf", "infra/terraform/modules/data/netapp-files/tests/volumes.tftest.hcl"]
+    gap: "The NFS 4.1 profile disables root access and requests Kerberos privacy. Verify negotiated protection and denial of privileged writes on actual clients."
     source: https://learn.microsoft.com/en-us/azure/azure-netapp-files/understand-data-encryption
     when: The volume serves NFS clients.
     default:

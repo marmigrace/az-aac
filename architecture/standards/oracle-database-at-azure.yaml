@@ -109,7 +109,7 @@ requirements:
     verify: "Inspect change ownership, rollback method and tested recovery plan."
     basis: "our-choice"
     waf: ["OE:11"]
-    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+    gap: "Identify the provider responsible for each maintenance or migration operation. Match the dated provider approval to the service, change window and rollback record before work starts. Internal approval alone is insufficient."
   - id: ODA-STD-012
     topic: "cost"
     level: "must"

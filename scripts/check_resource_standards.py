@@ -258,6 +258,7 @@ def render_two(standard, known):
             if "adoption_stop" in row
             for line in (f"**Stop · {row['id']}** {row['adoption_stop']}", "")
         ),
+        *([f"**Scope** {standard['scope']}", ""] if standard.get("scope") else []),
         f"What to meet if you provision {name}.",
         "",
         "- **Level** is the MoSCoW Must or Should. To deviate from a Must you need an exception "
@@ -369,7 +370,7 @@ def render(standard, known=()):
         old = ", ".join(must.get("replaces", []))
         cells = [
             f"{must['id']} (was {old})" if old else must["id"],
-            must["must"],
+            must["must"] + ("<br>**Evidence limits** " + cell(must["gap"]) if must.get("gap") else ""),
             must.get("unless") or "No exception",
             link(must["set_by"]) if must["set_by"] else "You set it",
             plan_checks(must),

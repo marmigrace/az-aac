@@ -9,6 +9,8 @@ review_by: 2027-06-13
 
 Generated from the YAML file beside this page by `python scripts/check_resource_standards.py --write`. Do not edit by hand.
 
+**Stop · AMLFS-STD-005** Keep Blob integration off without the time-limited BLOB-STD-002 exception. Confirm dedicated account scope, expiry, key rotation and disabled anonymous access. Do not enable account keys for unrelated clients.
+
 What to meet if you provision Managed Lustre.
 
 - **Level** is the MoSCoW Must or Should. To deviate from a Must you need an exception your organisation approves. To deviate from a Should you record the reason.

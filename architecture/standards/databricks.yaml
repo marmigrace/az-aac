@@ -50,7 +50,7 @@ requirements:
       note: "Proposed starting configuration for the stated scope, subject to documented applicability."
     proven_by:
       - architecture/runbooks/databricks-operations.md
-    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+    gap: "Apply the serverless check only when serverless compute is proposed. Verify prior approval, allowed destinations and a denied outbound request. The classic profile supplies no serverless evidence."
   - id: DBX-STD-004
     topic: "identity"
     level: "must"

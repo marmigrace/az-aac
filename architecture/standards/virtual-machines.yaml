@@ -244,7 +244,7 @@ requirements:
     waf:
       - OE:06
       - SE:08
-    gap: "The mock checks a specific Ubuntu image version. Verify its provenance, support dates and regional availability before release."
+    gap: "The mock checks a specific Ubuntu image version. Verify its provenance, support dates and regional availability before release. The OPA check recognises selected Linux VM version formats only. Reconcile all expected VM IDs and sizes with a dated approved image list and support dates. Hold empty, incomplete or unknown inventories. A numeric version alone is insufficient."
   - id: VM-STD-015
     proven_by:
       - architecture/patterns/compute/compute-vm-standard.md

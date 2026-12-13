@@ -17,6 +17,14 @@ variables {
   }
 }
 
+run "default_lock_requested" {
+  command = plan
+  assert {
+    condition     = try(var.lock.kind == "CanNotDelete", false)
+    error_message = "The baseline must request a delete lock. Check the resolved scope separately."
+  }
+}
+
 run "module_wiring" {
   command = plan
   assert {

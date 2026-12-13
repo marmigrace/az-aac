@@ -139,7 +139,6 @@ sources:
       - architecture/reference-architectures/management/network-watcher-platform.md
       - architecture/reference-architectures/networking/ddos-protection-platform.md
       - architecture/runbooks/event-hubs.md
-      - architecture/standards/api-management.md
       - architecture/standards/azure-sql.md
       - architecture/standards/azure-sql.yaml
       - architecture/standards/event-hubs.md
@@ -154,6 +153,9 @@ sources:
     review_by: "2027-06-12"
     checked_on: 2026-12-08
     cited_in:
+      - sources/claims/container-apps.yaml
+      - architecture/standards/container-apps.yaml
+      - architecture/standards/container-apps.md
       - sources/claims/service-bus.yaml
       - architecture/standards/aks.yaml
       - architecture/standards/blob-storage.yaml
@@ -864,7 +866,6 @@ candidates:
   - url: "https://learn.microsoft.com/azure/api-management/api-management-howto-properties"
     cited_in:
       - sources/claims/api-management.yaml
-      - architecture/standards/api-management.md
   - url: "https://learn.microsoft.com/azure/api-management/api-management-key-concepts"
     cited_in:
       - sources/claims/azure-api-management-platform.yaml
@@ -885,11 +886,9 @@ candidates:
       - sources/claims/api-management.yaml
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/integration/azure-api-management-platform.md
-      - architecture/standards/api-management.md
   - url: "https://learn.microsoft.com/azure/api-management/configure-custom-domain"
     cited_in:
       - sources/claims/api-management.yaml
-      - architecture/standards/api-management.md
   - url: "https://learn.microsoft.com/azure/api-management/genai-gateway-capabilities"
     cited_in:
       - sources/claims/azure-api-management-platform.yaml
@@ -921,7 +920,6 @@ candidates:
       - sources/claims/azure-api-management-platform.yaml
       - sources/claims/api-management.yaml
       - architecture/reference-architectures/integration/azure-api-management-platform.md
-      - architecture/standards/api-management.md
   - url: "https://learn.microsoft.com/azure/api-management/protect-with-defender-for-apis"
     cited_in:
       - architecture/patterns/integration/apim-standard.md
@@ -955,23 +953,19 @@ candidates:
   - url: "https://learn.microsoft.com/azure/api-management/v2-service-tiers-overview"
     cited_in:
       - sources/claims/api-management.yaml
-      - architecture/standards/api-management.md
   - url: "https://learn.microsoft.com/azure/api-management/virtual-network-concepts"
     cited_in:
       - sources/claims/azure-api-management-platform.yaml
       - sources/claims/api-management.yaml
       - architecture/reference-architectures/integration/azure-api-management-platform.md
-      - architecture/standards/api-management.md
   - url: "https://learn.microsoft.com/azure/api-management/virtual-network-workspaces-resources"
     cited_in:
       - sources/claims/api-management.yaml
-      - architecture/standards/api-management.md
   - url: "https://learn.microsoft.com/azure/api-management/workspaces-overview"
     cited_in:
       - sources/claims/azure-api-management-platform.yaml
       - sources/claims/api-management.yaml
       - architecture/reference-architectures/integration/azure-api-management-platform.md
-      - architecture/standards/api-management.md
   - url: "https://learn.microsoft.com/azure/app-service/app-service-plan-manage"
     cited_in:
       - architecture/reference-architectures/compute/azure-app-service-platform.md
@@ -1641,6 +1635,7 @@ candidates:
       - architecture/standards/azure-monitor.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/agents/diagnostics-extension-overview"
     cited_in:
+      - sources/claims/azure-monitor.yaml
       - architecture/reference-architectures/management/azure-monitor-platform.md
   - url: "https://learn.microsoft.com/azure/azure-monitor/alerts/action-groups"
     cited_in:
@@ -1722,6 +1717,7 @@ candidates:
       - architecture/reference-architectures/management/azure-monitor-platform.md
   - url: "https://learn.microsoft.com/azure/azure-monitor/logs/custom-logs-migrate"
     cited_in:
+      - sources/claims/azure-monitor.yaml
       - architecture/reference-architectures/management/azure-monitor-platform.md
   - url: "https://learn.microsoft.com/azure/azure-monitor/logs/daily-cap"
     cited_in:
@@ -2969,7 +2965,6 @@ candidates:
       - sources/claims/container-apps.yaml
       - architecture/patterns/containers/containerapps-standard.md
       - architecture/reference-architectures/containers/azure-container-apps-platform.md
-      - architecture/standards/container-apps.md
   - url: "https://learn.microsoft.com/azure/container-apps/ingress-overview"
     checked_on: 2026-12-08
     cited_in:
@@ -7210,7 +7205,6 @@ candidates:
       - architecture/patterns/networking/hub-spoke-platform.md
       - architecture/reference-architectures/data/azure-netapp-files-platform.md
       - architecture/runbooks/hub-spoke-platform.md
-      - architecture/standards/hub-spoke-platform.yaml
       - sources/claims/pattern-hub-spoke-platform.yaml
   - url: "https://learn.microsoft.com/azure/virtual-network/virtual-network-cost-optimization"
     cited_in:
@@ -7953,7 +7947,6 @@ candidates:
       - architecture/standards/chaos-studio.md
       - architecture/standards/sql-server-enabled-by-arc.md
       - architecture/standards/virtual-desktop.md
-      - architecture/standards/virtual-network.md
       - architecture/standards/bastion.md
       - architecture/standards/hybrid-connectivity.md
       - architecture/standards/nat-gateway.md
@@ -10370,3 +10363,15 @@ candidates:
     cited_in:
       - sources/claims/guardrail-ai-profile.yaml
       - architecture/standards/all-resources/ai-profile.md
+  - url: "https://learn.microsoft.com/azure/aks/manage-local-accounts-managed-azure-ad"
+    cited_in:
+      - sources/claims/aks.yaml
+  - url: "https://learn.microsoft.com/azure/azure-monitor/platform/diagnostic-settings"
+    cited_in:
+      - sources/claims/log-analytics.yaml
+  - url: "https://learn.microsoft.com/rest/api/defenderforcloud/pricings/list"
+    cited_in:
+      - sources/claims/postgresql.yaml
+  - url: "https://learn.microsoft.com/azure/azure-monitor/reference/supported-logs/microsoft-operationalinsights-workspaces-logs"
+    cited_in:
+      - sources/claims/log-analytics.yaml

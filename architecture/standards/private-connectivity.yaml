@@ -17,9 +17,8 @@ requirements:
     basis: "our-choice"
     waf: ["SE:06","PE:03"]
     source: "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview"
-    proven_by:
-      - infra/terraform/modules/networking/private-endpoint/tests/baseline.tftest.hcl
-    gap: "The mock plan covers only the registry subresource for Azure Container Registry. Verify target support, tier, subscription and resource ownership. Target authorisation and encryption remain service-specific. Full source review and acceptance remain open."
+    proven_by: ["infra/terraform/modules/networking/private-endpoint/tests/baseline.tftest.hcl", "infra/terraform/modules/networking/private-endpoint/main.tf"]
+    gap: "The mock plan covers only the registry subresource for Azure Container Registry. Verify target support, tier, subscription and resource ownership. Target authorisation and encryption remain service-specific. Full source review and acceptance remain open. Match the connection target ID, group ID and private DNS zone against the selected service and tier. The supplied module only targets the registry group. Verify other groups separately, including both dfs and blob for Data Lake."
   - id: PSC-STD-002
     topic: "network"
     level: "must"

@@ -48,6 +48,10 @@ claims:
   claim: The guide presents a private cluster as a design choice.
   url: https://learn.microsoft.com/azure/well-architected/service-guides/azure-kubernetes-service
   quote: Consider using a private AKS cluster
+- id: C13
+  claim: "AKS supports disabling local accounts."
+  url: https://learn.microsoft.com/azure/aks/manage-local-accounts-managed-azure-ad
+  quote: "You can disable local accounts using the parameter"
 unverified:
 - AKS-STD-006 has partial evidence only. The 12 December 2026 kit observed AKSAuditAdmin rows. It does not establish kube-apiserver or guard ingestion.
 - Verify the exact pool and zone exceptions in AKS-STD-004, upgrade settings in AKS-STD-005, excluded namespaces and enforcement in AKS-STD-007, and the actual workload identity bindings in AKS-STD-010.

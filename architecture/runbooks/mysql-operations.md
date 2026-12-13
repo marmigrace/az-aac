@@ -57,7 +57,7 @@ A mock plan cannot establish any of these operational outcomes.
 | Check | Applies when | What the operator verifies |
 | --- | --- | --- |
 | MYSQL-STD-001 | Always | Check private endpoint or delegated subnet design, name resolution and application connectivity. |
-| MYSQL-STD-003 | Always | Check the mapped database principal and successful token-based login from the application. |
+| MYSQL-STD-003 | Always | Check the mapped database principal and successful token-based login from the application. For a permitted fallback, record the GR-004 owner and expiry, GR-006 secret storage and rotation, and GR-002 transport controls. Test the application principal and reject an unauthorised login. |
 | MYSQL-STD-004 | Always | Inspect database grants. Confirm that a routine application account cannot administer users. |
 | MYSQL-STD-005 | Always | Check `require_secure_transport` is `ON`. Test certificate validation and rejection of plaintext sessions. |
 | MYSQL-STD-006 | The region and tier support zone redundancy. | Verify the standby occupies another zone. Test application reconnection after failover. |
