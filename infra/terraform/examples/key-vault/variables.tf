@@ -38,7 +38,7 @@ variable "private_dns_zone_id" {
   nullable = false
 }
 
-# Optional. Defaults match the module, which also validates the values.
+# Optional. Defaults match the module except for the baseline delete lock.
 
 variable "sku_name" {
   description = "standard or premium. Premium adds HSM-protected keys."
@@ -93,6 +93,7 @@ variable "diagnostic_settings" {
 }
 
 variable "lock" {
+  description = "The example requests CanNotDelete. Explicit null removes the lock only for separately authorised removal."
   type = object({
     kind = optional(string, "CanNotDelete")
     name = optional(string)

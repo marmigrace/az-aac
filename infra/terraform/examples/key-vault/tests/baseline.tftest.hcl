@@ -103,3 +103,13 @@ run "a_workspace_and_vault_module_settings_are_refused_together" {
   }
   expect_failures = [var.log_analytics_workspace_id]
 }
+
+# Explicit removal remains an input choice, not approval to remove protection.
+run "explicit_null_lock_for_controlled_removal" {
+  command = plan
+  variables { lock = null }
+  assert {
+    condition     = var.lock == null
+    error_message = "An explicit null must remain available for separately authorised removal."
+  }
+}

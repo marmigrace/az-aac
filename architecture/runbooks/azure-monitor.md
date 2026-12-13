@@ -205,11 +205,11 @@ When to use this: a team asks to send a resource's logs to the central workspace
 3. Confirm the destination is the central workspace. If the source needs another workspace,
    record the reason (AZMON-STD-014). Expected: one workspace, or a recorded reason for each
    extra one. If not, stop.
-4. If the destination is an Event Hubs namespace or a storage account that restricts network
-   access, record the trusted-services decision with the network owner and cite the GR-001
-   exception where one is needed (AZMON-STD-001). The module cannot create these settings.
-   How to check that the bypass works for diagnostic settings is unverified. Expected: the
-   decision is recorded and cites the exception. If not, stop.
+4. For Storage or Event Hubs destinations with virtual network rules, require the trusted-services bypass and recorded GR-001 approval (AZMON-STD-001).
+   The network owner checks the approved destination and bypass configuration. Without approval, select another supported destination or stop.
+   Expected before proceeding: approval and bypass configuration are recorded. The workspace-only module in steps 6 and 7 cannot create these routes.
+   Use a separately reviewed implementation for that destination. After its authorised route is configured, generate a fresh diagnostic event and match it at the destination.
+   Complete onboarding only after the matching event evidence is recorded. A setting or bypass flag alone does not prove delivery.
 5. Read the log categories for the resource type from its reference page on Microsoft Learn,
    and write them in the change record with the page (AZMON-STD-008). Expected: every
    category appears on that page. If not, do not guess. Ask the resource owner.

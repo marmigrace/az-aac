@@ -59,6 +59,7 @@ Record capacity, recovery and time limits in the change request. Review supporti
 2. Export the current scope and submit the proposed difference to the owner. Stop if any unrelated consumer or privileged access would change.
 3. Use a dedicated external tenant, a single customer user flow and separate client and resource registrations. The application presents the issued token to the API.
 4. Use a synthetic customer to sign in. Submit a token intended for a different test API and expect rejection. Keep tokens out of evidence.
+5. If a custom-domain web application firewall is required, test the protected route and attempt direct access through the default domain (EID-STD-002). Stop if bypass prevention is unproven. If blocking is unsupported, require the named risk owner, scope, compensating controls, expiry and a dated bypass test. Retest before expiry. This pattern records no exception. Keep the optional proxy variant blocked until its support and header-handling evidence is resolved in the reference architecture.
 
 ## Requirement inheritance
 
@@ -68,7 +69,7 @@ Inherited requirements still need evidence. A named test checks only the represe
 | ID | Disposition | How to check it |
 | --- | --- | --- |
 | EID-STD-001 | Inherited | [Operator check 001](../../runbooks/entra-external-id-operations.md) applies. Review hosted or custom routes, registered redirects and approved client flows. |
-| EID-STD-002 | Inherited | [Operator check 002](../../runbooks/entra-external-id-operations.md) applies under the condition in the standard. Test the protected and default domains and record supported blocking or an approved exception. |
+| EID-STD-002 | Inherited | Build step 5 applies under the condition in the standard. Test both paths. Unsupported blocking needs the named risk owner, compensating controls, expiry and dated bypass test before any approved exception can be relied on. |
 | EID-STD-003 | Inherited | [Operator check 003](../../runbooks/entra-external-id-operations.md) applies. Inspect tenant type and app registration scope. |
 | EID-STD-004 | Inherited | [Operator check 004](../../runbooks/entra-external-id-operations.md) applies. Review tenant boundaries, credentials, roles and release paths. |
 | EID-STD-005 | Inherited | [Operator check 005](../../runbooks/entra-external-id-operations.md) applies. Test the actual authentication method and approach, including emergency access. |
