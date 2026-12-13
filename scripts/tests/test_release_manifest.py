@@ -62,7 +62,9 @@ def test_histories_exceptions_and_claim_ownership_are_separate(manifest):
     assert "not this composition" in rows["VNET-STD-002"]["azure_outcome"]
     docs = manifest["source"]["documents"]
     assert docs["architecture/standards/hub-spoke-platform.md"]["quotation"] == "unchecked"
-    assert docs[manifest["source"]["pattern"]]["facts"] is None
+    pattern = docs[manifest["source"]["pattern"]]
+    assert pattern == {"facts": "sources/claims/pattern-hub-spoke-platform.yaml", "quotation": "unchecked", "issues": []}
+    assert docs["architecture/standards/hub-spoke-platform.md"]["facts"] == "sources/claims/hub-spoke-platform.yaml"
 
 
 def test_no_requirement_is_called_end_to_end_verified(manifest):

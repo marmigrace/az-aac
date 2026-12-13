@@ -264,21 +264,22 @@ patterns:
     need: To share connectivity services across separately managed networks
     reference_architecture: architecture/reference-architectures/networking/hub-spoke-platform.md
     pattern_doc: architecture/patterns/networking/hub-spoke-platform.md
-    terraform_root: null
-    maturity: guidance
-    context: A shared regional hub with consumer spokes, forming the platform's connectivity layer.
-    problem: It gives separately managed networks a shared connectivity contract. It does not
-      promise connectivity or design workloads.
-    apply_when: Multiple networks need shared services and a team can operate the shared dependency.
-    do_not_apply_when: Sharing is not needed, where isolated or independent networks may be simpler.
+    terraform_root: infra/terraform/environments/reference-landing-zone
+    maturity: buildable
+    context: One hub and one or more spokes in the same subscription and region.
+    problem: The network team builds both sides of each hub peering for separately managed spokes.
+    apply_when: Several networks need shared services and one team can operate the hub.
+    do_not_apply_when: Use isolated networks if nothing is shared. Choose a separate design for
+      multiple subscriptions or regions, a managed hub, forwarding or gateway transit.
     needs: []
     you_supply:
-      - Non-overlapping hub and spoke address plan
-      - Subscription and network owners
-      - Approved peering settings and flow matrix
-    notes: The reference landing zone at infra/terraform/environments/reference-landing-zone
-      composes networks and peerings. There is no dedicated module. Check routing, filtering and
-      return paths separately. The hub adds a shared failure and capacity risk.
+      - Existing resource groups, names, tags and non-overlapping IPv4 ranges
+      - Network and spoke owners, operator access and protected Terraform state
+      - Approved flows, subnet security groups, rules and any route tables
+      - Logging, alerts, test clients, recovery targets and a cost allocation rule
+    notes: The root creates networks and peerings together. It cannot stage logging before peering.
+      Keep workloads out until checks pass. The limited Azure test sent no traffic.
+      Shared services, DNS, inspection and workload connectivity need separate work.
     sources:
     - https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke
     - https://learn.microsoft.com/azure/virtual-network/virtual-network-peering-overview

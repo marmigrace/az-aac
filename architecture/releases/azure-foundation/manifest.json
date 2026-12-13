@@ -939,9 +939,9 @@
   "source": {
     "documents": {
       "architecture/patterns/networking/hub-spoke-platform.md": {
-        "facts": null,
+        "facts": "sources/claims/pattern-hub-spoke-platform.yaml",
         "issues": [],
-        "quotation": "unmatched"
+        "quotation": "unchecked"
       },
       "architecture/runbooks/hub-spoke-platform.md": {
         "facts": null,
