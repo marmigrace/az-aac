@@ -76,7 +76,8 @@ class OpaPlanTest(unittest.TestCase):
         return sorted(m.split()[0] for m in json.loads(process.stdout)["result"][0]["expressions"][0]["value"])
 
     def test_plans(self):
-        self.assertEqual(self.denials("plan-pass"), [])
+        # This fixture passes the Checkov guardrails, but the lock scope is unresolved.
+        self.assertEqual(self.denials("plan-pass"), ["EH-STD-009"])
         self.assertEqual(self.denials("plan-fail"), ["EH-STD-009"] + ["GR-001"] * 2 + ["GR-002"] * 4 + ["GR-003"] * 8 + ["GR-004"])
         self.assertEqual(self.denials("plan-unknown"), ["EH-STD-009"] * 2 + ["GR-001"] * 3 + ["GR-002"] * 2 + ["GR-003"] * 8 + ["GR-004"])
 

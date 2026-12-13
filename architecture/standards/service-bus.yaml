@@ -106,6 +106,8 @@ musts:
   checked_by: null
   proven_by:
     - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
+    - infra/policy-as-code/opa/service-bus/SB_STD_010.rego
+    - infra/policy-as-code/opa/service-bus/SB_STD_010_test.rego
 - id: SB-STD-011
   waf: ["CO:03", "SE:03"]
   must: Tag the namespace and its private endpoint with non-blank cost_centre, owner, environment and data_classification (repository rule, GR-003).

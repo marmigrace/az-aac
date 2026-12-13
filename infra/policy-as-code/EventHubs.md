@@ -46,7 +46,7 @@ comment or in `metadata.requirementIds`.
 
 | Control | Requirement | Checked | Not checked |
 | --- | --- | --- | --- |
-| `EH_STD_009.rego` | EH-STD-009 | Each planned namespace has a `CanNotDelete` management lock in the same module, or a lock whose known scope is the namespace ID. | Which resource a lock in the same module points at when the plan cannot tell. Locks made outside Terraform. The module tests cannot read the lock, so `opa/tests/test_event_hubs_lock_plan.py` proves this control on a hand-built plan shaped like the module's plan. |
+| `EH_STD_009.rego` | EH-STD-009 | A known namespace ID must match the known scope of a CanNotDelete lock. An unresolved creation plan is denied, even in the same module. | External locks, AzAPI resources and empty target sets provide no proof. Recheck a resolved plan. The tests use synthetic input. |
 | `EH_STD_011.rego` | EH-STD-011 | The plan does not delete or replace `azurerm_eventhub_namespace` or `azurerm_eventhub`. | Consumer groups, and removals made outside Terraform. |
 
 To allow an approved removal, pass a data file. Each entry gives the exact

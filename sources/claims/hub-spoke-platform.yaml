@@ -80,6 +80,10 @@ claims:
   claim: For non-Basic VPN gateways, check the minimum for the selected configuration.
   url: https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-vpn-gateway-settings
   quote: all other SKUs require a gateway subnet of size /27 or larger
+- id: C26
+  claim: Connection Monitor lists three probe protocols.
+  url: https://learn.microsoft.com/en-us/azure/network-watcher/connection-monitor-overview
+  quote: Support for connectivity checks that are based on HTTP, TCP, and ICMP.
 unverified:
 - Verify exact peering properties and provider defaults. Exercise permitted and denied traffic on fresh connections.
 - Source sampling does not establish the complete mapping of every requirement or recommendation. Independent specialist review is outstanding.

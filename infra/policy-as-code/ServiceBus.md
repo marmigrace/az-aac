@@ -21,6 +21,15 @@ creates `azurerm` resources. The controls match `azurerm_servicebus_namespace`
 
 Queues, topics and subscriptions have no checked setting.
 
+## Production lock check
+
+The Open Policy Agent rule `SB_STD_010.rego` checks SB-STD-010 for each planned AzureRM namespace.
+Use the production baseline for every namespace in the input. Environment tags cannot authorise an exception.
+A missing lock, an unresolved scope or a scope that differs from the namespace ID blocks the check.
+New namespace IDs can be unknown at plan time. Record the block and require resolved evidence before claiming protection.
+No exception is inferred from a null Terraform input. Empty plans, external locks and AzAPI resources provide no proof.
+This rule runs when evaluating the Service Bus policy directory. The saved plan harness does not select this service.
+
 ## Gaps to know about
 
 - The Azure Policy definitions use the aliases

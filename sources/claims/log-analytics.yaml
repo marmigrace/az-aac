@@ -108,6 +108,10 @@ claims:
   claim: Tags carry key-value metadata. The four required keys are a repository decision.
   url: https://learn.microsoft.com/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
   quote: Azure resource tags add metadata to your Azure resources through key-value pairs
+- id: C28
+  claim: A successful export rule can omit an unsupported table.
+  url: https://learn.microsoft.com/azure/azure-monitor/logs/logs-data-export
+  quote: the configuration will succeed, but no data will be exported for that table.
 unverified:
 - LAW-STD-028 needs correction. Private Only on the scope cannot establish workspace ingestion isolation. Check public ingestion access and the actual sender path separately.
 - LAW-STD-017 needs a pricing-plan-specific retention check. The purge flag concerns removal at 30 days. Do not apply a table minimum to the workspace.

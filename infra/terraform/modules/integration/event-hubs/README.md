@@ -11,6 +11,10 @@ zone and the namespace's tags, shared access signature (SAS) authentication
 disabled so that clients use Microsoft Entra ID, minimum TLS 1.2, and a
 CanNotDelete lock on the namespace (EH-STD-009). Telemetry is off by default.
 
+The EH-STD-009 production lock check requires a resolved namespace ID and a matching CanNotDelete lock scope.
+A new plan can leave these values unknown. The policy denies that plan until the binding can be verified.
+A null lock is not proof of an approved exception.
+
 ## Resources created
 
 | Terraform resource type | Azure resource type | Tagged | When |

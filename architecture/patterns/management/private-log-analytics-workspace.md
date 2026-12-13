@@ -263,8 +263,10 @@ run. No backend commands are supplied.
     alert if a cap is set (LAW-STD-011) and the cost alert (LAW-STD-022). It
     worked if the named responder acknowledges a test notification from each.
 11. **Set table plans, categories and retention per table** (LAW-STD-018,
-    LAW-STD-024, LAW-STD-025). Add export rules where LAW-STD-019 applies. It
-    worked if each table and category has a recorded decision.
+    LAW-STD-024, LAW-STD-025). For LAW-STD-019, check [table support](../../standards/log-analytics.md)
+    before configuring export. Confirm new records arrive. Reconcile earlier records separately.
+    If a table is unsupported, document the reason and test an alternative.
+    Keep the source until the destination contains the required records.
 12. **Rehearse recovery** outside production
     ([runbook](../../runbooks/log-analytics.md#recovery-rehearsal)). It worked
     if every result matches (LAW-STD-015).

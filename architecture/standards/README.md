@@ -7,7 +7,7 @@ A resource standard answers one question: **if you provision this resource, what
 Some pages mark each line **Must** or **Should**. There, a **Should** line needs only a recorded reason.
 
 - A [reference architecture](../reference-architectures/README.md) explains how the platform works.
-- A [pattern](../pattern-catalogue.md) is one configuration of a service. It should meet the standard. Nothing checks that yet.
+- A [pattern](../pattern-catalogue.md) is one configuration of a service. It should record how it handles each requirement. The checker verifies the list, not the outcome.
 - A [decision record](decisions/README.md) explains why, for a choice worth debating.
 
 Some pages also list what is **Also advised by Microsoft**, and this repository's answer to each item, including what it does not cover. The check cannot find a recommendation that was never copied, so compare the rows with the source page when the [weekly guidance check](../../scripts/check_guidance_changes.py) reports a change.
@@ -39,14 +39,14 @@ For AI workloads also apply the [nine AI guardrails](all-resources/ai-profile.md
 
 | Resource | Standard |
 | --- | --- |
-| Virtual Network (hub-spoke landing zone) | [6 musts](virtual-network.md) |
+| Virtual Network (hub-spoke landing zone) | [23 musts](virtual-network.md) |
 | Hub-spoke platform | [17 musts, 17 shoulds](hub-spoke-platform.md) |
 | Network security and inspection (incl. NSG) | [15 musts, 2 shoulds](network-security-inspection.md) |
 | Private connectivity (Private Link, DNS) | [14 musts, 2 shoulds](private-connectivity.md) |
 | Hybrid connectivity (incl. ExpressRoute) | [13 musts, 2 shoulds](hybrid-connectivity.md) |
 | Edge traffic management | [14 musts, 1 should](edge-traffic-management.md) |
 | Regional traffic management | [14 musts, 2 shoulds](regional-traffic-management.md) |
-| Container Registry | [9 musts](container-registry.md) |
+| Container Registry | [26 musts](container-registry.md) |
 | Kubernetes Service (AKS) | [11 musts](aks.md) |
 | Container Apps | [12 musts](container-apps.md) |
 | Container Instances | [16 musts, 1 should](container-instances.md) |
@@ -93,7 +93,7 @@ For AI workloads also apply the [nine AI guardrails](all-resources/ai-profile.md
 | AI gateway | [12 musts](ai-gateway.md) |
 | AI services | [12 musts](ai-services.md) |
 | Identity and access (incl. managed identities) | [12 musts, 7 shoulds](managed-identity.md) |
-| Secrets and keys (Key Vault) | [11 musts](key-vault.md) |
+| Secrets and keys (Key Vault) | [19 musts](key-vault.md) |
 | Defender for Cloud | [14 musts, 1 should](defender-for-cloud.md) |
 | Entra External ID | [16 musts, 1 should](entra-external-id.md) |
 | Azure Monitor (incl. Application Insights) | [6 musts, 17 shoulds](azure-monitor.md) |

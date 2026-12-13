@@ -93,6 +93,7 @@ requirements:
   when: The target supports managed identity.
   gap: "The mock checks the user-assigned identity on the group. Verify its actual permissions and denied access to unrelated resources."
 - id: ACI-STD-006
+  adoption_stop: "Do not use the shared registry for network-restricted image pulls while it disables the trusted services bypass required by this path. Require GR-001 approval, verified provider support and a fresh digest pull with the approved identity. Confirm denial for an unauthorised identity. Review references alone do not prove access."
   proven_by:
     - architecture/patterns/containers/containers-containerinstances-standard.md
     - architecture/runbooks/container-instances-operations.md

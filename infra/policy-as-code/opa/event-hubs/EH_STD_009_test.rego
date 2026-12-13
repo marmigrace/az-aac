@@ -14,9 +14,9 @@ lock(after, unknown) := {
 
 ns(after) := object.union(namespace(after), {"module_address": "module.eh"})
 
-test_eh_std_009_lock_with_unknown_scope_in_same_module_passes if {
+test_eh_std_009_lock_with_unknown_scope_in_same_module_is_denied if {
 	plan := [ns(good_namespace), lock({"lock_level": "CanNotDelete"}, {"scope": true})]
-	count(denials("EH-STD-009", plan)) == 0
+	count(denials("EH-STD-009", plan)) == 1
 }
 
 test_eh_std_009_lock_with_known_scope_passes if {
@@ -56,7 +56,19 @@ test_eh_std_009_lock_being_deleted_does_not_count if {
 }
 
 test_eh_std_009_each_namespace_needs_its_own_lock if {
-	second := object.union(ns(good_namespace), {"address": "module.eh2.azurerm_eventhub_namespace.this[0]", "module_address": "module.eh2"})
-	plan := [ns(good_namespace), second, lock({"lock_level": "CanNotDelete"}, {"scope": true})]
-	count(denials("EH-STD-009", plan)) == 1
+	first := ns(object.union(good_namespace, {"id": "/one"}))
+	second := object.union(first, {"address": "module.eh.azurerm_eventhub_namespace.other", "change": {"after": {"id": "/two"}, "after_unknown": {}}})
+	unknown := lock({"lock_level": "CanNotDelete"}, {"scope": true})
+	count(denials("EH-STD-009", [first, second, unknown])) == 2
+	known := lock({"lock_level": "CanNotDelete", "scope": "/one"}, {})
+	count(denials("EH-STD-009", [first, second, known])) == 1
+}
+
+test_eh_std_009_blank_and_unknown_ids_are_denied if {
+	every id in ["", " ", null] {
+		plan := [ns(object.union(good_namespace, {"id": id})), lock({"lock_level": "CanNotDelete", "scope": id}, {})]
+		count(denials("EH-STD-009", plan)) == 1
+	}
+	target := changed("azurerm_eventhub_namespace", {"id": "/one"}, {"id": true})
+	count(denials("EH-STD-009", [target, lock({"lock_level": "CanNotDelete", "scope": "/one"}, {})])) == 1
 }

@@ -63,7 +63,7 @@ A mock plan cannot establish any of these operational outcomes.
 | SB-STD-007 | Always | Verify zone support in the selected region and document the failure exercise. |
 | SB-STD-008 | Always | Locate OperationalLogs and RuntimeAuditLogs at the approved destination. |
 | SB-STD-009 | Always | Verify the action group receives test notifications for each metric in the standard. |
-| SB-STD-010 | Always | Verify the production namespace has a CanNotDelete lock. |
+| SB-STD-010 | Always | Compare the CanNotDelete lock scope with the production namespace ID. Stop if either is unknown or they differ. A null lock or an exception reference cannot prove protection. |
 | SB-STD-011 | Always | Read the four mandatory tag values on the namespace and its endpoint. |
 | SB-STD-012 | Always | Inspect each queue, topic and subscription for idle deletion. Reject an active idle expiry. |
 

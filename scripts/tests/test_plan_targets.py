@@ -181,6 +181,17 @@ def test_real_opa_selectors_across_kits(service, fixture, collections, pairs, tm
     directory, policies, selected, checks = policy.policy_contract(service, targets)
     assert set(selected) == collections
     assert len(checks) == pairs
+    if service == "event-hubs":
+        # The raw create fixture has an unresolved scope. Only the resolved
+        # variant can prove this lock belongs to the namespace.
+        with pytest.raises(ValueError):
+            policy._opa(directory, policies, selected, path)
+        namespace, = [r["change"] for r in changes if r["type"] == "azurerm_eventhub_namespace"]
+        lock, = [r["change"] for r in changes if r["type"] == "azurerm_management_lock"]
+        namespace["after"]["id"] = "/example/namespace"
+        lock["after"]["scope"] = namespace["after"]["id"]
+        del lock["after_unknown"]["scope"]
+        path.write_text(json.dumps(doc))
     policy._opa(directory, policies, selected, path)
 
 

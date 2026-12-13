@@ -312,6 +312,7 @@ requirements:
     gap: The module sets table retention from the tables input. No policy control checks it, and which tables need it is the adopter's decision.
 
   - id: LAW-STD-019
+    adoption_stop: "An export rule can succeed without sending records from an unsupported table. Before shortening retention or deleting a table, confirm receipt of all required data, including historical records. Keep the source if coverage is incomplete."
     topic: lifecycle
     level: should
     statement: "Create a data export rule for each table that must be kept outside the workspace."
@@ -321,7 +322,7 @@ requirements:
     basis: our-choice
     source: https://learn.microsoft.com/azure/azure-monitor/logs/logs-data-export
     waf: ["RE:09", "CO:10"]
-    gap: Export limits, supported tables and rules for a network-restricted destination are unverified. Export is not a point-in-time restore.
+    gap: Check table eligibility before creating a rule. Compare records at the destination with the source over the required interval. Export rules cover new arrivals only. Record a tested alternative for unsupported tables or earlier records. No delivery test is recorded.
 
   - id: LAW-STD-020
     topic: lifecycle

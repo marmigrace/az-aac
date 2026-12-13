@@ -163,6 +163,7 @@ requirements:
       - infra/terraform/modules/data/data-lake-storage/tests/baseline.tftest.hcl
     gap: No workload failure drill recorded.
   - id: ADLS-STD-009
+    adoption_stop: "A hierarchical namespace cannot meet the versioning requirement in BLOB-STD-010. Do not adopt this profile until an authorised decision resolves the conflict and a restore proves recovery of overwritten data and permissions."
     topic: recovery
     level: must
     statement: Stop adoption until an authorised decision resolves BLOB-STD-010 and alternative recovery has passed testing.

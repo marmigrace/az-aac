@@ -77,8 +77,15 @@ def denials(tmp_path, data, prefix_of_message="EH-STD-009"):
 
 
 @pytest.mark.parametrize("prefix", PREFIXES)
-def test_eh_std_009_plan_with_the_modules_default_lock_is_not_denied(tmp_path, prefix):
-    assert denials(tmp_path, plan(prefix)) == []
+def test_eh_std_009_new_namespace_needs_resolved_lock_scope(tmp_path, prefix):
+    data = plan(prefix)
+    assert len(denials(tmp_path, data)) == 1
+    namespace, lock = data["resource_changes"]
+    namespace["change"]["after"]["id"] = "/example/namespace"
+    namespace["change"]["after_unknown"] = {}
+    lock["change"]["after"]["scope"] = "/example/namespace"
+    lock["change"]["after_unknown"] = {}
+    assert denials(tmp_path, data) == []
 
 
 @pytest.mark.parametrize("prefix", PREFIXES)
