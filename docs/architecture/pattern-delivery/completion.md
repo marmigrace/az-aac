@@ -1,6 +1,6 @@
 # Pattern completion and Claude deployment handover
 
-**Hold Azure work.** The changes for [issue 233](https://github.com/marmigrace/az-aac/issues/233)
+**Hold Azure work.** Point-in-time handover (13 December 2026): the changes for [issue 233](https://github.com/marmigrace/az-aac/issues/233)
 are for offline review. They carry no deployment or release approval.
 Deleting an example can interrupt a shared service, leave chargeable resources or remove recovery data.
 The infrastructure owner must approve the exact scope, plan, cost and cleanup before a live test.
@@ -144,7 +144,7 @@ A dependency outside the stated scope needs its own owner and approval.
   A separate module would duplicate peering ownership. Confirm the approved flow matrix, inspection routes and return paths.
   Use the [inspection](../../../architecture/runbooks/network-security-inspection-operations.md)
   and [private connectivity](../../../architecture/runbooks/private-connectivity-operations.md) procedures.
-- [Site Recovery](../../../architecture/patterns/management/management-siterecovery-standard.md) stays at design stage.
+- [Site Recovery](../../../architecture/patterns/management/management-siterecovery-standard.md) stayed at design stage in this handover (a candidate module and example root were later added in [issue 244](../terraform-completion/244-handover.md)).
   The recovery owner must approve a supported source, two different zones in one region, target capacity, isolated test network,
   vault, replication policy and compatible independent recovery method. Do not attach VM or disk backup to that zonal replication source.
   Obtain separate decisions for failover, commit, reprotection and failback.

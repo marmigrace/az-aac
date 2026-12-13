@@ -663,11 +663,11 @@ approval. No gate or reviewer acceptance has been agreed.
 | ID | Related IDs | Gap and impact | Owner and action | Status |
 | --- | --- | --- | --- | --- |
 | BAK-OPEN-001 | BAK-REQ-001/002 | Inventory, contract, owners, RPO/RTO and retention missing; protection cannot be assessed. | Platform and consumer owners: agree scope and criteria; date TBD. | Open |
-| BAK-OPEN-002 | BAK-DEC-001/002/003 | Support for each asset and region, deletion safeguards and restore capabilities not tested. AKS preview status and Cross Region Restore with private-only access need resolving. | Architecture and evidence-verifier: check current Microsoft sources and document choices; date TBD. | Open |
+| BAK-OPEN-002 | BAK-DEC-001/002/003 | Support for each asset and region, deletion safeguards and restore capabilities not tested. Cross Region Restore with private-only access needs resolving. | Architecture and evidence-verifier: check current Microsoft sources and document choices; date TBD. | Open |
 | BAK-OPEN-003 | BAK-REQ-003/005 | Threat model, lifecycle controls and risk acceptance missing. | Security and policy owners: assess and test; date TBD. | Open |
 | BAK-OPEN-004 | BAK-REQ-001–005 | Review the VM profile and example. Confirm state ownership and exercise the restore procedure in Azure. | Repository owner coordinate engineering and operations; date TBD. | Open |
 | BAK-OPEN-005 | BAK-REQ-004 | Protected volume, pricing, budget and attribution unknown. | Platform and finance owners: estimate and reconcile; date TBD. | Open |
-| BAK-OPEN-006 | BAK-REQ-005 | Diagram, shared traceability model, gate decisions and reviewer acceptance absent. | Repository owner: agree model and arrange views; reviewers record evidence; date TBD. | Open |
+| BAK-OPEN-006 | BAK-REQ-005 | Shared traceability model, gate decisions and reviewer acceptance absent (logical and deployment diagrams exist in this document, pending visual review). | Repository owner: agree model and arrange visual review; reviewers record evidence; date TBD. | Open |
 
 ## Related artefacts and sources
 
@@ -681,7 +681,7 @@ approval. No gate or reviewer acceptance has been agreed.
 - [Azure Backup best practices](https://learn.microsoft.com/en-us/azure/backup/guidance-best-practices):
   checked by the author on 2026-12-08; no independent design review recorded.
   The check covers the limited claims in SRC-003.
-- [SRC-005] — [Secure by default in Azure Backup](https://learn.microsoft.com/en-us/azure/backup/secure-by-default):
+- SRC-005: [Secure by default in Azure Backup](https://learn.microsoft.com/en-us/azure/backup/secure-by-default):
   checked 2026-12-08.
-- SRC-006 to SRC-011 are listed under
+- SRC-006 to SRC-012 are listed under
   [requirements and traceability](#requirements-and-traceability).

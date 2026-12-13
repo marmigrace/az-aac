@@ -1,4 +1,6 @@
 flowchart TB
+  accTitle: Database engines on Azure virtual machines
+  accDescr: Proposed private VM boundary with database and persistent disks. Database-aware backup, key and identity access, monitoring and optional engine standby are separate external dependencies.
   client["External: approved database clients"]
   admin["External: privileged operators"]
   subgraph host["Recommended: private VM boundary"]

@@ -11,11 +11,11 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Maturity | Guidance; not deployable |
+| Maturity | Guidance, not deployable |
 | Version | 0.1 |
-| Domain | Governance; security, identity, networking and management dependencies |
+| Domain | Governance (security, identity, networking and management dependencies) |
 | Owner | Policy platform owner, unassigned |
-| Last reviewed | Repository context 2026-12-08; no independent review |
+| Last reviewed | Repository context 2026-12-08, no independent review |
 
 ## Business need and platform outcome
 
@@ -485,7 +485,7 @@ Recommended:
 
 ## Pattern selection
 
-The [audit-only pattern](../../patterns/governance/policy-standard.md) exists as operating guidance. It supplies no Terraform root. POL-REQ-001 to POL-REQ-005 still need
+The [audit-only pattern](../../patterns/governance/policy-standard.md) exists as operating guidance. It supplies no Terraform root. POL-REQ-001 to POL-REQ-005 still need a
 selected golden (approved, reusable) component. The `policy-guardrails` module is
 planned (POL-SRC-002). Engineering must define scope, inputs, tests and
 compatibility before use.

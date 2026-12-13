@@ -680,7 +680,7 @@ performance.
   [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) and
   [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md).
 - [Microsoft Azure Virtual Desktop overview](https://learn.microsoft.com/en-us/azure/virtual-desktop/overview).
-- [AVD-SRC-005] — [What's new in the Remote Desktop client for Windows](https://learn.microsoft.com/en-us/previous-versions/remote-desktop-client/whats-new-windows).
+- AVD-SRC-005: [What's new in the Remote Desktop client for Windows](https://learn.microsoft.com/en-us/previous-versions/remote-desktop-client/whats-new-windows).
 - [Desktop runbook](../../runbooks/virtual-desktop.md) and
   [test handover](../../../docs/architecture/connectivity-desktop-ai/claude-handover.md#virtual-desktop).
   Service adoption guidance, deployment evidence and workload composition remain open.

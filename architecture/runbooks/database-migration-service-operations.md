@@ -60,7 +60,7 @@ A mock plan cannot establish any of these operational outcomes.
 | DMS-STD-003 | Always | Compare source, staging and target grants with the documented prerequisites and expiry. |
 | DMS-STD-004 | The migration cannot use managed identity. | Inspect protected references and redacted logs. Check who can retrieve the secret. |
 | DMS-STD-005 | Always | Review negotiated protocols from source through staging to target against GR-002. |
-| DMS-STD-006 | The migration uses staged files. | Check the storage encryption record and the restore operator’s access to required keys. |
+| DMS-STD-006 | The migration uses staged files. | Check the storage encryption record and the restore operator's access to required keys. |
 | DMS-STD-007 | Always | Check an interruption drill establishes a safe resume or restart point for the chosen mode. |
 | DMS-STD-008 | Always | Check the rollback decision names the owner, stop criteria and treatment of writes after cutover. |
 | DMS-STD-009 | Always | Check schema, keys, totals and representative values. Include computed columns and nulls with defaults for offline moves to Azure SQL Database. |

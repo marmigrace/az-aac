@@ -14,7 +14,7 @@ Recheck decisions before use.
 
 ## Integration
 
-Start with the [catalogue completion and Claude handover](completion.md) for the remaining profiles, test boundaries and unresolved owner decisions.
+Start with the [catalogue completion and Claude handover](completion.md) (13 December 2026, issue #233) and the later [Terraform completion handover](../terraform-completion/244-handover.md) (issue #244) for the remaining profiles, test boundaries and unresolved owner decisions.
 
 Use the [combined review and Claude handover](reconciliation.md) for the three registered batches and the remaining live checks.
 

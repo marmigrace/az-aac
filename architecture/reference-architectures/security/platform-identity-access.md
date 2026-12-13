@@ -605,8 +605,8 @@ general deployability.
 - Managed identity component evidence is linked above. No end-to-end tenant or workload integration proof.
 - [Microsoft identity and access guidance](https://learn.microsoft.com/en-us/azure/well-architected/security/identity-access):
   checked 2026-12-08 as described in I-S02. Not independently verified.
-- [I-S05] — [Mandatory multifactor authentication](https://learn.microsoft.com/en-us/entra/identity/authentication/concept-mandatory-multifactor-authentication):
+- I-S05: [Mandatory multifactor authentication](https://learn.microsoft.com/en-us/entra/identity/authentication/concept-mandatory-multifactor-authentication),
   checked 2026-12-08 as described in I-S05.
-- [I-S06] — [Managed identities overview](https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/overview):
+- I-S06: [Managed identities overview](https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/overview),
   checked 2026-12-08 as described in I-S06.
 - I-S07 to I-S13 are linked in the source table above.

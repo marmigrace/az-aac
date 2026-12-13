@@ -62,7 +62,7 @@ The checker verifies completeness, dates, scope and hashes. It cannot authentica
 
 ## Azure verification handover
 
-Live verification is outstanding. Claude can run the following steps only after the relevant owners authorise the specific test environment, actions and cost.
+Live verification is outstanding. An authorised operator or assistant can run the following steps only after the relevant owners authorise the specific test environment, actions and cost.
 
 1. Confirm the revision, identities, approved values, quotas, budget, recovery path and authorised cleanup scope. Start with synthetic data. Stop if the target or accountability is uncertain.
 2. Follow each guardrail's evidence steps. Check the Terraform provider shape and both policy engines on a real saved plan. Validate the Azure resource types, aliases, parameter handling and audit effects against the intended API versions. Keep definitions unassigned unless a separate decision authorises a scoped audit.

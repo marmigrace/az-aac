@@ -556,5 +556,5 @@ approval or general deployability.
 - [Key Vault access control default](https://learn.microsoft.com/en-us/azure/key-vault/general/access-control-default):
   checked 2026-12-08 as described in K-S05. Other pages are linked in K-S05 to
   K-S08.
-- [K-S09] — [Key Vault recovery](https://learn.microsoft.com/en-us/azure/key-vault/general/key-vault-recovery):
+- K-S09: [Key Vault recovery](https://learn.microsoft.com/en-us/azure/key-vault/general/key-vault-recovery),
   checked 2026-12-08 as described in K-S09.

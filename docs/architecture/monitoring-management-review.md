@@ -38,5 +38,5 @@ generator's calculations and formatting; full generator validation remains open.
 The workspace Azure test is dated 11 December, not this review. No new Azure
 tests or resources. Local checkout failed: Could not resolve host github.com.
 Full local checks NOT RUN. Existing CI is required. No source approval,
-complete claim verification, independent acceptance, Terraform behavior,
+complete claim verification, independent acceptance, Terraform behaviour,
 policy, workflow, billing or settings changes are claimed.

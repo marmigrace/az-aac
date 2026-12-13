@@ -76,7 +76,7 @@ Inherited requirements still need evidence. A named test checks only the represe
 | DMS-STD-003 | Inherited | [Operator check 003](../../runbooks/database-migration-service-operations.md) applies. Compare source, staging and target grants with the documented prerequisites and expiry. |
 | DMS-STD-004 | Inherited | [Operator check 004](../../runbooks/database-migration-service-operations.md) applies under the condition in the standard. Inspect protected references and redacted logs. |
 | DMS-STD-005 | Inherited | [Operator check 005](../../runbooks/database-migration-service-operations.md) applies. Review negotiated protocols from source through staging to target against GR-002. |
-| DMS-STD-006 | Inherited | [Operator check 006](../../runbooks/database-migration-service-operations.md) applies under the condition in the standard. Check the storage encryption record and the restore operator’s access to required keys. |
+| DMS-STD-006 | Inherited | [Operator check 006](../../runbooks/database-migration-service-operations.md) applies under the condition in the standard. Check the storage encryption record and the restore operator's access to required keys. |
 | DMS-STD-007 | Inherited | [Operator check 007](../../runbooks/database-migration-service-operations.md) applies. Check an interruption drill establishes a safe resume or restart point for the chosen mode. |
 | DMS-STD-008 | Inherited | [Operator check 008](../../runbooks/database-migration-service-operations.md) applies. Check the rollback decision names the owner, stop criteria and treatment of writes after cutover. |
 | DMS-STD-009 | Inherited | [Operator check 009](../../runbooks/database-migration-service-operations.md) applies. Check schema, keys, totals and representative values. |

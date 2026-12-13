@@ -145,9 +145,8 @@ Backup operations owns protection health. The data owner accepts the recovery po
 
 ## Gaps and limits
 
-No matching Checkov or Azure Policy rule enforces this profile. The isolated plan check above needs an explicit invocation.
-
-[Guardrail coverage](../../standards/all-resources/coverage.yaml) does not verify GR-001 paths, GR-002 encryption or GR-003 cost allocation for this binding.
+[Guardrail coverage](../../standards/all-resources/coverage.yaml) (`management/backup`) records no service-specific Checkov, OPA or Azure Policy rules for GR-001, GR-002 or GR-003. The isolated `BAK_STD_006.rego` plan check above needs an explicit invocation.
+Partial [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md) controls (`BAK-STD-008`, `BAK-STD-009`: Checkov, OPA and an Audit Azure Policy definition) check the V2 daily VM backup schedule and 7-to-365-day retention window, without verifying vault immutability, restore exercises or live policy assignments.
 Terraform `prevent_destroy` cannot block out-of-band actions, configuration removal or in-place retention reductions.
 A protected item ID proves neither a completed job nor a usable recovery point.
 

@@ -119,15 +119,18 @@ claims:
   - id: C29
     claim: "Per-IP request limit is 20 per second per external tenant."
     url: https://learn.microsoft.com/entra/external-id/customers/reference-service-limits
-    quote: "Maximum requests per IP per external tenant | 20 per second"
+    quote: "Maximum requests per IP per external tenant 20 per second"
+    conditions: "Per-IP request-limit row for each external tenant."
   - id: C30
     claim: "The default object limit is 300,000 per tenant; support can raise it."
     url: https://learn.microsoft.com/entra/external-id/customers/reference-service-limits
-    quote: "Total number of objects (user accounts and applications) per tenant. If you want to increase this limit, contact Microsoft Support. | 300,000"
+    quote: "Total number of objects (user accounts and applications) per tenant. If you want to increase this limit, contact Microsoft Support. 300,000"
+    conditions: "Regular tenant capacity includes users and applications. The same row directs requests for increases to Microsoft Support. Trial capacity is separate."
   - id: C31
     claim: "Extensions share a limit of 50 requests per second across the tenant."
     url: https://learn.microsoft.com/entra/external-id/customers/reference-service-limits
-    quote: "Maximum custom authentication extension requests per second, combined across all extensions in the tenant | 50"
+    quote: "Maximum custom authentication extension requests per second, combined across all extensions in the tenant 50"
+    conditions: "Custom extension throughput is shared across all extensions in the tenant."
   - id: C32
     claim: "Bring Your Own UX and Native Authentication API V2 are in preview."
     url: https://learn.microsoft.com/entra/external-id/customers/concept-choose-authentication-approach
@@ -187,23 +190,28 @@ claims:
   - id: C46
     claim: "Activity logs in an external tenant are retained for seven days (external tenant column of the comparison table)."
     url: https://learn.microsoft.com/entra/external-id/customers/concept-supported-features-customers
-    quote: "Microsoft Entra data retention policies determine how long various types of logs (like audit, sign-in, and provisioning logs) are stored. | Seven days. |"
+    quote: "Microsoft Entra data retention policies determine how long various types of logs (like audit, sign-in, and provisioning logs) are stored. Seven days."
+    conditions: "Activity-log retention for the external tenant column. The separate seven-day versus 30-day source conflict remains open."
   - id: C47
     claim: "The request limit is 200 per second per external tenant."
     url: https://learn.microsoft.com/entra/external-id/customers/reference-service-limits
-    quote: "Maximum requests per external tenant | 200 per second"
+    quote: "Maximum requests per external tenant 200 per second"
+    conditions: "Request-limit row for an external tenant."
   - id: C48
     claim: "The request limit is 20 per second per external trial tenant."
     url: https://learn.microsoft.com/entra/external-id/customers/reference-service-limits
-    quote: "Maximum requests per external trial tenant | 20 per second"
+    quote: "Maximum requests per external trial tenant 20 per second"
+    conditions: "Separate request-limit row for an external trial tenant."
   - id: C49
     claim: "The maximum custom authentication extension timeout is 2,000 ms."
     url: https://learn.microsoft.com/entra/external-id/customers/reference-service-limits
-    quote: "Maximum custom authentication extension timeout | 2,000 ms"
+    quote: "Maximum custom authentication extension timeout 2,000 ms"
+    conditions: "Maximum custom extension timeout, measured in milliseconds."
   - id: C50
     claim: "The maximum number of custom authentication extension retries is 1."
     url: https://learn.microsoft.com/entra/external-id/customers/reference-service-limits
-    quote: "Maximum custom authentication extension retries | 1"
+    quote: "Maximum custom authentication extension retries 1"
+    conditions: "Maximum custom extension retry count."
   - id: C51
     claim: "The security guidance names Cloudflare, Akamai or Azure WAF for tenant security against DDoS attacks."
     url: https://learn.microsoft.com/entra/external-id/customers/concept-security-customers
@@ -227,7 +235,8 @@ claims:
   - id: C56
     claim: "Passkeys are supported only with Microsoft-hosted authentication, subject to restrictions."
     url: https://learn.microsoft.com/entra/external-id/customers/concept-supported-features-customers
-    quote: "Passkey sign-in or MFA | Supported, subject to passkey restrictions. | Not supported. | Not supported."
+    quote: "Passkey sign-in or MFA Supported, subject to passkey restrictions. Not supported. Not supported."
+    conditions: "Columns are Microsoft-hosted authentication, embedded native authentication and Bring Your Own UX, respectively. Passkey restrictions still apply."
   - id: C57
     claim: "Arkose Labs and HUMAN Security integrations protect against sign-up fraud and bots."
     url: https://learn.microsoft.com/entra/external-id/customers/concept-security-customers
@@ -283,7 +292,8 @@ claims:
   - id: C70
     claim: "Tenant SMS throttling limits."
     url: https://learn.microsoft.com/entra/external-id/customers/reference-service-limits
-    quote: "Limits based on tenant | 500 texts | 1500 texts | 5,000 texts | No limit"
+    quote: "Limits based on tenant 500 texts 1500 texts 5,000 texts No limit"
+    conditions: "Tenant SMS row. Columns are 15 minutes, 60 minutes, 24 hours and seven days, respectively."
   - id: C71
     claim: "HSC mode can be reversed only by Microsoft support and has listed gaps."
     url: https://learn.microsoft.com/entra/external-id/customers/enable-external-id-high-scale-compatibility-mode
@@ -388,6 +398,16 @@ claims:
     claim: "External-tenant technical support uses the workforce tenant contact route. This does not establish default-domain reversal."
     url: "https://learn.microsoft.com/entra/fundamentals/how-to-get-support"
     quote: "switch to your Microsoft Entra workforce tenant"
+  - id: "EID-API-TOKEN-VALIDATION"
+    claim: "The resource API validates its access token before accepting it as proof of authorisation."
+    url: "https://learn.microsoft.com/entra/identity-platform/access-tokens"
+    quote: "The resource server should validate the access token before accepting it as proof of authorization."
+    conditions: "General identity platform guidance for tokens issued to the registered resource API. It does not establish validation of Microsoft-owned API tokens."
+  - id: "EID-API-DIRECTORY-KEY"
+    claim: "The immutable tenant and object identifiers can form a combined key for application data."
+    url: "https://learn.microsoft.com/entra/identity-platform/claims-validation"
+    quote: "use the immutable claim values tid and oid as a combined key for application data"
+    conditions: "The combined key does not replace tenant, subject, actor and operation permission checks."
 unverified:
   - "Effect on sign-in of a disabled or spending-capped billing subscription, and of a cancelled one for methods other than SMS."
   - "Retrieving external tenant logs through Microsoft Graph, and any supported account or credential export."

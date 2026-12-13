@@ -18,7 +18,7 @@ Select network services based on traffic origin, protocol, exposure, and require
 | In scope | Out of scope |
 | --- | --- |
 | New builds and migrations | Global load balancing across regions, such as Front Door and Traffic Manager, which needs an architecture review |
-| | Detailed design for a chosen technology is covered by its [Reference Architecture](../reference-architectures/networking/regional-traffic-management-platform.md) and patterns. |
+| | Detailed design for a chosen technology is covered by its Reference Architecture ([regional traffic management](../reference-architectures/networking/regional-traffic-management-platform.md), and exception candidate [edge connectivity and traffic management](../reference-architectures/networking/edge-connectivity-traffic-management-platform.md)) and patterns. |
 | | Ingress to Kubernetes workloads, which requires workload-specific design |
 
 ## 2. Selection Guidance

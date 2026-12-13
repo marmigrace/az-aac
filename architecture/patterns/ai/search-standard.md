@@ -80,11 +80,11 @@ A successful service deployment says nothing about search results or user permis
 ## Build it
 
 From the example directory, set `LAB_DIR` to a protected directory outside this repository.
-Keep a separate directory for each service’s settings and saved plan.
+Keep a separate directory for each service's settings and saved plan.
 These steps are untested in Azure. Use only a separately approved lab with synthetic documents.
 
 1. Confirm S1 availability and price `replicas × partitions` units. Validate storage headroom for an independent rebuild.
-2. Run `terraform init -backend-config="$LAB_DIR/lab.hcl"` using the state owner’s settings. Confirm the expected backend key.
+2. Run `terraform init -backend-config="$LAB_DIR/lab.hcl"` using the state owner's settings. Confirm the expected backend key.
 3. Run `terraform plan -var-file="$LAB_DIR/lab.tfvars" -out="$LAB_DIR/lab.plan"` and `terraform show "$LAB_DIR/lab.plan"`. Expect one S1 service with agreed counts and system identity. Reject public access, bypass or local authentication.
 4. Apply the approved file with `terraform apply "$LAB_DIR/lab.plan"`. Match the service name, ID and unit count. Have the network owner attach private access.
 5. Verify an authorised private request and denial for a public client, an unassigned identity and a [key-only request](https://learn.microsoft.com/en-us/azure/search/search-security-enable-roles).
@@ -130,12 +130,17 @@ Follow the [Search runbook](../../runbooks/ai-search.md). Recovery remains untes
 ## Gaps and limits
 
 The example restricts capacity choices. It implements no document filter, query application or recovery automation.
-The [guardrail register](../../standards/all-resources/coverage.yaml) records partial GR-001 coverage.
+The [guardrail register](../../standards/all-resources/coverage.yaml) records partial GR-001 and GR-004 coverage.
 The GR-001 [Checkov check](../../../infra/policy-as-code/checkov/ai-search/checks/GR_001_aisearch_network.py),
 [OPA rule](../../../infra/policy-as-code/opa/ai-search/GR_001.rego),
 [tests](../../../infra/policy-as-code/opa/ai-search/GR_001_test.rego) and
 [Azure Policy candidate](../../../infra/policy-as-code/azure-policy/ai-search/GR-001-ai-search-public-access.json)
-address only the public network flag on the service. Confirm Azure aliases and assignment separately.
+address only the public network flag on the service.
+The GR-004 [Checkov check](../../../infra/policy-as-code/checkov/ai-search/checks/GR_004_ai_search_local_auth.py),
+[OPA rule](../../../infra/policy-as-code/opa/ai-search/GR_004.rego) and
+[Azure Policy candidate](../../../infra/policy-as-code/azure-policy/ai-search/GR-004-ai-search-local-auth.json)
+address only `disableLocalAuth` on the service. Confirm Azure aliases and assignment separately.
+Apply the [nine AI workload guardrails](../../standards/all-resources/ai-profile.md) alongside the platform guardrails.
 Private resolution, bypass and connectivity need live tests. GR-002 encryption and GR-003 cost allocation lack service-specific policy checks.
 
 ## Sources
