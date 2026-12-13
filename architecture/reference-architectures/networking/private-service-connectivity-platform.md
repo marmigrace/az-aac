@@ -315,7 +315,7 @@ No resource standard exists for private endpoints or private DNS. The
 
 | Integration area | Interface, dependency and scope | Platform, enterprise and consumer responsibilities | Evidence or gap |
 | --- | --- | --- | --- |
-| Landing zone | Endpoint placement, scope, region and address capacity | Enterprise supplies approved scope. Network owner plans placement. Service owner approves. | [Landing-zone root](../../../infra/terraform/environments/reference-landing-zone/README.md) builds peered networks only. |
+| Landing zone | Endpoint placement, scope, region and address capacity | Enterprise supplies approved scope. Network owner plans placement. Service owner approves. | [Landing-zone root](../../../infra/terraform/environments/reference-landing-zone/README.md) supports optional registry endpoints and DNS links. |
 | Identity | Endpoint management and service authorisation | Identity team provides scoped access. Service owner approves permissions. Consumer uses an authorised identity. | Access and approval evidence missing. |
 | Networking | Routes, peering and client resolution | Network and DNS teams provide the agreed path. Consumers verify from each client context. | Connectivity and effective resolution unverified. |
 | Governance | GR-001–003, policy and exceptions | Governance and security review control scope. Service owner records any public access exception. | No live assignment or exception evidence. |
@@ -368,7 +368,7 @@ assessment and accepted residual risks were not identified.
 
 | Requirement ID | Pattern and readiness | Platform role and fit | Dependencies, parameters, variant or gap |
 | --- | --- | --- | --- |
-| PSC-REQ-001–002, 004 | [Private service access with Azure Private Link and private DNS](../../patterns/networking/privatelink-standard.md), guidance only. | Endpoint, DNS, approval, traffic control and recovery guidance. The platform still owns integration, resolution and end-to-end tests. | No integrated root or end-to-end policy controls. Define service and subresource, placement, DNS ownership and approval with the engineering owner. |
+| PSC-REQ-001–002, 004 | [Private service access with Azure Private Link and private DNS](../../patterns/networking/privatelink-standard.md), guidance only. | Endpoint, DNS, approval, traffic control and recovery guidance. The platform still owns integration, resolution and end-to-end tests. | The registry example has no end-to-end policy controls. Define service and subresource, placement, DNS ownership and approval with the engineering owner. |
 | PSC-REQ-001 | [VNet pattern](../../patterns/networking/virtual-network.md), buildable. | Network dependency only: one VNet and its listed subnets. No endpoint, DNS or connectivity. | Address capacity, supplied security groups and separate network controls. |
 | PSC-REQ-003, 005 | No generic service authorisation, DNS operation or endpoint cost pattern identified. | Service and governance dependencies stay external. | Confirm service-specific controls, telemetry and allocation. |
 
@@ -399,7 +399,7 @@ below are local.
 
 | Requirement ID | Pattern and component | Deployment root | Inputs, dependencies and version | Validation evidence, status and owner |
 | --- | --- | --- | --- | --- |
-| PSC-REQ-001–005 | [Guidance pattern](../../patterns/networking/privatelink-standard.md). The DNS module creates a new zone and explicit links. | [DNS](../../../infra/terraform/examples/private-dns-zone/README.md) and [registry endpoint](../../../infra/terraform/examples/private-endpoint/README.md) examples run separately. [Landing-zone composition](../../../infra/terraform/environments/reference-landing-zone/README.md) omits private endpoints and DNS. | Service support, endpoint approval, DNS, routes, identity, region, tags and protected state required. Both examples pin AzureRM 4.81.0. | No test of shared DNS and consumer connectivity. Engineering owner. |
+| PSC-REQ-001–005 | [Guidance pattern](../../patterns/networking/privatelink-standard.md). The DNS module creates a new zone and explicit links. | [DNS](../../../infra/terraform/examples/private-dns-zone/README.md) and [registry endpoint](../../../infra/terraform/examples/private-endpoint/README.md) examples run separately. [Landing-zone composition](../../../infra/terraform/environments/reference-landing-zone/README.md) connects manual registry endpoint requests to a new or existing private DNS zone. | Service support, endpoint approval, DNS, routes, identity, region, tags and protected state required. Both examples pin AzureRM 4.81.0. | No test of shared DNS and consumer connectivity. Engineering owner. |
 | PSC-REQ-001 | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md), separate dependency only. | [Single-service VNet root](../../../infra/terraform/examples/virtual-network/README.md). | IPv4 address space, resource group, region and tags. Terraform 1.9+, AzAPI 2.x and AzureRM 4.x per root. Protected backend required. | Not verified end to end. No connectivity evidence. Engineering owner. |
 
 The Key Vault, Event Hubs and PostgreSQL modules each create a private endpoint

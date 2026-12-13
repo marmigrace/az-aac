@@ -14,7 +14,7 @@ in Azure. It is not deployable. The virtual network module can attach an
 existing route table. It creates neither the routes nor a firewall.
 The [inspection pattern](../../patterns/networking/firewall-standard.md)
 links separate NSG, route, firewall policy and firewall examples.
-The landing zone has no inspection path and the plan policy blocks forwarding.
+The landing zone includes an optional inspection path. The plan policy blocks forwarding.
 
 Use it if your traffic crosses a trust boundary and an approved flow needs a
 network control or inspection. It is not for application authorisation, ingress
@@ -314,7 +314,7 @@ Alert thresholds and recipients are unverified.
 
 | Integration area | Interface, dependency and scope | Platform, enterprise and consumer responsibilities | Evidence or gap |
 | --- | --- | --- | --- |
-| Landing zone | Placement, region, quotas and protected state. | Enterprise supplies scope. Platform manages shared controls. | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) creates networks and peerings. It can associate existing route tables. |
+| Landing zone | Placement, region, quotas and protected state. | Enterprise supplies scope. Platform manages shared controls. | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) creates networks and peerings. The inspection option creates and associates two route tables and two network security groups. |
 | Identity | Management and emergency access. | Identity team supplies scoped roles. Platform reviews. Consumer owns workload identity. | Assignments and access tests missing. |
 | Networking | Route, DNS, hybrid, egress and private-service paths. | Network supplies path inventory. Consumers approve flows and validate clients. | Effective routes and bypass evidence missing. |
 | Governance | GR-001–003, policy scopes and exceptions. | Governance/security review controls. Consumers document impact. | Coverage and assignment unverified. |
@@ -468,7 +468,7 @@ Cost drivers:
 | Requirement ID | Pattern and component | Deployment root | Inputs, dependencies and version | Validation evidence, status and owner |
 | --- | --- | --- | --- | --- |
 | NSI-REQ-001, 005 | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md), network dependency only. | [Single-service root](../../../infra/terraform/examples/virtual-network/README.md). | Existing resource group, approved address allocation and tags. Terraform 1.9 to below 2.0, AzAPI ~> 2.12 and AzureRM 4.11 to below 5.0 per root. | [Azure test](../../../infra/tests/azure/virtual-network/evidence-2026-12-11.md) detected and fixed default outbound access drift. It did not test inspection. |
-| NSI-REQ-001–005 | [Four isolated examples](../../patterns/networking/firewall-standard.md#review-the-four-components-separately) cover filtering, routing, policy and firewall configuration. Integration and telemetry remain open. | [Landing-zone root](../../../infra/terraform/environments/reference-landing-zone/README.md) builds the peered topology only. | Approved scope, flow matrix and protected backend. State owner, locking, backup and recovery TBD. | [Azure test](../../../infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md) built one hub, two spokes and four peerings. It did not test inspection. |
+| NSI-REQ-001–005 | [Four isolated examples](../../patterns/networking/firewall-standard.md#review-the-four-components-separately) cover filtering, routing, policy and firewall configuration. Integration and telemetry remain open. | [Landing-zone root](../../../infra/terraform/environments/reference-landing-zone/README.md) can bind two subnet pairs of security groups and routes to the firewall path. | Approved scope, flow matrix and protected backend. State owner, locking, backup and recovery TBD. | [Azure test](../../../infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md) built one hub, two spokes and four peerings. It did not test inspection. |
 
 The [module inputs](../../../infra/terraform/modules/networking/virtual-network/variables.tf)
 accept `route_table_id`, `nat_gateway_id` and `network_security_group_id`
@@ -481,8 +481,7 @@ subnet that can take one. It cannot attach a route table or NAT gateway, so its
 subnets get no outbound internet path from the root.
 
 The landing-zone root defaults [forwarded traffic](https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-manage-peering)
-(`peering_allow_forwarded_traffic`) to `false` in both directions. It applies
-one value to every spoke. The root can attach an existing route table with
+(`peering_allow_forwarded_traffic`) to `false` in both directions. The global switch affects every spoke. The inspection option requires the switch off and sets forwarding for its selected pair. The root can attach an existing route table with
 `route_table_id`, but it does not expose `nat_gateway_id`.
 
 The [forwarding rule](../../../infra/policy-as-code/opa/vnet/HUB_STD_007.rego)
