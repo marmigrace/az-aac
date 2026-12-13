@@ -481,7 +481,7 @@ resource, and minimum TLS settings for service-created resources, are unverified
 
 | Requirements | Pattern and readiness | Fit and gap |
 | --- | --- | --- |
-| IB-REQ-001–006 | [Compute patterns](../../patterns/compute/README.md): none documented or deployable. | No image build component or supported parameters are recorded. |
+| IB-REQ-001–006 | [VM Image Builder template pattern](../../patterns/compute/imagebuilder-standard.md) (guidance, offline example only). See the [compute index](../../patterns/compute/README.md). | Registers an image template in Terraform. Candidate builds, promotion and Azure validation remain separate and untested. |
 
 ## Well-Architected Framework and evidence
 

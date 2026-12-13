@@ -1,5 +1,7 @@
 # VNet Recommendation Register Implementation Plan
 
+**Historical snapshot (8 December 2026, superseded):** Microsoft recommendations were instead integrated into `architecture/standards/<slug>.yaml` and validated by `scripts/check_resource_standards.py`. The `architecture/recommendations/` and `scripts/check_recommendations.py` paths below do not exist.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
 
 **Goal:** One row for every Microsoft recommendation for Virtual Network, saying what this repository does about it.

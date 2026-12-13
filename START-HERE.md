@@ -62,10 +62,10 @@ Guardrails check only some musts.
 To build something:
 
 1. Pick a pattern from the [pattern catalogue](architecture/pattern-catalogue.md).
-   It is the menu. Not every item has a pattern or Terraform yet.
+   It is the menu. Every mapped resource has a written pattern, though not every
+   pattern has Terraform yet.
 2. Check it against each resource's
-   [standard](architecture/standards/README.md). Not every resource has a
-   standard yet.
+   [standard](architecture/standards/README.md).
 
 ## Find what you need
 
@@ -93,8 +93,8 @@ Each document states a maturity:
 
 | Maturity | Meaning |
 | --- | --- |
-| Planned | On the pattern catalogue; the pattern is not written yet |
-| Guidance | Written from Microsoft guidance; `sources_checked` gives the date |
+| Planned | On the pattern catalogue. The pattern is not written yet |
+| Guidance | Written from Microsoft guidance. `sources_checked` gives the date |
 | Buildable | Terraform and automated controls exist |
 | Verified | Tested in Azure, with date and evidence |
 

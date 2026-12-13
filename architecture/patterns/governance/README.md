@@ -10,7 +10,8 @@ Identify the scope owner and review inherited effects before changing a subscrip
 
 These are operating procedures. Record the previous scope, inherited access and rollback owner before any change.
 
-Review [network isolation](../../standards/all-resources/GR-001-network-isolation.md),
+Review [all twelve platform guardrails](../../standards/README.md#for-every-resource),
+including [network isolation](../../standards/all-resources/GR-001-network-isolation.md),
 [encryption](../../standards/all-resources/GR-002-encryption-and-tls.md) and
 [cost allocation](../../standards/all-resources/GR-003-mandatory-finops-tags.md).
 Check the [pattern index](../README.md) for maturity and the [coverage register](../../standards/all-resources/coverage.yaml) for policy gaps.

@@ -616,7 +616,7 @@ Each protected workload:
 | ASR-OPEN-003 | ASR-REQ-003/005 | Threat model, lifecycle controls and risk acceptance missing. | Security and policy owners: assess and test. Date TBD. | Open |
 | ASR-OPEN-004 | ASR-REQ-001–005 | Generic zonal engineering approved under #244. An adopter topology, configured state, live tests and operational evidence remain outstanding. | Repository owner to coordinate engineering and operations. Date TBD. | Open |
 | ASR-OPEN-005 | ASR-REQ-004 | Change rate, destination capacity, pricing, licence, budget and attribution unknown. | Platform and finance owners: verify assumptions and estimate. Date TBD. | Open |
-| ASR-OPEN-006 | ASR-REQ-005 | Diagram, shared traceability model, gate decisions and reviewer acceptance absent. | Repository owner: agree model and arrange views. Reviewers record evidence. Date TBD. | Open |
+| ASR-OPEN-006 | ASR-REQ-005 | Shared traceability model, gate decisions and reviewer acceptance absent (logical and deployment diagrams exist in this document, pending visual review). | Repository owner: agree model and arrange visual review. Reviewers record evidence. Date TBD. | Open |
 | ASR-OPEN-007 | ASR-REQ-001/002 | Machines on the listed Windows versions cannot be newly replicated from 1 March 2027. Existing ones lose support. | Platform and consumer owners: inventory and plan upgrades before 1 March 2027. | Open |
 
 ## Related artefacts and sources

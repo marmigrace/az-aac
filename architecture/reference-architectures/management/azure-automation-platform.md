@@ -119,8 +119,8 @@ Not designed. Priority and dates are TBD. None is a commitment.
 
 | Backlog item | Related IDs | Owner |
 | --- | --- | --- |
-| Terraform component, deployment root and controls | AA-OPEN-003 | Engineering role, TBD |
-| Requirements register entry | AA-OPEN-004 | Architecture role, TBD |
+| Azure validation and policy-as-code controls for the candidate component | AA-OPEN-003 | Engineering role, TBD |
+| Agree targets, owners and acceptance for the Automation standard | AA-OPEN-004 | Architecture role, TBD |
 | Threat model | AA-REQ-002, AA-OPEN-005 | Security role, TBD |
 | Runbook publishing pipeline for PowerShell 7 and Python | AA-REQ-004, AA-OPEN-006 | Engineering role, TBD |
 | Disaster recovery exercise | AA-REQ-005, AA-OPEN-007 | Operations role, TBD |
@@ -854,36 +854,36 @@ checked.
 
 Sources, checked 2026-12-08. All are Microsoft Learn except [PYV] and [TFS]:
 
-- [OV] — [Azure Automation overview](https://learn.microsoft.com/en-us/azure/automation/overview)
-- [AUTH] — [Authentication overview](https://learn.microsoft.com/en-us/azure/automation/automation-security-overview)
-- [SEC] — [Security guidelines](https://learn.microsoft.com/en-us/azure/automation/automation-security-guidelines)
-- [RBAC] — [Role-based access control](https://learn.microsoft.com/en-us/azure/automation/automation-role-based-access-control)
-- [EXE] — [Runbook execution](https://learn.microsoft.com/en-us/azure/automation/automation-runbook-execution)
-- [TYP] — [Runbook types](https://learn.microsoft.com/en-us/azure/automation/automation-runbook-types)
-- [HRW] — [Hybrid Runbook Worker](https://learn.microsoft.com/en-us/azure/automation/automation-hybrid-runbook-worker)
-- [HRUN] — [Run runbooks on a Hybrid Runbook Worker](https://learn.microsoft.com/en-us/azure/automation/automation-hrw-run-runbooks)
-- [INST] — [Install extension-based workers](https://learn.microsoft.com/en-us/azure/automation/extension-based-hybrid-runbook-worker-install)
-- [RTE] — [Runtime environment overview](https://learn.microsoft.com/en-us/azure/automation/runtime-environment-overview)
-- [RTM] — [Manage runtime environments](https://learn.microsoft.com/en-us/azure/automation/manage-runtime-environment)
-- [PUB] — [Manage runbooks](https://learn.microsoft.com/en-us/azure/automation/manage-runbooks)
-- [PL] — [Private Link](https://learn.microsoft.com/en-us/azure/automation/how-to/private-link-security)
-- [NET] — [Network configuration](https://learn.microsoft.com/en-us/azure/automation/automation-network-configuration)
-- [DLA] — [Disable local authentication](https://learn.microsoft.com/en-us/azure/automation/disable-local-authentication)
-- [WH] — [Webhooks](https://learn.microsoft.com/en-us/azure/automation/automation-webhooks)
-- [SC] — [Source control integration](https://learn.microsoft.com/en-us/azure/automation/source-control-integration)
-- [LOG] — [Send job logs to Log Analytics](https://learn.microsoft.com/en-us/azure/automation/automation-manage-send-joblogs-log-analytics)
-- [ALR] — [Create a log search alert rule](https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-create-log-alert-rule)
-- [ACT] — [Activity log](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/activity-log)
-- [PERM] — [Azure permissions for management and governance](https://learn.microsoft.com/en-us/azure/role-based-access-control/permissions/management-and-governance)
-- [DATA] — [Data management](https://learn.microsoft.com/en-us/azure/automation/automation-managing-data)
-- [DR] — [Disaster recovery](https://learn.microsoft.com/en-us/azure/automation/automation-disaster-recovery)
-- [REL] — [Reliability in Azure Automation](https://learn.microsoft.com/en-us/azure/reliability/reliability-automation)
-- [LIM] — [Azure subscription and service limits](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits), Automation section
-- [NEW] — [What's new](https://learn.microsoft.com/en-us/azure/automation/whats-new)
-- [RT] — [Runtime retirement policy](https://learn.microsoft.com/en-us/azure/automation/automation-runtime-retirement-policy)
-- [DSC] — [State Configuration overview](https://learn.microsoft.com/en-us/azure/automation/automation-dsc-overview)
-- [CMK] — [Secure asset encryption](https://learn.microsoft.com/en-us/azure/automation/automation-secure-asset-encryption)
-- [PREF] — [Built-in policy reference](https://learn.microsoft.com/en-us/azure/automation/policy-reference)
-- [PSL] — [PowerShell support lifecycle](https://learn.microsoft.com/en-us/powershell/scripting/install/powershell-support-lifecycle)
-- [PYV] — **Not Microsoft Learn:** [Python Developer's Guide, status of Python versions](https://devguide.python.org/versions/)
-- [TFS] — **Not Microsoft Learn:** [Terraform, manage sensitive data](https://developer.hashicorp.com/terraform/language/manage-sensitive-data)
+- OV: [Azure Automation overview](https://learn.microsoft.com/en-us/azure/automation/overview)
+- AUTH: [Authentication overview](https://learn.microsoft.com/en-us/azure/automation/automation-security-overview)
+- SEC: [Security guidelines](https://learn.microsoft.com/en-us/azure/automation/automation-security-guidelines)
+- RBAC: [Role-based access control](https://learn.microsoft.com/en-us/azure/automation/automation-role-based-access-control)
+- EXE: [Runbook execution](https://learn.microsoft.com/en-us/azure/automation/automation-runbook-execution)
+- TYP: [Runbook types](https://learn.microsoft.com/en-us/azure/automation/automation-runbook-types)
+- HRW: [Hybrid Runbook Worker](https://learn.microsoft.com/en-us/azure/automation/automation-hybrid-runbook-worker)
+- HRUN: [Run runbooks on a Hybrid Runbook Worker](https://learn.microsoft.com/en-us/azure/automation/automation-hrw-run-runbooks)
+- INST: [Install extension-based workers](https://learn.microsoft.com/en-us/azure/automation/extension-based-hybrid-runbook-worker-install)
+- RTE: [Runtime environment overview](https://learn.microsoft.com/en-us/azure/automation/runtime-environment-overview)
+- RTM: [Manage runtime environments](https://learn.microsoft.com/en-us/azure/automation/manage-runtime-environment)
+- PUB: [Manage runbooks](https://learn.microsoft.com/en-us/azure/automation/manage-runbooks)
+- PL: [Private Link](https://learn.microsoft.com/en-us/azure/automation/how-to/private-link-security)
+- NET: [Network configuration](https://learn.microsoft.com/en-us/azure/automation/automation-network-configuration)
+- DLA: [Disable local authentication](https://learn.microsoft.com/en-us/azure/automation/disable-local-authentication)
+- WH: [Webhooks](https://learn.microsoft.com/en-us/azure/automation/automation-webhooks)
+- SC: [Source control integration](https://learn.microsoft.com/en-us/azure/automation/source-control-integration)
+- LOG: [Send job logs to Log Analytics](https://learn.microsoft.com/en-us/azure/automation/automation-manage-send-joblogs-log-analytics)
+- ALR: [Create a log search alert rule](https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-create-log-alert-rule)
+- ACT: [Activity log](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/activity-log)
+- PERM: [Azure permissions for management and governance](https://learn.microsoft.com/en-us/azure/role-based-access-control/permissions/management-and-governance)
+- DATA: [Data management](https://learn.microsoft.com/en-us/azure/automation/automation-managing-data)
+- DR: [Disaster recovery](https://learn.microsoft.com/en-us/azure/automation/automation-disaster-recovery)
+- REL: [Reliability in Azure Automation](https://learn.microsoft.com/en-us/azure/reliability/reliability-automation)
+- LIM: [Azure subscription and service limits](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits), Automation section
+- NEW: [What's new](https://learn.microsoft.com/en-us/azure/automation/whats-new)
+- RT: [Runtime retirement policy](https://learn.microsoft.com/en-us/azure/automation/automation-runtime-retirement-policy)
+- DSC: [State Configuration overview](https://learn.microsoft.com/en-us/azure/automation/automation-dsc-overview)
+- CMK: [Secure asset encryption](https://learn.microsoft.com/en-us/azure/automation/automation-secure-asset-encryption)
+- PREF: [Built-in policy reference](https://learn.microsoft.com/en-us/azure/automation/policy-reference)
+- PSL: [PowerShell support lifecycle](https://learn.microsoft.com/en-us/powershell/scripting/install/powershell-support-lifecycle)
+- PYV: **Not Microsoft Learn:** [Python Developer's Guide, status of Python versions](https://devguide.python.org/versions/)
+- TFS: **Not Microsoft Learn:** [Terraform, manage sensitive data](https://developer.hashicorp.com/terraform/language/manage-sensitive-data)

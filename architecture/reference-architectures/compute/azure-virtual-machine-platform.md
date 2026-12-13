@@ -41,7 +41,7 @@ adopting organisation names the people.
 | 6 | Recovery owner and consumer | Set up backup, or have the data owner record that none is needed. Decide how disks behave when the VM is deleted. | The decision is recorded. |
 | 7 | Compute owner and finance | Set the `cost_centre`, `owner`, `environment` and `data_classification` tags with approved values. | The values are agreed. |
 | 8 | Operations owner | Choose the patching and monitoring route. | Alerts and patch reporting have a named recipient. |
-| 9 | Engineering | Deploy by a route the organisation agrees. This repository supplies none. | The [validation checklist](#validation-checklist) passes. |
+| 9 | Engineering | Deploy by a route the organisation agrees. An offline single-VM [example](../../../infra/terraform/examples/virtual-machines/README.md) exists (untested in Azure). | The [validation checklist](#validation-checklist) passes. |
 
 Until step 9 has an agreed route, stop at a reviewed request. Do not treat this
 document as approval to deploy.
@@ -403,7 +403,7 @@ needs to assess threats and identify who can accept risk.
 | Requirement IDs | Pattern and readiness | Fit and gap |
 | --- | --- | --- |
 | VM-REQ-001–005 | The [private Ubuntu VM pattern](../../patterns/compute/compute-vm-standard.md) is guidance. See the [compute index](../../patterns/compute/README.md). | One zonal Ubuntu 22.04 Gen2 guest with an existing interface and identity. Engineering must verify suitability for the workload. |
-| VM-REQ-002 | [VNet pattern](../../patterns/networking/virtual-network.md): buildable, not verified in Azure. | Potential network dependency only, not a VM implementation. |
+| VM-REQ-002 | [VNet pattern](../../patterns/networking/virtual-network.md): buildable, component exercised in the [virtual network component test](../../../infra/tests/azure/virtual-network/evidence-2026-12-11.md). | Potential network dependency only, not a VM implementation. |
 
 ## Well-Architected Framework and evidence
 
@@ -490,7 +490,7 @@ The service owner must retain dated evidence for each applicable outcome. No bla
 | [GR-006 Secrets and keys](../../standards/all-resources/GR-006-secrets-and-keys.md) | Protect bootstrap keys and disk-key recovery dependencies. VM-REQ-001–005. | Secret exposure, rotation and recovery checks. Security and credential owners. |
 | [GR-007 Security logs](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Verify guest, administrative and boot signals and alert receipt. VM-REQ-001–005. | Event arrival, alert receipt and retention checks. Operations and security owners. |
 | [GR-008 Recovery](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Recover durable state outside the disposable OS disk and rehearse replacement. VM-REQ-001–005. | Measured restore or reconciliation results. Service and recovery owners. |
-| [GR-009 Secure configuration](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Verify image provenance, supported SKU and guest patching. VM-REQ-001–005. | Supported configuration and vulnerability review. Engineering and service owners. |
+| [GR-009 Secure configuration](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Verify image provenance, supported SKU and guest patching. VM-REQ-001–005. Partial `compute/virtual-machines` Checkov, OPA and Audit Azure Policy controls (`VM-STD-014`) check pinned images against an owner-supplied approved list. | Supported configuration, provenance, patching and live policy assignment review. Engineering and service owners. |
 | [GR-010 Approved locations](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Approve disk, diagnostic, replica and backup locations. VM-REQ-001–005. | Approved location and data-flow record. Data and service owners. |
 | [GR-011 Release integrity](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Review pinned image, replacement plan and exact change revision. VM-REQ-001–005. | Reviewed revision, preview and rollback or forward-recovery evidence. Release and service owners. |
 | [GR-012 Drift and evidence](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Read back host encryption, NIC paths, identity and patch drift. VM-REQ-001–005. | Readback comparison and disposition of stale evidence. Operations and governance owners. |
@@ -544,19 +544,19 @@ Check the design before promotion:
 - [Compute pattern index](../../patterns/compute/README.md). No deployable VM pattern.
 - [Scale sets platform design](azure-virtual-machine-scale-sets-platform.md). Complementary group capability, not a deployed dependency.
 - [Azure Well-Architected Framework pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars): reference only. Opened and checked 2026-12-08.
-- [VM-SRC-003] — [Azure VMs overview](https://learn.microsoft.com/en-us/azure/virtual-machines/overview)
-- [VM-SRC-005] — [Azure Disk Encryption overview](https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-overview)
-- [VM-SRC-006] — [Default outbound access in Azure](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access)
-- [VM-SRC-007] — [Migrate from Azure Disk Encryption](https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-migrate)
-- [VM-SRC-008] — [Enable encryption at host](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-enable-host-based-encryption-portal)
-- [VM-SRC-009] — [VM size retirements and restrictions](https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/lifecycle/retirements-and-capacity-restrictions)
-- [VM-SRC-010] — [VM availability options](https://learn.microsoft.com/en-us/azure/virtual-machines/availability)
-- [VM-SRC-011] — [Change a VM's availability set](https://learn.microsoft.com/en-us/azure/virtual-machines/windows/change-availability-set)
-- [VM-SRC-012] — [Reliability in Azure Virtual Machines](https://learn.microsoft.com/en-us/azure/reliability/reliability-virtual-machines)
-- [VM-SRC-013] — [Maintenance for VMs](https://learn.microsoft.com/en-us/azure/virtual-machines/maintenance-and-updates)
-- [VM-SRC-014] — [VM states and billing](https://learn.microsoft.com/en-us/azure/virtual-machines/states-billing)
-- [VM-SRC-015] — [Delete a VM and attached resources](https://learn.microsoft.com/en-us/azure/virtual-machines/delete)
-- [VM-SRC-016] — [Azure Update Manager](https://learn.microsoft.com/en-us/azure/update-manager/overview)
-- [VM-SRC-017] — [What is Azure Bastion](https://learn.microsoft.com/en-us/azure/bastion/bastion-overview)
-- [VM-SRC-018] — [Microsoft Entra sign-in to Linux VMs](https://learn.microsoft.com/en-us/entra/identity/devices/howto-vm-sign-in-azure-ad-linux)
-- [VM-SRC-019] — [Microsoft Entra sign-in to Windows VMs](https://learn.microsoft.com/en-us/entra/identity/devices/howto-vm-sign-in-azure-ad-windows)
+- VM-SRC-003: [Azure VMs overview](https://learn.microsoft.com/en-us/azure/virtual-machines/overview)
+- VM-SRC-005: [Azure Disk Encryption overview](https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-overview)
+- VM-SRC-006: [Default outbound access in Azure](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access)
+- VM-SRC-007: [Migrate from Azure Disk Encryption](https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-migrate)
+- VM-SRC-008: [Enable encryption at host](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-enable-host-based-encryption-portal)
+- VM-SRC-009: [VM size retirements and restrictions](https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/lifecycle/retirements-and-capacity-restrictions)
+- VM-SRC-010: [VM availability options](https://learn.microsoft.com/en-us/azure/virtual-machines/availability)
+- VM-SRC-011: [Change a VM's availability set](https://learn.microsoft.com/en-us/azure/virtual-machines/windows/change-availability-set)
+- VM-SRC-012: [Reliability in Azure Virtual Machines](https://learn.microsoft.com/en-us/azure/reliability/reliability-virtual-machines)
+- VM-SRC-013: [Maintenance for VMs](https://learn.microsoft.com/en-us/azure/virtual-machines/maintenance-and-updates)
+- VM-SRC-014: [VM states and billing](https://learn.microsoft.com/en-us/azure/virtual-machines/states-billing)
+- VM-SRC-015: [Delete a VM and attached resources](https://learn.microsoft.com/en-us/azure/virtual-machines/delete)
+- VM-SRC-016: [Azure Update Manager](https://learn.microsoft.com/en-us/azure/update-manager/overview)
+- VM-SRC-017: [What is Azure Bastion](https://learn.microsoft.com/en-us/azure/bastion/bastion-overview)
+- VM-SRC-018: [Microsoft Entra sign-in to Linux VMs](https://learn.microsoft.com/en-us/entra/identity/devices/howto-vm-sign-in-azure-ad-linux)
+- VM-SRC-019: [Microsoft Entra sign-in to Windows VMs](https://learn.microsoft.com/en-us/entra/identity/devices/howto-vm-sign-in-azure-ad-windows)

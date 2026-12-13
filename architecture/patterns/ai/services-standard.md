@@ -7,7 +7,7 @@ review_by: 2027-03-13
 
 # Extract fields from a document over private access
 
-Guidance version 0.1, 13 December 2026. Proposed owner is the ai service owner. Azure tests have not run for this profile.
+Guidance version 0.1, 13 December 2026. Proposed owner is the AI service owner. Azure tests have not run for this profile.
 
 **A model change can alter extracted values. Retain a labelled synthetic evaluation set and prevent unreviewed writes to business records.**
 
@@ -92,8 +92,8 @@ Compare elapsed time with the agreed recovery target before returning service.
 
 ## Gaps and limits
 
-Review the [guardrail register](../../standards/all-resources/coverage.yaml) for network access, encryption and tags.
-No new policy enforcement is claimed. Verify allowed and refused access, alert receipt, peak behaviour and recovery independently.
+The [guardrail register](../../standards/all-resources/coverage.yaml) records partial GR-010 coverage for approved account locations via the [Checkov check](../../../infra/policy-as-code/checkov/ai-services/checks/GR_010_location.py), [OPA rule](../../../infra/policy-as-code/opa/ai-services/GR_010.rego) and [Azure Policy candidate](../../../infra/policy-as-code/azure-policy/ai-services/GR-010-location.json). Apply the [nine AI workload guardrails](../../standards/all-resources/ai-profile.md) alongside the platform guardrails, and review the register for network access, encryption and tags.
+No live policy enforcement is claimed. Verify allowed and refused access, alert receipt, peak behaviour and recovery independently.
 
 ## Sources
 

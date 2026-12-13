@@ -157,6 +157,7 @@ failover group is added. No instance control inherits proof from this server.
 ## Gaps and limits
 
 [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) and [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) lack SQL-specific Checkov checks, Open Policy Agent rules with tests and Azure Policy definitions here.
+The [guardrail coverage register](../../standards/all-resources/coverage.yaml) records a partial [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) suite for `data/azure-sql` (SQL-STD-007: Checkov, OPA with unit tests and an Audit Azure Policy definition) that checks Express vulnerability assessment configuration without proving live Defender coverage, scheduled scans or policy assignment.
 The [AzureRM 4.81.0 database page](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/mssql_database)
 lists fewer zone-capable tiers than Microsoft Learn. The [provider](https://github.com/hashicorp/terraform-provider-azurerm/blob/v4.81.0/internal/services/mssql/mssql_database_resource.go)
 sends the zone flag. Require a positive read-back for this tier. Never retry with zones off.

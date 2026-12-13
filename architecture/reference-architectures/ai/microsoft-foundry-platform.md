@@ -642,7 +642,7 @@ Terraform checks the supplied tag values. Cost allocation still needs evidence.
 
 ### Current guardrail applicability
 
-Apply the current [guardrail coverage register](../../standards/all-resources/coverage.yaml) alongside the original GR-001 to GR-003 mappings.
+Apply the current [guardrail coverage register](../../standards/all-resources/coverage.yaml) and the [nine AI workload guardrails](../../standards/all-resources/ai-profile.md) alongside the original GR-001 to GR-003 mappings.
 Configuration checks do not prove assignment, effective access or operational outcomes.
 
 | Requirement and threat | Current guardrail and standard | Evidence still required |
@@ -680,7 +680,7 @@ Approval, deployability and deployment are three different things.
 | FND-OPEN-002 | FND-REQ-001 to FND-REQ-003. FND-DEC-001, FND-DEC-002 | Verify features, network, identity, keyless support, region and version, privacy, residency and quotas with primary sources | Platform owner and evidence verifier | [Source review](../../../docs/architecture/connectivity-desktop-ai/evidence-review.md) covers the offline variant. Confirm selected features. Open |
 | FND-OPEN-003 | FND-REQ-002 to FND-REQ-004. FND-T01 to FND-T03 | Threat model, safety, guardrail implementation, tests and risk acceptance | Security, engineering and policy owners | Assessment and test evidence TBD. Open |
 | FND-OPEN-004 | FND-REQ-005, FND-REQ-006. FND-DEC-003, FND-DEC-007 | Confirm capacity, operations, recovery, cost and deployment and state ownership | Service and engineering owners | [Runbook](../../runbooks/microsoft-foundry.md) available. Owner agreement and exercises outstanding. Open |
-| FND-OPEN-005 | All | Produce and inspect the diagram. Review sources, links and traceability revision | Architecture owner | Editable and rendered views and review TBD. Open |
+| FND-OPEN-005 | All | Inspect the existing logical and deployment diagrams. Review sources, links and traceability revision | Architecture owner | Editable and rendered views exist above. Semantic and rendered visual inspection remain pending. Open |
 | FND-OPEN-006 | FND-REQ-005 | Verify retention after an authorised deletion and check purge settings in every root | Engineering owner | Open |
 | FND-OPEN-007 | FND-DEC-005 | Check the instant access policy definition, and whether it or the account setting stops Auto | Data and governance owners | Open |
 | FND-OPEN-008 | FND-REQ-003, FND-REQ-005 | Design agent state backup, recovery, retention, offboarding and cost. Check which setup private networking requires | Platform, data and network owners | Blocks the agent variant. Open |

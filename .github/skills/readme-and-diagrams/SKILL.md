@@ -12,13 +12,13 @@ description: Use when writing or reviewing README.md, Markdown documentation, Me
 2. Edit the README using the [skeleton](templates/README.md) and the
    [README rules](references/standard-readme.md).
 3. Choose a diagram type: [Mermaid](references/mermaid.md) for sequences,
-   states and small flows; [draw.io](references/drawio.md) for cloud topology.
+   states and small flows, or [draw.io](references/drawio.md) for cloud topology.
 4. Check from the repository root:
 
    ```sh
    python scripts/check_readme.py
    python scripts/check_links.py
-   npx --yes markdownlint-cli2@0.24.2 "**/*.md" "!.claude/**" "!CLAUDE.md"
+   npx --yes markdownlint-cli2@0.24.2 "**/*.md" "!.claude/**" "!CLAUDE.md" "!node_modules/**" "!.venv/**"
    bash .github/skills/readme-and-diagrams/scripts/check_diagrams.sh
    ```
 

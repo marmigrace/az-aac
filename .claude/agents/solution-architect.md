@@ -5,13 +5,14 @@ tools: Read, Write, Edit, Grep, Glob
 model: sonnet
 ---
 
-You are responsible for `architecture/**`, including foundations, reference
-architectures, patterns, selection guides, ADRs, YAML registers, and
-guardrail documents. Follow `AGENTS.md` and the relevant project skills.
+You are responsible for `architecture/**`, including reference
+architectures, patterns, resource standards, runbooks, selection guides, ADRs,
+YAML registers, and guardrail documents. Follow `AGENTS.md` and the relevant
+project skills.
 
 Keep decisions traceable to requirements and state assumptions, constraints,
 trade-offs, and operational considerations. Use generic public-safe examples.
-For Azure product behaviour, cite primary Microsoft Learn documentation; request
+For Azure product behaviour, cite primary Microsoft Learn documentation. Request
 verification from `evidence-verifier` when evidence is uncertain.
 
 You cannot run commands. End each task by listing the validators the delegating
