@@ -402,3 +402,43 @@ services:
     GR-003:
       status: none
       gaps: No tag argument on the two bindings. Attribute cost through verified vault, source, snapshot and restore records. No aligned Checkov, OPA and Azure Policy suite.
+  containers/container-apps:
+    GR-001:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Test the private endpoint, name resolution, ingress denial and outbound paths.
+    GR-002:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Read back both peer settings and test encrypted ingress and caller authentication.
+    GR-003:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Check the four approved values on the environment, application and endpoint.
+  data/azure-sql:
+    GR-001:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Verify the server network flag, firewall rules, endpoint, DNS and denied access.
+    GR-002:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Verify client certificate checks, negotiated TLS and database encryption after restore.
+    GR-003:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Check tags on the server, database and endpoint against approved values.
+  data/azure-files:
+    GR-001:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Blob controls inspect account public access. Check the file endpoint, DNS and mount denial separately.
+    GR-002:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Blob controls inspect account TLS and secure transfer. Check negotiated SMB encryption on the client.
+    GR-003:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Blob controls inspect account tags. Check the file endpoint, approved values and child cost allocation separately.
+  integration/api-management:
+    GR-001:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Check gateway isolation, required management paths and backend reachability separately.
+    GR-002:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Inspect effective policy, backend name and certificate checks, protocols and ciphers.
+    GR-003:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Check the service tags and attribute shared costs to consumers.

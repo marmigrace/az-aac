@@ -1,0 +1,79 @@
+# Selected evidence for the linked pages. No approval or live verification is implied.
+document: architecture/reference-architectures/integration/azure-api-management-platform.md
+claims:
+- id: C1
+  claim: Synchronisation copies API information from API Management to API Center in one direction.
+  url: https://learn.microsoft.com/en-us/azure/api-center/synchronize-api-management-apis
+  quote: This synchronization is one-way from API Management to your Azure API center
+- id: C2
+  claim: The Developer tier has no service level agreement and is for evaluation or non-production use.
+  url: https://learn.microsoft.com/en-us/azure/api-management/api-management-features
+  quote: The Developer tier is for non-production use cases and evaluations. It doesn't offer SLA.
+- id: C3
+  claim: An API Management backup expires after 30 days.
+  url: https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-disaster-recovery-backup-restore
+  quote: Each backup expires after 30 days.
+- id: C4
+  claim: An instance with an attached workspace gateway lacks built-in backup and restore support.
+  url: https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-disaster-recovery-backup-restore
+  quote: backup and restore aren't supported in API Management instances with associated workspace gateways
+- id: C5
+  claim: Consumption and the listed v2 tiers have no fixed dedicated address.
+  url: https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-ip-addresses
+  quote: 'without a deterministic IP address: Consumption, Basic v2, Standard v2, Premium v2.'
+- id: C6
+  claim: The service includes gateway, administration and portal components.
+  url: https://learn.microsoft.com/en-us/azure/api-management/api-management-key-concepts
+  quote: Azure API Management is made up of an API gateway, a management plane, and a developer portal
+- id: C7
+  claim: The classic analytics dashboard and reports retire on 15 March 2027.
+  url: https://learn.microsoft.com/en-us/azure/api-management/breaking-changes/analytics-dashboard-retirement-march-2027
+  quote: Effective 15 March 2027, the dashboard and reports associated with API Management built-in analytics will be retired.
+- id: C8
+  claim: Microsoft dates the retirement of gateway trusted service connectivity to 15 March 2026.
+  url: https://learn.microsoft.com/en-us/azure/api-management/breaking-changes/trusted-service-connectivity-retirement-march-2026
+  quote: Effective 15 March 2026, Azure API Management is retiring trusted service connectivity by the API Management gateway
+- id: C9
+  claim: The AI gateway extends API Management and depends on its tier.
+  url: https://learn.microsoft.com/en-us/azure/api-management/genai-gateway-capabilities
+  quote: it's not a separate offering. Capability availability varies by API Management service tier.
+- id: C10
+  claim: Outbound integration requires a network in the same region and subscription as the instance.
+  url: https://learn.microsoft.com/en-us/azure/api-management/integrate-vnet-outbound
+  quote: The virtual network must be in the same region and Azure subscription as the API Management instance.
+- id: C11
+  claim: An injected classic instance cannot also use an inbound private endpoint.
+  url: https://learn.microsoft.com/en-us/azure/api-management/private-endpoint
+  quote: private endpoints aren't supported in instances injected in an internal or external virtual network.
+- id: C12
+  claim: The security guidance includes Standard v2 among the tiers that can distribute gateways across zones. Check the conflicting feature matrix.
+  url: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  quote: Spread the gateway across availability zones in the Premium, Standard v2, and Premium v2 tiers
+- id: C13
+  claim: An eligible soft-deleted instance has a 48-hour recovery window.
+  url: https://learn.microsoft.com/en-us/azure/api-management/soft-delete
+  quote: If you don't recover or purge your API Management instance within 48 hours, the instance is permanently deleted.
+- id: C14
+  claim: Perimeter rules can admit supported traffic by subscription or address range.
+  url: https://learn.microsoft.com/en-us/azure/api-management/using-network-security-perimeter
+  quote: network security perimeter enables secure access by subscription or IP range.
+- id: C15
+  claim: The virtual network deployment described by Microsoft exposes the gateway through a private address.
+  url: https://learn.microsoft.com/en-us/azure/api-management/virtual-network-concepts
+  quote: The API Management gateway endpoint is accessible through the virtual network at a private IP address.
+- id: C16
+  claim: The workspace overview documents use of the service identity. The retirement guidance differs, so verify this before adoption.
+  url: https://learn.microsoft.com/en-us/azure/api-management/workspaces-overview
+  quote: Workspaces support using managed identities by using the service's identity.
+- id: C17
+  claim: A primary-region outage in a multiregion instance affects the management plane and developer portal.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-api-management
+  quote: If the primary region goes offline, the API Management management plane and developer portal become unavailable.
+- id: C18
+  claim: The Cost Optimization pillar covers cost modelling, budgeting and waste.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/pillars
+  quote: Cost modeling, budgets, reduce waste
+- id: C19
+  claim: Microsoft recommends a web application firewall in front of internet-facing APIs.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-api-management
+  quote: Client traffic that targets internet-exposed APIs should first pass through a web application firewall

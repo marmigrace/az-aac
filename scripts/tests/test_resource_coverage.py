@@ -274,3 +274,24 @@ def test_components_need_distinct_module_paths_and_one_kind_of_registration():
         assert schema_problems(row(supporting_modules=invalid))
     assert schema_problems(row(module=MODULE, supporting_modules=[MODULE]))
     assert schema_problems(row(supporting_module=MODULE, supporting_modules=[MODULE]))
+
+
+def test_gaps_count_each_deployable_resource_once_and_show_the_programme_subset(tmp_path):
+    from check_resource_coverage import render
+
+    data = register(programme=True, deployable=True, module=None, supporting_modules=[MODULE, MODULE + "-second"])
+    data["resources"] += [
+        {"name": "Outside", "domain": "Data", "deployable": True, "programme": False,
+         "runbook": "architecture/runbooks/outside.md", "azure_proof": {"date": "2026-12-09"}},
+        {"name": "Reference", "domain": "Data", "deployable": False, "programme": True},
+    ]
+    coverage = {"services": {"data/m": {"GR-001": {"status": "partial"}}}}
+    table = render(data, coverage, repo(tmp_path))
+    assert "2 Terraform modules across 1 resource" in table
+    assert "| All deployable resources | 2 | 1 | 1 | 1 | 1 | 1 |" in table
+    assert "| Deployable programme topics | 1 | 0 | 0 | 0 | 1 | 1 |" in table
+    assert "| [Data](#data) | 1 | Outside |" in table
+    assert "### Patterns without a registered runbook\n\nExample." in table
+    assert "### Patterns without a registered module or component" not in table
+    del data["resources"][0]["supporting_modules"]
+    assert "### Patterns without a registered module or component\n\nExample." in render(data, coverage, tmp_path)

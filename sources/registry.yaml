@@ -102,6 +102,12 @@ sources:
     approved_on: "2026-12-12"
     review_by: "2027-06-12"
     cited_in:
+      - architecture/patterns/data/azuresql-standard.md
+      - architecture/patterns/data/files-standard.md
+      - architecture/runbooks/azure-sql.md
+      - sources/claims/azure-sql-platform.yaml
+      - sources/claims/azuresql-standard.yaml
+      - sources/claims/files-standard.yaml
       - sources/claims/api-management.yaml
       - sources/claims/azure-sql.yaml
       - sources/claims/service-bus.yaml
@@ -173,6 +179,13 @@ sources:
     review_by: "2027-06-12"
     checked_on: 2026-12-08
     cited_in:
+      - architecture/patterns/containers/containerapps-standard.md
+      - architecture/patterns/data/azuresql-standard.md
+      - architecture/patterns/data/files-standard.md
+      - sources/claims/azure-files-platform.yaml
+      - sources/claims/azuresql-standard.yaml
+      - sources/claims/containerapps-standard.yaml
+      - sources/claims/files-standard.yaml
       - docs/architecture/network-foundations/private-connectivity-checks.md
       - infra/terraform/modules/networking/private-dns-zone/README.md
       - architecture/pattern-catalogue.md
@@ -259,6 +272,10 @@ sources:
     approved_on: "2026-12-12"
     review_by: "2027-06-12"
     cited_in:
+      - sources/claims/azure-api-management-platform.yaml
+      - sources/claims/azure-container-apps-platform.yaml
+      - sources/claims/azure-files-platform.yaml
+      - sources/claims/azure-sql-platform.yaml
       - sources/claims/azure-backup-platform.yaml
       - sources/claims/azure-container-instances-platform.yaml
       - sources/claims/azure-site-recovery-platform.yaml
@@ -546,6 +563,7 @@ candidates:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
   - url: "https://learn.microsoft.com/azure/advisor/advisor-how-to-use-service-upgrade-retirement-recommendations"
     cited_in:
+      - sources/claims/containerapps-standard.yaml
       - architecture/patterns/containers/containerapps-standard.md
   - url: "https://learn.microsoft.com/azure/ai-services/authentication"
     cited_in:
@@ -759,6 +777,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/api-center/synchronize-api-management-apis"
     checked_on: 2026-12-13
     cited_in:
+      - sources/claims/azure-api-management-platform.yaml
       - architecture/reference-architectures/integration/azure-api-center-platform.md
       - architecture/reference-architectures/integration/azure-api-management-platform.md
       - architecture/standards/api-center.md
@@ -775,15 +794,22 @@ candidates:
       - architecture/reference-architectures/ai/azure-ai-gateway-platform.md
   - url: "https://learn.microsoft.com/azure/api-management/api-management-features"
     cited_in:
+      - architecture/patterns/integration/apim-standard.md
+      - sources/claims/apim-standard.yaml
+      - sources/claims/azure-api-management-platform.yaml
       - architecture/reference-architectures/integration/azure-api-management-platform.md
   - url: "https://learn.microsoft.com/azure/api-management/api-management-howto-disaster-recovery-backup-restore"
     cited_in:
+      - architecture/patterns/integration/apim-standard.md
+      - sources/claims/apim-standard.yaml
+      - sources/claims/azure-api-management-platform.yaml
       - sources/claims/api-management.yaml
       - architecture/standards/api-management.yaml
       - architecture/reference-architectures/integration/azure-api-management-platform.md
       - architecture/standards/api-management.md
   - url: "https://learn.microsoft.com/azure/api-management/api-management-howto-ip-addresses"
     cited_in:
+      - sources/claims/azure-api-management-platform.yaml
       - architecture/reference-architectures/integration/azure-api-management-platform.md
   - url: "https://learn.microsoft.com/azure/api-management/api-management-howto-properties"
     cited_in:
@@ -791,16 +817,21 @@ candidates:
       - architecture/standards/api-management.md
   - url: "https://learn.microsoft.com/azure/api-management/api-management-key-concepts"
     cited_in:
+      - sources/claims/azure-api-management-platform.yaml
       - architecture/reference-architectures/ai/azure-ai-gateway-platform.md
       - architecture/reference-architectures/integration/azure-api-management-platform.md
       - architecture/tech-select-guide/technology-selection-guide-integration.md
   - url: "https://learn.microsoft.com/azure/api-management/breaking-changes/analytics-dashboard-retirement-march-2027"
     cited_in:
+      - sources/claims/azure-api-management-platform.yaml
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/ai/azure-ai-gateway-platform.md
       - architecture/reference-architectures/integration/azure-api-management-platform.md
   - url: "https://learn.microsoft.com/azure/api-management/breaking-changes/trusted-service-connectivity-retirement-march-2026"
     cited_in:
+      - architecture/patterns/integration/apim-standard.md
+      - sources/claims/apim-standard.yaml
+      - sources/claims/azure-api-management-platform.yaml
       - sources/claims/api-management.yaml
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/integration/azure-api-management-platform.md
@@ -811,6 +842,7 @@ candidates:
       - architecture/standards/api-management.md
   - url: "https://learn.microsoft.com/azure/api-management/genai-gateway-capabilities"
     cited_in:
+      - sources/claims/azure-api-management-platform.yaml
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/ai/azure-ai-gateway-platform.md
       - architecture/reference-architectures/integration/azure-api-management-platform.md
@@ -821,6 +853,7 @@ candidates:
       - sources/claims/evidence-review.yaml
   - url: "https://learn.microsoft.com/azure/api-management/integrate-vnet-outbound"
     cited_in:
+      - sources/claims/azure-api-management-platform.yaml
       - architecture/reference-architectures/integration/azure-api-management-platform.md
   - url: "https://learn.microsoft.com/azure/api-management/llm-token-limit-policy"
     cited_in:
@@ -833,22 +866,31 @@ candidates:
       - architecture/standards/api-management.md
   - url: "https://learn.microsoft.com/azure/api-management/private-endpoint"
     cited_in:
+      - architecture/patterns/integration/apim-standard.md
+      - sources/claims/apim-standard.yaml
+      - sources/claims/azure-api-management-platform.yaml
       - sources/claims/api-management.yaml
       - architecture/reference-architectures/integration/azure-api-management-platform.md
       - architecture/standards/api-management.md
   - url: "https://learn.microsoft.com/azure/api-management/protect-with-defender-for-apis"
     cited_in:
+      - architecture/patterns/integration/apim-standard.md
+      - sources/claims/apim-standard.yaml
       - sources/claims/api-management.yaml
       - architecture/standards/api-management.yaml
       - architecture/standards/api-management.md
   - url: "https://learn.microsoft.com/azure/api-management/secure-api-management"
     cited_in:
+      - sources/claims/azure-api-management-platform.yaml
       - sources/claims/api-management.yaml
       - architecture/standards/api-management.yaml
       - architecture/reference-architectures/integration/azure-api-management-platform.md
       - architecture/standards/api-management.md
   - url: "https://learn.microsoft.com/azure/api-management/soft-delete"
     cited_in:
+      - architecture/patterns/integration/apim-standard.md
+      - sources/claims/apim-standard.yaml
+      - sources/claims/azure-api-management-platform.yaml
       - sources/claims/api-management.yaml
       - architecture/standards/api-management.yaml
       - architecture/reference-architectures/integration/azure-api-management-platform.md
@@ -858,6 +900,7 @@ candidates:
       - architecture/reference-architectures/integration/azure-api-center-platform.md
   - url: "https://learn.microsoft.com/azure/api-management/using-network-security-perimeter"
     cited_in:
+      - sources/claims/azure-api-management-platform.yaml
       - architecture/reference-architectures/integration/azure-api-management-platform.md
   - url: "https://learn.microsoft.com/azure/api-management/v2-service-tiers-overview"
     cited_in:
@@ -865,6 +908,7 @@ candidates:
       - architecture/standards/api-management.md
   - url: "https://learn.microsoft.com/azure/api-management/virtual-network-concepts"
     cited_in:
+      - sources/claims/azure-api-management-platform.yaml
       - sources/claims/api-management.yaml
       - architecture/reference-architectures/integration/azure-api-management-platform.md
       - architecture/standards/api-management.md
@@ -874,6 +918,7 @@ candidates:
       - architecture/standards/api-management.md
   - url: "https://learn.microsoft.com/azure/api-management/workspaces-overview"
     cited_in:
+      - sources/claims/azure-api-management-platform.yaml
       - sources/claims/api-management.yaml
       - architecture/reference-architectures/integration/azure-api-management-platform.md
       - architecture/standards/api-management.md
@@ -1997,6 +2042,7 @@ candidates:
       - architecture/tech-select-guide/technology-selection-guide-app-communication.md
   - url: "https://learn.microsoft.com/azure/azure-sql/azure-sql-iaas-vs-paas-what-is-overview"
     cited_in:
+      - sources/claims/azure-sql-platform.yaml
       - architecture/reference-architectures/data/azure-sql-platform.md
   - url: "https://learn.microsoft.com/azure/azure-sql/database-watcher-alerts"
     cited_in:
@@ -2019,14 +2065,21 @@ candidates:
       - sources/claims/database-watcher.yaml
   - url: "https://learn.microsoft.com/azure/azure-sql/database/auditing-overview"
     cited_in:
+      - sources/claims/azure-sql-platform.yaml
       - architecture/reference-architectures/data/azure-sql-platform.md
   - url: "https://learn.microsoft.com/azure/azure-sql/database/authentication-azure-ad-only-authentication"
     cited_in:
+      - architecture/patterns/data/azuresql-standard.md
+      - sources/claims/azure-sql-platform.yaml
+      - sources/claims/azuresql-standard.yaml
       - sources/claims/azure-sql.yaml
       - architecture/reference-architectures/data/azure-sql-platform.md
   - url: "https://learn.microsoft.com/azure/azure-sql/database/automated-backups-overview"
     checked_on: 2026-12-08
     cited_in:
+      - architecture/patterns/data/azuresql-standard.md
+      - sources/claims/azure-sql-platform.yaml
+      - sources/claims/azuresql-standard.yaml
       - sources/claims/azure-sql.yaml
       - architecture/reference-architectures/data/azure-sql-platform.md
       - architecture/standards/azure-sql.md
@@ -2034,45 +2087,63 @@ candidates:
   - url: "https://learn.microsoft.com/azure/azure-sql/database/azure-defender-for-sql"
     checked_on: 2026-12-08
     cited_in:
+      - architecture/patterns/data/azuresql-standard.md
+      - architecture/runbooks/azure-sql.md
+      - sources/claims/azuresql-standard.yaml
       - sources/claims/azure-sql.yaml
       - architecture/standards/azure-sql.md
       - architecture/standards/azure-sql.yaml
   - url: "https://learn.microsoft.com/azure/azure-sql/database/connectivity-connection-policy"
     checked_on: 2026-12-08
     cited_in:
+      - sources/claims/azure-sql-platform.yaml
       - architecture/reference-architectures/data/azure-database-migration-service-platform.md
       - architecture/reference-architectures/data/azure-sql-platform.md
   - url: "https://learn.microsoft.com/azure/azure-sql/database/connectivity-settings"
     checked_on: 2026-12-08
     cited_in:
+      - architecture/patterns/data/azuresql-standard.md
+      - architecture/runbooks/azure-sql.md
+      - sources/claims/azure-sql-platform.yaml
+      - sources/claims/azuresql-standard.yaml
       - sources/claims/azure-sql.yaml
       - architecture/reference-architectures/data/azure-sql-platform.md
       - architecture/standards/azure-sql.md
       - architecture/standards/azure-sql.yaml
   - url: "https://learn.microsoft.com/azure/azure-sql/database/deleted-logical-server-restore"
     cited_in:
+      - sources/claims/azure-sql-platform.yaml
       - sources/claims/azure-sql.yaml
       - architecture/reference-architectures/data/azure-sql-platform.md
   - url: "https://learn.microsoft.com/azure/azure-sql/database/enable-zone-redundancy"
     cited_in:
+      - sources/claims/azure-sql-platform.yaml
       - architecture/reference-architectures/data/azure-sql-platform.md
   - url: "https://learn.microsoft.com/azure/azure-sql/database/failover-group-sql-db"
     cited_in:
+      - sources/claims/azure-sql-platform.yaml
       - architecture/reference-architectures/data/azure-sql-platform.md
   - url: "https://learn.microsoft.com/azure/azure-sql/database/features-comparison"
     cited_in:
+      - sources/claims/azure-sql-platform.yaml
       - architecture/reference-architectures/data/azure-sql-platform.md
   - url: "https://learn.microsoft.com/azure/azure-sql/database/high-availability-sla-local-zone-redundancy"
     cited_in:
+      - sources/claims/azure-sql-platform.yaml
       - sources/claims/azure-sql.yaml
       - architecture/reference-architectures/data/azure-sql-platform.md
   - url: "https://learn.microsoft.com/azure/azure-sql/database/long-term-retention-overview"
     cited_in:
+      - sources/claims/azure-sql-platform.yaml
       - sources/claims/azure-sql.yaml
       - architecture/reference-architectures/data/azure-sql-platform.md
   - url: "https://learn.microsoft.com/azure/azure-sql/database/private-endpoint-overview"
     checked_on: 2026-12-08
     cited_in:
+      - architecture/patterns/data/azuresql-standard.md
+      - architecture/runbooks/azure-sql.md
+      - sources/claims/azure-sql-platform.yaml
+      - sources/claims/azuresql-standard.yaml
       - sources/claims/azure-sql.yaml
       - architecture/reference-architectures/data/azure-database-migration-service-platform.md
       - architecture/reference-architectures/data/azure-sql-platform.md
@@ -2080,6 +2151,10 @@ candidates:
       - architecture/standards/azure-sql.yaml
   - url: "https://learn.microsoft.com/azure/azure-sql/database/recovery-using-backups"
     cited_in:
+      - architecture/patterns/data/azuresql-standard.md
+      - architecture/runbooks/azure-sql.md
+      - sources/claims/azure-sql-platform.yaml
+      - sources/claims/azuresql-standard.yaml
       - sources/claims/azure-sql.yaml
       - architecture/reference-architectures/data/azure-sql-platform.md
   - url: "https://learn.microsoft.com/azure/azure-sql/database/security-best-practice"
@@ -2090,35 +2165,46 @@ candidates:
       - architecture/standards/azure-sql.yaml
   - url: "https://learn.microsoft.com/azure/azure-sql/database/service-tier-hyperscale"
     cited_in:
+      - sources/claims/azure-sql-platform.yaml
       - sources/claims/azure-sql.yaml
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/data/azure-sql-platform.md
       - architecture/tech-select-guide/technology-selection-guide-databases.md
   - url: "https://learn.microsoft.com/azure/azure-sql/database/service-tiers-sql-database-vcore"
     cited_in:
+      - sources/claims/azure-sql-platform.yaml
       - architecture/reference-architectures/data/azure-sql-platform.md
   - url: "https://learn.microsoft.com/azure/azure-sql/database/transparent-data-encryption-byok-overview"
     cited_in:
+      - sources/claims/azure-sql-platform.yaml
       - sources/claims/azure-sql.yaml
       - architecture/reference-architectures/data/azure-sql-platform.md
   - url: "https://learn.microsoft.com/azure/azure-sql/database/transparent-data-encryption-tde-overview"
     checked_on: 2026-12-08
     cited_in:
+      - architecture/patterns/data/azuresql-standard.md
+      - sources/claims/azuresql-standard.yaml
       - sources/claims/azure-sql.yaml
       - architecture/standards/azure-sql.md
       - architecture/standards/azure-sql.yaml
   - url: "https://learn.microsoft.com/azure/azure-sql/managed-instance/auditing-configure"
     cited_in:
+      - sources/claims/azure-sql-platform.yaml
       - architecture/reference-architectures/data/azure-sql-platform.md
   - url: "https://learn.microsoft.com/azure/azure-sql/managed-instance/automated-backups-overview"
     cited_in:
+      - sources/claims/azure-sql-platform.yaml
       - sources/claims/azure-sql.yaml
       - architecture/reference-architectures/data/azure-sql-platform.md
   - url: "https://learn.microsoft.com/azure/azure-sql/managed-instance/connectivity-architecture-overview"
     cited_in:
+      - architecture/patterns/data/azuresql-standard.md
+      - sources/claims/azure-sql-platform.yaml
+      - sources/claims/azuresql-standard.yaml
       - architecture/reference-architectures/data/azure-sql-platform.md
   - url: "https://learn.microsoft.com/azure/azure-sql/managed-instance/failover-group-sql-mi"
     cited_in:
+      - sources/claims/azure-sql-platform.yaml
       - architecture/reference-architectures/data/azure-sql-platform.md
   - url: "https://learn.microsoft.com/azure/azure-sql/managed-instance/failover-group-standby-replica-how-to-configure"
     cited_in:
@@ -2132,6 +2218,7 @@ candidates:
       - architecture/tech-select-guide/technology-selection-guide-databases.md
   - url: "https://learn.microsoft.com/azure/azure-sql/managed-instance/job-automation-managed-instance"
     cited_in:
+      - sources/claims/azure-sql-platform.yaml
       - architecture/reference-architectures/data/azure-sql-platform.md
       - architecture/tech-select-guide/technology-selection-guide-databases.md
   - url: "https://learn.microsoft.com/azure/azure-sql/managed-instance/log-replay-service-migrate"
@@ -2143,6 +2230,7 @@ candidates:
       - architecture/reference-architectures/data/azure-database-migration-service-platform.md
   - url: "https://learn.microsoft.com/azure/azure-sql/managed-instance/management-operations-duration"
     cited_in:
+      - sources/claims/azure-sql-platform.yaml
       - architecture/reference-architectures/data/azure-sql-platform.md
   - url: "https://learn.microsoft.com/azure/azure-sql/managed-instance/minimal-tls-version-configure"
     checked_on: 2026-12-08
@@ -2155,29 +2243,36 @@ candidates:
       - architecture/tech-select-guide/technology-selection-guide-databases.md
   - url: "https://learn.microsoft.com/azure/azure-sql/managed-instance/recovery-using-backups"
     cited_in:
+      - sources/claims/azure-sql-platform.yaml
       - architecture/reference-architectures/data/azure-sql-platform.md
   - url: "https://learn.microsoft.com/azure/azure-sql/managed-instance/resource-limits"
     cited_in:
+      - sources/claims/azure-sql-platform.yaml
       - architecture/reference-architectures/data/azure-sql-platform.md
   - url: "https://learn.microsoft.com/azure/azure-sql/managed-instance/restore-database-to-sql-server"
     cited_in:
+      - sources/claims/azure-sql-platform.yaml
       - architecture/reference-architectures/data/azure-sql-platform.md
   - url: "https://learn.microsoft.com/azure/azure-sql/managed-instance/sql-managed-instance-paas-overview"
     checked_on: 2026-12-08
     cited_in:
+      - sources/claims/azure-sql-platform.yaml
       - architecture/reference-architectures/data/azure-database-migration-service-platform.md
       - architecture/reference-architectures/data/azure-sql-platform.md
       - architecture/tech-select-guide/technology-selection-guide-databases.md
   - url: "https://learn.microsoft.com/azure/azure-sql/managed-instance/transact-sql-tsql-differences-sql-server"
     cited_in:
+      - sources/claims/azure-sql-platform.yaml
       - architecture/reference-architectures/data/azure-sql-platform.md
       - architecture/tech-select-guide/technology-selection-guide-databases.md
   - url: "https://learn.microsoft.com/azure/azure-sql/managed-instance/update-policy"
     cited_in:
+      - sources/claims/azure-sql-platform.yaml
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/data/azure-sql-platform.md
   - url: "https://learn.microsoft.com/azure/azure-sql/managed-instance/vnet-subnet-determine-size"
     cited_in:
+      - sources/claims/azure-sql-platform.yaml
       - architecture/reference-architectures/data/azure-sql-platform.md
   - url: "https://learn.microsoft.com/azure/azure-sql/virtual-machines/windows/backup-restore"
     checked_on: 2026-12-13
@@ -2256,6 +2351,9 @@ candidates:
       - architecture/reference-architectures/data/azure-elastic-san-platform.md
   - url: "https://learn.microsoft.com/azure/backup/azure-file-share-support-matrix"
     cited_in:
+      - architecture/patterns/data/files-standard.md
+      - sources/claims/azure-files-platform.yaml
+      - sources/claims/files-standard.yaml
       - architecture/reference-architectures/data/azure-files-platform.md
   - url: "https://learn.microsoft.com/azure/backup/azure-kubernetes-service-cluster-backup-support-matrix"
     checked_on: 2026-12-13
@@ -2647,21 +2745,29 @@ candidates:
   - url: "https://learn.microsoft.com/azure/container-apps/authentication"
     checked_on: 2026-12-08
     cited_in:
+      - sources/claims/azure-container-apps-platform.yaml
       - sources/claims/container-apps.yaml
       - architecture/standards/container-apps.yaml
       - architecture/reference-architectures/containers/azure-container-apps-platform.md
       - architecture/standards/container-apps.md
   - url: "https://learn.microsoft.com/azure/container-apps/billing"
     cited_in:
+      - sources/claims/azure-container-apps-platform.yaml
+      - sources/claims/containerapps-standard.yaml
       - architecture/patterns/containers/containerapps-standard.md
       - architecture/reference-architectures/containers/azure-container-apps-platform.md
   - url: "https://learn.microsoft.com/azure/container-apps/custom-virtual-networks"
     cited_in:
+      - sources/claims/azure-container-apps-platform.yaml
+      - sources/claims/containerapps-standard.yaml
       - architecture/patterns/containers/containerapps-standard.md
       - architecture/reference-architectures/containers/azure-container-apps-platform.md
   - url: "https://learn.microsoft.com/azure/container-apps/environment"
     checked_on: 2026-12-08
     cited_in:
+      - architecture/runbooks/container-apps.md
+      - sources/claims/azure-container-apps-platform.yaml
+      - sources/claims/containerapps-standard.yaml
       - sources/claims/container-apps.yaml
       - architecture/standards/container-apps.yaml
       - architecture/patterns/containers/containerapps-standard.md
@@ -2675,19 +2781,28 @@ candidates:
       - architecture/standards/container-apps.md
   - url: "https://learn.microsoft.com/azure/container-apps/firewall-integration"
     cited_in:
+      - architecture/patterns/containers/containerapps-standard.md
+      - sources/claims/azure-container-apps-platform.yaml
+      - sources/claims/containerapps-standard.yaml
       - architecture/reference-architectures/containers/azure-container-apps-platform.md
   - url: "https://learn.microsoft.com/azure/container-apps/health-probes"
     checked_on: 2026-12-08
     cited_in:
+      - architecture/patterns/containers/containerapps-standard.md
+      - architecture/runbooks/container-apps.md
+      - sources/claims/containerapps-standard.yaml
       - sources/claims/container-apps.yaml
       - architecture/standards/container-apps.yaml
       - architecture/standards/container-apps.md
   - url: "https://learn.microsoft.com/azure/container-apps/how-to-use-private-endpoint"
     cited_in:
+      - sources/claims/containerapps-standard.yaml
       - architecture/patterns/containers/containerapps-standard.md
   - url: "https://learn.microsoft.com/azure/container-apps/ingress-environment-configuration"
     checked_on: 2026-12-08
     cited_in:
+      - sources/claims/azure-container-apps-platform.yaml
+      - sources/claims/containerapps-standard.yaml
       - sources/claims/container-apps.yaml
       - architecture/patterns/containers/containerapps-standard.md
       - architecture/reference-architectures/containers/azure-container-apps-platform.md
@@ -2695,6 +2810,8 @@ candidates:
   - url: "https://learn.microsoft.com/azure/container-apps/ingress-overview"
     checked_on: 2026-12-08
     cited_in:
+      - sources/claims/azure-container-apps-platform.yaml
+      - sources/claims/containerapps-standard.yaml
       - sources/claims/container-apps.yaml
       - architecture/standards/container-apps.yaml
       - architecture/patterns/containers/containerapps-standard.md
@@ -2703,6 +2820,8 @@ candidates:
   - url: "https://learn.microsoft.com/azure/container-apps/log-options"
     checked_on: 2026-12-08
     cited_in:
+      - sources/claims/azure-container-apps-platform.yaml
+      - sources/claims/containerapps-standard.yaml
       - sources/claims/container-apps.yaml
       - architecture/standards/container-apps.yaml
       - architecture/patterns/containers/containerapps-standard.md
@@ -2711,6 +2830,9 @@ candidates:
   - url: "https://learn.microsoft.com/azure/container-apps/manage-secrets"
     checked_on: 2026-12-08
     cited_in:
+      - architecture/runbooks/container-apps.md
+      - sources/claims/azure-container-apps-platform.yaml
+      - sources/claims/containerapps-standard.yaml
       - sources/claims/container-apps.yaml
       - architecture/standards/container-apps.yaml
       - architecture/patterns/containers/containerapps-standard.md
@@ -2718,10 +2840,14 @@ candidates:
       - architecture/standards/container-apps.md
   - url: "https://learn.microsoft.com/azure/container-apps/managed-identity"
     cited_in:
+      - sources/claims/containerapps-standard.yaml
       - architecture/patterns/containers/containerapps-standard.md
   - url: "https://learn.microsoft.com/azure/container-apps/managed-identity-image-pull"
     checked_on: 2026-12-12
     cited_in:
+      - architecture/runbooks/container-apps.md
+      - sources/claims/azure-container-apps-platform.yaml
+      - sources/claims/containerapps-standard.yaml
       - sources/claims/container-apps.yaml
       - architecture/standards/container-apps.yaml
       - architecture/patterns/containers/containerapps-standard.md
@@ -2730,6 +2856,8 @@ candidates:
       - architecture/standards/container-apps.md
   - url: "https://learn.microsoft.com/azure/container-apps/networking"
     cited_in:
+      - sources/claims/azure-container-apps-platform.yaml
+      - sources/claims/containerapps-standard.yaml
       - sources/claims/container-apps.yaml
       - architecture/standards/container-apps.yaml
       - architecture/pattern-catalogue.md
@@ -2738,18 +2866,26 @@ candidates:
       - architecture/standards/container-apps.md
   - url: "https://learn.microsoft.com/azure/container-apps/observability"
     cited_in:
+      - sources/claims/containerapps-standard.yaml
       - architecture/patterns/containers/containerapps-standard.md
   - url: "https://learn.microsoft.com/azure/container-apps/overview"
     cited_in:
+      - sources/claims/azure-container-apps-platform.yaml
       - architecture/reference-architectures/containers/azure-container-apps-platform.md
   - url: "https://learn.microsoft.com/azure/container-apps/private-endpoints-with-dns"
     cited_in:
+      - architecture/patterns/containers/containerapps-standard.md
+      - sources/claims/azure-container-apps-platform.yaml
+      - sources/claims/containerapps-standard.yaml
       - architecture/reference-architectures/containers/azure-container-apps-platform.md
   - url: "https://learn.microsoft.com/azure/container-apps/quotas"
     cited_in:
+      - sources/claims/containerapps-standard.yaml
       - architecture/patterns/containers/containerapps-standard.md
   - url: "https://learn.microsoft.com/azure/container-apps/scale-app"
     cited_in:
+      - sources/claims/azure-container-apps-platform.yaml
+      - sources/claims/containerapps-standard.yaml
       - sources/claims/container-apps.yaml
       - architecture/standards/container-apps.yaml
       - architecture/pattern-catalogue.md
@@ -2759,6 +2895,8 @@ candidates:
   - url: "https://learn.microsoft.com/azure/container-apps/secure-deployment"
     checked_on: 2026-12-08
     cited_in:
+      - architecture/patterns/containers/containerapps-standard.md
+      - sources/claims/containerapps-standard.yaml
       - sources/claims/container-apps.yaml
       - architecture/standards/container-apps.yaml
       - architecture/standards/container-apps.md
@@ -2767,6 +2905,7 @@ candidates:
       - architecture/reference-architectures/containers/azure-container-registry-platform.md
   - url: "https://learn.microsoft.com/azure/container-apps/workload-profiles-overview"
     cited_in:
+      - sources/claims/containerapps-standard.yaml
       - architecture/patterns/containers/containerapps-standard.md
   - url: "https://learn.microsoft.com/azure/container-instances/container-instances-best-practices-and-considerations"
     cited_in:
@@ -2929,6 +3068,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/container-registry/container-registry-rbac-abac-repository-permissions"
     checked_on: 2026-12-12
     cited_in:
+      - sources/claims/containerapps-standard.yaml
       - infra/terraform/modules/containers/container-instances/README.md
       - architecture/patterns/containers/containerapps-standard.md
       - architecture/reference-architectures/compute/azure-app-service-platform.md
@@ -3542,6 +3682,9 @@ candidates:
   - url: "https://learn.microsoft.com/azure/defender-for-cloud/posture-for-serverless-containers"
     checked_on: 2026-12-08
     cited_in:
+      - architecture/patterns/containers/containerapps-standard.md
+      - architecture/runbooks/container-apps.md
+      - sources/claims/containerapps-standard.yaml
       - sources/claims/container-apps.yaml
       - architecture/standards/container-apps.yaml
       - architecture/standards/container-apps.md
@@ -5042,6 +5185,7 @@ candidates:
       - sources/claims/api-center.yaml
   - url: "https://learn.microsoft.com/azure/reliability/reliability-api-management"
     cited_in:
+      - sources/claims/azure-api-management-platform.yaml
       - sources/claims/api-management.yaml
       - architecture/standards/api-management.yaml
       - architecture/reference-architectures/integration/azure-api-management-platform.md
@@ -5084,6 +5228,9 @@ candidates:
   - url: "https://learn.microsoft.com/azure/reliability/reliability-container-apps"
     checked_on: 2026-12-08
     cited_in:
+      - architecture/runbooks/container-apps.md
+      - sources/claims/azure-container-apps-platform.yaml
+      - sources/claims/containerapps-standard.yaml
       - sources/claims/container-apps.yaml
       - architecture/standards/container-apps.yaml
       - architecture/patterns/containers/containerapps-standard.md
@@ -5236,6 +5383,8 @@ candidates:
   - url: "https://learn.microsoft.com/azure/reliability/reliability-sql-database"
     checked_on: 2026-12-08
     cited_in:
+      - architecture/patterns/data/azuresql-standard.md
+      - sources/claims/azuresql-standard.yaml
       - sources/claims/azure-sql.yaml
       - architecture/standards/azure-sql.md
       - architecture/standards/azure-sql.yaml
@@ -5801,6 +5950,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/storage/common/shared-key-authorization-prevent"
     checked_on: 2026-12-13
     cited_in:
+      - sources/claims/azure-files-platform.yaml
       - architecture/patterns/data/blob-standard.md
       - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
       - architecture/reference-architectures/data/azure-files-platform.md
@@ -6034,26 +6184,33 @@ candidates:
   - url: "https://learn.microsoft.com/azure/storage/files/files-data-protection-overview"
     checked_on: 2026-12-13
     cited_in:
+      - sources/claims/azure-files-platform.yaml
       - architecture/reference-architectures/data/azure-files-platform.md
       - architecture/standards/azure-files.md
       - architecture/standards/azure-files.yaml
       - sources/claims/azure-files.yaml
   - url: "https://learn.microsoft.com/azure/storage/files/files-disaster-recovery"
     cited_in:
+      - sources/claims/azure-files-platform.yaml
       - architecture/reference-architectures/data/azure-files-platform.md
   - url: "https://learn.microsoft.com/azure/storage/files/files-encryption-in-transit"
     checked_on: 2026-12-13
     cited_in:
+      - architecture/patterns/data/files-standard.md
+      - sources/claims/azure-files-platform.yaml
+      - sources/claims/files-standard.yaml
       - architecture/reference-architectures/data/azure-files-platform.md
       - architecture/standards/azure-files.md
       - architecture/standards/azure-files.yaml
       - sources/claims/azure-files.yaml
   - url: "https://learn.microsoft.com/azure/storage/files/files-managed-identities"
     cited_in:
+      - sources/claims/azure-files-platform.yaml
       - architecture/reference-architectures/data/azure-files-platform.md
   - url: "https://learn.microsoft.com/azure/storage/files/files-nfs-protocol"
     checked_on: 2026-12-13
     cited_in:
+      - sources/claims/azure-files-platform.yaml
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/data/azure-files-platform.md
       - architecture/tech-select-guide/technology-selection-guide-storage.md
@@ -6062,10 +6219,13 @@ candidates:
       - sources/claims/azure-files.yaml
   - url: "https://learn.microsoft.com/azure/storage/files/files-smb-protocol"
     cited_in:
+      - architecture/patterns/data/files-standard.md
+      - sources/claims/files-standard.yaml
       - architecture/tech-select-guide/technology-selection-guide-storage.md
   - url: "https://learn.microsoft.com/azure/storage/files/nfs-root-squash"
     checked_on: 2026-12-13
     cited_in:
+      - sources/claims/azure-files-platform.yaml
       - architecture/reference-architectures/data/azure-files-platform.md
       - architecture/standards/azure-files.md
       - architecture/standards/azure-files.yaml
@@ -6073,51 +6233,72 @@ candidates:
   - url: "https://learn.microsoft.com/azure/storage/files/storage-files-active-directory-overview"
     checked_on: 2026-12-13
     cited_in:
+      - sources/claims/azure-files-platform.yaml
       - architecture/reference-architectures/data/azure-files-platform.md
       - architecture/standards/azure-files.md
       - architecture/standards/azure-files.yaml
       - sources/claims/azure-files.yaml
   - url: "https://learn.microsoft.com/azure/storage/files/storage-files-introduction"
     cited_in:
+      - sources/claims/azure-files-platform.yaml
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/data/azure-files-platform.md
       - architecture/tech-select-guide/technology-selection-guide-storage.md
   - url: "https://learn.microsoft.com/azure/storage/files/storage-files-migration-nfs"
     cited_in:
+      - sources/claims/azure-files-platform.yaml
       - architecture/reference-architectures/data/azure-files-platform.md
   - url: "https://learn.microsoft.com/azure/storage/files/storage-files-monitoring"
     cited_in:
+      - architecture/patterns/data/files-standard.md
+      - sources/claims/azure-files-platform.yaml
+      - sources/claims/files-standard.yaml
       - architecture/reference-architectures/data/azure-files-platform.md
   - url: "https://learn.microsoft.com/azure/storage/files/storage-files-networking-overview"
     checked_on: 2026-12-13
     cited_in:
+      - architecture/patterns/data/files-standard.md
+      - sources/claims/azure-files-platform.yaml
+      - sources/claims/files-standard.yaml
       - architecture/reference-architectures/data/azure-files-platform.md
       - architecture/standards/azure-files.md
       - architecture/standards/azure-files.yaml
       - sources/claims/azure-files.yaml
   - url: "https://learn.microsoft.com/azure/storage/files/storage-files-planning"
     cited_in:
+      - sources/claims/azure-files-platform.yaml
       - architecture/reference-architectures/data/azure-files-platform.md
   - url: "https://learn.microsoft.com/azure/storage/files/storage-files-prevent-file-share-deletion"
     checked_on: 2026-12-13
     cited_in:
+      - architecture/patterns/data/files-standard.md
+      - sources/claims/azure-files-platform.yaml
+      - sources/claims/files-standard.yaml
       - architecture/reference-architectures/data/azure-files-platform.md
       - architecture/standards/azure-files.md
       - architecture/standards/azure-files.yaml
       - sources/claims/azure-files.yaml
   - url: "https://learn.microsoft.com/azure/storage/files/storage-files-scale-targets"
     cited_in:
+      - architecture/patterns/data/files-standard.md
+      - sources/claims/azure-files-platform.yaml
+      - sources/claims/files-standard.yaml
       - architecture/reference-architectures/data/azure-files-platform.md
       - architecture/tech-select-guide/technology-selection-guide-storage.md
   - url: "https://learn.microsoft.com/azure/storage/files/storage-snapshots-files"
     cited_in:
+      - sources/claims/azure-files-platform.yaml
       - architecture/reference-architectures/data/azure-files-platform.md
   - url: "https://learn.microsoft.com/azure/storage/files/understanding-billing"
     cited_in:
+      - architecture/patterns/data/files-standard.md
+      - sources/claims/azure-files-platform.yaml
+      - sources/claims/files-standard.yaml
       - architecture/reference-architectures/data/azure-files-platform.md
       - architecture/tech-select-guide/technology-selection-guide-storage.md
   - url: "https://learn.microsoft.com/azure/templates/microsoft.app/managedenvironments"
     cited_in:
+      - sources/claims/containerapps-standard.yaml
       - architecture/patterns/containers/containerapps-standard.md
   - url: "https://learn.microsoft.com/azure/templates/microsoft.appconfiguration/configurationstores"
     cited_in:
@@ -7998,6 +8179,7 @@ candidates:
       - architecture/reference-architectures/networking/nat-gateway-platform.md
   - url: "https://learn.microsoft.com/azure/well-architected/service-guides/azure-api-management"
     cited_in:
+      - sources/claims/azure-api-management-platform.yaml
       - sources/claims/api-management.yaml
       - architecture/standards/api-management.yaml
       - architecture/reference-architectures/integration/azure-api-center-platform.md
@@ -8020,6 +8202,8 @@ candidates:
   - url: "https://learn.microsoft.com/azure/well-architected/service-guides/azure-container-apps"
     checked_on: 2026-12-08
     cited_in:
+      - architecture/patterns/containers/containerapps-standard.md
+      - sources/claims/containerapps-standard.yaml
       - sources/claims/container-apps.yaml
       - architecture/standards/container-apps.yaml
       - architecture/standards/container-apps.md
@@ -8042,6 +8226,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/well-architected/service-guides/azure-files"
     checked_on: 2026-12-13
     cited_in:
+      - sources/claims/azure-files-platform.yaml
       - architecture/reference-architectures/data/azure-files-platform.md
       - architecture/standards/azure-files.md
       - architecture/standards/azure-files.yaml
@@ -8094,6 +8279,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/well-architected/service-guides/azure-sql-database"
     checked_on: 2026-12-08
     cited_in:
+      - sources/claims/azure-sql-platform.yaml
       - sources/claims/azure-sql.yaml
       - architecture/reference-architectures/data/azure-sql-platform.md
       - architecture/standards/azure-sql.md
@@ -8101,6 +8287,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/well-architected/service-guides/azure-sql-managed-instance"
     checked_on: 2026-12-08
     cited_in:
+      - sources/claims/azure-sql-platform.yaml
       - sources/claims/azure-sql.yaml
       - architecture/reference-architectures/data/azure-sql-platform.md
       - architecture/standards/azure-sql.md
@@ -8604,6 +8791,7 @@ candidates:
       - architecture/reference-architectures/data/database-engines-on-azure-vms-platform.md
   - url: "https://learn.microsoft.com/lifecycle/products/sql-server-2022"
     cited_in:
+      - sources/claims/azure-sql-platform.yaml
       - architecture/reference-architectures/data/azure-sql-platform.md
   - url: "https://learn.microsoft.com/lifecycle/products/windows-server-2016"
     cited_in:
@@ -8916,6 +9104,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/azure-sql/managed-instance/point-in-time-restore"
     checked_on: 2026-12-12
     cited_in:
+      - sources/claims/azure-sql-platform.yaml
       - sources/claims/azure-sql.yaml
       - architecture/reference-architectures/data/azure-sql-platform.md
   - url: "https://learn.microsoft.com/azure/mysql/security/security-customer-managed-key"
@@ -9110,6 +9299,8 @@ candidates:
   - url: "https://learn.microsoft.com/azure/defender-for-cloud/support-matrix-defender-for-storage"
     checked_on: 2026-12-13
     cited_in:
+      - architecture/patterns/data/files-standard.md
+      - sources/claims/files-standard.yaml
       - architecture/standards/azure-files.md
       - architecture/standards/azure-files.yaml
       - sources/claims/azure-files.yaml
@@ -9298,6 +9489,8 @@ candidates:
       - infra/terraform/modules/ai/microsoft-foundry/README.md
   - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/api_management_api_policy"
     cited_in:
+      - architecture/patterns/integration/apim-standard.md
+      - infra/terraform/modules/integration/api-management/README.md
       - architecture/patterns/ai/gateway-standard.md
       - infra/terraform/modules/ai/ai-gateway/README.md
   - url: "https://learn.microsoft.com/azure/api-management/emit-metric-policy"
@@ -9308,6 +9501,8 @@ candidates:
       - sources/claims/gateway-standard.yaml
   - url: "https://learn.microsoft.com/azure/api-management/api-management-howto-policies"
     cited_in:
+      - architecture/patterns/integration/apim-standard.md
+      - sources/claims/apim-standard.yaml
       - architecture/patterns/ai/gateway-standard.md
       - docs/architecture/connectivity-desktop-ai/evidence-review.md
       - sources/claims/evidence-review.yaml
@@ -9413,6 +9608,8 @@ candidates:
       - sources/claims/evidence-review.yaml
   - url: "https://learn.microsoft.com/azure/api-management/api-management-using-with-internal-vnet"
     cited_in:
+      - architecture/patterns/integration/apim-standard.md
+      - sources/claims/apim-standard.yaml
       - docs/architecture/connectivity-desktop-ai/evidence-review.md
       - sources/claims/evidence-review.yaml
   - url: "https://learn.microsoft.com/entra/identity-platform/optional-claims-reference"
@@ -9437,6 +9634,8 @@ candidates:
       - sources/claims/evidence-review.yaml
   - url: "https://learn.microsoft.com/azure/api-management/monitor-api-management"
     cited_in:
+      - architecture/patterns/integration/apim-standard.md
+      - sources/claims/apim-standard.yaml
       - docs/architecture/connectivity-desktop-ai/evidence-review.md
       - sources/claims/evidence-review.yaml
   - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/virtual_desktop_workspace"
@@ -9501,6 +9700,7 @@ candidates:
       - infra/terraform/modules/management/backup/README.md
   - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/guides/features-block"
     cited_in:
+      - architecture/patterns/integration/apim-standard.md
       - infra/terraform/examples/backup/README.md
   - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/backup_policy_vm"
     cited_in:
@@ -9525,3 +9725,97 @@ candidates:
   - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/site_recovery_replicated_vm"
     cited_in:
       - architecture/patterns/management/management-siterecovery-standard.md
+  - url: "https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-use-managed-service-identity"
+    cited_in:
+      - architecture/patterns/integration/apim-standard.md
+      - sources/claims/apim-standard.yaml
+  - url: "https://learn.microsoft.com/en-us/azure/api-management/monitor-api-management-reference"
+    cited_in:
+      - architecture/patterns/integration/apim-standard.md
+      - sources/claims/apim-standard.yaml
+  - url: "https://learn.microsoft.com/en-us/azure/api-management/virtual-network-injection-resources"
+    cited_in:
+      - architecture/patterns/integration/apim-standard.md
+      - sources/claims/apim-standard.yaml
+  - url: "https://learn.microsoft.com/en-us/azure/api-management/virtual-network-reference"
+    cited_in:
+      - architecture/patterns/integration/apim-standard.md
+      - sources/claims/apim-standard.yaml
+  - url: "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/supported-logs/microsoft-app-managedenvironments-logs"
+    cited_in:
+      - architecture/patterns/containers/containerapps-standard.md
+      - sources/claims/containerapps-standard.yaml
+  - url: "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/supported-metrics/microsoft-sql-servers-databases-metrics"
+    cited_in:
+      - architecture/patterns/data/azuresql-standard.md
+      - sources/claims/azuresql-standard.yaml
+  - url: "https://learn.microsoft.com/en-us/azure/azure-sql/database/auditing-setup"
+    cited_in:
+      - architecture/patterns/data/azuresql-standard.md
+      - sources/claims/azuresql-standard.yaml
+  - url: "https://learn.microsoft.com/en-us/azure/azure-sql/database/connectivity-architecture"
+    cited_in:
+      - architecture/patterns/data/azuresql-standard.md
+      - sources/claims/azuresql-standard.yaml
+  - url: "https://learn.microsoft.com/en-us/azure/azure-sql/database/metrics-diagnostic-telemetry-logging-streaming-export-configure"
+    cited_in:
+      - architecture/patterns/data/azuresql-standard.md
+      - sources/claims/azuresql-standard.yaml
+  - url: "https://learn.microsoft.com/en-us/azure/container-apps/metrics"
+    cited_in:
+      - architecture/patterns/containers/containerapps-standard.md
+      - sources/claims/containerapps-standard.yaml
+  - url: "https://learn.microsoft.com/en-us/azure/container-apps/revisions"
+    cited_in:
+      - architecture/patterns/containers/containerapps-standard.md
+      - sources/claims/containerapps-standard.yaml
+  - url: "https://learn.microsoft.com/en-us/azure/defender-for-cloud/sql-azure-vulnerability-assessment-enable"
+    cited_in:
+      - architecture/patterns/data/azuresql-standard.md
+      - sources/claims/azuresql-standard.yaml
+  - url: "https://learn.microsoft.com/en-us/azure/storage/files/files-redundancy"
+    cited_in:
+      - architecture/patterns/data/files-standard.md
+      - sources/claims/files-standard.yaml
+  - url: "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-identity-assign-share-level-permissions"
+    cited_in:
+      - architecture/patterns/data/files-standard.md
+      - sources/claims/files-standard.yaml
+  - url: "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-identity-auth-domain-services-enable"
+    cited_in:
+      - architecture/patterns/data/files-standard.md
+      - sources/claims/files-standard.yaml
+  - url: "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-identity-configure-file-level-permissions"
+    cited_in:
+      - architecture/patterns/data/files-standard.md
+      - sources/claims/files-standard.yaml
+  - url: "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-monitoring-reference"
+    cited_in:
+      - architecture/patterns/data/files-standard.md
+      - sources/claims/files-standard.yaml
+  - url: "https://learn.microsoft.com/en-us/azure/storage/files/storage-how-to-use-files-windows"
+    cited_in:
+      - architecture/patterns/data/files-standard.md
+      - sources/claims/files-standard.yaml
+  - url: "https://learn.microsoft.com/en-us/rest/api/apimanagement/api-management-service/update?view=rest-apimanagement-2024-05-01"
+    cited_in:
+      - architecture/patterns/integration/apim-standard.md
+      - sources/claims/apim-standard.yaml
+  - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/api_management"
+    cited_in:
+      - architecture/patterns/integration/apim-standard.md
+      - infra/terraform/modules/integration/api-management/README.md
+  - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/container_app_environment"
+    cited_in:
+      - architecture/patterns/containers/containerapps-standard.md
+  - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/mssql_database"
+    cited_in:
+      - architecture/patterns/data/azuresql-standard.md
+  - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/storage_account"
+    cited_in:
+      - architecture/patterns/data/files-standard.md
+      - infra/terraform/modules/data/azure-files/README.md
+  - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/storage_share"
+    cited_in:
+      - architecture/patterns/data/files-standard.md
+      - infra/terraform/modules/data/azure-files/README.md

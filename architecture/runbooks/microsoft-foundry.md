@@ -57,7 +57,7 @@ Use only an isolated, separately authorised and funded model after containment.
 1. Compare the exact name, version, region, Standard capacity, retirement date, migration date and policy with the signed change record (FND-STD-010, FND-STD-011).
 2. Confirm the quota owner and target throughput. Run bounded synthetic requests, then simulate a throttle in the client. Verify backoff, deadline and no unapproved fallback (FND-STD-006).
 3. Exercise approved safety and access-denial fixtures. Stop on an unsafe result, tool access or unexpected processing location. Suspend the affected caller through its owner (FND-STD-009).
-4. Verify latency, token counts, rejected requests and safety events without retaining payloads. Check alert delivery and map consumption to the approved budget (FND-STD-008, FND-STD-012).
+4. Verify latency, token counts, rejected requests and safety events without retaining payloads. For each consumer, compare use against quota and budget. Confirm alerts reach the named responder (FND-STD-008, FND-STD-012).
 
 ## Rollback
 

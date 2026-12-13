@@ -65,7 +65,7 @@ Use for a schema release or a recovery rehearsal (SEA-STD-008, SEA-STD-012).
 Use when ingestion slows or queries are throttled.
 
 1. Compare measured request and indexing load against the agreed objectives. Verify replica and partition counts, regional capacity and the cost of their product (SEA-STD-007, SEA-STD-013).
-2. Reduce test ingestion before changing capacity. Trigger a controlled invalid item and verify indexing alerts. Test latency and throttle alerts separately using simulated signals (SEA-STD-009).
+2. Reduce test ingestion before changing capacity. Trigger a controlled invalid item and verify indexing alerts. Simulate query errors, latency and sustained throttling separately. Confirm the operator receives each alert (SEA-STD-009).
 
 ## Rollback
 

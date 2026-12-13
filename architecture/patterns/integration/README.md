@@ -4,6 +4,7 @@ Scope: messaging and application integration. No pattern is deployable yet.
 
 | Pattern | Maturity |
 | --- | --- |
+| [Internal API Management gateway](apim-standard.md) | Guidance with a [Developer example](../../../infra/terraform/examples/api-management/README.md) for test use only |
 | [Private event streaming with Event Hubs](private-event-hubs.md) | Guidance; Terraform module exists, not deployed |
 | [Event distribution with Event Grid](event-grid-event-distribution.md) | Guidance only, no Terraform yet |
 | [Standard brokered messaging with Azure Service Bus](servicebus-standard.md) | Guidance only, no Terraform yet |

@@ -44,10 +44,10 @@ Verify the approved registry, identity, private endpoint, event collection and e
 ## Check the pull
 
 1. Match the approved Linux x64 image, target region and scan decision to the exact digest (ACI-STD-012, ACI-STD-013, ACI-STD-014).
-2. Check exclusive subnet delegation, NAT gateway and approved outbound source. Inspect the deny rule for all callers on private TCP port 443 (ACI-STD-002, ACI-STD-003, ACI-STD-004).
+2. Check exclusive subnet delegation and the NAT gateway. Compare the source address observed at an approved test destination with the expected outbound address. Inspect the deny rule for all callers on private TCP port 443 (ACI-STD-002, ACI-STD-003, ACI-STD-004).
 3. Inspect private zone links for registry and data names. Check trusted services approval, expiry and pull permission. Stop on missing evidence (ACI-STD-006).
 4. Use the fresh group started in the pattern. Confirm registry and data names resolve privately from the group. Verify both private and external callers cannot connect. Correlate `az container show -g "$GROUP" -n "$JOB"` events with registry logs for the expected identity and digest.
-5. Verify a permitted operation and an unrelated denied read. Test certificate validation on outbound connections and refuse untrusted peers (ACI-STD-005, ACI-STD-007).
+5. Verify a permitted operation and an unrelated denied read. Check negotiated encryption and certificate validation on outbound connections. Verify that the client rejects untrusted peers (ACI-STD-005, ACI-STD-007).
 6. Escalate failed pulls with sanitised events. Never open the registry, widen access or substitute a password to finish the test.
 
 ## Restart and replay
@@ -60,7 +60,7 @@ Verify the approved registry, identity, private endpoint, event collection and e
 
 ## Stop and reconcile
 
-1. Pause submissions on duplicate results or a missed deadline. Inspect peak processor use, memory and execution time against the request and schedule (ACI-STD-015, ACI-STD-017).
+1. Pause submissions on duplicate results or a missed deadline. Notify the owner of an overdue group and identify the work key. Inspect peak processor use, memory and execution time against the request and schedule (ACI-STD-015, ACI-STD-017).
 2. Check cost_centre, owner, environment and data_classification at creation. Reconcile group and external network charges (ACI-STD-016).
 3. Preserve the last committed result. Remove only approved test groups, then verify the registry, identity, network and retained checkpoints remain intact.
 4. Ask the access owner to retire temporary grants and confirm the exception has closed or has an accountable expiry date.

@@ -13,8 +13,9 @@ Instance. A service tier is the level of the product that sets its performance,
 size and price.
 
 It is for platform architects, engineers and operators who offer that service to
-workload teams. It does not design a workload schema or an application. Nothing
-here is approved, deployed or tested.
+workload teams. It does not design a workload schema or an application.
+The [SQL Database pattern](../../patterns/data/azuresql-standard.md) covers one General Purpose database on a private logical server.
+Approval and Azure testing remain open.
 
 ## Document information
 
@@ -45,7 +46,7 @@ instance that Microsoft operates inside your virtual network (VNet).
 | What the workload needs | Azure SQL Database | Azure SQL Managed Instance |
 | --- | --- | --- |
 | SQL Server Agent | No. Elastic jobs are the alternative. | Yes |
-| Queries or transactions across databases | No | Yes, within the instance |
+| Native three-part queries or transactions across databases | Assess elastic queries and transaction support separately | Yes, within the instance |
 | CLR (.NET code in the database), Database Mail, Service Broker | No | Yes |
 | Linked servers | No | Yes, with limits |
 | Distributed transactions (MS DTC) | No | Yes |
@@ -165,18 +166,18 @@ architecture decision record.
 
 | ID | Requirement and source | Design, decision, pattern and guardrail trace | Acceptance and validation |
 | --- | --- | --- | --- |
-| SQL-REQ-001 | Offer a managed SQL service interface (SQL-SRC-001/002). | SQL-DEC-001, SQL-DEC-006. Managed service block. SQL pattern planned, not written. | Variant, interface versions and compatibility tests unverified. Platform and consumer. |
-| SQL-REQ-002 | Bound connectivity, access and data protection (SQL-SRC-003). | SQL-DEC-002. GR-001/002. SQL-RISK-001/002. Pattern missing. | Positive and negative access, DNS, transport and encryption tests absent. Security and network. |
-| SQL-REQ-003 | Define availability and recovery by consumer need (SQL-SRC-001/004). | SQL-DEC-003. Protection block. Pattern missing. GR-002 for encryption. | RPO/RTO, failure scenarios and restore test unverified. Service and data owners. |
-| SQL-REQ-004 | Plan performance, capacity and cost attribution (SQL-SRC-003/004). | SQL-DEC-004. GR-003. Pattern missing. | Load profile, limits, budgets and effective tags unverified. Platform and finance. |
-| SQL-REQ-005 | Define operations and consumer lifecycle (SQL-SRC-001/004). | SQL-DEC-005. Operating model. No pattern. | Runbooks, support and handover unverified. Operations. |
-| SQL-REQ-006 | Trace implementation and controls before promotion (SQL-SRC-003/004). | SQL-DEC-005. Deployment and guardrail tables. Pattern missing. | Components, tests and enforcement unverified. Engineering and security. |
+| SQL-REQ-001 | Offer a managed SQL service interface (SQL-SRC-001/002). | SQL-DEC-001, SQL-DEC-006. Managed service block. See [pattern selection](#pattern-selection) for the General Purpose variant. | Variant, interface versions and compatibility tests unverified. Platform and consumer. |
+| SQL-REQ-002 | Bound connectivity, access and data protection (SQL-SRC-003). | SQL-DEC-002. GR-001/002. SQL-RISK-001/002. The example uses a private endpoint and Microsoft Entra authentication only. | Positive and negative access, DNS, transport and encryption tests absent. Security and network. |
+| SQL-REQ-003 | Define availability and recovery by consumer need (SQL-SRC-001/004). | SQL-DEC-003. Protection block. The example sets short-term retention. GR-002 for encryption. | RPO/RTO, failure scenarios and restore test unverified. Service and data owners. |
+| SQL-REQ-004 | Plan performance, capacity and cost attribution (SQL-SRC-003/004). | SQL-DEC-004. GR-003. The example fixes the tier and accepts tags. | Load profile, limits, budgets and effective tags unverified. Platform and finance. |
+| SQL-REQ-005 | Define operations and consumer lifecycle (SQL-SRC-001/004). | SQL-DEC-005. Operating model. See the [SQL Database runbook](../../runbooks/azure-sql.md). | Runbooks, support and handover unverified. Operations. |
+| SQL-REQ-006 | Trace implementation and controls before promotion (SQL-SRC-003/004). | SQL-DEC-005. Deployment and guardrail tables. Managed Instance remains separate. | Components, tests and enforcement unverified. Engineering and security. |
 
 | Record and stable ID | Version and source of truth | Provenance, downstream links and verification |
 | --- | --- | --- |
 | SQL-SRC-001–004, SQL-REQ-001–006, SQL-DEC-001–006 | This design, 0.1, pending owner agreement. Repository revision unrecorded. | Local recommendations, not approved requirements or ADRs. Platform architect to review. |
 | ADR-0001, GR-001–003 | Linked repository records, revision unrecorded. | ADR-0001 is Recommended. Guardrails state intent, not live enforcement. Security and network to verify applicability. |
-| Pattern, deployment, tests and evidence | No written SQL data pattern or component. Versions and authoritative evidence unverified. | SQL-REQ-001–006 map to gaps below. Engineering and policy owners to establish provenance and evidence. |
+| Pattern, deployment, tests and evidence | [SQL Database mock plan tests](../../../infra/terraform/modules/data/azure-sql/tests/baseline.tftest.hcl) check selected settings. | SQL-REQ-001–006. Engineering and policy owners must verify the deployed configuration and enforcement. |
 
 No shared machine-readable traceability model is evidenced. The repository
 owner should confirm the canonical model and revisions. Links do not establish
@@ -215,11 +216,11 @@ deployed.
 ### Components, standards and interfaces
 
 The [Azure SQL standard](../../standards/azure-sql.md) lists the required
-settings. It records each one as not checked by any automated control.
+settings. The example tests selected plan values. SQL-specific guardrail coverage remains open.
 
 | Building block | Platform role and requirements | Interface, standard or dependency | Owner and evidence |
 | --- | --- | --- | --- |
-| Azure SQL Database or Managed Instance | Managed database capability. SQL-REQ-001/003/004. | Client protocol and version compatibility, isolation and capacity choices unverified. SQL-SRC-002 establishes the product distinction only. | Platform. Configuration absent. |
+| Azure SQL Database or Managed Instance | Managed database capability. SQL-REQ-001/003/004. | Client protocol and version compatibility, isolation and capacity choices unverified. SQL-SRC-002 establishes the product distinction only. | Platform. Live configuration unverified. |
 | Identity and access | Separate administrative and consumer access. SQL-REQ-002. | Microsoft Entra authentication only, under GR-002 least privilege and managed identity preference. | Identity, security and platform. Not tested. |
 | Network and DNS | Controlled paths. SQL-REQ-002. | GR-001 and recommended [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md). Verify each variant's networking, DNS and public-access controls independently. | Network. No client path tests. |
 | Protection and telemetry | Recovery, auditing and operations. SQL-REQ-003/005. | Backup settings, key ownership, auditing, monitoring and alert routing differ by variant and enterprise services. | Platform, data protection and monitoring. Evidence absent. |
@@ -486,17 +487,17 @@ retention backups survive
 
 Soft delete retention lets you
 [restore a deleted logical server](https://learn.microsoft.com/en-us/azure/azure-sql/database/deleted-logical-server-restore).
-It is in **preview**:
+This capability is in **preview**.
 
-- You set 0 to 7 days, and 0 turns it off. A server older than two years has
-  seven days automatically. A newer server has it off by default.
+- Set retention from 0 to 7 days. Zero disables the feature. Microsoft documents seven days of automatic retention for servers older than 90 days.
+  Check the actual setting on each server before relying on it.
 - Restore the server within that period, with the SQL Server Contributor role.
   Then restore each database within its backup retention yourself. Microsoft
   pages conflict: the recovery using backups page says a deleted server and its
   point-in-time restore backups cannot be restored. Test on a non-production
   server before you rely on it.
-- The built-in Azure Policy that enforces Microsoft Entra-only authentication
-  blocks the restore. Remove the policy, then restore.
+- Stop if the built-in Azure Policy for Microsoft Entra-only authentication blocks the restore.
+  Ask the policy owner for an authorised recovery path. Keep the policy in place during the exercise.
 - Deletion drops failover groups, geo-replication links, server DNS aliases,
   private endpoint connections, firewall rules, elastic job agents, the server
   identity in Microsoft Entra ID, managed identities and encryption key settings
@@ -579,13 +580,13 @@ Turn on auditing for every database
 
 | Requirements | Pattern and readiness | Platform fit and gap |
 | --- | --- | --- |
-| SQL-REQ-001–006 | [Data patterns](../../patterns/data/README.md): no Azure SQL pattern is documented or deployable. The [pattern catalogue](../../pattern-catalogue.md#data-azuresql-standard) lists `data-azuresql-standard` as planned. | No SQL golden component, supported parameters or variants. Architecture and engineering define and verify one. Network, identity and protection remain external dependencies. |
+| SQL-REQ-001–006 | [SQL Database pattern](../../patterns/data/azuresql-standard.md) in the [pattern catalogue](../../pattern-catalogue.md#data-azuresql-standard). Guidance. | One zone-redundant General Purpose database with Proxy. Document workload measurements and constraints before departing from the Hyperscale and Redirect recommendations. Hyperscale and Managed Instance need separate implementations. |
 
 ## Well-Architected Framework and evidence
 
 This is a platform view of the Well-Architected Framework (WAF), not a
 certification. SQL-SRC-002 supports only the service-family distinction. Other
-product statements cite their pages inline. Nothing is tested.
+product statements cite their pages inline. Azure tests remain open.
 [WAF pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars)
 are linked for context, opened and checked 2026-12-08. Microsoft publishes WAF
 service guides for
@@ -598,7 +599,7 @@ and
 | Reliability | SQL-REQ-003, SQL-DEC-003. Restore evidence absent. | Test tier-specific failover and independent restore. Verify region support. Higher protection costs more. |
 | Security | SQL-REQ-002, SQL-DEC-002. GR-001/002. | Test connectivity, permissions and TLS for instance and database. Network, identity and key dependencies add complexity. Threat review absent. |
 | Cost Optimization | SQL-REQ-004, SQL-DEC-004. GR-003. | Compare tier, replica, retention and licence costs. Usage, licence position, allocation and tier prices unverified. Lower cost can constrain capacity. |
-| Operational Excellence | SQL-REQ-005/006, SQL-DEC-005. | Test SQL Agent jobs, maintenance, alerting and recovery ownership. Runbooks and owners missing. Shared operations add coordination. |
+| Operational Excellence | SQL-REQ-005/006, SQL-DEC-005. | Test SQL Agent jobs, maintenance, alerting and recovery ownership. Confirm owners and agree separate procedures for Managed Instance. Shared operations add coordination. |
 | Performance Efficiency | SQL-REQ-004, SQL-DEC-004. | Benchmark concurrency, input and output, storage growth and replica lag. Load tests missing. Extra capacity may increase cost. |
 
 ### Cost drivers
@@ -642,7 +643,7 @@ Responsibilities are recommended, not accepted.
 | Activity | Platform responsibility | Consumer or dependency responsibility | Evidence or action |
 | --- | --- | --- | --- |
 | Onboarding | Review variant, isolation, network, access and protection. Agree the service contract. | Provide vendor compatibility, usage, classification, region, identity and recovery needs. Test the client. | Intake and acceptance unverified. |
-| Operations | Monitor health, access, capacity, cost and incidents. Coordinate maintenance, key lifecycle and restore. | Own data, application alerts and recovery validation. Enterprise teams support dependencies. | Runbooks, escalation and recovery exercises missing. |
+| Operations | Monitor health, access, capacity, cost and incidents. Coordinate maintenance, key lifecycle and restore. | Own data, application alerts and recovery validation. Enterprise teams support dependencies. | Rehearse escalation and recovery with the [SQL Database runbook](../../runbooks/azure-sql.md). |
 | Change and transition | Assess engine, API, client, feature and dependency compatibility. Plan migration, communication, rollback triggers and control changes. | Test workload, data transfer and cutover. Agree the recovery point. | Baseline and migration plan missing. Destructive or incompatible changes may require restore rather than rollback. |
 | Exceptions and deprecation | Record scope, rationale, risk, compensating controls, approver and review or expiry date. Recommend a notice and retirement process. | Risk owner accepts explicitly. Consumer plans migration. | No exception approval or schedule evidenced. |
 | Offboarding | Revoke access. Retire only after authorised retention, export and disposal review. Before deleting a logical server or managed instance, confirm that the long-term retention backups you need exist. | Data owner confirms export, retention, deletion and obligations. | Procedure and evidence unverified. |
@@ -705,12 +706,13 @@ also dropped on the secondary.
 
 | Requirements | Pattern and component | Root, inputs and dependencies | Status and owner |
 | --- | --- | --- | --- |
-| SQL-REQ-001–006 | SQL data pattern and component missing. | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffolding, not a deployable SQL root. State and backend ownership, provider versions, variant, identity, network, protection and operator inputs unverified. | No deployment or test evidence. Engineering to coordinate. Modules stay flat. Cross-domain composition belongs in the reference landing zone. |
+| SQL-REQ-001–006 | The [SQL Database module](../../../infra/terraform/modules/data/azure-sql/README.md) requests `GP_Gen5_2`. | The [example root](../../../infra/terraform/examples/azure-sql/README.md) pins AzureRM 4.81.0. Supply an Entra administrator, endpoint subnet, private DNS zone, workspace, retention and tags. | Engineering must confirm protected state, client access and restore results. Cross-domain composition belongs in the [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md). |
 
 ### Build steps
 
 These steps are recommended and have not been run. Your organisation supplies
 region, names, tags, retention periods and owners.
+The example omits long-term retention and an independent recovery copy. Resolve protection requirements before adoption.
 
 **SQL Database:**
 
@@ -798,14 +800,14 @@ unverified.
 | SQL-OPEN-001 | SQL-REQ-001–006 | Supply the programme approval record, baseline, targets, contract, acceptance criteria and accountable owners. | Programme and platform | Open. Evidence and review date unverified. |
 | SQL-OPEN-002 | SQL-DEC-001–004, SQL-DEC-006 | Request evidence-verifier review of variant capabilities, authentication, private paths, tiers, regional availability, HA, restore, restrictions and migration behaviour against current Microsoft Learn. | Evidence verifier and platform | Open. No independent verification result. |
 | SQL-OPEN-003 | SQL-RISK-001–004 | Complete threat model, isolation and recovery tests and residual-risk acceptance. | Security and data owners | Open. Evidence absent. |
-| SQL-OPEN-004 | SQL-REQ-006 | Develop pattern, deployment root and guardrail lifecycle coverage through responsible owners. | Engineering and policy owners | Open. Evidence absent. |
+| SQL-OPEN-004 | SQL-REQ-006 | Verify the General Purpose example and its constraints. Address the remaining variants and guardrail gaps. | Engineering and policy owners | Open. No Azure evidence. |
 | SQL-OPEN-005 | SQL-REQ-005 | Agree operations, service expectations, ownership, diagrams and promotion gates. | Operations and platform | Open. No acceptance or rendered figure. |
 
 ## Related artefacts and sources
 
 - [Database selection guide](../../tech-select-guide/technology-selection-guide-databases.md). Its service assertions need independent verification.
 - [Azure SQL standard](../../standards/azure-sql.md).
-- [Data patterns](../../patterns/data/README.md): no SQL pattern.
+- [SQL Database pattern](../../patterns/data/azuresql-standard.md) in the [data patterns](../../patterns/data/README.md).
 - [ADR catalogue](../../standards/decisions/README.md). [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) is Recommended. [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md).
 - Workload compositions and deployment evidence: not identified.
 - [Azure SQL overview](https://learn.microsoft.com/en-us/azure/azure-sql/azure-sql-iaas-vs-paas-what-is-overview?view=azuresql): checked during authoring 2026-12-08, scope above.

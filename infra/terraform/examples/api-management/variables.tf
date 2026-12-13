@@ -48,6 +48,11 @@ variable "subscription_id" {
     condition     = can(regex("(?i)^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", var.subscription_id))
     error_message = "Use the approved Azure subscription GUID."
   }
+
+  validation {
+    condition     = startswith(lower(var.subnet_id), "/subscriptions/${lower(var.subscription_id)}/")
+    error_message = "Use a subnet in the API Management subscription."
+  }
 }
 
 variable "tags" {
