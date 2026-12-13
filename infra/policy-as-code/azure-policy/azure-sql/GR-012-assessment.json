@@ -1,0 +1,32 @@
+{
+  "properties": {
+    "displayName": "GR-012 Audit Azure SQL servers for a database assessment record",
+    "description": "Presence check based on the Microsoft SQL server vulnerability assessment policy 3.1.0. Verify freshness, state and database coverage separately.",
+    "mode": "All",
+    "metadata": {
+      "category": "SQL",
+      "guardrail": "GR-012",
+      "requirementIds": ["SQL-STD-007"],
+      "aliasStatus": "unverified"
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {"field": "type", "equals": "Microsoft.Sql/servers"},
+          {"field": "kind", "notContains": "analytics"}
+        ]
+      },
+      "then": {
+        "effect": "AuditIfNotExists",
+        "details": {
+          "type": "Microsoft.Security/assessments",
+          "existenceScope": "ResourceGroup",
+          "existenceCondition": {
+            "field": "id",
+            "like": "[concat(field('id'), '/databases/*/providers/Microsoft.Security/assessments/1a56a8c1-e013-49d0-8295-e60407730b94')]"
+          }
+        }
+      }
+    }
+  }
+}

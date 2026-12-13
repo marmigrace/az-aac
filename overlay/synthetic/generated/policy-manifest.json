@@ -27,6 +27,60 @@
         "opa": "infra/policy-as-code/opa/vnet/GR_003.rego",
         "opa_test": "infra/policy-as-code/opa/vnet/GR_003_test.rego",
         "status": "partial"
+      },
+      "GR-004": {
+        "exception": null,
+        "gaps": "Check the caller identities, local authentication options and anonymous access at the service boundary.",
+        "scope": "workload",
+        "status": "not_implemented"
+      },
+      "GR-005": {
+        "exception": null,
+        "gaps": "Inspect effective grants, including inherited permissions and administrative elevation.",
+        "scope": "workload",
+        "status": "not_implemented"
+      },
+      "GR-006": {
+        "exception": null,
+        "gaps": "Review key custody, credential exposure, rotation and recovery across the caller and its dependencies.",
+        "scope": "workload",
+        "status": "not_implemented"
+      },
+      "GR-007": {
+        "exception": null,
+        "gaps": "Trace required security events through collection, retention, alerting and response.",
+        "scope": "operations",
+        "status": "not_implemented"
+      },
+      "GR-008": {
+        "exception": null,
+        "gaps": "Verify recovery of state and configuration with the owner. Test rebuild for replaceable resources.",
+        "scope": "workload",
+        "status": "not_implemented"
+      },
+      "GR-009": {
+        "exception": null,
+        "gaps": "Check configuration, support dates and outstanding vulnerabilities against the approved baseline.",
+        "scope": "resource",
+        "status": "not_implemented"
+      },
+      "GR-010": {
+        "exception": null,
+        "gaps": "Check classification, destinations, copies, retention and disposal for the full data path.",
+        "scope": "workload",
+        "status": "not_implemented"
+      },
+      "GR-011": {
+        "exception": null,
+        "gaps": "Check change authorisation, dependencies, artefact integrity and the exact saved plan.",
+        "scope": "release",
+        "status": "not_implemented"
+      },
+      "GR-012": {
+        "exception": null,
+        "gaps": "Confirm assessment frequency and demonstrate drift notification, ownership and retest.",
+        "scope": "operations",
+        "status": "not_implemented"
       }
     }
   },

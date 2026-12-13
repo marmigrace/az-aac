@@ -1,0 +1,67 @@
+{
+  "properties": {
+    "displayName": "GR-009 Check approved versions of the Linux VM image",
+    "description": "Scope only to the Ubuntu 22.04 Gen2 example. The owner supplies approved numeric image versions available in the authorised region. Verify patches separately.",
+    "mode": "All",
+    "metadata": {
+      "guardrail": "GR-009",
+      "requirementIds": [
+        "VM-STD-014"
+      ],
+      "aliasStatus": "unverified"
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "defaultValue": "Audit",
+        "allowedValues": [
+          "Audit"
+        ]
+      },
+      "approvedVersions": {
+        "type": "Array",
+        "metadata": {
+          "displayName": "Approved 22.04 image versions",
+          "description": "Supply approved exact numeric versions. Do not include latest."
+        }
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Compute/virtualMachines"
+          },
+          {
+            "anyOf": [
+              {
+                "field": "Microsoft.Compute/virtualMachines/storageProfile.imageReference.publisher",
+                "notEquals": "Canonical"
+              },
+              {
+                "field": "Microsoft.Compute/virtualMachines/storageProfile.imageReference.offer",
+                "notEquals": "0001-com-ubuntu-server-jammy"
+              },
+              {
+                "field": "Microsoft.Compute/virtualMachines/storageProfile.imageReference.sku",
+                "notEquals": "22_04-lts-gen2"
+              },
+              {
+                "field": "Microsoft.Compute/virtualMachines/storageProfile.imageReference.version",
+                "notLike": "22.04.*"
+              },
+              {
+                "field": "Microsoft.Compute/virtualMachines/storageProfile.imageReference.version",
+                "notIn": "[parameters('approvedVersions')]"
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

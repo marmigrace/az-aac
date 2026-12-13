@@ -1,0 +1,32 @@
+{
+  "properties": {
+    "displayName": "GR-006 Enable Key Vault purge protection",
+    "description": "Audit vaults without purge protection. Verify retention, key rotation and recovery separately.",
+    "mode": "All",
+    "metadata": {
+      "category": "Key Vault",
+      "guardrail": "GR-006",
+      "requirementIds": [
+        "KV-STD-005"
+      ],
+      "aliasStatus": "Unverified in Azure. No assignment or enforcement tested."
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.KeyVault/vaults"
+          },
+          {
+            "field": "Microsoft.KeyVault/vaults/enablePurgeProtection",
+            "notEquals": true
+          }
+        ]
+      },
+      "then": {
+        "effect": "Audit"
+      }
+    }
+  }
+}

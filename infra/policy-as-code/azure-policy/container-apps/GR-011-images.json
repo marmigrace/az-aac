@@ -1,0 +1,45 @@
+{
+  "properties": {
+    "displayName": "GR-011 Audit Container Apps images against approved references",
+    "description": "Supply exact image references with SHA-256 digests. Check init containers and provenance separately.",
+    "mode": "All",
+    "metadata": {
+      "category": "Container Apps",
+      "guardrail": "GR-011",
+      "requirementIds": ["ACR-REQ-016"],
+      "aliasStatus": "unverified"
+    },
+    "parameters": {
+      "approvedImages": {
+        "type": "Array",
+        "metadata": {"displayName": "Approved image references including digest"}
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {"field": "type", "equals": "Microsoft.App/containerApps"},
+          {
+            "anyOf": [
+              {
+                "count": {"field": "Microsoft.App/containerApps/template.containers[*]"},
+                "equals": 0
+              },
+              {
+                "count": {
+                  "field": "Microsoft.App/containerApps/template.containers[*]",
+                  "where": {
+                    "field": "Microsoft.App/containerApps/template.containers[*].image",
+                    "notIn": "[parameters('approvedImages')]"
+                  }
+                },
+                "greater": 0
+              }
+            ]
+          }
+        ]
+      },
+      "then": {"effect": "Audit"}
+    }
+  }
+}

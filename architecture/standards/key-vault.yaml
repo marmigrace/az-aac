@@ -35,8 +35,12 @@ musts:
     must: "Authorise access with Azure role-based access control, not access policies."
     source: https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault
     set_by: infra/terraform/modules/security/key-vault
-    checked_by: null
+    checked_by: GR-005
     proven_by:
+      - infra/policy-as-code/checkov/key-vault/checks/GR_005_key_vault_rbac.py
+      - infra/policy-as-code/opa/key-vault/GR_005.rego
+      - infra/policy-as-code/opa/key-vault/GR_005_test.rego
+      - infra/policy-as-code/azure-policy/key-vault/GR-005-key-vault-rbac.json
       - infra/policy-as-code/opa/tests/test_key_vault_planned_vault.py
       - infra/terraform/modules/security/key-vault/tests/baseline.tftest.hcl
       - scripts/tests/test_secure_module_settings.py
@@ -48,8 +52,12 @@ musts:
     unless: "The vault is a throwaway test vault, decided before creation."
     source: https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault
     set_by: infra/terraform/modules/security/key-vault
-    checked_by: null
+    checked_by: GR-006
     proven_by:
+      - infra/policy-as-code/checkov/key-vault/checks/GR_006_key_vault_purge_protection.py
+      - infra/policy-as-code/opa/key-vault/GR_006.rego
+      - infra/policy-as-code/opa/key-vault/GR_006_test.rego
+      - infra/policy-as-code/azure-policy/key-vault/GR-006-key-vault-purge-protection.json
       - infra/policy-as-code/opa/tests/test_key_vault_planned_vault.py
       - infra/terraform/modules/security/key-vault/tests/baseline.tftest.hcl
       - architecture/runbooks/key-vault.md

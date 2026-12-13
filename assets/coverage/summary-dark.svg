@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="660" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
 <title id="title">Coverage by layer</title>
-<desc id="desc">74 of 74 resources have reference architecture; 74 of 74 resources have pattern; 74 of 74 resources have resource standard; 56 of 74 resources have terraform module; 12 of 74 resources have policy checks; 74 of 74 resources have runbook; 9 of 74 resources have tested in azure. Programme of 30 topics: 4 guidance only, 2 component only, 17 built, not tested in azure, 7 tested in azure.</desc>
+<desc id="desc">74 of 74 resources have reference architecture; 74 of 74 resources have pattern; 74 of 74 resources have resource standard; 56 of 74 resources have terraform module; 17 of 74 resources have policy checks; 74 of 74 resources have runbook; 9 of 74 resources have tested in azure. Programme of 30 topics: 4 guidance only, 2 component only, 17 built, not tested in azure, 7 tested in azure.</desc>
 <rect width="1200" height="660" rx="20" fill="#0F1923"/>
 <clipPath id="frame"><rect width="1200" height="660" rx="20"/></clipPath>
 <g clip-path="url(#frame)"><rect width="1104" height="6" fill="#6CB4DE"/><rect x="1104" width="96" height="6" fill="#F4A261"/></g>
@@ -25,8 +25,8 @@
 <text x="1020" y="317" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="600" fill="#E6EDF3" text-anchor="start">56 of 74  (76%)</text>
 <text x="48" y="363" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#E6EDF3" text-anchor="start">Policy checks</text>
 <rect x="300" y="344" width="700" height="26" rx="13" fill="#1A2A38" stroke="#3A5266" stroke-width="1.5"/>
-<rect x="300" y="344" width="114" height="26" rx="13" fill="#6CB4DE"/>
-<text x="1020" y="363" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="600" fill="#E6EDF3" text-anchor="start">12 of 74  (16%)</text>
+<rect x="300" y="344" width="161" height="26" rx="13" fill="#6CB4DE"/>
+<text x="1020" y="363" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="600" fill="#E6EDF3" text-anchor="start">17 of 74  (23%)</text>
 <text x="48" y="409" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#E6EDF3" text-anchor="start">Runbook</text>
 <rect x="300" y="390" width="700" height="26" rx="13" fill="#1A2A38" stroke="#3A5266" stroke-width="1.5"/>
 <rect x="300" y="390" width="700" height="26" rx="13" fill="#6CB4DE"/>

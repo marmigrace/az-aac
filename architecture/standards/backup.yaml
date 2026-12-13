@@ -99,7 +99,12 @@ requirements:
     gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
   - id: BAK-STD-008
     set_by: infra/terraform/modules/management/backup
+    checked_by: GR-008
     proven_by:
+      - infra/policy-as-code/checkov/backup/checks/GR_008_backup_schedule.py
+      - infra/policy-as-code/opa/backup/GR_008.rego
+      - infra/policy-as-code/opa/backup/GR_008_test.rego
+      - infra/policy-as-code/azure-policy/backup/GR-008-vm-schedule.json
       - architecture/patterns/management/management-backup-standard.md
       - architecture/runbooks/backup-operations.md
       - infra/terraform/modules/management/backup/tests/backup.tftest.hcl
@@ -114,7 +119,12 @@ requirements:
     gap: "The mock checks an Enhanced daily UTC schedule. Compare effective times and the newest usable point with the agreed recovery point objective."
   - id: BAK-STD-009
     set_by: infra/terraform/modules/management/backup
+    checked_by: GR-008
     proven_by:
+      - infra/policy-as-code/checkov/backup/checks/GR_008_backup_schedule.py
+      - infra/policy-as-code/opa/backup/GR_008.rego
+      - infra/policy-as-code/opa/backup/GR_008_test.rego
+      - infra/policy-as-code/azure-policy/backup/GR-008-vm-schedule.json
       - architecture/patterns/management/management-backup-standard.md
       - architecture/runbooks/backup-operations.md
       - infra/terraform/modules/management/backup/tests/backup.tftest.hcl

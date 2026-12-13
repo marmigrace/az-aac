@@ -100,7 +100,7 @@ def row_cells(row, coverage, root):
         str(len(patterns) or "–"),
         code,
         roots,
-        "partial" if any(e["status"] != "none" for e in policies) else "–",
+        "partial" if any(e["status"] in ("partial", "implemented") for e in policies) else "–",
         tick(row.get("standard")),
         str(len(row.get("adrs") or []) or "–"),
         tick(row.get("runbook")),
@@ -286,6 +286,28 @@ def picture(name, alt):
     )
 
 
+def guardrail_lines(coverage):
+    services = coverage["services"]
+    guards = sorted({key for service in services.values() for key in service})
+    if not guards:
+        return []
+    lines = [
+        "", "## Guardrail checks", "",
+        "Each row counts Terraform modules. Partial means the policy tests part of the requirement. "
+        "The last column includes unassessed cases and gaps. An implementation does not establish "
+        "live enforcement. Review the [evidence rules](architecture/standards/all-resources/verification.md) "
+        "and the separate [AI profile](architecture/standards/all-resources/ai-profile.md).",
+        "", "| Guardrail | Partial | Implemented | No credited check |",
+        "| --- | ---: | ---: | ---: |",
+    ]
+    for guard in guards:
+        statuses = [entries.get(guard, {}).get("status") for entries in services.values()]
+        partial = statuses.count("partial")
+        implemented = statuses.count("implemented")
+        lines.append(f"| {guard} | {partial} | {implemented} | {len(statuses) - partial - implemented} |")
+    return lines
+
+
 def render(register, coverage, root):
     rows = [(row["domain"], row_cells(row, coverage, root)) for row in register["resources"]]
     cells = [c for _, c in rows]
@@ -319,9 +341,10 @@ def render(register, coverage, root):
         "",
         picture("by-domain", DOMAIN_ALT),
         "",
-        "Jump to: [Coverage gaps](#coverage-gaps) · [Programme](#programme)"
+        "Jump to: [Coverage gaps](#coverage-gaps) · [Guardrail checks](#guardrail-checks) · [Programme](#programme)"
         + "".join(f" · [{d}](#{d.lower()})" for d in dict.fromkeys(d for d, _ in rows)),
         *gap_lines(register, cells),
+        *guardrail_lines(coverage),
         *programme_lines(register),
     ]
     domain = None

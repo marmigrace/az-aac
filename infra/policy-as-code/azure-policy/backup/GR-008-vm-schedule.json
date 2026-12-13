@@ -1,0 +1,65 @@
+{
+  "properties": {
+    "displayName": "GR-008 Check the daily VM backup policy profile",
+    "description": "Scope to the isolated daily VM profile. Audit a non-daily schedule or a daily retention outside 7 to 365 days. Inspect protected sources separately.",
+    "mode": "All",
+    "metadata": {
+      "guardrail": "GR-008",
+      "requirementIds": [
+        "BAK-STD-008",
+        "BAK-STD-009"
+      ],
+      "aliasStatus": "unverified"
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "defaultValue": "Audit",
+        "allowedValues": [
+          "Audit"
+        ]
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.RecoveryServices/vaults/backupPolicies"
+          },
+          {
+            "field": "Microsoft.RecoveryServices/vaults/backupPolicies/backupManagementType",
+            "equals": "AzureIaasVM"
+          },
+          {
+            "anyOf": [
+              {
+                "field": "Microsoft.RecoveryServices/vaults/backupPolicies/AzureIaasVM.schedulePolicy.SimpleSchedulePolicyV2.scheduleRunFrequency",
+                "notEquals": "Daily"
+              },
+              {
+                "field": "Microsoft.RecoveryServices/vaults/backupPolicies/AzureIaasVM.retentionPolicy.LongTermRetentionPolicy.dailySchedule.retentionDuration.durationType",
+                "notEquals": "Days"
+              },
+              {
+                "field": "Microsoft.RecoveryServices/vaults/backupPolicies/AzureIaasVM.retentionPolicy.LongTermRetentionPolicy.dailySchedule.retentionDuration.count",
+                "exists": "false"
+              },
+              {
+                "field": "Microsoft.RecoveryServices/vaults/backupPolicies/AzureIaasVM.retentionPolicy.LongTermRetentionPolicy.dailySchedule.retentionDuration.count",
+                "less": 7
+              },
+              {
+                "field": "Microsoft.RecoveryServices/vaults/backupPolicies/AzureIaasVM.retentionPolicy.LongTermRetentionPolicy.dailySchedule.retentionDuration.count",
+                "greater": 365
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

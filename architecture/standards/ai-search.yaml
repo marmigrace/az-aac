@@ -74,7 +74,12 @@ requirements:
       input: "local_auth"
       source: "our-choice"
       note: "Proposed starting configuration for the stated scope, subject to documented applicability."
+    checked_by: GR-004
     proven_by:
+      - infra/policy-as-code/checkov/ai-search/checks/GR_004_ai_search_local_auth.py
+      - infra/policy-as-code/opa/ai-search/GR_004.rego
+      - infra/policy-as-code/opa/ai-search/GR_004_test.rego
+      - infra/policy-as-code/azure-policy/ai-search/GR-004-ai-search-local-auth.json
       - architecture/patterns/ai/search-standard.md
       - architecture/runbooks/ai-search.md
       - infra/terraform/modules/ai/ai-search/tests/baseline.tftest.hcl

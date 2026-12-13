@@ -282,12 +282,17 @@ requirements:
     source: https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure
     waf: ["CO:10", "SE:03"]
     set_by: infra/terraform/modules/management/log-analytics-workspace
+    checked_by: GR-007
     proven_by:
+      - infra/policy-as-code/checkov/log-analytics/checks/GR_007_log_retention.py
+      - infra/policy-as-code/opa/log-analytics/GR_007.rego
+      - infra/policy-as-code/opa/log-analytics/GR_007_test.rego
+      - infra/policy-as-code/azure-policy/log-analytics/GR-007-log-analytics-retention.json
       - architecture/runbooks/log-analytics.md
       - infra/terraform/modules/management/log-analytics-workspace/tests/baseline.tftest.hcl
       - infra/policy-as-code/opa/tests/test_log_analytics_planned_workspace.py
       - infra/tests/azure/log-analytics-workspace/evidence-2026-12-11.md
-    gap: The test read back 30 days. The module accepts 30 to 730 days. Check the workspace pricing plan before relying on that range. The verification text needs clarification. The purge flag removes data irreversibly at 30 days on a workspace with 30-day retention. It cannot purge data on demand. The separate 30-day grace period concerns a reduction in total table retention. No policy checks retention.
+    gap: The test read back 30 days. The module accepts 30 to 730 days. Check the workspace pricing plan before relying on that range. The verification text needs clarification. The purge flag removes data irreversibly at 30 days on a workspace with 30-day retention. It cannot purge data on demand. The separate 30-day grace period concerns a reduction in total table retention. GR-007 checks the default range. Confirm the agreed value and table overrides separately.
 
   - id: LAW-STD-018
     topic: lifecycle

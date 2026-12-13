@@ -573,12 +573,13 @@ def index(standards, resources):
         "",
         "## For every resource",
         "",
-        "Meet these whatever you provision. Policy code checks parts of them. See "
-        "[what is and is not checked](all-resources/coverage.yaml).",
+        "Assess all twelve guardrails for each workload. Check the [coverage register](all-resources/coverage.yaml) "
+        "for the scope of each policy and apply the [evidence rules](all-resources/verification.md) before release.",
         "",
-        "- [GR-001](all-resources/GR-001-network-isolation.md): keep it off the public internet.",
-        "- [GR-002](all-resources/GR-002-encryption-and-tls.md): encrypt it and use secure TLS.",
-        "- [GR-003](all-resources/GR-003-mandatory-finops-tags.md): tag it for cost and ownership.",
+        *[f"- [{path.stem[:6]}](all-resources/{path.name}) {path.stem[7:].replace('-', ' ')}"
+          for path in sorted((ROOT / FOLDER / "all-resources").glob("GR-*.md"))],
+        "",
+        "For AI workloads also apply the [nine AI guardrails](all-resources/ai-profile.md).",
         "",
         "## Per resource",
         "",

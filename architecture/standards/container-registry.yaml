@@ -176,8 +176,12 @@ also_required:
     waf: ["SE:02", "OE:06", "OE:11"]
     statement: "Deployments must reference the approved image digest where the platform supports it."
     proven_by:
+      - infra/policy-as-code/checkov/container-apps/checks/GR_011_images.py
+      - infra/policy-as-code/opa/container-apps/GR_011.rego
+      - infra/policy-as-code/opa/container-apps/GR_011_test.rego
+      - infra/policy-as-code/azure-policy/container-apps/GR-011-images.json
       - architecture/runbooks/acr.md
-    gap: "No test checks deployment by digest."
+    gap: "GR-011 checks approved digests for regular AzureRM Container Apps images. Verify provenance and running revisions separately."
   - id: ACR-REQ-017
     # WAF: the checklist puts retention under data costs; the requirement states no cost aim.
     waf: ["CO:10"]

@@ -3,7 +3,9 @@
 import json
 import re
 
-from repo_docs import ROOT, finish, load_yaml, schema_errors
+from repo_docs import ROOT, finish, load_unique_yaml, load_yaml, schema_errors
+from check_guardrail_evidence import profile
+from check_pattern_standards import requirements
 
 REGISTER = "architecture/standards/all-resources/coverage.yaml"
 # Control name to its folder under infra/policy-as-code.
@@ -69,14 +71,69 @@ def folder_errors(services):
     return errors
 
 
+def inventory_errors(services, modules, documents, expected):
+    errors = []
+    if len(documents) != len(set(documents)) or set(documents) != set(expected):
+        errors.append("guardrail documents must match the assessment profile exactly once")
+    for module in sorted(set(services) - set(modules)):
+        errors.append(f"{module}: unknown module in coverage register")
+    for module, entries in services.items():
+        for key in sorted(set(entries) - set(expected)):
+            errors.append(f"{module}: unrecognised guardrail {key}")
+    for key in expected:
+        if not any(services.get(m, {}).get(key, {}).get("status") in ("partial", "implemented")
+                   for m in modules):
+            errors.append(f"{key}: no implementation")
+    return errors
+
+
+def ai_errors(controls):
+    known = {
+        row["id"] for slug in ("ai-gateway", "ai-search", "ai-services", "microsoft-foundry")
+        for row in requirements(load_yaml(ROOT / f"architecture/standards/{slug}.yaml"))
+    }
+    return [f"{key}: unknown AI requirement {rid}"
+            for key, item in controls.items() for rid in item["requirements"] if rid not in known]
+
+
+def binding_errors(services, standards):
+    errors = []
+    for module, entries in services.items():
+        for gid, entry in entries.items():
+            if gid in ("GR-001", "GR-002", "GR-003"):
+                continue
+            prefix = f"{module} {gid}"
+            if not entry.get("scope"):
+                errors.append(f"{prefix}: missing assessment scope")
+            if entry["status"] not in ("partial", "implemented"):
+                if any(key in entry for key in CONTROLS):
+                    errors.append(f"{prefix}: policy files without a coverage claim")
+                continue
+            if not entry.get("requirements"):
+                errors.append(f"{prefix}: no requirement links")
+            for rid in entry.get("requirements", []):
+                proofs = standards.get(rid, {}).get("proven_by", [])
+                if not all(entry[engine] in proofs for engine in CONTROLS):
+                    errors.append(f"{prefix}: {rid} must reference all four policy files")
+    return errors
+
+
 def main():
-    register = load_yaml(ROOT / REGISTER)
+    register = load_unique_yaml(ROOT / REGISTER)
     errors = schema_errors(register, "guardrail-coverage.schema.json", REGISTER)
+    if errors:
+        finish(errors, "guardrail coverage")
     guardrails = sorted(p.name[:6] for p in ROOT.glob("architecture/standards/all-resources/GR-*.md"))
     modules = sorted(
         m.relative_to(ROOT / "infra/terraform/modules").as_posix()
         for m in ROOT.glob("infra/terraform/modules/*/*/")
     )
+    expected = profile()
+    errors += inventory_errors(register["services"], modules, guardrails, expected["platform"])
+    errors += ai_errors(expected["ai"])
+    standards = {row["id"]: row for path in (ROOT / "architecture/standards").glob("*.yaml")
+                 for row in requirements(load_yaml(path))}
+    errors += binding_errors(register["services"], standards)
     claimed = set()
     for module in modules:
         entries = register["services"].get(module, {})
