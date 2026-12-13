@@ -126,6 +126,8 @@ monitoring services are assumed. Their owners and readiness are unverified.
 
 ## Requirements and traceability
 
+For provisioning requirements and verification steps, see the [VM Image Builder standard](../../standards/vm-image-builder.md).
+
 IB-REQ-001 to 006 are **design requirements**. They come from the assumed
 business need and repository guidance, and need owner agreement. No workload
 acceptance criteria are supplied. A facts file is a YAML list of quoted source

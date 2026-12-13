@@ -1,0 +1,207 @@
+# Losing a node can destroy local data. The cluster backup excludes these volumes. Protect required data separately before removing storage.
+# Scope: Azure Container Storage 2.x on Azure Kubernetes Service (AKS), for local NVMe disks or Elastic SAN volumes.
+# Proposed guidance. Source dates refer to the cited pages. See the companion claims for open questions.
+version: 2
+resource: Container Storage
+sources_checked: '2026-12-13'
+review_by: '2027-06-13'
+requirements:
+  - id: ACST-STD-001
+    topic: recovery
+    level: must
+    statement: Keep required data recoverable independently of the AKS cluster backup.
+    rationale: AKS Backup excludes Azure Container Storage persistent volumes.
+    verify: Restore a separate copy to a clean cluster. Compare application records and elapsed time with the agreed recovery targets.
+    basis: our-choice
+    waf:
+      - RE:09
+    gap: No independent volume restore has been demonstrated.
+    source: https://learn.microsoft.com/en-us/azure/backup/azure-kubernetes-service-cluster-backup-support-matrix
+    when: The application holds data it cannot rebuild.
+  - id: ACST-STD-002
+    topic: resilience
+    level: must
+    statement: Restrict local NVMe disks to workloads that tolerate node loss.
+    rationale: Stopping a node can destroy the local copy.
+    verify: In a test pool, replace the node and demonstrate reconstruction or failover from an independent replica.
+    basis: our-choice
+    waf:
+      - RE:08
+    gap: No node replacement exercise covers local data.
+    source: https://learn.microsoft.com/en-us/azure/storage/container-storage/use-container-storage-with-local-disk
+    when: The workload requests local NVMe storage.
+  - id: ACST-STD-003
+    topic: network
+    level: must
+    statement: Use private endpoints for Elastic SAN volume groups.
+    rationale: Selecting the wrong endpoint type requires a different volume group.
+    verify: Check the storage class against the volume group. Prove private name resolution from allowed nodes and denied access from an unrelated network.
+    basis: our-choice
+    waf:
+      - SE:06
+    gap: No volume group connectivity test exists.
+    source: https://learn.microsoft.com/en-us/azure/storage/container-storage/use-container-storage-with-elastic-san
+    when: Azure Container Storage 2.x on Azure Kubernetes Service (AKS) uses Elastic SAN volumes.
+    default:
+      value: privateEndpoint
+      input: san_endpoint_type
+      source: our-choice
+      note: Limit access to the approved storage network.
+    exception: Record any GR-001 exception with compensating controls, an approver and an expiry date. Obtain a matching check skip where enforced.
+  - id: ACST-STD-004
+    topic: network
+    level: must
+    statement: Disable public network access on the backing Elastic SAN.
+    rationale: A second access path can bypass the intended network boundary.
+    verify: Inspect the SAN network configuration and confirm connections via the public path fail.
+    basis: microsoft-recommends
+    waf:
+      - SE:06
+    gap: The SAN public access setting has no automated check.
+    source: https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-networking-concepts
+    when: The SAN uses private endpoints exclusively.
+    default:
+      value: false
+      input: san_public_network_access
+      source: our-choice
+      note: Remove the unused public path.
+    exception: Record any GR-001 exception with compensating controls, an approver and an expiry date. Obtain a matching check skip where enforced.
+  - id: ACST-STD-005
+    topic: identity
+    level: must
+    statement: Limit driver permissions to the backing resources needed by the selected provisioning mode.
+    rationale: A shared node identity could alter storage belonging to another workload.
+    verify: Compare effective node identity grants with the provisioning plan. Verify that the driver cannot modify an unrelated volume group.
+    basis: our-choice
+    waf:
+      - SE:05
+    gap: No role test distinguishes dynamic from pre-provisioned storage.
+    when: The workload uses Azure Elastic SAN.
+  - id: ACST-STD-006
+    topic: identity
+    level: must
+    statement: Allow workload claims only against reviewed Kubernetes storage classes.
+    rationale: An unrestricted claim can select the wrong durability or deletion policy.
+    verify: Submit allowed and disallowed test claims in each tenant namespace. Confirm only the approved class binds.
+    basis: our-choice
+    waf:
+      - SE:05
+      - SE:08
+    gap: No admission test covers storage class selection.
+  - id: ACST-STD-007
+    topic: encryption
+    level: must
+    statement: Block use of unencrypted Elastic SAN transport without an approved GR-002 exception.
+    rationale: A private path alone leaves storage traffic unencrypted.
+    verify: Check the current service matrix. Require a signed exception for unencrypted paths with scope, controls, owner and expiry.
+    basis: our-choice
+    waf:
+      - SE:07
+    gap: No exception or transport protection has been demonstrated.
+    source: https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-introduction
+    when: The workload uses Azure Elastic SAN.
+  - id: ACST-STD-008
+    topic: encryption
+    level: must
+    statement: Check encryption at rest for each storage class.
+    rationale: A node or volume can retain sensitive data.
+    verify: Match node disk or SAN encryption evidence to the data classification. Test key recovery where the workload supplies keys.
+    basis: our-choice
+    waf:
+      - SE:07
+    gap: No driver-specific encryption evidence exists.
+    exception: Record any GR-002 exception with affected data, compensating controls, an approver and an expiry date. Obtain a matching check skip where enforced.
+  - id: ACST-STD-009
+    topic: resilience
+    level: must
+    statement: Use zone-redundant storage for Elastic SAN volumes that must survive a zone outage.
+    rationale: Single-location copies can fail together.
+    verify: Confirm zone-redundant placement and mount a test volume from surviving nodes within the recovery target.
+    basis: our-choice
+    waf:
+      - RE:05
+    gap: Zone failover has not been exercised.
+    source: https://learn.microsoft.com/en-us/azure/storage/container-storage/enable-multi-zone-redundancy
+    when: The region supports zone redundancy and the workload requires zone survival.
+    default:
+      value: ZRS
+      input: san_redundancy
+      source: our-choice
+      note: Use independent zones for durable data.
+  - id: ACST-STD-010
+    topic: lifecycle
+    level: must
+    statement: Set the reclaim policy to Retain for durable Elastic SAN volumes.
+    rationale: A deleted claim can otherwise trigger removal of its storage.
+    verify: Inspect the bound volume policy. Delete a disposable test claim and verify operators can reclaim the original data.
+    basis: our-choice
+    waf:
+      - RE:09
+      - OE:02
+    gap: No reclaim test or retained-volume cleanup record exists.
+    when: The volume must outlive its claim.
+    default:
+      value: Retain
+      input: reclaim_policy
+      source: our-choice
+      note: Separate claim removal from permanent data deletion.
+  - id: ACST-STD-011
+    topic: change
+    level: must
+    statement: Test the storage extension upgrade on a matching cluster before rollout.
+    rationale: A driver change can leave existing claims unusable.
+    verify: Keep the tested version pair, mount results, data comparison and recovery procedure with the change.
+    basis: our-choice
+    waf:
+      - OE:11
+      - RE:08
+    gap: No extension upgrade test exists.
+  - id: ACST-STD-012
+    topic: monitoring
+    level: must
+    statement: 'Alert the storage operator when a claim stays unbound beyond [your: provisioning limit].'
+    rationale: Pods waiting for storage can delay a release.
+    verify: Use a test claim with no matching capacity and confirm the alert identifies its namespace and storage class.
+    basis: our-choice
+    waf:
+      - OE:07
+      - PE:04
+    gap: No alert delivery test covers unbound claims.
+  - id: ACST-STD-013
+    topic: threat
+    level: must
+    statement: Enable Defender for Containers on the hosting cluster.
+    rationale: Malicious workloads could reach storage through their host.
+    verify: Confirm plan coverage and healthy runtime protection for the relevant node pools under AKS-STD-011.
+    basis: our-choice
+    waf:
+      - SE:10
+    gap: No runtime protection report covers these nodes.
+    source: https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-containers-introduction
+    when: Defender supports the hosting configuration.
+    default:
+      value: true
+      input: defender_for_containers
+      source: our-choice
+      note: Cover the workloads that mount the volumes.
+  - id: ACST-STD-014
+    topic: cost
+    level: should
+    statement: Test the storage class against the workload input and output profile before expanding capacity.
+    rationale: More capacity can add cost without resolving a node bottleneck.
+    verify: Compare measured throughput, latency and cost at peak load with the agreed target.
+    basis: our-choice
+    waf:
+      - CO:10
+      - PE:06
+    gap: No workload storage benchmark exists.
+  - id: ACST-STD-015
+    topic: cost
+    level: must
+    statement: Tag each eligible backing resource at creation under GR-003.
+    rationale: Missing ownership obscures storage costs.
+    verify: Check cost_centre, owner, environment and data_classification against approved values. Map any untaggable costs to their owner.
+    basis: our-choice
+    waf:
+      - CO:03
+    gap: No cost report ties storage charges to approved tag values.

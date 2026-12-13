@@ -178,6 +178,8 @@ pages to carry them out. Work in a non-production environment.
 
 ## Requirements and traceability
 
+For provisioning requirements and verification steps, see the [Functions standard](../../standards/functions.md).
+
 - FN-SRC-001: the linked compute guide and the authoring request.
 - FN-SRC-002: [GR-001](../../standards/all-resources/GR-001-network-isolation.md),
   [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) and

@@ -1,0 +1,68 @@
+document: architecture/patterns/networking/firewall-standard.md
+claims:
+  - id: C1
+    claim: "Removing an NSG allow rule leaves established sessions open. Test a fresh connection."
+    url: https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview
+    quote: "existing connections remain uninterrupted. Network security group rules only affect new connections."
+  - id: C2
+    claim: "Azure disables subnet NSGs on AzureFirewallSubnet."
+    url: https://learn.microsoft.com/azure/firewall/firewall-faq
+    quote: "Subnet-level NSGs aren't required on the AzureFirewallSubnet and are disabled"
+  - id: C3
+    claim: "Azure Firewall Premium supports TLS inspection between Azure workloads."
+    url: https://learn.microsoft.com/azure/firewall/features-by-sku
+    quote: "East-West TLS Inspection: Protects Azure workloads from potential malicious traffic sent within Azure"
+  - id: C4
+    claim: "Azure retires NSG flow logs on 30 September 2027."
+    url: https://learn.microsoft.com/azure/network-watcher/nsg-flow-logs-overview
+    quote: "Network security group (NSG) flow logs retire on September 30, 2027."
+  - id: C5
+    claim: "Azure deletes legacy flow log resources after retirement."
+    url: https://learn.microsoft.com/azure/network-watcher/nsg-flow-logs-overview
+    quote: "deletes existing NSG flow log resources"
+  - id: C6
+    claim: "Stored records still follow their retention settings."
+    url: https://learn.microsoft.com/azure/network-watcher/nsg-flow-logs-overview
+    quote: "follow their configured retention policies"
+  - id: C7
+    claim: "Peering adds system routes for the address ranges of the peered networks."
+    url: https://learn.microsoft.com/azure/virtual-network/virtual-networks-udr-overview
+    quote: "When you create a virtual network peering between two virtual networks, the system adds a route for each address range"
+  - id: C8
+    claim: "Private endpoint inspection needs the relevant endpoint subnet policies enabled."
+    url: https://learn.microsoft.com/azure/private-link/inspect-traffic-with-azure-firewall
+    quote: "network policy support must be enabled for the subnet"
+  - id: C9
+    claim: "Network rules for private endpoint inspection need source translation for symmetry."
+    url: https://learn.microsoft.com/azure/private-link/inspect-traffic-with-azure-firewall
+    quote: "SNAT must be configured for traffic destined to private endpoints"
+  - id: C10
+    claim: "Microsoft recommends user-defined routes to direct traffic through Azure Firewall."
+    url: https://learn.microsoft.com/azure/well-architected/service-guides/azure-firewall
+    quote: "Configure user-defined routes (UDRs) to force traffic through Azure Firewall."
+  - id: C11
+    claim: "Collecting firewall resource logs requires a diagnostic setting and destination."
+    url: https://learn.microsoft.com/azure/firewall/monitor-firewall
+    quote: "Resource logs aren't collected and stored until you create a diagnostic setting and route the logs to one or more locations."
+  - id: C12
+    claim: "The flow log migration script does not offer rollback after acceptance."
+    url: https://learn.microsoft.com/azure/network-watcher/nsg-flow-logs-migrate
+    quote: "Once you accept the changes, you can't revert them."
+  - id: C13
+    claim: "The migration check includes confirming legacy flow log resources are disabled."
+    url: https://learn.microsoft.com/azure/network-watcher/nsg-flow-logs-migrate
+    quote: "confirm that the status of network security group flow logs that you migrated became disabled"
+  - id: C14
+    claim: "Private destinations can preserve the source for network rules. Confirm which ranges the firewall treats as private."
+    url: https://learn.microsoft.com/azure/firewall/snat-private-range
+    quote: "By default, Azure Firewall doesn't use SNAT with network rules"
+  - id: C15
+    claim: "Application rules translate the source regardless of destination."
+    url: https://learn.microsoft.com/azure/firewall/snat-private-range
+    quote: "Application rules always use SNAT"
+  - id: C16
+    claim: "An Always Allow security admin rule bypasses NSG evaluation."
+    url: https://learn.microsoft.com/azure/virtual-network-manager/concept-security-admins
+    quote: "With an Always Allow rule, the traffic goes directly to the resource and terminates further (and possibly conflicting) evaluation by NSG rules."
+unverified:
+  - The workload routes, effective rules, inspection path, availability, capacity and recovery have no test evidence here.

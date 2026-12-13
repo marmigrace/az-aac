@@ -1,0 +1,13 @@
+document: architecture/standards/oracle-database-at-azure.md
+claims:
+  - id: C1
+    claim: "An OCI tenancy is required."
+    url: "https://learn.microsoft.com/en-us/azure/oracle/oracle-db/database-overview"
+    quote: "the service requires that customers have an OCI tenancy"
+  - id: C2
+    claim: "The service uses an Azure virtual network."
+    url: "https://learn.microsoft.com/en-us/azure/oracle/oracle-db/database-overview"
+    quote: "uses an Azure Virtual Network for networking"
+unverified:
+  - "Verify Exadata versus Autonomous feature differences, region support, subnet constraints, backup location and provider responsibility boundaries."
+  - "Full applicable Microsoft service-guide and security-baseline review, precise control applicability, live quotation check and independent review remain open. No runtime proof established."

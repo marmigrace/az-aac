@@ -1,0 +1,174 @@
+# Staged version 2 candidate. Not a registered or approved standard.
+# Scope: Application Gateway WAF v2 for applicable HTTP(S) inspection and Standard Load Balancer for transport-layer distribution.
+# sources_checked records a sampled check only, as required by the current schema.
+# Full applicable-source review is open. Do not promote this date as G1 acceptance.
+# review_by is a proposed review date.
+version: 2
+resource: "Regional traffic management"
+sources_checked: '2026-12-13'
+review_by: '2027-03-13'
+
+requirements:
+  - id: RT-STD-001
+    topic: "network"
+    level: "must"
+    statement: "Choose regional ingress according to protocol and required inspection."
+    rationale: "A transport load balancer cannot replace application inspection."
+    verify: "Record listener protocol, routing and web inspection requirements."
+    basis: "our-choice"
+    waf: ["SE:06", "PE:03"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: RT-STD-002
+    topic: "network"
+    level: "should"
+    statement: "Use an internal frontend where approved clients can reach it privately."
+    rationale: "An unnecessary public listener exposes the service."
+    verify: "Review frontend addressing and permitted client paths."
+    basis: "our-choice"
+    waf: ["SE:06"]
+    default:
+      value: "Internal"
+      input: "regional_frontend_type"
+      source: "our-choice"
+      note: "Prefer private ingress where compatible."
+    exception: "A documented public ingress requirement has GR-001 approval, network filtering and a DDoS assessment."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: RT-STD-003
+    topic: "network"
+    level: "must"
+    statement: "Restrict backend access to the approved frontend or client path."
+    rationale: "Direct backend connections can bypass inspection."
+    verify: "Test denied direct access for proxy ingress and permitted source paths for transport load balancers."
+    basis: "our-choice"
+    waf: ["SE:06", "SE:11"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: RT-STD-004
+    topic: "network"
+    level: "must"
+    statement: "Allow only the required health probe and listener traffic through applicable network controls."
+    rationale: "Blocked probes can make healthy backends unavailable."
+    verify: "Compare required ports and sources with observed probe results."
+    basis: "our-choice"
+    waf: ["SE:06", "RE:07"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: RT-STD-005
+    topic: "identity"
+    level: "must"
+    statement: "Restrict frontend, backend and web application firewall configuration changes to authorised roles."
+    rationale: "A privileged change can expose traffic or remove blocking."
+    verify: "Review assignments and separation of security policy ownership."
+    basis: "our-choice"
+    waf: ["SE:05"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: RT-STD-006
+    topic: "encryption"
+    level: "must"
+    statement: "Require approved encrypted transport on applicable regional ingress legs."
+    rationale: "TLS termination alone does not secure onward traffic."
+    verify: "Test client and backend legs for proxies or endpoint encryption for pass-through traffic."
+    basis: "our-choice"
+    waf: ["SE:07"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: RT-STD-007
+    topic: "resilience"
+    level: "must"
+    statement: "Configure Application Gateway health probes that reflect intended backend service health."
+    rationale: "A false healthy result can send clients to failed servers."
+    verify: "Inject backend failure and observe routing and recovery."
+    basis: "our-choice"
+    waf: ["RE:07", "RE:10"]
+    source: "https://learn.microsoft.com/en-us/azure/application-gateway/application-gateway-probe-overview"
+    when: "Application Gateway is deployed."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: RT-STD-008
+    topic: "resilience"
+    level: "must"
+    statement: "Test flow behaviour during backend failure on Standard Load Balancer."
+    rationale: "Established flows and new connections respond differently to probe failure."
+    verify: "Observe new and existing TCP and UDP behaviour as applicable."
+    basis: "our-choice"
+    waf: ["RE:07", "RE:08"]
+    source: "https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-custom-probe-overview"
+    when: "Standard Load Balancer is deployed."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: RT-STD-009
+    topic: "resilience"
+    level: "must"
+    statement: "Choose zone placement with backend capacity against [your: availability and throughput targets]."
+    rationale: "A resilient frontend cannot compensate for unavailable backends."
+    verify: "Record zone support, backend placement, failure scenarios and load tests."
+    basis: "our-choice"
+    waf: ["RE:04", "PE:02"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: RT-STD-010
+    topic: "recovery"
+    level: "must"
+    statement: "Rehearse frontend and backend recovery against [your: regional recovery target]."
+    rationale: "A valid configuration does not establish recovery time."
+    verify: "Record failure injection, drain or reconnection behaviour and measured recovery."
+    basis: "our-choice"
+    waf: ["RE:09", "RE:08"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: RT-STD-011
+    topic: "monitoring"
+    level: "must"
+    statement: "Collect regional frontend health and applicable request telemetry."
+    rationale: "Incomplete telemetry prevents timely diagnosis."
+    verify: "Verify backend health, logs, metrics and tested alerts reach the approved destination."
+    basis: "our-choice"
+    waf: ["OE:07", "RE:10"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: RT-STD-012
+    topic: "threat"
+    level: "must"
+    statement: "Use prevention mode for production Application Gateway web application firewall policies required to block threats."
+    rationale: "Detection mode logs threats without blocking requests."
+    verify: "Run safe fixtures to verify blocking and valid traffic acceptance."
+    basis: "our-choice"
+    waf: ["SE:08", "SE:11"]
+    source: "https://learn.microsoft.com/en-us/azure/web-application-firewall/ag/ag-overview"
+    when: "Application Gateway WAF is the required inspection control."
+    default:
+      value: "Prevention"
+      input: "regional_waf_mode"
+      source: "our-choice"
+      note: "Use blocking after controlled tuning."
+    exception: "Time-bound detection tuning has approved risk, monitoring and an exit date."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: RT-STD-013
+    topic: "threat"
+    level: "must"
+    statement: "Review DDoS protection for each publicly exposed frontend."
+    rationale: "Internet-facing services can be affected by denial of service."
+    verify: "Record eligibility, selected protection and residual risk for each public address."
+    basis: "our-choice"
+    waf: ["SE:06", "SE:10"]
+    when: "A public frontend is deployed."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: RT-STD-014
+    topic: "lifecycle"
+    level: "must"
+    statement: "Review supported gateway, load balancer and ruleset versions before changes."
+    rationale: "Unsupported tiers or rulesets can prevent deployment or weaken protection."
+    verify: "Record current support, provider compatibility and migration path."
+    basis: "our-choice"
+    waf: ["OE:11", "SE:08"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: RT-STD-015
+    topic: "change"
+    level: "must"
+    statement: "Review listener, certificate and backend changes against the approved traffic contract."
+    rationale: "Incorrect changes can interrupt existing client connections."
+    verify: "Record reviewed diff, rollback steps, probes and allowed and denied tests."
+    basis: "our-choice"
+    waf: ["OE:11", "RE:08"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: RT-STD-016
+    topic: "cost"
+    level: "should"
+    statement: "Review frontend capacity and traffic processing against [your: regional traffic budget]."
+    rationale: "Excess capacity costs more while undersizing causes failures."
+    verify: "Reconcile actual charges and load tests with the tier and scaling configuration."
+    basis: "our-choice"
+    waf: ["CO:02", "CO:07", "PE:02"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."

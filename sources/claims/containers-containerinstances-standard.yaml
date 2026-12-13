@@ -1,0 +1,28 @@
+document: architecture/patterns/containers/containers-containerinstances-standard.md
+claims:
+  - id: C1
+    claim: "The documented private pull needs a registry exception here."
+    url: https://learn.microsoft.com/en-us/azure/container-instances/using-azure-container-registry-mi
+    quote: "Your container registry must have Trusted Services enabled."
+  - id: C2
+    claim: "Local state is disposable."
+    url: https://learn.microsoft.com/en-us/azure/container-instances/container-instances-volume-azure-files
+    quote: "If the container is restarted, crashes, or stops, all of its state is lost."
+  - id: C3
+    claim: "A failed task can run again under Never."
+    url: https://learn.microsoft.com/en-us/azure/container-instances/container-instances-restart-policy
+    quote: "the platform might still restart the container regardless of the restart policy setting"
+  - id: C4
+    claim: "Network-integrated groups need a NAT gateway for outbound connectivity."
+    url: https://learn.microsoft.com/en-us/azure/container-instances/container-instances-virtual-network-concepts
+    quote: "you must use a NAT gateway for outbound connectivity"
+  - id: C5
+    claim: "The network cannot supply implicit custom name resolution."
+    url: https://learn.microsoft.com/en-us/azure/container-instances/container-instances-virtual-network-concepts
+    quote: "DNS settings must be explicitly set for container instances."
+  - id: C6
+    claim: A private address definition needs a port list.
+    url: https://learn.microsoft.com/en-us/azure/container-instances/container-instances-reference-yaml
+    quote: "ports array Yes The list of ports exposed on the container group."
+unverified:
+  - "Resolve AzureRM 4.81.0 identity and network support, obtain a registry exception and demonstrate a fresh private pull by digest."

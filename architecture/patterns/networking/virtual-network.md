@@ -21,8 +21,7 @@ review_by: 2027-06-08
 
 Recommend one reusable Azure Virtual Network (VNet) for a hub or workload spoke.
 The [landing-zone reference](../../reference-architectures/networking/hub-spoke-landing-zone.md)
-owns the topology and end-to-end flows; this component provides only a VNet
-resource and its address space. [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md)
+owns the topology and end-to-end flows; the component creates a network and the subnets you specify. [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md)
 is Recommended, not Accepted. See Microsoft's [VNet overview](https://learn.microsoft.com/azure/virtual-network/virtual-networks-overview).
 
 | Requirement | Recommended decision | Trade-off and verification |
@@ -64,7 +63,9 @@ and their verification are in place.
 For API versions released after 31 March 2026, new virtual networks default to
 private subnets, which need an explicit outbound method. See
 [default outbound access](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access).
-The module turns default outbound access off on every subnet. The network
+The module sets default outbound access to false unless you override it.
+An override requires a delegated or managed service where private subnets do
+not apply, a recorded exception and a separate policy skip under VNET-STD-003. The network
 owner must design and test an explicit outbound method for any subnet that
 needs one, and can attach it with `route_table_id` or `nat_gateway_id`.
 
@@ -115,16 +116,48 @@ and security review; do not silently extend the baseline.
 | --- | --- |
 | Terraform root | [Single-service root](../../../infra/terraform/examples/virtual-network/README.md) calls the module, not a cross-domain composition. |
 | Prerequisites | Root documents Terraform 1.9+, AzAPI 2.x, AzureRM 4.11 or later 4.x and its provider lock; operator supplies approved inputs, existing resource group, identity and protected backend. Root defaults to local state; do not deploy using that default. Never commit credentials, state, plans or real addresses. |
-| Verification | Module and root provide mock tests and documented local commands; results and tested revision are unverified here. Backend initialisation, Azure and end-to-end behaviour are unverified. |
+| Verification | Module and root provide mock tests and documented local commands; results and tested revision are unverified here. Verify the target backend and complete application paths separately. |
 
-Any future deployment must use a real Terraform root rather than
-assuming a module is a runnable root. Backend and provider authentication, state locking,
-access, recovery, cache handling and any existing-state migration need
-explicit operator procedures; avoid a silent local-state fallback or two
-states managing the same VNet. Cross-domain composition remains only in
-[`infra/terraform/environments/reference-landing-zone/`](../../../infra/terraform/environments/reference-landing-zone/README.md),
-currently scaffolding. Coordinate these future files through the repository
-owner; this pattern creates no infrastructure.
+Use the [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md)
+for cross-domain composition. It creates networks and peerings, using the
+security group IDs you supply. Before introducing state, agree on ownership,
+locking, recovery and migration. Stop if two states would manage one network.
+
+The [hub and spoke test](../../../infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md)
+covered the existing topology. Read the [inspection pattern](firewall-standard.md)
+before proposing routes between spokes. The current peering controls block that design.
+
+## Requirement inheritance
+
+The [standard](../../standards/virtual-network.md) defines the exceptions.
+The [runbook](../../runbooks/virtual-network.md) gives the operating steps.
+Inherited requirements still need evidence from the owners listed here.
+
+| ID | Disposition | Evidence needed or limit |
+| --- | --- | --- |
+| VNET-STD-001 | Inherited | The network owner compares the proposed ranges with the entire connected and planned address inventory. Input validation sees this request only. |
+| VNET-STD-002 | Inherited | Confirm the NSG reference on each eligible subnet. Check the four named exclusions in the standard. Inspect effective rules separately. |
+| VNET-STD-003 | Inherited | Check each planned and deployed subnet for disabled default outbound access. Reconcile any service-specific exception with the rule and the policy check. |
+| VNET-STD-004 | Inherited | The example makes flow logs optional. Supply the required destination, compare its region and retention, then find a fresh flow record. A missing input leaves this obligation open. |
+| VNET-STD-005 | Inherited | Check the four nonblank tag values on the planned and actual network. The tag catalogue check is separate. |
+| VNET-STD-006 | Inherited | For spoke traffic leaving Azure, route through the approved firewall or appliance using user-defined routes, or record the approved alternative. Match the effective next hop and the observed path. |
+| VNET-REQ-001 | Inherited | Match each hub and spoke to the approved workload, trust and environment boundaries. |
+| VNET-REQ-002 | Inherited | Record source, destination, route, port, protocol, direction, purpose, owner and permit or deny decision. Keep the approval with the matrix. |
+| VNET-REQ-003 | Inherited | Test canonical IPv4 prefixes with a valid plan and rejected malformed or noncanonical examples. |
+| VNET-REQ-004 | Inherited | Obtain the network owner's reservation reference before allocating the range. |
+| VNET-REQ-006 | Inherited | Compare actual values with the approved tag catalogue. Presence alone cannot prove attribution. |
+| VNET-REQ-007 | Inherited | Have each client owner demonstrate the negotiated transport against the approved baseline. |
+| VNET-REQ-008 | Inherited | Check endpoint approval and binding for every supported service. Retain any approved exception with its scope and expiry. |
+| VNET-REQ-009 | Inherited | For every subnet that needs egress, identify who supplies the outbound method and test the allowed destination. |
+| VNET-REQ-010 | Inherited | Monitor paths and their dependencies using the monitoring procedure in the runbook. |
+| VNET-REQ-011 | Inherited | Use fresh sessions to test allowed and denied flows. Identify the enforcing control. A timeout alone is inconclusive. |
+| VNET-REQ-012 | Inherited | The module rejects duplicate and overlapping network address ranges. The network owner checks subnet containment, sibling overlap and the connected estate. |
+| VNET-REQ-014 | Inherited | The cost owner reconciles resource tags with billed usage and assigns any unmatched spend. |
+| VNET-REQ-015 | Inherited | Resolve each service name from each intended client location and compare the result with the approved endpoint. |
+| VNET-REQ-016 | Inherited | The target service owner verifies the public setting and denial from an external test client, or documents an approved exception. |
+| VNET-REQ-017 | Inherited | The network owner sequences changes across filters, routes, gateways, endpoints, DNS and peering. Retain the dependency plan and rollback criteria. |
+| VNET-REQ-018 | Inherited | Compare the approved design with the live paths and each owning configuration. Record emergency changes separately. |
+| VNET-REQ-019 | Inherited | Rehearse dependency restoration against agreed objectives and preserve the measured outcome. |
 
 ## Guardrail lifecycle mapping
 
@@ -136,7 +169,7 @@ test success, Azure assignment or complete guardrail coverage.
 | --- | --- | --- | --- | --- |
 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md): boundaries and approved flows | [Checkov check](../../../infra/policy-as-code/checkov/vnet/checks/GR_001_vnet_subnets.py): security group associated, default outbound off. | [OPA policy](../../../infra/policy-as-code/opa/vnet/GR_001.rego) and [tests](../../../infra/policy-as-code/opa/vnet/GR_001_test.rego). | [Definition](../../../infra/policy-as-code/azure-policy/vnet/GR-001-vnet-subnets.json); assignment, scope and effect unverified. | Partial: does not check rules, routes, flows or reachability. Network and policy owners verify those manually. |
 | [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md): encrypted paths and data | VNet-specific coverage not present; TLS is outside this resource. | VNet-specific coverage and tests not present. | Applicable definition and assignment for dependent services not established. | Security, workload and policy owners must assess dependent endpoints and transports, validate encryption and TLS, and document service-specific controls. Do not imply this VNet enforces TLS. |
-| [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md): four mandatory tags | [Checkov check](../../../infra/policy-as-code/checkov/vnet/checks/GR_003_vnet_tags.py) and [tests](../../../infra/policy-as-code/checkov/vnet/tests/test_vnet.py). | [OPA policy](../../../infra/policy-as-code/opa/vnet/GR_003.rego) and [tests](../../../infra/policy-as-code/opa/vnet/GR_003_test.rego). | [Definition](../../../infra/policy-as-code/azure-policy/vnet/GR-003-vnet-tags.json); assignment, scope and effect unverified. | Partial: checks presence and non-empty values, not approved values or attribution; whitespace-only values pass these controls. Governance and policy owners must test and verify actual tags and costs. |
+| [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md): four mandatory tags | [Checkov check](../../../infra/policy-as-code/checkov/vnet/checks/GR_003_vnet_tags.py) and [tests](../../../infra/policy-as-code/checkov/vnet/tests/test_vnet.py). | [OPA policy](../../../infra/policy-as-code/opa/vnet/GR_003.rego) and [tests](../../../infra/policy-as-code/opa/vnet/GR_003_test.rego). | [Definition](../../../infra/policy-as-code/azure-policy/vnet/GR-003-vnet-tags.json); assignment, scope and effect unverified. | Partial: checks presence and non-empty values, not approved values or attribution; the module, Checkov and OPA reject whitespace-only values. The Azure Policy definition allows them. Governance and policy owners must test and verify actual tags and costs. |
 
 Before deployment, run applicable shift-left checks on a complete,
 appropriately resolved configuration or plan and test the policy rules with
@@ -164,8 +197,8 @@ do not establish Azure behaviour.
 Only after local and control tests, obtain approval for a suitable Azure
 environment to verify actual resource configuration, external dependencies,
 monitoring, reachability and expected denials. Record evidence without
-sensitive environment details; Azure deployment and connectivity evidence
-for this pattern is not established here.
+sensitive environment details; the [11 December run](../../../infra/tests/azure/virtual-network/evidence-2026-12-11.md)
+checked a network, subnet and security group. Application traffic remains untested.
 
 ## Limitations and operations
 

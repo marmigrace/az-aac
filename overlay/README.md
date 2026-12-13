@@ -17,6 +17,14 @@ plan yourself.
 `overlay/synthetic` is a filled-in example with invented values. Use it to see
 the shape and the generated files. Never deploy it.
 
+Keep `peering.allow_forwarded_traffic` false. With no active exception to
+HUB-STD-007, a request for true fails. With an active exception, the check
+returns `BLOCKED` and generates no files. The landing zone changes both
+directions for every spoke and the plan policy requires false. A recorded
+exception alone leaves the generated setting false. Discard any stale
+outputs after a failed or blocked check. See the
+[inspection pattern](../architecture/patterns/networking/firewall-standard.md).
+
 ## Keep it private
 
 Real regions, address plans and owner roles can be sensitive. Check that your

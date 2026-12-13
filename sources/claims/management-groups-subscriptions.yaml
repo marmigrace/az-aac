@@ -1,0 +1,9 @@
+document: architecture/standards/management-groups-subscriptions.md
+claims:
+  - id: C1
+    claim: "Management group governance cascades to associated subscriptions."
+    url: "https://learn.microsoft.com/en-us/azure/governance/management-groups/overview"
+    quote: "the governance conditions that you apply cascade by inheritance to all associated subscriptions."
+unverified:
+  - "Verify hierarchy settings, default management group behaviour, transfer and cancellation limitations, inherited permissions, service health diagnostics and billing effects."
+  - "Full applicable Microsoft service-guide and security-baseline review, precise control applicability, live quotation check and independent review remain open. No runtime proof established."

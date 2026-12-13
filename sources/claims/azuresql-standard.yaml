@@ -1,0 +1,94 @@
+document: architecture/patterns/data/azuresql-standard.md
+claims:
+  - id: C1
+    claim: "Deleting the server risks losing all point-in-time backups."
+    url: https://learn.microsoft.com/en-us/azure/azure-sql/database/recovery-using-backups
+    quote: "all of its databases and their PITR backups are also deleted"
+  - id: C2
+    claim: "Point-in-time restore creates a second database on the source server."
+    url: https://learn.microsoft.com/en-us/azure/azure-sql/database/recovery-using-backups
+    quote: "creates a new database on the same server as the original database"
+  - id: C3
+    claim: "Enforcing a minimum TLS version is a one-way choice."
+    url: https://learn.microsoft.com/en-us/azure/azure-sql/database/connectivity-settings
+    quote: "After you enforce a version of TLS, it's not possible to revert to the default"
+  - id: C4
+    claim: "Clients use the logical server name."
+    url: https://learn.microsoft.com/en-us/azure/azure-sql/database/private-endpoint-overview
+    quote: "Always use the fully qualified domain name (FQDN) of the server"
+  - id: C5
+    claim: "Redirect has a wider network requirement."
+    url: https://learn.microsoft.com/en-us/azure/azure-sql/database/private-endpoint-overview
+    quote: "port range 1433 through 65535"
+  - id: C6
+    claim: "Proxy trades performance for narrower network access."
+    url: https://learn.microsoft.com/en-us/azure/azure-sql/database/connectivity-architecture
+    quote: "Proxy has minimal networking requirements but degrades the overall connection experience"
+  - id: C7
+    claim: "Short retention for this tier can extend to 35 days."
+    url: https://learn.microsoft.com/en-us/azure/azure-sql/database/automated-backups-overview
+    quote: "configurable between 1 and 35 days"
+  - id: C8
+    claim: "A redundancy change applies to later backups."
+    url: https://learn.microsoft.com/en-us/azure/azure-sql/database/automated-backups-overview
+    quote: "Changes that you make to an existing database apply to future backups only"
+  - id: C9
+    claim: "General Purpose supports zones with standard-series hardware."
+    url: https://learn.microsoft.com/en-us/azure/reliability/reliability-sql-database
+    quote: "Zone-redundant configuration is available only when standard-series (Gen5) hardware is selected"
+  - id: C10
+    claim: "General Purpose zone redundancy costs extra."
+    url: https://learn.microsoft.com/en-us/azure/reliability/reliability-sql-database
+    quote: "there's an extra charge to enable zone redundancy"
+  - id: C11
+    claim: "Resource locks do not protect application data changes."
+    url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
+    quote: "Locks only apply to control plane Azure operations and not to data plane operations"
+  - id: C12
+    claim: "Entra-only authentication blocks SQL logins."
+    url: https://learn.microsoft.com/en-us/azure/azure-sql/database/authentication-azure-ad-only-authentication
+    quote: "When you enable Microsoft Entra-only authentication, you disable SQL authentication"
+  - id: C13
+    claim: "New databases use transparent data encryption by default."
+    url: https://learn.microsoft.com/en-us/azure/azure-sql/database/transparent-data-encryption-tde-overview
+    quote: "TDE is enabled for all newly deployed databases"
+  - id: C14
+    claim: "A server policy also covers new databases on that server."
+    url: https://learn.microsoft.com/en-us/azure/azure-sql/database/auditing-setup
+    quote: "Server auditing policies apply to all existing and newly created databases on this server"
+  - id: C15
+    claim: "Log Analytics audit export needs the audit category."
+    url: https://learn.microsoft.com/en-us/azure/azure-sql/database/auditing-setup
+    quote: "SQLSecurityAuditEvents category enabled"
+  - id: C16
+    claim: "There are separate user-error connection failures."
+    url: https://learn.microsoft.com/en-us/azure/azure-monitor/reference/supported-metrics/microsoft-sql-servers-databases-metrics
+    quote: "connection_failed_user_error"
+  - id: C17
+    claim: "Data space usage has a percentage metric."
+    url: https://learn.microsoft.com/en-us/azure/azure-monitor/reference/supported-metrics/microsoft-sql-servers-databases-metrics
+    quote: "storage_percent"
+  - id: C18
+    claim: "A managed instance needs its own subnet delegation."
+    url: https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/connectivity-architecture-overview
+    quote: "subnet must be delegated to the Microsoft.Sql/managedInstances resource provider"
+  - id: C19
+    claim: "Microsoft advises subscription-level enablement."
+    url: https://learn.microsoft.com/en-us/azure/azure-sql/database/azure-defender-for-sql
+    quote: "enable it at the subscription level (recommended)"
+  - id: C20
+    claim: "Use the SQL Database zone for the server private endpoint."
+    url: https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns
+    quote: "sqlServer privatelink.database.windows.net"
+  - id: C21
+    claim: "Database diagnostic export covers additional logs and metrics."
+    url: https://learn.microsoft.com/en-us/azure/azure-sql/database/metrics-diagnostic-telemetry-logging-streaming-export-configure
+    quote: "You can export various performance metrics and additional database logs"
+  - id: C22
+    claim: "Express configuration avoids a separate customer-managed storage account."
+    url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/sql-azure-vulnerability-assessment-enable
+    quote: "enable SQL VA without configuring a customer-managed storage account"
+unverified:
+  - 'Current regional admission for GP_Gen5_2 with zone redundancy and zone-redundant backups in the target subscription.'
+  - 'Actual SQL audit delivery from master, metric categories, client driver compatibility and recovery times.'
+  - 'Whether a server restore preview is enabled or usable. Do not rely on it.'

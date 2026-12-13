@@ -1,0 +1,79 @@
+# Selected evidence for the linked pages. No approval or live verification is implied.
+document: architecture/reference-architectures/containers/azure-container-apps-platform.md
+claims:
+- id: C1
+  claim: A managed identity image pull needs a registry that accepts Azure Resource Manager audience tokens.
+  url: https://learn.microsoft.com/azure/container-apps/managed-identity-image-pull
+  quote: Your Azure Container Registry must allow ARM audience tokens for authentication
+- id: C2
+  claim: The Operational Excellence pillar calls for monitoring and safe deployments.
+  url: https://learn.microsoft.com/azure/well-architected/pillars
+  quote: comprehensive monitoring, and safe deployment practices
+- id: C3
+  claim: Built-in authentication leaves additional TCP ports outside its scope.
+  url: https://learn.microsoft.com/en-us/azure/container-apps/authentication
+  quote: doesn't protect traffic on additional TCP ports
+- id: C4
+  claim: Private endpoints and planned maintenance incur an environment management charge.
+  url: https://learn.microsoft.com/en-us/azure/container-apps/billing
+  quote: private endpoints and planned maintenance are subject to a Dedicated Plan Management charge
+- id: C5
+  claim: The minimum subnet for the workload profiles environment is /27.
+  url: https://learn.microsoft.com/en-us/azure/container-apps/custom-virtual-networks
+  quote: minimum subnet size required for virtual network integration is /27
+- id: C6
+  claim: Consumption replica sizing must account for shared addresses.
+  url: https://learn.microsoft.com/en-us/azure/container-apps/custom-virtual-networks
+  quote: one IP address per 10 replicas
+- id: C7
+  claim: The platform can remove an environment when a documented deletion condition lasts more than 90 days.
+  url: https://learn.microsoft.com/en-us/azure/container-apps/environment
+  quote: automatically deleted if one of the following conditions persists for longer than 90 days
+- id: C8
+  claim: The firewall guidance describes limited custom route support for legacy Consumption-only environments.
+  url: https://learn.microsoft.com/en-us/azure/container-apps/firewall-integration
+  quote: custom UDRs have limited support
+- id: C9
+  claim: Encryption between apps in an environment requires explicit enablement.
+  url: https://learn.microsoft.com/en-us/azure/container-apps/ingress-environment-configuration
+  quote: By default, peer-to-peer encryption is disabled.
+- id: C10
+  claim: An internal environment has no public endpoint.
+  url: https://learn.microsoft.com/en-us/azure/container-apps/ingress-overview
+  quote: An internal environment (created with --internal-only) has no public endpoint at all.
+- id: C11
+  claim: Operators can turn off log storage.
+  url: https://learn.microsoft.com/en-us/azure/container-apps/log-options
+  quote: You can disable the storage of log data.
+- id: C12
+  claim: An operator who can start a job can use its secrets and available managed identities.
+  url: https://learn.microsoft.com/en-us/azure/container-apps/manage-secrets
+  quote: Treat permission to start a job as permission to use the job's secrets and available managed identities.
+- id: C13
+  claim: The networking overview excludes custom routes and NAT Gateway egress for legacy Consumption-only environments.
+  url: https://learn.microsoft.com/en-us/azure/container-apps/networking
+  quote: Doesn't support UDRs, egress through Azure NAT Gateway
+- id: C14
+  claim: The chosen network type is fixed after creation.
+  url: https://learn.microsoft.com/en-us/azure/container-apps/networking
+  quote: you can't change the network type.
+- id: C15
+  claim: Container Apps offers a serverless container runtime.
+  url: https://learn.microsoft.com/en-us/azure/container-apps/overview
+  quote: Azure Container Apps is a serverless platform for running containerized applications
+- id: C16
+  claim: For the internal environment variant, private name resolution points the default domain to the environment's static address.
+  url: https://learn.microsoft.com/en-us/azure/container-apps/private-endpoints-with-dns
+  quote: resolves the Container Apps environment's default domain to the static IP address of the Container Apps environment
+- id: C17
+  claim: Without ingress, a minimum replica count or a custom scaling rule, an app can remain at zero replicas.
+  url: https://learn.microsoft.com/en-us/azure/container-apps/scale-app
+  quote: your container app scales to zero and has no way of starting back up.
+- id: C18
+  claim: The service has no built-in backup for applications or data.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-container-apps
+  quote: Container Apps doesn't provide built-in backup capabilities for your applications or data.
+- id: C19
+  claim: A single environment cannot withstand a regional outage.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-container-apps
+  quote: Container Apps is a single-region service.

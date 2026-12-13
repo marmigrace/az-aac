@@ -27,10 +27,18 @@ GLOBS = (
 )
 
 
+def supporting_modules(row):
+    """A resource may have several components without an integrated service module."""
+    if row.get("supporting_module"):
+        return [row["supporting_module"]]
+    return row.get("supporting_modules") or []
+
+
 def paths(row):
     for key in SINGLE:
         if row.get(key):
             yield row[key]
+    yield from supporting_modules(row)
     yield from row.get("patterns") or []
     yield from row.get("adrs") or []
 
@@ -45,6 +53,8 @@ def errors(register, root):
         if row.get("architecture") in listed:
             found.append(f"{row['architecture']}: listed more than once")
         for path in paths(row):
+            if path.startswith("infra/terraform/modules/") and path in listed:
+                found.append(f"{path}: listed more than once")
             listed.add(path)
             if not (root / path).exists():
                 found.append(f"{row['name']}: missing {path}")
@@ -67,18 +77,30 @@ def metadata(root, path):
 
 def row_cells(row, coverage, root):
     meta = metadata(root, row["architecture"]) if row.get("architecture") else {}
-    module = row.get("module")
-    entries = coverage["services"].get(module.split("modules/")[1], {}) if module else {}
-    example = module and (root / "infra/terraform/examples" / module.rstrip("/").split("/")[-1]).is_dir()
+    support = supporting_modules(row)
+    modules = [row["module"]] if row.get("module") else support
+    policies = [
+        entry for path in modules
+        for entry in coverage["services"].get(path.split("modules/")[1], {}).values()
+    ]
+    examples = sum(
+        (root / "infra/terraform/examples" / path.rstrip("/").split("/")[-1]).is_dir()
+        for path in modules
+    )
+    code, roots = tick(modules), tick(examples)
+    if support:
+        code = "component" if len(support) == 1 else f"{len(support)} components"
+        if examples:
+            roots = "offline" if len(support) == 1 else f"{examples} offline"
     patterns = row.get("patterns") or []
     proof = row.get("azure_proof")
     return [
         row["name"],
         "–" if not row.get("architecture") else "○" if meta.get("outline") else "✓",
         str(len(patterns) or "–"),
-        tick(module),
-        tick(example),
-        "partial" if any(e["status"] != "none" for e in entries.values()) else "–",
+        code,
+        roots,
+        "partial" if any(e["status"] != "none" for e in policies) else "–",
         tick(row.get("standard")),
         str(len(row.get("adrs") or []) or "–"),
         tick(row.get("runbook")),
@@ -94,10 +116,45 @@ PROGRAMME_INTRO = (
     "delivery order the repository owner set where one exists, and a dash where none is set. "
     "A topic stays open until its architecture and applicable implementation, control, "
     "operational and validation evidence have been reviewed. Azure testing and deployment "
-    "need separate authorisation. Diagrams remain placeholders for a later pass. Documents "
-    "are not evidence of completed implementation or approval: only the Tested in Azure "
-    "column, read from a recorded Azure test run, is evidence of a deployment."
+    "need separate authorisation. The Tested in Azure column records a past test. "
+    "Check what changed since that run before relying on it."
 )
+
+
+def gap_lines(register, cells):
+    """Count missing layers by resource, including the deployable subset of the programme."""
+    deployable = [(row, c) for row, c in zip(register["resources"], cells) if row.get("deployable")]
+    programme = [(row, c) for row, c in deployable if row.get("programme")]
+    lines = [
+        "",
+        "## Coverage gaps",
+        "",
+        "Only resources marked deployable are counted here. The programme is a subset. "
+        "A resource can appear in several columns. A component counts as Terraform coverage "
+        "and a partial check counts as a policy check. Some gaps reflect design choices.",
+        "",
+        "| Scope | Resources | No pattern | No module or component | No policy checks | No runbook | No Azure test record |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for label, group in (("All deployable resources", deployable), ("Deployable programme topics", programme)):
+        missing = [sum(c[i] == "–" for _, c in group) for i in (2, 3, 5, 8, 10)]
+        lines.append(f"| {label} | {len(group)} | " + " | ".join(map(str, missing)) + " |")
+
+    by_domain = {}
+    for row, c in deployable:
+        if c[2] == "–":
+            by_domain.setdefault(row["domain"], []).append(row["name"])
+    if by_domain:
+        lines += ["", "### Deployable resources without a pattern", "",
+                  "| Domain | Count | Resources |", "| --- | ---: | --- |"]
+        for domain, names in sorted(by_domain.items()):
+            lines.append(f"| [{domain}](#{domain.lower()}) | {len(names)} | {', '.join(names)} |")
+
+    for column, label in ((3, "module or component"), (8, "runbook")):
+        names = [c[0] for _, c in deployable if c[2] != "–" and c[column] == "–"]
+        if names:
+            lines += ["", f"### Patterns without a registered {label}", "", ", ".join(names) + "."]
+    return lines
 
 
 def status(row, proof):
@@ -105,6 +162,10 @@ def status(row, proof):
         return f"tested in Azure {proof['date']}"
     if row.get("module"):
         return "built, not tested in Azure"
+    if supporting_modules(row):
+        return "supporting component only, no service proof"
+    if row.get("patterns"):
+        return "pattern guidance, no dedicated module"
     if row.get("architecture"):
         return "reference architecture only"
     return "no reference architecture"
@@ -146,6 +207,11 @@ SUMMARY_HEADINGS = [
 ]
 
 
+def module_count(cells):
+    """Count components individually. The charts count resources with any code."""
+    return sum(int(c[3].split()[0]) if c[3].endswith(" components") else 1 for c in cells if c[3] != "–")
+
+
 def summary_values(cells):
     def count(column, mark=None):
         return sum(c[column] == mark if mark else c[column] != "–" for c in cells)
@@ -154,7 +220,7 @@ def summary_values(cells):
         str(len(cells)),
         str(count(1, "✓")),
         str(sum(int(c[2]) for c in cells if c[2] != "–")),
-        str(count(3)),
+        str(module_count(cells)),
         str(count(6)),
         str(count(8)),
         str(count(10)),
@@ -234,7 +300,9 @@ def render(register, coverage, root):
         "`python scripts/check_resource_coverage.py --write`. Do not edit by hand.",
         "",
         "✓ present, ○ outline only, – none. Present does not mean complete, reviewed or "
-        "approved. `partial` policy checks are listed in "
+        "approved. Each `component` counts as a module. Its `offline` example covers only that component. "
+        "Charts count each resource once per layer, even if it has several modules. "
+        "`partial` policy checks are listed in "
         "[guardrail coverage](architecture/standards/all-resources/coverage.yaml). Standard is the "
         "[resource standard](architecture/standards/README.md): what you must have and, where "
         "compared, what Microsoft also advises. Ownership and approval are the "
@@ -242,7 +310,8 @@ def render(register, coverage, root):
         "",
         f"**{len(cells)} resources:** {count(1, '✓')} full, {count(1, '○')} outline and "
         f"{count(1, '–')} missing reference architectures, "
-        f"{sum(int(c[2]) for c in cells if c[2] != '–')} patterns, {count(3)} Terraform modules, "
+        f"{sum(int(c[2]) for c in cells if c[2] != '–')} patterns, {module_count(cells)} Terraform modules "
+        f"across {count(3)} {'resource' if count(3) == 1 else 'resources'}, "
         f"{count(5)} with policy checks, {count(6)} resource standards, "
         f"{count(8)} runbooks, {count(10)} tested in Azure.",
         "",
@@ -250,8 +319,9 @@ def render(register, coverage, root):
         "",
         picture("by-domain", DOMAIN_ALT),
         "",
-        "Jump to: [Programme](#programme)"
+        "Jump to: [Coverage gaps](#coverage-gaps) · [Programme](#programme)"
         + "".join(f" · [{d}](#{d.lower()})" for d in dict.fromkeys(d for d, _ in rows)),
+        *gap_lines(register, cells),
         *programme_lines(register),
     ]
     domain = None

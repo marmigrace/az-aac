@@ -1,0 +1,135 @@
+# Proposed guidance in draft PR. Scope: Azure Databricks workspaces, classic and separately approved serverless compute, Unity Catalog governance.
+# Data loss and irreversible choices: Workspace or compute deletion may lose local data and configuration. Preserve durable data, metadata and code outside ephemeral compute.
+# sources_checked records sampled reading only, not completed G1 review.
+# No source approval or acceptance is implied.
+version: 2
+resource: "Databricks"
+sources_checked: '2026-12-13'
+review_by: '2027-03-13'
+
+requirements:
+  - id: DBX-STD-001
+    topic: "network"
+    level: "must"
+    statement: "Use private workspace access where supported by the selected deployment."
+    rationale: "Public workspace endpoints increase exposure."
+    verify: "Inspect inbound connectivity and DNS from approved client networks."
+    basis: "our-choice"
+    waf: ["SE:06"]
+    source: "https://learn.microsoft.com/en-us/azure/databricks/security/"
+    exception: "Where private access is unsupported or public access is essential, obtain the GR-001 exception with compensating controls, approver and review date."
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: DBX-STD-002
+    topic: "network"
+    level: "must"
+    statement: "Restrict classic compute network access to approved dependencies."
+    rationale: "Uncontrolled compute egress enables exfiltration."
+    verify: "Inspect compute network design, effective rules and denied egress tests."
+    basis: "our-choice"
+    waf: ["SE:06"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: DBX-STD-003
+    topic: "network"
+    level: "must"
+    statement: "Require approval of serverless network controls before enabling serverless workloads."
+    rationale: "Classic network settings may not govern serverless compute."
+    verify: "Inspect serverless connectivity, egress policy and negative tests."
+    basis: "our-choice"
+    waf: ["SE:06"]
+    source: "https://learn.microsoft.com/en-us/azure/databricks/security/"
+    default:
+      value: false
+      input: "serverless_approved"
+      source: "our-choice"
+      note: "Proposed starting configuration for the stated scope, subject to documented applicability."
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: DBX-STD-004
+    topic: "identity"
+    level: "must"
+    statement: "Assign Unity Catalog privileges at the narrowest required scope."
+    rationale: "Broad data grants can expose unrelated datasets."
+    verify: "Export catalog, schema and object permissions and test denied access."
+    basis: "our-choice"
+    waf: ["SE:05"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: DBX-STD-005
+    topic: "identity"
+    level: "must"
+    statement: "Use managed identities for supported access to Azure storage."
+    rationale: "Long-lived credentials increase exposure."
+    verify: "Inspect access connectors, storage grants and authentication logs."
+    basis: "our-choice"
+    waf: ["SE:05","SE:09"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: DBX-STD-006
+    topic: "encryption"
+    level: "must"
+    statement: "Protect workspace data and external storage using approved encryption."
+    rationale: "Sensitive datasets may be exposed if keys are mismanaged."
+    verify: "Inspect data locations, encryption settings and key recovery obligations."
+    basis: "our-choice"
+    waf: ["SE:07"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: DBX-STD-007
+    topic: "resilience"
+    level: "must"
+    statement: "Define compute and workspace availability against agreed workload objectives."
+    rationale: "A shared workspace or compute failure can interrupt multiple pipelines."
+    verify: "Review region and zone design, capacity and failure tests."
+    basis: "our-choice"
+    waf: ["RE:05","PE:02"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: DBX-STD-008
+    topic: "recovery"
+    level: "must"
+    statement: "Test restoration of critical data and workspace definitions."
+    rationale: "Source code alone does not restore datasets or governance metadata."
+    verify: "Recreate a representative workload and verify data access and results."
+    basis: "our-choice"
+    waf: ["RE:09"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: DBX-STD-009
+    topic: "monitoring"
+    level: "must"
+    statement: "Collect workspace audit events and job health telemetry centrally."
+    rationale: "Privileged changes and failed workloads can go unnoticed."
+    verify: "Verify audit events, job metrics and tested alert delivery."
+    basis: "our-choice"
+    waf: ["OE:07","SE:10"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: DBX-STD-010
+    topic: "threat"
+    level: "must"
+    statement: "Review unusual privileged access and data movement."
+    rationale: "Compromised identities may extract large datasets."
+    verify: "Inspect detection rules, tested alerts and investigation ownership."
+    basis: "our-choice"
+    waf: ["SE:10"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: DBX-STD-011
+    topic: "lifecycle"
+    level: "must"
+    statement: "Restrict compute runtimes to supported approved versions."
+    rationale: "Outdated runtimes increase vulnerability and compatibility risks."
+    verify: "Inspect compute policies, runtime inventory and lifecycle review."
+    basis: "our-choice"
+    waf: ["SE:08","OE:02"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: DBX-STD-012
+    topic: "change"
+    level: "must"
+    statement: "Deploy notebooks and infrastructure through reviewed versioned deployment."
+    rationale: "Ad hoc changes undermine reproducibility."
+    verify: "Inspect code review, release evidence and rollback or restore test."
+    basis: "our-choice"
+    waf: ["OE:11","OE:05"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: DBX-STD-013
+    topic: "cost"
+    level: "must"
+    statement: "Set compute scaling and termination policies for eligible workloads."
+    rationale: "Unbounded compute creates excessive cost and contention."
+    verify: "Inspect cluster and warehouse policies, usage attribution and performance metrics."
+    basis: "our-choice"
+    waf: ["CO:12","PE:05"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."

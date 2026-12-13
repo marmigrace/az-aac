@@ -1,0 +1,26 @@
+# Sampled source evidence for the canonical standard. Not exhaustive or independently accepted.
+document: architecture/standards/nat-gateway.md
+claims:
+  - id: C1
+    claim: "NAT Gateway does not accept unsolicited inbound connections."
+    url: "https://learn.microsoft.com/en-us/azure/nat-gateway/nat-overview"
+    quote: "A NAT gateway doesn't permit unsolicited inbound connections from the internet."
+  - id: C2
+    claim: "A default UDR to an appliance or gateway overrides NAT internet connectivity."
+    url: "https://learn.microsoft.com/en-us/azure/nat-gateway/nat-overview"
+    quote: "instead overrides NAT gateway connectivity to the internet."
+  - id: C3
+    claim: "StandardV2 needs compatible public IPs."
+    url: "https://learn.microsoft.com/en-us/azure/nat-gateway/nat-sku"
+    quote: "The StandardV2 SKU requires StandardV2 public IP addresses and prefixes."
+  - id: C4
+    claim: "Standard cannot be upgraded in place to StandardV2."
+    url: "https://learn.microsoft.com/en-us/azure/nat-gateway/nat-sku"
+    quote: "You can't upgrade the Standard SKU to the StandardV2 SKU."
+  - id: C5
+    claim: "Microsoft recommends StandardV2 for zone redundancy in supported regions."
+    url: "https://learn.microsoft.com/en-us/azure/reliability/reliability-nat-gateway"
+    quote: "Use the StandardV2 SKU to get automatic zone redundancy in supported regions."
+unverified:
+  - "Verify regional exclusions, supported subnet types, SKU limitations, zone characteristics, port and connection limits and metric names. No gateway module or end-to-end egress evidence established."
+  - "Complete service-guide and security-baseline comparison, exact live quote checks, full applicability and independent review remain outstanding."

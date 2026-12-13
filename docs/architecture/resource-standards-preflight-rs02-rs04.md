@@ -1,66 +1,106 @@
-# RS-02 to RS-04 resource standards preflight
+# Evidence for the RS-02 to RS-04 resource standards
 
-Checkpoint for [issue 190](https://github.com/marmigrace/az-aac/issues/190). Baseline: `e8b24597c974d216d879eb4db74388e7e02356df`. Review date: 13 December 2026 (Australia/Sydney).
+**Keep adoption on hold where a requirement conflicts with the service.**
+A namespace lock cannot prevent idle deletion of a Service Bus entity.
+PostgreSQL recovery after deletion is conditional.
+Blob versioning cannot protect a hierarchical namespace.
 
-Status: **preflight only, authoring blocked**. Preparation PR #189 was open during this review. Its corrected documentation, baseline and linked-issue checks had passed, with repository and Terraform checks still running. The actual Claude agent runtime is not available in this session. These findings come from scoped review within one assistant session, not independent agent verdicts.
+This [issue #190](https://github.com/marmigrace/az-aac/issues/190) handover covers 11 standards at [main on 13 December 2026](https://github.com/marmigrace/az-aac/tree/0a283fa964071ecc3f9c1455868415dda63978a9).
+The [original checkpoint](https://github.com/marmigrace/az-aac/blob/26e35f8c1ff42144172d45c82245e005b4fdab70/docs/architecture/resource-standards-preflight-rs02-rs04.md) predated the seven facts files added in [PR #207](https://github.com/marmigrace/az-aac/pull/207).
+All 11 now have a facts file that names the correct standard.
+The [foundation pilot](resource-standards-delivery/rs-01/checkpoint.md) and its acceptance decisions remain open.
 
-## Scope and requirement preservation
+## What changed since the first check
 
-| Batch | Resource | Existing standard slug | Version | Active IDs | Matching standard facts file exists |
-| --- | --- | --- | --- | ---: | --- |
-| RS-02 | Log Analytics workspace | log-analytics | 2 | 28 | No |
-| RS-02 | Azure Monitor (incl. Application Insights) | azure-monitor | 2 | 23 | No |
-| RS-02 | Container Registry | container-registry | 1 | 26 | No |
-| RS-02 | Kubernetes Service (AKS) | aks | 1 | 11 | No |
-| RS-03 | Event Hubs | event-hubs | 1 | 11 | No |
-| RS-03 | Service Bus | service-bus | 1 | 12 | Yes |
-| RS-03 | API Management | api-management | 1 | 12 | Yes |
-| RS-03 | Container Apps | container-apps | 1 | 12 | Yes |
-| RS-04 | PostgreSQL | postgresql | 1 | 11 | No |
-| RS-04 | Azure SQL (incl. Managed Instance) | azure-sql | 1 | 12 | Yes |
-| RS-04 | Blob Storage | blob-storage | 1 | 11 | No |
+The 169 active requirement identifiers and five aliases match the original checkpoint.
+Nine standards still need migration to version 2. Log Analytics and Azure Monitor already use version 2.
+The final column links to each facts file and counts its claim records.
+Those counts measure what reviewers can check. They do not measure verified requirements.
 
-Total: 11 standards, 169 active IDs, nine version 1 migrations, two version 2 reviews. ACR also has five existing replacement aliases, which must survive migration: ACR-REQ-002, ACR-REQ-004, ACR-REQ-008, ACR-REQ-009 and ACR-REQ-020. Do not reuse them as new IDs. Counts include active STD and REQ rows, not aliases or Microsoft recommendation rows. Seven standard-slug facts files are missing. Four exist, but existence does not prove current or complete claims. Architecture facts files with different slugs are not equivalent to verified standard facts files.
+| Batch | Standard | Version | Active requirements | Claim records |
+| --- | --- | ---: | ---: | ---: |
+| RS-02 | [Log Analytics](../../architecture/standards/log-analytics.yaml) | 2 | 28 | [27](../../sources/claims/log-analytics.yaml) |
+| RS-02 | [Azure Monitor](../../architecture/standards/azure-monitor.yaml) | 2 | 23 | [14](../../sources/claims/azure-monitor.yaml) |
+| RS-02 | [Container Registry](../../architecture/standards/container-registry.yaml) | 1 | 26 | [22](../../sources/claims/container-registry.yaml) |
+| RS-02 | [Azure Kubernetes Service (AKS)](../../architecture/standards/aks.yaml) | 1 | 11 | [12](../../sources/claims/aks.yaml) |
+| RS-03 | [Event Hubs](../../architecture/standards/event-hubs.yaml) | 1 | 11 | [16](../../sources/claims/event-hubs.yaml) |
+| RS-03 | [Service Bus](../../architecture/standards/service-bus.yaml) | 1 | 12 | [25](../../sources/claims/service-bus.yaml) |
+| RS-03 | [API Management](../../architecture/standards/api-management.yaml) | 1 | 12 | [62](../../sources/claims/api-management.yaml) |
+| RS-03 | [Container Apps](../../architecture/standards/container-apps.yaml) | 1 | 12 | [50](../../sources/claims/container-apps.yaml) |
+| RS-04 | [PostgreSQL](../../architecture/standards/postgresql.yaml) | 1 | 11 | [13](../../sources/claims/postgresql.yaml) |
+| RS-04 | [Azure SQL](../../architecture/standards/azure-sql.yaml) | 1 | 12 | [59](../../sources/claims/azure-sql.yaml) |
+| RS-04 | [Blob Storage](../../architecture/standards/blob-storage.yaml) | 1 | 11 | [7](../../sources/claims/blob-storage.yaml) |
+| Total | 11 standards | | 169 | 307 |
 
-## Targeted findings and proposed verification
+Keep the Container Registry aliases `ACR-REQ-002`, `ACR-REQ-004`, `ACR-REQ-008`, `ACR-REQ-009` and `ACR-REQ-020` with their replacements.
+The registry total includes nine mandatory rows and 17 additional requirements. Never reissue an alias.
 
-The Microsoft Learn pages below were opened during this review. Only the specific listed propositions were sampled. Reopen them during independent evidence review, preserve qualifiers and validate all remaining requirements before setting source dates. Suggested changes are not approved replacements or new IDs. All severity labels are proposed.
+## Source records to reconcile
 
-| ID | Severity | Requirement | Source and finding | Author and reviewer action |
-| --- | --- | --- | --- | --- |
-| RS02-01 | High | LAW-STD-011/023 | [Daily cap](https://learn.microsoft.com/en-us/azure/azure-monitor/logs/daily-cap): Auxiliary tables are exempt from the cap. Analytics and Basic collection can stop, affecting alerting. | Qualify the cap by table plan, define an independent missing-data detection path and monitor unexpected ingestion. Treat the cap as a safeguard, not a spend guarantee. Test alert delivery and freshness. |
-| RS02-02 | High | LAW-STD-007/008/009/028 | [Private Link design](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/private-link-design): resource-specific Log Analytics ingestion endpoints do not follow AMPLS access modes. | Separate query from ingestion requirements. Check workspace network flags, AMPLS membership, shared DNS and outbound filtering. Prove allowed and denied destinations independently. |
-| RS02-03 | High | AZMON-STD-001/006/007/011 | [Diagnostic settings](https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings): regional sources need same-region Storage or Event Hubs destinations and restricted destinations need the applicable trusted service firewall exception. | Reconcile the diagnostic path with GR-001. Validate actual supported categories, destination permissions, delivery and missing signals. Correct stale test claims using the evidence table below, without treating one category as full coverage. |
-| RS02-04 | High | ACR-REQ-014 and AKS-STD-010 | [ACR roles](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-rbac-built-in-roles-overview) and [AKS integration](https://learn.microsoft.com/en-us/azure/aks/cluster-container-registry-integration): ABAC-mode registries require repository roles, not the legacy attach-acr grant. | State the permission mode, identities and supported role per operation. Test an approved repository pull, a denied repository and a denied runtime push. Check catalog listing and import authority separately. Do not change a registry's permission mode as part of standard authoring. |
-| RS02-05 | High | ACR-STD-009 and ACR-REQ-005/015/016 | [Defender CLI overview](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-cli-overview) supports pipeline image scanning and result reporting. The page alone does not prove the repository has a fail-closed release gate. | Split scanning, approval and blocking outcomes without weakening the current minimum. Require findings and release decision for the exact digest, successful scanner execution and a negative test for an unacceptable finding or unavailable scanner. Inspect existing pipeline code, entitlements and egress requirements before claiming implementation. |
-| RS02-06 | Medium | AKS-STD-004 | [System node pools](https://learn.microsoft.com/en-us/azure/aks/use-system-pools): production with a single system pool requires two nodes and recommends three. User pools can have zero or more nodes. | Retain the repository's stricter production baseline unless the owner explicitly changes it. Split system count, user count, scheduling isolation and zone placement. Distinguish repository choices from platform minimums and AKS Automatic applicability. |
-| RS02-07 | High | AKS-STD-006 | Existing 12 December diagnostics evidence has admin audit records only. | Retain the requirement's other categories. Inspect the actual diagnostic configuration and test category-by-category delivery rather than credit all categories with the admin-audit result. |
-| RS03-01 | Medium | EH-STD-005 | [TLS configuration](https://learn.microsoft.com/en-us/azure/event-hubs/transport-layer-security-configure-minimum-version) and [enforcement](https://learn.microsoft.com/en-us/azure/event-hubs/transport-layer-security-enforce-minimum-version) contain old compatibility wording alongside the 20 October 2025 TLS 1.0/1.1 retirement notice. | Keep the TLS 1.2 minimum. Record the documentation discrepancy and current retirement notice. Check the actual setting, supported client versions and successful TLS connections. Do not infer protocol support from an old paragraph. |
-| RS03-02 | High | EH-STD-006/010 | [Monitoring reference](https://learn.microsoft.com/en-us/azure/event-hubs/monitor-event-hubs-reference), ConsumerLag section: Kafka lag tracks committed offsets, AMQP lag tracks deliveries. Data can stop appearing for idle or disconnected consumers. | Separate throttling, protocol-specific lag and expected-activity silence. Verify the correct tier and signal, and correlate missing lag with producer activity, consumer health and checkpoints. No-data is not zero lag. Keep the Standard diagnostic gap open. |
-| RS03-03 | High | SB-STD-010/012 | [Message expiration](https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-expiration): a management lock does not prevent automatic deletion of idle entities. | Keep the namespace lock and disable auto-delete on persistent entities as separate requirements. Validate each queue, topic and subscription setting. Test temporary-entity behaviour only in an approved disposable environment. |
-| RS03-04 | High | APIM-STD-002 | [Virtual network options](https://learn.microsoft.com/en-us/azure/api-management/virtual-network-concepts): private endpoints cover inbound gateway traffic, not outbound backend access. Networking capabilities and components differ by tier. | Split client ingress, backend egress, DNS, public access and tier conditions. Test both directions and separate gateway versus management or portal surfaces. Check creation-time constraints before setting defaults. |
-| RS03-05 | High | CONTAINERAPPS-STD-005 | [Managed identity image pull](https://learn.microsoft.com/en-us/azure/container-apps/managed-identity-image-pull): Container Apps needs ACR ARM audience token acceptance for managed identity pulls and checks images on each start. | Reconcile ACR authentication settings with consumer compatibility. Require approved digest selection, correct pull identity and permission mode. Verify image start and restart, denied repository access and the absence of stored registry credentials. Do not silently weaken another consumer's security baseline. |
-| RS04-01 | High | PG-STD-010 | [Backup and restore](https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore): geo backup is selected at creation, regional restore uses the latest available backup, and PITR creates another server. | Split retention, redundancy decision, destructive-change control and recovery test. Recreate network access, server parameters, required roles, HA and alerts as applicable. Prove application recovery and agreed RPO/RTO. Do not make geo backup mandatory for every adopter. |
-| RS04-02 | High | PG-STD-007/010 | The same backup page documents a deleted-server recovery path while its FAQ warns server deletion removes backups. | Treat deletion as destructive. Review the specific deleted-server recovery prerequisites and window before making a claim. Keep the lock and owner approval, protect required independent recovery data and do not use a possible recovery path as a substitute for backup policy. |
-| RS04-03 | High | SQL-STD-001/004 | [SQL Database connectivity](https://learn.microsoft.com/en-us/azure/azure-sql/database/connectivity-settings): explicit minimum TLS cannot return to the original default. The page's main connectivity settings exclude Managed Instance. | Separate SQL Database from Managed Instance properties and tests. Check the actual SQL driver login over approved TLS and document the irreversible setting before change. Do not use a generic protocol scan as proof of application-layer enforcement. |
-| RS04-04 | High | BLOB-STD-005/006/010 | [Blob versioning](https://learn.microsoft.com/en-us/azure/storage/blobs/versioning-overview): hierarchical namespace accounts and Data Lake API uploads are excluded. Versioning protects individual blobs, not containers or accounts. | Qualify versioning, separate lifecycle management and deletion protection. Verify supported account variants, restore a prior blob version and separately prove container recovery. Reconcile with the Data Lake standard when that batch arrives. |
+The 307 records cite 149 distinct page addresses after the repository checker removes locale, query and fragment differences.
+Four of the 18 pages used in this review have no matching address in these 11 facts files.
 
-## Existing Azure evidence read during this preflight
+- The [source register](../../sources/registry.yaml) lists three candidates. They cover AKS registry integration (RS02-04), system pools (RS02-06) and PostgreSQL deleted-server recovery (RS04-02).
+- The Event Hubs TLS enforcement page (RS03-01) has no entry. The similarly named Service Bus page applies to another service.
 
-| Evidence | Recorded result and scope | Requirement treatment |
+Before adopting those claims, check each passage against the applicable product version and link the corresponding facts record.
+Only a person can approve a source.
+
+## What the recorded Azure tests establish
+
+These results describe the recorded runs only. This review did not access Azure.
+Keep [issue #156](https://github.com/marmigrace/az-aac/issues/156) open for the three outstanding diagnostic tests.
+
+| Evidence | Recorded outcome | Limit for the reviewer |
 | --- | --- | --- |
-| [Log Analytics workspace](../../infra/tests/azure/log-analytics-workspace/evidence-2026-12-11.md) | PASS, component revision b7f4148. Access-mode and authentication flags, lock and drift recorded. No AMPLS or private client path and no RBAC assignment test. | Correct stale claims at LAW-STD-003 and LAW-STD-021 only to the extent supported. Keep unproved connectivity, access and operational controls open. |
-| [AKS diagnostics](../../infra/tests/azure/kubernetes-service/evidence-2026-12-12-diagnostics.md) | PASS, 908 AKSAuditAdmin rows. Does not prove other categories or metrics. | Partial evidence for AKS-STD-006 and AZMON-STD-006. Do not extend its result to the entire monitoring platform. |
-| [ACR diagnostics](../../infra/tests/azure/container-registry/evidence-2026-12-12-diagnostics.md) | BLOCKED, no ContainerRegistryLoginEvents row arrived. | ACR-STD-006 remains unproved for this category. |
-| [Event Hubs diagnostics](../../infra/tests/azure/event-hubs/evidence-2026-12-12-diagnostics.md) | BLOCKED, no Azure diagnostics run. Standard kit lacks required Premium/Dedicated runtime audit support and a data-plane client. | EH-STD-006 remains unproved for runtime audit. No automatic tier upgrade. |
-| [PostgreSQL diagnostics](../../infra/tests/azure/postgresql-flexible-server/evidence-2026-12-12-diagnostics.md) | FAIL, attempt reaching log query found no server logs. Kit remains unwired. | PG-STD-006 remains open. Preserve the failure and follow existing issue #156. |
+| [Log Analytics, 11 December](../../infra/tests/azure/log-analytics-workspace/evidence-2026-12-11.md) | Passed. The test detected and corrected shared-key authentication drift under LAW-STD-003. It read back the 1 GB daily cap and tested the delete lock. | The run sent no data and tested neither cap alerts nor a private scope. It did not establish human plan review under LAW-STD-021. |
+| [Key Vault, 11 December](../../infra/tests/azure/key-vault/evidence-2026-12-11-diagnostics.md) | The second attempt found 14 `AZKVAuditLogs` rows using the signed-in owner. | Partial evidence for AZMON-STD-006. Test identity permissions remain unproved. |
+| [AKS, 12 December](../../infra/tests/azure/kubernetes-service/evidence-2026-12-12-diagnostics.md) | Passed for the administrator audit category with 908 `AKSAuditAdmin` rows. | Partial evidence for AKS-STD-006 and AZMON-STD-006. No result for the other required categories. |
+| [Container Registry, 12 December](../../infra/tests/azure/container-registry/evidence-2026-12-12-diagnostics.md) | Blocked. Network rules refused the requests. No `ContainerRegistryLoginEvents` row arrived in 905 seconds. | To test ACR-STD-006, use an authorised private client and a traceable sign-in. This result cannot isolate a diagnostic setting fault. |
+| [Event Hubs, 12 December](../../infra/tests/azure/event-hubs/evidence-2026-12-12-diagnostics.md) | Blocked before an Azure run. The Standard kit lacked the required tier and a client to send and receive events. | No runtime audit result for EH-STD-006. Changing category would test a different path. |
+| [PostgreSQL, 12 December](../../infra/tests/azure/postgresql-flexible-server/evidence-2026-12-12-diagnostics.md) | Failed. Only one of three attempts reached the query. It found no `PGSQLServerLogs` row in 923 seconds. | PG-STD-006 requires server and audit logs. Confirm both streams independently. |
 
-The Azure evidence files were read, not rerun. No test on these standards has been performed during this preflight.
+## Targeted findings for the next review
 
-## Handoff and acceptance
+The findings retain the original identifiers and proposed severity.
+Each review is **partial**. Reviewers checked 18 Microsoft Learn pages against selected requirements and repository evidence.
+Checking the document links did not verify the wording or applicability of all 307 claims.
+The last column proposes work for [issue #191](https://github.com/marmigrace/az-aac/issues/191). It grants no exceptions.
 
-- Preserve all IDs and aliases. Nine version 1 standards need an old-to-new outcome and exception reconciliation; two version 2 standards need a focused review rather than gratuitous rewriting.
-- Use four independent specialist reviews per resource after the real pilot. The source reviewer verifies every relevant claim, not just the sampled propositions here. The domain reviewer considers all ten topics and five WAF pillars. The security and implementation reviewers inspect actual code, controls, tests and evidence.
-- Generate all pages with the existing generator only when the assigned YAML is ready. Register reviewed candidates serially. Proposed URLs in this checkpoint need to be reconciled with the canonical source register when used in the actual standards. No source approval or checked date is inferred.
-- Do not advance RS-02 authoring or registration until RS-01 and the preparation runtime gate are cleared. RS-03/04 belong to the next delivery set. This report is a preparatory handoff, not an exception to the ordered delivery plan.
-- Full claim coverage, independent review, local repository checks and CI for this checkpoint remain outstanding. No quality score or production readiness is asserted. No standards, Terraform, policy, settings, billing or live Azure resources changed.
+### RS-02 monitoring and containers
+
+| Finding | Evidence and conflict | Verification or migration action |
+| --- | --- | --- |
+| RS02-01 High | LAW-STD-011 requires an alert. LAW-STD-023 covers [daily cap behaviour](https://learn.microsoft.com/en-us/azure/azure-monitor/logs/daily-cap). The cap can interrupt Analytics and Basic logs. Auxiliary tables are exempt. | Test the cap alert and independent detection of missing events. Do not promise a spending ceiling. |
+| RS02-02 High | LAW-STD-028 still leaves a documented limit unresolved. Log Analytics ingestion uses [resource-specific endpoints](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/private-link-design) outside the private link scope access modes. | Align its verification text with LAW-STD-006. Test allowed and blocked destinations, outbound filtering and public ingestion. Check queries and shared name resolution separately under LAW-STD-007 to LAW-STD-009. |
+| RS02-03 High | AZMON-STD-001 leaves the [trusted-services firewall bypass](https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings) unresolved. Storage and Event Hubs destinations need it with virtual network rules. Regional sources need those destinations in the same region. | Check GR-001 before permitting the route. Test AZMON-STD-006, AZMON-STD-007 and AZMON-STD-011 for category delivery, destination tables and missing signals. The current module targets Log Analytics. |
+| RS02-04 High | ACR-REQ-014 concerns [registry permissions](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-rbac-built-in-roles-overview). For attribute-based access control, [AKS integration](https://learn.microsoft.com/en-us/azure/aks/cluster-container-registry-integration) requires Container Registry Repository Reader on the kubelet identity. AKS does not support `--attach-acr` in that mode. | Separate image pulls from pod identity under AKS-STD-010. Test a permitted pull, repository restrictions and denied runtime push. Check catalogue listing and import separately. |
+| RS02-05 High | The [Defender for Cloud command-line tool](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-cli-overview) supports image scans. No release-blocking result establishes ACR-STD-009 here. | Trace the approved digest through ACR-REQ-005, ACR-REQ-015 and ACR-REQ-016. Test refusal above the severity threshold, on missing scans and on digest mismatch. Keep the non-production exception subject to security owner acceptance. |
+| RS02-06 Medium | AKS-STD-004 requires three system and two user nodes by default. Microsoft [requires two system nodes and recommends three](https://learn.microsoft.com/en-us/azure/aks/use-system-pools) for production with one system pool. User pools can start at zero. | Preserve the stricter repository choice and the AKS Automatic and region exceptions. Test node counts, pool isolation and zone placement separately. |
+| RS02-07 High | The AKS evidence above covers only `kube-audit-admin`. | Keep the other AKS-STD-006 requirements. Verify arrival of `kube-apiserver` and `guard` for the intended cluster and workspace. |
+
+### RS-03 messaging, gateways and applications
+
+| Finding | Evidence and conflict | Verification or migration action |
+| --- | --- | --- |
+| RS03-01 Medium | EH-STD-005 requires Transport Layer Security (TLS) 1.2 or later. The [configuration guide](https://learn.microsoft.com/en-us/azure/event-hubs/transport-layer-security-configure-minimum-version) supports this. The [enforcement page](https://learn.microsoft.com/en-us/azure/event-hubs/transport-layer-security-enforce-minimum-version) retains older compatibility wording alongside the 20 October 2025 retirement notice. | Retain the minimum. Check the namespace setting and actual client operations. An endpoint scan alone cannot establish acceptance of older protocols. |
+| RS03-02 High | [Event Hubs monitoring](https://learn.microsoft.com/en-us/azure/event-hubs/monitor-event-hubs-reference) distinguishes Kafka commits from Advanced Message Queuing Protocol (AMQP) deliveries. Application metrics logs and runtime audit logs require Premium or Dedicated. | For EH-STD-006 and EH-STD-010, separate throttling, lag and missing data. Kafka reporting depends on recent commits across the partition. AMQP delivery can stop without a checkpoint change. Check expected activity before interpreting silence. |
+| RS03-03 High | The [namespace deletion lock](https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-expiration) in SB-STD-010 cannot prevent automatic idle deletion. The [mock test](../../infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl) checks the configuration only. | Read back SB-STD-012 for queues, topics and subscriptions. Limit the exception to intentionally temporary entities with accepted message loss. |
+| RS03-04 High | A [private endpoint](https://learn.microsoft.com/en-us/azure/api-management/virtual-network-concepts) covers inbound managed gateway access. The [module test](../../infra/terraform/modules/integration/api-management/tests/baseline.tftest.hcl) covers internal mode on the Developer tier. | For APIM-STD-002, test gateway ingress and backend access separately. Verify the tier, name resolution, public access, management and portal exposure before choosing a network mode. |
+| RS03-05 High | [Container Apps](https://learn.microsoft.com/en-us/azure/container-apps/managed-identity-image-pull) checks the image on each start. Managed identity pulls require registry acceptance of Azure Resource Manager audience tokens. | For CONTAINERAPPS-STD-005, reconcile the registry settings with other consumers. Extend the [mock digest check](../../infra/terraform/modules/containers/container-apps/tests/baseline.tftest.hcl) with authorised start, restart and refused access tests. |
+
+### RS-04 data and recovery
+
+| Finding | Evidence and conflict | Verification or migration action |
+| --- | --- | --- |
+| RS04-01 High | PG-STD-010 needs distinct [recovery paths](https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore). Same-region recovery creates a new server at an available restore point. Geo-restore uses the latest data available in the paired region. | Decide on geographic backup at creation. Rehearse reconnecting clients and restoring network access, parameters, roles, availability and alerts. Measure lost data and elapsed recovery time. |
+| RS04-02 High | The backup overview warns that deletion removes backups. The [deleted-server procedure](https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/how-to-restore-deleted-server) describes conditional recovery within five days in the original subscription and location, only while a backup remains. | Treat deletion as destructive. Keep PG-STD-007 and require independent recovery evidence. Assess optional preview backup immutability separately. Once enabled, it cannot be disabled. |
+| RS04-03 High | [SQL Database](https://learn.microsoft.com/en-us/azure/azure-sql/database/connectivity-settings) cannot revert to the implicit TLS default after an explicit minimum is set. [Managed Instance](https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/minimal-tls-version-configure) enforces TLS 1.2 or later. | Split SQL-STD-001 and SQL-STD-004 verification by service. The [SQL Database test](../../infra/terraform/modules/data/azure-sql/tests/baseline.tftest.hcl) checks a setting. Verify private connectivity and real driver logins for each service. |
+| RS04-04 High | BLOB-STD-010 requires [versioning](https://learn.microsoft.com/en-us/azure/storage/blobs/versioning-overview). Hierarchical namespace accounts and blobs uploaded through Data Lake APIs are excluded. | Keep the [ADLS-STD-009 adoption hold](../../architecture/standards/data-lake-storage.yaml) until an authorised decision and a successful overwrite recovery test. Verify permissions, container recovery and account protection separately under BLOB-STD-005 and BLOB-STD-006. |
+
+## Hand over to the standards owners
+
+1. Finish the [RS-01 pilot](https://github.com/marmigrace/az-aac/issues/194) and verify the project workflow with registration disabled. The preparation and activation changes merged in [#189](https://github.com/marmigrace/az-aac/pull/189) and [#193](https://github.com/marmigrace/az-aac/pull/193).
+2. Compare every existing outcome, exception and alias with the proposed wording. Record each change in meaning for owner review.
+3. Obtain separate source, domain, security and implementation reviews for each resource. Review all claims and implementation evidence before advancing any dates or accepting a migration.
+4. Reconcile [outstanding catalogue decisions](resource-standards-delivery/rs-20/readiness.md) before registration. This checkpoint changes no requirements, source dates, approvals or live resources.

@@ -1,0 +1,37 @@
+document: architecture/standards/data-explorer.md
+claims:
+  - id: ADX-C01
+    claim: Explicit soft delete and purge bypass retention recovery.
+    url: https://learn.microsoft.com/en-us/kusto/management/retention-policy
+    quote: Data that is deleted using soft delete or purge is not recoverable regardless of any retention or recoverability settings.
+  - id: ADX-C02
+    claim: Public access can be disabled separately.
+    url: https://learn.microsoft.com/en-us/azure/data-explorer/security-network-private-endpoint
+    quote: you also can disable public access to the cluster
+  - id: ADX-C03
+    claim: A cluster must use one outbound restriction method at a time.
+    url: https://learn.microsoft.com/en-us/azure/data-explorer/security-network-restrict-outbound-access
+    quote: You can configure either the FQDN-based allowlist or callout policies for restricted outbound access. Configuring both results in an error.
+  - id: ADX-C04
+    claim: An empty external tenant array restricts authentication to the cluster tenant.
+    url: https://learn.microsoft.com/en-us/azure/data-explorer/cross-tenant-query-and-commands
+    quote: An empty array means that only identities of the clusters tenant are allowed to authenticate to this cluster.
+  - id: ADX-C05
+    claim: New cluster caches need explicit disk encryption.
+    url: https://learn.microsoft.com/en-us/azure/data-explorer/cluster-encryption-overview
+    quote: When you create a cluster, its virtual machine cache storage isn't encrypted by default.
+  - id: ADX-C06
+    claim: Microsoft advises enabling zone support.
+    url: https://learn.microsoft.com/en-us/azure/reliability/reliability-data-explorer
+    quote: Enable availability zone support.
+  - id: ADX-C07
+    claim: A read-only cluster lock also prevents updates.
+    url: https://learn.microsoft.com/en-us/azure/data-explorer/manage-cluster-locks
+    quote: Authorized users can read a cluster, but they can't delete or update it.
+  - id: ADX-C08
+    claim: Diagnostic logs cover query and command activity.
+    url: https://learn.microsoft.com/en-us/azure/data-explorer/monitor-data-explorer
+    quote: Monitor Azure Data Explorer ingestion, commands, queries, and tables using diagnostic logs
+unverified:
+  - Check cache and zone support for the selected size. Verify the chosen outbound policy with every ingestion source.
+  - Reconcile the older security baseline with the retired virtual network injection model. This standard uses private endpoints.

@@ -1,0 +1,29 @@
+document: architecture/standards/virtual-machines.md
+claims:
+  - id: VM-C01
+    claim: The Delete option removes attached resources with the virtual machine.
+    url: https://learn.microsoft.com/en-us/azure/virtual-machines/delete
+    quote: permanently deletes the resource when you delete the VM
+  - id: VM-C02
+    claim: Azure Disk Encryption retirement is scheduled for 15 September 2028.
+    url: https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-migrate
+    quote: Azure Disk Encryption is scheduled for retirement on September 15, 2028.
+  - id: VM-C03
+    claim: Encrypted disks risk remaining locked after a restart following retirement.
+    url: https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-migrate
+    quote: encrypted disks will fail to unlock after VM reboots
+  - id: VM-C04
+    claim: Prior use of Azure Disk Encryption prevents enabling encryption at host in place.
+    url: https://learn.microsoft.com/en-us/azure/virtual-machines/disks-enable-host-based-encryption-portal
+    quote: Can't be enabled on virtual machines (VMs) or virtual machine scale sets that currently or ever had Azure Disk Encryption enabled.
+  - id: VM-C05
+    claim: Microsoft recommends separating data from the operating system.
+    url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/virtual-machines
+    quote: Workload data should be on a separate data disk
+  - id: VM-C06
+    claim: Microsoft recommends Defender for Servers for virtual machine monitoring.
+    url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/virtual-machines
+    quote: Use Defender for Servers to capture VM and OS changes
+unverified:
+  - Confirm image support, guest patching, encrypted disk migration and recovery on the selected size.
+  - Assess confidential and specialised VM requirements separately.

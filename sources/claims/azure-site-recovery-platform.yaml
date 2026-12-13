@@ -1,0 +1,71 @@
+# Selected evidence for the linked pages. No approval or live verification is implied.
+document: architecture/reference-architectures/management/azure-site-recovery-platform.md
+claims:
+- id: C1
+  claim: Regional replication stages VM writes in a source-region cache.
+  url: https://learn.microsoft.com/azure/site-recovery/azure-to-azure-tutorial-enable-replication
+  quote: cache storage account in the source region
+- id: C2
+  claim: A test failover should use an isolated non-production network.
+  url: https://learn.microsoft.com/azure/site-recovery/azure-to-azure-tutorial-dr-drill
+  quote: a non-production network for the drill
+- id: C3
+  claim: Commit removes the available recovery points for that VM.
+  url: https://learn.microsoft.com/azure/site-recovery/azure-to-azure-tutorial-failover-failback
+  quote: Commit deletes all the available recovery points
+- id: C4
+  claim: From 1 March 2027, Azure Site Recovery blocks new replication for the listed unsupported Windows versions.
+  url: https://learn.microsoft.com/azure/site-recovery/azure-to-azure-support-matrix
+  quote: March 1, 2027, ASR will block new replications
+- id: C5
+  claim: VMware VMs and physical servers have a separate Azure replication support matrix.
+  url: https://learn.microsoft.com/azure/site-recovery/vmware-physical-azure-support-matrix
+  quote: VMware VMs and physical servers to Azure
+- id: C6
+  claim: On-premises Hyper-V replication to Azure has a separate support matrix.
+  url: https://learn.microsoft.com/azure/site-recovery/hyper-v-azure-support-matrix
+  quote: on-premises Hyper-V VMs to Azure
+- id: C7
+  claim: Site Recovery coordinates replication and failover.
+  url: https://learn.microsoft.com/azure/site-recovery/site-recovery-overview
+  quote: continuous replication, failover, and recovery capabilities
+- id: C8
+  claim: Microsoft recommends the target region for the vault in regional replication.
+  url: https://learn.microsoft.com/azure/reliability/reliability-site-recovery
+  quote: vault in your target region for replication
+- id: C9
+  claim: Reprotection reverses replication towards the original region.
+  url: https://learn.microsoft.com/azure/site-recovery/azure-to-azure-how-to-reprotect
+  quote: start to replicate to the primary region
+- id: C10
+  claim: Site Recovery costs include replica storage at the destination.
+  url: https://learn.microsoft.com/azure/site-recovery/site-recovery-cost
+  quote: replica storage in the target location
+- id: C11
+  claim: Zone-to-zone recovery keeps the VM in one Azure region.
+  url: https://learn.microsoft.com/azure/site-recovery/azure-to-azure-how-to-enable-zone-to-zone-disaster-recovery
+  quote: within the same Azure region
+- id: C12
+  claim: Capacity reservations can reserve compute in an Azure region or zone.
+  url: https://learn.microsoft.com/azure/virtual-machines/capacity-reservation-overview
+  quote: reserve compute capacity in an Azure region
+- id: C13
+  claim: High Churn uses a different cache storage type.
+  url: https://learn.microsoft.com/azure/site-recovery/concepts-azure-to-azure-high-churn-support
+  quote: High Churn uses Premium Block Blob storage accounts
+- id: C14
+  claim: Regional replication of disks with customer-managed keys needs a target disk encryption set.
+  url: https://learn.microsoft.com/azure/site-recovery/azure-to-azure-how-to-enable-replication-cmk-disks
+  quote: create the Disk Encryption set(s) in the target region
+- id: C15
+  claim: Reliability includes availability and recovery.
+  url: https://learn.microsoft.com/azure/well-architected/pillars
+  quote: Resiliency, availability, recovery
+- id: C16
+  claim: Azure Monitor provides built-in Site Recovery alerts.
+  url: https://learn.microsoft.com/azure/site-recovery/site-recovery-monitor-and-troubleshoot
+  quote: Built-in Azure Monitor alerts for Azure Site Recovery
+- id: C17
+  claim: Disabling protection stops Site Recovery billing for the documented on-premises case.
+  url: https://learn.microsoft.com/azure/site-recovery/site-recovery-manage-registration-and-protection
+  quote: Site Recovery billing for this protected server is stopped

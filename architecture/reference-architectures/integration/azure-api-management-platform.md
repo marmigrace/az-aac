@@ -35,7 +35,8 @@ Then:
 4. Record decisions 1 to 4 and any exceptions. The step is done when an
    accountable approver has dated them.
 
-You cannot deploy from this repository yet. It has no APIM pattern or Terraform.
+The [APIM pattern](../../patterns/integration/apim-standard.md) covers a new internal classic Developer gateway for testing only.
+Production deployment and approval remain open.
 No named contact exists. Ask the platform owner once appointed.
 
 ## Read before you design
@@ -138,7 +139,7 @@ unless stated. Decisions are APM-D, risks APM-T and open items APM-O.
 | APM-S01 | [Programme](../../../COVERAGE.md), agreed for delivery 2026-12-08 | Scope only. Approval record and versioned service requirements not supplied. |
 | APM-S02 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository files read 2026-12-08. Applicability below. |
 | APM-S03 | [API Management key concepts](https://learn.microsoft.com/en-us/azure/api-management/api-management-key-concepts) | Checked 2026-12-08 for platform scope, components and tier groups. |
-| APM-S04 | [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) (architecture decision record); [integration patterns](../../patterns/integration/README.md); [pattern catalogue](../../pattern-catalogue.md) | ADR Recommended. The catalogue lists `integration-apim-standard` as planned, with no pattern document. None deployable. |
+| APM-S04 | [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) (architecture decision record), [integration patterns](../../patterns/integration/README.md), [pattern catalogue](../../pattern-catalogue.md) | ADR Recommended. The catalogue lists `integration-apim-standard` as guidance. |
 | APM-S05 | [AI gateway capabilities](https://learn.microsoft.com/en-us/azure/api-management/genai-gateway-capabilities) | Checked 2026-12-08. AI gateway is not a separate offering and availability varies by tier. |
 | APM-S06 | [Trusted service connectivity retirement](https://learn.microsoft.com/en-us/azure/api-management/breaking-changes/trusted-service-connectivity-retirement-march-2026) | Checked 2026-12-08. Gateway trusted service access ended after 15 March 2026. |
 | APM-S07 | [Analytics dashboard retirement](https://learn.microsoft.com/en-us/azure/api-management/breaking-changes/analytics-dashboard-retirement-march-2027) | Checked 2026-12-08. Retirement on 15 March 2027 for classic tiers. |
@@ -155,19 +156,19 @@ unless stated. Decisions are APM-D, risks APM-T and open items APM-O.
 
 | Requirement ID | Need and source | Acceptance | Design and pattern | Validation and evidence |
 | --- | --- | --- | --- | --- |
-| APM-R01 | Publish reusable API and management contracts (S01, S03) | Eligible consumers, versions and interface contract TBD | APM-D01. Pattern missing | Compatibility and onboarding tests missing. Platform owner. |
-| APM-R02 | Bound network, identity and transport access (S02) | GR-001/002 in scope. Flow, access and TLS (Transport Layer Security) criteria TBD | APM-D02, APM-D05. Pattern missing | Allowed/denied access, DNS and TLS tests missing. Security and network owners. |
-| APM-R03 | Manage availability, recovery and change (S01) | SLO, RTO/RPO and rollback criteria TBD | APM-D03, APM-D05. Pattern missing | Dependency failure and recovery exercises missing. Operations owner. |
-| APM-R04 | Govern demand, performance and cost (S01, S02) | Capacity, latency, budget and GR-003 values TBD | APM-D04, APM-D05. Pattern missing | Load and cost reconciliation missing. Platform and FinOps (cloud cost management) owners. |
+| APM-R01 | Publish reusable API and management contracts (S01, S03) | Eligible consumers, versions and interface contract TBD | APM-D01. The pattern supplies a test gateway. API owners publish the contracts. | Compatibility and onboarding tests missing. Platform owner. |
+| APM-R02 | Bound network, identity and transport access (S02) | GR-001/002 in scope. Flow, access and TLS (Transport Layer Security) criteria TBD | APM-D02, APM-D05. Internal network injection. Confirm the GR-001 decision for management traffic and the lack of a private endpoint. | Allowed/denied access, DNS and TLS tests missing. Security and network owners. |
+| APM-R03 | Manage availability, recovery and change (S01) | SLO, RTO/RPO and rollback criteria TBD | APM-D03, APM-D05. See the [recovery runbook](../../runbooks/api-management.md). | Dependency failure and recovery exercises missing. Operations owner. |
+| APM-R04 | Govern demand, performance and cost (S01, S02) | Capacity, latency, budget and GR-003 values TBD | APM-D04, APM-D05. The example requests one Developer unit with supplied tags. | Load and cost reconciliation missing. Platform and FinOps (cloud cost management) owners. |
 | APM-R05 | Operate, monitor and evidence controls (S01, S02) | Signals, retention, support and review criteria TBD | APM-D03–D04. Lifecycle controls below | Control tests, operational acceptance and incident exercise missing. Engineering and operations. |
 
 | Artefact or record | Revision and provenance | Related IDs and owner action |
 | --- | --- | --- |
 | APM-R01–R05, APM-D01–D05 | This design v0.1. Canonical local recommendations, enterprise authority unverified | Platform owner to agree requirements and choices. |
 | ADR-0001 and GR-001–003 | Repository files. Working-tree revision unrecorded. ADR Recommended | R02, R04–R05. Security and policy owners verify scope and evidence. |
-| [API Management standard](../../standards/api-management.md) | Repository standard, guidance. Your organisation approves it | R02–R05. No line in it is checked by code. |
-| Patterns and implementation | APM-S04. No APIM golden component (a tested, versioned building block) identified | R01–R05. Engineering to identify versioned component and entrypoint. |
-| Tests and evidence | No APIM test results, deployment or operating records identified | R01–R05. Engineering and operations to supply revision-specific records. |
+| [API Management standard](../../standards/api-management.md) | Repository standard, guidance. Your organisation approves it | R02–R05. Mock plans check selected settings. Runtime controls need separate evidence. |
+| Patterns and implementation | APM-S04. [Internal Developer gateway](../../patterns/integration/apim-standard.md) | R01–R05. Engineering must verify the example and its external dependencies. |
+| Tests and evidence | [Mock plan tests](../../../infra/terraform/modules/integration/api-management/tests/baseline.tftest.hcl) cover selected gateway settings. | R01–R05. Engineering and operations must supply revision-specific Azure results. |
 
 No shared machine-readable traceability model was identified. The repository
 owner is to confirm the source of truth and revisions. Links do not prove
@@ -440,7 +441,7 @@ recommendations, not verified APIM behaviour.
 
 | Requirements | Pattern and readiness | Fit, dependencies and gap |
 | --- | --- | --- |
-| R01–R05 | `integration-apim-standard` in the [pattern catalogue](../../pattern-catalogue.md): planned, no pattern document. [Integration pattern index](../../patterns/integration/README.md): none deployable | No APIM golden component or supported variants. Engineering to establish parameters, dependencies and controls. |
+| R01–R05 | [Internal APIM pattern](../../patterns/integration/apim-standard.md), `integration-apim-standard` in the [pattern catalogue](../../pattern-catalogue.md). Guidance. | One new Developer service in a dedicated subnet. Supply APIs, policies and backends separately. The [AI gateway pattern](../../patterns/ai/gateway-standard.md) attaches a policy to an existing isolated API. |
 | R02 | [VNet pattern](../../patterns/networking/virtual-network.md): buildable, not deployable | Optional network building block only. Not an APIM pattern or proof of isolation. |
 
 ## Well-Architected Framework and evidence
@@ -456,7 +457,7 @@ recommendation and what this repository does not cover.
 | Reliability | R03, D03, D05 | Gateway and backend dependencies can fail independently. Recovery topology, objectives and exercise missing. |
 | Security | R02, D02 | Segmentation and least privilege add complexity. Policy behaviour and threat review missing. |
 | Cost Optimization | R04, D04, D05 | Sharing can reduce duplication but needs allocation and capacity forecasts. Pricing and tier unverified. |
-| Operational Excellence | R03, R05, D03 | Central control requires change, incident, certificate and ownership processes. Runbooks absent. |
+| Operational Excellence | R03, R05, D03 | Central control requires change, incident, certificate and ownership processes. Rehearse the gateway runbook before relying on it. |
 | Performance Efficiency | R04, D04 | Controls add processing and may affect latency. Limits, capacity and load evidence absent. |
 
 Price these cost drivers. All prices are unverified.
@@ -477,16 +478,16 @@ and availability. No independent review is claimed.
 | Activity | Recommended platform responsibility | Consumer or dependency responsibility | Evidence / action |
 | --- | --- | --- | --- |
 | Onboarding | Review API contract, access, capacity, controls and support boundary. | Supply owner, backend, classification, expected traffic and compatibility tests. | Eligibility and acceptance unverified. |
-| Operations | Monitor errors, capacity, policy changes, certificates and costs. Coordinate incident, recovery and provider escalation. | Backend and consumer owners monitor their services and respond to shared incidents. | Alerts, retention, runbooks and objectives TBD. On classic tiers, move to Azure Monitor workbooks before 15 March 2027 (APM-S07). |
+| Operations | Monitor errors, capacity, policy changes, certificates and costs. Coordinate incident, recovery and provider escalation. | Backend and consumer owners monitor their services and respond to shared incidents. | Confirm alerts, retention and objectives with the [runbook](../../runbooks/api-management.md). On classic tiers, move to Azure Monitor workbooks before 15 March 2027 (APM-S07). |
 | Change and transition | Assess API, policy and dependency versions. Stage changes, communicate and agree rollback triggers. | Test compatibility, cutover and recovery. | Migration plan and approval missing. If rollback cannot restore state, agree forward recovery. |
 | Exceptions and deprecation | Record scope, risk, compensating controls, approver, expiry and review. Agree notice and retirement plan. | Risk owner accepts explicitly. Consumers migrate. | No exception or notice period approved. |
-| Offboarding | Revoke access, remove configuration and retire resources after authorised retention review. | Confirm dependencies and data disposal authorisation. | Runbook and evidence missing. |
+| Offboarding | Revoke access, remove configuration and retire resources after authorised retention review. | Confirm dependencies and data disposal authorisation. | Offboarding evidence missing. |
 
 ## Deployment and guardrails
 
 | Requirement | Pattern / component | Root, inputs and dependencies | Evidence / owner |
 | --- | --- | --- | --- |
-| R01–R05 | No APIM pattern or module identified. The only integration module is Event Hubs, not APIM. | No runnable APIM root identified. Cross-domain composition belongs in the [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md), currently scaffolding. Identity, networking, telemetry and governance are external. | Versions, region, inputs, state/backend ownership and tests TBD. Engineering and repository owner. |
+| R01–R05 | The [APIM module](../../../infra/terraform/modules/integration/api-management/README.md) configures a test gateway, system identity and gateway log routing. | The [example root](../../../infra/terraform/examples/api-management/README.md) pins AzureRM 4.81.0. Supply an unused name, publisher details, dedicated subnet, workspace and tags. | Engineering must verify protected state, management access, backend grants and recovery. Cross-domain composition belongs in the [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md). |
 
 GR-001, GR-002 and GR-003 apply to
 [every resource](../../standards/README.md), including APIM. The
@@ -550,7 +551,7 @@ recovery tests above still need deployment evidence and independent review.
 | APM-O01 | R01–R05 | Agree consumers, baseline, targets, SLOs and service ownership. | Platform owner | Contract and requirements. Open. |
 | APM-O02 | R02–R04, D01–D02, D05 | Choose tier and network model. Verify feature, tier, region, API version, identity, networking, policy and limits. Resolve topology. | Claims reviewer, platform and network owners | Primary-source review and design decision. Open. |
 | APM-O03 | R02–R05 | Complete threat model, control coverage, tests and risk acceptance. | Security, policy and engineering owners | Versioned evidence and review. Open. |
-| APM-O04 | R03–R05 | Establish implementation, state, monitoring, recovery, cost and lifecycle runbooks. | Engineering, operations and FinOps owners | Tested procedures and acceptance. Open. |
+| APM-O04 | R03–R05 | Verify the Developer example, state ownership, monitoring, recovery, cost and lifecycle procedures. Assess production separately. | Engineering, operations and FinOps owners | Tested procedures and acceptance. Open. |
 | APM-O05 | R01–R05 | Agree gates, traceability source and diagram ownership. | Repository owner and architect | Review records and figures. Open. |
 
 ## Related artefacts and sources
@@ -559,7 +560,7 @@ recovery tests above still need deployment evidence and independent review.
 - [API Management standard](../../standards/api-management.md) and
   [pattern catalogue](../../pattern-catalogue.md).
 - [Integration selection guide](../../tech-select-guide/technology-selection-guide-integration.md)
-  and [integration patterns](../../patterns/integration/README.md). No repository APIM service guide identified.
+  and [integration patterns](../../patterns/integration/README.md). See the [APIM runbook](../../runbooks/api-management.md).
 - [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) Recommended.
   [GR-001](../../standards/all-resources/GR-001-network-isolation.md),
   [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md),

@@ -1,0 +1,22 @@
+# Sampled source evidence for the canonical standard. Not exhaustive or independently accepted.
+document: architecture/standards/edge-traffic-management.md
+claims:
+  - id: C1
+    claim: "Public origin filtering needs to distinguish the Front Door profile."
+    url: "https://learn.microsoft.com/en-us/azure/frontdoor/origin-security"
+    quote: "IP address filtering alone isn't sufficient to secure traffic to your origin"
+  - id: C2
+    claim: "Front Door classic retires on 31 March 2027."
+    url: "https://learn.microsoft.com/en-us/azure/frontdoor/origin-security"
+    quote: "Azure Front Door (classic) retires on March 31, 2027."
+  - id: C3
+    claim: "Traffic Manager clients connect directly to the selected endpoint."
+    url: "https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-how-it-works"
+    quote: "The client connects to the application service endpoint directly, not through Traffic Manager."
+  - id: C4
+    claim: "Authenticated API responses should not be cached."
+    url: "https://learn.microsoft.com/en-us/azure/frontdoor/front-door-caching"
+    quote: "authenticated API endpoints, shouldn't be cached to prevent the leakage of personal information."
+unverified:
+  - "Verify tier and private-origin eligibility, WAF policies, TLS property names, DNS TTL defaults and pricing. Traffic Manager supplies neither TLS termination nor proxy inspection. No edge module or bypass tests established."
+  - "Complete service-guide and security-baseline comparison, exact live quote checks, full applicability and independent review remain outstanding."

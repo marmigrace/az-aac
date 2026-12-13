@@ -1,0 +1,169 @@
+<mxfile host="app.diagrams.net" compressed="false">
+  <diagram name="Logical view" id="files-standard">
+    <mxGraphModel pageWidth="1380" pageHeight="675" grid="1" page="1" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="page" parent="1" vertex="1" value="" style="rounded=0;fillColor=#FFFFFF;strokeColor=#FFFFFF;strokeWidth=1;">
+          <mxGeometry x="0" y="0" width="1380" height="675" as="geometry" />
+        </mxCell>
+        <mxCell id="type" parent="1" vertex="1" value="WORKLOAD PLATFORMS     /     LOGICAL VIEW" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontStyle=1;fontColor=#006D67;align=left;verticalAlign=middle;">
+          <mxGeometry x="40" y="17" width="620" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="version" parent="1" vertex="1" value="Storage platform team    /    v0.1    /    13 Dec 2026" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=16;fontStyle=0;fontColor=#365671;align=right;verticalAlign=middle;">
+          <mxGeometry x="745" y="17" width="595" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="title" parent="1" vertex="1" value="An encrypted Azure Files mount" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=33;fontStyle=1;fontColor=#112F4D;align=left;verticalAlign=middle;">
+          <mxGeometry x="40" y="51" width="1250" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="purpose" parent="1" vertex="1" value="Use the standard file host name. An independent recovery copy must preserve permissions." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=19;fontStyle=0;fontColor=#365671;align=left;verticalAlign=middle;">
+          <mxGeometry x="40" y="105" width="1320" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="network" parent="1" vertex="1" value="" style="rounded=0;fillColor=#F4F8FC;strokeColor=#ABBFD0;strokeWidth=1;">
+          <mxGeometry x="40" y="166" width="636" height="368" as="geometry" />
+        </mxCell>
+        <mxCell id="service" parent="1" vertex="1" value="" style="rounded=0;fillColor=#F0FAF9;strokeColor=#8CBBBB;strokeWidth=1;">
+          <mxGeometry x="748" y="166" width="592" height="368" as="geometry" />
+        </mxCell>
+        <mxCell id="netlabel" parent="1" vertex="1" value="PRIVATE NETWORK    /    External network team" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#145995;align=left;verticalAlign=middle;">
+          <mxGeometry x="64" y="181" width="585" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="servicelabel" parent="1" vertex="1" value="SERVICE AND DEPENDENCIES    /    Storage account" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#006D67;align=left;verticalAlign=middle;">
+          <mxGeometry x="772" y="181" width="549" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="client" parent="1" vertex="1" value="" style="rounded=0;fillColor=#FFFFFF;strokeColor=#365671;strokeWidth=2;">
+          <mxGeometry x="64" y="241" width="212" height="122" as="geometry" />
+        </mxCell>
+        <mxCell id="access" parent="1" vertex="1" value="" style="rounded=0;fillColor=#FFFFFF;strokeColor=#145995;strokeWidth=2;">
+          <mxGeometry x="397" y="241" width="252" height="122" as="geometry" />
+        </mxCell>
+        <mxCell id="workload" parent="1" vertex="1" value="" style="rounded=0;fillColor=#FFFFFF;strokeColor=#145995;strokeWidth=2;">
+          <mxGeometry x="772" y="241" width="234" height="122" as="geometry" />
+        </mxCell>
+        <mxCell id="other" parent="1" vertex="1" value="" style="rounded=0;fillColor=#FFFFFF;strokeColor=#365671;strokeWidth=2;">
+          <mxGeometry x="1149" y="241" width="168" height="122" as="geometry" />
+        </mxCell>
+        <mxCell id="clientname" parent="1" vertex="1" value="Windows client" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#112F4D;align=center;verticalAlign=middle;">
+          <mxGeometry x="66" y="266" width="208" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="clientnote" parent="1" vertex="1" value="Domain joined  /  Kerberos" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontStyle=0;fontColor=#365671;align=center;verticalAlign=middle;">
+          <mxGeometry x="66" y="304" width="208" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="pe-icon" parent="1" vertex="1" value="" style="shape=image;aspect=fixed;imageAspect=1;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE4IDE4Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImYzODZiYjdhLWJjYjItNGI2Ny1iNWIyLTA2ODE5NjE4ZmY1MSIgeDE9IjkuMDg0IiB5MT0iNzkwLjk2NyIgeDI9IjkuMDg0IiB5Mj0iNzg3LjQ5MiIgZ3JhZGllbnRUcmFuc2Zvcm09Im1hdHJpeCgxLCAwLCAwLCAtMSwgMCwgNzkxLjUxNikiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM1MGU2ZmYiIC8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMzJiZWRkIiAvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJhNjJhOWNhZC1iMTczLTQ3ODUtYmE4MS04ZWUzMGQ0ZGM2ZWIiIHgxPSI5LjA2NSIgeTE9IjEzLjg0MyIgeDI9IjkuMDY1IiB5Mj0iMTAuMzY4IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNWU5NjI0IiAvPjxzdG9wIG9mZnNldD0iMC4xODMiIHN0b3AtY29sb3I9IiM2MjljMjUiIC8+PHN0b3Agb2Zmc2V0PSIwLjQzNSIgc3RvcC1jb2xvcj0iIzZkYWUyYSIgLz48c3RvcCBvZmZzZXQ9IjAuNzI2IiBzdG9wLWNvbG9yPSIjN2ZjYjMwIiAvPjxzdG9wIG9mZnNldD0iMC44MjIiIHN0b3AtY29sb3I9IiM4NmQ2MzMiIC8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PGcgaWQ9ImJkY2Q3MjY4LTMxZmMtNDE2My05NTQ0LTY1MWQ2MWYxNDk4ZSI+PGc+PHBhdGggZD0iTTcuODUsMTMuMzQyYTEuNzM4LDEuNzM4LDAsMSwwLDIuNDM2LTIuNDc5LDEuNzE1LDEuNzE1LDAsMCwwLS42MjYtLjM4OVYzLjAwOUg4LjU0OHY3LjQ0NGExLjcyOSwxLjcyOSwwLDAsMC0uNywyLjg5MVoiIGZpbGw9IiNiM2IzYjMiIC8+PGNpcmNsZSBjeD0iOS4wODQiIGN5PSIyLjIwOSIgcj0iMS43MzgiIGZpbGw9InVybCgjZjM4NmJiN2EtYmNiMi00YjY3LWI1YjItMDY4MTk2MThmZjUxKSIgLz48Zz48cGF0aCBkPSJNMi42MzIsMTAuNDQ5aC45MzdhLjMuMywwLDAsMSwuMy4zdjYuOTA5YS42LjYsMCwwLDEtLjYuNkgyLjMzMmEwLDAsMCwwLDEsMCwwVjEwLjc0OUEuMy4zLDAsMCwxLDIuNjMyLDEwLjQ0OVoiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE1LjQ1MiAyMi4yOTIpIHJvdGF0ZSgxMzQuOTE5KSIgZmlsbD0iIzUwZTZmZiIgLz48cGF0aCBkPSJNMi41ODEsNi4wOTNoLjkzN2EuMy4zLDAsMCwxLC4zLjN2Ny40YTAsMCwwLDAsMSwwLDBIMi44OGEuNi42LDAsMCwxLS42LS42di02LjhBLjMuMywwLDAsMSwyLjU4MSw2LjA5M1oiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDcuOTEgMC43NDkpIHJvdGF0ZSg0NC45MTkpIiBmaWxsPSIjMTQ5MGRmIiAvPjxwYXRoIGQ9Ik0xNC4xMzIsMTAuNDQ5aC45MzdhLjYuNiwwLDAsMSwuNi42djYuOTA5YS4zLjMsMCwwLDEtLjMuM2gtLjkzN2EuMy4zLDAsMCwxLS4zLS4zVjEwLjQ0OWEwLDAsMCwwLDEsMCwwWiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTQuNTQyIC02LjMzMykgcm90YXRlKDQ1LjA4MSkiIGZpbGw9IiM1MGU2ZmYiIC8+PHBhdGggZD0iTTE0Ljc4Miw2LjA5M2guOTM3YTAsMCwwLDAsMSwwLDB2Ny40YS4zLjMsMCwwLDEtLjMuM2gtLjkzN2EuMy4zLDAsMCwxLS4zLS4zdi02LjhBLjYuNiwwLDAsMSwxNC43ODIsNi4wOTNaIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzMi41NTggNi40MjQpIHJvdGF0ZSgxMzUuMDgxKSIgZmlsbD0iIzE0OTBkZiIgLz48L2c+PGNpcmNsZSBjeD0iOS4wNjUiIGN5PSIxMi4xMDYiIHI9IjEuNzM4IiBmaWxsPSJ1cmwoI2E2MmE5Y2FkLWIxNzMtNDc4NS1iYTgxLThlZTMwZDRkYzZlYikiIC8+PC9nPjwvZz48L3N2Zz4=;">
+          <mxGeometry x="500" y="250" width="46" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="access-heading" parent="1" vertex="1" value="Private endpoint" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=19;fontStyle=1;fontColor=#112F4D;align=center;verticalAlign=middle;">
+          <mxGeometry x="399" y="296" width="248" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="access-note" parent="1" vertex="1" value="Endpoint subnet" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontStyle=0;fontColor=#365671;align=center;verticalAlign=middle;">
+          <mxGeometry x="399" y="324" width="248" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="service-icon" parent="1" vertex="1" value="" style="shape=image;aspect=fixed;imageAspect=1;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE4IDE4Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJhM2Q0NDI4LTI3M2ItNDdkMi04MGFjLTUzNjcxMDE5Yjc5NSIgeDE9Ii0xMjY3LjIzIiB5MT0iMy4wNyIgeDI9Ii0xMjY3LjUyIiB5Mj0iMTQuNjQiIGdyYWRpZW50VHJhbnNmb3JtPSJtYXRyaXgoLTEsIDAsIDAsIDEsIC0xMjU2LjEzLCAwKSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzMyZDRmNSIgLz48c3RvcCBvZmZzZXQ9IjAuMjMiIHN0b3AtY29sb3I9IiMzMWQwZjEiIC8+PHN0b3Agb2Zmc2V0PSIwLjQ2IiBzdG9wLWNvbG9yPSIjMmNjM2U2IiAvPjxzdG9wIG9mZnNldD0iMC43IiBzdG9wLWNvbG9yPSIjMjVhZmQ0IiAvPjxzdG9wIG9mZnNldD0iMC45NCIgc3RvcC1jb2xvcj0iIzFjOTJiYSIgLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxOThhYjMiIC8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PGcgaWQ9ImJjZTgzYzI1LTlhZmUtNGMwMS1iMGIwLTQzMTJjY2FjYjBjOCI+PGc+PHBhdGggZD0iTTE3LjI4LDMuOWgtLjkxYTQuMTYsNC4xNiwwLDAsMC0uNTUsMCwuNjguNjgsMCwwLDEtLjU5LTFsLjM5LS43YTEuODMsMS44MywwLDAsMC0uNTEtLjI5bC0uOTMsMS42NmEuNy43LDAsMCwxLS42LjM1aC0uODNhLjY2LjY2LDAsMCwwLS4zMi4wOGgwTDEwLjg2LDVhLjI1LjI1LDAsMCwxLS4xNiwwSDUuMjdBLjI5LjI5LDAsMCwwLDUsNS4zMnY0LjgybC0xLjc1LjU0LjEzLjU2TDUsMTFWMTMuOWEuMjkuMjksMCwwLDAsLjI5LjI5aDkuMzdsMS4xNSwxLjQ5LjQ5LS4zMS0uNjgtMS4xOGgxLjY4YS4yOS4yOSwwLDAsMCwuMy0uMjlWNC4yQS4zLjMsMCwwLDAsMTcuMjgsMy45WiIgZmlsbD0iIzAwNWJhMSIgLz48Y2lyY2xlIGN4PSIxNS44OCIgY3k9IjEuMDgiIHI9IjEuMDkiIGZpbGw9IiM1MGU1ZmYiIC8+PGNpcmNsZSBjeD0iMTYuNTgiIGN5PSIxNi41OSIgcj0iMS40MiIgZmlsbD0iIzUwZTVmZiIgLz48Y2lyY2xlIGN4PSIxLjc3IiBjeT0iMTEuNDQiIHI9IjEuNzciIGZpbGw9IiM1MGU1ZmYiIC8+PGc+PHBhdGggZD0iTTE1LjE3LDQuNzVsLTYuOTEtMUg4LjEyYTEsMSwwLDAsMC0xLC44N0w2Ljg2LDYuMzFIMTZMMTYsNS45QTEsMSwwLDAsMCwxNS4xNyw0Ljc1WiIgZmlsbD0iIzAwNzhkNCIgLz48cGF0aCBkPSJNMTUuMSw1LjE4bC02LjktMUg4LjExYS41OC41OCwwLDAsMC0uNTcuNUw3LjMsNi4zMWg4LjIybC4wNy0uNDdBLjU4LjU4LDAsMCwwLDE1LjEsNS4xOFoiIGZpbGw9IiNmZmYiIC8+PC9nPjxwYXRoIGQ9Ik01LjI2LDVoNi4wNWEuMzMuMzMsMCwwLDEsLjIxLjA5bDEsMWEuMjkuMjksMCwwLDAsLjIxLjA5aDQuNmEuMy4zLDAsMCwxLC4zLjI5VjEzLjlhLjMuMywwLDAsMS0uMy4yOWgtMTJBLjI5LjI5LDAsMCwxLDUsMTMuOVY1LjMyQS4zLjMsMCwwLDEsNS4yNiw1WiIgZmlsbD0idXJsKCNiYTNkNDQyOC0yNzNiLTQ3ZDItODBhYy01MzY3MTAxOWI3OTUpIiAvPjwvZz48L2c+PC9zdmc+;">
+          <mxGeometry x="866" y="249" width="46" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="svc-name" parent="1" vertex="1" value="Azure Files" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=19;fontStyle=1;fontColor=#112F4D;align=center;verticalAlign=middle;">
+          <mxGeometry x="774" y="296" width="230" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="svc-profile" parent="1" vertex="1" value="Standard ZRS  /  SMB 3.1.1" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontStyle=0;fontColor=#365671;align=center;verticalAlign=middle;">
+          <mxGeometry x="774" y="324" width="230" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="other-heading" parent="1" vertex="1" value="Protected copy" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#112F4D;align=center;verticalAlign=middle;">
+          <mxGeometry x="1150" y="261" width="166" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="other-caption" parent="1" vertex="1" value="External task" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontStyle=0;fontColor=#365671;align=center;verticalAlign=middle;">
+          <mxGeometry x="1151" y="300" width="164" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="dns" parent="1" vertex="1" value="" style="rounded=0;fillColor=#FFFFFF;strokeColor=#365671;strokeWidth=1;">
+          <mxGeometry x="64" y="451" width="212" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="dns-name" parent="1" vertex="1" value="Private DNS" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=17;fontStyle=1;fontColor=#112F4D;align=center;verticalAlign=middle;">
+          <mxGeometry x="66" y="456" width="208" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="dns-note" parent="1" vertex="1" value="Account host name" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontStyle=0;fontColor=#365671;align=center;verticalAlign=middle;">
+          <mxGeometry x="66" y="480" width="208" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="ingress" parent="1" vertex="1" value="Access boundary" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=17;fontStyle=1;fontColor=#112F4D;align=center;verticalAlign=middle;">
+          <mxGeometry x="396" y="450" width="254" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="boundary" parent="1" vertex="1" value="Public access disabled" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=16;fontStyle=0;fontColor=#365671;align=center;verticalAlign=middle;">
+          <mxGeometry x="380" y="478" width="286" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="monitor" parent="1" vertex="1" value="" style="rounded=0;fillColor=#FFFFFF;strokeColor=#365671;strokeWidth=1;">
+          <mxGeometry x="772" y="451" width="234" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="monitor-icon" parent="1" vertex="1" value="" style="shape=image;aspect=fixed;imageAspect=1;image=data:image/svg+xml,PHN2ZyBpZD0iYjM4OGU5NDQtNTUwOS00OWM5LTg0ZDctZjM4YmZmYTk5NWIyIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE4IDE4Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImE5OTdlMjAzLTFkN2QtNGNiOS1iMTMxLTVkYzQ0ZTAyOWI0NiIgeDE9IjUuMjMiIHkxPSIxNy40NSIgeDI9IjUuMjMiIHkyPSI4LjA5IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMTk4OGQ5IiAvPjxzdG9wIG9mZnNldD0iMC45IiBzdG9wLWNvbG9yPSIjNTRhZWYwIiAvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJlMTIyZTlkOC1hZWU1LTRmMWEtYTYwZS1iMWVhZTM1NWRhYTUiIHgxPSIxMS41IiB5MT0iMTIuNDUiIHgyPSIxMS41IiB5Mj0iMC41NSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzE5OGFiMyIgLz48c3RvcCBvZmZzZXQ9IjAuMDEiIHN0b3AtY29sb3I9IiMxOThiYjQiIC8+PHN0b3Agb2Zmc2V0PSIwLjQ0IiBzdG9wLWNvbG9yPSIjMjdiMmQ3IiAvPjxzdG9wIG9mZnNldD0iMC43OSIgc3RvcC1jb2xvcj0iIzJmY2JlZCIgLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMzMmQ0ZjUiIC8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHRpdGxlPkljb24tbWFuYWdlLTMwNzwvdGl0bGU+PHBhdGggZD0iTTUuNTksMTMuMTNIOS45MXY0LjMySDUuNTlaTTEuMTUsMTcuNDVINC44N1YxMy4xM0guNTV2My43MkEuNi42LDAsMCwwLDEuMTUsMTcuNDVabS0uNi01SDQuODdWOC4wOUguNTVaIiBmaWxsPSJ1cmwoI2E5OTdlMjAzLTFkN2QtNGNiOS1iMTMxLTVkYzQ0ZTAyOWI0NikiIC8+PHBhdGggZD0iTTExLjUuNTVhNS44OSw1Ljg5LDAsMCwxLDUuOTUsNiw1Ljg5LDUuODksMCwwLDEtNS45NSw1Ljk1SDUuNTVWNi41QTUuODksNS44OSwwLDAsMSwxMS41LjU1WiIgZmlsbC1ydWxlPSJldmVub2RkIiBmaWxsPSJ1cmwoI2UxMjJlOWQ4LWFlZTUtNGYxYS1hNjBlLWIxZWFlMzU1ZGFhNSkiIC8+PHJlY3QgeD0iNy41OSIgeT0iNS42NSIgd2lkdGg9IjEuMzYiIGhlaWdodD0iNC4wOCIgZmlsbD0iI2ZmZiIgLz48cmVjdCB4PSIxMC4zMSIgeT0iNy4wMSIgd2lkdGg9IjEuMzYiIGhlaWdodD0iMi43MiIgZmlsbD0iI2ZmZiIgLz48cmVjdCB4PSIxMy4wMyIgeT0iNC4yOSIgd2lkdGg9IjEuMzYiIGhlaWdodD0iNS40NCIgZmlsbD0iI2ZmZiIgLz48L3N2Zz4=;">
+          <mxGeometry x="782" y="458" width="46" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="monitor-name" parent="1" vertex="1" value="Log Analytics" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=17;fontStyle=1;fontColor=#112F4D;align=center;verticalAlign=middle;">
+          <mxGeometry x="834" y="457" width="165" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="monitor-desc" parent="1" vertex="1" value="External workspace" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontStyle=0;fontColor=#365671;align=center;verticalAlign=middle;">
+          <mxGeometry x="834" y="482" width="165" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="feature" parent="1" vertex="1" value="Profile" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=17;fontStyle=1;fontColor=#112F4D;align=center;verticalAlign=middle;">
+          <mxGeometry x="1021" y="451" width="300" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="feature-desc" parent="1" vertex="1" value="One share  /  Kerberos" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=16;fontStyle=0;fontColor=#365671;align=center;verticalAlign=middle;">
+          <mxGeometry x="1021" y="480" width="300" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="connect" parent="1" edge="1" source="client" target="access" style="exitX=1;exitY=0.5;entryX=0;entryY=0.5;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#112F4D;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="276" y="302" as="sourcePoint" />
+            <mxPoint x="397" y="302" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="connectlabel" parent="1" vertex="1" value="SMB 445" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontStyle=1;fontColor=#365671;align=center;verticalAlign=middle;">
+          <mxGeometry x="276" y="271" width="121" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="transport" parent="1" edge="1" source="access" target="workload" style="exitX=1;exitY=0.5;entryX=0;entryY=0.5;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#112F4D;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="649" y="302" as="sourcePoint" />
+            <mxPoint x="772" y="302" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="transportlabel" parent="1" vertex="1" value="Private Link" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontStyle=1;fontColor=#365671;align=center;verticalAlign=middle;">
+          <mxGeometry x="649" y="271" width="123" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="depend" parent="1" edge="1" source="workload" target="other" style="exitX=1;exitY=0.5;entryX=0;entryY=0.5;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#112F4D;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1006" y="302" as="sourcePoint" />
+            <mxPoint x="1149" y="302" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dependlabel" parent="1" vertex="1" value="Copy + ACLs" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontStyle=1;fontColor=#365671;align=center;verticalAlign=middle;">
+          <mxGeometry x="1006" y="271" width="143" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="resolve" parent="1" edge="1" source="client" target="dns" style="exitX=0.5;exitY=1;entryX=0.5;entryY=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#112F4D;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="170" y="363" as="sourcePoint" />
+            <mxPoint x="170" y="451" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="resolvelabel" parent="1" vertex="1" value="Resolve name" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontStyle=1;fontColor=#365671;align=left;verticalAlign=middle;">
+          <mxGeometry x="180" y="393" width="165" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="telemetry" parent="1" edge="1" source="workload" target="monitor" style="exitX=0.5;exitY=1;entryX=0.5;entryY=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#112F4D;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="889" y="363" as="sourcePoint" />
+            <mxPoint x="889" y="451" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="telemetrylabel" parent="1" vertex="1" value="File service logs" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=15;fontStyle=1;fontColor=#365671;align=left;verticalAlign=middle;">
+          <mxGeometry x="899" y="393" width="165" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" parent="1" vertex="1" value="Blue border  =  Terraform candidate      |      Grey border  =  Supplied service or task      |      Arrow  =  Request, action or data flow" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#365671;align=left;verticalAlign=middle;">
+          <mxGeometry x="40" y="551" width="1290" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="strip" parent="1" vertex="1" value="" style="rounded=0;fillColor=#112F4D;strokeColor=#112F4D;strokeWidth=1;">
+          <mxGeometry x="40" y="605" width="1300" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="status" parent="1" vertex="1" value="GUIDANCE     /     Azure tests not run" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#FFFFFF;align=left;verticalAlign=middle;">
+          <mxGeometry x="58" y="609" width="585" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="related" parent="1" vertex="1" value="Pattern and decisions     /     files-standard" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=16;fontStyle=0;fontColor=#FFFFFF;align=right;verticalAlign=middle;" link="../patterns/data/files-standard.md">
+          <mxGeometry x="690" y="609" width="628" height="38" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

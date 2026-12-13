@@ -147,6 +147,66 @@ services:
       opa: infra/policy-as-code/opa/acr/GR_003.rego
       opa_test: infra/policy-as-code/opa/acr/acr_test.rego
       azure_policy: infra/policy-as-code/azure-policy/acr/GR-003-acr-tags.json
+  networking/azure-firewall:
+    GR-001:
+      status: none
+      gaps: No policy verifies the firewall subnet, address, policy binding or effective traffic path.
+    GR-002:
+      status: none
+      gaps: Verify application transport separately. This firewall profile supplies no TLS inspection.
+    GR-003:
+      status: none
+      gaps: Terraform checks tag inputs. No dedicated policy verifies the tags or approved values.
+  networking/firewall-policy:
+    GR-001:
+      status: none
+      gaps: No policy checks rule collections, enforcement or traffic. Threat intelligence alone does not grant or verify access.
+    GR-002:
+      status: none
+      gaps: No policy checks application encryption or transport requirements.
+    GR-003:
+      status: none
+      gaps: Terraform checks tag inputs. No dedicated policy verifies the tags or approved values.
+  networking/network-security-group:
+    GR-001:
+      status: none
+      gaps: No policy compares the planned rules with authorised flows or checks effective access after association.
+    GR-002:
+      status: none
+      gaps: Filtering by address and port cannot verify encrypted transport.
+    GR-003:
+      status: none
+      gaps: Terraform checks tag inputs. No dedicated policy verifies the tags or approved values.
+  networking/private-endpoint:
+    GR-001:
+      status: none
+      gaps: No policy checks target authorisation, approval, DNS records, client routes or public access on the registry.
+    GR-002:
+      status: none
+      gaps: Check the registry TLS settings and the actual client connection separately.
+    GR-003:
+      status: none
+      gaps: Terraform checks tag inputs. No dedicated policy verifies the tags or approved values.
+  networking/route-table:
+    GR-001:
+      status: none
+      gaps: No policy checks table associations, effective paths, forwarding or bypass routes.
+    GR-002:
+      status: none
+      gaps: Routing cannot verify the transport protocol or encryption.
+    GR-003:
+      status: none
+      gaps: Terraform checks tag inputs. No dedicated policy verifies the tags or approved values.
+  networking/private-dns-zone:
+    GR-001:
+      status: none
+      gaps: The module links named networks only. No policy verifies link ownership, the endpoint, forwarding or the client path.
+    GR-002:
+      status: none
+      gaps: Resolution cannot establish encrypted transport. Check the target service and each client separately.
+    GR-003:
+      status: none
+      gaps: Terraform validates four tag values and passes tags to both resources. No dedicated policy checks the zone, links or approved values.
   networking/virtual-network:
     GR-001:
       status: partial
@@ -232,3 +292,153 @@ services:
       opa: infra/policy-as-code/opa/managed-identity/GR_003.rego
       opa_test: infra/policy-as-code/opa/managed-identity/GR_003_test.rego
       azure_policy: infra/policy-as-code/azure-policy/managed-identity/GR-003-managed-identity-tags.json
+  ai/ai-search:
+    GR-001:
+      status: partial
+      checks: Explicitly disabled public network access for Azure AI Search (azurerm_search_service).
+      gaps: Private endpoint creation, DNS, trusted service bypass, egress, reachability and AzAPI changes. Azure alias and assignment unverified.
+      checkov: infra/policy-as-code/checkov/ai-search/checks/GR_001_aisearch_network.py
+      opa: infra/policy-as-code/opa/ai-search/GR_001.rego
+      opa_test: infra/policy-as-code/opa/ai-search/GR_001_test.rego
+      azure_policy: infra/policy-as-code/azure-policy/ai-search/GR-001-ai-search-public-access.json
+    GR-002:
+      status: none
+      gaps: No service-specific encryption, key or TLS guardrail checks.
+    GR-003:
+      status: none
+      gaps: Terraform validates tag inputs. No service-specific Checkov, OPA or Azure Policy controls check cost allocation.
+  ai/microsoft-foundry:
+    GR-001:
+      status: partial
+      checks: Explicitly disabled public network access for Foundry AIServices account (azurerm_cognitive_account). Plans with unresolved account kind fail.
+      gaps: Private endpoint creation, DNS, trusted service bypass, egress, reachability and AzAPI changes. Azure alias and assignment unverified. Azure rule targets explicit AIServices kind only.
+      checkov: infra/policy-as-code/checkov/microsoft-foundry/checks/GR_001_foundry_network.py
+      opa: infra/policy-as-code/opa/microsoft-foundry/GR_001.rego
+      opa_test: infra/policy-as-code/opa/microsoft-foundry/GR_001_test.rego
+      azure_policy: infra/policy-as-code/azure-policy/microsoft-foundry/GR-001-microsoft-foundry-public-access.json
+    GR-002:
+      status: none
+      gaps: No service-specific encryption, key or TLS guardrail checks.
+    GR-003:
+      status: none
+      gaps: Terraform validates tag inputs. No service-specific Checkov, OPA or Azure Policy controls check cost allocation.
+  networking/hybrid-connectivity:
+    GR-001:
+      status: none
+      gaps: No matching Checkov, OPA or Azure Policy check. Subnet isolation, traffic rules, IP attributes and all active peer paths.
+    GR-002:
+      status: none
+      gaps: No matching Checkov, OPA or Azure Policy check. Negotiated encryption, key handling and rotation are external.
+    GR-003:
+      status: none
+      gaps: No matching Checkov, OPA or Azure Policy check. Gateway tag values, IP allocation and provider charges.
+  networking/edge-traffic-management:
+    GR-001:
+      status: none
+      gaps: No matching Checkov, OPA or Azure Policy check. Direct access, endpoint ownership and target-origin protection.
+    GR-002:
+      status: none
+      gaps: No matching Checkov, OPA or Azure Policy check. Probe settings cannot prove client certificate or transport validation.
+    GR-003:
+      status: none
+      gaps: No matching Checkov, OPA or Azure Policy check. Profile tags, endpoint attribution and external site costs.
+  compute/virtual-desktop:
+    GR-001:
+      status: none
+      gaps: No matching Checkov, OPA or Azure Policy check. Pool and workspace settings, endpoint approval and VM connectivity.
+    GR-002:
+      status: none
+      gaps: No matching Checkov, OPA or Azure Policy check. Host disks, profile encryption and session transport.
+    GR-003:
+      status: none
+      gaps: No matching Checkov, OPA or Azure Policy check. Pool, workspace and group tags, host and licence allocation.
+  ai/ai-gateway:
+    GR-001:
+      status: none
+      gaps: No matching Checkov, OPA or Azure Policy check. APIM ingress, private backend access and direct consumer denial.
+    GR-002:
+      status: none
+      gaps: No matching Checkov, OPA or Azure Policy check. Effective policy inheritance, TLS, identity and logging.
+    GR-003:
+      status: none
+      gaps: No matching Checkov, OPA or Azure Policy check. No tags on the policy. Reconcile parent costs by API and consumer.
+  compute/virtual-machines:
+    GR-001:
+      status: none
+      gaps: Private interface, routes, NAT and effective access need verification. No aligned Checkov, OPA and Azure Policy suite.
+    GR-002:
+      status: none
+      gaps: Host encryption has a separate VM-STD-003 probe. Check guest transport and disks. No aligned Checkov, OPA and Azure Policy suite.
+    GR-003:
+      status: none
+      gaps: Verify approved tag values on the VM, interface and disk at creation. No aligned Checkov, OPA and Azure Policy suite.
+  compute/vm-scale-sets:
+    GR-001:
+      status: none
+      gaps: Check effective rules, egress and instance network settings. No aligned Checkov, OPA and Azure Policy suite.
+    GR-002:
+      status: none
+      gaps: Host encryption has a separate VMSS-STD-006 probe. Inspect actual workers and transports. No aligned Checkov, OPA and Azure Policy suite.
+    GR-003:
+      status: none
+      gaps: Verify effective tags on new workers, interfaces and disks. No aligned Checkov, OPA and Azure Policy suite.
+  containers/container-instances:
+    GR-001:
+      status: none
+      gaps: ACI-STD-004 checks the private address type only. Verify delegation, NAT, registry exception and access. No aligned Checkov, OPA and Azure Policy suite.
+    GR-002:
+      status: none
+      gaps: Check image pull and application TLS with real endpoints. No aligned Checkov, OPA and Azure Policy suite.
+    GR-003:
+      status: none
+      gaps: Compare group tags with the approved catalogue and map external costs. No aligned Checkov, OPA and Azure Policy suite.
+  management/backup:
+    GR-001:
+      status: none
+      gaps: Verify effective vault and recovery paths. No aligned Checkov, OPA and Azure Policy suite.
+    GR-002:
+      status: none
+      gaps: Verify vault, staging and disk encryption and restore access. No aligned Checkov, OPA and Azure Policy suite.
+    GR-003:
+      status: none
+      gaps: No tag argument on the two bindings. Attribute cost through verified vault, source, snapshot and restore records. No aligned Checkov, OPA and Azure Policy suite.
+  containers/container-apps:
+    GR-001:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Test the private endpoint, name resolution, ingress denial and outbound paths.
+    GR-002:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Read back both peer settings and test encrypted ingress and caller authentication.
+    GR-003:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Check the four approved values on the environment, application and endpoint.
+  data/azure-sql:
+    GR-001:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Verify the server network flag, firewall rules, endpoint, DNS and denied access.
+    GR-002:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Verify client certificate checks, negotiated TLS and database encryption after restore.
+    GR-003:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Check tags on the server, database and endpoint against approved values.
+  data/azure-files:
+    GR-001:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Blob controls inspect account public access. Check the file endpoint, DNS and mount denial separately.
+    GR-002:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Blob controls inspect account TLS and secure transfer. Check negotiated SMB encryption on the client.
+    GR-003:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Blob controls inspect account tags. Check the file endpoint, approved values and child cost allocation separately.
+  integration/api-management:
+    GR-001:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Check gateway isolation, required management paths and backend reachability separately.
+    GR-002:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Inspect effective policy, backend name and certificate checks, protocols and ciphers.
+    GR-003:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Check the service tags and attribute shared costs to consumers.

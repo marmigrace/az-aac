@@ -1,0 +1,17 @@
+document: architecture/standards/database-watcher.md
+claims:
+  - id: C1
+    claim: "Retirement date is April 30 2027."
+    url: "https://learn.microsoft.com/en-us/azure/azure-sql/database-watcher-overview"
+    quote: "Database watcher retires on April 30, 2027"
+  - id: C2
+    claim: "New watchers and edits to existing ones are blocked."
+    url: "https://learn.microsoft.com/en-us/azure/azure-sql/database-watcher-overview"
+    quote: "you can't create new watcher resources or edit existing ones"
+  - id: C3
+    claim: "Existing alert rules are not removed automatically."
+    url: "https://learn.microsoft.com/en-us/azure/azure-sql/database-watcher-overview"
+    quote: "Existing alert rules aren't automatically deleted."
+unverified:
+  - "Verify the current lifecycle notice at migration, successor monitoring coverage, exact alert dependencies, export and retention controls. Do not attempt edits to a frozen watcher."
+  - "Full applicable Microsoft service-guide and security-baseline review, precise control applicability, live quotation check and independent review remain open. No runtime proof established."

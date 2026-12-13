@@ -1,0 +1,777 @@
+version: 1
+checked_on: '2026-12-13'
+frameworks:
+  csf: {publisher: NIST, title: Cybersecurity Framework, version: '2.0'}
+  sp: {publisher: NIST, title: SP 800-53, version: Rev. 5, release: 5.2.0}
+  mcsb: {publisher: Microsoft, title: Microsoft cloud security benchmark, version: v1}
+controls:
+  PR.IR-01:
+    framework: csf
+    source: &csf https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf
+    section: Appendix A, Protect, PR.IR-01
+  PR.AA-05:
+    framework: csf
+    source: *csf
+    section: Appendix A, Protect, PR.AA-05
+  PR.PS-04:
+    framework: csf
+    source: *csf
+    section: Appendix A, Protect, PR.PS-04
+  SC-7:
+    framework: sp
+    source: &sp https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-53r5.pdf
+    section: Chapter 3, SC-7(a), boundary communications
+  AC-2:
+    framework: sp
+    source: *sp
+    section: Chapter 3, AC-2(f), account lifecycle
+  AC-3:
+    framework: sp
+    source: *sp
+    section: Chapter 3, AC-3, access enforcement
+  AU-12:
+    framework: sp
+    source: *sp
+    section: Chapter 3, AU-12(c), event types from AU-2(c) and content from AU-3
+  SC-8:
+    framework: sp
+    source: *sp
+    section: Chapter 3, SC-8, transmission confidentiality and integrity
+  NS-2:
+    framework: mcsb
+    source: https://learn.microsoft.com/security/benchmark/azure/mcsb-network-security
+    section: NS-2, Azure guidance on private access and public restrictions
+  IM-1:
+    framework: mcsb
+    source: https://learn.microsoft.com/security/benchmark/azure/mcsb-identity-management
+    section: IM-1, Azure guidance on central authentication
+  LT-5:
+    framework: mcsb
+    source: https://learn.microsoft.com/security/benchmark/azure/mcsb-logging-threat-detection
+    section: LT-5, central storage and analysis
+# Candidate references for the guide and policy handover. No source decisions.
+references:
+  - source: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    section: Planning note on release 5.2.0
+  - source: https://csrc.nist.gov/Projects/ssdf/publications
+    section: Publication status for SP 800-218
+  - source: https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-218.pdf
+    section: Table 1, PS.2.1
+  - source: https://www.cisecurity.org/controls/v8-1
+    section: CIS Critical Security Controls v8.1
+  - source: https://learn.microsoft.com/security/benchmark/azure/overview-mcsb-v1
+    section: Microsoft cloud security benchmark v1
+  - source: https://learn.microsoft.com/security/benchmark/azure/overview
+    section: Microsoft cloud security benchmark v2 preview
+  - source: https://learn.microsoft.com/azure/governance/policy/samples/nist-sp-800-53-r5
+    section: Important, limits on assessment
+  - source: https://learn.microsoft.com/azure/governance/policy/samples/built-in-initiatives
+    section: Regulatory Compliance for NIST and Security Center for Microsoft cloud security benchmark
+  - source: https://learn.microsoft.com/azure/container-registry/policy-reference
+    section: Registry built-ins and linked definitions
+  - source: https://learn.microsoft.com/azure/container-registry/container-registry-private-endpoints
+    section: Registry and data endpoints
+  - source: https://learn.microsoft.com/en-us/azure/azure-monitor/reference/supported-logs/microsoft-containerregistry-registries-logs
+    section: Login and repository events
+  - source: https://learn.microsoft.com/azure/key-vault/general/migrate-api-version
+    section: Audit log destination and table
+  - source: https://learn.microsoft.com/azure/storage/common/shared-key-authorization-prevent
+    section: Effect on shared access signatures
+  - source: https://learn.microsoft.com/azure/storage/blobs/anonymous-read-access-prevent
+    section: Account setting and anonymous reads
+mappings:
+  - requirement: ACR-STD-003
+    aspect: public-access
+    objective: Disable the public network path to the registry.
+    conditions: Default off. An approved selected-IP exception needs a policy skip, which the scanner rejects.
+      Treat this service as a managed boundary only if the owner identifies it.
+    implementation:
+      detail: public_network_access_enabled = false.
+      path: infra/terraform/modules/containers/container-registry/main.tf
+    assessment:
+      method: guardrail
+      provider: azurerm
+      resource: azurerm_container_registry
+      detail: Checkov and OPA inspect the public flag alone. The Azure definition defaults to Audit.
+      check: GR-001
+    live:
+      status: historical
+      record: infra/tests/azure/container-registry/evidence-2026-12-11.md
+      observation: The test kit reported this flag disabled in one run.
+    owner: Network operator
+    remaining: Retest denied public traffic. Review bypasses, approved flows, monitoring and expiry. Test private
+      access separately.
+    review: pending-human
+    links:
+      PR.IR-01:
+        contribution: partial
+        rationale: Removing the public registry route narrows unauthorised network access.
+      SC-7:
+        contribution: partial
+        rationale: The flag controls one external registry interface. It does not monitor communications.
+      NS-2:
+        contribution: partial
+        rationale: Disabling public access implements the stricter of the public access options.
+  - requirement: ACR-STD-002
+    aspect: endpoint
+    objective: Connect an approved private endpoint to the intended registry.
+    conditions: Use Premium and confirm a manual connection request separately.
+    implementation:
+      detail: Reusable module only. The registry example has no endpoint.
+      path: infra/terraform/modules/networking/private-endpoint/main.tf
+    assessment:
+      method: mock
+      provider: azurerm
+      resource: azurerm_private_endpoint
+      detail: Mock inputs cover the connection request only. No pilot binding.
+      proof: infra/terraform/modules/networking/private-endpoint/tests/baseline.tftest.hcl
+    live:
+      status: unverified
+      observation: No live result credited for this aspect.
+    owner: Network operator
+    remaining: Match the resource, subresource, subnet, address and approval. Remove stale connections. Check
+      public paths independently.
+    review: pending-human
+    links:
+      NS-2:
+        contribution: partial
+        rationale: An approved endpoint implements the private access option for the registry.
+      SC-7:
+        contribution: rejected
+        rationale: An endpoint alone leaves bypasses and boundary traffic controls unknown.
+  - requirement: ACR-REQ-012
+    aspect: dns
+    objective: Resolve the registry names to the intended private addresses.
+    conditions: Check the registry and all data names from build, release and runtime networks.
+    implementation:
+      detail: The separate module accepts a private zone. No registry binding.
+      path: infra/terraform/modules/networking/private-endpoint/main.tf
+    assessment:
+      method: mock
+      provider: azurerm
+      resource: azurerm_private_endpoint
+      detail: A zone reference in a mocked test cannot exercise a resolver.
+      proof: infra/terraform/modules/networking/private-endpoint/tests/baseline.tftest.hcl
+    live:
+      status: unverified
+      observation: No live result credited for this aspect.
+    owner: Network operator
+    remaining: Compare authoritative records and client answers with the approved endpoint addresses. Check split
+      DNS and unexpected public fallback.
+    review: pending-human
+    links:
+      NS-2:
+        contribution: rejected
+        rationale: A name resolution result alone cannot establish a private connection.
+      PR.IR-01:
+        contribution: rejected
+        rationale: DNS answers do not restrict who can reach the service.
+  - requirement: ACR-STD-002
+    aspect: reachability
+    objective: Use the private path from an authorised registry client.
+    conditions: Use the same authorised identity for the allowed and excluded networks to isolate routing.
+    implementation:
+      detail: The adopter supplies clients and routing.
+    assessment:
+      method: none
+      provider: none
+      resource: none
+      detail: No end-to-end client assertion in the plan checks.
+    live:
+      status: unverified
+      observation: No live result credited for this aspect.
+    owner: Network operator
+    remaining: Capture the destination address, operation, path and corresponding denial from an excluded network.
+      Rule out identity errors.
+    review: pending-human
+    links:
+      SC-7:
+        contribution: rejected
+        rationale: A successful connection does not demonstrate control of other interfaces.
+      PR.IR-01:
+        contribution: rejected
+        rationale: A positive client test alone cannot establish exclusion of unauthorised traffic.
+  - requirement: KV-STD-002
+    aspect: public-access
+    objective: Disable the public network path to the vault.
+    conditions: Default off. Record any approved firewall or network security perimeter exception separately.
+      Treat this service as a managed boundary only if the owner identifies it.
+    implementation:
+      detail: "Microsoft.KeyVault/vaults with an API version, body.properties.publicNetworkAccess = Disabled."
+      path: infra/terraform/modules/security/key-vault/main.tf
+    assessment:
+      method: guardrail
+      provider: azapi
+      resource: azapi_resource
+      detail: Checkov and OPA inspect the public flag alone. Coverage records GR-001 despite an empty checked_by
+        field.
+      check: GR-001
+    live:
+      status: historical
+      record: infra/tests/azure/key-vault/evidence-2026-12-11.md
+      observation: The test kit reported this flag disabled in one run.
+    owner: Network operator
+    remaining: Retest denied public traffic. Review bypasses, approved flows, monitoring and expiry. Test private
+      access separately.
+    review: pending-human
+    links:
+      PR.IR-01:
+        contribution: partial
+        rationale: Removing the public vault route narrows unauthorised network access.
+      SC-7:
+        contribution: partial
+        rationale: The flag controls one external vault interface. It does not monitor communications.
+      NS-2:
+        contribution: partial
+        rationale: Disabling public access implements the stricter of the public access options.
+  - requirement: KV-STD-002
+    aspect: endpoint
+    objective: Connect an approved private endpoint to the intended vault.
+    conditions: Use the private endpoint by default. Record any approved firewall or network security perimeter exception separately.
+    implementation:
+      detail: The vault module passes an endpoint map to the pinned Azure Verified Module.
+      path: infra/terraform/modules/security/key-vault/main.tf
+    assessment:
+      method: mock
+      provider: azapi
+      resource: azapi_resource
+      detail: Mock assertions inspect the subnet and subresource. No approval check.
+      proof: infra/terraform/modules/security/key-vault/tests/baseline.tftest.hcl
+    live:
+      status: historical
+      record: infra/tests/azure/key-vault/evidence-2026-12-11.md
+      observation: The vault kit reported an approved connection in one run.
+    owner: Network operator
+    remaining: Match the resource, subresource, subnet, address and approval. Remove stale connections. Check
+      public paths independently.
+    review: pending-human
+    links:
+      NS-2:
+        contribution: partial
+        rationale: An approved endpoint implements the private access option for the vault.
+      SC-7:
+        contribution: rejected
+        rationale: An endpoint alone leaves bypasses and boundary traffic controls unknown.
+  - requirement: KV-STD-002
+    aspect: dns
+    objective: Resolve the vault names to the intended private addresses.
+    conditions: Check every intended client resolver, including forwarded queries.
+    implementation:
+      detail: The endpoint has a zone group with an input zone ID.
+      path: infra/terraform/modules/security/key-vault/main.tf
+    assessment:
+      method: mock
+      provider: azapi
+      resource: azapi_resource
+      detail: A zone reference in a mocked test cannot exercise a resolver.
+      proof: infra/terraform/modules/security/key-vault/tests/baseline.tftest.hcl
+    live:
+      status: unverified
+      observation: No live result credited for this aspect.
+    owner: Network operator
+    remaining: Compare authoritative records and client answers with the approved endpoint addresses. Check split
+      DNS and unexpected public fallback.
+    review: pending-human
+    links:
+      NS-2:
+        contribution: rejected
+        rationale: A name resolution result alone cannot establish a private connection.
+      PR.IR-01:
+        contribution: rejected
+        rationale: DNS answers do not restrict who can reach the service.
+  - requirement: KV-STD-002
+    aspect: reachability
+    objective: Use the private path from an authorised vault client.
+    conditions: Use the same authorised identity for the allowed and excluded networks to isolate routing.
+    implementation:
+      detail: The adopter supplies clients and routing.
+    assessment:
+      method: none
+      provider: none
+      resource: none
+      detail: No end-to-end client assertion in the plan checks.
+    live:
+      status: unverified
+      observation: No live result credited for this aspect.
+    owner: Network operator
+    remaining: Capture the destination address, operation, path and corresponding denial from an excluded network.
+      Rule out identity errors.
+    review: pending-human
+    links:
+      SC-7:
+        contribution: rejected
+        rationale: A successful connection does not demonstrate control of other interfaces.
+      PR.IR-01:
+        contribution: rejected
+        rationale: A positive client test alone cannot establish exclusion of unauthorised traffic.
+  - requirement: BLOB-STD-001
+    aspect: public-access
+    objective: Disable the public network path to the storage account.
+    conditions: Default off. Record approved outside client or trusted service exceptions separately. Treat this
+      service as a managed boundary only if the owner identifies it.
+    implementation:
+      detail: public_network_access_enabled = false.
+      path: infra/terraform/modules/data/blob-storage/main.tf
+    assessment:
+      method: guardrail
+      provider: azurerm
+      resource: azurerm_storage_account
+      detail: Checkov and OPA inspect the public flag alone. The Azure definition defaults to Audit.
+      check: GR-001
+    live:
+      status: unverified
+      observation: No live result credited for this aspect.
+    owner: Network operator
+    remaining: Retest denied public traffic. Review bypasses, approved flows, monitoring and expiry. Test private
+      access separately.
+    review: pending-human
+    links:
+      PR.IR-01:
+        contribution: partial
+        rationale: Removing the public storage account route narrows unauthorised network access.
+      SC-7:
+        contribution: partial
+        rationale: The flag controls one external storage account interface. It does not monitor communications.
+      NS-2:
+        contribution: partial
+        rationale: Disabling public access implements the stricter of the public access options.
+  - requirement: BLOB-STD-001
+    aspect: endpoint
+    objective: Connect an approved private endpoint to the intended storage account.
+    conditions: Use the private endpoint by default. Record approved outside client or trusted service exceptions separately.
+    implementation:
+      detail: The endpoint targets the blob subresource on this account.
+      path: infra/terraform/modules/data/blob-storage/main.tf
+    assessment:
+      method: mock
+      provider: azurerm
+      resource: azurerm_private_endpoint
+      detail: Mock assertions inspect the subnet and subresource. No approval check.
+      proof: infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl
+    live:
+      status: unverified
+      observation: No live result credited for this aspect.
+    owner: Network operator
+    remaining: Match the resource, subresource, subnet, address and approval. Remove stale connections. Check
+      public paths independently.
+    review: pending-human
+    links:
+      NS-2:
+        contribution: partial
+        rationale: An approved endpoint implements the private access option for the storage account.
+      SC-7:
+        contribution: rejected
+        rationale: An endpoint alone leaves bypasses and boundary traffic controls unknown.
+  - requirement: BLOB-STD-001
+    aspect: dns
+    objective: Resolve the storage account names to the intended private addresses.
+    conditions: Check every intended client resolver, including forwarded queries.
+    implementation:
+      detail: The endpoint has a zone group with an input zone ID.
+      path: infra/terraform/modules/data/blob-storage/main.tf
+    assessment:
+      method: mock
+      provider: azurerm
+      resource: azurerm_private_endpoint
+      detail: A zone reference in a mocked test cannot exercise a resolver.
+      proof: infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl
+    live:
+      status: unverified
+      observation: No live result credited for this aspect.
+    owner: Network operator
+    remaining: Compare authoritative records and client answers with the approved endpoint addresses. Check split
+      DNS and unexpected public fallback.
+    review: pending-human
+    links:
+      NS-2:
+        contribution: rejected
+        rationale: A name resolution result alone cannot establish a private connection.
+      PR.IR-01:
+        contribution: rejected
+        rationale: DNS answers do not restrict who can reach the service.
+  - requirement: BLOB-STD-001
+    aspect: reachability
+    objective: Use the private path from an authorised storage account client.
+    conditions: Use the same authorised identity for the allowed and excluded networks to isolate routing.
+    implementation:
+      detail: The adopter supplies clients and routing.
+    assessment:
+      method: none
+      provider: none
+      resource: none
+      detail: No end-to-end client assertion in the plan checks.
+    live:
+      status: unverified
+      observation: No live result credited for this aspect.
+    owner: Network operator
+    remaining: Capture the destination address, operation, path and corresponding denial from an excluded network.
+      Rule out identity errors.
+    review: pending-human
+    links:
+      SC-7:
+        contribution: rejected
+        rationale: A successful connection does not demonstrate control of other interfaces.
+      PR.IR-01:
+        contribution: rejected
+        rationale: A positive client test alone cannot establish exclusion of unauthorised traffic.
+  - requirement: ACR-STD-004
+    aspect: local-admin
+    objective: Disable the shared registry administrator.
+    conditions: The account policy prohibits local administration and calls for centrally managed authentication.
+    implementation:
+      detail: admin_enabled = false.
+      path: infra/terraform/modules/containers/container-registry/main.tf
+    assessment:
+      method: guardrail
+      provider: azurerm
+      resource: azurerm_container_registry
+      detail: CKV_AAC_ACR_002 and OPA test the admin flag only. GR-002 is a historical identity mismatch.
+      check: GR-002
+    live:
+      status: historical
+      record: infra/tests/azure/container-registry/evidence-2026-12-11.md
+      observation: The kit read back a disabled admin flag.
+    owner: Identity administrator
+    remaining: Verify the effective flag, denied local login, permitted identity and scoped roles. Inventory
+      tokens and review account lifecycle records.
+    review: pending-human
+    links:
+      AC-2:
+        contribution: partial
+        rationale: Disabling this one account contributes to the disable action in the account lifecycle.
+      IM-1:
+        contribution: partial
+        rationale: Removing a local credential supports central authentication. Other credential paths remain.
+      SC-8:
+        contribution: rejected
+        rationale: The admin flag says nothing about transport encryption or integrity.
+      PR.AA-05:
+        contribution: rejected
+        rationale: The flag alone cannot show how remaining privileges are assigned and reviewed.
+  - requirement: ACR-STD-005
+    aspect: anonymous-pull
+    objective: Block pulls without authentication.
+    conditions: Apply the authenticated-read rule unless the owner approves an intentionally public registry.
+    implementation:
+      detail: anonymous_pull_enabled = false.
+      path: infra/terraform/modules/containers/container-registry/main.tf
+    assessment:
+      method: mock
+      provider: azurerm
+      resource: azurerm_container_registry
+      detail: Mock assertion only. The policy scanner omits this field.
+      proof: infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl
+    live:
+      status: historical
+      record: infra/tests/azure/container-registry/evidence-2026-12-11.md
+      observation: The kit reported anonymous access off and detected drift in this flag.
+    owner: Identity administrator
+    remaining: Use a reachable path and a known digest. Contrast anonymous denial with permitted and forbidden
+      authenticated pulls. Review role separation.
+    review: pending-human
+    links:
+      AC-3:
+        contribution: partial
+        rationale: The flag closes the unauthenticated read path under the access policy.
+      PR.AA-05:
+        contribution: partial
+        rationale: Enforces one restriction on who may pull. Role design and review remain open.
+      IM-1:
+        contribution: rejected
+        rationale: Requiring authentication does not choose a central identity provider.
+      AC-2:
+        contribution: rejected
+        rationale: An anonymous request has no managed account to disable.
+  - requirement: KV-STD-004
+    aspect: rbac
+    objective: Use Azure role-based access control for vault data.
+    conditions: The owner defines the authorised roles, scopes and separation of duties.
+    implementation:
+      detail: The wrapper disables legacy access policies.
+      path: infra/terraform/modules/security/key-vault/main.tf
+    assessment:
+      method: opa
+      provider: azapi
+      resource: azapi_resource
+      detail: "Microsoft.KeyVault/vaults with an API version, body.properties.enableRbacAuthorization must be true. OPA is the only policy engine here."
+      check: KV-STD-004
+      proof: infra/policy-as-code/opa/key-vault/KV_STD_004.rego
+    live:
+      status: historical
+      record: infra/tests/azure/key-vault/evidence-2026-12-11.md
+      observation: The kit reported RBAC enabled on one deployed test vault.
+    owner: Identity administrator
+    remaining: Check effective grants, inherited scope, conflicting duties, periodic reviews and allowed and
+      refused data operations.
+    review: pending-human
+    links:
+      AC-3:
+        contribution: partial
+        rationale: Selecting the enforcement mechanism enables checks against approved grants. No grants are
+          supplied.
+      PR.AA-05:
+        contribution: partial
+        rationale: The chosen authorisation model supports policy enforcement only with scoped assignments.
+      IM-1:
+        contribution: rejected
+        rationale: Authorisation mode does not establish central authentication.
+  - requirement: KV-STD-005
+    aspect: purge
+    objective: Keep purge protection enabled.
+    conditions: Decide any throwaway test exception before creation. The OPA rule still denies the opt-out.
+    implementation:
+      detail: The wrapper passes the purge protection input, which defaults to true.
+      path: infra/terraform/modules/security/key-vault/main.tf
+    assessment:
+      method: opa
+      provider: azapi
+      resource: azapi_resource
+      detail: "Microsoft.KeyVault/vaults with an API version, body.properties.enablePurgeProtection must be true. OPA is the only policy engine here."
+      check: KV-STD-005
+      proof: infra/policy-as-code/opa/key-vault/KV_STD_005.rego
+    live:
+      status: historical
+      record: infra/tests/azure/key-vault/evidence-2026-12-11.md
+      observation: The kit reported purge protection enabled on one deployed test vault.
+    owner: Recovery operator
+    remaining: Confirm effective protection, recovery window and access. Rehearse recovery and select a separately
+      reviewed recovery control.
+    review: pending-human
+    links:
+      AC-3:
+        contribution: rejected
+        rationale: A retention safeguard does not demonstrate enforcement of user grants.
+      SC-8:
+        contribution: rejected
+        rationale: Purge prevention does not protect a transmission.
+  - requirement: ACR-STD-006
+    aspect: diagnostics
+    objective: Route registry login and repository logs to the intended Log Analytics workspace.
+    conditions: Enable both categories on the registry. The destination must support central analysis.
+    implementation:
+      detail: The registry module and example omit diagnostic settings.
+    assessment:
+      method: none
+      provider: none
+      resource: none
+      detail: No registry diagnostic policy or module assertion.
+    live:
+      status: unverified
+      observation: No live result credited for this aspect.
+    owner: Monitoring operator
+    remaining: Read back the effective target, workspace, mode and categories. Assign ownership, access and retention.
+      Test event arrival independently.
+    review: pending-human
+    links:
+      LT-5:
+        contribution: partial
+        rationale: The route contributes to central collection if the operator uses the destination for analysis.
+      PR.PS-04:
+        contribution: partial
+        rationale: The route can make generated records available for monitoring. Availability remains untested
+          by configuration.
+      AU-12:
+        contribution: rejected
+        rationale: A destination alone cannot establish which events generated records or their content.
+  - requirement: ACR-STD-006
+    aspect: delivery
+    objective: Observe matching registry login and repository records in the destination.
+    conditions: Select auditable events, mandatory fields and an observation window before testing.
+    implementation:
+      detail: The operator generates a traceable event and queries the receiving workspace.
+    assessment:
+      method: none
+      provider: none
+      resource: none
+      detail: No offline test observes delivery. The historical kit query is separate.
+    live:
+      status: blocked
+      record: infra/tests/azure/container-registry/evidence-2026-12-12-diagnostics.md
+      observation: The network rejected login before authentication. No login row appeared. Delivery remains
+        inconclusive.
+    owner: Monitoring operator
+    remaining: Correlate event type, time, location, source, outcome and associated identities or objects. Check required content, delays, gaps and
+      reader access. Retest data operations.
+    review: pending-human
+    links:
+      PR.PS-04:
+        contribution: partial
+        rationale: A correlated sample demonstrates generation and availability for that event only.
+      AU-12:
+        contribution: partial
+        rationale: Only a selected event with verified AU-3 content contributes to generation under AU-12(c).
+          A row count is insufficient.
+      LT-5:
+        contribution: partial
+        rationale: Seeing a matching record at the central destination supports collection. Analysis and retention
+          still need evidence.
+  - requirement: KV-STD-011
+    aspect: diagnostics
+    objective: Route vault AuditEvent logs to the intended Log Analytics workspace.
+    conditions: Use Dedicated mode unless the owner retains an existing AzureDiagnostics setting. The destination
+      must support central analysis.
+    implementation:
+      detail: The example calls the diagnostic-setting module only when given a workspace.
+      path: infra/terraform/examples/key-vault/main.tf
+    assessment:
+      method: mock
+      provider: azurerm
+      resource: azurerm_monitor_diagnostic_setting
+      detail: Module mocks check the target, AuditEvent and Dedicated mode. The example tests conditional creation. No delivery assertion.
+      proof: infra/terraform/modules/management/diagnostic-setting/tests/baseline.tftest.hcl
+    live:
+      status: unverified
+      observation: No live result credited for this aspect.
+    owner: Monitoring operator
+    remaining: Read back the effective target, workspace, mode and categories. Assign ownership, access and retention.
+      Test event arrival independently.
+    review: pending-human
+    links:
+      LT-5:
+        contribution: partial
+        rationale: The route contributes to central collection if the operator uses the destination for analysis.
+      PR.PS-04:
+        contribution: partial
+        rationale: The route can make generated records available for monitoring. Availability remains untested
+          by configuration.
+      AU-12:
+        contribution: rejected
+        rationale: A destination alone cannot establish which events generated records or their content.
+  - requirement: KV-STD-011
+    aspect: delivery
+    objective: Observe matching vault AuditEvent records in the destination.
+    conditions: Select auditable events, mandatory fields and an observation window before testing.
+    implementation:
+      detail: The operator generates a traceable event and queries the receiving workspace.
+    assessment:
+      method: none
+      provider: none
+      resource: none
+      detail: No offline test observes delivery. The historical kit query is separate.
+    live:
+      status: historical
+      record: infra/tests/azure/key-vault/evidence-2026-12-11-diagnostics.md
+      observation: Step 5b reported 14 AZKVAuditLogs rows after a management update. The count includes setup
+        activity. No data-plane test.
+    owner: Monitoring operator
+    remaining: Correlate event type, time, location, source, outcome and associated identities or objects. Check required content, delays, gaps and
+      reader access. Retest data operations.
+    review: pending-human
+    links:
+      PR.PS-04:
+        contribution: partial
+        rationale: A correlated sample demonstrates generation and availability for that event only.
+      AU-12:
+        contribution: partial
+        rationale: Only a selected event with verified AU-3 content contributes to generation under AU-12(c).
+          A row count is insufficient.
+      LT-5:
+        contribution: partial
+        rationale: Seeing a matching record at the central destination supports collection. Analysis and retention
+          still need evidence.
+  - requirement: BLOB-STD-002
+    aspect: shared-key
+    objective: Disallow account Shared Key authorisation.
+    conditions: Only an approved, time-limited Shared Key exception can relax this requirement.
+    implementation:
+      detail: shared_access_key_enabled = false.
+      path: infra/terraform/modules/data/blob-storage/main.tf
+    assessment:
+      method: mock
+      provider: azurerm
+      resource: azurerm_storage_account
+      detail: Mock assertion only. The TLS check ignores this field.
+      proof: infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl
+    live:
+      status: unverified
+      observation: No live result credited for this aspect.
+    owner: Identity administrator
+    remaining: Test key-based denial and permitted Entra access. User delegation shared access signatures can still work. Review their expiry and scope.
+    review: pending-human
+    links:
+      IM-1:
+        contribution: partial
+        rationale: Disallowing Shared Key authorisation blocks one local credential path. The portal default cannot prove
+          client behaviour.
+      AC-3:
+        contribution: partial
+        rationale: Rejecting Shared Key enforces one forbidden authorisation path where the owner prohibits key
+          access.
+  - requirement: BLOB-STD-002
+    aspect: anonymous-read
+    objective: Prevent anonymous blob reads.
+    conditions: The Shared Key exception does not cover anonymous reads. Assess static website exposure separately.
+    implementation:
+      detail: allow_nested_items_to_be_public = false.
+      path: infra/terraform/modules/data/blob-storage/main.tf
+    assessment:
+      method: mock
+      provider: azurerm
+      resource: azurerm_storage_account
+      detail: Mock assertion only. The TLS check ignores this field.
+      proof: infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl
+    live:
+      status: unverified
+      observation: No live result credited for this aspect.
+    owner: Identity administrator
+    remaining: Test a known blob from a reachable client with and without authorisation. Review grants, public
+      content paths and exclusions.
+    review: pending-human
+    links:
+      AC-3:
+        contribution: partial
+        rationale: The account restriction implements the prohibition on unauthenticated blob reads.
+      PR.AA-05:
+        contribution: partial
+        rationale: It enforces one restriction on reads. Least privilege and review remain with the owner.
+      IM-1:
+        contribution: rejected
+        rationale: Blocking anonymous reads does not establish which identity system clients use.
+  - requirement: BLOB-STD-003
+    aspect: secure-transfer
+    objective: Require secure transfer for Blob requests.
+    conditions: Scope to supported Blob service paths and the protection properties the owner selects.
+    implementation:
+      detail: https_traffic_only_enabled = true.
+      path: infra/terraform/modules/data/blob-storage/main.tf
+    assessment:
+      method: guardrail
+      provider: azurerm
+      resource: azurerm_storage_account
+      detail: Both plan engines require explicit true.
+      check: GR-002
+    live:
+      status: unverified
+      observation: No live result credited for this aspect.
+    owner: Storage operator
+    remaining: Confirm the effective account setting. Test an allowed connection and rejection of plain HTTP.
+      Inspect negotiation, certificates and remaining paths.
+    review: pending-human
+    links:
+      SC-8:
+        contribution: partial
+        rationale: Requiring protected transfer supports confidentiality on the covered Blob path.
+  - requirement: BLOB-STD-003
+    aspect: tls-floor
+    objective: Set the minimum Transport Layer Security version to 1.2 or higher.
+    conditions: Scope to supported Blob service paths and the protection properties the owner selects.
+    implementation:
+      detail: min_tls_version = TLS1_2.
+      path: infra/terraform/modules/data/blob-storage/main.tf
+    assessment:
+      method: guardrail
+      provider: azurerm
+      resource: azurerm_storage_account
+      detail: Plan checks accept TLS1_2 or TLS1_3. The Azure definition uses a missing or less-than comparison.
+      check: GR-002
+    live:
+      status: unverified
+      observation: No live result credited for this aspect.
+    owner: Storage operator
+    remaining: Confirm the effective account setting. Test an allowed connection and rejection of older protocols.
+      Inspect negotiation, certificates and remaining paths.
+    review: pending-human
+    links:
+      SC-8:
+        contribution: partial
+        rationale: The protocol floor constrains the transport mechanism. SC-8 does not prescribe this version.

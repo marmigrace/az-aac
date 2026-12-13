@@ -1,0 +1,234 @@
+# Checked 2026-12-13. Sampled Microsoft Learn excerpts. Independent acceptance pending.
+document: docs/architecture/connectivity-desktop-ai/evidence-review.md
+claims:
+  - id: C1
+    claim: "The gateway size is available for Generation 2."
+    url: "https://learn.microsoft.com/en-us/azure/vpn-gateway/about-gateway-skus"
+    quote: "Generation2 VpnGw2AZ"
+  - id: C2
+    claim: "The creation example uses two active gateway instances."
+    url: "https://learn.microsoft.com/en-us/azure/vpn-gateway/create-routebased-vpn-gateway-portal"
+    quote: "Enable active-active mode"
+  - id: C3
+    claim: "The same example permits BGP off."
+    url: "https://learn.microsoft.com/en-us/azure/vpn-gateway/create-routebased-vpn-gateway-portal"
+    quote: "Configure BGP Select Disabled"
+  - id: C4
+    claim: "Use two static Standard addresses for active-active."
+    url: "https://learn.microsoft.com/en-us/azure/vpn-gateway/about-active-active-gateways"
+    quote: "Both must be Standard SKU public IP addresses that are assigned as Static"
+  - id: C5
+    claim: "Zone redundancy also requires compatible public addresses."
+    url: "https://learn.microsoft.com/en-us/azure/reliability/reliability-virtual-network-gateway"
+    quote: "configure them to be zone redundant"
+  - id: C6
+    claim: "This non-Basic gateway needs /27 or larger."
+    url: "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-vpn-gateway-settings"
+    quote: "all other SKUs require a gateway subnet of size /27 or larger"
+  - id: C7
+    claim: "Check subnet restrictions before attaching the gateway."
+    url: "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-vpn-gateway-settings"
+    quote: "network security groups (NSGs) on the gateway subnet"
+  - id: C8
+    claim: "A pair of tunnels can share one connection."
+    url: "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-highlyavailable"
+    quote: "Both VPN tunnels are actually part of the same connection"
+  - id: C9
+    claim: "Private circuits still need a separate encryption review."
+    url: "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-about-encryption"
+    quote: "By default, traffic over an ExpressRoute connection isn't encrypted."
+  - id: C10
+    claim: "Clients connect to the chosen application site."
+    url: "https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-how-it-works"
+    quote: "Clients connect to the selected endpoint directly"
+  - id: C11
+    claim: "Check whether each external site can accept internet traffic."
+    url: "https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-faqs"
+    quote: "a Traffic Manager endpoint can be any internet facing service"
+  - id: C12
+    claim: "A healthy HTTPS probe cannot prove certificate validity."
+    url: "https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-monitoring"
+    quote: "only checks that the certificate is present"
+  - id: C13
+    claim: "When every target fails, degraded targets can still be returned."
+    url: "https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-monitoring"
+    quote: "An exception is if all endpoints are degraded"
+  - id: C14
+    claim: "Recheck provider registration for Private Link on each subscription."
+    url: "https://learn.microsoft.com/en-us/azure/virtual-desktop/private-link-setup"
+    quote: "re-register the Microsoft.DesktopVirtualization resource provider"
+  - id: C15
+    claim: "Initial discovery retains a public path."
+    url: "https://learn.microsoft.com/en-us/azure/virtual-desktop/private-link-overview"
+    quote: "This workspace is always accessible from public routes"
+  - id: C16
+    claim: "The initial discovery endpoint has its own private zone."
+    url: "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns"
+    quote: "global privatelink-global.wvd.microsoft.com"
+  - id: C17
+    claim: "Explicitly check geographical or regional deployment scope."
+    url: "https://learn.microsoft.com/en-us/azure/virtual-desktop/deploy-azure-virtual-desktop"
+    quote: "Geographical is the default"
+  - id: C18
+    claim: "Pool and workspace scope must match."
+    url: "https://learn.microsoft.com/en-us/azure/virtual-desktop/deploy-azure-virtual-desktop"
+    quote: "Regional and geographical objects can't be mixed"
+  - id: C19
+    claim: "Draining stops admission of new sessions."
+    url: "https://learn.microsoft.com/en-us/azure/virtual-desktop/drain-mode"
+    quote: "it won't accept new user sessions"
+  - id: C20
+    claim: "The customer owns host recovery."
+    url: "https://learn.microsoft.com/en-us/azure/virtual-desktop/service-architecture-resilience"
+    quote: "You're responsible for creating and managing session hosts"
+  - id: C21
+    claim: "The project setup example uses an AIServices account on S0."
+    url: "https://learn.microsoft.com/en-us/azure/foundry/how-to/create-projects"
+    quote: "\"kind\": \"AIServices\", \"sku\": {\"name\": \"S0\",}, \"identity\": {\"type\": \"SystemAssigned\"}, \"properties\": { \"allowProjectManagement\": True"
+  - id: C22
+    claim: "The project is an account child."
+    url: "https://learn.microsoft.com/en-us/azure/templates/microsoft.cognitiveservices/accounts/projects"
+    quote: "Microsoft.CognitiveServices/accounts/projects"
+  - id: C23
+    claim: "A private endpoint connects to the account and projects."
+    url: "https://learn.microsoft.com/en-us/azure/foundry/how-to/configure-private-link"
+    quote: "a private connection to your Foundry account and projects using a private endpoint"
+  - id: C24
+    claim: "Review project grants separately from wider resource access."
+    url: "https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry"
+    quote: "Foundry User on Foundry project scope"
+  - id: C25
+    claim: "Standard permits processing within the designated geography."
+    url: "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types"
+    quote: "Standard Standard Within Azure geography Pay-per-token"
+  - id: C26
+    claim: "The data owner must account for abuse monitoring."
+    url: "https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/openai/data-privacy"
+    quote: "Models sold by Azure includes abuse monitoring features"
+  - id: C27
+    claim: "Check the subscription's eligibility and available model capacity."
+    url: "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/quotas-limits"
+    quote: "Evaluate quota-tier eligibility at the Azure subscription level"
+  - id: C28
+    claim: "NoAutoUpgrade requires migration before retirement."
+    url: "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirements"
+    quote: "deployment stops working at retirement"
+  - id: C29
+    claim: "Instant access permits inference without provisioning a deployment."
+    url: "https://learn.microsoft.com/en-us/azure/foundry/concepts/instant-models"
+    quote: "without creating or deleting deployments"
+  - id: C30
+    claim: "Test the Auto route separately."
+    url: "https://learn.microsoft.com/en-us/azure/foundry/concepts/instant-models"
+    quote: "Auto, which is model router without a deployment"
+  - id: C31
+    claim: "Check recovery eligibility immediately after deletion."
+    url: "https://learn.microsoft.com/en-us/azure/ai-services/recover-purge-resources"
+    quote: "The resource to be recovered must be deleted within the past 48 hours"
+  - id: C32
+    claim: "Purging prevents recovery."
+    url: "https://learn.microsoft.com/en-us/azure/ai-services/recover-purge-resources"
+    quote: "Purging permanently deletes a Foundry resource"
+  - id: C33
+    claim: "Check the minimum service tier for private endpoints."
+    url: "https://learn.microsoft.com/en-us/azure/search/service-create-private-endpoint"
+    quote: "You must select Basic or higher"
+  - id: C34
+    claim: "Test that a key-only request fails after disabling local authentication."
+    url: "https://learn.microsoft.com/en-us/azure/search/search-security-enable-roles"
+    quote: "refuse all data-related requests that pass an API key in the header"
+  - id: C35
+    claim: "Multiply the two dimensions to size dedicated capacity."
+    url: "https://learn.microsoft.com/en-us/azure/search/search-capacity-planning"
+    quote: "number of replicas multiplied by the number of partitions"
+  - id: C36
+    claim: "Check tier-specific unit limits before scaling."
+    url: "https://learn.microsoft.com/en-us/azure/search/search-capacity-planning"
+    quote: "36 search unit maximum per service"
+  - id: C37
+    claim: "Agreement eligibility varies by workload."
+    url: "https://learn.microsoft.com/en-us/azure/search/search-limits-quotas-capacity"
+    quote: "two or more replicas for query workloads, or three or more replicas for query and indexing workloads"
+  - id: C38
+    claim: "Test user document filtering independently of application grants."
+    url: "https://learn.microsoft.com/en-us/azure/search/search-security-rbac"
+    quote: "This caller authorization is separate from the delegated user identity used for native document-permission filtering"
+  - id: C39
+    claim: "Compare a second index before switching queries."
+    url: "https://learn.microsoft.com/en-us/azure/search/search-howto-reindex"
+    quote: "create and test a new index side by side"
+  - id: C40
+    claim: "Check capabilities for the existing tier."
+    url: "https://learn.microsoft.com/en-us/azure/api-management/genai-gateway-capabilities"
+    quote: "Capability availability varies by API Management service tier"
+  - id: C41
+    claim: "The internal virtual network article covers these classic tiers."
+    url: "https://learn.microsoft.com/en-us/azure/api-management/api-management-using-with-internal-vnet"
+    quote: "APPLIES TO: Developer Premium"
+  - id: C42
+    claim: "Inheritance order depends on where each section places its base element."
+    url: "https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-policies"
+    quote: "placement of the base element"
+  - id: C43
+    claim: "An inherited backend identifier blocks a child base URL override."
+    url: "https://learn.microsoft.com/en-us/azure/api-management/set-backend-service-policy"
+    quote: "it can only be overridden with a policy using the backend-id attribute"
+  - id: C44
+    claim: "Restrict token validation to the designated application."
+    url: "https://learn.microsoft.com/en-us/azure/api-management/validate-azure-ad-token-policy"
+    quote: "Contains a list of acceptable client application IDs"
+  - id: C45
+    claim: "Require the configured application token type."
+    url: "https://learn.microsoft.com/en-us/entra/identity-platform/optional-claims-reference"
+    quote: "The value is app when the token is an app-only"
+  - id: C46
+    claim: "The adopting organisation defines the application role."
+    url: "https://learn.microsoft.com/en-us/entra/identity-platform/howto-add-app-roles-in-apps"
+    quote: "Microsoft Entra ID emits a roles claim"
+  - id: C47
+    claim: "The operator needs to verify the identity token destination."
+    url: "https://learn.microsoft.com/en-us/azure/api-management/authentication-managed-identity-policy"
+    quote: "API Management doesn't validate which backend the token is sent to"
+  - id: C48
+    claim: "Disable forwarding unmatched query parameters on the rewritten route."
+    url: "https://learn.microsoft.com/en-us/azure/api-management/rewrite-uri-policy"
+    quote: "copy-unmatched-params=\"false\""
+  - id: C49
+    claim: "A client can supply a filter selection header."
+    url: "https://learn.microsoft.com/en-us/azure/foundry/guardrails/how-to-create-guardrails"
+    quote: "x-policy-id: CUSTOM_CONTENT_FILTER_NAME"
+  - id: C50
+    claim: "Control trace grants separately from header handling."
+    url: "https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-api-inspector"
+    quote: "Obtain a debug token for tracing"
+  - id: C51
+    claim: "The v1 interface differs from the dated chat endpoint."
+    url: "https://learn.microsoft.com/en-us/azure/foundry/openai/api-version-lifecycle"
+    quote: "removes the need for dated api-version parameters"
+  - id: C52
+    claim: "The one-minute renewal window is within the rate policy limit."
+    url: "https://learn.microsoft.com/en-us/azure/api-management/rate-limit-by-key-policy"
+    quote: "Maximum allowed value: 300 seconds"
+  - id: C53
+    claim: "A distributed counter cannot guarantee a spending cap."
+    url: "https://learn.microsoft.com/en-us/azure/api-management/rate-limit-by-key-policy"
+    quote: "rate limiting is never completely accurate"
+  - id: C54
+    claim: "Quota denial includes the recommended wait interval."
+    url: "https://learn.microsoft.com/en-us/azure/api-management/quota-by-key-policy"
+    quote: "403 Forbidden response status code, and the response includes a Retry-After header"
+  - id: C55
+    claim: "Enable custom dimensions to record API identity."
+    url: "https://learn.microsoft.com/en-us/azure/api-management/emit-metric-policy"
+    quote: "Enable custom metrics with dimensions in Application Insights"
+  - id: C56
+    claim: "Review the destination for gateway logs independently of metric emission."
+    url: "https://learn.microsoft.com/en-us/azure/api-management/monitor-api-management"
+    quote: "send gateway logs to a Log Analytics workspace"
+unverified:
+  - Confirm regional gateway support, supplied addresses, peer behaviour and failover. The provider documentation and validator differ on active-active mode.
+  - Verify application certificates, actual DNS cache behaviour, host entitlement, desktop scope, profile recovery and public discovery exposure.
+  - Check model availability, processing location, safety settings, instant access, Auto routing, quotas and charges before any inference.
+  - Confirm Search capacity, index permissions, entitlement filtering and rebuild behaviour.
+  - Verify inherited gateway policy, model route, token scope, logging, counters and billing in the authorised environment.
+  - Check live Azure Policy aliases and assignments separately. Source checks do not establish enforcement.

@@ -24,81 +24,81 @@ Meet these whatever you provision. Policy code checks parts of them. See [what i
 
 ## Per resource
 
-**15 of 74 resources have a standard.**
+**74 of 74 resources have a standard.**
 
 | Resource | Standard |
 | --- | --- |
 | Virtual Network (hub-spoke landing zone) | [6 musts](virtual-network.md) |
 | Hub-spoke platform | [17 musts, 17 shoulds](hub-spoke-platform.md) |
-| Network security and inspection (incl. NSG) | Not written |
-| Private connectivity (Private Link, DNS) | Not written |
-| Hybrid connectivity (incl. ExpressRoute) | Not written |
-| Edge traffic management | Not written |
-| Regional traffic management | Not written |
+| Network security and inspection (incl. NSG) | [15 musts, 2 shoulds](network-security-inspection.md) |
+| Private connectivity (Private Link, DNS) | [14 musts, 2 shoulds](private-connectivity.md) |
+| Hybrid connectivity (incl. ExpressRoute) | [13 musts, 2 shoulds](hybrid-connectivity.md) |
+| Edge traffic management | [14 musts, 1 should](edge-traffic-management.md) |
+| Regional traffic management | [14 musts, 2 shoulds](regional-traffic-management.md) |
 | Container Registry | [9 musts](container-registry.md) |
 | Kubernetes Service (AKS) | [11 musts](aks.md) |
 | Container Apps | [12 musts](container-apps.md) |
-| Container Instances | Not written |
-| GitHub Container Registry | Not written |
+| Container Instances | [16 musts, 1 should](container-instances.md) |
+| GitHub Container Registry | [16 musts, 1 should](github-container-registry.md) |
 | PostgreSQL | [11 musts](postgresql.md) |
 | Azure SQL (incl. Managed Instance) | [12 musts](azure-sql.md) |
-| SQL Server and Oracle on VMs | Not written |
-| Oracle Database@Azure | Not written |
+| SQL Server and Oracle on VMs | [19 musts, 1 should](database-engines-on-vms.md) |
+| Oracle Database@Azure | [12 musts](oracle-database-at-azure.md) |
 | Blob Storage | [11 musts](blob-storage.md) |
-| Azure Files | Not written |
-| MySQL | Not written |
-| Managed Redis | Not written |
-| SQL Server enabled by Arc | Not written |
-| Database Migration Service | Not written |
-| Data Lake Storage | Not written |
-| Data Explorer | Not written |
-| Databricks | Not written |
-| Fabric | Not written |
-| Managed Disks | Not written |
-| Elastic SAN | Not written |
-| Container Storage | Not written |
-| NetApp Files | Not written |
-| Managed Lustre | Not written |
-| App Service | Not written |
-| Functions | Not written |
-| Virtual Machines | Not written |
-| VM Scale Sets | Not written |
-| Virtual Desktop | Not written |
-| Batch | Not written |
-| Arc-enabled servers | Not written |
-| VM Image Builder | Not written |
-| DevTest Labs | Not written |
+| Azure Files | [18 musts, 1 should](azure-files.md) |
+| MySQL | [16 musts, 1 should](mysql.md) |
+| Managed Redis | [16 musts, 1 should](managed-redis.md) |
+| SQL Server enabled by Arc | [12 musts](sql-server-enabled-by-arc.md) |
+| Database Migration Service | [18 musts](database-migration-service.md) |
+| Data Lake Storage | [20 musts, 1 should](data-lake-storage.md) |
+| Data Explorer | [13 musts, 1 should](data-explorer.md) |
+| Databricks | [13 musts](databricks.md) |
+| Fabric | [13 musts](fabric.md) |
+| Managed Disks | [16 musts, 1 should](managed-disks.md) |
+| Elastic SAN | [16 musts, 1 should](elastic-san.md) |
+| Container Storage | [14 musts, 1 should](container-storage.md) |
+| NetApp Files | [13 musts, 1 should](netapp-files.md) |
+| Managed Lustre | [14 musts, 1 should](managed-lustre.md) |
+| App Service | [16 musts, 1 should](app-service.md) |
+| Functions | [17 musts, 2 shoulds](functions.md) |
+| Virtual Machines | [14 musts, 2 shoulds](virtual-machines.md) |
+| VM Scale Sets | [14 musts, 1 should](vm-scale-sets.md) |
+| Virtual Desktop | [12 musts](virtual-desktop.md) |
+| Batch | [13 musts](batch.md) |
+| Arc-enabled servers | [15 musts, 1 should](arc-enabled-servers.md) |
+| VM Image Builder | [14 musts, 1 should](vm-image-builder.md) |
+| DevTest Labs | [10 musts, 1 should](devtest-labs.md) |
 | Event Hubs | [11 musts](event-hubs.md) |
-| Event Grid | Not written |
+| Event Grid | [19 musts, 1 should](event-grid.md) |
 | Service Bus | [12 musts](service-bus.md) |
 | API Management | [12 musts](api-management.md) |
-| API Center | Not written |
-| Application communication | Not written |
-| Workflow and data movement (Logic Apps, Data Factory) | Not written |
-| App Configuration | Not written |
-| Power Platform | Not written |
-| Microsoft Foundry | Not written |
-| AI Search | Not written |
-| AI gateway | Not written |
-| AI services | Not written |
+| API Center | [15 musts, 1 should](api-center.md) |
+| Application communication | [23 musts, 1 should](application-communication.md) |
+| Workflow and data movement (Logic Apps, Data Factory) | [14 musts](workflow-data-movement.md) |
+| App Configuration | [18 musts, 1 should](app-configuration.md) |
+| Power Platform | [11 musts](power-platform.md) |
+| Microsoft Foundry | [12 musts](microsoft-foundry.md) |
+| AI Search | [13 musts](ai-search.md) |
+| AI gateway | [12 musts](ai-gateway.md) |
+| AI services | [12 musts](ai-services.md) |
 | Identity and access (incl. managed identities) | [12 musts, 7 shoulds](managed-identity.md) |
 | Secrets and keys (Key Vault) | [11 musts](key-vault.md) |
-| Defender for Cloud | Not written |
-| Entra External ID | Not written |
+| Defender for Cloud | [14 musts, 1 should](defender-for-cloud.md) |
+| Entra External ID | [16 musts, 1 should](entra-external-id.md) |
 | Azure Monitor (incl. Application Insights) | [6 musts, 17 shoulds](azure-monitor.md) |
 | Log Analytics workspace | [13 musts, 15 shoulds](log-analytics.md) |
-| Backup | Not written |
-| Site Recovery | Not written |
-| Network Watcher | Not written |
-| Automation | Not written |
-| Chaos Studio | Not written |
-| Portal dashboards | Not written |
-| Database watcher (retiring) | Not written |
-| ARM and Bicep deployment | Not written |
-| Azure Policy | Not written |
-| Cost Management | Not written |
-| Management groups and subscriptions | Not written |
-| Bastion | Not written |
-| NAT Gateway | Not written |
-| Virtual WAN | Not written |
-| DDoS Protection | Not written |
+| Backup | [17 musts, 1 should](backup.md) |
+| Site Recovery | [14 musts, 2 shoulds](site-recovery.md) |
+| Network Watcher | [12 musts, 2 shoulds](network-watcher.md) |
+| Automation | [16 musts, 1 should](automation.md) |
+| Chaos Studio | [10 musts, 1 should](chaos-studio.md) |
+| Portal dashboards | [7 musts, 1 should](portal-dashboards.md) |
+| Database watcher (retiring) | [11 musts](database-watcher.md) |
+| ARM and Bicep deployment | [11 musts, 1 should](arm-bicep-deployment.md) |
+| Azure Policy | [11 musts](azure-policy.md) |
+| Cost Management | [11 musts](cost-management.md) |
+| Management groups and subscriptions | [10 musts, 1 should](management-groups-subscriptions.md) |
+| Bastion | [13 musts, 3 shoulds](bastion.md) |
+| NAT Gateway | [12 musts, 2 shoulds](nat-gateway.md) |
+| Virtual WAN | [14 musts, 1 should](virtual-wan.md) |
+| DDoS Protection | [14 musts, 1 should](ddos-protection.md) |

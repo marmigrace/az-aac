@@ -1,0 +1,13 @@
+document: architecture/standards/ai-gateway.md
+claims:
+  - id: C1
+    claim: "The AI gateway extends APIM rather than being a separate offering."
+    url: "https://learn.microsoft.com/en-us/azure/api-management/genai-gateway-capabilities"
+    quote: "it's not a separate offering."
+  - id: C2
+    claim: "Availability varies by APIM tier."
+    url: "https://learn.microsoft.com/en-us/azure/api-management/genai-gateway-capabilities"
+    quote: "Capability availability varies by API Management service tier."
+unverified:
+  - "Verify current APIM AI policy syntax, tier availability, managed identity support, streaming and retry accounting, fallback semantics and existing APIM standard alignment."
+  - "Full applicable Microsoft service-guide and security-baseline review, precise control applicability, live quotation check and independent review remain open. No runtime proof established."

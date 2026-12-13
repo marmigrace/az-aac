@@ -1,0 +1,46 @@
+{
+  "properties": {
+    "displayName": "GR-001 Azure AI Search public network access disabled",
+    "description": "Checks the public access setting only. Validate trusted bypass, private endpoints, DNS and reachability separately.",
+    "mode": "All",
+    "metadata": {
+      "category": "Search",
+      "guardrail": "GR-001",
+      "requirementIds": [
+        "SEA-STD-001"
+      ],
+      "aliasStatus": "Unverified in Azure. No assignment or enforcement tested."
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Effect"
+        },
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "defaultValue": "Audit"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Search/searchServices"
+          },
+          {
+            "field": "Microsoft.Search/searchServices/publicNetworkAccess",
+            "notEquals": "Disabled"
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+document: architecture/patterns/compute/compute-vm-standard.md
+claims:
+  - id: C1
+    claim: "The Jammy Gen2 image family is listed."
+    url: https://learn.microsoft.com/en-us/azure/virtual-machines/linux/cli-ps-findimage
+    quote: "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:latest"
+  - id: C2
+    claim: "Delete can remove the disk with the VM."
+    url: https://learn.microsoft.com/en-us/azure/virtual-machines/delete
+    quote: "permanently deletes the resource when you delete the VM"
+  - id: C3
+    claim: "Azure Disk Encryption retirement affects older guests."
+    url: https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-migrate
+    quote: "Azure Disk Encryption is scheduled for retirement on September 15, 2028."
+  - id: C4
+    claim: "Host encryption requires the subscription feature."
+    url: https://learn.microsoft.com/en-us/azure/virtual-machines/linux/disks-enable-host-based-encryption-cli
+    quote: "You must enable the feature for your subscription"
+unverified:
+  - "Confirm the numeric version, size, quota, host encryption and Trusted Launch together in the target zone."

@@ -1,0 +1,160 @@
+<mxfile host="app.diagrams.net" version="26.0.0">
+  <diagram id="networking-edge-global" name="Logical view">
+    <mxGraphModel pageWidth="1480" pageHeight="718" grid="1" gridSize="10" page="1" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="back" parent="1" vertex="1" value="" style="rounded=0;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1;dashed=0;">
+          <mxGeometry x="0" y="0" width="1480" height="718" as="geometry" />
+        </mxCell>
+        <mxCell id="rule" parent="1" vertex="1" value="" style="rounded=0;fillColor=#006C69;strokeColor=none;strokeWidth=1;dashed=0;">
+          <mxGeometry x="42" y="34" width="7" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="label4" parent="1" vertex="1" value="Global DNS failover" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=31;fontFamily=Arial;fontColor=#132D43;fontStyle=1;spacing=0;">
+          <mxGeometry x="68" y="32" width="900" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="label5" parent="1" vertex="1" value="Where do clients connect after Traffic Manager selects a healthy target?" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=19;fontFamily=Arial;fontColor=#486174;fontStyle=0;spacing=0;">
+          <mxGeometry x="68" y="75" width="1070" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="label6" parent="1" vertex="1" value="GUIDANCE    /    v0.1    /    13 DEC 2026" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=15;fontFamily=Arial;fontColor=#006C69;fontStyle=1;spacing=0;">
+          <mxGeometry x="1120" y="32" width="340" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="label7" parent="1" vertex="1" value="Edge platform owner" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=17;fontFamily=Arial;fontColor=#132D43;fontStyle=0;spacing=0;">
+          <mxGeometry x="1120" y="69" width="340" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="lane0" parent="1" vertex="1" value="" style="rounded=0;fillColor=#F3F6F9;strokeColor=#C1CED8;strokeWidth=1;dashed=0;">
+          <mxGeometry x="42" y="144" width="366" height="386" as="geometry" />
+        </mxCell>
+        <mxCell id="label9" parent="1" vertex="1" value="Consumer  /  external" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=16;fontFamily=Arial;fontColor=#132D43;fontStyle=1;spacing=0;">
+          <mxGeometry x="47" y="158" width="356" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="n0" parent="1" vertex="1" value="" style="rounded=0;fillColor=#FFFFFF;strokeColor=#9EB1BC;strokeWidth=2;dashed=1;">
+          <mxGeometry x="60" y="205" width="330" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="label11" parent="1" vertex="1" value="Recursive resolver" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=18;fontFamily=Arial;fontColor=#132D43;fontStyle=1;spacing=0;">
+          <mxGeometry x="74" y="225" width="301" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="label12" parent="1" vertex="1" value="Caches answers for the client" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=15;fontFamily=Arial;fontColor=#486174;fontStyle=0;spacing=0;">
+          <mxGeometry x="74" y="258" width="301" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="n1" parent="1" vertex="1" value="" style="rounded=0;fillColor=#FFFFFF;strokeColor=#9EB1BC;strokeWidth=2;dashed=1;">
+          <mxGeometry x="60" y="391" width="330" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="label14" parent="1" vertex="1" value="HTTPS client" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=18;fontFamily=Arial;fontColor=#132D43;fontStyle=1;spacing=0;">
+          <mxGeometry x="74" y="411" width="301" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="label15" parent="1" vertex="1" value="Checks hostname and chain" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=15;fontFamily=Arial;fontColor=#486174;fontStyle=0;spacing=0;">
+          <mxGeometry x="74" y="444" width="301" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="lane1" parent="1" vertex="1" value="" style="rounded=0;fillColor=#ECF7F6;strokeColor=#C1CED8;strokeWidth=1;dashed=0;">
+          <mxGeometry x="557" y="144" width="366" height="386" as="geometry" />
+        </mxCell>
+        <mxCell id="label17" parent="1" vertex="1" value="DNS routing and application path" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=16;fontFamily=Arial;fontColor=#132D43;fontStyle=1;spacing=0;">
+          <mxGeometry x="562" y="158" width="356" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="n2" parent="1" vertex="1" value="" style="rounded=0;fillColor=#FFFFFF;strokeColor=#006C69;strokeWidth=2;dashed=0;">
+          <mxGeometry x="575" y="205" width="330" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="icon2" parent="1" vertex="1" value="" style="shape=image;aspect=fixed;imageAspect=1;image=data:image/svg+xml,PHN2ZyBpZD0iYTE4YjkwNWQtOTNjNi00ZmVlLWJhNWItNjk5ZTI1NjJlMDBmIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE4IDE4Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImIwMmM3YTIwLTAxZGEtNGRhZi05MWI5LWUxMTUyODQxOGRmYyIgeDE9IjkiIHkxPSIxNy41IiB4Mj0iOSIgeTI9IjAuNSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMC4xNiIgc3RvcC1jb2xvcj0iIzZmNGJiMiIgLz48c3RvcCBvZmZzZXQ9IjAuMzIiIHN0b3AtY29sb3I9IiM3NDUwYjUiIC8+PHN0b3Agb2Zmc2V0PSIwLjUxIiBzdG9wLWNvbG9yPSIjODI1ZGJmIiAvPjxzdG9wIG9mZnNldD0iMC43MiIgc3RvcC1jb2xvcj0iIzlhNzJjZSIgLz48c3RvcCBvZmZzZXQ9IjAuOTQiIHN0b3AtY29sb3I9IiNiYjkwZTQiIC8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYzY5YWViIiAvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjx0aXRsZT5JY29uLW5ldHdvcmtpbmctNjU8L3RpdGxlPjxwYXRoIGQ9Ik0xMi4yOS41SDUuNzFhLjU2LjU2LDAsMCwwLS40LjE3TC42Nyw1LjMxYS41Ni41NiwwLDAsMC0uMTcuNHY2LjU4YS41Ni41NiwwLDAsMCwuMTcuNGw0LjY0LDQuNjRhLjU2LjU2LDAsMCwwLC40LjE3aDYuNThhLjU2LjU2LDAsMCwwLC40LS4xN2w0LjY0LTQuNjRhLjU2LjU2LDAsMCwwLC4xNy0uNFY1LjcxYS41Ni41NiwwLDAsMC0uMTctLjRMMTIuNjkuNjdBLjU2LjU2LDAsMCwwLDEyLjI5LjVaIiBmaWxsPSJ1cmwoI2IwMmM3YTIwLTAxZGEtNGRhZi05MWI5LWUxMTUyODQxOGRmYykiIC8+PHBhdGggZD0iTTYsNy42NGwtLjA3LjA3LTEsMWEuMTQuMTQsMCwwLDAsLjEuMjNoMy44YS4xNC4xNCwwLDAsMCwuMTQtLjE0VjUuMDVBLjE0LjE0LDAsMCwwLDguNjQsNWwtMSwxLS4wNy4wN2EuMTUuMTUsMCwwLDEtLjIsMEw0LjgsMy41NCwzLjQzLDQuOTIsNiw3LjQ0QS4xNS4xNSwwLDAsMSw2LDcuNjRaIiBmaWxsPSIjZjJmMmYyIiAvPjxwYXRoIGQ9Ik0xNi4xOCw1LjkxLDEyLjA5LDEuODJhLjI4LjI4LDAsMCwwLS4yLS4wOEg2LjExYS4yOC4yOCwwLDAsMC0uMi4wOEwxLjgyLDUuOTFhLjI4LjI4LDAsMCwwLS4wOC4ydjUuNzhhLjMuMywwLDAsMCwuMDguMmw0LjA5LDQuMDlhLjI4LjI4LDAsMCwwLC4yLjA4aDUuNzhhLjI4LjI4LDAsMCwwLC4yLS4wOGw0LjA5LTQuMDlhLjMuMywwLDAsMCwuMDgtLjJWNi4xMUEuMjguMjgsMCwwLDAsMTYuMTgsNS45MVptLS4zNiw1LjQ1TDEyLjY3LDguMjFsLjc2LS43N2EuMTYuMTYsMCwwLDAsMC0uMjQuMTYuMTYsMCwwLDAtLjExLDBsLTIuNzEtLjA3YS4xNy4xNywwLDAsMC0uMTcuMTZoMEwxMC41MSwxMGEuMTYuMTYsMCwwLDAsLjE3LjE2aDBhLjEzLjEzLDAsMCwwLC4xMiwwbC44NS0uODRMMTUsMTIuNjJsLTIuNTQsMi41NEw5LDExLjcxLDkuOCwxMWEuMTYuMTYsMCwwLDAsMC0uMjQuMTYuMTYsMCwwLDAtLjExLS4wNUw3LDEwLjU5YS4xNy4xNywwLDAsMC0uMTcuMTZoMGwuMDcsMi43MWEuMTYuMTYsMCwwLDAsLjE3LjE2aDBhLjE3LjE3LDAsMCwwLC4xMi0uMDVMOCwxMi43NGwzLjA4LDMuMDhINi4xN2wtNC00VjYuMTdMMy40Myw0LjkyLDQuOCwzLjU0LDYuMTcsMi4xN2g1LjY2bDQsNFoiIGZpbGw9IiNmMmYyZjIiIC8+PC9zdmc+;">
+          <mxGeometry x="589" y="235" width="44" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="label20" parent="1" vertex="1" value="Traffic Manager" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=18;fontFamily=Arial;fontColor=#132D43;fontStyle=1;spacing=0;">
+          <mxGeometry x="645" y="225" width="245" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="label21" parent="1" vertex="1" value="Priority profile  ·  TTL 30 s" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=15;fontFamily=Arial;fontColor=#486174;fontStyle=0;spacing=0;">
+          <mxGeometry x="645" y="258" width="245" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="n3" parent="1" vertex="1" value="" style="rounded=0;fillColor=#FFFFFF;strokeColor=#9EB1BC;strokeWidth=2;dashed=1;">
+          <mxGeometry x="575" y="391" width="330" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="label23" parent="1" vertex="1" value="Direct application path" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=18;fontFamily=Arial;fontColor=#132D43;fontStyle=1;spacing=0;">
+          <mxGeometry x="589" y="411" width="301" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="label24" parent="1" vertex="1" value="No edge proxy or response cache" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=15;fontFamily=Arial;fontColor=#486174;fontStyle=0;spacing=0;">
+          <mxGeometry x="589" y="444" width="301" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="lane2" parent="1" vertex="1" value="" style="rounded=0;fillColor=#F3F6F9;strokeColor=#C1CED8;strokeWidth=1;dashed=0;">
+          <mxGeometry x="1072" y="144" width="366" height="386" as="geometry" />
+        </mxCell>
+        <mxCell id="label26" parent="1" vertex="1" value="Application owner  /  external" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=16;fontFamily=Arial;fontColor=#132D43;fontStyle=1;spacing=0;">
+          <mxGeometry x="1077" y="158" width="356" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="n4" parent="1" vertex="1" value="" style="rounded=0;fillColor=#FFFFFF;strokeColor=#9EB1BC;strokeWidth=2;dashed=1;">
+          <mxGeometry x="1090" y="205" width="330" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="label28" parent="1" vertex="1" value="Two monitored sites¹" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=18;fontFamily=Arial;fontColor=#132D43;fontStyle=1;spacing=0;">
+          <mxGeometry x="1104" y="225" width="301" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="label29" parent="1" vertex="1" value="Primary 1  ·  standby 2" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=15;fontFamily=Arial;fontColor=#486174;fontStyle=0;spacing=0;">
+          <mxGeometry x="1104" y="258" width="301" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="n5" parent="1" vertex="1" value="" style="rounded=0;fillColor=#FFFFFF;strokeColor=#9EB1BC;strokeWidth=2;dashed=1;">
+          <mxGeometry x="1090" y="391" width="330" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="label31" parent="1" vertex="1" value="Selected application site" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=18;fontFamily=Arial;fontColor=#132D43;fontStyle=1;spacing=0;">
+          <mxGeometry x="1104" y="411" width="301" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="label32" parent="1" vertex="1" value="Owns TLS, access and caching" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=15;fontFamily=Arial;fontColor=#486174;fontStyle=0;spacing=0;">
+          <mxGeometry x="1104" y="444" width="301" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow0" parent="1" edge="1" source="n0" target="n2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;strokeWidth=2;dashed=0;strokeColor=#132D43;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="label34" parent="1" vertex="1" value="DNS query" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;fontFamily=Arial;fontColor=#132D43;fontStyle=1;spacing=0;">
+          <mxGeometry x="393" y="223" width="178" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow1" parent="1" edge="1" source="n1" target="n0" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;strokeWidth=2;dashed=0;strokeColor=#132D43;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="label36" parent="1" vertex="1" value="Name lookup" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;fontFamily=Arial;fontColor=#132D43;fontStyle=1;spacing=0;">
+          <mxGeometry x="237" y="334" width="157" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow2" parent="1" edge="1" source="n2" target="n4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;strokeWidth=2;dashed=0;strokeColor=#132D43;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="label38" parent="1" vertex="1" value="Probe both¹" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;fontFamily=Arial;fontColor=#132D43;fontStyle=1;spacing=0;">
+          <mxGeometry x="908" y="223" width="178" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow3" parent="1" edge="1" source="n1" target="n3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;strokeWidth=2;dashed=0;strokeColor=#132D43;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="label40" parent="1" vertex="1" value="HTTPS" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;fontFamily=Arial;fontColor=#132D43;fontStyle=1;spacing=0;">
+          <mxGeometry x="393" y="409" width="178" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow4" parent="1" edge="1" source="n3" target="n5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;strokeWidth=2;dashed=0;strokeColor=#132D43;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="label42" parent="1" vertex="1" value="Direct TLS" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;fontFamily=Arial;fontColor=#132D43;fontStyle=1;spacing=0;">
+          <mxGeometry x="908" y="409" width="178" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="label43" parent="1" vertex="1" value="¹ The module registers two external sites and probes them over HTTPS. Site hosting and customer DNS remain external." style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=17;fontFamily=Arial;fontColor=#132D43;fontStyle=1;spacing=0;">
+          <mxGeometry x="44" y="553" width="1400" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="legend1" parent="1" vertex="1" value="" style="rounded=0;fillColor=#FFFFFF;strokeColor=#006C69;strokeWidth=2;dashed=0;">
+          <mxGeometry x="45" y="612" width="25" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="label45" parent="1" vertex="1" value="Solid border = module scope" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=16;fontFamily=Arial;fontColor=#132D43;fontStyle=0;spacing=0;">
+          <mxGeometry x="82" y="605" width="270" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="legend2" parent="1" vertex="1" value="" style="rounded=0;fillColor=#FFFFFF;strokeColor=#9EB1BC;strokeWidth=2;dashed=1;">
+          <mxGeometry x="365" y="612" width="25" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="label47" parent="1" vertex="1" value="Dashed border = external" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=16;fontFamily=Arial;fontColor=#132D43;fontStyle=0;spacing=0;">
+          <mxGeometry x="406" y="605" width="300" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="label48" parent="1" vertex="1" value="Arrow = interaction or dependency. Dashed arrow = conditional or separate change." style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=16;fontFamily=Arial;fontColor=#486174;fontStyle=0;spacing=0;">
+          <mxGeometry x="694" y="605" width="770" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="separator" parent="1" vertex="1" value="" style="rounded=0;fillColor=#BDCDD6;strokeColor=none;strokeWidth=1;dashed=0;">
+          <mxGeometry x="43" y="651" width="1394" height="1" as="geometry" />
+        </mxCell>
+        <mxCell id="label50" parent="1" vertex="1" value="Pattern  /  networking-edge-global" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=16;fontFamily=Arial;fontColor=#006C69;fontStyle=1;spacing=0;" link="../patterns/networking/edge-global.md">
+          <mxGeometry x="45" y="666" width="920" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="label51" parent="1" vertex="1" value="ADR-0001   /   GR-001   GR-002   GR-003" style="text;whiteSpace=nowrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=15;fontFamily=Arial;fontColor=#486174;fontStyle=0;spacing=0;" link="../standards/decisions/0001-hub-spoke-private-link-networking.md">
+          <mxGeometry x="1050" y="666" width="400" height="32" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

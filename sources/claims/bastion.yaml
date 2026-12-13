@@ -1,0 +1,34 @@
+# Sampled source evidence for the canonical standard. Not exhaustive or independently accepted.
+document: architecture/standards/bastion.md
+claims:
+  - id: C1
+    claim: "A new dedicated Bastion subnet requires /26 or larger."
+    url: "https://learn.microsoft.com/en-us/azure/bastion/configuration-settings"
+    quote: "Subnet size must be /26 or larger"
+  - id: C2
+    claim: "The public IP SKU is Standard."
+    url: "https://learn.microsoft.com/en-us/azure/bastion/configuration-settings"
+    quote: "The Public IP address SKU must be Standard."
+  - id: C3
+    claim: "Public IP allocation is static."
+    url: "https://learn.microsoft.com/en-us/azure/bastion/configuration-settings"
+    quote: "assignment/allocation method must be Static."
+  - id: C4
+    claim: "An attached NSG requires all service ingress and egress rules."
+    url: "https://learn.microsoft.com/en-us/azure/bastion/bastion-nsg"
+    quote: "If you apply an NSG, you must configure all required ingress and egress rules."
+  - id: C5
+    claim: "Private-only Bastion requires Premium."
+    url: "https://learn.microsoft.com/en-us/azure/bastion/private-only-deployment"
+    quote: "requires the Premium SKU Tier."
+  - id: C6
+    claim: "Regular Bastion cannot be converted in place."
+    url: "https://learn.microsoft.com/en-us/azure/bastion/private-only-deployment"
+    quote: "You can't change from a regular Bastion deployment to a private-only deployment."
+  - id: C7
+    claim: "Session recording is not available via the native client."
+    url: "https://learn.microsoft.com/en-us/azure/bastion/session-recording"
+    quote: "Session recording isn't available via native client at this time."
+unverified:
+  - "Verify recording exclusions, including portal Entra RDP and storage immutability and versioning, subnet route restrictions, SKU and zone changes and audit categories. Private-only native access must not be represented as recorded. No deployment or recording test established."
+  - "Complete service-guide and security-baseline comparison, exact live quote checks, full applicability and independent review remain outstanding."

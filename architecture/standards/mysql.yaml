@@ -1,0 +1,241 @@
+# Do not rely on recovering a deleted server. Keep a separately recoverable copy.
+# Azure Database for MySQL Flexible Server. Assess connectivity and zone support before creation.
+# The source date covers the evidence in the companion claims file. Adoption needs a workload review.
+version: 2
+resource: MySQL
+sources_checked: '2026-12-13'
+review_by: '2027-06-13'
+requirements:
+  - id: MYSQL-STD-001
+    topic: network
+    level: must
+    statement: Choose the private connection method before creating the MySQL flexible server.
+    rationale: Changing the network mode later can require migration.
+    verify: Check private endpoint or delegated subnet design, name resolution and application connectivity.
+    basis: our-choice
+    waf:
+      - SE:06
+    source: https://learn.microsoft.com/en-us/azure/mysql/flexible-server/concepts-networking
+    exception: Record a GR-001 exception for unsupported private paths with safeguards, approver and expiry.
+    gap: No end-to-end network test for this path.
+  - id: MYSQL-STD-002
+    topic: network
+    level: must
+    statement: Disable public access on servers using private endpoints.
+    rationale: The endpoint alone cannot establish that the public route is closed.
+    verify: Confirm public access is disabled. Test the server name from permitted and denied networks.
+    basis: our-choice
+    waf:
+      - SE:06
+    source: https://learn.microsoft.com/en-us/azure/mysql/security/security-overview
+    when: The server uses the public access connectivity mode with Private Link.
+    default:
+      value: false
+      input: public_network_access
+      source: our-choice
+      note: Keep connections on approved private paths.
+    exception: Any required public path needs a GR-001 exception with safeguards, approver and expiry.
+    gap: No end-to-end network test for this path.
+  - id: MYSQL-STD-003
+    topic: identity
+    level: must
+    statement: Use managed identities for application sign-in to MySQL Flexible Server through Entra ID.
+    rationale: Embedded passwords can leak through application configuration.
+    verify: Check the mapped database principal and successful token-based login from the application.
+    basis: microsoft-recommends
+    waf:
+      - SE:05
+    source: https://learn.microsoft.com/en-us/azure/mysql/security/security-overview
+    exception: Incompatible clients require a GR-002 decision and a rotated credential from a protected secret store.
+    gap: No effective access test for this role.
+  - id: MYSQL-STD-004
+    topic: identity
+    level: must
+    statement: Separate database administrators from application accounts.
+    rationale: An application compromise could otherwise expose administrative privileges.
+    verify: Inspect database grants. Confirm that a routine application account cannot administer users.
+    basis: microsoft-recommends
+    waf:
+      - SE:05
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-database-for-mysql
+    gap: No effective access test for this role.
+  - id: MYSQL-STD-005
+    topic: encryption
+    level: must
+    statement: Require encrypted MySQL connections.
+    rationale: Clear text exposes queries and credentials.
+    verify: Check `require_secure_transport` is `ON`. Test certificate validation and rejection of plaintext sessions.
+    basis: microsoft-recommends
+    waf:
+      - SE:07
+    source: https://learn.microsoft.com/en-us/azure/mysql/security/security-overview
+    default:
+      value: true
+      input: require_secure_transport
+      source: our-choice
+      note: Reject connections without transport protection.
+    gap: No verification of the deployed encryption configuration.
+  - id: MYSQL-STD-006
+    topic: resilience
+    level: must
+    statement: Use zone-redundant high availability for production servers.
+    rationale: Loss of a zone can take out both the primary and a local standby.
+    verify: Verify the standby occupies another zone. Test application reconnection after failover.
+    basis: microsoft-recommends
+    waf:
+      - RE:05
+    source: https://learn.microsoft.com/en-us/azure/reliability/reliability-database-mysql
+    when: The region and tier support zone redundancy.
+    default:
+      value: true
+      input: zone_redundancy
+      source: our-choice
+      note: Isolate the standby from primary zone loss.
+    gap: No workload failure drill recorded.
+  - id: MYSQL-STD-007
+    topic: resilience
+    level: must
+    statement: Test the alternative to zone redundancy before release.
+    rationale: A single-zone outage can leave the service unavailable longer than allowed.
+    verify: Check the simulated outage record against the agreed restoration time.
+    basis: our-choice
+    waf:
+      - RE:03
+      - RE:08
+    when: The chosen tier or region lacks zone redundancy.
+    gap: No workload failure drill recorded.
+  - id: MYSQL-STD-008
+    topic: recovery
+    level: must
+    statement: Retain an independent, restorable copy outside the server deletion boundary.
+    rationale: Deleting the server can remove the only recovery path.
+    verify: Check separate access controls and a successful import into an isolated server.
+    basis: our-choice
+    waf:
+      - RE:09
+    source: https://learn.microsoft.com/en-us/azure/mysql/flexible-server/how-to-restore-dropped-server
+    gap: No recovery evidence for this workload.
+  - id: MYSQL-STD-009
+    topic: recovery
+    level: must
+    statement: Set automated backup retention to cover the agreed recovery window.
+    rationale: A late discovery can fall outside the retained history.
+    verify: Compare the earliest available restore time with the agreed window.
+    basis: our-choice
+    waf:
+      - RE:04
+      - RE:09
+    source: https://learn.microsoft.com/en-us/azure/mysql/flexible-server/concepts-backup-restore
+    default:
+      value: 7
+      input: backup_retention_days
+      source: https://learn.microsoft.com/en-us/azure/mysql/flexible-server/concepts-backup-restore
+      note: Extend this starting value or add independent copies to meet the agreed window.
+      unit: days
+    gap: No recovery evidence for this workload.
+  - id: MYSQL-STD-010
+    topic: recovery
+    level: must
+    statement: Rehearse a point-in-time restore to a new server.
+    rationale: Clients might continue writing to the damaged server after recovery.
+    verify: Check recovered transactions, connection settings and application cutover against the recovery targets.
+    basis: our-choice
+    waf:
+      - RE:08
+      - RE:09
+    source: https://learn.microsoft.com/en-us/azure/mysql/flexible-server/concepts-backup-restore
+    gap: No recovery evidence for this workload.
+  - id: MYSQL-STD-011
+    topic: monitoring
+    level: must
+    statement: Enable MySQL audit logging for privileged activity.
+    rationale: An operator could change grants without leaving an investigation trail.
+    verify: Check `audit_log_enabled` is `ON`. Find a test grant in the audit destination.
+    basis: microsoft-recommends
+    waf:
+      - OE:07
+      - SE:10
+    source: https://learn.microsoft.com/en-us/azure/mysql/security/security-overview
+    default:
+      value: 'ON'
+      input: audit_log_enabled
+      source: https://learn.microsoft.com/en-us/azure/mysql/security/security-overview
+    gap: No test confirms delivery of privileged events.
+  - id: MYSQL-STD-012
+    topic: monitoring
+    level: must
+    statement: Alert on low storage headroom.
+    rationale: Unplanned growth can interrupt writes.
+    verify: Check a test alert reaches the database operator at the agreed threshold.
+    basis: our-choice
+    waf:
+      - RE:10
+      - PE:04
+    gap: No test of the alert route for this signal.
+  - id: MYSQL-STD-013
+    topic: threat
+    level: must
+    statement: Enable Defender for Open-Source Relational Databases.
+    rationale: Suspicious activity can go unnoticed without active protection.
+    verify: Check effective plan coverage on the resource. Trace a sample alert to the responsible team.
+    basis: our-choice
+    waf:
+      - SE:10
+      - OE:08
+    source: https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-databases-introduction
+    when: The server is eligible for the plan.
+    default:
+      value: true
+      input: defender_enabled
+      source: our-choice
+      note: Detect suspicious activity on supported deployments.
+    gap: No evidence of threat detection for this resource.
+  - id: MYSQL-STD-014
+    topic: lifecycle
+    level: must
+    statement: Run a supported MySQL engine version.
+    rationale: Unsupported versions can miss security fixes.
+    verify: Check the version against the current support schedule and the planned upgrade date.
+    basis: our-choice
+    waf:
+      - SE:08
+      - OE:02
+    gap: No automated lifecycle check for this resource.
+  - id: MYSQL-STD-015
+    topic: change
+    level: must
+    statement: Protect the server from accidental resource deletion.
+    rationale: A mistaken deployment can remove the live database.
+    verify: Check the effective deletion lock. Confirm the backup design also covers destructive database statements.
+    basis: our-choice
+    waf:
+      - OE:11
+      - RE:09
+    default:
+      value: CanNotDelete
+      input: delete_lock
+      source: our-choice
+      note: Prevent accidental resource removal.
+    gap: No change rehearsal for this configuration.
+  - id: MYSQL-STD-016
+    topic: cost
+    level: should
+    statement: Review the compute tier against measured transaction demand.
+    rationale: Excess capacity raises costs and a smaller tier may miss peak demand.
+    verify: Compare a representative load test with utilisation, latency and the quoted tier cost.
+    basis: our-choice
+    waf:
+      - CO:07
+      - PE:06
+    gap: No measured cost record for this deployment.
+  - id: MYSQL-STD-017
+    topic: cost
+    level: must
+    statement: Tag each taggable MySQL resource at creation under GR-003.
+    rationale: Missing tags leave costs without an accountable owner.
+    verify: Check cost_centre, owner, environment and data_classification against approved values. Check the allocation record
+      for untaggable items.
+    basis: our-choice
+    waf:
+      - CO:03
+    gap: No check confirms approved values against the adopter’s catalogue.

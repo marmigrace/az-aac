@@ -1,0 +1,114 @@
+document: architecture/standards/key-vault.md
+claims:
+- id: C1
+  claim: Tagging supports cost management. The four key names come from this project.
+  url: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
+  quote: Resource tags provide the foundation for cost management
+- id: C2
+  claim: Resource locks protect management operations.
+  url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
+  quote: Locks only apply to control plane Azure operations
+- id: C3
+  claim: Defender identifies suspicious vault access attempts.
+  url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-key-vault-introduction
+  quote: Defender for Key Vault detects unusual and potentially harmful attempts
+- id: C4
+  claim: Operators can set thresholds for vault alerts.
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/alert
+  quote: configure alerts at specified thresholds
+- id: C5
+  claim: Rotation policies can generate new key versions.
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/autorotation
+  quote: automatically generate new key versions at specified frequencies
+- id: C6
+  claim: Object backup restore is restricted to the original subscription and geography.
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/backup
+  quote: within the same Azure subscription and Azure geography
+- id: C7
+  claim: The service lists AZKVAuditLogs among the tables for monitoring vaults.
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/monitor-key-vault-reference
+  quote: AZKVAuditLogs
+- id: C8
+  claim: A trusted-service exception requires an eligible service.
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/network-security
+  quote: The trusted services list does not cover every single Azure service
+- id: C9
+  claim: Clients retry throttled requests with exponential backoff.
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/overview-throttling
+  quote: Client must honor exponential back-off policies for 429s
+- id: C10
+  claim: The throttling guide recommends memory caching.
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/overview-throttling
+  quote: Cache the secrets you retrieve from Azure Key Vault in memory
+- id: C11
+  claim: Microsoft recommends grants at vault scope.
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/rbac-guide
+  quote: with roles assigned at the key vault scope
+- id: C12
+  claim: Isolate vaults by application, region and environment.
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault
+  quote: Use one Key Vault per application, region, and environment
+- id: C13
+  claim: Use separate vaults for SaaS tenants.
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault
+  quote: Use one Key Vault per tenant
+- id: C14
+  claim: The vault guidance recommends private access.
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault
+  quote: Disable public network access and use Private Endpoints only
+- id: C15
+  claim: Vault key operation limits use ten-second windows.
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/service-limits
+  quote: maximum transactions allowed in 10 seconds, per vault per region
+- id: C16
+  claim: The default retention is 90 days in a 7 to 90 day range.
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview
+  quote: 7 to 90 days, with 90 days being the default
+- id: C17
+  claim: Retention is fixed at creation.
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview
+  quote: can't be changed afterwards
+- id: C18
+  claim: Restoring the vault does not restore these integrations.
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview
+  quote: Azure RBAC roles assignments and Event Grid subscriptions
+- id: C19
+  claim: The key guidance recommends a rotation policy.
+  url: https://learn.microsoft.com/en-us/azure/key-vault/keys/secure-keys
+  quote: Configure automatic rotation policies to rotate keys
+- id: C20
+  claim: Rotate secrets regularly.
+  url: https://learn.microsoft.com/en-us/azure/key-vault/secrets/secure-secrets
+  quote: Implement regular secret rotation to minimize compromise risk
+- id: C21
+  claim: Regional failover support varies by location.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-key-vault
+  quote: supports Microsoft-managed replication and failover for key vaults in most paired regions
+- id: C22
+  claim: The security checklist recommends regular rotation.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/security/application-secrets
+  quote: Run a reliable and regular rotation process
+- id: C23
+  claim: Older vault management APIs retire on this date. Data plane APIs are excluded.
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/migrate-api-version
+  quote: before 2026-02-01 retire on February 27, 2027
+- id: C24
+  claim: Upgrading the management API alone does not migrate access policies.
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/access-control-default
+  quote: Existing vaults keep their current access control model
+- id: C25
+  claim: Enabling purge protection is irreversible.
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/key-vault-recovery
+  quote: it cannot be disabled or overridden by anyone
+- id: C31
+  claim: The vault security baseline recommends private endpoints.
+  url: https://learn.microsoft.com/en-us/security/benchmark/azure/baselines/key-vault-security-baseline
+  quote: Deploy private endpoints for Azure Key Vault
+- id: C32
+  claim: The dedicated table supports reviewing vault access.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/azkvauditlogs
+  quote: Audit logs can be used to monitor how and when your key vaults are accessed
+unverified:
+- Inventory the API versions used by the pinned providers and all other clients. Validate table selection for the target environment
+  and rehearse consumer recovery.
+- Source sampling does not establish the complete mapping of every requirement or recommendation. Independent specialist review is outstanding.

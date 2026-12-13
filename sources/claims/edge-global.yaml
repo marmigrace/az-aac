@@ -1,0 +1,21 @@
+# Product evidence sampled on 2026-12-13. Approval and Azure proof remain open.
+document: architecture/patterns/networking/edge-global.md
+claims:
+  - id: C1
+    claim: "Traffic Manager provides DNS selection and clients connect directly."
+    url: "https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-how-it-works"
+    quote: "Clients connect to the selected endpoint directly"
+  - id: C2
+    claim: "Priority uses the lowest eligible number first."
+    url: "https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-routing-methods"
+    quote: "A lower value represents a higher priority"
+  - id: C3
+    claim: "Probe health does not establish certificate validity."
+    url: "https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-monitoring"
+    quote: "HTTPS monitoring doesn't verify whether your TLS/SSL certificate is valid"
+  - id: C4
+    claim: "A degraded endpoint may still be returned when none are healthy."
+    url: "https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-monitoring"
+    quote: "An exception is if all endpoints are degraded"
+unverified:
+  - "Domain control, public endpoint protection, origin readiness behaviour, resolver caching and charges need adopter evidence."

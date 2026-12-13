@@ -1,0 +1,83 @@
+document: architecture/standards/data-lake-storage.md
+claims:
+  - id: C1
+    claim: Blob versioning excludes storage accounts with a hierarchical namespace.
+    url: https://learn.microsoft.com/en-us/azure/storage/blobs/versioning-overview
+    quote: Storage accounts with a hierarchical namespace enabled for use with Azure Data Lake Storage aren't currently supported.
+  - id: C2
+    claim: The section describing soft delete protection for overwrites excludes hierarchical namespaces.
+    url: https://learn.microsoft.com/en-us/azure/storage/blobs/soft-delete-blob-overview
+    quote: How overwrites are handled when soft delete is enabled Important This section doesn't apply to accounts that have a
+      hierarchical namespace.
+  - id: C3
+    claim: An account upgrade cannot be reversed.
+    url: https://learn.microsoft.com/en-us/azure/storage/blobs/upgrade-to-data-lake-storage-gen2
+    quote: An upgrade is one-way.
+  - id: C4
+    claim: Microsoft recommends a companion Blob endpoint for Data Lake private access.
+    url: https://learn.microsoft.com/en-us/azure/storage/common/storage-private-endpoints
+    quote: you should also create one for the Blob Storage resource
+  - id: C5
+    claim: An access control list cannot restrict an existing role grant.
+    url: https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-access-control-model
+    quote: you cannot use an ACL to restrict access that has already been granted by a role assignment and its conditions
+  - id: C6
+    claim: Storage accounts can block Shared Key access.
+    url: https://learn.microsoft.com/en-us/azure/storage/common/shared-key-authorization-prevent
+    quote: you can disallow requests to the storage account that are authorized with Shared Key
+  - id: C7
+    claim: Microsoft recommends blocking anonymous reads.
+    url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
+    quote: Disable anonymous read access to containers and blob
+  - id: C8
+    claim: The secure transfer setting rejects plain HTTP calls.
+    url: https://learn.microsoft.com/en-us/azure/storage/common/storage-require-secure-transfer
+    quote: Any request made over HTTP is rejected.
+  - id: C9
+    claim: Microsoft recommends a minimum protocol version of 1.2.
+    url: https://learn.microsoft.com/en-us/azure/storage/common/transport-layer-security-configure-minimum-version
+    quote: The recommended minimum TLS version is TLS 1.2.
+  - id: C10
+    claim: Zone-redundant storage distributes copies across zones.
+    url: https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy
+    quote: Zone-redundant storage (ZRS) copies your data synchronously across three or more Azure availability zones in the primary
+      region.
+  - id: C11
+    claim: The recommended minimum for container soft delete is seven days.
+    url: https://learn.microsoft.com/en-us/azure/storage/blobs/soft-delete-container-enable
+    quote: Microsoft recommends setting the retention period for container soft delete to a minimum of seven days.
+  - id: C12
+    claim: The recommended minimum for blob soft delete is seven days.
+    url: https://learn.microsoft.com/en-us/azure/storage/blobs/data-protection-overview
+    quote: Enable blob soft delete for all storage accounts, with a minimum retention interval of seven days.
+  - id: C13
+    claim: An account deletion lock prevents storage account deletion.
+    url: https://learn.microsoft.com/en-us/azure/storage/common/lock-account-resource
+    quote: A CannotDelete lock prevents users from deleting a storage account
+  - id: C14
+    claim: Microsoft recommends blocking cross-tenant object replication.
+    url: https://learn.microsoft.com/en-us/azure/storage/blobs/security-recommendations
+    quote: Disallow cross-tenant object replication
+  - id: C15
+    claim: Sending resource logs requires a diagnostic setting.
+    url: https://learn.microsoft.com/en-us/azure/storage/blobs/monitor-blob-storage
+    quote: Resource logs aren't collected and stored until you create a diagnostic setting
+  - id: C16
+    claim: Defender for Storage analyses activity on Azure Data Lake Storage.
+    url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-storage-introduction
+    quote: Azure Blob Storage, Azure Files, and Azure Data Lake Storage services
+  - id: C17
+    claim: Writes through mixed interfaces to a single file are restricted.
+    url: https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-known-issues
+    quote: You can't use blob APIs, NFS 3.0, and Data Lake Storage APIs to write to the same instance of a file.
+  - id: C18
+    claim: Many small files can impair analytics performance.
+    url: https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-best-practices
+    quote: If you store your data as many small files, this choice can negatively affect performance.
+  - id: C19
+    claim: The hierarchical namespace enables Data Lake capabilities.
+    url: https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-introduction
+    quote: Unlock these capabilities by enabling the hierarchical namespace setting.
+unverified:
+  - An authorised decision on BLOB-STD-010 and a tested alternative for overwrite recovery remain outstanding. Check backup support
+    with cross-tenant replication disabled.

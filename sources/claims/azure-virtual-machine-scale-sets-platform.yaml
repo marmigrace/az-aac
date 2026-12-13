@@ -1,0 +1,83 @@
+# Selected evidence for the linked pages. No approval or live verification is implied.
+document: architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
+claims:
+- id: C1
+  claim: The scale set orchestration mode is chosen at creation.
+  url: https://learn.microsoft.com/azure/virtual-machine-scale-sets/overview
+  quote: orchestration mode is defined when you create
+- id: C2
+  claim: Changing an existing scale set's orchestration mode requires a different scale set.
+  url: https://learn.microsoft.com/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-orchestration-modes
+  quote: cannot be changed or updated later
+- id: C3
+  claim: An automatic OS image upgrade can overwrite provisioning data on Flexible instances.
+  url: https://learn.microsoft.com/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-automatic-upgrade
+  quote: overwritten by the VMSS model
+- id: C4
+  claim: Azure Disk Encryption retires on 15 September 2028.
+  url: https://learn.microsoft.com/azure/virtual-machines/disk-encryption-overview
+  quote: scheduled for retirement on September 15, 2028
+- id: C5
+  claim: New virtual networks created with the API released after 31 March 2026 use private subnets by default.
+  url: https://learn.microsoft.com/azure/virtual-network/ip-services/default-outbound-access
+  quote: new virtual networks default to using private subnets
+- id: C6
+  claim: Capacity restrictions can prevent deployments on new subscriptions.
+  url: https://learn.microsoft.com/azure/virtual-machines/sizes/lifecycle/retirements-and-capacity-restrictions
+  quote: New subscriptions can't deploy the affected VM series
+- id: C7
+  claim: Scale-set performance planning includes scaling and load testing.
+  url: https://learn.microsoft.com/azure/well-architected/pillars
+  quote: Scalability, load testing
+- id: C8
+  claim: Azure Disk Encryption users must migrate before retirement.
+  url: https://learn.microsoft.com/azure/virtual-machines/disk-encryption-migrate
+  quote: must migrate to encryption at host before the retirement date
+- id: C9
+  claim: Register encryption at host on the subscription before use.
+  url: https://learn.microsoft.com/azure/virtual-machines/disks-enable-host-based-encryption-portal
+  quote: register encryption at host for your subscription
+- id: C10
+  claim: Manual upgrade mode gives the operator control over when existing instances update.
+  url: https://learn.microsoft.com/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-upgrade-policy
+  quote: you choose when to update the scale set instances
+- id: C11
+  claim: Application Health checks the configured local endpoint.
+  url: https://learn.microsoft.com/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-health-extension
+  quote: probe response at the configured port
+- id: C12
+  claim: Automatic instance repair defaults to replacement.
+  url: https://learn.microsoft.com/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-automatic-instance-repairs
+  quote: default is Replace
+- id: C13
+  claim: The default scale-in sequence considers the highest instance ID after balancing.
+  url: https://learn.microsoft.com/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-scale-in-policy
+  quote: Delete virtual machine with the highest instance ID
+- id: C14
+  claim: Scale set instances receive termination notifications via Scheduled Events.
+  url: https://learn.microsoft.com/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-terminate-notification
+  quote: Azure Metadata Service – Scheduled Events
+- id: C15
+  claim: Scale-in protection blocks autoscale removal of the selected instance.
+  url: https://learn.microsoft.com/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-instance-protection
+  quote: Protects instance from Autoscale initiated scale-in
+- id: C16
+  claim: Automatic guest patching applies critical and security updates.
+  url: https://learn.microsoft.com/azure/virtual-machines/automatic-vm-guest-patching
+  quote: Patches classified as Critical or Security
+- id: C17
+  claim: Microsoft advises keeping secrets out of VM custom data.
+  url: https://learn.microsoft.com/azure/virtual-machines/custom-data
+  quote: not to store sensitive data in custom data
+- id: C18
+  claim: A fault domain count of one selects maximum spreading.
+  url: https://learn.microsoft.com/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-manage-fault-domains
+  quote: platformFaultDomainCount to a value of 1 for max spreading
+- id: C19
+  claim: A scale set can gain zones but cannot remove them.
+  url: https://learn.microsoft.com/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-configure-customer-selected-zones
+  quote: can't remove or replace zones, only add zones
+- id: C20
+  claim: Additional MaxSurge instances consume core quota.
+  url: https://learn.microsoft.com/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-maxsurge
+  quote: counts towards your overall core quota

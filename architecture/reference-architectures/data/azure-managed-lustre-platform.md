@@ -134,8 +134,7 @@ Not designed. Priority and dates are TBD. None is a commitment.
 
 These are design-scoped requirements, not approved enterprise obligations. Each
 refines the [shared baseline](selection-platform-common.md) requirement shown.
-No requirement register exists for this design. Requirements for a resource belong in its
-[resource standard](../../standards/README.md) once one is written.
+Use the [Managed Lustre standard](../../standards/managed-lustre.md) for file system requirements.
 
 | Source ID | Source | Verification status |
 | --- | --- | --- |
@@ -659,9 +658,8 @@ model or risk acceptance exists.
 | [Central monitoring](../../patterns/management/central-monitoring.md) | [Monitoring](#maintenance-monitoring-and-cost) | ML-REQ-005 | Lustre alerts not mapped |
 | No Managed Lustre pattern exists | File system, Blob integration, recovery | ML-REQ-001 to 006 | Engineering owner to define |
 
-No Managed Lustre resource standard is written yet
-([standards index](../../standards/README.md)). These standards apply to the
-resources around it: [Virtual Network](../../standards/virtual-network.md),
+Apply the Managed Lustre standard alongside the standards for its dependencies,
+including [Virtual Network](../../standards/virtual-network.md),
 [Blob Storage](../../standards/blob-storage.md),
 [Key Vault](../../standards/key-vault.md) and [AKS](../../standards/aks.md).
 

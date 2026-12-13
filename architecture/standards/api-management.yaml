@@ -2,20 +2,31 @@ version: 1
 resource: API Management
 musts:
 - id: APIM-STD-001
+  proven_by:
+    - architecture/patterns/integration/apim-standard.md
+    - architecture/runbooks/api-management.md
+    - infra/terraform/modules/integration/api-management/tests/baseline.tftest.hcl
   waf: ["RE:05", "PE:03"]
   must: 'Do not run production on the Developer or Basic v2 tier (Basic v2: repository choice). Turn on zone redundancy where the tier and region support it; on v2 tiers, set it when you create the instance.'
   unless: 'Zone redundancy only: tier or region lacks zones, or measured cross-zone latency is too high and the workload owner accepts the risk.'
   source: https://learn.microsoft.com/en-us/azure/reliability/reliability-api-management
-  set_by: null
+  set_by: infra/terraform/modules/integration/api-management
   checked_by: null
 - id: APIM-STD-002
+  proven_by:
+    - architecture/patterns/integration/apim-standard.md
+    - architecture/runbooks/api-management.md
+    - infra/terraform/modules/integration/api-management/tests/baseline.tftest.hcl
   waf: ["SE:06"]
   must: 'Close the gateway to the internet: internal VNet mode, Premium v2 or workspace gateway private injection (set at creation), or a private endpoint with private DNS and public access off.'
   unless: An approved GR-001 exception allows internet clients behind a web application firewall; if there is none, or the tier has no private option, it names why and the compensating control.
   source: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
-  set_by: null
+  set_by: infra/terraform/modules/integration/api-management
   checked_by: null
 - id: APIM-STD-003
+  proven_by:
+    - architecture/patterns/integration/apim-standard.md
+    - architecture/runbooks/api-management.md
   waf: ["SE:05"]
   must: Authenticate each API's callers with OAuth 2.0 or client certificates, not a subscription key alone. Give no client app an all-access or all-APIs (security baseline) subscription key.
   unless: 'Authentication only: the API is anonymous by design and the security owner records it.'
@@ -23,6 +34,10 @@ musts:
   set_by: null
   checked_by: null
 - id: APIM-STD-004
+  proven_by:
+    - architecture/patterns/integration/apim-standard.md
+    - architecture/runbooks/api-management.md
+    - infra/terraform/modules/integration/api-management/tests/baseline.tftest.hcl
   waf: ["SE:05"]
   must: 'Authenticate every backend call: managed identity where it accepts Microsoft Entra ID, else a client certificate or secret credential. Use an identity for Key Vault, system-assigned if firewalled.'
   unless: 'Workspace APIs: Microsoft pages disagree on managed identity support. If it fails there, use another credential, held as a secret named value.'
@@ -30,6 +45,9 @@ musts:
   set_by: null
   checked_by: null
 - id: APIM-STD-005
+  proven_by:
+    - architecture/patterns/integration/apim-standard.md
+    - architecture/runbooks/api-management.md
   waf: ["SE:09"]
   must: Keep secret named values and custom domain certificates in Key Vault, not managed ones, with no secret in policy text (repository choice). A private certificate vault needs a KV-STD-003 exception.
   unless: 'Workspace named values cannot use Key Vault: mark them secret.'
@@ -37,20 +55,31 @@ musts:
   set_by: null
   checked_by: null
 - id: APIM-STD-006
+  proven_by:
+    - architecture/patterns/integration/apim-standard.md
+    - architecture/runbooks/api-management.md
+    - infra/terraform/modules/integration/api-management/tests/baseline.tftest.hcl
   waf: ["SE:07", "SE:08"]
   must: Disable SSL 3.0, TLS 1.0, TLS 1.1 and weak ciphers, keep backend certificate and name validation on, and expose APIs only over HTTPS or WSS (security baseline).
   unless: Workspace gateways cannot change protocols or ciphers; Consumption and v2 tiers cannot change ciphers. Validation and the HTTPS or WSS rule still apply.
   source: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
-  set_by: null
+  set_by: infra/terraform/modules/integration/api-management
   checked_by: null
 - id: APIM-STD-007
+  proven_by:
+    - architecture/patterns/integration/apim-standard.md
+    - architecture/runbooks/api-management.md
+    - infra/terraform/modules/integration/api-management/tests/baseline.tftest.hcl
   waf: ["OE:07", "RE:10", "PE:04"]
   must: Send gateway resource logs to a monitored destination, and alert on gateway capacity (CPU and memory on v2 and workspace gateways) and request errors.
   unless: The Consumption tier has no resource logs; alerts still apply to the metrics it offers.
   source: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
-  set_by: null
+  set_by: infra/terraform/modules/integration/api-management
   checked_by: null
 - id: APIM-STD-008
+  proven_by:
+    - architecture/patterns/integration/apim-standard.md
+    - architecture/runbooks/api-management.md
   waf: ["SE:10"]
   must: Turn on Microsoft Defender for APIs and onboard the instance's REST APIs, a few at a time while watching capacity.
   unless: 'Non-production risk accepted by the security owner; or Consumption, workspace or self-hosted gateway APIs, which are unsupported: record the compensating control.'
@@ -58,6 +87,9 @@ musts:
   set_by: null
   checked_by: null
 - id: APIM-STD-009
+  proven_by:
+    - architecture/patterns/integration/apim-standard.md
+    - architecture/runbooks/api-management.md
   waf: ["RE:09", "OE:05"]
   must: Keep configuration in code and test restore or redeploy at a set interval (repository choice). On Developer, Basic, Standard and Premium (classic), also back up more often than every 30 days.
   unless: 'No backup with workspace gateways. A private backup storage account needs the trusted-services bypass: record a BLOB-STD-001 exception.'
@@ -65,23 +97,34 @@ musts:
   set_by: null
   checked_by: null
 - id: APIM-STD-010
+  proven_by:
+    - architecture/patterns/integration/apim-standard.md
+    - architecture/runbooks/api-management.md
   waf: ["RE:07"]
   must: Put a CanNotDelete lock on each production instance. Child resources inherit it, so the release process must lift and restore it, under approval, to delete APIs or other entities.
   source: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
   set_by: null
   checked_by: null
 - id: APIM-STD-011
+  proven_by:
+    - architecture/patterns/integration/apim-standard.md
+    - architecture/runbooks/api-management.md
+    - infra/terraform/modules/integration/api-management/tests/baseline.tftest.hcl
   waf: ["CO:03", "SE:03"]
   must: Tag the instance and its private endpoint with non-blank cost_centre, owner, environment and data_classification (repository tag keys).
   source: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
-  set_by: null
+  set_by: infra/terraform/modules/integration/api-management
   checked_by: null
 - id: APIM-STD-012
+  proven_by:
+    - architecture/patterns/integration/apim-standard.md
+    - architecture/runbooks/api-management.md
+    - infra/terraform/modules/integration/api-management/tests/baseline.tftest.hcl
   waf: ["SE:05", "SE:08"]
   must: Keep the direct management API disabled. Disable the developer portal if unused; otherwise turn off anonymous access, open sign-up and username and password sign-in.
   unless: 'Portal only: the security owner approves a public portal with anonymous access or open sign-up.'
   source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-api-management
-  set_by: null
+  set_by: infra/terraform/modules/integration/api-management
   checked_by: null
 microsoft:
   source_url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-api-management
@@ -102,7 +145,9 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/reference-architectures/integration/azure-api-management-platform.md
-    note: Open item APM-O02; no tier is chosen. APIM-STD-001 sets only a floor.
+    - architecture/patterns/integration/apim-standard.md
+    note: The example uses one classic Developer unit for tests. Choose availability and redundancy
+      separately for production.
   - id: APIM-MS-002
     pillar: reliability
     section: checklist
@@ -110,7 +155,9 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/reference-architectures/integration/azure-api-management-platform.md
-    note: Signals, retention and alerts are TBD.
+    - architecture/runbooks/api-management.md
+    note: Operators compare capacity, duration and request errors against agreed thresholds. The module
+      exports gateway logs. Operators configure and test alerts.
   - id: APIM-MS-003
     pillar: reliability
     section: checklist
@@ -132,7 +179,8 @@ microsoft:
     section: checklist
     summary: Include the gateway SLA and backend reliability in workload service objectives.
     answer: not-covered
-    note: No guidance on the gateway SLA; SLOs, RTO and RPO are TBD in the reference architecture.
+    note: The test profile uses Developer without a service level agreement. Production gateway and
+      backend objectives need a separate design.
   - id: APIM-MS-006
     pillar: reliability
     section: checklist
@@ -154,7 +202,9 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/reference-architectures/integration/azure-api-management-platform.md
-    note: No runbook or recovery test exists.
+    - architecture/runbooks/api-management.md
+    note: The runbook covers backup, isolated restore, configuration recovery and subscription
+      reconciliation. No recovery exercise has run.
   - id: APIM-MS-009
     pillar: reliability
     section: configuration
@@ -198,7 +248,9 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/reference-architectures/integration/azure-api-management-platform.md
-    note: No metric set or collection is defined.
+    - architecture/runbooks/api-management.md
+    note: Check gateway and backend response codes, duration and capacity. Operators must set thresholds
+      and verify notifications.
   - id: APIM-MS-015
     pillar: reliability
     section: configuration
@@ -206,7 +258,10 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/standards/api-management.yaml
-    note: APIM-STD-009 requires backups where supported; no restore runbook. Backups expire after 30 days and omit certificates, identity, network, diagnostic and protocol settings.
+    - architecture/runbooks/api-management.md
+    note: APIM-STD-009 requires backups where supported. The runbook covers backup and isolated restore
+      for Developer. Backups expire after 30 days and omit certificates, identity, network, diagnostic
+      and protocol settings.
   - id: APIM-MS-016
     pillar: security
     section: checklist
@@ -244,7 +299,9 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/reference-architectures/integration/azure-api-management-platform.md
-    note: Paths are unverified. APIM-STD-002 sets the inbound default.
+    - architecture/patterns/integration/apim-standard.md
+    note: The test profile uses internal injection. The network owner supplies subnet rules, DNS and
+      backend routes. Internet exposure needs separate review.
   - id: APIM-MS-021
     pillar: security
     section: checklist
@@ -252,15 +309,19 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/reference-architectures/integration/azure-api-management-platform.md
-    note: Supported methods and roles are unverified. APIM-STD-003 sets the minimum.
+    - architecture/runbooks/api-management.md
+    note: API owners must validate OAuth tokens and enforce issuer, audience, expiry and claims. Check
+      both admitted and denied clients.
   - id: APIM-MS-022
     pillar: security
     section: checklist
     summary: Use the strongest TLS versions and ciphers your clients support, preferring TLS 1.3.
-    answer: you-do-it
+    answer: in-code
     evidence:
     - architecture/standards/api-management.yaml
-    note: APIM-STD-006 disables old protocols and weak ciphers; preferring TLS 1.3 is not covered.
+    - infra/terraform/modules/integration/api-management/main.tf
+    note: The gateway disables legacy protocols and configurable weak ciphers. It does not require TLS
+      1.3. Check client and backend negotiation.
   - id: APIM-MS-023
     pillar: security
     section: checklist
@@ -287,10 +348,13 @@ microsoft:
     pillar: security
     section: configuration
     summary: Disable the retired direct management API and use Azure Resource Manager.
-    answer: you-do-it
+    answer: in-code
     evidence:
     - architecture/standards/api-management.yaml
-    note: APIM-STD-012; no setting or check in code.
+    - infra/terraform/modules/integration/api-management/main.tf
+    - infra/terraform/modules/integration/api-management/tests/baseline.tftest.hcl
+    note: The test gateway disables direct management through the tenant access setting. Verify the
+      effective service setting after deployment.
   - id: APIM-MS-027
     pillar: security
     section: configuration
@@ -298,7 +362,9 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/standards/api-management.yaml
-    note: APIM-STD-002 covers public exposure; NSG rules are not designed.
+    - architecture/patterns/integration/apim-standard.md
+    note: The test gateway uses internal injection. The network owner supplies the subnet rules and tests
+      allowed and denied paths.
   - id: APIM-MS-028
     pillar: security
     section: configuration
@@ -306,15 +372,20 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/standards/api-management.yaml
-    note: APIM-STD-012; restricting portal access to trusted networks is not covered.
+    - infra/terraform/modules/integration/api-management/main.tf
+    - architecture/runbooks/api-management.md
+    note: The module disables sign-up and requires sign-in. The operator must disable the unused portal
+      separately and verify that it serves no content.
   - id: APIM-MS-029
     pillar: security
     section: configuration
     summary: Set the narrowest TLS versions, protocols and ciphers for clients and backends.
-    answer: you-do-it
+    answer: in-code
     evidence:
     - architecture/standards/api-management.yaml
-    note: APIM-STD-006 covers old protocols and weak ciphers. Cipher changes are not possible on Consumption or v2 tiers.
+    - infra/terraform/modules/integration/api-management/main.tf
+    note: The classic Developer instance disables legacy protocols and configurable weak ciphers. Verify
+      negotiated transport on both legs. Cipher changes are not possible on Consumption or v2 tiers.
   - id: APIM-MS-030
     pillar: security
     section: configuration
@@ -360,7 +431,10 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/standards/api-management.yaml
-    note: APIM-STD-003 also accepts client certificates, which Microsoft ranks below OAuth.
+    - architecture/runbooks/api-management.md
+    note: The test API requires OAuth 2.0. The API owner tests valid, expired and wrong-audience tokens.
+      A subscription key alone is insufficient. APIM-STD-003 also accepts client certificates, which
+      Microsoft ranks below OAuth.
   - id: APIM-MS-036
     pillar: security
     section: configuration
@@ -399,10 +473,13 @@ microsoft:
     pillar: security
     section: configuration
     summary: Use managed identities for service and API dependencies.
-    answer: you-do-it
+    answer: in-code
     evidence:
     - architecture/standards/api-management.yaml
-    note: APIM-STD-004.
+    - infra/terraform/modules/integration/api-management/main.tf
+    - architecture/runbooks/api-management.md
+    note: The gateway has a system-assigned identity. The API owner must grant backend access, attach the
+      authentication policy and verify each call.
   - id: APIM-MS-042
     pillar: security
     section: configuration
@@ -432,7 +509,9 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/reference-architectures/integration/azure-api-management-platform.md
-    note: Pricing and tier are unverified.
+    - architecture/patterns/integration/apim-standard.md
+    note: Estimate one Developer unit, monitoring and protection charges. The example supplies no live
+      price or chargeback model.
   - id: APIM-MS-046
     pillar: cost-optimization
     section: checklist
@@ -466,13 +545,19 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/reference-architectures/integration/azure-api-management-platform.md
-    note: No tier is chosen.
+    - architecture/patterns/integration/apim-standard.md
+    note: The example chooses Developer for testing. Cost owners must compare eligible tiers before
+      adopting a production design.
   - id: APIM-MS-051
     pillar: cost-optimization
     section: configuration
     summary: Use non-production tiers or short-lived instances in lower environments.
-    answer: not-covered
-    note: Not addressed.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/integration/api-management/main.tf
+    - infra/terraform/modules/integration/api-management/variables.tf
+    note: The module fixes the tier to Developer and accepts only dev or test environment tags. Verify
+      the subscription and intended use separately.
   - id: APIM-MS-052
     pillar: cost-optimization
     section: configuration
@@ -528,13 +613,20 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/reference-architectures/integration/azure-api-management-platform.md
-    note: Lifecycle responsibilities are outlined; runbooks are absent.
+    - architecture/patterns/integration/apim-standard.md
+    - architecture/runbooks/api-management.md
+    note: The pattern and runbook describe service setup, API attachment, caller and backend checks,
+      recovery and retirement.
   - id: APIM-MS-061
     pillar: operational-excellence
     section: checklist
     summary: Standardise on infrastructure as code, APIOps and API linting.
-    answer: not-covered
-    note: No module, pipeline or linter.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/integration/api-management/main.tf
+    - infra/terraform/examples/api-management/main.tf
+    note: Terraform defines the test service. API delivery pipelines and API linting remain outside this
+      module.
   - id: APIM-MS-062
     pillar: operational-excellence
     section: checklist
@@ -542,7 +634,9 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/reference-architectures/integration/azure-api-management-platform.md
-    note: Signals are TBD.
+    - architecture/runbooks/api-management.md
+    note: The test runbook lists capacity, requests and latency. Agree production queries, limits and
+      alert routes separately.
   - id: APIM-MS-063
     pillar: operational-excellence
     section: checklist
@@ -565,10 +659,12 @@ microsoft:
     pillar: operational-excellence
     section: configuration
     summary: Configure diagnostic resource logs.
-    answer: you-do-it
+    answer: in-code
     evidence:
     - architecture/standards/api-management.yaml
-    note: APIM-STD-007; no diagnostic setting is created by code.
+    - infra/terraform/modules/integration/api-management/main.tf
+    note: The module routes GatewayLogs to the supplied Log Analytics workspace. Verify a fresh event
+      after deployment.
   - id: APIM-MS-067
     pillar: operational-excellence
     section: configuration
@@ -592,7 +688,8 @@ microsoft:
     section: configuration
     summary: Learn the portal diagnostics and network status tools for troubleshooting.
     answer: not-covered
-    note: No runbook exists.
+    note: The runbook checks DNS, network paths and logs. It does not walk through portal diagnostics or
+      network status tools.
   - id: APIM-MS-071
     pillar: operational-excellence
     section: configuration
@@ -618,7 +715,9 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/reference-architectures/integration/azure-api-management-platform.md
-    note: Versioned contracts are recommended; versions and revisions are not designed.
+    - architecture/patterns/integration/apim-standard.md
+    note: The attachment contract requires an API identifier, revision and policy owner. API owners
+      manage version compatibility.
   - id: APIM-MS-075
     pillar: operational-excellence
     section: configuration
@@ -626,7 +725,9 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/reference-architectures/integration/azure-api-management-platform.md
-    note: Versioned, reviewed configuration is recommended (APM-D03); no code exists.
+    - architecture/patterns/integration/apim-standard.md
+    note: The service has its own Terraform root. The API owner manages revisions and policy changes in
+      separate state.
   - id: APIM-MS-076
     pillar: performance-efficiency
     section: checklist
@@ -642,13 +743,18 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/reference-architectures/integration/azure-api-management-platform.md
-    note: Collection is not designed.
+    - architecture/runbooks/api-management.md
+    note: The runbook uses Azure Monitor and gateway logs. Choose the required detail and thresholds for
+      each workload.
   - id: APIM-MS-078
     pillar: performance-efficiency
     section: checklist
     summary: Know how to spot and troubleshoot live performance problems.
-    answer: not-covered
-    note: No runbook exists.
+    answer: you-do-it
+    evidence:
+    - architecture/runbooks/api-management.md
+    note: Compare gateway and backend durations, check capacity and revert a costly policy when
+      indicated. Escalate slow dependencies to their owner.
   - id: APIM-MS-079
     pillar: performance-efficiency
     section: checklist
@@ -688,7 +794,9 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/reference-architectures/integration/azure-api-management-platform.md
-    note: No metric set or targets.
+    - architecture/runbooks/api-management.md
+    note: Operators compare gateway and backend duration and track average capacity. Agree workload
+      targets before testing.
   - id: APIM-MS-085
     pillar: performance-efficiency
     section: configuration
@@ -752,7 +860,11 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/standards/api-management.yaml
-    note: APIM-STD-002. Public access can be disabled only after the instance and endpoint exist.
+    - architecture/patterns/integration/apim-standard.md
+    note: The classic Developer example uses internal injection without a private endpoint. Check the
+      tier and the gateway type first. The inbound private endpoint covers the managed gateway only.
+      Verify private DNS and public access after creating the endpoint. Test outbound backend
+      connectivity separately. Review the management endpoint and developer portal independently.
   - id: APIM-MS-095
     pillar: security
     section: configuration
@@ -777,8 +889,11 @@ microsoft:
     pillar: security
     section: configuration
     summary: Keep <base /> in policy sections so parent scope rules are inherited.
-    answer: not-covered
-    note: No policy tests.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/integration/apim-standard.md
+    note: Put the parent policy reference first in each section and inspect the effective revision. The
+      service module creates no API policy.
   - id: APIM-MS-099
     pillar: operational-excellence
     section: configuration
@@ -797,10 +912,13 @@ microsoft:
     pillar: operational-excellence
     section: configuration
     summary: Tag instances for ownership, environment and data sensitivity.
-    answer: you-do-it
+    answer: in-code
     evidence:
     - architecture/standards/api-management.yaml
-    note: APIM-STD-011; no check for API Management.
+    - infra/terraform/modules/integration/api-management/main.tf
+    - infra/terraform/modules/integration/api-management/variables.tf
+    note: The module requires four non-blank tags on the service. The owner verifies approved values.
+      This profile has no private endpoint.
   - id: APIM-MS-102
     pillar: reliability
     section: configuration
@@ -817,5 +935,8 @@ microsoft:
     pillar: reliability
     section: configuration
     summary: Recover a deleted instance from soft delete within 48 hours.
-    answer: not-covered
-    note: No recovery runbook.
+    answer: you-do-it
+    evidence:
+    - architecture/runbooks/api-management.md
+    note: The runbook checks the deleted service ID and scheduled purge time before recovery. No restore
+      time has been measured.

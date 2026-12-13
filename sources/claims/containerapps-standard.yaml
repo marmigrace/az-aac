@@ -208,6 +208,74 @@ claims:
     claim: "The Flexible workload profile is in preview."
     url: https://learn.microsoft.com/azure/container-apps/workload-profiles-overview
     quote: "Flexible profile (preview)"
+  - id: C53
+    claim: "Managed identity pulls require the registry to accept ARM audience tokens."
+    url: https://learn.microsoft.com/en-us/azure/container-apps/managed-identity-image-pull
+    quote: "Your Azure Container Registry must allow ARM audience tokens"
+  - id: C54
+    claim: "In ABAC mode, legacy AcrPull grants alone will not work."
+    url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-rbac-abac-repository-permissions
+    quote: "Legacy ACR roles such as AcrPull, AcrPush, and AcrDelete are not honored"
+  - id: C55
+    claim: "In Single mode a failed update leaves the old revision serving traffic."
+    url: https://learn.microsoft.com/en-us/azure/container-apps/revisions
+    quote: "If an update fails, traffic remains pointed to the old revision."
+  - id: C56
+    claim: "Requests can be analysed by status."
+    url: https://learn.microsoft.com/en-us/azure/container-apps/metrics
+    quote: "Requests metric can also be split on the status code and status code category"
+  - id: C57
+    claim: "A redirect can be mistaken for a healthy response."
+    url: https://learn.microsoft.com/en-us/azure/container-apps/health-probes
+    quote: "greater than or equal to 200 and less than 400"
+  - id: C58
+    claim: "The workload profile outbound rules include Azure Monitor where used."
+    url: https://learn.microsoft.com/en-us/azure/container-apps/firewall-integration
+    quote: "This rule is required only when you're using Azure Monitor"
+  - id: C59
+    claim: "The Private Link table uses a plural group ID for Container Apps."
+    url: https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns
+    quote: "managedEnvironments privatelink.{regionName}.azurecontainerapps.io"
+  - id: C60
+    claim: "The CLI example passes the plural group ID."
+    url: https://learn.microsoft.com/en-us/azure/container-apps/how-to-use-private-endpoint
+    quote: "--group-id managedEnvironments"
+  - id: C61
+    claim: "The service DNS table shows a singular group ID."
+    url: https://learn.microsoft.com/en-us/azure/container-apps/private-endpoints-with-dns
+    quote: "managedEnvironment privatelink.{regionName}.azurecontainerapps.io"
+  - id: C62
+    claim: "Use a secure ingress configuration."
+    url: https://learn.microsoft.com/en-us/azure/container-apps/secure-deployment
+    quote: "Set allowInsecure: false"
+  - id: C63
+    claim: "Three replicas are advised for apps with ingress."
+    url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-container-apps
+    quote: "use at least three replicas to help ensure availability"
+  - id: C64
+    claim: "The feature reports posture only."
+    url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/posture-for-serverless-containers
+    quote: "Runtime threat detection and active response aren't included."
+  - id: C65
+    claim: "The managed environment offers a console category."
+    url: https://learn.microsoft.com/en-us/azure/azure-monitor/reference/supported-logs/microsoft-app-managedenvironments-logs
+    quote: "ContainerAppConsoleLogs"
+  - id: C66
+    claim: "The managed environment offers a system category."
+    url: https://learn.microsoft.com/en-us/azure/azure-monitor/reference/supported-logs/microsoft-app-managedenvironments-logs
+    quote: "ContainerAppSystemLogs"
+  - id: C67
+    claim: "Size for overlapping revisions."
+    url: https://learn.microsoft.com/en-us/azure/container-apps/custom-virtual-networks
+    quote: "the required address space is doubled for a short period"
+  - id: C68
+    claim: "A private registry can use identity without admin credentials."
+    url: https://learn.microsoft.com/en-us/azure/container-apps/managed-identity-image-pull
+    quote: "using managed identities for authentication to avoid the use of administrative credentials"
+  - id: C69
+    claim: "Limit the reader to the intended repository."
+    url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-rbac-abac-repository-permissions
+    quote: "adding ABAC conditions, the role assignment lets the identity pull images"
 unverified:
   - "That premium ingress needs a dedicated workload profile with at least two nodes, billed at that profile's rate: reported by the fact check, no quote recorded. The C51 quote is the settings row only and does not name premium ingress."
   - "That the Flexible profile needs at least a /25 subnet and cannot scale to zero: reported by the fact check, no quote recorded."

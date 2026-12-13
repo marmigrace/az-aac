@@ -37,7 +37,7 @@ The recommended outcome is a controlled interface for short-lived or other suita
    - Logs are visible to operators.
    - A path that should be denied is refused.
 
-No pattern or module creates the group in step 5, and no test has been run for this design.
+The [private Linux job pattern](../../patterns/containers/containers-containerinstances-standard.md) covers the group in step 5. Deployment remains blocked pending provider confirmation and a registry exception. No Azure test has run.
 
 ## Applicability and boundaries
 
@@ -144,9 +144,9 @@ These are example design needs derived from the request and guardrails. They are
 
 | Requirement | Source and acceptance | Response / pattern | Validation and owner |
 | --- | --- | --- | --- |
-| ACI-REQ-001 | Offer controlled container execution and a consumer interface (SRC-001, 003). Versions and eligibility TBD. | ACI-DEC-001. Runtime pattern gap. | Verify OS, group and deployment compatibility. Platform owner. |
+| ACI-REQ-001 | Offer controlled container execution and a consumer interface (SRC-001, 003). Versions and eligibility TBD. | ACI-DEC-001. See the [private job profile](#pattern-selection). | Verify OS, group and deployment compatibility. Platform owner. |
 | ACI-REQ-002 | Restrict network paths and protect identity and data (SRC-002). Flows, access and exceptions TBD. | ACI-DEC-002, GR-001 and GR-002. Network pattern may contribute. | Positive and negative network, identity, encryption and admin tests. Security and network owners. |
-| ACI-REQ-003 | Operate and recover execution (SRC-001). Availability, RTO, RPO and retention TBD. | ACI-DEC-003. Recovery and runtime pattern gaps. | Restart, dependency and data restore exercises. Operations and consumer owners. |
+| ACI-REQ-003 | Operate and recover execution (SRC-001). Availability, RTO, RPO and retention TBD. | ACI-DEC-003. The [runbook](../../runbooks/container-instances-operations.md) covers restart and checkpoint reconciliation. | Restart, dependency and data restore exercises. Operations and consumer owners. |
 | ACI-REQ-004 | Manage capacity, performance and cost allocation (SRC-001, 002). Quotas, budget and tag values TBD. | ACI-DEC-004, GR-003. | Load, limit, tagging and billing tests. Platform and FinOps (cloud cost management) owners. |
 | ACI-REQ-005 | Control image supply and lifecycle (SRC-001, 004). Provenance and release criteria TBD. | ACI-DEC-005. The [private ACR pattern](../../patterns/containers/private-acr.md) is buildable, but as built does not meet the ACI pull prerequisite. | Validate pull identity, path, digest and provenance. Release and platform owners. |
 
@@ -179,11 +179,11 @@ All elements are recommended or externally supplied. Regional placement, runtime
 
 ### Components, standards and interfaces
 
-No ACI resource standard exists in [architecture/standards](../../standards/README.md). Standards for neighbouring resources exist for [Container Registry](../../standards/container-registry.md) and [Virtual Network](../../standards/virtual-network.md).
+Use the [Container Instances standard](../../standards/container-instances.md) alongside the [Container Registry](../../standards/container-registry.md) and [Virtual Network](../../standards/virtual-network.md) standards where applicable.
 
 | Building block | Role and requirements | Interface / dependency | Owner and evidence |
 | --- | --- | --- | --- |
-| ACI and container groups | Managed container execution (001, 003–004) | Management configuration, OS and resources. Current versions, quotas and group behaviour to verify. | Platform owner. Sources ACI-SRC-003 to 012, no test evidence. |
+| ACI and container groups | Managed container execution (001, 003–004) | Management configuration, OS and resources. Current versions, quotas and group behaviour to verify. | Platform owner. Sources ACI-SRC-003 to 012, no live test evidence. |
 | Registry and release | Approved image supply (005) | External registry and release process. Verify identity, digest reference support and pull path. | Registry and release owners. [ACR platform](azure-container-registry-platform.md) design. |
 | Identity and network | Management, image and workload trust paths (002) | Enterprise access, DNS, routes and connectivity. Verify actual runtime integrations. | Identity and network owners. Assignments and modes unknown. |
 | Data and secrets | External data and sensitive configuration (002–003) | Approved stores, encrypted transport and recovery. See [Secrets](#secrets). Lifecycle unverified. | Consumer, security and data owners. |
@@ -257,11 +257,11 @@ Assets include images, registry permissions, deployment configuration and state,
 
 ## Pattern selection
 
-The [pattern catalogue](../../pattern-catalogue.md) lists the ACI pattern (`containers-containerinstances-standard`) as planned, not written.
+The [pattern catalogue](../../pattern-catalogue.md) lists the ACI pattern (`containers-containerinstances-standard`) as guidance with an offline example.
 
 | Requirements | Pattern and readiness | Fit and gap |
 | --- | --- | --- |
-| 001–004 | [Container patterns](../../patterns/containers/README.md): no ACI runtime pattern. | No golden runtime component or supported variants. Engineering owner to recommend one. |
+| 001–004 | The [private Linux job pattern](../../patterns/containers/containers-containerinstances-standard.md) is guidance. See the [container index](../../patterns/containers/README.md). | One private group with an external checkpoint. Engineering must confirm network and identity support and the registry owner must approve the pull path. |
 | 005 | [Private ACR](../../patterns/containers/private-acr.md) component exercised in the [ACR component test](../../../infra/tests/azure/container-registry/evidence-2026-12-11.md). | External registry component only. Premium, with private endpoint, DNS and pull identity dependencies. **Bypass `None` conflicts with the [ACI pull prerequisite](#image-pull-from-a-private-registry).** ACI compatibility and digest support unverified. |
 | 002 | [VNet pattern](../../patterns/networking/virtual-network.md), component exercised in the [virtual network component test](../../../infra/tests/azure/virtual-network/evidence-2026-12-11.md). | Potential network dependency only. It does not establish the ACI subnet, NAT gateway, routing, DNS or registry connectivity. |
 
@@ -274,7 +274,7 @@ This is a platform view, not certification. The [Microsoft Well-Architected Fram
 | Reliability | 003, DEC-003 | A group is in one zone or nonzonal. Microsoft recommends at least two groups in two zones, and liveness and readiness probes. Its pages advise you to consider (SRC-009) or run (SRC-010) groups in more than one region. For groups you create yourself, failover is yours (SRC-009). Restart, dependency failures and state recovery need explicit design. No recovery targets or exercises. |
 | Security | 002, 005, DEC-002 and DEC-005 | Tight paths and limited privileges add integration effort. Image, network and admin controls need threat review. |
 | Cost Optimization | 004, DEC-004 | See cost drivers below. Prices, licence, utilisation and attribution are unverified. |
-| Operational Excellence | 003, 005, DEC-003 and DEC-005 | Simpler VM operations do not remove image, log, incident and change duties. Diagnostic access and runbooks missing. |
+| Operational Excellence | 003, 005, DEC-003 and DEC-005 | Simpler VM operations do not remove image, log, incident and change duties. Diagnostic access and the operating procedure need live verification. |
 | Performance Efficiency | 001, 004, DEC-001 and DEC-004 | Resource and regional limits, provisioning latency and demand need representative tests. Network-integrated deployments are typically slower (SRC-005). No scale guarantee. |
 
 Cost drivers to estimate:
@@ -289,18 +289,18 @@ Cost drivers to estimate:
 | Activity | Platform responsibility | Consumer or dependency responsibility | Evidence / action |
 | --- | --- | --- | --- |
 | Onboarding | Check OS, region, quota, network mode, image access, licence and approved inputs. | Supply image provenance, capacity, flows, data and operational contacts. Validate compatibility. | Agreement and support matrix missing. |
-| Operations | Monitor provisioning, execution and shared dependencies. Define incident access, escalation and cost review. | Diagnose the application, maintain image and data, and validate recovery. Registry and network owners support dependencies. | Logs, supported diagnostics, retention and runbooks TBD. |
+| Operations | Monitor provisioning, execution and shared dependencies. Define incident access, escalation and cost review. | Diagnose the application, maintain image and data, and validate recovery. Registry and network owners support dependencies. | Agree logging, supported diagnostics and retention. Exercise the runbook. |
 | Change and transition | Version deployment inputs and images. Assess API, OS, identity, DNS and consumer impact. Stage rollout and define rollback triggers. | Test image and application compatibility. Approve migration and data recovery. | Rollback may not reverse external data changes. Define restore before rollout. Enabling or updating an identity restarts the group (SRC-007). |
 | Exceptions and deprecation | Record scope, risk, compensation, approver, review or expiry, and notices. | Risk owner accepts any exception and plans migration. | No exception, schedule or approval evidenced. |
-| Offboarding | Revoke grants and retire groups after authorisation. Coordinate state, log and secret retention. | Confirm data export, disposal and closure before groups are deleted. | Evidence and runbook missing. |
+| Offboarding | Revoke grants and retire groups after authorisation. Coordinate state, log and secret retention. | Confirm data export, disposal and closure before groups are deleted. | Offboarding procedure untested. Evidence missing. |
 
 ## Deployment and guardrails
 
-No ACI pattern, module or Terraform root was identified. The [landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffold only. Cross-domain composition belongs there, and modules are not roots. Engineering must establish versions, protected state and backend ownership, and dependencies before implementation.
+The Terraform example uses an existing subnet, registry and identity. The [landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffold only. Cross-domain composition belongs there, and modules are not roots. Engineering must establish versions, protected state and backend ownership, and dependencies before deployment.
 
 | Requirements | Pattern / component and entrypoint | Inputs and evidence |
 | --- | --- | --- |
-| 001–004 | No ACI component or runnable root identified. | OS, region, image, capacity, network and identities TBD. No tested revision or Azure evidence. Engineering owner. |
+| 001–004 | Private Linux job [module](../../../infra/terraform/modules/containers/container-instances/README.md), [example](../../../infra/terraform/examples/container-instances/README.md) and [runbook](../../runbooks/container-instances-operations.md). | AzureRM 4.81.0. Supply the region, image digest, subnet, identity and review references. Engineering must verify capacity and record live results. |
 | 005 | [ACR module and single-service root](../../../infra/terraform/examples/container-registry/README.md). | Registry only, not ACI, with [bypass `None`](#image-pull-from-a-private-registry). The root expects an existing protected backend. The ACR pattern documents Terraform and provider versions and external network, DNS and identity inputs. The ACR test covered registry settings. Backend integration and an ACI pull remain unverified. |
 
 | Requirements / guardrail | Checkov | OPA and tests | Azure Policy | Coverage and action |
@@ -309,7 +309,8 @@ No ACI pattern, module or Terraform root was identified. The [landing zone](../.
 | 002, 005 / GR-002 encryption, TLS and identity | [ACR admin check](../../../infra/policy-as-code/checkov/acr/GR_002_acr_admin.py), registry only. | [ACR policy](../../../infra/policy-as-code/opa/acr/GR_002.rego), [test](../../../infra/policy-as-code/opa/acr/acr_test.rego), registry only. | [ACR definition](../../../infra/policy-as-code/azure-policy/acr/GR-002-acr-admin.json), assignment unverified. | The admin setting is not a complete encryption, TLS or identity control. ACI coverage missing. Security and policy owners. |
 | 004 / GR-003 tags | [ACR check](../../../infra/policy-as-code/checkov/acr/GR_003_acr_tags.py), registry only. | [ACR policy](../../../infra/policy-as-code/opa/acr/GR_003.rego), [test](../../../infra/policy-as-code/opa/acr/acr_test.rego), registry only. | [ACR definition](../../../infra/policy-as-code/azure-policy/acr/GR-003-acr-tags.json), assignment unverified. | Partial tag-key coverage, not ACI resources or approved values. Policy owner. |
 
-See the [ACR control inventory](../../../infra/policy-as-code/ACR.md) for scope and known issues. A file existing does not prove equivalence, test success or enforcement. No tests were run for this design. Command, result, revision, date and live assignment evidence are missing. Route implementation gaps to Terraform and policy owners through the repository owner.
+See the [ACR control inventory](../../../infra/policy-as-code/ACR.md) for scope and known issues. A file existing does not prove equivalence, test success or enforcement. The separate [ACI-STD-004](../../../infra/policy-as-code/opa/container-instances/ACI_STD_004.rego) and its [tests](../../../infra/policy-as-code/opa/container-instances/ACI_STD_004_test.rego) check only the planned private address type.
+The [offline checks](../../../docs/architecture/compute-recovery/validation.md) leave effective access, real pulls, restarts and policy assignment unverified. Route implementation gaps to Terraform and policy owners through the repository owner.
 
 ## Promotion gates and acceptance
 
@@ -339,7 +340,7 @@ Architecture approval is not deployability, deployment or operational acceptance
 | ACI-OPEN-001 | 001, 004 | Confirm consumers, OS, region, quota, licence, capacity and supported variants against current Microsoft sources. | Platform owner | Open |
 | ACI-OPEN-002 | 002, 005 | Confirm forced egress support with Microsoft. Resolve the registry bypass and identity-type conflicts. Verify network mode and compatibility, and test DNS, address, egress, registry pull, digest and identity paths. | Network and release owners | Open |
 | ACI-OPEN-003 | 002–003 | Verify supported diagnostics and operational access. Complete threat model, data recovery and runbooks. | Security and operations owners | Open |
-| ACI-OPEN-004 | 001–005 | Establish runtime pattern, resource standard, controls, tested revision, policy scope and separate approvals. | Engineering, policy and repository owners | Open |
+| ACI-OPEN-004 | 001–005 | Check the runtime pattern against the standard. Establish controls, tested revision, policy scope and separate approvals. | Engineering, policy and repository owners | Open |
 | ACI-OPEN-005 | 001–005 | Primary sources checked 2026-12-08 during authoring. Independently verify product behaviour, limits and WAF evidence for the intended context. | Evidence verifier and repository owner | Open |
 
 ## Related artefacts and sources
