@@ -13,6 +13,14 @@ Choose where to publish an image, then decide how to run it and recover the work
 Read the [registry selection guide](../../tech-select-guide/technology-selection-guide-container-registry.md) and [image promotion decision](../../standards/decisions/0002-immutable-container-promotion-acr.md). Check the source digest and target permissions before promotion.
 
 Review [network isolation](../../standards/all-resources/GR-001-network-isolation.md),
-[encryption](../../standards/all-resources/GR-002-encryption-and-tls.md) and
-[cost allocation](../../standards/all-resources/GR-003-mandatory-finops-tags.md).
-Check the [pattern index](../README.md) for maturity and the [coverage register](../../standards/all-resources/coverage.yaml) for policy gaps.
+[encryption](../../standards/all-resources/GR-002-encryption-and-tls.md),
+[cost allocation](../../standards/all-resources/GR-003-mandatory-finops-tags.md) and
+[change and deployment integrity](../../standards/all-resources/GR-011-change-and-deployment-integrity.md).
+The standalone [ACR](../../../infra/tests/azure/container-registry/evidence-2026-12-11.md)
+and [AKS](../../../infra/tests/azure/kubernetes-service/evidence-2026-12-11.md)
+kits passed Azure component tests on 11 December 2026, and the
+[AKS diagnostics test](../../../infra/tests/azure/kubernetes-service/evidence-2026-12-12-diagnostics.md)
+proved admin audit log delivery on 12 December 2026 (the
+[ACR diagnostics exercise](../../../infra/tests/azure/container-registry/evidence-2026-12-12-diagnostics.md)
+stopped before login). Check the [pattern index](../README.md) for maturity and
+the [coverage register](../../standards/all-resources/coverage.yaml) for policy gaps.
