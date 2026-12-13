@@ -125,7 +125,9 @@ KV-STD-001, 006, 008, 009 and 010 are not set by this module on its own. Set
 KV-STD-006, and choose retention for KV-STD-009.
 
 `scripts/tests/test_secure_module_settings.py` pins the arguments passed to the
-Microsoft module; update it only after a security review. This module has not
-been planned or deployed against Azure. The
+Microsoft module. Update it only after a security review. The
 [policy checks](../../../../policy-as-code/KeyVault.md) are partial. The
-[Azure test](../../../../tests/azure/key-vault/README.md) has not been run.
+[Azure test](../../../../tests/azure/key-vault/README.md) passed in `eastus` on
+11 December 2026 ([evidence](../../../../tests/azure/key-vault/evidence-2026-12-11.md)),
+and the [11 December 2026 diagnostics run](../../../../tests/azure/key-vault/evidence-2026-12-11-diagnostics.md)
+verified `AuditEvent` delivery to `AZKVAuditLogs`.

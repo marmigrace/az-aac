@@ -45,7 +45,8 @@ This rule runs when evaluating the Service Bus policy directory. The saved plan 
   public path. OPA reports a separate denial when the default action is not
   `Deny`. Checkov and Azure Policy flag the open path whatever the default
   action. If you skip or exempt either, check the default action yourself.
-- SB-STD-001, 005, 007, 008, 009, 010 and 012 have no policy control. The module
+- SB-STD-001, 005, 007, 008, 009 and 012 have no policy control (SB-STD-010 is
+  covered by `SB_STD_010.rego` above). The module
   tests are their only proof, and they use mock providers. No test reads Azure.
   A plan that replaces or deletes a namespace, queue, topic or subscription is
   not rejected by any control.

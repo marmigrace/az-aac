@@ -42,6 +42,6 @@ terraform test
 ```
 
 Tests use mock providers and do not contact Azure. They worked when every run
-passes. No Azure test has been run for this root. The
-[Azure test kit](../../../tests/azure/managed-identity/README.md) exists and has
-not been run either.
+passes. The [Azure test kit](../../../tests/azure/managed-identity/README.md)
+passed for this root on 11 December 2026
+([evidence](../../../tests/azure/managed-identity/evidence-2026-12-11.md)).

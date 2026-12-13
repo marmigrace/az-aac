@@ -43,8 +43,10 @@ display is updated. In AzureRM 4.81.0 the argument defaults to `false` and a
 change forces replacement, so without this a later `Enabled` reading would
 plan to replace the registry. The trade-off: Terraform neither reports nor
 changes this setting after creation. Check it in Azure if you need evidence.
-The replacement risk is inferred from provider source; no plan has been run
-against Azure.
+The `zone_redundancy_enabled` replacement edge case is inferred from provider
+source and has not been exercised in Azure (the module's
+[11 December 2026 Azure test run](../../../../tests/azure/container-registry/evidence-2026-12-11.md)
+verified initial provisioning, readback and drift detection).
 
 ## Interface
 

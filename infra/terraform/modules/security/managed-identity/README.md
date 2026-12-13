@@ -44,8 +44,9 @@ Policy checks match `azurerm_user_assigned_identity`. Provider installed:
 The credentials are 20 resources named `slot_01` to `slot_20`. Position N
 exists only when your list holds at least N entries. Each depends on the one
 before it, so Terraform sends the writes one after another. Azure can refuse
-writes made at the same time with HTTP 409 (MI-STD-018). Whether the chain
-avoids the 409 is untested in Azure. The lock depends on the last slot, so it is made after
+writes made at the same time with HTTP 409 (MI-STD-018). Two chained credentials
+succeeded without HTTP 409 in the [11 December 2026 Azure test run](../../../../tests/azure/managed-identity/evidence-2026-12-11.md),
+while larger batches remain untested. The lock depends on the last slot, so it is made after
 every credential. On a full destroy only, it is removed before them. Removing
 one credential while the lock is on may be blocked, because the lock is on the
 parent identity. That case is unverified.
@@ -131,5 +132,6 @@ and the [runbook](../../../../../architecture/runbooks/managed-identity.md) say
 who does them. The module creates no secret, certificate or key, which is only
 part of MI-STD-004. The module has no test for it.
 
-This module has not been planned or deployed against Azure. The
+The [11 December 2026 Azure test run](../../../../tests/azure/managed-identity/evidence-2026-12-11.md)
+passed in `eastus`. The
 [policy checks](../../../../policy-as-code/ManagedIdentity.md) are partial.

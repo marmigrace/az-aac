@@ -102,11 +102,12 @@ inputs for PG-STD-010. The
 says how to check all five. These are stated gaps, not tested behaviour.
 
 `scripts/tests/test_secure_module_settings.py` pins the arguments passed to the
-Microsoft module; update it only after a security review. No plan or deployment
-against Azure has been run. The
+Microsoft module. Update it only after a security review. The
 [policy checks](../../../../policy-as-code/PostgreSQL.md) are partial. The
-[Azure test](../../../../tests/azure/postgresql-flexible-server/README.md) has
-not been run.
+[Azure test](../../../../tests/azure/postgresql-flexible-server/README.md)
+passed in `australiaeast` on 11 December 2026
+([evidence](../../../../tests/azure/postgresql-flexible-server/evidence-2026-12-11.md)),
+without high availability, a delete lock, or client connectivity tests.
 
 New zone-redundant high availability is not available in every region and has
 been temporarily blocked in some. Check the
