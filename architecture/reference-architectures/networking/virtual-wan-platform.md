@@ -24,7 +24,8 @@ hub network. Your platform team manages connections, routing and security.
 
 It is for you if you have many branches, several Azure regions or remote users,
 and running your own hubs, peerings and transit routes takes significant effort.
-It is guidance only. Nothing here is built or tested in Azure.
+It is guidance only. A candidate plain-hub module and example exist for offline
+review, and nothing here has been tested in Azure.
 
 1. Check [whether it applies](#applicability-and-boundaries).
 2. Decide the tier, regions, hub address ranges, routing model and encryption
@@ -240,7 +241,7 @@ ingress resource asymmetric. Some ingress services do not accept the route.
 
 | Building block | Platform role and requirement IDs | Interface, standard or dependency | Owner and evidence |
 | --- | --- | --- | --- |
-| Virtual WAN and hubs | Shared transit. VWAN-REQ-001, 004 | Standard SKU. One address space per hub. | Network owner. Not implemented. |
+| Virtual WAN and hubs | Shared transit. VWAN-REQ-001, 004 | Standard SKU. One address space per hub. | Network owner. Candidate plain-hub module exists (untested in Azure). |
 | Hub gateways | Site-to-site, user VPN and ExpressRoute. VWAN-REQ-001, 005 | BGP, IPsec. Scale units set per gateway type ([V-GW]). | Network owner. Not implemented. |
 | Secured hub firewall or NVA | Inspection. VWAN-REQ-002 | Routing intent and policies. | Network and security owners. Product TBD. |
 | Spoke virtual networks | Consumer boundary. VWAN-REQ-001, 002 | Hub connection, [VNet pattern](../../patterns/networking/virtual-network.md) and [VNet standard](../../standards/virtual-network.md). | Consumer owners. |
@@ -625,7 +626,7 @@ design lens, not certification.
 
 | Activity | Platform responsibility | Consumer or dependency responsibility | Evidence or action |
 | --- | --- | --- | --- |
-| Onboarding | Check address overlap, limits and routing model. Confirm the prerequisites below. Create the connection. | Supply address space, flows, owners and test clients. | Runbook missing. |
+| Onboarding | Check address overlap, limits and routing model. Confirm the prerequisites below. Create the connection. | Supply address space, flows, owners and test clients. | Candidate [runbook](../../runbooks/virtual-wan-operations.md) exists, untested. |
 | Operations | Alerts, capacity, firewall rule requests, maintenance windows and incidents. | Report impact. Validate workload recovery. | Support hours TBD. |
 | Change and transition | Save configuration, stage changes hub by hub, define stop conditions. | Test paths after change. | Routing intent changes cannot be rolled back automatically. |
 | Exceptions and deprecation | Record approver, expiry and compensating controls. | Accept risk through the accountable authority. | None approved. |
@@ -767,7 +768,7 @@ Owners retain results with the reviewed revision. No new assignment, exception o
 
 ## Current candidate delivery scope
 
-The current [pattern](../../patterns/networking/vwan-standard.md), [module](../../../infra/terraform/modules/networking/virtual-wan/README.md), [example](../../../infra/terraform/examples/virtual-wan/README.md) and [runbook](../../runbooks/virtual-wan-operations.md) are scoped candidates. An isolated Standard WAN and plain /23 hub. It supplies no gateway, firewall, routing intent or transit. The /23 cannot fit the /22 secured-hub design. Use another hub or replacement before adding that design.
+The current [pattern](../../patterns/networking/vwan-standard.md), [module](../../../infra/terraform/modules/networking/virtual-wan/README.md), [example](../../../infra/terraform/examples/virtual-wan/README.md) and [runbook](../../runbooks/virtual-wan-operations.md) are scoped candidates that provision an isolated Standard WAN and plain /23 hub. It supplies no gateway, firewall, routing intent or transit. The /23 cannot fit the /22 secured-hub design. Use another hub or replacement before adding that design.
 
 Follow the pattern requirement dispositions and numbered runbook checks. Keep unperformed client, denial, telemetry, performance and recovery checks open.
 
@@ -806,12 +807,12 @@ environment are separate.
 
 | Item ID | Related IDs | Gap or risk | Owner | Validation and evidence | Status |
 | --- | --- | --- | --- | --- | --- |
-| VWAN-OPEN-001 | VWAN-REQ-001–005 | Requirements, targets, contract and requirement register missing. | Network and repository owners | Dated agreement. | Open |
+| VWAN-OPEN-001 | VWAN-REQ-001–005 | Agreed targets, contract and acceptance for the [Virtual WAN standard](../../standards/virtual-wan.md) missing. | Network and repository owners | Dated agreement. | Open |
 | VWAN-OPEN-002 | VWAN-DEC-001, 002 | No ADR for Virtual WAN or routing model. | Architecture owner | Recorded decision. | Open |
 | VWAN-OPEN-003 | VWAN-REQ-001–005 | Plain-hub pattern, module, example and runbook exist. Transit controls and Azure outcomes remain unverified. | Engineering and policy owners | Tested revision. | Open |
 | VWAN-OPEN-004 | VWAN-THR-004 | Hub public IPs outside DDoS Protection tiers. | Security and risk owners | Risk acceptance. | Open |
 | VWAN-OPEN-005 | VWAN-SRC-003 | Source conflicts and unchecked items. | Evidence verifier | Recheck before use. | Open |
-| VWAN-OPEN-006 | VWAN-REQ-002 | VNet module does not expose private endpoint network policies, and no check covers them. | Terraform and policy owners | Module setting and failing test. | Open |
+| VWAN-OPEN-006 | VWAN-REQ-002 | VNet module fixes `private_endpoint_network_policies` to `Enabled` (checked by `PSC_STD_006_endpoint_subnet_policies` mock), but live inspection, NSG and route enforcement remain unverified in Azure. | Network and engineering owners | Azure subnet readback and live inspection test. | Open |
 
 ## Related artefacts and sources
 
@@ -825,51 +826,51 @@ environment are separate.
 
 Microsoft Learn, checked 2026-12-08:
 
-- [V-ABOUT] — Virtual WAN overview
-- [V-FAQ] — FAQ
-- [V-HUB] — hub settings
-- [V-GW] — gateway settings
-- [V-ER] — ExpressRoute in Virtual WAN
-- [V-RI] — routing intent and policies
-- [V-RBAC] — roles and permissions
-- [V-MON] — monitoring
-- [V-REF] — monitoring data reference
-- [V-NEW] — what's new and known issues
-- [V-DR] — disaster recovery design
-- [V-SEC] — secure Virtual WAN
-- [V-ZT] — Zero Trust principles for Virtual WAN
-- [V-PRICE] — pricing concepts
-- [V-PL] — Private Link with Virtual WAN
-- [V-MAINT] — customer-controlled maintenance
-- [V-ENC] — VPN over ExpressRoute
-- [V-ARCH] — hub-spoke architecture with Virtual WAN
-- [V-WAF] — Well-Architected service guide
-- [V-CAF] — Cloud Adoption Framework network topology
-- [V-LIM] — service limits
-- [V-BAS] — Azure Bastion FAQ
-- [V-FWREL] — reliability in Azure Firewall
-- [V-POL] — networking built-in policy reference
-- [V-SHUB] — secured virtual hub
-- [V-ANY] — any-to-any routing scenario
-- [V-ISO] — isolating virtual networks
-- [V-EFF] — virtual hub effective routes
-- [V-S2S] — site-to-site connection tutorial
-- [V-ERP] — ExpressRoute connection tutorial
-- [V-P2S] — user VPN connection tutorial
-- [V-CONN] — connect a virtual network to a hub
-- [V-GHP] — global and hub VPN profiles
-- [V-VNM] — Virtual Network Manager integration
-- [V-BASIP] — Bastion IP-based connection
-- [V-AGW] — Application Gateway infrastructure configuration
-- [V-AGWP] — private Application Gateway deployment
-- [V-PE] — private endpoint network policies
-- [V-FWPOL] — Azure Firewall Policy
-- [V-FWLOG] — Azure Firewall monitoring data
-- [V-ERREF] — ExpressRoute monitoring data
+- V-ABOUT: [Virtual WAN overview][V-ABOUT]
+- V-FAQ: [FAQ][V-FAQ]
+- V-HUB: [hub settings][V-HUB]
+- V-GW: [gateway settings][V-GW]
+- V-ER: [ExpressRoute in Virtual WAN][V-ER]
+- V-RI: [routing intent and policies][V-RI]
+- V-RBAC: [roles and permissions][V-RBAC]
+- V-MON: [monitoring][V-MON]
+- V-REF: [monitoring data reference][V-REF]
+- V-NEW: [what's new and known issues][V-NEW]
+- V-DR: [disaster recovery design][V-DR]
+- V-SEC: [secure Virtual WAN][V-SEC]
+- V-ZT: [Zero Trust principles for Virtual WAN][V-ZT]
+- V-PRICE: [pricing concepts][V-PRICE]
+- V-PL: [Private Link with Virtual WAN][V-PL]
+- V-MAINT: [customer-controlled maintenance][V-MAINT]
+- V-ENC: [VPN over ExpressRoute][V-ENC]
+- V-ARCH: [hub-spoke architecture with Virtual WAN][V-ARCH]
+- V-WAF: [Well-Architected service guide][V-WAF]
+- V-CAF: [Cloud Adoption Framework network topology][V-CAF]
+- V-LIM: [service limits][V-LIM]
+- V-BAS: [Azure Bastion FAQ][V-BAS]
+- V-FWREL: [reliability in Azure Firewall][V-FWREL]
+- V-POL: [networking built-in policy reference][V-POL]
+- V-SHUB: [secured virtual hub][V-SHUB]
+- V-ANY: [any-to-any routing scenario][V-ANY]
+- V-ISO: [isolating virtual networks][V-ISO]
+- V-EFF: [virtual hub effective routes][V-EFF]
+- V-S2S: [site-to-site connection tutorial][V-S2S]
+- V-ERP: [ExpressRoute connection tutorial][V-ERP]
+- V-P2S: [user VPN connection tutorial][V-P2S]
+- V-CONN: [connect a virtual network to a hub][V-CONN]
+- V-GHP: [global and hub VPN profiles][V-GHP]
+- V-VNM: [Virtual Network Manager integration][V-VNM]
+- V-BASIP: [Bastion IP-based connection][V-BASIP]
+- V-AGW: [Application Gateway infrastructure configuration][V-AGW]
+- V-AGWP: [private Application Gateway deployment][V-AGWP]
+- V-PE: [private endpoint network policies][V-PE]
+- V-FWPOL: [Azure Firewall Policy][V-FWPOL]
+- V-FWLOG: [Azure Firewall monitoring data][V-FWLOG]
+- V-ERREF: [ExpressRoute monitoring data][V-ERREF]
 
 HashiCorp, checked 2026-12-08:
 
-- [TF-SENS] — sensitive data in Terraform state
+- TF-SENS: [sensitive data in Terraform state][TF-SENS]
 
 [V-ABOUT]: https://learn.microsoft.com/en-us/azure/virtual-wan/virtual-wan-about
 [V-FAQ]: https://learn.microsoft.com/en-us/azure/virtual-wan/virtual-wan-faq

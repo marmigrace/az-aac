@@ -325,7 +325,7 @@ TLS 1.2 or later for TLS connections
 
 | Related item | Fit and gap |
 | --- | --- |
-| [Virtual network pattern](virtual-network.md) | Supplies the network and subnet. Gap: the [virtual network module](../../../infra/terraform/modules/networking/virtual-network/README.md) has no setting for private endpoint network policies, which are disabled by default. Network security group rules for endpoints would not apply unless the setting is made another way. |
+| [Virtual network pattern](virtual-network.md) | Supplies the network and subnet. The [virtual network module](../../../infra/terraform/modules/networking/virtual-network/README.md) fixes `private_endpoint_network_policies` to `Enabled` on every subnet, checked by the composition mock test `PSC_STD_006_endpoint_subnet_policies`. Effective NSG rules, route enforcement and traffic inspection still need live verification. |
 | [Blob Storage pattern](../data/blob-standard.md) | A consumer of this pattern. |
 
 ## Well-Architected Framework and evidence

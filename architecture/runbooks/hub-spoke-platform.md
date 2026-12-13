@@ -29,10 +29,14 @@ Each VNet and its subnets are managed by the
 [VNet module](../../infra/terraform/modules/networking/virtual-network/README.md) and
 operated with the [VNet runbook](virtual-network.md). Firewall, gateway, DNS,
 private endpoints and NAT gateways belong to other rows and are not covered.
-The reference landing zone root creates peerings in code, but nothing has run in
-Azure. No code creates route tables yet. Steps that change route tables are done
-by hand or with code you write. Until code exists, the change record is the
-[command record](#prerequisites) described below.
+The reference landing zone root creates VNets and peerings in code (exercised
+in the [11 December Azure test](../../infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md),
+without sending workload traffic). A standalone
+[route table module](../../infra/terraform/modules/networking/route-table/README.md)
+and an optional inspection candidate in `inspection.tf` exist in code but were
+not exercised by that peering test. Steps that change unmanaged route tables are done by hand or
+with your own code. Until code manages every route table, the change record is
+the [command record](#prerequisites) described below.
 
 ## Data loss and one-way choices
 
@@ -78,8 +82,8 @@ Check each one before an incident.
   If not, stop and ask the network owner.
 - Code and protected state for the VNets, subnets and peerings (HUB-STD-016). Expected: a
   plan from stored code shows no changes. If it does, resolve that first.
-- A command record for everything built by hand, which today means every
-  route table, route table association and NSG rule, and any peering made outside
+- A command record for everything built by hand, including any unmanaged
+  route table, route table association, NSG rule, or peering made outside
   the landing zone root. Keep it outside source
   control with restricted access. It holds the exact commands run, with the values
   used, the date and who ran them. An ARM or Bicep export of the resource, taken

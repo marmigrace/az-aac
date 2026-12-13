@@ -8,7 +8,8 @@ review_by: 2027-06-13
 # Regional traffic management platform
 
 This is a design for spreading traffic across backends in one Azure region. It
-is guidance only. Nothing here has been built or tested.
+is guidance only. Candidate private Load Balancer code and mock tests exist,
+while nothing here has been tested in Azure.
 
 - **Use it if** you need regional entry for web traffic, or for internal TCP
   (Transmission Control Protocol) or UDP (User Datagram Protocol) traffic.
@@ -90,7 +91,7 @@ not agreed workload requirements.
 | RT-REQ-002 (RT-SRC-003) | Restrict paths and protect transport (RT-DEC-002, GR-001, GR-002). | Network and security test allowed, denied and bypass paths, TLS (Transport Layer Security) and renewal. Evidence missing. |
 | RT-REQ-003 (RT-SRC-001, RT-SRC-002) | Design health and recovery around backend failure (RT-DEC-003). | Consumer and operations agree failure scenarios and test them. Targets missing. |
 | RT-REQ-004 (RT-SRC-003) | Plan capacity and cost allocation (RT-DEC-003, GR-003). | Network and finance load test, and verify tags and cost. Evidence missing. |
-| RT-REQ-005 (RT-SRC-002) | Establish operations and implementation evidence (RT-DEC-003). | Engineering and operations establish a versioned pattern, tests and runbooks. All missing. |
+| RT-REQ-005 (RT-SRC-002) | Establish operations and implementation evidence (RT-DEC-003). | Candidate [pattern](../../patterns/networking/loadbalancing-regional.md), mock tests and [runbook](../../runbooks/regional-traffic-management-operations.md) exist for private Load Balancer. Application Gateway code and Azure tests remain missing. |
 
 RT-DEC-001 to RT-DEC-003 are recommendations in this design, not accepted
 architecture decision records (ADRs).

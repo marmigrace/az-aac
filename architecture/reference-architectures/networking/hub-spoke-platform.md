@@ -259,7 +259,7 @@ applies to the hub and every spoke.
 | Identity | Management and operational access | Identity team supplies access; platform and consumers review roles. | Assignments and tests unverified. |
 | Networking | Address plan, DNS, paths and external connections | Network team reserves space and shared paths; consumers approve flows. | Route, DNS and reachability evidence missing. |
 | Governance | GR-001–003, policy scopes and exceptions | Governance and security owners review; consumers document needs. | Control coverage and assignments incomplete. |
-| Monitoring | Signals, retention, alerting and incidents | Operations supplies monitoring; consumers supply escalation and impact. | Service levels and runbooks TBD. |
+| Monitoring | Signals, retention, alerting and incidents | Operations supplies monitoring; consumers supply escalation and impact. | Service levels TBD. Untested [VNet](../../runbooks/virtual-network.md) and [hub-spoke](../../runbooks/hub-spoke-platform.md) runbooks exist. |
 
 ## Technical design and decisions
 
@@ -405,7 +405,7 @@ Check these limits and capacities against your design before use. See
 
 | Requirement ID | Pattern and component | Deployment root | Inputs, dependencies and version | Validation evidence, status and owner |
 | --- | --- | --- | --- | --- |
-| HSN-REQ-001, 003 | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md); one VNet and its listed subnets only. | [Single-service root](../../../infra/terraform/examples/virtual-network/README.md). The root cannot attach a route table or NAT gateway, so call the module directly for either. | Existing resource group, IPv4 allocation, region, tags, authorised identity and protected backend; Terraform 1.9+, AzAPI 2.x and AzureRM 4.x per root; tested revision unverified. | [VNet test](../../../infra/tests/azure/virtual-network/evidence-2026-12-11.md) detected and corrected default outbound access drift. No path test. |
+| HSN-REQ-001, 003 | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md); one VNet and its listed subnets only. | [Single-service root](../../../infra/terraform/examples/virtual-network/README.md). The root cannot attach a route table or NAT gateway, so call the module directly for either. | Existing resource group, IPv4 allocation, region, tags, authorised identity and protected backend; Terraform 1.9+, AzAPI 2.x and AzureRM 4.x per root; component tested at commit `b7f4148`. | [VNet test](../../../infra/tests/azure/virtual-network/evidence-2026-12-11.md) detected and corrected default outbound access drift. No path test. |
 | HSN-REQ-002, 004–005 | Base hub, spokes and peerings, with optional inspection and private connectivity. Monitoring and recovery remain external. | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) calls the VNet module and creates the peerings. | Operators must agree state ownership, locking, backup, no local-state fallback and no duplicate resource management. | The historical report records selected HUB-STD-002, 007 and 008 observations, subject to the harness provenance limit below. Engineering and operations still need to test traffic and recovery. |
 
 Cross-domain composition belongs only in the reference landing zone. Modules
@@ -497,7 +497,7 @@ verification.
 | Item ID | Related requirement, decision or guardrail ID | Gap or risk | Owner | Validation and evidence | Status |
 | --- | --- | --- | --- | --- | --- |
 | HSN-OPEN-001 | HSN-REQ-001–005, HSN-DEC-001 | Ownership, contract, flow requirements and targets not agreed. | Network and repository owners | Review with consumers; dated agreement TBD. | Open |
-| HSN-OPEN-002 | HSN-DEC-001–002 | ADR Recommended, not Accepted; no tested revision recorded for the buildable VNet pattern. | Architecture and engineering owners | Review the ADR and record a tested revision; approval TBD. | Open |
+| HSN-OPEN-002 | HSN-DEC-001–002 | ADR Recommended, not Accepted; VNet component tested at commit `b7f4148`, end-to-end traffic revision still open. | Architecture and engineering owners | Review the ADR and record an end-to-end tested revision; approval TBD. | Open |
 | HSN-OPEN-003 | HSN-REQ-002–003, GR-001–003 | Partial controls; no live assignment or integrated flow evidence. | Policy and security owners | Test lifecycle and approved/denied flows after authorisation; evidence TBD. | Open |
 | HSN-OPEN-004 | HSN-REQ-004–005 | Recovery, monitoring, capacity and cost ownership unverified. | Operations and FinOps owners | Set targets and exercise restoration; evidence TBD. | Open |
 | HSN-OPEN-005 | HSN-SRC-004 | Regional limits and environment behaviour remain unverified. | Evidence verifier/network owner | Check sources, regional limits and behaviour before use; date TBD. | Open |

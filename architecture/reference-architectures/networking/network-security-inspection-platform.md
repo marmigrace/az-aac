@@ -596,9 +596,10 @@ confirm them.
 ## Related artefacts and sources
 
 - [Networking selection guide](../../tech-select-guide/technology-selection-guide-networking.md),
-  [networking patterns](../../patterns/networking/README.md) and
-  [ADR catalogue](../../standards/decisions/README.md). An inspection-specific
-  [resource standard](../../standards/README.md) and pattern are gaps.
+  [networking patterns](../../patterns/networking/README.md),
+  [network security and inspection standard](../../standards/network-security-inspection.md),
+  [inspection pattern](../../patterns/networking/firewall-standard.md) and
+  [ADR catalogue](../../standards/decisions/README.md).
 - [Older workload design](hub-spoke-landing-zone.md) is not this platform
   design. Related platform designs are linked under boundaries.
 - Microsoft Learn: NSI-SRC-004 to 012 above. The
