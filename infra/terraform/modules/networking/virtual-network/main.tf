@@ -38,11 +38,12 @@ module "virtual_network" {
 
   subnets = {
     for key, subnet in var.subnets : key => {
-      name                            = subnet.name
-      address_prefixes                = subnet.address_prefixes
-      default_outbound_access_enabled = subnet.default_outbound_access_enabled
-      route_table                     = subnet.route_table_id == null ? null : { id = subnet.route_table_id }
-      nat_gateway                     = subnet.nat_gateway_id == null ? null : { id = subnet.nat_gateway_id }
+      private_endpoint_network_policies = "Enabled"
+      name                              = subnet.name
+      address_prefixes                  = subnet.address_prefixes
+      default_outbound_access_enabled   = subnet.default_outbound_access_enabled
+      route_table                       = subnet.route_table_id == null ? null : { id = subnet.route_table_id }
+      nat_gateway                       = subnet.nat_gateway_id == null ? null : { id = subnet.nat_gateway_id }
       delegations = subnet.delegation == null ? null : [{
         name               = "delegation"
         service_delegation = { name = subnet.delegation }

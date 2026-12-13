@@ -9,7 +9,7 @@ terraform {
 }
 
 # NSI-STD-014 covers the risk decision and observed behaviour as well.
-# This standalone profile has no parent, allowlist or rule collections.
+# No parent or allowlist is used. Optional network rules are explicit reviewed inputs.
 resource "azurerm_firewall_policy" "this" {
   name                     = var.name
   resource_group_name      = var.resource_group_name

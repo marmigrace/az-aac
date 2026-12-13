@@ -32,21 +32,40 @@ Read this before you apply. This root stores no data.
   the address space of a VNet that is already peered needs a sync on each
   remote peering. See
   [Change the address space of a peered network](../../../../architecture/runbooks/hub-spoke-platform.md#change-the-address-space-of-a-peered-network).
-- Peered networks reach each other in full until you add deny rules. This root
-  creates no network security group rules.
+- Peered networks reach each other in full until you add deny rules. By default the root
+  creates no network security group rules. Inspection adds rules only on the two selected subnets.
 - Two Terraform states that manage one peering overwrite each other. Keep one
   state for these peerings (HUB-STD-029).
 
-## What it does not build
+## Optional network paths
 
-No firewall, gateway, DNS, private endpoint, NAT gateway, flow log, alert, or
-route table. Those belong to other rows. A subnet can carry an existing route
-table through `route_table_id`, which the VNet module passes on. This root does
-not create the route table.
+Both paths default to off. See the [mock examples](tests/network_composition.tftest.hcl)
+and [operating checks](../../../../docs/architecture/network-foundations/README.md).
+Use the top-level test variables for the inspection example and the
+`PSC_STD_005_new_zone_endpoint_and_links` run for the registry inputs.
+Replace all synthetic IDs, ranges and review references before planning.
+
+| Input | What the root manages | What the owner must check |
+| --- | --- | --- |
+| `inspection` | One Standard firewall and policy in the hub, two route tables and two network security groups. Each named flow grants one source host access to one destination host and port over TCP or UDP. | Supply a dedicated AzureFirewallSubnet of /26 or larger, an available Standard static public IP in the same region and the review record. Confirm capacity, costs, zone support and return routes. |
+| `private_registry_connections` | Manual endpoint requests for existing Premium registries and a DNS zone group per endpoint. Use a dedicated hub subnet for shared clients or a spoke subnet for local clients. | Check target approval, public access denial, client access rules, authentication and encrypted pulls. |
+| `private_registry_dns` | Create privatelink.azurecr.io or supply its existing ID. This state owns the selected links in either case. | Check for competing link and record owners. All linked networks see the shared zone. Links do not grant access. |
+
+**Inspection is blocked for deployment.** HUB-STD-007 rejects forwarded traffic.
+The review reference cannot override it. Keep the global forwarding switch off.
+The two inspected subnets must have no existing route table or security group
+inputs. The root supplies both. Peer denies also block unlisted flows to the hub,
+including registry traffic from inspected workloads. Use separate client subnets
+and check effective rules. These examples do not inspect private endpoint traffic.
+
+Removing inspection can delete the firewall and both sets of controls.
+Plan replacement subnet security first. Removing the last endpoint can delete
+owned links and a zone created here. Check all consumers before removal.
+This root does not build gateways, flow logs or alerts.
 
 ## Prerequisites
 
-- Terraform 1.9 or later, below 2.0.
+- Terraform 1.11 or later, below 2.0.
 - Providers `Azure/azapi` (`~> 2.12`, used by the Azure Verified Module inside
   the VNet module) and `hashicorp/azurerm` (`>= 4.81, < 5.0`).
 - An existing resource group for the hub and one for each spoke. The root does
@@ -121,11 +140,11 @@ linux and windows.
 | --- | --- |
 | HUB-STD-001 | Rejects overlapping ranges across the hub and spokes, and a hub or spoke with no range. The VNet module checks overlap inside one VNet. Overlap with networks outside this root is not checked. |
 | HUB-STD-002 | One peering in each direction for every spoke, with virtual network access allowed. |
-| HUB-STD-007 | Forwarded traffic is off on both directions unless `peering_allow_forwarded_traffic` is true. |
+| HUB-STD-007 | Forwarded traffic is off on both directions unless inspection selects that spoke or the global switch is true. |
 | HUB-STD-008 | Gateway transit and remote gateways are off unless their inputs are true. |
 | GR-001, GR-003 | Enforced by the VNet module: a network security group on each non-reserved subnet, and the four required tags. |
 
-Other HUB-STD lines (deny rules, routes, DNS, alerts, recovery, limits,
+Other HUB-STD lines (alerts, recovery, limits,
 ownership) are not set by this root. The pattern's inheritance table says where
 each is delivered.
 
