@@ -90,7 +90,7 @@ Inherited requirements still need evidence. A named test checks only the represe
 | DBVM-STD-015 | Inherited | [Operator check 015](../../runbooks/database-engines-on-vms-operations.md) applies under the condition in the standard. Check effective plan coverage on the resource. |
 | DBVM-STD-016 | Inherited | [Operator check 016](../../runbooks/database-engines-on-vms-operations.md) applies. Match the installed versions and edition to the current support records for the application and database. |
 | DBVM-STD-017 | Inherited | [Operator check 017](../../runbooks/database-engines-on-vms-operations.md) applies. Check a representative upgrade record with rollback criteria and application tests. |
-| DBVM-STD-018 | Inherited | [Operator check 018](../../runbooks/database-engines-on-vms-operations.md) applies. Check the licence owner’s calculation for each active and standby host against the proposed size. |
+| DBVM-STD-018 | Inherited | [Operator check 018](../../runbooks/database-engines-on-vms-operations.md) applies. Check the licence owner's calculation for each active and standby host against the proposed size. |
 | DBVM-STD-019 | Inherited | [Operator check 019](../../runbooks/database-engines-on-vms-operations.md) applies. Compare measured data and log latency with both machine and disk limits and the proposed cost. |
 | DBVM-STD-020 | Inherited | [`DBVM_STD_020_require_cost_tags`](../../../infra/terraform/modules/data/database-engines-on-vms/tests/baseline.tftest.hcl). Confirm the live result in check 020. |
 

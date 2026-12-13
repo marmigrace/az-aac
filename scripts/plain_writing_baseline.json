@@ -12,7 +12,7 @@
  "architecture/patterns/containers/private-acr.md": 83,
  "architecture/patterns/data/README.md": 1,
  "architecture/patterns/data/blob-standard.md": 67,
- "architecture/patterns/data/private-postgresql-flexible-server.md": 48,
+ "architecture/patterns/data/private-postgresql-flexible-server.md": 8,
  "architecture/patterns/integration/README.md": 2,
  "architecture/patterns/integration/event-grid-event-distribution.md": 32,
  "architecture/patterns/integration/servicebus-standard.md": 62,
