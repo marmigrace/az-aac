@@ -10,9 +10,11 @@ Separate administrative permissions from workload access and verify what each pr
 | [Key Vault](private-key-vault.md) | Protect keys and secrets. Verify private access, recovery and dependent clients before changing key material. | [Example](../../../infra/terraform/examples/key-vault/README.md) | [Runbook](../../runbooks/key-vault.md) |
 | [User-assigned managed identity](user-assigned-managed-identity.md) | Create and protect the identity. Grant target access and rehearse recovery separately. | [Example](../../../infra/terraform/examples/managed-identity/README.md) | [Runbook](../../runbooks/managed-identity.md) |
 
-Review the [network design decision](../../standards/decisions/0001-hub-spoke-private-link-networking.md). The [identity test](../../../infra/tests/azure/managed-identity/evidence-2026-12-11.md) checked lock enforcement and tag drift. Test workload sign-in and target permissions separately.
+Review the [network design decision](../../standards/decisions/0001-hub-spoke-private-link-networking.md). The [identity test](../../../infra/tests/azure/managed-identity/evidence-2026-12-11.md) checked lock enforcement and tag drift, and the [Key Vault test](../../../infra/tests/azure/key-vault/evidence-2026-12-11.md) and [diagnostics run](../../../infra/tests/azure/key-vault/evidence-2026-12-11-diagnostics.md) checked vault settings, private endpoint approval, lock enforcement, firewall bypass drift and audit ingestion. Test workload sign-in, target permissions, alert routing, rotation and recovery separately.
 
-Review [network isolation](../../standards/all-resources/GR-001-network-isolation.md),
-[encryption](../../standards/all-resources/GR-002-encryption-and-tls.md) and
-[cost allocation](../../standards/all-resources/GR-003-mandatory-finops-tags.md).
+Review [all twelve platform guardrails](../../standards/README.md#for-every-resource),
+including [GR-001](../../standards/all-resources/GR-001-network-isolation.md),
+[GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md),
+[GR-005](../../standards/all-resources/GR-005-least-privilege.md) and
+[GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md).
 Check the [pattern index](../README.md) for maturity and the [coverage register](../../standards/all-resources/coverage.yaml) for policy gaps.

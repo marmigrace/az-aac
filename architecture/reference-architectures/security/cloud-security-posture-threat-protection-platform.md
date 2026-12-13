@@ -545,7 +545,7 @@ links, diagrams, controls and Azure were not tested during authoring.
 | CSP-OPEN-002 | CSP-DEC-001 | Plan, resource and threat coverage, regional availability, prerequisites and feature behaviour unverified. | Security architect / evidence-verifier. | Check current primary sources and compare options. Independent verifier not available during authoring. | Open |
 | CSP-OPEN-003 | CSP-THR-001–004 | Threat model, detection tests, privacy and residual risk acceptance missing. | Security, privacy and operations owners. | Produce assessment, inventory reconciliation and incident exercises. | Open |
 | CSP-OPEN-004 | CSP-REQ-001–005 | Operating pattern and procedure exist. Deployment, control lifecycle, response evidence and gate approvals remain unverified. | Engineering, policy and operations owners. | Supply tested revision, results, assignments and separate acceptance. | Open |
-| CSP-OPEN-005 | CSP-REQ-001–005 | Editable logical source and deployment drawing exist above. Rendered and semantic inspection remain pending. | Diagram owner. | Produce views to repository standard after boundary decisions. | Open |
+| CSP-OPEN-005 | CSP-REQ-001–005 | Editable logical source and deployment drawing exist above. Rendered and semantic inspection remain pending. | Diagram owner. | Inspect views against repository standard after boundary decisions. | Open |
 
 ## Related artefacts and sources
 
@@ -553,6 +553,6 @@ links, diagrams, controls and Azure were not tested during authoring.
 - [Security patterns](../../patterns/security/README.md), [ADR catalogue](../../standards/decisions/README.md). The operating pattern exists. No accepted posture-specific ADR is identified.
 - [Microsoft Defender for Cloud introduction](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-cloud-introduction), CSP-SRC-004.
 - [Azure Well-Architected Framework pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars): framework reference, opened and checked 2026-12-08.
-- [CSP-SRC-005] — [Connect your Azure subscriptions to Defender for Cloud](https://learn.microsoft.com/en-us/azure/defender-for-cloud/connect-azure-subscription), checked 2026-12-08.
+- CSP-SRC-005: [Connect your Azure subscriptions to Defender for Cloud](https://learn.microsoft.com/en-us/azure/defender-for-cloud/connect-azure-subscription), checked 2026-12-08.
 - CSP-SRC-006 to CSP-SRC-012: see the [source table](#requirements-and-traceability).
 - Workload compositions consuming this platform: none identified.

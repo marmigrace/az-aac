@@ -125,7 +125,7 @@ flowchart LR
   end
   subgraph monitor["Trust boundary: Azure Monitor service, outside the subnet"]
     ampls["External: Azure Monitor Private Link Scope"]
-    law["Not in code: Log Analytics workspace<br/>public query and ingestion off, lock, retention"]
+    law["In code: Log Analytics workspace<br/>public query and ingestion off, lock, retention"]
   end
   senders -.->|"resolve names"| dns
   senders -->|"ingest, private path"| pe
@@ -136,13 +136,14 @@ flowchart LR
   arm -->|"manage workspace"| law
   law -.->|"Audit logs, only if set"| audit
   law -.->|"export rule, only if set"| export
-  classDef notincode stroke-width:4px
+  classDef incode stroke-width:4px
   classDef external stroke-width:1px,stroke-dasharray:5 5
-  class law notincode
+  class law incode
   class senders,operators,identity,dns,arm,audit,export,pe,ampls external
 ```
 
-Legend: "Not in code" is the component this pattern designs, with no code yet.
+Legend: "In code" is the workspace component this module defines (component-tested
+in Azure on 11 December 2026).
 "External" comes from someone else. Subgraphs are trust boundaries. In words,
 senders and operators resolve names, reach the scope through a private endpoint
 and so reach the workspace, while management goes through Azure Resource Manager.
@@ -160,13 +161,16 @@ so the workspace's public access settings do not control them (unverified).
 | A network path for operators and pipelines that query | Network owner | A test query succeeds from that network (step 8) |
 | Groups and role assignments | Identity and security owner | Step 8 passes |
 | An audit log destination, action group and budget | Monitoring owner | Steps 7 and 10 pass |
-| An approved backend and subscription access | Platform operator | A saved plan exists (step 3). The module and example exist, but no plan has been run against Azure |
+| An approved backend and subscription access | Platform operator | A saved plan exists (step 3). The module and example passed the standalone [11 December Azure test](../../../infra/tests/azure/log-analytics-workspace/evidence-2026-12-11.md). Backend setup and private-link integration remain untested |
 | A list of every sender | Workload owners | Each sender is on the list and has a private path |
 
 ## Build it
 
-The Terraform in steps 3 and 4 passes mock-provider tests and has not been run
-against Azure. The other steps are untested. The command names and property
+The Terraform in steps 3 and 4 passes mock-provider tests and passed the
+standalone [11 December Azure component test](../../../infra/tests/azure/log-analytics-workspace/evidence-2026-12-11.md)
+(plan, policy checks, apply, as-built, lock refusal, drift and destroy). The
+other steps (private link scope, ingestion, query, alerts and recovery) are
+untested. The command names and property
 names in them have been checked against Microsoft Learn, but no command has been
 run. No backend commands are supplied.
 
@@ -252,7 +256,7 @@ run. No backend commands are supplied.
    `az monitor log-analytics query --workspace <workspace_id-output> --analytics-query "<query>"`
    (not run), or in the portal. The refused account should get an authorisation
    error, not rows.
-9. **Test refusal.** From a network with no private path, run the same query as step 8 and test the sender’s actual ingestion protocol.
+9. **Test refusal.** From a network with no private path, run the same query as step 8 and test the sender's actual ingestion protocol.
    Expected: the intended public query and ingestion attempts are refused. Investigate any successful request against its actual path and settings.
    Test Azure platform diagnostic routes separately. They cannot substitute for client-path refusal.
    Also attempt sender egress to an unintended public ingestion endpoint and confirm denial (LAW-STD-028). Record the private successes and both denial results.
@@ -316,14 +320,15 @@ line is yours to do through the steps named. All are recommended, not accepted.
 | LAW-STD-028 | Inherited | Steps 5 and 9 check scope mode, LAW-STD-006 and outbound denial separately. Scope mode does not control Log Analytics ingestion. |
 
 The [coverage register](../../standards/all-resources/coverage.yaml), entry
-`management/log-analytics-workspace`, records partial GR-001 and GR-003 controls
-and none for GR-002. The
+`management/log-analytics-workspace`, records partial GR-001, GR-003 and GR-007
+controls and none for GR-002. The
 [policy page](../../../infra/policy-as-code/LogAnalytics.md) says what each
 checks:
 
 - GR-001: public network access for query and ingestion are `Disabled` on the
   workspace.
 - GR-003: the four tags are on the workspace.
+- GR-007: default workspace retention is 30 to 730 days (LAW-STD-017).
 - OPA and Azure Policy only: the workspace has a `CanNotDelete` lock
   (LAW-STD-016).
 

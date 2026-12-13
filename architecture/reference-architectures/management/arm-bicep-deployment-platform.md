@@ -134,8 +134,9 @@ Not designed. Priority and dates are TBD. None is a commitment.
 
 ## Requirements and traceability
 
-Design-scoped requirements, not approved enterprise obligations. No
-requirements register exists for template deployment.
+Design-scoped requirements, not approved enterprise obligations. Provisioning
+requirements are recorded in the
+[template deployment resource standard](../../standards/arm-bicep-deployment.md).
 
 | Source ID | Source | Verification status |
 | --- | --- | --- |
@@ -765,7 +766,7 @@ The service owner must retain dated evidence for each applicable outcome. No bla
 | [GR-008 Recovery](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Redeploy configuration and test independent data recovery. TD-REQ-001–006. | Measured restore or reconciliation results. Service and recovery owners. |
 | [GR-009 Secure configuration](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Pin supported tools, API versions and template dependencies. TD-REQ-001–006. | Supported configuration and vulnerability review. Engineering and service owners. |
 | [GR-010 Approved locations](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Approve deployment regions and locations of scripts, logs and data. TD-REQ-001–006. | Approved location and data-flow record. Data and service owners. |
-| [GR-011 Release integrity](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Review exact templates, parameters, what-if and delete behavior before execution. TD-REQ-001–006. | Reviewed revision, preview and rollback or forward-recovery evidence. Release and service owners. |
+| [GR-011 Release integrity](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Review exact templates, parameters, what-if and delete behaviour before execution. TD-REQ-001–006. | Reviewed revision, preview and rollback or forward-recovery evidence. Release and service owners. |
 | [GR-012 Drift and evidence](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Reconcile stack ownership, detached resources, locks and manual changes. TD-REQ-001–006. | Readback comparison and disposition of stale evidence. Operations and governance owners. |
 
 ## Promotion gates and acceptance
@@ -803,7 +804,7 @@ Example gates, subject to owner agreement.
 | TD-OPEN-002 | TD-REQ-004 | No control checks templates | Policy owners | Assessment and tests | Open |
 | TD-OPEN-003 | TD-REQ-006; TD-D5 | Blueprints use unknown; conversion, takeover and assignment export not tested; assignments frozen from 31 December 2026; unexported content deleted 31 January 2027 | Platform owner | Inventory, export and migration test | Open |
 | TD-OPEN-004 | TD-REQ-004 | Deployment scripts, registry, federation outside Azure Pipelines, private networking and stack regional availability unchecked | Engineering and evidence-verifier | Source review | Open |
-| TD-OPEN-005 | TD-REQ-001 to 006 | Diagrams not rendered; threat model absent; no requirements register | Architecture and security owners | Review record | Open |
+| TD-OPEN-005 | TD-REQ-001 to 006 | Diagrams not rendered; threat model absent; acceptance of the [template deployment standard](../../standards/arm-bicep-deployment.md) missing | Architecture and security owners | Review record | Open |
 
 ## Related artefacts and sources
 
@@ -817,34 +818,34 @@ Microsoft Learn pages, checked 2026-12-08. TD-SRC-001 to 023 were checked in a
 separate evidence pass, TD-SRC-024 to 031 during revision. The date in brackets
 is the page's last update:
 
-- [TD-SRC-001] — [ARM templates overview](https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/overview) (2026-06-26)
-- [TD-SRC-002] — [Bicep overview](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview) (2026-01-08)
-- [TD-SRC-003] — [Template what-if](https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deploy-what-if) (2026-06-26)
-- [TD-SRC-004] — [Deployment stacks](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deployment-stacks) (2026-11-25)
-- [TD-SRC-005] — [Deployment stacks known issues](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deployment-stacks-known-issues) (2026-11-25)
-- [TD-SRC-006] — [Deployment stacks what-if](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deployment-stacks-what-if) (2026-11-04)
-- [TD-SRC-007] — [Deployment modes](https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deployment-modes) (2026-06-26)
-- [TD-SRC-008] — [Rollback on error](https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/rollback-on-error) (2026-06-26)
-- [TD-SRC-009] — [Template specs](https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/template-specs) (2026-06-26)
-- [TD-SRC-010] — [Subscription and service limits](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits) (2026-09-29)
-- [TD-SRC-011] — [Request limits and throttling](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/request-limits-and-throttling) (2026-04-03)
-- [TD-SRC-012] — [Resource Manager overview](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/overview) (2026-11-20)
-- [TD-SRC-013] — [Reliability in Resource Manager](https://learn.microsoft.com/en-us/azure/reliability/reliability-resource-manager) (2026-11-20)
-- [TD-SRC-014] — [Resource management private link](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/create-private-link-access-portal) (2026-02-27)
-- [TD-SRC-015] — [Key Vault parameters](https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/key-vault-parameter) (2026-06-26)
-- [TD-SRC-016] — [Bicep secrets scenarios](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/scenarios-secrets) (2025-12-23)
-- [TD-SRC-017] — [Monitor Resource Manager](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/monitor-resource-manager) (2026-02-27)
-- [TD-SRC-018] — [Infrastructure as code design (WAF)](https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/infrastructure-as-code-design) (2026-11-04)
-- [TD-SRC-019] — [Landing zone implementation options](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/implementation-options) (2026-12-01)
-- [TD-SRC-020] — [Comparing Terraform and Bicep](https://learn.microsoft.com/en-us/azure/developer/terraform/comparing-terraform-and-bicep) (2025-06-17)
-- [TD-SRC-021] — [Azure Blueprints overview](https://learn.microsoft.com/en-us/azure/governance/blueprints/overview) (2026-10-31)
-- [TD-SRC-022] — [Bicep what-if](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deploy-what-if) (2026-11-11)
-- [TD-SRC-023] — [Azure Blueprints retirement](https://learn.microsoft.com/en-us/azure/governance/blueprints/blueprint-retirement) (2026-10-31)
-- [TD-SRC-024] — [Lock resources](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources) (2026-04-10)
-- [TD-SRC-025] — [Export blueprint definitions](https://learn.microsoft.com/en-us/azure/governance/blueprints/how-to/import-export-ps) (2023-09-15)
-- [TD-SRC-026] — [Blueprint resource locking](https://learn.microsoft.com/en-us/azure/governance/blueprints/concepts/resource-locking) (2026-02-21)
-- [TD-SRC-027] — [Resource Manager service connections](https://learn.microsoft.com/en-us/azure/devops/pipelines/library/azure-resource-manager-alternate-approaches) (2026-12-03)
-- [TD-SRC-028] — [Activity log](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/activity-log) (2026-11-11)
-- [TD-SRC-029] — [Key Vault network security](https://learn.microsoft.com/en-us/azure/key-vault/general/network-security) (2026-10-06)
-- [TD-SRC-030] — [Key Vault trusted services](https://learn.microsoft.com/en-us/azure/key-vault/general/overview-vnet-service-endpoints) (2026-12-05)
-- [TD-SRC-031] — [Manage blueprint assignments](https://learn.microsoft.com/en-us/azure/governance/blueprints/how-to/manage-assignments-ps) (2023-09-15)
+- TD-SRC-001: [ARM templates overview](https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/overview) (2026-06-26)
+- TD-SRC-002: [Bicep overview](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview) (2026-01-08)
+- TD-SRC-003: [Template what-if](https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deploy-what-if) (2026-06-26)
+- TD-SRC-004: [Deployment stacks](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deployment-stacks) (2026-11-25)
+- TD-SRC-005: [Deployment stacks known issues](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deployment-stacks-known-issues) (2026-11-25)
+- TD-SRC-006: [Deployment stacks what-if](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deployment-stacks-what-if) (2026-11-04)
+- TD-SRC-007: [Deployment modes](https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deployment-modes) (2026-06-26)
+- TD-SRC-008: [Rollback on error](https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/rollback-on-error) (2026-06-26)
+- TD-SRC-009: [Template specs](https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/template-specs) (2026-06-26)
+- TD-SRC-010: [Subscription and service limits](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits) (2026-09-29)
+- TD-SRC-011: [Request limits and throttling](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/request-limits-and-throttling) (2026-04-03)
+- TD-SRC-012: [Resource Manager overview](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/overview) (2026-11-20)
+- TD-SRC-013: [Reliability in Resource Manager](https://learn.microsoft.com/en-us/azure/reliability/reliability-resource-manager) (2026-11-20)
+- TD-SRC-014: [Resource management private link](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/create-private-link-access-portal) (2026-02-27)
+- TD-SRC-015: [Key Vault parameters](https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/key-vault-parameter) (2026-06-26)
+- TD-SRC-016: [Bicep secrets scenarios](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/scenarios-secrets) (2025-12-23)
+- TD-SRC-017: [Monitor Resource Manager](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/monitor-resource-manager) (2026-02-27)
+- TD-SRC-018: [Infrastructure as code design (WAF)](https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/infrastructure-as-code-design) (2026-11-04)
+- TD-SRC-019: [Landing zone implementation options](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/implementation-options) (2026-12-01)
+- TD-SRC-020: [Comparing Terraform and Bicep](https://learn.microsoft.com/en-us/azure/developer/terraform/comparing-terraform-and-bicep) (2025-06-17)
+- TD-SRC-021: [Azure Blueprints overview](https://learn.microsoft.com/en-us/azure/governance/blueprints/overview) (2026-10-31)
+- TD-SRC-022: [Bicep what-if](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deploy-what-if) (2026-11-11)
+- TD-SRC-023: [Azure Blueprints retirement](https://learn.microsoft.com/en-us/azure/governance/blueprints/blueprint-retirement) (2026-10-31)
+- TD-SRC-024: [Lock resources](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources) (2026-04-10)
+- TD-SRC-025: [Export blueprint definitions](https://learn.microsoft.com/en-us/azure/governance/blueprints/how-to/import-export-ps) (2023-09-15)
+- TD-SRC-026: [Blueprint resource locking](https://learn.microsoft.com/en-us/azure/governance/blueprints/concepts/resource-locking) (2026-02-21)
+- TD-SRC-027: [Resource Manager service connections](https://learn.microsoft.com/en-us/azure/devops/pipelines/library/azure-resource-manager-alternate-approaches) (2026-12-03)
+- TD-SRC-028: [Activity log](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/activity-log) (2026-11-11)
+- TD-SRC-029: [Key Vault network security](https://learn.microsoft.com/en-us/azure/key-vault/general/network-security) (2026-10-06)
+- TD-SRC-030: [Key Vault trusted services](https://learn.microsoft.com/en-us/azure/key-vault/general/overview-vnet-service-endpoints) (2026-12-05)
+- TD-SRC-031: [Manage blueprint assignments](https://learn.microsoft.com/en-us/azure/governance/blueprints/how-to/manage-assignments-ps) (2023-09-15)

@@ -17,6 +17,7 @@ Choose the runtime, then check the network path, release process and rollback pl
 Start with the [compute selection guide](../../tech-select-guide/technology-selection-guide-compute.md). For pooled desktops, rehearse user sign-in, host drain and profile recovery.
 
 Review [network isolation](../../standards/all-resources/GR-001-network-isolation.md),
-[encryption](../../standards/all-resources/GR-002-encryption-and-tls.md) and
-[cost allocation](../../standards/all-resources/GR-003-mandatory-finops-tags.md).
+[encryption](../../standards/all-resources/GR-002-encryption-and-tls.md),
+[cost allocation](../../standards/all-resources/GR-003-mandatory-finops-tags.md) and
+[secure configuration](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md).
 Check the [pattern index](../README.md) for maturity and the [coverage register](../../standards/all-resources/coverage.yaml) for policy gaps.

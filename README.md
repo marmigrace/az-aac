@@ -357,8 +357,8 @@ Open the [synthetic evidence table](overlay/synthetic/generated/evidence.md) and
 ### Try a Terraform example
 
 Pick a service in [Coverage](COVERAGE.md), then read its reference architecture
-and pattern. Check the [resource standard](architecture/standards/README.md),
-where one is written. To try a Terraform example without touching Azure:
+and pattern. Check its [resource standard](architecture/standards/README.md). To
+try a Terraform example without touching Azure:
 
 ```sh
 cd infra/terraform/examples/key-vault
@@ -373,8 +373,13 @@ terraform test
   reference architectures, [patterns](architecture/patterns/README.md), ADRs, selection guidance,
   registers, guardrails, runbooks and
   [diagrams](architecture/diagrams/README.md).
-- `docs/`: [authoring standards](docs/standards/authoring-standards.md) and
-  editable draw.io diagrams.
+- `docs/`: [authoring standards](docs/standards/authoring-standards.md),
+  repository [decision records](docs/adr/README.md), architecture review records
+  and editable draw.io diagrams.
+- `overlay/`: organisation-specific inputs and the synthetic offline example
+  ([overlay guide](overlay/README.md)).
+- `sources/`: [source register](sources/README.md), source notes and claim
+  files linked to primary Microsoft Learn pages.
 - `infra/terraform/`: modules by domain, examples and the reference landing
   zone.
 - `infra/policy-as-code/`: Checkov, OPA and Azure Policy controls.
@@ -386,11 +391,15 @@ terraform test
 
 ## Testing
 
+Run `python3 scripts/check.py` to execute the offline repository suite together,
+or run individual checks as needed:
+
 ```sh
-python scripts/validate_docs.py
-python scripts/check_links.py
-python scripts/check_readme.py
-python -m pytest -q scripts/tests infra/policy-as-code
+python3 scripts/check.py
+python3 scripts/validate_docs.py
+python3 scripts/check_links.py
+python3 scripts/check_readme.py
+python3 -m pytest -q scripts/tests infra/policy-as-code
 ```
 
 [CLAUDE.md](CLAUDE.md) lists every validation command. `tflint` and `conftest`

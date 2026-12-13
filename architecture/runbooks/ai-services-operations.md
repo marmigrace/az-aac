@@ -7,7 +7,7 @@ review_by: 2027-03-13
 
 # Extract fields from a document over private access
 
-The ai service owner coordinates this procedure with the consumer. Azure rehearsal remains outstanding.
+The AI service owner coordinates this procedure with the consumer. Azure rehearsal remains outstanding.
 Read the [pattern](../patterns/ai/services-standard.md) and [standard](../standards/ai-services.md) before changing the service.
 
 ## Irreversible actions

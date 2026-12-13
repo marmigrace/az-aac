@@ -611,7 +611,7 @@ risk acceptance are missing. The security owner leads that work.
 
 | Requirements | Pattern and readiness | Fit and gap |
 | --- | --- | --- |
-| ARC-REQ-001 to ARC-REQ-006 | [Compute patterns](../../patterns/compute/README.md): none documented or deployable. | No golden component or supported parameters are recorded. Engineering and architecture owners must define one. |
+| ARC-REQ-001 to ARC-REQ-006 | [Existing-server operating pattern](../../patterns/compute/arcservers-standard.md) (guidance, design only, no Terraform module). See the [compute index](../../patterns/compute/README.md). | Covers onboarding and independent agent-health verification alongside the [runbook](../../runbooks/arc-enabled-servers-operations.md). No deployable Terraform component is supplied. |
 
 ## Well-Architected Framework and evidence
 

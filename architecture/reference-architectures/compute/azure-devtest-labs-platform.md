@@ -445,7 +445,7 @@ account and key vaults are unverified.
 
 | Requirements | Pattern and readiness | Fit and gap |
 | --- | --- | --- |
-| DL-REQ-001–006 | [Compute patterns](../../patterns/compute/README.md): none documented or deployable. | No DevTest Labs component or supported parameters are recorded. |
+| DL-REQ-001–006 | [DevTest Labs shutdown pattern](../../patterns/compute/devtestlabs-standard.md) (guidance, offline example only). See the [compute index](../../patterns/compute/README.md). | Configures a lab shutdown schedule by default, with an optional `new_lab` input for a lab, network, policies and disposable Linux VM. Untested in Azure. |
 
 ## Well-Architected Framework and evidence
 
@@ -516,8 +516,10 @@ Lab retirement checklist:
 
 ### Build checklist
 
-Do these in order. Do not invite users until step 10 passes. No automation for
-these steps exists in this repository.
+Do these in order. Do not invite users until step 10 passes. The offline
+[DevTest Labs example](../../../infra/terraform/examples/devtest-labs/README.md)
+covers only the shutdown schedule and optional `new_lab` inputs, and is untested
+in Azure. The remaining setup steps below are not automated here.
 
 1. Record the DL-D1 decision, owners, cost owner, user list, data
    classification and limit values. Done when each has a named owner.
@@ -551,10 +553,11 @@ these steps exists in this repository.
 | --- | --- | --- | --- |
 | DL-REQ-001–006 | A lab profile and example are available for offline review. Microsoft documents the lab resource for the [AzAPI provider](https://learn.microsoft.com/azure/templates/microsoft.devtestlab/labs). | The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a composition location, not a verified lab root. | No deployment evidence. Engineering. |
 
-Terraform Azure Verified Module (AVM) status and `azurerm` resource support are
-unverified. Check the
+The [DevTest Labs module](../../../infra/terraform/modules/compute/devtest-labs/README.md)
+uses the `azurerm` 4.81.0 provider (Azure Verified Module status remains
+unverified). Check the
 [AVM index](https://azure.github.io/Azure-Verified-Modules/indexes/terraform/tf-resource-modules/)
-before writing a module.
+before expanding it).
 
 This repository has no control for DevTest Labs resources.
 

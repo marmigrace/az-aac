@@ -1,5 +1,7 @@
 # Design: Microsoft recommendations as the anchor
 
+**Historical snapshot (8 December 2026, superseded):** Microsoft recommendations were instead integrated into `architecture/standards/<slug>.yaml` and validated by `scripts/check_resource_standards.py`. The `architecture/recommendations/<service>.yaml` layout below was not adopted.
+
 ## Intent
 
 Show, for each Azure service, what Microsoft recommends and what this
