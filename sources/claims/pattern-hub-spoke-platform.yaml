@@ -1,0 +1,138 @@
+document: architecture/patterns/networking/hub-spoke-platform.md
+claims:
+- id: C1
+  claim: "HUB-STD-001. Check a new address range for overlap before adding it to a peered network."
+  url: https://learn.microsoft.com/azure/virtual-network/update-virtual-network-peering-address-space
+  quote: "ensure that it doesn't overlap other address spaces"
+- id: C2
+  claim: "HUB-STD-001. After a network address space changes, synchronise each remote peering."
+  url: https://learn.microsoft.com/azure/virtual-network/update-virtual-network-peering-address-space
+  quote: "you need to sync the virtual network peer for each remote peered virtual network."
+- id: C3
+  claim: "HUB-STD-002. Check for Connected on both sides of a peering."
+  url: https://learn.microsoft.com/azure/virtual-network/virtual-network-manage-peering
+  quote: "peering status becomes Connected for both peerings."
+- id: C4
+  claim: "HUB-STD-003. Peering two spokes to a hub does not by itself connect the spokes to one another."
+  url: https://learn.microsoft.com/azure/virtual-network/virtual-network-manage-peering
+  quote: "Peerings by themselves aren't transitive."
+- id: C5
+  claim: "HUB-STD-004. Network security groups can block traffic across a peering."
+  url: https://learn.microsoft.com/azure/virtual-network/virtual-network-peering-overview
+  quote: "you can apply network security groups to block or deny specific access."
+- id: C6
+  claim: "HUB-STD-004. The VirtualNetwork service tag can include peered networks."
+  url: https://learn.microsoft.com/azure/virtual-network/service-tags-overview
+  quote: "all connected on-premises address spaces, peered virtual networks"
+- id: C7
+  claim: "HUB-STD-004. A lower rule number gives a network security group rule higher priority."
+  url: https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview
+  quote: "lower numbers processed before higher numbers because lower numbers have higher priority."
+- id: C8
+  claim: "HUB-STD-005. Inspect effective routes on a network interface attached to a running test VM."
+  url: https://learn.microsoft.com/azure/virtual-network/manage-route-table
+  quote: "view the effective routes for any network interface attached to a running virtual machine."
+- id: C9
+  claim: "HUB-STD-005. The Well-Architected guide recommends a network appliance for external traffic."
+  url: https://learn.microsoft.com/azure/well-architected/service-guides/virtual-network
+  quote: "Route all external traffic through a network virtual appliance"
+- id: C10
+  claim: "Configure an explicit outbound method for virtual machines in private subnets that need internet access."
+  url: https://learn.microsoft.com/azure/virtual-network/ip-services/default-outbound-access
+  quote: "Configure an explicit outbound method if they need to reach public endpoints."
+- id: C11
+  claim: "Stop and deallocate existing VMs for a change in subnet privacy to take effect on their interfaces."
+  url: https://learn.microsoft.com/azure/virtual-network/ip-services/default-outbound-access
+  quote: "Existing virtual machines must be stopped and deallocated"
+- id: C12
+  claim: "HUB-STD-006. Default Azure name resolution alone does not resolve names across peered networks."
+  url: https://learn.microsoft.com/azure/virtual-network/virtual-network-manage-peering
+  quote: "can't resolve names in peered virtual networks using default Azure name resolution."
+- id: C13
+  claim: "HUB-STD-007. A spoke-to-spoke path through a hub appliance needs peering connections that accept forwarded traffic."
+  url: https://learn.microsoft.com/azure/architecture/networking/architecture/hub-spoke
+  quote: "you must configure the peering connections to accept forwarded traffic."
+- id: C14
+  claim: "HUB-STD-008. Virtual network peering supports gateway transit."
+  url: https://learn.microsoft.com/azure/virtual-network/virtual-network-peering-overview
+  quote: "Both virtual network peering and global virtual network peering support gateway transit."
+- id: C15
+  claim: "HUB-STD-009. The cost guide recommends centralising shared services in the hub."
+  url: https://learn.microsoft.com/azure/virtual-network/virtual-network-cost-optimization
+  quote: "Use hub-and-spoke topology with centralized shared services in hub virtual network"
+- id: C16
+  claim: "HUB-STD-010. The Azure Firewall FAQ recommends a /26 for scale."
+  url: https://learn.microsoft.com/azure/firewall/firewall-faq
+  quote: "A /26 subnet ensures sufficient IP addresses for scaling"
+- id: C17
+  claim: "HUB-STD-012. Microsoft recommends giving users only the permissions they need."
+  url: https://learn.microsoft.com/azure/role-based-access-control/best-practices
+  quote: "grant users the least privilege to get their work done."
+- id: C18
+  claim: "HUB-STD-013 and HUB-STD-014. Microsoft generally recommends a single hub in the spoke's region."
+  url: https://learn.microsoft.com/azure/architecture/networking/architecture/hub-spoke
+  quote: "peer each spoke to a single hub network in the same region."
+- id: C19
+  claim: "HUB-STD-018. An activity log alert rule can use an action group."
+  url: https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-create-activity-log-alert-rule
+  quote: "you can optionally select or create action groups for your alert rule."
+- id: C20
+  claim: "HUB-STD-020. Connection Monitor checks connectivity continuously."
+  url: https://learn.microsoft.com/azure/network-watcher/connection-monitor-overview
+  quote: "Connection monitor provides unified and continuous network connectivity monitoring."
+- id: C21
+  claim: "HUB-STD-020. Each test group specifies the endpoints and how to test them."
+  url: https://learn.microsoft.com/azure/network-watcher/connection-monitor-overview
+  quote: "The group that contains source endpoints, destination endpoints, and test configurations."
+- id: C22
+  claim: "Virtual network flow logs send flow data to Azure Storage."
+  url: https://learn.microsoft.com/azure/network-watcher/vnet-flow-logs-overview
+  quote: "Flow data from virtual network flow logs is sent to Azure Storage."
+- id: C23
+  claim: "Select storage in the virtual network's region for flow logs."
+  url: https://learn.microsoft.com/azure/network-watcher/vnet-flow-logs-overview
+  quote: "storage account must be in the same region as the virtual network."
+- id: C24
+  claim: "HUB-STD-021. A diagnostic setting can send data to a Log Analytics workspace."
+  url: https://learn.microsoft.com/azure/azure-monitor/data-collection/diagnostic-settings
+  quote: "If you select a Log Analytics workspace as a destination"
+- id: C25
+  claim: "HUB-STD-022. The Well-Architected guide recommends DDoS Protection for the virtual network."
+  url: https://learn.microsoft.com/azure/well-architected/service-guides/virtual-network
+  quote: "Enable Azure DDoS Protection for the virtual network."
+- id: C26
+  claim: "HUB-STD-026. Check the peering limit per virtual network."
+  url: https://learn.microsoft.com/azure/azure-resource-manager/management/azure-subscription-service-limits
+  quote: "Virtual network peerings per virtual network"
+- id: C27
+  claim: "HUB-STD-027. The default limit is 400 user-defined routes per route table."
+  url: https://learn.microsoft.com/azure/virtual-network/virtual-networks-udr-overview
+  quote: "By default, a route table can contain up to 400 UDRs."
+- id: C28
+  claim: "HUB-STD-027. Azure Virtual Network Manager routing configuration can increase the limit to 1,000 routes per table."
+  url: https://learn.microsoft.com/azure/virtual-network/virtual-networks-udr-overview
+  quote: "this number can expand to 1,000 UDRs per route table."
+- id: C29
+  claim: "HUB-STD-031. Use new connections when testing a change to a security rule."
+  url: https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview
+  quote: "Network security group rules only affect new connections."
+- id: C30
+  claim: "HUB-STD-034. The VNet cost guide lists same-region peering data transfer as a cost item."
+  url: https://learn.microsoft.com/azure/virtual-network/virtual-network-cost-optimization
+  quote: "Data transfer between peered VNets in same region"
+unverified:
+- "HUB-STD-001 and HUB-STD-011. Confirm the planned ranges and spare capacity against the actual connected networks."
+- "HUB-STD-002, HUB-STD-007 and HUB-STD-008. The root chooses virtual network access on and forwarding, gateway transit and remote gateway use off. Check both sides in the target environment. No CLI or provider defaults are assumed."
+- "HUB-STD-003, HUB-STD-004 and HUB-STD-005. The approved flows, rule order and actual next hops in both directions need deployment evidence."
+- "HUB-STD-006. Confirm the resolver, zones and answers for each required name from each spoke."
+- "HUB-STD-010 and HUB-STD-015. The root creates neither gateway nor firewall. Confirm subnet sizing and zone support separately before adding either service."
+- "HUB-STD-012 and HUB-STD-016. Operator-only writes, protected state and a complete rebuild from code remain unproven. No exception approval is inferred."
+- "HUB-STD-017. Agree a rehearsal interval and retain a dated recovery result."
+- "HUB-STD-018, HUB-STD-019 and HUB-STD-020. Check alert delivery, agree a peering check interval and test each approved flow with default outbound access off."
+- "HUB-STD-021. Confirm supported log categories, ingestion at the central workspace and retention of diagnostics and flow logs."
+- "HUB-STD-022. Record the security owner's DDoS decision for this deployment."
+- "HUB-STD-023, HUB-STD-024 and HUB-STD-025. Named owners, onboarding approval and safe removal of peerings, routes and rules need local records."
+- "HUB-STD-026 and HUB-STD-027. Check the applicable limits against the planned peering and route counts before onboarding."
+- "HUB-STD-028 and HUB-STD-029. Confirm one owner per route table and one Terraform state per managed route table or peering."
+- "HUB-STD-030, HUB-STD-031 and HUB-STD-032. Review changes against approved flows, test allowed and denied paths and retain scheduled drift results."
+- "HUB-STD-033 and HUB-STD-034. Agree cost allocation and the review interval. Check actual peering volumes and shared service charges."

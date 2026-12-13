@@ -59,6 +59,8 @@ sources:
       - architecture/standards/event-hubs.md
       - architecture/runbooks/azure-monitor.md
       - architecture/standards/azure-monitor.yaml
+      - architecture/patterns/networking/hub-spoke-platform.md
+      - sources/claims/pattern-hub-spoke-platform.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/fundamentals/activity-log"
     approved_by: Marmi
     approved_on: "2026-12-12"
@@ -100,6 +102,7 @@ sources:
       - architecture/reference-architectures/networking/virtual-wan-platform.md
       - architecture/runbooks/hub-spoke-platform.md
       - architecture/standards/hub-spoke-platform.yaml
+      - sources/claims/pattern-hub-spoke-platform.yaml
   - url: "https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources"
     approved_by: Marmi
     approved_on: "2026-12-12"
@@ -259,6 +262,7 @@ sources:
       - infra/policy-as-code/VNet.md
       - infra/terraform/examples/virtual-network/README.md
       - infra/terraform/modules/networking/virtual-network/README.md
+      - sources/claims/pattern-hub-spoke-platform.yaml
   - url: "https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview"
     approved_by: Marmi
     approved_on: "2026-12-12"
@@ -290,6 +294,7 @@ sources:
       - architecture/standards/network-security-inspection.md
       - architecture/standards/network-security-inspection.yaml
       - sources/claims/network-security-inspection.yaml
+      - sources/claims/pattern-hub-spoke-platform.yaml
   - url: "https://learn.microsoft.com/azure/well-architected/pillars"
     approved_by: Marmi
     approved_on: "2026-12-12"
@@ -1121,6 +1126,7 @@ candidates:
       - architecture/standards/all-resources/GR-001-network-isolation.md
       - architecture/standards/decisions/0001-hub-spoke-private-link-networking.md
       - architecture/standards/hub-spoke-platform.yaml
+      - sources/claims/pattern-hub-spoke-platform.yaml
   - url: "https://learn.microsoft.com/azure/architecture/networking/architecture/hub-spoke-virtual-wan-architecture"
     cited_in:
       - architecture/reference-architectures/networking/ddos-protection-platform.md
@@ -1645,6 +1651,8 @@ candidates:
       - sources/claims/hub-spoke-platform.yaml
       - architecture/reference-architectures/networking/hub-spoke-platform.md
       - architecture/standards/hub-spoke-platform.yaml
+      - architecture/patterns/networking/hub-spoke-platform.md
+      - sources/claims/pattern-hub-spoke-platform.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-create-log-alert-rule"
     cited_in:
       - architecture/standards/azure-monitor.md
@@ -4337,6 +4345,7 @@ candidates:
       - architecture/patterns/networking/hub-spoke-platform.md
       - architecture/standards/hub-spoke-platform.yaml
       - infra/policy-as-code/VNet.md
+      - sources/claims/pattern-hub-spoke-platform.yaml
   - url: "https://learn.microsoft.com/azure/firewall/firewall-multi-hub-spoke"
     cited_in:
       - architecture/reference-architectures/networking/hybrid-connectivity-platform.md
@@ -4972,6 +4981,8 @@ candidates:
       - sources/claims/hub-spoke-platform.yaml
       - architecture/reference-architectures/management/network-watcher-platform.md
       - architecture/standards/hub-spoke-platform.yaml
+      - architecture/patterns/networking/hub-spoke-platform.md
+      - sources/claims/pattern-hub-spoke-platform.yaml
   - url: "https://learn.microsoft.com/azure/network-watcher/connection-troubleshoot-manage"
     cited_in:
       - architecture/standards/hub-spoke-platform.md
@@ -5058,6 +5069,8 @@ candidates:
       - architecture/standards/network-watcher.md
       - architecture/standards/network-watcher.yaml
       - sources/claims/network-watcher.yaml
+      - architecture/patterns/networking/hub-spoke-platform.md
+      - sources/claims/pattern-hub-spoke-platform.yaml
   - url: "https://learn.microsoft.com/azure/network-watcher/vnet-flow-logs-policy"
     cited_in:
       - architecture/reference-architectures/management/network-watcher-platform.md
@@ -5687,6 +5700,8 @@ candidates:
   - url: "https://learn.microsoft.com/azure/role-based-access-control/best-practices"
     cited_in:
       - infra/terraform/examples/container-registry/README.md
+      - architecture/patterns/networking/hub-spoke-platform.md
+      - sources/claims/pattern-hub-spoke-platform.yaml
   - url: "https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/ai-machine-learning"
     cited_in:
       - architecture/reference-architectures/ai/azure-ai-services-platform.md
@@ -7162,6 +7177,8 @@ candidates:
   - url: "https://learn.microsoft.com/azure/virtual-network/manage-route-table"
     cited_in:
       - architecture/reference-architectures/networking/hub-spoke-platform.md
+      - architecture/patterns/networking/hub-spoke-platform.md
+      - sources/claims/pattern-hub-spoke-platform.yaml
   - url: "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
     cited_in:
       - architecture/standards/hub-spoke-platform.md
@@ -7172,18 +7189,23 @@ candidates:
       - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
       - architecture/reference-architectures/networking/hub-spoke-platform.md
       - architecture/reference-architectures/networking/network-security-inspection-platform.md
+      - architecture/patterns/networking/hub-spoke-platform.md
+      - sources/claims/pattern-hub-spoke-platform.yaml
   - url: "https://learn.microsoft.com/azure/virtual-network/update-virtual-network-peering-address-space"
     cited_in:
       - architecture/patterns/networking/hub-spoke-platform.md
       - architecture/reference-architectures/data/azure-netapp-files-platform.md
       - architecture/runbooks/hub-spoke-platform.md
       - architecture/standards/hub-spoke-platform.yaml
+      - sources/claims/pattern-hub-spoke-platform.yaml
   - url: "https://learn.microsoft.com/azure/virtual-network/virtual-network-cost-optimization"
     cited_in:
       - architecture/standards/hub-spoke-platform.md
       - sources/claims/hub-spoke-platform.yaml
       - architecture/reference-architectures/networking/hub-spoke-platform.md
       - architecture/standards/hub-spoke-platform.yaml
+      - architecture/patterns/networking/hub-spoke-platform.md
+      - sources/claims/pattern-hub-spoke-platform.yaml
   - url: "https://learn.microsoft.com/azure/virtual-network/virtual-network-encryption-overview"
     cited_in:
       - architecture/reference-architectures/data/azure-databricks-platform.md
@@ -7200,6 +7222,7 @@ candidates:
       - architecture/reference-architectures/networking/hub-spoke-platform.md
       - architecture/reference-architectures/networking/network-security-inspection-platform.md
       - architecture/standards/hub-spoke-platform.yaml
+      - sources/claims/pattern-hub-spoke-platform.yaml
   - url: "https://learn.microsoft.com/azure/virtual-network/virtual-network-peering-overview"
     cited_in:
       - architecture/standards/hub-spoke-platform.md
@@ -7211,6 +7234,7 @@ candidates:
       - architecture/reference-architectures/networking/hub-spoke-platform.md
       - architecture/runbooks/hub-spoke-platform.md
       - architecture/standards/hub-spoke-platform.yaml
+      - sources/claims/pattern-hub-spoke-platform.yaml
   - url: "https://learn.microsoft.com/azure/virtual-network/virtual-network-service-endpoints-overview"
     cited_in:
       - architecture/reference-architectures/networking/private-service-connectivity-platform.md
@@ -7231,6 +7255,7 @@ candidates:
       - architecture/reference-architectures/networking/network-security-inspection-platform.md
       - architecture/runbooks/virtual-network.md
       - architecture/standards/hub-spoke-platform.yaml
+      - sources/claims/pattern-hub-spoke-platform.yaml
   - url: "https://learn.microsoft.com/azure/virtual-wan/customer-controlled-maintenance"
     cited_in:
       - architecture/reference-architectures/networking/virtual-wan-platform.md
@@ -8631,6 +8656,7 @@ candidates:
       - architecture/standards/virtual-network.md
       - architecture/standards/virtual-network.yaml
       - docs/superpowers/specs/2026-12-08-microsoft-anchor-design.md
+      - sources/claims/pattern-hub-spoke-platform.yaml
   - url: "https://learn.microsoft.com/business-applications/playbook/enterprise-solutions/power-platform-terraform-provider"
     cited_in:
       - architecture/reference-architectures/integration/power-platform-azure-integration-platform.md

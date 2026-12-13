@@ -6,7 +6,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 
 `planned` means the menu has the item, but its pattern is not written.
 
-**75 entries:** 75 with a pattern doc, 48 with a Terraform root, 9 with component examples only, 0 planned.
+**75 entries:** 75 with a pattern doc, 49 with a Terraform root, 9 with component examples only, 0 planned.
 
 ## AI
 
@@ -107,7 +107,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 | I need | Name | Reference architecture | Pattern doc | Terraform | Maturity |
 | --- | --- | --- | --- | --- | --- |
 | A network to put workloads in | [`networking-vnet-standard`](#networking-vnet-standard) | [Yes](reference-architectures/networking/hub-spoke-landing-zone.md) | [Yes](patterns/networking/virtual-network.md) | [Yes](../infra/terraform/examples/virtual-network/README.md) | buildable |
-| To share connectivity services across separately managed networks | [`networking-hubspoke-standard`](#networking-hubspoke-standard) | [Yes](reference-architectures/networking/hub-spoke-platform.md) | [Yes](patterns/networking/hub-spoke-platform.md) | No | guidance |
+| To share connectivity services across separately managed networks | [`networking-hubspoke-standard`](#networking-hubspoke-standard) | [Yes](reference-architectures/networking/hub-spoke-platform.md) | [Yes](patterns/networking/hub-spoke-platform.md) | [Yes](../infra/terraform/environments/reference-landing-zone/README.md) | buildable |
 | To inspect traffic between two workload spokes | [`networking-firewall-standard`](#networking-firewall-standard) | [Yes](reference-architectures/networking/network-security-inspection-platform.md) | [Yes](patterns/networking/firewall-standard.md) | [network-security-group](../infra/terraform/examples/network-security-group/README.md), [route-table](../infra/terraform/examples/route-table/README.md), [firewall-policy](../infra/terraform/examples/firewall-policy/README.md), [azure-firewall](../infra/terraform/examples/azure-firewall/README.md) | guidance |
 | To reach Azure services privately with working DNS | [`networking-privatelink-standard`](#networking-privatelink-standard) | [Yes](reference-architectures/networking/private-service-connectivity-platform.md) | [Yes](patterns/networking/privatelink-standard.md) | [private-dns-zone](../infra/terraform/examples/private-dns-zone/README.md), [private-endpoint](../infra/terraform/examples/private-endpoint/README.md) | guidance |
 | To prepare a redundant VPN gateway for one site | [`networking-hybrid-standard`](#networking-hybrid-standard) | [Yes](reference-architectures/networking/hybrid-connectivity-platform.md) | [Yes](patterns/networking/hybrid-standard.md) | [Yes](../infra/terraform/examples/hybrid-connectivity/README.md) | guidance |
@@ -732,12 +732,12 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 
 ### networking-hubspoke-standard
 
-- **Architectural context:** A shared regional hub with consumer spokes, forming the platform's connectivity layer.
-- **Problem it solves:** It gives separately managed networks a shared connectivity contract. It does not promise connectivity or design workloads.
-- **When to apply:** Multiple networks need shared services and a team can operate the shared dependency.
-- **When not to apply:** Sharing is not needed, where isolated or independent networks may be simpler.
-- **You supply:** Non-overlapping hub and spoke address plan, Subscription and network owners, Approved peering settings and flow matrix
-- **Notes:** The reference landing zone at infra/terraform/environments/reference-landing-zone composes networks and peerings. There is no dedicated module. Check routing, filtering and return paths separately. The hub adds a shared failure and capacity risk.
+- **Architectural context:** One hub and one or more spokes in the same subscription and region.
+- **Problem it solves:** The network team builds both sides of each hub peering for separately managed spokes.
+- **When to apply:** Several networks need shared services and one team can operate the hub.
+- **When not to apply:** Use isolated networks if nothing is shared. Choose a separate design for multiple subscriptions or regions, a managed hub, forwarding or gateway transit.
+- **You supply:** Existing resource groups, names, tags and non-overlapping IPv4 ranges, Network and spoke owners, operator access and protected Terraform state, Approved flows, subnet security groups, rules and any route tables, Logging, alerts, test clients, recovery targets and a cost allocation rule
+- **Notes:** The root creates networks and peerings together. It cannot stage logging before peering. Keep workloads out until checks pass. The limited Azure test sent no traffic. Shared services, DNS, inspection and workload connectivity need separate work.
 - **Source:** <https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke>, <https://learn.microsoft.com/azure/virtual-network/virtual-network-peering-overview>
 
 ### networking-firewall-standard
