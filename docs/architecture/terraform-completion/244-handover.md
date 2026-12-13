@@ -24,25 +24,22 @@ All 58 now have registered Terraform code. This is presence coverage. The seven 
 | Terraform formatting for both new directories | PASS |
 | Provider initialisation | PASS using the existing local provider installation |
 | Native module test and module/example validation | BLOCKED before provider schema loading. The sandbox denied the provider's Unix listener with `bind: operation not permitted` |
-| Native Terraform test cases | GitHub run 49062262907 passed all 22 module cases. The example fixture now checks planned resource wiring instead of a mock apply that generated invalid Azure IDs. Its rerun is pending |
+| Native Terraform test cases | GitHub run 49062262907 passed all 22 module cases. The example fixture now checks planned resource wiring instead of a mock apply that generated invalid Azure IDs. Run 49063885192 passed the example and module. The new encryption tests need a further run |
 | Full `python3 scripts/check.py` | Attempted. The reconstructed local snapshot lacks newer unrelated files and native provider execution is blocked. No full pass claimed |
-| Independent implementation acceptance | PENDING. No author acceptance or review fingerprint was fabricated |
+| Independent technical review | An AI reviewer checked the module and runbook against the standard and rechecked the revised tests. This records a wording comparison only |
 | Azure replication, failover, cleanup, reprotection and return | NOT RUN |
 
-The snapshot combines an existing local clone with exact current-main files obtained through the GitHub connection at `c47a7a1`.
-Direct Git network access is unavailable. Targeted edited source files match that revision before modification.
-Coverage generation uses the current-main register, directory inventory and published reference-architecture metadata.
-GitHub run 49062262907 validated module/example schemas and passed all 22 module tests. It passed 1,499 Python/Checkov tests and 501 subtests, and all 265 OPA tests.
-One catalogue registration test failed. The Site Recovery pattern now selects its example root and the generated catalogue is updated.
-The example fixture now checks planned resource wiring directly. A rerun must verify these fixes.
-The remaining traceability failures require independent module and runbook review. No acceptance was recorded by the author.
-No workflow was changed. This draft is not a merge-ready or deployment-ready claim.
+GitHub run 49063885192 passed the Terraform job, 1,500 repository tests and 501 subtests.
+Traceability failed because the standard lacked module mappings and both review records were missing.
+After independent technical review, the coordinator recorded the comparisons and reran traceability successfully.
+No workflow changed. Deployment, source acceptance and risk decisions remain with the owners.
 
 ## Requirement boundaries
 
 The module README maps ASR-STD-001/002/004/005/008/014 to exact configuration and remaining verification.
-The existing standard's requirements, review fingerprints and acceptance state are unchanged.
-The new module has no independent traceability acceptance record. The owner must arrange review before recording one.
+The standard links those six configuration checks to the module tests. The review also covers all 16 runbook requirements.
+The added disk tests check the target encryption set for a customer-managed key and reject a missing mapping.
+Key access, cache security and transport encryption still require separate evidence.
 
 Terraform checks exact dependency IDs, one subscription and region, disk zones and types, NIC ownership, existing subnets and separate test-network placement.
 Readiness references are declarations. They cannot authenticate approval or prove actual isolation, cache compatibility, complete VM inventory or backup recovery.

@@ -82,8 +82,15 @@ run "ASR_STD_002_separate_test_network" {
 
 run "ASR_STD_004_cache_and_encryption_mapping" {
   command = plan
+  override_data {
+    target = data.azurerm_managed_disk.source["os"]
+    values = { "id" : "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-source/providers/Microsoft.Compute/disks/os-example", "location" : "australiaeast", "storage_account_type" : "Premium_LRS", "zones" : ["1"], "disk_encryption_set_id" : "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-source/providers/Microsoft.Compute/diskEncryptionSets/des-source" }
+  }
+  variables {
+    managed_disks = { "os" : { "id" : "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-source/providers/Microsoft.Compute/disks/os-example", "target_disk_type" : "Premium_LRS", "target_replica_disk_type" : "StandardSSD_LRS", "target_disk_encryption_set_id" : "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-target/providers/Microsoft.Compute/diskEncryptionSets/des-target" } }
+  }
   assert {
-    condition     = one(azurerm_site_recovery_replicated_vm.this.managed_disk).staging_storage_account_id == var.cache_storage_account_id && one(azurerm_site_recovery_replicated_vm.this.managed_disk).target_disk_type == "Premium_LRS" && one(azurerm_site_recovery_replicated_vm.this.managed_disk).target_replica_disk_type == "StandardSSD_LRS"
+    condition     = one(azurerm_site_recovery_replicated_vm.this.managed_disk).target_disk_encryption_set_id == var.managed_disks["os"].target_disk_encryption_set_id && one(azurerm_site_recovery_replicated_vm.this.managed_disk).staging_storage_account_id == var.cache_storage_account_id && one(azurerm_site_recovery_replicated_vm.this.managed_disk).target_disk_type == "Premium_LRS" && one(azurerm_site_recovery_replicated_vm.this.managed_disk).target_replica_disk_type == "StandardSSD_LRS"
     error_message = "The planned recovery configuration must preserve the approved profile."
   }
 }
@@ -232,3 +239,12 @@ run "reject_unresolved_cache" {
   expect_failures = [azurerm_site_recovery_fabric.this]
 }
 
+
+run "reject_cmk_without_target_encryption_set" {
+  command = plan
+  override_data {
+    target = data.azurerm_managed_disk.source["os"]
+    values = { "id" : "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-source/providers/Microsoft.Compute/disks/os-example", "location" : "australiaeast", "storage_account_type" : "Premium_LRS", "zones" : ["1"], "disk_encryption_set_id" : "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-source/providers/Microsoft.Compute/diskEncryptionSets/des-source" }
+  }
+  expect_failures = [azurerm_site_recovery_fabric.this]
+}
