@@ -22,6 +22,10 @@ run "ACST_STD_006_render_ephemeral_claim" {
   command = plan
   assert {
     condition = (
+      yamldecode(output.cluster_manifests.storage_class).metadata.name == "local-nvme-scratch1" &&
+      yamldecode(yamldecode(output.cluster_manifests.storage_class).metadata.annotations["storageoperator.acstor.io/nodeAffinity"]).requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[0].key == "kubernetes.azure.com/agentpool" &&
+      yamldecode(yamldecode(output.cluster_manifests.storage_class).metadata.annotations["storageoperator.acstor.io/nodeAffinity"]).requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[0].operator == "In" &&
+      one(yamldecode(yamldecode(output.cluster_manifests.storage_class).metadata.annotations["storageoperator.acstor.io/nodeAffinity"]).requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[0].values) == "scratch1" &&
       yamldecode(output.cluster_manifests.storage_class).provisioner == "localdisk.csi.acstor.io" &&
       yamldecode(output.cluster_manifests.storage_class).reclaimPolicy == "Delete" &&
       yamldecode(output.cluster_manifests.storage_class).volumeBindingMode == "WaitForFirstConsumer" &&
@@ -96,5 +100,11 @@ run "refuse_system_namespace" {
 run "refuse_foreign_subnet" {
   command = plan
   variables { nvme_pool = merge(var.nvme_pool, { subnet_id = replace(var.nvme_pool.subnet_id, "000000000000", "000000000001") }) }
+  expect_failures = [var.nvme_pool]
+}
+
+run "refuse_competing_tag_names" {
+  command = plan
+  variables { nvme_pool = merge(var.nvme_pool, { tags = merge(var.nvme_pool.tags, { Owner = "other" }) }) }
   expect_failures = [var.nvme_pool]
 }

@@ -1,3 +1,15 @@
+data "azurerm_client_config" "current" {
+  lifecycle {
+    postcondition {
+      condition = (
+        startswith(lower(var.private_endpoint_subnet_id), "/subscriptions/${lower(self.subscription_id)}/") &&
+        (var.elastic_san_id == null ? true : startswith(lower(var.elastic_san_id), "/subscriptions/${lower(self.subscription_id)}/"))
+      )
+      error_message = "Use the deployment subscription for both the endpoint subnet and the SAN."
+    }
+  }
+}
+
 locals {
   san_id = var.managed_san == null ? var.elastic_san_id : azapi_resource.san[0].id
 }
@@ -6,7 +18,7 @@ locals {
 resource "azapi_resource" "san" {
   count     = var.managed_san == null ? 0 : 1
   type      = "Microsoft.ElasticSan/elasticSans@2025-09-01"
-  parent_id = "/subscriptions/${split("/", var.private_endpoint_subnet_id)[2]}/resourceGroups/${var.resource_group_name}"
+  parent_id = "/subscriptions/${data.azurerm_client_config.current.subscription_id}/resourceGroups/${var.resource_group_name}"
   name      = var.managed_san.name
   location  = var.location
   tags      = var.tags
@@ -24,6 +36,7 @@ resource "azapi_resource" "san" {
 }
 
 resource "azurerm_elastic_san_volume_group" "this" {
+  depends_on      = [data.azurerm_client_config.current]
   name            = var.name
   elastic_san_id  = local.san_id
   protocol_type   = "Iscsi"

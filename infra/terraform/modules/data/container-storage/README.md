@@ -56,8 +56,10 @@ Terraform returns YAML in `cluster_manifests`. It does not connect to Kubernetes
 The [v2 local NVMe design](https://learn.microsoft.com/azure/storage/container-storage/use-container-storage-with-local-disk)
 uses a StorageClass and node capacity instead of a legacy storage pool object.
 
-1. The cluster owner compares `storage_class` with the reviewed cluster-wide
-   `local-csi` class. Reuse an identical class or reconcile it once through
+1. Check [driver placement](https://learn.microsoft.com/azure/storage/container-storage/manage-local-container-storage-interface-driver-placement)
+   against actual pool labels. Review every local class. An unscoped class can
+   place drivers outside the selected pool. Compare `storage_class` with the
+   pool-specific `local-nvme-<pool>` class. Reuse an identical class or reconcile it once through
    the approved cluster delivery process. Stop on an ownership conflict.
 2. Check the local disk driver and available capacity before submitting
    `workload` in the existing namespace. Supply a reviewed image that runs as

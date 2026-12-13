@@ -5,6 +5,7 @@ Register SQL Server on an existing Windows VM or provision one Linux VM for SQL 
 ## Overview
 
 **Changing profiles can remove the registration or replace a virtual machine (VM). Use separate state for each host.**
+The state move preserves the existing Windows registration at index zero. Setting `host` in that same state would deregister the Windows VM. Reject that plan and create the Linux host in a separate state.
 Back up the database before changes. Removing the entire module also removes Terraform's data disk destruction safeguard.
 The Linux option creates a billable VM, two empty managed disks and a private network interface. It installs no database.
 

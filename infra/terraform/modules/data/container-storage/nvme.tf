@@ -1,5 +1,5 @@
 variable "nvme_pool" {
-  description = "Optional dedicated Linux user pool and disposable workload. Check free NVMe capacity per node and confirm the cluster owner reviewed the local-csi class."
+  description = "Optional dedicated Linux user pool and disposable workload. Check free NVMe capacity per node and confirm the cluster owner reviewed the pool-specific storage class."
   type = object({
     name             = string
     vm_size          = string
@@ -21,6 +21,7 @@ variable "nvme_pool" {
       var.nvme_pool.node_count >= 1 && var.nvme_pool.node_count <= 1000 &&
       can(regex("(?i)^/subscriptions/[a-f0-9-]+/resourceGroups/[^/ ]+/providers/Microsoft[.]Network/virtualNetworks/[^/ ]+/subnets/[^/ ]+$", var.nvme_pool.subnet_id)) &&
       lower(split("/", var.nvme_pool.subnet_id)[2]) == lower(split("/", var.cluster_id)[2]) &&
+      length(distinct([for key in keys(var.nvme_pool.tags) : lower(key)])) == length(var.nvme_pool.tags) &&
       alltrue([for k in ["cost_centre", "owner", "environment", "data_classification"] : length(trimspace(var.nvme_pool.tags[k])) > 0]),
     false)
     error_message = "Supply a Linux pool name, VM size, whole node count from 1 to 1000, a subnet in the cluster subscription and all four GR-003 tags."
@@ -60,10 +61,25 @@ resource "azurerm_kubernetes_cluster_node_pool" "nvme" {
 # ACST-STD-006. Azure Container Storage v2 presents local NVMe through
 # a StorageClass. The cluster owner reconciles these objects separately.
 locals {
-  storage_class = {
-    apiVersion           = "storage.k8s.io/v1"
-    kind                 = "StorageClass"
-    metadata             = { name = "local-csi" }
+  storage_class = var.nvme_pool == null ? null : {
+    apiVersion = "storage.k8s.io/v1"
+    kind       = "StorageClass"
+    metadata = {
+      name = "local-nvme-${var.nvme_pool.name}"
+      annotations = {
+        "storageoperator.acstor.io/nodeAffinity" = yamlencode({
+          requiredDuringSchedulingIgnoredDuringExecution = {
+            nodeSelectorTerms = [{
+              matchExpressions = [{
+                key      = "kubernetes.azure.com/agentpool"
+                operator = "In"
+                values   = [var.nvme_pool.name]
+              }]
+            }]
+          }
+        })
+      }
+    }
     provisioner          = "localdisk.csi.acstor.io"
     reclaimPolicy        = "Delete"
     volumeBindingMode    = "WaitForFirstConsumer"

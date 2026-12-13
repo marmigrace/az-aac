@@ -23,6 +23,10 @@ run "ACST_STD_006_render_ephemeral_claim" {
   command = plan
   assert {
     condition = (
+      yamldecode(output.cluster_manifests.storage_class).metadata.name == "local-nvme-scratch1" &&
+      yamldecode(yamldecode(output.cluster_manifests.storage_class).metadata.annotations["storageoperator.acstor.io/nodeAffinity"]).requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[0].key == "kubernetes.azure.com/agentpool" &&
+      yamldecode(yamldecode(output.cluster_manifests.storage_class).metadata.annotations["storageoperator.acstor.io/nodeAffinity"]).requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[0].operator == "In" &&
+      one(yamldecode(yamldecode(output.cluster_manifests.storage_class).metadata.annotations["storageoperator.acstor.io/nodeAffinity"]).requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[0].values) == "scratch1" &&
       yamldecode(output.cluster_manifests.storage_class).provisioner == "localdisk.csi.acstor.io" &&
       yamldecode(output.cluster_manifests.storage_class).reclaimPolicy == "Delete" &&
       yamldecode(output.cluster_manifests.storage_class).volumeBindingMode == "WaitForFirstConsumer" &&

@@ -1,5 +1,8 @@
 mock_provider "azapi" {}
 mock_provider "azurerm" {
+  mock_data "azurerm_client_config" {
+    defaults = { subscription_id = "00000000-0000-0000-0000-000000000000" }
+  }
 }
 
 variables {
@@ -168,4 +171,21 @@ run "refuse_no_volumes" {
     managed_san    = { name = "sanexample", base_size_tib = 1, volumes_gib = {} }
   }
   expect_failures = [var.managed_san]
+}
+
+run "reject_foreign_provider_subscription" {
+  command = plan
+  override_data {
+    target = data.azurerm_client_config.current
+    values = { subscription_id = "00000000-0000-0000-0000-000000000099" }
+  }
+  expect_failures = [data.azurerm_client_config.current]
+}
+
+run "reject_foreign_existing_san" {
+  command = plan
+  variables {
+    elastic_san_id = "/subscriptions/00000000-0000-0000-0000-000000000099/resourceGroups/rg-example/providers/Microsoft.ElasticSan/elasticSans/san-example"
+  }
+  expect_failures = [data.azurerm_client_config.current]
 }
