@@ -709,7 +709,7 @@ candidates:
     cited_in:
       - architecture/reference-architectures/data/azure-container-storage-platform.md
   - url: "https://learn.microsoft.com/azure/aks/cluster-container-registry-integration"
-    checked_on: "2026-12-12"
+    checked_on: 2026-12-12
     cited_in:
       - architecture/patterns/containers/private-aks.md
       - architecture/reference-architectures/containers/azure-kubernetes-service-platform.md
@@ -2115,6 +2115,8 @@ candidates:
       - architecture/naming-convention.md
       - architecture/standards/managed-identity.md
       - architecture/standards/managed-identity.yaml
+      - infra/terraform/modules/networking/azure-firewall/README.md
+      - infra/terraform/modules/networking/firewall-policy/README.md
   - url: "https://learn.microsoft.com/azure/azure-resource-manager/management/tag-resources"
     cited_in:
       - sources/claims/azure-sql.yaml
@@ -4383,6 +4385,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/firewall-manager/policy-overview"
     cited_in:
       - architecture/reference-architectures/networking/virtual-wan-platform.md
+      - infra/terraform/modules/networking/firewall-policy/README.md
   - url: "https://learn.microsoft.com/azure/firewall-manager/secured-virtual-hub"
     cited_in:
       - architecture/reference-architectures/networking/virtual-wan-platform.md
@@ -4442,6 +4445,7 @@ candidates:
     checked_on: 2026-12-12
     cited_in:
       - architecture/reference-architectures/networking/network-security-inspection-platform.md
+      - infra/terraform/modules/networking/firewall-policy/README.md
   - url: "https://learn.microsoft.com/azure/firewall/secure-firewall"
     cited_in:
       - architecture/reference-architectures/networking/network-security-inspection-platform.md
@@ -4981,7 +4985,7 @@ candidates:
       - architecture/reference-architectures/data/azure-database-for-mysql-platform.md
   - url: "https://learn.microsoft.com/azure/mysql/flexible-server/security-customer-managed-key"
     checked_on: 2026-12-08
-    cited_in: []  # Replaced by the MySQL security article below.
+    cited_in:
   - url: "https://learn.microsoft.com/azure/mysql/security/security-entra-authentication"
     checked_on: 2026-12-08
     cited_in:
@@ -5082,7 +5086,7 @@ candidates:
     cited_in:
       - architecture/reference-architectures/management/network-watcher-platform.md
   - url: "https://learn.microsoft.com/azure/network-watcher/network-watcher-connectivity-portal"
-    cited_in: []
+    cited_in:
   - url: "https://learn.microsoft.com/azure/network-watcher/network-watcher-create"
     checked_on: 2026-12-13
     cited_in:
@@ -5985,7 +5989,7 @@ candidates:
       - architecture/patterns/integration/servicebus-standard.md
       - architecture/reference-architectures/integration/azure-service-bus-messaging-platform.md
   - url: "https://learn.microsoft.com/azure/service-bus-messaging/policy-reference"
-    cited_in: []
+    cited_in:
   - url: "https://learn.microsoft.com/azure/service-bus-messaging/private-link-service"
     checked_on: 2026-12-08
     cited_in:
@@ -8814,9 +8818,6 @@ candidates:
       - architecture/standards/database-migration-service.md
       - architecture/standards/database-migration-service.yaml
       - sources/claims/database-migration-service.yaml
-  - url: "https://learn.microsoft.com/en-au/azure/storage/files/understanding-billing"
-    cited_in:
-      - architecture/tech-select-guide/technology-selection-guide-storage.md
   - url: "https://learn.microsoft.com/entra/architecture/architecture-icons"
     cited_in:
       - icons/README.md
@@ -9579,7 +9580,7 @@ candidates:
     cited_in:
       - infra/terraform/modules/containers/kubernetes-service/README.md
   - url: "https://registry.terraform.io/modules/Azure/avm-res-dbformysql-flexibleserver/azurerm/latest"
-    cited_in: []
+    cited_in:
   - url: "https://registry.terraform.io/modules/Azure/avm-res-dbforpostgresql-flexibleserver/azurerm/0.3.0"
     cited_in:
       - infra/terraform/modules/data/postgresql-flexible-server/README.md
@@ -9970,22 +9971,10 @@ candidates:
   - url: "https://developer.hashicorp.com/terraform/language/values/outputs#sensitive-values-in-outputs"
     cited_in:
       - infra/terraform/examples/azure-firewall/README.md
-  - url: "https://learn.microsoft.com/azure/azure-resource-manager/management/resource-name-rules#microsoftnetwork"
-    cited_in:
-      - infra/terraform/modules/networking/azure-firewall/README.md
-      - infra/terraform/modules/networking/firewall-policy/README.md
-  - url: "https://learn.microsoft.com/azure/firewall-manager/policy-overview#pricing"
-    cited_in:
-      - infra/terraform/modules/networking/firewall-policy/README.md
   - url: "https://learn.microsoft.com/azure/firewall/dns-settings"
     cited_in:
       - infra/terraform/modules/networking/firewall-policy/README.md
-  - url: "https://learn.microsoft.com/azure/firewall/dns-settings#dns-proxy"
-    cited_in:
       - infra/terraform/examples/firewall-policy/README.md
-  - url: "https://learn.microsoft.com/azure/firewall/rule-processing#infrastructure-rule-collection"
-    cited_in:
-      - infra/terraform/modules/networking/firewall-policy/README.md
   - url: "https://learn.microsoft.com/azure/firewall/threat-intel"
     cited_in:
       - infra/terraform/modules/networking/firewall-policy/README.md
@@ -10535,3 +10524,91 @@ candidates:
   - url: "https://learn.microsoft.com/azure/application-gateway/application-gateway-faq"
     cited_in:
       - sources/claims/regional-traffic-management-platform.yaml
+  - url: "https://learn.microsoft.com/azure/defender-for-cloud/defender-cli-syntax"
+    cited_in:
+      - architecture/runbooks/acr.md
+  - url: "https://learn.microsoft.com/azure/governance/policy/samples/built-in-initiatives"
+    cited_in:
+      - architecture/standards/control-mappings/pilot.yaml
+  - url: "https://learn.microsoft.com/azure/governance/policy/samples/nist-sp-800-53-r5"
+    cited_in:
+      - architecture/standards/control-mappings/pilot.yaml
+  - url: "https://learn.microsoft.com/security/benchmark/azure/mcsb-network-security"
+    cited_in:
+      - architecture/standards/control-mappings/pilot.yaml
+  - url: "https://learn.microsoft.com/security/benchmark/azure/overview"
+    cited_in:
+      - architecture/standards/control-mappings/pilot.yaml
+  - url: "https://learn.microsoft.com/security/benchmark/azure/overview-mcsb-v1"
+    cited_in:
+      - architecture/standards/control-mappings/pilot.yaml
+  - url: "https://learn.microsoft.com/azure/storage/container-storage/manage-local-container-storage-interface-driver-placement"
+    cited_in:
+      - infra/terraform/examples/container-storage/README.md
+      - infra/terraform/modules/data/container-storage/README.md
+  - url: "https://learn.microsoft.com/azure/templates/microsoft.elasticsan/2025-09-01/elasticsans"
+    cited_in:
+      - infra/terraform/examples/elastic-san/README.md
+      - infra/terraform/modules/data/elastic-san/README.md
+  - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/elastic_san_volume"
+    cited_in:
+      - infra/terraform/examples/elastic-san/README.md
+      - infra/terraform/modules/data/elastic-san/README.md
+  - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/netapp_volume"
+    cited_in:
+      - infra/terraform/examples/netapp-files/README.md
+      - infra/terraform/modules/data/netapp-files/README.md
+  - url: "https://registry.terraform.io/modules/Azure/avm-res-storage-storageaccount/azurerm/0.11.0"
+    cited_in:
+      - infra/terraform/modules/data/blob-storage/README.md
+  - url: "https://registry.terraform.io/modules/Azure/avm-res-servicebus-namespace/azurerm/0.5.0"
+    cited_in:
+      - infra/terraform/modules/integration/service-bus/README.md
+  - url: "https://registry.terraform.io/modules/Azure/avm-res-operationalinsights-workspace/azurerm/0.7.0"
+    cited_in:
+      - infra/terraform/modules/management/log-analytics-workspace/README.md
+  - url: "https://registry.terraform.io/modules/Azure/avm-res-managedidentity-userassignedidentity/azurerm/0.6.0"
+    cited_in:
+      - infra/terraform/modules/security/managed-identity/README.md
+  - url: "https://learn.microsoft.com/rest/api/cost-management/retail-prices/azure-retail-prices"
+    cited_in:
+      - infra/tests/azure/PRICING.md
+  - url: "https://learn.microsoft.com/azure/container-registry/monitor-container-registry-reference"
+    cited_in:
+      - infra/tests/azure/container-registry/evidence-2026-12-12-diagnostics.md
+  - url: "https://learn.microsoft.com/azure/azure-monitor/reference/supported-logs/microsoft-eventhub-namespaces-logs"
+    cited_in:
+      - infra/tests/azure/event-hubs/evidence-2026-12-12-diagnostics.md
+  - url: "https://learn.microsoft.com/azure/azure-monitor/reference/tables/azmsruntimeauditlogs"
+    cited_in:
+      - infra/tests/azure/event-hubs/evidence-2026-12-12-diagnostics.md
+  - url: "https://learn.microsoft.com/azure/aks/monitor-aks-reference"
+    cited_in:
+      - infra/tests/azure/kubernetes-service/evidence-2026-12-12-diagnostics.md
+  - url: "https://learn.microsoft.com/azure/azure-monitor/reference/supported-logs/microsoft-containerservice-managedclusters-logs"
+    cited_in:
+      - infra/tests/azure/kubernetes-service/evidence-2026-12-12-diagnostics.md
+  - url: "https://learn.microsoft.com/azure/azure-monitor/reference/supported-logs/microsoft-dbforpostgresql-flexibleservers-logs"
+    cited_in:
+      - infra/tests/azure/postgresql-flexible-server/evidence-2026-12-12-diagnostics.md
+  - url: "https://learn.microsoft.com/azure/postgresql/monitor/concepts-logging"
+    cited_in:
+      - infra/tests/azure/postgresql-flexible-server/evidence-2026-12-12-diagnostics.md
+  - url: "https://learn.microsoft.com/azure/postgresql/monitor/how-to-configure-and-access-logs"
+    cited_in:
+      - infra/tests/azure/postgresql-flexible-server/evidence-2026-12-12-diagnostics.md
+  - url: "https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/kusto_cluster"
+    cited_in:
+      - sources/claims/azure-data-explorer-platform.yaml
+  - url: "https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/kusto_database"
+    cited_in:
+      - sources/claims/azure-data-explorer-platform.yaml
+  - url: "https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs"
+    cited_in:
+      - sources/claims/azure-database-for-mysql-platform.yaml
+  - url: "https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/mysql_flexible_database"
+    cited_in:
+      - sources/claims/azure-database-for-mysql-platform.yaml
+  - url: "https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/mysql_flexible_server"
+    cited_in:
+      - sources/claims/azure-database-for-mysql-platform.yaml

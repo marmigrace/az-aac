@@ -35,6 +35,7 @@ SCRIPTS = [
     "check_no_terragrunt.py",
     "check_stale_not_tested.py",
     "check_stale_proof.py",
+    "check_candidate_staleness.py",
     "check_readme.py",
 ]
 
