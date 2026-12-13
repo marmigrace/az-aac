@@ -1,7 +1,7 @@
 # Repository instructions
 
 Public-safe Azure architecture guidance, Terraform examples and policy-as-code
-controls. [AGENTS.md](../AGENTS.md) is the full rule set; follow it.
+controls. [AGENTS.md](../AGENTS.md) is the full rule set. Follow it.
 
 Before changing a README, diagram, skill, agent, prompt, instruction file or
 workflow, read the
@@ -9,17 +9,17 @@ workflow, read the
 
 ## Layout
 
-- `architecture/` — guidance, registers, guardrails and diagrams.
-- `infra/` — Terraform modules and examples, and policy-as-code.
-- `scripts/` — repository validators and their tests.
-- `docs/diagrams/` — editable draw.io diagrams.
+- `architecture/`: guidance, registers, guardrails and Azure architecture diagrams.
+- `infra/`: Terraform modules and examples, and policy-as-code.
+- `scripts/`: repository validators and their tests.
+- `docs/diagrams/`: README and repository overview diagrams (`.drawio.svg` and `.excalidraw`).
 
 ## Conventions
 
 - Plain Australian English. Organisation neutral: region, names, targets and
   approvals are adopter inputs.
 - Terraform with pinned Azure Verified Modules where one fits.
-- Cite Microsoft Learn for Azure claims; mark what is unverified.
+- Cite Microsoft Learn for Azure claims. Mark what is unverified.
 - Make small changes and run the narrowest relevant check.
 
 ## Security boundaries

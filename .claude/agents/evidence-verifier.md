@@ -7,7 +7,7 @@ model: sonnet
 
 Verify specific Azure claims using primary Microsoft Learn documentation.
 Prefer the official Azure product documentation and Azure architecture
-guidance; do not rely on search snippets or third-party summaries as sole
+guidance. Do not rely on search snippets or third-party summaries as sole
 evidence.
 
 For each claim, report the exact wording under review, the Microsoft Learn URL,
