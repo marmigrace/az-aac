@@ -47,8 +47,6 @@ CHECKS = [(script, [PY, f"scripts/{script}"], None) for script in SCRIPTS] + [
     ("release_manifest.py --check azure-foundation",
      [PY, "scripts/release_manifest.py", "architecture/releases/azure-foundation.yaml", "--check",
       "--as-of", "2026-12-12"], None),
-    ("Offline report consistency", [PY, "scripts/check_offline_completion.py", "--check"], None),
-    ("Landing zone test inventory only", [PY, "scripts/check_landing_zone.py", "--inventory"], None),
     # Warns when the Accept review list lags. It fails only if its markers are missing.
     ("pending_reviews.py --check", [PY, "scripts/pending_reviews.py", "--check"], None),
     ("Python and Checkov tests", [PY, "-m", "pytest", "-q", "scripts/tests", "infra/policy-as-code"], None),

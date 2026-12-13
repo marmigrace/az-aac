@@ -9,6 +9,7 @@ From a trusted checkout, use the repository Python environment, Terraform and Op
 Keep approval records and real deployment inputs outside the public repository.
 
 - Run `python3 scripts/check.py` to check the repository, the saved report and test discovery.
+  The Python tests compare the saved report and discover the landing zone cases.
   A green result here can coexist with missing evidence.
 - Run `python3 scripts/check_landing_zone.py --inventory` to list both test suites.
   Discovery cannot prove a test ran.
