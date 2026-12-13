@@ -15,7 +15,7 @@ review_by: 2027-06-08
 | Version | 0.5 |
 | Domain | Containers |
 | Owner | Container platform owner; Terraform and policy engineering owners to confirm |
-| Last reviewed | 2026-12-08; reported local tests reviewed, Azure and end-to-end validation outstanding |
+| Last reviewed | 2026-12-08 (11–12 December 2026 Azure test evidence linked). Standalone registry component tested in Azure, end-to-end private pull, diagnostics and release validation outstanding |
 
 ## Purpose and selection
 
@@ -112,7 +112,9 @@ flowchart LR
 ```
 
 Legend: "In source" and a thick border mean the item exists in repository
-code; "External" means someone else must provide it. Nothing is deployed.
+code. "External" means someone else must provide it. No persistent registry or
+private client path is deployed. The 11 December Azure test created and removed
+one standalone registry.
 
 Text description: an operator supplies inputs to the single-service root,
 which calls the module. The module defines one registry and returns its ID and
@@ -144,7 +146,7 @@ customer-managed keys, networking, DNS, role assignments, pipelines or runtime.
 | --- | --- |
 | Implementation status | The kit tested one registry. Private pulls and end-to-end release verification remain open. |
 | Terraform component | [Module and interface](../../../infra/terraform/modules/containers/container-registry/README.md); [resource configuration](../../../infra/terraform/modules/containers/container-registry/main.tf) |
-| Version or revision | Repository working tree; final revision and test evidence TBD |
+| Version or revision | Standalone registry tested at commit `013890e` (11 December 2026); end-to-end revision and evidence TBD |
 | Baseline in source | One Premium ACR; public network access, admin and anonymous pull disabled; trusted-services bypass `None`; GR-003 tags supplied as input. Check the tested revision and scope below. |
 
 ### Deployment entrypoint
@@ -193,8 +195,10 @@ saved-plan provenance workflow remains a gap; see the
 
 Module outputs are `id`, `name` and `login_server`; the root exposes
 `registry_id` and `login_server`. External networking and identity owners
-consume the ID as appropriate. These outputs and configuration have not been
-verified against an actual deployment.
+consume the ID as appropriate. The
+[11 December Azure test](../../../infra/tests/azure/container-registry/evidence-2026-12-11.md)
+verified these outputs and the standalone registry settings, while private
+endpoint integration and client pulls remain unverified.
 
 ## Implementation variants
 
