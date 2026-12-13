@@ -485,7 +485,7 @@ No live assignment or gateway enforcement evidence is available.
 
 ### Current guardrail applicability
 
-Apply the current [guardrail coverage register](../../standards/all-resources/coverage.yaml) alongside the original GR-001 to GR-003 mappings.
+Apply the current [guardrail coverage register](../../standards/all-resources/coverage.yaml) and the [nine AI workload guardrails](../../standards/all-resources/ai-profile.md) alongside the original GR-001 to GR-003 mappings.
 Configuration checks do not prove assignment, effective access or operational outcomes.
 
 | Requirement and threat | Current guardrail and standard | Evidence still required |
