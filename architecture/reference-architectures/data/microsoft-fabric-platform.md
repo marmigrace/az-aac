@@ -181,7 +181,7 @@ enterprise obligations.
 | FB-REQ-003 | Recover data and artefacts from deletion and region loss (S-REQ-003). | FB-D3 | RPO, RTO and restore exercise. No evidence. |
 | FB-REQ-004 | Size capacity and attribute cost (S-REQ-004, GR-003). | FB-D4 | Load profile and allocation. No evidence. |
 | FB-REQ-005 | Operate, monitor and manage consumer lifecycle (S-REQ-005). | FB-D4, FB-D5 | Runbooks and alerts. No evidence. |
-| FB-REQ-006 | Trace implementation and controls before promotion (S-REQ-006). | [Deployment](#deployment-and-guardrails) | None exists. |
+| FB-REQ-006 | Trace implementation and controls before promotion (S-REQ-006). | [Deployment](#deployment-and-guardrails) | Candidate operating pattern (`fabric-standard.md`), resource standard (`fabric.yaml`) and runbook (`fabric-operations.md`) exist (untested). No Terraform module or automated controls exist (`deployable: false`). |
 
 FB-D records below are local recommendations, not architecture decision records
 (ADRs).

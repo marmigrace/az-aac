@@ -174,9 +174,9 @@ Not designed. Priority and dates are TBD. None is a commitment.
 
 | Backlog item | Related IDs | Owner |
 | --- | --- | --- |
-| Terraform component and guardrail controls | MD-OPEN-002 | Engineering role, TBD |
+| Guardrail controls and remaining disk profiles (candidate data-disk module exists) | MD-OPEN-002 | Engineering role, TBD |
 | ADE and Standard HDD OS disk inventory and migration | MD-D2, MD-OPEN-003 | Compute and security roles, TBD |
-| Restore runbook and test | MD-D3, MD-OPEN-004 | Recovery role, TBD |
+| Restore test and verified runbook (candidate operations runbook exists) | MD-D3, MD-OPEN-004 | Recovery role, TBD |
 | Threat model | MD-T1–T4, MD-OPEN-005 | Security role, TBD |
 | Regional recovery and failback design | MD-D3, MD-OPEN-006 | Recovery role, TBD |
 
@@ -201,7 +201,7 @@ criteria. No separate requirement register exists for managed disks.
 | S-REQ-002 | Encryption, keys, export and management access | Allowed and denied access tested | MD-D2 | Access tests missing |
 | S-REQ-003 | Failure, backup and restore | Recovery objectives TBD. Restore tested | MD-D3, D5 | Restore evidence missing |
 | S-REQ-004 | Performance, capacity and cost | Workload profile and budget TBD | MD-D4 | Benchmark missing |
-| S-REQ-005 | Safe change, resize and deletion | Runbooks agreed | MD-D4, D6 | Runbooks missing |
+| S-REQ-005 | Safe change, resize and deletion | Runbooks agreed | MD-D4, D6 | Candidate [operations runbook](../../runbooks/managed-disks-operations.md) exists (untested) |
 | S-REQ-006 | Implementation and control traceability | Tested revision recorded | MD-D6 | Candidate component exists. Controls and live outcomes remain partial |
 
 | Source ID | Source | Verification status |
@@ -765,7 +765,7 @@ model or risk acceptance exists.
 
 | Pattern and readiness | Design parts used | Requirement IDs | Dependencies and gap |
 | --- | --- | --- | --- |
-| [Candidate pattern](../../patterns/data/disks-managed.md), guidance | All of [platform design](#platform-design) | S-REQ-001–006 | Engineering owner to define |
+| [Candidate pattern](../../patterns/data/disks-managed.md), guidance | Scoped empty Premium ZRS data-disk profile | S-REQ-001–006 | Candidate module, example and mock tests exist. VM attachment, policy controls and Azure proof remain open |
 | [Private Key Vault](../../patterns/security/private-key-vault.md) | [Customer-managed keys](#customer-managed-keys) | S-REQ-002 | Disk encryption set integration not verified in the pattern |
 
 ## Well-Architected Framework and evidence
@@ -843,7 +843,7 @@ Owners retain results with the reviewed revision. No new assignment, exception o
 
 ## Current candidate delivery scope
 
-The current [pattern](../../patterns/data/disks-managed.md), [module](../../../infra/terraform/modules/data/managed-disks/README.md), [example](../../../infra/terraform/examples/managed-disks/README.md) and [runbook](../../runbooks/managed-disks-operations.md) are scoped candidates. An empty Premium ZRS data disk with export denied. VM attachment, host encryption and recovery remain external.
+The current [pattern](../../patterns/data/disks-managed.md), [module](../../../infra/terraform/modules/data/managed-disks/README.md), [example](../../../infra/terraform/examples/managed-disks/README.md) and [runbook](../../runbooks/managed-disks-operations.md) are scoped candidates. They create an empty Premium ZRS data disk with export denied. VM attachment, host encryption and recovery remain external.
 
 The named `MDISK_STD_001_deny_disk_export` assertion checks planned configuration. It does not establish effective access or recovery in Azure.
 
@@ -896,47 +896,49 @@ Recommended gates, not an agreed governance model.
   [Azure Backup](../management/azure-backup-platform.md),
   [Site Recovery](../management/azure-site-recovery-platform.md),
   [Elastic SAN](azure-elastic-san-platform.md).
+- Pattern: [Managed Disks](../../patterns/data/disks-managed.md).
+- Standard: [Managed Disks](../../standards/managed-disks.md).
 - Selection guide:
   [storage](../../tech-select-guide/technology-selection-guide-storage.md).
-- Guardrails: GR-001, GR-002 and GR-003 above.
+- Guardrails: GR-001 to GR-012 above and in the [coverage register](../../standards/all-resources/coverage.yaml).
 - Repository service guide and ADR: none for managed disks.
 
 Microsoft Learn sources, read 2026-12-08 and not checked by script:
 
-- [D-OV] — [Managed disks overview](https://learn.microsoft.com/en-us/azure/virtual-machines/managed-disks-overview)
-- [D-TYP] — [Disk types](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-types)
-- [D-RED] — [Disk redundancy](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-redundancy)
-- [D-ENCO] — [Disk encryption overview](https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-overview)
-- [D-SSE] — [Server-side encryption](https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption)
-- [D-EAH] — [Enable encryption at host](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-enable-host-based-encryption-portal)
-- [D-CMK] — [Enable customer-managed keys](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-enable-customer-managed-keys-portal)
-- [D-MIG] — [Migrate from Azure Disk Encryption](https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-migrate)
-- [D-PL] — [Private links for disk import and export](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-enable-private-links-for-import-export-portal)
-- [D-RIE] — [Restrict import and export](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-restrict-import-export-overview)
-- [D-AAD] — [Secure disk upload and download](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-secure-upload-download)
-- [D-SNAP] — [Incremental snapshots](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-incremental-snapshots)
-- [D-IA] — [Instant access snapshots](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-instant-access-snapshots)
-- [D-BDR] — [Backup and disaster recovery for disks](https://learn.microsoft.com/en-us/azure/virtual-machines/backup-and-disaster-recovery-for-azure-iaas-disks)
-- [D-BKM] — [Disk Backup support matrix](https://learn.microsoft.com/en-us/azure/backup/disk-backup-support-matrix)
-- [D-EXP] — [Expand disks](https://learn.microsoft.com/en-us/azure/virtual-machines/linux/expand-disks)
-- [D-CONV] — [Convert disk types](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-convert-types)
-- [D-V2] — [Deploy Premium SSD v2](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-deploy-premium-v2)
-- [D-SH] — [Shared disks](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-shared)
-- [D-PP] — [Performance plus](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-enable-performance)
-- [D-MET] — [Disk metrics](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-metrics)
-- [D-DEL] — [Delete a VM and attached resources](https://learn.microsoft.com/en-us/azure/virtual-machines/delete)
-- [D-HDD] — [Standard HDD OS disk retirement](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-hdd-os-retirement)
-- [D-UNM] — [Unmanaged disks retirement](https://learn.microsoft.com/en-us/azure/virtual-machines/unmanaged-disks-deprecation)
-- [D-NEW] — [What's new in disk storage](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-whats-new)
-- [D-WAF] — [Well-Architected guide for Azure Disk Storage](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-disk-storage)
-- [D-LOCK] — [Lock resources](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources)
-- [D-AKSB] — [AKS Backup support matrix](https://learn.microsoft.com/en-us/azure/backup/azure-kubernetes-service-cluster-backup-support-matrix)
-- [D-ASRK] — [Site Recovery with customer-managed keys](https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-how-to-enable-replication-cmk-disks)
-- [D-REPR] — [Site Recovery reprotect](https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-how-to-reprotect)
-- [D-VMB] — [Azure VM backup overview](https://learn.microsoft.com/en-us/azure/backup/backup-azure-vms-introduction)
-- [D-KVNET] — [Key Vault trusted services](https://learn.microsoft.com/en-us/azure/key-vault/general/overview-vnet-service-endpoints)
-- [D-ROLE] — [Disk encryption set key role (Azure Red Hat OpenShift guide)](https://learn.microsoft.com/en-us/azure/openshift/howto-byok)
-- [D-HSMR] — [Encryption at host with CLI, Managed HSM role](https://learn.microsoft.com/en-us/azure/virtual-machines/linux/disks-enable-host-based-encryption-cli)
-- [D-KVEV] — [Key Vault events](https://learn.microsoft.com/en-us/azure/event-grid/event-schema-key-vault)
-- [D-KVLOG] — [Key Vault logging](https://learn.microsoft.com/en-us/azure/key-vault/general/howto-logging)
-- [D-ADES] — [Azure Disk Encryption sample scripts](https://learn.microsoft.com/en-us/azure/virtual-machines/windows/disk-encryption-sample-scripts)
+- D-OV: [Managed disks overview](https://learn.microsoft.com/en-us/azure/virtual-machines/managed-disks-overview)
+- D-TYP: [Disk types](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-types)
+- D-RED: [Disk redundancy](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-redundancy)
+- D-ENCO: [Disk encryption overview](https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-overview)
+- D-SSE: [Server-side encryption](https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption)
+- D-EAH: [Enable encryption at host](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-enable-host-based-encryption-portal)
+- D-CMK: [Enable customer-managed keys](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-enable-customer-managed-keys-portal)
+- D-MIG: [Migrate from Azure Disk Encryption](https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-migrate)
+- D-PL: [Private links for disk import and export](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-enable-private-links-for-import-export-portal)
+- D-RIE: [Restrict import and export](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-restrict-import-export-overview)
+- D-AAD: [Secure disk upload and download](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-secure-upload-download)
+- D-SNAP: [Incremental snapshots](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-incremental-snapshots)
+- D-IA: [Instant access snapshots](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-instant-access-snapshots)
+- D-BDR: [Backup and disaster recovery for disks](https://learn.microsoft.com/en-us/azure/virtual-machines/backup-and-disaster-recovery-for-azure-iaas-disks)
+- D-BKM: [Disk Backup support matrix](https://learn.microsoft.com/en-us/azure/backup/disk-backup-support-matrix)
+- D-EXP: [Expand disks](https://learn.microsoft.com/en-us/azure/virtual-machines/linux/expand-disks)
+- D-CONV: [Convert disk types](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-convert-types)
+- D-V2: [Deploy Premium SSD v2](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-deploy-premium-v2)
+- D-SH: [Shared disks](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-shared)
+- D-PP: [Performance plus](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-enable-performance)
+- D-MET: [Disk metrics](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-metrics)
+- D-DEL: [Delete a VM and attached resources](https://learn.microsoft.com/en-us/azure/virtual-machines/delete)
+- D-HDD: [Standard HDD OS disk retirement](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-hdd-os-retirement)
+- D-UNM: [Unmanaged disks retirement](https://learn.microsoft.com/en-us/azure/virtual-machines/unmanaged-disks-deprecation)
+- D-NEW: [What's new in disk storage](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-whats-new)
+- D-WAF: [Well-Architected guide for Azure Disk Storage](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-disk-storage)
+- D-LOCK: [Lock resources](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources)
+- D-AKSB: [AKS Backup support matrix](https://learn.microsoft.com/en-us/azure/backup/azure-kubernetes-service-cluster-backup-support-matrix)
+- D-ASRK: [Site Recovery with customer-managed keys](https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-how-to-enable-replication-cmk-disks)
+- D-REPR: [Site Recovery reprotect](https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-how-to-reprotect)
+- D-VMB: [Azure VM backup overview](https://learn.microsoft.com/en-us/azure/backup/backup-azure-vms-introduction)
+- D-KVNET: [Key Vault trusted services](https://learn.microsoft.com/en-us/azure/key-vault/general/overview-vnet-service-endpoints)
+- D-ROLE: [Disk encryption set key role (Azure Red Hat OpenShift guide)](https://learn.microsoft.com/en-us/azure/openshift/howto-byok)
+- D-HSMR: [Encryption at host with CLI, Managed HSM role](https://learn.microsoft.com/en-us/azure/virtual-machines/linux/disks-enable-host-based-encryption-cli)
+- D-KVEV: [Key Vault events](https://learn.microsoft.com/en-us/azure/event-grid/event-schema-key-vault)
+- D-KVLOG: [Key Vault logging](https://learn.microsoft.com/en-us/azure/key-vault/general/howto-logging)
+- D-ADES: [Azure Disk Encryption sample scripts](https://learn.microsoft.com/en-us/azure/virtual-machines/windows/disk-encryption-sample-scripts)

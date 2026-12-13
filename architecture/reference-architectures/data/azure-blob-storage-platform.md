@@ -340,7 +340,7 @@ and
 | Reliability | B-REQ-003, B-DEC-003 | Availability, failure scenarios, region and restore evidence missing; greater protection may cost more. |
 | Security | B-REQ-002, B-DEC-002 | Private access and least privilege add dependencies; identity, transport and threat tests missing. |
 | Cost Optimization | B-REQ-004, B-DEC-004 | Capacity and transaction profile, budgets and allocation unverified; cheaper options may affect performance. |
-| Operational Excellence | B-REQ-005/006, B-DEC-005 | Runbooks, telemetry, escalation and tested changes missing; central ownership adds coordination. |
+| Operational Excellence | B-REQ-005/006, B-DEC-005 | Candidate [operations runbook](../../runbooks/blob-storage-operations.md) exists (untested). Telemetry, escalation and tested changes missing. Central ownership adds coordination. |
 | Performance Efficiency | B-REQ-004, B-DEC-004 | Client concurrency, throughput, limits and load tests unknown; provisioned capacity and architecture choices affect cost. |
 
 ## Operating model and consumer lifecycle
@@ -357,7 +357,7 @@ The pattern lists
 | Activity | Platform | Consumer or dependency | Evidence and action |
 | --- | --- | --- | --- |
 | Onboarding | Review isolation, access, networking and protection inputs; agree contract. | Supply classification, usage profile, identity, region and recovery needs; test client. | Intake and acceptance unverified. |
-| Operations | Monitor access, capacity, cost, health and incidents; coordinate restoration and key lifecycle. | Own data, application alerts and recovery validation; enterprise teams support dependencies. | Runbooks, escalation, targets and restore exercises missing. |
+| Operations | Monitor access, capacity, cost, health and incidents; coordinate restoration and key lifecycle. | Own data, application alerts and recovery validation; enterprise teams support dependencies. | Candidate [operations runbook](../../runbooks/blob-storage-operations.md) exists (untested). Escalation, targets and restore exercises missing. |
 | Change and transition | Assess interface, feature, dependency and control compatibility; plan migration, communication and rollback triggers. Before an account failover with vaulted backup, follow the pause and resume sequence in the [support matrix](https://learn.microsoft.com/en-us/azure/backup/blob-backup-support-matrix). | Test application and data transfer; approve cutover. | Baseline and transition plan absent; destructive changes may not be reversible without verified recovery. |
 | Exceptions and deprecation | Record scope, risk, compensating controls, approver, review/expiry; recommend notice and retirement process. | Risk owner accepts explicitly; consumer plans migration. | No exceptions, approval or schedule evidenced. |
 | Offboarding | Revoke access and retire resources only after authorised retention/disposal and dependency review. | Data owner confirms export, retention, deletion and recovery obligations. | Procedure and evidence unverified. |

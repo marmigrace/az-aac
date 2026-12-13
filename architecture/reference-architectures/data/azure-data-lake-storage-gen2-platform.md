@@ -636,7 +636,7 @@ monthly charge [WAFB]. Prices were not checked.
 
 | Building block or service | Platform role and requirement IDs | Interface or dependency | Owner and evidence |
 | --- | --- | --- | --- |
-| Storage account with hierarchical namespace | Data store. DL-REQ-001, 003 | Data Lake and Blob APIs | Platform owner, no component |
+| Storage account with hierarchical namespace | Data store. DL-REQ-001, 003 | Data Lake and Blob APIs | Platform owner, candidate [module](../../../infra/terraform/modules/data/data-lake-storage/README.md) and [example](../../../infra/terraform/examples/data-lake-storage/README.md) (untested in Azure) |
 | Private endpoints and DNS | Controlled paths. DL-REQ-002 | `dfs` and `blob` sub-resources | Network and platform owners, unverified |
 | Groups, roles and ACLs | Authorisation. DL-REQ-002 | Microsoft Entra ID, Azure RBAC | Identity and data owners, unverified |
 | Backup vault and restore account | Second copy. DL-REQ-003 | Azure Backup | Operations owner, unverified |
@@ -751,7 +751,7 @@ live assignment is recorded. Account checks leave these service gaps.
 | DL-REQ-002, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | Account public access disabled | Both private endpoints, DNS and client access. Network and policy owners |
 | DL-REQ-002, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | Secure transfer and minimum TLS version | Effective data roles and directory ACLs. Security and policy owners |
 | DL-REQ-004, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Required account and Blob endpoint tags | The dfs endpoint and approved values. Governance owner |
-| DL-REQ-002, [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) | Blob account checks require Shared Key and anonymous read disabled | Effective grants, delegated tokens, directory ACLs and live assignment. Security owner |
+| DL-REQ-002, [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) | Blob account checks inspect Shared Key and anonymous read on AzureRM storage accounts. The [coverage register](../../standards/all-resources/coverage.yaml) records no dedicated `data/data-lake-storage` GR-004 control | Effective grants, delegated tokens, directory ACLs and live assignment. Security owner |
 
 ## Promotion gates and acceptance
 
@@ -807,50 +807,52 @@ and regional availability were not checked.
 - Reference architectures: [Blob Storage](azure-blob-storage-platform.md),
   [Managed Lustre](azure-managed-lustre-platform.md),
   [shared baseline](selection-platform-common.md).
-- Patterns: [central monitoring](../../patterns/management/central-monitoring.md),
+- Patterns: [Data Lake Storage](../../patterns/data/datalake-standard.md),
+  [central monitoring](../../patterns/management/central-monitoring.md),
   [virtual network](../../patterns/networking/virtual-network.md).
 - Selection guide:
   [storage](../../tech-select-guide/technology-selection-guide-storage.md).
-- Standard: [Blob Storage standard](../../standards/blob-storage.md).
-- Guardrails: GR-001, GR-002 and GR-003 above.
+- Standards: [Data Lake Storage standard](../../standards/data-lake-storage.md)
+  and [Blob Storage standard](../../standards/blob-storage.md).
+- Guardrails: GR-001 to GR-012 above and in the [coverage register](../../standards/all-resources/coverage.yaml).
 - Service guide: none identified in this repository.
 
 Microsoft Learn sources, read 2026-12-08, with no recorded claims check:
 
-- [INTRO] — [Data Lake Storage introduction](https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-introduction)
-- [BLOBI] — [Introduction to Blob Storage](https://learn.microsoft.com/en-us/azure/storage/blobs/storage-blobs-introduction)
-- [FEAT] — [Feature support in storage accounts](https://learn.microsoft.com/en-us/azure/storage/blobs/storage-feature-support-in-storage-accounts)
-- [KNOWN] — [Known issues](https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-known-issues)
-- [ACL] — [Access control lists](https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-access-control)
-- [MODEL] — [Access control model](https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-access-control-model)
-- [UPG] — [Upgrade to a hierarchical namespace](https://learn.microsoft.com/en-us/azure/storage/blobs/upgrade-to-data-lake-storage-gen2)
-- [DR] — [Storage disaster recovery and failover](https://learn.microsoft.com/en-us/azure/storage/common/storage-disaster-recovery-guidance)
-- [SOFT] — [Soft delete for blobs](https://learn.microsoft.com/en-us/azure/storage/blobs/soft-delete-blob-overview)
-- [PROT] — [Data protection overview](https://learn.microsoft.com/en-us/azure/storage/blobs/data-protection-overview)
-- [WORM] — [Immutable storage](https://learn.microsoft.com/en-us/azure/storage/blobs/immutable-storage-overview)
-- [BKP] — [Data Lake Storage backup support matrix](https://learn.microsoft.com/en-us/azure/backup/azure-data-lake-storage-backup-support-matrix)
-- [BKPO] — [Data Lake Storage backup overview](https://learn.microsoft.com/en-us/azure/backup/azure-data-lake-storage-backup-overview)
-- [PE] — [Private endpoints for storage](https://learn.microsoft.com/en-us/azure/storage/common/storage-private-endpoints)
-- [SCALE] — [Scalability targets for standard accounts](https://learn.microsoft.com/en-us/azure/storage/common/scalability-targets-standard-account)
-- [BP] — [Best practices](https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-best-practices)
-- [RED] — [Storage redundancy](https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy)
-- [TLS] — [Minimum TLS version](https://learn.microsoft.com/en-us/azure/storage/common/transport-layer-security-configure-minimum-version)
-- [TLS12] — [Migrate to TLS 1.2](https://learn.microsoft.com/en-us/azure/storage/common/transport-layer-security-configure-migrate-to-tls2)
-- [ENC] — [Encryption at rest](https://learn.microsoft.com/en-us/azure/storage/common/storage-service-encryption)
-- [LCM] — [Lifecycle management](https://learn.microsoft.com/en-us/azure/storage/blobs/lifecycle-management-overview)
-- [MON] — [Monitor Blob Storage](https://learn.microsoft.com/en-us/azure/storage/blobs/monitor-blob-storage)
-- [WAFB] — [Well-Architected guide for Blob Storage](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage)
-- [WAFIX] — [Well-Architected service guide index](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/)
-- [AMLI] — [Managed Lustre import data](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/import-data)
-- [REC] — [Recover a deleted storage account](https://learn.microsoft.com/en-us/azure/storage/common/storage-account-recover)
-- [LOCK] — [Lock resources](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources)
-- [HTTPS] — [Require secure transfer](https://learn.microsoft.com/en-us/azure/storage/common/storage-require-secure-transfer)
-- [INFRA] — [Infrastructure encryption](https://learn.microsoft.com/en-us/azure/storage/common/infrastructure-encryption-enable)
-- [CMK] — [Customer-managed keys](https://learn.microsoft.com/en-us/azure/storage/common/customer-managed-keys-overview)
-- [DNS] — [Private endpoint DNS](https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns)
-- [BKPM] — [Manage Data Lake Storage backup](https://learn.microsoft.com/en-us/azure/backup/azure-data-lake-storage-backup-manage)
-- [VSD] — [Backup secure by default](https://learn.microsoft.com/en-us/azure/backup/secure-by-default)
-- [IMM] — [Immutable vault for Azure Backup](https://learn.microsoft.com/en-us/azure/backup/backup-azure-immutable-vault-concept)
-- [MUA] — [Multiuser authorisation for Azure Backup](https://learn.microsoft.com/en-us/azure/backup/multi-user-authorization-concept)
-- [DEF] — [Defender for Storage](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-storage-introduction)
-- [LOGS] — [Blob service log categories](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/supported-logs/microsoft-storage-storageaccounts-blobservices-logs)
+- INTRO: [Data Lake Storage introduction](https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-introduction)
+- BLOBI: [Introduction to Blob Storage](https://learn.microsoft.com/en-us/azure/storage/blobs/storage-blobs-introduction)
+- FEAT: [Feature support in storage accounts](https://learn.microsoft.com/en-us/azure/storage/blobs/storage-feature-support-in-storage-accounts)
+- KNOWN: [Known issues](https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-known-issues)
+- ACL: [Access control lists](https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-access-control)
+- MODEL: [Access control model](https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-access-control-model)
+- UPG: [Upgrade to a hierarchical namespace](https://learn.microsoft.com/en-us/azure/storage/blobs/upgrade-to-data-lake-storage-gen2)
+- DR: [Storage disaster recovery and failover](https://learn.microsoft.com/en-us/azure/storage/common/storage-disaster-recovery-guidance)
+- SOFT: [Soft delete for blobs](https://learn.microsoft.com/en-us/azure/storage/blobs/soft-delete-blob-overview)
+- PROT: [Data protection overview](https://learn.microsoft.com/en-us/azure/storage/blobs/data-protection-overview)
+- WORM: [Immutable storage](https://learn.microsoft.com/en-us/azure/storage/blobs/immutable-storage-overview)
+- BKP: [Data Lake Storage backup support matrix](https://learn.microsoft.com/en-us/azure/backup/azure-data-lake-storage-backup-support-matrix)
+- BKPO: [Data Lake Storage backup overview](https://learn.microsoft.com/en-us/azure/backup/azure-data-lake-storage-backup-overview)
+- PE: [Private endpoints for storage](https://learn.microsoft.com/en-us/azure/storage/common/storage-private-endpoints)
+- SCALE: [Scalability targets for standard accounts](https://learn.microsoft.com/en-us/azure/storage/common/scalability-targets-standard-account)
+- BP: [Best practices](https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-best-practices)
+- RED: [Storage redundancy](https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy)
+- TLS: [Minimum TLS version](https://learn.microsoft.com/en-us/azure/storage/common/transport-layer-security-configure-minimum-version)
+- TLS12: [Migrate to TLS 1.2](https://learn.microsoft.com/en-us/azure/storage/common/transport-layer-security-configure-migrate-to-tls2)
+- ENC: [Encryption at rest](https://learn.microsoft.com/en-us/azure/storage/common/storage-service-encryption)
+- LCM: [Lifecycle management](https://learn.microsoft.com/en-us/azure/storage/blobs/lifecycle-management-overview)
+- MON: [Monitor Blob Storage](https://learn.microsoft.com/en-us/azure/storage/blobs/monitor-blob-storage)
+- WAFB: [Well-Architected guide for Blob Storage](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage)
+- WAFIX: [Well-Architected service guide index](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/)
+- AMLI: [Managed Lustre import data](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/import-data)
+- REC: [Recover a deleted storage account](https://learn.microsoft.com/en-us/azure/storage/common/storage-account-recover)
+- LOCK: [Lock resources](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources)
+- HTTPS: [Require secure transfer](https://learn.microsoft.com/en-us/azure/storage/common/storage-require-secure-transfer)
+- INFRA: [Infrastructure encryption](https://learn.microsoft.com/en-us/azure/storage/common/infrastructure-encryption-enable)
+- CMK: [Customer-managed keys](https://learn.microsoft.com/en-us/azure/storage/common/customer-managed-keys-overview)
+- DNS: [Private endpoint DNS](https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns)
+- BKPM: [Manage Data Lake Storage backup](https://learn.microsoft.com/en-us/azure/backup/azure-data-lake-storage-backup-manage)
+- VSD: [Backup secure by default](https://learn.microsoft.com/en-us/azure/backup/secure-by-default)
+- IMM: [Immutable vault for Azure Backup](https://learn.microsoft.com/en-us/azure/backup/backup-azure-immutable-vault-concept)
+- MUA: [Multiuser authorisation for Azure Backup](https://learn.microsoft.com/en-us/azure/backup/multi-user-authorization-concept)
+- DEF: [Defender for Storage](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-storage-introduction)
+- LOGS: [Blob service log categories](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/supported-logs/microsoft-storage-storageaccounts-blobservices-logs)

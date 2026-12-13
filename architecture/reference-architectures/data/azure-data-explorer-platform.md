@@ -75,7 +75,7 @@ decision records (ADRs).
 | S-REQ-003 | DX-D3: deletion, retention, replay and region failure. DX-T2. | RPO, RTO and rebuild test unverified. Data and service owners. |
 | S-REQ-004 | DX-D4: sharing, tier, capacity, limits and cost. | Load profile and benchmark absent. Platform and finance. |
 | S-REQ-005 | Operating model. | Runbooks, alerts and support unverified. Operations. |
-| S-REQ-006 | Deployment and guardrails. | No implementation or control evidence. Engineering and security. |
+| S-REQ-006 | Deployment and guardrails. | Candidate pattern (`explorer-standard.md`), module, example and mock tests exist. No Azure proof or automated policy controls. Engineering and security. |
 
 ## Data loss, irreversible choices and replacement
 
@@ -613,7 +613,7 @@ Platform assessment only, not certification.
 | Reliability | DX-D3 | Zone and multi-region options add cost. Interruption, backfill and rebuild untested. |
 | Security | DX-D2 | Private access and outbound restriction add DNS and integration work. Negative tests missing. |
 | Cost Optimization | DX-D4 | Headroom, retention and always-on clusters raise spend. Auto-stop affects availability. |
-| Operational Excellence | DX-D3, DX-D4 | Alert ownership and runbooks missing. |
+| Operational Excellence | DX-D3, DX-D4 | Candidate [operations runbook](../../runbooks/data-explorer-operations.md) exists (untested). Alert ownership missing. |
 | Performance Efficiency | DX-D1, DX-D4 | No benchmark. Streaming reduces hot cache space. |
 
 ## Operating model and consumer lifecycle

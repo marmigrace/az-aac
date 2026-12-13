@@ -151,8 +151,8 @@ Not designed. Priority and dates are TBD. None is a commitment.
 | Backlog item | Related IDs | Owner |
 | --- | --- | --- |
 | GR-002 exception decision | ES-D2, ES-OPEN-001 | Security role, TBD |
-| Terraform component and controls | ES-OPEN-002 | Engineering role, TBD |
-| Host connection standard and runbooks | ES-D4, ES-OPEN-003 | Compute and operations roles, TBD |
+| Policy controls and remaining Terraform profiles (candidate volume-group module exists) | ES-OPEN-002 | Engineering role, TBD |
+| Host connection standard and tested runbooks (candidate operations runbook exists) | ES-D4, ES-OPEN-003 | Compute and operations roles, TBD |
 | Threat model | ES-T1–T4, ES-OPEN-004 | Security role, TBD |
 
 ### Platform service contract
@@ -176,8 +176,8 @@ criteria. No separate requirement register exists for Elastic SAN.
 | S-REQ-002 | Network-only access control, encryption and management roles | Denied access tested; GR-002 exception recorded | ES-D2, D6, D8 | Tests and exception missing |
 | S-REQ-003 | Protection against deletion, zone and region loss | Recovery objectives TBD; restore tested | ES-D3, D5, D7 | Restore evidence missing |
 | S-REQ-004 | Shared capacity, performance and cost | Demand profile and allocation TBD | ES-D4 | Benchmark missing |
-| S-REQ-005 | Safe change and removal | Delete order and runbooks agreed | ES-D4, D5 | Runbooks missing |
-| S-REQ-006 | Implementation and control traceability | Tested revision recorded | None yet | Deployment controls unverified |
+| S-REQ-005 | Safe change and removal | Delete order and runbooks agreed | ES-D4, D5 | Candidate [operations runbook](../../runbooks/elastic-san-operations.md) exists (untested) |
+| S-REQ-006 | Implementation and control traceability | Tested revision recorded | Candidate module and pattern | Deployment controls and live outcomes unverified |
 
 | Source ID | Source | Verification status |
 | --- | --- | --- |
@@ -688,7 +688,7 @@ formal threat model or risk acceptance exists.
 
 | Pattern and readiness | Design parts used | Requirement IDs | Dependencies and gap |
 | --- | --- | --- | --- |
-| [Candidate pattern](../../patterns/data/elasticsan-standard.md), guidance | All of [platform design](#platform-design) | S-REQ-001–006 | Engineering owner to define |
+| [Candidate pattern](../../patterns/data/elasticsan-standard.md), guidance | Scoped private volume group and optional ZRS SAN profile | S-REQ-001–006 | Candidate module, example and mock tests exist. Host setup, policy controls and Azure proof remain open |
 
 ## Well-Architected Framework and evidence
 
@@ -745,7 +745,7 @@ Owners retain results with the reviewed revision. No new assignment, exception o
 
 ## Current candidate delivery scope
 
-The current [pattern](../../patterns/data/elasticsan-standard.md), [module](../../../infra/terraform/modules/data/elastic-san/README.md), [example](../../../infra/terraform/examples/elastic-san/README.md) and [runbook](../../runbooks/elastic-san-operations.md) are scoped candidates. A private volume group on an existing SAN, optionally a new ZRS SAN with public access disabled and named volumes. Host multipath, transport exceptions and recovery remain external.
+The current [pattern](../../patterns/data/elasticsan-standard.md), [module](../../../infra/terraform/modules/data/elastic-san/README.md), [example](../../../infra/terraform/examples/elastic-san/README.md) and [runbook](../../runbooks/elastic-san-operations.md) are scoped candidates. They cover a private volume group on an existing SAN, or optionally a new ZRS SAN with public access disabled and named volumes. Host multipath, transport exceptions and recovery remain external.
 
 The named `ESAN_STD_002_bind_private_path` assertion checks planned configuration. It does not establish effective access or recovery in Azure.
 
@@ -795,7 +795,7 @@ Each item states the expected result. None has been run.
 | --- | --- | --- | --- | --- |
 | ES-OPEN-001 | ES-D2, ES-D6, ES-T1 | Connectivity, DNS and key vault network path unvalidated; GR-002 encryption-in-transit exception not decided or approved | Host, network and security owners | Open |
 | ES-OPEN-002 | ES-D3, S-REQ-006 | Backup and deployment unvalidated; deployment controls unverified | Recovery and engineering owners | Open |
-| ES-OPEN-003 | ES-D4, ES-D8 | Host standard, Windows digest setup, thresholds and runbooks missing | Compute and operations owners | Open |
+| ES-OPEN-003 | ES-D4, ES-D8 | Candidate operations runbook exists (untested). Host standard, Windows digest setup and alert thresholds missing | Compute and operations owners | Open |
 | ES-OPEN-004 | ES-T1–T4 | Threat model pending or risk acceptance; exported snapshot keys unverified | Security owner | Open |
 | ES-OPEN-005 | ES-D7 | Regional recovery not designed or tested | Recovery owner | Open |
 
@@ -805,41 +805,43 @@ Each item states the expected result. None has been run.
   [managed disks](azure-managed-disks-platform.md),
   [Container Storage](azure-container-storage-platform.md),
   [Azure Backup](../management/azure-backup-platform.md).
+- Patterns: [Elastic SAN](../../patterns/data/elasticsan-standard.md).
+- Standard: [Elastic SAN](../../standards/elastic-san.md).
 - Selection guide:
   [storage](../../tech-select-guide/technology-selection-guide-storage.md).
-- Guardrails: GR-001, GR-002 and GR-003 above.
+- Guardrails: GR-001 to GR-012 above and in the [coverage register](../../standards/all-resources/coverage.yaml).
 - Service guide and ADR: none for Elastic SAN.
 
 Microsoft sources, read 2026-12-08. No quotes are recorded or checked by script,
 so `sources_checked` is not set.
 
-- [E-INTRO] — [Elastic SAN introduction](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-introduction)
-- [E-PLAN] — [Plan an Elastic SAN](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-planning)
-- [E-NET] — [Networking concepts](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-networking-concepts)
-- [E-PE] — [Configure private endpoints](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-configure-private-endpoints)
-- [E-DNS] — [Private endpoint DNS zone values](https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns)
-- [E-NSG] — [Network security groups](https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview)
-- [E-LIM] — [Scale targets](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-scale-targets)
-- [E-CREATE] — [Create an Elastic SAN](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-create)
-- [E-BP] — [Best practices](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-best-practices)
-- [E-LIN] — [Connect from Linux](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-connect-linux)
-- [E-WIN] — [Connect from Windows](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-connect-windows)
-- [E-AKS] — [Connect from AKS](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-connect-aks)
-- [E-SHV] — [Shared volumes](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-shared-volumes)
-- [E-SNAP] — [Snapshots](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-snapshots)
-- [E-DEL] — [Delete an Elastic SAN](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-delete)
-- [E-EXP] — [Expand capacity](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-expand)
-- [E-CMK] — [Manage customer-managed keys](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-encryption-manage-customer-keys)
-- [E-CMKC] — [Configure customer-managed keys](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-configure-customer-managed-keys)
-- [E-CSENC] — [Encryption for Elastic SAN with Container Storage](https://learn.microsoft.com/en-us/azure/storage/container-storage/configure-encryption-for-elastic-san)
-- [E-MET] — [Metrics](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-metrics)
-- [E-REL] — [Reliability in Elastic SAN](https://learn.microsoft.com/en-us/azure/reliability/reliability-elastic-san)
-- [E-BKO] — [Azure Backup for Elastic SAN](https://learn.microsoft.com/en-us/azure/backup/azure-elastic-san-backup-overview)
-- [E-BKM] — [Elastic SAN backup support matrix](https://learn.microsoft.com/en-us/azure/backup/azure-elastic-san-backup-support-matrix)
-- [E-DCOPY] — [Copy an incremental snapshot to another region](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-copy-incremental-snapshot-across-regions)
-- [E-DISKX] — [Restrict managed disk import and export](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-restrict-import-export-overview)
-- [E-ROLE] — [Built-in storage roles](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/storage)
-- [E-LOCK] — [Lock resources](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources)
-- [E-PRICE] — [Elastic SAN pricing](https://azure.microsoft.com/pricing/details/elastic-san/)
-- [E-NEXT] — [Elastic SAN Next Generation preview](https://learn.microsoft.com/en-us/azure/storage/elastic-san/next-generation-introduction)
-- [E-NEXTC] — [Deploy Next Generation preview](https://learn.microsoft.com/en-us/azure/storage/elastic-san/next-generation-create)
+- E-INTRO: [Elastic SAN introduction](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-introduction)
+- E-PLAN: [Plan an Elastic SAN](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-planning)
+- E-NET: [Networking concepts](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-networking-concepts)
+- E-PE: [Configure private endpoints](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-configure-private-endpoints)
+- E-DNS: [Private endpoint DNS zone values](https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns)
+- E-NSG: [Network security groups](https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview)
+- E-LIM: [Scale targets](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-scale-targets)
+- E-CREATE: [Create an Elastic SAN](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-create)
+- E-BP: [Best practices](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-best-practices)
+- E-LIN: [Connect from Linux](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-connect-linux)
+- E-WIN: [Connect from Windows](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-connect-windows)
+- E-AKS: [Connect from AKS](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-connect-aks)
+- E-SHV: [Shared volumes](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-shared-volumes)
+- E-SNAP: [Snapshots](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-snapshots)
+- E-DEL: [Delete an Elastic SAN](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-delete)
+- E-EXP: [Expand capacity](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-expand)
+- E-CMK: [Manage customer-managed keys](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-encryption-manage-customer-keys)
+- E-CMKC: [Configure customer-managed keys](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-configure-customer-managed-keys)
+- E-CSENC: [Encryption for Elastic SAN with Container Storage](https://learn.microsoft.com/en-us/azure/storage/container-storage/configure-encryption-for-elastic-san)
+- E-MET: [Metrics](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-metrics)
+- E-REL: [Reliability in Elastic SAN](https://learn.microsoft.com/en-us/azure/reliability/reliability-elastic-san)
+- E-BKO: [Azure Backup for Elastic SAN](https://learn.microsoft.com/en-us/azure/backup/azure-elastic-san-backup-overview)
+- E-BKM: [Elastic SAN backup support matrix](https://learn.microsoft.com/en-us/azure/backup/azure-elastic-san-backup-support-matrix)
+- E-DCOPY: [Copy an incremental snapshot to another region](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-copy-incremental-snapshot-across-regions)
+- E-DISKX: [Restrict managed disk import and export](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-restrict-import-export-overview)
+- E-ROLE: [Built-in storage roles](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/storage)
+- E-LOCK: [Lock resources](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources)
+- E-PRICE: [Elastic SAN pricing](https://azure.microsoft.com/pricing/details/elastic-san/)
+- E-NEXT: [Elastic SAN Next Generation preview](https://learn.microsoft.com/en-us/azure/storage/elastic-san/next-generation-introduction)
+- E-NEXTC: [Deploy Next Generation preview](https://learn.microsoft.com/en-us/azure/storage/elastic-san/next-generation-create)

@@ -24,9 +24,11 @@ Choose a data service and identify the copy, permissions and recovery path that 
 | [Managed Redis](redis-managed.md) | Keep the source authoritative. Limit refill traffic when recovering a cold cache. | [Example](../../../infra/terraform/examples/managed-redis/README.md) | [Runbook](../../runbooks/managed-redis-operations.md) |
 | [SQL Server enabled by Arc](sqlserver-arc.md) | Inventory an existing instance. Keep backup, licensing and patch authority explicit. | Design only | [Runbook](../../runbooks/sql-server-enabled-by-arc-operations.md) |
 
-Compare the [database](../../tech-select-guide/technology-selection-guide-databases.md), [analytics](../../tech-select-guide/technology-selection-guide-analytics.md) and [storage](../../tech-select-guide/technology-selection-guide-storage.md) guides. Check what the [PostgreSQL test kit](../../../infra/tests/azure/postgresql-flexible-server/README.md) covers before planning recovery.
+Compare the [database](../../tech-select-guide/technology-selection-guide-databases.md), [analytics](../../tech-select-guide/technology-selection-guide-analytics.md) and [storage](../../tech-select-guide/technology-selection-guide-storage.md) guides. Check what the [PostgreSQL test kit](../../../infra/tests/azure/postgresql-flexible-server/README.md) and its [11 December 2026 run](../../../infra/tests/azure/postgresql-flexible-server/evidence-2026-12-11.md) cover before planning recovery.
 
 Review [network isolation](../../standards/all-resources/GR-001-network-isolation.md),
-[encryption](../../standards/all-resources/GR-002-encryption-and-tls.md) and
-[cost allocation](../../standards/all-resources/GR-003-mandatory-finops-tags.md).
-Check the [pattern index](../README.md) for maturity and the [coverage register](../../standards/all-resources/coverage.yaml) for policy gaps.
+[encryption](../../standards/all-resources/GR-002-encryption-and-tls.md),
+[cost allocation](../../standards/all-resources/GR-003-mandatory-finops-tags.md),
+[identity and authentication](../../standards/all-resources/GR-004-identity-and-authentication.md) (partial Blob Storage checks) and
+[continuous assessment](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) (partial Azure SQL checks).
+Check the [pattern index](../README.md) for maturity and the [coverage register](../../standards/all-resources/coverage.yaml) for policy gaps across GR-001 to GR-012.
