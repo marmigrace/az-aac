@@ -9618,6 +9618,7 @@ candidates:
   - url: "https://learn.microsoft.com/entra/identity-platform/access-tokens"
     checked_on: 2026-12-13
     cited_in:
+      - sources/claims/microsoft-entra-external-id-platform.yaml
       - architecture/patterns/security/externalid-standard.md
       - sources/claims/externalid-standard.yaml
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
@@ -9627,6 +9628,7 @@ candidates:
   - url: "https://learn.microsoft.com/entra/identity-platform/claims-validation"
     checked_on: 2026-12-13
     cited_in:
+      - sources/claims/microsoft-entra-external-id-platform.yaml
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
       - architecture/standards/entra-external-id.md
       - architecture/standards/entra-external-id.yaml

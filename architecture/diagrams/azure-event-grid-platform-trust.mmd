@@ -1,4 +1,6 @@
 flowchart TB
+  accTitle: Event Grid delivery and operator boundaries
+  accDescr: Alternative Basic push and namespace queue pull examples. Publishers, push endpoints, pull consumers and replay identities are distinct. Dead-letter storage is conditional and separately protected.
   pub["External: publisher identity"]
   subgraph basic["Example variant: Basic push"]
     topic["Basic topic and subscription"]

@@ -137,12 +137,14 @@ acceptance evidence are unverified.
 
 ## Platform architecture and decisions
 
-Recommended host and database boundaries, guidance 0.1, updated 13 December 2026. The database platform architect owns this view.
-[Editable Mermaid source](../../diagrams/database-engines-on-azure-vms-platform-logical.mmd). The view describes the proposed design.
+Recommended host and database boundaries, guidance 0.2, updated 13 December 2026. The database platform architect owns this view.
+[Editable Mermaid source](../../diagrams/database-engines-on-azure-vms-platform-logical.mmd) and [standalone SVG](../../diagrams/database-engines-on-azure-vms-platform-logical.svg). The view describes the proposed design.
 Solid arrows show initiated flows. Dashed arrows show optional replication.
 
 ```mermaid
 flowchart TB
+  accTitle: Database engines on Azure virtual machines
+  accDescr: Proposed private VM boundary with database and persistent disks. Database-aware backup, key and identity access, monitoring and optional engine standby are separate external dependencies.
   client["External: approved database clients"]
   admin["External: privileged operators"]
   subgraph host["Recommended: private VM boundary"]
