@@ -4,7 +4,7 @@ This test builds the
 [Log Analytics workspace example](../../../terraform/examples/log-analytics-workspace/README.md),
 reads it back, tries to delete the locked workspace, allows shared-key
 authentication by hand, fixes it, and removes it. On 11 December 2026 the kit
-passed steps 1 to 8 in `eastus` ([evidence](evidence-2026-12-11.md)). Note that
+passed steps 1 to 8 ([evidence](evidence-2026-12-11.md)). Note that
 the module changed on 13 December 2026 (`check_stale_proof.py`) and has not been
 re-run since that change.
 

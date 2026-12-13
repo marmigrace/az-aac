@@ -9,7 +9,7 @@ under the current region-code names ([11 December evidence](evidence-2026-12-11.
 after earlier failed runs (including two East US attempts where PostgreSQL
 provisioning was restricted on the test subscription). On 12 December 2026 a
 separate [diagnostics run](evidence-2026-12-12-diagnostics.md) applied a
-diagnostic setting in `australiaeast`, with no database log row observed during
+diagnostic setting, with no database log row observed during
 the 923-second check. The kit makes no delete lock and no high availability, and
 it does not exercise Defender, DNS resolution or a client connection. The restore
 procedure was not run.

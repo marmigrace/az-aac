@@ -4,7 +4,7 @@ This test builds the
 [managed identity example](../../../terraform/examples/managed-identity/README.md),
 reads it back, tries to delete the locked identity, changes the owner tag by
 hand, fixes it, and removes it. On 11 December 2026 the kit passed steps 1 to 8
-in `eastus` ([evidence](evidence-2026-12-11.md)), verifying the step 6 lock
+([evidence](evidence-2026-12-11.md)), verifying the step 6 lock
 refusal, step 7 tag drift detection and [as-built.yaml](as-built.yaml) reads.
 Workload token exchange and single-credential deletion while locked remain
 untested.
