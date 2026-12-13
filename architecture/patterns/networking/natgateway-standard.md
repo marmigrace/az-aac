@@ -59,7 +59,7 @@ Record capacity, recovery and time limits in the change request. Review supporti
 
 1. Open `infra/terraform/examples/nat-gateway` on the reviewed revision. Run `terraform init -backend=false -input=false -lockfile=readonly`, `terraform validate` and `terraform test` with the supplied mocks.
 2. Repeat those offline checks in `infra/terraform/modules/networking/nat-gateway` without the lockfile flag. Stop on provider drift, an unexpected resource or a failed assertion.
-3. Confirm the new public address and the subnet owner’s cutover and reversal plan. For an authorised test return to the example root in a clean checkout. Follow its private backend instructions. Set `INPUT_FILE` and `PLAN_FILE` to protected absolute paths outside the checkout.
+3. Confirm the new public address and the subnet owner's cutover and reversal plan. For an authorised test return to the example root in a clean checkout. Follow its private backend instructions. Set `INPUT_FILE` and `PLAN_FILE` to protected absolute paths outside the checkout.
 4. Run `terraform plan -input=false -var-file="$INPUT_FILE" -out="$PLAN_FILE"`. Inspect `terraform show "$PLAN_FILE"` privately. Reject unapproved replacements, public paths and changes to shared resources.
 5. Only the authorised operator may run `terraform apply "$PLAN_FILE"` after approval of that exact plan. Have the network owner associate the disposable subnet and check its filters.
 6. From the associated test subnet, compare the source address at a permitted destination. Verify the separate filter blocks a disallowed destination.

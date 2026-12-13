@@ -80,7 +80,7 @@ The profile and endpoint registrations belong to this example. The two sites, th
 ## Build it
 
 From the example directory, set `LAB_DIR` to a protected directory outside this repository.
-Keep a separate directory for each service’s settings and saved plan.
+Keep a separate directory for each service's settings and saved plan.
 These steps are untested in Azure. Never point the example at a live service.
 
 1. Confirm both site owners approve probes. Verify the endpoints serve the same synthetic response under the intended host header.

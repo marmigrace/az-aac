@@ -122,7 +122,7 @@ without sending traffic.
 
 ## Assumptions, dependencies and constraints
 
-The root targets Terraform 1.9 or later and below 2.0. Check the selected providers,
+The root targets Terraform 1.11 or later and below 2.0. Check the selected providers,
 module version and [dependency evidence](../../../docs/architecture/dependency-inventory.md).
 Hold deployment while required dependencies remain unverified.
 
@@ -134,7 +134,7 @@ Never manage the same resource from two states.
 ## Build it
 
 **Use one plan for this root.** It creates networks and peerings together.
-For the first and every later spoke, use the runbook’s onboarding steps 1 and 2.
+For the first and every later spoke, use the runbook's onboarding steps 1 and 2.
 Its steps 3 to 6 assume separate deployments and require logging before peering.
 **Stop before applying** if that order is required. Choose a staged design.
 Only proceed here if the network and security owners approve and record the interval

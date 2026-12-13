@@ -466,8 +466,11 @@ The base root omits service endpoints and DNS. Its optional private-connectivity
 | Management owners | Maintain monitoring and escalation |
 
 Agree hand-offs and support coverage before use. Service capabilities and
-control coverage vary. No automated enforcement or Azure behaviour has been
-tested for this design.
+control coverage vary. The 11 December 2026 Azure component tests verified the
+standalone [Virtual Network](../../../infra/tests/azure/virtual-network/evidence-2026-12-11.md)
+and base [hub-spoke peerings](../../../infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md)
+(including OPA and Checkov plan checks), while Azure Policy assignments,
+workload traffic and end-to-end landing zone behaviour remain untested.
 
 ## Current all-resource applicability
 

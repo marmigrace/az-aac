@@ -135,9 +135,9 @@ Not designed. Priority and dates are TBD, and none is a commitment.
 | Backlog item | Related IDs | Owner |
 | --- | --- | --- |
 | Verify private-only component, root and controls | BAS-OPEN-003 | Engineering role, TBD |
-| Requirements register entry | BAS-OPEN-001 | Architecture role, TBD |
+| Agree targets, owners and acceptance for the Bastion standard | BAS-OPEN-001 | Architecture role, TBD |
 | Threat model and access review procedure | BAS-OPEN-004 | Security role, TBD |
-| Runbook for session incidents, scaling and redeployment | BAS-REQ-005, BAS-OPEN-005 | Operations role, TBD |
+| Rehearse the candidate runbook for session incidents, scaling and redeployment | BAS-REQ-005, BAS-OPEN-005 | Operations role, TBD |
 
 ### Platform service contract
 
@@ -150,9 +150,9 @@ Not designed. Priority and dates are TBD, and none is a commitment.
 
 ## Requirements and traceability
 
-These are design-scoped requirements, not approved enterprise obligations. No
-requirement register exists for Bastion. Requirements for a resource belong in its
-[resource standard](../../standards/README.md) once one is written.
+These are design-scoped requirements, not approved enterprise obligations.
+Provisioning requirements are recorded in the
+[Bastion resource standard](../../standards/bastion.md).
 
 | Source ID | Source | Verification status |
 | --- | --- | --- |
@@ -233,8 +233,8 @@ flowchart TB
 
 Text description: in each region, a host sits in a dedicated subnet of the hub
 network with an associated network security group. A public IP address is
-attached unless the deployment is private-only. Deployment tooling and state
-placement are not designed (BAS-OPEN-003).
+attached unless the deployment is private-only. State placement and Azure
+validation remain open (BAS-OPEN-003).
 
 ## Variants and key decisions
 
@@ -687,7 +687,7 @@ threat model or risk acceptance exists.
 | --- | --- | --- | --- |
 | [VNet pattern](../../patterns/networking/virtual-network.md) | [Subnet, public IP and routing](#subnet-public-ip-and-routing) | BAS-REQ-002 | Creates no security group, public IP or Bastion host |
 | [Central monitoring](../../patterns/management/central-monitoring.md) | [Monitoring](#monitoring) | BAS-REQ-004–005 | Bastion signals and thresholds not mapped |
-| [Private-only profile](../../patterns/networking/bastion-standard.md), guidance | Host, recording and access | BAS-REQ-001, 003, 006 | Engineering owner to define |
+| [Private-only profile](../../patterns/networking/bastion-standard.md), guidance | Host, recording and access | BAS-REQ-001, 003, 006 | Candidate module and example exist. Recording, public-host variant and Azure tests remain open |
 
 ## Well-Architected Framework and evidence
 
@@ -858,7 +858,7 @@ Recommended gates, not an agreed governance model.
 
 | Item ID | Related IDs | Gap or risk | Owner | Status |
 | --- | --- | --- | --- | --- |
-| BAS-OPEN-001 | BAS-REQ-001–006 | Requirements, targets, owners and register entry missing | Architecture and repository owners | Open |
+| BAS-OPEN-001 | BAS-REQ-001–006 | Agreed targets, owners and acceptance for the [Bastion standard](../../standards/bastion.md) missing | Architecture and repository owners | Open |
 | BAS-OPEN-002 | BAS-SRC-003 | Source check done 2026-12-08 and its findings applied. Nothing tested in Azure | Evidence verifier | Closed |
 | BAS-OPEN-003 | BAS-DEC-001–005 | Private-only component, root and pattern exist. ADR and integrated evidence remain missing | Engineering and architecture owners | Open |
 | BAS-OPEN-004 | BAS-THR-001–006 | No threat model or risk acceptance | Security owner | Open |

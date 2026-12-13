@@ -81,8 +81,8 @@ both before applying the module to a subnet that is in use; see the
 | --- | --- |
 | Implementation status | Module and root exist; not verified end-to-end or declared deployable. |
 | Terraform component | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md); Azure Verified Module `avm-res-network-virtualnetwork` 0.23.0 (AzAPI), no sibling module calls. |
-| Version or revision | Working tree; tested revision and retained evidence unverified. |
-| Baseline | One VNet with optional subnets: security group required, default outbound access off, telemetry off. Deployed configuration unverified. |
+| Version or revision | Standalone VNet tested at commit `b7f4148` ([11 December evidence](../../../infra/tests/azure/virtual-network/evidence-2026-12-11.md)). End-to-end traffic evidence TBD. |
+| Baseline | One VNet with optional subnets: security group required, default outbound access off, telemetry off. Standalone VNet, subnet and drift verified on 11 December 2026. Application traffic remains unverified. |
 
 ### Module interface
 
@@ -116,7 +116,7 @@ and security review; do not silently extend the baseline.
 | --- | --- |
 | Terraform root | [Single-service root](../../../infra/terraform/examples/virtual-network/README.md) calls the module, not a cross-domain composition. |
 | Prerequisites | Root documents Terraform 1.9+, AzAPI 2.x, AzureRM 4.11 or later 4.x and its provider lock; operator supplies approved inputs, existing resource group, identity and protected backend. Root defaults to local state; do not deploy using that default. Never commit credentials, state, plans or real addresses. |
-| Verification | Module and root provide mock tests and documented local commands; results and tested revision are unverified here. Verify the target backend and complete application paths separately. |
+| Verification | Module and root provide mock tests and documented local commands. The [11 December Azure test](../../../infra/tests/azure/virtual-network/evidence-2026-12-11.md) (commit `b7f4148`) verified plan, OPA/Checkov checks, apply, as-built `VNET-STD-002`/`003`/`005` and drift fix. Verify the target backend and complete application paths separately. |
 
 Use the [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md)
 for cross-domain composition. It creates networks and peerings, using the
@@ -162,7 +162,8 @@ Inherited requirements still need evidence from the owners listed here.
 ## Guardrail lifecycle mapping
 
 The [VNet policy notes](../../../infra/policy-as-code/VNet.md) describe
-partial tag controls and remaining gaps. File existence does not establish
+partial GR-001 (subnet NSG and disabled default outbound access) and GR-003
+(tag) controls and remaining gaps. File existence does not establish
 test success, Azure assignment or complete guardrail coverage.
 
 | Guardrail and scope | Checkov | OPA and unit tests | Azure Policy definition and assignment | Gap and owner |
@@ -181,9 +182,11 @@ review or expiry date in accordance with each guardrail.
 
 ## Tests and validation
 
-The module, root and GR-003 controls have local test files; their results were
-not verified for this update. The evidence below remains required. Mock tests
-do not establish Azure behaviour.
+The module, root, GR-001 and GR-003 controls have local test files, and the
+[11 December Azure test](../../../infra/tests/azure/virtual-network/evidence-2026-12-11.md)
+(commit `b7f4148`) ran OPA and Checkov against a real plan before apply. The
+evidence below remains required for full integration and policy assignment. Mock
+tests do not establish end-to-end Azure behaviour.
 
 | Area | Required positive and negative evidence | Owner |
 | --- | --- | --- |

@@ -80,7 +80,7 @@ Each must carry the approved traffic independently.
 ## Build it
 
 From the example directory, set `LAB_DIR` to a protected directory outside this repository.
-Keep a separate directory for each service’s settings and saved plan.
+Keep a separate directory for each service's settings and saved plan.
 These steps are untested in Azure. Use only a separately authorised lab.
 
 1. Compare the approved address plan with live inventory. Proceed only with two free addresses and the agreed subnet.

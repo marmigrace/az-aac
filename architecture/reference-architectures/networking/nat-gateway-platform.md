@@ -19,8 +19,8 @@ Decide these first:
 3. How many public IP addresses (NAT-DEC-003).
 
 Then check [Applicability](#applicability) and follow the
-[first build steps](#first-build-steps). This repository has no NAT Gateway
-module, and nothing here has been tested in Azure.
+[first build steps](#first-build-steps). A candidate NAT Gateway module and
+example exist for offline review, and nothing here has been tested in Azure.
 
 ## Document information
 
@@ -135,10 +135,10 @@ Not designed. Priority and dates are TBD. None is a commitment.
 
 | Backlog item | Related IDs | Owner |
 | --- | --- | --- |
-| Terraform component, deployment root and controls | NAT-OPEN-003 | Engineering role, TBD |
-| Requirements register entry | NAT-OPEN-001 | Architecture role, TBD |
+| Azure validation and policy-as-code controls for the candidate component | NAT-OPEN-003 | Engineering role, TBD |
+| Target metrics, owners and acceptance for the requirements standard | NAT-OPEN-001 | Architecture role, TBD |
 | Egress flow inventory and threat model | NAT-REQ-002, NAT-OPEN-004 | Security role, TBD |
-| Alerting, SNAT exhaustion and recovery runbooks | NAT-REQ-003, 005, NAT-OPEN-005 | Operations role, TBD |
+| Alert thresholds, SNAT exhaustion triggers and runbook rehearsal | NAT-REQ-003, 005, NAT-OPEN-005 | Operations role, TBD |
 
 ### Platform service contract
 
@@ -151,9 +151,9 @@ Not designed. Priority and dates are TBD. None is a commitment.
 
 ## Requirements and traceability
 
-These are design-scoped requirements, not approved enterprise obligations. No
-requirement register exists for NAT Gateway. Requirements for a resource belong in its
-[resource standard](../../standards/README.md) once one is written.
+These are design-scoped requirements, not approved enterprise obligations.
+Provisioning requirements are recorded in the
+[NAT Gateway resource standard](../../standards/nat-gateway.md).
 
 | Source ID | Source | Verification status |
 | --- | --- | --- |
@@ -230,8 +230,8 @@ flowchart TB
 Text description: spoke traffic is routed to the firewall in the hub. The NAT
 gateway associated with the firewall subnet supplies the outbound addresses.
 A dedicated gateway on a spoke subnet needs a recorded alternative egress
-decision under [VNET-STD-006](../../standards/virtual-network.md). Deployment tooling and state placement are not
-designed (NAT-OPEN-003).
+decision under [VNET-STD-006](../../standards/virtual-network.md). State
+placement and Azure validation remain open (NAT-OPEN-003).
 
 ## Variants and key decisions
 
@@ -635,7 +635,7 @@ exists.
 | [VNet pattern](../../patterns/networking/virtual-network.md) | [Private subnets](#private-subnets) | NAT-REQ-002 | Creates no NAT gateway, public IP or routes |
 | [Private AKS](../../patterns/containers/private-aks.md) | [SKUs and limits](#skus-and-limits) | NAT-REQ-001–002 | Baseline uses user-defined routing. NAT is a reviewed variant |
 | [Central monitoring](../../patterns/management/central-monitoring.md) | [Monitoring](#monitoring) | NAT-REQ-005 | NAT alerts not mapped |
-| `networking-natgateway-standard`, guidance in the [pattern catalogue](../../pattern-catalogue.md). [Candidate pattern](../../patterns/networking/natgateway-standard.md), untested | Gateway, addresses and capacity | NAT-REQ-001, 003–004, 006 | Engineering owner to write |
+| `networking-natgateway-standard`, guidance in the [pattern catalogue](../../pattern-catalogue.md). [Candidate pattern](../../patterns/networking/natgateway-standard.md), untested | Gateway, addresses and capacity | NAT-REQ-001, 003–004, 006 | Candidate module and example exist. Azure validation and policy controls remain open |
 
 Use the [NAT Gateway standard](../../standards/nat-gateway.md) for the selected profile.
 
@@ -778,7 +778,7 @@ Owners retain results with the reviewed revision. No new assignment, exception o
 
 ## Current candidate delivery scope
 
-The current [pattern](../../patterns/networking/natgateway-standard.md), [module](../../../infra/terraform/modules/networking/nat-gateway/README.md), [example](../../../infra/terraform/examples/nat-gateway/README.md) and [runbook](../../runbooks/nat-gateway-operations.md) are scoped candidates. A StandardV2 gateway with matching static IPv4 address and address association. Consumer subnet association remains external. Check regional support, route precedence and address changes before use.
+The current [pattern](../../patterns/networking/natgateway-standard.md), [module](../../../infra/terraform/modules/networking/nat-gateway/README.md), [example](../../../infra/terraform/examples/nat-gateway/README.md) and [runbook](../../runbooks/nat-gateway-operations.md) are scoped candidates that provision a StandardV2 gateway with a matching static IPv4 address and address association. Consumer subnet association remains external. Check regional support, route precedence and address changes before use.
 
 Follow the pattern requirement dispositions and numbered runbook checks. Keep unperformed client, denial, telemetry, performance and recovery checks open.
 
@@ -821,7 +821,7 @@ or drop during migration.
 
 | Item ID | Related IDs | Gap or risk | Owner | Status |
 | --- | --- | --- | --- | --- |
-| NAT-OPEN-001 | NAT-REQ-001–006 | Requirements, targets, owners and register entry missing | Architecture and repository owners | Open |
+| NAT-OPEN-001 | NAT-REQ-001–006 | Agreed targets, owners and acceptance for the [NAT Gateway standard](../../standards/nat-gateway.md) missing | Architecture and repository owners | Open |
 | NAT-OPEN-002 | NAT-SRC-003 | No source check record, so `sources_checked` is null. Nothing tested in Azure | Evidence verifier | Open |
 | NAT-OPEN-003 | NAT-DEC-001–005 | Candidate component, example and pattern exist. No adopted ADR. Provider syntax checked. Deployment and migration untested | Engineering and architecture owners | Open |
 | NAT-OPEN-004 | NAT-THR-001–006 | No egress flow inventory, threat model or risk acceptance | Security owner | Open |
