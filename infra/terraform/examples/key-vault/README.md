@@ -31,7 +31,8 @@ You also need your tenant ID.
 
 ## Defaults to check
 
-Optional variables have the module's defaults. The
+Optional variables have the module's defaults, except `lock`, which defaults to
+`CanNotDelete` here. The
 [module README](../../modules/security/key-vault/README.md#defaults-to-check)
 gives the Microsoft sources. Decide each one for production.
 

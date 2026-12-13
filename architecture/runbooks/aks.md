@@ -8,8 +8,11 @@ review_by: 2027-06-08
 # Private Azure Kubernetes Service operations and recovery runbook
 
 Maturity: guidance. The [Azure component test](../../infra/tests/azure/kubernetes-service/evidence-2026-12-11.md)
-covered cluster settings and drift. Rehearse the operating and recovery
-procedures outside production before relying on them. Commands, property names, policy names and component names are
+covered cluster settings and drift, and the
+[diagnostics proof](../../infra/tests/azure/kubernetes-service/evidence-2026-12-12-diagnostics.md)
+confirmed `AKSAuditAdmin` log delivery to a shared workspace. Rehearse the
+remaining operating and recovery procedures outside production before relying on
+them. Commands, property names, policy names and component names are
 unverified, including where a nearby sentence links a Microsoft page.
 
 ## Scope

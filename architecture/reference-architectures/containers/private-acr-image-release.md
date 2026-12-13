@@ -15,7 +15,7 @@ review_by: 2027-06-08
 | Version | 0.5 |
 | Domain | Containers, with networking, security and governance dependencies |
 | Owner | Container platform owner. Build/release and workload owners to confirm |
-| Last reviewed | 2026-12-08. Local results reported, Azure and integration validation outstanding |
+| Last reviewed | 2026-12-08 (11 December 2026 Azure component test linked). Standalone registry tested, private connectivity and end-to-end integration validation outstanding |
 
 ## Summary
 
@@ -103,7 +103,7 @@ The module disables public network access and sets the trusted-services bypass
 to `None`. That bypass is the setting that lets certain trusted Azure services
 through the registry's network restrictions. As a result:
 
-- Services that depend on the trusted-services bypass lose that route. Microsoft’s guidance differs for Defender agentless scanning. Verify an assessment for the actual private digest with bypass disabled. See the [two source statements](azure-container-registry-platform.md#effects-of-the-private-baseline).
+- Services that depend on the trusted-services bypass lose that route. Microsoft's guidance differs for Defender agentless scanning. Verify an assessment for the actual private digest with bypass disabled. See the [two source statements](azure-container-registry-platform.md#effects-of-the-private-baseline).
 - `az acr build` no longer works without a dedicated agent pool or a firewall
   opening.
 - Agents managed by Azure DevOps cannot use private endpoints, so Azure

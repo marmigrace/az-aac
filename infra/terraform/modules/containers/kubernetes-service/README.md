@@ -102,7 +102,10 @@ python -m pytest -q ../../../../policy-as-code/opa/tests/test_aks_planned_cluste
 
 It worked when both report no failure and no skip.
 
-Nothing has been deployed to Azure. The
-[Azure test](../../../../tests/azure/kubernetes-service/README.md) has not been
-run. [Policy checks](../../../../policy-as-code/AKS.md) cover part of the
-guardrails and requirements, and have run only on mock-provider plans.
+The [Azure test](../../../../tests/azure/kubernetes-service/README.md) recorded
+a `PASS` on 11 December 2026 ([evidence](../../../../tests/azure/kubernetes-service/evidence-2026-12-11.md)),
+running step 3 [policy checks](../../../../policy-as-code/AKS.md) on a real
+plan, and a [12 December 2026 diagnostics run](../../../../tests/azure/kubernetes-service/evidence-2026-12-12-diagnostics.md)
+verified `kube-audit-admin` delivery to `AKSAuditAdmin`. Note that the module
+changed on 12 December 2026 (`check_stale_proof.py`) and has not been re-run
+since that change. Policy checks remain partial.

@@ -1,15 +1,17 @@
 # Azure tests
 
 These tests build an example in a real test subscription and then remove it.
-Eight services have a test kit: Event Hubs, Virtual Network, Container Registry,
-Key Vault, Kubernetes Service, PostgreSQL, a managed identity and the Log Analytics workspace.
+Nine services have a test kit: Event Hubs, Virtual Network, Container Registry,
+Key Vault, Kubernetes Service, PostgreSQL, a managed identity, the Log Analytics
+workspace and the hub-spoke platform.
 
 ## What a run deletes
 
 - Everything it built: the namespace and its events, the virtual network and its
-  security group, the registry and its images, the key vault, the cluster, the
-  PostgreSQL server, the managed identity and its federated credentials, or the
-  Log Analytics workspace.
+  security group (or three virtual networks, subnets, security group and four
+  peerings for the hub-spoke platform), the registry and its images, the key
+  vault, the cluster, the PostgreSQL server, the managed identity and its
+  federated credentials, or the Log Analytics workspace.
 - Azure removes a cluster's node group with the cluster. No kit deletes that
   group itself.
 - A deleted key vault stays soft-deleted for 7 days. Purge protection stops
@@ -291,6 +293,7 @@ Azure's behaviour. Only a real run does that.
 
 | Date | Example | Result | Not covered |
 | --- | --- | --- | --- |
-| 8 December 2026 | `virtual-network`, `australiaeast`, one subnet | Plan, apply and destroy succeeded. Subnet had the security group and default outbound access off; all four tags present; Azure's activity log showed the managed identity as the caller | Flow logs, peering, reserved subnets, DDoS, encryption, diagnostics, lock, policy checks on the real plan, runbook steps |
+| 8 December 2026 | `virtual-network`, `australiaeast`, one subnet | Plan, apply and destroy succeeded. Subnet had the security group and default outbound access off, all four tags present, and Azure's activity log showed the managed identity as the caller | Flow logs, peering, reserved subnets, DDoS, encryption, diagnostics, lock, policy checks on the real plan, runbook steps |
+| 11–12 December 2026 | All nine kits (`container-registry`, `event-hubs`, `hub-spoke-platform`, `key-vault`, `kubernetes-service`, `log-analytics-workspace`, `managed-identity`, `postgresql-flexible-server`, `virtual-network`) | Each kit recorded a `PASS` in its `evidence-2026-12-11.md` file (plus `evidence-2026-12-11-diagnostics.md` / `evidence-2026-12-12-diagnostics.md` for diagnostics runs). See each kit folder and `architecture/resource-coverage.yaml` for exact scope and limits | Production workloads, unexercised features, unassigned Azure Policy definitions and services changed after the test date (`check_stale_proof.py`) |
 
 One successful run does not make a pattern `verified`.

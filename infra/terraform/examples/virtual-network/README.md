@@ -2,8 +2,9 @@
 
 This root calls only the [VNet module](../../modules/networking/virtual-network/README.md).
 Supply `subscription_id`, `name`, `resource_group_name`, `location`,
-`address_space`, `tags` and optionally `subnets` at runtime via approved input
-mechanisms. Only `subnets` has a default (none). Select an existing resource group and approved reserved
+`address_space`, `tags` and optionally `subnets` and `flow_log` at runtime via
+approved input mechanisms. `subnets` defaults to `{}` and `flow_log` defaults to
+`null`. Select an existing resource group and approved reserved
 addresses and tags. `subscription_id` selects the provider subscription;
 it is not a credential. Configure authentication externally using an
 approved least-privilege identity.
