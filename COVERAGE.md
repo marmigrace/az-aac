@@ -95,7 +95,7 @@ The programme is the set of platform and technology topics agreed for delivery o
 | Private connectivity (Private Link, DNS) | ✓ | 1 | 2 components | 2 offline | – | ✓ | – | ✓ | – | – |
 | Hybrid connectivity (incl. ExpressRoute) | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
 | Edge traffic management | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
-| Regional traffic management | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
+| Regional traffic management | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | 2026-12-13 | – |
 | Bastion | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
 | NAT Gateway | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
 | Virtual WAN | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
