@@ -826,51 +826,51 @@ environment are separate.
 
 Microsoft Learn, checked 2026-12-08:
 
-- [V-ABOUT]: Virtual WAN overview
-- [V-FAQ]: FAQ
-- [V-HUB]: hub settings
-- [V-GW]: gateway settings
-- [V-ER]: ExpressRoute in Virtual WAN
-- [V-RI]: routing intent and policies
-- [V-RBAC]: roles and permissions
-- [V-MON]: monitoring
-- [V-REF]: monitoring data reference
-- [V-NEW]: what's new and known issues
-- [V-DR]: disaster recovery design
-- [V-SEC]: secure Virtual WAN
-- [V-ZT]: Zero Trust principles for Virtual WAN
-- [V-PRICE]: pricing concepts
-- [V-PL]: Private Link with Virtual WAN
-- [V-MAINT]: customer-controlled maintenance
-- [V-ENC]: VPN over ExpressRoute
-- [V-ARCH]: hub-spoke architecture with Virtual WAN
-- [V-WAF]: Well-Architected service guide
-- [V-CAF]: Cloud Adoption Framework network topology
-- [V-LIM]: service limits
-- [V-BAS]: Azure Bastion FAQ
-- [V-FWREL]: reliability in Azure Firewall
-- [V-POL]: networking built-in policy reference
-- [V-SHUB]: secured virtual hub
-- [V-ANY]: any-to-any routing scenario
-- [V-ISO]: isolating virtual networks
-- [V-EFF]: virtual hub effective routes
-- [V-S2S]: site-to-site connection tutorial
-- [V-ERP]: ExpressRoute connection tutorial
-- [V-P2S]: user VPN connection tutorial
-- [V-CONN]: connect a virtual network to a hub
-- [V-GHP]: global and hub VPN profiles
-- [V-VNM]: Virtual Network Manager integration
-- [V-BASIP]: Bastion IP-based connection
-- [V-AGW]: Application Gateway infrastructure configuration
-- [V-AGWP]: private Application Gateway deployment
-- [V-PE]: private endpoint network policies
-- [V-FWPOL]: Azure Firewall Policy
-- [V-FWLOG]: Azure Firewall monitoring data
-- [V-ERREF]: ExpressRoute monitoring data
+- V-ABOUT: [Virtual WAN overview][V-ABOUT]
+- V-FAQ: [FAQ][V-FAQ]
+- V-HUB: [hub settings][V-HUB]
+- V-GW: [gateway settings][V-GW]
+- V-ER: [ExpressRoute in Virtual WAN][V-ER]
+- V-RI: [routing intent and policies][V-RI]
+- V-RBAC: [roles and permissions][V-RBAC]
+- V-MON: [monitoring][V-MON]
+- V-REF: [monitoring data reference][V-REF]
+- V-NEW: [what's new and known issues][V-NEW]
+- V-DR: [disaster recovery design][V-DR]
+- V-SEC: [secure Virtual WAN][V-SEC]
+- V-ZT: [Zero Trust principles for Virtual WAN][V-ZT]
+- V-PRICE: [pricing concepts][V-PRICE]
+- V-PL: [Private Link with Virtual WAN][V-PL]
+- V-MAINT: [customer-controlled maintenance][V-MAINT]
+- V-ENC: [VPN over ExpressRoute][V-ENC]
+- V-ARCH: [hub-spoke architecture with Virtual WAN][V-ARCH]
+- V-WAF: [Well-Architected service guide][V-WAF]
+- V-CAF: [Cloud Adoption Framework network topology][V-CAF]
+- V-LIM: [service limits][V-LIM]
+- V-BAS: [Azure Bastion FAQ][V-BAS]
+- V-FWREL: [reliability in Azure Firewall][V-FWREL]
+- V-POL: [networking built-in policy reference][V-POL]
+- V-SHUB: [secured virtual hub][V-SHUB]
+- V-ANY: [any-to-any routing scenario][V-ANY]
+- V-ISO: [isolating virtual networks][V-ISO]
+- V-EFF: [virtual hub effective routes][V-EFF]
+- V-S2S: [site-to-site connection tutorial][V-S2S]
+- V-ERP: [ExpressRoute connection tutorial][V-ERP]
+- V-P2S: [user VPN connection tutorial][V-P2S]
+- V-CONN: [connect a virtual network to a hub][V-CONN]
+- V-GHP: [global and hub VPN profiles][V-GHP]
+- V-VNM: [Virtual Network Manager integration][V-VNM]
+- V-BASIP: [Bastion IP-based connection][V-BASIP]
+- V-AGW: [Application Gateway infrastructure configuration][V-AGW]
+- V-AGWP: [private Application Gateway deployment][V-AGWP]
+- V-PE: [private endpoint network policies][V-PE]
+- V-FWPOL: [Azure Firewall Policy][V-FWPOL]
+- V-FWLOG: [Azure Firewall monitoring data][V-FWLOG]
+- V-ERREF: [ExpressRoute monitoring data][V-ERREF]
 
 HashiCorp, checked 2026-12-08:
 
-- [TF-SENS]: sensitive data in Terraform state
+- TF-SENS: [sensitive data in Terraform state][TF-SENS]
 
 [V-ABOUT]: https://learn.microsoft.com/en-us/azure/virtual-wan/virtual-wan-about
 [V-FAQ]: https://learn.microsoft.com/en-us/azure/virtual-wan/virtual-wan-faq

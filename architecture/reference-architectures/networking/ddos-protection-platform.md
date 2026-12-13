@@ -639,37 +639,37 @@ environment are separate.
 
 Microsoft Learn, read 2026-12-08:
 
-- [D-OVER]: overview
-- [D-SKU]: tier comparison
-- [D-REF]: reference architectures
-- [D-FAQ]: FAQ
-- [D-BP]: fundamental best practices
-- [D-SEC]: secure DDoS Protection
-- [D-FEAT]: features
-- [D-CUST]: custom policy
-- [D-PERM]: permissions
-- [D-QS]: manage DDoS Protection
-- [D-MON]: monitoring
-- [D-MREF]: monitoring data reference
-- [D-ALERT]: alerts
-- [D-LOG]: diagnostic logs
-- [D-DRR]: Rapid Response
-- [D-RESP]: response strategy
-- [D-TEST]: simulation testing
-- [D-POL]: built-in policy reference
-- [D-REL]: reliability
-- [V-ARCH]: hub-spoke architecture with Virtual WAN
-- [V-WAF]: Virtual WAN service guide
-- [IP-BASIC]: Basic public IP upgrade guidance
-- [WAF-CAT]: Well-Architected service guide catalogue
-- [D-PSIP]: enable IP Protection with PowerShell
-- [D-SWITCH]: switch tiers and check protection status
-- [D-OPT]: cost optimisation principles
-- [D-SUPPORT]: create a support request
-- [AZ-LOCK]: lock resources
-- [AZ-REMEDIATE]: remediate with Azure Policy
-- [AZ-AG]: action groups
-- [FW-PIP]: customer-provided public IPs in secured hubs
+- D-OVER: [overview][D-OVER]
+- D-SKU: [tier comparison][D-SKU]
+- D-REF: [reference architectures][D-REF]
+- D-FAQ: [FAQ][D-FAQ]
+- D-BP: [fundamental best practices][D-BP]
+- D-SEC: [secure DDoS Protection][D-SEC]
+- D-FEAT: [features][D-FEAT]
+- D-CUST: [custom policy][D-CUST]
+- D-PERM: [permissions][D-PERM]
+- D-QS: [manage DDoS Protection][D-QS]
+- D-MON: [monitoring][D-MON]
+- D-MREF: [monitoring data reference][D-MREF]
+- D-ALERT: [alerts][D-ALERT]
+- D-LOG: [diagnostic logs][D-LOG]
+- D-DRR: [Rapid Response][D-DRR]
+- D-RESP: [response strategy][D-RESP]
+- D-TEST: [simulation testing][D-TEST]
+- D-POL: [built-in policy reference][D-POL]
+- D-REL: [reliability][D-REL]
+- V-ARCH: [hub-spoke architecture with Virtual WAN][V-ARCH]
+- V-WAF: [Virtual WAN service guide][V-WAF]
+- IP-BASIC: [Basic public IP upgrade guidance][IP-BASIC]
+- WAF-CAT: [Well-Architected service guide catalogue][WAF-CAT]
+- D-PSIP: [enable IP Protection with PowerShell][D-PSIP]
+- D-SWITCH: [switch tiers and check protection status][D-SWITCH]
+- D-OPT: [cost optimisation principles][D-OPT]
+- D-SUPPORT: [create a support request][D-SUPPORT]
+- AZ-LOCK: [lock resources][AZ-LOCK]
+- AZ-REMEDIATE: [remediate with Azure Policy][AZ-REMEDIATE]
+- AZ-AG: [action groups][AZ-AG]
+- FW-PIP: [customer-provided public IPs in secured hubs][FW-PIP]
 
 [D-OVER]: https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-overview
 [D-SKU]: https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-sku-comparison
