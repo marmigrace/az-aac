@@ -11,7 +11,7 @@ flowchart LR
   end
   subgraph monitor["Trust boundary: Azure Monitor service, outside the subnet"]
     ampls["External: Azure Monitor Private Link Scope"]
-    law["Not in code: Log Analytics workspace<br/>public query and ingestion off, lock, retention"]
+    law["In code: Log Analytics workspace<br/>public query and ingestion off, lock, retention"]
   end
   senders -.->|"resolve names"| dns
   senders -->|"ingest, private path"| pe
@@ -22,7 +22,7 @@ flowchart LR
   arm -->|"manage workspace"| law
   law -.->|"Audit logs, only if set"| audit
   law -.->|"export rule, only if set"| export
-  classDef notincode stroke-width:4px
+  classDef incode stroke-width:4px
   classDef external stroke-width:1px,stroke-dasharray:5 5
-  class law notincode
+  class law incode
   class senders,operators,identity,dns,arm,audit,export,pe,ampls external

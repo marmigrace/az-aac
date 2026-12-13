@@ -1776,6 +1776,7 @@ candidates:
       - architecture/standards/log-analytics.md
       - architecture/standards/log-analytics.yaml
       - architecture/reference-architectures/management/log-analytics-workspace-platform.md
+      - architecture/runbooks/log-analytics.md
   - url: "https://learn.microsoft.com/azure/azure-monitor/logs/cost-logs"
     cited_in:
       - sources/claims/log-analytics.yaml

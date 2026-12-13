@@ -127,7 +127,7 @@ obligations. The [Database watcher standard](../../standards/database-watcher.md
 | DW-SRC-000 | Request to author a migration and offboarding design | Not a versioned record. Business requirements unverified |
 | DW-SRC-001 to 008 | Microsoft Learn pages listed at the end | Checked 2026-12-08. Not tested in Azure |
 | DW-SRC-009 | Microsoft Tech Community blog, **not Microsoft Learn** | Read on 2026-12-08. Treat wording as paraphrase except where quoted |
-| DW-SRC-010, 011 | Microsoft Learn pages used for procedures | Read on 2026-12-08. Not yet in the source register |
+| DW-SRC-010, 011 | Microsoft Learn pages used for procedures | Read on 2026-12-08. Registered as candidates only, unapproved |
 
 | Requirement ID | Platform requirement and source | Target or acceptance criteria | Design and decision | Validation and evidence |
 | --- | --- | --- | --- | --- |
@@ -666,7 +666,7 @@ through that tooling's state, so engineering should check for it.
 
 | Requirement ID | Pattern and component | Deployment root | Inputs and version | Status and owner |
 | --- | --- | --- | --- | --- |
-| DW-REQ-001 to 004 | None | None | Inventory and retention decision | Not built. Platform owner |
+| DW-REQ-001 to 004 | [Migration operating pattern](../../patterns/management/databasewatcher-standard.md) and [runbook](../../runbooks/database-watcher-operations.md) (no Terraform component) | None | Inventory and retention decision | Operating guidance only, no automation. Platform owner |
 
 | Requirement and guardrail | Checkov | OPA and tests | Azure Policy and assignment | Coverage and owner |
 | --- | --- | --- | --- | --- |
@@ -716,23 +716,23 @@ Example gates, subject to owner agreement.
 - Standards: the [Database watcher standard](../../standards/database-watcher.md) covers retirement and migration. The
   [Azure SQL standard](../../standards/azure-sql.md) covers the monitored
   databases.
-- Service patterns: none written. See [Patterns](#patterns).
+- Service patterns: [migration operating pattern](../../patterns/management/databasewatcher-standard.md). See [Patterns](#patterns).
 - Selection guides and ADRs for Database watcher: none.
 
 Sources. DW-SRC-001 to 009 were checked 2026-12-08 in a separate evidence pass.
 DW-SRC-010 and 011 were only read while editing. The date in brackets is the
 page's last update or publication date:
 
-- [DW-SRC-001] — [Database watcher overview](https://learn.microsoft.com/en-us/azure/azure-sql/database-watcher-overview) (2026-10-28)
-- [DW-SRC-002] — [Manage database watcher](https://learn.microsoft.com/en-us/azure/azure-sql/database-watcher-manage) (2026-10-21)
-- [DW-SRC-003] — [Database watcher FAQ](https://learn.microsoft.com/en-us/azure/azure-sql/database-watcher-faq) (2025-09-29, older than the retirement notice)
-- [DW-SRC-004] — [Database watcher alerts](https://learn.microsoft.com/en-us/azure/azure-sql/database-watcher-alerts) (2026-01-09)
-- [DW-SRC-005] — [Database Hub overview](https://learn.microsoft.com/en-us/fabric/database/hub/overview) (2026-11-17)
-- [DW-SRC-006] — [Add SQL to Database Hub](https://learn.microsoft.com/en-us/fabric/database/hub/add-sql) (2026-11-10)
-- [DW-SRC-007] — [Performance monitoring telemetry](https://learn.microsoft.com/en-us/fabric/database/hub/microsoft-sql-query-performance-monitoring-telemetry) (2026-11-10)
-- [DW-SRC-008] — [Monitor SQL in Database Hub](https://learn.microsoft.com/en-us/fabric/database/hub/monitor-sql) (2026-11-18)
-- [DW-SRC-009] — **Not Microsoft Learn:** Microsoft Tech Community blog,
+- DW-SRC-001: [Database watcher overview](https://learn.microsoft.com/en-us/azure/azure-sql/database-watcher-overview) (2026-10-28)
+- DW-SRC-002: [Manage database watcher](https://learn.microsoft.com/en-us/azure/azure-sql/database-watcher-manage) (2026-10-21)
+- DW-SRC-003: [Database watcher FAQ](https://learn.microsoft.com/en-us/azure/azure-sql/database-watcher-faq) (2025-09-29, older than the retirement notice)
+- DW-SRC-004: [Database watcher alerts](https://learn.microsoft.com/en-us/azure/azure-sql/database-watcher-alerts) (2026-01-09)
+- DW-SRC-005: [Database Hub overview](https://learn.microsoft.com/en-us/fabric/database/hub/overview) (2026-11-17)
+- DW-SRC-006: [Add SQL to Database Hub](https://learn.microsoft.com/en-us/fabric/database/hub/add-sql) (2026-11-10)
+- DW-SRC-007: [Performance monitoring telemetry](https://learn.microsoft.com/en-us/fabric/database/hub/microsoft-sql-query-performance-monitoring-telemetry) (2026-11-10)
+- DW-SRC-008: [Monitor SQL in Database Hub](https://learn.microsoft.com/en-us/fabric/database/hub/monitor-sql) (2026-11-18)
+- DW-SRC-009: **Not Microsoft Learn:** Microsoft Tech Community blog,
   [Database watcher is retiring](https://techcommunity.microsoft.com/blog/azuresqlblog/database-watcher-for-azure-sql-is-retiring-simplify-your-monitoring-with-databas/4567864)
-  (published 2026-10-26; gives the announcement date as 27 October 2026)
-- [DW-SRC-010] — [Database watcher data collection and datasets](https://learn.microsoft.com/en-us/azure/azure-sql/database-watcher-data) (page date not recorded, read as search excerpts)
-- [DW-SRC-011] — [Kusto data export](https://learn.microsoft.com/en-us/kusto/management/data-export/?view=azure-data-explorer) (page date not recorded)
+  (published 2026-10-26, gives the announcement date as 27 October 2026)
+- DW-SRC-010: [Database watcher data collection and datasets](https://learn.microsoft.com/en-us/azure/azure-sql/database-watcher-data) (page date not recorded, read as search excerpts)
+- DW-SRC-011: [Kusto data export](https://learn.microsoft.com/en-us/kusto/management/data-export/?view=azure-data-explorer) (page date not recorded)

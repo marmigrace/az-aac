@@ -76,7 +76,7 @@ No workload-specific region or zone is authorised by the reference design.
 | Destination readiness | Network owner | Verify spare addresses, private name resolution, route changes, test isolation, quota and reserved capacity or documented allocation risk |
 | Control plane | Recovery owner | Confirm the vault location is supported under residency rules and every required endpoint is reachable through approved paths |
 
-Confirm vault placement explicitly within the approved region. The design’s cross-region placement rules do not establish a zonal deployment.
+Confirm vault placement explicitly within the approved region. The design's cross-region placement rules do not establish a zonal deployment.
 The support matrix excludes cache soft delete. The [shared storage module](../../../infra/terraform/modules/data/blob-storage/main.tf) enables blob and container soft delete.
 The storage standard allows a narrow exception for blobs only. Resolve container support and require a dedicated compatible account without weakening shared settings.
 A firewalled cache requires trusted services. Resolve GR-001 and the conflict between restricted storage and a user-assigned vault identity before approval.
