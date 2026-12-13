@@ -313,6 +313,7 @@ requirements:
     gap: "The Azure test read peering state on both sides once. It did not prove scheduled checks or alert delivery."
 
   - id: HUB-STD-020
+    adoption_stop: "Connection Monitor supports HTTP, TCP and ICMP probes. It cannot prove a UDP flow. Stop onboarding in the hub-spoke pattern if a required probe cannot run. A manual test does not replace continuous monitoring."
     topic: monitoring
     level: should
     statement: "Monitor each approved flow with a connection monitor."
@@ -323,7 +324,7 @@ requirements:
     waf: ["OE:07", "RE:10", "SE:11"]
     proven_by:
       - architecture/runbooks/hub-spoke-platform.md
-    gap: "None exists. The Network Watcher row owns the monitor design. Its cost is unmeasured. Open question: whether Network Watcher tests work from subnets with default outbound access off is not settled here."
+    gap: "No monitor is supplied. Check the source host, extension, protocol and outbound path before relying on the probe. Record unsupported flows and the reason for any deviation. The pattern stops onboarding until every required probe runs and alert delivery is tested."
 
   - id: HUB-STD-021
     topic: monitoring

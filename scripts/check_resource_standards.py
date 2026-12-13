@@ -252,6 +252,12 @@ def render_two(standard, known):
         "Generated from the YAML file beside this page by "
         "`python scripts/check_resource_standards.py --write`. Do not edit by hand.",
         "",
+        *(
+            line
+            for row in rows
+            if "adoption_stop" in row
+            for line in (f"**Stop · {row['id']}** {row['adoption_stop']}", "")
+        ),
         f"What to meet if you provision {name}.",
         "",
         "- **Level** is the MoSCoW Must or Should. To deviate from a Must you need an exception "
@@ -559,7 +565,7 @@ def index(standards, resources):
         "- A [reference architecture](../reference-architectures/README.md) explains how the "
         "platform works.",
         "- A [pattern](../pattern-catalogue.md) is one configuration of a service. It should "
-        "meet the standard. Nothing checks that yet.",
+        "record how it handles each requirement. The checker verifies the list, not the outcome.",
         "- A [decision record](decisions/README.md) explains why, for a choice worth debating.",
         "",
         "Some pages also list what is **Also advised by Microsoft**, and this repository's "
@@ -595,7 +601,7 @@ def index(standards, resources):
                 levels = [line["level"] for line in standard["requirements"]]
                 counts = [(levels.count(level), level) for level in ("must", "should")]
             else:
-                counts = [(len(standard["musts"]), "must")]
+                counts = [(len(standard["musts"]) + len(standard.get("also_required", [])), "must")]
             text = ", ".join(f"{n} {word}{'' if n == 1 else 's'}" for n, word in counts if n)
             cell = f"[{text}]({slug}.md)"
         else:

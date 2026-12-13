@@ -9,6 +9,8 @@ review_by: 2027-06-13
 
 Generated from the YAML file beside this page by `python scripts/check_resource_standards.py --write`. Do not edit by hand.
 
+**Stop · ADLS-STD-009** A hierarchical namespace cannot meet the versioning requirement in BLOB-STD-010. Do not adopt this profile until an authorised decision resolves the conflict and a restore proves recovery of overwritten data and permissions.
+
 What to meet if you provision Data Lake Storage.
 
 - **Level** is the MoSCoW Must or Should. To deviate from a Must you need an exception your organisation approves. To deviate from a Should you record the reason.

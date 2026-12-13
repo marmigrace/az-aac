@@ -208,7 +208,7 @@ gives the ranges and the 30-day wait before shortened data is removed.
 1. Record the current values from the read-back. Expected: workspace days and
    each affected table's retention and total retention.
 2. Decide the direction. Lengthening keeps data and raises cost. If shortening,
-   get the approver's agreement (LAW-STD-020) and confirm an export copy exists
+   get the approver's agreement (LAW-STD-020) and [verify the retained copy](#verify-the-retained-copy)
    where the data must be kept (LAW-STD-019). If not, stop. Leave the
    `immediatePurgeDataOn30Days` flag alone without the approver, because it
    purges at once and cannot be recovered.
@@ -217,6 +217,15 @@ gives the ranges and the 30-day wait before shortened data is removed.
 4. Read the value back. Expected: it equals the agreed number.
 5. Check the cost alert still fits the new volume. Expected: the cost owner
    confirms.
+
+## Verify the retained copy
+
+Before shortening retention or removing a table, record the table, time range, destination, region and network path (LAW-STD-019).
+
+1. Check [export support](../standards/log-analytics.md) for each table. An unsupported table can accept a rule without sending data.
+2. Trace a new record to the destination. Compare source and destination counts and record identifiers for each required time window.
+3. Check historical records separately. Continuous export only handles new arrivals. For earlier records or unsupported tables, test a separate copy method.
+4. Record the evidence and reviewer. Stop if any required records are missing or unreadable. Keep the existing retention and table until the gap is closed.
 
 ## Remove a table
 
@@ -231,7 +240,7 @@ search results table is deleted at once and for good.
    collection rules and export rules for its name. Expected: no consumer, or each
    consumer's owner agrees to the removal.
 2. Get the approver's agreement (LAW-STD-020). If the data must be kept, export
-   it first (LAW-STD-019) and check the copy.
+   it first (LAW-STD-019) and [verify the retained copy](#verify-the-retained-copy).
 3. Remove the data collection rule target first. Expected: no sender writes to
    the table. If one still does, what happens to its data is unverified.
 4. Delete the table. The `--yes` option skips the confirmation prompt, so leave

@@ -10,6 +10,10 @@ only the metric alerts itself, with `azurerm`.
 This module has not been planned or deployed against Azure. Its tests use mock
 providers.
 
+The SB-STD-010 production lock check requires a resolved namespace ID and a matching CanNotDelete lock scope.
+A new plan can leave these values unknown. The policy denies that plan until the binding can be verified.
+A null lock is not proof of an approved exception.
+
 ## Read this before you change a plan
 
 Check every plan before you apply it. A plan that replaces the namespace, a

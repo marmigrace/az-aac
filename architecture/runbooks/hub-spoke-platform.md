@@ -158,11 +158,11 @@ When to use this: a consumer asks to connect a new network.
    the spoke uses and the zone owner. Expected: each required name returns the
    designed address from the spoke test client. If not, check the resolver record
    against the failing name.
-9. Create a connection monitor test group for each approved flow that involves the
-   spoke, with an alert on failure (HUB-STD-020). Expected: each test shows passing.
-   If not, check the peering, the rules and the routes. Whether Network Watcher tests
-   work from subnets with default outbound access off is not settled. If a test cannot
-   run for that reason, record it and rely on step 10.
+9. Check that [Connection Monitor](../standards/hub-spoke-platform.md)
+   supports the source host and protocol (HUB-STD-020). Check the extension and outbound path.
+   For HTTP, TCP or ICMP, create a test group per approved flow and verify the failure alert reaches the responder.
+   For UDP, an unsupported host or a probe that cannot run, stop onboarding and record the gap.
+   Step 10 tests a change. It cannot replace continuous monitoring.
 10. Test one allowed and one denied path (HUB-STD-031). Expected: the allowed path
     is reachable and the denied path is blocked. If not, go to
     [Recover the hub](#recover-the-hub).

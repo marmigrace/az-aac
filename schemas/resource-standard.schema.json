@@ -98,6 +98,7 @@
             "rationale": { "$ref": "#/$defs/text" },
             "when": { "$ref": "#/$defs/text" },
             "verify": { "$ref": "#/$defs/text" },
+            "adoption_stop": { "$ref": "#/$defs/text" },
             "exception": { "$ref": "#/$defs/text" },
             "basis": { "enum": ["microsoft-recommends", "our-choice"] },
             "source": { "$ref": "#/$defs/learn" },

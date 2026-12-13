@@ -31,7 +31,7 @@ denials(guardrail, resources) := {msg |
 }
 
 test_compliant_namespace_passes if {
-	locked := [ns(good_namespace), lock({"lock_level": "CanNotDelete"}, {"scope": true})]
+	locked := [ns(object.union(good_namespace, {"id": "/one"})), lock({"lock_level": "CanNotDelete", "scope": "/one"}, {})]
 	result := deny with input as {"resource_changes": locked}
 	count(result) == 0
 }

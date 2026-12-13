@@ -9,6 +9,8 @@ review_by: 2027-06-13
 
 Generated from the YAML file beside this page by `python scripts/check_resource_standards.py --write`. Do not edit by hand.
 
+**Stop · ACI-STD-006** Do not use the shared registry for network-restricted image pulls while it disables the trusted services bypass required by this path. Require GR-001 approval, verified provider support and a fresh digest pull with the approved identity. Confirm denial for an unauthorised identity. Review references alone do not prove access.
+
 What to meet if you provision Container Instances.
 
 - **Level** is the MoSCoW Must or Should. To deviate from a Must you need an exception your organisation approves. To deviate from a Should you record the reason.
