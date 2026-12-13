@@ -515,6 +515,7 @@ candidates:
       - AGENTS.md
       - architecture/reference-architectures/governance/management-groups-subscriptions-platform.md
       - architecture/reference-architectures/integration/azure-app-configuration-platform.md
+      - docs/architecture/why-architecture-as-code.md
       - infra/terraform/modules/README.md
   - url: "https://azure.github.io/Azure-Verified-Modules/indexes/terraform/tf-resource-modules"
     cited_in:
@@ -2902,6 +2903,9 @@ candidates:
   - url: "https://learn.microsoft.com/azure/chaos-studio/troubleshoot-workspaces-scenarios"
     cited_in:
       - architecture/reference-architectures/management/azure-chaos-studio-platform.md
+  - url: "https://learn.microsoft.com/azure/cloud-adoption-framework"
+    cited_in:
+      - docs/architecture/why-architecture-as-code.md
   - url: "https://learn.microsoft.com/azure/cloud-adoption-framework/ready/azure-best-practices/define-an-azure-network-topology"
     cited_in:
       - architecture/standards/hub-spoke-platform.md
@@ -7533,6 +7537,7 @@ candidates:
       - sources/claims/regional-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/well-architected"
     cited_in:
+      - docs/architecture/why-architecture-as-code.md
       - docs/standards/authoring-standards.md
   - url: "https://learn.microsoft.com/azure/well-architected/architect-role/architecture-decision-record"
     cited_in:
