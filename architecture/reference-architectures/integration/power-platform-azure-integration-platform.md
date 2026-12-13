@@ -774,7 +774,7 @@ Suggested gates require agreement with the repository owner. All remain open.
 | PP-OPEN-002 | PP-REQ-003 | Verify connectors, regions and egress, including the conflicting egress statements. | Network and service owners | Open |
 | PP-OPEN-003 | PP-REQ-004/005 | Verify any published SLA percentage for Power Platform or Dataverse, current prices and per-connector throttling. | Evidence verifier and platform | Open, unverified |
 | PP-OPEN-004 | PP-REQ-003 | Verify inbound private connectivity to environments. | Evidence verifier and network | Open, unverified |
-| PP-OPEN-005 | PP-REQ-006 | Check Terraform provider maturity and Azure Verified Module coverage. Develop pattern and controls. | Engineering | Open, unverified |
+| PP-OPEN-005 | PP-REQ-006 | Check Terraform provider maturity and Azure Verified Module coverage. Develop automation and controls (operating [pattern](../../patterns/integration/powerplatform-standard.md) exists). | Engineering | Open, unverified |
 | PP-OPEN-006 | PP-REQ-004 | Verify recovery of deleted environments: windows documented above. | Evidence verifier and platform | Closed 2026-12-08 |
 | PP-OPEN-007 | PP-REQ-006 | Find detection sources for throttling, capacity, subnet use, policy violations and the security signals marked unverified. | Operations | Open, unverified |
 | PP-OPEN-008 | PP-REQ-002 | Verify how to limit environment creation, connection authentication, secret and run history protection, and trigger authentication. | Evidence verifier and security | Open, unverified |

@@ -98,7 +98,7 @@ Do not replace the service, change global rules, read the whole state or couple 
 
 ## Build it
 
-Azure steps are untested. These commands are for an authorised operator after the previous batch's proof and cost approval.
+Azure steps are untested. These commands are for an authorised operator after dependency checks and cost approval.
 
 1. Verify the decisions above and the selected subscription. Set `BACKEND_FILE` and `INPUT_FILE` to absolute, protected paths. Stop if either points at shared workload state.
 2. Run `terraform init -input=false -backend-config="$BACKEND_FILE"` in the example, then `terraform validate`. Confirm AzureRM 4.81.0 and the intended state key.

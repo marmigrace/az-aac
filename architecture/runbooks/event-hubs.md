@@ -7,8 +7,10 @@ review_by: 2027-06-08
 
 # Azure Event Hubs operations and recovery runbook
 
-Maturity: guidance. **No step in this runbook has been tested**, and nothing
-has been deployed to Azure. Rehearse it outside production before relying on it.
+Maturity: guidance. **No operational recovery step in this runbook has been tested.**
+The [11 December Azure component test](../../infra/tests/azure/event-hubs/evidence-2026-12-11.md)
+deployed and tore down a standalone namespace (no persistent environment remains
+deployed). Rehearse this runbook outside production before relying on it.
 
 ## Scope
 
@@ -307,9 +309,10 @@ on the namespace (EH-STD-009). The module creates it by default. A plan with
 `lock = null` fails the policy rule, and no recorded-exception route exists yet.
 Removing or replacing a namespace needs the lock lifted. That is a temporary
 manual action by the person named as who may lift it, not an EH-STD-009
-exception. The lock refuses a delete by Azure CLI or portal. It can also refuse
-`terraform destroy` part way through, so apply with `lock = null` before you
-destroy.
+exception. The lock refuses a delete by Azure CLI or portal and can also refuse
+`terraform destroy` part way through with `ScopeLocked`. For an authorised
+removal, have the named lock owner lift the lock out-of-band before running
+`terraform destroy` (a plan with `lock = null` fails the EH-STD-009 policy rule).
 It does not protect data operations, and it also blocks deleting role
 assignments in its scope. This is general Azure Resource Manager behaviour. The
 requirement is this repository's, not an Event Hubs recommendation from
