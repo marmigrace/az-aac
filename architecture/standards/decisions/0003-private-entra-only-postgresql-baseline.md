@@ -21,11 +21,14 @@ How clients reach and sign in to a PostgreSQL flexible server shapes every
 client. Some server choices are also hard or impossible to change after
 creation. The repository's
 [module](../../../infra/terraform/modules/data/postgresql-flexible-server/README.md)
-fixes or defaults them, so they need a recorded reason. Nothing has been
-deployed.
+fixes or defaults them, so they need a recorded reason. Single-service Azure
+test runs in Australia East on 11 and 12 December 2026 exercised the baseline
+server and private endpoint only. High availability, delete lock, private client
+access, audit log delivery, failover and restore remain unverified.
 
-The choice must meet private network paths (GR-001) and encryption, TLS and
-least privilege (GR-002). Availability and recovery follow consumer need
+The choice must meet private network paths (GR-001), encryption and TLS
+(GR-002), identity and authentication (GR-004) and least privilege (GR-005).
+Availability and recovery follow consumer need
 (PG-REQ-003), and targets are inputs the adopting organisation supplies.
 Redundancy and backup cost money (PG-REQ-004).
 
@@ -90,11 +93,17 @@ Evidence and traceability:
 
 - Requirements PG-REQ-002 and PG-REQ-003, decisions PG-DEC-002 and PG-DEC-003 in
   the [reference architecture](../../reference-architectures/data/azure-database-for-postgresql-platform.md).
-- The [pattern](../../patterns/data/private-postgresql-flexible-server.md) is
-  guidance only.
-- GR-001, GR-002 and GR-003: see the [coverage register](../all-resources/coverage.yaml).
-- The module and single-service root have mock-provider tests only. There is no
-  Azure evidence, and behaviour is not verified in Azure.
+- The [pattern](../../patterns/data/private-postgresql-flexible-server.md) has
+  maturity `buildable`.
+- GR-001, GR-002, GR-003, GR-004 and GR-005: see the [coverage register](../all-resources/coverage.yaml).
+- The [11 December 2026 Australia East test run](../../../infra/tests/azure/postgresql-flexible-server/evidence-2026-12-11.md)
+  deployed the server and private endpoint, verified public access was disabled,
+  detected and repaired a TLS change and removed the test group (with no high
+  availability or delete lock). The
+  [12 December 2026 diagnostics run](../../../infra/tests/azure/postgresql-flexible-server/evidence-2026-12-12-diagnostics.md)
+  applied a diagnostic setting, but no database log row arrived during the
+  923-second check. Private client access, audit log delivery, high
+  availability, failover and restore remain unverified.
 - The data platform team owns operations. The
   [restore runbook](../../runbooks/postgresql.md) is untested.
 

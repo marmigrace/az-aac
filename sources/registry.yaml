@@ -488,6 +488,7 @@ candidates:
       - sources/claims/guardrail-gr-006-secrets-and-keys.yaml
       - architecture/standards/all-resources/GR-004-identity-and-authentication.md
       - architecture/standards/all-resources/GR-006-secrets-and-keys.md
+      - architecture/standards/control-mappings/pilot.yaml
       - sources/claims/managed-identity.yaml
   - url: "https://learn.microsoft.com/azure/foundry/responsible-ai/openai/data-privacy"
     checked_on: 2026-12-12
@@ -3259,6 +3260,7 @@ candidates:
       - architecture/runbooks/acr.md
       - architecture/standards/container-registry.md
       - architecture/standards/container-registry.yaml
+      - architecture/standards/control-mappings/pilot.yaml
       - architecture/workload-designs/acr-sample.md
   - url: "https://learn.microsoft.com/azure/container-registry/container-registry-private-link"
     cited_in:
@@ -3315,6 +3317,8 @@ candidates:
   - url: "https://learn.microsoft.com/azure/container-registry/policy-reference"
     cited_in:
       - infra/policy-as-code/ACR.md
+      - architecture/standards/control-mappings/acr-handover.md
+      - architecture/standards/control-mappings/pilot.yaml
   - url: "https://learn.microsoft.com/azure/container-registry/scan-images-defender"
     cited_in:
       - architecture/reference-architectures/containers/azure-container-registry-platform.md
@@ -4200,6 +4204,7 @@ candidates:
       - architecture/tech-select-guide/technology-selection-guide-integration.md
   - url: "https://learn.microsoft.com/azure/event-hubs/authenticate-shared-access-signature"
     cited_in:
+      - README.md
       - architecture/standards/event-hubs.yaml
       - sources/claims/event-hubs.yaml
       - architecture/patterns/integration/private-event-hubs.md
@@ -4636,6 +4641,7 @@ candidates:
       - architecture/reference-architectures/governance/azure-policy-governance-platform.md
   - url: "https://learn.microsoft.com/azure/governance/policy/concepts/assignment-structure"
     cited_in:
+      - README.md
       - architecture/reference-architectures/governance/azure-policy-governance-platform.md
   - url: "https://learn.microsoft.com/azure/governance/policy/concepts/definition-structure-policy-rule"
     cited_in:
@@ -4646,6 +4652,7 @@ candidates:
       - architecture/reference-architectures/governance/azure-policy-governance-platform.md
   - url: "https://learn.microsoft.com/azure/governance/policy/concepts/effect-deny"
     cited_in:
+      - README.md
       - architecture/reference-architectures/governance/azure-policy-governance-platform.md
   - url: "https://learn.microsoft.com/azure/governance/policy/concepts/enrollment-structure"
     checked_on: 2026-12-12
@@ -4665,6 +4672,7 @@ candidates:
       - architecture/reference-architectures/governance/management-groups-subscriptions-platform.md
   - url: "https://learn.microsoft.com/azure/governance/policy/how-to/get-compliance-data"
     cited_in:
+      - README.md
       - architecture/reference-architectures/governance/azure-policy-governance-platform.md
   - url: "https://learn.microsoft.com/azure/governance/policy/how-to/policy-safe-deployment-practices"
     cited_in:
@@ -4733,6 +4741,7 @@ candidates:
       - architecture/patterns/security/private-key-vault.md
       - architecture/reference-architectures/security/secrets-key-management-platform.md
       - architecture/runbooks/key-vault.md
+      - architecture/standards/control-mappings/pilot.yaml
   - url: "https://learn.microsoft.com/azure/key-vault/general/monitor-key-vault-reference"
     cited_in:
       - architecture/standards/key-vault.md
@@ -6136,6 +6145,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/storage/blobs/anonymous-read-access-prevent"
     cited_in:
       - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
+      - architecture/standards/control-mappings/pilot.yaml
   - url: "https://learn.microsoft.com/azure/storage/blobs/assign-azure-role-data-access"
     cited_in:
       - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
@@ -6339,6 +6349,7 @@ candidates:
       - architecture/reference-architectures/data/azure-files-platform.md
       - architecture/standards/data-lake-storage.md
       - architecture/standards/data-lake-storage.yaml
+      - architecture/standards/control-mappings/pilot.yaml
       - sources/claims/data-lake-storage.yaml
   - url: "https://learn.microsoft.com/azure/storage/common/storage-account-create"
     cited_in:
@@ -9949,6 +9960,7 @@ candidates:
     checked_on: 2026-12-13
     cited_in:
       - docs/architecture/network-foundations/private-connectivity-checks.md
+      - architecture/standards/control-mappings/pilot.yaml
   - url: "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/containerregistryloginevents"
     checked_on: 2026-12-13
     cited_in:
@@ -10537,3 +10549,18 @@ candidates:
   - url: "https://learn.microsoft.com/azure/application-gateway/application-gateway-faq"
     cited_in:
       - sources/claims/regional-traffic-management-platform.yaml
+  - url: "https://learn.microsoft.com/azure/governance/policy/samples/built-in-initiatives"
+    cited_in:
+      - architecture/standards/control-mappings/pilot.yaml
+  - url: "https://learn.microsoft.com/azure/governance/policy/samples/nist-sp-800-53-r5"
+    cited_in:
+      - architecture/standards/control-mappings/pilot.yaml
+  - url: "https://learn.microsoft.com/security/benchmark/azure/mcsb-network-security"
+    cited_in:
+      - architecture/standards/control-mappings/pilot.yaml
+  - url: "https://learn.microsoft.com/security/benchmark/azure/overview"
+    cited_in:
+      - architecture/standards/control-mappings/pilot.yaml
+  - url: "https://learn.microsoft.com/security/benchmark/azure/overview-mcsb-v1"
+    cited_in:
+      - architecture/standards/control-mappings/pilot.yaml
