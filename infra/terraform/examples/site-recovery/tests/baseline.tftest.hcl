@@ -66,9 +66,18 @@ variables {
 }
 
 run "ASR_STD_005_example_wires_module" {
-  command = apply
+  command = plan
   assert {
-    condition     = output.replicated_vm_id == module.site_recovery.replicated_vm_id
-    error_message = "The example must expose the protected item created by the module."
+    condition = (
+      output.replication_configuration.source_vm_id == var.source_vm.virtual_machine_id &&
+      output.replication_configuration.target_resource_group_id == var.target.resource_group_id &&
+      output.replication_configuration.target_zone == var.target.zone &&
+      output.replication_configuration.target_network_id == var.target.network_id &&
+      output.replication_configuration.test_network_id == var.target.test_network_id &&
+      output.replication_configuration.retention_minutes == var.policy.recovery_point_retention_minutes &&
+      output.replication_configuration.snapshot_frequency_minutes == var.policy.application_consistent_snapshot_frequency_minutes &&
+      output.replication_configuration.automatic_updates_enabled
+    )
+    error_message = "The example must preserve source, placement, policy and automatic-update settings in the planned module resources."
   }
 }

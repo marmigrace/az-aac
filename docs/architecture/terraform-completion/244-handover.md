@@ -24,7 +24,7 @@ All 58 now have registered Terraform code. This is presence coverage. The seven 
 | Terraform formatting for both new directories | PASS |
 | Provider initialisation | PASS using the existing local provider installation |
 | Native module test and module/example validation | BLOCKED before provider schema loading. The sandbox denied the provider's Unix listener with `bind: operation not permitted` |
-| Native Terraform test cases | 22 module cases and one example case authored. No native pass claimed |
+| Native Terraform test cases | GitHub run 49062262907 passed all 22 module cases. The example fixture now checks planned resource wiring instead of a mock apply that generated invalid Azure IDs. Its rerun is pending |
 | Full `python3 scripts/check.py` | Attempted. The reconstructed local snapshot lacks newer unrelated files and native provider execution is blocked. No full pass claimed |
 | Independent implementation acceptance | PENDING. No author acceptance or review fingerprint was fabricated |
 | Azure replication, failover, cleanup, reprotection and return | NOT RUN |
@@ -32,7 +32,10 @@ All 58 now have registered Terraform code. This is presence coverage. The seven 
 The snapshot combines an existing local clone with exact current-main files obtained through the GitHub connection at `c47a7a1`.
 Direct Git network access is unavailable. Targeted edited source files match that revision before modification.
 Coverage generation uses the current-main register, directory inventory and published reference-architecture metadata.
-The existing GitHub validation workflow must verify the complete checkout, generated outputs and native tests.
+GitHub run 49062262907 validated module/example schemas and passed all 22 module tests. It passed 1,499 Python/Checkov tests and 501 subtests, and all 265 OPA tests.
+One catalogue registration test failed. The Site Recovery pattern now selects its example root and the generated catalogue is updated.
+The example fixture now checks planned resource wiring directly. A rerun must verify these fixes.
+The remaining traceability failures require independent module and runbook review. No acceptance was recorded by the author.
 No workflow was changed. This draft is not a merge-ready or deployment-ready claim.
 
 ## Requirement boundaries
@@ -65,3 +68,10 @@ The 16 excluded topics retain their classification. This change does not claim e
 Self-review checked resource wiring, destructive lifecycle limits, dependency lookups, tests, coverage counting and documentation claims.
 No cut is proposed. The repeated typed input contract in the example provides root validation and makes every required adopter input visible.
 Removing it would weaken that contract. No unrelated files were deleted or changed.
+
+## Workspace interruption
+
+The local workspace disconnected before the networking batch was published. Its approved issue is #246.
+Repository fixes above were prepared through GitHub after the connection dropped.
+The catalogue renderer was reproduced from the existing generator and checked byte for byte against the unchanged generated page before producing the updated page.
+The Python generator and complete validation must verify the result on the next GitHub run.

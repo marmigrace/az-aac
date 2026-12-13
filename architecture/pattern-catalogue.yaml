@@ -1614,7 +1614,7 @@ patterns:
     need: To replicate workloads and fail over during a disruption
     reference_architecture: architecture/reference-architectures/management/azure-site-recovery-platform.md
     pattern_doc: architecture/patterns/management/management-siterecovery-standard.md
-    terraform_root: null
+    terraform_root: infra/terraform/examples/site-recovery
     maturity: guidance
     context: A platform recovery service interface for replication and failover, separate from
       the backup platform.
@@ -1627,8 +1627,7 @@ patterns:
       needs differ.
     needs: [compute-vm-standard]
     you_supply: [Decision on zonal recovery, independent protection, cache, isolated network and return authority]
-    notes: Design only. Do not combine zonal replication and VM-level Backup. Replication may carry corruption to the recovery copy, so assess independent backup.
-      Supported variants, regions, limits and failback prerequisites are still unverified.
+    notes: Candidate zone-to-zone Terraform consumes existing dependencies and explicit adopter review references. Do not combine zonal replication and VM-level Backup. Independent backup and runtime recovery verification remain external. No Azure evidence or independent acceptance is recorded.
     sources:
     - https://learn.microsoft.com/en-us/azure/site-recovery/site-recovery-overview
 

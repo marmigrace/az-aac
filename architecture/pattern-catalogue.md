@@ -6,7 +6,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 
 `planned` means the menu has the item, but its pattern is not written.
 
-**75 entries:** 75 with a pattern doc, 49 with a Terraform root, 9 with component examples only, 0 planned.
+**75 entries:** 75 with a pattern doc, 50 with a Terraform root, 9 with component examples only, 0 planned.
 
 ## AI
 
@@ -94,7 +94,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 | To collect logs and alert centrally | [`management-monitoring-central`](#management-monitoring-central) | [Yes](reference-architectures/management/azure-monitor-platform.md) | [Yes](patterns/management/central-monitoring.md) | [diagnostic-setting](../infra/terraform/examples/diagnostic-setting/README.md), [log-analytics-workspace](../infra/terraform/examples/log-analytics-workspace/README.md) | guidance |
 | To store logs where only private networks can reach them | [`management-loganalytics-private`](#management-loganalytics-private) | [Yes](reference-architectures/management/log-analytics-workspace-platform.md) | [Yes](patterns/management/private-log-analytics-workspace.md) | [Yes](../infra/terraform/examples/log-analytics-workspace/README.md) | buildable |
 | To protect platform assets and restore them when needed | [`management-backup-standard`](#management-backup-standard) | [Yes](reference-architectures/management/azure-backup-platform.md) | [Yes](patterns/management/management-backup-standard.md) | [Yes](../infra/terraform/examples/backup/README.md) | guidance |
-| To replicate workloads and fail over during a disruption | [`management-siterecovery-standard`](#management-siterecovery-standard) | [Yes](reference-architectures/management/azure-site-recovery-platform.md) | [Yes](patterns/management/management-siterecovery-standard.md) | No | guidance |
+| To replicate workloads and fail over during a disruption | [`management-siterecovery-standard`](#management-siterecovery-standard) | [Yes](reference-architectures/management/azure-site-recovery-platform.md) | [Yes](patterns/management/management-siterecovery-standard.md) | [Yes](../infra/terraform/examples/site-recovery/README.md) | guidance |
 | To diagnose, monitor and log Azure network traffic | [`management-networkwatcher-standard`](#management-networkwatcher-standard) | [Yes](reference-architectures/management/network-watcher-platform.md) | [Yes](patterns/management/networkwatcher-standard.md) | [Yes](../infra/terraform/examples/network-watcher/README.md) | guidance |
 | To run scheduled or event-driven operational tasks safely | [`management-automation-standard`](#management-automation-standard) | [Yes](reference-architectures/management/azure-automation-platform.md) | [Yes](patterns/management/automation-standard.md) | [Yes](../infra/terraform/examples/automation/README.md) | guidance |
 | To test resilience by injecting controlled faults | [`management-chaos-standard`](#management-chaos-standard) | [Yes](reference-architectures/management/azure-chaos-studio-platform.md) | [Yes](patterns/management/chaos-standard.md) | [Yes](../infra/terraform/examples/chaos-studio/README.md) | guidance |
@@ -657,7 +657,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 - **When to apply:** A consumer can identify its assets, dependencies, recovery authority and objectives, and the source, destination and configurations are verified as supported.
 - **When not to apply:** You need backup or long-term retention, or a complete workload disaster recovery solution. Consider workload-native recovery where compatibility or consistency needs differ.
 - **You supply:** Decision on zonal recovery, independent protection, cache, isolated network and return authority
-- **Notes:** Design only. Do not combine zonal replication and VM-level Backup. Replication may carry corruption to the recovery copy, so assess independent backup. Supported variants, regions, limits and failback prerequisites are still unverified.
+- **Notes:** Candidate zone-to-zone Terraform consumes existing dependencies and explicit adopter review references. Do not combine zonal replication and VM-level Backup. Independent backup and runtime recovery verification remain external. No Azure evidence or independent acceptance is recorded.
 - **Source:** <https://learn.microsoft.com/en-us/azure/site-recovery/site-recovery-overview>
 
 ### management-networkwatcher-standard
