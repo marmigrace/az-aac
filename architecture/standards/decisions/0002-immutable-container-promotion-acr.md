@@ -57,8 +57,11 @@ Promotion by digest is a repository recommendation, not a Microsoft mandate.
 This ADR does not choose a CI system or claim any digital signature or content
 trust capability. The
 [container registry standard](../container-registry.md) says what each
-registry must have. [GR-002](../all-resources/GR-002-encryption-and-tls.md) applies
-to registry access and transport.
+registry must have. [GR-002](../all-resources/GR-002-encryption-and-tls.md)
+applies to encryption and transport, and
+[GR-004](../all-resources/GR-004-identity-and-authentication.md) applies to
+registry access alongside ACR-STD-004 and ACR-STD-005 (legacy GR-002 registry
+checks cover the administrator account flag only during migration).
 
 ## Consequences
 
