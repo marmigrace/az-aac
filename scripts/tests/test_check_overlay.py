@@ -328,3 +328,33 @@ def test_a_blocked_overlay_writes_nothing(tmp_path):
     (overlay / "organisation.yaml").write_text((ROOT / "overlay/example/organisation.yaml").read_text())
     assert check.main([str(overlay), "--write"]) == 2
     assert not (overlay / "generated").exists()
+
+
+def test_acr_legacy_admin_paths_give_no_encryption_credit(index):
+    model = {"nodes": [{"module": "containers/container-registry"}]}
+    assert check.policy_controls("GR-002", model, index) == []
+    assert "infra/policy-as-code/opa/acr/GR_001.rego" in check.policy_controls("GR-001", model, index)
+    for rid in ("ACR-STD-004", "ACR-STD-005"):
+        assert f"infra/policy-as-code/opa/acr/{rid.replace('-', '_')}.rego" in check.policy_controls(rid, model, index)
+
+
+def test_acr_synthetic_exception_is_only_a_record_and_expires(index):
+    # Same anonymous pull finding as the engine comparison. No approval or scanner skip.
+    model = copy.deepcopy(MODEL)
+    model["nodes"].append({"unique-id": "registry", "node-type": "service", "requirements": ["ACR-STD-005"]})
+    overlay = copy.deepcopy(SYNTHETIC)
+    exc = dict(overlay["exceptions"][0], id="ORG-EXC-002", applies_to="ACR-STD-005",
+               scope="Synthetic registry only", owner_role="Registry operator",
+               reason="Public test images", compensating_control="Only reviewed public content",
+               review_by="2026-12-13")
+    overlay["exceptions"].append(exc)
+    fails, blocks, active = check.check_overlay(model, overlay, index, AS_OF)
+    assert (fails, blocks) == ([], [])
+    assert active["ACR-STD-005"] == exc
+    assert "Recorded only" in check.exception_status("ACR-STD-005", exc, overlay)
+    assert "ACR-STD-004" not in active
+    assert "ACR-STD-005" not in check.check_overlay(MODEL, overlay, index, AS_OF)[2]
+    exc["review_by"] = "2026-12-11"
+    fails, _, active = check.check_overlay(model, overlay, index, AS_OF)
+    assert has(fails, "ORG-EXC-002 expired")
+    assert "ACR-STD-005" not in active

@@ -9,13 +9,12 @@ These controls check only some of the musts in the
 [resource standards](../../architecture/standards/README.md). They do not check
 that a pattern meets a standard.
 
-The [ACR-scoped controls](ACR.md) include Checkov checks, OPA policies and
-unit tests, and Azure Policy definitions for selected aspects of GR-001,
-GR-002 and GR-003. They are partial controls, not complete guardrail coverage:
-private network paths and DNS, TLS and encryption, approved tag values, and
-other services require separate controls and evidence. Azure Policy
-definitions are not assigned automatically, and their custom evaluation has
-not been verified in Azure.
+The [Azure Container Registry controls](ACR.md) check public access under
+GR-001 and tags under GR-003. ACR-STD-004 checks the administrator account.
+ACR-STD-005 checks anonymous pulls. The legacy GR-002 administrator rule
+runs alongside ACR-STD-004 and provides no encryption or TLS evidence.
+Operators still verify private paths, DNS, encryption, TLS and approved
+tag values. The Azure definitions remain unassigned and unverified.
 
 [AKS](AKS.md), [PostgreSQL](PostgreSQL.md), [Event Hubs](EventHubs.md),
 [virtual networks](VNet.md), [Key Vault](KeyVault.md),

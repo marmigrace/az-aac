@@ -54,11 +54,18 @@ align those controls with GR-002.
 Automated checks are partial and cover only some services. The
 [coverage register](coverage.yaml) records what each one checks and misses,
 including minimum TLS 1.2 checks for PostgreSQL flexible server and Event Hubs.
-It records no automated encryption-at-rest check. The ACR-scoped
+It records no automated encryption-at-rest check.
+
+Azure Container Registry has no automated encryption or TLS check here.
+The [registry standard](../container-registry.md) uses ACR-STD-004 for the
+local administrator account and ACR-STD-005 for anonymous pull.
+The legacy
 [Checkov check](../../../infra/policy-as-code/checkov/acr/GR_002_acr_admin.py),
 [OPA policy](../../../infra/policy-as-code/opa/acr/GR_002.rego) and
 [Azure Policy definition](../../../infra/policy-as-code/azure-policy/acr/GR-002-acr-admin.json)
-labelled GR-002 check only that the local admin account is disabled.
+retain the GR-002 label during the [transition](../../../infra/policy-as-code/ACR.md).
+Count those results only against the administrator flag. Keep ACR-REQ-003
+and ACR-REQ-013 open for encryption at rest and in transit.
 
 ## Assumptions and limitations
 

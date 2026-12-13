@@ -446,6 +446,34 @@ class ResourceStandardTests(unittest.TestCase):
         self.assertIn("| KV-STD-001 | Turn on purge protection. | No exception "
                       "| You set it | Not checked |", bare)
 
+    def test_v1_identifies_paired_requirement_checks_without_a_global_guardrail(self):
+        from check_resource_standards import render
+
+        checkov = "infra/policy-as-code/checkov/acr/ACR_STD_004.py"
+        opa = "infra/policy-as-code/opa/acr/ACR_STD_004.rego"
+
+        def page(proofs, guardrail=None):
+            return render(standard("Container Registry", id="ACR-STD-004", checked_by=guardrail,
+                                   must="Keep the admin account disabled.", proven_by=proofs))
+
+        self.assertIn("| Checkov and OPA (plan) |", page([checkov, opa]))
+        self.assertIn("| GR-001 |", page([checkov, opa], "GR-001"))
+        for wrong in (opa.replace("004", "005"), opa.replace("acr/", "other/"),
+                      opa.replace(".rego", "_test.rego")):
+            self.assertNotIn("| Checkov and OPA (plan) |", page([checkov, wrong]))
+
+    def test_acr_identity_requirements_have_their_own_plan_checks(self):
+        from check_resource_standards import ROOT, load_yaml, render
+
+        data = load_yaml(ROOT / "architecture/standards/container-registry.yaml")
+        rows = {row["id"]: row for row in data["musts"]}
+        self.assertEqual(rows["ACR-STD-003"]["checked_by"], "GR-001")
+        for key in ("ACR-STD-004", "ACR-STD-005"):
+            self.assertIsNone(rows[key]["checked_by"])
+            line = next(s for s in render(data).splitlines() if s.startswith(f"| {key} "))
+            self.assertIn("| Checkov and OPA (plan) |", line)
+            self.assertNotIn("GR-002", line)
+
     def test_a_must_shows_what_proves_it(self):
         from check_resource_standards import render
 

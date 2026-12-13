@@ -15,13 +15,20 @@ ACR = "azurerm_container_registry"
 PROVIDER = "registry.terraform.io/hashicorp/azurerm"
 AZAPI_TYPES = ("azapi_resource", "azapi_update_resource")
 AZAPI_ACR = "microsoft.containerregistry/registries"
-CHECKS = {"CKV_AAC_ACR_001", "CKV_AAC_ACR_002", "CKV_AAC_ACR_003"}
+CHECKS = {
+    "CKV_AAC_ACR_001": "GR-001",
+    "CKV_AAC_ACR_002": "GR-002",  # Historical admin check runs alongside ACR-STD-004.
+    "CKV_AAC_ACR_003": "GR-003",
+    "CKV_AAC_ACR_STD_004": "ACR-STD-004",
+    "CKV_AAC_ACR_STD_005": "ACR-STD-005",
+}
 IDENT = r"[A-Za-z_][A-Za-z0-9_-]*"
 INDEX = r'\[(?:0|[1-9][0-9]*|"(?:[^"\\\x00-\x1f]|\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4}))*")\]'
 MODULE = rf"module\.{IDENT}(?:{INDEX})?"
 ADDRESS = re.compile(rf"(?:{MODULE}\.)*{ACR}\.{IDENT}(?:{INDEX})?\Z")
 MODULE_ADDRESS = re.compile(rf"{MODULE}(?:\.{MODULE})*\Z")
-FIELDS = ("public_network_access_enabled", "admin_enabled", "tags")
+FLAGS = ("public_network_access_enabled", "admin_enabled", "anonymous_pull_enabled")
+FIELDS = (*FLAGS, "tags")
 
 
 class ScanError(Exception):
@@ -50,6 +57,14 @@ def parse_plan(data):
         )
     except (ValueError, UnicodeError, RecursionError) as error:
         raise ScanError(f"invalid plan JSON: {error}") from error
+
+
+def exclude_azapi_registry(address, values):
+    # Neither engine checks an AzAPI registry. Identify unrelated types explicitly.
+    kind = values.get("type") if isinstance(values, dict) else None
+    name = kind.partition("@")[0].strip().lower() if isinstance(kind, str) else ""
+    require(re.fullmatch(r"[a-z0-9.-]+(?:/[a-z0-9._-]+)+", name) and name != AZAPI_ACR,
+            f"azapi registry or unknown azapi type cannot be checked: {address}")
 
 
 def validate_plan(plan, expected):
@@ -83,11 +98,7 @@ def validate_plan(plan, expected):
             require(resource["address"] not in seen, "duplicate planned resource address")
             seen.add(resource["address"])
             if resource["mode"] == "managed" and resource["type"] in AZAPI_TYPES:
-                # Neither engine checks an azapi registry, so a pass would mislead.
-                values = resource.get("values")
-                kind = values.get("type") if isinstance(values, dict) else None
-                require(isinstance(kind, str) and kind.split("@")[0].lower() != AZAPI_ACR,
-                        f"azapi registry or unknown azapi type cannot be checked: {resource['address']}")
+                exclude_azapi_registry(resource["address"], resource.get("values"))
             if resource.get("type") != ACR:
                 continue
             if resource["mode"] == "data":
@@ -120,6 +131,14 @@ def validate_plan(plan, expected):
             isinstance(resource.get(key), str) and resource[key]
             for key in ("address", "type", "name", "provider_name")
         ) and isinstance(resource.get("change"), dict), "invalid resource change identity")
+        if resource["mode"] == "managed" and resource["type"] in AZAPI_TYPES:
+            change = resource["change"]
+            unknown = change.get("after_unknown", {})
+            require(isinstance(unknown, dict) and unknown.get("type", False) is False, "unknown azapi type")
+            if change.get("before") is not None:
+                exclude_azapi_registry(resource["address"], change["before"])
+            if change.get("actions") != ["delete"] or change.get("after") is not None or change.get("before") is None:
+                exclude_azapi_registry(resource["address"], change.get("after"))
         if resource.get("type") != ACR:
             continue
         if resource["mode"] == "data":
@@ -138,7 +157,7 @@ def validate_plan(plan, expected):
             require(field in registries[address] and field in after and value == after[field] and type(value) is type(after[field]), f"inconsistent ACR {field}: {address}")
             flag = unknown.get(field, False)
             require(flag is False or (field == "tags" and isinstance(flag, dict) and all(v is False for v in flag.values())), f"unknown ACR {field}: {address}")
-        require(type(after["public_network_access_enabled"]) is bool and type(after["admin_enabled"]) is bool and isinstance(after["tags"], dict), f"invalid ACR policy values: {address}")
+        require(all(type(after[key]) is bool for key in FLAGS) and isinstance(after["tags"], dict), f"invalid ACR policy values: {address}")
         found.add(address)
     require(found == set(expected), "ACR resource changes do not match expected inventory")
 
@@ -166,31 +185,70 @@ def run_tool(command):
         raise ScanError(f"{Path(command[0]).name} returned invalid JSON") from error
 
 
-def scan(snapshot, expected, checkov, opa):
-    report = run_tool([
+def require_passes(engine, rows, expected, checks, address_key, id_key):
+    require(isinstance(rows, list), f"invalid {engine} evaluations")
+    required = {(address, check) for address in expected for check in checks}
+    require(required and len(rows) == len(required), f"incomplete {engine} evaluations")
+    for row in rows:
+        require(isinstance(row, dict), f"invalid {engine} evaluation")
+        address, check = row.get(address_key), row.get(id_key)
+        require(isinstance(address, str) and isinstance(check, str) and (address, check) in required,
+                f"unexpected or repeated {engine} evaluation")
+        required.remove((address, check))
+        if engine == "Checkov":
+            result = row.get("check_result")
+            require(isinstance(result, dict) and result.get("result") == "PASSED", "invalid Checkov pass")
+        else:
+            require(row.get("passed") is True, "invalid OPA pass")
+
+
+def checkov_command(snapshot, checkov):
+    return [
         checkov, "-f", str(snapshot), "--framework", "terraform_plan",
         "--external-checks-dir", str(ROOT / "checkov" / "acr"),
         "--check", ",".join(sorted(CHECKS)), "--skip-download", "-o", "json",
-    ])
-    require(isinstance(report, dict) and isinstance(report.get("results"), dict), "invalid Checkov report")
-    results = report["results"]
-    require(results.get("failed_checks") == [] and results.get("skipped_checks") == [], "Checkov reported failed or skipped checks")
-    require(isinstance(report.get("summary"), dict) and report["summary"].get("parsing_errors") == 0, "Checkov parsing errors or missing summary")
-    passed = results.get("passed_checks")
-    require(isinstance(passed, list) and all(isinstance(item, dict) for item in passed), "invalid Checkov passed checks")
-    actual = [(item.get("resource"), item.get("check_id")) for item in passed]
-    require(all(isinstance(address, str) and isinstance(check, str) for address, check in actual), "invalid Checkov check identity")
-    required = {(address, check) for address in expected for check in CHECKS}
-    require(len(actual) == len(required) and set(actual) == required, "Checkov did not pass all three checks for exactly the expected ACRs")
-    report = run_tool([
+    ]
+
+
+def opa_command(snapshot, opa):
+    return [
         opa, "eval", "--format=json", "--input", str(snapshot),
-        "--data", str(ROOT / "opa" / "acr"), "data.acr.guardrails.deny",
-    ])
-    try:
-        denials = report["result"][0]["expressions"][0]["value"]
-    except (KeyError, IndexError, TypeError) as error:
-        raise ScanError("invalid or undefined OPA result") from error
-    require(isinstance(denials, list) and not denials, "OPA reported denials or an invalid result")
+        "--data", str(ROOT / "opa" / "acr"), "data.acr.guardrails.decision",
+    ]
+
+
+def validate_checkov_report(report, expected):
+    require(isinstance(report, dict) and isinstance(report.get("results"), dict), "invalid Checkov report")
+    require(report.get("check_type") == "terraform_plan", "expected a Terraform plan report")
+    results = report["results"]
+    require(results.get("parsing_errors") == [], "Checkov parsing errors or missing diagnostics")
+    require(results.get("failed_checks") == [] and results.get("skipped_checks") == [],
+            "Checkov reported failed or skipped checks")
+    summary = report.get("summary")
+    counts = {"parsing_errors": 0, "failed": 0, "skipped": 0, "passed": len(expected) * len(CHECKS)}
+    require(isinstance(summary, dict) and all(type(summary.get(k)) is int and summary[k] == v
+                                              for k, v in counts.items()), "inconsistent Checkov summary")
+    require_passes("Checkov", results.get("passed_checks"), expected, CHECKS, "resource", "check_id")
+
+
+def opa_decision(report):
+    require(isinstance(report, dict) and report.get("errors", []) == [], "invalid OPA report or evaluation error")
+    results = report.get("result")
+    require(isinstance(results, list) and len(results) == 1 and isinstance(results[0], dict),
+            "expected one OPA result")
+    expressions = results[0].get("expressions")
+    require(isinstance(expressions, list) and len(expressions) == 1 and isinstance(expressions[0], dict),
+            "expected one OPA expression")
+    value = expressions[0].get("value")
+    require(isinstance(value, dict) and isinstance(value.get("deny"), list), "invalid OPA decision")
+    return value
+
+
+def scan(snapshot, expected, checkov, opa):
+    validate_checkov_report(run_tool(checkov_command(snapshot, checkov)), expected)
+    decision = opa_decision(run_tool(opa_command(snapshot, opa)))
+    require(not decision["deny"], "OPA reported denials")
+    require_passes("OPA", decision.get("evaluations"), expected, CHECKS.values(), "address", "id")
 
 
 def main():

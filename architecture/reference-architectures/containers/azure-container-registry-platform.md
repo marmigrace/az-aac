@@ -68,7 +68,8 @@ capability with traceable artefact release, independent of any deployment
 | --- | --- | --- |
 | Reusable private registry with clear consumer boundaries | SRC-001 | Reference design assumption |
 | Network isolation | SRC-002, GR-001 | Repository guardrail |
-| Encryption and identity control | SRC-002, GR-002 | Repository guardrail |
+| Encryption and TLS | SRC-002, GR-002 | Repository guardrail |
+| Admin account and anonymous pull | SRC-004, [ACR-STD-004 and ACR-STD-005](../../standards/container-registry.md) | Registry standard |
 | Cost metadata | SRC-002, GR-003 | Repository guardrail |
 | Traceable artefact release | SRC-001, SRC-003 | ADR-0002 (architecture decision record) is Recommended |
 | Operability and recorded evidence gaps | SRC-001 | Reference design assumption |
@@ -268,7 +269,7 @@ will hold results require owner agreement.
 | Design requirements ACR-REQ-001–022 | This design, 0.1. SRC-001–004 above | Criteria and owner agreement TBD. The [resource standard](../../standards/container-registry.md) lists ACR-REQ-002, 004, 008, 009 and 020 as the former IDs of ACR-STD musts. It lists the other IDs under Also required, as this repository's own requirements, not Microsoft recommendations |
 | ADR-0002 | Dated 2026-12-07. The [ADR record](../../standards/decisions/0002-immutable-container-promotion-acr.md) is authoritative | ACR-REQ-005, 010, 013–016, 021, DEC-002. Recommended |
 | Pattern and module | Pattern 0.5. [Module source](../../../infra/terraform/modules/containers/container-registry/main.tf), working tree revision TBD | ACR-REQ-001, 004, 008–009, 020. Actual deployment unverified |
-| Guardrails and controls | [Control notes](../../../infra/policy-as-code/ACR.md), working tree revision TBD | ACR-REQ-004, 008–009. Partial checks, see the [pattern mapping](../../patterns/containers/private-acr.md#guardrail-lifecycle-mapping) |
+| Guardrails and controls | [Control notes](../../../infra/policy-as-code/ACR.md), working tree revision TBD | ACR-REQ-004, 008–009, 020. Partial checks, see the [pattern mapping](../../patterns/containers/private-acr.md#guardrail-lifecycle-mapping) |
 | Test evidence | [Pattern test report](../../patterns/containers/private-acr.md#tests-and-validation), 2026-12-08. Engineering and requester reports. Tested revision and artefacts missing | Local tests are not cloud, integration or operational evidence |
 
 ## Diagrams
@@ -938,18 +939,22 @@ deletion. Test and approve safeguards before change.
 
 The [pattern](../../patterns/containers/private-acr.md#guardrail-lifecycle-mapping)
 owns the lifecycle mapping, mandatory plan scanner and known policy issues,
-including the unanswered GR-002 finding. Its
+including the unanswered finding on the legacy GR-002 admin definition. Its
 [test report](../../patterns/containers/private-acr.md#tests-and-validation)
 records reported local results. Local unit and mock tests do not prove Azure
 behaviour. The separate Azure test did not prove runtime policy assignment or client access.
 
-Checkov and Open Policy Agent (OPA) are the two engines that check a Terraform
-plan.
+The plan scanner requires five results per registry from each engine, Checkov and Open Policy Agent (OPA).
+Both engines retain the legacy admin check alongside ACR-STD-004. Count the setting once.
+The Azure Policy definitions for ACR-STD-004 and ACR-STD-005 are Audit-only.
+The repository assigns neither definition.
 
 | Requirement and guardrail | Platform-level coverage gap | Owner |
 | --- | --- | --- |
 | ACR-REQ-002, 008, 012, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | Checks cover public access only. No endpoint, approval, DNS, routes or flow testing. | Network and policy owners TBD |
-| ACR-REQ-003, 009, 013, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | Checks cover the admin account only. TLS, encryption and CMK not checked. Role assignments (ACR-REQ-014) and anonymous pull (ACR-REQ-020) have no policy check. | Policy owner TBD |
+| ACR-REQ-003, 013, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | No registry check covers TLS, encryption or CMK. The legacy GR-002 result covers only the admin account. | Policy owner TBD |
+| ACR-STD-004 (formerly ACR-REQ-009) | `CKV_AAC_ACR_STD_004` and OPA check that the admin account is disabled. Role assignments (ACR-REQ-014) remain unchecked. | Policy owner TBD |
+| ACR-STD-005 (formerly ACR-REQ-020) | `CKV_AAC_ACR_STD_005` and OPA check that anonymous pull is disabled. Test unauthenticated pulls separately from a connected client. | Policy owner TBD |
 | ACR-REQ-004, 011, 022, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Four required keys. Approved or sensitive values and other resources are not checked. | Governance and policy owners TBD |
 | All three guardrails, registries declared with `azapi` or other tools | Checkov and OPA do not match them, so such a plan can pass both with no registry check. The [plan scanner](../../../infra/policy-as-code/ACR.md) is required. It rejects `azapi_resource` and `azapi_update_resource` registries. | Policy owner TBD |
 

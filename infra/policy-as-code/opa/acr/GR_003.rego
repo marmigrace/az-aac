@@ -9,21 +9,18 @@ registry_tags(registry) := tags if {
 	is_object(tags)
 } else := {}
 
-deny contains msg if {
-	some registry in registries
-	tags := registry_tags(registry)
-	some key in required_tags
-	value := object.get(tags, key, null)
-	not is_string(value)
-	msg := sprintf("GR-003 %s: tag %s must have a non-blank value", [registry_address(registry), key])
+valid_tag(tags, key) if {
+	value := tags[key]
+	is_string(value)
+	trim_space(value) != ""
 }
 
-deny contains msg if {
+results contains result if {
 	some registry in registries
 	tags := registry_tags(registry)
-	some key in required_tags
-	value := object.get(tags, key, null)
-	is_string(value)
-	trim_space(value) == ""
-	msg := sprintf("GR-003 %s: tag %s must have a non-blank value", [registry_address(registry), key])
+	failures := {sprintf("tag %s must have a non-blank value", [key]) |
+		some key in required_tags
+		not valid_tag(tags, key)
+	}
+	result := {"address": registry_address(registry), "id": "GR-003", "failures": failures}
 }

@@ -1,0 +1,21 @@
+{
+  "properties": {
+    "displayName": "ACR-STD-004 Container Registry local admin account disabled",
+    "description": "Audit the local administrator flag only. Verify missing values in Azure before use. This identity check gives no evidence of encryption or TLS.",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "Container Registry",
+      "requirementIds": ["ACR-STD-004"],
+      "aliasStatus": "unverified"
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          { "field": "type", "equals": "Microsoft.ContainerRegistry/registries" },
+          { "field": "Microsoft.ContainerRegistry/registries/adminUserEnabled", "notEquals": false }
+        ]
+      },
+      "then": { "effect": "Audit" }
+    }
+  }
+}

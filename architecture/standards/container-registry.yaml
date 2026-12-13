@@ -37,13 +37,14 @@ musts:
     must: "Keep the admin account disabled."
     source: https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry
     set_by: infra/terraform/modules/containers/container-registry
-    checked_by: GR-002
+    # Identity checks use the requirement ID. checked_by only accepts global guardrails.
+    checked_by: null
     proven_by:
-      - infra/policy-as-code/checkov/acr/GR_002_acr_admin.py
+      - infra/policy-as-code/checkov/acr/ACR_STD_004.py
       - infra/policy-as-code/checkov/tests/test_acr.py
-      - infra/policy-as-code/opa/acr/GR_002.rego
-      - infra/policy-as-code/opa/acr/acr_test.rego
-      - infra/policy-as-code/azure-policy/acr/GR-002-acr-admin.json
+      - infra/policy-as-code/opa/acr/ACR_STD_004.rego
+      - infra/policy-as-code/opa/acr/ACR_STD_004_test.rego
+      - infra/policy-as-code/azure-policy-requirements/acr/ACR-STD-004-admin.json
       - infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl
       - architecture/runbooks/acr.md
     replaces: [ACR-REQ-009]
@@ -55,6 +56,11 @@ musts:
     set_by: infra/terraform/modules/containers/container-registry
     checked_by: null
     proven_by:
+      - infra/policy-as-code/checkov/acr/ACR_STD_005.py
+      - infra/policy-as-code/checkov/tests/test_acr.py
+      - infra/policy-as-code/opa/acr/ACR_STD_005.rego
+      - infra/policy-as-code/opa/acr/ACR_STD_005_test.rego
+      - infra/policy-as-code/azure-policy-requirements/acr/ACR-STD-005-anonymous-pull.json
       - infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl
       - architecture/runbooks/acr.md
     replaces: [ACR-REQ-020]
@@ -108,7 +114,7 @@ also_required:
   - id: ACR-REQ-003
     waf: ["SE:07"]
     statement: "Registry data must be encrypted at rest to an approved baseline."
-    gap: "No test checks encryption at rest. The GR-002 ACR checks cover the admin account only (see ACR-REQ-009). The runbook's encryption steps are untested."
+    gap: "No test checks encryption at rest. Historical GR-002 registry results refer to the admin account only (ACR-STD-004, formerly ACR-REQ-009). The runbook's encryption steps are untested."
   - id: ACR-REQ-005
     waf: ["SE:02", "OE:06"]
     statement: "The release process must record the image digest and provenance of each release."
@@ -290,7 +296,10 @@ microsoft:
     evidence:
     - infra/terraform/modules/containers/container-registry/main.tf
     - infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl
-    note: Fixed in the module. No Checkov, OPA or Azure Policy check covers it.
+    - infra/policy-as-code/checkov/acr/ACR_STD_005.py
+    - infra/policy-as-code/opa/acr/ACR_STD_005.rego
+    - infra/policy-as-code/azure-policy-requirements/acr/ACR-STD-005-anonymous-pull.json
+    note: Checkov and Open Policy Agent (OPA) require anonymous pull to be explicitly disabled in the plan. Test unauthenticated pulls separately from a connected client.
     requirements:
     - ACR-REQ-020
   - id: ACR-MS-010
@@ -301,10 +310,11 @@ microsoft:
     evidence:
     - infra/terraform/modules/containers/container-registry/main.tf
     - infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl
-    - infra/policy-as-code/checkov/acr/GR_002_acr_admin.py
-    - infra/policy-as-code/opa/acr/GR_002.rego
-    - infra/policy-as-code/azure-policy/acr/GR-002-acr-admin.json
-    note: The Azure Policy definition is not assigned and has an unresolved review finding.
+    - infra/policy-as-code/checkov/acr/ACR_STD_004.py
+    - infra/policy-as-code/opa/acr/ACR_STD_004.rego
+    - infra/policy-as-code/azure-policy-requirements/acr/ACR-STD-004-admin.json
+    - infra/policy-as-code/ACR.md
+    note: ACR-STD-004 checks the administrator flag. The legacy GR-002 checks remain active during the transition. Azure Policy evaluation of an omitted property remains unverified.
     requirements:
     - ACR-REQ-009
   - id: ACR-MS-011
@@ -486,13 +496,15 @@ microsoft:
     answer: you-do-it
     evidence:
     - infra/policy-as-code/ACR.md
-    note: Custom definitions cover public access, admin account and tags only; none is assigned.
+    note: The repository has definitions for public access, the admin account, anonymous pull and tags. It assigns none. Verify the scope and effect before adoption.
   - id: ACR-MS-032
     pillar: security
     section: configuration
     summary: Map built-in policy controls to your regulatory compliance standards.
     answer: not-covered
-    note: No compliance mapping is given.
+    evidence:
+    - architecture/standards/control-mappings/guide.md
+    note: The advisory control mappings explain partial contributions. The adopter must map the applicable obligations and verify each definition in scope.
   - id: ACR-MS-033
     pillar: security
     section: configuration

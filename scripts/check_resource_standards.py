@@ -320,6 +320,19 @@ def render_two(standard, known):
     return "\n".join(lines) + "\n"
 
 
+def plan_checks(must):
+    """Version 1 reserves checked_by for global guardrails. Identify paired local rules by ID."""
+    if must["checked_by"]:
+        return must["checked_by"]
+    stem = must["id"].replace("-", "_")
+    proofs = must.get("proven_by", [])
+    for path in proofs:
+        match = re.fullmatch(rf"infra/policy-as-code/checkov/([^/]+)/{stem}\.py", path)
+        if match and f"infra/policy-as-code/opa/{match[1]}/{stem}.rego" in proofs:
+            return "Checkov and OPA (plan)"
+    return "Not checked"
+
+
 def render(standard, known=()):
     if standard.get("version") == 2:
         return render_two(standard, known)
@@ -353,7 +366,7 @@ def render(standard, known=()):
             must["must"],
             must.get("unless") or "No exception",
             link(must["set_by"]) if must["set_by"] else "You set it",
-            must["checked_by"] or "Not checked",
+            plan_checks(must),
             f"[Microsoft]({must['source']})",
         ]
         if proven:

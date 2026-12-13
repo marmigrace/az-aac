@@ -1,5 +1,6 @@
 """Validate the advisory pilot offline. Print views only after validation."""
 import argparse
+import json
 import re
 import sys
 from collections import Counter, defaultdict
@@ -32,7 +33,7 @@ SERVICES = {
     "BLOB": ("data/blob-storage", "azurerm_storage_account"),
 }
 GUARDRAILS = {
-    "public-access": "GR-001", "local-admin": "GR-002",
+    "public-access": "GR-001",
     "secure-transfer": "GR-002", "tls-floor": "GR-002",
 }
 BENCHMARK = "https://learn.microsoft.com/security/benchmark/azure/mcsb-"
@@ -144,6 +145,61 @@ def record_errors(key, aspect, live, module):
     return []
 
 
+def guardrail_errors(services, prefix, guardrail, status):
+    """The legacy registry admin check stays registered with zero encryption coverage."""
+    module = SERVICES[prefix][0]
+    entry = services.get(module, {}).get(guardrail, {})
+    folder = "acr" if prefix == "ACR" else module.split("/")[1]
+    if entry.get("status") != status or any(
+        not entry.get(k, "").startswith(f"infra/policy-as-code/{directory}/{folder}/")
+        or not (ROOT / entry[k]).is_file() for k, directory in CONTROLS.items()
+    ):
+        return [f"expected coverage status {status} and files for {module} {guardrail}"]
+    errors = ["guardrail " + e for e in control_errors(guardrail, entry)]
+    check_id = f"CKV_AAC_{prefix}_{guardrail[-3:]}"
+    if check_id not in (ROOT / entry["checkov"]).read_text(encoding="utf-8"):
+        errors.append(f"missing guardrail check {check_id}")
+    return errors
+
+
+def identity_files(key):
+    """Bind the standard's proven_by entries to the requirement, never the old guardrail."""
+    stem = key.replace("-", "_")
+    suffix = {"ACR-STD-004": "admin", "ACR-STD-005": "anonymous-pull"}[key]
+    policy = "infra/policy-as-code"
+    return {
+        "checkov": f"{policy}/checkov/acr/{stem}.py",
+        "opa": f"{policy}/opa/acr/{stem}.rego",
+        "opa_test": f"{policy}/opa/acr/{stem}_test.rego",
+        "azure_policy": f"{policy}/azure-policy-requirements/acr/{key}-{suffix}.json",
+    }
+
+
+def identity_errors(key, requirement, assessment):
+    errors = []
+    if requirement.get("checked_by") is not None or assessment.get("check") != key:
+        errors.append(f"expected {key} instead of a guardrail or another requirement")
+    proofs = requirement.get("proven_by", [])
+    if assessment.get("proof") not in proofs:
+        errors.append("missing identity mock in proven_by")
+    for engine, path in identity_files(key).items():
+        if path not in proofs or not (ROOT / path).is_file():
+            errors.append(f"missing identity proof {path}")
+            continue
+        text = (ROOT / path).read_text(encoding="utf-8")
+        if engine == "azure_policy":
+            try:
+                if json.loads(text)["properties"]["metadata"]["requirementIds"] != [key]:
+                    errors.append(f"wrong requirement in {path}")
+            except (ValueError, TypeError, KeyError):
+                errors.append(f"invalid requirement metadata in {path}")
+        else:
+            marker = "CKV_AAC_" + key.replace("-", "_") if engine == "checkov" else key
+            if not re.search(rf"\b{re.escape(marker)}\b", text):
+                errors.append(f"missing {marker} in {path}")
+    return errors
+
+
 def assessment_errors(key, row, services, requirement):
     """Check evidence bindings, never execute or infer the result of a policy."""
     prefix = key.split("-")[0]
@@ -161,20 +217,15 @@ def assessment_errors(key, row, services, requirement):
     if aspect in GUARDRAILS:
         method = "guardrail"
         guardrail = GUARDRAILS[aspect]
-        entry = services.get(module, {}).get(guardrail, {})
-        if a.get("check") != guardrail or requirement.get("checked_by") not in (None, guardrail):
+        allowed = (guardrail,) if prefix == "ACR" else (None, guardrail)
+        if a.get("check") != guardrail or requirement.get("checked_by") not in allowed:
             errors.append(f"expected guardrail {guardrail}")
-        folder = "acr" if prefix == "ACR" else module.split("/")[1]
-        if entry.get("status") != "partial" or any(
-            not entry.get(k, "").startswith(f"infra/policy-as-code/{directory}/{folder}/")
-            or not (ROOT / entry[k]).is_file() for k, directory in CONTROLS.items()
-        ):
-            errors.append(f"missing partial coverage or files for {module} {guardrail}")
-        else:
-            errors.extend("guardrail " + e for e in control_errors(guardrail, entry))
-            check_id = f"CKV_AAC_{prefix}_{guardrail[-3:]}"
-            if check_id not in (ROOT / entry["checkov"]).read_text(encoding="utf-8"):
-                errors.append(f"missing guardrail check {check_id}")
+        errors.extend(guardrail_errors(services, prefix, guardrail, "partial"))
+    elif aspect in ("local-admin", "anonymous-pull"):
+        method = "requirement"
+        errors.extend(identity_errors(key, requirement, a))
+        if aspect == "local-admin":
+            errors.extend(guardrail_errors(services, prefix, "GR-002", "none"))
     elif aspect in ("rbac", "purge"):
         method = "opa"
         proof = "infra/policy-as-code/opa/key-vault/" + key.replace("-", "_") + ".rego"
@@ -196,7 +247,7 @@ def assessment_errors(key, row, services, requirement):
         errors.append(f"unsupported provider or resource, expected {resource}")
     if impl.get("path") != (f"{base}/main.tf" if base else None):
         errors.append("wrong implementation path")
-    if method == "mock":
+    if method in ("mock", "requirement"):
         tests = "infra/terraform/modules/management/diagnostic-setting" if aspect == "diagnostics" else base
         if a.get("proof") != f"{tests}/tests/baseline.tftest.hcl":
             errors.append("wrong mock test")
@@ -311,6 +362,13 @@ def report(data, standards, services):
             entry = services[module][a["check"]]
             lines.append(f"- **Coverage gaps** {entry['gaps']}")
             lines.extend(f"  - {k} `{entry[k]}`" for k in CONTROLS)
+        elif a["method"] == "requirement":
+            lines.append("- **Identity check** `CKV_AAC_" + key.replace("-", "_") + "`")
+            lines.extend(f"  - {engine} `{path}`" for engine, path in identity_files(key).items())
+            if row["aspect"] == "local-admin":
+                legacy = services[SERVICES["ACR"][0]]["GR-002"]
+                lines.append(f"- **Legacy administrator check** `CKV_AAC_ACR_002`. {legacy['gaps']}")
+                lines.extend(f"  - {k} `{legacy[k]}`" for k in CONTROLS)
         lines += [f"- **Live evidence** {live['status']}. {live['observation']} {live.get('record', '')}".rstrip(),
                   f"- **Owner and remaining evidence** {row['owner']}. {row['remaining']}",
                   f"- **Independent review** {row['review']}", ""]

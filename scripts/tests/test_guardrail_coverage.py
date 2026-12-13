@@ -77,3 +77,13 @@ def test_each_module_has_its_own_service_folder():
     assert module.folder_errors(borrowed) == ["b/database: acr controls belong to a/registry"]
     mixed = {"a/registry": {"GR-001": controls("acr"), "GR-002": controls("pg")}}
     assert module.folder_errors(mixed) == ["a/registry: controls span acr, pg"]
+
+
+def test_registry_retains_legacy_admin_files_without_encryption_credit():
+    coverage = module.load_yaml(module.ROOT / module.REGISTER)
+    legacy = coverage["services"]["containers/container-registry"]["GR-002"]
+    assert legacy["status"] == "none"
+    assert "checks" not in legacy
+    assert "ACR-STD-004" in legacy["gaps"]
+    assert all((module.ROOT / legacy[engine]).is_file() for engine in module.CONTROLS)
+    assert module.control_errors("GR-002", legacy) == []
