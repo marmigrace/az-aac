@@ -11,9 +11,12 @@ Maturity: guidance. **The restore procedure was not run.** Steps marked
 "outline only, not tested" or "manual check, no command" have no command. The
 other commands are unrun in this runbook, except the reads that the
 [Azure test kit](../../infra/tests/azure/postgresql-flexible-server/README.md)
-ran in a run that passed once on 2026-12-09, after earlier failed runs, in
-`australiaeast` under its earlier names. The kit has not been run since its names
-changed, and it makes no lock and no high availability. Rehearse this runbook outside production before relying on it.
+ran in the [11 December 2026 run](../../infra/tests/azure/postgresql-flexible-server/evidence-2026-12-11.md)
+(`RESULT: PASS` in `australiaeast` under the current kit names, after earlier
+failed runs). The [12 December 2026 diagnostics run](../../infra/tests/azure/postgresql-flexible-server/evidence-2026-12-12-diagnostics.md)
+also applied a diagnostic setting in `australiaeast`, with no database log row
+observed during the 923-second check. The kit makes no lock and no high
+availability. Rehearse this runbook outside production before relying on it.
 
 ## Scope
 
@@ -103,7 +106,7 @@ For a deleted server, skip these steps and use [Deleted server](#deleted-server)
    ```
 
 2. **Immediately verify that public network access is disabled** (the reads
-   here ran in the test kit's 2026-12-09 run, not on a restored server) and that there
+   here ran in the test kit's 2026-12-11 run, not on a restored server) and that there
    are no firewall rules. Whether a restore keeps this setting is unverified. If
    access is enabled, disable it before doing anything else and tell the
    security owner. The CLI refuses to list firewall rules on a server without
@@ -218,7 +221,7 @@ this section changes the server.
 
 1. Read the server's settings. The `--query` field names follow the Azure CLI
    output and are untested, except `network.publicNetworkAccess` and `state`,
-   which the test kit read in its 2026-12-09 run.
+   which the test kit read in its 2026-12-11 run.
 
    ```sh
    az postgres flexible-server show --resource-group <group> --name <server-name> \
@@ -244,8 +247,10 @@ or left to the adopter, so the module does not enforce them. PG-STD-009 and
 PG-STD-011 are outside the module. No automated check covers these five
 requirements.
 
-The policy checks and tests ran on the plan. The test kit read PG-STD-001 to 004
-and 008 on a deployed throwaway server once, under its earlier names.
+The policy checks and tests ran on the plan. In the 2026-12-11 run under the
+current kit names, the test kit read PG-STD-001 to 004, 008 (server tags only)
+and 010 (at the 7-day setting) on one deployed throwaway server. The 2026-12-12
+diagnostics run applied a diagnostic setting without confirming log delivery.
 Zone-redundant high availability (PG-STD-005) was never read back from a
 deployed server. Check item 1 shows `public`,
 `entra`, `password` and `ha` for the deployed server. It worked when `public` is

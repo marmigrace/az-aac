@@ -53,8 +53,8 @@ IDs that start `AR-D` are decisions defined in
 
 Product statements cite Microsoft Learn pages, with extracts recorded in the
 [claims file](../../../sources/claims/sql-server-enabled-by-azure-arc-platform.yaml).
-A full source check is not recorded, so `sources_checked` is empty. The shared
-baseline's statement that sources were checked does not extend to this document.
+A full source check is not recorded, so `sources_checked` is empty. Each design
+records its own source check status independently of the shared baseline.
 
 ## Business need and platform outcome
 
@@ -742,7 +742,7 @@ Platform assessment only, not certification, against the
 | Reliability | S-REQ-003. AR-D4, AR-D7, AR-D9 | Arc does not replace backup or high availability. Restore and disconnection tests absent. |
 | Security | S-REQ-002. AR-D2, AR-D3, AR-D9, AR-D10 | Central management widens the reach of Azure roles. Threat model and tests missing. |
 | Cost Optimization | S-REQ-004. AR-D5, AR-D6 | Licence, ESU and telemetry charges need reconciliation. Prices unverified. |
-| Operational Excellence | S-REQ-005. AR-D7, AR-D8, AR-D10 | Extension currency and connection health add work. Runbooks missing. |
+| Operational Excellence | S-REQ-005. AR-D7, AR-D8, AR-D10 | Extension currency and connection health add work. Candidate [operating pattern](../../patterns/data/sqlserver-arc.md) and [operations runbook](../../runbooks/sql-server-enabled-by-arc-operations.md) exist, untested. |
 | Performance Efficiency | S-REQ-004. AR-D1 | Agent and extension overhead on the host is not measured. |
 
 ## Operating model and consumer lifecycle
@@ -752,7 +752,7 @@ Roles are recommended, not accepted.
 | Activity | Platform | Instance owner or dependency | Evidence and action |
 | --- | --- | --- | --- |
 | Onboarding | Follow the [onboarding order](#onboarding-order). Onboard in waves with a short-lived credential. | Supply inventory, licence position and hardening constraints. Test applications. | Intake and acceptance unverified. |
-| Operations | Watch agent and extension health, versions, backups, backup disks, features, audit alerts and charges. | Own database health, backups, patching and recovery. | Runbooks, alerts and support hours missing. |
+| Operations | Watch agent and extension health, versions, backups, backup disks, features, audit alerts and charges. | Own database health, backups, patching and recovery. | Candidate runbooks exist (untested). Alerts and support hours missing. |
 | Change and transition | Review extension updates, region or resource group moves, VM ID changes, long outages and licence changes. | Test and approve. Plan rollback. | No change plan. Check ESU and billing effects first. |
 | Exceptions and deprecation | Record scope, risk, compensating controls, approver and review date. | Risk owner accepts explicitly. | No exceptions or approvals recorded. |
 | Offboarding | Follow the [offboarding order](#offboarding-order). | Confirm recovery, sign-in, patching, licensing and access do not depend on Arc. | Procedure not exercised. |

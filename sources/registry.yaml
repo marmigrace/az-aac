@@ -5269,6 +5269,7 @@ candidates:
       - architecture/runbooks/postgresql.md
   - url: "https://learn.microsoft.com/azure/postgresql/compute-storage/concepts-storage"
     cited_in:
+      - architecture/patterns/data/private-postgresql-flexible-server.md
       - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
       - infra/terraform/modules/data/postgresql-flexible-server/README.md
   - url: "https://learn.microsoft.com/azure/postgresql/configure-maintain/concepts-maintenance"
@@ -5285,6 +5286,7 @@ candidates:
       - sources/claims/postgresql.yaml
       - architecture/patterns/data/private-postgresql-flexible-server.md
       - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
+      - architecture/runbooks/postgresql.md
       - architecture/standards/postgresql.md
       - infra/terraform/modules/data/postgresql-flexible-server/README.md
   - url: "https://learn.microsoft.com/azure/postgresql/configure-maintain/extended-support"
@@ -5300,6 +5302,7 @@ candidates:
       - architecture/tech-select-guide/technology-selection-guide-databases.md
   - url: "https://learn.microsoft.com/azure/postgresql/high-availability/how-to-configure-high-availability"
     cited_in:
+      - architecture/patterns/data/private-postgresql-flexible-server.md
       - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
       - architecture/runbooks/postgresql.md
   - url: "https://learn.microsoft.com/azure/postgresql/migrate/migration-service/overview-migration-service-postgresql"
