@@ -478,23 +478,23 @@ workload test or approval is recorded.
 
 ## Additional sources
 
-- [BT-SRC-001] — [Compute selection guide](../../tech-select-guide/technology-selection-guide-compute.md)
+- BT-SRC-001: [Compute selection guide](../../tech-select-guide/technology-selection-guide-compute.md)
   and the authoring request.
-- [BT-SRC-002] — [GR-001](../../standards/all-resources/GR-001-network-isolation.md),
+- BT-SRC-002: [GR-001](../../standards/all-resources/GR-001-network-isolation.md),
   [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) and
   [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md).
-- [BT-SRC-003] — [Azure Batch overview](https://learn.microsoft.com/azure/batch/batch-technical-overview)
-- [BT-SRC-004] — [Batch security best practices](https://learn.microsoft.com/en-us/azure/batch/security-best-practices)
-- [BT-SRC-005] — [Batch accounts and storage accounts](https://learn.microsoft.com/azure/batch/accounts)
-- [BT-SRC-006] — [Pools without public IP addresses](https://learn.microsoft.com/azure/batch/simplified-node-communication-pool-no-public-ip)
-- [BT-SRC-007] — [Private endpoints for Batch](https://learn.microsoft.com/azure/batch/private-connectivity)
-- [BT-SRC-008] — [Simplified node communication](https://learn.microsoft.com/azure/batch/simplified-compute-node-communication)
-- [BT-SRC-009] — [Reliability in Azure Batch](https://learn.microsoft.com/azure/reliability/reliability-batch)
-- [BT-SRC-010] — [Batch best practices](https://learn.microsoft.com/azure/batch/best-practices)
-- [BT-SRC-011] — [Plan to manage Batch costs](https://learn.microsoft.com/azure/batch/plan-to-manage-costs)
-- [BT-SRC-012] — [Pool disk encryption](https://learn.microsoft.com/azure/batch/disk-encryption)
-- [BT-SRC-013] — [Migrate account certificates to Key Vault](https://learn.microsoft.com/azure/batch/batch-certificate-migration-guide)
-- [BT-SRC-014] — [Create a Batch account](https://learn.microsoft.com/azure/batch/batch-account-create-portal)
-- [BT-SRC-015] — [Batch quotas and limits](https://learn.microsoft.com/azure/batch/batch-quota-limit)
-- [BT-SRC-016] — [Public network access](https://learn.microsoft.com/azure/batch/public-network-access)
-- [BT-SRC-017] — [Spot VMs with Batch](https://learn.microsoft.com/azure/batch/batch-spot-vms)
+- BT-SRC-003: [Azure Batch overview](https://learn.microsoft.com/azure/batch/batch-technical-overview)
+- BT-SRC-004: [Batch security best practices](https://learn.microsoft.com/en-us/azure/batch/security-best-practices)
+- BT-SRC-005: [Batch accounts and storage accounts](https://learn.microsoft.com/azure/batch/accounts)
+- BT-SRC-006: [Pools without public IP addresses](https://learn.microsoft.com/azure/batch/simplified-node-communication-pool-no-public-ip)
+- BT-SRC-007: [Private endpoints for Batch](https://learn.microsoft.com/azure/batch/private-connectivity)
+- BT-SRC-008: [Simplified node communication](https://learn.microsoft.com/azure/batch/simplified-compute-node-communication)
+- BT-SRC-009: [Reliability in Azure Batch](https://learn.microsoft.com/azure/reliability/reliability-batch)
+- BT-SRC-010: [Batch best practices](https://learn.microsoft.com/azure/batch/best-practices)
+- BT-SRC-011: [Plan to manage Batch costs](https://learn.microsoft.com/azure/batch/plan-to-manage-costs)
+- BT-SRC-012: [Pool disk encryption](https://learn.microsoft.com/azure/batch/disk-encryption)
+- BT-SRC-013: [Migrate account certificates to Key Vault](https://learn.microsoft.com/azure/batch/batch-certificate-migration-guide)
+- BT-SRC-014: [Create a Batch account](https://learn.microsoft.com/azure/batch/batch-account-create-portal)
+- BT-SRC-015: [Batch quotas and limits](https://learn.microsoft.com/azure/batch/batch-quota-limit)
+- BT-SRC-016: [Public network access](https://learn.microsoft.com/azure/batch/public-network-access)
+- BT-SRC-017: [Spot VMs with Batch](https://learn.microsoft.com/azure/batch/batch-spot-vms)

@@ -86,7 +86,7 @@ Keep it separate from the workspace in this example.
 ## Build it
 
 From the example directory, set `LAB_DIR` to a protected directory outside this repository.
-Keep a separate directory for each service’s settings and saved plan.
+Keep a separate directory for each service's settings and saved plan.
 These steps are untested in Azure. Use a separately authorised lab with synthetic profiles.
 
 1. Confirm licensing, deployment scope and the host inventory. Verify `(host count - 1) × max_sessions >= required_sessions` against measured capacity.

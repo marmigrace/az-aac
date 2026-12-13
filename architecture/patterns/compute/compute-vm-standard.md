@@ -149,9 +149,8 @@ Compute owns image replacement. Operations owns guest visibility. The workload o
 
 ## Gaps and limits
 
-No matching Checkov or Azure Policy rule enforces this profile. The isolated plan check above needs an explicit invocation.
-
-The [control register](../../standards/all-resources/coverage.yaml) gives no VM-specific assurance for GR-001, GR-002 or GR-003.
+The [control register](../../standards/all-resources/coverage.yaml) (`compute/virtual-machines`) records no VM-specific Checkov, OPA or Azure Policy rules for GR-001, GR-002 or GR-003. The isolated `VM_STD_003.rego` plan check above needs an explicit invocation.
+Partial [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) controls (`VM-STD-014`: Checkov, OPA and an Audit Azure Policy definition) check pinned VM images against an owner-supplied approved-image list, without verifying provenance, patching or live assignments.
 Check effective routes, encrypted transports and all taggable resources manually.
 No image availability, quota, telemetry, backup, recovery time or workload result has been verified.
 
