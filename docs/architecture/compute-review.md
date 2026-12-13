@@ -1,6 +1,6 @@
 # Compute architecture review checkpoint
 
-Candidate fixes for [issue 176](https://github.com/marmigrace/az-aac/issues/176) against [the starting revision](https://github.com/marmigrace/az-aac/tree/a3caf17e0513c93a8b2411da088669d99c9a762a).
+Candidate fixes for [issue 176](https://github.com/marmigrace/az-aac/issues/176) against [the starting revision](https://github.com/marmigrace/az-aac/tree/a3caf17e0513c93a8b2411da088669d99c9a762a), 12 December 2026.
 
 This is a partial guidance change, not an acceptance or a deployment result. High-impact source checks targeted the findings in the issue. No Azure tests or independent review were performed.
 
