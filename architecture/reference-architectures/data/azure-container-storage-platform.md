@@ -199,7 +199,7 @@ Not designed. Priority and dates are TBD. None is a commitment.
 | Backlog item | Related IDs | Owner |
 | --- | --- | --- |
 | Backup method for Container Storage volumes | CS-D3, CS-OPEN-001 | Recovery and storage roles, TBD |
-| Terraform component, upgrade policy and controls | CS-OPEN-002 | Engineering and security roles, TBD |
+| Remaining Terraform profiles, upgrade policy and controls (candidate installer module exists) | CS-OPEN-002 | Engineering and security roles, TBD |
 | StorageClass standard and namespace access | CS-D2, D7, CS-OPEN-003 | Cluster role, TBD |
 | Threat model | CS-T1–T3, CS-OPEN-004 | Security role, TBD |
 
@@ -224,7 +224,7 @@ Storage criteria. No separate requirement register exists for it.
 | S-REQ-002 | Claim, cluster, cloud and data access separated | Allowed and denied access tested | CS-D2, D7 | Tests missing |
 | S-REQ-003 | Durability, backup and recovery per class | Recovery objectives TBD. Restore tested | CS-D3, D5, D8 | Restore evidence missing |
 | S-REQ-004 | Capacity, performance and cost | Workload profile and allocation TBD | CS-D4, D9 | Benchmark missing |
-| S-REQ-005 | Install, upgrade and removal | Upgrade and removal runbooks agreed | CS-D6 | Runbooks missing |
+| S-REQ-005 | Install, upgrade and removal | Upgrade and removal runbooks agreed | CS-D6 | Candidate [operations runbook](../../runbooks/container-storage-operations.md) exists (untested). Upgrade and removal procedures unverified |
 | S-REQ-006 | Implementation and control traceability | Tested revision recorded | CS-D6 | Deployment controls unverified |
 
 | Source ID | Source | Verification status |
@@ -805,7 +805,7 @@ or risk acceptance exists.
 | Pattern and readiness | Design parts used | Requirement IDs | Dependencies and gap |
 | --- | --- | --- | --- |
 | [Private AKS](../../patterns/containers/private-aks.md) | Cluster hosting the extension | S-REQ-001 | Persistent storage is not designed in that pattern |
-| `data-containerstorage-standard`, guidance in the [pattern catalogue](../../pattern-catalogue.md). [Candidate pattern](../../patterns/data/containerstorage-standard.md), untested | All of [platform design](#platform-design) | S-REQ-001–006 | Engineering owner to define |
+| `data-containerstorage-standard`, guidance in the [pattern catalogue](../../pattern-catalogue.md). [Candidate pattern](../../patterns/data/containerstorage-standard.md), untested | Scoped installer and optional NVMe scratch profile | S-REQ-001–006 | Candidate module, example and mock tests exist. Durable SAN profile, policy controls and Azure proof remain open |
 
 ## Well-Architected Framework and evidence
 
@@ -872,7 +872,7 @@ Owners retain results with the reviewed revision. No new assignment, exception o
 
 ## Current candidate delivery scope
 
-The current [pattern](../../patterns/data/containerstorage-standard.md), [module](../../../infra/terraform/modules/data/container-storage/README.md), [example](../../../infra/terraform/examples/container-storage/README.md) and [runbook](../../runbooks/container-storage-operations.md) are scoped candidates. An installer on existing AKS, optionally a private Linux NVMe pool and rendered disposable workload. Kubernetes submission and external-checkpoint recovery remain separate. No durable SAN profile is supplied.
+The current [pattern](../../patterns/data/containerstorage-standard.md), [module](../../../infra/terraform/modules/data/container-storage/README.md), [example](../../../infra/terraform/examples/container-storage/README.md) and [runbook](../../runbooks/container-storage-operations.md) are scoped candidates. They cover the installer on existing AKS, optionally a private Linux NVMe pool, and a rendered disposable workload. Kubernetes submission and external-checkpoint recovery remain separate. No durable SAN profile is supplied.
 
 The named `ACST_STD_006_render_ephemeral_claim` assertion checks planned configuration. It does not establish effective access or recovery in Azure.
 
@@ -918,7 +918,7 @@ Recommended gates, not an agreed governance model.
 | Item ID | Related IDs | Gap or risk | Owner | Status |
 | --- | --- | --- | --- | --- |
 | CS-OPEN-001 | CS-D1, D3 | Supported variants and recovery unverified, including Azure Backup for Elastic SAN support, snapshot export and cluster-loss reattach | Cluster, storage and data owners | Open |
-| CS-OPEN-002 | CS-D6, S-REQ-006 | No deployment, control coverage or upgrade responsibilities. Version compatibility unknown | Engineering and security owners | Open |
+| CS-OPEN-002 | CS-D6, S-REQ-006 | Candidate installer component exists, but durable SAN deployment, policy control coverage and upgrade responsibilities remain unverified. Version compatibility unknown | Engineering and security owners | Open |
 | CS-OPEN-003 | CS-D2, D5, D7 | Build sequence, reclaim behaviour, default class denial and Kubernetes access not tested | Cluster owner | Open |
 | CS-OPEN-004 | CS-T1–T3 | No threat model, GR-002 exception, IMDS control or risk acceptance | Security owner | Open |
 
@@ -934,36 +934,36 @@ Recommended gates, not an agreed governance model.
 - Standards: [AKS](../../standards/aks.md), [Container Storage](../../standards/container-storage.md) and [Elastic SAN](../../standards/elastic-san.md).
 - Selection guide:
   [storage](../../tech-select-guide/technology-selection-guide-storage.md).
-- Guardrails: GR-001, GR-002 and GR-003 above.
+- Guardrails: GR-001 to GR-012 above and in the [coverage register](../../standards/all-resources/coverage.yaml).
 - Service guide and ADR: none for Container Storage.
 
 Microsoft Learn sources, checked 2026-12-08:
 
-- [C-INTRO] — [Azure Container Storage overview](https://learn.microsoft.com/en-us/azure/storage/container-storage/container-storage-introduction)
-- [C-INST] — [Install on AKS](https://learn.microsoft.com/en-us/azure/storage/container-storage/install-container-storage-aks)
-- [C-NVME] — [Use local disks](https://learn.microsoft.com/en-us/azure/storage/container-storage/use-container-storage-with-local-disk)
-- [C-ESAN] — [Use Elastic SAN](https://learn.microsoft.com/en-us/azure/storage/container-storage/use-container-storage-with-elastic-san)
-- [C-SNAP] — [Volume snapshot and restore](https://learn.microsoft.com/en-us/azure/storage/container-storage/volume-snapshot-restore)
-- [C-ENC] — [Configure encryption for Elastic SAN](https://learn.microsoft.com/en-us/azure/storage/container-storage/configure-encryption-for-elastic-san)
-- [C-ZONE] — [Multi-zone redundancy](https://learn.microsoft.com/en-us/azure/storage/container-storage/enable-multi-zone-redundancy)
-- [C-RES] — [Resize volumes](https://learn.microsoft.com/en-us/azure/storage/container-storage/resize-volume)
-- [C-FAQ] — [Frequently asked questions](https://learn.microsoft.com/en-us/azure/storage/container-storage/container-storage-faq)
-- [C-REM] — [Remove Container Storage](https://learn.microsoft.com/en-us/azure/storage/container-storage/remove-container-storage)
-- [C-MON] — [Enable monitoring](https://learn.microsoft.com/en-us/azure/storage/container-storage/enable-monitoring)
-- [V1] — [Version 1 overview](https://learn.microsoft.com/en-us/azure/storage/container-storage/container-storage-introduction-version-1)
-- [V1-REM] — [Remove version 1](https://learn.microsoft.com/en-us/azure/storage/container-storage/remove-container-storage-version-1)
-- [C-AKSB] — [AKS Backup support matrix](https://learn.microsoft.com/en-us/azure/backup/azure-kubernetes-service-cluster-backup-support-matrix)
-- [C-BPN] — [AKS best practices for NVMe storage](https://learn.microsoft.com/en-us/azure/aks/best-practices-storage-nvme)
-- [C-AKSS] — [AKS storage concepts](https://learn.microsoft.com/en-us/azure/aks/concepts-storage)
-- [E-INTRO] — [Elastic SAN introduction](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-introduction)
-- [E-PLAN] — [Plan an Elastic SAN](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-planning)
-- [E-NET] — [Networking concepts](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-networking-concepts)
-- [E-PE] — [Configure private endpoints](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-configure-private-endpoints)
-- [E-DNS] — [Private endpoint DNS zone values](https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns)
-- [E-LIM] — [Scale targets](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-scale-targets)
-- [E-CREATE] — [Create an Elastic SAN](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-create)
-- [E-BP] — [Best practices](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-best-practices)
-- [E-SNAP] — [Snapshots](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-snapshots)
-- [E-MET] — [Metrics](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-metrics)
-- [E-REL] — [Reliability in Elastic SAN](https://learn.microsoft.com/en-us/azure/reliability/reliability-elastic-san)
-- [A-IMDS] — [Block pod access to IMDS (preview)](https://learn.microsoft.com/en-us/azure/aks/imds-restriction)
+- C-INTRO: [Azure Container Storage overview](https://learn.microsoft.com/en-us/azure/storage/container-storage/container-storage-introduction)
+- C-INST: [Install on AKS](https://learn.microsoft.com/en-us/azure/storage/container-storage/install-container-storage-aks)
+- C-NVME: [Use local disks](https://learn.microsoft.com/en-us/azure/storage/container-storage/use-container-storage-with-local-disk)
+- C-ESAN: [Use Elastic SAN](https://learn.microsoft.com/en-us/azure/storage/container-storage/use-container-storage-with-elastic-san)
+- C-SNAP: [Volume snapshot and restore](https://learn.microsoft.com/en-us/azure/storage/container-storage/volume-snapshot-restore)
+- C-ENC: [Configure encryption for Elastic SAN](https://learn.microsoft.com/en-us/azure/storage/container-storage/configure-encryption-for-elastic-san)
+- C-ZONE: [Multi-zone redundancy](https://learn.microsoft.com/en-us/azure/storage/container-storage/enable-multi-zone-redundancy)
+- C-RES: [Resize volumes](https://learn.microsoft.com/en-us/azure/storage/container-storage/resize-volume)
+- C-FAQ: [Frequently asked questions](https://learn.microsoft.com/en-us/azure/storage/container-storage/container-storage-faq)
+- C-REM: [Remove Container Storage](https://learn.microsoft.com/en-us/azure/storage/container-storage/remove-container-storage)
+- C-MON: [Enable monitoring](https://learn.microsoft.com/en-us/azure/storage/container-storage/enable-monitoring)
+- V1: [Version 1 overview](https://learn.microsoft.com/en-us/azure/storage/container-storage/container-storage-introduction-version-1)
+- V1-REM: [Remove version 1](https://learn.microsoft.com/en-us/azure/storage/container-storage/remove-container-storage-version-1)
+- C-AKSB: [AKS Backup support matrix](https://learn.microsoft.com/en-us/azure/backup/azure-kubernetes-service-cluster-backup-support-matrix)
+- C-BPN: [AKS best practices for NVMe storage](https://learn.microsoft.com/en-us/azure/aks/best-practices-storage-nvme)
+- C-AKSS: [AKS storage concepts](https://learn.microsoft.com/en-us/azure/aks/concepts-storage)
+- E-INTRO: [Elastic SAN introduction](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-introduction)
+- E-PLAN: [Plan an Elastic SAN](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-planning)
+- E-NET: [Networking concepts](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-networking-concepts)
+- E-PE: [Configure private endpoints](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-configure-private-endpoints)
+- E-DNS: [Private endpoint DNS zone values](https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns)
+- E-LIM: [Scale targets](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-scale-targets)
+- E-CREATE: [Create an Elastic SAN](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-create)
+- E-BP: [Best practices](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-best-practices)
+- E-SNAP: [Snapshots](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-snapshots)
+- E-MET: [Metrics](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-metrics)
+- E-REL: [Reliability in Elastic SAN](https://learn.microsoft.com/en-us/azure/reliability/reliability-elastic-san)
+- A-IMDS: [Block pod access to IMDS (preview)](https://learn.microsoft.com/en-us/azure/aks/imds-restriction)

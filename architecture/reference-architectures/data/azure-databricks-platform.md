@@ -97,7 +97,7 @@ requirements. Decisions DB-D1–D5 are local recommendations, not ADRs
 | S-REQ-003 | DB-D3: deletion, zone and region failure, recovery. DB-T2. | RPO, RTO and rebuild test unverified. Data and service owners. |
 | S-REQ-004 | DB-D4: capacity, limits and cost. | Workload profile and benchmark absent. Platform and finance. |
 | S-REQ-005 | DB-D4 and operating model. | Runbooks, alerts and support unverified. Operations. |
-| S-REQ-006 | Deployment and guardrails. | No implementation or control evidence. Engineering and security. |
+| S-REQ-006 | Deployment and guardrails. | Candidate pattern (`databricks-standard.md`), module, example and mock tests exist. No Azure proof or automated policy controls. Engineering and security. |
 
 ## Data loss, irreversible choices and replacement
 
@@ -894,7 +894,7 @@ with no reviewer acceptance.
 | ID | Gap and action | Owner |
 | --- | --- | --- |
 | DB-OPEN-001 | Choose the DB-D5 workspace and catalog options and name administrator holders. | Platform and security owners |
-| DB-OPEN-002 | Identify a pattern, deployment root and controls, including module version, provider argument support, built-in Azure Policy definitions, setup tools and bootstrap roles. | Engineering and policy owners |
+| DB-OPEN-002 | Candidate workspace pattern (`databricks-standard.md`), module, example and mock tests exist. Verify provider argument support, built-in Azure Policy definitions, automated controls, setup tools and bootstrap roles in Azure. | Engineering and policy owners |
 | DB-OPEN-003 | Test inbound and compute plane Private Link, private DNS resolution, serverless network controls and the workspace storage firewall. Verify IP access controls, minimum TLS version, key loss behaviour and resource lock compatibility. | Network, security and evidence verifier |
 | DB-OPEN-004 | Verify region and feature availability, control plane placement, SLA percentage, prices, the bill effect of the tier upgrade and the secure cluster connectivity date. | Platform and evidence verifier |
 | DB-OPEN-005 | Design and verify data, metadata and workspace recovery. | Data and platform owners |

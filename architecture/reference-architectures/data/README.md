@@ -26,4 +26,7 @@ Use the [storage and cache review](../../../docs/architecture/storage-review.md)
 
 The SQL design includes Managed Instance and the Hyperscale exception; the
 PostgreSQL design covers Flexible Server, with elastic clusters as assessment only.
-Variant support and product behaviour remain unverified.
+Apart from the limited Australia East PostgreSQL Flexible Server test runs
+([11 December 2026](../../../infra/tests/azure/postgresql-flexible-server/evidence-2026-12-11.md)
+and [12 December 2026](../../../infra/tests/azure/postgresql-flexible-server/evidence-2026-12-12-diagnostics.md)),
+variant support and product behaviour across these designs remain unverified in Azure.

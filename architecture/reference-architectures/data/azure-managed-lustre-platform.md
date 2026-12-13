@@ -115,8 +115,8 @@ Not designed. Priority and dates are TBD. None is a commitment.
 
 | Backlog item | Related IDs | Owner |
 | --- | --- | --- |
-| Terraform component, deployment root and controls | ML-OPEN-002 | Engineering role, TBD |
-| Requirements register entry | ML-OPEN-003 | Architecture role, TBD |
+| Policy controls and remaining profiles (candidate scratch-file-system module exists) | ML-OPEN-002 | Engineering role, TBD |
+| Targets and owner assignments (standard and resource-coverage entries exist) | ML-OPEN-003 | Architecture role, TBD |
 | Threat model, including client authentication | ML-REQ-002, ML-OPEN-004 | Security role, TBD |
 | Export, delete and rebuild exercise | ML-REQ-003, ML-OPEN-005 | Operations role, TBD |
 | Key rotation tests | ML-REQ-002, ML-OPEN-007 | Security role, TBD |
@@ -656,7 +656,7 @@ model or risk acceptance exists.
 | [Private Key Vault](../../patterns/security/private-key-vault.md) | [Encryption](#encryption-and-guardrail-exceptions) | ML-REQ-002 | Cannot be used unchanged: public access |
 | [Private AKS](../../patterns/containers/private-aks.md) | [Clients and AKS](#clients-and-aks) | ML-REQ-001 | CSI driver and connectivity not mapped |
 | [Central monitoring](../../patterns/management/central-monitoring.md) | [Monitoring](#maintenance-monitoring-and-cost) | ML-REQ-005 | Lustre alerts not mapped |
-| [Scratch file-system pattern](../../patterns/data/lustre-managed.md), guidance | File system, Blob integration, recovery | ML-REQ-001 to 006 | Engineering owner to define |
+| [Scratch file-system pattern](../../patterns/data/lustre-managed.md), guidance | Single-zone root-squashed scratch file system (no integrated Blob import or export) | ML-REQ-001 to 006 | Candidate module, example and mock tests exist. Integrated Blob import/export, policy controls and Azure proof remain open |
 
 Apply the Managed Lustre standard alongside the standards for its dependencies,
 including [Virtual Network](../../standards/virtual-network.md),
@@ -786,7 +786,7 @@ Owners retain results with the reviewed revision. No new assignment, exception o
 
 ## Current candidate delivery scope
 
-The current [pattern](../../patterns/data/lustre-managed.md), [module](../../../infra/terraform/modules/data/managed-lustre/README.md), [example](../../../infra/terraform/examples/managed-lustre/README.md) and [runbook](../../runbooks/managed-lustre-operations.md) are scoped candidates. A single-zone, root-squashed scratch file system with external staging and checkpoints. It configures no integrated Blob import or export.
+The current [pattern](../../patterns/data/lustre-managed.md), [module](../../../infra/terraform/modules/data/managed-lustre/README.md), [example](../../../infra/terraform/examples/managed-lustre/README.md) and [runbook](../../runbooks/managed-lustre-operations.md) are scoped candidates. They create a single-zone, root-squashed scratch file system with external staging and checkpoints, and configure no integrated Blob import or export.
 
 The named `AMLFS_STD_004_squash_every_root` assertion checks planned configuration. It does not establish effective access or recovery in Azure.
 
@@ -829,7 +829,7 @@ Recommended gates, not an agreed governance model.
 | --- | --- | --- | --- | --- |
 | ML-OPEN-001 | ML-REQ-001, 003 | Client, data lifecycle and recovery behaviour sourced but not tested. Selected standard claim records exist. Full RA source verification remains incomplete | Compute and data owners | Open |
 | ML-OPEN-002 | ML-REQ-006 | Candidate component exists. Controls and live outcomes remain partial | Engineering and security owners | Open |
-| ML-OPEN-003 | ML-REQ-001 to 006 | Targets, owners and register entry missing | Architecture and repository owners | Open |
+| ML-OPEN-003 | ML-REQ-001 to 006 | Targets and named owners missing (service standard and resource-coverage entries exist) | Architecture and repository owners | Open |
 | ML-OPEN-004 | ML-T1 to T5 | Client authentication unverified. No threat model or approved exceptions | Security and evidence-verifier roles | Open |
 | ML-OPEN-005 | ML-REQ-003 | No export or rebuild exercise. Zone behaviour unverified | Operations owner | Open |
 | ML-OPEN-006 | ML-REQ-001, 003 | Dynamic provisioning deletion behaviour: answered by [DYN], not tested | Container platform and evidence-verifier roles | Closed |
@@ -848,7 +848,8 @@ checked.
   [Azure Files](azure-files-platform.md),
   [NetApp Files](azure-netapp-files-platform.md),
   [shared baseline](selection-platform-common.md).
-- Patterns: [virtual network](../../patterns/networking/virtual-network.md),
+- Patterns: [Managed Lustre](../../patterns/data/lustre-managed.md),
+  [virtual network](../../patterns/networking/virtual-network.md),
   [Private Link](../../patterns/networking/privatelink-standard.md),
   [Blob Storage](../../patterns/data/blob-standard.md),
   [private Key Vault](../../patterns/security/private-key-vault.md),
@@ -856,31 +857,32 @@ checked.
   [central monitoring](../../patterns/management/central-monitoring.md).
 - Selection guide:
   [storage](../../tech-select-guide/technology-selection-guide-storage.md).
-- Guardrails: GR-001, GR-002 and GR-003 above.
-- Resource standards: [Virtual Network](../../standards/virtual-network.md),
+- Guardrails: GR-001 to GR-012 above and in the [coverage register](../../standards/all-resources/coverage.yaml).
+- Resource standards: [Managed Lustre](../../standards/managed-lustre.md),
+  [Virtual Network](../../standards/virtual-network.md),
   [Blob Storage](../../standards/blob-storage.md),
   [Key Vault](../../standards/key-vault.md), [AKS](../../standards/aks.md).
 - Service guide: none identified in this repository.
 
 Microsoft Learn sources, checked 2026-12-08:
 
-- [OV] — [Overview](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/amlfs-overview)
-- [CREATE] — [Create a file system](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/create-file-system-portal)
-- [PRE] — [Prerequisites](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/amlfs-prerequisites)
-- [BLOB] — [Blob integration](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/blob-integration)
-- [IMP] — [Import data](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/import-data)
-- [EXP] — [Export data](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/export-data)
-- [NSG] — [Configure a network security group](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/configure-network-security-group)
-- [MONL] — [Monitor a file system](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/monitor-file-system)
-- [XPND] — [Expand a file system](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/expand-file-system-portal)
-- [CONN] — [Connect clients](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/connect-clients)
-- [CLI] — [Install the client](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/client-install)
-- [PLAN] — [Plan client installation](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/client-install-plan)
-- [CSI] — [CSI driver for Kubernetes](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/use-csi-driver-kubernetes)
-- [DYN] — [CSI driver dynamic provisioning](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/use-container-storage-interface-driver-dynamic-provisioning)
-- [CMK] — [Customer-managed keys](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/customer-managed-encryption-keys)
-- [VENC] — [Virtual network encryption](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/vnet-encryption)
-- [SQUASH] — [Root squash](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/root-squash-configure-settings)
-- [REGION] — [Region recovery](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/amlfs-region-recovery)
-- [TF] — [Terraform quickstart](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/create-aml-file-system-terraform)
-- [WAFIX] — [Well-Architected service guide index](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/)
+- OV: [Overview](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/amlfs-overview)
+- CREATE: [Create a file system](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/create-file-system-portal)
+- PRE: [Prerequisites](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/amlfs-prerequisites)
+- BLOB: [Blob integration](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/blob-integration)
+- IMP: [Import data](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/import-data)
+- EXP: [Export data](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/export-data)
+- NSG: [Configure a network security group](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/configure-network-security-group)
+- MONL: [Monitor a file system](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/monitor-file-system)
+- XPND: [Expand a file system](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/expand-file-system-portal)
+- CONN: [Connect clients](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/connect-clients)
+- CLI: [Install the client](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/client-install)
+- PLAN: [Plan client installation](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/client-install-plan)
+- CSI: [CSI driver for Kubernetes](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/use-csi-driver-kubernetes)
+- DYN: [CSI driver dynamic provisioning](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/use-container-storage-interface-driver-dynamic-provisioning)
+- CMK: [Customer-managed keys](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/customer-managed-encryption-keys)
+- VENC: [Virtual network encryption](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/vnet-encryption)
+- SQUASH: [Root squash](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/root-squash-configure-settings)
+- REGION: [Region recovery](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/amlfs-region-recovery)
+- TF: [Terraform quickstart](https://learn.microsoft.com/en-us/azure/azure-managed-lustre/create-aml-file-system-terraform)
+- WAFIX: [Well-Architected service guide index](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/)

@@ -407,6 +407,7 @@ definitions. No assignment or live enforcement is assumed.
 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | Public network access disabled | Check DNS from every client network, endpoint approval, bypass settings and denial over the public path. |
 | [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | HTTPS required and minimum TLS 1.2 | Verify the client's negotiated protocol, encryption requirements and identity. |
 | [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Four required tags on account and endpoint | Check values against the agreed catalogue and reconcile actual usage. |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) | Shared Key and anonymous blob access disabled at the account (BLOB-STD-002) | Check container access, Microsoft Entra data roles and delegated tokens separately. AzAPI accounts are not matched. |
 
 ## Requirement inheritance
 
