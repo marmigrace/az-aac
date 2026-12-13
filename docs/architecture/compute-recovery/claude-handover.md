@@ -112,7 +112,7 @@ Root `container-instances`. See the [job runbook](../../../architecture/runbooks
   A non-empty string cannot establish approval.
 - Confirm the AzureRM path for managed identity with a private group. Require an approved registry variant with trusted services and a separate private endpoint subnet.
   Keep the current registry unchanged. Verify delegation, private DNS, outbound NAT, denied ingress including private TCP 443 and no listener or mounted volume.
-- Require group lifecycle access, subnet join and identity assignment. Grant the user-assigned identity repository-conditioned read for attribute-based access control, or legacy `AcrPull` where appropriate.
+- Require group lifecycle access, subnet join and identity assignment. Verify that the access owner already granted the user-assigned identity repository-conditioned read or legacy `AcrPull` as appropriate. Stop if access is missing.
   Test an unrelated repository for a conditioned grant. For registry-wide pull rights, test an ungranted registry.
 - Scan and pull a fresh Linux x64 digest. Capture group events, exit codes, outbound source, negotiated TLS, peak usage and completion alert.
   Test success, failure, an explicit restart and recreation. Reconcile a single durable result even if attempts repeat.
@@ -148,7 +148,7 @@ Require separate authority to enable protection and restore.
 1. Obtain the recovery owner's decision on the eligible source, allowed region and distinct zones, target capacity and group, vault, cache and independent protection.
    Confirm the loss scenario, residency, subnet mappings, isolated network, encryption, change rate, time targets and cost.
    Resolve the storage soft-delete conflict and any trusted service or identity exception before building. Do not repurpose the Backup fixture.
-2. Assign separate replication, test, commit and return authority. Verify agent support, health and point age first.
+2. Verify separate authority for replication, testing, commit and return. Stop if any required approval is missing. Verify agent support, health and point age first.
    Require an isolated test failover, restore and verify host encryption before use, then test clients and reconcile data.
 3. Clean up the exercise and verify replica health and costs. A drill cannot prove real commit, reverse protection or failback.
    Withhold traffic changes until separately approved. If the original data is missing or corrupt, stop and redesign the return.

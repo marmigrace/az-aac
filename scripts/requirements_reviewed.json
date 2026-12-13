@@ -1,4 +1,129 @@
 {
+  "architecture/patterns/ai/foundry-standard.md": {
+    "FND-STD-001": "c39f5e89f70e",
+    "FND-STD-002": "9709a3e13aea",
+    "FND-STD-003": "b0a0d551282e",
+    "FND-STD-004": "ac886238454b",
+    "FND-STD-005": "d4cd6d097c3c",
+    "FND-STD-006": "b447dfe9b38a",
+    "FND-STD-007": "2cbe22ddae25",
+    "FND-STD-008": "6dc71579f4e0",
+    "FND-STD-009": "1a089c988d4f",
+    "FND-STD-010": "9aaeed3f8d94",
+    "FND-STD-011": "4efc76c5c710",
+    "FND-STD-012": "9d1044ed8cde"
+  },
+  "architecture/patterns/ai/gateway-standard.md": {
+    "AIG-STD-001": "7a6ab5c4370f",
+    "AIG-STD-002": "ac22d048b0bd",
+    "AIG-STD-003": "3ae19a0628f2",
+    "AIG-STD-004": "fbb05aefa1de",
+    "AIG-STD-005": "7dcbd8717a41",
+    "AIG-STD-006": "d6192fe06e9c",
+    "AIG-STD-007": "1ab140f0637e",
+    "AIG-STD-008": "6ba968896c7f",
+    "AIG-STD-009": "d7c9de11fb97",
+    "AIG-STD-010": "062b5f24d9ac",
+    "AIG-STD-011": "7f776df1844b",
+    "AIG-STD-012": "eae561a066f8"
+  },
+  "architecture/patterns/ai/search-standard.md": {
+    "SEA-STD-001": "5ae99e805ade",
+    "SEA-STD-002": "da06bf4d4081",
+    "SEA-STD-003": "94e9a26505cd",
+    "SEA-STD-004": "b38b013595b3",
+    "SEA-STD-005": "043a326c8781",
+    "SEA-STD-006": "bf739efc442e",
+    "SEA-STD-007": "14e1132bf154",
+    "SEA-STD-008": "775e34a50f5c",
+    "SEA-STD-009": "9f97cf923060",
+    "SEA-STD-010": "9bab2294bac1",
+    "SEA-STD-011": "6db5a9c7f099",
+    "SEA-STD-012": "ff468d933303",
+    "SEA-STD-013": "f5b9c56e960a"
+  },
+  "architecture/patterns/compute/compute-vm-standard.md": {
+    "VM-STD-001": "b695e0262ff0",
+    "VM-STD-002": "b5580b61fd4f",
+    "VM-STD-003": "96c3b8db95a2",
+    "VM-STD-004": "09afe86276a8",
+    "VM-STD-005": "81c05fcf73b9",
+    "VM-STD-006": "4ad9b085e0ef",
+    "VM-STD-007": "80193f471ee1",
+    "VM-STD-008": "592f00d4de4a",
+    "VM-STD-009": "5d99c6a22909",
+    "VM-STD-010": "7dad2c7888f7",
+    "VM-STD-011": "a2b63cdfd220",
+    "VM-STD-012": "974f5387ce0b",
+    "VM-STD-013": "53847b59adf8",
+    "VM-STD-014": "e02920190d93",
+    "VM-STD-015": "89bd3a029301",
+    "VM-STD-016": "ea8e0942e546"
+  },
+  "architecture/patterns/compute/compute-vmss-standard.md": {
+    "VMSS-STD-001": "bbe9edbea4bc",
+    "VMSS-STD-002": "fc77a7f62445",
+    "VMSS-STD-003": "cdf0428099fc",
+    "VMSS-STD-004": "075efc852e71",
+    "VMSS-STD-005": "b6690fede21c",
+    "VMSS-STD-006": "17b79972734a",
+    "VMSS-STD-007": "ab39af270c46",
+    "VMSS-STD-008": "93fef48cea9c",
+    "VMSS-STD-009": "d7cd9be97859",
+    "VMSS-STD-010": "150a3d7628b8",
+    "VMSS-STD-011": "bdf68074fe01",
+    "VMSS-STD-012": "65a48c6030a8",
+    "VMSS-STD-013": "7ee04971e2b1",
+    "VMSS-STD-014": "8ead40c74f9d",
+    "VMSS-STD-015": "afded93a1c70"
+  },
+  "architecture/patterns/compute/virtualdesktop-standard.md": {
+    "AVD-STD-001": "b58255e4fd1a",
+    "AVD-STD-002": "cddaabb6ce52",
+    "AVD-STD-003": "3bf980327dbe",
+    "AVD-STD-004": "d883b5cd9e65",
+    "AVD-STD-005": "f232d800166e",
+    "AVD-STD-006": "19e69f0c48cf",
+    "AVD-STD-007": "18ba2ac9001a",
+    "AVD-STD-008": "7dd991c77b8a",
+    "AVD-STD-009": "c673c5a255c6",
+    "AVD-STD-010": "d91d60f6b5f7",
+    "AVD-STD-011": "a13503f146a0",
+    "AVD-STD-012": "ddc9b11978a0"
+  },
+  "architecture/patterns/containers/containerapps-standard.md": {
+    "CONTAINERAPPS-STD-001": "b73a7a3f6133",
+    "CONTAINERAPPS-STD-002": "05ba9cffa075",
+    "CONTAINERAPPS-STD-003": "89eabb661ac6",
+    "CONTAINERAPPS-STD-005": "3e96a77a6918",
+    "CONTAINERAPPS-STD-006": "46d2be9a4fab",
+    "CONTAINERAPPS-STD-008": "610a51c25b36",
+    "CONTAINERAPPS-STD-009": "c526401d82eb",
+    "CONTAINERAPPS-STD-010": "d047a6ce58ea",
+    "CONTAINERAPPS-STD-011": "a2a53b686899",
+    "CONTAINERAPPS-STD-012": "d7aaebaae2a3",
+    "CONTAINERAPPS-STD-013": "a9b9a88ec22d",
+    "CONTAINERAPPS-STD-014": "e17c9879eb36"
+  },
+  "architecture/patterns/containers/containers-containerinstances-standard.md": {
+    "ACI-STD-001": "4cf9c342193a",
+    "ACI-STD-002": "33f993988fc6",
+    "ACI-STD-003": "0329628b5833",
+    "ACI-STD-004": "f8d2324e00e6",
+    "ACI-STD-005": "7d73f24c74f3",
+    "ACI-STD-006": "c8d0d3db93aa",
+    "ACI-STD-007": "aa1301fabc57",
+    "ACI-STD-008": "7670a04eff5d",
+    "ACI-STD-009": "122a00792cd4",
+    "ACI-STD-010": "00d3b0e89942",
+    "ACI-STD-011": "03547f71c43c",
+    "ACI-STD-012": "6d5656492f28",
+    "ACI-STD-013": "df7470e6ca7c",
+    "ACI-STD-014": "bce135926d1e",
+    "ACI-STD-015": "0a1aae55dbd6",
+    "ACI-STD-016": "e9ff55f0a9cd",
+    "ACI-STD-017": "e60ea43d4879"
+  },
   "architecture/patterns/containers/private-acr.md": {
     "ACR-REQ-001": "e548febbd1ca",
     "ACR-REQ-003": "1fe12d9e985c",
@@ -40,6 +165,20 @@
     "AKS-STD-010": "58669aa0d62d",
     "AKS-STD-011": "120a97a77b11"
   },
+  "architecture/patterns/data/azuresql-standard.md": {
+    "SQL-STD-001": "e2dca80acb85",
+    "SQL-STD-003": "7f3abf851c9e",
+    "SQL-STD-004": "ee212a4ff7a2",
+    "SQL-STD-005": "9f04598329c4",
+    "SQL-STD-006": "aebbff988a13",
+    "SQL-STD-007": "ccc9ebb258ed",
+    "SQL-STD-008": "0ca641258801",
+    "SQL-STD-009": "55fa2d32a9ef",
+    "SQL-STD-010": "68a5a953739b",
+    "SQL-STD-011": "4e32e61a912d",
+    "SQL-STD-012": "a99b610703d2",
+    "SQL-STD-013": "7b67953d0ef2"
+  },
   "architecture/patterns/data/blob-standard.md": {
     "BLOB-STD-001": "4c09a04f47a4",
     "BLOB-STD-002": "cff7d8a877fa",
@@ -53,6 +192,27 @@
     "BLOB-STD-010": "cff1a6e7b1b2",
     "BLOB-STD-011": "8d7ffa488228"
   },
+  "architecture/patterns/data/files-standard.md": {
+    "AFS-STD-001": "d04561b5644c",
+    "AFS-STD-002": "4ac6b368697e",
+    "AFS-STD-003": "a63388882df1",
+    "AFS-STD-004": "2778b9164531",
+    "AFS-STD-005": "8c7713acffb1",
+    "AFS-STD-006": "03a32840b790",
+    "AFS-STD-007": "32fd2341708f",
+    "AFS-STD-008": "8f45f83c60e2",
+    "AFS-STD-009": "a39410bf2eeb",
+    "AFS-STD-010": "d76f55a6b97e",
+    "AFS-STD-011": "019123e9bc62",
+    "AFS-STD-012": "fa83e2524e72",
+    "AFS-STD-013": "dc7bb863c9bd",
+    "AFS-STD-014": "e2f289d4866d",
+    "AFS-STD-015": "1f52d47438cc",
+    "AFS-STD-016": "5d163cf5a9db",
+    "AFS-STD-017": "702cbd57608d",
+    "AFS-STD-018": "0c4e7caa1687",
+    "AFS-STD-019": "47c625f55870"
+  },
   "architecture/patterns/data/private-postgresql-flexible-server.md": {
     "PG-STD-001": "08f9bde1359a",
     "PG-STD-002": "747f3e1994a9",
@@ -65,6 +225,20 @@
     "PG-STD-009": "7d0b22d110fb",
     "PG-STD-010": "d9acfba0c75b",
     "PG-STD-011": "92211951da00"
+  },
+  "architecture/patterns/integration/apim-standard.md": {
+    "APIM-STD-001": "94da6e514a1e",
+    "APIM-STD-002": "65a663ca589c",
+    "APIM-STD-003": "2c0e294e6ef0",
+    "APIM-STD-004": "005dc22496de",
+    "APIM-STD-005": "d28db575b086",
+    "APIM-STD-006": "30dcc3b0411a",
+    "APIM-STD-007": "c4bec2108d3d",
+    "APIM-STD-008": "e6714ae122e6",
+    "APIM-STD-009": "912b53a767d6",
+    "APIM-STD-010": "9ecfcf9ce6bc",
+    "APIM-STD-011": "a4a9cce7f5a0",
+    "APIM-STD-012": "782312de6cc0"
   },
   "architecture/patterns/integration/event-grid-event-distribution.md": {
     "EG-STD-001": "ddc61c697c2c",
@@ -126,6 +300,44 @@
     "AZMON-STD-022": "037ac0fc91da",
     "AZMON-STD-023": "65400fc8510c"
   },
+  "architecture/patterns/management/management-backup-standard.md": {
+    "BAK-STD-001": "c5c3a480c2a4",
+    "BAK-STD-002": "a42e51ff6dd2",
+    "BAK-STD-003": "2f0f01f9652b",
+    "BAK-STD-004": "0d7ab8d94136",
+    "BAK-STD-005": "14641dcdf9f9",
+    "BAK-STD-006": "bf04a9fe59eb",
+    "BAK-STD-007": "2fd135d8d6f8",
+    "BAK-STD-008": "410d7ca92769",
+    "BAK-STD-009": "8c37dde8ba12",
+    "BAK-STD-010": "b51037f53f46",
+    "BAK-STD-011": "7be5715cb377",
+    "BAK-STD-012": "4f5027ad7549",
+    "BAK-STD-013": "87ec2f28ece3",
+    "BAK-STD-014": "baa15204fa43",
+    "BAK-STD-015": "62668f8ba653",
+    "BAK-STD-016": "76ac8b3415c0",
+    "BAK-STD-017": "f77ff63fba5b",
+    "BAK-STD-018": "d33fd53c60b1"
+  },
+  "architecture/patterns/management/management-siterecovery-standard.md": {
+    "ASR-STD-001": "e7a974aa1a4e",
+    "ASR-STD-002": "c4922194205a",
+    "ASR-STD-003": "8c95ce006a31",
+    "ASR-STD-004": "0adda7e45110",
+    "ASR-STD-005": "e9ea5630d2a7",
+    "ASR-STD-006": "96724e9d2eb9",
+    "ASR-STD-007": "5d3a361c2985",
+    "ASR-STD-008": "bad76daa39f8",
+    "ASR-STD-009": "25ce08e36544",
+    "ASR-STD-010": "ea067693cf85",
+    "ASR-STD-011": "5d853f8db80c",
+    "ASR-STD-012": "8241c979b986",
+    "ASR-STD-013": "3bde9fcef389",
+    "ASR-STD-014": "fb6feb8ee53b",
+    "ASR-STD-015": "75e805a1f92e",
+    "ASR-STD-016": "213106e240bc"
+  },
   "architecture/patterns/management/private-log-analytics-workspace.md": {
     "LAW-STD-001": "a18e42b01a64",
     "LAW-STD-002": "a6da888e0cb9",
@@ -155,6 +367,23 @@
     "LAW-STD-026": "4139736675a7",
     "LAW-STD-027": "c9641d3979ec",
     "LAW-STD-028": "1129f6c51c36"
+  },
+  "architecture/patterns/networking/edge-global.md": {
+    "EDGE-STD-001": "821c57215711",
+    "EDGE-STD-002": "7c4862c2660d",
+    "EDGE-STD-003": "a88022e592c5",
+    "EDGE-STD-004": "79d6227a5324",
+    "EDGE-STD-005": "af63eb458d67",
+    "EDGE-STD-006": "79a7f1937fa2",
+    "EDGE-STD-007": "71206d459eb2",
+    "EDGE-STD-008": "3d456221363b",
+    "EDGE-STD-009": "0cc2fc8e2098",
+    "EDGE-STD-010": "ef30c1f728fe",
+    "EDGE-STD-011": "315f9c417f40",
+    "EDGE-STD-012": "a2eba9f2e0ab",
+    "EDGE-STD-013": "c5afee4d5ce0",
+    "EDGE-STD-014": "983df8c52d74",
+    "EDGE-STD-015": "321c8fb86b1c"
   },
   "architecture/patterns/networking/firewall-standard.md": {
     "NSI-STD-001": "6c4f8ee7b95c",
@@ -210,6 +439,23 @@
     "HUB-STD-032": "e4d18eab693c",
     "HUB-STD-033": "2099da2c6a48",
     "HUB-STD-034": "c63d85b22041"
+  },
+  "architecture/patterns/networking/hybrid-standard.md": {
+    "HYC-STD-001": "4619230f59ad",
+    "HYC-STD-002": "4aa97aededcf",
+    "HYC-STD-003": "2b93c5e9b6d0",
+    "HYC-STD-004": "c39c0d80b907",
+    "HYC-STD-005": "21234cefc22c",
+    "HYC-STD-006": "612145fcc7ce",
+    "HYC-STD-007": "5b8cea661520",
+    "HYC-STD-008": "d4bfdca6bd41",
+    "HYC-STD-009": "76a39e309b36",
+    "HYC-STD-010": "ea7451230e1a",
+    "HYC-STD-011": "1532f90a4af2",
+    "HYC-STD-012": "f0ac714a7fbf",
+    "HYC-STD-013": "56e6aee71b9c",
+    "HYC-STD-014": "bbccae0ac196",
+    "HYC-STD-015": "d364f89fc6dd"
   },
   "architecture/patterns/networking/privatelink-standard.md": {
     "PSC-STD-001": "51a3b984bc50",
@@ -319,6 +565,35 @@
     "ACR-STD-007": "1d53b8b2a77c",
     "ACR-STD-009": "90c65be16348"
   },
+  "architecture/runbooks/ai-gateway.md": {
+    "AIG-STD-001": "7a6ab5c4370f",
+    "AIG-STD-002": "ac22d048b0bd",
+    "AIG-STD-003": "3ae19a0628f2",
+    "AIG-STD-004": "fbb05aefa1de",
+    "AIG-STD-005": "7dcbd8717a41",
+    "AIG-STD-006": "d6192fe06e9c",
+    "AIG-STD-007": "1ab140f0637e",
+    "AIG-STD-008": "6ba968896c7f",
+    "AIG-STD-009": "d7c9de11fb97",
+    "AIG-STD-010": "062b5f24d9ac",
+    "AIG-STD-011": "7f776df1844b",
+    "AIG-STD-012": "eae561a066f8"
+  },
+  "architecture/runbooks/ai-search.md": {
+    "SEA-STD-001": "5ae99e805ade",
+    "SEA-STD-002": "da06bf4d4081",
+    "SEA-STD-003": "94e9a26505cd",
+    "SEA-STD-004": "b38b013595b3",
+    "SEA-STD-005": "043a326c8781",
+    "SEA-STD-006": "bf739efc442e",
+    "SEA-STD-007": "14e1132bf154",
+    "SEA-STD-008": "775e34a50f5c",
+    "SEA-STD-009": "9f97cf923060",
+    "SEA-STD-010": "9bab2294bac1",
+    "SEA-STD-011": "6db5a9c7f099",
+    "SEA-STD-012": "ff468d933303",
+    "SEA-STD-013": "f5b9c56e960a"
+  },
   "architecture/runbooks/aks.md": {
     "AKS-STD-001": "67eef86cd7d1",
     "AKS-STD-002": "935a78256022",
@@ -331,6 +606,41 @@
     "AKS-STD-009": "7637175a7e16",
     "AKS-STD-010": "58669aa0d62d",
     "AKS-STD-011": "120a97a77b11"
+  },
+  "architecture/runbooks/api-management.md": {
+    "APIM-STD-001": "94da6e514a1e",
+    "APIM-STD-002": "65a663ca589c",
+    "APIM-STD-003": "2c0e294e6ef0",
+    "APIM-STD-004": "005dc22496de",
+    "APIM-STD-005": "d28db575b086",
+    "APIM-STD-006": "30dcc3b0411a",
+    "APIM-STD-007": "c4bec2108d3d",
+    "APIM-STD-008": "e6714ae122e6",
+    "APIM-STD-009": "912b53a767d6",
+    "APIM-STD-010": "9ecfcf9ce6bc",
+    "APIM-STD-011": "a4a9cce7f5a0",
+    "APIM-STD-012": "782312de6cc0"
+  },
+  "architecture/runbooks/azure-files.md": {
+    "AFS-STD-001": "d04561b5644c",
+    "AFS-STD-002": "4ac6b368697e",
+    "AFS-STD-003": "a63388882df1",
+    "AFS-STD-004": "2778b9164531",
+    "AFS-STD-005": "8c7713acffb1",
+    "AFS-STD-006": "03a32840b790",
+    "AFS-STD-007": "32fd2341708f",
+    "AFS-STD-008": "8f45f83c60e2",
+    "AFS-STD-009": "a39410bf2eeb",
+    "AFS-STD-010": "d76f55a6b97e",
+    "AFS-STD-011": "019123e9bc62",
+    "AFS-STD-012": "fa83e2524e72",
+    "AFS-STD-013": "dc7bb863c9bd",
+    "AFS-STD-014": "e2f289d4866d",
+    "AFS-STD-015": "1f52d47438cc",
+    "AFS-STD-016": "5d163cf5a9db",
+    "AFS-STD-017": "702cbd57608d",
+    "AFS-STD-018": "0c4e7caa1687",
+    "AFS-STD-019": "47c625f55870"
   },
   "architecture/runbooks/azure-monitor.md": {
     "AZMON-STD-001": "d87438027f93",
@@ -357,12 +667,113 @@
     "AZMON-STD-022": "037ac0fc91da",
     "AZMON-STD-023": "65400fc8510c"
   },
+  "architecture/runbooks/azure-sql.md": {
+    "SQL-STD-001": "e2dca80acb85",
+    "SQL-STD-003": "7f3abf851c9e",
+    "SQL-STD-004": "ee212a4ff7a2",
+    "SQL-STD-005": "9f04598329c4",
+    "SQL-STD-006": "aebbff988a13",
+    "SQL-STD-007": "ccc9ebb258ed",
+    "SQL-STD-008": "0ca641258801",
+    "SQL-STD-009": "55fa2d32a9ef",
+    "SQL-STD-010": "68a5a953739b",
+    "SQL-STD-011": "4e32e61a912d",
+    "SQL-STD-012": "a99b610703d2",
+    "SQL-STD-013": "7b67953d0ef2"
+  },
+  "architecture/runbooks/backup-operations.md": {
+    "BAK-STD-001": "c5c3a480c2a4",
+    "BAK-STD-002": "a42e51ff6dd2",
+    "BAK-STD-003": "2f0f01f9652b",
+    "BAK-STD-004": "0d7ab8d94136",
+    "BAK-STD-005": "14641dcdf9f9",
+    "BAK-STD-006": "bf04a9fe59eb",
+    "BAK-STD-007": "2fd135d8d6f8",
+    "BAK-STD-008": "410d7ca92769",
+    "BAK-STD-009": "8c37dde8ba12",
+    "BAK-STD-010": "b51037f53f46",
+    "BAK-STD-011": "7be5715cb377",
+    "BAK-STD-012": "4f5027ad7549",
+    "BAK-STD-013": "87ec2f28ece3",
+    "BAK-STD-014": "baa15204fa43",
+    "BAK-STD-015": "62668f8ba653",
+    "BAK-STD-016": "76ac8b3415c0",
+    "BAK-STD-017": "f77ff63fba5b",
+    "BAK-STD-018": "d33fd53c60b1"
+  },
+  "architecture/runbooks/container-apps.md": {
+    "CONTAINERAPPS-STD-001": "b73a7a3f6133",
+    "CONTAINERAPPS-STD-002": "05ba9cffa075",
+    "CONTAINERAPPS-STD-003": "89eabb661ac6",
+    "CONTAINERAPPS-STD-005": "3e96a77a6918",
+    "CONTAINERAPPS-STD-006": "46d2be9a4fab",
+    "CONTAINERAPPS-STD-008": "610a51c25b36",
+    "CONTAINERAPPS-STD-009": "c526401d82eb",
+    "CONTAINERAPPS-STD-010": "d047a6ce58ea",
+    "CONTAINERAPPS-STD-011": "a2a53b686899",
+    "CONTAINERAPPS-STD-012": "d7aaebaae2a3",
+    "CONTAINERAPPS-STD-013": "a9b9a88ec22d",
+    "CONTAINERAPPS-STD-014": "e17c9879eb36"
+  },
+  "architecture/runbooks/container-instances-operations.md": {
+    "ACI-STD-001": "4cf9c342193a",
+    "ACI-STD-002": "33f993988fc6",
+    "ACI-STD-003": "0329628b5833",
+    "ACI-STD-004": "f8d2324e00e6",
+    "ACI-STD-005": "7d73f24c74f3",
+    "ACI-STD-006": "c8d0d3db93aa",
+    "ACI-STD-007": "aa1301fabc57",
+    "ACI-STD-008": "7670a04eff5d",
+    "ACI-STD-009": "122a00792cd4",
+    "ACI-STD-010": "00d3b0e89942",
+    "ACI-STD-011": "03547f71c43c",
+    "ACI-STD-012": "6d5656492f28",
+    "ACI-STD-013": "df7470e6ca7c",
+    "ACI-STD-014": "bce135926d1e",
+    "ACI-STD-015": "0a1aae55dbd6",
+    "ACI-STD-016": "e9ff55f0a9cd",
+    "ACI-STD-017": "e60ea43d4879"
+  },
+  "architecture/runbooks/edge-traffic-management.md": {
+    "EDGE-STD-001": "821c57215711",
+    "EDGE-STD-002": "7c4862c2660d",
+    "EDGE-STD-003": "a88022e592c5",
+    "EDGE-STD-004": "79d6227a5324",
+    "EDGE-STD-005": "af63eb458d67",
+    "EDGE-STD-006": "79a7f1937fa2",
+    "EDGE-STD-007": "71206d459eb2",
+    "EDGE-STD-008": "3d456221363b",
+    "EDGE-STD-009": "0cc2fc8e2098",
+    "EDGE-STD-010": "ef30c1f728fe",
+    "EDGE-STD-011": "315f9c417f40",
+    "EDGE-STD-012": "a2eba9f2e0ab",
+    "EDGE-STD-013": "c5afee4d5ce0",
+    "EDGE-STD-014": "983df8c52d74",
+    "EDGE-STD-015": "321c8fb86b1c"
+  },
   "architecture/runbooks/event-hubs.md": {
     "EH-STD-004": "20e5ee6868af",
     "EH-STD-006": "f40b549359d0",
     "EH-STD-009": "d51a47b9fe7d",
     "EH-STD-010": "64292dd7beb7",
     "EH-STD-011": "c943d5efc2d0"
+  },
+  "architecture/runbooks/hybrid-connectivity.md": {
+    "HYC-STD-001": "4619230f59ad",
+    "HYC-STD-002": "4aa97aededcf",
+    "HYC-STD-003": "2b93c5e9b6d0",
+    "HYC-STD-004": "c39c0d80b907",
+    "HYC-STD-005": "21234cefc22c",
+    "HYC-STD-006": "612145fcc7ce",
+    "HYC-STD-007": "5b8cea661520",
+    "HYC-STD-008": "d4bfdca6bd41",
+    "HYC-STD-009": "76a39e309b36",
+    "HYC-STD-010": "ea7451230e1a",
+    "HYC-STD-011": "1532f90a4af2",
+    "HYC-STD-012": "f0ac714a7fbf",
+    "HYC-STD-013": "56e6aee71b9c",
+    "HYC-STD-014": "bbccae0ac196",
+    "HYC-STD-015": "d364f89fc6dd"
   },
   "architecture/runbooks/key-vault.md": {
     "KV-REQ-008": "3f07aabe827b",
@@ -412,6 +823,20 @@
     "MI-STD-016": "dd1d4bfbf27b",
     "MI-STD-019": "7f84ef20a3f4"
   },
+  "architecture/runbooks/microsoft-foundry.md": {
+    "FND-STD-001": "c39f5e89f70e",
+    "FND-STD-002": "9709a3e13aea",
+    "FND-STD-003": "b0a0d551282e",
+    "FND-STD-004": "ac886238454b",
+    "FND-STD-005": "d4cd6d097c3c",
+    "FND-STD-006": "b447dfe9b38a",
+    "FND-STD-007": "2cbe22ddae25",
+    "FND-STD-008": "6dc71579f4e0",
+    "FND-STD-009": "1a089c988d4f",
+    "FND-STD-010": "9aaeed3f8d94",
+    "FND-STD-011": "4efc76c5c710",
+    "FND-STD-012": "9d1044ed8cde"
+  },
   "architecture/runbooks/postgresql.md": {
     "PG-STD-001": "08f9bde1359a",
     "PG-STD-005": "7948a06fcfa7",
@@ -420,6 +845,38 @@
     "PG-STD-009": "7d0b22d110fb",
     "PG-STD-010": "d9acfba0c75b",
     "PG-STD-011": "92211951da00"
+  },
+  "architecture/runbooks/virtual-desktop.md": {
+    "AVD-STD-001": "b58255e4fd1a",
+    "AVD-STD-002": "cddaabb6ce52",
+    "AVD-STD-003": "3bf980327dbe",
+    "AVD-STD-004": "d883b5cd9e65",
+    "AVD-STD-005": "f232d800166e",
+    "AVD-STD-006": "19e69f0c48cf",
+    "AVD-STD-007": "18ba2ac9001a",
+    "AVD-STD-008": "7dd991c77b8a",
+    "AVD-STD-009": "c673c5a255c6",
+    "AVD-STD-010": "d91d60f6b5f7",
+    "AVD-STD-011": "a13503f146a0",
+    "AVD-STD-012": "ddc9b11978a0"
+  },
+  "architecture/runbooks/virtual-machines-operations.md": {
+    "VM-STD-001": "b695e0262ff0",
+    "VM-STD-002": "b5580b61fd4f",
+    "VM-STD-003": "96c3b8db95a2",
+    "VM-STD-004": "09afe86276a8",
+    "VM-STD-005": "81c05fcf73b9",
+    "VM-STD-006": "4ad9b085e0ef",
+    "VM-STD-007": "80193f471ee1",
+    "VM-STD-008": "592f00d4de4a",
+    "VM-STD-009": "5d99c6a22909",
+    "VM-STD-010": "7dad2c7888f7",
+    "VM-STD-011": "a2b63cdfd220",
+    "VM-STD-012": "974f5387ce0b",
+    "VM-STD-013": "53847b59adf8",
+    "VM-STD-014": "e02920190d93",
+    "VM-STD-015": "89bd3a029301",
+    "VM-STD-016": "ea8e0942e546"
   },
   "architecture/runbooks/virtual-network.md": {
     "VNET-REQ-001": "6203bd9b985b",
@@ -443,6 +900,79 @@
     "VNET-STD-004": "c97384f7c1eb",
     "VNET-STD-006": "f530a6cf9a93"
   },
+  "architecture/runbooks/vm-scale-sets-operations.md": {
+    "VMSS-STD-001": "bbe9edbea4bc",
+    "VMSS-STD-002": "fc77a7f62445",
+    "VMSS-STD-003": "cdf0428099fc",
+    "VMSS-STD-004": "075efc852e71",
+    "VMSS-STD-005": "b6690fede21c",
+    "VMSS-STD-006": "17b79972734a",
+    "VMSS-STD-007": "ab39af270c46",
+    "VMSS-STD-008": "93fef48cea9c",
+    "VMSS-STD-009": "d7cd9be97859",
+    "VMSS-STD-010": "150a3d7628b8",
+    "VMSS-STD-011": "bdf68074fe01",
+    "VMSS-STD-012": "65a48c6030a8",
+    "VMSS-STD-013": "7ee04971e2b1",
+    "VMSS-STD-014": "8ead40c74f9d",
+    "VMSS-STD-015": "afded93a1c70"
+  },
+  "infra/terraform/modules/ai/ai-gateway": {
+    "AIG-STD-002": "ac22d048b0bd",
+    "AIG-STD-003": "3ae19a0628f2",
+    "AIG-STD-004": "fbb05aefa1de",
+    "AIG-STD-005": "7dcbd8717a41",
+    "AIG-STD-011": "7f776df1844b"
+  },
+  "infra/terraform/modules/ai/ai-search": {
+    "SEA-STD-001": "5ae99e805ade",
+    "SEA-STD-003": "94e9a26505cd",
+    "SEA-STD-004": "b38b013595b3",
+    "SEA-STD-007": "14e1132bf154"
+  },
+  "infra/terraform/modules/ai/microsoft-foundry": {
+    "FND-STD-001": "c39f5e89f70e",
+    "FND-STD-004": "ac886238454b",
+    "FND-STD-006": "b447dfe9b38a",
+    "FND-STD-010": "9aaeed3f8d94"
+  },
+  "infra/terraform/modules/compute/virtual-desktop": {
+    "AVD-STD-006": "19e69f0c48cf"
+  },
+  "infra/terraform/modules/compute/virtual-machines": {
+    "VM-STD-003": "96c3b8db95a2",
+    "VM-STD-004": "09afe86276a8",
+    "VM-STD-007": "80193f471ee1",
+    "VM-STD-014": "e02920190d93",
+    "VM-STD-016": "ea8e0942e546"
+  },
+  "infra/terraform/modules/compute/vm-scale-sets": {
+    "VMSS-STD-001": "bbe9edbea4bc",
+    "VMSS-STD-003": "cdf0428099fc",
+    "VMSS-STD-006": "17b79972734a",
+    "VMSS-STD-007": "ab39af270c46",
+    "VMSS-STD-009": "d7cd9be97859",
+    "VMSS-STD-010": "150a3d7628b8",
+    "VMSS-STD-015": "afded93a1c70"
+  },
+  "infra/terraform/modules/containers/container-apps": {
+    "CONTAINERAPPS-STD-001": "b73a7a3f6133",
+    "CONTAINERAPPS-STD-002": "05ba9cffa075",
+    "CONTAINERAPPS-STD-003": "89eabb661ac6",
+    "CONTAINERAPPS-STD-005": "3e96a77a6918",
+    "CONTAINERAPPS-STD-008": "610a51c25b36",
+    "CONTAINERAPPS-STD-010": "d047a6ce58ea",
+    "CONTAINERAPPS-STD-011": "a2a53b686899",
+    "CONTAINERAPPS-STD-014": "e17c9879eb36"
+  },
+  "infra/terraform/modules/containers/container-instances": {
+    "ACI-STD-002": "33f993988fc6",
+    "ACI-STD-004": "f8d2324e00e6",
+    "ACI-STD-005": "7d73f24c74f3",
+    "ACI-STD-008": "7670a04eff5d",
+    "ACI-STD-014": "bce135926d1e",
+    "ACI-STD-016": "e9ff55f0a9cd"
+  },
   "infra/terraform/modules/containers/container-registry": {
     "ACR-STD-001": "01fc14e645fc",
     "ACR-STD-003": "205d682ca14c",
@@ -458,6 +988,27 @@
     "AKS-STD-005": "24a069b078d7",
     "AKS-STD-008": "77e2ef0ac526",
     "AKS-STD-009": "7637175a7e16"
+  },
+  "infra/terraform/modules/data/azure-files": {
+    "AFS-STD-001": "d04561b5644c",
+    "AFS-STD-002": "4ac6b368697e",
+    "AFS-STD-004": "2778b9164531",
+    "AFS-STD-006": "03a32840b790",
+    "AFS-STD-008": "8f45f83c60e2",
+    "AFS-STD-009": "a39410bf2eeb",
+    "AFS-STD-016": "5d163cf5a9db",
+    "AFS-STD-019": "47c625f55870"
+  },
+  "infra/terraform/modules/data/azure-sql": {
+    "SQL-STD-001": "e2dca80acb85",
+    "SQL-STD-003": "7f3abf851c9e",
+    "SQL-STD-004": "ee212a4ff7a2",
+    "SQL-STD-005": "9f04598329c4",
+    "SQL-STD-006": "aebbff988a13",
+    "SQL-STD-009": "55fa2d32a9ef",
+    "SQL-STD-010": "68a5a953739b",
+    "SQL-STD-011": "4e32e61a912d",
+    "SQL-STD-012": "a99b610703d2"
   },
   "infra/terraform/modules/data/blob-storage": {
     "BLOB-STD-001": "4c09a04f47a4",
@@ -479,6 +1030,14 @@
     "PG-STD-004": "b7a12b123a37",
     "PG-STD-005": "7948a06fcfa7",
     "PG-STD-008": "25affdd5bd36"
+  },
+  "infra/terraform/modules/integration/api-management": {
+    "APIM-STD-001": "94da6e514a1e",
+    "APIM-STD-002": "65a663ca589c",
+    "APIM-STD-006": "30dcc3b0411a",
+    "APIM-STD-007": "c4bec2108d3d",
+    "APIM-STD-011": "a4a9cce7f5a0",
+    "APIM-STD-012": "782312de6cc0"
   },
   "infra/terraform/modules/integration/event-hubs": {
     "EH-STD-001": "2bc1ed9f0dc9",
@@ -504,6 +1063,11 @@
     "SB-STD-011": "a2433f2fdd8b",
     "SB-STD-012": "cd272c5085cd"
   },
+  "infra/terraform/modules/management/backup": {
+    "BAK-STD-001": "c5c3a480c2a4",
+    "BAK-STD-008": "410d7ca92769",
+    "BAK-STD-009": "8c37dde8ba12"
+  },
   "infra/terraform/modules/management/diagnostic-setting": {
     "AZMON-STD-006": "4c726fa408fc"
   },
@@ -519,6 +1083,12 @@
     "LAW-STD-023": "c84a33d2c99b",
     "LAW-STD-024": "8b1d6732217c",
     "LAW-STD-027": "c9641d3979ec"
+  },
+  "infra/terraform/modules/networking/edge-traffic-management": {
+    "EDGE-STD-008": "3d456221363b"
+  },
+  "infra/terraform/modules/networking/hybrid-connectivity": {
+    "HYC-STD-008": "d4bfdca6bd41"
   },
   "infra/terraform/modules/networking/virtual-network": {
     "VNET-STD-002": "a3f156485dff",

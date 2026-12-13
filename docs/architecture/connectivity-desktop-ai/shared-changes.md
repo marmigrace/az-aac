@@ -43,10 +43,8 @@ Use the three linked artefacts in each row. Check against the integrated commit.
 | [AI Search](../../../architecture/standards/ai-search.yaml) | [Pattern](../../../architecture/patterns/ai/search-standard.md) | [Module](../../../infra/terraform/modules/ai/ai-search/README.md) | [Runbook](../../../architecture/runbooks/ai-search.md) |
 | [AI gateway policy](../../../architecture/standards/ai-gateway.yaml) | [Pattern](../../../architecture/patterns/ai/gateway-standard.md) | [Module](../../../infra/terraform/modules/ai/ai-gateway/README.md) | [Runbook](../../../architecture/runbooks/ai-gateway.md) |
 
-The six pattern reviews and twelve module and runbook reviews remain open.
-No review fingerprint, pending list, control rule, CI workflow or live deployment was changed.
-After independent review, follow the repository process for each reviewed path in `scripts/requirements_reviewed.json`.
-Check for intervening changes before recording an acceptance.
+PR 219 left 18 comparisons open. The [combined review](../pattern-delivery/reconciliation.md) records the later independent checks.
+Review any intervening change before merge. Owner approval and live checks remain separate.
 
 ## Reproduce the integration checks
 

@@ -82,9 +82,9 @@ python3 scripts/check_pattern_catalogue.py --write
 python3 scripts/check.py
 ```
 
-The [validation report](validation.md) identifies the five patterns, four modules and four associated runbooks awaiting independent review.
-Compare each with the exact requirement wording before any acceptance. Review the Site Recovery procedure separately.
-It has no module to trigger the traceability check.
+The [validation report](validation.md) captures the original integration.
+The [combined review](../pattern-delivery/reconciliation.md) covers the five patterns, four modules and four registered runbooks.
+The reviewer checked the Site Recovery procedure separately because it has no module.
 
 ## Later work under separate authority
 

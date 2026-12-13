@@ -179,6 +179,8 @@ resources:
   patterns:
   - architecture/patterns/containers/containerapps-standard.md
   standard: architecture/standards/container-apps.yaml
+  runbook: architecture/runbooks/container-apps.md
+  module: infra/terraform/modules/containers/container-apps
 - name: Container Instances
   domain: Containers
   deployable: true
@@ -233,6 +235,10 @@ resources:
   azure_proof: null
   architecture: architecture/reference-architectures/data/azure-sql-platform.md
   standard: architecture/standards/azure-sql.yaml
+  patterns:
+  - architecture/patterns/data/azuresql-standard.md
+  runbook: architecture/runbooks/azure-sql.md
+  module: infra/terraform/modules/data/azure-sql
 - name: SQL Server and Oracle on VMs
   domain: Data
   deployable: true
@@ -276,6 +282,10 @@ resources:
   azure_proof: null
   architecture: architecture/reference-architectures/data/azure-files-platform.md
   standard: architecture/standards/azure-files.yaml
+  patterns:
+  - architecture/patterns/data/files-standard.md
+  runbook: architecture/runbooks/azure-files.md
+  module: infra/terraform/modules/data/azure-files
 - name: MySQL
   domain: Data
   deployable: true
@@ -560,6 +570,10 @@ resources:
   azure_proof: null
   architecture: architecture/reference-architectures/integration/azure-api-management-platform.md
   standard: architecture/standards/api-management.yaml
+  patterns:
+  - architecture/patterns/integration/apim-standard.md
+  runbook: architecture/runbooks/api-management.md
+  module: infra/terraform/modules/integration/api-management
 - name: API Center
   domain: Integration
   deployable: true

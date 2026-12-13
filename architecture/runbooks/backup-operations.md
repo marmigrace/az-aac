@@ -15,7 +15,7 @@ Stop if the VM also has zone-to-zone replication, unsupported diagnostic setting
 
 ## Data loss and one-way choices
 
-The data owner must approve any retention reduction or disposal after reviewing affected points (BAK-STD-017).
+Shortening retention or disposing of recovery points can permanently remove the only usable copy. Record the data at risk and affected points. Obtain explicit data owner approval before reducing retention or disposing of points (BAK-STD-017).
 Never disable soft delete, bypass Resource Guard or remove a lock to finish a test.
 Do not lock immutability without separate written authority covering retention and exit costs (BAK-STD-016).
 Never restore over the original VM during a drill.
@@ -32,12 +32,13 @@ Never restore over the original VM during a drill.
 ## Prerequisites
 
 1. Match the full standalone VM ID, vault region, subscription, agent, disk and security profile to the inventory and support matrix (BAK-STD-001, BAK-STD-015).
-2. Verify approved regional storage redundancy, soft delete period and required immutability before protection. Stop on geographic replication (BAK-STD-007, BAK-STD-013, BAK-STD-014).
+2. Verify approved regional storage redundancy. Confirm soft delete is enabled for the approved period and check the required immutability settings before protection.
+   Where immutability is required, review evidence that it blocked an unauthorised retention reduction. If evidence is missing, require a separately approved exercise on disposable assets. Stop on geographic replication (BAK-STD-007, BAK-STD-013, BAK-STD-014).
 3. Check management, backup and restore routes, staging restrictions, platform-managed keys and encrypted transport. Exclude customer-managed keys (BAK-STD-002, BAK-STD-005, BAK-STD-006).
 4. Review [restore permissions](https://learn.microsoft.com/en-us/azure/backup/backup-rbac-rs-vault). For managed disks, scope Backup Operator to the vault. Prefer a custom source role with only `Microsoft.Compute/virtualMachines/read` and `Microsoft.Compute/virtualMachines/write`.
    Avoid Virtual Machine Contributor on the source because it also permits deletion. Restrict staging access to an isolated storage account, including any key listing permissions.
    Check scoped storage writes, destination group creation rights, VM creation and private subnet join. Use time-limited custom actions where possible.
-   Verify refusal of source deletion, backup data deletion and retention reduction using disposable test assets only (BAK-STD-003).
+   Review evidence that the restore operator cannot delete the source or backup data or reduce retention. Never attempt deletion on the protected source (BAK-STD-003).
 5. Confirm a different owner controls Resource Guard. Test denial without independent approval for a covered operation in a safe exercise (BAK-STD-004).
 6. Check for inherited [locks that prevent point cleanup](https://learn.microsoft.com/en-us/azure/backup/backup-azure-troubleshoot-vm-backup-fails-snapshot-timeout). Keep the service-created `AzureBackupRG_*` restore point group free from such locks. Escalate any conflict.
 
@@ -76,7 +77,7 @@ If retention fell unexpectedly, freeze changes and inventory surviving points. R
 
 1. Obtain data owner release of test results. Inventory the test VM, disks, network interface, temporary storage objects and grants against the exercise record.
 2. Remove approved test copies and grants only. Verify original protection, retained points, shared services and the next job remain healthy.
-3. Check outstanding storage, snapshot, staging and compute costs against budget (BAK-STD-018). Assign an owner and expiry for any retained assets.
+3. Compare protected size, retention and storage tier with the estimate. Check storage, snapshot, staging and compute charges against budget (BAK-STD-018). Assign an owner and expiry for any retained assets.
 
 ## Not covered
 

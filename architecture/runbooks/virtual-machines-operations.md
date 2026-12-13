@@ -30,6 +30,7 @@ One-zone downtime must be acceptable under VM-STD-008.
 ## Prerequisites
 
 Keep the last approved image, configuration, separate test interface, public key fingerprint, patch deadline, dependency list and expected synthetic result in protected records.
+Match the selected image and size to the approved catalogue and verify support dates (VM-STD-014).
 Check that the operator can read boot diagnostics, guest heartbeat, activity and authentication logs before a change.
 
 ## Signals
@@ -70,7 +71,7 @@ If neither copy is safe, keep traffic suspended. Reverting Terraform cannot reco
 
 ## Retire and check costs
 
-1. Check disks and snapshots have `NetworkAccessPolicy=DenyAll`. Verify a test export is refused. Compare peak processor, memory, disk and network use with price. Reconcile all four approved tags on the VM, interface and disk (VM-STD-015, VM-STD-016).
+1. Check disks and snapshots have `NetworkAccessPolicy=DenyAll`. Verify a test export is refused. Compare peak processor, memory, disk and network use with price. Verify all four tag values on the VM, interface and disk at creation. Assign charges for untaggable resources to their owner (VM-STD-015, VM-STD-016).
 2. Obtain disposal authority and check backup dependencies. Review a saved removal plan that leaves the interface and identity intact.
 3. Remove only approved test assets. Check for detached disks, stale permissions, continuing backup charges and unexpected guest allocations.
 4. Verify [power state and billing](https://learn.microsoft.com/en-us/azure/virtual-machines/states-billing) if pausing the test. An allocated stopped guest still costs money.

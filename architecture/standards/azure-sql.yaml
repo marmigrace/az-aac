@@ -2,24 +2,35 @@ version: 1
 resource: Azure SQL (incl. Managed Instance)
 musts:
 - id: SQL-STD-001
+  proven_by:
+    - architecture/patterns/data/azuresql-standard.md
+    - architecture/runbooks/azure-sql.md
+    - infra/terraform/modules/data/azure-sql/tests/baseline.tftest.hcl
   waf: ["SE:06"]
   must: 'Keep access private. SQL Database: public access off, private endpoint, private DNS. Managed Instance:
     public endpoint off, NSG inbound from named sources only, keeping service-aided rules.'
   unless: An approved GR-001 exception allows public access from named addresses only (NSG rules on Managed
     Instance), never through the Allow Azure services (0.0.0.0) rule.
   source: https://learn.microsoft.com/en-us/azure/azure-sql/database/private-endpoint-overview
-  set_by: null
+  set_by: infra/terraform/modules/data/azure-sql
   checked_by: null
 - id: SQL-STD-003
+  proven_by:
+    - architecture/patterns/data/azuresql-standard.md
+    - architecture/runbooks/azure-sql.md
+    - infra/terraform/modules/data/azure-sql/tests/baseline.tftest.hcl
   waf: ["SE:05", "SE:08"]
   must: Use Microsoft Entra-only authentication on the logical server or managed instance, with SQL authentication
     turned off.
   unless: A client or required feature (for example elastic jobs or transactional replication) cannot work
     with Entra-only authentication. Use SQL authentication under an approved exception.
   source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-database
-  set_by: null
+  set_by: infra/terraform/modules/data/azure-sql
   checked_by: null
 - id: SQL-STD-013
+  proven_by:
+    - architecture/patterns/data/azuresql-standard.md
+    - architecture/runbooks/azure-sql.md
   waf: ["SE:05"]
   must: Give application identities no server administrator, Microsoft Entra admin or db_owner rights (applying
     this to SQL Database is a repository choice).
@@ -28,26 +39,42 @@ musts:
   set_by: null
   checked_by: null
 - id: SQL-STD-004
+  proven_by:
+    - architecture/patterns/data/azuresql-standard.md
+    - architecture/runbooks/azure-sql.md
+    - infra/terraform/modules/data/azure-sql/tests/baseline.tftest.hcl
   waf: ["SE:07"]
   must: Set the SQL Database minimum TLS version to 1.2 or later after testing clients; it cannot return to
     the default. Managed Instance already enforces 1.2.
   source: https://learn.microsoft.com/en-us/azure/azure-sql/database/connectivity-settings
-  set_by: null
+  set_by: infra/terraform/modules/data/azure-sql
   checked_by: null
 - id: SQL-STD-005
+  proven_by:
+    - architecture/patterns/data/azuresql-standard.md
+    - architecture/runbooks/azure-sql.md
+    - infra/terraform/modules/data/azure-sql/tests/baseline.tftest.hcl
   waf: ["SE:07"]
   must: Keep transparent data encryption on for every user database, including older and restored ones.
   source: https://learn.microsoft.com/en-us/azure/azure-sql/database/transparent-data-encryption-tde-overview
-  set_by: null
+  set_by: infra/terraform/modules/data/azure-sql
   checked_by: null
 - id: SQL-STD-006
+  proven_by:
+    - architecture/patterns/data/azuresql-standard.md
+    - architecture/runbooks/azure-sql.md
+    - infra/terraform/modules/data/azure-sql/tests/baseline.tftest.hcl
   waf: ["OE:07", "SE:10"]
   must: Turn on SQL auditing for every database, and diagnostic settings for database and instance logs and
     metrics, each sent to a destination your organisation approves.
   source: https://learn.microsoft.com/en-us/azure/azure-sql/database/security-best-practice
-  set_by: null
+  set_by: infra/terraform/modules/data/azure-sql
   checked_by: null
 - id: SQL-STD-007
+  proven_by:
+    - architecture/patterns/data/azuresql-standard.md
+    - architecture/runbooks/azure-sql.md
+    - infra/terraform/modules/data/azure-sql/tests/baseline.tftest.hcl
   waf: ["SE:10"]
   must: Turn on Defender for SQL for every server and instance (Microsoft advises subscription level), with
     vulnerability assessment and alerts sent to a named security recipient.
@@ -56,6 +83,9 @@ musts:
   set_by: null
   checked_by: null
 - id: SQL-STD-008
+  proven_by:
+    - architecture/patterns/data/azuresql-standard.md
+    - architecture/runbooks/azure-sql.md
   waf: ["OE:07", "RE:10"]
   must: Alert a named owner on failed connections (SQL Database), Resource Health (Managed Instance), storage
     use, any failover group lag and lost TDE key access (partly repository choice).
@@ -63,33 +93,49 @@ musts:
   set_by: null
   checked_by: null
 - id: SQL-STD-009
+  proven_by:
+    - architecture/patterns/data/azuresql-standard.md
+    - architecture/runbooks/azure-sql.md
+    - infra/terraform/modules/data/azure-sql/tests/baseline.tftest.hcl
   waf: ["RE:05"]
   must: 'Use a tier with zone redundancy and turn it on (Hyperscale: at creation, with an HA replica); Hyperscale
     and Managed Instance need ZRS or GZRS backups (on all: repository choice).'
   unless: The region, its capacity or hardware cannot provide it, or the business owner records that recovery
     targets allow loss of a zone.
   source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-database
-  set_by: null
+  set_by: infra/terraform/modules/data/azure-sql
   checked_by: null
 - id: SQL-STD-010
+  proven_by:
+    - architecture/patterns/data/azuresql-standard.md
+    - architecture/runbooks/azure-sql.md
+    - infra/terraform/modules/data/azure-sql/tests/baseline.tftest.hcl
   waf: ["RE:04", "RE:09"]
   must: Record RPO, RTO and retention per database; set PITR, backup redundancy and long-term retention (or
     none) to match; time a restore before go-live and at the data owner's interval (repository choice).
   source: https://learn.microsoft.com/en-us/azure/azure-sql/database/automated-backups-overview
-  set_by: null
+  set_by: infra/terraform/modules/data/azure-sql
   checked_by: null
 - id: SQL-STD-011
+  proven_by:
+    - architecture/patterns/data/azuresql-standard.md
+    - architecture/runbooks/azure-sql.md
+    - infra/terraform/modules/data/azure-sql/tests/baseline.tftest.hcl
   waf: ["RE:07"]
   must: Put a CanNotDelete lock on each production logical server and managed instance (repository choice).
   source: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
-  set_by: null
+  set_by: infra/terraform/modules/data/azure-sql
   checked_by: null
 - id: SQL-STD-012
+  proven_by:
+    - architecture/patterns/data/azuresql-standard.md
+    - architecture/runbooks/azure-sql.md
+    - infra/terraform/modules/data/azure-sql/tests/baseline.tftest.hcl
   waf: ["CO:03", "SE:03"]
   must: Tag the server, databases, pools, instance and private endpoint with cost_centre, owner, environment
     and data_classification (repository tag keys).
   source: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/tag-resources
-  set_by: null
+  set_by: infra/terraform/modules/data/azure-sql
   checked_by: null
 microsoft:
   source_url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-database
@@ -124,10 +170,12 @@ microsoft:
     pillar: reliability
     section: checklist
     summary: 'SQL Database: Add redundancy with active geo-replication, failover groups and zone redundancy.'
-    answer: you-do-it
+    answer: in-code
     evidence:
     - architecture/reference-architectures/data/azure-sql-platform.md
-    note: Failure scenarios and options are yours. See SQL-STD-009 for zones.
+    - infra/terraform/modules/data/azure-sql/main.tf
+    note: The General Purpose database uses zones and zone-redundant backup storage. This profile has no
+      geo-replica or failover group.
   - id: SQL-MS-004
     pillar: reliability
     section: checklist
@@ -136,10 +184,12 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/reference-architectures/data/azure-sql-platform.md
-    note: Restore testing is advised. Immutability is not discussed. Up to 7 days of point-in-time backups
-      are immutable by default. Locking the full retention period is preview and permanent, is not available
-      for Hyperscale, and on Managed Instance needs the Always-up-to-date or SQL Server 2025 update policy.
-      The SQL Database backup overview still says point-in-time immutability is not supported.
+    - architecture/runbooks/azure-sql.md
+    note: The runbook times a SQL Database point-in-time restore. Geo-restore and backup immutability
+      remain separate decisions. Up to 7 days of point-in-time backups are immutable by default. Locking
+      the full retention period is preview and permanent, is not available for Hyperscale, and on Managed
+      Instance needs the Always-up-to-date or SQL Server 2025 update policy. The SQL Database backup
+      overview still says point-in-time immutability is not supported.
   - id: SQL-MS-005
     pillar: reliability
     section: checklist
@@ -148,7 +198,9 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/reference-architectures/data/azure-sql-platform.md
-    note: Monitoring is a platform duty; signals and alerts are not defined. See SQL-STD-008.
+    - architecture/runbooks/azure-sql.md
+    note: Operators check connection failures, deadlocks and audit events. Configure and test alerts
+      separately. The runbook does not query sys.event_log.
   - id: SQL-MS-006
     pillar: reliability
     section: checklist
@@ -248,10 +300,13 @@ microsoft:
     pillar: reliability
     section: configuration
     summary: 'Both: Turn on zone redundancy, after checking tier eligibility.'
-    answer: you-do-it
+    answer: in-code
     evidence:
     - architecture/reference-architectures/data/azure-sql-platform.md
-    note: Local redundancy is the Managed Instance default. No code sets zone redundancy.
+    - infra/terraform/modules/data/azure-sql/main.tf
+    - architecture/patterns/data/azuresql-standard.md
+    note: The module enables zones for General Purpose SQL Database. Verify tier and region support.
+      Managed Instance needs a separate implementation. Local redundancy is the Managed Instance default.
   - id: SQL-MS-019
     pillar: reliability
     section: configuration
@@ -262,13 +317,17 @@ microsoft:
     pillar: reliability
     section: configuration
     summary: 'Both: Configure point-in-time, geo-redundant and long-term backups and enable backup immutability.'
-    answer: you-do-it
+    answer: in-code
     evidence:
     - architecture/reference-architectures/data/azure-sql-platform.md
-    note: Long-term retention is advised for SQL Database. Immutability is not discussed. Up to 7 days of point-in-time
-      backups are immutable by default. Locking the full retention period is preview and permanent, is not
-      available for Hyperscale, and on Managed Instance needs the Always-up-to-date or SQL Server 2025 update
-      policy. The SQL Database backup overview still says point-in-time immutability is not supported.
+    - infra/terraform/modules/data/azure-sql/main.tf
+    - architecture/runbooks/azure-sql.md
+    note: The example chooses 7 to 35 days of point-in-time retention and zone-redundant backups. It
+      omits geo-redundancy, long-term retention and immutability settings. Up to 7 days of point-in-time
+      backups are immutable by default. Locking the full retention period is preview and permanent, is
+      not available for Hyperscale, and on Managed Instance needs the Always-up-to-date or SQL Server
+      2025 update policy. The SQL Database backup overview still says point-in-time immutability is not
+      supported.
   - id: SQL-MS-021
     pillar: reliability
     section: configuration
@@ -411,25 +470,34 @@ microsoft:
     section: checklist
     summary: 'SQL Database: Use Microsoft Entra ID and manage sign-ins, firewall, auditing and threat policies
       at the logical server.'
-    answer: you-do-it
+    answer: in-code
     evidence:
     - architecture/reference-architectures/data/azure-sql-platform.md
-    note: Supported methods, roles and emergency access are unverified.
+    - infra/terraform/modules/data/azure-sql/main.tf
+    - architecture/runbooks/azure-sql.md
+    note: The server requires Entra-only access, disables public access and enables auditing. Security
+      supplies Defender for SQL and verifies scan and alert delivery.
   - id: SQL-MS-031
     pillar: security
     section: checklist
     summary: 'SQL Database: Encrypt data, using Always Encrypted for highly sensitive columns.'
-    answer: not-covered
-    note: Always Encrypted is not discussed. See SQL-STD-005 for encryption at rest.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/data/azure-sql/main.tf
+    note: The module enables transparent data encryption on the user database. It does not configure
+      Always Encrypted.
   - id: SQL-MS-032
     pillar: security
     section: checklist
     summary: 'SQL Database: Segment the network with virtual network rules, firewall rules and a suitable connection
       policy.'
-    answer: you-do-it
+    answer: in-code
     evidence:
     - architecture/reference-architectures/data/azure-sql-platform.md
-    note: Private paths are preferred; firewall rules and connection policy are not designed.
+    - infra/terraform/modules/data/azure-sql/main.tf
+    - infra/terraform/modules/data/azure-sql/network.tf
+    note: The server uses Proxy with public access off and a private endpoint. The module adds no
+      firewall or virtual network rules.
   - id: SQL-MS-033
     pillar: security
     section: checklist
@@ -491,10 +559,15 @@ microsoft:
     pillar: security
     section: configuration
     summary: 'SQL Database: Set the minimum TLS version to at least 1.2, and 1.3 where practical.'
-    answer: you-do-it
+    answer: in-code
     evidence:
     - architecture/reference-architectures/data/azure-sql-platform.md
-    note: "Test the application driver before setting the minimum TLS version on SQL Database. You cannot restore the original default after setting an explicit version. Verify an actual login and refusal of older clients. Assess Managed Instance separately. GR-002 does not check these settings here."
+    - infra/terraform/modules/data/azure-sql/main.tf
+    - architecture/runbooks/azure-sql.md
+    note: The server sets TLS 1.2 as the minimum. Test the application driver before setting the minimum
+      TLS version on SQL Database. You cannot restore the original default after setting an explicit
+      version. Verify an actual login and refusal of older clients. Assess Managed Instance separately.
+      GR-002 does not check these settings here.
   - id: SQL-MS-041
     pillar: security
     section: configuration
@@ -517,28 +590,42 @@ microsoft:
     pillar: security
     section: configuration
     summary: 'SQL Database: Use private endpoints so public access can be disabled.'
-    answer: you-do-it
+    answer: in-code
     evidence:
     - architecture/reference-architectures/data/azure-sql-platform.md
-    note: The architecture sets this as the default where supported. No code or SQL check.
+    - infra/terraform/modules/data/azure-sql/main.tf
+    - infra/terraform/modules/data/azure-sql/network.tf
+    note: The module disables public access and connects the logical server through a private endpoint
+      and DNS zone group. Verify client resolution separately.
   - id: SQL-MS-045
     pillar: security
     section: configuration
     summary: 'SQL Database: Run SQL vulnerability assessment.'
-    answer: not-covered
-    note: Not discussed.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/data/azure-sql/main.tf
+    - architecture/runbooks/azure-sql.md
+    note: The server requests Express vulnerability assessment. Security must confirm Defender coverage
+      and review the latest scan. The plan proves no scan result.
   - id: SQL-MS-046
     pillar: security
     section: configuration
     summary: 'SQL Database: Turn on Advanced Threat Protection.'
-    answer: not-covered
-    note: Not in the architecture. SQL-STD-007 requires Defender.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/data/azuresql-standard.md
+    - architecture/runbooks/azure-sql.md
+    note: Security supplies Defender for SQL and checks incident routing. The module does not enable the
+      subscription plan.
   - id: SQL-MS-047
     pillar: security
     section: configuration
     summary: 'SQL Database: Audit database events and make the audit store immutable.'
-    answer: not-covered
-    note: Auditing is not in the architecture. SQL-STD-006 does not require immutability.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/data/azure-sql/main.tf
+    note: The module enables server auditing and exports audit events through master. It does not
+      configure an immutable audit store.
   - id: SQL-MS-048
     pillar: security
     section: configuration
@@ -552,10 +639,13 @@ microsoft:
     section: configuration
     summary: 'Both: Allow Microsoft Entra authentication only. Managed Instance: first move jobs, linked servers
       and auditing credentials off SQL sign-ins.'
-    answer: you-do-it
+    answer: in-code
     evidence:
     - architecture/reference-architectures/data/azure-sql-platform.md
-    note: Authentication methods are unverified; the migration step is not covered. See SQL-STD-003.
+    - infra/terraform/modules/data/azure-sql/main.tf
+    - architecture/runbooks/azure-sql.md
+    note: The logical server allows only Microsoft Entra authentication. Verify administrator group
+      membership. The module covers neither Managed Instance nor credential migration.
   - id: SQL-MS-050
     pillar: security
     section: configuration
@@ -668,14 +758,21 @@ microsoft:
     pillar: security
     section: configuration
     summary: 'SQL Database: Turn on resource logs.'
-    answer: not-covered
-    note: No diagnostic settings are defined. See SQL-STD-006.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/data/azure-sql/main.tf
+    note: The module exports Errors, Deadlocks and Timeouts to Log Analytics. Check delivery separately
+      from server audit events.
   - id: SQL-MS-153
     pillar: security
     section: configuration
     summary: 'Both: Grant Microsoft Entra access through groups.'
-    answer: not-covered
-    note: Group design is not covered.
+    answer: you-do-it
+    evidence:
+    - architecture/patterns/data/azuresql-standard.md
+    - architecture/runbooks/azure-sql.md
+    note: The database profile requires an approved administrator group. Verify its type and membership
+      outside Terraform. Managed Instance needs separate review.
   - id: SQL-MS-154
     pillar: security
     section: configuration
@@ -707,7 +804,9 @@ microsoft:
     evidence:
     - architecture/reference-architectures/data/azure-sql-platform.md
     - architecture/tech-select-guide/technology-selection-guide-databases.md
-    note: Tier follows load testing. Serverless and elastic pools are not assessed.
+    - architecture/patterns/data/azuresql-standard.md
+    note: The example targets small, steady workloads on General Purpose. Document the tier comparison
+      before adoption. Serverless and elastic pools need separate assessment.
   - id: SQL-MS-062
     pillar: cost-optimization
     section: checklist
@@ -802,7 +901,9 @@ microsoft:
     evidence:
     - architecture/reference-architectures/data/azure-sql-platform.md
     - architecture/tech-select-guide/technology-selection-guide-databases.md
-    note: This repository treats Hyperscale as an exception, a deviation that still needs an owner rationale.
+    - architecture/patterns/data/azuresql-standard.md
+    note: SQL-DEC-006 starts with Hyperscale. The General Purpose example needs measured justification
+      and owner acceptance.
   - id: SQL-MS-075
     pillar: cost-optimization
     section: configuration
@@ -873,19 +974,28 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/reference-architectures/data/azure-sql-platform.md
-    note: Monitoring is a duty with no signals defined.
+    - architecture/runbooks/azure-sql.md
+    note: The runbook checks space, CPU, input and output, log writes, timeouts and query plans. Workload
+      owners investigate query performance.
   - id: SQL-MS-085
     pillar: operational-excellence
     section: checklist
     summary: 'SQL Database: Deploy with infrastructure as code and current API versions.'
-    answer: not-covered
-    note: No SQL Terraform module or root exists.
+    answer: in-code
+    evidence:
+    - infra/terraform/modules/data/azure-sql/main.tf
+    - infra/terraform/examples/azure-sql/main.tf
+    note: The example uses Terraform for one SQL Database on a logical server. Check provider and API
+      versions before deployment.
   - id: SQL-MS-086
     pillar: operational-excellence
     section: checklist
     summary: 'SQL Database: Monitor CPU and IO first and model workload health.'
-    answer: not-covered
-    note: Health model and signals are missing.
+    answer: you-do-it
+    evidence:
+    - architecture/runbooks/azure-sql.md
+    note: Check CPU, data and log activity, throughput and space against normal demand. The workload
+      owner still needs a health model.
   - id: SQL-MS-087
     pillar: operational-excellence
     section: checklist
@@ -960,8 +1070,11 @@ microsoft:
     pillar: operational-excellence
     section: configuration
     summary: 'SQL Database: Monitor with tools such as database watcher.'
-    answer: not-covered
-    note: Monitoring tools are not chosen.
+    answer: you-do-it
+    evidence:
+    - architecture/runbooks/azure-sql.md
+    note: The runbook uses Azure Monitor metrics and workspace events. This example does not configure
+      database watcher.
   - id: SQL-MS-097
     pillar: operational-excellence
     section: configuration
@@ -973,7 +1086,8 @@ microsoft:
     section: configuration
     summary: 'SQL Database: Put a controlled restart in troubleshooting runbooks, checking Service Health first.'
     answer: not-covered
-    note: No SQL runbook exists.
+    note: The SQL Database runbook checks Service Health and diagnoses capacity. It provides no
+      controlled restart procedure.
   - id: SQL-MS-099
     pillar: operational-excellence
     section: configuration
@@ -1007,7 +1121,8 @@ microsoft:
     section: configuration
     summary: 'Managed Instance: Send all relevant resource logs and the activity log to Log Analytics.'
     answer: not-covered
-    note: No diagnostic settings are defined. SQL-STD-006 covers audit only.
+    note: SQL-STD-006 requires audit, logs and metrics. The SQL Database module provides no Managed
+      Instance diagnostics or Activity log export.
   - id: SQL-MS-104
     pillar: operational-excellence
     section: configuration
@@ -1045,10 +1160,13 @@ microsoft:
     pillar: performance-efficiency
     section: checklist
     summary: 'SQL Database: Prefer the vCore model, review resource limits and set MAXDOP.'
-    answer: you-do-it
+    answer: in-code
     evidence:
     - architecture/reference-architectures/data/azure-sql-platform.md
-    note: Tier follows load testing; purchasing model, limits and MAXDOP are not covered.
+    - infra/terraform/modules/data/azure-sql/main.tf
+    - architecture/patterns/data/azuresql-standard.md
+    note: The database uses two provisioned virtual cores. Check capacity and service limits separately.
+      The module leaves MAXDOP unchanged.
   - id: SQL-MS-110
     pillar: performance-efficiency
     section: checklist
@@ -1157,7 +1275,9 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/reference-architectures/data/azure-sql-platform.md
-    note: Capacity monitoring is a duty; no review cycle.
+    - architecture/runbooks/azure-sql.md
+    note: The runbook covers capacity investigation and escalation. The owner sets the review cycle. The
+      module fixes the tier and creates no pool.
   - id: SQL-MS-126
     pillar: performance-efficiency
     section: configuration
