@@ -4695,6 +4695,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/key-vault/general/alert"
     cited_in:
       - sources/claims/key-vault.yaml
+      - architecture/patterns/security/private-key-vault.md
       - architecture/runbooks/key-vault.md
       - architecture/standards/key-vault.md
       - architecture/standards/key-vault.yaml
@@ -4741,6 +4742,7 @@ candidates:
       - architecture/runbooks/key-vault.md
   - url: "https://learn.microsoft.com/azure/key-vault/general/move-subscription"
     cited_in:
+      - architecture/patterns/security/private-key-vault.md
       - architecture/runbooks/key-vault.md
   - url: "https://learn.microsoft.com/azure/key-vault/general/network-security"
     cited_in:
@@ -4777,6 +4779,7 @@ candidates:
       - sources/claims/key-vault.yaml
       - architecture/patterns/security/private-key-vault.md
       - architecture/reference-architectures/security/secrets-key-management-platform.md
+      - architecture/runbooks/key-vault.md
       - architecture/standards/key-vault.md
       - architecture/standards/key-vault.yaml
       - infra/terraform/modules/security/key-vault/README.md
