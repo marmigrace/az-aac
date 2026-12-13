@@ -374,12 +374,7 @@ A custom domain puts a reverse proxy in the sign-in path.
 Keep the hosted default-domain variant until those checks and the flow tests below pass.
 Do not block the default domain or depend on IP-based Conditional Access before then.
 
-- **Client IP can be spoofed.** If a client sends an `x-forwarded-for` header to
-  Azure Front Door,
-  [Conditional Access uses it as the user's IP address](https://learn.microsoft.com/entra/external-id/customers/concept-custom-url-domain).
-  Have the proxy remove or overwrite the incoming header. How to do that is
-  unverified. Do not rely on IP-based Conditional Access until you have tested
-  it (EID-OPEN-010).
+- **Client IP trust is unresolved.** The [External ID custom-domain guidance](https://learn.microsoft.com/entra/external-id/customers/concept-custom-url-domain) documents use of the originator's `x-forwarded-for` value for Conditional Access. Front Door [appends the client socket IP to an existing XFF value](https://learn.microsoft.com/azure/frontdoor/front-door-http-headers-protocol). Its [ordinary header actions cannot modify XFF](https://learn.microsoft.com/azure/frontdoor/front-door-rules-engine-actions?pivots=front-door-standard-premium). Do not prescribe a normal rule to remove or overwrite it. Keep this variant blocked until a supported client-IP trust design is documented and tested. Do not depend on IP-based Conditional Access before then (EID-OPEN-010).
 - The proxy is not the application authorisation boundary. Until the default
   domain is blocked, test the direct sign-in path as well as the proxy path.
   After blocking, test each supported flow and certificate renewal, and record
@@ -395,11 +390,7 @@ Do not block the default domain or depend on IP-based Conditional Access before 
   [names Cloudflare, Akamai or Azure WAF](https://learn.microsoft.com/entra/external-id/customers/concept-security-customers)
   for tenant security against DDoS attacks. How this fits with the managed
   rules limitation above is open (EID-OPEN-005).
-- Move applications to the custom domain and test them before asking for the
-  default domain to be blocked. Microsoft says to
-  [check the custom domain works first, and that some features stop working after blocking](https://learn.microsoft.com/entra/external-id/customers/how-to-custom-url-domain).
-  After blocking, a proxy failure has no direct route. How to request
-  unblocking is unverified.
+- Move applications to the custom domain and test them before asking for default-domain blocking. Check the documented feature impacts and application authority settings. The [support guidance](https://learn.microsoft.com/entra/fundamentals/how-to-get-support) directs external-tenant technical requests through a workforce tenant. That contact route does not establish default-domain unblocking or its restoration time. Obtain written confirmation of the recovery process and test the agreed escalation and proxy recovery before blocking. No support reversal or recovery target has been demonstrated.
 
 ### Sign-in protection
 
@@ -686,7 +677,7 @@ Suggested gates require agreement with the repository owner. All remain open.
 | EID-OPEN-007 | EID-REQ-004 | Verify the effect on sign-in of a disabled or capped billing subscription, and of a cancelled one for methods other than SMS. | Evidence verifier and platform | Open, unverified |
 | EID-OPEN-008 | EID-REQ-006 | Verify log retrieval through Microsoft Graph, account export and default domain unblocking. | Evidence verifier and operations | Open, unverified |
 | EID-OPEN-009 | EID-REQ-006 | Resolve the seven-day and 30-day log retention conflict in the tenant. | Operations | Open, unverified |
-| EID-OPEN-010 | EID-REQ-003 | Verify how to remove or overwrite incoming `x-forwarded-for` at the proxy, and test it. | Network and security | Open, unverified |
+| EID-OPEN-010 | EID-REQ-003 | Front Door ordinary header rules cannot modify XFF. Establish a supported client-IP trust design and test forged, duplicate and chained values on each supported flow. | Network and security | Open, implementation unverified |
 
 ## Related artefacts and sources
 

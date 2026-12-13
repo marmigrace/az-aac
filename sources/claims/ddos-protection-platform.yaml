@@ -1,0 +1,141 @@
+# RA-owned primary-source evidence. PARTIAL. No approval or live Azure verification is implied.
+document: architecture/reference-architectures/networking/ddos-protection-platform.md
+claims:
+  - id: DDOS-RA-E001
+    claim: "NAT Gateway StandardV2 support is in preview. Custom policies are unsupported."
+    url: https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-nat-gateway-standardv2
+    quote: "DDoS Protection support for NAT Gateway StandardV2 is in public preview."
+  - id: DDOS-RA-E002
+    claim: "Azure DDoS Protection protects at network layers 3 and 4."
+    url: https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-overview
+    quote: "Azure DDoS Protection protects at layer 3 and layer 4 network layers."
+  - id: DDOS-RA-E003
+    claim: "VPN gateways are protected, but auto-tuning (Microsoft also calls it adaptive tuning) is not supported for them."
+    url: https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-sku-comparison
+    quote: "VPN gateway or Virtual network gateway is protected by a DDoS policy. Adaptive tuning isn't supported at this stage."
+  - id: DDOS-RA-E004
+    claim: "The reference-architecture page lists API Management Premium tier among supported resources. Tier and deployment mode still require confirmation."
+    url: https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-reference-architectures
+    quote: "Azure API Management (Premium tier only)."
+  - id: DDOS-RA-E005
+    claim: "Infrastructure protection is free, but its threshold is higher than most applications can handle. It gives no telemetry or alerting."
+    url: https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-faq
+    quote: "doesn't provide telemetry or alerting"
+  - id: DDOS-RA-E006
+    claim: "Mitigation alerts go to Microsoft Defender for Cloud, and Microsoft Sentinel integration is available."
+    url: https://learn.microsoft.com/en-us/azure/ddos-protection/fundamental-best-practices
+    quote: "DDoS Protection automatically sends mitigation alerts to Microsoft Defender for Cloud when an attack is detected."
+  - id: DDOS-RA-E007
+    claim: "Microsoft recommends protecting every supported public IP resource."
+    url: https://learn.microsoft.com/en-us/azure/ddos-protection/secure-ddos-protection
+    quote: "Protect every supported public IP resource"
+  - id: DDOS-RA-E008
+    claim: "Attack metrics are retained for 30 days."
+    url: https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-features
+    quote: "Metric data in Azure Monitor for DDoS Protection is retained for 30 days."
+  - id: DDOS-RA-E009
+    claim: "Custom-policy detection thresholds apply to inbound traffic. Protocol ranges and eligible endpoint configurations require the stated prerequisites."
+    url: https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-custom-policy-overview
+    quote: "Detection thresholds apply to inbound traffic only."
+  - id: DDOS-RA-E010
+    claim: "After protection is enabled, later virtual network operations still require `join/action`."
+    url: https://learn.microsoft.com/en-us/azure/ddos-protection/manage-permissions
+    quote: "subsequent operations on that Virtual Network still require the `Microsoft.Network/ddosProtectionPlans/join/action` action permission."
+  - id: DDOS-RA-E011
+    claim: "Disabling protection on a virtual network does not stop billing. You must delete the plan resource."
+    url: https://learn.microsoft.com/en-us/azure/ddos-protection/manage-ddos-protection
+    quote: "You'll still incur costs if you only disable DDoS protection without deleting the plan."
+  - id: DDOS-RA-E012
+    claim: "Peacetime telemetry, meaning DDoS metrics during normal operation, is in public preview."
+    url: https://learn.microsoft.com/en-us/azure/ddos-protection/monitor-ddos-protection
+    quote: "Peacetime telemetry is in public preview."
+  - id: DDOS-RA-E013
+    claim: "Metrics are on the public IP resource."
+    url: https://learn.microsoft.com/en-us/azure/ddos-protection/monitor-ddos-protection-reference
+    quote: "Supported metrics for Microsoft.Network/publicIPAddresses"
+  - id: DDOS-RA-E014
+    claim: "Attack-status measurements distinguish reported zero from reported one. Configure Maximum aggregation and a greater-than-or-equal-to-one threshold as documented."
+    url: https://learn.microsoft.com/en-us/azure/ddos-protection/alerts
+    quote: "A reported 0 means no attack was reported for that measurement; 1 means an attack was reported."
+  - id: DDOS-RA-E015
+    claim: "Flow log columns are scheduled to be renamed, port fields to become numeric, and attack identifier and geography fields to be added."
+    url: https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-view-diagnostic-logs
+    quote: "These changes aren't live yet."
+  - id: DDOS-RA-E016
+    claim: "DDoS Rapid Response is for Network Protection only. Raise a support request at severity A with problem type \"Under attack\" and select the linked DDoS plan."
+    url: https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-rapid-response
+    quote: "select the severity as A -Critical Impact and Problem Type as ‘Under attack.’"
+  - id: DDOS-RA-E017
+    claim: "IP Protection customers raise an ordinary support request."
+    url: https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-response-strategy
+    quote: "Azure DDoS IP Protection customers should create a request to connect with Microsoft support."
+  - id: DDOS-RA-E018
+    claim: "Simulate only through approved testing partners (MazeBolt, Red Button and RedWolf), against your own protected public IPs."
+    url: https://learn.microsoft.com/en-us/azure/ddos-protection/test-through-simulations
+    quote: "You can only simulate attacks using our approved testing partners:"
+  - id: DDOS-RA-E019
+    claim: "The built-in virtual-network policy addresses volumetric and protocol attacks. The policy index lists Modify, Audit and Disabled effects."
+    url: https://learn.microsoft.com/en-us/azure/ddos-protection/policy-reference
+    quote: "Protect your virtual networks against volumetric and protocol attacks with Azure DDoS Protection."
+  - id: DDOS-RA-E020
+    claim: "If the plan's region fails, IPs elsewhere stay protected. Plan management might be unavailable."
+    url: https://learn.microsoft.com/en-us/azure/reliability/reliability-ddos-protection
+    quote: "protected public IP addresses in other regions continue to be protected."
+  - id: DDOS-RA-E021
+    claim: "associate spoke or perimeter virtual networks"
+    url: https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke-virtual-wan-architecture
+    quote: "Enable DDoS Protection on perimeter virtual networks."
+  - id: DDOS-RA-E022
+    claim: "Hub public IPs do not support DDoS Protection"
+    url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-virtual-wan
+    quote: "Hub public IP addresses don't support DDoS Protection."
+  - id: DDOS-RA-E023
+    claim: "They were retired on 30 September 2025"
+    url: https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/public-ip-basic-upgrade-guidance
+    quote: "On September 30, 2025, Basic SKU public IPs were retired."
+  - id: DDOS-RA-E024
+    claim: "The service-guide page provides a catalogue of Azure services. The opened catalogue returned no DDoS match, which does not establish absence of all Microsoft guidance."
+    url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides
+    quote: "Browse the catalog of Azure services"
+  - id: DDOS-RA-E025
+    claim: "Disabling IP Protection also ends that IP's DDoS telemetry"
+    url: https://learn.microsoft.com/en-us/azure/ddos-protection/manage-ddos-protection-powershell-ip
+    quote: "When changing DDoS IP protection from Enabled to Disabled, telemetry for the public IP resource will no longer be active."
+  - id: DDOS-RA-E026
+    claim: "enable IP Protection before you disable Network Protection."
+    url: https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-switch-ddos-protection-tier
+    quote: "you must enable IP Protection before disabling Network Protection."
+  - id: DDOS-RA-E027
+    claim: "Microsoft recommends quarterly reviews"
+    url: https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-optimization-guide
+    quote: "Conduct quarterly reviews of protected resources and their business criticality to identify optimization opportunities."
+  - id: DDOS-RA-E028
+    claim: "Technical support needs an Azure support plan."
+    url: https://learn.microsoft.com/en-us/azure/azure-portal/supportability/how-to-create-azure-support-request
+    quote: "For technical support, you need a support plan."
+  - id: DDOS-RA-E029
+    claim: "A `CanNotDelete` lock stops deletion, not changes."
+    url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
+    quote: "CanNotDelete means authorized users can read and modify a resource, but they can't delete it."
+  - id: DDOS-RA-E030
+    claim: "Modify and DeployIfNotExists remediate through a managed identity on the policy assignment."
+    url: https://learn.microsoft.com/en-us/azure/governance/policy/how-to/remediate-resources
+    quote: "using a managed identity associated with the policy assignment."
+  - id: DDOS-RA-E031
+    claim: "An unverified action-group email receiver cannot receive alert or test notifications after enforcement is active."
+    url: https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/action-groups
+    quote: "An unverified receiver can't receive alert or test notifications after enforcement is active."
+  - id: DDOS-RA-E032
+    claim: "The secured-hub public-IP page describes enhanced DDoS mitigation with customer-provided IPs. General Virtual WAN guidance conflicts, so this does not resolve supported tiers or association."
+    url: https://learn.microsoft.com/en-us/azure/firewall/secured-hub-customer-public-ip
+    quote: "Secured hub firewalls can enable enhanced DDoS mitigation features to defend against DDoS attacks when using customer-provided public IPs."
+unverified:
+  - "DDOS-GAP-001: The action-group email OTP prerequisite is now recorded in this reference architecture. Recipient verification, enforcement state and actual delivery in an adopting tenant remain unverified."
+  - "DDOS-GAP-002: Virtual WAN hub support cannot be concluded consistently from the cited sources. General product and Virtual WAN guide exclude hub public IPs. Secured-hub page advertises enhanced DDoS mitigation with customer-provided IPs but does not establish the supported tier/association. Existing no-reliance caveat is justified and must remain."
+  - "DDOS-GAP-003: DDoSMitigationReports actual emission and flow-log schema migration state are unverified. Documentation still combines approximate dates that have passed with a not-live statement and current category listing. This review confirms the contradictory documentation state, not actual rollout. Preserve unconfirmed status and live-schema validation gate."
+  - "DDOS-GAP-004: NAT Gateway and API Management scope require qualified interpretation. Dedicated NAT page and tier table support StandardV2 preview, broad secure-deployment NAT exclusion remains stale/conflicting. APIM reference list says Premium and has an ambiguous external-mode bullet, while tier/security pages say virtual network integration. Existing qualification is necessary, not a resolved general support statement."
+  - "DDOS-GAP-005: Log ingestion is a separate Azure Monitor cost. Uncited billable-service claim not independently established by these opened DDoS sources. Monitoring reference marks category costs to export as No, which is not proof of destination ingestion pricing. Add an opened registered Azure Monitor pricing source or explicitly retain cost verification as open."
+  - "DDOS-GAP-006: No maximum number of plans or other service quota was found in the checked sources. Do not read that as no limit. Correctly qualified search-result statement. No authoritative service quota page was cited or opened in this review. This does not establish unlimited plan counts."
+  - "The source evidence is scoped to this reference architecture. It is not architecture approval, a completed Azure deployment, or simulation evidence. Keep sources_checked null while product conflicts and unchecked items remain."
+  - "The exact quotation checker and independent complete-claim acceptance remain separate. No claim record from the resource standard or pattern establishes this reference architecture as verified."
+  - "DDOS-RA-E007 records the all-supported-public-IP recommendation. The same opened secure-deployment page separately recommends restricting plan creation with Azure Policy or RBAC and using Conditional Access for administrators. Surrounding-page meaning was reviewed independently, but the stored E007 quotation does not substantiate those separate recommendations."

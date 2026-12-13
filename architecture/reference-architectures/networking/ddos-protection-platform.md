@@ -54,7 +54,7 @@ or alerting ([D-FAQ]).
 
 | Not covered or limited | Behaviour |
 | --- | --- |
-| Azure Virtual WAN | Not supported. Hub public IPs do not support DDoS Protection ([D-REF], [D-SKU], [D-SEC], [V-WAF]). One firewall page differs for secured hubs: see [conflicts](#source-conflicts-and-unchecked-items). |
+| Azure Virtual WAN | General product and Virtual WAN guidance exclude hub public IPs ([D-REF], [D-SKU], [D-SEC], [V-WAF]). The secured-hub page describes enhanced mitigation for customer-provided public IPs, leaving support unresolved for that case. Do not rely on it until Microsoft confirms. See [conflicts](#source-conflicts-and-unchecked-items). |
 | Multitenant platform as a service (PaaS) and some API Management modes | Not supported ([D-REF]). For API Management, [D-SKU] supports only the mode it calls "APIM with virtual network integration". See [conflicts](#source-conflicts-and-unchecked-items). |
 | NAT Gateway | The Standard SKU (product tier) is not supported. StandardV2 support is in preview ([D-REF]). |
 | Classic (RDFE) virtual machines, the older deployment model | Not supported ([D-SKU]). |
@@ -366,7 +366,7 @@ Other behaviour:
 - Cost protection gives service credit for data transfer and scale-out from
   documented DDoS attacks, with Network Protection only ([D-OVER]). Its terms
   were not checked.
-- Log ingestion is a separate Azure Monitor cost.
+- Confirm Azure Monitor ingestion charges for the selected log destination and plan before agreeing the monitoring budget. This cost was not checked.
 - Budget for the Azure support plan, and for any simulation partner fees.
   Neither price was checked.
 
@@ -519,7 +519,7 @@ Then, for both tiers:
    lists both categories and your workspace. Do not expect rows in normal
    operation, because these logs report attacks and mitigation ([D-LOG],
    [D-MON]).
-3. Create the `IfUnderDDoSAttack` alert and its action group ([D-ALERT]).
+3. Create the `IfUnderDDoSAttack` alert and its action group ([D-ALERT]). For email receivers, complete the required one-time passcode verification within 30 minutes of saving. An unverified receiver cannot receive alert or test notifications after enforcement is active ([AZ-AG]).
 4. Test the action group from its **Test** button. It worked if the test status
    is **Success** and recipients get the message ([AZ-AG]). This tests
    notification delivery only. Verify attack detection, mitigation and alert
@@ -704,7 +704,9 @@ Microsoft Learn, read 2026-12-08:
 
 ## Source verification boundary
 
-The [existing claim record](../../../sources/claims/ddos-protection.yaml) samples the resource standard.
-It does not establish complete independent verification of every material RA claim.
-The evidence verifier must extend that record with affected RA claims, checked conditions, source support and unresolved items.
-Keep the source-check date unset until that contract is met. Quotation checks and architecture approval remain separate.
+The [RA claim record](../../../sources/claims/ddos-protection-platform.yaml) records the independent product-source review and unresolved conditions for this architecture.
+The [standard claim record](../../../sources/claims/ddos-protection.yaml) has a separate scope.
+The review remains partial. The companion record identifies unsupported or conflicting evidence.
+Native quotation retrieval was unavailable. A successful native quotation check is not claimed.
+Source support, quotation matching, architecture approval and live verification are separate.
+Keep the source-check date unset while the recorded verification gaps remain.

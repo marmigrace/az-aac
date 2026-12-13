@@ -108,7 +108,7 @@ rejects can mark a working service unhealthy.
 
 Test one failure first. Then test total failure in isolation. If all probes
 in a Front Door origin group fail, Front Door sends requests to all origins in turn
-([Front Door reliability](https://learn.microsoft.com/en-us/azure/reliability/reliability-front-door#reliability-architecture-overview)).
+([Front Door health probes](https://learn.microsoft.com/en-us/azure/frontdoor/health-probes#complete-health-probe-failure)).
 
 When all eligible Traffic Manager endpoints are degraded,
 [Traffic Manager can still return them](https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-monitoring).
@@ -217,7 +217,7 @@ With Front Door, verify the origin accepts only the intended edge path. With Tra
 [Edit the logical view in draw.io](../../diagrams/edge-request-paths.drawio). Design example, 12 December 2026.
 
 **Front Door flow.** Clients resolve the service name and connect over HTTPS.
-For an uncached request, Front Door opens a separate connection to the origin.
+For an uncached request, Front Door forwards the request to the origin over a separate connection. Front Door can reuse existing origin connections.
 Use HTTPS on both legs. Verify the origin certificate and the return path.
 
 **Traffic Manager flow.** Clients resolve the name, Traffic Manager chooses an
@@ -553,7 +553,7 @@ Microsoft Learn:
   [Private Link](https://learn.microsoft.com/en-us/azure/frontdoor/private-link),
   [origin security](https://learn.microsoft.com/en-us/azure/frontdoor/origin-security),
   [security and logging](https://learn.microsoft.com/en-us/azure/frontdoor/secure-front-door),
-  [reliability](https://learn.microsoft.com/en-us/azure/reliability/reliability-front-door),
+  [health probes](https://learn.microsoft.com/en-us/azure/frontdoor/health-probes),
   [high availability](https://learn.microsoft.com/en-us/azure/frontdoor/high-availability),
   [billing](https://learn.microsoft.com/en-us/azure/frontdoor/understanding-pricing),
   [routing limits](https://learn.microsoft.com/en-us/azure/frontdoor/front-door-routing-limits)
@@ -566,7 +566,9 @@ Microsoft Learn:
 
 ## Source verification boundary
 
-The [existing claim record](../../../sources/claims/edge-traffic-management.yaml) samples the resource standard.
-It does not establish complete independent verification of every material RA claim.
-The evidence verifier must extend that record with affected RA claims, checked conditions, source support and unresolved items.
-Keep the source-check date unset until that contract is met. Quotation checks and architecture approval remain separate.
+The [RA claim record](../../../sources/claims/edge-connectivity-traffic-management-platform.yaml) records the independent product-source review and unresolved conditions for this architecture.
+The [standard claim record](../../../sources/claims/edge-traffic-management.yaml) has a separate scope.
+The review remains partial. The companion record identifies unsupported or conflicting evidence.
+Native quotation retrieval was unavailable. A successful native quotation check is not claimed.
+Source support, quotation matching, architecture approval and live verification are separate.
+Keep the source-check date unset while the recorded verification gaps remain.

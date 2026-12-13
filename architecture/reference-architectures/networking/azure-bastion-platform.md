@@ -450,6 +450,10 @@ Microsoft Entra ID sign-in
   Login role and the `AADLoginForWindows` or `AADSSHLoginForLinux` VM extension.
 - Entra ID RDP needs a target running Windows 10 version 20H2 or later,
   Windows 11 version 21H2 or later, or Windows Server 2022 or later.
+- For native-client Entra ID RDP, the client must run Windows 10 or later and
+  be Microsoft Entra registered, joined or hybrid joined to the same directory
+  as the VM. Verify the Azure CLI and extension prerequisites in the linked
+  Entra ID authentication guidance.
 - Entra ID RDP in the portal cannot be used together with graphical session
   recording.
 - Entra ID authentication is not supported for IP-based RDP connections. For
@@ -558,7 +562,9 @@ From [reliability in Bastion](https://learn.microsoft.com/en-us/azure/reliabilit
 - a zone-redundant host typically sees a few seconds of downtime in a zone
   outage. Sessions in the failed zone end, and replacement of instances is not
   guaranteed.
-- zone redundancy needs a Standard zone-redundant public IP address.
+- where the host uses a public IP address, zone redundancy needs a Standard
+  zone-redundant public IP address. Zone support for the private-only profile
+  remains unverified.
 - Bastion is a single-region service.
 
 **Microsoft recommends** Basic or higher and zone redundancy in supported
@@ -637,7 +643,7 @@ No prices were checked.
 | Key Vault access for SSH keys | The [Bastion security page](https://learn.microsoft.com/en-us/azure/bastion/secure-bastion) says access policies. The [Key Vault page](https://learn.microsoft.com/en-us/azure/key-vault/general/rbac-access-policy) recommends role-based access control | Follow the Key Vault page |
 | Inbound 22 and 3389 on the Bastion subnet | The NSG page says they are not required. The security page says native client scenarios can be an exception | Do not add without a tested need |
 | Ports 8080 and 5701 protocol | The NSG page table says any protocol. Its script uses TCP | Follow the table and test |
-| Private-only reach | [Architecture](https://learn.microsoft.com/en-us/azure/bastion/design-architecture) says same virtual network. The private-only page adds peered networks | Test peered access |
+| Private-only reach | [Architecture](https://learn.microsoft.com/en-us/azure/bastion/design-architecture) illustrates a same-network target. The private-only deployment page explicitly includes peered targets | Test the selected peered path |
 | Not checked | Subscription limits, SLA percentage, Developer SKU target rules, NAT gateway on the subnet | Verify before use |
 
 ### Building blocks and interfaces
@@ -685,7 +691,7 @@ threat model or risk acceptance exists.
 
 ## Well-Architected Framework and evidence
 
-Microsoft publishes no Azure Well-Architected service guide for Azure Bastion
+Azure Bastion is not listed in the Azure Well-Architected service guide catalogue
 ([service guide catalogue](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/), checked
 2026-12-08). The grouping below is this repository's synthesis of product
 documentation, not a Microsoft assessment or certification.
@@ -878,7 +884,9 @@ Recommended gates, not an agreed governance model.
 
 ## Source verification boundary
 
-The [existing claim record](../../../sources/claims/bastion.yaml) samples the resource standard.
-It does not establish complete independent verification of every material RA claim.
-The evidence verifier must extend that record with affected RA claims, checked conditions, source support and unresolved items.
-Keep the source-check date unset until that contract is met. Quotation checks and architecture approval remain separate.
+The [RA claim record](../../../sources/claims/azure-bastion-platform.yaml) records the independent product-source review and unresolved conditions for this architecture.
+The [standard claim record](../../../sources/claims/bastion.yaml) has a separate scope.
+The review remains partial. The companion record identifies unsupported or conflicting evidence.
+Native quotation retrieval was unavailable. A successful native quotation check is not claimed.
+Source support, quotation matching, architecture approval and live verification are separate.
+Keep the source-check date unset while the recorded verification gaps remain.
