@@ -371,8 +371,8 @@ are external. Their ownership, supported versions and integration evidence are
 not agreed. The existing baseline and implemented topology are unknown.
 
 The [App Service profile](../../patterns/compute/appservice-standard.md) supplies a narrow code-hosting implementation. The
-[private ACR pattern](../../patterns/containers/private-acr.md) is buildable but
-not verified in Azure. It applies only if you select that registry.
+[private ACR pattern](../../patterns/containers/private-acr.md) is buildable
+(its standalone registry passed an [Azure component test](../../../infra/tests/azure/container-registry/evidence-2026-12-11.md), while private pulls from App Service remain unverified). It applies only if you select that registry.
 
 ## Security and Well-Architected assessment
 
@@ -481,8 +481,8 @@ unverified. Then:
 | GR-002, AS-REQ-002 | Profile mocks inspect public access, publishing, identity, TLS, HTTPS, zones and tags. Live enforcement remains unverified. | Verify encryption, TLS and identity across paths. Security and policy owners. |
 | GR-003, AS-REQ-004 | Profile mocks inspect public access, publishing, identity, TLS, HTTPS, zones and tags. Live enforcement remains unverified. | Verify effective tags and attribution. Governance and policy owners. |
 
-The [control inventory](../../../infra/policy-as-code/README.md) describes
-partial ACR controls. They are not evidence for App Service. A file existing does
+The [control inventory](../../../infra/policy-as-code/README.md) lists partial
+controls for other services and none for App Service. A file existing does
 not prove scope, test results or live assignment.
 
 ## Current guardrail applicability
