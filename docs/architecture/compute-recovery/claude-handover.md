@@ -1,6 +1,6 @@
 # Claude handover for compute and recovery
 
-**Azure tests NOT RUN for all five services.** This is an offline candidate for the sequence in [issue 140](https://github.com/marmigrace/az-aac/issues/140).
+**Azure tests NOT RUN for all five services.** Snapshot prepared 13 December 2026 as an offline candidate for the sequence in [issue 140](https://github.com/marmigrace/az-aac/issues/140).
 That issue ranks work. It grants no deployment authority.
 Use the exact reviewed revision and a clean working directory. Record the revision, date, operator and scope privately.
 
@@ -143,7 +143,7 @@ Require separate authority to enable protection and restore.
 
 ## Site Recovery
 
-**No root, backend, state, apply or live target.** See the [decision and dependencies](../../../architecture/patterns/management/management-siterecovery-standard.md) and [exercise runbook](../../../architecture/runbooks/site-recovery-operations.md).
+**No root, backend, state, apply or live target at the time of this handover.** A candidate Site Recovery module and example root were later added in [issue 244](../terraform-completion/244-handover.md). See the [decision and dependencies](../../../architecture/patterns/management/management-siterecovery-standard.md) and [exercise runbook](../../../architecture/runbooks/site-recovery-operations.md).
 
 1. Obtain the recovery owner's decision on the eligible source, allowed region and distinct zones, target capacity and group, vault, cache and independent protection.
    Confirm the loss scenario, residency, subnet mappings, isolated network, encryption, change rate, time targets and cost.

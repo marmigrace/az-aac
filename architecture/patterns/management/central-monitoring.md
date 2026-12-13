@@ -232,9 +232,12 @@ AZMON-STD-004 is Excepted only once a person records the acceptance, and none is
 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md): private ingestion and query, or recorded exception | Workspace: `CKV_AAC_LAW_001` exists (public network access for query and ingestion `Disabled`). Diagnostic settings, alert rules, action groups and the private link scope: missing | Workspace: `opa/log-analytics` GR_001 and tests exist. The others: missing | Workspace: `azure-policy/log-analytics` definition exists. Assignment not checked here. The others: none | Workspace: see the [private workspace pattern](private-log-analytics-workspace.md) and [LogAnalytics.md](../../../infra/policy-as-code/LogAnalytics.md). Rest is a gap. Owners: network and policy |
 | [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md): encrypted transport and least-privilege access | Missing | Policy and tests missing | No definition or assignment | Gap; security and policy owners. LogAnalytics.md says no GR-002 workspace check exists |
 | [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md): four required tags | Workspace: `CKV_AAC_LAW_003` exists. Alert rules and action groups: missing | Workspace: `opa/log-analytics` GR_003 and tests exist. The others: missing | Workspace: `azure-policy/log-analytics` definition exists. Assignment not checked here. The others: none | Workspace: see the private workspace pattern and LogAnalytics.md. Rest is a gap. Owners: governance and policy |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md): workspace default retention (LAW-STD-017) | Workspace: `CKV_AAC_LAW_007` exists (30 to 730 days). Alert rules and action groups: missing | Workspace: `opa/log-analytics` GR_007 and tests exist. The others: missing | Workspace: `azure-policy/log-analytics` definition exists. Assignment not checked here. The others: none | Workspace retention only. Event delivery, alerts and other senders remain gaps. Owners: operations and policy |
 
 No policy check exists for diagnostic settings, alert rules or action groups. Policy-as-code
-exists for the workspace only, and none of it has run in Azure. Runtime compliance, drift
+exists for the workspace only. OPA and Checkov ran against the real workspace
+plan in the [11 December Azure test](../../../infra/tests/azure/log-analytics-workspace/evidence-2026-12-11.md),
+while Azure Policy definitions have not been assigned or evaluated in Azure. Runtime compliance, drift
 monitoring and exception handling are not set up. Follow each guardrail's exception rules.
 
 ## Tests and validation
@@ -281,7 +284,7 @@ change, removal, monitoring, drift review and recovery. No step has been tested.
 - [Azure Monitor platform reference architecture](../../reference-architectures/management/azure-monitor-platform.md),
   [standard](../../standards/azure-monitor.md) and [runbook](../../runbooks/azure-monitor.md)
 - [Management patterns](README.md)
-- Microsoft Learn pages used to check the design on 2026-12-13
+- Microsoft Learn pages used to check the design on 2026-12-13:
   [Workspace design](https://learn.microsoft.com/azure/azure-monitor/logs/workspace-design),
   [Diagnostic settings](https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings),
   [Data retention](https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure),

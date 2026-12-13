@@ -153,8 +153,12 @@ running executions a limited grace period.
 
 ## Start here
 
-No step below is automated in this repository. Use the linked Microsoft Learn
-pages to carry them out. Work in a non-production environment.
+The offline [Flex Consumption example](../../../infra/terraform/examples/functions/README.md)
+covers the narrow Python 3.12 profile described under
+[Implementation and guardrails](#implementation-and-guardrails) (untested in
+Azure). The full onboarding and validation steps below are not automated here.
+Use the linked Microsoft Learn pages to carry them out in a non-production
+environment.
 
 1. **Confirm fit.** Read the plan tables and Flex limits above. Done when the
    trigger, duration, region and runtime are all supported, and recorded.
@@ -229,7 +233,7 @@ flowchart LR
   fn -->|"telemetry"| monitor
 ```
 
-Logical view, v0.1, 2026-12-08. Owner unassigned. Operators and consumer teams
+Operators and consumer teams
 configure and deploy the app. Callers and event sources start functions. The functions use an
 identity to reach storage, data and secrets, and send telemetry to monitoring.
 The diagram is not evidence of deployment. The deployment view below separates
@@ -353,7 +357,9 @@ triggers restricted to a private endpoint scale to at most 20 instances.
 Landing zone, governance, identity, DNS, monitoring, event and data services are
 supplied externally. The [Flex profile](../../patterns/compute/functions-standard.md) leaves these dependencies to their owners. If you use container
 images, assess the [private ACR pattern](../../patterns/containers/private-acr.md)
-separately. It is buildable but not verified in Azure.
+separately. Its standalone registry passed an
+[Azure component test](../../../infra/tests/azure/container-registry/evidence-2026-12-11.md),
+while private pulls from Functions remain unverified.
 
 ## Security and Well-Architected assessment
 
@@ -465,8 +471,7 @@ The reference landing zone does not compose this profile. Agree protected state 
 | GR-003, FN-REQ-004 | Profile mocks inspect public access, TLS, hosting profile, identity/storage settings and tags. Live enforcement unverified | Verify tags and cost allocation. Governance and policy owners |
 
 The [control inventory](../../../infra/policy-as-code/README.md) lists partial
-controls for ACR, AKS, PostgreSQL, Event Hubs and virtual networks, and none for
-Functions. The [virtual network GR-001 control](../../../infra/policy-as-code/VNet.md)
+controls for several other services and none for Functions. The [virtual network GR-001 control](../../../infra/policy-as-code/VNet.md)
 may apply to an integration subnet. It checks only for a network security group
 and disabled default outbound access, and does not match every resource type. Its
 fit with a delegated Functions subnet is unverified. No live assignment or test
@@ -518,18 +523,18 @@ approval is recorded.
 
 ## Additional sources
 
-- [FN-SRC-004] — [Hosting options](https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale)
-- [FN-SRC-005] — [.NET isolated worker guide](https://learn.microsoft.com/en-us/azure/azure-functions/dotnet-isolated-process-guide)
-- [FN-SRC-006] — [Flex Consumption plan](https://learn.microsoft.com/azure/azure-functions/flex-consumption-plan)
-- [FN-SRC-007] — [Supported languages](https://learn.microsoft.com/azure/azure-functions/supported-languages)
+- FN-SRC-004: [Hosting options](https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale)
+- FN-SRC-005: [.NET isolated worker guide](https://learn.microsoft.com/en-us/azure/azure-functions/dotnet-isolated-process-guide)
+- FN-SRC-006: [Flex Consumption plan](https://learn.microsoft.com/azure/azure-functions/flex-consumption-plan)
+- FN-SRC-007: [Supported languages](https://learn.microsoft.com/azure/azure-functions/supported-languages)
   (including the in-process end of support date)
-- [FN-SRC-008] — [Runtime versions](https://learn.microsoft.com/azure/azure-functions/functions-versions)
-- [FN-SRC-009] — [Networking options](https://learn.microsoft.com/azure/azure-functions/functions-networking-options)
-- [FN-SRC-010] — [Securing Azure Functions](https://learn.microsoft.com/azure/azure-functions/security-concepts)
-- [FN-SRC-011] — [Connections](https://learn.microsoft.com/azure/azure-functions/manage-connections)
+- FN-SRC-008: [Runtime versions](https://learn.microsoft.com/azure/azure-functions/functions-versions)
+- FN-SRC-009: [Networking options](https://learn.microsoft.com/azure/azure-functions/functions-networking-options)
+- FN-SRC-010: [Securing Azure Functions](https://learn.microsoft.com/azure/azure-functions/security-concepts)
+- FN-SRC-011: [Connections](https://learn.microsoft.com/azure/azure-functions/manage-connections)
   and [Flex deployment settings](https://learn.microsoft.com/azure/azure-functions/flex-consumption-how-to#configure-deployment-settings)
-- [FN-SRC-012] — [Site update strategies](https://learn.microsoft.com/azure/azure-functions/flex-consumption-site-updates)
-- [FN-SRC-013] — [Recover from a bad deployment](https://learn.microsoft.com/azure/azure-functions/functions-rollback-deployments)
-- [FN-SRC-014] — [Reliability in Azure Functions](https://learn.microsoft.com/azure/reliability/reliability-functions)
-- [FN-SRC-015] — [Consumption-based costs](https://learn.microsoft.com/azure/azure-functions/functions-consumption-costs)
-- [FN-SRC-016] — [Sampling with OpenTelemetry](https://learn.microsoft.com/azure/azure-monitor/app/opentelemetry-sampling)
+- FN-SRC-012: [Site update strategies](https://learn.microsoft.com/azure/azure-functions/flex-consumption-site-updates)
+- FN-SRC-013: [Recover from a bad deployment](https://learn.microsoft.com/azure/azure-functions/functions-rollback-deployments)
+- FN-SRC-014: [Reliability in Azure Functions](https://learn.microsoft.com/azure/reliability/reliability-functions)
+- FN-SRC-015: [Consumption-based costs](https://learn.microsoft.com/azure/azure-functions/functions-consumption-costs)
+- FN-SRC-016: [Sampling with OpenTelemetry](https://learn.microsoft.com/azure/azure-monitor/app/opentelemetry-sampling)

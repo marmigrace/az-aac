@@ -10,8 +10,8 @@ Follow `AGENTS.md` and the `terraform-domain-module` and `policy-as-code-check`
 skills.
 
 Use Terraform. Prefer a pinned Azure Verified Module with the provider it
-requires; use `azurerm` for resources written here. Keep modules one level deep under their Azure
-technical domain. A module must not call a sibling module; cross-domain
+requires. Use `azurerm` for resources written here. Keep modules one level deep under their Azure
+technical domain. A module must not call a sibling module. Cross-domain
 composition belongs only in
 `infra/terraform/environments/reference-landing-zone/`.
 

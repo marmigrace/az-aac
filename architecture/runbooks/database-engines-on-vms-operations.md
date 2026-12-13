@@ -70,7 +70,7 @@ A mock plan cannot establish any of these operational outcomes.
 | DBVM-STD-015 | The machine runs an eligible SQL Server instance. | Check effective plan coverage on the resource. Trace a sample alert to the responsible team. |
 | DBVM-STD-016 | Always | Match the installed versions and edition to the current support records for the application and database. |
 | DBVM-STD-017 | Always | Check a representative upgrade record with rollback criteria and application tests. |
-| DBVM-STD-018 | Always | Check the licence owner’s calculation for each active and standby host against the proposed size. |
+| DBVM-STD-018 | Always | Check the licence owner's calculation for each active and standby host against the proposed size. |
 | DBVM-STD-019 | Always | Compare measured data and log latency with both machine and disk limits and the proposed cost. |
 | DBVM-STD-020 | Always | Check cost_centre, owner, environment and data_classification against approved values. Check the allocation record for untaggable items. |
 

@@ -614,7 +614,7 @@ them. No gate or reviewer acceptance has been agreed.
 - [Azure Monitor overview](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/overview):
   checked by the author on 2026-12-08, with no independent design review
   recorded. The check covers the limited claims in SRC-003.
-- [SRC-005] — [HTTP Data Collector API](https://learn.microsoft.com/en-us/azure/azure-monitor/logs/data-collector-api):
+- SRC-005: [HTTP Data Collector API](https://learn.microsoft.com/en-us/azure/azure-monitor/logs/data-collector-api):
   checked 2026-12-08.
 
 ## Appendix: traceability records

@@ -4,7 +4,7 @@
 
 ## Why
 
-<!-- The problem this solves. Link the issue with "Closes #NNN" if there is one. -->
+<!-- The problem this solves. -->
 
 ## Issues
 
