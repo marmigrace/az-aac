@@ -121,11 +121,13 @@ replace the acceptance criteria above.
 ## Platform architecture and decisions
 
 The logical view separates publisher, service, consumer and operator responsibilities. It shows Basic push and namespace pull as alternative examples. Namespace push destinations are outside this view, not excluded by the service.
-Placement and regions remain adopter inputs. The platform architect owns this proposed view, version 0.2, 13 December 2026.
-[Editable Mermaid source](../../diagrams/azure-event-grid-platform-trust.mmd). Solid arrows show data operations. Dashed arrows show administration and telemetry.
+Placement and regions remain adopter inputs. The platform architect owns this proposed view, version 0.3, 13 December 2026.
+[Editable Mermaid source](../../diagrams/azure-event-grid-platform-trust.mmd) and [standalone SVG](../../diagrams/azure-event-grid-platform-trust.svg). Solid arrows show data operations. Dashed arrows show administration and telemetry.
 
 ```mermaid
 flowchart TB
+  accTitle: Event Grid delivery and operator boundaries
+  accDescr: Alternative Basic push and namespace queue pull examples. Publishers, push endpoints, pull consumers and replay identities are distinct. Dead-letter storage is conditional and separately protected.
   pub["External: publisher identity"]
   subgraph basic["Example variant: Basic push"]
     topic["Basic topic and subscription"]

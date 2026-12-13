@@ -8,8 +8,8 @@ flowchart LR
     token["External: token service and role assignments"]
   end
   subgraph rg["Trust boundary: resource group"]
-    mi["In code (module, mock-tested only): user-assigned managed identity<br/>delete lock, four tags, module creates no secret"]
-    fic["In code (module, mock-tested only): federated credentials<br/>exact issuer and subject"]
+    mi["In code (component test 2026-12-11): user-assigned managed identity<br/>delete lock, four tags, module creates no secret"]
+    fic["In code (created in component test 2026-12-11, exchange untested): federated credentials<br/>exact issuer and subject"]
   end
   arm -->|"create, lock, tag"| mi
   arm -->|"create credential"| fic

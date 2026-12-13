@@ -84,7 +84,7 @@ Do not rely on a project assignment to isolate account-wide network access or mo
 ## Build it
 
 From the example directory, set `LAB_DIR` to a protected directory outside this repository.
-Keep a separate directory for each service’s settings and saved plan.
+Keep a separate directory for each service's settings and saved plan.
 These steps are untested in Azure. Use only an authorised lab and synthetic inputs.
 
 1. Verify account placement, role inheritance and controls on deployment-free inference. Stop if the owner cannot rule out unapproved usage.
@@ -134,12 +134,17 @@ Follow the [Foundry runbook](../../runbooks/microsoft-foundry.md). Recovery rema
 ## Gaps and limits
 
 No safety policy, endpoint, grant, monitoring or instant-access restriction is provisioned here.
-The [guardrail register](../../standards/all-resources/coverage.yaml) records partial GR-001 coverage.
+The [guardrail register](../../standards/all-resources/coverage.yaml) records partial GR-001 and GR-004 coverage.
 The GR-001 [Checkov check](../../../infra/policy-as-code/checkov/microsoft-foundry/checks/GR_001_foundry_network.py),
 [OPA rule](../../../infra/policy-as-code/opa/microsoft-foundry/GR_001.rego),
 [tests](../../../infra/policy-as-code/opa/microsoft-foundry/GR_001_test.rego) and
 [Azure Policy candidate](../../../infra/policy-as-code/azure-policy/microsoft-foundry/GR-001-microsoft-foundry-public-access.json)
-address only the public network flag on the account. Confirm Azure aliases and assignment separately.
+address only the public network flag on the account.
+The GR-004 [Checkov check](../../../infra/policy-as-code/checkov/microsoft-foundry/checks/GR_004_microsoft_foundry_local_auth.py),
+[OPA rule](../../../infra/policy-as-code/opa/microsoft-foundry/GR_004.rego) and
+[Azure Policy candidate](../../../infra/policy-as-code/azure-policy/microsoft-foundry/GR-004-microsoft-foundry-local-auth.json)
+address only `disableLocalAuth` on the `AIServices` account. Confirm Azure aliases and assignment separately.
+Apply the [nine AI workload guardrails](../../standards/all-resources/ai-profile.md) and the offline [Foundry scope check](../../../scripts/check_ai_deployment.py) alongside the platform guardrails.
 Private resolution, bypass and connectivity need live tests. GR-002 encryption and GR-003 cost allocation lack service-specific policy checks.
 
 ## Sources

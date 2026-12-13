@@ -117,8 +117,9 @@ ID and an optional `lock` setting. The rest are inputs to your own code or proce
 
 ## Logical diagram
 
-**User-assigned managed identity, logical view.** Maturity: buildable, not
-deployed. Version 0.3, 2026-12-10, owner as above.
+**User-assigned managed identity, logical view.** Maturity: buildable
+(component-tested 2026-12-11, end-to-end token exchange untested). Version 0.3,
+2026-12-10, owner as above.
 [Source](../../diagrams/user-assigned-managed-identity-logical.mmd).
 
 ```mermaid
@@ -132,8 +133,8 @@ flowchart LR
     token["External: token service and role assignments"]
   end
   subgraph rg["Trust boundary: resource group"]
-    mi["In code (module, mock-tested only): user-assigned managed identity<br/>delete lock, four tags, module creates no secret"]
-    fic["In code (module, mock-tested only): federated credentials<br/>exact issuer and subject"]
+    mi["In code (component test 2026-12-11): user-assigned managed identity<br/>delete lock, four tags, module creates no secret"]
+    fic["In code (created in component test 2026-12-11, exchange untested): federated credentials<br/>exact issuer and subject"]
   end
   arm -->|"create, lock, tag"| mi
   arm -->|"create credential"| fic
@@ -151,9 +152,11 @@ flowchart LR
   class arm,host,issuer,target,owner,token external
 ```
 
-Legend: "In code" marks what the module creates. It has only mock-provider
-tests. "External" comes from someone else. Role assignments are not in the
-module. Subgraphs are trust boundaries. In words,
+Legend: "In code" marks what the module creates (verified by mock-provider tests
+and the 11 December 2026 Azure component test for configuration, lock
+enforcement and tag drift. Workload token exchange, role grants and recovery
+remain untested). "External" comes from someone else. Role assignments are not
+in the module. Subgraphs are trust boundaries. In words,
 code creates the identity, its lock and its credentials. Your own code assigns roles. The identity is
 assigned to a host. The host asks Microsoft Entra ID for a token as the identity
 and calls the target with it.
@@ -346,10 +349,12 @@ untested.
 
 ## Gaps and limits
 
-- **Code and policy are partial.** The module and example root exist and have
-  only mock-provider tests. Only GR-003 has a Checkov check, an OPA rule and an
-  Azure Policy definition, and the definition is not deployed or evaluated in
-  Azure. Lock and scope checks are manual, and no role assignment is in code.
+- **Code and policy are partial.** The module and example root exist with
+  mock-provider tests and the 11 December 2026 single-service Azure component
+  test (workload token exchange, target authorisation and recovery remain
+  untested). Only GR-003 has a Checkov check, an OPA rule and an Azure Policy
+  definition, and the definition is not deployed or evaluated in Azure. Lock and
+  scope checks are manual, and no role assignment is in code.
 - **Data loss when you change credentials.** Removing or reordering a
   credential replaces every credential after it, and the workloads on them
   cannot sign in meanwhile. Append new credentials only. Remove from the end.

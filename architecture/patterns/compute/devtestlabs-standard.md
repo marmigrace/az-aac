@@ -95,7 +95,7 @@ Compare elapsed time with the agreed recovery target before returning service.
 
 Review the [guardrail register](../../standards/all-resources/coverage.yaml) for network access, encryption and tags.
 No new policy enforcement is claimed. Verify allowed and refused access, alert receipt, peak behaviour and recovery independently.
-Scope limit. Shutdown schedule only.
+Scope limit: the default example configures the shutdown schedule only, while the optional `new_lab` input creates a lab, network, policies and disposable Linux VM (untested in Azure).
 
 ## Sources
 

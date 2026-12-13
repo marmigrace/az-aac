@@ -1,5 +1,7 @@
 # Terraform completion, issue 244
 
+Point-in-time handover snapshot, 13 December 2026 (issue #244).
+
 ## Delivered candidate
 
 Site Recovery now has a flat AzureRM 4.81.0 module and one-module example root.

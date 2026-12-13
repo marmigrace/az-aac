@@ -21,6 +21,7 @@ Compare registry integrations with the build and deployment platforms.
 | --- | --- |
 | Azure Container Registry and GitHub Container Registry | Other registries, such as Docker Hub, which need an architecture review |
 | Images for new builds, migrations and vendor products | Images on developer machines, which pull public upstream images only |
+| | Detailed design for a chosen technology is covered by its Reference Architecture ([Container Registry](../reference-architectures/containers/azure-container-registry-platform.md), [GitHub Container Registry](../reference-architectures/containers/github-container-registry-platform.md)) and patterns. The local-build path (no registry) has no platform Reference Architecture. |
 
 ## 2. Selection Guidance
 
@@ -34,7 +35,7 @@ unnecessary operational complexity.
 ### 2.2 Decision Tree
 
 Apply to each image use. Stop at the first yes. The result is a starting
-candidate; confirm it with the [selection validation](#32-selection-validation)
+candidate; confirm it with the [selection validation](#41-selection-validation)
 checks.
 
 1. Is a developer only building and running images locally? **No registry**.
@@ -65,7 +66,9 @@ checks.
 This guide does not compare cost or billing drivers. Assess them for each
 candidate before selecting.
 
-### 3.2 Selection Validation
+## 4. Applicability
+
+### 4.1 Selection Validation
 
 | Check | Evidence |
 | --- | --- |
@@ -73,7 +76,7 @@ candidate before selecting.
 | Image provenance and promotion requirements are met | Build and promotion records |
 | Expected concurrent image pulls fit the selected service tier | Capacity estimate checked against provider limits |
 
-## 4. Applicability
+### 4.2 Use Cases
 
 These are illustrations.
 
@@ -83,3 +86,10 @@ These are illustrations.
 | A vendor image used unchanged in an Azure workload | Azure Container Registry | Apply the same provenance, access, and promotion checks |
 | A build tool image used only in GitHub Actions | GitHub Container Registry | It never runs in Azure |
 | A developer building locally | No registry | Local builds pull public upstream images, and anything kept goes through CI |
+
+## 5. References
+
+| Reference | What it supports |
+| --- | --- |
+| [Introduction to container registries in Azure](https://learn.microsoft.com/azure/container-registry/container-registry-intro) | Azure Container Registry features and limits |
+| [Working with the Container registry](https://docs.github.com/packages/working-with-a-github-packages-registry/working-with-the-container-registry) | GitHub Container Registry capabilities |

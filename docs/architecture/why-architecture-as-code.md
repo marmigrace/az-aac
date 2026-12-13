@@ -42,7 +42,7 @@ These examples cover different services. [Coverage](../../COVERAGE.md) shows how
 
 ## One requirement, end to end
 
-`EH-STD-004` in the [Event Hubs standard](../../architecture/standards/event-hubs.md) says to disable shared access signature (SAS) authentication so clients use Microsoft Entra ID. The line cites its Microsoft Learn source and the Well-Architected recommendations SE:05 and SE:08. It names the module that sets it and guardrail `GR-002`. That guardrail has a Checkov check, an OPA policy, their tests and an Azure Policy definition.
+`EH-STD-004` in the [Event Hubs standard](../../architecture/standards/event-hubs.md) says to disable shared access signature (SAS) authentication so clients use Microsoft Entra ID. The line cites its Microsoft Learn source and the Well-Architected recommendations SE:05 and SE:08. It names the module that sets it and guardrail `GR-004`. That guardrail has a Checkov check, an OPA policy, their tests and an Azure Policy definition.
 
 In the [recorded Azure test](../../infra/tests/azure/event-hubs/evidence-2026-12-11.md), the kit turned local authentication on by hand. Terraform's plan showed one change, and `check_as_built.py` failed on `EH-STD-004` ("properties.disableLocalAuth is false, expected true"). After the fix plan was applied, the plan showed no changes and the as-built check passed again.
 

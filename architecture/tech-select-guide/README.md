@@ -44,9 +44,9 @@ which the networking guide also explicitly names as exception candidates.
 | [Container registry](technology-selection-guide-container-registry.md) | Azure Container Registry | [Container Registry](../reference-architectures/containers/azure-container-registry-platform.md) |
 | Container registry | GitHub Container Registry — non-Azure | [GitHub Container Registry](../reference-architectures/containers/github-container-registry-platform.md) — provider-specific support unverified |
 | [Databases](technology-selection-guide-databases.md) | Azure SQL Managed Instance | [Azure SQL](../reference-architectures/data/azure-sql-platform.md) — Managed Instance variant unverified |
-| Databases | Azure Database for PostgreSQL Flexible Server | [PostgreSQL](../reference-architectures/data/azure-database-for-postgresql-platform.md) — Flexible Server variant unverified |
+| Databases | Azure Database for PostgreSQL Flexible Server | [PostgreSQL](../reference-architectures/data/azure-database-for-postgresql-platform.md) |
 | Databases | SQL Server on Azure VMs; Oracle on Azure VMs | [Database engines on Azure VMs](../reference-architectures/data/database-engines-on-azure-vms-platform.md) — grouped; engine and vendor support unverified |
-| Databases | Oracle Database@Azure — exception | [Oracle Database@Azure](../reference-architectures/data/oracle-database-at-azure-platform.md) |
+| Databases | Oracle AI Database@Azure (formerly Oracle Database@Azure), exception | [Oracle AI Database@Azure](../reference-architectures/data/oracle-database-at-azure-platform.md) |
 | Databases | PostgreSQL elastic clusters — exception | [PostgreSQL](../reference-architectures/data/azure-database-for-postgresql-platform.md) — assessment only; no elastic cluster design |
 | Databases | Azure SQL Database Hyperscale — exception | [Azure SQL](../reference-architectures/data/azure-sql-platform.md) — SQL Database variant, not Managed Instance; support unverified |
 | [Integration](technology-selection-guide-integration.md) | API Management | [API Management](../reference-architectures/integration/azure-api-management-platform.md) |

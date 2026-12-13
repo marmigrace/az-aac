@@ -180,10 +180,10 @@ Not designed. Priority and dates are TBD. None is a commitment.
 | Backlog item | Related IDs | Owner |
 | --- | --- | --- |
 | Terraform component for watcher, flow log storage and connection monitor | NW-OPEN-002 | Engineering role, TBD |
-| Requirements register entry | NW-OPEN-001 | Architecture role, TBD |
+| Agree targets, owners and acceptance for the Network Watcher standard | NW-OPEN-001 | Architecture role, TBD |
 | Threat model and access design | NW-REQ-003, NW-OPEN-003 | Security role, TBD |
 | NSG flow log inventory and migration | NW-REQ-006, NW-OPEN-004 | Network role, TBD |
-| Troubleshooting runbook and alerts | NW-REQ-004, NW-OPEN-005 | Operations role, TBD |
+| Alert thresholds and rehearsal of the candidate runbook | NW-REQ-004, NW-OPEN-005 | Operations role, TBD |
 
 ### Platform service contract
 
@@ -710,7 +710,7 @@ local disk [PC]. Choose one:
 | Building block or service | Platform role and requirement IDs | Interface or dependency | Owner and evidence |
 | --- | --- | --- | --- |
 | Network Watcher instance | Regional diagnostics. NW-REQ-001 | Azure management plane | Network owner. No component |
-| Flow logs and traffic analytics | Traffic evidence. NW-REQ-002 | Storage, Log Analytics | Network owner. [Example](../../../infra/terraform/examples/virtual-network/README.md) only |
+| Flow logs and traffic analytics | Traffic evidence. NW-REQ-002 | Storage, Log Analytics | Network owner. Candidate [Network Watcher example](../../../infra/terraform/examples/network-watcher/README.md) and [VNet example](../../../infra/terraform/examples/virtual-network/README.md) |
 | Connection monitor and agent | Path testing. NW-REQ-004 | VM or Arc extension, alerts | Network and host owners. Unverified |
 | Storage and workspace | Traffic data. NW-REQ-002–003, 005 | Access, retention, encryption | Data and security owners. Unverified |
 
@@ -883,7 +883,7 @@ Recommended gates, not an agreed governance model.
 
 | Item ID | Related IDs | Gap or risk | Owner | Status |
 | --- | --- | --- | --- | --- |
-| NW-OPEN-001 | NW-REQ-002–003, NW-D2, D4 | Access, retention, targets and register entry not agreed | Network, security and architecture owners | Open |
+| NW-OPEN-001 | NW-REQ-002–003, NW-D2, D4 | Access, retention, targets and acceptance of the [Network Watcher standard](../../standards/network-watcher.md) not agreed | Network, security and architecture owners | Open |
 | NW-OPEN-002 | NW-D1, D5 | VNet flow-log component exists. Dedicated diagnostic policies and live proof remain open | Engineering owner | Open |
 | NW-OPEN-003 | NW-T1–T7, NW-D5 | No threat model, risk acceptance or storage exception decision. Private-only storage writes untested | Security owner | Open |
 | NW-OPEN-004 | NW-REQ-006, NW-D6 | NSG flow log inventory and migration due before 30 September 2027 | Network owner | Open |
@@ -904,21 +904,21 @@ Recommended gates, not an agreed governance model.
 
 Microsoft Learn sources, checked 2026-12-08:
 
-- [OV] — [Network Watcher overview](https://learn.microsoft.com/en-us/azure/network-watcher/network-watcher-overview)
-- [EN] — [Enable or disable Network Watcher](https://learn.microsoft.com/en-us/azure/network-watcher/network-watcher-create)
-- [FAQ] — [Frequently asked questions](https://learn.microsoft.com/en-us/azure/network-watcher/frequently-asked-questions)
-- [VFL] — [Virtual network flow logs](https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-overview)
-- [VFLM] — [Manage virtual network flow logs](https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-manage)
-- [POL] — [Flow log policies](https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-policy)
-- [TA] — [Traffic analytics](https://learn.microsoft.com/en-us/azure/network-watcher/traffic-analytics)
-- [TAS] — [Traffic analytics schema](https://learn.microsoft.com/en-us/azure/network-watcher/traffic-analytics-schema)
-- [CM] — [Connection monitor](https://learn.microsoft.com/en-us/azure/network-watcher/connection-monitor-overview)
-- [PC] — [Packet capture](https://learn.microsoft.com/en-us/azure/network-watcher/packet-capture-overview)
-- [VPN] — [Diagnose on-premises VPN connectivity](https://learn.microsoft.com/en-us/azure/network-watcher/network-watcher-diagnose-on-premises-connectivity)
-- [AG] — [Manage the Network Watcher Agent](https://learn.microsoft.com/en-us/azure/network-watcher/network-watcher-agent-manage)
-- [RB] — [Permissions](https://learn.microsoft.com/en-us/azure/network-watcher/rbac-permissions)
-- [MIG] — [Migrate NSG flow logs](https://learn.microsoft.com/en-us/azure/network-watcher/nsg-flow-logs-migrate)
-- [DOA] — [Default outbound access](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access)
-- [LOCK] — [Lock Azure resources](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources)
-- [AMM] — [Azure Monitor Metrics](https://learn.microsoft.com/en-us/azure/azure-monitor/metrics/data-platform-metrics)
-- [PREF] — [Networking policy reference](https://learn.microsoft.com/en-us/azure/networking/policy-reference)
+- OV: [Network Watcher overview](https://learn.microsoft.com/en-us/azure/network-watcher/network-watcher-overview)
+- EN: [Enable or disable Network Watcher](https://learn.microsoft.com/en-us/azure/network-watcher/network-watcher-create)
+- FAQ: [Frequently asked questions](https://learn.microsoft.com/en-us/azure/network-watcher/frequently-asked-questions)
+- VFL: [Virtual network flow logs](https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-overview)
+- VFLM: [Manage virtual network flow logs](https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-manage)
+- POL: [Flow log policies](https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-policy)
+- TA: [Traffic analytics](https://learn.microsoft.com/en-us/azure/network-watcher/traffic-analytics)
+- TAS: [Traffic analytics schema](https://learn.microsoft.com/en-us/azure/network-watcher/traffic-analytics-schema)
+- CM: [Connection monitor](https://learn.microsoft.com/en-us/azure/network-watcher/connection-monitor-overview)
+- PC: [Packet capture](https://learn.microsoft.com/en-us/azure/network-watcher/packet-capture-overview)
+- VPN: [Diagnose on-premises VPN connectivity](https://learn.microsoft.com/en-us/azure/network-watcher/network-watcher-diagnose-on-premises-connectivity)
+- AG: [Manage the Network Watcher Agent](https://learn.microsoft.com/en-us/azure/network-watcher/network-watcher-agent-manage)
+- RB: [Permissions](https://learn.microsoft.com/en-us/azure/network-watcher/rbac-permissions)
+- MIG: [Migrate NSG flow logs](https://learn.microsoft.com/en-us/azure/network-watcher/nsg-flow-logs-migrate)
+- DOA: [Default outbound access](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access)
+- LOCK: [Lock Azure resources](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources)
+- AMM: [Azure Monitor Metrics](https://learn.microsoft.com/en-us/azure/azure-monitor/metrics/data-platform-metrics)
+- PREF: [Networking policy reference](https://learn.microsoft.com/en-us/azure/networking/policy-reference)

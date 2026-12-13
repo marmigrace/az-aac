@@ -67,7 +67,7 @@ The new policy runs inside the existing service. The provider owner must block d
 | --- | --- | --- |
 | [API Management standard](../../standards/api-management.md) | Gateway owner | Verify tier, internal placement, approved protocols, certificate checks, backups, locks, tags, capacity, security monitoring and an isolated test operation. |
 | [Private connectivity](../../standards/private-connectivity.md) and [model controls](../../standards/microsoft-foundry.md) | Network and provider owners | Confirm private name resolution, approved egress, provider key access off, no direct consumer grant and no unauthorised alternate path. |
-| [Identity](../../standards/managed-identity.md) | Identity team | Configure the resource application to issue `idtyp=app`. Grant `AI.Invoke` to one client. Enable the gateway’s system-assigned identity. Restrict its model rights to inference. |
+| [Identity](../../standards/managed-identity.md) | Identity team | Configure the resource application to issue `idtyp=app`. Grant `AI.Invoke` to one client. Enable the gateway's system-assigned identity. Restrict its model rights to inference. |
 | [Telemetry](https://learn.microsoft.com/en-us/azure/api-management/emit-metric-policy) | Monitoring owner | Enable Application Insights integration, API logging and custom dimensions. Exclude bodies, credentials and sensitive headers from every capture path. |
 
 ### Well-Architected trade-offs
@@ -83,12 +83,12 @@ The new policy runs inside the existing service. The provider owner must block d
 ## Build it
 
 From the example directory, set `LAB_DIR` to a protected directory outside this repository.
-Keep a separate directory for each service’s settings and saved plan.
+Keep a separate directory for each service's settings and saved plan.
 These steps are untested in Azure. Use an authorised lab with no existing consumers.
 
 1. Verify one HTTPS-only POST operation reachable only by approved testers. Confirm operation-level `<base />` inheritance in each section where policies exist. Inspect [inheritance](https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-policies) at global, product, API and operation scopes. Require normal backend forwarding with no override, redirect, leakage or bypass.
 2. Reject an inherited [backend identifier](https://learn.microsoft.com/en-us/azure/api-management/set-backend-service-policy) that prevents the child `base-url` override. Confirm only the approved destination can receive the [managed identity token](https://learn.microsoft.com/en-us/azure/api-management/authentication-managed-identity-policy).
-3. Run `terraform init -backend-config="$LAB_DIR/lab.hcl"` using the state owner’s settings. Check the isolated key, subscription and exact API.
+3. Run `terraform init -backend-config="$LAB_DIR/lab.hcl"` using the state owner's settings. Check the isolated key, subscription and exact API.
 4. Run `terraform plan -var-file="$LAB_DIR/lab.tfvars" -out="$LAB_DIR/lab.plan"` and `terraform show "$LAB_DIR/lab.plan"`. Require only one API policy creation. Reject parent changes, existing policy replacement or secret values.
 5. Apply the approved file with `terraform apply "$LAB_DIR/lab.plan"`. Compare the deployed XML with the reviewed template and inspect the combined policy on the operation.
 6. Send a synthetic authorised request. Verify the selected deployment, fixed version and backend identity. Reject a missing token, wrong tenant, audience, [client](https://learn.microsoft.com/en-us/azure/api-management/validate-azure-ad-token-policy), user token or absent role.
@@ -135,6 +135,7 @@ Use the [gateway runbook](../../runbooks/ai-gateway.md). Recovery remains untest
 The policy counts requests. Token metering stays with the provider. Distributed rate limits are approximate.
 Header deletion cannot redact earlier logs, parent policies or request bodies. The base team must test effective diagnostics.
 The [guardrail register](../../standards/all-resources/coverage.yaml) gives no policy-specific Checkov, OPA or Azure Policy proof for GR-001 or GR-002.
+Apply the [nine AI workload guardrails](../../standards/all-resources/ai-profile.md) alongside the platform guardrails.
 Verify GR-003 on the parent and map this policy's costs to its API.
 
 ## Sources

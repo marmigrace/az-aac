@@ -75,7 +75,7 @@ decision records (ADRs).
 | S-REQ-003 | MY-D4, MY-D5, MY-D7: availability, recovery and export. MY-T2. | Failover, restore and import tests absent. Data and service owners. |
 | S-REQ-004 | MY-D6: capacity, performance and cost. | Load profile absent. Platform and finance. |
 | S-REQ-005 | Operating model. | Runbooks, alerts and support unverified. Operations. |
-| S-REQ-006 | Deployment and guardrails. | No implementation or control evidence. Engineering and security. |
+| S-REQ-006 | Deployment and guardrails. | Candidate pattern, module, example and mock plan tests exist. No Azure proof or automated policy controls. Engineering and security. |
 
 ## Data loss, irreversible choices and replacement
 

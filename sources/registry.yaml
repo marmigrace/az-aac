@@ -488,6 +488,7 @@ candidates:
       - sources/claims/guardrail-gr-006-secrets-and-keys.yaml
       - architecture/standards/all-resources/GR-004-identity-and-authentication.md
       - architecture/standards/all-resources/GR-006-secrets-and-keys.md
+      - architecture/standards/control-mappings/pilot.yaml
       - sources/claims/managed-identity.yaml
   - url: "https://learn.microsoft.com/azure/foundry/responsible-ai/openai/data-privacy"
     checked_on: 2026-12-12
@@ -515,6 +516,7 @@ candidates:
       - AGENTS.md
       - architecture/reference-architectures/governance/management-groups-subscriptions-platform.md
       - architecture/reference-architectures/integration/azure-app-configuration-platform.md
+      - docs/architecture/why-architecture-as-code.md
       - infra/terraform/modules/README.md
   - url: "https://azure.github.io/Azure-Verified-Modules/indexes/terraform/tf-resource-modules"
     cited_in:
@@ -740,6 +742,7 @@ candidates:
     cited_in:
       - architecture/patterns/containers/private-aks.md
       - architecture/reference-architectures/containers/azure-kubernetes-service-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-compute.md
   - url: "https://learn.microsoft.com/azure/aks/local-accounts"
     cited_in:
       - architecture/reference-architectures/containers/azure-kubernetes-service-platform.md
@@ -1015,6 +1018,7 @@ candidates:
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/compute/azure-app-service-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-compute.md
   - url: "https://learn.microsoft.com/azure/app-service/overview-access-restrictions"
     cited_in:
       - architecture/reference-architectures/compute/azure-app-service-platform.md
@@ -1773,6 +1777,7 @@ candidates:
       - architecture/standards/log-analytics.md
       - architecture/standards/log-analytics.yaml
       - architecture/reference-architectures/management/log-analytics-workspace-platform.md
+      - architecture/runbooks/log-analytics.md
   - url: "https://learn.microsoft.com/azure/azure-monitor/logs/cost-logs"
     cited_in:
       - sources/claims/log-analytics.yaml
@@ -2457,6 +2462,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/azure-sql/virtual-machines/windows/sql-server-on-azure-vm-iaas-what-is-overview"
     cited_in:
       - architecture/reference-architectures/data/database-engines-on-azure-vms-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-databases.md
   - url: "https://learn.microsoft.com/azure/azure-sql/virtual-machines/windows/sql-vm-create-portal-quickstart"
     cited_in:
       - architecture/reference-architectures/data/database-engines-on-azure-vms-platform.md
@@ -2902,6 +2908,9 @@ candidates:
   - url: "https://learn.microsoft.com/azure/chaos-studio/troubleshoot-workspaces-scenarios"
     cited_in:
       - architecture/reference-architectures/management/azure-chaos-studio-platform.md
+  - url: "https://learn.microsoft.com/azure/cloud-adoption-framework"
+    cited_in:
+      - docs/architecture/why-architecture-as-code.md
   - url: "https://learn.microsoft.com/azure/cloud-adoption-framework/ready/azure-best-practices/define-an-azure-network-topology"
     cited_in:
       - architecture/standards/hub-spoke-platform.md
@@ -3259,6 +3268,7 @@ candidates:
       - architecture/runbooks/acr.md
       - architecture/standards/container-registry.md
       - architecture/standards/container-registry.yaml
+      - architecture/standards/control-mappings/pilot.yaml
       - architecture/workload-designs/acr-sample.md
   - url: "https://learn.microsoft.com/azure/container-registry/container-registry-private-link"
     cited_in:
@@ -3315,6 +3325,8 @@ candidates:
   - url: "https://learn.microsoft.com/azure/container-registry/policy-reference"
     cited_in:
       - infra/policy-as-code/ACR.md
+      - architecture/standards/control-mappings/acr-handover.md
+      - architecture/standards/control-mappings/pilot.yaml
   - url: "https://learn.microsoft.com/azure/container-registry/scan-images-defender"
     cited_in:
       - architecture/reference-architectures/containers/azure-container-registry-platform.md
@@ -4200,6 +4212,7 @@ candidates:
       - architecture/tech-select-guide/technology-selection-guide-integration.md
   - url: "https://learn.microsoft.com/azure/event-hubs/authenticate-shared-access-signature"
     cited_in:
+      - README.md
       - architecture/standards/event-hubs.yaml
       - sources/claims/event-hubs.yaml
       - architecture/patterns/integration/private-event-hubs.md
@@ -4636,6 +4649,7 @@ candidates:
       - architecture/reference-architectures/governance/azure-policy-governance-platform.md
   - url: "https://learn.microsoft.com/azure/governance/policy/concepts/assignment-structure"
     cited_in:
+      - README.md
       - architecture/reference-architectures/governance/azure-policy-governance-platform.md
   - url: "https://learn.microsoft.com/azure/governance/policy/concepts/definition-structure-policy-rule"
     cited_in:
@@ -4646,6 +4660,7 @@ candidates:
       - architecture/reference-architectures/governance/azure-policy-governance-platform.md
   - url: "https://learn.microsoft.com/azure/governance/policy/concepts/effect-deny"
     cited_in:
+      - README.md
       - architecture/reference-architectures/governance/azure-policy-governance-platform.md
   - url: "https://learn.microsoft.com/azure/governance/policy/concepts/enrollment-structure"
     checked_on: 2026-12-12
@@ -4665,6 +4680,7 @@ candidates:
       - architecture/reference-architectures/governance/management-groups-subscriptions-platform.md
   - url: "https://learn.microsoft.com/azure/governance/policy/how-to/get-compliance-data"
     cited_in:
+      - README.md
       - architecture/reference-architectures/governance/azure-policy-governance-platform.md
   - url: "https://learn.microsoft.com/azure/governance/policy/how-to/policy-safe-deployment-practices"
     cited_in:
@@ -4695,6 +4711,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/key-vault/general/alert"
     cited_in:
       - sources/claims/key-vault.yaml
+      - architecture/patterns/security/private-key-vault.md
       - architecture/runbooks/key-vault.md
       - architecture/standards/key-vault.md
       - architecture/standards/key-vault.yaml
@@ -4733,6 +4750,7 @@ candidates:
       - architecture/patterns/security/private-key-vault.md
       - architecture/reference-architectures/security/secrets-key-management-platform.md
       - architecture/runbooks/key-vault.md
+      - architecture/standards/control-mappings/pilot.yaml
   - url: "https://learn.microsoft.com/azure/key-vault/general/monitor-key-vault-reference"
     cited_in:
       - architecture/standards/key-vault.md
@@ -4741,6 +4759,7 @@ candidates:
       - architecture/runbooks/key-vault.md
   - url: "https://learn.microsoft.com/azure/key-vault/general/move-subscription"
     cited_in:
+      - architecture/patterns/security/private-key-vault.md
       - architecture/runbooks/key-vault.md
   - url: "https://learn.microsoft.com/azure/key-vault/general/network-security"
     cited_in:
@@ -4777,6 +4796,7 @@ candidates:
       - sources/claims/key-vault.yaml
       - architecture/patterns/security/private-key-vault.md
       - architecture/reference-architectures/security/secrets-key-management-platform.md
+      - architecture/runbooks/key-vault.md
       - architecture/standards/key-vault.md
       - architecture/standards/key-vault.yaml
       - infra/terraform/modules/security/key-vault/README.md
@@ -5253,6 +5273,7 @@ candidates:
       - architecture/runbooks/postgresql.md
   - url: "https://learn.microsoft.com/azure/postgresql/compute-storage/concepts-storage"
     cited_in:
+      - architecture/patterns/data/private-postgresql-flexible-server.md
       - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
       - infra/terraform/modules/data/postgresql-flexible-server/README.md
   - url: "https://learn.microsoft.com/azure/postgresql/configure-maintain/concepts-maintenance"
@@ -5269,6 +5290,7 @@ candidates:
       - sources/claims/postgresql.yaml
       - architecture/patterns/data/private-postgresql-flexible-server.md
       - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
+      - architecture/runbooks/postgresql.md
       - architecture/standards/postgresql.md
       - infra/terraform/modules/data/postgresql-flexible-server/README.md
   - url: "https://learn.microsoft.com/azure/postgresql/configure-maintain/extended-support"
@@ -5284,6 +5306,7 @@ candidates:
       - architecture/tech-select-guide/technology-selection-guide-databases.md
   - url: "https://learn.microsoft.com/azure/postgresql/high-availability/how-to-configure-high-availability"
     cited_in:
+      - architecture/patterns/data/private-postgresql-flexible-server.md
       - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
       - architecture/runbooks/postgresql.md
   - url: "https://learn.microsoft.com/azure/postgresql/migrate/migration-service/overview-migration-service-postgresql"
@@ -6136,6 +6159,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/storage/blobs/anonymous-read-access-prevent"
     cited_in:
       - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
+      - architecture/standards/control-mappings/pilot.yaml
   - url: "https://learn.microsoft.com/azure/storage/blobs/assign-azure-role-data-access"
     cited_in:
       - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
@@ -6339,6 +6363,7 @@ candidates:
       - architecture/reference-architectures/data/azure-files-platform.md
       - architecture/standards/data-lake-storage.md
       - architecture/standards/data-lake-storage.yaml
+      - architecture/standards/control-mappings/pilot.yaml
       - sources/claims/data-lake-storage.yaml
   - url: "https://learn.microsoft.com/azure/storage/common/storage-account-create"
     cited_in:
@@ -7211,6 +7236,7 @@ candidates:
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/compute/azure-virtual-machine-platform.md
+      - architecture/tech-select-guide/technology-selection-guide-compute.md
   - url: "https://learn.microsoft.com/azure/virtual-machines/sizes/general-purpose/ddsv4-series"
     cited_in:
       - architecture/reference-architectures/compute/azure-vm-image-builder-platform.md
@@ -7533,6 +7559,7 @@ candidates:
       - sources/claims/regional-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/well-architected"
     cited_in:
+      - docs/architecture/why-architecture-as-code.md
       - docs/standards/authoring-standards.md
   - url: "https://learn.microsoft.com/azure/well-architected/architect-role/architecture-decision-record"
     cited_in:
@@ -9618,6 +9645,7 @@ candidates:
   - url: "https://learn.microsoft.com/entra/identity-platform/access-tokens"
     checked_on: 2026-12-13
     cited_in:
+      - sources/claims/microsoft-entra-external-id-platform.yaml
       - architecture/patterns/security/externalid-standard.md
       - sources/claims/externalid-standard.yaml
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
@@ -9627,6 +9655,7 @@ candidates:
   - url: "https://learn.microsoft.com/entra/identity-platform/claims-validation"
     checked_on: 2026-12-13
     cited_in:
+      - sources/claims/microsoft-entra-external-id-platform.yaml
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
       - architecture/standards/entra-external-id.md
       - architecture/standards/entra-external-id.yaml
@@ -9947,6 +9976,7 @@ candidates:
     checked_on: 2026-12-13
     cited_in:
       - docs/architecture/network-foundations/private-connectivity-checks.md
+      - architecture/standards/control-mappings/pilot.yaml
   - url: "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/containerregistryloginevents"
     checked_on: 2026-12-13
     cited_in:
@@ -10535,3 +10565,18 @@ candidates:
   - url: "https://learn.microsoft.com/azure/application-gateway/application-gateway-faq"
     cited_in:
       - sources/claims/regional-traffic-management-platform.yaml
+  - url: "https://learn.microsoft.com/azure/governance/policy/samples/built-in-initiatives"
+    cited_in:
+      - architecture/standards/control-mappings/pilot.yaml
+  - url: "https://learn.microsoft.com/azure/governance/policy/samples/nist-sp-800-53-r5"
+    cited_in:
+      - architecture/standards/control-mappings/pilot.yaml
+  - url: "https://learn.microsoft.com/security/benchmark/azure/mcsb-network-security"
+    cited_in:
+      - architecture/standards/control-mappings/pilot.yaml
+  - url: "https://learn.microsoft.com/security/benchmark/azure/overview"
+    cited_in:
+      - architecture/standards/control-mappings/pilot.yaml
+  - url: "https://learn.microsoft.com/security/benchmark/azure/overview-mcsb-v1"
+    cited_in:
+      - architecture/standards/control-mappings/pilot.yaml

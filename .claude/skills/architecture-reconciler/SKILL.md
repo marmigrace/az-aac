@@ -1,6 +1,6 @@
 ---
 name: architecture-reconciler
-description: Check consistency between architecture artefacts, Terraform, and policy controls.
+description: Use when checking consistency between architecture artefacts, Terraform, and policy controls.
 ---
 
 # Architecture reconciler
@@ -8,8 +8,9 @@ description: Check consistency between architecture artefacts, Terraform, and po
 Use this skill when checking that architecture decisions are reflected by
 implementation and governance artefacts.
 
-1. Establish the scope and identify linked ADRs, capability entries, reference
-   architecture, and guardrails before comparing implementation.
+1. Establish the scope and identify linked ADRs, `architecture/resource-coverage.yaml`
+   rows, resource standards (`architecture/standards/<slug>.yaml`), reference
+   architectures, patterns, and guardrails before comparing implementation.
 2. Trace stable identifiers and requirements into Terraform, Checkov, OPA and
    its unit tests, and Azure Policy definitions.
 3. Report missing, conflicting, or untraceable requirements with file and line

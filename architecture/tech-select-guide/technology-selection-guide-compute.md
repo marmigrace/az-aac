@@ -19,7 +19,7 @@ Use Kubernetes when its orchestration capabilities are required; compare its ope
 
 | In scope | Out of scope |
 | --- | --- |
-| New builds and migrations | Detailed design for a chosen technology is covered by its Reference Architecture ([App Service](../reference-architectures/compute/azure-app-service-platform.md), [virtual machines](../reference-architectures/compute/azure-virtual-machine-platform.md), [scale sets](../reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md), [Functions](../reference-architectures/compute/azure-functions-platform.md), [AKS](../reference-architectures/containers/azure-kubernetes-service-platform.md), [Container Instances](../reference-architectures/containers/azure-container-instances-platform.md)) and patterns. |
+| New builds and migrations | Detailed design for a chosen technology is covered by its Reference Architecture ([App Service](../reference-architectures/compute/azure-app-service-platform.md), [virtual machines](../reference-architectures/compute/azure-virtual-machine-platform.md), [scale sets](../reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md), [Functions](../reference-architectures/compute/azure-functions-platform.md), [AKS](../reference-architectures/containers/azure-kubernetes-service-platform.md), [Container Instances](../reference-architectures/containers/azure-container-instances-platform.md), and exception candidates [Batch](../reference-architectures/compute/azure-batch-platform.md) and [Container Apps](../reference-architectures/containers/azure-container-apps-platform.md)) and patterns. |
 
 ## 2. Selection Guidance
 
@@ -79,9 +79,9 @@ bring-your-own CNI, so those need a separate design.
 | --- | --- | --- | --- |
 | Azure Functions | PaaS | Event-driven, serverless code, run on the App Service technology (unverified) | [Microsoft Learn](https://learn.microsoft.com/azure/azure-functions/functions-overview) |
 | Azure Container Instances | PaaS | Containers with no orchestration | [Microsoft Learn](https://learn.microsoft.com/azure/container-instances/container-instances-overview) |
-| Azure App Service | PaaS | Applications and containers on a managed platform | not assessed |
-| Azure Virtual Machines | IaaS | Full control of the operating system | not assessed |
-| AKS Automatic | not assessed | Kubernetes where Azure manages setup, node provisioning, scaling and patching | not assessed |
+| Azure App Service | PaaS | Applications and containers on a managed platform | [Microsoft Learn](https://learn.microsoft.com/azure/app-service/overview) |
+| Azure Virtual Machines | IaaS | Full control of the operating system | [Microsoft Learn](https://learn.microsoft.com/azure/virtual-machines/overview) |
+| AKS Automatic | not assessed | Kubernetes where Azure manages setup, node provisioning, scaling and patching | [Microsoft Learn](https://learn.microsoft.com/azure/aks/intro-aks-automatic) |
 | AKS Standard | not assessed | Kubernetes where you own and tune more platform decisions | [Microsoft Learn](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service) |
 
 This guide does not compare cost or billing drivers. Assess them for each
@@ -101,9 +101,9 @@ candidate before selecting.
 
 | Technology | Required skills | Operational overhead | Application update |
 | --- | --- | --- | --- |
-| App Service | Web development, application deployment | Low. The platform handles infrastructure | Deployment slots. App Service requires Standard, Premium or Isolated plans. Functions support depends on hosting plan; Flex Consumption has no deployment slots. Microsoft Learn: <https://learn.microsoft.com/en-us/azure/app-service/deploy-staging-slots> and <https://learn.microsoft.com/en-us/azure/azure-functions/functions-deployment-slots> |
+| App Service | Web development, application deployment | Low. The platform handles infrastructure | Deployment slots on Standard, Premium or Isolated plans. Microsoft Learn: <https://learn.microsoft.com/en-us/azure/app-service/deploy-staging-slots> |
 | Virtual Machines | Operating system administration, networking, security patching | High. Full infrastructure management | No built-in support |
-| Functions | Event-driven programming, serverless patterns | Very low | Deployment slots. App Service requires Standard, Premium or Isolated plans. Functions support depends on hosting plan; Flex Consumption has no deployment slots. Microsoft Learn: <https://learn.microsoft.com/en-us/azure/app-service/deploy-staging-slots> and <https://learn.microsoft.com/en-us/azure/azure-functions/functions-deployment-slots> |
+| Functions | Event-driven programming, serverless patterns | Very low | Deployment slots depend on the hosting plan. Flex Consumption has no deployment slots. Microsoft Learn: <https://learn.microsoft.com/en-us/azure/azure-functions/functions-deployment-slots> |
 | Container Instances | Container basics | Very low. No orchestration | Not applicable |
 | AKS (Automatic and Standard) | Kubernetes | not assessed. Standard leaves more to you than Automatic | not assessed |
 
