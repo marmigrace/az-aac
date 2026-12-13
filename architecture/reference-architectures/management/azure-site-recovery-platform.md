@@ -12,7 +12,7 @@ over during a disruption, using Azure Site Recovery. It is for platform teams
 that will run the service and workload teams that will ask for protection.
 
 **You cannot use this design to protect a machine yet.** No variant is offered,
-nothing is deployable, and no owner, objective or approval is recorded.
+a candidate zonal Terraform implementation exists, and no adopter owner, objective or approval is recorded.
 
 Act before 1 March 2027 if you have older Windows machines. From that date
 Site Recovery blocks new replications for several end-of-support Windows
@@ -471,7 +471,7 @@ produce a threat model and obtain risk acceptance. All roles are unassigned.
 
 | Requirements | Pattern and readiness | Platform fit and gap |
 | --- | --- | --- |
-| ASR-REQ-001–005 | The [zone-to-zone recovery pattern](../../patterns/management/management-siterecovery-standard.md) is guidance. See the [management index](../../patterns/management/README.md). | No deployment component. Engineering must verify the source, zone pair, cache, isolated network and independent protection before implementation. |
+| ASR-REQ-001–005 | The [zone-to-zone recovery pattern](../../patterns/management/management-siterecovery-standard.md) is guidance. See the [management index](../../patterns/management/README.md). | Candidate module and example root exist. Verify source, zone pair, cache, isolated network and independent protection before deployment. |
 | ASR-REQ-003 | [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md), Recommended. Not a service pattern. | Network dependency only. No verified Site Recovery endpoint, DNS or path design. |
 
 ## Well-Architected Framework and evidence
@@ -527,16 +527,17 @@ numeric objectives, exercise schedule or retention period are assumed.
 
 ## Deployment and guardrails
 
-No Site Recovery module or runnable root was identified.
+A candidate [Site Recovery module](../../../infra/terraform/modules/management/site-recovery/) and [example root](../../../infra/terraform/examples/site-recovery/) now implement the generic zonal profile.
+The repository owner authorised engineering under #244. This does not approve an adopter topology, cache exception or deployment.
 The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md)
 is scaffolding only. Engineering must agree versions, inputs, source and
 destination, access, state and backend ownership and recovery, and transition.
 Modules must remain flat and independent. Cross-domain composition belongs only
-in the reference landing zone. A Terraform root must not bypass that boundary.
+in the reference landing zone. A Terraform root must not bypass that boundary. The Site Recovery example calls one module and consumes existing dependencies.
 
 | Requirements | Pattern and component | Root, inputs and evidence |
 | --- | --- | --- |
-| ASR-REQ-001–005 | Zonal design and exercise [runbook](../../runbooks/site-recovery-operations.md) only. | Root, backend and versions missing. Inventory, variant, placement, identity, network, recovery and cost inputs TBD. No test result or deployment. Engineering owner. |
+| ASR-REQ-001–005 | Zonal design and exercise [runbook](../../runbooks/site-recovery-operations.md) only. | Candidate root has a partial Azure backend and pins AzureRM 4.81.0. Adopters supply existing dependencies and review references. Native tests and deployment evidence require verification. Engineering owner. |
 
 The [control inventory](../../../infra/policy-as-code/README.md) has partial
 controls for several services and none for Site Recovery. File existence does
@@ -594,7 +595,7 @@ Each protected workload:
 | ASR-OPEN-001 | ASR-REQ-001/002 | Inventory, contract, owners, recovery authority, RPO/RTO and acceptance missing. Protection cannot be assessed. | Platform and consumer owners: agree scope and criteria. Date TBD. | Open |
 | ASR-OPEN-002 | ASR-DEC-001/002/003 | Service variants, support matrix, regions, limits, paths, encryption and failback prerequisites unverified for this platform. No variant can be offered yet. | Architecture owner to request evidence-verifier review of current Microsoft sources and document choices. Date TBD. | Open |
 | ASR-OPEN-003 | ASR-REQ-003/005 | Threat model, lifecycle controls and risk acceptance missing. | Security and policy owners: assess and test. Date TBD. | Open |
-| ASR-OPEN-004 | ASR-REQ-001–005 | Approve a topology before implementation. Root, state, live tests and operational evidence remain outstanding. | Repository owner to coordinate engineering and operations. Date TBD. | Open |
+| ASR-OPEN-004 | ASR-REQ-001–005 | Generic zonal engineering approved under #244. An adopter topology, configured state, live tests and operational evidence remain outstanding. | Repository owner to coordinate engineering and operations. Date TBD. | Open |
 | ASR-OPEN-005 | ASR-REQ-004 | Change rate, destination capacity, pricing, licence, budget and attribution unknown. | Platform and finance owners: verify assumptions and estimate. Date TBD. | Open |
 | ASR-OPEN-006 | ASR-REQ-005 | Diagram, shared traceability model, gate decisions and reviewer acceptance absent. | Repository owner: agree model and arrange views. Reviewers record evidence. Date TBD. | Open |
 | ASR-OPEN-007 | ASR-REQ-001/002 | Machines on the listed Windows versions cannot be newly replicated from 1 March 2027. Existing ones lose support. | Platform and consumer owners: inventory and plan upgrades before 1 March 2027. | Open |

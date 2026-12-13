@@ -25,7 +25,7 @@ LAYERS = (
     ("Reference architecture", "Reference", "architecture", lambda c: c[1] == "✓", False),
     ("Pattern", "Pattern", "", lambda c: c[2] != "–", False),
     ("Resource standard", "Resource", "standard", lambda c: c[6] != "–", False),
-    ("Terraform module", "Terraform", "module", lambda c: c[3] != "–", False),
+    ("Terraform implementation", "Terraform", "code", lambda c: c[3] != "–", False),
     ("Policy checks", "Policy", "checks", lambda c: c[5] != "–", False),
     ("Runbook", "Runbook", "", lambda c: c[8] != "–", False),
     ("Tested in Azure", "Tested", "in Azure", lambda c: c[10] != "–", True),

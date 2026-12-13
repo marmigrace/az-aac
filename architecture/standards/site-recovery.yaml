@@ -8,7 +8,9 @@ review_by: '2027-03-13'
 
 requirements:
   - id: ASR-STD-001
+    set_by: infra/terraform/modules/management/site-recovery
     proven_by:
+      - infra/terraform/modules/management/site-recovery/tests/requirements.tftest.hcl
       - architecture/patterns/management/management-siterecovery-standard.md
       - architecture/runbooks/site-recovery-operations.md
     topic: "network"
@@ -18,9 +20,11 @@ requirements:
     verify: "Review target subnets, IPs, DNS, dependencies and traffic redirection."
     basis: "our-choice"
     waf: ["SE:06","RE:02"]
-    gap: "Scope: Supported Azure VM region-to-region and zone-to-zone replication, and supported external sources to Azure. Independent backups remain separate. Sampled source review only. Full factual review, independent acceptance and implementation verification remain open."
+    gap: "The mock checks the zonal VM configuration only. Validate effective routes, addressing, redirection and DNS with the owners."
   - id: ASR-STD-002
+    set_by: infra/terraform/modules/management/site-recovery
     proven_by:
+      - infra/terraform/modules/management/site-recovery/tests/requirements.tftest.hcl
       - architecture/patterns/management/management-siterecovery-standard.md
       - architecture/runbooks/site-recovery-operations.md
     topic: "network"
@@ -36,7 +40,7 @@ requirements:
       input: "test_failover_network_class"
       source: "our-choice"
       note: "Separate test recovery from production."
-    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+    gap: "The mock checks the zonal VM configuration only. Distinct network IDs do not establish traffic isolation. Test access and cleanup."
   - id: ASR-STD-003
     proven_by:
       - architecture/patterns/management/management-siterecovery-standard.md
@@ -50,7 +54,9 @@ requirements:
     waf: ["SE:05"]
     gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
   - id: ASR-STD-004
+    set_by: infra/terraform/modules/management/site-recovery
     proven_by:
+      - infra/terraform/modules/management/site-recovery/tests/requirements.tftest.hcl
       - architecture/patterns/management/management-siterecovery-standard.md
       - architecture/runbooks/site-recovery-operations.md
     topic: "encryption"
@@ -60,9 +66,11 @@ requirements:
     verify: "Inspect supported encryption and key access in both environments and test recovery."
     basis: "our-choice"
     waf: ["SE:07"]
-    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+    gap: "The mock checks the zonal VM configuration only. The disk mapping does not verify key permissions, cache encryption or transport security."
   - id: ASR-STD-005
+    set_by: infra/terraform/modules/management/site-recovery
     proven_by:
+      - infra/terraform/modules/management/site-recovery/tests/requirements.tftest.hcl
       - architecture/patterns/management/management-siterecovery-standard.md
       - architecture/runbooks/site-recovery-operations.md
     topic: "resilience"
@@ -73,7 +81,7 @@ requirements:
     basis: "our-choice"
     waf: ["RE:03","RE:04","PE:03"]
     source: "https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-how-to-enable-zone-to-zone-disaster-recovery"
-    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+    gap: "The mock checks the zonal VM configuration only. Verify region, zones, residency and workload support. Regional loss is outside this profile."
   - id: ASR-STD-006
     proven_by:
       - architecture/patterns/management/management-siterecovery-standard.md
@@ -107,7 +115,9 @@ requirements:
       note: "Prefer supported zone redundancy for source cache."
     gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
   - id: ASR-STD-008
+    set_by: infra/terraform/modules/management/site-recovery
     proven_by:
+      - infra/terraform/modules/management/site-recovery/tests/requirements.tftest.hcl
       - architecture/patterns/management/management-siterecovery-standard.md
       - architecture/runbooks/site-recovery-operations.md
     topic: "recovery"
@@ -117,7 +127,7 @@ requirements:
     verify: "Inspect replication health, recovery point age, consistency and measured change rate."
     basis: "our-choice"
     waf: ["RE:04","RE:09"]
-    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+    gap: "The mock checks the zonal VM configuration only. Check observed recovery point age against the objective. Policy settings cannot prove it."
   - id: ASR-STD-009
     proven_by:
       - architecture/patterns/management/management-siterecovery-standard.md
@@ -180,7 +190,9 @@ requirements:
     waf: ["SE:10","OE:07"]
     gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
   - id: ASR-STD-014
+    set_by: infra/terraform/modules/management/site-recovery
     proven_by:
+      - infra/terraform/modules/management/site-recovery/tests/requirements.tftest.hcl
       - architecture/patterns/management/management-siterecovery-standard.md
       - architecture/runbooks/site-recovery-operations.md
     topic: "lifecycle"
@@ -190,7 +202,7 @@ requirements:
     verify: "Record support-matrix results and required agent or appliance update method."
     basis: "our-choice"
     waf: ["OE:11","PE:03"]
-    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+    gap: "The mock checks the zonal VM configuration only. Check the VM, OS, disk inventory, agent health and update permissions before enabling replication."
   - id: ASR-STD-015
     proven_by:
       - architecture/patterns/management/management-siterecovery-standard.md

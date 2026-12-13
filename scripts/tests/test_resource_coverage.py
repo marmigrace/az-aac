@@ -295,3 +295,44 @@ def test_gaps_count_each_deployable_resource_once_and_show_the_programme_subset(
     assert "### Patterns without a registered module or component" not in table
     del data["resources"][0]["supporting_modules"]
     assert "### Patterns without a registered module or component\n\nExample." in render(data, coverage, tmp_path)
+
+
+def test_composition_counts_resource_coverage_without_inventing_a_module(tmp_path):
+    from check_resource_coverage import errors, render, row_cells, summary_values
+
+    root = repo(tmp_path)
+    composition = 'infra/terraform/environments/reference-landing-zone'
+    (root / composition).mkdir(parents=True)
+    (root / composition / 'main.tf').write_text('module "hub" {}')
+    data = row(architecture=RA, patterns=[PATTERN], composition=composition, supporting_module=MODULE)
+    del data['resources'][0]['supporting_module']
+    # Existing components stay registered against their own service.
+    data['supporting'] = [MODULE]
+    assert not errors(data, root)
+    cells = row_cells(data['resources'][0], {'services': {}}, root)
+    assert cells[3:6] == ['composition', '✓', '–']
+    assert summary_values([cells])[3] == '0'
+    table = render(data, {'services': {}}, root)
+    assert '0 Terraform modules and 1 composition(s) across 1 resource' in table
+    assert '| All deployable resources | 1 | 0 | 0 | 1 | 1 | 1 |' in table
+
+
+def test_composition_requires_a_real_root_and_valid_registration(tmp_path):
+    from check_resource_coverage import errors, schema_problems
+
+    composition = 'infra/terraform/environments/reference-landing-zone'
+    assert not schema_problems(row(composition=composition))
+    for key, value in [('module', MODULE), ('supporting_module', MODULE), ('supporting_modules', [MODULE])]:
+        assert schema_problems(row(composition=composition, **{key: value}))
+    assert schema_problems(row(composition='infra/terraform/modules/data/m'))
+    data = row(composition=composition)
+    assert any('composition needs main.tf' in issue for issue in errors(data, tmp_path))
+
+
+def test_composition_does_not_inherit_unrelated_module_policy_credit(tmp_path):
+    from check_resource_coverage import row_cells
+
+    root = repo(tmp_path)
+    data = row(composition='infra/terraform/environments/reference-landing-zone')
+    coverage = {'services': {'data/m': {'GR-001': {'status': 'implemented'}}}}
+    assert row_cells(data['resources'][0], coverage, root)[5] == '–'

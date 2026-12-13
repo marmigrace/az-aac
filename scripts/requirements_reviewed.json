@@ -2044,6 +2044,24 @@
     "SB-STD-011": "a2433f2fdd8b",
     "SB-STD-012": "cd272c5085cd"
   },
+  "architecture/runbooks/site-recovery-operations.md": {
+    "ASR-STD-001": "e7a974aa1a4e",
+    "ASR-STD-002": "c4922194205a",
+    "ASR-STD-003": "8c95ce006a31",
+    "ASR-STD-004": "0adda7e45110",
+    "ASR-STD-005": "e9ea5630d2a7",
+    "ASR-STD-006": "96724e9d2eb9",
+    "ASR-STD-007": "5d3a361c2985",
+    "ASR-STD-008": "bad76daa39f8",
+    "ASR-STD-009": "25ce08e36544",
+    "ASR-STD-010": "ea067693cf85",
+    "ASR-STD-011": "5d853f8db80c",
+    "ASR-STD-012": "8241c979b986",
+    "ASR-STD-013": "3bde9fcef389",
+    "ASR-STD-014": "fb6feb8ee53b",
+    "ASR-STD-015": "75e805a1f92e",
+    "ASR-STD-016": "213106e240bc"
+  },
   "architecture/runbooks/virtual-desktop.md": {
     "AVD-STD-001": "b58255e4fd1a",
     "AVD-STD-002": "cddaabb6ce52",
@@ -2423,6 +2441,14 @@
   },
   "infra/terraform/modules/management/network-watcher": {
     "NW-STD-002": "fa56d6405f29"
+  },
+  "infra/terraform/modules/management/site-recovery": {
+    "ASR-STD-001": "e7a974aa1a4e",
+    "ASR-STD-002": "c4922194205a",
+    "ASR-STD-004": "0adda7e45110",
+    "ASR-STD-005": "e9ea5630d2a7",
+    "ASR-STD-008": "bad76daa39f8",
+    "ASR-STD-014": "fb6feb8ee53b"
   },
   "infra/terraform/modules/networking/bastion": {
     "BAS-STD-001": "ae58b7cbe592",
