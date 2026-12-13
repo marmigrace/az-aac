@@ -231,9 +231,8 @@ Storage criteria. No separate requirement register exists for it.
 | --- | --- | --- |
 | CS-SRC-001 | Azure Container Storage overview, [C-INTRO] | Checked 2026-12-08 |
 
-No architecture decision record (ADR), pattern document or machine-readable
-traceability model covers Container Storage. This document is the only record of
-the CS decisions and threats. Apply the [Container Storage standard](../../standards/container-storage.md). The
+The [scratch-storage pattern](../../patterns/data/containerstorage-standard.md) records a narrow installer and optional NVMe profile.
+This document retains the wider CS decisions and threats. No adopted architecture decision record (ADR) or complete platform model is claimed. Apply the [Container Storage standard](../../standards/container-storage.md). The
 [AKS standard](../../standards/aks.md) and the
 [guardrails for every resource](../../standards/README.md#for-every-resource)
 still apply.
@@ -806,7 +805,7 @@ or risk acceptance exists.
 | Pattern and readiness | Design parts used | Requirement IDs | Dependencies and gap |
 | --- | --- | --- | --- |
 | [Private AKS](../../patterns/containers/private-aks.md) | Cluster hosting the extension | S-REQ-001 | Persistent storage is not designed in that pattern |
-| `data-containerstorage-standard`, planned in the [pattern catalogue](../../pattern-catalogue.md). No pattern document yet | All of [platform design](#platform-design) | S-REQ-001–006 | Engineering owner to define |
+| `data-containerstorage-standard`, guidance in the [pattern catalogue](../../pattern-catalogue.md). [Candidate pattern](../../patterns/data/containerstorage-standard.md), untested | All of [platform design](#platform-design) | S-REQ-001–006 | Engineering owner to define |
 
 ## Well-Architected Framework and evidence
 
@@ -828,12 +827,12 @@ certification.
 
 | Activity | Platform responsibility | Consumer or dependency responsibility | Evidence or action |
 | --- | --- | --- | --- |
-| Onboarding | Confirm region, nodes and class. Test claim and restore | State durability and recovery needs. Accept ephemeral limits | No runbook |
+| Onboarding | Confirm region, nodes and class. Test claim and restore | State durability and recovery needs. Accept ephemeral limits | [Candidate runbook](../../runbooks/container-storage-operations.md), untested |
 | Operations | Watch driver health, capacity and claims. Save volume handles | Back up and verify application data | Thresholds TBD |
 | Change and transition | Test node pool changes and extension updates. Plan 1.x data migration | Drain safely. Confirm replication before node changes | Rollback of an update is unverified |
 | Exceptions and deprecation | Review encryption and network exceptions | Risk owner accepts | None approved |
-| Offboarding a consumer | Delete only that team's claims, snapshots and retained volumes. Do not uninstall | Data owner confirms export and retention first | No runbook |
-| Decommissioning the platform | Only after every team has offboarded: back up or export, delete all claims and persistent volumes, then uninstall [C-REM]. Remove retained resources with authority | Every data owner confirms export and retention | No runbook |
+| Offboarding a consumer | Delete only that team's claims, snapshots and retained volumes. Do not uninstall | Data owner confirms export and retention first | [Candidate runbook](../../runbooks/container-storage-operations.md), untested |
+| Decommissioning the platform | Only after every team has offboarded: back up or export, delete all claims and persistent volumes, then uninstall [C-REM]. Remove retained resources with authority | Every data owner confirms export and retention | [Candidate runbook](../../runbooks/container-storage-operations.md), untested |
 
 No retirement notice for version 1.x was seen on its overview page [V1].
 
@@ -844,8 +843,7 @@ requires automatic upgrades, so test node replacement with disposable data
 and measure recovery before accepting local NVMe. The
 [AKS example](../../../infra/terraform/examples/kubernetes-service/main.tf)
 does not install this extension. The [coverage register](../../resource-coverage.yaml)
-records no Container Storage test kit or Azure proof. There is no dedicated
-module, deployment root or pattern document. Azure Verified Module coverage
+records no Container Storage test kit or Azure proof. A dedicated installer module, example and scratch-storage pattern exist. Their scope is described below. Azure Verified Module coverage
 remains unverified.
 
 | Requirement and guardrail | Checkov, OPA and Azure Policy coverage | Gap and owner |
@@ -853,6 +851,38 @@ remains unverified.
 | S-REQ-002, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | None | Endpoint type in StorageClass and volume group, public network access on the SAN. Network and policy owners |
 | S-REQ-002, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | None | Transport gap, local NVMe encryption. Security and policy owners |
 | S-REQ-004, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | None | Tags on driver-created resources unverified. Governance owner |
+
+## Current all-resource applicability
+
+The [coverage register](../../standards/all-resources/coverage.yaml) records automated target types and remaining checks.
+The dispositions below assess this design. A pilot check for another service supplies no evidence here.
+Owners retain results with the reviewed revision. No new assignment, exception or acceptance is recorded.
+
+| Guardrail | Disposition, owner and evidence |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) | Applies to management and supported workload callers. Identity owners verify intended and denied access, credential fallback and retirement. |
+| [GR-005](../../standards/all-resources/GR-005-least-privilege.md) | Applies to administrators, automation and dependency grants. Security owners review effective scopes, elevation, separation of duties and denied operations. |
+| [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Conditional on keys, secrets, certificates and protected state. Security owners verify custody, rotation and recovery for each dependency. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Applies to security and change events. Operations owners verify destination delivery, retention, denied-operation records and alert receipt. |
+| [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Applies to disk, volume and recovery copies. Recovery owners verify protection of persistent data and reconstruction of disposable state against adopter targets. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Conditional on client or appliance images. Compute owners verify image provenance, support, patching and vulnerability findings. This profile does not create a guest image. |
+| [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Applies to disk, volume and recovery copies. Data owners approve classification, locations, transfers, retention and disposal, including logs and recovery destinations. |
+| [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Applies to deployment, repair and rollback. Release owners bind the reviewed revision, inputs, dependencies and exact saved artefact to the change decision. |
+| [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Applies after changes and at the agreed interval. Service owners compare expected inventory and configuration, track drift and recheck stale or failed evidence. |
+
+## Current candidate delivery scope
+
+The current [pattern](../../patterns/data/containerstorage-standard.md), [module](../../../infra/terraform/modules/data/container-storage/README.md), [example](../../../infra/terraform/examples/container-storage/README.md) and [runbook](../../runbooks/container-storage-operations.md) are scoped candidates. An installer on existing AKS, optionally a private Linux NVMe pool and rendered disposable workload. Kubernetes submission and external-checkpoint recovery remain separate. No durable SAN profile is supplied.
+
+The named `ACST_STD_006_render_ephemeral_claim` assertion checks planned configuration. It does not establish effective access or recovery in Azure.
+
+Follow the pattern requirement dispositions and numbered runbook checks. Keep unperformed client, denial, telemetry, performance and recovery checks open.
+
+| Profile | Implementation boundary |
+| --- | --- |
+| Base | The linked module creates only its stated service resources. |
+| Optional | Follow the example for any optional profile. Reassess its dependencies and plan separately. |
+| Environment | Operators verify the full consumer path and recovery outcome. No new Azure evidence is claimed. |
 
 ## Promotion gates and acceptance
 
@@ -900,9 +930,8 @@ Recommended gates, not an agreed governance model.
   [managed disks](azure-managed-disks-platform.md).
 - Pattern: [private AKS](../../patterns/containers/private-aks.md).
   [Pattern catalogue](../../pattern-catalogue.md) entry
-  `data-containerstorage-standard` is planned.
-- Standards: [AKS](../../standards/aks.md). None for Container Storage or
-  Elastic SAN.
+  `data-containerstorage-standard` is guidance, with the [scratch-storage pattern](../../patterns/data/containerstorage-standard.md).
+- Standards: [AKS](../../standards/aks.md), [Container Storage](../../standards/container-storage.md) and [Elastic SAN](../../standards/elastic-san.md).
 - Selection guide:
   [storage](../../tech-select-guide/technology-selection-guide-storage.md).
 - Guardrails: GR-001, GR-002 and GR-003 above.

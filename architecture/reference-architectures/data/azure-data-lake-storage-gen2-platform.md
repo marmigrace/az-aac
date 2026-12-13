@@ -22,6 +22,10 @@ Data Lake Storage was formerly, and is still commonly, called Data Lake Storage
 Gen2. It is not a separate service or account type. It is Blob Storage with the
 hierarchical namespace setting turned on [INTRO].
 
+**Adoption is blocked. BLOB-STD-010 requires versioning, which a hierarchical namespace cannot support.**
+No exception exists. Resolve the authorised standards decision and prove alternative overwrite recovery before creating or admitting data.
+See [ADLS-STD-009](../../standards/data-lake-storage.md) and [DL-D3](#variants-and-key-decisions).
+
 Use it if your analytics needs real directories and permissions on them. To act
 on it:
 
@@ -112,10 +116,10 @@ Not designed. Priority and dates are TBD. None is a commitment.
 
 | Backlog item | Related IDs | Owner |
 | --- | --- | --- |
-| Terraform component, deployment root and controls | DL-OPEN-002 | Engineering role, TBD |
+| Validate the existing lake component, deployment root and partial account controls | DL-OPEN-002 | Engineering role, TBD |
 | Requirements register entry | DL-OPEN-003 | Architecture role, TBD |
 | Threat model | DL-REQ-002, DL-OPEN-004 | Security role, TBD |
-| Directory and permission standard | DL-REQ-002, DL-OPEN-001 | Data and security roles, TBD |
+| Validate the existing directory and permission standard | DL-REQ-002, DL-OPEN-001 | Data and security roles, TBD |
 | Restore and failover exercises | DL-REQ-003, DL-OPEN-005 | Operations role, TBD |
 
 ### Platform service contract
@@ -148,7 +152,7 @@ Resolve the versioning conflict below before adoption.
 | DL-REQ-003 | Recover data and permissions after delete, overwrite, account or region loss (S-REQ-003) | RPO, RTO and retention TBD | DL-D3, D5 | Restore exercise missing |
 | DL-REQ-004 | Meet throughput needs and attribute cost (S-REQ-004, DL-SRC-003) | Workload profile and GR-003 values TBD | DL-D4, D5 | Load test missing |
 | DL-REQ-005 | Detect failures and manage consumer lifecycle (S-REQ-005) | Thresholds and response times TBD | DL-D7 | Alert test missing |
-| DL-REQ-006 | Trace implementation and controls before promotion (S-REQ-006) | Component, controls and tests at a recorded revision | [Deployment](#deployment-and-guardrails) | None exists |
+| DL-REQ-006 | Trace implementation and controls before promotion (S-REQ-006) | Component, controls and tests at a recorded revision | [Deployment](#deployment-and-guardrails) | Candidate component and mock tests exist. Runtime evidence remains open. |
 
 ## Diagrams
 
@@ -668,7 +672,7 @@ and operator to control plane. No formal threat model or risk acceptance exists.
 | --- | --- | --- | --- |
 | [Central monitoring](../../patterns/management/central-monitoring.md) | [Monitoring](#monitoring-and-alerts) | DL-REQ-005 | Storage alerts not mapped |
 | [Virtual network](../../patterns/networking/virtual-network.md) | [Network access](#network-access) | DL-REQ-002 | Network and subnets only |
-| No lake storage pattern document exists. The [pattern catalogue](../../pattern-catalogue.md) lists `data-datalake-standard` as planned | Account, endpoints, access, protection | DL-REQ-001 to 006 | Engineering owner to define |
+| [Lake storage pattern](../../patterns/data/datalake-standard.md), guidance | Account, endpoints, access, protection | DL-REQ-001 to 006 | Adoption blocked by BLOB-STD-010. Directory grants and recovery need evidence. |
 
 ## Well-Architected Framework and evidence
 
@@ -682,26 +686,40 @@ below is this repository's synthesis, not a Microsoft assessment.
 | Reliability | DL-REQ-003, DL-D3, D5 | Zone redundancy, delete lock, soft delete, second copy, drills | Objectives missing |
 | Security | DL-REQ-002, DL-D2, D6 | Groups, ACLs, no keys, private endpoints | ACL administration. No threat model |
 | Cost Optimization | DL-REQ-004, DL-D4 | File sizing, lifecycle, tags | Prices unchecked |
-| Operational Excellence | DL-REQ-005, DL-D7 | Permissions as reviewed code, alerts | No runbooks |
+| Operational Excellence | DL-REQ-005, DL-D7 | Permissions as reviewed code, alerts | [Lake runbook](../../runbooks/data-lake-storage-operations.md), untested |
 | Performance Efficiency | DL-REQ-004, DL-D4, D5 | Layout, formats, parallelism, tier choice | Demand not measured |
 
 ## Operating model and consumer lifecycle
 
 | Activity | Platform responsibility | Consumer or dependency responsibility | Evidence or action |
 | --- | --- | --- | --- |
-| Onboarding | Check clients and limits. Create containers, roles, root ACLs and protection | Name owner, groups, classification and recovery need. Test access | No runbook. See [first deployment](#first-deployment) |
+| Onboarding | Check clients and limits. Create containers, roles, root ACLs and protection | Name owner, groups, classification and recovery need. Test access | [Lake runbook](../../runbooks/data-lake-storage-operations.md), untested. See [first deployment](#first-deployment) |
 | Operations | Watch throttling, availability, backup and security alerts. Review roles | Fix pipeline faults. Review membership | Thresholds TBD |
 | Change and transition | Assess feature and client impact. Drill planned failover on standard accounts, first confirming whether vaulted backup blocks it [DR], [FEAT], [BKPO] | Test with ABFS before cutover | No migration plan |
 | Exceptions and deprecation | Review Shared Key and public access exceptions | Accept risk through the accountable authority | None approved |
 | Offboarding | Remove roles, ACLs, endpoints and backup configuration. Remove the delete lock only with approval | Authorise export, retention and deletion | Evidence TBD |
 
+### Current guardrail applicability
+
+Use the [coverage register](../../standards/all-resources/coverage.yaml) for current controls and gaps.
+The earlier GR-001 to GR-003 rows describe only part of the baseline.
+
+| Guardrails | Service scope and verification owner |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md), [GR-005](../../standards/all-resources/GR-005-least-privilege.md), [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Security and identity owners verify pipeline identity, data roles and directory ACLs, and key custody. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md), [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md), [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Operations and data owners verify storage audit events, overwrite and ACL recovery, and data destinations. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md), [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md), [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Engineering and operations verify namespace settings, reviewed ACL changes and permission drift. |
+
+These obligations do not prove automated coverage or live enforcement.
+Record unsupported service-plane controls and compensating measures before adoption.
+No non-applicability decision or exception is approved here.
+
 ## Deployment and guardrails
 
-No Data Lake Storage module, deployment root or pattern exists here. The
-[Blob module](../../../infra/terraform/modules/data/blob-storage/main.tf) uses
-a flat namespace and versioning. It only creates the Blob endpoint. A lake
-needs its own configuration for the hierarchical namespace, both endpoints
-and directory permissions.
+The [lake module](../../../infra/terraform/modules/data/data-lake-storage/README.md), [example](../../../infra/terraform/examples/data-lake-storage/README.md) and [pattern](../../patterns/data/datalake-standard.md) exist.
+They configure a hierarchical account and both private endpoints. Mock tests do not prove access or recovery.
+Apply the [lake standard](../../standards/data-lake-storage.md) and [runbook](../../runbooks/data-lake-storage-operations.md).
+BLOB-STD-010 remains unresolved. These artefacts grant no exception or adoption approval.
 
 ### First deployment
 
@@ -709,6 +727,7 @@ and directory permissions.
 
 | Step | Do this | It worked when |
 | --- | --- | --- |
+| 0 | Resolve BLOB-STD-010 through the authorised standards decision and test alternative overwrite recovery. Stop if either is missing. | Approved decision and successful recovery evidence are available. No approval is recorded here. |
 | 1 | Decide region, tier, redundancy, keys, infrastructure encryption, groups, recovery need and owners. | Each input has a named owner. |
 | 2 | Give the pipeline and operators a private network path. Plan [DNS resolution](#network-access) for both endpoints. | Both zone links or forwarding paths are in place. Test the names after step 5. |
 | 3 | [Create the account](https://learn.microsoft.com/en-us/azure/storage/blobs/create-data-lake-storage-account) with the hierarchical namespace on, public access off and GR-003 tags. | The account shows the namespace enabled. |
@@ -730,8 +749,9 @@ live assignment is recorded. Account checks leave these service gaps.
 | Requirement and guardrail | Checkov, OPA and Azure Policy coverage | Gap and owner |
 | --- | --- | --- |
 | DL-REQ-002, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | Account public access disabled | Both private endpoints, DNS and client access. Network and policy owners |
-| DL-REQ-002, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | Secure transfer and minimum TLS version | Shared Key, anonymous access, data roles and directory ACLs. Security and policy owners |
+| DL-REQ-002, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | Secure transfer and minimum TLS version | Effective data roles and directory ACLs. Security and policy owners |
 | DL-REQ-004, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Required account and Blob endpoint tags | The dfs endpoint and approved values. Governance owner |
+| DL-REQ-002, [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) | Blob account checks require Shared Key and anonymous read disabled | Effective grants, delegated tokens, directory ACLs and live assignment. Security owner |
 
 ## Promotion gates and acceptance
 
@@ -773,8 +793,8 @@ Each item says what a pass looks like.
 | Item ID | Related IDs | Gap or risk | Owner | Status |
 | --- | --- | --- | --- | --- |
 | DL-OPEN-001 | DL-REQ-001 to 003, DL-D1 to D3 | Test namespace, permission and recovery behaviour. Resolve the BLOB-STD-010 conflict before adoption. | Data and security owners | Open |
-| DL-OPEN-002 | DL-REQ-006 | No lake component or lake-specific policy tests | Engineering and policy owners | Open |
-| DL-OPEN-003 | DL-REQ-001 to 006 | Targets, owners and register entry missing | Architecture and repository owners | Open |
+| DL-OPEN-002 | DL-REQ-006 | Validate the existing lake component. Lake-specific runtime and policy evidence remains open. | Engineering and policy owners | Open |
+| DL-OPEN-003 | DL-REQ-001 to 006 | Agree targets and owners. Reconcile the existing lake standard and requirement register. | Architecture and repository owners | Open |
 | DL-OPEN-004 | DL-T1 to T5 | Threat scenarios need tests and residual risk assessment | Security owner | Open |
 | DL-OPEN-005 | DL-REQ-003 | Undelete procedure with vaulted backup untested. ACL restore, recovery points after stopping backup and effect on failover unverified. No restore or failover exercise | Operations owner | Open |
 | DL-OPEN-006 | DL-REQ-003, DL-T4 | Is regional recovery in scope? Failover decision role, trigger and secondary region network and compute undefined | Platform and operations owners | Open |

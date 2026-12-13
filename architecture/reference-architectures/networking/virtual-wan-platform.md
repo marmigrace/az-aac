@@ -11,7 +11,7 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Maturity | Guidance; no Terraform, controls or Azure verification for Virtual WAN |
+| Maturity | Guidance. Plain-hub Terraform candidate exists. Transit controls and Azure verification remain incomplete |
 | Version | 0.1 |
 | Domain | Networking; security, identity, governance and management dependencies |
 | Owner | Network platform owner recommended; appointment unverified |
@@ -98,9 +98,7 @@ or NVA product, and routing model are adopter inputs. None is chosen here.
 ## Requirements and traceability
 
 These are design-scoped responses to the request and existing guardrails, not
-approved enterprise requirements. No Virtual WAN
-resource standard exists
-under `architecture/standards/`. Spokes follow the
+approved enterprise requirements. Use the [Virtual WAN standard](../../standards/virtual-wan.md). Spokes follow the
 [virtual network standard](../../standards/virtual-network.md).
 
 | Source ID | Public-safe source or description | Verification status |
@@ -322,10 +320,10 @@ Two limits restrict mixing models between hubs:
   This causes asymmetric routing, which can lead to loss of connectivity
   ([V-RI]).
 
-**Module gap.** The [VNet module](../../../infra/terraform/modules/networking/virtual-network)
-does not expose this subnet setting, and no check covers it. The default it
-inherits was not verified. Until the Terraform and policy owners close the gap,
-the consumer owner checks each private endpoint subnet by hand:
+**Fixed module setting.** The [VNet module](../../../infra/terraform/modules/networking/virtual-network)
+sets private endpoint network policies to `Enabled`.
+The composition test `PSC_STD_006_endpoint_subnet_policies` checks that planned setting.
+The consumer owner still reads each deployed subnet:
 
 ```bash
 az network vnet subnet show --resource-group <resource-group> \
@@ -606,8 +604,8 @@ formal threat model or risk acceptance exists.
 
 | Requirement ID | Pattern and readiness | Platform role and fit | Dependencies or gap |
 | --- | --- | --- | --- |
-| VWAN-REQ-001–003 | [VNet component](../../patterns/networking/virtual-network.md), buildable | Spoke virtual network only. | Hub connection is not part of the module. Private endpoint network policy setting is not exposed. |
-| VWAN-REQ-001–005 | `networking-vwan-standard`, planned in the [pattern catalogue](../../pattern-catalogue.md) | Whole platform. | No pattern document, module or controls yet. |
+| VWAN-REQ-001–003 | [VNet component](../../patterns/networking/virtual-network.md), buildable | Spoke virtual network only. | Hub connection is not part of the module. Private endpoint network policies are fixed Enabled. Live inspection remains unverified. |
+| VWAN-REQ-001–005 | [Plain-hub candidate](../../patterns/networking/vwan-standard.md), guidance | Standard WAN and isolated /23 hub only. | Module and example exist. Transit and secured-hub integration remain unverified. |
 
 ## Well-Architected Framework and evidence
 
@@ -620,7 +618,7 @@ design lens, not certification.
 | Reliability | VWAN-REQ-004; DEC-004 | Review limits and known issues, analyse failure modes, use multi-region hubs and VPN backup, test failover ([V-WAF]). | Targets and exercises missing. |
 | Security | VWAN-REQ-002, 003; DEC-002, 003 | Segmentation, private endpoints, DDoS on spokes, Entra ID, strong IPsec ([V-WAF]). | Route-table segmentation conflicts with routing intent. |
 | Cost Optimization | VWAN-REQ-005; DEC-005 | Model fixed and variable cost, set budgets and tags, right-size units ([V-WAF]). | Budget and prices not established. |
-| Operational Excellence | VWAN-REQ-004; DEC-001 | Modular infrastructure as code, gated pipelines, progressive rollout, rollback ([V-WAF]). | No implementation or runbook. |
+| Operational Excellence | VWAN-REQ-004, DEC-001 | Modular infrastructure as code, gated pipelines, progressive rollout, rollback ([V-WAF]). | Plain-hub candidate and runbook exist. Operations remain untested. |
 | Performance Efficiency | VWAN-REQ-005; DEC-005 | Capacity planning, hub placement, more hubs beyond limits, GCMAES256, hub routing preference ([V-WAF]). | Performance tests missing. |
 
 ## Operating model and consumer lifecycle
@@ -678,7 +676,7 @@ Retirements and changes to check:
 
 ## Deployment and guardrails
 
-No Virtual WAN module or deployment root exists. Cross-domain
+The candidate [pattern](../../patterns/networking/vwan-standard.md), [module](../../../infra/terraform/modules/networking/virtual-wan/README.md), [example](../../../infra/terraform/examples/virtual-wan/README.md) and [runbook](../../runbooks/virtual-wan-operations.md) exist. Their scope is described below. Cross-domain
 composition belongs only in the
 [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md),
 which builds VNet peerings and has no Virtual WAN resources. State ownership, locking and backup are adopter inputs.
@@ -687,7 +685,7 @@ State must also meet the [secret protections](#identity-and-encryption) above.
 ### Build order and checks
 
 This order is a design recommendation, not a Microsoft sequence. It is not tested
-and there is no runbook.
+and the [candidate runbook](../../runbooks/virtual-wan-operations.md) is untested.
 
 1. Record the ADR, tier, regions, hub and spoke ranges, routing model per hub and
    encryption exceptions. Done when the accountable owners have recorded them.
@@ -749,6 +747,37 @@ Virtual WAN topology page, a reliability guide (the expected address returned
 404), and whether network security groups or user-defined routes can be applied
 inside a hub.
 
+## Current all-resource applicability
+
+The [coverage register](../../standards/all-resources/coverage.yaml) records automated target types and remaining checks.
+The dispositions below assess this design. A pilot check for another service supplies no evidence here.
+Owners retain results with the reviewed revision. No new assignment, exception or acceptance is recorded.
+
+| Guardrail | Disposition, owner and evidence |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) | Applies to management and supported workload callers. Identity owners verify intended and denied access, credential fallback and retirement. |
+| [GR-005](../../standards/all-resources/GR-005-least-privilege.md) | Applies to administrators, automation and dependency grants. Security owners review effective scopes, elevation, separation of duties and denied operations. |
+| [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Conditional on keys, secrets, certificates and protected state. Security owners verify custody, rotation and recovery for each dependency. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Applies to security and change events. Operations owners verify destination delivery, retention, denied-operation records and alert receipt. |
+| [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Applies to network configuration, approved flows and dependency records. Recovery owners verify protection of persistent data and reconstruction of disposable state against adopter targets. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Conditional on client or appliance images. Compute owners verify image provenance, support, patching and vulnerability findings. This profile does not create a guest image. |
+| [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Applies to network configuration, approved flows and dependency records. Data owners approve classification, locations, transfers, retention and disposal, including logs and recovery destinations. |
+| [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Applies to deployment, repair and rollback. Release owners bind the reviewed revision, inputs, dependencies and exact saved artefact to the change decision. |
+| [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Applies after changes and at the agreed interval. Service owners compare expected inventory and configuration, track drift and recheck stale or failed evidence. |
+
+## Current candidate delivery scope
+
+The current [pattern](../../patterns/networking/vwan-standard.md), [module](../../../infra/terraform/modules/networking/virtual-wan/README.md), [example](../../../infra/terraform/examples/virtual-wan/README.md) and [runbook](../../runbooks/virtual-wan-operations.md) are scoped candidates. An isolated Standard WAN and plain /23 hub. It supplies no gateway, firewall, routing intent or transit. The /23 cannot fit the /22 secured-hub design. Use another hub or replacement before adding that design.
+
+Follow the pattern requirement dispositions and numbered runbook checks. Keep unperformed client, denial, telemetry, performance and recovery checks open.
+
+## Endpoint policy verification
+
+The [VNet module](../../../infra/terraform/modules/networking/virtual-network/main.tf) fixes `private_endpoint_network_policies` to `Enabled` on its subnets.
+The [composition mock](../../../infra/terraform/environments/reference-landing-zone/tests/network_composition.tftest.hcl) names `PSC_STD_006_endpoint_subnet_policies`.
+It checks planned settings, not effective NSG enforcement, route selection, service support or regional availability.
+Retain the client, denied-path, return-route, DNS and inspection checks for the selected service.
+
 ## Promotion gates and acceptance
 
 These are example gates. The repository owner agrees decision rights.
@@ -779,7 +808,7 @@ environment are separate.
 | --- | --- | --- | --- | --- | --- |
 | VWAN-OPEN-001 | VWAN-REQ-001–005 | Requirements, targets, contract and requirement register missing. | Network and repository owners | Dated agreement. | Open |
 | VWAN-OPEN-002 | VWAN-DEC-001, 002 | No ADR for Virtual WAN or routing model. | Architecture owner | Recorded decision. | Open |
-| VWAN-OPEN-003 | VWAN-REQ-001–005 | Pattern planned only. No Terraform, controls or runbook. | Engineering and policy owners | Tested revision. | Open |
+| VWAN-OPEN-003 | VWAN-REQ-001–005 | Plain-hub pattern, module, example and runbook exist. Transit controls and Azure outcomes remain unverified. | Engineering and policy owners | Tested revision. | Open |
 | VWAN-OPEN-004 | VWAN-THR-004 | Hub public IPs outside DDoS Protection tiers. | Security and risk owners | Risk acceptance. | Open |
 | VWAN-OPEN-005 | VWAN-SRC-003 | Source conflicts and unchecked items. | Evidence verifier | Recheck before use. | Open |
 | VWAN-OPEN-006 | VWAN-REQ-002 | VNet module does not expose private endpoint network policies, and no check covers them. | Terraform and policy owners | Module setting and failing test. | Open |

@@ -438,7 +438,7 @@ covers all five pillars.
 | Reliability | NSI-REQ-004, NSI-DEC-004. | Shared failure domain. Failover and recovery are untested. | NSI-SRC-010, 011. |
 | Security | NSI-REQ-002–003, NSI-DEC-002–003. GR-001/002. | Inspect required paths without assuming decryption or universal coverage. | NSI-SRC-010. |
 | Cost Optimization | NSI-REQ-005, NSI-DEC-004. GR-003. | See the cost drivers below. Measure and allocate them. | NSI-SRC-009, 010. Prices not checked. |
-| Operational Excellence | NSI-REQ-004, NSI-DEC-004. | Rule review, alert triage and ownership require sustained operation. | NSI-SRC-010, 012. Runbooks missing. |
+| Operational Excellence | NSI-REQ-004, NSI-DEC-004. | Rule review, alert triage and ownership require sustained operation. | NSI-SRC-010, 012. The candidate operating runbook exists and is untested. |
 | Performance Efficiency | NSI-REQ-005, NSI-DEC-001. | Inspection may add latency and bottlenecks. IDPS in alert and deny mode can affect both. Benchmark actual flows. | NSI-SRC-009, 010. Region support unverified. |
 
 Cost drivers:
@@ -457,7 +457,7 @@ Cost drivers:
 
 | Activity | Platform responsibility | Consumer or dependency responsibility | Evidence or action |
 | --- | --- | --- | --- |
-| Onboarding | Review flow, route, policy, telemetry and capacity requests. | Consumer supplies approved needs and representative test points. Security assesses risk. | Contract and onboarding runbook missing. |
+| Onboarding | Review flow, route, policy, telemetry and capacity requests. | Consumer supplies approved needs and representative test points. Security assesses risk. | Candidate operating runbook exists. Contract and onboarding rehearsal remain open. |
 | Operations | Monitor path health, rules, [alerts](#logging-and-alerts) and capacity. Coordinate incidents and recovery. | Consumers report impact. Security triages and approves policy. | Alerts, support hours and recovery exercises missing. |
 | Change and transition | Assess affected flows, policy versions, interfaces and dependencies. Stage changes and set rollback triggers. | Consumers test permitted and denied paths. Security reviews. | Compatibility, migration and rollback feasibility unverified. Stop and escalate if unsafe. |
 | Exceptions and deprecation | Track approval, expiry, notice and dependency inventory. | Risk owner accepts exceptions. Consumers migrate. | Approval, notice and support period missing. |
@@ -503,6 +503,30 @@ resource ownership. Coordinate implementation with the repository owner.
 Passing the GR-001 checks does not mean flows are restricted. An NSG with only
 default rules passes them. File existence is not proof of equivalent coverage,
 successful end-to-end inspection, Azure assignment or enforcement.
+
+## Current all-resource applicability
+
+The [coverage register](../../standards/all-resources/coverage.yaml) records automated target types and remaining checks.
+The dispositions below assess this design. A pilot check for another service supplies no evidence here.
+Owners retain results with the reviewed revision. No new assignment, exception or acceptance is recorded.
+
+| Guardrail | Disposition, owner and evidence |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) | Applies to management and supported workload callers. Identity owners verify intended and denied access, credential fallback and retirement. |
+| [GR-005](../../standards/all-resources/GR-005-least-privilege.md) | Applies to administrators, automation and dependency grants. Security owners review effective scopes, elevation, separation of duties and denied operations. |
+| [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Conditional on keys, secrets, certificates and protected state. Security owners verify custody, rotation and recovery for each dependency. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Applies to security and change events. Operations owners verify destination delivery, retention, denied-operation records and alert receipt. |
+| [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Applies to network configuration, approved flows and dependency records. Recovery owners verify protection of persistent data and reconstruction of disposable state against adopter targets. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Conditional on client or appliance images. Compute owners verify image provenance, support, patching and vulnerability findings. This profile does not create a guest image. |
+| [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Applies to network configuration, approved flows and dependency records. Data owners approve classification, locations, transfers, retention and disposal, including logs and recovery destinations. |
+| [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Applies to deployment, repair and rollback. Release owners bind the reviewed revision, inputs, dependencies and exact saved artefact to the change decision. |
+| [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Applies after changes and at the agreed interval. Service owners compare expected inventory and configuration, track drift and recheck stale or failed evidence. |
+
+## Current candidate delivery scope
+
+The current [pattern](../../patterns/networking/firewall-standard.md), [module](../../../infra/terraform/modules/networking/azure-firewall/README.md), [example](../../../infra/terraform/examples/azure-firewall/README.md) and [runbook](../../runbooks/network-security-inspection-operations.md) are scoped candidates. Optional inspection composes firewall policy, firewall, routes and security groups. HUB-STD-007 still rejects required forwarding, so this candidate is blocked. No live inspection or return path is proved.
+
+Follow the pattern requirement dispositions and numbered runbook checks. Keep unperformed client, denial, telemetry, performance and recovery checks open.
 
 ## Promotion gates and acceptance
 

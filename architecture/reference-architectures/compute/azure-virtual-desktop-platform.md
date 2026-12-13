@@ -163,7 +163,7 @@ by register membership.
 | AVD-SRC-001 | [Programme](../../../COVERAGE.md), agreed 2026-12-08, and the authoring task request. The request is not a stored or versioned requirements record. |
 | AVD-SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) and [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md), read 2026-12-08. |
 | AVD-SRC-003 | [Azure Virtual Desktop overview](https://learn.microsoft.com/en-us/azure/virtual-desktop/overview): virtual desktops and apps, classic retirement and blocked classic connections. |
-| AVD-SRC-004 | [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md), Recommended 2026-12-07. [Compute patterns](../../patterns/compute/README.md) and [landing zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md), read 2026-12-08. |
+| AVD-SRC-004 | [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md), Recommended 2026-12-07. [Compute patterns](../../patterns/compute/README.md) and [landing zone network root](../../../infra/terraform/environments/reference-landing-zone/README.md), read 2026-12-08. |
 | AVD-SRC-005 | [What's new in the Remote Desktop client for Windows](https://learn.microsoft.com/en-us/previous-versions/remote-desktop-client/whats-new-windows): client end of support. |
 | AVD-SRC-006 | Other Microsoft Learn pages, linked where each claim is made. Quotes are in the [facts file](../../../sources/claims/azure-virtual-desktop-platform.yaml). |
 
@@ -366,6 +366,10 @@ mix the two across a host pool, workspace and application group. The portal is
 to Regional in regions that support both, expected for all customers by the end
 of January 2027. The architecture page still calls Geographical the default.
 Choose the scope explicitly, as your organisation's data location input.
+
+The [pinned module](../../../infra/terraform/modules/compute/virtual-desktop/README.md) exposes no metadata deployment-scope selector.
+Before creation, desktop and data owners must confirm the effective scope for the pool, workspace and application group.
+Stop if the chosen scope cannot be established through a supported creation method. No deployed scope has been inspected.
 
 ### Alternatives and variants
 
@@ -571,6 +575,7 @@ Keep cross-domain composition in the
 [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md).
 The isolated example uses Terraform `>= 1.11, < 2.0` and AzureRM 4.81.0.
 Agree ownership of the protected backend and verify the state key before an authorised test.
+Confirm the immutable metadata-scope decision and provider limitation above before creating desktop control-plane objects.
 
 | Requirements | Pattern, component and entrypoint | Inputs and evidence |
 | --- | --- | --- |
@@ -586,6 +591,27 @@ Agree ownership of the protected backend and verify the state key before an auth
 Use the [offline results](../../../docs/architecture/connectivity-desktop-ai/validation.md)
 to check the scope of the module tests. Verify policy assignments, login, host failure
 and profile recovery in an authorised pilot. Record commands, results, revisions and dates.
+
+## Current guardrail applicability
+
+Use the [coverage register](../../standards/all-resources/coverage.yaml) for scoped automation and remaining gaps.
+The earlier GR-001–003 table does not replace the complete baseline.
+The [service standard](../../standards/virtual-desktop.md), [profile](../../patterns/compute/virtualdesktop-standard.md) and [runbook](../../runbooks/virtual-desktop.md) supply these evidence routes.
+These are applicable design responses, not completed acceptance. Record workload-specific exclusions and reasons before release.
+
+| Guardrail | Service evidence route | Owner check and remaining boundary |
+| --- | --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) | AVD-STD-003, AVD-STD-004 | Identity owner tests authorised and denied callers. A configured identity does not prove effective access. |
+| [GR-005](../../standards/all-resources/GR-005-least-privilege.md) | AVD-STD-003 | Resource owners review grants, inheritance and scope. Dependent role assignments remain separately owned. |
+| [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | AVD-STD-005 | Apply to certificates, keys and fallback credentials where used. Secret owners supply rotation and recovery evidence. No secret store is created here. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | AVD-STD-008 | Operations verifies source events, retention, access and responder receipt. Configuration does not prove delivery. |
+| [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md) | AVD-STD-007 | Service and data owners rehearse rebuild and independent state recovery where state exists. Stateless resources still need configuration recovery. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | AVD-STD-009, AVD-STD-010 | Security and service owners verify supported versions and applicable threat protection. Full protection remains unproved. |
+| [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | AVD-STD-005, AVD-STD-007 | Data owners choose approved locations and classification for payloads, logs and recovery copies. No organisation-specific location is selected. |
+| [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | AVD-STD-010, AVD-STD-011 | Engineering reviews the exact plan, dependency versions, rollback and change authority. No deployment approval is implied. |
+| [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | AVD-STD-001, AVD-STD-002, AVD-STD-008 | Operations compares effective configuration with the approved revision and tests drift response. Mocks do not prove continuous assessment. |
+
+Check the selected profile and external dependencies. This map establishes no policy assignment, live result or exception.
 
 ## Promotion gates and acceptance
 

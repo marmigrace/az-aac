@@ -68,7 +68,8 @@ S-SRC-001 does not cover database requests. A database design may reuse
 S-REQ-001 to S-REQ-006 as a checklist, but it needs its own source. If it has
 none, it records that as an open item.
 
-The three guardrails (GR) are this repository's rules for every resource:
+The guardrails (GR) are this repository's rules, applied to each resource and workload within their scope.
+The first three cover network access, encryption and cost tags:
 
 - **GR-001, network isolation.** Applies to workload networks and the shared
   network components that connect them. Private endpoints are the default access
@@ -152,7 +153,7 @@ They are not service commitments.
 
 Start with the [resource coverage register](../../resource-coverage.yaml). For each selected service, follow its architecture, pattern, implementation and Azure evidence links. A deployable dependency establishes only what its own checks cover.
 
-For example, the [Blob Storage example](../../../infra/terraform/examples/blob-storage/README.md) provides a storage component. A migration still needs to prove that its runtime can reach the staging container and restore from it. The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is the scaffold for composing resources across domains.
+For example, the [Blob Storage example](../../../infra/terraform/examples/blob-storage/README.md) provides a storage component. A migration still needs to prove that its runtime can reach the staging container and restore from it. The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) hosts the base network and is the integration point for cross-domain composition.
 
 Modules must remain flat and independent. Through the repository owner,
 engineering must identify provider support, inputs, state boundary, dependencies
@@ -201,3 +202,18 @@ approval.
 
 No local validation, independent review, Azure deployment or production
 readiness is evidenced by this baseline.
+
+### Current guardrail applicability
+
+Use the [coverage register](../../standards/all-resources/coverage.yaml) for current controls and gaps.
+The earlier GR-001 to GR-003 rows describe only part of the baseline.
+
+| Guardrails | Service scope and verification owner |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md), [GR-005](../../standards/all-resources/GR-005-least-privilege.md), [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Security and identity owners verify caller identities, effective privileges and credential custody. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md), [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md), [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Operations and data owners verify security logs, recovery evidence and approved data locations. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md), [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md), [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Engineering and operations verify supported configuration, authorised changes and drift response. |
+
+These obligations do not prove automated coverage or live enforcement.
+Record unsupported service-plane controls and compensating measures before adoption.
+No non-applicability decision or exception is approved here.

@@ -1,0 +1,11 @@
+flowchart TB
+  pub["Publisher identity"] -->|"Authorised publication"| grid["Topic and subscriptions"]
+  grid -->|"Push to approved destination"| handler["Handler identity"]
+  handler -->|"Pull and settle on namespace only"| grid
+  grid -->|"Failed delivery"| store["Protected dead-letter storage"]
+  replay["Replay identity"] -->|"Read authorised events"| store
+  replay -->|"Republish reviewed events"| grid
+  ops -.->|"Manage replay permissions"| store
+  ops["Platform operator"] -.->|"Management permissions"| grid
+  grid -.->|"Delivery and security signals"| monitor["Monitoring owner"]
+  store -.->|"Write failures and retention"| monitor

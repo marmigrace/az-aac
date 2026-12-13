@@ -237,7 +237,7 @@ The network owner must check private DNS, subnet sizing and outbound destination
 
 | Area | Dependency and recommended responsibility | Evidence or gap |
 | --- | --- | --- |
-| Landing zone | Enterprise supplies placement and shared services. Platform checks quota and region. | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffolding only. |
+| Landing zone | Enterprise supplies placement and shared services. Platform checks quota and region. | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) provides base networking and leaves this service to the adopter. |
 | Identity | Identity owner supplies identities and access lifecycle. Consumer requests least privilege. | Supported identity paths and assignments unverified. |
 | Networking | Network owner defines allowed ingress, egress, DNS, segmentation and shared paths. Consumers validate. | Selected variant, limits, region, tested paths and ADR-0001 applicability unverified. |
 | Governance | Governance owner agrees tags, scopes, exceptions and policies. Platform supplies inventory. Test new policies against an environment, because a blocked environment can be deleted. | Policy assignment and effects unverified. |
@@ -408,7 +408,7 @@ environment from code.
 
 Engineering must verify the example inputs, provider compatibility and ownership of protected state.
 Cross-domain composition belongs only in the [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md),
-currently a scaffold. The external
+currently limited to base networking and optional network candidates. The external
 [ACR root](../../../infra/terraform/examples/container-registry/README.md)
 is registry-only, not a Container Apps entrypoint. Protected state and
 dependencies are the registry operator's responsibility.
@@ -420,7 +420,7 @@ dependencies are the registry operator's responsibility.
 | 007 | Optional private ACR pattern, buildable, and registry-only root above. | Existing resource group, name, location and tags. Network and identity external. The [ACR component test](../../../infra/tests/azure/container-registry/evidence-2026-12-11.md) covers registry settings. A Container Apps pull remains untested. |
 
 The following are partial lifecycle mappings, not evidence of equivalent
-coverage or enforcement. No Container Apps-specific controls were identified.
+coverage or enforcement. The GR-011 image-list pilot exists for this module. Other Container Apps controls remain incomplete.
 For a separately supplied registry, consult the ACR notes. VNet controls apply
 only to virtual networks declared in Terraform. They do not check Container Apps
 or a platform-managed network.
@@ -435,6 +435,26 @@ See [ACR controls](../../../infra/policy-as-code/ACR.md) and
 [VNet controls](../../../infra/policy-as-code/VNet.md) for scope and known
 limitations. This author ran no control tests. Prior reported local tests do
 not prove live Azure assignment or runtime enforcement.
+
+## Current all-resource applicability
+
+The [coverage register](../../standards/all-resources/coverage.yaml) records automated target types and remaining checks.
+The dispositions below assess this design. A pilot check for another service supplies no evidence here.
+Owners retain results with the reviewed revision. No new assignment, exception or acceptance is recorded.
+
+| Guardrail | Disposition, owner and evidence |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) | Applies to management and supported workload callers. Identity owners verify intended and denied access, credential fallback and retirement. |
+| [GR-005](../../standards/all-resources/GR-005-least-privilege.md) | Applies to administrators, automation and dependency grants. Security owners review effective scopes, elevation, separation of duties and denied operations. |
+| [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Conditional on keys, secrets, certificates and protected state. Security owners verify custody, rotation and recovery for each dependency. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Applies to security and change events. Operations owners verify destination delivery, retention, denied-operation records and alert receipt. |
+| [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Applies to images, release records and runtime configuration. Recovery owners verify protection of persistent data and reconstruction of disposable state against adopter targets. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Applies to container images. Release owners compare approved digests, scans and runtime support before rollout. |
+| [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Applies to images, release records and runtime configuration. Data owners approve classification, locations, transfers, retention and disposal, including logs and recovery destinations. |
+| [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Applies to deployment, repair and rollback. Release owners bind the reviewed revision, inputs, dependencies and exact saved artefact to the change decision. |
+| [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Applies after changes and at the agreed interval. Service owners compare expected inventory and configuration, track drift and recheck stale or failed evidence. |
+
+The GR-011 pilot checks regular containers against an independently supplied approved-image list. It does not verify signatures, jobs or live pulls.
 
 ## Promotion gates and acceptance
 

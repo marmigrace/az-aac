@@ -145,7 +145,7 @@ supplied.
 | PP-REQ-003 | Reach private resources through controlled network paths. | PP-D3, PP-D4, PP-D5, PP-D12. GR-001/002. PP-T3. | Positive and negative path and DNS tests not run. Network and security. |
 | PP-REQ-004 | Recover environments and dependent services to agreed objectives. | PP-D7. PP-RISK-005. | RPO, RTO and restore test unverified. Service and data owners. |
 | PP-REQ-005 | Plan limits, licensing and cost ownership. | PP-D8. GR-003. | Load profile, entitlement and budgets unverified. Platform and finance. |
-| PP-REQ-006 | Define monitoring, ownership, lifecycle and control evidence. | PP-D9. Operating model. | Runbooks, alerts and control tests absent. Operations and engineering. |
+| PP-REQ-006 | Define monitoring, ownership, lifecycle and control evidence. | PP-D9. Operating model. | A [connector procedure](../../runbooks/power-platform-operations.md) exists. Alerts, control enforcement and operational tests remain unverified. Operations and engineering. |
 
 ## Platform architecture
 
@@ -603,7 +603,7 @@ Security behaviour to design around:
 
 | Requirements | Pattern and readiness | Fit and gap |
 | --- | --- | --- |
-| PP-REQ-001 to 006 | [Integration patterns](../../patterns/integration/README.md): none for Power Platform. | No pattern, component or supported parameters are recorded. Engineering and architecture owners must define and verify one. |
+| PP-REQ-001 to 006 | [Connector operating pattern](../../patterns/integration/powerplatform-standard.md), guidance. | The operating design uses reviewed connector groups, connection references and managed solutions. It creates no Terraform deployment or enterprise policy. Apply the [standard](../../standards/power-platform.md) and rehearse the [procedure](../../runbooks/power-platform-operations.md). |
 
 ## Well-Architected Framework
 
@@ -616,7 +616,7 @@ not certification. The page was not opened during authoring.
 | Reliability | PP-REQ-004, PP-D7 | Backend recovery must be planned separately. No restore or failover evidence. |
 | Security | PP-REQ-002/003, PP-D2 to D5 | Tighter policy and egress can break solutions. Threat tests missing. |
 | Cost Optimization | PP-REQ-005, PP-D8 | Managed environments and extra environments change licensing. Prices unverified. |
-| Operational Excellence | PP-REQ-006, PP-D9 | Central control adds coordination. Runbooks and pipelines missing. |
+| Operational Excellence | PP-REQ-006, PP-D9 | Central control adds coordination. Rehearse the connector procedure. Broader tenant procedures and pipelines remain open. |
 | Performance Efficiency | PP-REQ-005, PP-D4/D8 | Request limits and subnet size need load testing. No load evidence. |
 
 ## Operating model and consumer lifecycle
@@ -626,7 +626,7 @@ Roles are recommended, not accepted.
 | Activity | Platform | Consumer or dependency | Evidence and action |
 | --- | --- | --- | --- |
 | Onboarding | Assign environment, connector policy and network path. | Supply owner, classification, connector list and recovery needs. Test allowed and denied paths. | Intake and acceptance unverified. |
-| Operations | Monitor policy violations, capacity, limits and incidents. | Own apps, flows, connections and backend health. | Runbooks, escalation and targets missing. |
+| Operations | Monitor policy violations, capacity, limits and incidents. | Own apps, flows, connections and backend health. | The connector procedure exists. Tenant recovery procedures, escalation, targets and live checks remain open. |
 | Change and transition | Promote solutions between environments through a pipeline. Assess policy and network changes. | Test affected solutions and agree cutover. | Pipeline and transition plan absent. |
 | Exceptions and deprecation | Record scope, risk, compensating controls, approver and expiry. Track retirement notices. | Risk owner accepts explicitly. | No exceptions or approvals evidenced. |
 | Offboarding | Remove connections and access. Delete only after authorised export and retention. Then remove the network link in the order below. | Data owner confirms retention and deletion obligations. | Procedure unverified. |
@@ -718,6 +718,26 @@ check `azurerm` subnets. See the
 | PP-REQ-003, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | No Power Platform or enterprise policy control found. Virtual network controls check subnet NSG and default outbound access. | Partial. Checkov and OPA cover `azapi` subnets and inline virtual network subnets, not `azurerm` subnets. DNS and path checks are manual. |
 | PP-REQ-003/004, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | No control found for this integration. | SaaS tenant settings need separate mapping. |
 | PP-REQ-005, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | No control found for this integration. Virtual network controls check required tags on the virtual network. | Partial. Approved values and other resources are not checked. Tag support on the enterprise policy unverified. |
+
+## Current guardrail applicability
+
+GR-004–012 apply to the service scope below, including its external dependencies.
+Trace PP-REQ-001–006 through the [power-platform standard](../../standards/power-platform.md) and the scoped operating assets identified above.
+The rows identify required outcomes, not completed tests or new policy enforcement.
+Use the [coverage register](../../standards/all-resources/coverage.yaml) to identify partial automated checks.
+The service owner must retain dated evidence for each applicable outcome. No blanket exemption is assumed.
+
+| Guardrail | Service outcome and trace | Evidence still required and owner |
+| --- | --- | --- |
+| [GR-004 Identity and authentication](../../standards/all-resources/GR-004-identity-and-authentication.md) | Verify environment users, connection identities and inbound callers. PP-REQ-001–006. | Allowed and denied identity tests. Identity and service owners. |
+| [GR-005 Least privilege](../../standards/all-resources/GR-005-least-privilege.md) | Separate maker, administrator, enterprise-policy and backend privileges. PP-REQ-001–006. | Effective grants and denied cross-scope actions. Identity and security owners. |
+| [GR-006 Secrets and keys](../../standards/all-resources/GR-006-secrets-and-keys.md) | Protect connection credentials, solution definitions and run history. PP-REQ-001–006. | Secret exposure, rotation and recovery checks. Security and credential owners. |
+| [GR-007 Security logs](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Verify admin and flow signals with their delivery and coverage limitations. PP-REQ-001–006. | Event arrival, alert receipt and retention checks. Operations and security owners. |
+| [GR-008 Recovery](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Restore to a prepared target and reconcile flows and backend recovery. PP-REQ-001–006. | Measured restore or reconciliation results. Service and recovery owners. |
+| [GR-009 Secure configuration](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Review connector, environment lifecycle and licence eligibility. PP-REQ-001–006. | Supported configuration and vulnerability review. Engineering and service owners. |
+| [GR-010 Approved locations](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Approve environment, delegated-network, telemetry and recovery locations. PP-REQ-001–006. | Approved location and data-flow record. Data and service owners. |
+| [GR-011 Release integrity](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Review managed solution, connection bindings and staged connector-policy changes. PP-REQ-001–006. | Reviewed revision, preview and rollback or forward-recovery evidence. Release and service owners. |
+| [GR-012 Drift and evidence](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Detect changed policies, unsupported paths, stale recovery and unlicensed usage. PP-REQ-001–006. | Readback comparison and disposition of stale evidence. Operations and governance owners. |
 
 ## Promotion gates and acceptance
 

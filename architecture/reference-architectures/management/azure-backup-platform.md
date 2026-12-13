@@ -140,7 +140,7 @@ guidance, not evidence of enforcement. GR means guardrail.
 | Requirements and BAK-DEC-001–005 | This design v0.1; request and sources above; enterprise source of truth unverified | BAK-REQ-001–005; platform owner to agree criteria and decision authority. |
 | Pattern and component | SRC-004. The [deployment profile](#deployment-and-guardrails) covers one standalone VM. | BAK-REQ-001–005. Engineering must confirm scope and the live revision. |
 | Guardrails and controls | SRC-002 files, working-tree revision unverified; [control inventory](../../../infra/policy-as-code/README.md) | BAK-REQ-003–005; policy owner to establish applicable coverage. |
-| Deployment, tests and evidence | See the [offline checks](../../../docs/architecture/compute-recovery/validation.md). The [landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold | BAK-REQ-001–005; engineering and operations to supply evidence. |
+| Deployment, tests and evidence | See the [offline checks](../../../docs/architecture/compute-recovery/validation.md). The [landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) provides base networking and leaves this service to the adopter | BAK-REQ-001–005; engineering and operations to supply evidence. |
 
 No shared machine-readable traceability model or agreed canonical
 cross-artefact record was identified. Repository owner to confirm provenance,
@@ -458,7 +458,7 @@ access, endpoints and interoperability are unverified.
 
 | Area | Interface and responsibility boundary | Evidence or gap |
 | --- | --- | --- |
-| Landing zone | Enterprise owner provides placement and governance scopes; platform owner selects vault placement; consumers identify assets and regions. | [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffold only. |
+| Landing zone | Enterprise owner provides placement and governance scopes; platform owner selects vault placement; consumers identify assets and regions. | [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) provides base networking and leaves this service to the adopter. |
 | Identity | Identity owner provides lifecycle and access process; platform scopes administration and restore; consumer authorises asset recovery. | Roles, separation and denied-access tests TBD. |
 | Networking | Network owner supplies approved paths and DNS; platform and consumers validate service-specific connectivity. | GR-001 applies to relevant networks; [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) is Recommended, not accepted. |
 | Governance | Governance owner agrees scopes, tag values, policy and exceptions; platform maintains protection configuration. | Assignments, exception approval and coverage unverified. |
@@ -579,11 +579,26 @@ protected size, change rate, retention, soft delete beyond 14 days, storage,
 restore, network and operations as applicable. Pricing, quantities, allocation
 and budget are unverified. Validate the selected service's actual charging and recovery model.
 
+### Current guardrail applicability
+
+Use the [coverage register](../../standards/all-resources/coverage.yaml) for current controls and gaps.
+The earlier GR-001 to GR-003 rows describe only part of the baseline.
+
+| Guardrails | Service scope and verification owner |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md), [GR-005](../../standards/all-resources/GR-005-least-privilege.md), [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Security and identity owners verify backup identities, restore grants and encryption-key custody. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md), [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md), [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Operations and data owners verify backup audit events, restore evidence and retained recovery copies. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md), [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md), [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Engineering and operations verify policy changes, supported agents and recovery drift. |
+
+These obligations do not prove automated coverage or live enforcement.
+Record unsupported service-plane controls and compensating measures before adoption.
+No non-applicability decision or exception is approved here.
+
 ## Deployment and guardrails
 
 The VM example uses a separately managed vault in the same region as the source. The
 [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md)
-is scaffolding only. Engineering must agree versions, inputs, region, identity,
+provides base networking and leaves this service to the adopter. Engineering must agree versions, inputs, region, identity,
 backend and state ownership, access, recovery and transition. Modules must
 remain flat and independent, with cross-domain composition only in the reference
 landing zone. A Terraform root must not bypass that boundary.
@@ -592,7 +607,9 @@ landing zone. A Terraform root must not bypass that boundary.
 | --- | --- | --- |
 | BAK-REQ-001–005 | VM protection [module](../../../infra/terraform/modules/management/backup/README.md) and [runbook](../../runbooks/backup-operations.md). | The [example](../../../infra/terraform/examples/backup/README.md) pins AzureRM 4.81.0. Supply source ID, vault, daily schedule and retention. Engineering must verify access, restore results and cost. |
 
-The [control inventory](../../../infra/policy-as-code/README.md) has no aligned Backup guardrail suite.
+The [GR-008 daily VM profile](../../standards/all-resources/GR-008-backup-and-recoverability.md#pilot-and-limits) has partial Checkov, OPA and Azure audit controls.
+They check a V2 daily policy with 7 to 365 whole days of daily retention.
+They do not establish protected-asset coverage, successful jobs, restore results or live assignment.
 The separate Open Policy Agent (OPA) rule [BAK-STD-017](../../../infra/policy-as-code/opa/backup/BAK_STD_017.rego) and its [tests](../../../infra/policy-as-code/opa/backup/BAK_STD_017_test.rego) check for reductions in retention and destructive changes.
 This check does not establish live enforcement.
 

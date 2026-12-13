@@ -119,6 +119,21 @@ The region page also lists Autonomous Recovery Service and GoldenGate. Pick an
 offering by certification, isolation, how much automation you want and regional
 availability.
 
+### Current guardrail applicability
+
+Use the [coverage register](../../standards/all-resources/coverage.yaml) for current controls and gaps.
+The earlier GR-001 to GR-003 rows describe only part of the baseline.
+
+| Guardrails | Service scope and verification owner |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md), [GR-005](../../standards/all-resources/GR-005-least-privilege.md), [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Security and identity owners verify Azure and OCI identities, database grants and encryption keys. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md), [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md), [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Operations and data owners verify audit events across both providers, backup recovery and backup location. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md), [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md), [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Engineering and operations verify offering support, coordinated provider changes and configuration drift. |
+
+These obligations do not prove automated coverage or live enforcement.
+Record unsupported service-plane controls and compensating measures before adoption.
+No non-applicability decision or exception is approved here.
+
 ## Requirements and traceability
 
 ODA-SRC-003 is [GR-001](../../standards/all-resources/GR-001-network-isolation.md),
@@ -341,15 +356,11 @@ Make lock removal an approved step.
 
 ## Patterns, deployment and guardrails
 
-No Database@Azure golden pattern exists. The
-[pattern catalogue](../../pattern-catalogue.md) lists `data-oracle-managed` as
-planned, and [data patterns](../../patterns/data/README.md) hold none. No Oracle
-[resource standard](../../standards/README.md) exists. GR-001 to GR-003 still
-apply. Implementation, runnable root, state ownership, provider versions and
-tests are unverified. The
-[landing-zone root](../../../infra/terraform/environments/reference-landing-zone/README.md)
-is scaffolding. Coordinate any implementation and provider boundary with the
-repository owner and engineering. Cross-domain composition belongs there.
+The [Oracle operating pattern](../../patterns/data/oracle-managed.md), [standard](../../standards/oracle-database-at-azure.md) and [runbook](../../runbooks/oracle-database-at-azure-operations.md) exist as guidance.
+They do not supply a complete dual-provider Terraform composition or live recovery evidence.
+Engineering and the repository owner must agree the Azure and OCI implementation boundary.
+Cross-domain composition belongs in the [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md), currently limited to base networking and optional network candidates.
+State ownership, provider versions and operational tests remain open.
 
 | Trace | Checkov | OPA and unit tests | Azure Policy and assignment | Action |
 | --- | --- | --- | --- | --- |

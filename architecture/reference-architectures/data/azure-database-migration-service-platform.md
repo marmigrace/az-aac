@@ -35,9 +35,7 @@ approval evidence has been supplied.
 
 ## Start here
 
-This is the order to follow. Roles are recommended, not accepted. This
-repository has no migration runbook, so use the Microsoft page for your target
-as the procedure:
+This is the order to follow. Roles are recommended, not accepted. Use the [migration runbook](../../runbooks/database-migration-service-operations.md) with the Microsoft procedure for your exact target:
 
 | Target | Microsoft procedure |
 | --- | --- |
@@ -561,7 +559,7 @@ Product behaviour relevant to the assessment:
 
 | Requirements | Pattern and readiness | Fit and gap |
 | --- | --- | --- |
-| DM-REQ-001–006 | [Data patterns](../../patterns/data/README.md): none documented or deployable for migration. The [pattern catalogue](../../pattern-catalogue.md) lists `data-migration-standard` as planned. | Engineering and architecture owners decide whether a repeatable migration pattern is needed. |
+| DM-REQ-001–006 | [MySQL migration pattern](../../patterns/data/migration-standard.md), with a narrow Premium service instance module and example. | This profile excludes SQL Server. SQL migration automation and actual cutover rehearsal remain open. |
 | DM-REQ-002 | [Blob Storage pattern](../../patterns/data/blob-standard.md), [Terraform example](../../../infra/terraform/examples/blob-storage/README.md) and [partial policy checks](../../../infra/policy-as-code/BlobStorage.md). | A starting point for the staging account. Its fit with migration is not tested. |
 
 ## Well-Architected Framework and evidence
@@ -611,11 +609,26 @@ Whether an interrupted DMS migration can resume is still unverified (DM-OPEN-012
 | Acceptance checks fail | Keep target writes closed. Confirm that the source still holds every accepted transaction before reopening it. |
 | Downtime window will be exceeded | At the agreed decision time, the data owner chooses to continue or roll back. |
 
+### Current guardrail applicability
+
+Use the [coverage register](../../standards/all-resources/coverage.yaml) for current controls and gaps.
+The earlier GR-001 to GR-003 rows describe only part of the baseline.
+
+| Guardrails | Service scope and verification owner |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md), [GR-005](../../standards/all-resources/GR-005-least-privilege.md), [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Security and identity owners verify migration identities, temporary source and target grants and storage keys. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md), [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md), [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Operations and data owners verify migration audit events, cutover recovery and staging-data disposal. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md), [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md), [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Engineering and operations verify scenario support, authorised write cutover and runtime drift. |
+
+These obligations do not prove automated coverage or live enforcement.
+Record unsupported service-plane controls and compensating measures before adoption.
+No non-applicability decision or exception is approved here.
+
 ## Deployment and guardrails
 
 | Requirements | Component | Status and owner |
 | --- | --- | --- |
-| DM-REQ-006 | Terraform can declare `Microsoft.DataMigration/sqlMigrationServices` through the AzAPI provider ([template reference][tmpl-sql]). The AzureRM provider has `azurerm_database_migration_service` ([provider history][azurerm]). Which resource type it creates is unverified. No Azure Verified Module has been identified. Its existence is unverified. | This repository has no migration module, root or pipeline. Engineering owner. |
+| DM-REQ-006 | Terraform can declare `Microsoft.DataMigration/sqlMigrationServices` through the AzAPI provider ([template reference][tmpl-sql]). The AzureRM provider has `azurerm_database_migration_service` ([provider history][azurerm]). The repository module uses `Microsoft.DataMigration/services` for its MySQL-only profile. No Azure Verified Module has been identified. Its existence is unverified. | The [module](../../../infra/terraform/modules/data/database-migration-service/README.md) and [example](../../../infra/terraform/examples/database-migration-service/README.md) create a MySQL-only `Microsoft.DataMigration/services` instance. They do not implement the SQL-specific resource family or migration jobs. Engineering owns that gap. |
 
 | Requirement and guardrail | Checkov | OPA and unit tests | Azure Policy and assignment | Coverage and owner |
 | --- | --- | --- | --- | --- |

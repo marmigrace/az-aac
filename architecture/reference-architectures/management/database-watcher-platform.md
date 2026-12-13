@@ -106,7 +106,7 @@ resource removal.
 | Backlog item | Related IDs | Owner |
 | --- | --- | --- |
 | Design for the replacement monitoring capability | DW-OPEN-002 | Database platform owner, TBD |
-| Remove this document once no watchers remain | DW-OPEN-001 | Architecture owner, TBD |
+| Mark this document historical after offboarding and retain its evidence | DW-OPEN-001 | Architecture owner, TBD |
 
 ### Platform service contract
 
@@ -120,7 +120,7 @@ resource removal.
 ## Requirements and traceability
 
 These requirements apply to this design only. They are not approved enterprise
-obligations. No requirements register exists for Database watcher.
+obligations. The [Database watcher standard](../../standards/database-watcher.md) defines migration-only requirements. Adoption of new watchers remains excluded.
 
 | Source ID | Source | Verification status |
 | --- | --- | --- |
@@ -612,13 +612,9 @@ table is preliminary.
 
 ## Patterns
 
-No Database watcher pattern is written, and none is recommended for a retiring
-service. The [pattern catalogue](../../pattern-catalogue.md) lists
-`management-databasewatcher-standard` as planned.
-
-| Pattern and readiness | Design parts used | Requirement IDs | Gap |
-| --- | --- | --- | --- |
-| [Management patterns](../../patterns/management/README.md): none for Database watcher | None | DW-REQ-001 to 004 | Replacement pattern not designed |
+The [migration-only pattern](../../patterns/management/databasewatcher-standard.md) and [operating procedure](../../runbooks/database-watcher-operations.md) cover existing watchers.
+They are guidance with no Azure rehearsal. They do not permit new deployment.
+The replacement monitoring architecture remains a separate decision.
 
 ## Well-Architected Framework and evidence
 
@@ -638,10 +634,25 @@ Well-Architected service guide was listed for Database watcher on 2026-12-08.
 | Activity | Platform responsibility | Consumer or dependency responsibility | Evidence or action |
 | --- | --- | --- | --- |
 | Onboarding | None for watcher. Onboard to the replacement. | Database owners name required signals | Replacement contract missing |
-| Operations | Check data freshness and alerts until cutover | Database owners report missing data | Runbook missing |
+| Operations | Check data freshness and alerts until cutover | Database owners report missing data | [Migration runbook](../../runbooks/database-watcher-operations.md), untested |
 | Change and transition | Run the sequence above. Keep the watcher until acceptance | Database owners accept the replacement | No rollback after watcher deletion: it cannot be recreated |
 | Exceptions and deprecation | Track every watcher against 30 April 2027 | Owners accept any signal gap | Schedule missing |
 | Offboarding | Steps 6 to 9 | Authorise data disposal and access removal | Evidence missing |
+
+### Current guardrail applicability
+
+Use the [coverage register](../../standards/all-resources/coverage.yaml) for current controls and gaps.
+The earlier GR-001 to GR-003 rows describe only part of the baseline.
+
+| Guardrails | Service scope and verification owner |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md), [GR-005](../../standards/all-resources/GR-005-least-privilege.md), [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Security and identity owners verify watcher and replacement identities, data readers and credentials. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md), [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md), [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Operations and data owners verify cutover alerts, exported history recovery and export destinations. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md), [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md), [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Engineering and operations verify retirement baseline, authorised cutover and collector drift. |
+
+These obligations do not prove automated coverage or live enforcement.
+Record unsupported service-plane controls and compensating measures before adoption.
+No non-applicability decision or exception is approved here.
 
 ## Deployment and guardrails
 
@@ -702,7 +713,7 @@ Example gates, subject to owner agreement.
 - Review date is 31 March 2027, before retirement. After all watchers are
   retired, mark this design as historical migration guidance and retain its
   evidence and decisions. Do not treat the retired service as an adoption option.
-- Standards: no Database watcher standard exists. The
+- Standards: the [Database watcher standard](../../standards/database-watcher.md) covers retirement and migration. The
   [Azure SQL standard](../../standards/azure-sql.md) covers the monitored
   databases.
 - Service patterns: none written. See [Patterns](#patterns).

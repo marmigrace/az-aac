@@ -9,7 +9,7 @@ review_by: 2027-06-08
 
 This design is for a platform team that builds virtual machine (VM) images for
 several teams. Azure VM Image Builder builds the images and Azure Compute Gallery
-publishes them. It is guidance only. No pattern, module or tested deployment
+publishes them. It is guidance only. A candidate-template profile exists, but no tested image build
 exists in this repository.
 
 1. Check [whether it suits you](#applicability-and-boundaries).
@@ -146,7 +146,7 @@ statements that a script checks against the live pages.
 | IB-REQ-002 | Protect build identity, inputs and network (IB-SRC-001, 004). | IB-D1–D3, IB-D6, IB-D9, IB-D10, IB-T1–T3. | Denied-access tests not run. Security. |
 | IB-REQ-003 | Keep images available where needed (IB-SRC-002). | IB-D7, IB-T4. | Recovery targets and tests unverified. Platform. |
 | IB-REQ-004 | Allocate and limit cost (IB-SRC-004). | IB-D8, GR-003. | Budgets and tag tests not run. Finance. |
-| IB-REQ-005 | Monitor builds and manage image lifecycle (IB-SRC-002). | IB-D5, operating model. | Alerts and runbooks missing. Operations. |
+| IB-REQ-005 | Monitor builds and manage image lifecycle (IB-SRC-002). | IB-D5, operating model. | The [candidate procedure](../../runbooks/vm-image-builder-operations.md) exists. Alerts and performed build/release checks remain open. Operations. |
 | IB-REQ-006 | Trace implementation and controls before promotion (IB-SRC-004). | Deployment and guardrail tables. | No implementation evidence. Engineering. |
 
 IB-D records are local recommendations, not architecture decision records (ADRs)
@@ -515,7 +515,7 @@ Roles are recommended, not accepted.
 | Activity | Platform | Consumer or dependency | Evidence and action |
 | --- | --- | --- | --- |
 | Onboarding | Agree supported images, regions and the checks that release a version. | Test-deploy the image and application layer. | Acceptance unverified. |
-| Operations | For failures, read `lastRunStatus` and the customisation log ([troubleshooting](https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-troubleshoot)). Logs sit in the staging storage account. Act on the build, image age and trigger alerts. | Report image defects. | Alerts and runbooks missing. Keep needed logs before deleting a template. |
+| Operations | For failures, read `lastRunStatus` and the customisation log ([troubleshooting](https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-troubleshoot)). Logs sit in the staging storage account. Act on the build, image age and trigger alerts. | Report image defects. | The [candidate procedure](../../runbooks/vm-image-builder-operations.md) exists. Alerts and performed build/release checks remain open. Keep needed logs before deleting a template. |
 | Change | Create a replacement template from source control with a **new** staging group, with its role grants, tags, exemptions and access limits. Test, then retire the old one. | Validate the new version before rollout. | Rollback means redeploying an earlier version. Untested. Pipeline permissions for creating groups and grants are unverified. |
 | Exceptions | Record scope, risk, controls, approver and expiry. | Risk owner accepts explicitly. | None evidenced. |
 | Retirement and offboarding | Check what still uses a version and which outputs a template holds before deleting. After deleting a template, remove its old staging group if it remains, with its grants and exemptions. | Move to a supported version. | Procedure unverified. |
@@ -606,10 +606,12 @@ choices. Roles below are recommended.
 
 | Requirements | Pattern and component | Root and dependencies | Status and owner |
 | --- | --- | --- | --- |
-| IB-REQ-001–006 | Pattern and component missing. Microsoft shows the resource through the [AzAPI provider and lists an Azure Verified Module](https://learn.microsoft.com/azure/templates/microsoft.virtualmachineimages/imagetemplates) for image templates. | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a composition location, not a verified image build root. | No deployment evidence. Engineering. |
+| IB-REQ-001–006 | [Candidate-template pattern](../../patterns/compute/imagebuilder-standard.md) and [module](../../../infra/terraform/modules/compute/vm-image-builder/README.md) exist. The module registers a manual candidate template, not a production build service. Microsoft shows the resource through the [AzAPI provider and lists an Azure Verified Module](https://learn.microsoft.com/azure/templates/microsoft.virtualmachineimages/imagetemplates) for image templates. | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a composition location, not a verified image build root. | No deployment evidence. Engineering. |
 
-The Terraform module's pinned version and inputs, and `azurerm` support, are
-unverified.
+The [example](../../../infra/terraform/examples/vm-image-builder/README.md) pins AzureRM 4.81.0.
+It registers API 2024-02-01 with auto-run disabled, separate build/container subnets and one regional candidate replica.
+The [procedure](../../runbooks/vm-image-builder-operations.md) maps the standard's requirements to operational checks.
+Template registration and mock plans do not prove build execution, image scanning, promotion or recovery.
 
 **This repository has no automated control for image templates or galleries.** A
 passing Checkov or Open Policy Agent (OPA) run proves nothing about them. Manual
@@ -620,6 +622,26 @@ review is the only control.
 | IB-REQ-002, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | None. | None. | None. | Manual review of build, artefact and staging network paths. |
 | IB-REQ-002, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | None. | None. | None. | Manual review of encryption and identity. |
 | IB-REQ-004, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | None. | None. | None. | Check tags, including staging resources. |
+
+## Current guardrail applicability
+
+GR-004–012 apply to the service scope below, including its external dependencies.
+Trace IB-REQ-001–006 through the [vm-image-builder standard](../../standards/vm-image-builder.md) and the scoped operating assets identified above.
+The rows identify required outcomes, not completed tests or new policy enforcement.
+Use the [coverage register](../../standards/all-resources/coverage.yaml) to identify partial automated checks.
+The service owner must retain dated evidence for each applicable outcome. No blanket exemption is assumed.
+
+| Guardrail | Service outcome and trace | Evidence still required and owner |
+| --- | --- | --- |
+| [GR-004 Identity and authentication](../../standards/all-resources/GR-004-identity-and-authentication.md) | Distinguish template submission identity from build-VM identity. IB-REQ-001–006. | Allowed and denied identity tests. Identity and service owners. |
+| [GR-005 Least privilege](../../standards/all-resources/GR-005-least-privilege.md) | Separate staging, artefact-read, candidate-write and production promotion grants. IB-REQ-001–006. | Effective grants and denied cross-scope actions. Identity and security owners. |
+| [GR-006 Secrets and keys](../../standards/all-resources/GR-006-secrets-and-keys.md) | Scan candidate images and logs for secrets before release. IB-REQ-001–006. | Secret exposure, rotation and recovery checks. Security and credential owners. |
+| [GR-007 Security logs](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Retain build status, artefact provenance and release decisions. IB-REQ-001–006. | Event arrival, alert receipt and retention checks. Operations and security owners. |
+| [GR-008 Recovery](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Preserve source artefacts and independently replicated released images. IB-REQ-001–006. | Measured restore or reconciliation results. Service and recovery owners. |
+| [GR-009 Secure configuration](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Pin source image, scripts, build tools and supported API version. IB-REQ-001–006. | Supported configuration and vulnerability review. Engineering and service owners. |
+| [GR-010 Approved locations](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Approve staging, logs and gallery replica locations. IB-REQ-001–006. | Approved location and data-flow record. Data and service owners. |
+| [GR-011 Release integrity](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Review candidate scan and provenance before a separate production promotion. IB-REQ-001–006. | Reviewed revision, preview and rollback or forward-recovery evidence. Release and service owners. |
+| [GR-012 Drift and evidence](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Detect changed templates, stale images and unexpected staging resources. IB-REQ-001–006. | Readback comparison and disposition of stale evidence. Operations and governance owners. |
 
 ## Promotion gates and acceptance
 

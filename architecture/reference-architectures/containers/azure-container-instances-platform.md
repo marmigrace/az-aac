@@ -132,7 +132,7 @@ These are example design needs derived from the request and guardrails. They are
 | ACI-SRC-001 | This repository's [programme](../../../COVERAGE.md) and the task request, 2026-12-08. Background only: not a requirement authority for adopters, and no approval of this design. |
 | ACI-SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md), read 2026-12-08. GR-001 applies to workload and shared network paths. |
 | ACI-SRC-003 | [ACI overview](https://learn.microsoft.com/en-us/azure/container-instances/container-instances-overview), checked 2026-12-08. An evidence review the same day added the outbound, Linux-only and credential limits. |
-| ACI-SRC-004 | [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md), [ADR-0002](../../standards/decisions/0002-immutable-container-promotion-acr.md), Recommended 2026-12-07. [Container patterns](../../patterns/containers/README.md) and [landing zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md), read 2026-12-08. |
+| ACI-SRC-004 | [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md), [ADR-0002](../../standards/decisions/0002-immutable-container-promotion-acr.md), Recommended 2026-12-07. [Container patterns](../../patterns/containers/README.md) and [landing zone network root](../../../infra/terraform/environments/reference-landing-zone/README.md), read 2026-12-08. |
 | ACI-SRC-005 | [Virtual network scenarios](https://learn.microsoft.com/en-us/azure/container-instances/container-instances-virtual-network-concepts), checked 2026-12-08. |
 | ACI-SRC-006 | [Static egress IP through Azure Firewall](https://learn.microsoft.com/en-us/azure/container-instances/container-instances-egress-ip-address), checked 2026-12-08. |
 | ACI-SRC-007 | [Managed identities](https://learn.microsoft.com/en-us/azure/container-instances/container-instances-managed-identity), checked 2026-12-08. |
@@ -193,7 +193,7 @@ Use the [Container Instances standard](../../standards/container-instances.md) a
 
 | Area | Interface and responsibility | Evidence or gap |
 | --- | --- | --- |
-| Landing zone | Enterprise supplies scope and shared services. Platform checks region, quotas and placement. | [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) scaffold only. |
+| Landing zone | Enterprise supplies scope and shared services. Platform checks region, quotas and placement. | [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) provides base networking only for this design. |
 | Identity | Identity owner provides scoped deployment and pull identities. Consumer requests workload access. | Image pull from ACR needs a user-assigned identity (SRC-011). Windows VNet token limit applies (SRC-007). Not tested. |
 | Networking | Network owner supplies flow matrix, DNS, egress and segmentation. Consumer specifies traffic. | [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) is Recommended. See [network limits](#known-limits-network-integrated-groups). Forced egress and private pull are untested. A [NAT gateway design](../networking/nat-gateway-platform.md) exists, with no pattern yet. |
 | Governance | Governance owner agrees tags, policy scopes and exceptions. Engineering implements controls. | GR-001–003. Live assignments unknown. |
@@ -296,7 +296,7 @@ Cost drivers to estimate:
 
 ## Deployment and guardrails
 
-The Terraform example uses an existing subnet, registry and identity. The [landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffold only. Cross-domain composition belongs there, and modules are not roots. Engineering must establish versions, protected state and backend ownership, and dependencies before deployment.
+The Terraform example uses an existing subnet, registry and identity. The [landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) provides base networking and leaves this service to the adopter. Cross-domain composition belongs there, and modules are not roots. Engineering must establish versions, protected state and backend ownership, and dependencies before deployment.
 
 | Requirements | Pattern / component and entrypoint | Inputs and evidence |
 | --- | --- | --- |
@@ -311,6 +311,24 @@ The Terraform example uses an existing subnet, registry and identity. The [landi
 
 See the [ACR control inventory](../../../infra/policy-as-code/ACR.md) for scope and known issues. A file existing does not prove equivalence, test success or enforcement. The separate [ACI-STD-004](../../../infra/policy-as-code/opa/container-instances/ACI_STD_004.rego) and its [tests](../../../infra/policy-as-code/opa/container-instances/ACI_STD_004_test.rego) check only the planned private address type.
 The [offline checks](../../../docs/architecture/compute-recovery/validation.md) leave effective access, real pulls, restarts and policy assignment unverified. Route implementation gaps to Terraform and policy owners through the repository owner.
+
+## Current all-resource applicability
+
+The [coverage register](../../standards/all-resources/coverage.yaml) records automated target types and remaining checks.
+The dispositions below assess this design. A pilot check for another service supplies no evidence here.
+Owners retain results with the reviewed revision. No new assignment, exception or acceptance is recorded.
+
+| Guardrail | Disposition, owner and evidence |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) | Applies to management and supported workload callers. Identity owners verify intended and denied access, credential fallback and retirement. |
+| [GR-005](../../standards/all-resources/GR-005-least-privilege.md) | Applies to administrators, automation and dependency grants. Security owners review effective scopes, elevation, separation of duties and denied operations. |
+| [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Conditional on keys, secrets, certificates and protected state. Security owners verify custody, rotation and recovery for each dependency. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Applies to security and change events. Operations owners verify destination delivery, retention, denied-operation records and alert receipt. |
+| [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Applies to images, release records and runtime configuration. Recovery owners verify protection of persistent data and reconstruction of disposable state against adopter targets. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Applies to container images. Release owners compare approved digests, scans and runtime support before rollout. |
+| [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Applies to images, release records and runtime configuration. Data owners approve classification, locations, transfers, retention and disposal, including logs and recovery destinations. |
+| [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Applies to deployment, repair and rollback. Release owners bind the reviewed revision, inputs, dependencies and exact saved artefact to the change decision. |
+| [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Applies after changes and at the agreed interval. Service owners compare expected inventory and configuration, track drift and recheck stale or failed evidence. |
 
 ## Promotion gates and acceptance
 

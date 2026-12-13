@@ -9,8 +9,7 @@ review_by: 2027-06-08
 
 This is guidance for offering [Azure Functions](https://learn.microsoft.com/azure/azure-functions/functions-overview)
 to several teams as a shared platform service. Azure Functions runs your code
-when an event happens, without you managing servers. Nothing here can be
-deployed from this repository.
+when an event happens, without you managing servers. The narrow implementation below supplies selected configuration.
 
 **Use it if** you run, or plan to run, event-driven code and need agreed
 hosting, access, network and operating rules. It does not design your functions,
@@ -352,9 +351,7 @@ for the number of function groups when you calculate it. On Premium, HTTP
 triggers restricted to a private endpoint scale to at most 20 instances.
 
 Landing zone, governance, identity, DNS, monitoring, event and data services are
-supplied externally. This repository does not implement them here. No Functions
-pattern or component is identified in
-[compute patterns](../../patterns/compute/README.md). If you use container
+supplied externally. The [Flex profile](../../patterns/compute/functions-standard.md) leaves these dependencies to their owners. If you use container
 images, assess the [private ACR pattern](../../patterns/containers/private-acr.md)
 separately. It is buildable but not verified in Azure.
 
@@ -378,7 +375,7 @@ platform does not do it.
 | Reliability | FN-REQ-003: test retries, recovery and dependency failures. Targets and evidence missing |
 | Security | FN-REQ-002: apply the FN-DEC-002 defaults. Integrations and threat review unverified |
 | Cost Optimization | FN-REQ-004: build a budget from the cost drivers below. Demand and budget unknown |
-| Operational Excellence | FN-REQ-005: version runtime and deployment, monitor triggers and failures. Runbooks missing |
+| Operational Excellence | FN-REQ-005: version runtime and deployment, monitor triggers and failures. Candidate runbook exists. Rehearsal missing |
 | Performance Efficiency | FN-REQ-004: measure startup, concurrency and downstream capacity against the limits above |
 
 ### Cost drivers
@@ -448,16 +445,24 @@ re-run the last successful pipeline run.
 
 ### Implementation and guardrails
 
-No Functions component or runnable root exists. The
-[landing zone root](../../../infra/terraform/environments/reference-landing-zone/README.md)
-is scaffolding only. Engineering must decide the implementation, state owner,
-inputs, versions and tests.
+[Profile](../../patterns/compute/functions-standard.md), [standard](../../standards/functions.md), [module](../../../infra/terraform/modules/compute/functions/README.md), [example](../../../infra/terraform/examples/functions/README.md) and [runbook](../../runbooks/functions-operations.md) exist.
+
+The delivered profile creates a Linux Flex Consumption Python 3.12 app with a supplied user-assigned identity.
+It configures managed-identity host and package storage access, TLS and disabled public access.
+Its maximum-instance input accepts 40–1,000. The broader product range above is not the module input contract.
+Network and storage owners supply app/storage private endpoints, DNS and subnet delegation. Identity owners supply grants.
+Packages, triggers, replay correctness and cold-start storage access still need verification.
+
+[Named mock assertions](../../../infra/terraform/modules/compute/functions/tests/requirements.tftest.hcl) inspect planned settings.
+They do not prove Azure paths, effective permissions, recovery or operational acceptance.
+
+The reference landing zone does not compose this profile. Agree protected state ownership before use.
 
 | Guardrail and requirement | Checkov, OPA and tests, Azure Policy | Gap and owner |
 | --- | --- | --- |
-| GR-001, FN-REQ-002 | No Functions-specific coverage identified | Check triggers, DNS, egress, access and assignment. Policy and network owners |
-| GR-002, FN-REQ-002 | No Functions-specific coverage identified | Verify encryption, TLS and identity for all dependencies. Security and policy owners |
-| GR-003, FN-REQ-004 | No Functions-specific coverage identified | Verify tags and cost allocation. Governance and policy owners |
+| GR-001, FN-REQ-002 | Profile mocks inspect public access, TLS, hosting profile, identity/storage settings and tags. Live enforcement unverified | Check triggers, DNS, egress, access and assignment. Policy and network owners |
+| GR-002, FN-REQ-002 | Profile mocks inspect public access, TLS, hosting profile, identity/storage settings and tags. Live enforcement unverified | Verify encryption, TLS and identity for all dependencies. Security and policy owners |
+| GR-003, FN-REQ-004 | Profile mocks inspect public access, TLS, hosting profile, identity/storage settings and tags. Live enforcement unverified | Verify tags and cost allocation. Governance and policy owners |
 
 The [control inventory](../../../infra/policy-as-code/README.md) lists partial
 controls for ACR, AKS, PostgreSQL, Event Hubs and virtual networks, and none for
@@ -466,6 +471,27 @@ may apply to an integration subnet. It checks only for a network security group
 and disabled default outbound access, and does not match every resource type. Its
 fit with a delegated Functions subnet is unverified. No live assignment or test
 result is inferred.
+
+## Current guardrail applicability
+
+Use the [coverage register](../../standards/all-resources/coverage.yaml) for scoped automation and remaining gaps.
+The earlier GR-001–003 table does not replace the complete baseline.
+The [service standard](../../standards/functions.md), [profile](../../patterns/compute/functions-standard.md) and [runbook](../../runbooks/functions-operations.md) supply these evidence routes.
+These are applicable design responses, not completed acceptance. Record workload-specific exclusions and reasons before release.
+
+| Guardrail | Service evidence route | Owner check and remaining boundary |
+| --- | --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) | FUNC-STD-005, FUNC-STD-006 | Identity owner tests authorised and denied callers. A configured identity does not prove effective access. |
+| [GR-005](../../standards/all-resources/GR-005-least-privilege.md) | FUNC-STD-005 | Resource owners review grants, inheritance and scope. Dependent role assignments remain separately owned. |
+| [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | FUNC-STD-005 | Apply to certificates, keys and fallback credentials where used. Secret owners supply rotation and recovery evidence. No secret store is created here. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | FUNC-STD-012, FUNC-STD-014 | Operations verifies source events, retention, access and responder receipt. Configuration does not prove delivery. |
+| [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md) | FUNC-STD-001, FUNC-STD-011 | Service and data owners rehearse rebuild and independent state recovery where state exists. Stateless resources still need configuration recovery. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | FUNC-STD-013, FUNC-STD-015 | Security and service owners verify supported versions and applicable threat protection. Full protection remains unproved. |
+| [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | FUNC-STD-001, FUNC-STD-009 | Data owners choose approved locations and classification for payloads, logs and recovery copies. No organisation-specific location is selected. |
+| [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | FUNC-STD-017 | Engineering reviews the exact plan, dependency versions, rollback and change authority. No deployment approval is implied. |
+| [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | FUNC-STD-002, FUNC-STD-004, FUNC-STD-014 | Operations compares effective configuration with the approved revision and tests drift response. Mocks do not prove continuous assessment. |
+
+Check the selected profile and external dependencies. This map establishes no policy assignment, live result or exception.
 
 ## Promotion gates and open items
 

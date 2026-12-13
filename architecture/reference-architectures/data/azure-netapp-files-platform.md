@@ -144,7 +144,7 @@ Use the [NetApp Files standard](../../standards/netapp-files.md) for the provisi
 | NF-REQ-003 | Recover after deletion, corruption, zone or region loss (S-REQ-003) | RPO, RTO and retention TBD | NF-D3, D5 | Restore exercise missing |
 | NF-REQ-004 | Meet capacity and performance needs and attribute cost (S-REQ-004, NF-SRC-004) | Workload profile and GR-003 values TBD | NF-D4, D8 | Load test missing |
 | NF-REQ-005 | Detect capacity, throttling and protection failures (S-REQ-005) | Thresholds and response times TBD | NF-D7 | Alert test missing |
-| NF-REQ-006 | Trace implementation and controls before promotion (S-REQ-006) | Component, controls and tests at a recorded revision | [Deployment](#deployment-and-guardrails) | None exists |
+| NF-REQ-006 | Trace implementation and controls before promotion (S-REQ-006) | Component, controls and tests at a recorded revision | [Deployment](#deployment-and-guardrails) | Candidate component exists. Live verification remains open |
 
 ## Diagrams
 
@@ -558,7 +558,7 @@ documented (**Recommended** content):
 | Rotation | Rekey on the NetApp account to a different key in the same vault [CMK]. Automatic key version rotation is unverified |
 | Availability | Vault in the account's region [CMKT]. Each replication region configures its own key [CMK] |
 | Alerts | Key disabled, near expiry or deleted. Vault permission, network or private endpoint changed |
-| Recovery | A runbook that restores the key or vault and raises the Microsoft support ticket. None exists |
+| Recovery | The volume procedure does not cover key or vault recovery. The key owner must document and rehearse restoration and the Microsoft support request. |
 
 ### Protection and recovery
 
@@ -800,7 +800,7 @@ What each NF-T2 control covers:
 | [Virtual network](../../patterns/networking/virtual-network.md) | [Network](#network) | NF-REQ-002 | Confirm subnet delegation support |
 | [Private Key Vault](../../patterns/security/private-key-vault.md) | [Encryption](#encryption) | NF-REQ-002 | Only with customer keys. Trusted-services bypass needed |
 | [Central monitoring](../../patterns/management/central-monitoring.md) | [Monitoring](#monitoring-and-alerts) | NF-REQ-005 | NetApp alerts not mapped |
-| No NetApp Files pattern is written. `data-netappfiles-standard` is planned in the [pattern catalogue](../../pattern-catalogue.md) | Pools, volumes, protection | NF-REQ-001 to 006 | Engineering owner to define |
+| [Candidate pattern](../../patterns/data/netappfiles-standard.md), guidance | Pools, volumes, protection | NF-REQ-001 to 006 | Engineering owner to define |
 
 ## Well-Architected Framework and evidence
 
@@ -830,7 +830,7 @@ volumes [WAF].
 
 | Activity | Platform responsibility | Consumer or dependency responsibility | Evidence or action |
 | --- | --- | --- | --- |
-| Onboarding | Check quota and address space. Create volume, policies, protection and alerts | Supply workload profile and identity mapping. Test mounts | No runbook |
+| Onboarding | Check quota and address space. Create volume, policies, protection and alerts | Supply workload profile and identity mapping. Test mounts | [Candidate runbook](../../runbooks/netapp-files-operations.md), untested |
 | Operations | Watch capacity, throttling and protection. Test replicas from snapshots [REL] | Report application impact. Verify restored data | Thresholds TBD |
 | Change and transition | Treat directory connection changes as disruptive | Test client behaviour and cutover | No migration plan |
 | Exceptions and deprecation | Review protocol exceptions and Basic network feature volumes | Accept risk through the accountable authority | None approved |
@@ -838,13 +838,45 @@ volumes [WAF].
 
 ## Deployment and guardrails
 
-This repository has no NetApp Files module, pattern or deployment root.
+The candidate [pattern](../../patterns/data/netappfiles-standard.md), [module](../../../infra/terraform/modules/data/netapp-files/README.md), [example](../../../infra/terraform/examples/netapp-files/README.md) and [runbook](../../runbooks/netapp-files-operations.md) exist. Their scope is described below.
 
 | Requirement and guardrail | Checkov, OPA and Azure Policy coverage | Gap and owner |
 | --- | --- | --- |
 | NF-REQ-002, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | None for NetApp Files | Delegated subnet rules and export policy checks. Network and policy owners |
 | NF-REQ-002, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | None for NetApp Files | Protocol and encryption checks. Security and policy owners |
 | NF-REQ-004, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | None for NetApp Files | Tag values and controls. Governance owner |
+
+## Current all-resource applicability
+
+The [coverage register](../../standards/all-resources/coverage.yaml) records automated target types and remaining checks.
+The dispositions below assess this design. A pilot check for another service supplies no evidence here.
+Owners retain results with the reviewed revision. No new assignment, exception or acceptance is recorded.
+
+| Guardrail | Disposition, owner and evidence |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) | Applies to management and supported workload callers. Identity owners verify intended and denied access, credential fallback and retirement. |
+| [GR-005](../../standards/all-resources/GR-005-least-privilege.md) | Applies to administrators, automation and dependency grants. Security owners review effective scopes, elevation, separation of duties and denied operations. |
+| [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Conditional on keys, secrets, certificates and protected state. Security owners verify custody, rotation and recovery for each dependency. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Applies to security and change events. Operations owners verify destination delivery, retention, denied-operation records and alert receipt. |
+| [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Applies to disk, volume and recovery copies. Recovery owners verify protection of persistent data and reconstruction of disposable state against adopter targets. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Conditional on client or appliance images. Compute owners verify image provenance, support, patching and vulnerability findings. This profile does not create a guest image. |
+| [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Applies to disk, volume and recovery copies. Data owners approve classification, locations, transfers, retention and disposal, including logs and recovery destinations. |
+| [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Applies to deployment, repair and rollback. Release owners bind the reviewed revision, inputs, dependencies and exact saved artefact to the change decision. |
+| [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Applies after changes and at the agreed interval. Service owners compare expected inventory and configuration, track drift and recheck stale or failed evidence. |
+
+## Current candidate delivery scope
+
+The current [pattern](../../patterns/data/netappfiles-standard.md), [module](../../../infra/terraform/modules/data/netapp-files/README.md), [example](../../../infra/terraform/examples/netapp-files/README.md) and [runbook](../../runbooks/netapp-files-operations.md) are scoped candidates. An account and Premium pool, optionally second-phase NFSv4.1 Kerberos privacy volumes with restricted exports and daily vaulted backups. Directory preparation and restored-file checks remain external.
+
+The named `ANF_STD_007_privacy` assertion checks planned configuration. It does not establish effective access or recovery in Azure.
+
+Follow the pattern requirement dispositions and numbered runbook checks. Keep unperformed client, denial, telemetry, performance and recovery checks open.
+
+| Profile | Implementation boundary |
+| --- | --- |
+| Base | The linked module creates only its stated service resources. |
+| Optional | Follow the example for any optional profile. Reassess its dependencies and plan separately. |
+| Environment | Operators verify the full consumer path and recovery outcome. No new Azure evidence is claimed. |
 
 ## Promotion gates and acceptance
 
@@ -878,7 +910,7 @@ Recommended gates, not an agreed governance model.
 | Item ID | Related IDs | Gap or risk | Owner | Status |
 | --- | --- | --- | --- | --- |
 | NF-OPEN-001 | NF-REQ-001 to 003, NF-D1 to D3 | Protocol, permission and recovery behaviour sourced but not tested | Network, identity and data owners | Open |
-| NF-OPEN-002 | NF-REQ-006 | No deployment component or policy coverage | Engineering owner | Open |
+| NF-OPEN-002 | NF-REQ-006 | Candidate component exists. Policy and live outcomes remain partial | Engineering owner | Open |
 | NF-OPEN-003 | NF-REQ-001 to 006 | Targets, owners and register entry missing | Architecture and repository owners | Open |
 | NF-OPEN-004 | NF-T1 to T4 | Threat model pending, exceptions or risk acceptance | Security owner | Open |
 | NF-OPEN-005 | NF-REQ-003 | No restore or failover exercise | Operations owner | Open |

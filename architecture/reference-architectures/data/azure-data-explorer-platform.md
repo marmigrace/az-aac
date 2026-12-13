@@ -597,7 +597,7 @@ access to it. Residual-risk acceptance and risk owners are unverified.
 
 | Requirements | Pattern and readiness | Gap |
 | --- | --- | --- |
-| S-REQ-001–006 | [Data patterns](../../patterns/data/README.md): none documented or deployable for Data Explorer. The [pattern catalogue](../../pattern-catalogue.md) lists `data-explorer-standard` as planned. | Engineering and architecture owners to define and verify one. |
+| S-REQ-001–006 | [Private cluster pattern](../../patterns/data/explorer-standard.md), with a cluster module, example and mock tests. | Database creation, ingestion connections, grants and end-to-end recovery remain outside the cluster module. |
 
 Related patterns cover dependencies, not Data Explorer itself:
 [private Event Hubs](../../patterns/integration/private-event-hubs.md) and
@@ -662,9 +662,24 @@ organisation supplies thresholds and alert routing.
 - **Region failure.** The platform service owner declares it. The platform team
   fails over or rebuilds, then repoints clients. Consumers verify data.
 
+### Current guardrail applicability
+
+Use the [coverage register](../../standards/all-resources/coverage.yaml) for current controls and gaps.
+The earlier GR-001 to GR-003 rows describe only part of the baseline.
+
+| Guardrails | Service scope and verification owner |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md), [GR-005](../../standards/all-resources/GR-005-least-privilege.md), [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Security and identity owners verify ingestion and query identities, tenant grants and key custody. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md), [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md), [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Operations and data owners verify query audit events, source replay and export destinations. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md), [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md), [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Engineering and operations verify cluster support, reviewed data commands and configuration drift. |
+
+These obligations do not prove automated coverage or live enforcement.
+Record unsupported service-plane controls and compensating measures before adoption.
+No non-applicability decision or exception is approved here.
+
 ## Deployment and guardrails
 
-Recommended: start with the Azure Verified Module for Terraform,
+An external implementation option is the Azure Verified Module for Terraform,
 `Azure/avm-res-kusto-cluster/azurerm`, pinned to an exact version. The Terraform
 section of the
 [cluster template reference](https://learn.microsoft.com/azure/templates/microsoft.kusto/2023-05-02/clusters)
@@ -680,7 +695,9 @@ lists it.
 Microsoft Learn also links the `azurerm_kusto_cluster` and
 `azurerm_kusto_database` resources
 ([automated deployment](https://learn.microsoft.com/azure/data-explorer/automated-deploy-overview)).
-This repository does not implement or test any of these.
+The repository [cluster module](../../../infra/terraform/modules/data/data-explorer/README.md) uses AzureRM directly.
+Its [example](../../../infra/terraform/examples/data-explorer/README.md) and mock tests cover selected settings.
+The [runbook](../../runbooks/data-explorer-operations.md) covers operator checks. Client paths and recovery are not proved.
 
 | Requirement and guardrail | Coverage | Owner |
 | --- | --- | --- |

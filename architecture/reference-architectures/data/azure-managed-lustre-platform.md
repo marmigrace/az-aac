@@ -150,7 +150,7 @@ Use the [Managed Lustre standard](../../standards/managed-lustre.md) for file sy
 | ML-REQ-003 | Keep required data through deletion and failure (S-REQ-003) | Acceptable loss and rebuild time TBD | ML-D3, D5, D9 | Export and rebuild test missing |
 | ML-REQ-004 | Meet job throughput and attribute cost (S-REQ-004, ML-SRC-003) | Job profile and GR-003 values TBD | ML-D4 | Benchmark missing |
 | ML-REQ-005 | Detect capacity, export and client failures, and manage lifecycle (S-REQ-005) | Thresholds and response times TBD | ML-D8 | Alert test missing |
-| ML-REQ-006 | Trace implementation and controls before promotion (S-REQ-006) | Component, controls and tests at a recorded revision | [Deployment](#deployment-and-guardrails) | None exists |
+| ML-REQ-006 | Trace implementation and controls before promotion (S-REQ-006) | Component, controls and tests at a recorded revision | [Deployment](#deployment-and-guardrails) | Candidate component exists. Live verification remains open |
 
 ## Diagrams
 
@@ -615,7 +615,7 @@ when its region returns.
 
 | Building block or service | Platform role and requirement IDs | Interface or dependency | Owner and evidence |
 | --- | --- | --- | --- |
-| Managed Lustre file system | Parallel file access: ML-REQ-001, 004 | Lustre client mount | Platform owner. No component |
+| Managed Lustre file system | Parallel file access: ML-REQ-001, 004 | Lustre client mount | Platform owner. Candidate component described below |
 | Subnet, security rules, outbound path | Client and platform paths: ML-REQ-002 | Virtual network | Network owner. Unverified |
 | Blob account and containers | Import and export: ML-REQ-003 | Hierarchical storage management | Data owner. Unverified |
 | Client images | Mount capability: ML-REQ-001 | Kernel and Lustre module | Compute owner. Unverified |
@@ -656,7 +656,7 @@ model or risk acceptance exists.
 | [Private Key Vault](../../patterns/security/private-key-vault.md) | [Encryption](#encryption-and-guardrail-exceptions) | ML-REQ-002 | Cannot be used unchanged: public access |
 | [Private AKS](../../patterns/containers/private-aks.md) | [Clients and AKS](#clients-and-aks) | ML-REQ-001 | CSI driver and connectivity not mapped |
 | [Central monitoring](../../patterns/management/central-monitoring.md) | [Monitoring](#maintenance-monitoring-and-cost) | ML-REQ-005 | Lustre alerts not mapped |
-| No Managed Lustre pattern exists | File system, Blob integration, recovery | ML-REQ-001 to 006 | Engineering owner to define |
+| [Scratch file-system pattern](../../patterns/data/lustre-managed.md), guidance | File system, Blob integration, recovery | ML-REQ-001 to 006 | Engineering owner to define |
 
 Apply the Managed Lustre standard alongside the standards for its dependencies,
 including [Virtual Network](../../standards/virtual-network.md),
@@ -674,14 +674,14 @@ of product documentation, not a Microsoft assessment.
 | Reliability | ML-REQ-003, ML-D3, D5 | Authoritative copy elsewhere, verified export, protected Blob data, rebuild plan | One zone. Objectives missing |
 | Security | ML-REQ-002, ML-D2, D7 | Isolated subnet, root squash, encrypted paths | Exceptions required before use. Authentication unverified |
 | Cost Optimization | ML-REQ-004, ML-D4 | Benchmark, create per job, delete when idle | Create and import time not measured |
-| Operational Excellence | ML-REQ-005, ML-D6, D8 | Pinned images, alerts, delete checklist | No runbooks |
+| Operational Excellence | ML-REQ-005, ML-D6, D8 | Pinned images, alerts, delete checklist | [Candidate runbook](../../runbooks/managed-lustre-operations.md), untested |
 | Performance Efficiency | ML-REQ-004, ML-D4 | Tier by benchmark, same zone as compute | No measurements |
 
 ## Operating model and consumer lifecycle
 
 | Activity | Platform responsibility | Consumer or dependency responsibility | Evidence or action |
 | --- | --- | --- | --- |
-| Onboarding | Follow create and first mount below | Supply job profile, client image and results to keep | No runbook |
+| Onboarding | Follow create and first mount below | Supply job profile, client image and results to keep | [Candidate runbook](../../runbooks/managed-lustre-operations.md), untested |
 | Operations | Watch capacity, Blob jobs and maintenance notices | Keep client modules matched. Report job failures | Thresholds TBD |
 | Change and transition | Test expansion, driver and client versions | Test images before rollout | No migration plan |
 | Exceptions and deprecation | Review the exceptions above before expiry | Accept risk through the accountable authority | None approved |
@@ -754,7 +754,7 @@ claim [DYN].
 ## Deployment and guardrails
 
 The [coverage register](../../resource-coverage.yaml) records no Managed Lustre
-test kit or Azure proof. There is no service module, pattern or deployment root.
+test kit or Azure proof. A scratch service module, pattern and example exist. They omit integrated Blob staging and supply no Azure recovery proof.
 Microsoft's Terraform sample pins `azurerm` to `~>3.0`, offers
 no 20 MBps tier and uses `azurerm_managed_lustre_file_system` [TF]. Treat it as
 dated: check current provider documentation and Azure Verified Modules before
@@ -765,6 +765,38 @@ building.
 | ML-REQ-002, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | None for Managed Lustre | Subnet rules, Blob endpoint and vault exception. Network and policy owners |
 | ML-REQ-002, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | None for Managed Lustre | Transit encryption, root squash and key access exception. Security and policy owners |
 | ML-REQ-004, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | None for Managed Lustre | Tag values and controls. Governance owner |
+
+## Current all-resource applicability
+
+The [coverage register](../../standards/all-resources/coverage.yaml) records automated target types and remaining checks.
+The dispositions below assess this design. A pilot check for another service supplies no evidence here.
+Owners retain results with the reviewed revision. No new assignment, exception or acceptance is recorded.
+
+| Guardrail | Disposition, owner and evidence |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) | Applies to management and supported workload callers. Identity owners verify intended and denied access, credential fallback and retirement. |
+| [GR-005](../../standards/all-resources/GR-005-least-privilege.md) | Applies to administrators, automation and dependency grants. Security owners review effective scopes, elevation, separation of duties and denied operations. |
+| [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Conditional on keys, secrets, certificates and protected state. Security owners verify custody, rotation and recovery for each dependency. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Applies to security and change events. Operations owners verify destination delivery, retention, denied-operation records and alert receipt. |
+| [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Applies to disk, volume and recovery copies. Recovery owners verify protection of persistent data and reconstruction of disposable state against adopter targets. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Conditional on client or appliance images. Compute owners verify image provenance, support, patching and vulnerability findings. This profile does not create a guest image. |
+| [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Applies to disk, volume and recovery copies. Data owners approve classification, locations, transfers, retention and disposal, including logs and recovery destinations. |
+| [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Applies to deployment, repair and rollback. Release owners bind the reviewed revision, inputs, dependencies and exact saved artefact to the change decision. |
+| [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Applies after changes and at the agreed interval. Service owners compare expected inventory and configuration, track drift and recheck stale or failed evidence. |
+
+## Current candidate delivery scope
+
+The current [pattern](../../patterns/data/lustre-managed.md), [module](../../../infra/terraform/modules/data/managed-lustre/README.md), [example](../../../infra/terraform/examples/managed-lustre/README.md) and [runbook](../../runbooks/managed-lustre-operations.md) are scoped candidates. A single-zone, root-squashed scratch file system with external staging and checkpoints. It configures no integrated Blob import or export.
+
+The named `AMLFS_STD_004_squash_every_root` assertion checks planned configuration. It does not establish effective access or recovery in Azure.
+
+Follow the pattern requirement dispositions and numbered runbook checks. Keep unperformed client, denial, telemetry, performance and recovery checks open.
+
+| Profile | Implementation boundary |
+| --- | --- |
+| Base | The linked module creates only its stated service resources. |
+| Optional | Follow the example for any optional profile. Reassess its dependencies and plan separately. |
+| Environment | Operators verify the full consumer path and recovery outcome. No new Azure evidence is claimed. |
 
 ## Promotion gates and acceptance
 
@@ -795,8 +827,8 @@ Recommended gates, not an agreed governance model.
 
 | Item ID | Related IDs | Gap or risk | Owner | Status |
 | --- | --- | --- | --- | --- |
-| ML-OPEN-001 | ML-REQ-001, 003 | Client, data lifecycle and recovery behaviour sourced but not tested. No claims file | Compute and data owners | Open |
-| ML-OPEN-002 | ML-REQ-006 | No deployment component or controls | Engineering and security owners | Open |
+| ML-OPEN-001 | ML-REQ-001, 003 | Client, data lifecycle and recovery behaviour sourced but not tested. Selected standard claim records exist. Full RA source verification remains incomplete | Compute and data owners | Open |
+| ML-OPEN-002 | ML-REQ-006 | Candidate component exists. Controls and live outcomes remain partial | Engineering and security owners | Open |
 | ML-OPEN-003 | ML-REQ-001 to 006 | Targets, owners and register entry missing | Architecture and repository owners | Open |
 | ML-OPEN-004 | ML-T1 to T5 | Client authentication unverified. No threat model or approved exceptions | Security and evidence-verifier roles | Open |
 | ML-OPEN-005 | ML-REQ-003 | No export or rebuild exercise. Zone behaviour unverified | Operations owner | Open |

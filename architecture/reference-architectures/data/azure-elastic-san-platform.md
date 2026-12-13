@@ -183,8 +183,7 @@ criteria. No separate requirement register exists for Elastic SAN.
 | --- | --- | --- |
 | ES-SRC-001 | Elastic SAN overview, [E-INTRO] | Read 2026-12-08; no quote record |
 
-The [Elastic SAN standard](../../standards/elastic-san.md) covers the storage service. There is no
-Elastic SAN ADR, pattern document or machine-readable traceability model.
+The [Elastic SAN standard](../../standards/elastic-san.md) covers the storage service. The [private-volume-group pattern](../../patterns/data/elasticsan-standard.md) covers the current candidate. No adopted Elastic SAN ADR or complete platform model is claimed.
 This document records the ES decisions and threats.
 
 ## Diagrams
@@ -276,7 +275,7 @@ compensating controls, accountable approver, review or expiry and evidence.
 
 ### Build order
 
-**Recommended** order. No runbook, module or pipeline exists yet, and this order
+**Recommended** order. A scoped module and runbook exist. No pipeline is supplied, and this order
 is untested.
 
 1. Security role: record the GR-002 decision. Stop here if it is refused.
@@ -689,7 +688,7 @@ formal threat model or risk acceptance exists.
 
 | Pattern and readiness | Design parts used | Requirement IDs | Dependencies and gap |
 | --- | --- | --- | --- |
-| `data-elasticsan-standard` in the [pattern catalogue](../../pattern-catalogue.md): planned, no pattern document | All of [platform design](#platform-design) | S-REQ-001–006 | Engineering owner to define |
+| [Candidate pattern](../../patterns/data/elasticsan-standard.md), guidance | All of [platform design](#platform-design) | S-REQ-001–006 | Engineering owner to define |
 
 ## Well-Architected Framework and evidence
 
@@ -710,21 +709,53 @@ five pillars. It is not a certification.
 
 | Activity | Platform responsibility | Consumer or dependency responsibility | Evidence or action |
 | --- | --- | --- | --- |
-| Onboarding | Create volume group, network access, volumes and backup | Prove initiator, MPIO and operating system support | No runbook |
+| Onboarding | Create volume group, network access, volumes and backup | Prove initiator, MPIO and operating system support | [Candidate runbook](../../runbooks/elastic-san-operations.md), untested |
 | Operations | Watch SAN capacity, performance, availability and backup jobs | Watch host paths and latency | Thresholds TBD |
 | Change and transition | Plan growth, key rotation and migration to a new SAN | Plan reconnection and rollback | Redundancy change needs a new SAN |
 | Exceptions and deprecation | Review GR-002 and service endpoint exceptions | Risk owner accepts | None approved |
-| Offboarding | Disconnect, then delete in order after retention approval | Data owner authorises and confirms export | No runbook |
+| Offboarding | Disconnect, then delete in order after retention approval | Data owner authorises and confirms export | [Candidate runbook](../../runbooks/elastic-san-operations.md), untested |
 
 ## Deployment and guardrails
 
-This repository has no Elastic SAN module, pattern document or deployment root. Provider and Azure Verified Module coverage were not checked.
+The candidate [pattern](../../patterns/data/elasticsan-standard.md), [module](../../../infra/terraform/modules/data/elastic-san/README.md), [example](../../../infra/terraform/examples/elastic-san/README.md) and [runbook](../../runbooks/elastic-san-operations.md) exist. Their scope is described below. Provider and Azure Verified Module coverage were not checked.
 
 | Requirement and guardrail | Checkov, OPA and Azure Policy coverage | Gap and owner |
 | --- | --- | --- |
 | S-REQ-002, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | None | Private endpoint and public access controls; network and policy owners |
 | S-REQ-002, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | None | Transport gap and exception; security and policy owners |
 | S-REQ-004, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | None | Tags on SAN and exported snapshots; child resource tag support unverified; governance owner |
+
+## Current all-resource applicability
+
+The [coverage register](../../standards/all-resources/coverage.yaml) records automated target types and remaining checks.
+The dispositions below assess this design. A pilot check for another service supplies no evidence here.
+Owners retain results with the reviewed revision. No new assignment, exception or acceptance is recorded.
+
+| Guardrail | Disposition, owner and evidence |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) | Applies to management and supported workload callers. Identity owners verify intended and denied access, credential fallback and retirement. |
+| [GR-005](../../standards/all-resources/GR-005-least-privilege.md) | Applies to administrators, automation and dependency grants. Security owners review effective scopes, elevation, separation of duties and denied operations. |
+| [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Conditional on keys, secrets, certificates and protected state. Security owners verify custody, rotation and recovery for each dependency. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Applies to security and change events. Operations owners verify destination delivery, retention, denied-operation records and alert receipt. |
+| [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Applies to disk, volume and recovery copies. Recovery owners verify protection of persistent data and reconstruction of disposable state against adopter targets. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Conditional on client or appliance images. Compute owners verify image provenance, support, patching and vulnerability findings. This profile does not create a guest image. |
+| [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Applies to disk, volume and recovery copies. Data owners approve classification, locations, transfers, retention and disposal, including logs and recovery destinations. |
+| [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Applies to deployment, repair and rollback. Release owners bind the reviewed revision, inputs, dependencies and exact saved artefact to the change decision. |
+| [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Applies after changes and at the agreed interval. Service owners compare expected inventory and configuration, track drift and recheck stale or failed evidence. |
+
+## Current candidate delivery scope
+
+The current [pattern](../../patterns/data/elasticsan-standard.md), [module](../../../infra/terraform/modules/data/elastic-san/README.md), [example](../../../infra/terraform/examples/elastic-san/README.md) and [runbook](../../runbooks/elastic-san-operations.md) are scoped candidates. A private volume group on an existing SAN, optionally a new ZRS SAN with public access disabled and named volumes. Host multipath, transport exceptions and recovery remain external.
+
+The named `ESAN_STD_002_bind_private_path` assertion checks planned configuration. It does not establish effective access or recovery in Azure.
+
+Follow the pattern requirement dispositions and numbered runbook checks. Keep unperformed client, denial, telemetry, performance and recovery checks open.
+
+| Profile | Implementation boundary |
+| --- | --- |
+| Base | The linked module creates only its stated service resources. |
+| Optional | Follow the example for any optional profile. Reassess its dependencies and plan separately. |
+| Environment | Operators verify the full consumer path and recovery outcome. No new Azure evidence is claimed. |
 
 ## Promotion gates and acceptance
 

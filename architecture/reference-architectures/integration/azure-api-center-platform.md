@@ -108,7 +108,7 @@ Use a non-production catalogue first.
 | AC-S01 | [Integration selection guide](../../tech-select-guide/technology-selection-guide-integration.md). Marks API Center as an exception candidate that needs feature and owner checks. Not an approval. |
 | AC-S02 | [GR-001 network isolation](../../standards/all-resources/GR-001-network-isolation.md), [GR-002 encryption and TLS](../../standards/all-resources/GR-002-encryption-and-tls.md) and [GR-003 FinOps tags](../../standards/all-resources/GR-003-mandatory-finops-tags.md). Repository controls that apply where the service supports them. |
 | AC-S03 | Microsoft Learn: [overview](https://learn.microsoft.com/en-us/azure/api-center/overview), [FAQ](https://learn.microsoft.com/en-us/azure/api-center/frequently-asked-questions), [MCP servers](https://learn.microsoft.com/en-us/azure/api-center/register-discover-mcp-server) and the pages linked in this document. Quotes are in the facts file. Your configuration's behaviour is **unverified**. |
-| AC-S04 | The [API Center standard](../../standards/api-center.md) covers the service. The [pattern catalogue](../../pattern-catalogue.md) lists `integration-apicenter-standard` as planned, with no pattern document or Terraform. |
+| AC-S04 | The [API Center standard](../../standards/api-center.md) covers the service. The [pattern catalogue](../../pattern-catalogue.md) links the [evaluation pattern](../../patterns/integration/apicenter-standard.md), [module](../../../infra/terraform/modules/integration/api-center/README.md) and [procedure](../../runbooks/api-center-operations.md). |
 
 | ID | Recommended need and source | Design, acceptance and evidence |
 | --- | --- | --- |
@@ -252,8 +252,7 @@ In the review, record:
 Keep an existing inventory or manual process if it meets the same checks.
 Compare completeness, integration, operating cost and control coverage. A
 consequential choice of inventory system needs owner review and an assessment of
-whether to write a decision record. No API Center [decision record](../../standards/decisions/README.md) or pattern
-exists.
+whether to write a decision record. No API Center [decision record](../../standards/decisions/README.md) exists. The [evaluation pattern](../../patterns/integration/apicenter-standard.md) does not establish production acceptance.
 
 ### Enterprise integration and security
 
@@ -301,7 +300,7 @@ does not cover API Center, and no API Center service guide was found.
 | Reliability | AC-R03 and AC-D03. See below. Exercise stale-record handling. Recovery targets TBD. |
 | Security | AC-R02, AC-D02 and AC-D06. Test who can see and who can administer. Tighter access can make the catalogue harder to use. |
 | Cost Optimization | AC-R04 and AC-D04. See cost drivers below. Amounts and budget are your inputs. |
-| Operational Excellence | AC-R05 and AC-D03. Review catalogue freshness, changes and publisher hand-offs. Runbooks missing. |
+| Operational Excellence | AC-R05 and AC-D03. Review catalogue freshness, changes and publisher hand-offs. Rehearse the [inventory procedure](../../runbooks/api-center-operations.md). |
 | Performance Efficiency | AC-R01 and AC-R04. Compare expected inventory size and request rate with the plan limits. Test discovery and ingestion at the expected inventory size. Honour `Retry-After` when throttled. Targets TBD. |
 
 ### Reliability facts
@@ -357,10 +356,30 @@ the guardrails below by hand.
 
 | Trace | What to check |
 | --- | --- |
-| AC-R01 to AC-R05 | No pattern document, API Center component, deployable root, version, backend owner or test result exists. The [landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffolding. Engineering must confirm implementation and evidence. |
+| AC-R01 to AC-R05 | The [evaluation module](../../../infra/terraform/modules/integration/api-center/README.md) and [example](../../../infra/terraform/examples/api-center/README.md) declare an empty service through API 2024-03-01 with AzureRM 4.81.0. Tier, portal, identities, content, backup and live checks remain external. Deployment-record removal retains nested resources under the example settings. The [landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) provides a runnable base network. Its optional inspection candidate remains policy-blocked. Service composition and effective paths need separate verification. Engineering must confirm implementation and evidence. |
 | AC-R02, [GR-001 network isolation](../../standards/all-resources/GR-001-network-isolation.md) | Private endpoint support is unverified. If public access remains, record the GR-001 exception. Network and policy owners test paths and exceptions. |
 | AC-R02, [GR-002 encryption and TLS](../../standards/all-resources/GR-002-encryption-and-tls.md) | Security and policy owners check data protection, identity, TLS and secret storage on each interface. Where managed identity is not supported, document the approved fallback. |
 | AC-R04, AC-R05, [GR-003 FinOps tags](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Apply the tags. Governance and policy owners check the effective values. Where a resource cannot be tagged, record how its cost is attributed. |
+
+## Current guardrail applicability
+
+GR-004–012 apply to the service scope below, including its external dependencies.
+Trace AC-R01–R05 through the [api-center standard](../../standards/api-center.md) and the scoped operating assets identified above.
+The rows identify required outcomes, not completed tests or new policy enforcement.
+Use the [coverage register](../../standards/all-resources/coverage.yaml) to identify partial automated checks.
+The service owner must retain dated evidence for each applicable outcome. No blanket exemption is assumed.
+
+| Guardrail | Service outcome and trace | Evidence still required and owner |
+| --- | --- | --- |
+| [GR-004 Identity and authentication](../../standards/all-resources/GR-004-identity-and-authentication.md) | Verify Entra sign-in and registry, portal and data-plane callers. AC-R01–R05. | Allowed and denied identity tests. Identity and service owners. |
+| [GR-005 Least privilege](../../standards/all-resources/GR-005-least-privilege.md) | Separate readers, publishers, service administrators and source identities. AC-R01–R05. | Effective grants and denied cross-scope actions. Identity and security owners. |
+| [GR-006 Secrets and keys](../../standards/all-resources/GR-006-secrets-and-keys.md) | Scan definitions and metadata, then protect referenced Key Vault secrets. AC-R01–R05. | Secret exposure, rotation and recovery checks. Security and credential owners. |
+| [GR-007 Security logs](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Retain catalogue-change evidence and identify data-read audit gaps. AC-R01–R05. | Event arrival, alert receipt and retention checks. Operations and security owners. |
+| [GR-008 Recovery](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Rebuild inventory and separately recreate service, grants and source links. AC-R01–R05. | Measured restore or reconciliation results. Service and recovery owners. |
+| [GR-009 Secure configuration](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Review API definitions, MCP provenance and synchronisation compatibility. AC-R01–R05. | Supported configuration and vulnerability review. Engineering and service owners. |
+| [GR-010 Approved locations](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Approve inventory, source, secret and backup locations. AC-R01–R05. | Approved location and data-flow record. Data and service owners. |
+| [GR-011 Release integrity](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Review source publication before synchronisation exposes a record. AC-R01–R05. | Reviewed revision, preview and rollback or forward-recovery evidence. Release and service owners. |
+| [GR-012 Drift and evidence](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Detect stale entries, changed access and failed source synchronisation. AC-R01–R05. | Readback comparison and disposition of stale evidence. Operations and governance owners. |
 
 ## Promotion gates and open items
 

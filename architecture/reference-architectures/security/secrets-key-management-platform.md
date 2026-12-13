@@ -381,7 +381,7 @@ acceptance has been supplied. Mitigations below are recommendations.
 
 | Threat / risk ID | Requirements and controls | Recommended mitigation and owner | Tests and evidence | Residual risk and disposition |
 | --- | --- | --- | --- | --- |
-| K-T01: unauthorised secret read or key use | K-R01, K-R05. No vault access-specific guardrail. | Isolate vaults, scope operations and monitor access. Restrict backup and restore rights and alert on their use, because a backup copy cannot be revoked. Vault and identity owners. | Allowed, denied and alert tests missing. | A compromised authorised identity remains. Security acceptance unverified. |
+| K-T01: unauthorised secret read or key use | K-R01, K-R05. GR-005 applies to least privilege. Its RBAC flag does not prove effective access. | Isolate vaults, scope operations and monitor access. Restrict backup and restore rights and alert on their use, because a backup copy cannot be revoked. Vault and identity owners. | Allowed, denied and alert tests missing. | A compromised authorised identity remains. Security acceptance unverified. |
 | K-T02: loss, deletion or rotation failure interrupts consumers | K-R02, K-R04. GR-002. | Inventory dependencies, agree recovery and rehearse rotation with consumers. Key owner. | Recovery, rollback and consumer tests missing. | Irrecoverable material or incompatible consumers may cause an outage. Risk owner and acceptance unverified. |
 | K-T03: unintended public exposure or broken DNS | K-R03. GR-001. | Review network settings, approved private paths and DNS. Network and vault owners. | Connectivity and denial tests missing. | The private path can fail, and network controls do not replace authorisation. Acceptance unverified. |
 | K-T04: audit failure or leaked evidence | K-R05. GR-002. | Turn on audit logging. Restrict telemetry and evidence access. Never record secret values. Security and monitoring owners. | Event coverage and handling review missing. | Privileged misuse and missing events remain. Acceptance unverified. |
@@ -463,7 +463,8 @@ have mock-provider tests and [Azure test evidence](#start-here).
 settings. The tests do not establish live policy assignment.
 
 The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md)
-is scaffolding only. Future engineering must agree operator inputs, versions,
+runs a documented networking subset. It does not compose Key Vault.
+Vault engineering must agree operator inputs, versions,
 protected state and backend ownership, and recovery. Do not put secret values in
 source, plans, logs or evidence. Terraform state and plans can contain
 sensitive data and need protected handling. Keep modules flat and independent.
@@ -471,7 +472,7 @@ Compose across domains only in the reference landing-zone root.
 
 | Requirement | Pattern and component | Root / entrypoint | Inputs and evidence |
 | --- | --- | --- | --- |
-| K-R01–K-R06 | [Private Key Vault pattern](../../patterns/security/private-key-vault.md) and module. | [Single-service root](../../../infra/terraform/examples/key-vault/README.md). The landing zone is not runnable. | Verify the target scope, identity, DNS and state. See [component evidence](#start-here). Engineering owner. |
+| K-R01–K-R06 | [Private Key Vault pattern](../../patterns/security/private-key-vault.md) and module. | [Single-service root](../../../infra/terraform/examples/key-vault/README.md). The landing zone runs its networking subset and does not compose this vault. | Verify the target scope, identity, DNS and state. See [component evidence](#start-here). Engineering owner. |
 
 | Requirement and guardrail | Checkov | OPA and unit tests | Azure Policy and assignment | Coverage, evidence and owner |
 | --- | --- | --- | --- | --- |
@@ -480,13 +481,25 @@ Compose across domains only in the reference landing-zone root.
 | K-R06, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md): taggable resources | `CKV_AAC_KV_003`: four tags on the vault and private endpoint. | Matching rule and unit tests. | Definition exists, defaults to Audit, not assigned. | Partial. Approved values and allocation are not checked. Governance and policy owners. |
 
 The [coverage register](../../standards/all-resources/coverage.yaml) records
-partial Key Vault controls for GR-001 and GR-003, and none for GR-002.
+partial Key Vault controls for GR-001, GR-003, GR-005 and GR-006, and none for GR-002.
 [Requirement controls](../../../infra/policy-as-code/KeyVault.md#requirement-controls)
 also check the firewall bypass, role-based access control and purge protection on
 a plan. No commands were run for this document review. The linked Azure test
 and diagnostics evidence record component results. They do not prove live
 Azure Policy assignment or consumer-path enforcement. Coordinate controls through the repository owner. A matching ID alone
 is not coverage.
+
+### Current guardrail applicability
+
+Apply the current [guardrail coverage register](../../standards/all-resources/coverage.yaml) alongside the original GR-001 to GR-003 mappings.
+Configuration checks do not prove assignment, effective access or operational outcomes.
+
+| Requirement and threat | Current guardrail and standard | Evidence still required |
+| --- | --- | --- |
+| K-R01/05, K-T01 | [GR-005](../../standards/all-resources/GR-005-least-privilege.md), KV-STD-004 | CKV_AAC_KV_005 and matching OPA/Azure Policy check RBAC enabled. Verify grants, inheritance and elevation separately. |
+| K-R02/04, K-T02 | [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) and [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md), KV-STD-005 | CKV_AAC_KV_006 checks purge protection. Count duplicate flag evidence once. Rotation, expiry, independent recovery and consumer tests remain unproved. |
+| K-R05/06, K-T04 | [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md), [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md), [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) and [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Approve locations and retention, verify audit delivery, authorised changes and drift. No live assignment is proved. |
+| K-R01–K-R06 | [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) and [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Review consumer authentication and supported configuration. Reuse [Key Vault coverage](../../../infra/policy-as-code/KeyVault.md) for exact resource matches and gaps. |
 
 ## Promotion gates and acceptance
 
@@ -521,7 +534,7 @@ approval or general deployability.
 | K-O02 | K-R01–K-R04, K-T01–K-T04 | Product support for integrations, threat model and residual risk unverified. Network and recovery behaviour untested. | Security, vault and network owners. | Request evidence-verifier to check current primary sources. Exercise controls and record acceptance. Date TBD. | Open |
 | K-O03 | K-R02, K-R04–K-R06 | No item lifecycle, recovery, telemetry, capacity or cost agreements. | Vault, key and consumer owners. | Agree and rehearse runbooks, objectives and allocation. Date TBD. | Open |
 | K-O04 | K-R01–K-R06, GR-001–GR-003 | [Component tests](#start-here) covered settings, drift, the delete lock and audit ingestion. | Engineering and policy owners | Verify effective policy assignments, client access, alert delivery and recovery in the target environment. | Open |
-| K-O05 | K-R01–K-R06 | Figure, service guide, selection guide and shared traceability model missing. | Architecture owner. | Request diagram and agree model and source of truth. Date TBD. | Open |
+| K-O05 | K-R01–K-R06 | Logical source and deployment drawing exist. Rendered inspection, service guide, selection guide and shared traceability model remain open. | Architecture owner. | Inspect existing views and agree the traceability model and source of truth. Date TBD. | Open |
 | K-O06 | K-R05, K-D04 | Control plane API versions before `2026-02-01` retire on 27 February 2027. Other tooling has not been checked. | Engineering owners. | Follow [the retirement checks](#control-plane-api-version-retirement) before 27 February 2027. | Open |
 
 ## Related artefacts and sources
@@ -537,7 +550,7 @@ approval or general deployability.
   [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md),
   [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md), and
   [identity platform design](platform-identity-access.md).
-- No workload composition or deployment evidence identified.
+- Component deployment evidence is linked in Start here. No integrated workload composition or consumer-path evidence is established.
 - [Microsoft secure Key Vault guidance](https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault):
   checked 2026-12-08 as described in K-S02.
 - [Key Vault access control default](https://learn.microsoft.com/en-us/azure/key-vault/general/access-control-default):

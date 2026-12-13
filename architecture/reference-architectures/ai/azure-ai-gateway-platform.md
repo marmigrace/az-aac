@@ -217,7 +217,7 @@ and gateway-to-provider paths.
 
 | Area | Dependency and recommended responsibility | Evidence or gap |
 | --- | --- | --- |
-| Landing zone | The enterprise owner supplies placement and scopes. APIM and AI owners agree shared failure and administration boundaries. | [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffolding. |
+| Landing zone | The enterprise owner supplies placement and scopes. APIM and AI owners agree shared failure and administration boundaries. | [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) runs a documented networking subset. It does not compose the AI gateway. |
 | Identity | The identity owner supplies the identity lifecycle. Gateway and provider owners authorise identities separately. | Caller and backend identity methods and permission scopes unverified. |
 | Networking | The network owner supplies approved routes and DNS for each direction. The provider owner validates the destination. | Private and public support, egress and tier constraints unverified. |
 | Governance | Data and governance owners agree classification, provider terms, region, exceptions and tags. | Residency, retention and assignment unverified. |
@@ -482,6 +482,18 @@ service checks from the API policy itself.
 The offline tests cover the child policy only. The gateway and security owners
 must verify the inherited rules, role scope, denied requests and all log destinations.
 No live assignment or gateway enforcement evidence is available.
+
+### Current guardrail applicability
+
+Apply the current [guardrail coverage register](../../standards/all-resources/coverage.yaml) alongside the original GR-001 to GR-003 mappings.
+Configuration checks do not prove assignment, effective access or operational outcomes.
+
+| Requirement and threat | Current guardrail and standard | Evidence still required |
+| --- | --- | --- |
+| AIG-R02, AIG-T01 | [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) and [GR-005](../../standards/all-resources/GR-005-least-privilege.md), AIG-STD-001–003/008 | Verify inherited APIM policy, backend grants and direct-provider denial. Child XML alone cannot close bypass. |
+| AIG-R02/05, AIG-T02 | [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md), [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) and [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md), AIG-STD-003/004/007 | Inspect credentials, all log destinations, classification, retention and model processing locations. |
+| AIG-R01/04/05, AIG-T04 | [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md), [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) and [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md), AIG-STD-005/006/009/010 | Review supported policies, approved models and exact change. Verify effective routing, override denial and drift. |
+| AIG-R04 | [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md), AIG-STD-006 | Rehearse policy/mapping recovery. [Offline evidence](../../../docs/architecture/connectivity-desktop-ai/validation.md) and [source review](../../../docs/architecture/connectivity-desktop-ai/evidence-review.md) do not prove runtime enforcement. |
 
 ## Promotion gates and acceptance
 

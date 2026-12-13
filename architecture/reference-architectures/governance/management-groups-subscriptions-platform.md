@@ -154,7 +154,7 @@ the destination [MG-SRC-001]. Verify direct versus inherited roles and all
 required permissions on both parents before approval.
 
 Where an existing destination policy would block an approved move, Microsoft
-documents an exemption with `assignmentScopeValidation` set to
+documents a preview exemption route with `assignmentScopeValidation` set to
 `DoNotValidate` in the [exemption structure](https://learn.microsoft.com/azure/governance/policy/concepts/exemption-structure).
 Use the narrowest approved destination assignment and initiative reference IDs,
 expiry and compensating controls. Reassess and remove or renew the exception
@@ -522,7 +522,7 @@ verified.
 
 | Requirements | Pattern and readiness | Gap |
 | --- | --- | --- |
-| MG-REQ-001 to 006 | [Governance patterns](../../patterns/governance/README.md): none for hierarchy or vending. | A vending pattern is a candidate. Architecture and engineering to define it. |
+| MG-REQ-001 to 006 | [Governance patterns](../../patterns/governance/README.md): a placement operating candidate exists. Vending remains external. | Use the placement candidate below. Architecture and engineering still need a vending design. |
 
 ## Well-Architected Framework
 
@@ -722,6 +722,50 @@ vending was found in the repository.
 | [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | Identity use by deployment automation. | Not evidenced for vending. |
 | [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Cost tags on issued subscriptions and resources. | Not evidenced. Tag support at each scope needs review. |
 
+## Current all-resource applicability
+
+The [coverage register](../../standards/all-resources/coverage.yaml) records automated target types and remaining checks.
+The dispositions below assess this design. A pilot check for another service supplies no evidence here.
+Owners retain results with the reviewed revision. No new assignment, exception or acceptance is recorded.
+
+| Guardrail | Disposition, owner and evidence |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) | Applies to management and supported workload callers. Identity owners verify intended and denied access, credential fallback and retirement. |
+| [GR-005](../../standards/all-resources/GR-005-least-privilege.md) | Applies to administrators, automation and dependency grants. Security owners review effective scopes, elevation, separation of duties and denied operations. |
+| [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Conditional on keys, secrets, certificates and protected state. Security owners verify custody, rotation and recovery for each dependency. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Applies to security and change events. Operations owners verify destination delivery, retention, denied-operation records and alert receipt. |
+| [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Applies to hierarchy, assignments and evidence exports. Recovery owners verify protection of persistent data and reconstruction of disposable state against adopter targets. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Conditional on client or appliance images. Compute owners verify image provenance, support, patching and vulnerability findings. This profile does not create a guest image. |
+| [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Applies to hierarchy, assignments and evidence exports. Data owners approve classification, locations, transfers, retention and disposal, including logs and recovery destinations. |
+| [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Applies to deployment, repair and rollback. Release owners bind the reviewed revision, inputs, dependencies and exact saved artefact to the change decision. |
+| [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Applies after changes and at the agreed interval. Service owners compare expected inventory and configuration, track drift and recheck stale or failed evidence. |
+
+## Current operating candidate
+
+Use the [resource standard](../../standards/management-groups-subscriptions.md), [operating pattern](../../patterns/governance/managementgroups-standard.md) and [runbook](../../runbooks/management-groups-subscriptions-operations.md).
+These are guidance, with untested operator checks. They create no standalone Terraform deployment.
+The profile places one pilot subscription under a reviewed parent. It does not implement subscription vending.
+
+`assignmentScopeValidation: DoNotValidate` is a preview destination-move option in the linked source.
+Confirm the current supported API and client before choosing it. No production support or executed move is implied.
+If support or the exemption cannot be verified, pause the move. Agree another supported destination-policy procedure with the policy owner.
+Retain narrow assignment references, expiry, compensating controls and the post-move removal or renewal check.
+
+## Outcome links to canonical requirements
+
+These links relate platform outcomes to service controls. They do not replace the canonical requirement wording.
+
+| Outcome | Related MGS-STD controls | Evidence owner and remaining check |
+| --- | --- | --- |
+| MG-REQ-001 | 003, 008, 009 | Governance owner checks inherited policy, hierarchy rationale and target access. |
+| MG-REQ-002 | 001, 002, 006, 009, 010 | Identity owner tests approved and denied changes, transfers and emergency access. |
+| MG-REQ-003 | 007, 010 | Platform owner verifies placement, vending and retirement records. Vending remains outside the placement candidate. |
+| MG-REQ-004 | 004 | Recovery owner rehearses reconciliation from retained configuration. |
+| MG-REQ-005 | 011 | FinOps owner reconciles subscription ownership, allocation and costs. |
+| MG-REQ-006 | 005, 006 | Operations owner verifies activity export, health alerts and privileged-change response. |
+
+Read IDs in the [canonical standard](../../standards/management-groups-subscriptions.yaml). No test result or acceptance is implied.
+
 ## Promotion gates and acceptance
 
 All gates are open.
@@ -754,7 +798,7 @@ All gates are open.
 | MG-OPEN-002 | Confirm the billing agreement, who may create subscriptions and the default number allowed per billing account (unverified). | Billing |
 | MG-OPEN-003 | Assess module options and prove rollback. | Engineering |
 | MG-OPEN-004 | Verify charges, metadata encryption, private access, service levels, restore of deleted groups and sovereign cloud differences. | Evidence verifier and platform |
-| MG-OPEN-005 | Render and inspect the diagram, and write runbooks. | Platform and operations |
+| MG-OPEN-005 | Render and inspect the diagram, and rehearse the existing operating runbook. | Platform and operations |
 | MG-OPEN-007 | Verify pipeline credential support and the destroy behaviour of the chosen provider or module. | Evidence verifier and engineering |
 | MG-OPEN-008 | Name owners for automation identities, emergency access and alerts. | Security and platform |
 | MG-OPEN-009 | Design and test enforcement of the default group baseline. | Platform and security |

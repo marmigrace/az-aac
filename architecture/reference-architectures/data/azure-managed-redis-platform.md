@@ -239,8 +239,8 @@ These are recommendations, not accepted decisions or Microsoft requirements.
 
 ### First deployment
 
-No Redis deployment code exists in this repository. These steps are a
-recommended order and have not been run.
+The [Managed Redis pattern](../../patterns/data/redis-managed.md), [module](../../../infra/terraform/modules/data/managed-redis/README.md) and [example](../../../infra/terraform/examples/managed-redis/README.md) provide a scoped disposable-cache profile.
+These wider design steps remain recommendations and have not been run in Azure.
 
 Before you create anything, decide:
 
@@ -720,7 +720,7 @@ and logs. A formal threat model and risk acceptance are missing.
 
 | Requirements | Pattern and readiness | Gap |
 | --- | --- | --- |
-| S-REQ-001–006 | [Data patterns](../../patterns/data/README.md): none documented or deployable for Azure Managed Redis. The [pattern catalogue](../../pattern-catalogue.md) lists it as planned. | Engineering and architecture owners to define and verify one. |
+| S-REQ-001–006 | [Managed Redis pattern](../../patterns/data/redis-managed.md), guidance and configuration example. | Use the [operations runbook](../../runbooks/managed-redis-operations.md). Data access, refill, failure and recovery remain unproved. |
 
 Apply the [Managed Redis standard](../../standards/managed-redis.md) alongside GR-001 to GR-003.
 
@@ -737,7 +737,7 @@ the rehearsal.
 | Reliability | RD-D5, RD-D6 | Replication and a second region add cost. Failover and restore untested. |
 | Security | RD-D3, RD-D4, RD-D7 | Private access, per-identity grants and separate instances add work. Export needs a GR-001 exception. Negative tests missing. |
 | Cost Optimization | RD-D1, RD-D7 | Headroom, replicas and separation raise spend. Scaling down may not be available. |
-| Operational Excellence | RD-D6 and operating model | Export scheduling and runbooks missing. |
+| Operational Excellence | RD-D6 and operating model | [Operating checks](../../runbooks/managed-redis-operations.md) exist. Export scheduling and runtime recovery remain unverified. |
 | Performance Efficiency | RD-D1, RD-D2 | No benchmark of commands, key sizes or connections. |
 
 ## Operating model and consumer lifecycle
@@ -792,7 +792,11 @@ AzAPI form of the resource. Azure Verified Modules are candidates for
 and, for managing existing caches until migration,
 [Azure Cache for Redis](https://registry.terraform.io/modules/Azure/avm-res-cache-redis/azurerm/latest).
 Their versions, feature coverage and the resource types they create are
-unverified. This repository implements neither. The
+unverified. The repository instead supplies a [direct AzureRM module](../../../infra/terraform/modules/data/managed-redis/README.md).
+It fixes Balanced B3, HA, OSSCluster, encrypted clients, public access disabled, access keys off and a private endpoint.
+It deliberately selects `NoEviction`, rather than the product default discussed above. Clients must handle rejected writes at capacity.
+The identity owner supplies data grants. The application owner tests bounded refill from its authoritative source.
+No export, persistence or geo-replication is configured. [Mock assertions](../../../infra/terraform/modules/data/managed-redis/tests/baseline.tftest.hcl) and [operator checks](../../runbooks/managed-redis-operations.md) do not establish runtime proof. The
 [coverage register](../../resource-coverage.yaml) has no Managed Redis test
 kit or Azure proof. A successful virtual network deployment would leave
 cache authorisation, shard access, export and restore untested.

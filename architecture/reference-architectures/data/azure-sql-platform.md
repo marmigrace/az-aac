@@ -187,20 +187,41 @@ implementation, assignment or approval.
 
 ### Topology and flows
 
-**Diagram placeholder:** no diagram exists yet. No figure has been drawn or
-visually inspected. The platform architect creates context and logical flow
-views after owner agreement, using the
-[diagram standard](../../diagrams/README.md). The views show:
+Recommended variant boundaries, guidance 0.1, updated 13 December 2026. The platform architect owns this view.
+[Editable Mermaid source](../../diagrams/azure-sql-platform-logical.mmd). The view describes the proposed design.
+Solid arrows show initiated flows. Dashed arrows show optional recovery or replication paths.
 
-- SQL Database, Hyperscale database and replicas, and Managed Instance with its
-  subnet, as separate variants with no implied shared topology
-- consumer and operator trust boundaries
-- client and administration paths
-- external identity, network, DNS, monitoring and protection dependencies
-- directional data, management, telemetry and recovery flows
-- a label on each element: recommended or external.
+```mermaid
+flowchart TB
+  client["External: authorised clients"]
+  identity["External: Entra identity"]
+  ops["External: privileged operators"]
+  subgraph db["Recommended: SQL Database variant"]
+    pe["Private endpoint in client network"]
+    sql["SQL Database service outside subnet"]
+    pe -->|"Private SQL connection"| sql
+  end
+  subgraph mi["Recommended: Managed Instance variant"]
+    instance["Managed Instance in delegated subnet"]
+  end
+  logs["External: approved monitoring"]
+  recovery["Optional: independent regional recovery target"]
+  client -->|"Obtain token"| identity
+  client -->|"Private SQL path if selected"| pe
+  client -->|"VNet-local or approved private endpoint path"| instance
+  ops -->|"Authorised management changes"| sql
+  ops -->|"Authorised management changes"| instance
+  sql -->|"Approved audit signals"| logs
+  instance -->|"Approved audit signals"| logs
+  sql -.->|"Selected backup or geo-replication"| recovery
+  instance -.->|"Selected backup or failover group"| recovery
+```
 
-Until then, use this text view:
+Choose one variant. SQL Database includes Hyperscale where selected. Its private endpoint does not place the database service in the subnet.
+Managed Instance needs its own delegated subnet. Client private endpoints do not replace its replication network requirements.
+Regional replication, retained backups and independent recovery have different failure boundaries. None is implemented or proved by this figure.
+
+Text view:
 
 1. A consumer sends database requests through an agreed network and identity
    boundary to the selected managed service.
@@ -489,8 +510,11 @@ Soft delete retention lets you
 [restore a deleted logical server](https://learn.microsoft.com/en-us/azure/azure-sql/database/deleted-logical-server-restore).
 This capability is in **preview**.
 
-- Set retention from 0 to 7 days. Zero disables the feature. Microsoft documents seven days of automatic retention for servers older than 90 days.
-  Check the actual setting on each server before relying on it.
+- Set retention from 0 to 7 days. Zero disables the feature.
+  Retrieved [view-specific guidance](https://learn.microsoft.com/en-us/azure/azure-sql/database/deleted-logical-server-restore?view=azuresql) says automatic seven-day retention starts after 90 days.
+  Another [retrieved variant](https://learn.microsoft.com/en-us/azure/azure-sql/database/deleted-logical-server-restore) says two years, with younger servers disabled by default.
+  These primary-source variants conflicted during the 13 December 2026 review.
+  Configure seven days explicitly and verify the actual setting before relying on recovery. Resolve the default with Microsoft before depending on automatic retention.
 - Restore the server within that period, with the SQL Server Contributor role.
   Then restore each database within its backup retention yourself. Microsoft
   pages conflict: the recovery using backups page says a deleted server and its
@@ -770,6 +794,17 @@ run for this design.
 No test command, result, revision, live assignment or enforcement evidence is
 available. Coordinate control implementation with the repository owner. Manual
 review is not an implemented control.
+
+### Current guardrail applicability
+
+Apply the current [guardrail coverage register](../../standards/all-resources/coverage.yaml) alongside the original GR-001 to GR-003 mappings.
+Configuration checks do not prove assignment, effective access or operational outcomes.
+
+| Requirement and threat | Current guardrail and standard | Evidence still required |
+| --- | --- | --- |
+| SQL-REQ-002/005/006 | [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md), SQL-STD-007 | [GR-012 assessment definition](../../../infra/policy-as-code/azure-policy/azure-sql/GR-012-assessment.json), matching Checkov and OPA check assessment presence. Verify freshness, state and database coverage. No live assignment is established. |
+| SQL-REQ-002/003 | [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md), [GR-005](../../standards/all-resources/GR-005-least-privilege.md), [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md), [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) and [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Review Entra-only access, grants, key lifetime, audit delivery and retained recovery. Original GR-001–003 coverage gaps do not mean these requirements are absent. |
+| SQL-REQ-003/005/006 | [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md), [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) and [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Verify tier/version support, approved processing and backup locations, reviewed changes and recovery dependencies. |
 
 ## Promotion gates and acceptance
 

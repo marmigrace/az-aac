@@ -370,6 +370,10 @@ must verify this, including whether Go-Local changes it, before tenant creation.
 
 A custom domain puts a reverse proxy in the sign-in path.
 
+**This optional variant is blocked for production adoption.** The identity and network owners must first verify supported header sanitisation and support-assisted recovery.
+Keep the hosted default-domain variant until those checks and the flow tests below pass.
+Do not block the default domain or depend on IP-based Conditional Access before then.
+
 - **Client IP can be spoofed.** If a client sends an `x-forwarded-for` header to
   Azure Front Door,
   [Conditional Access uses it as the user's IP address](https://learn.microsoft.com/entra/external-id/customers/concept-custom-url-domain).
@@ -543,7 +547,7 @@ so plan other detection for risky sign-ins.
 
 | Requirements | Pattern and readiness | Fit and gap |
 | --- | --- | --- |
-| EID-REQ-001 to 006 | [Security patterns](../../patterns/security/README.md): none for External ID. | No pattern, component or supported parameters are recorded. Engineering and architecture owners must define and verify one. |
+| EID-REQ-001 to 006 | [External ID operating pattern](../../patterns/security/externalid-standard.md), guidance only. | EID-REQ-001–006 inherit EID-STD-001–017. Use the [operations runbook](../../runbooks/entra-external-id-operations.md). No standalone Terraform component is supplied. |
 
 ## Well-Architected Framework
 
@@ -557,7 +561,7 @@ file.
 | Reliability | EID-REQ-004, EID-D6/D10 | Extensions and the proxy add failure points. Recovery evidence absent. |
 | Security | EID-REQ-003, EID-D4/D8/D11 | Stronger authentication adds friction. Threat tests missing. |
 | Cost Optimization | EID-REQ-005, EID-D7 | Active users, SMS, proxy, logs and extension hosting drive cost. Forecast missing. |
-| Operational Excellence | EID-REQ-006, EID-D5 | Preview monitoring or short tenant retention. Runbooks missing. |
+| Operational Excellence | EID-REQ-006, EID-D5 | Preview monitoring or short tenant retention. [Operating checks](../../runbooks/entra-external-id-operations.md) exist, but delivery and recovery remain untested. |
 | Performance Efficiency | EID-REQ-005, EID-D7 | Request limits need load testing. No load evidence. |
 
 ## Operating model and consumer lifecycle
@@ -607,7 +611,8 @@ Thresholds are adopter inputs. Detection sources are unverified unless named.
 ## Deployment and guardrails
 
 The [Entra External ID standard](../../standards/entra-external-id.md) covers customer identity.
-This repository has no External ID Terraform, pattern or guardrail control.
+An [operating pattern](../../patterns/security/externalid-standard.md) and [runbook](../../runbooks/entra-external-id-operations.md) exist.
+No External ID Terraform deployment or service-specific automated enforcement is established.
 Adopters can assess the following options.
 
 - The external tenant is an
@@ -631,6 +636,18 @@ Adopters can assess the following options.
 | EID-REQ-003, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | No External ID control found. | Sign-in is public by purpose. Record exceptions for supporting resources. |
 | EID-REQ-003, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | No External ID control found. | Tenant settings need separate mapping and manual review. |
 | EID-REQ-005, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | No External ID control found. | Tag support and allocation unverified. |
+
+### Current guardrail applicability
+
+Apply the current [guardrail coverage register](../../standards/all-resources/coverage.yaml) alongside the original GR-001 to GR-003 mappings.
+Configuration checks do not prove assignment, effective access or operational outcomes.
+
+| Requirement and threat | Current guardrail and standard | Evidence still required |
+| --- | --- | --- |
+| EID-REQ-001/003, sign-in and application access | [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) and [GR-005](../../standards/all-resources/GR-005-least-privilege.md), EID-STD-003–009/014 | Validate tokens, customer-level permissions, MFA, privileged roles and denied journeys. |
+| EID-REQ-003/006, credentials and telemetry | [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) and [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md), EID-STD-010/013 | Protected federation credentials, expiry, log delivery and approved retention. |
+| EID-REQ-002/004/006, placement and change | [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md), [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) and [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md), EID-STD-012/015/016 | Country decision, configuration recovery, domain bypass and support-assisted unblocking. |
+| EID-REQ-006, baseline review | [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) and [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Review journey configuration, runtime support and drift. No automated tenant enforcement is claimed. |
 
 ## Promotion gates and acceptance
 
