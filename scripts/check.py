@@ -9,6 +9,7 @@ command and Terraform format runs in its own job. Checks that need the network o
 check_claims.py and check_as_built.py, are not part of this command.
 """
 
+import argparse
 import shutil
 import subprocess
 import sys
@@ -54,9 +55,25 @@ CHECKS = [(script, [PY, f"scripts/{script}"], None) for script in SCRIPTS] + [
 ]
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--pilot", action="store_true", help="Require the native landing zone suite and offline evidence")
+    parser.add_argument("--runs", help="Path to the reviewed run index for --pilot")
+    parser.add_argument("--runs-sha256", help="Independently supplied digest of that index")
+    args = parser.parse_args(argv)
+    if (args.runs or args.runs_sha256) and not (args.pilot and args.runs and args.runs_sha256):
+        parser.error("Use --pilot with both --runs and --runs-sha256")
+    checks = list(CHECKS)
+    if args.pilot:
+        evidence = [PY, "scripts/check_offline_completion.py", "--require-evidence", "--summary"]
+        if args.runs:
+            evidence.extend(["--runs", args.runs, "--runs-sha256", args.runs_sha256])
+        checks.extend([
+            ("Native landing zone tests", [PY, "scripts/check_landing_zone.py"], "terraform"),
+            ("Release evidence", evidence, None),
+        ])
     failed, skipped = [], []
-    for name, command, tool in CHECKS:
+    for name, command, tool in checks:
         if tool and not shutil.which(tool):
             print(f"== {name}: SKIPPED, {tool} is not installed", flush=True)
             skipped.append(name)
@@ -65,13 +82,16 @@ def main():
         if subprocess.run(command, cwd=ROOT).returncode != 0:
             failed.append(name)
     print()
-    ran = len(CHECKS) - len(skipped)
+    ran = len(checks) - len(skipped)
     if skipped:
         print(f"SKIPPED: {', '.join(skipped)}")
     if failed:
         print(f"FAILED: {', '.join(failed)}")
         return 1
-    print(f"{ran} of {len(CHECKS)} checks passed")
+    if args.pilot and skipped:
+        print("Pilot incomplete because required tools were skipped")
+        return 2
+    print(f"{ran} of {len(checks)} checks passed")
     return 0
 
 
