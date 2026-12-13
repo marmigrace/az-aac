@@ -187,12 +187,14 @@ implementation, assignment or approval.
 
 ### Topology and flows
 
-Recommended variant boundaries, guidance 0.1, updated 13 December 2026. The platform architect owns this view.
-[Editable Mermaid source](../../diagrams/azure-sql-platform-logical.mmd). The view describes the proposed design.
+Recommended variant boundaries, guidance 0.2, updated 13 December 2026. The platform architect owns this view.
+[Editable Mermaid source](../../diagrams/azure-sql-platform-logical.mmd) and [standalone SVG](../../diagrams/azure-sql-platform-logical.svg). The view describes the proposed design.
 Solid arrows show initiated flows. Dashed arrows show optional recovery or replication paths.
 
 ```mermaid
 flowchart TB
+  accTitle: Azure SQL platform logical variants
+  accDescr: Proposed SQL Database and Managed Instance variants. Private endpoints, management and audit flows are separate. Retained backups are distinct from optional like-for-like regional replication targets.
   client["External: authorised clients"]
   identity["External: Entra identity"]
   ops["External: privileged operators"]
@@ -205,7 +207,9 @@ flowchart TB
     instance["Managed Instance in delegated subnet"]
   end
   logs["External: approved monitoring"]
-  recovery["Optional: independent regional recovery target"]
+  backup["Selected: retained backup storage"]
+  dbReplica["Optional: SQL Database secondary"]
+  miReplica["Optional: Managed Instance failover target"]
   client -->|"Obtain token"| identity
   client -->|"Private SQL path if selected"| pe
   client -->|"VNet-local or approved private endpoint path"| instance
@@ -213,8 +217,10 @@ flowchart TB
   ops -->|"Authorised management changes"| instance
   sql -->|"Approved audit signals"| logs
   instance -->|"Approved audit signals"| logs
-  sql -.->|"Selected backup or geo-replication"| recovery
-  instance -.->|"Selected backup or failover group"| recovery
+  sql -->|"Selected backup protection"| backup
+  instance -->|"Selected backup protection"| backup
+  sql -.->|"Optional active geo-replication or failover group"| dbReplica
+  instance -.->|"Optional failover group replication"| miReplica
 ```
 
 Choose one variant. SQL Database includes Hyperscale where selected. Its private endpoint does not place the database service in the subnet.
@@ -836,7 +842,7 @@ unverified.
 | SQL-OPEN-002 | SQL-DEC-001–004, SQL-DEC-006 | Request evidence-verifier review of variant capabilities, authentication, private paths, tiers, regional availability, HA, restore, restrictions and migration behaviour against current Microsoft Learn. | Evidence verifier and platform | Open. No independent verification result. |
 | SQL-OPEN-003 | SQL-RISK-001–004 | Complete threat model, isolation and recovery tests and residual-risk acceptance. | Security and data owners | Open. Evidence absent. |
 | SQL-OPEN-004 | SQL-REQ-006 | Verify the General Purpose example and its constraints. Address the remaining variants and guardrail gaps. | Engineering and policy owners | Open. No Azure evidence. |
-| SQL-OPEN-005 | SQL-REQ-005 | Agree operations, service expectations, ownership, diagrams and promotion gates. | Operations and platform | Open. No acceptance or rendered figure. |
+| SQL-OPEN-005 | SQL-REQ-005 | Agree operations, service expectations, ownership, diagrams and promotion gates. | Operations and platform | Open. Diagram rendered and reviewed in Batch 2. Operational acceptance and promotion gates remain unverified. |
 
 ## Related artefacts and sources
 
