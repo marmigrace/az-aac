@@ -17,3 +17,13 @@ output "id" {
   description = "Azure resource ID of the managed object."
   value       = module.service.id
 }
+
+output "nvme_pool_id" {
+  description = "Optional AKS node pool ID."
+  value       = module.service.nvme_pool_id
+}
+
+output "cluster_manifests" {
+  description = "Storage class and pod YAML for the cluster owner."
+  value       = module.service.cluster_manifests
+}

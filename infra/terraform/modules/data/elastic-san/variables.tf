@@ -40,10 +40,10 @@ variable "tags" {
 
 variable "elastic_san_id" {
   type        = string
-  nullable    = false
+  default     = null
   description = "Use the existing private Elastic SAN resource ID in this subscription."
   validation {
-    condition     = can(regex("(?i)^/subscriptions/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/resourceGroups/[a-z0-9_.()-]+/providers/Microsoft[.]ElasticSan/elasticSans/[a-z0-9_.-]+$", var.elastic_san_id))
+    condition     = var.elastic_san_id == null || can(regex("(?i)^/subscriptions/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/resourceGroups/[a-z0-9_.()-]+/providers/Microsoft[.]ElasticSan/elasticSans/[a-z0-9_.-]+$", var.elastic_san_id))
     error_message = "Use the existing private Elastic SAN resource ID in this subscription."
   }
 }
@@ -85,5 +85,38 @@ variable "private_dns_zone_id" {
   validation {
     condition     = can(regex("(?i)^/subscriptions/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/resourceGroups/[a-z0-9_.()-]+/providers/Microsoft[.]Network/privateDnsZones/privatelink[.]blob[.]core[.]windows[.]net$", var.private_dns_zone_id))
     error_message = "Supply the existing privatelink.blob.core.windows.net DNS zone ID."
+  }
+}
+
+variable "managed_san" {
+  description = "Create a private Premium_ZRS SAN and new volumes in the endpoint group instead of attaching to an existing SAN. Volume names are stable keys."
+  type = object({
+    name              = string
+    base_size_tib     = number
+    extended_size_tib = optional(number, 0)
+    volumes_gib       = map(number)
+  })
+  default = null
+
+  validation {
+    condition     = (var.elastic_san_id == null) != (var.managed_san == null)
+    error_message = "Choose either an existing elastic_san_id or managed_san."
+  }
+
+  validation {
+    condition = var.managed_san == null ? true : try(
+      can(regex("^[a-z][a-z0-9]{2,23}$", var.managed_san.name)) &&
+      floor(var.managed_san.base_size_tib) == var.managed_san.base_size_tib &&
+      var.managed_san.base_size_tib >= 1 && var.managed_san.base_size_tib <= 100 &&
+      floor(var.managed_san.extended_size_tib) == var.managed_san.extended_size_tib &&
+      var.managed_san.extended_size_tib >= 0 && var.managed_san.extended_size_tib <= 100 &&
+      length(var.managed_san.volumes_gib) > 0 &&
+      alltrue([for name, size in var.managed_san.volumes_gib :
+        can(regex("^[a-z][a-z0-9]{2,23}$", name)) &&
+        floor(size) == size && size >= 1 && size <= 16384
+      ]) &&
+      sum(values(var.managed_san.volumes_gib)) <= 1024 * (var.managed_san.base_size_tib + var.managed_san.extended_size_tib),
+    false)
+    error_message = "Use lower-case alphanumeric names starting with a letter (3 to 24 characters), whole base (1 to 100) and extra (0 to 100) TiB, and one or more whole volumes (1 to 16384 GiB each) within provisioned capacity."
   }
 }

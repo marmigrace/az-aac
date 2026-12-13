@@ -1,6 +1,6 @@
 resource "azurerm_dev_test_schedule" "this" {
   name                = "LabVmsShutdown"
-  lab_name            = var.name
+  lab_name            = var.new_lab == null ? var.name : azurerm_dev_test_lab.managed[0].name
   resource_group_name = var.resource_group_name
   location            = var.location
   tags                = var.tags

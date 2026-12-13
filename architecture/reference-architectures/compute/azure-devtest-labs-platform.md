@@ -7,6 +7,12 @@ review_by: 2027-06-08
 
 # Azure DevTest Labs platform reference architecture
 
+## Terraform coverage
+
+The [module](../../../infra/terraform/modules/compute/devtest-labs/README.md) and [example](../../../infra/terraform/examples/devtest-labs/README.md) include an optional `new_lab` input. Schedule shutdown in an existing lab or create a lab with its own network, size and count policies and a disposable Linux VM without a public IP. Check effective policies and private administration before admitting users.
+
+The profile covers one configuration. The service owner still needs to verify the deployed controls and recovery steps.
+
 ## Document information
 
 | Field | Value |
@@ -543,7 +549,7 @@ these steps exists in this repository.
 
 | Requirements | Pattern and component | Root and dependencies | Status and owner |
 | --- | --- | --- | --- |
-| DL-REQ-001–006 | Pattern and component missing. Microsoft documents the lab resource for the [AzAPI provider](https://learn.microsoft.com/azure/templates/microsoft.devtestlab/labs). | The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a composition location, not a verified lab root. | No deployment evidence. Engineering. |
+| DL-REQ-001–006 | A lab profile and example are available for offline review. Microsoft documents the lab resource for the [AzAPI provider](https://learn.microsoft.com/azure/templates/microsoft.devtestlab/labs). | The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a composition location, not a verified lab root. | No deployment evidence. Engineering. |
 
 Terraform Azure Verified Module (AVM) status and `azurerm` resource support are
 unverified. Check the

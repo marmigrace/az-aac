@@ -27,3 +27,19 @@ output "id" {
   description = "Azure resource ID of the managed object."
   value       = module.service.id
 }
+
+output "san_id" {
+  description = "Parent SAN ID for the managed volume group."
+  value       = module.service.san_id
+}
+
+output "provisioned_volumes_gib" {
+  description = "Configured volume sizes by stable name."
+  value       = module.service.provisioned_volumes_gib
+}
+
+output "iscsi_targets" {
+  description = "Keep target details private. Operators must verify DNS and authorised connectivity before use."
+  value       = module.service.iscsi_targets
+  sensitive   = true
+}

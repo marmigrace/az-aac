@@ -1,6 +1,6 @@
-# Azure Container Storage installer module
+# Azure Container Storage module
 
-Install the Azure Container Storage v2 installer on an existing cluster for disposable local storage.
+Install Azure Container Storage v2 on an existing cluster. Optionally add a Linux node pool for disposable local NVMe storage.
 
 ## Overview
 
@@ -14,7 +14,7 @@ This profile has a single service boundary and requires no additional module pro
 
 Use Terraform 1.11 or later within version 1 and the pinned AzureRM 4.81.0 release.
 Pre-register the required resource providers. Limit write access to this change and its named dependencies.
-Require a compatible private cluster, a dedicated node pool with free NVMe devices and a matching upgrade rehearsal. Accept automatic extension updates explicitly.
+Require a compatible private cluster and a matching upgrade rehearsal. Use an existing dedicated pool or supply the optional pool settings. Accept automatic extension updates explicitly.
 
 ## Install
 
@@ -36,9 +36,41 @@ terraform fmt -check -recursive
 | `cluster_id` | Use an existing Azure Kubernetes Service cluster ID. |
 | `upgrade_rehearsal_ref` | Give an upgrade rehearsal reference of 4 to 64 letters, digits, dots, dashes or underscores. |
 | `workload_class` | Use only rebuildable workloads that tolerate loss of a node. |
+| `nvme_pool` | Optional. Use the [mock example](tests/nvme.tftest.hcl) for the object shape. Replace all example values, including the image digest. |
+
+### Prepare the cluster
+
+Leave `nvme_pool` unset for the installer alone. Supplying it creates billable
+compute. Confirm the selected size supports host encryption and has enough
+unused NVMe capacity per node. Check subnet capacity, quota, image pull rights
+and scheduling restrictions. The node selector places this pod on the new pool.
+The cluster owner must restrict other workloads through admission controls.
+Review pool rotation separately before changing its size or subnet.
 
 Read back the resource at `id` and compare the [outputs](outputs.tf) with the reviewed plan.
-Confirm installer health. The cluster owner must create an approved StorageClass separately, verify the driver, test claim binding and rebuild after node loss.
+Confirm installer health before the cluster phase.
+
+### Hand over the Kubernetes objects
+
+Terraform returns YAML in `cluster_manifests`. It does not connect to Kubernetes.
+The [v2 local NVMe design](https://learn.microsoft.com/azure/storage/container-storage/use-container-storage-with-local-disk)
+uses a StorageClass and node capacity instead of a legacy storage pool object.
+
+1. The cluster owner compares `storage_class` with the reviewed cluster-wide
+   `local-csi` class. Reuse an identical class or reconcile it once through
+   the approved cluster delivery process. Stop on an ownership conflict.
+2. Check the local disk driver and available capacity before submitting
+   `workload` in the existing namespace. Supply a reviewed image that runs as
+   user 10000 with a read-only root and writes disposable files to `/scratch`.
+3. Check scheduling, claim binding and write access. Rehearse node loss
+   and rebuild. Remove the pod and check claim cleanup before removing
+   the pool or extension. Keep shared storage classes in place.
+
+| Requirement | Planned setting | Operator check |
+| --- | --- | --- |
+| ACST-STD-002, ACST-STD-006 | Rebuildable workloads, ephemeral claim and explicit class | Review class access, placement and recovery after node loss. |
+| ACST-STD-008, ACST-STD-015 | Host encryption and required pool tags | Verify encryption coverage and inherited tags on backing resources. |
+| ACST-STD-011, ACST-STD-014 | Upgrade rehearsal reference and explicit capacity request | Confirm the rehearsal, throughput and capacity for the chosen VM size. |
 
 ## Repository Structure
 

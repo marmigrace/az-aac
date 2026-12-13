@@ -27,7 +27,9 @@ Estimate allocated VM hours, retained disks and schedule exceptions against expe
 
 ### What you supply
 
-Use the [module](../../../infra/terraform/modules/compute/devtest-labs/README.md) through its [example](../../../infra/terraform/examples/devtest-labs/README.md). Shutdown schedule only.
+Use the [module](../../../infra/terraform/modules/compute/devtest-labs/README.md) through its [example](../../../infra/terraform/examples/devtest-labs/README.md). The steps below describe the original example.
+
+For the optional `new_lab` input, follow the example README and review the resulting plan separately. Schedule shutdown in an existing lab or create a lab with its own network, size and count policies and a disposable Linux VM without a public IP. Check effective policies and private administration before admitting users.
 The [input contract](../../../infra/terraform/examples/devtest-labs/variables.tf) defines types and constraints.
 Supply `subscription_id`, `name`, `resource_group_name`, `location`, `shutdown_utc`, `tags` through protected inputs.
 

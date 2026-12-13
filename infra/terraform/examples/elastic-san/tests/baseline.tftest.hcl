@@ -1,3 +1,4 @@
+mock_provider "azapi" {}
 mock_provider "azurerm" {
 }
 
@@ -32,4 +33,21 @@ run "refuse_cross_subscription_attachment" {
   command = plan
   variables { subscription_id = "00000000-0000-0000-0000-000000000009" }
   expect_failures = [var.subscription_id]
+}
+
+run "ESAN_STD_016_managed_capacity" {
+  command = plan
+  variables {
+    elastic_san_id = null
+    managed_san = {
+      name              = "sanexample"
+      base_size_tib     = 1
+      extended_size_tib = 1
+      volumes_gib       = { journal = 256, payload = 1024 }
+    }
+  }
+  assert {
+    condition     = output.provisioned_volumes_gib["journal"] == 256 && output.provisioned_volumes_gib["payload"] == 1024 && length(output.provisioned_volumes_gib) == 2
+    error_message = "Provision the named volumes with their exact requested sizes."
+  }
 }

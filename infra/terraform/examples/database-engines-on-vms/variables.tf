@@ -6,14 +6,14 @@ variable "tags" {
 
 variable "virtual_machine_id" {
   type        = string
-  nullable    = false
-  description = "Supply the resource ID of an existing private Windows SQL Server VM."
+  default     = null
+  description = "Choose either an existing private Windows SQL Server VM ID or a new Linux host."
 }
 
 variable "licence_review_ref" {
   type        = string
   nullable    = false
-  description = "Give a PAYG licence review reference of 4 to 64 letters, digits, dots, dashes or underscores."
+  description = "Give an engine and host licence review reference of 4 to 64 letters, digits, dots, dashes or underscores."
 }
 
 variable "subscription_id" {
@@ -25,7 +25,7 @@ variable "subscription_id" {
     error_message = "Supply a subscription GUID."
   }
   validation {
-    condition     = startswith(lower(var.virtual_machine_id), "/subscriptions/${lower(var.subscription_id)}/")
-    error_message = "Use virtual_machine_id in the deployment subscription."
+    condition     = var.virtual_machine_id != null ? startswith(lower(var.virtual_machine_id), "/subscriptions/${lower(var.subscription_id)}/") : try(alltrue([for id in [var.host.subnet_id, var.host.image_version_id, var.host.identity_id] : startswith(lower(id), "/subscriptions/${lower(var.subscription_id)}/")]), false)
+    error_message = "Use the existing VM or all host dependencies in the deployment subscription."
   }
 }

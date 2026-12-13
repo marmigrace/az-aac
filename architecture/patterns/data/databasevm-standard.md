@@ -27,7 +27,9 @@ Estimate VM compute, database licensing, disks and backup storage against expect
 
 ### What you supply
 
-Use the [module](../../../infra/terraform/modules/data/database-engines-on-vms/README.md) through its [example](../../../infra/terraform/examples/database-engines-on-vms/README.md). SQL VM registration only.
+Use the [module](../../../infra/terraform/modules/data/database-engines-on-vms/README.md) through its [example](../../../infra/terraform/examples/database-engines-on-vms/README.md). The steps below describe the original example.
+
+For the optional `host` input, follow the example README and review the resulting plan separately. Register an existing Windows SQL Server VM or build a private Linux host for SQL Server or Oracle. Use an approved image and SSH public key. The database owner installs the engine, confirms licensing and tests backup and restore.
 The [input contract](../../../infra/terraform/examples/database-engines-on-vms/variables.tf) defines types and constraints.
 Supply `tags`, `virtual_machine_id`, `licence_review_ref`, `subscription_id` through protected inputs.
 

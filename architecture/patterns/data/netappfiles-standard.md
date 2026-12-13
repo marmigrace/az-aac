@@ -27,7 +27,9 @@ Estimate provisioned pool size, service level and backups against expected and p
 
 ### What you supply
 
-Use the [module](../../../infra/terraform/modules/data/netapp-files/README.md) through its [example](../../../infra/terraform/examples/netapp-files/README.md). Account and pool only.
+Use the [module](../../../infra/terraform/modules/data/netapp-files/README.md) through its [example](../../../infra/terraform/examples/netapp-files/README.md). The steps below describe the original example.
+
+For the optional `volume_profile` input, follow the example README and review the resulting plan separately. Create an account and pool first. After the directory owner prepares Kerberos, add NFSv4.1 volumes, restricted exports and daily vaulted backups. Check subnet delegation, mount permissions and a restore before use.
 The [input contract](../../../infra/terraform/examples/netapp-files/variables.tf) defines types and constraints.
 Supply `name`, `resource_group_name`, `location`, `tags`, `pool_name`, `pool_size_tib`, `subscription_id` through protected inputs.
 
