@@ -19,6 +19,8 @@ from pathlib import Path
 
 import pytest
 
+from plan_guard_stub import install_guard_stub
+
 REPO = Path(__file__).resolve().parents[4]
 RUN = REPO / "infra/tests/azure/event-hubs/run.sh"
 REAL_JQ = shutil.which("jq")
@@ -192,6 +194,8 @@ if sub == "apply":
     if kind == "fix":
         st["drift"] = False; save(st); print("Apply complete! Resources: 0 added, 1 changed, 0 destroyed."); sys.exit(0)
     if kind == "unlock":
+        if os.environ.get("SC_UNLOCK_FAILS"):
+            sys.stderr.write("Error: lock removal failed\\n"); sys.exit(1)
         st["lock"] = False; save(st); print("Apply complete! Resources: 0 added, 0 changed, 1 destroyed."); sys.exit(0)
     if kind == "destroy":
         if st.get("tf_owner") != chdir:
@@ -273,6 +277,7 @@ def make_stubs(directory):
 def kit(tmp_path):
     stubs = tmp_path / "stubs"
     make_stubs(stubs)
+    install_guard_stub(stubs)
     work = tmp_path / "work"
     env = dict(os.environ)
     env.update(
@@ -415,13 +420,32 @@ def test_the_lock_is_removed_before_destroy(kit):
     assert not group_exists(kit)
 
 
-def test_a_failed_destroy_is_a_fail_and_cleanup_still_runs(kit):
+@pytest.mark.parametrize("failure", ["SC_OPA_APPROVED_FAILS", "SC_UNLOCK_FAILS"])
+def test_failed_removal_proof_or_unlock_stops_cleanup(kit, failure):
+    kit.env[failure] = "1"
+    done = run(kit)
+    assert done.returncode == 1, done.stderr + done.stdout
+    log = calls(kit)
+    plans = ["plan.tfplan", "fix.tfplan"]
+    if failure == "SC_UNLOCK_FAILS":
+        plans.append("unlock.tfplan")
+    else:
+        assert "STEP 8b approved-removal: FAIL" in done.stdout
+    assert [Path(line).name for line in log if line.startswith("terraform apply ")] == plans
+    assert not any("lock=null" in line and " -destroy " in line for line in log)
+    assert not any(line.startswith(("az group delete", "az lock delete", "az resource delete")) for line in log)
+    assert group_exists(kit) and state_of(kit)["lock"] is True
+
+
+def test_a_failed_destroy_holds_automatic_deletion_and_allows_manual_recovery(kit):
     kit.env["SC_DESTROY_FAILS"] = "1"
     done = run(kit)
     assert done.returncode == 1
     assert "STEP 8c destroy: FAIL" in done.stdout
     assert "STEP 8d delete-group: FAIL" in done.stdout and "STILL EXISTS" in done.stderr
-    assert any(line.startswith("az resource list") for line in calls(kit))  # teardown.sh looked
+    assert group_exists(kit)
+    destroy = index_of(calls(kit), "terraform apply " + str(kit.work / "destroy-unlocked.tfplan"))
+    assert not any(" delete " in line or line.startswith(("guard ", "terraform apply")) for line in calls(kit)[destroy + 1:])
     kit.env.pop("SC_DESTROY_FAILS")
     assert teardown(kit, "--remove-leftovers").returncode == 0
     assert not group_exists(kit)
