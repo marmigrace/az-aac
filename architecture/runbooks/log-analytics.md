@@ -206,7 +206,7 @@ When to use this: a workspace or table needs a different retention period
 explains the 30-day grace period for reductions in total table retention. Check workspace retention separately.
 
 1. Record the current values from the read-back. Match workspace days to the approved value and pricing plan (LAW-STD-017).
-   Check each affected table’s plan, analytics retention and total retention separately. Basic table inputs must omit analytics retention (LAW-STD-018).
+   Check each affected table's plan, analytics retention and total retention separately. Basic table inputs must omit analytics retention (LAW-STD-018).
 2. Decide the direction. Lengthening keeps data and raises cost. If shortening,
    get the approver's agreement (LAW-STD-020) and [verify the retained copy](#verify-the-retained-copy)
    where the data must be kept (LAW-STD-019). If not, stop. Leave the
@@ -237,7 +237,7 @@ Do not assume a grace period or apply the retention change rules to deletion.
 1. List what uses the table. Search your code, alert rules, workbooks, data
    collection rules and export rules for its name. Expected: no consumer, or each
    consumer's owner agrees to the removal.
-2. Match the named approver’s agreement to each affected table (LAW-STD-020). Record the table-specific deletion and recovery consequences checked above.
+2. Match the named approver's agreement to each affected table (LAW-STD-020). Record the table-specific deletion and recovery consequences checked above.
    If data must be kept, export it first (LAW-STD-019) and [verify the retained copy](#verify-the-retained-copy).
    Stop while required copies, restoration evidence or name-reuse consequences are unresolved.
 3. Remove the data collection rule target first. Expected: no sender writes to

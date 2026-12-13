@@ -103,10 +103,10 @@ Not designed. Priority and dates are TBD, and none is a commitment.
 
 | Backlog item | Related IDs | Owner |
 | --- | --- | --- |
-| Terraform component and deployment root | CS-OPEN-002 | Engineering role, TBD |
-| Requirements register entry | CS-OPEN-003 | Architecture role, TBD |
+| Azure validation and controls for the candidate workspace component | CS-OPEN-002 | Engineering role, TBD |
+| Agree targets, owners and acceptance for the Chaos Studio standard | CS-OPEN-003 | Architecture role, TBD |
 | Threat model and custom roles | CS-REQ-002, CS-OPEN-004 | Security role, TBD |
-| Test and recovery runbook | CS-REQ-003, CS-OPEN-005 | Operations role, TBD |
+| Rehearse the candidate test and recovery runbook | CS-REQ-003, CS-OPEN-005 | Operations role, TBD |
 | Review of classic experiments | CS-REQ-006, CS-OPEN-006 | Platform role, TBD |
 
 ### Key terms
@@ -140,9 +140,9 @@ Not designed. Priority and dates are TBD, and none is a commitment.
 
 ## Requirements and traceability
 
-These are design-scoped requirements, not approved enterprise obligations. No
-requirement register exists for Chaos Studio. Requirements for a resource belong in its
-[resource standard](../../standards/README.md) once one is written.
+These are design-scoped requirements, not approved enterprise obligations.
+Provisioning requirements are recorded in the
+[Chaos Studio resource standard](../../standards/chaos-studio.md).
 
 | Source ID | Source | Verification status |
 | --- | --- | --- |
@@ -814,27 +814,27 @@ diagnostic settings were not checked or not found.
 
 Microsoft Learn sources, checked 2026-12-08:
 
-- [OV] — [Chaos Studio overview](https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-overview)
-- [CMP] — [Workspaces and Experiments (classic)](https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-workspaces-vs-experiments)
-- [WS] — [Workspaces overview](https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-workspaces-overview)
-- [LIM] — [Workspaces limitations](https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-workspaces-limitations)
-- [PERM] — [Workspace permissions](https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-workspace-permissions)
-- [LP] — [Least-privilege roles](https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-workspaces-least-privilege-roles)
-- [SCN] — [Scenarios](https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-scenarios)
-- [ACT] — [Supported resources and actions](https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-workspaces-supported-resources)
-- [REG] — [Region availability](https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-region-availability)
-- [REP] — [Scenario reports](https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-scenario-reports)
-- [TS] — [Troubleshoot Workspaces Scenarios](https://learn.microsoft.com/en-us/azure/chaos-studio/troubleshoot-workspaces-scenarios)
-- [MIG] — [Migrate from classic](https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-migrate-from-classic)
-- [CQ] — [Service limits](https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-service-limits)
-- [REL] — [Reliability in Chaos Studio](https://learn.microsoft.com/en-us/azure/reliability/reliability-chaos-studio)
-- [DOA] — [Default outbound access](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access)
-- [CLI] — [Manage Workspaces with the Azure CLI](https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-manage-cli)
-- [CANCEL] — [`az chaos scenario run` command reference](https://learn.microsoft.com/en-us/cli/azure/chaos/scenario/run)
-- [OPS] — [Azure permissions for Microsoft.Chaos](https://learn.microsoft.com/en-us/azure/role-based-access-control/permissions/devops#microsoftchaos)
-- [DEL] — [Delegate role assignment with conditions](https://learn.microsoft.com/en-us/azure/role-based-access-control/delegate-role-assignments-overview)
-- [AL] — [Activity log in Azure Monitor](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/activity-log)
-- [RET] — [Azure Cache for Redis retirement FAQ](https://learn.microsoft.com/en-us/azure/azure-cache-for-redis/retirement-faq)
-- [RDP] — [Redeploy a VM to a new node](https://learn.microsoft.com/en-us/troubleshoot/azure/virtual-machines/linux/redeploy-to-new-node-linux)
-- [DISK] — [Managed disks overview, temporary disk](https://learn.microsoft.com/en-us/azure/virtual-machines/managed-disks-overview#temporary-disk)
-- [HIB] — [Hibernation for Azure virtual machines](https://learn.microsoft.com/en-us/azure/virtual-machines/hibernate-resume)
+- OV: [Chaos Studio overview](https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-overview)
+- CMP: [Workspaces and Experiments (classic)](https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-workspaces-vs-experiments)
+- WS: [Workspaces overview](https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-workspaces-overview)
+- LIM: [Workspaces limitations](https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-workspaces-limitations)
+- PERM: [Workspace permissions](https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-workspace-permissions)
+- LP: [Least-privilege roles](https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-workspaces-least-privilege-roles)
+- SCN: [Scenarios](https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-scenarios)
+- ACT: [Supported resources and actions](https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-workspaces-supported-resources)
+- REG: [Region availability](https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-region-availability)
+- REP: [Scenario reports](https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-scenario-reports)
+- TS: [Troubleshoot Workspaces Scenarios](https://learn.microsoft.com/en-us/azure/chaos-studio/troubleshoot-workspaces-scenarios)
+- MIG: [Migrate from classic](https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-migrate-from-classic)
+- CQ: [Service limits](https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-service-limits)
+- REL: [Reliability in Chaos Studio](https://learn.microsoft.com/en-us/azure/reliability/reliability-chaos-studio)
+- DOA: [Default outbound access](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access)
+- CLI: [Manage Workspaces with the Azure CLI](https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-manage-cli)
+- CANCEL: [`az chaos scenario run` command reference](https://learn.microsoft.com/en-us/cli/azure/chaos/scenario/run)
+- OPS: [Azure permissions for Microsoft.Chaos](https://learn.microsoft.com/en-us/azure/role-based-access-control/permissions/devops#microsoftchaos)
+- DEL: [Delegate role assignment with conditions](https://learn.microsoft.com/en-us/azure/role-based-access-control/delegate-role-assignments-overview)
+- AL: [Activity log in Azure Monitor](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/activity-log)
+- RET: [Azure Cache for Redis retirement FAQ](https://learn.microsoft.com/en-us/azure/azure-cache-for-redis/retirement-faq)
+- RDP: [Redeploy a VM to a new node](https://learn.microsoft.com/en-us/troubleshoot/azure/virtual-machines/linux/redeploy-to-new-node-linux)
+- DISK: [Managed disks overview, temporary disk](https://learn.microsoft.com/en-us/azure/virtual-machines/managed-disks-overview#temporary-disk)
+- HIB: [Hibernation for Azure virtual machines](https://learn.microsoft.com/en-us/azure/virtual-machines/hibernate-resume)
