@@ -467,6 +467,27 @@ fallback. Coordinate implementation with the repository owner.
 cover routing configuration. Edge-specific guardrail tests, live assignments and enforcement
 remain unverified. Record the command, result, date and tested revision for each control.
 
+## Current guardrail applicability
+
+Use the [coverage register](../../standards/all-resources/coverage.yaml) for scoped automation and remaining gaps.
+The earlier GR-001–003 table does not replace the complete baseline.
+The [service standard](../../standards/edge-traffic-management.md), [profile](../../patterns/networking/edge-global.md) and [runbook](../../runbooks/edge-traffic-management.md) supply these evidence routes.
+These are applicable design responses, not completed acceptance. Record workload-specific exclusions and reasons before release.
+
+| Guardrail | Service evidence route | Owner check and remaining boundary |
+| --- | --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) | EDGE-STD-005 | Identity owner tests authorised and denied callers. A configured identity does not prove effective access. |
+| [GR-005](../../standards/all-resources/GR-005-least-privilege.md) | EDGE-STD-005 | Resource owners review grants, inheritance and scope. Dependent role assignments remain separately owned. |
+| [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | EDGE-STD-007 | Apply to certificates, keys and fallback credentials where used. Secret owners supply rotation and recovery evidence. No secret store is created here. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | EDGE-STD-010 | Operations verifies source events, retention, access and responder receipt. Configuration does not prove delivery. |
+| [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md) | EDGE-STD-009 | Service and data owners rehearse rebuild and independent state recovery where state exists. Stateless resources still need configuration recovery. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | EDGE-STD-011, EDGE-STD-013 | Security and service owners verify supported versions and applicable threat protection. Full protection remains unproved. |
+| [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | EDGE-STD-012 | Data owners choose approved locations and classification for payloads, logs and recovery copies. No organisation-specific location is selected. |
+| [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | EDGE-STD-014 | Engineering reviews the exact plan, dependency versions, rollback and change authority. No deployment approval is implied. |
+| [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | EDGE-STD-008, EDGE-STD-010, EDGE-STD-014 | Operations compares effective configuration with the approved revision and tests drift response. Mocks do not prove continuous assessment. |
+
+Check the selected profile and external dependencies. This map establishes no policy assignment, live result or exception.
+
 ## Promotion gates and acceptance
 
 These are example gates, subject to owner agreement. They are not approvals.
@@ -542,3 +563,10 @@ Microsoft Learn:
   [monitoring](https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-monitoring)
   and [FAQ](https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-faqs).
 - [Prevent subdomain takeover](https://learn.microsoft.com/en-us/azure/security/fundamentals/subdomain-takeover).
+
+## Source verification boundary
+
+The [existing claim record](../../../sources/claims/edge-traffic-management.yaml) samples the resource standard.
+It does not establish complete independent verification of every material RA claim.
+The evidence verifier must extend that record with affected RA claims, checked conditions, source support and unresolved items.
+Keep the source-check date unset until that contract is met. Quotation checks and architecture approval remain separate.

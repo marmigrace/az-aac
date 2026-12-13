@@ -47,8 +47,10 @@ estate, baseline, regions, target and service owners are unknown.
 
 ### Start here
 
-The repository has no Event Grid Terraform, policy controls, tests or runbooks.
-It cannot deploy this platform for you, and any build you make is unverified.
+The [namespace/topic module](../../../infra/terraform/modules/integration/event-grid/README.md) and [example](../../../infra/terraform/examples/event-grid/README.md) have mock plan tests.
+The [runbook](../../runbooks/event-grid-operations.md) is guidance without Azure rehearsal.
+The component excludes queue subscriptions, dead-letter storage, handlers and publish grants.
+Network owners supply the private endpoint and DNS. Service-specific policy controls and live evidence remain absent.
 
 1. Check the table above. Continue only if your need is discrete events.
 2. Collect the inputs below. You are ready when each has a value and a named
@@ -65,7 +67,7 @@ It cannot deploy this platform for you, and any build you make is unverified.
    the network design.
 4. Follow the
    [event distribution pattern](../../patterns/integration/event-grid-event-distribution.md).
-   It is guidance only.
+   It is guidance with a narrow namespace/topic component.
 5. Apply the event loss checklist below.
 6. Run the [minimum checks](#requirements-and-traceability) and keep the results.
 7. Take the results to the [promotion gates](#promotion-gates-and-open-items).
@@ -86,7 +88,7 @@ It cannot deploy this platform for you, and any build you make is unverified.
 | EG-S01 | Integration selection guide above, repository working tree; establishes scope and validation checks, not approved service targets. |
 | EG-S02 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) and [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) apply conditionally. See the [Event Grid standard](../../standards/event-grid.md) for subscription requirements. |
 | EG-S03 | [Event Grid overview](https://learn.microsoft.com/en-us/azure/event-grid/overview), [choose a tier](https://learn.microsoft.com/en-us/azure/event-grid/choose-right-tier), [pull delivery](https://learn.microsoft.com/en-us/azure/event-grid/pull-delivery-overview), [delivery and retry](https://learn.microsoft.com/en-us/azure/event-grid/delivery-and-retry), [namespace dead-lettering](https://learn.microsoft.com/en-us/azure/event-grid/dead-letter-event-subscriptions-namespace-topics), [delivery over private link](https://learn.microsoft.com/en-us/azure/event-grid/consume-private-endpoints), [private endpoints for topics and domains](https://learn.microsoft.com/en-us/azure/event-grid/configure-private-endpoints), [private endpoints for namespaces](https://learn.microsoft.com/en-us/azure/event-grid/configure-private-endpoints-pull), [delivery with managed identity](https://learn.microsoft.com/en-us/azure/event-grid/managed-service-identity), [delivery authentication](https://learn.microsoft.com/en-us/azure/event-grid/security-authentication). Opened and checked 2026-12-08; applicability to the chosen configuration **unverified**. |
-| EG-S04 | [Integration patterns](../../patterns/integration/README.md); a [pattern](../../patterns/integration/event-grid-event-distribution.md) exists as guidance, with no Terraform, controls or tests. Working-tree revisions unrecorded. |
+| EG-S04 | [Integration patterns](../../patterns/integration/README.md); a [pattern](../../patterns/integration/event-grid-event-distribution.md) exists as guidance, with namespace/topic Terraform and mock tests. Full delivery and service-specific policy controls remain open. Working-tree revisions unrecorded. |
 
 The following are recommended design needs, not approved enterprise requirements.
 
@@ -118,15 +120,30 @@ replace the acceptance criteria above.
 
 ## Platform architecture and decisions
 
-**Diagram placeholder:** the platform context and logical trust-boundary views
-are missing, with no editable source or render. Add a deployment view when
-placement is known. Show publishers, Event Grid source/topic and subscriptions,
-handlers, dead-letter storage, operators, identity, network/DNS and monitoring.
-Show event, management and telemetry directions, trust transitions, regions and
-recommended versus external components. Follow the
-[diagram standard](../../diagrams/README.md). The
-[pattern's logical view](../../patterns/integration/event-grid-event-distribution.md#logical-diagram)
-covers only event distribution.
+The logical view separates publisher, service, consumer and operator trust boundaries.
+Placement and regions remain adopter inputs. The platform architect owns this proposed view, version 0.1, 13 December 2026.
+[Editable Mermaid source](../../diagrams/azure-event-grid-platform-trust.mmd). Solid arrows show data operations. Dashed arrows show administration and telemetry.
+
+```mermaid
+flowchart TB
+  pub["Publisher identity"] -->|"Authorised publication"| grid["Topic and subscriptions"]
+  grid -->|"Push to approved destination"| handler["Handler identity"]
+  handler -->|"Pull and settle on namespace only"| grid
+  grid -->|"Failed delivery"| store["Protected dead-letter storage"]
+  replay["Replay identity"] -->|"Read authorised events"| store
+  replay -->|"Republish reviewed events"| grid
+  ops -.->|"Manage replay permissions"| store
+  ops["Platform operator"] -.->|"Management permissions"| grid
+  grid -.->|"Delivery and security signals"| monitor["Monitoring owner"]
+  store -.->|"Write failures and retention"| monitor
+```
+
+Network owners provide the supported private path and DNS.
+For push, the approved public-path exception remains required.
+Unauthorised publication stops at the service boundary.
+Storage owners govern dead-letter access and retention separately from handlers.
+The replay owner reads retained events under separate grants and republishes them.
+The handler must tolerate duplicates. Monitoring does not establish successful business processing.
 
 Recommended flow:
 
@@ -240,7 +257,7 @@ stream retention is the actual need. Selection requires owner review, not
 automatic substitution. No service-specific architecture decision record (ADR)
 is identified. An
 [Event Grid distribution pattern](../../patterns/integration/event-grid-event-distribution.md)
-exists as guidance, with no Terraform, controls or tests. Consequential model,
+exists as guidance, with namespace/topic Terraform and mock tests. Full delivery and service-specific policy controls remain open. Consequential model,
 isolation and recovery choices need an owner-led ADR assessment.
 [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md)
 is Recommended, not an accepted network decision.
@@ -289,7 +306,7 @@ Platform lens, not certification. EG-S03 was opened and checked 2026-12-08.
 | Reliability | EG-R03, EG-D03: exercise handler outage and recovery; dead-letter storage and downstream recovery add dependencies. |
 | Security | EG-R02, EG-D02: test publisher and management access, encryption and network denials; product feature support unverified. |
 | Cost Optimization | EG-R04, EG-D04: review tier or delivery model, events, fan-out, private endpoints and dead-letter storage cost; prices and budget unverified. |
-| Operational Excellence | EG-R05, EG-D04: monitor delivery failures, route changes and ownership; runbooks and alert routing missing. |
+| Operational Excellence | EG-R05, EG-D04: monitor delivery failures, route changes and ownership; the [runbook](../../runbooks/event-grid-operations.md) is untested and alert routing remains open. |
 | Performance Efficiency | EG-R04, EG-D04: load-test peak ingress, fan-out and handler capacity; limits and latency targets unverified. |
 
 ## Operations, deployment and guardrails
@@ -302,7 +319,7 @@ Platform lens, not certification. EG-S03 was opened and checked 2026-12-08.
 | Exceptions | Record scope, risk, compensating controls, approver and review date. |
 | Offboarding | Remove access, retire routes and apply agreed retention and disposal. |
 
-Runbooks, support hours and hand-offs are missing.
+The [runbook](../../runbooks/event-grid-operations.md) is untested. Support hours and hand-offs remain open.
 
 The repository has **no** Checkov check, OPA policy, unit test or Azure Policy
 definition for Event Grid. No control checks these guardrails. Live Azure Policy
@@ -310,10 +327,25 @@ assignment in any environment is unverified.
 
 | Trace | Pattern / implementation / validation |
 | --- | --- |
-| EG-R01 to EG-R05 | [Pattern](../../patterns/integration/event-grid-event-distribution.md): guidance, with no Terraform, controls or tests. No service-specific deployment root, component version, state/backend owner or test result identified. [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold, not deployment evidence. Engineering owner to supply implementation and tests. |
+| EG-R01 to EG-R05 | [Pattern](../../patterns/integration/event-grid-event-distribution.md): guidance, with namespace/topic Terraform and mock tests. Full delivery and service-specific policy controls remain open. The [example](../../../infra/terraform/examples/event-grid/README.md) supplies a namespace/topic root. State ownership and live delivery evidence remain open. [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) provides base networking. It does not demonstrate service deployment. Engineering owner to supply implementation and tests. |
 | EG-R02 / GR-001 | Explicit paths, conditional private access and DNS. Controls missing, live assignment unverified. Network and policy owners to assess and test allowed and denied paths. |
 | EG-R02 / GR-002 | Encryption and Transport Layer Security (TLS), identity or approved fallback. Controls missing, live assignment unverified. Security and policy owners to test applicable paths. |
 | EG-R04, EG-R05 / GR-003 | Required tags on supported resources and allocation for others. Controls missing, live assignment unverified. FinOps (cloud cost management) and policy owners to verify resource support and effective tags. |
+
+### Current guardrail applicability
+
+Use the [coverage register](../../standards/all-resources/coverage.yaml) for current controls and gaps.
+The earlier GR-001 to GR-003 rows describe only part of the baseline.
+
+| Guardrails | Service scope and verification owner |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md), [GR-005](../../standards/all-resources/GR-005-least-privilege.md), [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Security and identity owners verify publisher and handler identities, delivery grants and webhook secrets. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md), [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md), [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Operations and data owners verify delivery alerts, dead-letter replay and protected payload copies. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md), [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md), [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Engineering and operations verify resource-model support, reviewed filters and subscription drift. |
+
+These obligations do not prove automated coverage or live enforcement.
+Record unsupported service-plane controls and compensating measures before adoption.
+No non-applicability decision or exception is approved here.
 
 ## Promotion gates and open items
 

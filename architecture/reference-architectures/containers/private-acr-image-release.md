@@ -280,8 +280,7 @@ subscription ID in addition to the registry inputs and does not provide network,
 identity or policy assignments. See the pattern for its interface, entrypoint,
 state precautions and validation evidence. The
 [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md)
-remains a scaffold. Cross-domain composition belongs there when available, not
-in sibling module calls.
+provides the base network. It does not compose this release path. Keep cross-domain composition in the landing zone and avoid sibling module calls.
 
 The [ACR controls](../../../infra/policy-as-code/ACR.md) cover only portions of
 GR-001, GR-002 and GR-003, with no Azure Policy assignments or Azure evaluation.
@@ -350,6 +349,24 @@ See [ACR image locking](https://learn.microsoft.com/en-us/azure/container-regist
 
 The one-registry scope does not establish multi-region recovery or a complete
 promotion pipeline.
+
+## Current all-resource applicability
+
+The [coverage register](../../standards/all-resources/coverage.yaml) records automated target types and remaining checks.
+The dispositions below assess this design. A pilot check for another service supplies no evidence here.
+Owners retain results with the reviewed revision. No new assignment, exception or acceptance is recorded.
+
+| Guardrail | Disposition, owner and evidence |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) | Applies to management and supported workload callers. Identity owners verify intended and denied access, credential fallback and retirement. |
+| [GR-005](../../standards/all-resources/GR-005-least-privilege.md) | Applies to administrators, automation and dependency grants. Security owners review effective scopes, elevation, separation of duties and denied operations. |
+| [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Conditional on keys, secrets, certificates and protected state. Security owners verify custody, rotation and recovery for each dependency. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Applies to security and change events. Operations owners verify destination delivery, retention, denied-operation records and alert receipt. |
+| [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Applies to images, release records and runtime configuration. Recovery owners verify protection of persistent data and reconstruction of disposable state against adopter targets. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Applies to container images. Release owners compare approved digests, scans and runtime support before rollout. |
+| [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Applies to images, release records and runtime configuration. Data owners approve classification, locations, transfers, retention and disposal, including logs and recovery destinations. |
+| [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Applies to deployment, repair and rollback. Release owners bind the reviewed revision, inputs, dependencies and exact saved artefact to the change decision. |
+| [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Applies after changes and at the agreed interval. Service owners compare expected inventory and configuration, track drift and recheck stale or failed evidence. |
 
 ## Related artefacts and Microsoft Learn
 

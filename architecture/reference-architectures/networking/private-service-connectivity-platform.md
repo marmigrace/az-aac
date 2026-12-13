@@ -195,7 +195,7 @@ resource owner approves (PSC-SRC-006). Recommended:
 Recommended: add allow rules for named sources and ports, then an explicit deny.
 Add routes only where inspection is required. The
 [virtual network module](../../../infra/terraform/modules/networking/virtual-network/README.md)
-has no setting for private endpoint network policies, so set them another way.
+fixes private endpoint network policies to `Enabled`. The composition mock checks that planned setting. Effective route and access checks remain separate.
 See the pattern's [traffic control](../../patterns/networking/privatelink-standard.md#traffic-control).
 
 ### DNS design
@@ -302,14 +302,12 @@ checking. No resolver is deployed or implemented in this repository.
 
 | Building block or service | Platform role and requirement IDs | Interface, standard or dependency | Owner and evidence |
 | --- | --- | --- | --- |
-| Private endpoint | Recommended private path. PSC-REQ-001–003 | Service-specific resource, subresource, network placement and connection approval. Check service capability. | Network and service owners. No shared component or deployment evidence. |
+| Private endpoint | Recommended private path. PSC-REQ-001–003 | Service-specific resource, subresource, network placement and connection approval. Check service capability. | Network and service owners. Registry endpoint and DNS candidates exist. Integrated Azure evidence remains missing. |
 | DNS zones, links and resolver | Resolve intended service names. PSC-REQ-001, 004–005 | Service-specific zone, record and client resolution path. Forwarding and on-premises dependencies where applicable. | DNS owner. PSC-SRC-004, configuration unverified. |
 | Service public setting and identity | Restrict alternate paths and authorise callers. PSC-REQ-002–003 | Separate service configuration and roles. The endpoint does not supply these. | Service and identity owners. Configuration unverified. |
 | Connectivity, telemetry and tags | Provide route, operations and attribution. PSC-REQ-001, 004–005 | [Hub platform](hub-spoke-platform.md), monitoring and governance dependencies. | Network, operations and governance owners. Integration unverified. |
 
-No resource standard exists for private endpoints or private DNS. The
-[resource standards](../../standards/README.md) list what does exist, including
-[Virtual Network](../../standards/virtual-network.md).
+Use the [private connectivity standard](../../standards/private-connectivity.md) alongside the [VNet standard](../../standards/virtual-network.md).
 
 ### Enterprise integration
 
@@ -382,7 +380,7 @@ below are local.
 | Reliability | PSC-REQ-004, PSC-DEC-002. PSC-SRC-004. | Shared DNS failure domain. Recovery and targets unverified. | [Private endpoint DNS integration](https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns-integration). |
 | Security | PSC-REQ-002–003, PSC-DEC-001. GR-001/002. | Private connectivity does not replace identity, encryption or public-setting review. Tests missing. | PSC-SRC-006 and 007. Service-specific security claims unverified. |
 | Cost Optimization | PSC-REQ-005, PSC-DEC-003. GR-003. | Shared versus distributed endpoint cost and attribution unmeasured. Also price DNS, forwarding, data, cross-region traffic, inspection and logs, and remove orphaned endpoints. | [Pattern cost drivers](../../patterns/networking/privatelink-standard.md#well-architected-framework-and-evidence). Pricing and service limits unverified here. |
-| Operational Excellence | PSC-REQ-004, PSC-DEC-002. Operating model. | Record and endpoint lifecycle spans teams. Runbooks missing. | PSC-SRC-004 for DNS integration context. |
+| Operational Excellence | PSC-REQ-004, PSC-DEC-002. Operating model. | Record and endpoint lifecycle spans teams. The candidate runbook exists. Its operating checks remain untested. | PSC-SRC-004 for DNS integration context. |
 | Performance Efficiency | PSC-REQ-005, PSC-DEC-003. | DNS and network path capacity depend on client and service. No benchmark. | Regional support and limits unverified. |
 
 ## Operating model and consumer lifecycle
@@ -390,7 +388,7 @@ below are local.
 | Activity | Platform responsibility | Consumer or dependency responsibility | Evidence or action |
 | --- | --- | --- | --- |
 | Onboarding | Review placement, address capacity, DNS path, network policies, routes and endpoint lifecycle. | Service owner confirms support, connection approval and public setting. Consumer provides names and representative clients. | Contract and positive and negative tests unverified. |
-| Operations | Monitor endpoint state, DNS and changes. Restore shared components. | Service owner handles service access. Consumer reports impact and tests recovery. | SLOs, alert routes and runbooks missing. |
+| Operations | Monitor endpoint state, DNS and changes. Restore shared components. | Service owner handles service access. Consumer reports impact and tests recovery. | Candidate runbook exists. SLOs, alert routes and rehearsals remain open. |
 | Change and transition | Inventory affected clients and records, assess compatibility, stage changes and set rollback triggers. Plan endpoint replacement as an outage, because a zone group's records are deleted with the endpoint. | Consumers test resolution and access. Service owner approves changes. | Migration and rollback feasibility unverified. Stop and escalate if reversal is unsafe. |
 | Exceptions and deprecation | Track approval, expiry, notice and dependency inventory. | Accountable owner accepts risk. Consumers migrate. | Approvals, notice and support period missing. |
 | Offboarding | Remove authorised links, records and endpoints only after dependency review. Deleting an endpoint with a zone group deletes its records. Retain or dispose of records as agreed. | Service and consumer owners confirm no remaining dependency and authorise removal. | Evidence and retention policy unverified. |
@@ -425,6 +423,39 @@ partial, as recorded in the
 Control files are not test evidence, or proof of equivalent scope, live
 assignment or enforcement. Service-specific exceptions and non-taggable resource
 attribution need separate review.
+
+## Current all-resource applicability
+
+The [coverage register](../../standards/all-resources/coverage.yaml) records automated target types and remaining checks.
+The dispositions below assess this design. A pilot check for another service supplies no evidence here.
+Owners retain results with the reviewed revision. No new assignment, exception or acceptance is recorded.
+
+| Guardrail | Disposition, owner and evidence |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) | Applies to management and supported workload callers. Identity owners verify intended and denied access, credential fallback and retirement. |
+| [GR-005](../../standards/all-resources/GR-005-least-privilege.md) | Applies to administrators, automation and dependency grants. Security owners review effective scopes, elevation, separation of duties and denied operations. |
+| [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Conditional on keys, secrets, certificates and protected state. Security owners verify custody, rotation and recovery for each dependency. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Applies to security and change events. Operations owners verify destination delivery, retention, denied-operation records and alert receipt. |
+| [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Applies to network configuration, approved flows and dependency records. Recovery owners verify protection of persistent data and reconstruction of disposable state against adopter targets. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Conditional on client or appliance images. Compute owners verify image provenance, support, patching and vulnerability findings. This profile does not create a guest image. |
+| [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Applies to network configuration, approved flows and dependency records. Data owners approve classification, locations, transfers, retention and disposal, including logs and recovery destinations. |
+| [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Applies to deployment, repair and rollback. Release owners bind the reviewed revision, inputs, dependencies and exact saved artefact to the change decision. |
+| [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Applies after changes and at the agreed interval. Service owners compare expected inventory and configuration, track drift and recheck stale or failed evidence. |
+
+## Current candidate delivery scope
+
+The current [pattern](../../patterns/networking/privatelink-standard.md), [module](../../../infra/terraform/modules/networking/private-endpoint/README.md), [example](../../../infra/terraform/examples/private-endpoint/README.md) and [runbook](../../runbooks/private-connectivity-operations.md) are scoped candidates. Registry endpoints and private DNS zones can be composed in the landing-zone root. Generic resolvers, service public settings, identities and live path checks remain external.
+
+The named `PSC_STD_006_endpoint_subnet_policies` assertion checks planned configuration. It does not establish effective access or recovery in Azure.
+
+Follow the pattern requirement dispositions and numbered runbook checks. Keep unperformed client, denial, telemetry, performance and recovery checks open.
+
+## Endpoint policy verification
+
+The [VNet module](../../../infra/terraform/modules/networking/virtual-network/main.tf) fixes `private_endpoint_network_policies` to `Enabled` on its subnets.
+The [composition mock](../../../infra/terraform/environments/reference-landing-zone/tests/network_composition.tftest.hcl) names `PSC_STD_006_endpoint_subnet_policies`.
+It checks planned settings, not effective NSG enforcement, route selection, service support or regional availability.
+Retain the client, denied-path, return-route, DNS and inspection checks for the selected service.
 
 ## Promotion gates and acceptance
 

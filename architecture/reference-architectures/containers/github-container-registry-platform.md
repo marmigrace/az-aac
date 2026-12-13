@@ -241,7 +241,7 @@ review.
 is ACR-specific and Recommended. It is not a GHCR approval or implementation.
 
 The [pattern catalogue](../../pattern-catalogue.md) lists
-`containers-ghcr-standard` as planned. Use the [GitHub Container Registry standard](../../standards/github-container-registry.md)
+the [GHCR operating pattern](../../patterns/containers/ghcr-standard.md) as guidance. Use the [GitHub Container Registry standard](../../standards/github-container-registry.md)
 when defining the package access and release process.
 
 ## Security and Well-Architected assessment
@@ -271,7 +271,7 @@ unverified.
 | Reliability | GH-REQ-004: agree the provider dependency and recovery design. Restore and outage tests are missing. |
 | Security | GH-REQ-002, GH-REQ-003: validate visibility, access and image integrity. Provider assurance and threat review are missing. |
 | Cost Optimization | GH-REQ-005: GitHub states that Container registry storage and bandwidth are currently free, with at least one month's notice of any change (GH-SRC-006). Price your plan or seats, GitHub Actions use, enterprise egress and any recovery copy. Price package storage and data transfer if that policy changes. Allocation to consumers is unagreed. |
-| Operational Excellence | GH-REQ-004: monitor access, retention, credentials and provider incidents. Runbooks are missing. |
+| Operational Excellence | GH-REQ-004: monitor access, retention, credentials and provider incidents. The [operating runbook](../../runbooks/github-container-registry-operations.md) exists. Its access and recovery checks are untested. |
 | Performance Efficiency | GH-REQ-005: check image layers against the 10 GB layer limit and 10 minute upload timeout. Test representative concurrent pulls and network throughput. Other provider limits are unverified. |
 
 ## Operating model, deployment and guardrails
@@ -300,6 +300,26 @@ subject to their own applicable controls.
 The [control inventory](../../../infra/policy-as-code/README.md) records
 partial controls for several Azure services and none for GHCR. No GHCR
 enforcement or live assignment is inferred.
+
+## Current all-resource applicability
+
+The [coverage register](../../standards/all-resources/coverage.yaml) records automated target types and remaining checks.
+The dispositions below assess this design. A pilot check for another service supplies no evidence here.
+Owners retain results with the reviewed revision. No new assignment, exception or acceptance is recorded.
+
+| Guardrail | Disposition, owner and evidence |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) | Applies to management and supported workload callers. Identity owners verify intended and denied access, credential fallback and retirement. |
+| [GR-005](../../standards/all-resources/GR-005-least-privilege.md) | Applies to administrators, automation and dependency grants. Security owners review effective scopes, elevation, separation of duties and denied operations. |
+| [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Applies to classic tokens and release credentials. Identity owners verify custody, expiry, rotation and revocation. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Applies to security and change events. Operations owners verify destination delivery, retention, denied-operation records and alert receipt. |
+| [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Applies to images, release records and runtime configuration. Recovery owners verify protection of persistent data and reconstruction of disposable state against adopter targets. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Applies to container images. Release owners compare approved digests, scans and runtime support before rollout. |
+| [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Applies to images, release records and runtime configuration. Data owners approve classification, locations, transfers, retention and disposal, including logs and recovery destinations. |
+| [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Applies to deployment, repair and rollback. Release owners bind the reviewed revision, inputs, dependencies and exact saved artefact to the change decision. |
+| [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Applies after changes and at the agreed interval. Service owners compare expected inventory and configuration, track drift and recheck stale or failed evidence. |
+
+Azure tag rules remain inapplicable to GitHub packages. The FinOps owner checks external usage and attribution separately.
 
 ## Promotion gates and open items
 

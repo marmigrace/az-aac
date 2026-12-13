@@ -1,0 +1,23 @@
+flowchart TB
+  client["External: authorised clients"]
+  identity["External: Entra identity"]
+  ops["External: privileged operators"]
+  subgraph db["Recommended: SQL Database variant"]
+    pe["Private endpoint in client network"]
+    sql["SQL Database service outside subnet"]
+    pe -->|"Private SQL connection"| sql
+  end
+  subgraph mi["Recommended: Managed Instance variant"]
+    instance["Managed Instance in delegated subnet"]
+  end
+  logs["External: approved monitoring"]
+  recovery["Optional: independent regional recovery target"]
+  client -->|"Obtain token"| identity
+  client -->|"Private SQL path if selected"| pe
+  client -->|"VNet-local or approved private endpoint path"| instance
+  ops -->|"Authorised management changes"| sql
+  ops -->|"Authorised management changes"| instance
+  sql -->|"Approved audit signals"| logs
+  instance -->|"Approved audit signals"| logs
+  sql -.->|"Selected backup or geo-replication"| recovery
+  instance -.->|"Selected backup or failover group"| recovery

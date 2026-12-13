@@ -57,9 +57,7 @@ production.
 4. Engineering: in `infra/terraform/examples/kubernetes-service`, run
    `terraform init -backend=false`, `terraform validate` and `terraform test`.
    Done when all pass. The tests use mock providers and do not contact Azure.
-5. Engineering: stop here until deployment is authorised. The repository has no
-   documented deployment steps. Define them, configure an approved remote
-   backend, and never commit state, plans or real IDs.
+5. Engineering: stop here until deployment is authorised. Follow the [draft build procedure](../../patterns/containers/private-aks.md#build-it). Its operational steps and exact permissions remain untested. Configure an approved remote backend and never commit state, plans or real IDs.
 6. Platform and dependency owners: after apply, complete the "after apply"
    rows. Then run the
    [checks](#check-the-cluster-after-deployment).
@@ -307,7 +305,7 @@ clusters that use NGINX.
 
 | Area | Dependency and recommended responsibility | Evidence or gap |
 | --- | --- | --- |
-| Landing zone | Enterprise supplies placement and shared services. Platform checks quotas and regional compatibility. | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffolding only. |
+| Landing zone | Enterprise supplies placement and shared services. Platform checks quotas and regional compatibility. | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) provides base networking and leaves this service to the adopter. |
 | Identity | Identity owner supplies identities and access lifecycle. Consumers request only required access. | Roles, federation, credentials and access review unverified. |
 | Networking | Network owner designs allowed paths, DNS, routing, segmentation and egress. Platform and consumers validate. | Day-0 (before creation) API and data paths undecided. ADR-0001 Recommended. |
 | Governance | Governance owner agrees scopes, tags, exceptions and policies. Platform supplies inventory. | Assignment, exceptions and effect unverified. |
@@ -498,7 +496,7 @@ ownership are unverified, and engineering must define and test them.
 
 Cross-domain composition belongs only in the
 [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md),
-currently a scaffold. The external
+currently limited to base networking and optional network candidates. The external
 [ACR root](../../../infra/terraform/examples/container-registry/README.md) is
 registry-only, not an AKS entrypoint. The registry operator is responsible for
 its protected state and dependencies.
@@ -533,6 +531,24 @@ The checks do not match `azurerm_kubernetes_cluster`, its node pools or
 `azapi_resource_action`, so those pass unchecked. Checkov can pass a plan with
 unknown inline node pools, while OPA fails it. No live Azure Policy assignment
 or enforcement is evidenced.
+
+## Current all-resource applicability
+
+The [coverage register](../../standards/all-resources/coverage.yaml) records automated target types and remaining checks.
+The dispositions below assess this design. A pilot check for another service supplies no evidence here.
+Owners retain results with the reviewed revision. No new assignment, exception or acceptance is recorded.
+
+| Guardrail | Disposition, owner and evidence |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) | Applies to management and supported workload callers. Identity owners verify intended and denied access, credential fallback and retirement. |
+| [GR-005](../../standards/all-resources/GR-005-least-privilege.md) | Applies to administrators, automation and dependency grants. Security owners review effective scopes, elevation, separation of duties and denied operations. |
+| [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Conditional on keys, secrets, certificates and protected state. Security owners verify custody, rotation and recovery for each dependency. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Applies to security and change events. Operations owners verify destination delivery, retention, denied-operation records and alert receipt. |
+| [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Applies to images, release records and runtime configuration. Recovery owners verify protection of persistent data and reconstruction of disposable state against adopter targets. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Applies to container images. Release owners compare approved digests, scans and runtime support before rollout. |
+| [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Applies to images, release records and runtime configuration. Data owners approve classification, locations, transfers, retention and disposal, including logs and recovery destinations. |
+| [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Applies to deployment, repair and rollback. Release owners bind the reviewed revision, inputs, dependencies and exact saved artefact to the change decision. |
+| [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Applies after changes and at the agreed interval. Service owners compare expected inventory and configuration, track drift and recheck stale or failed evidence. |
 
 ## Promotion gates and acceptance
 

@@ -386,11 +386,13 @@ These can stop incident response. **Recommended:** use the lock only where the
 blocked operations are acceptable, and test it outside production first.
 Otherwise restrict move rights.
 
-Stack operations continue to work with the lock in place, but to update the
-stack you temporarily remove the lock for the change and reapply it afterwards
-[TD-SRC-005]. **Recommended:** make both steps part of the release runbook,
-reapply the lock even when a release fails, and restrict move rights because
-resources are unprotected against moves while the lock is off.
+You can still read the stack. Existing deny assignments continue to protect managed resources [TD-SRC-005].
+The lock blocks redeployment, updates, deletion and creation of a stack what-if result resource in the locked group.
+This also affects excluded principals and subscription-scoped stacks that deploy to the group [TD-SRC-005].
+The release owner must authorise temporary removal before a required preview, update or deletion.
+Restrict move rights while the lock is absent. Review the resulting what-if before any destructive operation.
+Reapply and verify the lock after success or failure. Rehearse the full sequence in an isolated test scope.
+These are recommended operating steps, not a performed lock or recovery test.
 
 #### Emergency change
 
@@ -675,7 +677,7 @@ release the blueprint lock. Conversion and takeover behaviour has not been teste
 
 | Integration area | Interface and scope | Responsibilities | Evidence or gap |
 | --- | --- | --- | --- |
-| Landing zone | Management groups, subscriptions and resource groups | Enterprise owner provides scopes | [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a Terraform scaffold |
+| Landing zone | Management groups, subscriptions and resource groups | Enterprise owner provides scopes | [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) provides a runnable base network. Its optional inspection candidate remains policy-blocked. Service composition and effective paths need separate verification |
 | Identity | Pipeline identity and role assignments | Identity owner grants and reviews | See [platform identity and access](../security/platform-identity-access.md); untested |
 | Networking | Management endpoint access | Network owner decides on private link | Not decided |
 | Governance | Azure Policy assignments apply to deployments according to scope | Policy owner assigns and handles exceptions | No assignment evidence |
@@ -692,13 +694,13 @@ threat model exists. This table is preliminary.
 | TD-T1: two tools overwrite each other, or one deletes another's resources | TD-REQ-001, 003; TD-D2, TD-D4 | One owner per resource; review managed list; platform | Delete and drift tests; missing | Portal or manual changes remain; not accepted |
 | TD-T2: secrets exposed in templates, outputs or pipelines | TD-REQ-004; TD-D6; [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | Secure parameters, secret scan; security | Scan result; missing | Logs may still expose values; not accepted |
 | TD-T3: over-privileged or compromised pipeline identity | TD-REQ-004; TD-D6; [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | Least-privileged scoped roles, protected approvals, managed identity or federation preferred; identity | Denied action tests; missing | Write access at scope remains; not accepted |
-| TD-T4: deny protection bypassed by group deletion, move or child resource | TD-REQ-003; TD-D4 | Restrict delete and move rights; subscription-scoped stack that includes the resource group; restricted move rights, or a read-only lock on the group only where its [blocked operations](#moving-a-managed-resource) are acceptable, removed only for stack updates and reapplied; platform | Bypass tests; missing | Deny settings are not a full lock; not accepted |
+| TD-T4: deny protection bypassed by group deletion, move or child resource | TD-REQ-003; TD-D4 | Restrict delete and move rights; subscription-scoped stack that includes the resource group; restricted move rights, or a read-only lock on the group only where its [blocked operations](#moving-a-managed-resource) are acceptable, removed under an authorised preview, update or deletion change and verified afterwards; platform | Bypass tests; missing | Deny settings are not a full lock; not accepted |
 
 ## Patterns
 
 | Pattern and readiness | Design parts used | Requirement IDs | Gap |
 | --- | --- | --- | --- |
-| `management-deployment-standard` in the [pattern catalogue](../../pattern-catalogue.md): planned, no pattern document. [Management patterns](../../patterns/management/README.md) has none for template deployment. | None | TD-REQ-001 to 006 | Stack, pipeline and migration patterns missing |
+| [Template deployment operating pattern](../../patterns/management/deployment-standard.md), guidance | Preview, controlled change and rollback | TD-REQ-001 to 006 | Scoped operating pattern exists. Pipeline, migration and live rehearsal remain open |
 
 ## Well-Architected Framework and evidence
 
@@ -718,7 +720,7 @@ TD-SRC-013 is a reliability guide.
 
 | Activity | Platform responsibility | Consumer or dependency responsibility | Evidence or action |
 | --- | --- | --- | --- |
-| Onboarding | Record tool and scope owner; grant roles | Supply templates, parameters and delete behaviour; follow [First stack deployment](#first-stack-deployment) | Runbook missing |
+| Onboarding | Record tool and scope owner; grant roles | Supply templates, parameters and delete behaviour; follow [First stack deployment](#first-stack-deployment) | [Procedure](../../runbooks/arm-bicep-deployment-operations.md) exists. Rehearsal missing |
 | Operations | Watch failed deployments, history and limits; run [emergency changes](#emergency-change) | Review previews and own rollback | Support model TBD; rehearsal missing |
 | Change and transition | Review tool versions, API versions and Blueprints migration | Test in a non-production scope | Redeploying earlier source does not restore data |
 | Exceptions and deprecation | Track complete mode use and remove it | Owners accept risk with expiry | None recorded |
@@ -727,11 +729,12 @@ TD-SRC-013 is a reliability guide.
 ## Deployment and guardrails
 
 Terraform modules live under `infra/terraform/modules/`. This repository
-implements no ARM or Bicep modules, roots or patterns.
+implements no ARM or Bicep deployment module or root. The [operating pattern](../../patterns/management/deployment-standard.md) and [procedure](../../runbooks/arm-bicep-deployment-operations.md) guide reviewed changes.
+Apply the [standard](../../standards/arm-bicep-deployment.md) to TD-REQ-001–006. An authored procedure is not execution evidence.
 
 | Requirement ID | Pattern and component | Deployment root | Inputs and version | Status and owner |
 | --- | --- | --- | --- | --- |
-| TD-REQ-001 to 006 | None | None | Tool decision, scopes, identity, delete and deny behaviour | Not built; platform owner |
+| TD-REQ-001 to 006 | [Operating pattern](../../patterns/management/deployment-standard.md), no module | None | Tool decision, scopes, identity, delete and deny behaviour | Not built; platform owner |
 
 **No template control exists in this repository.** Its Checkov and OPA controls
 read Terraform plans, so they do not check ARM templates or Bicep. Azure Policy
@@ -742,6 +745,28 @@ applies according to its assignments. Assignment evidence is unverified.
 | No requirement ID, [GR-001](../../standards/all-resources/GR-001-network-isolation.md): network paths, including management private link | None for templates | None for templates | Unverified | Design review and exception record; network owner |
 | TD-REQ-004, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md): no secrets, prefer managed identity | None for templates | None for templates | Unverified | Secret scan and review; security owner |
 | TD-REQ-001, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md): tags | None for templates | None for templates | Unverified | Tag review; policy owner |
+
+## Current guardrail applicability
+
+TD-REQ-004 and TD-D6 inherit TD-STD-001–003 and TD-STD-006 for deployment authority, exemptions, secrets and scanning. TD-REQ-003 inherits TD-STD-004–005 for retained definitions and privileged-change evidence. The procedure supplies manual checks, not execution results.
+
+GR-004–012 apply to the service scope below, including its external dependencies.
+Trace TD-REQ-001–006 through the [arm-bicep-deployment standard](../../standards/arm-bicep-deployment.md) and the scoped operating assets identified above.
+The rows identify required outcomes, not completed tests or new policy enforcement.
+Use the [coverage register](../../standards/all-resources/coverage.yaml) to identify partial automated checks.
+The service owner must retain dated evidence for each applicable outcome. No blanket exemption is assumed.
+
+| Guardrail | Service outcome and trace | Evidence still required and owner |
+| --- | --- | --- |
+| [GR-004 Identity and authentication](../../standards/all-resources/GR-004-identity-and-authentication.md) | Verify the deployment identity and authentication path. TD-REQ-001–006. | Allowed and denied identity tests. Identity and service owners. |
+| [GR-005 Least privilege](../../standards/all-resources/GR-005-least-privilege.md) | Separate deny-setting, lock-removal, move and resource-write authority. TD-REQ-001–006. | Effective grants and denied cross-scope actions. Identity and security owners. |
+| [GR-006 Secrets and keys](../../standards/all-resources/GR-006-secrets-and-keys.md) | Protect secure parameters, template outputs and deployment logs. TD-REQ-001–006. | Secret exposure, rotation and recovery checks. Security and credential owners. |
+| [GR-007 Security logs](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Record preview, deployment, lock and privileged change events. TD-REQ-001–006. | Event arrival, alert receipt and retention checks. Operations and security owners. |
+| [GR-008 Recovery](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Redeploy configuration and test independent data recovery. TD-REQ-001–006. | Measured restore or reconciliation results. Service and recovery owners. |
+| [GR-009 Secure configuration](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Pin supported tools, API versions and template dependencies. TD-REQ-001–006. | Supported configuration and vulnerability review. Engineering and service owners. |
+| [GR-010 Approved locations](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Approve deployment regions and locations of scripts, logs and data. TD-REQ-001–006. | Approved location and data-flow record. Data and service owners. |
+| [GR-011 Release integrity](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Review exact templates, parameters, what-if and delete behavior before execution. TD-REQ-001–006. | Reviewed revision, preview and rollback or forward-recovery evidence. Release and service owners. |
+| [GR-012 Drift and evidence](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Reconcile stack ownership, detached resources, locks and manual changes. TD-REQ-001–006. | Readback comparison and disposition of stale evidence. Operations and governance owners. |
 
 ## Promotion gates and acceptance
 
@@ -764,7 +789,7 @@ Example gates, subject to owner agreement.
 - [ ] Review and approve what-if output in the pipeline.
 - [ ] Test delete, detach, move and deny behaviour in a test scope.
 - [ ] Where a read-only lock is used, confirm its blocked operations are
-      acceptable and rehearse removing and reapplying it around a stack update.
+      acceptable and rehearse removal before what-if, update or deletion, then verify restoration after success and failure.
 - [ ] Name excluded principals and rehearse an emergency change.
 - [ ] Scan for secrets and review pipeline roles.
 - [ ] Set activity log alerts, retention and a responder.
@@ -784,7 +809,7 @@ Example gates, subject to owner agreement.
 
 - Service guides, selection guides and ADRs for template deployment: none.
 - Guardrails: GR-001, GR-002 and GR-003.
-- Resource standards: none for template deployment. The
+- Apply the [template deployment standard](../../standards/arm-bicep-deployment.md). The
   [Key Vault standard](../../standards/key-vault.md) applies to Key Vault
   parameters.
 

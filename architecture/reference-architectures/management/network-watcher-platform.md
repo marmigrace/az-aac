@@ -578,9 +578,12 @@ role.
 - `Microsoft.Network/networkWatchers/delete` can destroy everything under an
   instance. Grant it to very few.
 
-**Recommended:** three custom roles: read-only diagnostics, packet capture, and
-flow log configuration. Make the capture role time-bound and scoped to the
-target VMs only. Give stored-data read access separately.
+**Recommended:** separate read-only diagnostics, packet capture and flow-log configuration permissions.
+Time-limit capture access. Scope watcher packet-capture actions to the relevant Network Watcher resource.
+Grant required compute actions at the target VM or scale-set scope, with storage grants only where capture storage requires them.
+A VM-scoped assignment alone cannot authorise actions on the separate watcher resource [RB].
+Keep capture control separate from stored-data reader access. Test an approved capture and denial against an unrelated watcher, VM and destination.
+These scope checks remain unperformed. Give stored-data read access separately.
 
 ### Packet capture handling
 
@@ -730,7 +733,7 @@ their readers. No formal threat model or risk acceptance exists.
 
 | Threat or risk ID | Requirement and control | Mitigation and owner | Tests and evidence | Residual risk |
 | --- | --- | --- | --- | --- |
-| NW-T1: traffic data read by the wrong people or kept longer than allowed | NW-REQ-002–003. GR-002 covers encryption and authentication only. No guardrail states a retention requirement | Scoped roles and retention rules. Security and data owners | Allowed, denied and retention tests missing | Acceptance TBD |
+| NW-T1: traffic data read by the wrong people or kept longer than allowed | NW-REQ-002–003. GR-002 covers encryption and authentication only. Apply the current data and logging guardrails below to agreed retention | Scoped roles and retention rules. Security and data owners | Allowed, denied and retention tests missing | Acceptance TBD |
 | NW-T2: network failure goes unnoticed | NW-REQ-004 | Monitors and alerts. Operations owner | Break a test path and confirm the alert. Missing | Untested paths remain blind. Acceptance TBD |
 | NW-T3: instance deleted, removing logs, monitors and history | NW-REQ-001, 006 | Restricted delete rights, resource lock, separate state. Platform owner | Denied delete test missing | Privileged error remains. Acceptance TBD |
 | NW-T4: flow logs stop after a key rotation | NW-REQ-002 | Re-enable step and [arrival check](#check-that-flow-records-arrive). Storage and operations owners | Rotation rehearsal missing | Records lost while stopped. No alert known without traffic analytics. Acceptance TBD |
@@ -744,7 +747,7 @@ their readers. No formal threat model or risk acceptance exists.
 | --- | --- | --- | --- |
 | [Virtual network](../../patterns/networking/virtual-network.md) | [Flow logs](#virtual-network-flow-logs) | NW-REQ-002 | Its example can add a flow log, off by default. Turn it on to meet VNET-STD-004 |
 | [Central monitoring](../../patterns/management/central-monitoring.md) | [Monitoring](#monitoring-and-alerts) | NW-REQ-004 | Network Watcher alerts not mapped |
-| `management-networkwatcher-standard`, planned in the [pattern catalogue](../../pattern-catalogue.md) | Instances, storage, monitors, access | NW-REQ-001, 003, 005–006 | No pattern document or Terraform yet. Engineering owner to define |
+| [Flow-log pattern](../../patterns/management/networkwatcher-standard.md), guidance | Instances, storage, monitors, access | NW-REQ-001, 003, 005–006 | One VNet flow-log module exists. Capture, connection monitoring and traffic analytics remain separate |
 
 ## Well-Architected Framework and evidence
 
@@ -758,18 +761,18 @@ product documentation, not a Microsoft assessment or certification.
 | Reliability | NW-REQ-004, NW-D3 | Monitor agreed paths. Protect the instance | No cross-region failover statement. Targets missing |
 | Security | NW-REQ-003, NW-D4–D5 | Scoped roles, protected storage, recorded exceptions | Shared key need for storage captures. No threat model |
 | Cost Optimization | NW-REQ-005, NW-D2 | Choose analytics and retention. Avoid duplicates | Volumes and prices partly unchecked |
-| Operational Excellence | NW-REQ-006, NW-D1, D6 | Declared instances, migration, runbooks | No component or runbook |
+| Operational Excellence | NW-REQ-006, NW-D1, D6 | Declared instances, migration, runbooks | VNet flow-log component and procedure exist. Other diagnostic capabilities and live proof remain open |
 | Performance Efficiency | NW-REQ-005, NW-D3 | Plan monitors and captures within limits | Demand not measured |
 
 ## Operating model and consumer lifecycle
 
 | Activity | Platform responsibility | Consumer or dependency responsibility | Evidence or action |
 | --- | --- | --- | --- |
-| Onboarding | Follow [get started](#get-started) | Supply paths, retention and contacts. Install agent | No runbook |
+| Onboarding | Follow [get started](#get-started) | Supply paths, retention and contacts. Install agent | [Procedure](../../runbooks/network-watcher-operations.md) exists. Rehearsal remains open |
 | Operations | Watch alerts, [check records arrive](#check-that-flow-records-arrive), manage cost and agent versions | Report failures. Act on findings | Thresholds TBD |
 | Change and transition | Plan key rotation, NSG migration and analytics changes | Test queries and dashboards that use the logs | No migration plan |
 | Exceptions and deprecation | Review shared key, trusted services and unrecorded traffic | Accept risk through the accountable authority | None approved |
-| Offboarding | Follow the steps below | Confirm records are no longer needed | No runbook |
+| Offboarding | Follow the steps below | Confirm records are no longer needed | [Procedure](../../runbooks/network-watcher-operations.md) exists. Rehearsal remains open |
 
 Offboard in this order:
 
@@ -784,7 +787,10 @@ Offboard in this order:
 
 ## Deployment and guardrails
 
-This repository has no Network Watcher module, pattern document or deployment root. The
+The [module](../../../infra/terraform/modules/management/network-watcher/README.md), [example](../../../infra/terraform/examples/network-watcher/README.md) and [procedure](../../runbooks/network-watcher-operations.md) cover one VNet flow log through an existing watcher.
+Apply the [standard](../../standards/network-watcher.md) to NW-REQ-001–006, with exclusions for capabilities outside this profile.
+Use an empty dedicated storage account without lifecycle rules, because creation can overwrite them.
+Mock assertions do not establish record arrival, effective retention or safe storage configuration. The
 [virtual network example](../../../infra/terraform/examples/virtual-network/README.md)
 can add a flow log to an existing Network Watcher and storage account, with
 optional traffic analytics. Its [mock tests](../../../infra/terraform/examples/virtual-network/tests/baseline.tftest.hcl)
@@ -825,6 +831,28 @@ The networking policy reference lists more built-ins [PREF], including:
 - "Network Watcher flow logs should have traffic analytics enabled" (`Audit` or
   `Disabled`), relevant to NW-D2 where you choose analytics.
 
+## Current guardrail applicability
+
+NW-REQ-002 and NW-D2 inherit NW-STD-002–003 for flow logging and coverage limitations. NW-REQ-003 and NW-D4/D5 inherit NW-STD-004–006 for data readers, capture authority and encryption. The flow-log module covers selected settings. The procedure supplies manual outcome checks.
+
+GR-004–012 apply to the service scope below, including its external dependencies.
+Trace NW-REQ-001–006 through the [network-watcher standard](../../standards/network-watcher.md) and the scoped operating assets identified above.
+The rows identify required outcomes, not completed tests or new policy enforcement.
+Use the [coverage register](../../standards/all-resources/coverage.yaml) to identify partial automated checks.
+The service owner must retain dated evidence for each applicable outcome. No blanket exemption is assumed.
+
+| Guardrail | Service outcome and trace | Evidence still required and owner |
+| --- | --- | --- |
+| [GR-004 Identity and authentication](../../standards/all-resources/GR-004-identity-and-authentication.md) | Verify diagnostic callers and stored-data reader identities. NW-REQ-001–006. | Allowed and denied identity tests. Identity and service owners. |
+| [GR-005 Least privilege](../../standards/all-resources/GR-005-least-privilege.md) | Separate watcher, compute and storage grants at their own scopes. NW-REQ-001–006. | Effective grants and denied cross-scope actions. Identity and security owners. |
+| [GR-006 Secrets and keys](../../standards/all-resources/GR-006-secrets-and-keys.md) | Protect capture payloads and any approved storage-key fallback. NW-REQ-001–006. | Secret exposure, rotation and recovery checks. Security and credential owners. |
+| [GR-007 Security logs](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Prove flow-record arrival, diagnostic audit and alert routing. NW-REQ-001–006. | Event arrival, alert receipt and retention checks. Operations and security owners. |
+| [GR-008 Recovery](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Preserve retained records separately and rebuild diagnostic configuration. NW-REQ-001–006. | Measured restore or reconciliation results. Service and recovery owners. |
+| [GR-009 Secure configuration](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Review supported capture agents, workloads and diagnostic features. NW-REQ-001–006. | Supported configuration and vulnerability review. Engineering and service owners. |
+| [GR-010 Approved locations](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Approve capture, storage and analytics locations and retention. NW-REQ-001–006. | Approved location and data-flow record. Data and service owners. |
+| [GR-011 Release integrity](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Review monitored targets, lifecycle-rule impact and retention changes. NW-REQ-001–006. | Reviewed revision, preview and rollback or forward-recovery evidence. Release and service owners. |
+| [GR-012 Drift and evidence](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Detect stale records, changed targets and drift in storage or grants. NW-REQ-001–006. | Readback comparison and disposition of stale evidence. Operations and governance owners. |
+
 ## Promotion gates and acceptance
 
 Recommended gates, not an agreed governance model.
@@ -856,10 +884,10 @@ Recommended gates, not an agreed governance model.
 | Item ID | Related IDs | Gap or risk | Owner | Status |
 | --- | --- | --- | --- | --- |
 | NW-OPEN-001 | NW-REQ-002–003, NW-D2, D4 | Access, retention, targets and register entry not agreed | Network, security and architecture owners | Open |
-| NW-OPEN-002 | NW-D1, D5 | No deployment component or policy coverage | Engineering owner | Open |
+| NW-OPEN-002 | NW-D1, D5 | VNet flow-log component exists. Dedicated diagnostic policies and live proof remain open | Engineering owner | Open |
 | NW-OPEN-003 | NW-T1–T7, NW-D5 | No threat model, risk acceptance or storage exception decision. Private-only storage writes untested | Security owner | Open |
 | NW-OPEN-004 | NW-REQ-006, NW-D6 | NSG flow log inventory and migration due before 30 September 2027 | Network owner | Open |
-| NW-OPEN-005 | NW-REQ-004 | No agreed paths, thresholds or runbook | Operations owner | Open |
+| NW-OPEN-005 | NW-REQ-004 | Flow-log procedure exists. Agreed paths, thresholds and live rehearsal remain open | Operations owner | Open |
 | NW-OPEN-006 | NW-REQ-002, NW-T4 | No supported missing-data alert known for flow logs without traffic analytics | Operations owner | Open |
 
 ## Related artefacts and sources

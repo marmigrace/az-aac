@@ -1,0 +1,18 @@
+flowchart TB
+  client["External: approved database clients"]
+  admin["External: privileged operators"]
+  subgraph host["Recommended: private VM boundary"]
+    engine["SQL Server or Oracle engine"]
+    disks["Persistent data and log disks"]
+    engine -->|"Database data and log writes"| disks
+  end
+  backup["External: separately protected backup destination"]
+  keys["External: protected keys and identity"]
+  logs["External: approved monitoring"]
+  standby["Optional: separately designed engine standby"]
+  client -->|"Authorised encrypted listener"| engine
+  admin -->|"Controlled host and engine administration"| engine
+  engine -->|"Database-aware backup"| backup
+  engine -->|"Approved key and identity access"| keys
+  engine -->|"Audit and health signals"| logs
+  engine -.->|"Engine-supported replication"| standby

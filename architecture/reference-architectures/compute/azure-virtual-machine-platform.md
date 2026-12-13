@@ -132,7 +132,7 @@ presence does not prove enforcement.
 | VM-SRC-001 | [Programme](../../../COVERAGE.md) and task request | Programme agreed 2026-12-08; request is not a versioned requirements record. |
 | VM-SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository files read 2026-12-08. GR-001 applies to workload and shared network paths. |
 | VM-SRC-003 | [Azure VMs overview](https://learn.microsoft.com/en-us/azure/virtual-machines/overview) | Read 2026-12-08: customer maintenance, temporary storage, Trusted Launch, licences. No independent verifier review. |
-| VM-SRC-004 | [Compute patterns](../../patterns/compute/README.md), [ADR catalogue](../../standards/decisions/README.md), [landing zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md) | Repository context read 2026-12-08; revisions unrecorded. |
+| VM-SRC-004 | [Compute patterns](../../patterns/compute/README.md), [ADR catalogue](../../standards/decisions/README.md), [landing-zone root](../../../infra/terraform/environments/reference-landing-zone/README.md) | Repository context read 2026-12-08; revisions unrecorded. |
 | VM-SRC-005 to 006 | Disk encryption and default outbound access ([sources](#related-artefacts-and-sources)) | Evidence review 2026-12-08. |
 | VM-SRC-007 to 019 | Migration, sizes, placement, maintenance, billing, deletion, patching and access ([sources](#related-artefacts-and-sources)) | Read during authoring 2026-12-08. No independent verifier review. |
 
@@ -147,7 +147,7 @@ presence does not prove enforcement.
 | Record | Version, provenance and source of truth | Related IDs and owner action |
 | --- | --- | --- |
 | VM-REQ-001–005, VM-DEC-001–005 | This design v0.1; VM-SRC-001–019; enterprise source of truth and decision authority unverified. | Compute owner to agree criteria and review consequential choices. |
-| Pattern, component and deployment | VM-SRC-004. The [private VM profile](#deployment-and-guardrails) covers one Ubuntu guest. The landing zone remains a scaffold. | VM-REQ-001–005. Engineering must verify the deployed revision and record live tests. |
+| Pattern, component and deployment | VM-SRC-004. The [private VM profile](#deployment-and-guardrails) covers one Ubuntu guest. The landing zone provides a runnable base network. Its optional inspection candidate remains policy-blocked. Service composition and effective paths need separate verification. | VM-REQ-001–005. Engineering must verify the deployed revision and record live tests. |
 | Guardrails, controls and evidence | VM-SRC-002, working-tree revision unrecorded; [control inventory](../../../infra/policy-as-code/README.md). | VM-REQ-002, 004–005; policy owner to verify resource-specific coverage, tests and assignment. |
 
 ## Platform architecture
@@ -271,7 +271,7 @@ can still reach its required endpoints, including OS updates.
 
 | Area | Interface and responsibility | Evidence or gap |
 | --- | --- | --- |
-| Landing zone | Landing zone owner supplies placement, policy scope and shared services. Compute owner specifies requirements. | [Scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md) only; baseline unknown. |
+| Landing zone | Landing zone owner supplies placement, policy scope and shared services. Compute owner specifies requirements. | [Network root](../../../infra/terraform/environments/reference-landing-zone/README.md) only; baseline unknown. |
 | Identity | Identity owner supplies grants and lifecycle. Compute owner limits administration. Consumer owns workload grants. | [Identity platform design](../security/platform-identity-access.md); unimplemented dependency for this design. |
 | Networking | Network owner supplies segmentation, DNS, ingress and egress. Consumer supplies flows. | [Hub-spoke platform design](../networking/hub-spoke-platform.md), [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) Recommended; actual topology and enforcement unknown. |
 | Governance | Governance owner agrees policy, tag values and exceptions. Engineering implements controls. | GR-001–003; assignment and exceptions unknown. |
@@ -458,7 +458,7 @@ To offboard a VM:
 The offline example covers a single VM. Networking and identity remain external.
 Cross-domain composition belongs in the
 [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md),
-currently a scaffold. Modules must be flat and independent.
+a runnable base network with a separate policy-blocked inspection candidate. Modules must be flat and independent.
 
 | Requirement IDs | Pattern and component | Root, inputs and version | Validation, state and owner |
 | --- | --- | --- | --- |
@@ -474,6 +474,26 @@ currently a scaffold. Modules must be flat and independent.
 The [offline checks](../../../docs/architecture/compute-recovery/validation.md) cover the VM profile. The VNet control checks only part of the network dependency.
 The [control inventory](../../../infra/policy-as-code/README.md) provides no evidence of live assignment or enforcement for this design.
 Engineering and policy owners must establish lifecycle coverage and record commands, dates, results and tested revisions.
+
+## Current guardrail applicability
+
+GR-004–012 apply to the service scope below, including its external dependencies.
+Trace VM-REQ-001–005 through the [virtual-machines standard](../../standards/virtual-machines.md) and the scoped operating assets identified above.
+The rows identify required outcomes, not completed tests or new policy enforcement.
+Use the [coverage register](../../standards/all-resources/coverage.yaml) to identify partial automated checks.
+The service owner must retain dated evidence for each applicable outcome. No blanket exemption is assumed.
+
+| Guardrail | Service outcome and trace | Evidence still required and owner |
+| --- | --- | --- |
+| [GR-004 Identity and authentication](../../standards/all-resources/GR-004-identity-and-authentication.md) | Verify workload identity and guest-administrator sign-in separately. VM-REQ-001–005. | Allowed and denied identity tests. Identity and service owners. |
+| [GR-005 Least privilege](../../standards/all-resources/GR-005-least-privilege.md) | Scope VM, network and recovery grants to their own resources. VM-REQ-001–005. | Effective grants and denied cross-scope actions. Identity and security owners. |
+| [GR-006 Secrets and keys](../../standards/all-resources/GR-006-secrets-and-keys.md) | Protect bootstrap keys and disk-key recovery dependencies. VM-REQ-001–005. | Secret exposure, rotation and recovery checks. Security and credential owners. |
+| [GR-007 Security logs](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Verify guest, administrative and boot signals and alert receipt. VM-REQ-001–005. | Event arrival, alert receipt and retention checks. Operations and security owners. |
+| [GR-008 Recovery](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Recover durable state outside the disposable OS disk and rehearse replacement. VM-REQ-001–005. | Measured restore or reconciliation results. Service and recovery owners. |
+| [GR-009 Secure configuration](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Verify image provenance, supported SKU and guest patching. VM-REQ-001–005. | Supported configuration and vulnerability review. Engineering and service owners. |
+| [GR-010 Approved locations](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Approve disk, diagnostic, replica and backup locations. VM-REQ-001–005. | Approved location and data-flow record. Data and service owners. |
+| [GR-011 Release integrity](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Review pinned image, replacement plan and exact change revision. VM-REQ-001–005. | Reviewed revision, preview and rollback or forward-recovery evidence. Release and service owners. |
+| [GR-012 Drift and evidence](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Read back host encryption, NIC paths, identity and patch drift. VM-REQ-001–005. | Readback comparison and disposition of stale evidence. Operations and governance owners. |
 
 ## Promotion gates and acceptance
 

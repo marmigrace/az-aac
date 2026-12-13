@@ -84,7 +84,7 @@ These design needs come from the request and repository guidance. They are not a
 | SS-SRC-001 | [Programme](../../../COVERAGE.md) and task request | Programme agreed 2026-12-08. The request is not a versioned requirements record. |
 | SS-SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository files read 2026-12-08. |
 | SS-SRC-003 | [Scale sets overview](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/overview) | Checked during authoring 2026-12-08 for scalable VM groups and orchestration mode chosen at creation. No independent verifier review. |
-| SS-SRC-004 | [Compute patterns](../../patterns/compute/README.md), [ADR catalogue](../../standards/decisions/README.md), [landing zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md) | Repository context read 2026-12-08. Revisions unrecorded. |
+| SS-SRC-004 | [Compute patterns](../../patterns/compute/README.md), [ADR catalogue](../../standards/decisions/README.md), [landing-zone root](../../../infra/terraform/environments/reference-landing-zone/README.md) | Repository context read 2026-12-08. Revisions unrecorded. |
 | SS-SRC-005 | [Orchestration modes](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-orchestration-modes) | Checked 2026-12-08: Microsoft recommends Flexible, the mode cannot be changed after creation, and the feature limits of each mode. |
 | SS-SRC-006 | [Automatic OS image upgrades](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-automatic-upgrade) | Evidence review 2026-12-08: Flexible support is preview, and upgrades overwrite provisioning data. |
 | SS-SRC-007 | [Azure Disk Encryption overview](https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-overview) | Evidence review 2026-12-08: retirement on 15 September 2028. |
@@ -102,7 +102,7 @@ These design needs come from the request and repository guidance. They are not a
 | Record | Version, provenance and source of truth | Related IDs and owner action |
 | --- | --- | --- |
 | SS-REQ-001–005, SS-DEC-001–007 | This design v0.1 and SS-SRC-001–022. Enterprise source of truth and decision authority unverified. | Compute owner to agree criteria and review consequential choices. |
-| Pattern, component and deployment | SS-SRC-004. The [Flexible profile](#deployment-and-guardrails) covers stateless workers. The landing zone remains a scaffold. | SS-REQ-001–005. Engineering must verify versions, state and live test results. |
+| Pattern, component and deployment | SS-SRC-004. The [Flexible profile](#deployment-and-guardrails) covers stateless workers. The landing zone provides a runnable base network. Its optional inspection candidate remains policy-blocked. Service composition and effective paths need separate verification. | SS-REQ-001–005. Engineering must verify versions, state and live test results. |
 | Guardrails, controls and evidence | SS-SRC-002, working-tree revision unrecorded, and the [control inventory](../../../infra/policy-as-code/README.md). | SS-REQ-003, 005. Policy owner to verify resource-specific scope, tests and assignment. |
 
 No shared machine-readable traceability model or canonical cross-artefact evidence record was identified. The repository owner must confirm provenance and tested revision. A link is not deployment evidence.
@@ -180,7 +180,7 @@ validation remain open.
 
 | Area | Interface and responsibility | Evidence or gap |
 | --- | --- | --- |
-| Landing zone | Placement, quotas, policy scope and shared services are supplied externally. Compute specifies group needs. | [Scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md) only. Baseline unknown. |
+| Landing zone | Placement, quotas, policy scope and shared services are supplied externally. Compute specifies group needs. | [Network root](../../../infra/terraform/environments/reference-landing-zone/README.md) only. Baseline unknown. |
 | Identity | The identity owner supplies grants. Compute limits management and instance access. The consumer owns workload permissions. | [Identity platform design](../security/platform-identity-access.md). Unimplemented dependency for this design. |
 | Networking | The network owner supplies segmentation, DNS and permitted flows. The consumer defines traffic and health dependencies. | [Hub-spoke platform design](../networking/hub-spoke-platform.md), [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) Recommended. No actual topology evidenced. |
 | Governance | The governance owner agrees policy, tagging and exceptions. Engineering implements lifecycle controls. | GR-001–003. Assignments and exception authority unknown. |
@@ -356,7 +356,7 @@ This is a platform view of the Azure Well-Architected Framework (WAF), not a cer
 
 ## Deployment and guardrails
 
-The offline example covers Flexible workers only. Cross-domain composition belongs in the [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md), currently a scaffold only. Modules must be flat and independent.
+The offline example covers Flexible workers only. Cross-domain composition belongs in the [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md), a runnable base network with a separate policy-blocked inspection candidate. Modules must be flat and independent.
 
 | Requirement IDs | Pattern and component | Root, inputs and version | Validation, state and owner |
 | --- | --- | --- | --- |
@@ -371,6 +371,26 @@ The offline example covers Flexible workers only. Cross-domain composition belon
 The virtual network [GR-001 control](../../standards/all-resources/coverage.yaml) partly covers the subnet that a scale set uses. It checks network security group (NSG) association and disabled default outbound access, for `azapi` subnets and inline virtual network subnets. It does not cover NSG rules, routes, flows, reachability, `azurerm` subnets or `azapi_resource_action`. Checkov can pass a plan with one unknown inline subnet, while OPA fails it.
 
 Other [existing controls](../../../infra/policy-as-code/README.md) target other services and are not evidence of scale-set coverage. The [offline checks](../../../docs/architecture/compute-recovery/validation.md) leave live assignment and enforcement unverified. Engineering and policy owners must establish lifecycle coverage and record commands, dates, results and tested revisions.
+
+## Current guardrail applicability
+
+GR-004–012 apply to the service scope below, including its external dependencies.
+Trace SS-REQ-001–005 through the [vm-scale-sets standard](../../standards/vm-scale-sets.md) and the scoped operating assets identified above.
+The rows identify required outcomes, not completed tests or new policy enforcement.
+Use the [coverage register](../../standards/all-resources/coverage.yaml) to identify partial automated checks.
+The service owner must retain dated evidence for each applicable outcome. No blanket exemption is assumed.
+
+| Guardrail | Service outcome and trace | Evidence still required and owner |
+| --- | --- | --- |
+| [GR-004 Identity and authentication](../../standards/all-resources/GR-004-identity-and-authentication.md) | Verify user-assigned workload identity and guest access. SS-REQ-001–005. | Allowed and denied identity tests. Identity and service owners. |
+| [GR-005 Least privilege](../../standards/all-resources/GR-005-least-privilege.md) | Separate group capacity, instance administration and data authority. SS-REQ-001–005. | Effective grants and denied cross-scope actions. Identity and security owners. |
+| [GR-006 Secrets and keys](../../standards/all-resources/GR-006-secrets-and-keys.md) | Protect bootstrap keys and image supply-chain secrets. SS-REQ-001–005. | Secret exposure, rotation and recovery checks. Security and credential owners. |
+| [GR-007 Security logs](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Verify application health, scale events and guest alerts. SS-REQ-001–005. | Event arrival, alert receipt and retention checks. Operations and security owners. |
+| [GR-008 Recovery](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Test draining, instance replacement and independent durable-state recovery. SS-REQ-001–005. | Measured restore or reconciliation results. Service and recovery owners. |
+| [GR-009 Secure configuration](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Verify image, extension and orchestration compatibility before rollout. SS-REQ-001–005. | Supported configuration and vulnerability review. Engineering and service owners. |
+| [GR-010 Approved locations](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Approve image, disk, log and recovery locations. SS-REQ-001–005. | Approved location and data-flow record. Data and service owners. |
+| [GR-011 Release integrity](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Review exact image revision and staged manual rollout. SS-REQ-001–005. | Reviewed revision, preview and rollback or forward-recovery evidence. Release and service owners. |
+| [GR-012 Drift and evidence](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Detect capacity, health, identity and instance-model drift. SS-REQ-001–005. | Readback comparison and disposition of stale evidence. Operations and governance owners. |
 
 ## Promotion gates and acceptance
 

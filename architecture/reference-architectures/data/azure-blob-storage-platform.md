@@ -362,6 +362,21 @@ The pattern lists
 | Exceptions and deprecation | Record scope, risk, compensating controls, approver, review/expiry; recommend notice and retirement process. | Risk owner accepts explicitly; consumer plans migration. | No exceptions, approval or schedule evidenced. |
 | Offboarding | Revoke access and retire resources only after authorised retention/disposal and dependency review. | Data owner confirms export, retention, deletion and recovery obligations. | Procedure and evidence unverified. |
 
+### Current guardrail applicability
+
+Use the [coverage register](../../standards/all-resources/coverage.yaml) for current controls and gaps.
+The earlier GR-001 to GR-003 rows describe only part of the baseline.
+
+| Guardrails | Service scope and verification owner |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md), [GR-005](../../standards/all-resources/GR-005-least-privilege.md), [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Security and identity owners verify caller identity, inherited data grants and account-key custody. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md), [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md), [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Operations and data owners verify security logs, overwrite recovery and retained object copies. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md), [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md), [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Engineering and operations verify storage settings, authorised changes and account drift. |
+
+These obligations do not prove automated coverage or live enforcement.
+Record unsupported service-plane controls and compensating measures before adoption.
+No non-applicability decision or exception is approved here.
+
 ## Deployment and guardrails
 
 The [Terraform root](../../../infra/terraform/examples/blob-storage/main.tf) calls
@@ -384,7 +399,8 @@ describes partial checks on AzureRM resources.
 | Guardrail | [Checkov](../../../infra/policy-as-code/checkov/blob-storage/checks/) and [Open Policy Agent](../../../infra/policy-as-code/opa/blob-storage/) | Remaining gap |
 | --- | --- | --- |
 | GR-001 | Public network access disabled | Endpoint approval, DNS, bypass and reachability |
-| GR-002 | Secure transfer and minimum TLS version | Data roles, Shared Key, anonymous access and encryption keys |
+| GR-002 | Secure transfer and minimum TLS version | Effective data roles and encryption keys |
+| GR-004 | [Partial account checks](../../../infra/policy-as-code/BlobStorage.md) require Shared Key and anonymous read disabled | Effective grants, delegated tokens, container behaviour and live assignment |
 | GR-003 | Required account and Blob private endpoint tags | Approved values and allocation |
 
 The [lock check](../../../infra/policy-as-code/opa/blob-storage/BLOB_STD_006.rego)

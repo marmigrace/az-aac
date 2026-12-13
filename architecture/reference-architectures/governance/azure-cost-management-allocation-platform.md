@@ -124,7 +124,7 @@ enterprise requirements. Acceptance criteria and authority require agreement.
 | Source ID | Source and provenance | Status |
 | --- | --- | --- |
 | COST-SRC-001 | [Programme](../../../COVERAGE.md) and task request | Repository programme agreed for delivery 2026-12-08. This is not your organisation's approval. The request is not a versioned requirements record. |
-| COST-SRC-002 | [Governance patterns](../../patterns/governance/README.md) | Planned module paths. No governance pattern. |
+| COST-SRC-002 | [Governance patterns](../../patterns/governance/README.md) | Operating cost-allocation pattern exists. No Terraform export component. |
 | COST-SRC-003 | [Guardrails GR-001, GR-002 and GR-003](../../standards/all-resources/) | Repository requirements. Applicability depends on selected resources and paths. |
 | COST-SRC-004 | [Cost Management and Billing overview](https://learn.microsoft.com/en-us/azure/cost-management-billing/cost-management-billing-overview) | Checked during authoring on 2026-12-08 for billing scopes, budgets, alerts, exports and the effect of moving a subscription. No independent verifier review. |
 | COST-SRC-005 | [Allocate costs](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/allocate-costs) | Checked 2026-12-08 for allocation rule eligibility, limits and invoice matching. |
@@ -150,7 +150,7 @@ All requirements map to the pattern and deployment gaps below.
 | Record | Version, provenance and source of truth | Related IDs and owner action |
 | --- | --- | --- |
 | COST-REQ-001–005 and COST-DEC-001–005 | This design v0.1. Enterprise authority and canonical record unverified. | Platform and finance owners to agree criteria and decision rights. |
-| Pattern and component | COST-SRC-002. Planned cost-management-export path, no pattern. | All requirements. Engineering to identify implementation and version. |
+| Pattern and component | COST-SRC-002. The cost allocation pattern and procedure exist. A Terraform export component remains unimplemented. | All requirements. Engineering to identify implementation and version. |
 | GR-001–003 and controls | COST-SRC-003 and [control inventory](../../../infra/policy-as-code/README.md). Working-tree revision unverified. | COST-REQ-002, COST-REQ-003 and COST-REQ-005. Policy owner to assess coverage. |
 | Deployment, tests and evidence | No cost platform deployment root, tested revision or results identified. | All requirements. Engineering and operations to supply evidence. |
 
@@ -463,13 +463,11 @@ covers a shared log destination.
 
 ## Pattern selection
 
-The [governance pattern catalogue](../../patterns/governance/README.md) has no
-documented or deployable patterns. The
-[pattern catalogue](../../pattern-catalogue.md#governance-costmanagement-standard)
-lists `governance-costmanagement-standard` as planned, with no pattern document.
-COST-REQ-001–005 have no selected golden component. The cost-management-export
-module is planned in COST-SRC-002. Engineering must define scope, inputs, tests
-and compatibility before use.
+The [cost allocation pattern](../../patterns/governance/costmanagement-standard.md) and
+[operating procedure](../../runbooks/cost-management-operations.md) cover one cost export and reconciliation cycle.
+Apply the [Cost Management standard](../../standards/cost-management.md) to COST-REQ-001–005 and COST-DEC-001–005.
+This is an operating design. It supplies no Terraform export component or live reconciliation result.
+The finance owner must agree allocation rules, reporting periods and tolerances before relying on the output.
 
 ## Well-Architected Framework and evidence
 
@@ -485,7 +483,7 @@ is a framework reference. It was opened and checked 2026-12-08.
 | Reliability | COST-REQ-004, COST-DEC-004 | Recovery and reconciliation reduce reporting gaps. Export reruns are untested and recovery objectives are unverified. |
 | Security | COST-REQ-003, COST-DEC-003 | Restricted cost access improves confidentiality but can impede consumer reporting. Access tests missing. |
 | Cost Optimization | COST-REQ-002, COST-REQ-005, COST-DEC-002, COST-DEC-005 | Allocation and budgets aid review but add processing and operating costs. No estimate or allocation agreement. |
-| Operational Excellence | COST-REQ-001, COST-REQ-004, COST-DEC-001, COST-DEC-004 | Clear alert and reconciliation ownership reduces ambiguity. Runbooks and responders missing. |
+| Operational Excellence | COST-REQ-001, COST-REQ-004, COST-DEC-001, COST-DEC-004 | Clear alert and reconciliation ownership reduces ambiguity. Use the cost operating procedure. Responders and rehearsal remain unverified. |
 | Performance Efficiency | COST-REQ-005, COST-DEC-005 | Reporting cadence and volume affect freshness and processing. Limits and measurements missing. |
 
 The platform's own spend depends on these choices. Prices are unverified.
@@ -498,15 +496,15 @@ The platform's own spend depends on these choices. Prices are unverified.
 - Downstream processing and reporting tools.
 - Reconciliation effort.
 
-No Cost Management resource standard is written yet
-([standards index](../../standards/README.md)).
+The [Cost Management standard](../../standards/cost-management.md) defines the service requirements.
+The operating procedure maps those requirements to manual checks. No financial reconciliation has been demonstrated here.
 
 ## Operating model and consumer lifecycle
 
 | Activity | Recommended platform responsibility | Consumer or dependency responsibility, and gap |
 | --- | --- | --- |
 | Onboarding | Follow [Start here](#start-here). Establish eligible scopes, access, reporting and alert interfaces, and test delivery. | Billing and finance owners approve access and rules. Consumers provide tags and responders. Agreement missing. |
-| Operations | Monitor export and alert failures, capacity, access and costs. Escalate incidents. | Finance reconciles. Consumers investigate spend and maintain tags. Cadence, tolerances and runbooks missing. |
+| Operations | Monitor export and alert failures, capacity, access and costs. Escalate incidents. | Finance reconciles. Consumers investigate spend and maintain tags. Agree cadence and tolerances, then rehearse the linked operating procedure. |
 | Change and recovery | Version configuration and rules, assess historical and downstream impact, and test staged change and rollback. Keep prior rules and configuration. Export history first, as below. | Finance validates reporting periods and reconciliation. Operations exercises recovery. Reports already consumed may need correction, not simple rollback. |
 | Exceptions and deprecation | Track missing tags, compensating allocation and expiry. Communicate retirement and replacement. | Finance or risk owner approves exceptions. Consumers migrate. Authority and notice period missing. |
 | Offboarding | Revoke authorised access, retire configuration, and keep or dispose of records only as agreed. | Finance and records owners authorise final reconciliation, retention and handover. Evidence missing. |
@@ -545,14 +543,11 @@ Recovery facts for exports (COST-SRC-010):
 
 ## Deployment and guardrails
 
-No runnable governance root was identified. The
-[landing-zone root](../../../infra/terraform/environments/reference-landing-zone/README.md)
-is a scaffold, not deployable. COST-SRC-002 lists a planned flat
-`cost-management-export` module. It is not an entrypoint. Cross-domain
-composition belongs in the landing zone. Provider versions, inputs, state and
-backend ownership, dependency ordering and migration are unverified. The
-engineering owner must define and test them. COST-REQ-001–005 all depend on this
-gap.
+The [cost allocation pattern](../../patterns/governance/costmanagement-standard.md) is an operating design without a Terraform export module.
+The [procedure](../../runbooks/cost-management-operations.md) covers export validation and reconciliation, not a completed financial service.
+The [landing-zone root](../../../infra/terraform/environments/reference-landing-zone/README.md) provides a runnable base network.
+Its optional inspection candidate remains policy-blocked. It does not compose Cost Management exports.
+Engineering must agree export scope, state ownership, permissions and dependencies before adding automation.
 
 **No automated control covers this platform or its financial data.** Check each
 guardrail by hand.
@@ -597,6 +592,28 @@ no assignment is verified. Custom evaluation is unverified in Azure. No control
 tests were run for this document, so revision, command, date and result evidence
 are missing. Engineering owns shift-left controls and tests. The policy owner
 owns definition and assignment evidence.
+
+## Current guardrail applicability
+
+COST-REQ-001 and COST-DEC-001 inherit COST-STD-004 for delivery and freshness. COST-REQ-003 and COST-DEC-003 inherit COST-STD-001–003 for paths, access and encryption. COST-REQ-004 inherits COST-STD-005–006 for retained history and alert delivery.
+
+GR-004–012 apply to the service scope below, including its external dependencies.
+Trace COST-REQ-001–005 through the [cost-management standard](../../standards/cost-management.md) and the scoped operating assets identified above.
+The rows identify required outcomes, not completed tests or new policy enforcement.
+Use the [coverage register](../../standards/all-resources/coverage.yaml) to identify partial automated checks.
+The service owner must retain dated evidence for each applicable outcome. No blanket exemption is assumed.
+
+| Guardrail | Service outcome and trace | Evidence still required and owner |
+| --- | --- | --- |
+| [GR-004 Identity and authentication](../../standards/all-resources/GR-004-identity-and-authentication.md) | Finance approves export readers and destinations. COST-REQ-001–005. | Allowed and denied identity tests. Identity and service owners. |
+| [GR-005 Least privilege](../../standards/all-resources/GR-005-least-privilege.md) | Separate billing, export-creation and stored-data access. COST-REQ-001–005. | Effective grants and denied cross-scope actions. Identity and security owners. |
+| [GR-006 Secrets and keys](../../standards/all-resources/GR-006-secrets-and-keys.md) | Protect export credentials and downstream secrets. COST-REQ-001–005. | Secret exposure, rotation and recovery checks. Security and credential owners. |
+| [GR-007 Security logs](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Record export changes, failed delivery and reconciliation actions. COST-REQ-001–005. | Event arrival, alert receipt and retention checks. Operations and security owners. |
+| [GR-008 Recovery](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Retain independent reconciled snapshots and rehearse history recovery. COST-REQ-001–005. | Measured restore or reconciliation results. Service and recovery owners. |
+| [GR-009 Secure configuration](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Review export schema and downstream parser compatibility. COST-REQ-001–005. | Supported configuration and vulnerability review. Engineering and service owners. |
+| [GR-010 Approved locations](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Approve locations for cost exports, processing and retained history. COST-REQ-001–005. | Approved location and data-flow record. Data and service owners. |
+| [GR-011 Release integrity](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Review allocation rules, manifests and the exact reporting revision. COST-REQ-001–005. | Reviewed revision, preview and rollback or forward-recovery evidence. Release and service owners. |
+| [GR-012 Drift and evidence](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Detect missing partitions, stale exports and unauthorised rule changes. COST-REQ-001–005. | Readback comparison and disposition of stale evidence. Operations and governance owners. |
 
 ## Promotion gates and acceptance
 

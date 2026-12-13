@@ -376,11 +376,11 @@ Agent Service keeps state. Choose where
 | [Customer-managed keys](https://learn.microsoft.com/azure/foundry/agents/faq) | Not supported | Supported |
 
 Pick standard setup when you need to own the data, change retention or use your
-own keys. You then pay for, secure and recover those resources. It needs a
-Cosmos DB total throughput limit of
-[at least 3000 RU/s](https://learn.microsoft.com/azure/foundry/agents/concepts/standard-agent-setup)
-(request units per second). For multiple projects, multiply this by the number of
-projects. Backup, recovery, file retention and offboarding of
+own keys. You then pay for, secure and recover those resources. The [standard setup page](https://learn.microsoft.com/azure/foundry/agents/concepts/standard-agent-setup) has conflicting capacity descriptions.
+It states at least 3000 RU/s, then five baseline containers requiring 1000 RU/s each, and elsewhere describes three Cosmos DB containers.
+RU/s means request units per second. Classic, current and hosted state layouts differ.
+Before sizing or budgeting, verify the selected template, schema, generated containers and multi-project capacity with current authoritative guidance.
+Do not substitute a 5000 RU/s floor or multiply a published floor without that verification. Backup, recovery, file retention and offboarding of
 agent state are not designed. Do not offer the agent variant until they are
 (FND-OPEN-008).
 
@@ -467,9 +467,10 @@ Foundry Models apply
 [default safety policies](https://learn.microsoft.com/azure/foundry/guardrails/default-safety-policies)
 to all models except transcription models. Document attack detection is off by
 default. Approval requirements vary by control. Decide who may create, assign
-and change guardrails. An
-[agent's guardrail overrides the model's guardrail](https://learn.microsoft.com/azure/foundry/guardrails/how-to-create-guardrails),
-so control agent changes too. A caller can also name a custom guardrail for one
+and change guardrails. [Guardrail precedence depends on agent type](https://learn.microsoft.com/azure/foundry/guardrails/how-to-create-guardrails).
+For prompt agents without the Microsoft Copilot harness, the agent guardrail overrides the model guardrail.
+For hosted agents, the agent guardrail applies at the agent boundary. The model deployment guardrail still applies to its model calls.
+Verify composition for the selected agent and harness. Control agent changes too. A caller can also name a custom guardrail for one
 request with the `x-policy-id` header. It overrides the deployment's guardrail
 for that call. This is not available for image input, where the default
 guardrail is used. How to stop or restrict this override is not designed
@@ -638,6 +639,17 @@ The [offline checks](../../../docs/architecture/connectivity-desktop-ai/validati
 cover planned public access and policy structure. Policy owners must verify
 the Azure Policy alias, assignment and enforcement in the approved environment.
 Terraform checks the supplied tag values. Cost allocation still needs evidence.
+
+### Current guardrail applicability
+
+Apply the current [guardrail coverage register](../../standards/all-resources/coverage.yaml) alongside the original GR-001 to GR-003 mappings.
+Configuration checks do not prove assignment, effective access or operational outcomes.
+
+| Requirement and threat | Current guardrail and standard | Evidence still required |
+| --- | --- | --- |
+| FND-REQ-003, FND-T01 | [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md), FND-STD-004 | [GR-004 definition](../../../infra/policy-as-code/azure-policy/microsoft-foundry/GR-004-microsoft-foundry-local-auth.json), matching Checkov and OPA check disableLocalAuth for AIServices accounts only. Audit effect, aliases and assignment remain unverified. Prove key rejection after propagation and effective grants separately. |
+| FND-REQ-002/003, FND-T01/02/03 | [GR-005](../../standards/all-resources/GR-005-least-privilege.md), [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md), [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) and [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md), FND-STD-002–005/008/009 | Verify narrow caller roles, protected state, content-bearing logs, tool destinations and approved processing. FormRecognizer and other kinds are outside this GR-004 match. |
+| FND-REQ-005/006, FND-T04 | [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md), [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md), [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) and [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md), FND-STD-007/010/011 | Verify supported models, state recovery, exact approved changes and drift. Agent state and request-override adoption blocks remain open. |
 
 ## Promotion gates and acceptance
 

@@ -519,6 +519,17 @@ cover planned public access and policy structure. Policy owners must verify
 the Azure Policy alias, assignment and enforcement in the approved environment.
 Terraform checks the supplied tag values. Cost allocation still needs evidence.
 
+### Current guardrail applicability
+
+Apply the current [guardrail coverage register](../../standards/all-resources/coverage.yaml) alongside the original GR-001 to GR-003 mappings.
+Configuration checks do not prove assignment, effective access or operational outcomes.
+
+| Requirement and threat | Current guardrail and standard | Evidence still required |
+| --- | --- | --- |
+| SEA-REQ-003, SEA-T01 | [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md), SEA-STD-004 | [GR-004 definition](../../../infra/policy-as-code/azure-policy/ai-search/GR-004-ai-search-local-auth.json), matching Checkov and OPA check disableLocalAuth. Effect is Audit. Aliases, assignment and enforcement are unverified. Prove key rejection and approved Entra access separately. |
+| SEA-REQ-003/005 | [GR-005](../../standards/all-resources/GR-005-least-privilege.md), [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md), [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md) and [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md), SEA-STD-003/005/008/009 | Verify index/document grants, log contents, source locations and timed rebuild. No document-permission proof follows from the auth flag. |
+| SEA-REQ-001/006 | [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md), [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) and [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md), SEA-STD-010–013 | Check supported API, approved changes and drift. [Source review](../../../docs/architecture/connectivity-desktop-ai/evidence-review.md) is bounded to the offline profile. |
+
 ## Promotion gates and acceptance
 
 Recommended gates require repository owner agreement. All remain open.
@@ -553,7 +564,7 @@ revision is unrecorded.
 | SEA-OPEN-002 | 001–003, DEC-001–002, DEC-004 | Verify required classic search and agentic retrieval features, including preview status, by region and version. Review networking, identity, quotas, privacy and residency with primary sources and evidence-verifier | Platform and evidence verifier | [Source review](../../../docs/architecture/connectivity-desktop-ai/evidence-review.md) covers the offline variant. Confirm regional support. Open |
 | SEA-OPEN-003 | 002–004, T01–T03 | Threat model, source trust, control implementation, tests and risk acceptance | Security, data, engineering and policy owners | Assessment and test evidence TBD. Open |
 | SEA-OPEN-004 | 005–006, DEC-003–004 | Agree freshness, source of truth, capacity, recovery (including regional loss), cost and deployment/state ownership | Service, data and engineering owners | [Runbook](../../runbooks/ai-search.md) available. Owner agreement and exercises outstanding. Open |
-| SEA-OPEN-005 | All | Produce and inspect diagram. Review sources, links and traceability revision | Architecture owner | Editable and rendered views and review TBD. Open |
+| SEA-OPEN-005 | All | Inspect existing logical and deployment views. Review sources, links and traceability revision | Architecture owner | Editable and rendered artefacts exist above. Semantic and rendered visual inspection remain pending. See the [bounded offline checkpoint](../../../docs/architecture/connectivity-desktop-ai/validation.md). Open |
 
 ## Related artefacts and sources
 

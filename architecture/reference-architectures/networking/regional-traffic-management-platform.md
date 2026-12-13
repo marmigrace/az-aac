@@ -331,7 +331,7 @@ With Load Balancer, TLS passes through. The backend team owns certificates.
 | Outbound ports | SNAT ports can run out, on the gateway to backends and on load-balanced outbound traffic. Size and alert for it. |
 | Zone loss | Deploy zone redundant where the region supports it. Test it. |
 | Region loss | Both designs are regional. Cross-region failover is outside this design and is a gap. |
-| Rebuild | No rebuild runbook or recovery target exists. Include certificates, identity, WAF policy and DNS records. |
+| Rebuild | A candidate runbook exists. Recovery targets and rehearsal results remain missing. Include certificates, identity, WAF policy and DNS records. |
 
 #### Logs and alerts
 
@@ -404,10 +404,13 @@ described in
 
 ## Pattern, deployment and guardrail gaps
 
-The [pattern catalogue](../../pattern-catalogue.md) lists
-`networking-loadbalancing-regional` as planned. No regional gateway or load
-balancer pattern, runnable entrypoint, state owner, version or test evidence
-exists. No Application Gateway or Load Balancer resource standard exists.
+[Profile](../../patterns/networking/loadbalancing-regional.md), [standard](../../standards/regional-traffic-management.md), [module](../../../infra/terraform/modules/networking/regional-traffic-management/README.md), [example](../../../infra/terraform/examples/regional-traffic-management/README.md) and [runbook](../../runbooks/regional-traffic-management-operations.md) exist.
+
+The delivered profile creates an internal Standard Load Balancer for TCP 443, with a backend pool, TCP probe and rule.
+Network owners supply backend membership, rules and routes. Application Gateway and web application firewall variants remain outside this module.
+
+[Named mock assertions](../../../infra/terraform/modules/networking/regional-traffic-management/tests/baseline.tftest.hcl) inspect planned settings.
+They do not prove Azure paths, effective permissions, recovery or operational acceptance.
 
 The [VNet pattern](../../patterns/networking/virtual-network.md) is a buildable
 network dependency. The [module](../../../infra/terraform/modules/networking/virtual-network/main.tf)
@@ -431,6 +434,27 @@ covered neither service. Keep cross-domain composition in that root.
 
 No check, live assignment or enforcement is implied.
 
+## Current guardrail applicability
+
+Use the [coverage register](../../standards/all-resources/coverage.yaml) for scoped automation and remaining gaps.
+The earlier GR-001–003 table does not replace the complete baseline.
+The [service standard](../../standards/regional-traffic-management.md), [profile](../../patterns/networking/loadbalancing-regional.md) and [runbook](../../runbooks/regional-traffic-management-operations.md) supply these evidence routes.
+These are applicable design responses, not completed acceptance. Record workload-specific exclusions and reasons before release.
+
+| Guardrail | Service evidence route | Owner check and remaining boundary |
+| --- | --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) | RT-STD-005 | Identity owner tests authorised and denied callers. A configured identity does not prove effective access. |
+| [GR-005](../../standards/all-resources/GR-005-least-privilege.md) | RT-STD-003, RT-STD-005 | Resource owners review grants, inheritance and scope. Dependent role assignments remain separately owned. |
+| [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | RT-STD-006, RT-STD-015 | Apply to certificates, keys and fallback credentials where used. Secret owners supply rotation and recovery evidence. No secret store is created here. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | RT-STD-011 | Operations verifies source events, retention, access and responder receipt. Configuration does not prove delivery. |
+| [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md) | RT-STD-010 | Service and data owners rehearse rebuild and independent state recovery where state exists. Stateless resources still need configuration recovery. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | RT-STD-012, RT-STD-014 | Security and service owners verify supported versions and applicable threat protection. Full protection remains unproved. |
+| [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | RT-STD-015 | Data owners choose approved locations and classification for payloads, logs and recovery copies. No organisation-specific location is selected. |
+| [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | RT-STD-015 | Engineering reviews the exact plan, dependency versions, rollback and change authority. No deployment approval is implied. |
+| [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | RT-STD-008, RT-STD-011, RT-STD-015 | Operations compares effective configuration with the approved revision and tests drift response. Mocks do not prove continuous assessment. |
+
+Check the selected profile and external dependencies. This map establishes no policy assignment, live result or exception.
+
 ## Operations, gates and open items
 
 | Stage | What happens |
@@ -441,7 +465,7 @@ No check, live assignment or enforcement is implied.
 | Exceptions | Each needs a risk owner, compensating controls, approval and expiry. |
 | Offboarding | Authorised removal of routes, access, certificates and logs under agreed retention. |
 
-Runbooks and agreements are missing.
+The linked runbook covers the internal TCP profile. Rehearsal results and operating agreements remain missing.
 
 Recommended gates:
 
@@ -458,7 +482,7 @@ appropriate. All reviewers, outcomes and evidence remain unverified.
 | RT-OPEN-001 | Network and consumers agree requirements, contract, SLOs, region and owners. |
 | RT-OPEN-002 | Product behaviour, combinations, SKUs, limits and regional availability remain unverified for the intended context. The network owner verifies them. A person runs the source check. |
 | RT-OPEN-003 | Security and consumer complete the threat model, flow, certificate, WAF and failure tests, and accept residual risks. |
-| RT-OPEN-004 | Engineering, policy and operations establish the pattern, control lifecycle, deployment, tests, deployment view and separate gate evidence. |
+| RT-OPEN-004 | Engineering, policy and operations verify the existing TCP profile and establish separate Application Gateway and live acceptance evidence. |
 | RT-OPEN-005 | Engineering verifies that the virtual network module, which turns default outbound access off, works for a gateway subnet. Unverified. |
 
 Drafting read the source guides, template, existing edge design, guardrails and
@@ -471,3 +495,10 @@ verification was performed.
 - [ ] Review threats, security boundaries, WAF rules and exceptions.
 - [ ] Exercise health, failover, access and capacity with representative clients.
 - [ ] Verify sources, implementation, controls, diagram and gate evidence.
+
+## Source verification boundary
+
+The [existing claim record](../../../sources/claims/regional-traffic-management.yaml) samples the resource standard.
+It does not establish complete independent verification of every material RA claim.
+The evidence verifier must extend that record with affected RA claims, checked conditions, source support and unresolved items.
+Keep the source-check date unset until that contract is met. Quotation checks and architecture approval remain separate.

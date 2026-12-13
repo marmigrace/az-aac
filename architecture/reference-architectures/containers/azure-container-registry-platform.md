@@ -846,7 +846,7 @@ this, and nothing checks it. The operations owner must define the rest. The
 
 | Area | Dependency and responsibilities | Evidence or gap |
 | --- | --- | --- |
-| Landing zone | Operator provides existing resource group, approved placement and subscription. Platform and enterprise ownership TBD. | The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold, not composition. |
+| Landing zone | Operator provides existing resource group, approved placement and subscription. Platform and enterprise ownership TBD. | The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) provides base networking and does not compose the registry. |
 | Identity | Identity owner supplies identities and roles. Consumers use their assigned identities. | Role mode, assignments and tests unverified. |
 | Networking | Network owner supplies private endpoint, approval, routing and DNS. Consumers validate their paths. | Reachability and DNS unverified. |
 | Governance | Governance owner reviews tags, policy scope, assignment and exceptions. | No assignment or evaluated effect evidenced. |
@@ -885,7 +885,7 @@ TBD.
 
 | Pattern and readiness | Design parts used | Requirement IDs | Dependencies and gap |
 | --- | --- | --- | --- |
-| [Private ACR](../../patterns/containers/private-acr.md), buildable | [Tiers](#tiers-and-capacity), [networking](#networking) and [private baseline](#effects-of-the-private-baseline), [identity](#identity-and-access), [encryption](#promotion-and-encryption-assessment) | Inherits ACR-REQ-001, 004, 008, 009, 020. Marks 002, 003, 005–007, 010–019, 021 and 022 not applicable to the component ([inheritance table](../../patterns/containers/private-acr.md#requirement-inheritance)) | Endpoint, DNS, identity, policy and monitoring external. CMK unsupported. |
+| [Private ACR](../../patterns/containers/private-acr.md), buildable | [Tiers](#tiers-and-capacity), [networking](#networking) and [private baseline](#effects-of-the-private-baseline), [identity](#identity-and-access), [encryption](#promotion-and-encryption-assessment) | Module-set fields and external obligations are separated in the current inheritance table. Release, recovery, identity, transport and retention obligations remain inherited where applicable ([inheritance table](../../patterns/containers/private-acr.md#requirement-inheritance)) | Endpoint, DNS, identity, policy and monitoring external. CMK unsupported. |
 | No release or recovery pattern identified | [Release and artefact protection](#release-and-artefact-protection), [recovery](#recovery) | ACR-REQ-005–006, 010, 015–018, 021 | External processes needed. No verified promotion, recovery or platform operating design. Owner TBD. |
 
 A buildable pattern is not verified in Azure and is not an end-to-end deployable platform.
@@ -935,7 +935,7 @@ deletion. Test and approve safeguards before change.
 | Requirement IDs | Pattern and component | Root or entrypoint | Inputs, dependencies and evidence |
 | --- | --- | --- | --- |
 | ACR-REQ-001, 004, 008–009, 020 | [Pattern](../../patterns/containers/private-acr.md), [module](../../../infra/terraform/modules/containers/container-registry/README.md) | [Single-service root](../../../infra/terraform/examples/container-registry/README.md) | Versions, inputs, state and saved-plan limits are in the [pattern entrypoint](../../patterns/containers/private-acr.md#deployment-entrypoint). |
-| ACR-REQ-002–003, 005–007, 010–019, 021–022 | External network, identity, release and operations | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) scaffold only | Cross-domain composition, dependencies, state responsibilities and integration validation missing. Owner TBD. |
+| ACR-REQ-002–003, 005–007, 010–019, 021–022 | External network, identity, release and operations | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) provides base networking only for this design | Cross-domain composition, dependencies, state responsibilities and integration validation missing. Owner TBD. |
 
 The [pattern](../../patterns/containers/private-acr.md#guardrail-lifecycle-mapping)
 owns the lifecycle mapping, mandatory plan scanner and known policy issues,
@@ -957,6 +957,24 @@ The repository assigns neither definition.
 | ACR-STD-005 (formerly ACR-REQ-020) | `CKV_AAC_ACR_STD_005` and OPA check that anonymous pull is disabled. Test unauthenticated pulls separately from a connected client. | Policy owner TBD |
 | ACR-REQ-004, 011, 022, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Four required keys. Approved or sensitive values and other resources are not checked. | Governance and policy owners TBD |
 | All three guardrails, registries declared with `azapi` or other tools | Checkov and OPA do not match them, so such a plan can pass both with no registry check. The [plan scanner](../../../infra/policy-as-code/ACR.md) is required. It rejects `azapi_resource` and `azapi_update_resource` registries. | Policy owner TBD |
+
+## Current all-resource applicability
+
+The [coverage register](../../standards/all-resources/coverage.yaml) records automated target types and remaining checks.
+The dispositions below assess this design. A pilot check for another service supplies no evidence here.
+Owners retain results with the reviewed revision. No new assignment, exception or acceptance is recorded.
+
+| Guardrail | Disposition, owner and evidence |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) | Applies to management and supported workload callers. Identity owners verify intended and denied access, credential fallback and retirement. |
+| [GR-005](../../standards/all-resources/GR-005-least-privilege.md) | Applies to administrators, automation and dependency grants. Security owners review effective scopes, elevation, separation of duties and denied operations. |
+| [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Conditional on keys, secrets, certificates and protected state. Security owners verify custody, rotation and recovery for each dependency. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Applies to security and change events. Operations owners verify destination delivery, retention, denied-operation records and alert receipt. |
+| [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Applies to images, release records and runtime configuration. Recovery owners verify protection of persistent data and reconstruction of disposable state against adopter targets. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Applies to container images. Release owners compare approved digests, scans and runtime support before rollout. |
+| [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Applies to images, release records and runtime configuration. Data owners approve classification, locations, transfers, retention and disposal, including logs and recovery destinations. |
+| [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Applies to deployment, repair and rollback. Release owners bind the reviewed revision, inputs, dependencies and exact saved artefact to the change decision. |
+| [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Applies after changes and at the agreed interval. Service owners compare expected inventory and configuration, track drift and recheck stale or failed evidence. |
 
 ## Promotion gates and acceptance
 

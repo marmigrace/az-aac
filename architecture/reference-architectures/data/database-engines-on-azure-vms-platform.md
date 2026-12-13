@@ -29,8 +29,8 @@ a workload solution or an approval. The
 the compute dependency, not database operations or acceptance. The accountable
 service owner, baseline and deployment are unverified.
 
-**Nothing here is deployable from this repository.** You build by hand or with
-your own automation.
+The [example](../../../infra/terraform/examples/database-engines-on-vms/README.md) registers an existing Windows SQL VM or creates one private Linux host.
+It installs no database engine, replication or backup. The database owner supplies and verifies those separately.
 
 ## What to do next
 
@@ -137,11 +137,34 @@ acceptance evidence are unverified.
 
 ## Platform architecture and decisions
 
-**Diagram placeholder:** produce editable topology and trust-boundary views for
-each engine. Include clients, VM and database, data and log disks, backups,
-optional standby, admin and monitoring flows, identity, network and DNS, key
-services and vendor support. Label all elements recommended or external. No
-diagram or visual review exists.
+Recommended host and database boundaries, guidance 0.1, updated 13 December 2026. The database platform architect owns this view.
+[Editable Mermaid source](../../diagrams/database-engines-on-azure-vms-platform-logical.mmd). The view describes the proposed design.
+Solid arrows show initiated flows. Dashed arrows show optional replication.
+
+```mermaid
+flowchart TB
+  client["External: approved database clients"]
+  admin["External: privileged operators"]
+  subgraph host["Recommended: private VM boundary"]
+    engine["SQL Server or Oracle engine"]
+    disks["Persistent data and log disks"]
+    engine -->|"Database data and log writes"| disks
+  end
+  backup["External: separately protected backup destination"]
+  keys["External: protected keys and identity"]
+  logs["External: approved monitoring"]
+  standby["Optional: separately designed engine standby"]
+  client -->|"Authorised encrypted listener"| engine
+  admin -->|"Controlled host and engine administration"| engine
+  engine -->|"Database-aware backup"| backup
+  engine -->|"Approved key and identity access"| keys
+  engine -->|"Audit and health signals"| logs
+  engine -.->|"Engine-supported replication"| standby
+```
+
+Choose the engine, operating system and supported HA design separately. Private DNS and network rules must cover each listener and administrator path.
+VM management privileges can confer database administration. Separate backup and key permissions from routine host access.
+The single-host Terraform profile creates empty disks. It does not implement the engine, backup, monitoring or optional standby shown here.
 
 Clients connect through a controlled network path and database authentication to
 an engine on the VM. Privileged operators use a separate management path.
@@ -368,12 +391,12 @@ boundaries. Formal threat review and acceptance are missing.
 
 ## Patterns, deployment and guardrails
 
-[Data patterns](../../patterns/data/README.md) identify no database VM golden
-pattern. A VM module is planned. It is not a database engine component. No
-runnable database root, provider version, state or backend owner, or test
-evidence is established. The
-[landing-zone root](../../../infra/terraform/environments/reference-landing-zone/README.md)
-is scaffolding. Coordinate implementation with the repository owner.
+The [module](../../../infra/terraform/modules/data/database-engines-on-vms/README.md) and [example](../../../infra/terraform/examples/database-engines-on-vms/README.md) provide two bounded profiles.
+Windows mode registers an existing SQL VM. Linux mode creates a private host, NIC, NSG and empty data/log disks.
+Keep the existing registration state move. Use separate state for a new Linux host, rather than switching an existing registration to host mode.
+Use the [operations runbook](../../runbooks/database-engines-on-vms-operations.md) for host and engine checks.
+[Mock plans](../../../infra/terraform/modules/data/database-engines-on-vms/tests/baseline.tftest.hcl) and hosting assertions do not prove installed engines, licences, HA, backups or recovery.
+The [landing-zone root](../../../infra/terraform/environments/reference-landing-zone/README.md) runs a networking subset and does not compose this database service.
 Cross-domain composition belongs there, not in sibling modules.
 
 This repository has no Checkov, OPA or Azure Policy control for database VMs.
@@ -386,8 +409,7 @@ entry for them. Whether your environment assigns its own policy is unverified.
 | DBVM-REQ-002, DBVM-REQ-003, GR-002 | None in this repository. | None in this repository. | No definition here. Live assignment unverified. | Security and policy teams verify engine, disk, backups and transport. |
 | DBVM-REQ-004, GR-003 | None in this repository. | None in this repository. | No definition here. Live assignment unverified. | Policy team and platform owner verify effective tags and billing allocation. |
 
-Nothing here shows that any control is enforced. No command, result, revision or
-live evidence exists.
+Configuration and mock assertions exist for the bounded profiles above. No live host, engine or policy-enforcement evidence is established.
 
 ## Operating model and gates
 

@@ -9,7 +9,7 @@ review_by: 2027-06-08
 
 This design shows a platform team how to offer prebuilt AI APIs (application
 programming interfaces) to workload teams. Examples are speech, translation and
-document reading. It is guidance only. You cannot deploy anything from it yet.
+document reading. It is guidance. A [Document Intelligence profile](../../patterns/ai/services-standard.md) provides one account example, with no Azure verification.
 
 - **Is it for you?** Yes, if your applications call a prebuilt or customisable
   AI API and use no generative model deployments. Check
@@ -27,7 +27,7 @@ document reading. It is guidance only. You cannot deploy anything from it yet.
 
 | Field | Value |
 | --- | --- |
-| Maturity | Guidance, not deployable |
+| Maturity | Guidance. Scoped account example, Azure tests not run |
 | Version | 0.4 |
 | Domain | AI, with dependencies on identity, networking, data, security, management and governance |
 | Owner | Platform service owner: unverified |
@@ -146,7 +146,7 @@ are local recommendations, not architecture decision records (ADRs).
 | AIS-REQ-003 | Protect content and results, including where they are processed. | AIS-D6, AIS-D7, GR-002. | Data approval and key recovery tests absent. Data owner and security. |
 | AIS-REQ-004 | Recover from deletion and regional outage to an agreed level. | AIS-D8. | RPO, RTO and recovery tests absent. Service owner. |
 | AIS-REQ-005 | Manage rate limits and cost. | AIS-D9, GR-003. | Load profile, budget and tag checks absent. Platform and finance. |
-| AIS-REQ-006 | Operate and trace the service before promotion. | AIS-D11, operating model, deployment and guardrails. | Runbooks and control evidence absent. Operations and engineering. |
+| AIS-REQ-006 | Operate and trace the service before promotion. | AIS-D11, operating model, deployment and guardrails. | [Operating procedure](../../runbooks/ai-services-operations.md) exists. Effective control and runtime evidence remain absent. Operations and engineering. |
 
 ## Data loss, irreversible choices and retirement
 
@@ -606,7 +606,7 @@ owner leads that work.
 
 | Requirements | Pattern and readiness | Fit and gap |
 | --- | --- | --- |
-| AIS-REQ-001–006 | [AI patterns](../../patterns/ai/README.md): none documented or deployable. | No golden component or supported parameters are recorded. Engineering and architecture owners must define one. |
+| AIS-REQ-001–006 | [Document Intelligence pattern](../../patterns/ai/services-standard.md), guidance and account configuration example. | The [module](../../../infra/terraform/modules/ai/ai-services/README.md) creates one FormRecognizer S0 account. Other APIs require separate assessment. |
 
 ## Well-Architected Framework and evidence
 
@@ -618,7 +618,7 @@ This is a platform assessment only, not certification, against the
 | Reliability | AIS-REQ-004, AIS-D8 | A second region adds cost and work. Zone behaviour, service level agreement (SLA) terms and most APIs are unverified. |
 | Security | AIS-REQ-002/003, AIS-D3–D7 | Private access and keyless sign-in add dependencies. Threat and access tests are missing. |
 | Cost Optimization | AIS-REQ-005, AIS-D2, AIS-D9 | Autoscale and commitments can increase spend. Prices and volumes are unknown. |
-| Operational Excellence | AIS-REQ-006, AIS-D1 | API retirements and custom model lifecycle need tracking. Runbooks are missing. |
+| Operational Excellence | AIS-REQ-006, AIS-D1 | API retirements and custom model lifecycle need tracking. An [operations runbook](../../runbooks/ai-services-operations.md) exists. Procedures remain untested in Azure. |
 | Performance Efficiency | AIS-REQ-005, AIS-D9 | Rate limits and latency need load tests against each API. |
 
 ## Operating model and consumer lifecycle
@@ -628,7 +628,7 @@ Roles are recommended, not accepted.
 | Activity | Platform | Consumer or dependency | Evidence and action |
 | --- | --- | --- | --- |
 | Onboarding | Follow the order below. | Supply use case, data classification, request rate, region and cost owner. Run allowed and denied tests. | Intake and acceptance unverified. |
-| Operations | Watch errors, throttling, cost, access and retirement notices. Resource logs can take up to two hours to become queryable ([diagnostic logging](https://learn.microsoft.com/azure/ai-services/diagnostic-logging)), so do not rely on them alone for urgent alerts. | Own result quality, fallbacks and custom models. | Runbooks, alerts and support hours missing. |
+| Operations | Watch errors, throttling, cost, access and retirement notices. Resource logs can take up to two hours to become queryable ([diagnostic logging](https://learn.microsoft.com/azure/ai-services/diagnostic-logging)), so do not rely on them alone for urgent alerts. | Own result quality, fallbacks and custom models. | [Operator checks](../../runbooks/ai-services-operations.md) exist. Alert delivery and support agreement remain unverified. |
 | Change and transition | Review API version, network, identity and tier changes. Plan rollback. | Retest quality and clients. | No change plan. Some choices above cannot be reversed. |
 | Exceptions and deprecation | Record scope, risk, compensating controls, approver and review date. | The risk owner accepts explicitly. The consumer plans migration. | No exceptions or approvals recorded. |
 | Offboarding | Follow the order below. | The data owner confirms export, retention and deletion obligations. | Procedure not exercised. |
@@ -702,7 +702,7 @@ This is a design recommendation.
 
 | Requirements | Pattern and component | Root and dependencies | Status and owner |
 | --- | --- | --- | --- |
-| AIS-REQ-001–006 | Pattern and component missing. | The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is the composition location, not a verified root for this service. | No deployment or test evidence. Engineering owner. |
+| AIS-REQ-001–006 | [Document Intelligence pattern](../../patterns/ai/services-standard.md) and [module](../../../infra/terraform/modules/ai/ai-services/README.md). | The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is the composition location, not a verified root for this service. | [Example root](../../../infra/terraform/examples/ai-services/README.md) and [mock assertions](../../../infra/terraform/modules/ai/ai-services/tests/requirements.tftest.hcl) exist. No Azure evidence. Engineering owner. |
 
 You can deploy the account resource with the AzAPI Terraform provider. It has
 `publicNetworkAccess` and `customSubDomainName` properties
@@ -713,8 +713,10 @@ not been assessed.
 
 A built-in Azure Policy definition covers disabling key access
 ([disable local authentication](https://learn.microsoft.com/azure/ai-services/disable-local-auth)).
-Its effects and any assignment are unverified. A search of `infra/` found no
-module or repository control for this resource type.
+Its effects and any assignment are unverified. The repository module fixes FormRecognizer S0, a custom subdomain and system identity.
+It disables public and local authentication, restricts outbound access, and sets network Deny with no bypass.
+It creates no private endpoint, custom model, data-role grant, diagnostic setting or recovery capability.
+Follow the operations runbook and verify each client path before use. Do not infer family-wide support from this profile.
 
 In this table, OPA means Open Policy Agent.
 
@@ -725,6 +727,17 @@ In this table, OPA means Open Policy Agent.
 | AIS-REQ-005, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Not found. | Not found. | Not evidenced. | Verify tags and cost allocation. Governance and engineering. |
 
 Manual review is not an implemented control.
+
+### Current guardrail applicability
+
+Apply the current [guardrail coverage register](../../standards/all-resources/coverage.yaml) alongside the original GR-001 to GR-003 mappings.
+Configuration checks do not prove assignment, effective access or operational outcomes.
+
+| Requirement and threat | Current guardrail and standard | Evidence still required |
+| --- | --- | --- |
+| AIS-REQ-003, AIS-T1/7 | [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md), AIS-STD-005 | [GR-010 placement definition](../../../infra/policy-as-code/azure-policy/ai-services/GR-010-location.json), matching Checkov and OPA check account location only. Audit effect and unverified aliases do not prove processing, storage, logs or recovery locations. |
+| AIS-REQ-002/003 | [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md), [GR-005](../../standards/all-resources/GR-005-least-privilege.md) and [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md), AIS-STD-003/004 | Mock assertions check keys disabled for the Document Intelligence profile. Verify supported caller roles, key rejection and effective grants. |
+| AIS-REQ-004/006 | [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md), [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md), [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md), [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) and [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md), AIS-STD-007–011 | Prove log delivery, recovery, supported API lifecycle, reviewed changes and drift for each selected API. No service-wide enforcement is claimed. |
 
 ## Promotion gates and acceptance
 

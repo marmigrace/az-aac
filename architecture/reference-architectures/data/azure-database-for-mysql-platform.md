@@ -564,7 +564,7 @@ Include `CONNECTION_V2` events, which record failed sign-in attempts
 
 | Requirements | Pattern and readiness | Gap |
 | --- | --- | --- |
-| S-REQ-001–006 | The [pattern catalogue](../../pattern-catalogue.md#data-mysql-standard) lists `data-mysql-standard` as planned. The [data patterns](../../patterns/data/README.md) hold no MySQL document, and nothing is deployable. | Engineering and architecture owners to define and verify one. |
+| S-REQ-001–006 | [MySQL pattern](../../patterns/data/mysql-standard.md) and [example](../../../infra/terraform/examples/mysql/README.md), guidance with mock plans. No Azure proof. | Select this scoped profile and follow the [operations runbook](../../runbooks/mysql-operations.md). Verify client access and recovery separately. |
 
 ## Well-Architected Framework and evidence
 
@@ -575,7 +575,7 @@ Platform assessment only, not certification.
 | Reliability | MY-D4, MY-D5, MY-D7 | Standby, replicas and exports add cost. Failover and restore untested. |
 | Security | MY-D2, MY-D3 | Private access and Entra add setup dependencies. Access tests missing. |
 | Cost Optimization | MY-D1, MY-D6, MY-D7 | Extended Support, standby, replicas and storage growth add spend. |
-| Operational Excellence | MY-D1, MY-D5 | Upgrade and recovery runbooks missing. |
+| Operational Excellence | MY-D1, MY-D5 | [Operating checks](../../runbooks/mysql-operations.md) exist. Upgrade and recovery exercises remain unrun. |
 | Performance Efficiency | MY-D4, MY-D6 | No benchmark of concurrency, IO or commit latency. |
 
 ## Operating model and consumer lifecycle
@@ -674,7 +674,14 @@ The `azurerm` resources are `azurerm_mysql_flexible_server` and
 `azurerm_mysql_flexible_database`
 ([Terraform quickstart](https://learn.microsoft.com/azure/mysql/flexible-server/quickstart-create-terraform)).
 The quickstart cites AzureRM provider 3.20.0, so do not copy it as a current
-baseline. This repository does not implement or test the module or resources.
+baseline. The [repository module](../../../infra/terraform/modules/data/mysql/README.md) uses direct AzureRM resources with [mock plan assertions](../../../infra/terraform/modules/data/mysql/tests/baseline.tftest.hcl).
+It fixes MySQL 8.4, delegated VNet integration, zone-redundant HA, TLS enforcement and a delete lock.
+It sets retention from inputs and leaves geo backup off. No Azure verification is recorded.
+
+This profile selects the VNet-integration alternative, not the private-endpoint default above.
+It uses an ephemeral bootstrap password in a write-only provider field. It does not configure Entra administration or `aad_auth_only`.
+Before application access, establish Entra-only operation or record a scoped GR-002 credential fallback with owner, safeguards and expiry.
+Verify database grants, audit delivery, alerts and independent recovery through the runbook. Mock plans do not establish those outcomes.
 
 Check each flexible server against the [MySQL standard](../../standards/mysql.md).
 

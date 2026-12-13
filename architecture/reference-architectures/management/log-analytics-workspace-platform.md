@@ -183,13 +183,14 @@ point-in-time restore or regional recovery design.
 | LAW-STD-007–009, 028 | AMPLS, endpoints, DNS and scope membership | External dependencies, not created or tested. |
 | LAW-STD-016, 017, 023, 027 | Delete lock, retention, cap and tags | Selected live settings and ordinary delete-lock test passed. |
 | LAW-STD-010, 011, 019, 025 | Query audit, alerts, export and collection | Supply and test separately. |
-| GR-001, GR-003, LAW-STD-016 | Partial Checkov, OPA and Azure Policy controls | Plan checks and as-built results do not prove live policy assignment. |
+| GR-001, GR-003, GR-007, LAW-STD-016/017 | [Partial Checkov, OPA and Azure Policy controls](../../../infra/policy-as-code/LogAnalytics.md) | GR-007 checks default retention from 30 to 730 whole days. Approved retention, table overrides, source delivery and alerts need separate evidence. No live assignment is proved. |
 
 The [example root](../../../infra/terraform/examples/log-analytics-workspace/README.md)
 and [11 December workspace test](../../../infra/tests/azure/log-analytics-workspace/evidence-2026-12-11.md) are the starting implementation and evidence.
 The test used 30 days' retention and a 1 GB cap as test inputs, sent no data,
 and detected and corrected local authentication drift (LAW-STD-003). Do not
-adopt those values as production targets. Review pinned Azure Verified Module
+adopt those values as production targets. The old run did not exercise the later GR-007 control.
+Use the [current guardrail coverage register](../../standards/all-resources/coverage.yaml) for its contribution and gaps. Review pinned Azure Verified Module
 version and sensitive state handling before use.
 
 ## Well-Architected assessment

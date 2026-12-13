@@ -577,7 +577,7 @@ outbound service and monitoring.
 
 | Building block or service | Platform role and requirement IDs | Interface or dependency | Owner and evidence |
 | --- | --- | --- | --- |
-| Workspace and Scenarios | Define and run tests, CS-REQ-001 | `az chaos`, REST, SDKs, Bicep, ARM (Azure Resource Manager) templates, AzAPI [LIM] | Platform owner. No component |
+| Workspace and Scenarios | Define and run tests, CS-REQ-001 | `az chaos`, REST, SDKs, Bicep, ARM (Azure Resource Manager) templates, AzAPI [LIM] | Platform owner. Workspace-only component, no Scenario creation or execution |
 | Managed identity and roles | Bound effect, CS-REQ-002 | Microsoft Entra ID, Azure RBAC | Identity and security owners. Unverified |
 | Health signals | Stop and judge, CS-REQ-003–004 | Workload monitoring | Workload owner. Unverified |
 | Recovery runbooks | Restore state, CS-REQ-003 | Independent of the Workspace | Workload and operations owners. None exists |
@@ -588,7 +588,7 @@ outbound service and monitoring.
 
 | Integration area | Interface, dependency and scope | Platform, enterprise and consumer responsibilities | Evidence or gap |
 | --- | --- | --- | --- |
-| Landing zone | Test subscriptions, Workspace region, state | Enterprise supplies scope. Platform creates Workspaces | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold |
+| Landing zone | Test subscriptions, Workspace region, state | Enterprise supplies scope. Platform creates Workspaces | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) provides a runnable base network. Its optional inspection candidate remains policy-blocked. Service composition and effective paths need separate verification |
 | Identity | Run and cancel permission, identity roles, PIM | Identity team assigns. Workload owner approves reach | Untested |
 | Networking | Agent outbound path | Network owner supplies. Workload owner justifies | Untested |
 | Governance | Allowed environments, change windows, preview use | Governance and risk owners decide | None agreed |
@@ -623,7 +623,7 @@ formal threat model or risk acceptance exists.
 | Pattern and readiness | Design parts used | Requirement IDs | Dependencies and gap |
 | --- | --- | --- | --- |
 | [Central monitoring](../../patterns/management/central-monitoring.md) | [Results](#monitoring-results-and-reports) | CS-REQ-004 | Workload signals are the consumer's |
-| `management-chaos-standard`, planned in the [pattern catalogue](../../pattern-catalogue.md), not written | Workspace, identity, safety and reports | CS-REQ-001–006 | Engineering owner to define |
+| [Workspace preparation pattern](../../patterns/management/chaos-standard.md), guidance | Workspace, identity, safety and reports | CS-REQ-001–006 | Engineering owner to define |
 
 ## Well-Architected Framework and evidence
 
@@ -637,14 +637,14 @@ product documentation, not a Microsoft assessment or certification.
 | Reliability | CS-REQ-003–004, CS-D4, D6 | Test stated failure modes, then restore and verify | Testing itself can cause outage. Targets missing |
 | Security | CS-REQ-002, CS-D2 | Narrow scope, custom roles, protected reports | Preview API use for some guidance |
 | Cost Optimization | CS-REQ-005, CS-D5 | Time-boxed environments. Remove unused resources | Prices unchecked |
-| Operational Excellence | CS-REQ-003, 006, CS-D1, D3 | Windows, approvals, follow-up actions | No runbook or component |
+| Operational Excellence | CS-REQ-003, 006, CS-D1, D3 | Windows, approvals, follow-up actions | Workspace component and operating procedure exist. Scenario execution and recovery remain unperformed |
 | Performance Efficiency | CS-REQ-004, CS-D4 | Observe latency and capacity during faults | No baseline measured |
 
 ## Operating model and consumer lifecycle
 
 | Activity | Platform responsibility | Consumer or dependency responsibility | Evidence or action |
 | --- | --- | --- | --- |
-| Onboarding | Check region, Scenario and action support, and target VM identities. Create Workspace and roles | Supply hypothesis, health signals, stop criteria and tested recovery | No runbook. Start with [the first test](#run-a-first-test) |
+| Onboarding | Check region, Scenario and action support, and target VM identities. Create Workspace and roles | Supply hypothesis, health signals, stop criteria and tested recovery | [Procedure](../../runbooks/chaos-studio-operations.md) exists. Rehearse a tabletop stop and recovery before [the first test](#run-a-first-test) |
 | Operations | Review scope before each run. Confirm cancel works | Watch health, decide stop, verify state, record actions | Windows and approvals TBD |
 | Change and transition | Review Scenario, API and scope changes. Move classic experiments | Retest replacements in pre-production | No inventory |
 | Exceptions and deprecation | Record production and preview use with expiry | Accept risk through the accountable authority | None approved |
@@ -721,8 +721,11 @@ Commands without all their arguments are in [CLI].
 
 ## Deployment and guardrails
 
-This repository has no Chaos Studio module, written pattern or deployment root. No Chaos Studio resource standard exists under
-`architecture/standards/`. Azure Verified Modules lists no Chaos Studio module in
+The [module](../../../infra/terraform/modules/management/chaos-studio/README.md) and [example](../../../infra/terraform/examples/chaos-studio/README.md) register one Workspace through an incremental ARM template.
+They create and run no Scenario. Confirm the deployment group is empty of shared and production resources.
+Retain nested resources when removing the deployment record, then reconcile ownership and cleanup separately.
+Apply the [standard](../../standards/chaos-studio.md) through the [pattern](../../patterns/management/chaos-standard.md) for CS-REQ-001–006.
+Mock plans inspect declared settings. Discovery, API acceptance, identity grants and fault recovery remain unperformed. Azure Verified Modules lists no Chaos Studio module in
 its
 [Terraform resource module index](https://azure.github.io/Azure-Verified-Modules/indexes/terraform/tf-resource-modules/)
 (Microsoft-maintained, outside Microsoft Learn, checked 2026-12-08 by a
@@ -737,6 +740,28 @@ resources for Workspaces or Scenarios. Use AzAPI [LIM].
 
 Where an obligation requires customer-managed keys, record it as a blocker or
 exception before using Workspaces.
+
+## Current guardrail applicability
+
+CS-REQ-002 and CS-D2 inherit CHAOS-STD-001–004 for paths, identity scope, run approval and reports. CS-REQ-003 and CS-D3/D5 inherit CHAOS-STD-005–006 for abort criteria and recovery rehearsal. Workspace creation does not prove scenario safety.
+
+GR-004–012 apply to the service scope below, including its external dependencies.
+Trace CS-REQ-001–006 through the [chaos-studio standard](../../standards/chaos-studio.md) and the scoped operating assets identified above.
+The rows identify required outcomes, not completed tests or new policy enforcement.
+Use the [coverage register](../../standards/all-resources/coverage.yaml) to identify partial automated checks.
+The service owner must retain dated evidence for each applicable outcome. No blanket exemption is assumed.
+
+| Guardrail | Service outcome and trace | Evidence still required and owner |
+| --- | --- | --- |
+| [GR-004 Identity and authentication](../../standards/all-resources/GR-004-identity-and-authentication.md) | Verify Workspace, operator and cancellation identities. CS-REQ-001–006. | Allowed and denied identity tests. Identity and service owners. |
+| [GR-005 Least privilege](../../standards/all-resources/GR-005-least-privilege.md) | Separate run, cancel and role-assignment authority with narrow target scope. CS-REQ-001–006. | Effective grants and denied cross-scope actions. Identity and security owners. |
+| [GR-006 Secrets and keys](../../standards/all-resources/GR-006-secrets-and-keys.md) | Protect reports, state and any agent credentials. CS-REQ-001–006. | Secret exposure, rotation and recovery checks. Security and credential owners. |
+| [GR-007 Security logs](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Record run starts, action status, cancellation and recovery signals. CS-REQ-001–006. | Event arrival, alert receipt and retention checks. Operations and security owners. |
+| [GR-008 Recovery](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Preserve reports and rehearse target recovery independently of cancellation. CS-REQ-001–006. | Measured restore or reconciliation results. Service and recovery owners. |
+| [GR-009 Secure configuration](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Review supported actions, agents and region compatibility. CS-REQ-001–006. | Supported configuration and vulnerability review. Engineering and service owners. |
+| [GR-010 Approved locations](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Approve discovery, report and target-data locations. CS-REQ-001–006. | Approved location and data-flow record. Data and service owners. |
+| [GR-011 Release integrity](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Review exact scenario, discovered scope, loss parameters and stop criteria. CS-REQ-001–006. | Reviewed revision, preview and rollback or forward-recovery evidence. Release and service owners. |
+| [GR-012 Drift and evidence](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Recheck group membership, identity grants and stale test evidence. CS-REQ-001–006. | Readback comparison and disposition of stale evidence. Operations and governance owners. |
 
 ## Promotion gates and acceptance
 
@@ -769,10 +794,10 @@ Recommended gates, not an agreed governance model.
 | Item ID | Related IDs | Gap or risk | Owner | Status |
 | --- | --- | --- | --- | --- |
 | CS-OPEN-001 | CS-REQ-003, CS-D3 | Environments that may be tested, approvals and targets not agreed | Workload and risk owners | Open |
-| CS-OPEN-002 | CS-D1–D6 | No deployment component or policy coverage | Engineering owner | Open |
-| CS-OPEN-003 | CS-REQ-001–006 | Owners and register entry missing | Architecture and repository owners | Open |
+| CS-OPEN-002 | CS-D1–D6 | Workspace-only template component exists. Dedicated policy coverage and live proof remain open | Engineering owner | Open |
+| CS-OPEN-003 | CS-REQ-001–006 | Workspace profile is registered. Accountable owners and deployment-specific records remain open | Architecture and repository owners | Open |
 | CS-OPEN-004 | CS-T1–T8 | No threat model, risk acceptance or custom roles. Run permission name conflicts between sources | Security owner | Open |
-| CS-OPEN-005 | CS-REQ-003–004 | No test or recovery runbook. First-test procedure not run | Operations owner | Open |
+| CS-OPEN-005 | CS-REQ-003–004 | Workspace procedure exists. Fault and recovery exercises remain unperformed | Operations owner | Open |
 | CS-OPEN-006 | CS-REQ-006 | Classic use not inventoried. Recent changes not fully checked | Platform and evidence-verifier roles | Open |
 
 SLA, prices, Azure security baseline, AKS extension pages, Workspace quotas and

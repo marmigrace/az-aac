@@ -20,6 +20,10 @@ versions. See [Dated change: older Windows versions](#dated-change-older-windows
 
 ## Start here
 
+**Commit deletes recovery points. Reprotect can delete original source disks and lose later source writes.**
+Read [commit and reprotect](#4-commit-irreversible) before authorising recovery changes.
+A failed-over VM remains unprotected until reprotection succeeds.
+
 Take these actions in order. Each role is recommended, not assigned.
 
 1. Platform and consumer owners: list protected and candidate machines with
@@ -161,7 +165,7 @@ Acceptance criteria and accountable authority remain unverified.
 | ASR-SRC-001 | [Programme](../../../COVERAGE.md), agreed for delivery 2026-12-08, and task request | The request is not a versioned requirements record. No workload requirements or approval implied. |
 | ASR-SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository guidance. Applicability depends on paths and resource scope. Not evidence of enforcement. |
 | ASR-SRC-003 | [Azure Site Recovery overview](https://learn.microsoft.com/en-us/azure/site-recovery/site-recovery-overview) | Opened 2026-12-08 for what can be replicated, failover, failback, dependencies and recovery planning. |
-| ASR-SRC-004 | [Management patterns](../../patterns/management/README.md) | The [zonal profile](#pattern-selection) is design guidance only. No deployment component exists. |
+| ASR-SRC-004 | [Management patterns](../../patterns/management/README.md) | The [zonal profile](#pattern-selection) has a candidate module and example root. Runtime recovery evidence remains open. |
 | ASR-SRC-005 | [Reliability in Azure Site Recovery](https://learn.microsoft.com/en-us/azure/reliability/reliability-site-recovery) | Opened 2026-12-08 for vault and cache placement, outage behaviour, agent updates, capacity and drills. |
 | ASR-SRC-006 | [Azure-to-Azure support matrix](https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-support-matrix) | Opened 2026-12-08 for the Windows change and region support only. |
 | ASR-SRC-007 | [Enable replication](https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-tutorial-enable-replication), [drill](https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-tutorial-dr-drill), [failover](https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-tutorial-failover-failback) and [reprotect](https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-how-to-reprotect) | Opened 2026-12-08 for Azure-to-Azure region behaviour. |
@@ -179,9 +183,9 @@ Acceptance criteria and accountable authority remain unverified.
 | Record | Version, provenance and source of truth | Related IDs and owner action |
 | --- | --- | --- |
 | Requirements and ASR-DEC-001–007 | This design v0.1 and ASR-SRC-001–009. Enterprise source of truth unverified. | ASR-REQ-001–005. Platform owner to agree criteria and decision authority. |
-| Pattern and component | ASR-SRC-004. The [zonal profile](#pattern-selection) has no deployment component. | ASR-REQ-001–005. Engineering to identify or recommend an implementation. |
+| Pattern and component | ASR-SRC-004. The [zonal profile](#pattern-selection) has a candidate module and example root. | ASR-REQ-001–005. Engineering to validate the existing zonal implementation and its inputs. |
 | Guardrails and controls | ASR-SRC-002, working-tree revision unverified. [Control inventory](../../../infra/policy-as-code/README.md). | ASR-REQ-003–005. Policy owner to verify scope and lifecycle coverage. |
-| Deployment, tests and evidence | No Site Recovery root, tested revision or results identified. The [landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold only. | ASR-REQ-001–005. Engineering and operations to supply evidence. |
+| Deployment, tests and evidence | A [Site Recovery example](../../../infra/terraform/examples/site-recovery/README.md) exists. Live failover and failback results remain unverified. The [landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) provides base networking and leaves this service to the adopter. | ASR-REQ-001–005. Engineering and operations to supply evidence. |
 
 No shared machine-readable traceability model or agreed canonical
 cross-artefact record was identified. The repository owner is to confirm
@@ -392,7 +396,7 @@ recommended design practices, not Microsoft mandates.
 
 | Area | Interface and responsibility boundary | Evidence or gap |
 | --- | --- | --- |
-| Landing zone | The enterprise owner provides source and destination placement, quotas and governance. The platform verifies service prerequisites. The consumer identifies dependencies. | The [landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold only. Placements and quotas TBD. |
+| Landing zone | The enterprise owner provides source and destination placement, quotas and governance. The platform verifies service prerequisites. The consumer identifies dependencies. | The [landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) provides base networking and leaves this service to the adopter. Placements and quotas TBD. |
 | Identity | The identity owner provides lifecycle and emergency access. The platform scopes administration and recovery. The consumer authorises workload actions. Microsoft names the `Site Recovery Contributor` built-in role for vault operations. | Roles, privileges, separation and denied-access tests TBD. |
 | Networking | The network owner supplies approved source, service, exercise and destination paths, addressing and DNS. Platform and consumer validate flows. | GR-001 applies by scope. [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) is Recommended. Private connectivity support and DNS unverified. |
 | Governance | The governance owner agrees scopes, tags, policies and exception process. The platform maintains configuration. | Assignments, exemptions and resource applicability unverified. |
@@ -438,7 +442,7 @@ storage type, which changes cost. Check its limits before selecting it.
 | Option | IDs | Fit and trade-off |
 | --- | --- | --- |
 | Azure region-to-region candidate | ASR-REQ-001/002/004, ASR-DEC-001/002 | Assess when you must recover from the loss of a region. Verify source and target regions, including restricted regions and data residency, asset restrictions and destination readiness. Microsoft states any two Azure regions work. Restricted regions are for in-country recovery and need access approval (ASR-SRC-006). |
-| Azure zone-to-zone candidate | ASR-REQ-001/002/004, ASR-DEC-001/002 | Assess to recover Azure VMs from a zone failure within one region. It might not meet needs during a region-wide disaster. Limited to listed regions. The VM must already be in a zone. VMs with ZRS managed disks are not supported (ASR-SRC-009). |
+| Azure zone-to-zone candidate | ASR-REQ-001/002/004, ASR-DEC-001/002 | Assess to recover Azure VMs from a zone failure within one region. It might not meet needs during a region-wide disaster. Limited to listed regions. The VM must already be in a zone. VMs with ZRS managed disks are not supported (ASR-SRC-009). Whole-VM Azure Backup is unsupported for this variant. Use compatible independent protection. Reject it if whole-VM backup is mandatory. |
 | External-to-Azure candidate | ASR-REQ-001–004, ASR-DEC-001/002 | Assess when the source is outside Azure. Verify source platform, connectivity, prerequisites and return procedures. May add source-side operational dependencies. |
 | Alternative replication or workload-native recovery | ASR-REQ-001/002, ASR-DEC-001/002 | Assess where compatibility, consistency or recovery needs differ. Separately design and verify its contract and operations. |
 | Backup and restore | ASR-REQ-002, ASR-DEC-002 | Complementary protection and restore interface, not equivalent to replication or failover. Retention and workload recovery choices remain consumer decisions. |
@@ -471,7 +475,7 @@ produce a threat model and obtain risk acceptance. All roles are unassigned.
 
 | Requirements | Pattern and readiness | Platform fit and gap |
 | --- | --- | --- |
-| ASR-REQ-001–005 | The [zone-to-zone recovery pattern](../../patterns/management/management-siterecovery-standard.md) is guidance. See the [management index](../../patterns/management/README.md). | Candidate module and example root exist. Verify source, zone pair, cache, isolated network and independent protection before deployment. |
+| ASR-REQ-001–005 | The [zone-to-zone recovery pattern](../../patterns/management/management-siterecovery-standard.md) is guidance. See the [management index](../../patterns/management/README.md). | Candidate module and example root exist. Verify source, zone pair, cache, isolated network and independent protection before deployment. ZRS disks and whole-VM Azure Backup are excluded. Reject this variant when whole-VM backup is mandatory. |
 | ASR-REQ-003 | [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md), Recommended. Not a service pattern. | Network dependency only. No verified Site Recovery endpoint, DNS or path design. |
 
 ## Well-Architected Framework and evidence
@@ -525,12 +529,27 @@ authority, recovery point selection, exercise isolation, return, reprotection,
 reconciliation of changes after recovery, failure escalation and evidence. No
 numeric objectives, exercise schedule or retention period are assumed.
 
+### Current guardrail applicability
+
+Use the [coverage register](../../standards/all-resources/coverage.yaml) for current controls and gaps.
+The earlier GR-001 to GR-003 rows describe only part of the baseline.
+
+| Guardrails | Service scope and verification owner |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md), [GR-005](../../standards/all-resources/GR-005-least-privilege.md), [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Security and identity owners verify replication identities, failover grants and disk-key custody. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md), [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md), [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Operations and data owners verify replication alerts, isolated recovery exercises and recovery-region data. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md), [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md), [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Engineering and operations verify agent support, authorised failover changes and replication drift. |
+
+These obligations do not prove automated coverage or live enforcement.
+Record unsupported service-plane controls and compensating measures before adoption.
+No non-applicability decision or exception is approved here.
+
 ## Deployment and guardrails
 
 A candidate [Site Recovery module](../../../infra/terraform/modules/management/site-recovery/) and [example root](../../../infra/terraform/examples/site-recovery/) now implement the generic zonal profile.
 The repository owner authorised engineering under #244. This does not approve an adopter topology, cache exception or deployment.
 The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md)
-is scaffolding only. Engineering must agree versions, inputs, source and
+provides base networking and leaves this service to the adopter. Engineering must agree versions, inputs, source and
 destination, access, state and backend ownership and recovery, and transition.
 Modules must remain flat and independent. Cross-domain composition belongs only
 in the reference landing zone. A Terraform root must not bypass that boundary. The Site Recovery example calls one module and consumes existing dependencies.

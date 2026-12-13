@@ -94,8 +94,9 @@ those artefacts and hand implementation work to its owner. Use
 
 ## Repository contract
 
-- Front matter: `type: reference-architecture`, `status`, `sources_checked`,
-  `review_by`. Set `sources_checked` only when every cited source was opened
+- Front matter: `type: reference-architecture`, `maturity`, `sources_checked`,
+  `review_by`. Use the values in [the document schema](../../../schemas/doc-frontmatter.schema.json).
+  Keep readiness separate from maturity. Set `sources_checked` only when every cited source was opened
   and supports its claim (see `source-review`). A new document uses `null`.
 - Platform requirements live in `architecture/standards/<slug>.yaml`
   (see `resource-standard`). Do not keep a second list in the document.

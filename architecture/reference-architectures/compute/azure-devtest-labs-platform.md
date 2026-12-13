@@ -152,7 +152,7 @@ workload acceptance criteria are supplied.
 | DL-REQ-002 | Bound access and network exposure (DL-SRC-003). | DL-D3, D4, D6, D7, D9, D10, D11, GR-001, GR-002, DL-T1, T2, T6, T7. | Allowed and denied access and outbound tests not run. Security and network. |
 | DL-REQ-003 | Limit and allocate cost (DL-SRC-001, 003). | DL-D2, DL-D8, GR-003, DL-T4. | Policy and tag tests not run. Platform and finance. |
 | DL-REQ-004 | Protect work that must survive (DL-SRC-001). | DL-D2, DL-D5, DL-T5. | Rebuild and restore tests not run. Platform and consumer. |
-| DL-REQ-005 | Operate labs and repositories (DL-SRC-001). | DL-D3 and the operating model. | Runbooks and alerts missing. Operations. |
+| DL-REQ-005 | Operate labs and repositories (DL-SRC-001). | DL-D3 and the operating model. | The [shutdown procedure](../../runbooks/devtest-labs-operations.md) exists. Broader lab lifecycle procedures, alerts and live checks remain open. Operations. |
 | DL-REQ-006 | Trace implementation and controls before promotion (DL-SRC-003). | Deployment and guardrail tables. | No implementation evidence. Engineering and security. |
 
 DL-D records are local recommendations. They are not architecture decision
@@ -487,7 +487,7 @@ Roles are recommended, not accepted.
 | Activity | Platform | Consumer or dependency | Evidence and action |
 | --- | --- | --- | --- |
 | Onboarding | Agree owner, cost allocation, users, sizes and access path. Run denied-access tests. | Supply users, usage and data classification. | Intake unverified. |
-| Operations | Watch quotas, cost, alerts and token expiry. Review inactive labs and expired VMs. | Patch and secure own VMs. Shut down unused machines. | Runbooks and targets missing. |
+| Operations | Watch quotas, cost, alerts and token expiry. Review inactive labs and expired VMs. | Patch and secure own VMs. Shut down unused machines. | Rehearse the [shutdown procedure](../../runbooks/devtest-labs-operations.md). Full lab recovery, token, patch and deletion procedures and targets remain open. |
 | Change | Test policy, repository and network changes. Auto shutdown policy changes and new tags do not reach existing resources. | Test builds against new base images and artefacts. | Test evidence absent. |
 | Exceptions | Record scope, risk, compensating controls, approver and expiry. | Risk owner accepts explicitly. | None evidenced. |
 | User removal | Remove lab access, then find and remove the user's role assignments on VMs and environment resource groups. Reassign or delete their machines and rotate shared access. Inspect and remove the user's key vault. | Hand over needed work and secrets. | Users are Owner of VMs they create. Procedure untested. |
@@ -565,6 +565,26 @@ This repository has no control for DevTest Labs resources.
 | DL-REQ-003, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | None for lab resources. | None. | No repository definition. Live assignment unverified. | Check tags on lab-created resources. Governance. |
 
 Manual review is not an implemented control.
+
+## Current guardrail applicability
+
+GR-004–012 apply to the service scope below, including its external dependencies.
+Trace DL-REQ-001–006 through the [devtest-labs standard](../../standards/devtest-labs.md) and the scoped operating assets identified above.
+The rows identify required outcomes, not completed tests or new policy enforcement.
+Use the [coverage register](../../standards/all-resources/coverage.yaml) to identify partial automated checks.
+The service owner must retain dated evidence for each applicable outcome. No blanket exemption is assumed.
+
+| Guardrail | Service outcome and trace | Evidence still required and owner |
+| --- | --- | --- |
+| [GR-004 Identity and authentication](../../standards/all-resources/GR-004-identity-and-authentication.md) | Verify users, lab identity and connection owners. DL-REQ-001–006. | Allowed and denied identity tests. Identity and service owners. |
+| [GR-005 Least privilege](../../standards/all-resources/GR-005-least-privilege.md) | Separate template deployment, VM ownership and lab administration. DL-REQ-001–006. | Effective grants and denied cross-scope actions. Identity and security owners. |
+| [GR-006 Secrets and keys](../../standards/all-resources/GR-006-secrets-and-keys.md) | Protect repository tokens, SSH keys and lab secret stores. DL-REQ-001–006. | Secret exposure, rotation and recovery checks. Security and credential owners. |
+| [GR-007 Security logs](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Verify shutdown, failed deployment and cost alerts. DL-REQ-001–006. | Event arrival, alert receipt and retention checks. Operations and security owners. |
+| [GR-008 Recovery](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Authorise disposable-data loss and verify any retained data recovery. DL-REQ-001–006. | Measured restore or reconciliation results. Service and recovery owners. |
+| [GR-009 Secure configuration](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Review image, artefact and template provenance and guest patching. DL-REQ-001–006. | Supported configuration and vulnerability review. Engineering and service owners. |
+| [GR-010 Approved locations](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Approve lab, artefact, log and recovery locations. DL-REQ-001–006. | Approved location and data-flow record. Data and service owners. |
+| [GR-011 Release integrity](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Review exact lab policies, network settings and destructive changes. DL-REQ-001–006. | Reviewed revision, preview and rollback or forward-recovery evidence. Release and service owners. |
+| [GR-012 Drift and evidence](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Inspect effective public paths, count limits, schedules and policy drift. DL-REQ-001–006. | Readback comparison and disposition of stale evidence. Operations and governance owners. |
 
 ## Promotion gates and acceptance
 

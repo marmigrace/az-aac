@@ -559,7 +559,7 @@ Responsibilities are recommended. Thresholds, times and contacts are inputs.
 
 | Requirements | Component and root | Inputs and dependencies | Status and owner |
 | --- | --- | --- | --- |
-| PG-REQ-001-006 | [Module](../../../infra/terraform/modules/data/postgresql-flexible-server/README.md) and [single-service root](../../../infra/terraform/examples/postgresql-flexible-server/README.md), which exposes the module's production inputs | Resource group, subnet, DNS zone, Entra administrator, version, size, storage and tags. State backend and deployer permissions: inputs. The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffolding. | Test kit run recorded for Australia East. Validate the target configuration separately. |
+| PG-REQ-001-006 | [Module](../../../infra/terraform/modules/data/postgresql-flexible-server/README.md) and [single-service root](../../../infra/terraform/examples/postgresql-flexible-server/README.md), which exposes the module's production inputs | Resource group, subnet, DNS zone, Entra administrator, version, size, storage and tags. State backend and deployer permissions: inputs. The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) runs its documented networking subset. It does not compose PostgreSQL. | Test kit run recorded for Australia East. Validate the target configuration separately. |
 
 Work in this order. The suppliers are recommended roles.
 
@@ -589,6 +589,18 @@ Automated control coverage for GR-001, GR-002 and GR-003 is recorded in the
 it rather than assuming coverage from this document. No live Azure Policy
 assignment or enforcement is evidenced.
 
+### Current guardrail applicability
+
+Apply the current [guardrail coverage register](../../standards/all-resources/coverage.yaml) alongside the original GR-001 to GR-003 mappings.
+Configuration checks do not prove assignment, effective access or operational outcomes.
+
+| Requirement and threat | Current guardrail and standard | Evidence still required |
+| --- | --- | --- |
+| PG-REQ-002, PG-RISK-001/005 | [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) and [GR-005](../../standards/all-resources/GR-005-least-privilege.md), PG-STD-004 | Module requests Entra-only access. Verify actual database grants, denied callers and privileged management rights. |
+| PG-REQ-003, PG-RISK-003 | [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) and [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md), PG-STD-007/010 | Verify lock, key dependencies, independent recovery copy and timed restore. Historical test used no lock or HA. |
+| PG-REQ-002/005, PG-RISK-006 | [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md), PG-STD-006 | Diagnostic configuration was attempted, but no row arrived. Establish audit emission, protected destination and alerts. |
+| PG-REQ-002/005/006 | [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md), [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md), [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) and [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Check supported version, approved data/backup locations, reviewed changes and drift. Existing GR-001–003 checks remain partial configuration evidence. |
+
 ## Promotion gates and acceptance
 
 | Gate | Evidence needed | Reviewers and outcome |
@@ -607,7 +619,11 @@ assignment or enforcement is evidenced.
 - [ ] Exercise onboarding, operations, upgrade, restore and offboarding.
 - [ ] Record gate acceptances and environment evidence.
 
-After deployment, check each result. None of these checks has been run.
+After deployment, check each result in the target environment.
+The [11 December run](../../../infra/tests/azure/postgresql-flexible-server/evidence-2026-12-11.md) checked selected server settings, drift and teardown in Australia East.
+It proved no client DNS, login, TLS rejection, database grants, HA, lock or recovery outcome.
+The [12 December diagnostics attempt](../../../infra/tests/azure/postgresql-flexible-server/evidence-2026-12-12-diagnostics.md) applied a setting but found no log row.
+Successful log delivery remains unproved.
 
 - [ ] From each client network, the server name resolves to the private
       endpoint's private address.

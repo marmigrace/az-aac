@@ -54,7 +54,9 @@ A namespace is the container for your queues and topics. Before you create one:
    tag values.
 3. Read [Check these data-loss risks](#topology-and-flows). Some choices cannot
    be changed after creation.
-4. Decide the tier, queue or topic, and network path. See
+4. Reject the minimal module if sessions, broker duplicate detection, forwarding, customer-managed keys or regional recovery are required.
+   These need a reviewed component change or separate profile. Application idempotency remains required.
+   Decide the tier, queue or topic, and network path. See
    [Technical design and decisions](#technical-design-and-decisions).
 5. Ask the platform, network, identity, security, operations and finance owners.
    None is appointed in this repository.
@@ -143,7 +145,7 @@ enforcement.
 | Requirements and SB-DEC-001–005 | This design v0.1, derived from SB-S01–09. Enterprise authority unverified | SB-REQ-001–005. Service owner to agree criteria and decision rights. |
 | Pattern and component | SB-S04. The pattern describes the Premium component | SB-REQ-001–005. Record the deployed module revision when testing in Azure. |
 | Guardrails and controls | SB-S02 repository files, working-tree revision unverified. [Control inventory](../../../infra/policy-as-code/README.md) | SB-REQ-002, 004–005. Policy owner to establish applicable coverage. |
-| Deployment, tests and evidence | Single-service root and mock tests exist. Azure test evidence is missing. [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold | SB-REQ-001–005. Engineering and operations to supply evidence. |
+| Deployment, tests and evidence | Single-service root and mock tests exist. Azure test evidence is missing. [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) provides base networking and leaves this service to the adopter | SB-REQ-001–005. Engineering and operations to supply evidence. |
 
 No shared machine-readable traceability model or agreed cross-artefact source
 of truth was identified. The repository owner must confirm provenance and
@@ -229,11 +231,11 @@ before you create a namespace.
 
 | Area | Dependency and recommended responsibility | Evidence or gap |
 | --- | --- | --- |
-| Landing zone | Enterprise owner provides placement and scopes. Platform owner agrees dependencies. | [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffolding only. |
+| Landing zone | Enterprise owner provides placement and scopes. Platform owner agrees dependencies. | [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) provides base networking and leaves this service to the adopter. |
 | Identity | Identity owner supplies lifecycle and access. Platform owner requests scoped permissions. Consumers use an approved Microsoft Entra ID identity, preferably a managed identity. | Methods and roles sourced (SB-S08). Management-plane roles not designed. |
-| Networking | Network owner supplies approved paths, private endpoint subnet, routing and the `privatelink.servicebus.windows.net` private DNS zone. Consumer validates its path. | Private endpoints need Premium (SB-S08). Nothing is built. Private endpoints can stop other Azure services reaching the namespace, so list those first. |
+| Networking | Network owner supplies approved paths, private endpoint subnet, routing and the `privatelink.servicebus.windows.net` private DNS zone. Consumer validates its path. | Private endpoints need Premium (SB-S08). The Premium component exists. Live client paths remain unverified. Private endpoints can stop other Azure services reaching the namespace, so list those first. |
 | Governance | Governance owner agrees policy scope, tags, exceptions and review. | Microsoft built-in policies exist. None is assigned here. Assignments, supported resource types and effects unverified. |
-| Monitoring | Operations owner creates a diagnostic setting and alerts, and agrees retention and incident routes. Consumers supply responders. | Resource logs are not stored without a diagnostic setting. Thresholds and runbooks are missing. Signals are in the pattern's [Operations](../../patterns/integration/servicebus-standard.md#operations) section. |
+| Monitoring | Operations owner creates a diagnostic setting and alerts, and agrees retention and incident routes. Consumers supply responders. | Resource logs are not stored without a diagnostic setting. Thresholds and live alert evidence remain open. The [runbook](../../runbooks/service-bus-operations.md) is untested. Signals are in the pattern's [Operations](../../patterns/integration/servicebus-standard.md#operations) section. |
 
 These are recommended responsibilities, not assigned owners or implemented
 enterprise integrations.
@@ -255,7 +257,7 @@ and SB-S06.
 
 This is the repository recommendation, detailed in the
 [pattern](../../patterns/integration/servicebus-standard.md) and
-[standard](../../standards/service-bus.md). None of it is in code or checked.
+[standard](../../standards/service-bus.md). The Premium component sets selected defaults and has offline checks. Live access and operational evidence remain open.
 
 - Use Premium with a private endpoint and private DNS.
 - Disable public network access. A namespace is reachable from the internet by
@@ -315,7 +317,7 @@ risk acceptance are missing. The security owner is to lead assessment.
 
 | Requirement | Pattern and readiness | Platform fit and gap |
 | --- | --- | --- |
-| SB-REQ-001–005 | [Standard brokered messaging](../../patterns/integration/servicebus-standard.md) ([index](../../patterns/integration/README.md)): Premium Terraform component | Test the component with the intended network, identities and clients. Other tiers need a separate implementation. |
+| SB-REQ-001–005 | [Standard brokered messaging](../../patterns/integration/servicebus-standard.md) ([index](../../patterns/integration/README.md)): Premium Terraform component | Test the component with the intended network, identities and clients. Other tiers need a separate implementation. Sessions, broker duplicate detection, forwarding, customer-managed keys and geo-replication are outside this component. |
 
 ## Well-Architected Framework and evidence
 
@@ -332,7 +334,7 @@ SB-S05–09, or an inline source, needs verification.
 | Reliability | SB-REQ-003, SB-DEC-003 | Recovery and delivery semantics, availability and regional design are unverified for the intended use. Consumers own business recovery. |
 | Security | SB-REQ-002, SB-DEC-002 | Isolation, identity and encryption require verification for the intended use and a threat review. Private paths add dependencies and require Premium. |
 | Cost Optimization | SB-REQ-004, SB-DEC-004 | Messaging units, replicas and separation affect cost. Prices and allocation unverified. |
-| Operational Excellence | SB-REQ-003, 005, SB-DEC-003, 005 | Shared monitoring and change control add coordination. Runbooks and escalation missing. |
+| Operational Excellence | SB-REQ-003, 005, SB-DEC-003, 005 | Shared monitoring and change control add coordination. The [runbook](../../runbooks/service-bus-operations.md) is untested. Escalation remains open. |
 | Performance Efficiency | SB-REQ-004, SB-DEC-004 | Demand, limits, latency and consumer scaling need representative testing. No benchmark exists. |
 
 ## Operating model and consumer lifecycle
@@ -340,10 +342,28 @@ SB-S05–09, or an inline source, needs verification.
 | Activity | Recommended platform responsibility | Consumer or dependency responsibility | Evidence or action |
 | --- | --- | --- | --- |
 | Onboarding | Agree interface, isolation, access and support. Assess capacity. Name the dead-letter owner. | Supply owner, classification, traffic, semantics and test needs. Validate integration. | Contract, supported clients and acceptance missing. |
-| Operations | Monitor dead-letter growth, backlog, entity size, errors, throttling, capacity and cost. Handle incidents, coordinate recovery and provider escalation. | Monitor processing and business failures. Own downstream escalation and recovery. | Thresholds, runbooks, support hours, targets and recovery exercise missing. |
+| Operations | Monitor dead-letter growth, backlog, entity size, errors, throttling, capacity and cost. Handle incidents, coordinate recovery and provider escalation. | Monitor processing and business failures. Own downstream escalation and recovery. | The [runbook](../../runbooks/service-bus-operations.md) is untested. Thresholds, support hours, targets and recovery evidence remain open. |
 | Change and transition | Assess version, dependency and control impact. Communicate, and plan migration and rollback with triggers. Block deletion or replacement of anything holding messages until drained or the loss is accepted. | Test compatibility, message handling and cutover. Agree impact. | Baseline, migration plan and approval missing. If data cannot be reversed, agree forward recovery before change. |
 | Exceptions and deprecation | Record scope, risk, compensating controls, approver, expiry and review. Publish retirement plan. | Accept owned risk and migrate by an agreed date. | No exception, notice period or retirement approved. |
 | Offboarding | Revoke access and retire resources only after authorised retention and disposal checks. | Confirm dependencies, data ownership and disposal authorisation. | Process and evidence missing. |
+
+### Current guardrail applicability
+
+Use the [coverage register](../../standards/all-resources/coverage.yaml) for current controls and gaps.
+The earlier GR-001 to GR-003 rows describe only part of the baseline.
+
+| Guardrails | Service scope and verification owner |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md), [GR-005](../../standards/all-resources/GR-005-least-privilege.md), [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Security and identity owners verify sender and receiver identities, data grants and credentials. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md), [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md), [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Operations and data owners verify security logs, message replay and independent authoritative copies. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md), [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md), [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Engineering and operations verify SDK support, reviewed entity changes and namespace drift. |
+
+The [service control inventory](../../../infra/policy-as-code/ServiceBus.md) maps GR-004 local-authentication-off coverage.
+Count that setting once alongside GR-002. Effective grants and key rejection remain unproved.
+
+These obligations do not prove automated coverage or live enforcement.
+Record unsupported service-plane controls and compensating measures before adoption.
+No non-applicability decision or exception is approved here.
 
 ## Deployment and guardrails
 

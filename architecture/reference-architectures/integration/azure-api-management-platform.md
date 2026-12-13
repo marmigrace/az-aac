@@ -226,7 +226,7 @@ actual methods and versions.
 
 | Area | Dependency and recommended responsibility | Evidence or gap |
 | --- | --- | --- |
-| Landing zone | Enterprise owner supplies placement and governance scopes. Platform agrees regional and failure domains. | [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffolding. |
+| Landing zone | Enterprise owner supplies placement and governance scopes. Platform agrees regional and failure domains. | [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) provides a runnable base network. Its optional inspection candidate remains policy-blocked. Service composition and effective paths need separate verification. |
 | Identity | Identity owner supplies lifecycle. API owner authorises callers and backend access. Platform scopes administration. | Supported authentication methods and roles unverified for your configuration. |
 | Networking | Network owner supplies DNS, routes and ingress/egress. Platform and backend owners test paths. | Options by tier are in APM-D05. Behaviour in your network unverified. |
 | Governance | Governance owner agrees tags, exceptions and policy scope. Platform maintains inventory. | Assignment, tag support and attribution unverified. |
@@ -503,6 +503,26 @@ controls for other services. None covers APIM.
 No APIM control test command, result, tested revision or live assignment is
 available. Coordinate implementation and policy gaps through the repository
 owner. File existence does not prove equivalence or enforcement.
+
+## Current guardrail applicability
+
+GR-004–012 apply to the service scope below, including its external dependencies.
+Trace APM-R01–R05 through the [api-management standard](../../standards/api-management.md) and the scoped operating assets identified above.
+The rows identify required outcomes, not completed tests or new policy enforcement.
+Use the [coverage register](../../standards/all-resources/coverage.yaml) to identify partial automated checks.
+The service owner must retain dated evidence for each applicable outcome. No blanket exemption is assumed.
+
+| Guardrail | Service outcome and trace | Evidence still required and owner |
+| --- | --- | --- |
+| [GR-004 Identity and authentication](../../standards/all-resources/GR-004-identity-and-authentication.md) | Verify caller, administrator and backend identities separately. APM-R01–R05. | Allowed and denied identity tests. Identity and service owners. |
+| [GR-005 Least privilege](../../standards/all-resources/GR-005-least-privilege.md) | Separate API publication, policy edits, portal access and backend grants. APM-R01–R05. | Effective grants and denied cross-scope actions. Identity and security owners. |
+| [GR-006 Secrets and keys](../../standards/all-resources/GR-006-secrets-and-keys.md) | Protect named values, certificates, subscription keys and state. APM-R01–R05. | Secret exposure, rotation and recovery checks. Security and credential owners. |
+| [GR-007 Security logs](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Verify gateway logs and control-plane change alerts without sensitive payloads. APM-R01–R05. | Event arrival, alert receipt and retention checks. Operations and security owners. |
+| [GR-008 Recovery](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Recover configuration and separately restore excluded certificates, grants and networking. APM-R01–R05. | Measured restore or reconciliation results. Service and recovery owners. |
+| [GR-009 Secure configuration](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Review tier, gateway and policy support before publishing. APM-R01–R05. | Supported configuration and vulnerability review. Engineering and service owners. |
+| [GR-010 Approved locations](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Approve gateway, backend, log and backup locations. APM-R01–R05. | Approved location and data-flow record. Data and service owners. |
+| [GR-011 Release integrity](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Review effective policy inheritance and the exact API revision. APM-R01–R05. | Reviewed revision, preview and rollback or forward-recovery evidence. Release and service owners. |
+| [GR-012 Drift and evidence](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Detect policy, portal, grant and network drift. APM-R01–R05. | Readback comparison and disposition of stale evidence. Operations and governance owners. |
 
 ## Promotion gates and acceptance
 
