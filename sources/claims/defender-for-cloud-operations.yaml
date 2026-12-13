@@ -1,0 +1,6 @@
+document: architecture/runbooks/defender-for-cloud-operations.md
+claims:
+- id: C1
+  claim: Defender for Cloud includes foundational CSPM capabilities.
+  url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/connect-azure-subscription
+  quote: includes foundational CSPM capabilities

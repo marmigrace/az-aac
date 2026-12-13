@@ -1,0 +1,10 @@
+document: architecture/patterns/data/elasticsan-standard.md
+claims:
+- id: C1
+  claim: Volume group networking applies to its member volumes.
+  url: https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-planning
+  quote: all volumes in the group inherit the configuration
+- id: C2
+  claim: Microsoft generally recommends private endpoints over service endpoints.
+  url: https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-networking
+  quote: Generally, you should use private endpoints instead of service endpoints

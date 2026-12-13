@@ -15,7 +15,7 @@ review_by: 2027-06-08
 | Version | 0.2 |
 | Domain | Management |
 | Owner | Monitoring platform owner (recommended role; not appointed) |
-| Last reviewed | Sources opened 2026-12-08. The Learn pages the standard cites were read by an evidence verifier on 2026-12-10, and no claim is recorded in `sources/claims/`. Standard, inheritance table and runbook added 2026-12-10, with no independent review recorded |
+| Last reviewed | Technical comparison on 2026-12-13. See the [source excerpts](../../../sources/claims/central-monitoring.yaml). Deployment and owner acceptance remain open. |
 
 ## Purpose and selection
 
@@ -28,7 +28,7 @@ incident processes. Platform context is in the
 | --- | --- | --- |
 | Fewest workspaces that meet needs | [Start with one workspace](https://learn.microsoft.com/azure/azure-monitor/logs/workspace-design); split for a recorded reason | For example tenant, region, ownership, billing, retention, access or resilience can justify more. Separating operational from security data and commitment tiers are other reasons. |
 | Resource logs are collected | [Diagnostic settings per resource](https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings); they are not collected by default | More categories cost more. |
-| Controlled access (no guardrail covers role-based access. [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) covers encryption and TLS, so the link is loose) | Role-based access, with resource-context or table-level access as needed | Workspace-wide read exposes all data. |
+| Controlled access. Check role assignments separately from encryption and TLS. | Role-based access, with resource-context or table-level access as needed | Workspace-wide read exposes all data. |
 | Private access, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | Assess an [Azure Monitor Private Link Scope](https://learn.microsoft.com/azure/azure-monitor/fundamentals/private-link-security) | DNS changes affect other monitoring clients on the same network. Not decided. |
 | Cost metadata, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Require its four tag keys on taggable resources | Operators supply approved values. |
 
@@ -135,17 +135,17 @@ Most resources can send only to a workspace in the
 
 | Field | Value |
 | --- | --- |
-| Implementation status | Guidance. Code exists for diagnostic settings only |
+| Implementation status | Separate diagnostic setting and workspace components. Alert automation is outside this profile. |
 | Terraform component | [`infra/terraform/modules/management/diagnostic-setting/`](../../../infra/terraform/modules/management/diagnostic-setting/README.md) creates one diagnostic setting on an existing resource, for a workspace only. The workspace comes from the [Log Analytics workspace module](../../../infra/terraform/modules/management/log-analytics-workspace/README.md). A `monitor/` module for alert rules and action groups is a planned path and does not exist |
 | Version or revision | Workspace component and separate diagnostics evidence exist. No complete central monitoring composition or alert-delivery test. |
 | Preconfigured baseline | Workspace module sets selected access, network and tag settings. Role assignments, cap and ingestion alerts, AMPLS and integrated routing remain external. |
 
 ### Deployment entrypoint
 
-Gap for every field: root configuration or deployment mechanism,
-orchestration (an adopter input), prerequisites, state and migration, deployment steps
-and verification evidence. Nothing has been run. Parameter types, defaults and
-validation below are not designed.
+The [diagnostic-setting example](../../../infra/terraform/examples/diagnostic-setting/README.md) targets an existing vault and workspace.
+It sends AuditEvent records. The [workspace example](../../../infra/terraform/examples/log-analytics-workspace/README.md) has separate state.
+Run both sets of mock tests independently. Prove ingestion by locating a test operation in the destination and verify alert receipt separately.
+The table describes the wider alerting design.
 
 | Parameter | Type and default | Allowed values / constraints | Required operator input and reason |
 | --- | --- | --- | --- |
@@ -161,7 +161,7 @@ The component modules have outputs; no composition-level output contract exists.
 
 | Variant | When it fits | Zone failure and recovery behaviour | Status and impact |
 | --- | --- | --- | --- |
-| Single workspace | Default | Zone and region behaviour not assessed; unverified | Guidance only, no Terraform yet |
+| Single workspace | Default | Zone and region behaviour not assessed; unverified | Separate diagnostic-setting and workspace examples |
 | Multiple workspaces | A design criterion requires it | Depends on placement; unverified | Not designed |
 | Dual ingestion to a second region | Data must be available during a region failure | Alerts and workbooks do not switch automatically | Not designed |
 | Private Link Scope | Monitoring traffic must be private | Unverified | Not designed |
@@ -197,11 +197,11 @@ AZMON-STD-004 is Excepted only once a person records the acceptance, and none is
 | AZMON-STD-001 | Inherited | Restricted destinations: Operations section and [Onboard a source](../../runbooks/azure-monitor.md#onboard-a-source), step 4. It applies only to an Event Hubs or storage destination. The module sends to a workspace only. |
 | AZMON-STD-002 | Inherited | Write access: the identity owner sets the limit in [Platform setup](../../runbooks/azure-monitor.md#platform-setup), step 1. Prerequisites, step 4, checks it and [Review drift](../../runbooks/azure-monitor.md#review-drift), step 4, repeats the check. No code assigns roles. |
 | AZMON-STD-003 | Not followed | Region failure: not designed (Implementation variants). Alerts that must survive a region failure need a separate design. |
-| AZMON-STD-004 | Excepted | Not met. No acceptance is recorded, and no code creates alert rules or action groups. The line is Excepted only once the operations owner records acceptance of a dated export until code replaces it, with a date the person supplies. The runbook's Prerequisites, step 3, makes the first dated export. |
+| AZMON-STD-004 | Inherited | The owner must supply alert rules and action groups in code before adoption or record a dated exception. No acceptance is recorded. The runbook's Prerequisites, step 3, makes the first dated export. |
 | AZMON-STD-005 | Inherited | Recovery rehearsal: [Recover monitoring](../../runbooks/azure-monitor.md#recover-monitoring), last step. The interval is an input. |
 | AZMON-STD-006 | Inherited | Diagnostic setting to the workspace: Golden component and Operations section, and Onboard a source, steps 6 to 8. |
 | AZMON-STD-007 | Inherited | Resource-specific tables: Onboard a source, step 6. The module input is `log_analytics_destination_type`. |
-| AZMON-STD-008 | Inherited | Log categories: Onboard a source, step 5. Only Key Vault categories are verified. |
+| AZMON-STD-008 | Inherited | Log categories: Onboard a source, step 5. The example requests Key Vault AuditEvent. Check each resource and destination before relying on a category. |
 | AZMON-STD-009 | Inherited | Alert routing: Components table (Alerting) and Onboard a source, step 9. |
 | AZMON-STD-010 | Inherited | Alert owner and response: Design considerations (Operational Excellence) and Onboard a source, step 9. |
 | AZMON-STD-011 | Not followed | Source-silence alert: no verified signal exists and no alert is built. Until the owner records a signal, the manual check in [Check monitoring](../../runbooks/azure-monitor.md#check-monitoring), step 1, stands in, as Onboard a source, step 9, says. |
@@ -212,7 +212,7 @@ AZMON-STD-004 is Excepted only once a person records the acceptance, and none is
 | AZMON-STD-016 | Inherited | Approver for removal: Remove or disable a diagnostic setting, step 1. |
 | AZMON-STD-017 | Inherited | Retired source: Remove or disable a diagnostic setting, step 5. |
 | AZMON-STD-018 | Inherited | Legacy senders: Onboard a source, step 2, and Check monitoring, step 4. The reference architecture lists them. |
-| AZMON-STD-019 | Not followed | Reviewed infrastructure code: diagnostic settings go through the module in [Onboard a source](../../runbooks/azure-monitor.md#onboard-a-source), step 6. Alert rules and action groups have no code, so the dated export stands in. Nothing has been planned or applied. |
+| AZMON-STD-019 | Not followed | Reviewed infrastructure code: diagnostic settings go through the module in [Onboard a source](../../runbooks/azure-monitor.md#onboard-a-source), step 6. Alert rules and action groups have no code, so the dated export stands in. No complete alerting configuration has been planned or applied. |
 | AZMON-STD-020 | Inherited | Fixed setting name: Onboard a source, step 6, and [Change a diagnostic setting or alert routing](../../runbooks/azure-monitor.md#change-a-diagnostic-setting-or-alert-routing), step 2. |
 | AZMON-STD-021 | Inherited | Test after a change: Change a diagnostic setting or alert routing, step 5. |
 | AZMON-STD-022 | Inherited | Drift review: [Review drift](../../runbooks/azure-monitor.md#review-drift). The interval is an input. |
@@ -273,8 +273,7 @@ change, removal, monitoring, drift review and recovery. No step has been tested.
 - [Azure Monitor platform reference architecture](../../reference-architectures/management/azure-monitor-platform.md),
   [standard](../../standards/azure-monitor.md) and [runbook](../../runbooks/azure-monitor.md)
 - [Management patterns](README.md)
-- Microsoft Learn, opened 2026-12-08. The pages the standard cites were read by an evidence
-  verifier on 2026-12-10. No claim is recorded in `sources/claims/` and none is verified in a deployment:
+- Microsoft Learn pages used to check the design on 2026-12-13
   [Workspace design](https://learn.microsoft.com/azure/azure-monitor/logs/workspace-design),
   [Diagnostic settings](https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings),
   [Data retention](https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure),

@@ -205,7 +205,7 @@ Stop on any unexpected or unknown result. Escalate to network operations and sec
 | Legacy logging migration | Confirm the legacy logs are disabled and the replacement VNet logs are collecting traffic. Measure any collection gap. Verify new records before deleting the disabled resource. |
 | Decommission | Obtain consumer sign-off, withdraw dependent paths safely, confirm isolation, then retire shared resources only when no consumers remain. Preserve required logs. |
 
-The [hub](../../runbooks/hub-spoke-platform.md) and [VNet](../../runbooks/virtual-network.md) runbooks cover dependencies. A dedicated inspection recovery procedure and rehearsal remain outstanding.
+The [hub](../../runbooks/hub-spoke-platform.md) and [VNet](../../runbooks/virtual-network.md) runbooks cover dependencies. Use the [operating procedure](../../runbooks/network-security-inspection-operations.md) for inspection recovery. Rehearsal remains outstanding.
 
 ## Gaps and limits
 

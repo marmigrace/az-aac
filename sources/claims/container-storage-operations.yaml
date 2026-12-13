@@ -1,0 +1,6 @@
+document: architecture/runbooks/container-storage-operations.md
+claims:
+- id: C1
+  claim: Local NVMe data is lost on virtual machine stop or deallocation.
+  url: https://learn.microsoft.com/en-us/azure/storage/container-storage/use-container-storage-with-local-disk
+  quote: Data is lost on these disks if you stop/deallocate your VM.

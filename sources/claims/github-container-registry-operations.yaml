@@ -1,0 +1,6 @@
+document: architecture/runbooks/github-container-registry-operations.md
+claims:
+- id: C1
+  claim: A public package cannot return to private visibility.
+  url: https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility
+  quote: Once you make a package public, you cannot make it private again.

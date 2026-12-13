@@ -442,3 +442,293 @@ services:
     GR-003:
       status: none
       gaps: No dedicated Checkov, OPA or Azure Policy control. Check the service tags and attribute shared costs to consumers.
+  ai/ai-services:
+    GR-001:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. The Foundry control targets AIServices. Verify FormRecognizer private DNS, endpoint approval and outbound restrictions independently.
+    GR-002:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Check TLS on document uploads and result retrieval, storage encryption and the service identity permissions.
+    GR-003:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Verify the four approved values on the Document Intelligence account and allocate storage and inference costs.
+  compute/app-service:
+    GR-001:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Test private access to the app and deployment site, public denial and the integration subnet egress route.
+    GR-002:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Confirm the TLS floor and certificate chain on both sites, then verify backend transport and content encryption.
+    GR-003:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Compare app and hosting plan tags with the approved catalogue. Allocate all provisioned worker hours.
+  compute/batch:
+    GR-001:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Prove account access and node management stay on the approved paths. Inspect pool networking before accepting jobs.
+    GR-002:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Verify Entra authentication, client TLS, input storage encryption and the handling of task data on node disks.
+    GR-003:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Check the account tags and attribute pool, disk and job storage charges to their owners.
+  compute/devtest-labs:
+    GR-001:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. The shutdown schedule does not manage the lab network. Verify subnet restrictions and public address policy on every VM.
+    GR-002:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Check lab credentials, encrypted VM disks and administrative sessions. Inspect schedule notification settings for drift.
+    GR-003:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Verify schedule tags separately from the existing lab, virtual machines and retained disks.
+  compute/functions:
+    GR-001:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Prove app ingress and host and package storage are private. Test DNS and permitted egress from the delegated subnet.
+    GR-002:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Verify both TLS endpoints, managed identity access to host and deployment storage and encryption of stored packages.
+    GR-003:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Check the Flex plan and app tags. Attribute storage and trigger charges to the function owner.
+  compute/vm-image-builder:
+    GR-001:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Inspect the template and live staging network. Verify separate build and container subnets, routes and restricted egress.
+    GR-002:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Check the build identity scope, source integrity, staging disk encryption and transport to the candidate gallery.
+    GR-003:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Verify tags on the deployment, image template, service-created resources and candidate version before assigning build costs.
+  data/container-storage:
+    GR-001:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Check isolation and egress on the existing cluster, node pools and workloads before enabling local storage.
+    GR-002:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Verify local device protection, installer permissions and secure workload access to disposable volumes.
+    GR-003:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. The extension has no tag input. Verify the cluster and node pool tags and allocate local capacity to consumers.
+  data/data-explorer:
+    GR-001:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Confirm cluster access and dependent storage names resolve privately. Test public denial and outbound restrictions.
+    GR-002:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Verify disk encryption, negotiated TLS and authorisation for ingestion, queries and exports.
+    GR-003:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Check cluster and endpoint tags against approved values. Allocate shared capacity and ingestion costs.
+  data/data-lake-storage:
+    GR-001:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Blob checks cover account public access. Prove both DFS and Blob endpoints, DNS and denied access from outside the approved network.
+    GR-002:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Blob checks cover minimum TLS and secure transfer. Verify client negotiation, encryption at rest and identity access on both paths.
+    GR-003:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Blob checks cover the account and Blob endpoint. Inspect the DFS endpoint, approved values and allocation to file systems.
+  data/database-engines-on-vms:
+    GR-001:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Private SQL registration leaves VM access controls separate. Check the listener, firewall and denied clients on port 1433.
+    GR-002:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Verify SQL certificate trust, encrypted sessions, database encryption and protected backups on the existing host.
+    GR-003:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Check SQL registration tags against the VM and disk tags. Reconcile the licence charges with the database owner.
+  data/database-migration-service:
+    GR-001:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Verify migration subnet routes and firewall rules to source, target and required service endpoints.
+    GR-002:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Test encrypted source and target sessions. Confirm credential handling and protection of any staged data.
+    GR-003:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Check migration service tags and allocate overlap charges for the source, target and temporary storage.
+  data/databricks:
+    GR-001:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Verify workspace endpoint resolution, subnet rules, browser authentication and compute egress to approved data stores.
+    GR-002:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Read back infrastructure encryption. Test client and compute TLS and access connector permissions on storage.
+    GR-003:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Check the workspace and endpoint tags. Verify how managed compute and storage charges reach the responsible team.
+  data/elastic-san:
+    GR-001:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Verify the parent SAN blocks public access. Limit volume group reachability to approved initiators and test denial from other hosts.
+    GR-002:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Read back the volume group key choice. Verify the iSCSI path meets transport requirements or has a documented exception.
+    GR-003:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Check endpoint tags and approved tags on the existing SAN. Attribute group capacity to the correct host population.
+  data/managed-disks:
+    GR-001:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Check effective upload and export denial on the disk. Review attachment scope and snapshot access separately.
+    GR-002:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Verify disk and host encryption, key recovery and protection of transferred copies.
+    GR-003:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Check disk tags at creation. Reconcile retained snapshots and unattached disks with the workload owner.
+  data/managed-lustre:
+    GR-001:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Verify the file system subnet, routes, client restrictions and mount denial from unapproved hosts.
+    GR-002:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Check file system encryption and negotiated client transport. Record an approved exception for any unprotected path.
+    GR-003:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Check file system tags and allocate scratch capacity and external checkpoint storage to the job owners.
+  data/managed-redis:
+    GR-001:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Verify the private cache endpoint, DNS, client routes and denied public connections after failover.
+    GR-002:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Test encrypted connections and rejection of access keys. Verify identity assignments and protection of any persisted data.
+    GR-003:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Check cache and endpoint tags. Allocate high availability capacity and any persistence costs.
+  data/mysql:
+    GR-001:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Check delegation and private DNS for the primary and standby paths. Prove the public endpoint remains unavailable.
+    GR-002:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Verify secure transport enforcement with a rejected plaintext connection. Check server name validation, encryption and backup access.
+    GR-003:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Verify server tags and allocate standby and backup charges to the database owner.
+  data/netapp-files:
+    GR-001:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. The empty pool does not establish volume access. Review subnet delegation and client export rules before creating a share.
+    GR-002:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Confirm pool encryption meets the required protection level. Test the selected file protocol before admitting clients.
+    GR-003:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Check both account and pool tags. Allocate idle pool capacity and verify each later volume separately.
+  integration/api-center:
+    GR-001:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Inspect network controls and portal exposure on the nested service before registering any API metadata.
+    GR-002:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Verify portal authentication, client TLS and encryption of stored definitions. Check access to any exported metadata.
+    GR-003:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Verify approved values on the API Center service itself as well as the deployment record. Reconcile inventory costs.
+  integration/app-configuration:
+    GR-001:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Check the store endpoint, private name resolution and public denial. Test management proxy access independently.
+    GR-002:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Verify client TLS and Entra authorisation, access key rejection and encryption of configuration data and replicas.
+    GR-003:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Compare store tags with approved values and apportion shared configuration requests and replica costs.
+  integration/event-grid:
+    GR-001:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Verify private IPv4 access for namespace publishing and pull delivery. Check the separate subscription and dead-letter path.
+    GR-002:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Confirm TLS and scoped client identities on both operations. Verify protected Blob writes and dead-letter storage encryption.
+    GR-003:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Check namespace tags and allocate throughput, delivery and dead-letter costs by topic and consumer.
+  management/automation:
+    GR-001:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Verify private account access, worker DNS and routes to job targets. Check dispatch cannot bypass the required worker.
+    GR-002:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Test Entra-only job access, worker transport and target permissions. Check encryption of assets and protection of job output.
+    GR-003:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Check account tags and attribute worker, execution and log storage costs to the automation owner.
+  management/chaos-studio:
+    GR-001:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Verify workspace discovery scope against the isolated group. Review target and agent paths before any separately approved exercise.
+    GR-002:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Review workspace permissions, encrypted telemetry and target authentication. The template creates no running scenario.
+    GR-003:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Verify the workspace and deployment tags. Attribute temporary target resources and monitoring costs separately.
+  management/network-watcher:
+    GR-001:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Check the selected virtual network and storage firewall. Verify the log writer can reach storage while unapproved readers cannot.
+    GR-002:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Confirm encrypted transport and storage protection for flow records. Check permissions and retention on the destination.
+    GR-003:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Verify the flow log tags and allocate the shared watcher and destination storage costs by monitored network.
+  networking/bastion:
+    GR-001:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Verify the private-only host, dedicated subnet rules and client routes. Test denial of direct guest access.
+    GR-002:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Check tunnel certificate trust and guest SSH or RDP encryption independently. Validate host and guest permissions.
+    GR-003:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Compare host tags with approved values. Allocate scale units and transfer costs to the networks served.
+  networking/ddos-protection:
+    GR-001:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Confirm plan association on each intended network and effective coverage for each public address. Review ingress restrictions separately.
+    GR-002:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. The plan does not terminate application traffic. Verify endpoint TLS and protection of mitigation reports and alert notifications.
+    GR-003:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Verify plan and per-address alert tags. Reconcile shared protection charges against the public address inventory.
+  networking/nat-gateway:
+    GR-001:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Confirm subnet association, effective routes and destination filtering. Translation alone does not restrict outbound access.
+    GR-002:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Verify application transport and certificate validation at each destination. The gateway only translates addresses.
+    GR-003:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Verify approved tags on the gateway and static public address. Allocate processed data to associated subnets.
+  networking/regional-traffic-management:
+    GR-001:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Verify private frontend reachability, backend membership, probe rules and denied access from unapproved networks.
+    GR-002:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. The TCP rule forwards traffic without terminating TLS. Test certificate validation and negotiated protocols at each backend.
+    GR-003:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Check load balancer tags and allocate processed traffic and backend costs to the relevant application.
+  networking/virtual-wan:
+    GR-001:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Check hub addressing, route propagation, inspection and permitted branch reachability before authorising any connection.
+    GR-002:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Verify encryption on each VPN tunnel and application path. The disconnected hub cannot demonstrate encrypted transit.
+    GR-003:
+      status: none
+      gaps: No dedicated Checkov, OPA or Azure Policy control. Check WAN and hub tags against approved values. Allocate router units, gateways and connection charges to consumers.

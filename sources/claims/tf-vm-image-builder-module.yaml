@@ -1,0 +1,6 @@
+document: infra/terraform/modules/compute/vm-image-builder/README.md
+claims:
+- id: C1
+  claim: Enabling autoRun starts a build on template creation or update.
+  url: https://learn.microsoft.com/en-us/azure/templates/microsoft.virtualmachineimages/2024-02-01/imagetemplates
+  quote: Enabling this field will trigger an automatic build on image template creation or update.

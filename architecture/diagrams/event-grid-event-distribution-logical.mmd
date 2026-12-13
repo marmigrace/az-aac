@@ -5,7 +5,7 @@ flowchart LR
     topic["Not in code: custom topic and event subscription"]
   end
   subgraph pull["Variant B: pull, Event Grid namespace"]
-    nstopic["Not in code: namespace topic and queue subscription"]
+    nstopic["Terraform namespace topic, external queue subscription"]
   end
   handler["External: push destination, reached by public endpoint"]
   consumer["External: pull consumer in a private network"]

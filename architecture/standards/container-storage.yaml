@@ -15,6 +15,8 @@ requirements:
     basis: our-choice
     waf:
       - RE:09
+    proven_by:
+      - architecture/runbooks/container-storage-operations.md
     gap: No independent volume restore has been demonstrated.
     source: https://learn.microsoft.com/en-us/azure/backup/azure-kubernetes-service-cluster-backup-support-matrix
     when: The application holds data it cannot rebuild.
@@ -27,7 +29,10 @@ requirements:
     basis: our-choice
     waf:
       - RE:08
-    gap: No node replacement exercise covers local data.
+    proven_by:
+      - architecture/runbooks/container-storage-operations.md
+      - infra/terraform/modules/data/container-storage/tests/baseline.tftest.hcl
+    gap: "The installer requires a rebuildable workload declaration. The cluster owner must enforce admission and demonstrate recovery after node replacement."
     source: https://learn.microsoft.com/en-us/azure/storage/container-storage/use-container-storage-with-local-disk
     when: The workload requests local NVMe storage.
   - id: ACST-STD-003
@@ -87,6 +92,8 @@ requirements:
     waf:
       - SE:05
       - SE:08
+    proven_by:
+      - architecture/runbooks/container-storage-operations.md
     gap: No admission test covers storage class selection.
   - id: ACST-STD-007
     topic: encryption
@@ -109,6 +116,8 @@ requirements:
     basis: our-choice
     waf:
       - SE:07
+    proven_by:
+      - architecture/runbooks/container-storage-operations.md
     gap: No driver-specific encryption evidence exists.
     exception: Record any GR-002 exception with affected data, compensating controls, an approver and an expiry date. Obtain a matching check skip where enforced.
   - id: ACST-STD-009
@@ -155,6 +164,8 @@ requirements:
     waf:
       - OE:11
       - RE:08
+    proven_by:
+      - architecture/runbooks/container-storage-operations.md
     gap: No extension upgrade test exists.
   - id: ACST-STD-012
     topic: monitoring
@@ -166,6 +177,8 @@ requirements:
     waf:
       - OE:07
       - PE:04
+    proven_by:
+      - architecture/runbooks/container-storage-operations.md
     gap: No alert delivery test covers unbound claims.
   - id: ACST-STD-013
     topic: threat
@@ -176,6 +189,8 @@ requirements:
     basis: our-choice
     waf:
       - SE:10
+    proven_by:
+      - architecture/runbooks/container-storage-operations.md
     gap: No runtime protection report covers these nodes.
     source: https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-containers-introduction
     when: Defender supports the hosting configuration.
@@ -194,6 +209,8 @@ requirements:
     waf:
       - CO:10
       - PE:06
+    proven_by:
+      - architecture/runbooks/container-storage-operations.md
     gap: No workload storage benchmark exists.
   - id: ACST-STD-015
     topic: cost
@@ -204,4 +221,6 @@ requirements:
     basis: our-choice
     waf:
       - CO:03
+    proven_by:
+      - architecture/runbooks/container-storage-operations.md
     gap: No cost report ties storage charges to approved tag values.

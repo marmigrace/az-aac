@@ -1,0 +1,6 @@
+document: architecture/runbooks/vm-image-builder-operations.md
+claims:
+- id: C1
+  claim: The staging resource group requires narrowly scoped access.
+  url: https://learn.microsoft.com/en-us/azure/virtual-machines/image-builder-best-practices
+  quote: You must consider this resource group as sensitive and restrict access to only required principals.

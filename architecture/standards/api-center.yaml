@@ -15,6 +15,8 @@ requirements:
   - RE:09
   source: https://learn.microsoft.com/en-us/azure/api-center/synchronize-api-management-apis
   when: A linked API Management source will be removed.
+  proven_by:
+    - architecture/runbooks/api-center-operations.md
   gap: No API Center recovery exercise is recorded.
 - id: APIC-STD-002
   topic: network
@@ -26,6 +28,8 @@ requirements:
   waf:
   - SE:06
   exception: A GR-001 exception names the reason, compensating controls, approver and expiry or review date.
+  proven_by:
+    - architecture/runbooks/api-center-operations.md
   gap: No API Center network test is recorded.
 - id: APIC-STD-003
   topic: identity
@@ -43,6 +47,8 @@ requirements:
     input: anonymous_access
     source: our-choice
     note: Protect internal discovery.
+  proven_by:
+    - architecture/runbooks/api-center-operations.md
   gap: No API Center access test is recorded.
 - id: APIC-STD-004
   topic: identity
@@ -53,6 +59,8 @@ requirements:
   basis: our-choice
   waf:
   - SE:05
+  proven_by:
+    - architecture/runbooks/api-center-operations.md
   gap: No API Center access test is recorded.
 - id: APIC-STD-005
   topic: identity
@@ -65,6 +73,8 @@ requirements:
   - SE:05
   source: https://learn.microsoft.com/en-us/azure/api-center/overview
   when: The catalogue lists protected interfaces.
+  proven_by:
+    - architecture/runbooks/api-center-operations.md
   gap: No API Center access test is recorded.
 - id: APIC-STD-006
   topic: encryption
@@ -75,6 +85,8 @@ requirements:
   basis: our-choice
   waf:
   - SE:07
+  proven_by:
+    - architecture/runbooks/api-center-operations.md
   gap: No API Center encryption check is recorded.
 - id: APIC-STD-007
   topic: resilience
@@ -91,6 +103,8 @@ requirements:
     value: Standard
     input: pricing_plan
     source: https://learn.microsoft.com/en-us/azure/reliability/reliability-api-center
+  proven_by:
+    - architecture/runbooks/api-center-operations.md
   gap: No API Center resilience test is recorded.
 - id: APIC-STD-008
   topic: resilience
@@ -101,6 +115,8 @@ requirements:
   basis: our-choice
   waf:
   - RE:07
+  proven_by:
+    - architecture/runbooks/api-center-operations.md
   gap: No API Center resilience test is recorded.
 - id: APIC-STD-009
   topic: recovery
@@ -112,6 +128,8 @@ requirements:
   waf:
   - RE:09
   source: https://learn.microsoft.com/en-us/azure/api-center/backup-restore
+  proven_by:
+    - architecture/runbooks/api-center-operations.md
   gap: No API Center recovery exercise is recorded.
 - id: APIC-STD-010
   topic: monitoring
@@ -124,6 +142,8 @@ requirements:
   - OE:07
   - RE:10
   when: A linked source populates the catalogue.
+  proven_by:
+    - architecture/runbooks/api-center-operations.md
   gap: No API Center alert test is recorded.
 - id: APIC-STD-011
   topic: threat
@@ -134,6 +154,8 @@ requirements:
   basis: our-choice
   waf:
   - SE:09
+  proven_by:
+    - architecture/runbooks/api-center-operations.md
   gap: No API Center threat detection test is recorded.
 - id: APIC-STD-012
   topic: lifecycle
@@ -144,6 +166,8 @@ requirements:
   basis: our-choice
   waf:
   - OE:02
+  proven_by:
+    - architecture/runbooks/api-center-operations.md
   gap: No API Center lifecycle check is recorded.
 - id: APIC-STD-013
   topic: change
@@ -154,6 +178,8 @@ requirements:
   basis: our-choice
   waf:
   - OE:11
+  proven_by:
+    - architecture/runbooks/api-center-operations.md
   gap: No API Center release check is recorded.
 - id: APIC-STD-014
   topic: resilience
@@ -164,6 +190,8 @@ requirements:
   basis: our-choice
   waf:
   - PE:06
+  proven_by:
+    - architecture/runbooks/api-center-operations.md
   gap: No API Center resilience test is recorded.
 - id: APIC-STD-015
   topic: cost
@@ -175,7 +203,11 @@ requirements:
   waf:
   - CO:03
   when: The resource supports tags.
-  gap: No API Center cost check is recorded.
+  set_by: infra/terraform/modules/integration/api-center
+  proven_by:
+    - architecture/runbooks/api-center-operations.md
+    - infra/terraform/modules/integration/api-center/tests/requirements.tftest.hcl
+  gap: "Verify deployed inventory tags against the approved cost catalogue."
 - id: APIC-STD-016
   topic: cost
   level: should
@@ -185,4 +217,6 @@ requirements:
   basis: our-choice
   waf:
   - CO:07
+  proven_by:
+    - architecture/runbooks/api-center-operations.md
   gap: No API Center cost check is recorded.

@@ -1,0 +1,6 @@
+document: architecture/runbooks/cost-management-operations.md
+claims:
+- id: C1
+  claim: Budgets do not stop resource consumption.
+  url: https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets
+  quote: Resources aren't affected, and your consumption isn't stopped.

@@ -1,0 +1,6 @@
+document: architecture/runbooks/workflow-data-movement-operations.md
+claims:
+- id: C1
+  claim: Inbound Private Link does not control outbound traffic.
+  url: https://learn.microsoft.com/en-us/azure/logic-apps/secure-single-tenant-workflow-virtual-network-private-endpoint
+  quote: Enabling Private Link doesn't affect outbound traffic, which still flows through the App Service infrastructure.

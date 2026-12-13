@@ -1,0 +1,6 @@
+document: architecture/runbooks/blob-storage-operations.md
+claims:
+- id: C1
+  claim: Microsoft lists separate container and blob deletion protection in its recovery guidance.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
+  quote: enable the container soft delete, blob soft delete, versioning

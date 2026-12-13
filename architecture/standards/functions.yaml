@@ -14,6 +14,8 @@ requirements:
   waf:
   - RE:09
   when: A stateful trigger moves to another host.
+  proven_by:
+    - architecture/runbooks/functions-operations.md
   gap: No Functions recovery exercise is recorded.
 - id: FUNC-STD-002
   topic: network
@@ -32,6 +34,8 @@ requirements:
     input: public_network_access
     source: our-choice
     note: Reduce exposure to unauthorised clients.
+  proven_by:
+    - architecture/runbooks/functions-operations.md
   gap: No Functions network test is recorded.
 - id: FUNC-STD-003
   topic: network
@@ -53,6 +57,8 @@ requirements:
   basis: our-choice
   waf:
   - SE:06
+  proven_by:
+    - architecture/runbooks/functions-operations.md
   gap: No Functions network test is recorded.
 - id: FUNC-STD-005
   topic: identity
@@ -65,6 +71,8 @@ requirements:
   - SE:05
   source: https://learn.microsoft.com/en-us/azure/azure-functions/security-concepts
   when: The extension and target support identity-based connections.
+  proven_by:
+    - architecture/runbooks/functions-operations.md
   gap: No Functions access test is recorded.
 - id: FUNC-STD-006
   topic: identity
@@ -76,6 +84,8 @@ requirements:
   waf:
   - SE:05
   when: An endpoint accepts requests for protected operations.
+  proven_by:
+    - architecture/runbooks/functions-operations.md
   gap: No Functions access test is recorded.
 - id: FUNC-STD-007
   topic: encryption
@@ -91,7 +101,11 @@ requirements:
     input: minimum_tls_version
     source: our-choice
     note: Start at the GR-002 floor unless a stricter baseline applies.
-  gap: No Functions encryption check is recorded.
+  set_by: infra/terraform/modules/compute/functions
+  proven_by:
+    - architecture/runbooks/functions-operations.md
+    - infra/terraform/modules/compute/functions/tests/requirements.tftest.hcl
+  gap: "Verify the deployed function endpoint rejects older TLS versions."
 - id: FUNC-STD-008
   topic: resilience
   level: must
@@ -103,6 +117,8 @@ requirements:
   - RE:07
   source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-functions
   when: The trigger or upstream publisher retries failed events.
+  proven_by:
+    - architecture/runbooks/functions-operations.md
   gap: No Functions resilience test is recorded.
 - id: FUNC-STD-009
   topic: resilience
@@ -114,6 +130,8 @@ requirements:
   waf:
   - RE:07
   when: A trigger can deliver the same event again.
+  proven_by:
+    - architecture/runbooks/functions-operations.md
   gap: No Functions resilience test is recorded.
 - id: FUNC-STD-010
   topic: resilience
@@ -125,6 +143,8 @@ requirements:
   waf:
   - PE:06
   - RE:06
+  proven_by:
+    - architecture/runbooks/functions-operations.md
   gap: No Functions resilience test is recorded.
 - id: FUNC-STD-011
   topic: recovery
@@ -136,6 +156,8 @@ requirements:
   waf:
   - RE:09
   when: The source delivers asynchronous work.
+  proven_by:
+    - architecture/runbooks/functions-operations.md
   gap: No Functions recovery exercise is recorded.
 - id: FUNC-STD-012
   topic: monitoring
@@ -147,6 +169,8 @@ requirements:
   waf:
   - OE:07
   - RE:10
+  proven_by:
+    - architecture/runbooks/functions-operations.md
   gap: No Functions alert test is recorded.
 - id: FUNC-STD-013
   topic: threat
@@ -174,6 +198,8 @@ requirements:
   basis: our-choice
   waf:
   - SE:10
+  proven_by:
+    - architecture/runbooks/functions-operations.md
   gap: No Functions threat detection test is recorded.
 - id: FUNC-STD-015
   topic: lifecycle
@@ -190,6 +216,8 @@ requirements:
     value: 4.x
     input: functions_runtime
     source: https://learn.microsoft.com/en-us/azure/azure-functions/functions-versions
+  proven_by:
+    - architecture/runbooks/functions-operations.md
   gap: No Functions lifecycle check is recorded.
 - id: FUNC-STD-016
   topic: lifecycle
@@ -207,7 +235,11 @@ requirements:
     value: Flex Consumption
     input: hosting_plan
     source: https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale
-  gap: No Functions lifecycle check is recorded.
+  set_by: infra/terraform/modules/compute/functions
+  proven_by:
+    - architecture/runbooks/functions-operations.md
+    - infra/terraform/modules/compute/functions/tests/requirements.tftest.hcl
+  gap: "Check regional availability and workload compatibility with Flex Consumption."
 - id: FUNC-STD-017
   topic: change
   level: must
@@ -219,6 +251,8 @@ requirements:
   - OE:11
   source: https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-plan
   when: The app uses Flex Consumption.
+  proven_by:
+    - architecture/runbooks/functions-operations.md
   gap: No Functions release check is recorded.
 - id: FUNC-STD-018
   topic: cost
@@ -230,7 +264,11 @@ requirements:
   waf:
   - CO:03
   when: The resource supports tags.
-  gap: No Functions cost check is recorded.
+  set_by: infra/terraform/modules/compute/functions
+  proven_by:
+    - architecture/runbooks/functions-operations.md
+    - infra/terraform/modules/compute/functions/tests/requirements.tftest.hcl
+  gap: "Verify deployed function and plan tags against the approved cost catalogue."
 - id: FUNC-STD-019
   topic: cost
   level: should
@@ -240,4 +278,6 @@ requirements:
   basis: our-choice
   waf:
   - CO:12
+  proven_by:
+    - architecture/runbooks/functions-operations.md
   gap: No Functions cost check is recorded.

@@ -1,0 +1,10 @@
+document: architecture/patterns/data/explorer-standard.md
+claims:
+- id: C1
+  claim: Public access can be disabled separately.
+  url: https://learn.microsoft.com/en-us/azure/data-explorer/security-network-private-endpoint
+  quote: you also can disable public access to the cluster
+- id: C2
+  claim: A cluster must use one outbound restriction method at a time.
+  url: https://learn.microsoft.com/en-us/azure/data-explorer/security-network-restrict-outbound-access
+  quote: You can configure either the FQDN-based allowlist or callout policies for restricted outbound access. Configuring both results in an error.

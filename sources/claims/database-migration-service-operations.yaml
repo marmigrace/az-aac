@@ -1,0 +1,6 @@
+document: architecture/runbooks/database-migration-service-operations.md
+claims:
+- id: C1
+  claim: The supported pair depends on the migration mode.
+  url: https://learn.microsoft.com/en-us/azure/dms/resource-scenario-status
+  quote: both offline (one-time) and online (continuous sync) database migrations

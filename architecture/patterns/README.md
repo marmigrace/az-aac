@@ -1,86 +1,52 @@
 # Reusable service patterns
 
-A pattern describes a repeatable service-level design and maps it to a
-preconfigured golden Terraform component and its guardrails. Engineers can
-select a pattern for a requirement and check its constraints and readiness.
-A [platform reference architecture](../reference-architectures/README.md)
-defines a reusable technology capability and selects service patterns for its
-building blocks; deployment composes verified components through an
-appropriate entrypoint. Resource standards say what each resource must have. A pattern
-is not an end-to-end workload design: workload composition is separate and
-uses platform capabilities and patterns for application-specific flows and
-validation.
+Choose a service design, check its dependencies and find the matching runbook and Terraform examples.
 
-A pattern accounts for every line of its main resource's
-[standard](../standards/README.md). It links the standards of supporting
-resources, which still apply. One standard can serve several patterns.
-[How they fit together](../../START-HERE.md#how-standards-and-patterns-fit-together).
-`scripts/check_pattern_standards.py` finds a missing line, and a line added or
-reworded since the pattern was last reviewed. It names the patterns it does not
-check yet and cannot tell that "Inherited" is true.
+**Read the recovery and replacement risks before using an example.** A component test proves only the operations in its evidence record.
+The workload owner still needs to verify access, integration and recovery for the intended environment.
 
 ## Select and use a pattern
 
-Start with the [technology pattern catalogue](../pattern-catalogue.md): it
-shows when to use each pattern and which have Terraform. Change
-[its register](../pattern-catalogue.yaml), then regenerate the page.
-
-1. Start with platform capability requirements and, where useful, the
-   [technology selection guides](../tech-select-guide/README.md). Check the
-   pattern's applicability, alternatives, assumptions and trade-offs.
-2. Check its dependencies, supported parameter values, limitations and
-   operational responsibilities against the platform. Trace each applicable
-   requirement to its guardrail and lifecycle evidence.
-3. Use a pattern only after verifying its implementation, tests and guardrail
-   coverage for the intended configuration. Link it from the platform RA and
-   record platform-level decisions and validation there. Separately, workload
-   owners validate their composition and consumer-specific choices.
-
-**Maturity:** No pattern is verified end-to-end or marked deployable. The ACR,
-AKS, Event Hubs, Key Vault and VNet patterns are buildable. The others are guidance only. AKS, Event Hubs,
-Key Vault and PostgreSQL have Terraform. Their control coverage is in the
-[coverage register](../standards/all-resources/coverage.yaml). ACR and networking work is partial and not yet verified end to end. The ACR
-module exists, but a path alone is not
-evidence of control coverage or deployment readiness. The
-[VNet module](../../infra/terraform/modules/networking/virtual-network/README.md)
-also exists. Each pattern's front matter `maturity` records one level:
-`guidance` (written from Microsoft guidance, with `sources_checked`),
-`buildable` (Terraform, entrypoint, automated controls and a
-[resource standard](../standards/README.md) that links tests or runbooks exist) or `verified`
-(tested in Azure, with `verified_on` and `evidence`). Event Hubs is
-`buildable`: its resource standard links tests, policy controls and a runbook.
-PostgreSQL stays `guidance` because its resource standard links no
-tests or runbooks. AKS and Key Vault controls are partial, with none for GR-002. Buildable does not mean
-tested in Azure or that control coverage is complete. Even a verified pattern
-requires environment-specific validation and operational ownership.
-
-The [connectivity, desktop and AI candidates](../../docs/architecture/connectivity-desktop-ai/validation.md)
-remain guidance. Check the service boundary, owner dependencies and outstanding tests before selecting one.
+1. Use the [selection guides](../tech-select-guide/README.md) and [technology pattern catalogue](../pattern-catalogue.md) to compare designs and exclusions.
+2. Check the [reference architecture](../reference-architectures/README.md) for shared dependencies. Identify who owns permissions, network paths, data protection and costs.
+3. Trace each [resource requirement](../standards/README.md) to a setting, a test or an operator check. Include the standards for supporting resources.
+4. Read the [runbook](../runbooks/README.md) and inspect the [module and example](../../infra/terraform/modules/README.md) where available. Check the planned resources against the agreed scope.
+5. Record platform decisions in the reference architecture. Workload owners test their own consumer flows and restore procedures.
 
 ## Domains
 
-| Domain | Pattern scope |
+Each domain links its designs to operating procedures. A design-only entry has no standalone deployment root.
+Run component examples separately. They prepare part of a design, such as a volume group on an existing storage area network.
+
+| Domain | Start here to choose |
 | --- | --- |
-| [Networking](networking/README.md) | Topology, segmentation and connectivity |
-| [Compute](compute/README.md) | Virtual machines and related compute |
-| [Containers](containers/README.md) | Container registries, Kubernetes and serverless containers |
-| [Data](data/README.md) | Data storage and protection |
-| [Integration](integration/README.md) | Messaging and application integration |
-| [AI](ai/README.md) | Managed AI services |
-| [Security](security/README.md) | Security services and security architecture |
-| [Management](management/README.md) | Monitoring and operational management |
-| [Governance](governance/README.md) | Policy and resource governance |
+| [Networking](networking/README.md) | Network topology, traffic inspection, name resolution, private access and routing |
+| [Compute](compute/README.md) | Virtual machines, applications, functions, batch processing, images and desktop hosts |
+| [Containers](containers/README.md) | Image distribution, container jobs and cluster hosting |
+| [Data](data/README.md) | Storage, databases, migration, analytics and protection |
+| [Integration](integration/README.md) | API management, application settings, messaging, events and workflows |
+| [AI](ai/README.md) | Managed projects, search, document processing and model access |
+| [Security](security/README.md) | Identity, workload permissions, key management and alert routing |
+| [Management](management/README.md) | Telemetry, backup, recovery, automation and controlled changes |
+| [Governance](governance/README.md) | Resource hierarchy, policy scope and cost oversight |
 
-Use the [pattern template](../../template/pattern-template.md) to write a
-pattern. Keep Terraform modules flat and independent under
-`infra/terraform/modules/<domain>/<service>/`; they must not call sibling
-modules. Compose across domains only in
-`infra/terraform/environments/reference-landing-zone/` when available.
-Dependencies on other domains belong in the pattern contract and the
-reference composition, not nested module calls.
+## Maturity and evidence
 
-Each applicable guardrail needs a traceable lifecycle mapping to its Checkov
-check, OPA policy and unit tests, and Azure Policy definition. Record missing
-or unverified coverage explicitly; an architecture requirement alone does
-not demonstrate enforcement. Coordinate implementation and control changes
-with their owners.
+Read the `maturity` field on each pattern and the scope of any [Azure test evidence](../../infra/tests/azure/README.md).
+No pattern currently claims end-to-end verification. Check [guardrail coverage](../standards/all-resources/coverage.yaml) separately.
+
+| Level | What to check |
+| --- | --- |
+| `guidance` | Review the design, source status and outstanding decisions. There may be an offline example. |
+| `buildable` | Check the Terraform root, automated controls and linked tests or runbooks. Confirm which settings the controls cover. |
+| `verified` | Read the dated Azure evidence and confirm the tested configuration matches the proposed use. |
+
+## Contributing
+
+Follow the [pattern template](../../template/pattern-template.md), update the [catalogue register](../pattern-catalogue.yaml) and regenerate the catalogue.
+Keep [service modules](../../infra/terraform/modules/README.md) independent. Compose across domains in the [reference landing zone](../../infra/terraform/environments/reference-landing-zone/README.md).
+Record external dependencies and missing controls explicitly.
+
+The `scripts/check_pattern_standards.py` check identifies missing or changed requirements. Reviewers must still verify each inheritance decision.
+Trace applicable requirements to Checkov, Open Policy Agent tests and Azure Policy where those controls exist.
+Coordinate changes with their owners. See [how standards and patterns fit together](../../START-HERE.md#how-standards-and-patterns-fit-together).

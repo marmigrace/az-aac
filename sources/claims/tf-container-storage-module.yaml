@@ -1,0 +1,6 @@
+document: infra/terraform/modules/data/container-storage/README.md
+claims:
+- id: C1
+  claim: The AKS Terraform installer uses the version 2 extension type.
+  url: https://learn.microsoft.com/en-us/azure/storage/container-storage/install-container-storage-aks
+  quote: extension_type = "microsoft.azurecontainerstoragev2"

@@ -1,0 +1,6 @@
+document: infra/terraform/examples/database-migration-service/README.md
+claims:
+- id: C1
+  claim: Azure Database Migration Service supports both offline and online migration scenarios.
+  url: https://learn.microsoft.com/en-us/azure/dms/resource-scenario-status
+  quote: both offline (one-time) and online (continuous sync) database migrations

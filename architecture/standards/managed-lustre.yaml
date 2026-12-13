@@ -15,6 +15,8 @@ requirements:
     basis: our-choice
     waf:
       - RE:09
+    proven_by:
+      - architecture/runbooks/managed-lustre-operations.md
     gap: No job recovery exercise exists.
   - id: AMLFS-STD-002
     topic: recovery
@@ -38,6 +40,8 @@ requirements:
     basis: our-choice
     waf:
       - SE:06
+    proven_by:
+      - architecture/runbooks/managed-lustre-operations.md
     gap: No subnet isolation test exists.
     source: https://learn.microsoft.com/en-us/azure/azure-managed-lustre/amlfs-prerequisites
     exception: Record any GR-001 exception with compensating controls, an approver and an expiry date. Obtain a matching check skip where enforced.
@@ -50,6 +54,10 @@ requirements:
     basis: our-choice
     waf:
       - SE:05
+    set_by: infra/terraform/modules/data/managed-lustre
+    proven_by:
+      - architecture/runbooks/managed-lustre-operations.md
+      - infra/terraform/modules/data/managed-lustre/tests/baseline.tftest.hcl
     gap: No client privilege test exists.
     source: https://learn.microsoft.com/en-us/azure/azure-managed-lustre/root-squash-configure-settings
     default:
@@ -79,6 +87,8 @@ requirements:
     basis: our-choice
     waf:
       - SE:07
+    proven_by:
+      - architecture/runbooks/managed-lustre-operations.md
     gap: No client path has verified encryption.
     source: https://learn.microsoft.com/en-us/azure/azure-managed-lustre/vnet-encryption
     exception: Record any GR-002 exception with affected data, compensating controls, an approver and an expiry date. Obtain a matching check skip where enforced.
@@ -92,6 +102,8 @@ requirements:
     waf:
       - SE:07
       - RE:03
+    proven_by:
+      - architecture/runbooks/managed-lustre-operations.md
     gap: No customer key recovery test exists.
     source: https://learn.microsoft.com/en-us/azure/azure-managed-lustre/customer-managed-encryption-keys
     default:
@@ -108,6 +120,8 @@ requirements:
     basis: our-choice
     waf:
       - RE:08
+    proven_by:
+      - architecture/runbooks/managed-lustre-operations.md
     gap: No interruption test exists.
     when: Restarting from original inputs would miss the processing deadline.
   - id: AMLFS-STD-009
@@ -120,6 +134,8 @@ requirements:
     waf:
       - OE:07
       - PE:04
+    proven_by:
+      - architecture/runbooks/managed-lustre-operations.md
     gap: No alert evidence covers file system limits.
   - id: AMLFS-STD-010
     topic: threat
@@ -130,6 +146,8 @@ requirements:
     basis: our-choice
     waf:
       - SE:10
+    proven_by:
+      - architecture/runbooks/managed-lustre-operations.md
     gap: No trusted client change alert has been tested.
   - id: AMLFS-STD-011
     topic: lifecycle
@@ -140,6 +158,8 @@ requirements:
     basis: our-choice
     waf:
       - OE:11
+    proven_by:
+      - architecture/runbooks/managed-lustre-operations.md
     gap: No integration sign-off exists.
     source: https://learn.microsoft.com/en-us/azure/azure-managed-lustre/blob-integration
   - id: AMLFS-STD-012
@@ -151,6 +171,8 @@ requirements:
     basis: our-choice
     waf:
       - OE:11
+    proven_by:
+      - architecture/runbooks/managed-lustre-operations.md
     gap: No client compatibility test exists.
     source: https://learn.microsoft.com/en-us/azure/azure-managed-lustre/client-install-plan
   - id: AMLFS-STD-013
@@ -163,6 +185,8 @@ requirements:
     waf:
       - CO:07
       - PE:06
+    proven_by:
+      - architecture/runbooks/managed-lustre-operations.md
     gap: No expansion benchmark exists.
     source: https://learn.microsoft.com/en-us/azure/azure-managed-lustre/expand-file-system-portal
   - id: AMLFS-STD-014
@@ -174,6 +198,8 @@ requirements:
     basis: our-choice
     waf:
       - CO:10
+    proven_by:
+      - architecture/runbooks/managed-lustre-operations.md
     gap: No idle capacity review exists.
   - id: AMLFS-STD-015
     topic: cost
@@ -184,4 +210,8 @@ requirements:
     basis: our-choice
     waf:
       - CO:03
+    set_by: infra/terraform/modules/data/managed-lustre
+    proven_by:
+      - architecture/runbooks/managed-lustre-operations.md
+      - infra/terraform/modules/data/managed-lustre/tests/baseline.tftest.hcl
     gap: No cost report ties parallel storage charges to approved tag values.

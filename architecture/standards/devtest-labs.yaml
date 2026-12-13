@@ -26,6 +26,8 @@ requirements:
       source: "our-choice"
       note: "Proposed starting configuration for the stated scope, subject to documented applicability."
     exception: "Where private access is unsupported or public access is essential, obtain the GR-001 exception with compensating controls, approver and review date."
+    proven_by:
+      - architecture/runbooks/devtest-labs-operations.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: DTL-STD-002
     topic: "network"
@@ -36,6 +38,8 @@ requirements:
     basis: "our-choice"
     waf: ["SE:04"]
     source: "https://learn.microsoft.com/en-us/azure/devtest-labs/devtest-lab-guidance-governance-resources"
+    proven_by:
+      - architecture/runbooks/devtest-labs-operations.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: DTL-STD-003
     topic: "identity"
@@ -45,6 +49,8 @@ requirements:
     verify: "Review direct and inherited roles and test a restricted user."
     basis: "our-choice"
     waf: ["SE:05"]
+    proven_by:
+      - architecture/runbooks/devtest-labs-operations.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: DTL-STD-004
     topic: "encryption"
@@ -54,6 +60,8 @@ requirements:
     verify: "Inspect disk and storage encryption for sampled lab machines."
     basis: "our-choice"
     waf: ["SE:07"]
+    proven_by:
+      - architecture/runbooks/devtest-labs-operations.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: DTL-STD-005
     topic: "recovery"
@@ -64,6 +72,8 @@ requirements:
     basis: "our-choice"
     waf: ["RE:09"]
     source: "https://learn.microsoft.com/en-us/azure/devtest-labs/devtest-lab-delete-lab-vm"
+    proven_by:
+      - architecture/runbooks/devtest-labs-operations.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: DTL-STD-006
     topic: "monitoring"
@@ -73,6 +83,8 @@ requirements:
     verify: "Test activity log alert delivery to the responsible team."
     basis: "our-choice"
     waf: ["OE:07","SE:10"]
+    proven_by:
+      - architecture/runbooks/devtest-labs-operations.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: DTL-STD-007
     topic: "threat"
@@ -82,6 +94,8 @@ requirements:
     verify: "Inspect security agent or approved alternative coverage."
     basis: "our-choice"
     waf: ["SE:10"]
+    proven_by:
+      - architecture/runbooks/devtest-labs-operations.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: DTL-STD-008
     topic: "lifecycle"
@@ -91,6 +105,8 @@ requirements:
     verify: "Inspect allowed images, repositories and artefact approval records."
     basis: "our-choice"
     waf: ["OE:06","SE:08"]
+    proven_by:
+      - architecture/runbooks/devtest-labs-operations.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: DTL-STD-009
     topic: "change"
@@ -100,6 +116,8 @@ requirements:
     verify: "Inspect approved sources, version history and representative deployment test."
     basis: "our-choice"
     waf: ["OE:11"]
+    proven_by:
+      - architecture/runbooks/devtest-labs-operations.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: DTL-STD-010
     topic: "cost"
@@ -109,6 +127,8 @@ requirements:
     verify: "Inspect lab policies and an attempted out-of-policy deployment."
     basis: "our-choice"
     waf: ["CO:04","PE:02"]
+    proven_by:
+      - architecture/runbooks/devtest-labs-operations.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: DTL-STD-011
     topic: "cost"
@@ -123,4 +143,7 @@ requirements:
       input: "auto_shutdown"
       source: "our-choice"
       note: "Proposed starting configuration for the stated scope, subject to documented applicability."
-    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+    proven_by:
+      - architecture/runbooks/devtest-labs-operations.md
+      - infra/terraform/modules/compute/devtest-labs/tests/requirements.tftest.hcl
+    gap: "The test covers the lab shutdown schedule. Verify actual shutdown times, exemptions and restarts for eligible VMs. Policy enforcement remains unverified."

@@ -1,0 +1,6 @@
+document: architecture/patterns/networking/loadbalancing-regional.md
+claims:
+- id: C1
+  claim: Established TCP connections can continue when a single backend probe fails.
+  url: https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-custom-probe-overview
+  quote: Established TCP connections to this backend endpoint continue.

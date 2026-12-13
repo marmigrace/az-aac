@@ -1,0 +1,6 @@
+document: infra/terraform/examples/managed-disks/README.md
+claims:
+- id: C1
+  claim: DenyAll prevents export of the disk.
+  url: https://learn.microsoft.com/en-us/azure/virtual-machines/disks-restrict-import-export-overview
+  quote: set the parameter to DenyAll, which prevents the resource from being exported

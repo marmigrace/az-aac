@@ -1,0 +1,10 @@
+document: architecture/patterns/data/sqlserver-arc.md
+claims:
+- id: C1
+  claim: Arc connected machine network requirements apply.
+  url: https://learn.microsoft.com/en-us/sql/sql-server/azure-arc/prerequisites
+  quote: Verify Arc connected machine agent network requirements.
+- id: C2
+  claim: Full agent mode is required.
+  url: https://learn.microsoft.com/en-us/sql/sql-server/azure-arc/prerequisites
+  quote: The Arc agent must run in the typical 'full' mode.

@@ -1,0 +1,6 @@
+document: architecture/runbooks/functions-operations.md
+claims:
+- id: C1
+  claim: Flex Consumption does not provide deployment slots.
+  url: https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-plan
+  quote: Deployment slots aren't currently supported.

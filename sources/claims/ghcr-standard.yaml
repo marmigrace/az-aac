@@ -1,0 +1,10 @@
+document: architecture/patterns/containers/ghcr-standard.md
+claims:
+- id: C1
+  claim: A public package cannot return to private visibility.
+  url: https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility
+  quote: Once you make a package public, you cannot make it private again.
+- id: C2
+  claim: GitHub Actions can publish with its job token.
+  url: https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry
+  quote: GITHUB_TOKEN to publish packages associated with the workflow repository.

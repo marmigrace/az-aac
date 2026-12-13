@@ -17,7 +17,11 @@ requirements:
     basis: "our-choice"
     waf: ["SE:04","SE:06"]
     source: "https://learn.microsoft.com/en-us/azure/bastion/configuration-settings"
-    gap: "Scope: Dedicated Azure Bastion hosts for production administration. Developer is outside this proposed production baseline. Sampled source review only. Full factual review, independent acceptance and implementation verification remain open."
+    set_by: infra/terraform/modules/networking/bastion
+    proven_by:
+      - architecture/runbooks/bastion-operations.md
+      - infra/terraform/modules/networking/bastion/tests/baseline.tftest.hcl
+    gap: "Scope: Dedicated Azure Bastion hosts for production administration. Developer is outside this proposed production baseline. Sampled source review only. Full factual review, independent acceptance and implementation verification remain open. Verify the existing named subnet remains dedicated to Bastion."
   - id: BAS-STD-002
     topic: "network"
     level: "must"
@@ -32,7 +36,11 @@ requirements:
       input: "bastion_subnet_prefix_size"
       source: "our-choice"
       note: "Starting size for a new dedicated host. Reserve more space for required scale."
-    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+    set_by: infra/terraform/modules/networking/bastion
+    proven_by:
+      - architecture/runbooks/bastion-operations.md
+      - infra/terraform/modules/networking/bastion/tests/baseline.tftest.hcl
+    gap: "Check the actual subnet prefix and available addresses before rollout."
   - id: BAS-STD-003
     topic: "network"
     level: "must"
@@ -42,6 +50,8 @@ requirements:
     basis: "our-choice"
     waf: ["SE:06","RE:02"]
     source: "https://learn.microsoft.com/en-us/azure/bastion/bastion-nsg"
+    proven_by:
+      - architecture/runbooks/bastion-operations.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: BAS-STD-004
     topic: "network"
@@ -52,6 +62,8 @@ requirements:
     basis: "our-choice"
     waf: ["SE:06","SE:11"]
     exception: "Approved emergency access has restricted sources, an owner, expiry and monitoring."
+    proven_by:
+      - architecture/runbooks/bastion-operations.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: BAS-STD-005
     topic: "network"
@@ -64,7 +76,11 @@ requirements:
     source: "https://learn.microsoft.com/en-us/azure/bastion/private-only-deployment"
     when: "Private-only supports the required workflow."
     exception: "A public host requires justification and the applicable GR-001 exception."
-    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+    set_by: infra/terraform/modules/networking/bastion
+    proven_by:
+      - architecture/runbooks/bastion-operations.md
+      - infra/terraform/modules/networking/bastion/tests/baseline.tftest.hcl
+    gap: "Verify private connectivity and the supported administration workflow on the target network."
   - id: BAS-STD-006
     topic: "network"
     level: "must"
@@ -84,6 +100,8 @@ requirements:
     verify: "Review direct and inherited host, VM and guest roles and test denied access."
     basis: "our-choice"
     waf: ["SE:05"]
+    proven_by:
+      - architecture/runbooks/bastion-operations.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: BAS-STD-008
     topic: "identity"
@@ -94,6 +112,8 @@ requirements:
     basis: "our-choice"
     waf: ["SE:05"]
     exception: "A documented emergency identity has controlled access and monitoring."
+    proven_by:
+      - architecture/runbooks/bastion-operations.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: BAS-STD-009
     topic: "encryption"
@@ -103,6 +123,8 @@ requirements:
     verify: "Test selected client and target transport, certificate trust and permitted protocol."
     basis: "our-choice"
     waf: ["SE:07"]
+    proven_by:
+      - architecture/runbooks/bastion-operations.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: BAS-STD-010
     topic: "resilience"
@@ -112,6 +134,8 @@ requirements:
     verify: "Record feature support, regional zone options and session load tests."
     basis: "our-choice"
     waf: ["RE:04","PE:02"]
+    proven_by:
+      - architecture/runbooks/bastion-operations.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: BAS-STD-011
     topic: "recovery"
@@ -121,6 +145,8 @@ requirements:
     verify: "Record a host outage exercise and evidence of restricted alternative or restored access."
     basis: "our-choice"
     waf: ["RE:09","SE:06"]
+    proven_by:
+      - architecture/runbooks/bastion-operations.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: BAS-STD-012
     topic: "monitoring"
@@ -130,6 +156,8 @@ requirements:
     verify: "Verify a session and host configuration change produce usable records."
     basis: "our-choice"
     waf: ["OE:07","SE:10"]
+    proven_by:
+      - architecture/runbooks/bastion-operations.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: BAS-STD-013
     topic: "threat"
@@ -141,6 +169,8 @@ requirements:
     waf: ["SE:10","OE:07"]
     source: "https://learn.microsoft.com/en-us/azure/bastion/session-recording"
     when: "Recording is required."
+    proven_by:
+      - architecture/runbooks/bastion-operations.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: BAS-STD-014
     topic: "lifecycle"
@@ -150,6 +180,8 @@ requirements:
     verify: "Record feature compatibility, regional support and migration conditions."
     basis: "our-choice"
     waf: ["OE:11","RE:03"]
+    proven_by:
+      - architecture/runbooks/bastion-operations.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: BAS-STD-015
     topic: "change"
@@ -170,4 +202,6 @@ requirements:
     verify: "Compare SKU, host hours, recording storage and shared failure domains."
     basis: "our-choice"
     waf: ["CO:02","CO:14","PE:02"]
+    proven_by:
+      - architecture/runbooks/bastion-operations.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."

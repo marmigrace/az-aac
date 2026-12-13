@@ -1,0 +1,6 @@
+document: architecture/runbooks/arc-enabled-servers-operations.md
+claims:
+- id: C1
+  claim: Cloning a connected image duplicates the Azure machine identity.
+  url: https://learn.microsoft.com/en-us/azure/azure-arc/servers/agent-overview
+  quote: If you clone your machines from a connected golden image, each new machine uses the same Azure resource ID

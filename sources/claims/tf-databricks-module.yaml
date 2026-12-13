@@ -1,0 +1,6 @@
+document: infra/terraform/modules/data/databricks/README.md
+claims:
+- id: C1
+  claim: Databricks workspace and browser authentication endpoints use the same private DNS zone.
+  url: https://learn.microsoft.com/azure/private-link/private-endpoint-dns
+  quote: databricks_ui_api browser_authentication privatelink.azuredatabricks.net

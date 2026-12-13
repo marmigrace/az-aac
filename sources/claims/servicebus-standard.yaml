@@ -15,7 +15,7 @@ claims:
   - id: C4
     claim: "The Basic tier supports queues only."
     url: https://learn.microsoft.com/azure/service-bus-messaging/service-bus-premium-messaging
-    quote: "Service Bus offers three tiers that differ in the capabilities they provide:\n\n- **Basic** - Supports queues only."
+    quote: "Basic - Supports queues only."
   - id: C5
     claim: "Standard adds topics, sessions, transactions and duplicate detection on shared capacity billed per operation."
     url: https://learn.microsoft.com/azure/service-bus-messaging/service-bus-premium-messaging
@@ -51,7 +51,7 @@ claims:
   - id: C13
     claim: "The availability SLA is higher for Premium, partitioned namespaces in zonal regions."
     url: https://learn.microsoft.com/azure/reliability/reliability-service-bus
-    quote: "The availability SLA is higher when your namespace meets the following criteria:\n- It uses the Premium tier.\n- It's located in a region that has availability zones.\n- It uses partitioning."
+    quote: "It uses the Premium tier. It's located in a region that has availability zones. It uses partitioning."
   - id: C14
     claim: "Both built-in multiregion features need Premium."
     url: https://learn.microsoft.com/azure/reliability/reliability-service-bus
@@ -79,7 +79,7 @@ claims:
   - id: C20
     claim: "Geo-Replication does not support large messages yet, and failover resets auto-delete on idle timers."
     url: https://learn.microsoft.com/azure/service-bus-messaging/service-bus-geo-replication
-    quote: "Large messages aren't supported yet.\n- When you perform a failover, the timer for entities that have auto-delete on idle enabled is reset and starts over."
+    quote: "Large messages aren't supported yet. When you perform a failover, the timer for entities that have auto-delete on idle enabled is reset and starts over."
   - id: C21
     claim: "A forced promotion can lose unreplicated data or metadata."
     url: https://learn.microsoft.com/azure/service-bus-messaging/service-bus-geo-replication
@@ -155,7 +155,7 @@ claims:
   - id: C39
     claim: "Standard and Basic messages are limited to 256 KB; Premium single messages can be up to 100 MB over AMQP."
     url: https://learn.microsoft.com/azure/service-bus-messaging/service-bus-quotas
-    quote: "256 KB | 256 KB | AMQP protocol: Up to 100 MB for single message."
+    quote: "256 KB 256 KB AMQP protocol: Up to 100 MB for single message."
   - id: C40
     claim: "A queue or topic cannot exceed 80 GB."
     url: https://learn.microsoft.com/azure/service-bus-messaging/service-bus-quotas
@@ -163,7 +163,7 @@ claims:
   - id: C41
     claim: "A namespace is limited to 5,000 concurrent AMQP connections and further requests are rejected."
     url: https://learn.microsoft.com/azure/service-bus-messaging/service-bus-quotas
-    quote: "Number of concurrent connections on a namespace | AMQP: 5,000. | Subsequent requests for additional connections are rejected."
+    quote: "Number of concurrent connections on a namespace AMQP: 5,000. Subsequent requests for additional connections are rejected."
   - id: C42
     claim: "Premium namespace partition count is fixed at creation."
     url: https://learn.microsoft.com/azure/service-bus-messaging/service-bus-quotas
@@ -207,7 +207,7 @@ claims:
   - id: C52
     claim: "An Azure Verified Module for Terraform exists for the namespace."
     url: https://learn.microsoft.com/azure/templates/microsoft.servicebus/namespaces
-    quote: "[Service Bus Namespace](https://github.com/Azure/terraform-azurerm-avm-res-servicebus-namespace) | AVM Resource Module for Service Bus Namespace"
+    quote: "Service Bus Namespace AVM Resource Module for Service Bus Namespace"
   - id: C53
     claim: "publicNetworkAccess is enabled by default, so Terraform must set it."
     url: https://learn.microsoft.com/azure/templates/microsoft.servicebus/namespaces
@@ -219,7 +219,7 @@ claims:
   - id: C55
     claim: "Resource logs are not stored until a diagnostic setting routes them."
     url: https://learn.microsoft.com/azure/service-bus-messaging/monitor-service-bus
-    quote: "Resource logs aren't collected and stored until you create a *diagnostic setting* and route the logs to one or more locations."
+    quote: "Resource logs aren't collected and stored until you create a diagnostic setting and route the logs to one or more locations."
   - id: C56
     claim: "Microsoft suggests scaling up above 60 per cent memory use on Premium."
     url: https://learn.microsoft.com/azure/service-bus-messaging/service-bus-premium-messaging

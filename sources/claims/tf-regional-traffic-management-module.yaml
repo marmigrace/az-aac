@@ -1,0 +1,6 @@
+document: infra/terraform/modules/networking/regional-traffic-management/README.md
+claims:
+- id: C1
+  claim: Existing TCP connections may survive a failed backend probe.
+  url: https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-custom-probe-overview
+  quote: Established TCP connections to this backend endpoint continue.

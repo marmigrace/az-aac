@@ -1,0 +1,6 @@
+document: infra/terraform/modules/integration/event-grid/README.md
+claims:
+- id: C1
+  claim: Keep the namespace on IPv4 for private endpoints.
+  url: https://learn.microsoft.com/en-us/azure/event-grid/configure-private-endpoints-pull
+  quote: If you require private endpoint connectivity, keep Network protocol preference set to IPv4.

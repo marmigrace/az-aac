@@ -1,0 +1,6 @@
+document: architecture/runbooks/managed-disks-operations.md
+claims:
+- id: C1
+  claim: DenyAll blocks export of the individual disk or snapshot.
+  url: https://learn.microsoft.com/en-us/azure/virtual-machines/disks-restrict-import-export-overview
+  quote: set the parameter to DenyAll, which prevents the resource from being exported

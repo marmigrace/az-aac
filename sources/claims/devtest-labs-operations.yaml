@@ -1,0 +1,6 @@
+document: architecture/runbooks/devtest-labs-operations.md
+claims:
+- id: C1
+  claim: The default subnet enables shared public IP.
+  url: https://learn.microsoft.com/en-us/azure/devtest-labs/devtest-lab-shared-ip
+  quote: The default subnet has Enable shared public IP set to Yes.

@@ -1,0 +1,6 @@
+document: architecture/runbooks/batch-operations.md
+claims:
+- id: C1
+  claim: Entra ID is recommended for Batch account authentication.
+  url: https://learn.microsoft.com/en-us/azure/batch/security-best-practices
+  quote: We strongly recommend using Microsoft Entra ID for Batch account authentication.

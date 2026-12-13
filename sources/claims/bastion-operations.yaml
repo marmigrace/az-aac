@@ -1,0 +1,6 @@
+document: architecture/runbooks/bastion-operations.md
+claims:
+- id: C1
+  claim: A new dedicated Bastion subnet requires /26 or larger.
+  url: https://learn.microsoft.com/en-us/azure/bastion/configuration-settings
+  quote: Subnet size must be /26 or larger

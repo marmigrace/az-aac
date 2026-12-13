@@ -1,0 +1,6 @@
+document: architecture/runbooks/network-watcher-operations.md
+claims:
+- id: C1
+  claim: Deleting an instance removes its operations, history and alerts.
+  url: https://learn.microsoft.com/en-us/azure/network-watcher/network-watcher-create
+  quote: deletes all Network Watcher running operations, historical data, and alerts with no option to revert

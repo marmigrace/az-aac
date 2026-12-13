@@ -1,0 +1,6 @@
+document: infra/terraform/modules/networking/virtual-wan/README.md
+claims:
+- id: C1
+  claim: Azure does not support downgrading a Standard WAN to Basic.
+  url: https://learn.microsoft.com/en-us/azure/virtual-wan/virtual-wan-about
+  quote: can't revert from Standard back to Basic.

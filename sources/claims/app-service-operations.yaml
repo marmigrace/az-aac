@@ -1,0 +1,6 @@
+document: architecture/runbooks/app-service-operations.md
+claims:
+- id: C1
+  claim: The service guide recommends threat protection for App Service.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/app-service-web-apps
+  quote: Enable Microsoft Defender for Cloud for App Service

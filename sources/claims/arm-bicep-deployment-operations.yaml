@@ -1,0 +1,6 @@
+document: architecture/runbooks/arm-bicep-deployment-operations.md
+claims:
+- id: C1
+  claim: DetachAll detaches managed resources and groups.
+  url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deployment-stacks
+  quote: Detach the managed resources and resource groups.

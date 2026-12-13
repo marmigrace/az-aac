@@ -1,0 +1,6 @@
+document: infra/terraform/modules/integration/app-configuration/README.md
+claims:
+- id: C1
+  claim: An App Configuration private endpoint takes an address in the virtual network.
+  url: https://learn.microsoft.com/en-us/azure/azure-app-configuration/concept-private-endpoint
+  quote: The private endpoint uses an IP address from the virtual network address space

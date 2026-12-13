@@ -1,0 +1,6 @@
+document: infra/terraform/examples/data-explorer/README.md
+claims:
+- id: C1
+  claim: Data Explorer uses a regional cluster zone and the Blob, Queue and Table zones.
+  url: https://learn.microsoft.com/azure/private-link/private-endpoint-dns
+  quote: Azure Data Explorer (Microsoft.Kusto/Clusters) cluster privatelink.{regionName}.kusto.windows.net privatelink.blob.core.windows.net privatelink.queue.core.windows.net privatelink.table.core.windows.net
