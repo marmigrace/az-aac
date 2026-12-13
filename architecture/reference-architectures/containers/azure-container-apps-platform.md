@@ -21,7 +21,7 @@ review_by: 2027-06-08
 
 This is a recommended design for a shared platform that runs containers on Azure
 Container Apps. Use it if your teams want containers without operating
-Kubernetes. Nothing here is approved, built or deployed.
+Kubernetes. The proposed service has no deployment or approval evidence.
 
 Four terms matter:
 
@@ -46,15 +46,14 @@ changed. Settle these in order, before you create one:
 6. Agree service targets, cost budget and recovery. Ask the platform, operations
    and governance owners.
 
-Next, read the
-[Container Apps pattern](../../patterns/containers/containerapps-standard.md). It
-is guidance only, with no Terraform. It marks private name resolution, subnet
-sizing and platform outbound destinations as gaps that block a build. Then meet
-the [Container Apps resource standard](../../standards/container-apps.md) or
+The [Container Apps pattern](../../patterns/containers/containerapps-standard.md) covers the private endpoint variant.
+Its Terraform example uses an external environment with public network access disabled.
+The network owner still needs to verify subnet capacity, private name resolution and outbound destinations.
+Meet the [Container Apps resource standard](../../standards/container-apps.md) or
 record an approved exception. Your organisation approves it. The standards for
 all resources also apply.
 
-A first environment works when these tests pass. None has been run.
+A first environment works when these tests pass. Azure tests have not run.
 
 | Test | Passing result |
 | --- | --- |
@@ -120,8 +119,8 @@ three-digit number is the ACA-REQ requirement with that number.
 | Requirement | Source and acceptance | Response and pattern | Validation / owner |
 | --- | --- | --- | --- |
 | ACA-REQ-001 (service interface) | Offer a reusable service and consumer interface, SRC-001. Eligibility and versions TBD. | ACA-DEC-001, the contract and the [Container Apps pattern](../../patterns/containers/containerapps-standard.md) (guidance only). | Consumer access and configuration tests missing. Platform owner. |
-| ACA-REQ-002 (network paths) | Control ingress, egress and network paths, SRC-002. Flows and exceptions TBD. | ACA-DEC-002 and GR-001. The VNet pattern may contribute. The Container Apps integration is not built. | Positive and negative path and DNS tests missing. Network owner. |
-| ACA-REQ-003 (data and identity) | Protect data and identities, SRC-002. TLS (encryption in transit), key and access criteria TBD. | ACA-DEC-003, GR-002 and the [Key Vault pattern](../../patterns/security/private-key-vault.md) (guidance). No identity pattern identified. | Verify encryption, transport, roles and denied access. Security and identity owners. |
+| ACA-REQ-002 (network paths) | Control ingress, egress and network paths, SRC-002. Flows and exceptions TBD. | ACA-DEC-002 and GR-001. The example uses a supplied virtual network, a private endpoint and a DNS zone group. | Positive and negative path and DNS tests missing. Network owner. |
+| ACA-REQ-003 (data and identity) | Protect data and identities, SRC-002. TLS (encryption in transit), key and access criteria TBD. | ACA-DEC-003, GR-002 and the [Key Vault pattern](../../patterns/security/private-key-vault.md) (buildable). The [managed identity pattern](../../patterns/security/user-assigned-managed-identity.md) can supply the image pull identity. Check registry grants separately. | Verify encryption, transport, roles and denied access. Security and identity owners. |
 | ACA-REQ-004 (cost tags) | Apply cost metadata to taggable resources, SRC-002. Approved values TBD. | ACA-DEC-004 and GR-003. | Inspect tags and reconcile costs. Governance owner. |
 | ACA-REQ-005 (operate and recover) | Operate and recover the shared service, SRC-001. SLO, RTO, RPO and retention TBD. | ACA-DEC-005 and the operating model. | Recovery exercise and operational acceptance missing. Operations owner. |
 | ACA-REQ-006 (scale and cost) | Manage scaling, performance and cost, SRC-001 and SRC-004. Demand, limits and budget TBD. | ACA-DEC-006 and the WAF (Well-Architected Framework) assessment. | Representative load and cost tests missing. Platform owner. |
@@ -131,14 +130,15 @@ three-digit number is the ACA-REQ requirement with that number.
 | --- | --- | --- |
 | ACA-REQ-001–007 and ACA-DEC-001–007 | This design 0.1. Canonical requirements and approval record unverified. | Trace is above. Owner and acceptance missing. |
 | ADR-0001/0002 | Repository ADRs (architecture decision records), 2026-12-07, Recommended, not accepted. | ACA-DEC-002/007. Applicability needs review. |
-| Pattern and controls | [Pattern index](../../patterns/README.md) and [control inventory](../../../infra/policy-as-code/README.md). Working-tree revision unverified. | No Container Apps golden component (tested Terraform) identified. See deployment and guardrails. |
-| Tests and evidence | No Container Apps test report, tested revision or deployed evidence identified. | Engineering and security to establish evidence. Shared machine-readable traceability model not identified. |
+| Pattern and controls | [Pattern index](../../patterns/README.md) and [control inventory](../../../infra/policy-as-code/README.md). Working-tree revision unverified. | See [deployment and guardrails](#deployment-and-guardrails) for the private endpoint example and remaining control gaps. |
+| Tests and evidence | [Mock plan tests](../../../infra/terraform/modules/containers/container-apps/tests/baseline.tftest.hcl) cover selected settings. | Engineering and security still need Azure evidence for access, scaling, image pulls and rollback. |
 
 ## Platform architecture
 
 ### Topology and flows
 
-The [Container Apps logical view](../../patterns/containers/containerapps-standard.md#logical-diagram) shows the private client path, app ingress and outbound dependencies. It applies to the proposed internal workload profiles environment. The deployment layout still depends on the subnet, DNS and routing decisions.
+The [Container Apps logical view](../../patterns/containers/containerapps-standard.md#logical-diagram) shows the private endpoint variant of ACA-DEC-002.
+The internal baseline uses a different network path. Verify subnet, DNS and routing decisions for the selected variant.
 
 Recommended flows, not evidence of deployment:
 
@@ -220,15 +220,14 @@ Start from that list, and do not deny Azure DNS at `168.63.129.16`. Firewall
 destination rules for your design are unverified. Check environment health after
 every rule change.
 
-These sources do not close the pattern's three blocking gaps. The network owner
-must design and test all three before anyone creates an environment.
+The network owner must check private DNS, subnet sizing and outbound destinations for the chosen variant before creating an environment.
 
 ### Components, standards and interfaces
 
 | Building block | Role and requirement | Interface / dependency | Owner and evidence |
 | --- | --- | --- | --- |
 | Container Apps platform and environment | Managed serverless container capability, ACA-REQ-001, 005–006 | Management and consumer configuration interfaces. Environment variants and versions unverified. | Platform owner. SRC-004 supports only overview claims. |
-| Ingress and scaling | Recommended platform options, ACA-REQ-002, 006 | Client entry and scaling configuration. Actual modes, limits and compatibility to verify. | Platform and network owners. No selected configuration. |
+| Ingress and scaling | Recommended platform options, ACA-REQ-002, 006 | Client entry and scaling configuration. Actual modes, limits and compatibility to verify. | Platform and network owners. The example uses HTTP scaling. Verify workload limits separately. |
 | Identity and connectivity | Trust, DNS and routes, ACA-REQ-002–003 | Enterprise identity, authorisation and network services. GR-002 prefers managed identity where supported. The [VNet standard](../../standards/virtual-network.md) applies to your VNet. | Identity and network owners. Capability and assignments unverified. |
 | Registry and release | Image supply, ACA-REQ-007 | External registry and release process. Verify digest references and access. See the [registry standard](../../standards/container-registry.md). | Release and registry owners. [ACR platform](azure-container-registry-platform.md) is design. |
 | Secret store | Secrets, ACA-REQ-003 | Azure Key Vault. See the [Key Vault standard](../../standards/key-vault.md). | Security and consumer owners. Integration untested. |
@@ -333,7 +332,7 @@ The following are candidate threats only.
 
 | Requirements | Pattern / readiness | Fit and gap |
 | --- | --- | --- |
-| 001–006 | [Container Apps pattern](../../patterns/containers/containerapps-standard.md), listed in the [containers index](../../patterns/containers/README.md). Guidance only, no Terraform. | No component, controls or tests. Private name resolution, subnet sizing and outbound destinations block a build. Not deployment-ready. |
+| 001–007 | [Container Apps pattern](../../patterns/containers/containerapps-standard.md), listed in the [containers index](../../patterns/containers/README.md). Guidance. | One stateless HTTP app on a Consumption workload profile. Supply the registry, pull identity and approved network paths. Azure tests have not run. |
 | 002–004 | [Virtual Network](../../patterns/networking/virtual-network.md), component exercised in the [virtual network component test](../../../infra/tests/azure/virtual-network/evidence-2026-12-11.md). | Needed for the recommended baseline. It does not establish routing, DNS or isolation. Network owner must confirm integration. |
 | 007, 002–003 | [Private ACR](../../patterns/containers/private-acr.md), component exercised in the [ACR component test](../../../infra/tests/azure/container-registry/evidence-2026-12-11.md). | Optional external registry, not Container Apps implementation. Endpoint, DNS, identity and release inputs are external. Review fixed import bypass and CMK (customer-managed key) limitations. |
 
@@ -348,7 +347,7 @@ guide for Container Apps has not been assessed here.
 | Reliability | 005. ACA-DEC-005 | Shared dependencies, recovery, zone redundancy and a second region against duplication, cost and effort. Targets and exercises missing. See the limits below. |
 | Security | 002–003, 007. ACA-DEC-002/003/007 | Isolation and ingress restrictions against consumer access. Threat review and tests missing. |
 | Cost Optimization | 004, 006. ACA-DEC-004/006 | See the spend drivers below. Pricing, budget and attribution unverified. |
-| Operational Excellence | 001, 005. ACA-DEC-001/005 | A managed service reduces some operational concerns but does not remove consumer and integration duties. Runbooks and ownership missing. |
+| Operational Excellence | 001, 005. ACA-DEC-001/005 | A managed service reduces some operational concerns but does not remove consumer and integration duties. Confirm ownership and rehearse the [runbook](../../runbooks/container-apps.md). |
 | Performance Efficiency | 006. ACA-DEC-006 | Scaling responsiveness against capacity and cost. Limits, profiles and test evidence missing. |
 
 **Reliability limits**
@@ -387,11 +386,11 @@ remain unverified.
 
 | Activity | Platform responsibility | Consumer / dependency responsibility | Evidence |
 | --- | --- | --- | --- |
-| Onboarding | Define environment eligibility, access, ingress, capacity and hand-off. | Supply owner, image, network and scaling needs. Test access. | Contract and onboarding runbook missing. |
+| Onboarding | Define environment eligibility, access, ingress, capacity and hand-off. | Supply owner, image, network and scaling needs. Test access. | Consumer contract and onboarding checks remain unverified. |
 | Operations | Monitor service, environment health, scaling, capacity, incidents and cost. Maintain and recover integrations. | Own workload behaviour and alerts. Shared-service owners resolve dependencies. | Alert routes, on-call, support boundaries and exercises missing. |
 | Change and transition | Assess environment and interface compatibility, controls, dependency and consumer impact. Stage change, communicate and define rollback triggers. | Test workload compatibility and migration. | Baseline, version compatibility and rollback feasibility unverified. Define forward recovery where rollback is impossible. |
 | Exceptions and deprecation | Record scope, risk, compensating controls, approver and review or expiry date. Recommend notice and retirement process. | Authorised risk owner accepts. Consumers migrate. | No approved exception, schedule or acceptance. |
-| Offboarding | Revoke access, retire resources and follow the agreed retention and disposal process. | Authorise handover and removal of consumer assets. | Runbook and verification missing. |
+| Offboarding | Revoke access, retire resources and follow the agreed retention and disposal process. | Authorise handover and removal of consumer assets. | Offboarding remains unverified. |
 
 **Azure can delete an environment automatically**
 ([ACA-SRC-007](https://learn.microsoft.com/en-us/azure/container-apps/environment)).
@@ -407,11 +406,8 @@ environment from code.
 
 ## Deployment and guardrails
 
-No Container Apps module or runnable root was identified in
-the register or containers pattern inventory. Inputs, provider versions,
-state and backend ownership are unverified. Engineering must define and test
-them. A module is not a deployment root. Cross-domain composition belongs
-only in the [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md),
+Engineering must verify the example inputs, provider compatibility and ownership of protected state.
+Cross-domain composition belongs only in the [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md),
 currently a scaffold. The external
 [ACR root](../../../infra/terraform/examples/container-registry/README.md)
 is registry-only, not a Container Apps entrypoint. Protected state and
@@ -419,7 +415,7 @@ dependencies are the registry operator's responsibility.
 
 | Requirements | Pattern / component / entrypoint | Inputs, evidence and owner |
 | --- | --- | --- |
-| 001–006 | Container Apps pattern is guidance only. No component or root identified. | Region, environment, networking, identities, tags, versions and protected backend TBD. Engineering owner. |
+| 001–007 | The [example root](../../../infra/terraform/examples/container-apps/README.md) calls the [Container Apps module](../../../infra/terraform/modules/containers/container-apps/README.md) with AzureRM 4.81.0. | Supply both subnets, the private DNS zone, workspace, image digest, pull identity and tags. Engineering must test the app and its dependencies in Azure. |
 | 002–004 | Optional VNet pattern. See the [virtual network component test](../../../infra/tests/azure/virtual-network/evidence-2026-12-11.md). | Address management and external network dependencies TBD. Network and engineering owners check control notes before use. |
 | 007 | Optional private ACR pattern, buildable, and registry-only root above. | Existing resource group, name, location and tags. Network and identity external. The [ACR component test](../../../infra/tests/azure/container-registry/evidence-2026-12-11.md) covers registry settings. A Container Apps pull remains untested. |
 
@@ -468,16 +464,14 @@ does not prove live enforcement or operational acceptance.
 | ID | Related IDs | Gap / action | Owner | Evidence / status |
 | --- | --- | --- | --- | --- |
 | ACA-OPEN-001 | 001, 006. ACA-DEC-001/006 | Confirm consumers, the selected variant, scaling, region, quotas, limits and versions using current primary sources. | Platform and evidence-verifier | Selection and regional check missing. Open. |
-| ACA-OPEN-002 | 002–003. ACA-DEC-002/003 | **Blocks creating an environment:** private name resolution, subnet sizing inputs, platform outbound destinations and the GR-001 exception. Also decide ingress, egress, network, identity, TLS and key responsibilities. | Network and security owners | Approved flows and tests missing. Open. |
+| ACA-OPEN-002 | 002–003. ACA-DEC-002/003 | **Blocks creating an environment:** private name resolution, subnet sizing inputs, and platform outbound destinations. The internal baseline without an endpoint also needs a GR-001 exception. Also decide ingress, egress, network, identity, TLS and key responsibilities. | Network and security owners | Approved flows and tests missing. Open. |
 | ACA-OPEN-003 | 004–006. ACA-DEC-004/005/006 | Agree targets, capacity, costs, support, recovery, second region and ownership. | Platform, operations and governance | Agreement and exercises missing. Open. |
-| ACA-OPEN-004 | 001–007 | Build and test the pattern's component and entrypoint, add lifecycle controls, check the resource standard is met, and assess security. | Engineering and security | Tests, threat model and acceptance missing. Open. |
+| ACA-OPEN-004 | 001–007 | Verify the private endpoint example against the resource standard. Add lifecycle controls and assess security. | Engineering and security | Azure tests, threat model and acceptance missing. Open. |
 | ACA-OPEN-005 | 007, ACA-DEC-007 | Verify registry path, identity, digest and provenance integration. | Release and registry owners | Integration evidence missing. Open. |
 
 ## Related artefacts and sources
 
-- No Container Apps implementation exists in this repository.
-- [Container Apps pattern](../../patterns/containers/containerapps-standard.md):
-  guidance only.
+- [Container Apps pattern](../../patterns/containers/containerapps-standard.md) and [operations and recovery runbook](../../runbooks/container-apps.md).
 - [Container Apps resource standard](../../standards/container-apps.md), listed in
   [resource standards](../../standards/README.md). Not approved by this design.
 - [Compute selection guide](../../tech-select-guide/technology-selection-guide-compute.md).

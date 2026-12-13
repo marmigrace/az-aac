@@ -16,6 +16,10 @@ secrets or state files.
 | --- | --- |
 | [Virtual Machines](compute/virtual-machines/README.md) | [virtual-machines](../examples/virtual-machines/README.md) |
 | [VM Scale Sets](compute/vm-scale-sets/README.md) | [vm-scale-sets](../examples/vm-scale-sets/README.md) |
+| [Container Apps](containers/container-apps/README.md) | [container-apps](../examples/container-apps/README.md) |
+| [Azure SQL Database](data/azure-sql/README.md) | [azure-sql](../examples/azure-sql/README.md) |
+| [Azure Files](data/azure-files/README.md) | [azure-files](../examples/azure-files/README.md) |
+| [API Management](integration/api-management/README.md) | [api-management](../examples/api-management/README.md) |
 | [Container Instances](containers/container-instances/README.md) | [container-instances](../examples/container-instances/README.md) |
 | [Container Registry](containers/container-registry/README.md) | [container-registry](../examples/container-registry/README.md) |
 | [Kubernetes Service](containers/kubernetes-service/README.md) | [kubernetes-service](../examples/kubernetes-service/README.md) |

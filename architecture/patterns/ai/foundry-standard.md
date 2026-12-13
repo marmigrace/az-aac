@@ -134,7 +134,7 @@ Follow the [Foundry runbook](../../runbooks/microsoft-foundry.md). Recovery rema
 ## Gaps and limits
 
 No safety policy, endpoint, grant, monitoring or instant-access restriction is provisioned here.
-The [guardrail register](../../standards/all-resources/coverage.yaml) awaits integration.
+The [guardrail register](../../standards/all-resources/coverage.yaml) records partial GR-001 coverage.
 The GR-001 [Checkov check](../../../infra/policy-as-code/checkov/microsoft-foundry/checks/GR_001_foundry_network.py),
 [OPA rule](../../../infra/policy-as-code/opa/microsoft-foundry/GR_001.rego),
 [tests](../../../infra/policy-as-code/opa/microsoft-foundry/GR_001_test.rego) and

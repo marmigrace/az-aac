@@ -22,7 +22,6 @@ REVIEWED = ROOT / "scripts/requirements_reviewed.json"
 WORDING = ("level", "must", "statement", "when", "verify", "unless", "exception", "default")
 # Patterns with no complete record yet. Remove each one as it is written. Never add one.
 PENDING = {
-    "architecture/patterns/containers/containerapps-standard.md",
     "architecture/patterns/integration/servicebus-standard.md",
 }
 

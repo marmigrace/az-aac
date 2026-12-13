@@ -7,6 +7,11 @@ sources_checked: '2026-12-13'
 review_by: '2027-06-13'
 requirements:
   - id: AFS-STD-001
+    proven_by:
+      - architecture/patterns/data/files-standard.md
+      - architecture/runbooks/azure-files.md
+      - infra/terraform/modules/data/azure-files/tests/baseline.tftest.hcl
+    set_by: infra/terraform/modules/data/azure-files
     topic: network
     level: must
     statement: Disable public network access to the file storage account.
@@ -27,6 +32,11 @@ requirements:
     gap: The Blob checks inspect azurerm_storage_account settings only. They cannot prove client behaviour or cover other providers.
     checked_by: GR-001
   - id: AFS-STD-002
+    proven_by:
+      - architecture/patterns/data/files-standard.md
+      - architecture/runbooks/azure-files.md
+      - infra/terraform/modules/data/azure-files/tests/baseline.tftest.hcl
+    set_by: infra/terraform/modules/data/azure-files
     topic: network
     level: must
     statement: Use the file service private endpoint for authorised mounts.
@@ -38,6 +48,9 @@ requirements:
     source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-files
     gap: No end-to-end network test for this path.
   - id: AFS-STD-003
+    proven_by:
+      - architecture/patterns/data/files-standard.md
+      - architecture/runbooks/azure-files.md
     topic: network
     level: must
     statement: Limit Network File System (NFS) mounts to trusted hosts.
@@ -50,6 +63,11 @@ requirements:
     when: The share uses NFS.
     gap: No end-to-end network test for this path.
   - id: AFS-STD-004
+    proven_by:
+      - architecture/patterns/data/files-standard.md
+      - architecture/runbooks/azure-files.md
+      - infra/terraform/modules/data/azure-files/tests/baseline.tftest.hcl
+    set_by: infra/terraform/modules/data/azure-files
     topic: identity
     level: must
     statement: Require identity-based access for Server Message Block (SMB) clients.
@@ -63,6 +81,9 @@ requirements:
     exception: Where tooling requires an account key, record a GR-002 exception with rotation, monitoring and expiry.
     gap: No effective access test for this role.
   - id: AFS-STD-005
+    proven_by:
+      - architecture/patterns/data/files-standard.md
+      - architecture/runbooks/azure-files.md
     topic: identity
     level: must
     statement: Enable root squash for NFS mounts.
@@ -80,6 +101,11 @@ requirements:
       note: Limit the authority of client administrators.
     gap: No effective access test for this role.
   - id: AFS-STD-006
+    proven_by:
+      - architecture/patterns/data/files-standard.md
+      - architecture/runbooks/azure-files.md
+      - infra/terraform/modules/data/azure-files/tests/baseline.tftest.hcl
+    set_by: infra/terraform/modules/data/azure-files
     topic: encryption
     level: must
     statement: Require encrypted SMB sessions.
@@ -97,6 +123,9 @@ requirements:
       note: Prevent clear text file access.
     gap: No verification of the deployed encryption configuration.
   - id: AFS-STD-007
+    proven_by:
+      - architecture/patterns/data/files-standard.md
+      - architecture/runbooks/azure-files.md
     topic: encryption
     level: must
     statement: Require Transport Layer Security for NFS mounts.
@@ -114,6 +143,11 @@ requirements:
       note: Protect the mount even inside a private network.
     gap: No verification of the deployed encryption configuration.
   - id: AFS-STD-008
+    proven_by:
+      - architecture/patterns/data/files-standard.md
+      - architecture/runbooks/azure-files.md
+      - infra/terraform/modules/data/azure-files/tests/baseline.tftest.hcl
+    set_by: infra/terraform/modules/data/azure-files
     topic: resilience
     level: must
     statement: Choose zone-redundant storage where the region and share type support it.
@@ -130,6 +164,11 @@ requirements:
       note: Keep data available across zones in the selected region.
     gap: No workload failure drill recorded.
   - id: AFS-STD-009
+    proven_by:
+      - architecture/patterns/data/files-standard.md
+      - architecture/runbooks/azure-files.md
+      - infra/terraform/modules/data/azure-files/tests/baseline.tftest.hcl
+    set_by: infra/terraform/modules/data/azure-files
     topic: recovery
     level: must
     statement: Enable share soft delete for the approved recovery period.
@@ -148,6 +187,9 @@ requirements:
       unit: days
     gap: No recovery evidence for this workload.
   - id: AFS-STD-010
+    proven_by:
+      - architecture/patterns/data/files-standard.md
+      - architecture/runbooks/azure-files.md
     topic: recovery
     level: must
     statement: Test recovery of overwritten files including permissions.
@@ -159,6 +201,9 @@ requirements:
     source: https://learn.microsoft.com/en-us/azure/storage/files/files-data-protection-overview
     gap: No recovery evidence for this workload.
   - id: AFS-STD-011
+    proven_by:
+      - architecture/patterns/data/files-standard.md
+      - architecture/runbooks/azure-files.md
     topic: recovery
     level: must
     statement: Protect eligible SMB shares with Azure Backup.
@@ -171,6 +216,9 @@ requirements:
     when: The SMB configuration supports Azure Backup.
     gap: No recovery evidence for this workload.
   - id: AFS-STD-012
+    proven_by:
+      - architecture/patterns/data/files-standard.md
+      - architecture/runbooks/azure-files.md
     topic: recovery
     level: must
     statement: Keep a separately protected recovery copy of NFS data.
@@ -182,6 +230,9 @@ requirements:
     when: The share uses NFS.
     gap: No recovery evidence for this workload.
   - id: AFS-STD-013
+    proven_by:
+      - architecture/patterns/data/files-standard.md
+      - architecture/runbooks/azure-files.md
     topic: monitoring
     level: must
     statement: Alert on sustained share throttling.
@@ -193,6 +244,10 @@ requirements:
       - PE:04
     gap: No test of the alert route for this signal.
   - id: AFS-STD-014
+    proven_by:
+      - architecture/patterns/data/files-standard.md
+      - architecture/runbooks/azure-files.md
+      - infra/terraform/modules/data/azure-files/tests/baseline.tftest.hcl
     topic: threat
     level: must
     statement: Alert on unauthorised changes to share access.
@@ -203,6 +258,9 @@ requirements:
       - SE:10
     gap: No evidence of threat detection for this resource.
   - id: AFS-STD-015
+    proven_by:
+      - architecture/patterns/data/files-standard.md
+      - architecture/runbooks/azure-files.md
     topic: threat
     level: must
     statement: Enable Defender for Storage.
@@ -221,6 +279,11 @@ requirements:
       note: Detect suspicious activity on supported deployments.
     gap: No evidence of threat detection for this resource.
   - id: AFS-STD-016
+    proven_by:
+      - architecture/patterns/data/files-standard.md
+      - architecture/runbooks/azure-files.md
+      - infra/terraform/modules/data/azure-files/tests/baseline.tftest.hcl
+    set_by: infra/terraform/modules/data/azure-files
     topic: lifecycle
     level: must
     statement: Choose one supported mount protocol for each share.
@@ -232,6 +295,9 @@ requirements:
     source: https://learn.microsoft.com/en-us/azure/storage/files/files-nfs-protocol
     gap: No automated lifecycle check for this resource.
   - id: AFS-STD-017
+    proven_by:
+      - architecture/patterns/data/files-standard.md
+      - architecture/runbooks/azure-files.md
     topic: change
     level: must
     statement: Test client remounts before changing storage account security settings.
@@ -242,6 +308,10 @@ requirements:
       - OE:11
     gap: No change rehearsal for this configuration.
   - id: AFS-STD-018
+    proven_by:
+      - architecture/patterns/data/files-standard.md
+      - architecture/runbooks/azure-files.md
+      - infra/terraform/modules/data/azure-files/tests/baseline.tftest.hcl
     topic: cost
     level: should
     statement: Choose the billing model from measured capacity and transaction demand.
@@ -253,6 +323,11 @@ requirements:
       - PE:06
     gap: No measured cost record for this deployment.
   - id: AFS-STD-019
+    proven_by:
+      - architecture/patterns/data/files-standard.md
+      - architecture/runbooks/azure-files.md
+      - infra/terraform/modules/data/azure-files/tests/baseline.tftest.hcl
+    set_by: infra/terraform/modules/data/azure-files
     topic: cost
     level: must
     statement: Tag each taggable file storage resource at creation under GR-003.

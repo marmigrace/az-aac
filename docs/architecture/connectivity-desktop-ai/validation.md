@@ -1,6 +1,8 @@
 # Offline results for six connectivity, desktop and AI candidates
 
-**Independent review pending. Azure tests NOT RUN.** No Azure login, state connection, live plan, deployment, failure injection or spend.
+The [combined review](../pattern-delivery/reconciliation.md) follows these original integration results.
+
+**Azure tests NOT RUN.** No Azure login, state connection, live plan, deployment, failure injection or spend.
 Keep live approval, release order and human review open. Use the [deployment handover](claude-handover.md) only after the blockers below are resolved.
 
 Reviewed on 13 December 2026 against [main at e70659cee1b70178e34299d2975d4e451c4d9e47](https://github.com/marmigrace/az-aac/commit/e70659cee1b70178e34299d2975d4e451c4d9e47).
@@ -53,7 +55,7 @@ Run all three checks again in an environment where provider processes can start.
 | Azure harness | The 347 stub tests passed after installing the missing rsync tool locally. They exercise the existing harness. No new service has a live kit. |
 | Documents | Links, public safety, document structure, plain writing and Markdown lint passed. |
 
-## Repository check
+## Repository check at PR 219
 
 The [first repository run](https://github.com/marmigrace/az-aac/actions/runs/49032860095/job/150820728143) passed 872 tests, 398 subtests and 173 OPA tests. It failed on the three missing registrations.
 The follow-up uses [main at 287ae91](https://github.com/marmigrace/az-aac/commit/287ae91851182251bb84e140ca455f4098c6b24b) after the separate workload batch and the original six candidates merged.

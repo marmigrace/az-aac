@@ -6,6 +6,8 @@
 
 ## Start here after reset
 
+Verify existing permissions with the access owner. Stop if access is missing. Ask that owner to make any separately approved permission changes.
+
 1. Confirm the reviewed commit, the [offline results](validation.md), earlier batch evidence, human review and separate live approval. Check [provider and service constraints](evidence-review.md). Resolve every blocker for the chosen service.
 2. Use only one isolated lab at a time. Record the authorised subscription, region, dedicated group, permissions, rollback owner, stop time and agreed cost ceiling privately. Recheck current charges and available capacity. Include dependencies, idle time and teardown. Issue [#140](https://github.com/marmigrace/az-aac/issues/140) proposes proof under $20. Confirm the currency, period, previous spend and remaining allowance with the owner. Stop if any are unknown or the full estimate cannot fit the approved balance. Never assume a fresh allowance for each service. Never order a circuit or buy capacity.
 3. Use the service slug below to select `infra/terraform/examples/<slug>/` and its matching module under `infra/terraform/modules/<domain>/<slug>/`. Start from a clean checkout. Use the provider versions in that example. Inspect every test for a mock and plan-only runs before executing it.
@@ -18,7 +20,7 @@
    terraform test
    ```
 
-5. Run `python3 scripts/check.py` from the integrated repository. Recheck the [integration record](shared-changes.md), primary requirement [trace](requirements.md), policy tests and controls. Do not treat an unmatched policy as a pass. Resolve the pending review records through the owner.
+5. Run `python3 scripts/check.py` from the integrated repository. Recheck the [integration record](shared-changes.md), primary requirement [trace](requirements.md), policy tests and controls. Do not treat an unmatched policy as a pass. Check the [combined review](../pattern-delivery/reconciliation.md) and resolve any later changes with the owner.
 6. Use a separate clean directory for any authorised deployment. Set `LAB_DIR` to a protected directory outside the checkout. Keep a unique backend key per service and run. Obtain Entra access to the specific state container, including blob lease and write rights. Verify state encryption, recovery, access logs and locking. Do not store keys, credentials or client secrets in files.
 7. Configure the partial `azurerm` backend in `$LAB_DIR/lab.hcl`. Supply `resource_group_name`, `storage_account_name`, `container_name` and `key` for state. The example sets `use_azuread_auth = true`. Check the backend subscription and intended workload subscription independently. Use the approved short-lived identity.
 8. Populate `$LAB_DIR/lab.tfvars` with the inputs below. Never use mock identifiers or hostnames. Verify resource provider registration beforehand. None of the examples registers providers. Stop if the identity has unexpected privileges or the state key is shared.
@@ -55,7 +57,7 @@ Use [networking/hybrid-connectivity](../../../infra/terraform/examples/hybrid-co
 Azure tests **NOT RUN**.
 
 - Supply `gateway_subnet_id` and ordered `public_ip_ids`. Require an unused hub GatewaySubnet, two static Standard addresses with the approved zone configuration and the network owner's sign-off. Use the deployment subscription for the subnet and both addresses. Keep propagation enabled. Do not attach the workload spoke route table or a network security group to GatewaySubnet.
-- Grant gateway read, write and delete in the lab, plus subnet and IP read and join. No route, peering, circuit or production connection rights are required.
+- Verify gateway read, write and delete permissions in the lab, plus subnet and IP read and join. No route, peering, circuit or production connection rights are required.
 - Expect one VpnGw2AZ Generation2 route-based gateway, active-active with BGP off. Check both attachments and zone attributes. No tunnel is expected. Record `gateway-bindings.md`.
 - Without approved peers, leave tunnel, encryption, throughput and failover evidence NOT RUN. Otherwise test authorised paths, denials, direction and recovery under the site owner's change. Record `site-paths.md`.
 - Stop without pricing for gateway hours and IPs. Restore site configuration through its owner. Remove only the unattached lab gateway. Retain supplied addresses and the subnet.
@@ -66,7 +68,7 @@ Use [networking/edge-traffic-management](../../../infra/terraform/examples/edge-
 Azure tests **NOT RUN**.
 
 - Supply `endpoints.primary`, `endpoints.secondary` and `probe_path`. Obtain both site owners' consent for public probes. Check aliases for loops. Require certificate ownership, a safe write strategy and estate-wide approval for the public design.
-- Grant Traffic Manager profile and external endpoint read, write and delete. No zone writes. Expect a Priority profile with a 30-second DNS lifetime and two enabled registrations, priorities 1 and 2. Check HTTPS readiness and expected 200 on both sites.
+- Verify read, write and delete permissions on the Traffic Manager profile and external endpoints. No zone writes. Expect a Priority profile with a 30-second DNS lifetime and two enabled registrations, priorities 1 and 2. Check HTTPS readiness and expected 200 on both sites.
 - Record `dns-selection.md` for fresh and cached answers. Record `site-failover.md` for certificate validation, unauthorised request denial, cache isolation, failure and restoration. Existing sessions may persist. Stop if either site is unhealthy before rehearsal.
 - Price both sites, queries, transfer and probes. Revert readiness and priority. Check no aliases reference the profile before removing its registrations and profile. Never change shared DNS.
 
@@ -76,10 +78,10 @@ Use [compute/virtual-desktop](../../../infra/terraform/examples/virtual-desktop/
 Azure tests **NOT RUN**.
 
 - Supply `host_subnet_id`, `session_host_ids`, `max_sessions` and `required_sessions`. Require two or more compatible VM hosts from their owner. Confirm metadata geography, supported image, licences, agent, approved join, profile backup and discovery, feed and connection paths.
-- Grant only pool, workspace, desktop group and association management. Have separate owners manage registration, endpoint approval, assignment and Conditional Access. Never put registration material in Terraform.
+- Verify management access is limited to the pool, workspace, desktop group and association. Have separate owners manage registration, endpoint approval, assignment and Conditional Access. Never put registration material in Terraform.
 - Expect four control-plane objects, a private pool and workspace, breadth-first placement and the approved session cap. Host inventory is a declaration. Match actual network interfaces and registrations separately.
 - Capture `login-drain.md` for permitted and denied logins, required multifactor checks and one-host drain. Capture `profile-restore.md` for marker recovery and measured capacity. Stop for inadequate surviving capacity or uncertain VM and storage costs.
-- Revert the host image or profile mapping through its owner. Drain users, remove test grants and registrations, detach dedicated endpoints and retire only the four lab objects. Preserve discovery, VMs and profiles.
+- Revert the host image or profile mapping through its owner. Drain users and ask the owners to remove test grants and registrations. Detach dedicated endpoints and retire only the four lab objects. Preserve discovery, VMs and profiles.
 
 ## Wave 2
 
@@ -90,7 +92,7 @@ Azure tests **NOT RUN**.
 
 - Supply `project_name` and leave `model = null`. Require account and project management rights only, private network support and an owner for identity and DNS. Check processing geography, state, retention, outbound paths and instant access independently.
 - Expect an S0 AIServices account, project management enabled, system identities on both, default deny, no public or key access, and zero explicit deployments. Verify project membership, denied access and private DNS in `project-access.md`. A model-free test ends here.
-- Only a separately approved test may grant model deployment rights and supply `model.deployment_name`, `name`, `version`, `capacity` and `rai_policy_name` within that object. Check Standard quota, exact version support, safety settings and token budget. Stop on unapproved processing boundaries.
+- For a separately approved model test, verify existing deployment rights. Supply `model.deployment_name`, `name`, `version`, `capacity` and `rai_policy_name` within that object. Check Standard quota, exact version support, safety settings and token budget. Stop on unapproved processing boundaries.
 - Follow the separate model plan, approval and apply steps in the pattern. Verify the live deployment settings against the approval before inference.
 - Use `model-evaluation.md` for synthetic responses, misuse refusal, throttling, safety and recovery. Keep inference NOT RUN if excluded. Stop callers, remove a lab deployment, detach dedicated endpoints and remove project then account. No purge.
 

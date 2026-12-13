@@ -15,7 +15,7 @@ Azure tests are **NOT RUN**. Complete the foundation proof, cost review and auth
 Use Terraform 1.11 or later within version 1 and the locked AzureRM 4.81.0.
 Pre-register Microsoft.ApiManagement, Microsoft.Network and Microsoft.Insights.
 Limit deployer access to service lifecycle, sample entity cleanup, tenant access read and secret listing, subnet join and diagnostics.
-The network owner provides DNS, routing and security rules. Give the system identity only the backend permissions its policy needs.
+The example rejects a subnet outside the selected subscription. The network owner must also confirm the region, DNS, routing and security rules. Give the system identity only the backend permissions its policy needs.
 Confirm the backup destination, exception decisions, restore budget and absence of other writers before the trial.
 
 ## Install

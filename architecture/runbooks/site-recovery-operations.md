@@ -34,7 +34,7 @@ The recovery authority must approve each irreversible step after the data owner 
 2. Inspect the kernel, Mobility service version, approved updates, change rate and disk limits. Stop if the configuration changed since assessment (ASR-STD-014).
 3. Check source, test and target networks, private name resolution and traffic routing. Verify target quota, supported size and capacity reservation or accepted risk (ASR-STD-001, ASR-STD-006).
 4. Verify separate delegated privileges for configuration, test creation, cleanup, failover, commit and return. Confirm ordinary operators cannot authorise production changes (ASR-STD-003).
-5. Prove recovery of a known record using an independent supported method. Reject concurrent VM-level backup on the zonal replica source (ASR-STD-011).
+5. Prove recovery of a known record using an independent supported method. Reject concurrent disk-level or VM-level backup on the zonal replication source (ASR-STD-011).
 
 ## Signals
 
@@ -49,13 +49,13 @@ The recovery authority must approve each irreversible step after the data owner 
 1. Verify the supported zone-redundant source cache, path permissions, encryption and key access. Resolve firewall conflicts before use (ASR-STD-004, ASR-STD-007).
 2. Inspect initial synchronisation, current replication health, latest consistent point and measured lag against the approved data-loss limit (ASR-STD-008).
 3. Exercise degraded-health and late-point notification paths. Confirm the responder receives and clears each incident (ASR-STD-012).
-4. Compare replication, recovery plan and network changes with authorised activity. Stop on unexplained differences and refer them to security (ASR-STD-013).
+4. Trace one authorised test change through the audit record and escalation route. Compare replication, recovery plan and network changes with authorised activity. Stop on unexplained differences and refer them to security (ASR-STD-013).
 
 ## Test failover
 
 1. Record the selected recovery point, consistency and start time. Confirm the separate non-production network blocks production access (ASR-STD-002).
 2. Run only the approved [test failover](https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-tutorial-dr-drill). Verify the target zone, test address and isolated dependencies. Leave production routing unchanged.
-3. Verify host encryption, boot security and identity before releasing the guest. Re-enable host encryption through the approved procedure. Stop if exposure cannot be controlled.
+3. In isolation, re-enable host encryption through the approved procedure. Verify encryption, boot security and identity before releasing the guest. Stop if exposure cannot be controlled.
 4. Start dependencies in the agreed order. Compare the restored record, application response and client transaction with expected results (ASR-STD-009).
 5. Record elapsed time to accepted service and data age. Mark the exercise failed on any mismatch, denied-path violation or missed target. Always move to cleanup.
 
@@ -75,7 +75,7 @@ The recovery authority must approve each irreversible step after the data owner 
 
 1. Preserve divergent records. Verify reverse network mappings, original resource health and capacity. Stop if the original disks are unavailable or corrupt.
 2. Obtain approval to reprotect towards the original zone. Confirm initial sync, current points and healthy reverse replication before scheduling return (ASR-STD-010).
-3. Fence the active writer under separate authority. Fail back, verify host encryption and data, then route traffic to the accepted copy only.
+3. Fence the active writer under separate authority. Fail back and verify host encryption and data. Repeat the client transaction and obtain consumer acceptance before routing traffic to the recovered copy.
 4. Obtain separate commit approval. Reprotect in the original direction after checking which temporary assets may be deleted. Confirm sustained health and current points.
 
 ## Stop and isolate

@@ -12,6 +12,8 @@ Scope: data storage and protection. No pattern here has been deployed to Azure.
   not been run.
 - [Private shared object storage with Azure Blob Storage](blob-standard.md):
   guidance only, no Terraform yet.
+- [Private Azure SQL Database](azuresql-standard.md) has a [General Purpose example](../../../infra/terraform/examples/azure-sql/README.md). Managed Instance needs its own design.
+- [Private Azure Files](files-standard.md) has a [single-share SMB example](../../../infra/terraform/examples/azure-files/README.md). Confirm a separate recovery copy before adoption.
 
 Assess [GR-001](../../standards/all-resources/GR-001-network-isolation.md),
 [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) and

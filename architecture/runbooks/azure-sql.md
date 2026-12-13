@@ -62,7 +62,7 @@ alert thresholds, windows and recipients. Test delivery to a named person.
 
 ## Check capacity and protection
 
-1. Check SQL-STD-008. Test routing of failed connection and storage alerts to the named responder. Review the service incident route for lost encryption-key access. The service manages the key here. Record any gap in key-specific detection. No failover group exists to monitor for lag.
+1. Check SQL-STD-008. Test routing of failed connection and storage alerts to the named responder. The service manages the key. Simulate a loss of key access and verify the named responder receives the incident through the agreed route. Record any detection gap and block handover until the alert path works. No failover group exists to monitor for lag.
 2. Compare the affected interval with normal throughput, space, CPU, log writes and query plans. Ask the workload owner to suspend an identified runaway task or undo a query release. If pressure persists, escalate for capacity review. Avoid a blind restart.
 3. Verify SQL-STD-005 and SQL-STD-009. Check transparent data encryption, General Purpose tier, zone redundancy and zone-redundant backup storage on every user database. Escalate missing settings before any cutover.
 4. Prove SQL-STD-006. Run a benign query and a denied sign-in. Confirm the server audit policy captures completed batches and successful and failed database authentication. Check the `master` export using `AzureDiagnostics | where Category == "SQLSecurityAuditEvents"`. Filter to the test server and time window. Check user database metrics and the Errors, Deadlocks and Timeouts categories separately. A configured sink alone is insufficient.
