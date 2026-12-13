@@ -253,8 +253,9 @@ Review ingestion volume, cost, retention, access and diagnostic coverage.
 Maintain [alert rules and action groups](https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-overview);
 fired alerts are kept for 30 days, so keep incident records elsewhere. Delete
 diagnostic settings before deleting, renaming or moving a resource. Where
-diagnostic settings write to a network-restricted Event Hubs namespace or
-storage account, assess the trusted-services bypass under GR-001.
+diagnostic settings write to Storage or Event Hubs destinations with virtual network rules, require the trusted-services bypass and GR-001 approval.
+Without that approval, select another supported destination. Verify delivery of a fresh diagnostic event to the intended destination.
+The workspace-only module cannot establish either restricted-destination path (AZMON-STD-001).
 The [Azure Monitor runbook](../../runbooks/azure-monitor.md) covers onboarding,
 change, removal, monitoring, drift review and recovery. No step has been tested.
 

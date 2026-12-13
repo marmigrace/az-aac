@@ -411,11 +411,14 @@ def variables_in(directory):
     }
 
 
-def assert_example_passes_every_input(example, module_directory, derived):
-    """The root offers each module input, with the module's type and default."""
+def assert_example_passes_every_input(example, module_directory, derived, default_changes=None):
+    """Check every input, with exact module/root pairs for reviewed default changes."""
+    default_changes = default_changes or {}
     root = TERRAFORM / "examples" / example
     module_variables = variables_in(TERRAFORM / module_directory)
     root_variables = variables_in(root)
+    assert default_changes.keys() <= module_variables.keys()
+    assert all("default" in module_variables[name] for name in default_changes)
     # A root may call other modules too, such as the diagnostic-setting module.
     # Only the call to this module has to pass every one of its inputs.
     (call,) = [
@@ -430,7 +433,10 @@ def assert_example_passes_every_input(example, module_directory, derived):
     for name, variable in module_variables.items():
         if "default" in variable:
             for key in ("type", "default", "nullable"):
-                assert root_variables[name].get(key) == variable.get(key), (name, key)
+                if key == "default" and name in default_changes:
+                    assert (variable.get(key), root_variables[name].get(key)) == default_changes[name], (name, key)
+                else:
+                    assert root_variables[name].get(key) == variable.get(key), (name, key)
 
 
 def test_postgresql_example_passes_every_module_input():
@@ -447,10 +453,12 @@ def test_event_hubs_example_passes_every_module_input():
 
 def test_key_vault_example_passes_every_module_input():
     # The root builds parent_id from the subscription and resource group.
+    # The example requests a lock. The reusable module permits controlled removal.
     assert_example_passes_every_input(
         "key-vault",
         "modules/security/key-vault",
         {"parent_id": "local.parent_id"},
+        default_changes={"lock": ("null", '{ kind = "CanNotDelete" }')},
     )
 
 

@@ -843,7 +843,7 @@
     "AA-STD-017": "a76d74b62799"
   },
   "architecture/patterns/management/central-monitoring.md": {
-    "AZMON-STD-001": "d87438027f93",
+    "AZMON-STD-001": "0b7d22c2e4e5",
     "AZMON-STD-002": "5e436d264f2c",
     "AZMON-STD-003": "117476e02724",
     "AZMON-STD-004": "cec4d3d4a9d6",
@@ -981,25 +981,25 @@
     "LAW-STD-007": "5581ca04a6a1",
     "LAW-STD-008": "1bf14c9cdad0",
     "LAW-STD-009": "d00ff26ffb6b",
-    "LAW-STD-010": "adebaad7ce62",
+    "LAW-STD-010": "28ad76a2d137",
     "LAW-STD-011": "3c5911ad619f",
     "LAW-STD-012": "9c30f3fdbbf2",
     "LAW-STD-013": "7323be7ed7cb",
     "LAW-STD-014": "4d76e13fc691",
     "LAW-STD-015": "12e87e87ba3a",
     "LAW-STD-016": "b5522f620665",
-    "LAW-STD-017": "0d91f9317d3b",
+    "LAW-STD-017": "361413ad2f4d",
     "LAW-STD-018": "5f6d1220c97e",
     "LAW-STD-019": "05b71cc14d3b",
-    "LAW-STD-020": "4043aab4cfd1",
+    "LAW-STD-020": "301010cd1266",
     "LAW-STD-021": "db86d2194dc8",
-    "LAW-STD-022": "3ee9ca74874d",
+    "LAW-STD-022": "1369f1115bdd",
     "LAW-STD-023": "c84a33d2c99b",
     "LAW-STD-024": "8b1d6732217c",
     "LAW-STD-025": "83cc014fa009",
     "LAW-STD-026": "4139736675a7",
     "LAW-STD-027": "c9641d3979ec",
-    "LAW-STD-028": "1129f6c51c36"
+    "LAW-STD-028": "c1f9ce205519"
   },
   "architecture/patterns/networking/bastion-standard.md": {
     "BAS-STD-001": "ae58b7cbe592",
@@ -1076,7 +1076,7 @@
     "HUB-STD-001": "c11d9646f88c",
     "HUB-STD-002": "8afdd8252ac1",
     "HUB-STD-003": "bf01923ffcad",
-    "HUB-STD-004": "ea6698f7887f",
+    "HUB-STD-004": "27edd74c69e9",
     "HUB-STD-005": "8dcc801b341e",
     "HUB-STD-006": "af8e280b88e7",
     "HUB-STD-007": "7963102e187c",
@@ -1238,7 +1238,7 @@
   },
   "architecture/patterns/security/externalid-standard.md": {
     "EID-STD-001": "be7625cda101",
-    "EID-STD-002": "051ec1376353",
+    "EID-STD-002": "4e84c82c3f30",
     "EID-STD-003": "0460b847c75a",
     "EID-STD-004": "208e7eb67396",
     "EID-STD-005": "88c1b18f5ab4",
@@ -1510,7 +1510,7 @@
     "AFS-STD-019": "47c625f55870"
   },
   "architecture/runbooks/azure-monitor.md": {
-    "AZMON-STD-001": "d87438027f93",
+    "AZMON-STD-001": "0b7d22c2e4e5",
     "AZMON-STD-002": "5e436d264f2c",
     "AZMON-STD-003": "117476e02724",
     "AZMON-STD-004": "cec4d3d4a9d6",
@@ -1855,16 +1855,16 @@
   },
   "architecture/runbooks/log-analytics.md": {
     "LAW-STD-003": "6a1806edce2c",
-    "LAW-STD-010": "adebaad7ce62",
+    "LAW-STD-010": "28ad76a2d137",
     "LAW-STD-011": "3c5911ad619f",
     "LAW-STD-014": "4d76e13fc691",
     "LAW-STD-015": "12e87e87ba3a",
     "LAW-STD-016": "b5522f620665",
-    "LAW-STD-017": "0d91f9317d3b",
+    "LAW-STD-017": "361413ad2f4d",
     "LAW-STD-018": "5f6d1220c97e",
     "LAW-STD-019": "05b71cc14d3b",
-    "LAW-STD-020": "4043aab4cfd1",
-    "LAW-STD-022": "3ee9ca74874d"
+    "LAW-STD-020": "301010cd1266",
+    "LAW-STD-022": "1369f1115bdd"
   },
   "architecture/runbooks/managed-disks-operations.md": {
     "MDISK-STD-001": "5c80f5a7acb1",
@@ -2431,9 +2431,9 @@
     "LAW-STD-003": "6a1806edce2c",
     "LAW-STD-005": "dbd33c3dec36",
     "LAW-STD-006": "7323e365d970",
-    "LAW-STD-010": "adebaad7ce62",
+    "LAW-STD-010": "28ad76a2d137",
     "LAW-STD-016": "b5522f620665",
-    "LAW-STD-017": "0d91f9317d3b",
+    "LAW-STD-017": "361413ad2f4d",
     "LAW-STD-018": "5f6d1220c97e",
     "LAW-STD-023": "c84a33d2c99b",
     "LAW-STD-024": "8b1d6732217c",
@@ -2485,7 +2485,8 @@
     "KV-STD-003": "87f453f29c84",
     "KV-STD-004": "e28712f0f30c",
     "KV-STD-005": "5a4ac2b9d2f9",
-    "KV-STD-007": "0d3d16dd9514"
+    "KV-STD-007": "0d3d16dd9514",
+    "KV-STD-009": "140444278c49"
   },
   "infra/terraform/modules/security/managed-identity": {
     "MI-STD-005": "59564fb7510a",

@@ -76,8 +76,8 @@ Generic roles. No person or team is assigned.
   `Microsoft.OperationalInsights/workspaces/write` permission at resource group
   or subscription scope. A role on the workspace alone does not work. Confirm who
   holds it before an incident.
-- Audit logs flowing to a destination (LAW-STD-010), so you can see who deleted
-  the workspace.
+- Query audit logs flowing to the approved destination (LAW-STD-010). Prove delivery with a uniquely marked user-context query and a matching destination record.
+  Use the Activity Log separately for workspace deletion and configuration changes. Query audit is not deletion evidence.
 - A network path to the workspace for queries.
 
 Never put credentials, workspace keys or log content in tickets or in this
@@ -91,7 +91,7 @@ repository.
 | Logs stop for every sender | The daily cap may have been reached. Run the query below on the workspace. The cap does not apply to Auxiliary plan tables and its reset hour is not configurable | Ask the cost owner. Do not raise the cap without approval |
 | Logs stop for one sender | No verified signal | The sender's workload owner |
 | Queries refused | No verified signal | Check the role, then the network path |
-| Cost jumps | The cost alert from LAW-STD-022 | The cost owner |
+| Cost jumps | LAW-STD-022 cost alert at a supported parent scope, with verified workspace filtering and a named recipient | The cost owner |
 
 The cap query. The event also goes to the `Operation` table:
 
@@ -205,8 +205,8 @@ When to use this: a workspace or table needs a different retention period
 [retention page](https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure)
 explains the 30-day grace period for reductions in total table retention. Check workspace retention separately.
 
-1. Record the current values from the read-back. Expected: workspace days and
-   each affected table's retention and total retention.
+1. Record the current values from the read-back. Match workspace days to the approved value and pricing plan (LAW-STD-017).
+   Check each affected table’s plan, analytics retention and total retention separately. Basic table inputs must omit analytics retention (LAW-STD-018).
 2. Decide the direction. Lengthening keeps data and raises cost. If shortening,
    get the approver's agreement (LAW-STD-020) and [verify the retained copy](#verify-the-retained-copy)
    where the data must be kept (LAW-STD-019). If not, stop. Leave the
@@ -215,8 +215,8 @@ explains the 30-day grace period for reductions in total table retention. Check 
 3. Change the value in your infrastructure code, plan, read the plan and apply
    the saved plan. Expected: the plan shows only that value.
 4. Read the value back. Expected: it equals the agreed number.
-5. Check the cost alert still fits the new volume. Expected: the cost owner
-   confirms.
+5. Check the cost alert still fits the new volume (LAW-STD-022). Confirm its supported parent scope, workspace filter and named cost owner.
+   Reconcile the included charges and shared charges separately, then test notification receipt. Expected: the owner confirms the evidence.
 
 ## Verify the retained copy
 
@@ -237,8 +237,9 @@ Do not assume a grace period or apply the retention change rules to deletion.
 1. List what uses the table. Search your code, alert rules, workbooks, data
    collection rules and export rules for its name. Expected: no consumer, or each
    consumer's owner agrees to the removal.
-2. Get the approver's agreement (LAW-STD-020). If the data must be kept, export
-   it first (LAW-STD-019) and [verify the retained copy](#verify-the-retained-copy).
+2. Match the named approver’s agreement to each affected table (LAW-STD-020). Record the table-specific deletion and recovery consequences checked above.
+   If data must be kept, export it first (LAW-STD-019) and [verify the retained copy](#verify-the-retained-copy).
+   Stop while required copies, restoration evidence or name-reuse consequences are unresolved.
 3. Remove the data collection rule target first. Expected: no sender writes to
    the table. If one still does, what happens to its data is unverified.
 4. Delete the table. The `--yes` option skips the confirmation prompt, so leave
@@ -250,8 +251,8 @@ Do not assume a grace period or apply the retention change rules to deletion.
      --name <table-name>
    ```
 
-   Expected: the table no longer appears in a query. If it still appears, record
-   it and stop.
+   Expected: the resulting table state matches the table-specific deletion guidance recorded with the approval. Retain the service response and verification evidence.
+   A query returning no rows is not proof of deletion. Stop on any unexplained state or missing evidence.
 5. Update the code so the next apply does not recreate the table.
 
 ## Rollback
