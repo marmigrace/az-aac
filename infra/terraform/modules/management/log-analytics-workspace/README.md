@@ -134,5 +134,7 @@ Lines the module does not set are LAW-STD-001, 004, 007 to 009, 011 to 015,
 019 to 022, 025, 026 and 028. The pattern and the
 [runbook](../../../../../architecture/runbooks/log-analytics.md) say who does them.
 
-This module has not been planned or deployed against Azure. The
+The [11 December 2026 Azure test run](../../../../tests/azure/log-analytics-workspace/evidence-2026-12-11.md)
+passed in `eastus`, though the module changed on 13 December 2026
+(`check_stale_proof.py`) and has not been re-run since. The
 [policy checks](../../../../policy-as-code/LogAnalytics.md) are partial.

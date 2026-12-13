@@ -17,11 +17,11 @@ Use one private package linked to a publishing repository. Permit a named workfl
 [A public package cannot return to private visibility](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility).
 
 Use the [selection guide](../../tech-select-guide/technology-selection-guide-container-registry.md) and the [reference architecture](../../reference-architectures/containers/github-container-registry-platform.md) to check fit.
-Evaluating a registry for suitable consumers, after comparing deployment target, identity, network, provenance and pull demand.
+Evaluate the registry for suitable consumers after comparing deployment target, identity, network, provenance and pull demand.
 
 | Outside this profile | Decision |
 | --- | --- |
-| Azure runtimes need to pull private images. prefer Azure Container Registry, as a long-lived token would likely be needed. | Revisit the service choice with the workload owner before committing capacity. |
+| Azure runtimes need to pull private images. Prefer Azure Container Registry, as a long-lived token would likely be needed. | Revisit the service choice with the workload owner before committing capacity. |
 
 Estimate package storage, retained layers and transfer against expected and peak demand.
 

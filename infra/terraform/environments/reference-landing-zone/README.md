@@ -123,12 +123,14 @@ spokes = {
 ```
 
 Outputs: `hub_id`, `hub_subnet_ids`, `spoke_ids`, `spoke_subnet_ids`,
-`hub_to_spoke_peering_ids` and `spoke_to_hub_peering_ids`.
+`spoke_subnet_settings`, `hub_to_spoke_peering_ids`, `spoke_to_hub_peering_ids`,
+`inspection_firewall_ids`, `inspection_route_table_ids`, `inspection_nsg_ids`,
+`private_registry_endpoint_ids` and `private_registry_dns_zone_id`.
 
 ## State management
 
 This example uses local state, and has no backend block. The state backend is
-an open decision ([issue #38](https://github.com/marmigrace/azure-aac/issues/38)).
+an open decision ([issue #38](https://github.com/marmigrace/az-aac/issues/38)).
 The adopter supplies a protected remote backend before any real use, with one
 state for the peerings (HUB-STD-029). Never commit state, plan files or
 `*.tfvars`. The lock file `.terraform.lock.hcl` is committed. It covers darwin,
