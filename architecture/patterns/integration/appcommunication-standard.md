@@ -16,7 +16,7 @@ Guidance version 0.1, 13 December 2026. Proposed owner is the integration servic
 Use Default mode with an application server handling negotiation. Authorise each group join and store the durable business state in the application.
 [New SignalR workloads should choose Default or Serverless](https://learn.microsoft.com/en-us/azure/azure-signalr/concept-service-mode).
 
-Use the [selection guide](../../tech-select-guide/technology-selection-guide-integration.md) and the [reference architecture](../../reference-architectures/integration/azure-application-communication-platform.md) to check fit.
+Use the [selection guide](../../tech-select-guide/technology-selection-guide-app-communication.md) and the [reference architecture](../../reference-architectures/integration/azure-application-communication-platform.md) to check fit.
 Use SignalR Service for live application updates. Notification Hubs and Web PubSub are architecture review candidates.
 
 | Outside this profile | Decision |

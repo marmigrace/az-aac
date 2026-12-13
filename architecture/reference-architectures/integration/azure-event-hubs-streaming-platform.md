@@ -506,7 +506,7 @@ Cost drivers to estimate:
 ### Current guardrail applicability
 
 Use the [coverage register](../../standards/all-resources/coverage.yaml) for current controls and gaps.
-The earlier GR-001 to GR-003 rows describe only part of the baseline.
+The GR-001 to GR-004 rows under [Deployment and guardrails](#deployment-and-guardrails) describe only part of the baseline.
 
 | Guardrails | Service scope and verification owner |
 | --- | --- |

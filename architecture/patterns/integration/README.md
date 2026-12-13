@@ -17,6 +17,12 @@ Choose the interface and delivery contract before granting clients access.
 Compare the [integration](../../tech-select-guide/technology-selection-guide-integration.md) and [application communication](../../tech-select-guide/technology-selection-guide-app-communication.md) guides. Test duplicate delivery, retries and refusal of unauthorised calls.
 
 Review [network isolation](../../standards/all-resources/GR-001-network-isolation.md),
-[encryption](../../standards/all-resources/GR-002-encryption-and-tls.md) and
-[cost allocation](../../standards/all-resources/GR-003-mandatory-finops-tags.md).
-Check the [pattern index](../README.md) for maturity and the [coverage register](../../standards/all-resources/coverage.yaml) for policy gaps.
+[encryption](../../standards/all-resources/GR-002-encryption-and-tls.md),
+[cost allocation](../../standards/all-resources/GR-003-mandatory-finops-tags.md) and
+[identity and authentication](../../standards/all-resources/GR-004-identity-and-authentication.md).
+The standalone [Event Hubs](../../../infra/tests/azure/event-hubs/evidence-2026-12-11.md)
+kit passed an Azure component test on 11 December 2026 (the
+[diagnostics exercise](../../../infra/tests/azure/event-hubs/evidence-2026-12-12-diagnostics.md)
+on 12 December was blocked before private client traffic). Check the
+[pattern index](../README.md) for maturity and the
+[coverage register](../../standards/all-resources/coverage.yaml) for policy gaps.

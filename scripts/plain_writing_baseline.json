@@ -29,7 +29,6 @@
  "architecture/reference-architectures/data/selection-platform-common.md": 9,
  "architecture/reference-architectures/integration/README.md": 4,
  "architecture/reference-architectures/integration/azure-api-management-platform.md": 1,
- "architecture/reference-architectures/integration/azure-app-configuration-platform.md": 27,
  "architecture/reference-architectures/integration/azure-event-grid-platform.md": 33,
  "architecture/reference-architectures/management/README.md": 2,
  "architecture/reference-architectures/management/arm-bicep-deployment-platform.md": 75,

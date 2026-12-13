@@ -326,8 +326,10 @@ A test of an exception path does not authorise its use.
 ## Guardrail lifecycle mapping
 
 The [Service Bus control inventory](../../../infra/policy-as-code/ServiceBus.md)
-maps GR-001 to public access, GR-002 to TLS and local authentication, and
-GR-003 to tag keys. Checkov and OPA use synthetic plans. Verify the Azure
+maps GR-001 to public access, GR-002 to TLS and local authentication, GR-003 to
+tag keys, and GR-004 to disabled local authentication (`SB-STD-004`). Count the
+local authentication setting once across GR-002 and GR-004. Checkov and OPA use
+synthetic plans. Verify the Azure
 Policy aliases, assignments, effective network paths and client permissions
 before recording live enforcement.
 

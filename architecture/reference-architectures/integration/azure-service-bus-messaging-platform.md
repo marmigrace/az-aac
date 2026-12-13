@@ -350,7 +350,7 @@ SB-S05–09, or an inline source, needs verification.
 ### Current guardrail applicability
 
 Use the [coverage register](../../standards/all-resources/coverage.yaml) for current controls and gaps.
-The earlier GR-001 to GR-003 rows describe only part of the baseline.
+The GR-001 to GR-004 rows under [Deployment and guardrails](#deployment-and-guardrails) describe only part of the baseline.
 
 | Guardrails | Service scope and verification owner |
 | --- | --- |
@@ -376,13 +376,14 @@ Set up a remote state backend before deployment. Inspect any plan that
 replaces an entity and drain retained messages before an approved replacement.
 
 The [guardrail inventory](../../../infra/policy-as-code/ServiceBus.md) maps
-Checkov, OPA and Azure Policy to the three repository guardrails.
+Checkov, OPA and Azure Policy to four partial repository guardrails (GR-001 to GR-004).
 
 | Guardrail | What the offline checks cover | What to verify in Azure |
 | --- | --- | --- |
 | GR-001 | Public network access on the namespace and its network rule set | Private endpoint approval, DNS and an authorised private send and receive |
 | GR-002 | Minimum TLS, disabled local authentication and shared access rules | Effective client identity, role scope and refused operations |
 | GR-003 | Required tag keys on the namespace and private endpoint | Approved values and cost allocation |
+| GR-004 | Disabled local authentication (`SB-STD-004`, counted once alongside GR-002) | Effective Microsoft Entra identity grants and refused shared-key requests |
 
 Module tests use mock providers. The policy tests use synthetic plans. Azure
 Policy aliases and assignments, client delivery, alert routing and recovery
@@ -415,7 +416,7 @@ None has been run. Run them in an authorised non-production environment.
 | Receiver loses its PeekLock after committing the change | The redelivery produces one business outcome. Capture both deliveries and the final settlement. |
 | Sender tries to receive, and receiver tries to send | Both are refused. |
 | Request with a shared access key | It fails. |
-| Expire a short-lived message on a queue or subscription with dead-lettering on expiry enabled. Receive from the entity to trigger expiry evaluation. | The message reaches that entity’s dead-letter queue. With a dead-letter alert configured, cross its threshold and verify notification at the action group. |
+| Expire a short-lived message on a queue or subscription with dead-lettering on expiry enabled. Receive from the entity to trigger expiry evaluation. | The message reaches that entity's dead-letter queue. With a dead-letter alert configured, cross its threshold and verify notification at the action group. |
 | Request from outside the private network | It is refused at the application layer. A DNS lookup or TCP connection can still succeed, so neither proves the block ([source](https://learn.microsoft.com/en-us/azure/service-bus-messaging/private-link-service)). |
 | Name lookup from the client network | It returns the private IP address. |
 | Denied request and configuration change | Both reach the log destination and raise alerts. |
